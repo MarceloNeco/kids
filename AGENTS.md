@@ -199,7 +199,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (seventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — organization
+- Last delivery: 08/Dez/2026 (eighth, Claude Code cloud, project "PIXEL Image Engine") — owner approved 3D DJ videos:
+  `clipes/dj-piscina|discoteca|luau.mp4` (720p H.264, no sound, seamless loop) on the DJ screen and the big clip screen, one
+  after another, whole (contain), only with music; drawing offline; spec `docs/specs/clipe-dj-videos.md`, `arquitetura.json`
+  (module `clipe-dj`, version 116.0), `CREDITOS.md`; shelf 116. Ponte answered below the KIDS sync entry.
+- Before: 08/Dez/2026 (seventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — organization
   review (`docs/revisao-organizacao-08-Dez-2026.md`) item 1: `arquitetura.json` brought up to date (version 115, STUN,
   photo AI, WhatsApp, missing libraries, Spotify off), common block v1.0.3, first spec sheets in `docs/specs/`,
   PENDENCIAS #78. Next: item 2, the GitHub test robot.

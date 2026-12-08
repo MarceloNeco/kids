@@ -48,9 +48,9 @@
   //   3. suba a VERSAO do sw.js da raiz e o data-versao do index.html, e rode  node ferramentas/pecas-comuns.js .
   // Sem internet, ou se o vídeo não abrir, a telinha continua com o desenho.
   var CLIPES_VIDEO = {
-    radio: [],
+    radio: ['/kids/clipes/dj-piscina.mp4', '/kids/clipes/dj-discoteca.mp4', '/kids/clipes/dj-luau.mp4'],   // DJs em 3D (dono, 08/Dez/2026): uma cena depois da outra
     garra: [],
-    telinha: []   // vídeo dos DJs tirado pelo dono (08/Dez/2026: igual ao desenho, cortava o cenário); fica o desenho
+    telinha: ['/kids/clipes/dj-piscina.mp4', '/kids/clipes/dj-discoteca.mp4', '/kids/clipes/dj-luau.mp4']   // as mesmas 3 cenas na tela do DJ; sem internet fica o desenho
   };
 
   var d = raiz.document, TAU = Math.PI * 2;
@@ -1271,10 +1271,11 @@
   function iniciarVideo() {
     var l = CLIPES_VIDEO[op.cenas];
     if (!l || !l.length || raiz.navigator.onLine === false) return;
-    video = d.createElement('video'); video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
+    video = d.createElement('video'); video.muted = true; video.loop = l.length < 2; video.autoplay = true; video.playsInline = true;
     video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
     video.addEventListener('playing', function () { tela.classList.add('com-video'); });
     video.addEventListener('error', tirarVideo);
+    video.addEventListener('ended', proximoVideo);   // várias cenas: uma depois da outra
     tela.insertBefore(video, tela.querySelector('.clp-topo'));
     proximoVideo();
   }
@@ -1449,7 +1450,7 @@
     var l = CLIPES_VIDEO.telinha;
     if (tl.video || tl.semVideo || !l || !l.length || nv.onLine === false) return;
     var v = tl.video = d.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.muted = true; v.loop = l.length < 2; v.playsInline = true; v.preload = 'auto';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.addEventListener('playing', function () { tl.caixa.classList.add('com-video'); });
     v.addEventListener('error', function () {   // não abriu: fica o desenho (e não tenta de novo até recarregar a página)
@@ -1458,7 +1459,12 @@
       if (v.parentNode) v.parentNode.removeChild(v);
       tl.video = null;
     });
+    tl.iVideo = 0;
     v.src = l[0];
+    v.addEventListener('ended', function () {   // várias cenas: a próxima, sem parar o laço
+      v.src = l[++tl.iVideo % l.length];
+      if (!(tl.audio && tl.audio.paused)) { var pv = v.play(); if (pv && pv.catch) pv.catch(function () {}); }
+    });
     tl.caixa.appendChild(v);
   }
   // liga ou para o laço conforme o momento: telinha ligada, aba à vista e telão fechado

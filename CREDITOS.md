@@ -38,3 +38,15 @@ Vruuum); Feelin Good da Peluqueria (FeatureTesting). Autor e título conferidos 
 ## Ícone
 
 `icone.svg` (e os PNG) desenhado para a SolverONE neste repositório.
+
+## Vídeos dos DJs do Bolinho FM (`clipes/`)
+
+Feitos para o Bolinho de Chuva em 08/Dez/2026, com custo aprovado pelo dono, a partir dos bichinhos desenhados em código no
+`clipe.js` (arte própria): imagens paradas e vídeos gerados no Higgsfield, só com os bichinhos (sem pessoas). Depois,
+sem som, convertidos para H.264 e com o fim emendando no começo (ffmpeg).
+
+| Arquivo | Cena |
+|---|---|
+| `dj-piscina.mp4` | Festa na piscina: capivara DJ, guaxinim e coelhinha |
+| `dj-discoteca.mp4` | Discoteca do Bolinho: urso, pinguim, porquinha e sapo |
+| `dj-luau.mp4` | Luau na praia: tartaruga no ukulele e caranguejos |

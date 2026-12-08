@@ -7,8 +7,9 @@
 // - tela do DJ (dono, 20/Nov/2026: "é dentro da página do Bolinho FM"): aparece no alto da página do Bolinho FM ao abrir,
 //   fica parada sem música e dança com a música da página e também com a rádio da estante tocando; tocando, tocar nela
 //   abre o telão (e a página continua aberta ao fechar o telão); a barra da rádio não tem mais telinha; não aparece na TV.
-// - vídeo dos DJs: tirado pelo dono em 08/Dez/2026 (igual ao desenho e cortava o cenário); a tela do DJ e o telão da rádio
-//   ficam com o desenho. Se um vídeo novo entrar, ele aparece inteiro (object-fit: contain) e só mexe com música.
+// - vídeos dos DJs em 3D (dono, 08/Dez/2026): 3 cenas (piscina, discoteca, luau) em clipes/, H.264 sem som, na tela do
+//   DJ e no telão, uma depois da outra, sempre inteiras (object-fit: contain no telão) e só com música; sem internet
+//   ou se o vídeo não abrir, o desenho (testes 2 e 3 bloqueiam clipes/ para conferir o desenho).
 // Rodar da raiz do repositório: node --test teste/clipe.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -238,8 +239,70 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
   } finally { await b.close(); srv.close(); }
 });
 
-test('sem vídeo dos DJs (dono, 08/Dez/2026): a tela do DJ e o telão da rádio ficam com o desenho', () => {
+test('vídeos dos DJs em 3D (dono, 08/Dez/2026): 3 cenas na tela do DJ e no telão, inteiras, uma depois da outra, só com música', async () => {
   const c = ler('clipe.js');
-  assert.match(c, /\n    radio: \[\],\n/, 'telão da rádio sem vídeo: os vários cenários desenhados');
-  assert.match(c, /\n    telinha: \[\][^\n]*\n/, 'tela do DJ sem vídeo: o desenho');
+  const lista = (k) => (c.match(new RegExp('\\n    ' + k + ': \\[([^\\]]*)\\]')) || [, ''])[1].match(/'([^']+)'/g).map((x) => x.slice(1, -1));
+  const cenas = ['/kids/clipes/dj-piscina.mp4', '/kids/clipes/dj-discoteca.mp4', '/kids/clipes/dj-luau.mp4'];
+  assert.deepStrictEqual(lista('telinha'), cenas, 'tela do DJ com as 3 cenas');
+  assert.deepStrictEqual(lista('radio'), cenas, 'telão da rádio com as 3 cenas');
+  for (const v of cenas) {
+    const b = fs.readFileSync(path.join(raiz, v.replace(/^\/kids\//, '')));
+    assert.ok(b.includes(Buffer.from('avc1')) && !b.includes(Buffer.from('hvc1')) && !b.includes(Buffer.from('hev1')), 'H.264 (o tablet Fire não toca HEVC): ' + v);
+    assert.ok(!b.includes(Buffer.from('mp4a')), 'sem som (a música é a da rádio): ' + v);
+    assert.ok(b.length < 4 * 1024 * 1024, 'leve: ' + v + ' ' + b.length);
+  }
+  const { chromium } = require('playwright');
+  const srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
+    p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(raiz, p);
+    if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
+  const b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:idioma', 'pt'); localStorage.setItem('bolinho:radio:pausado', '1'); });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await ctx.route('**/solverone-dados/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"recursos":{}}' }));
+    const pg = await ctx.newPage();
+    const erros = [];
+    pg.on('pageerror', (e) => erros.push(e.message));
+    await pg.goto(base);
+    await pg.click('#btBiblioteca');
+    await pg.waitForSelector('.bib .bib-tela video');
+    await pg.waitForTimeout(600);
+    assert.ok(await pg.evaluate(() => document.querySelector('.bib-tela video').paused), 'sem música, o vídeo fica parado');
+    assert.strictEqual(await pg.evaluate(() => document.querySelector('.bib-tela video').getAttribute('src')), cenas[0]);
+
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-tela').classList.contains('com-video'), null, { timeout: 8000 });
+    assert.ok(!(await pg.evaluate(() => document.querySelector('.bib-tela video').paused)), 'com música, o vídeo toca');
+    assert.ok(!(await pg.evaluate(() => document.querySelector('.bib-tela video').loop)), 'várias cenas: sem laço de uma só');
+    // acabou a cena: vem a próxima
+    await pg.evaluate(() => document.querySelector('.bib-tela video').dispatchEvent(new Event('ended')));
+    await pg.waitForFunction((n) => document.querySelector('.bib-tela video').getAttribute('src') === n, cenas[1], { timeout: 8000 });
+    await pg.waitForFunction(() => !document.querySelector('.bib-tela video').paused, null, { timeout: 8000 });
+
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-tela video').paused, null, { timeout: 4000 });
+
+    // telão grande: as mesmas cenas, inteiras (sem cortar o cenário) e sem nome de cena por cima
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-dj').classList.contains('tocando'), null, { timeout: 8000 });
+    await pg.click('.bib-tela');
+    await pg.waitForFunction(() => document.querySelector('.clp.aberto.com-video video'), null, { timeout: 8000 });
+    assert.ok(cenas.includes(await pg.evaluate(() => document.querySelector('.clp video').getAttribute('src'))), 'telão com um vídeo dos DJs');
+    assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp video')).objectFit), 'contain', 'o vídeo inteiro, sem cortar o cenário');
+    assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-cena')).visibility), 'hidden', 'sem nome de outra cena por cima do vídeo');
+    await pg.setViewportSize({ width: 1920, height: 910 });   // computador com a janela larga
+    await pg.waitForTimeout(200);
+    const cabe = await pg.evaluate(() => { const v = document.querySelector('.clp video'), r = v.getBoundingClientRect(), k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight); return v.videoWidth * k <= r.width + 1 && v.videoHeight * k <= r.height + 1; });
+    assert.ok(cabe, 'na janela larga o vídeo cabe inteiro');
+    assert.deepStrictEqual(erros, [], 'erro na página');
+    await ctx.close();
+  } finally { await b.close(); srv.close(); }
 });
