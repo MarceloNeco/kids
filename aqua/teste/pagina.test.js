@@ -298,6 +298,8 @@ test('fundo: cada cena aparece, as fotos carregam e os desenhos pintam alguma co
       const larg = await pg.evaluate(() => [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('img').naturalWidth);
       assert.ok(larg >= 900, id + ': foto pequena demais (' + larg + ')');
     } else {
+      // o desenho é pintado aos poucos: numa máquina lenta espera passar de 25 cores (até 3 s) e só então conta
+      await pg.waitForFunction(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 400) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size > 25; }, null, { timeout: 3000, polling: 100 }).catch(() => {});
       const cores = await pg.evaluate(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 400) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
       assert.ok(cores > 25, id + ': desenho quase vazio (' + cores + ' cores)');
     }
@@ -597,6 +599,8 @@ for (const [w, h] of TAMANHOS) {
   test('cabe na tela ' + w + '×' + h + ': todos os frascos e as ajudas à vista, sem rolar, nos três níveis (fases adiantadas)', async () => {
     const pg = await abrir({ viewport: { width: w, height: h }, hasTouch: w < 1366, isMobile: w <= 915, deviceScaleFactor: 1 }, { fase: { facil: 40, medio: 40, dificil: 60 } });
     for (const n of ['facil', 'medio', 'dificil']) {
+      // numa máquina lenta o menu pode ainda não ter aparecido: espera o menu ou o 🏠 ficar à vista antes de decidir
+      await pg.waitForFunction(() => { const v = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.hidden; return v(document.querySelector('#menu')) || v(document.querySelector('.bolinho-nav .bn-casa')); }, null, { timeout: 10000 });
       if (!(await pg.isVisible('#menu'))) { await pg.click('.bolinho-nav .bn-casa'); await pg.waitForSelector('#menu', { state: 'visible' }); }
       await pg.click('.nivel[data-nivel="' + n + '"]');
       await pg.waitForFunction(() => AquaApp.tela() === 'jogo' && AquaApp.lay());
