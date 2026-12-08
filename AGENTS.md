@@ -119,7 +119,9 @@ put photos of people or children's names in the repository (it is public).
 ## 8. How to test and publish
 
 - Tests: `node --test <game>/teste/*.test.js` and the shelf watchers `node --test teste/<file>.test.js`, **one file at a
-  time**, from the repository root (Playwright with the environment's Chromium). No GitHub robot runs them yet.
+  time**, from the repository root (Playwright with the environment's Chromium). All of them: `node ferramentas/testar.js`
+  (or only some folders: `node ferramentas/testar.js vruuum/teste teste`). The GitHub robot (`.github/workflows/testes.yml`)
+  runs them on every pull request and push to `main`, one job per game folder; wait for it before merging.
 - Version bump, per game: `APP_VERSION` in `app.js`, `VERSAO` in the game's `sw.js` and a new entry on top of
   `versoes.json` (PT/EN/ES, date and time); the tests check the three are equal. A new file of a game goes into the
   `ARQUIVOS` list of its `sw.js`, and every file listed there must exist. Changed what a person sees or plays? Also update
@@ -206,7 +208,8 @@ put photos of people or children's names in the repository (it is public).
 - Before: 08/Dez/2026 (seventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — organization
   review (`docs/revisao-organizacao-08-Dez-2026.md`) item 1: `arquitetura.json` brought up to date (version 115, STUN,
   photo AI, WhatsApp, missing libraries, Spotify off), common block v1.0.3, first spec sheets in `docs/specs/`,
-  PENDENCIAS #78. Next: item 2, the GitHub test robot.
+  PENDENCIAS #78. Then item 2: GitHub test robot (`.github/workflows/testes.yml`, runner `ferramentas/testar.js`).
+  Next: item 3 (root `libs/` folder, network piece out of Batalha Naval).
 - Before: 08/Dez/2026 (sixth, Claude Code cloud, project "PIXEL Image Engine") — owner rejected the DJ video
   (looked like the drawing, cut the scene): removed from the DJ screen and the big clip screen, file deleted; video now
   always shown whole (`object-fit: contain`) if one returns; shelf 115. Next: static 3D prototype images first.

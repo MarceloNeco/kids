@@ -1,0 +1,59 @@
+# Runs the games' and the shelf's tests on every pull request and every push to main.
+# One job per folder so a failure points at the game; inside a job, one test file at a time.
+name: testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: ${{ matrix.pasta }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pasta:
+          - teste
+          - a-garra
+          - aqua
+          - baguncolandia
+          - batalha-naval
+          - campo-minado
+          - cozinha
+          - enigmas
+          - fruta-podre
+          - glub-glub
+          - jogoteca
+          - labirinto
+          - meu-amiguinho
+          - peluqueria
+          - purpurina
+          - purpurina-80s
+          - purpurina-nova
+          - quem-e
+          - rabiscolandia
+          - tijolaco
+          - vruuum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Tests
+        run: |
+          if [ "${{ matrix.pasta }}" = "teste" ]; then node ferramentas/testar.js teste; else node ferramentas/testar.js "${{ matrix.pasta }}/teste"; fi

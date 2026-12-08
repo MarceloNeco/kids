@@ -43,7 +43,12 @@ async function entrarAdulto(pg) {
 }
 async function responderComo(pg, id, max = 60) {
   for (let i = 0; i < max; i++) {
-    if (await pg.locator('#advChute:not([hidden])').count()) return pg.evaluate(() => QEDebugAdv.chute().id);
+    if (await pg.locator('#advChute:not([hidden])').count()) {
+      // logo depois do "Não é" a caixa do chute ainda aparece um instante sem chute (máquina lenta): espera e olha de novo
+      const c = await pg.evaluate(() => { const x = QEDebugAdv.chute(); return x && x.id; });
+      if (c) return c;
+      await pg.waitForTimeout(30); continue;
+    }
     if (await pg.locator('#advPerdi:not([hidden])').count()) return null;
     const a = await pg.evaluate(() => { const j = QEDebugAdv.jogo(); return j && j.proxima(); });
     if (!a || a.tipo !== 'pergunta') { await pg.waitForTimeout(30); continue; }
