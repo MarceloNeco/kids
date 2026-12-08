@@ -1,5 +1,9 @@
 # Purpurina Nova Era (Purpurina New Age)
 
+> **CONGELADA desde 08/Dez/2026 (dono).** Não mexer aqui: as novidades entram na Purpurina 80's (`purpurina-80s/`), que
+> já tem tudo o que esta tinha (inclusive os cenários pintados). A Nova Era volta a andar quando for refeita sobre os
+> motores novos (motor-pixel, motor de câmera, SonarONE); só correção de erro grave até lá.
+
 > **Movimento e desenho do corpo:** antes de mexer, leia `MOTOR-MOVIMENTO.md` (especificação do dono e o que foi feito, com o porquê).
 
 > **Jogo novo ao lado da Purpurina de antes** (dono, 19/Nov/2026: "o antigo e o atual eu quero manter"). Nasceu em

@@ -109,7 +109,7 @@ put photos of people or children's names in the repository (it is public).
 |---|---|
 | Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
 | Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games) |
-| One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (frozen copy of Nova Era from 22/Nov), `purpurina-nova/` (Nova Era, the one that evolves), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala.html`; LG TV shortcuts in `tv-lg*/` |
+| One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala.html`; LG TV shortcuts in `tv-lg*/` |
 | `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
 | `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
 | `docs/` | `referencias/` (owner's visual references), `anamnese-poki/`, `tijolaco/` |
@@ -201,7 +201,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (eighth, Claude Code cloud, project "PIXEL Image Engine") — owner approved 3D DJ videos:
+- Last delivery: 08/Dez/2026 (ninth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's Purpurina
+  decision: Purpurina 80's 1.1.0 got the painted scenes of Nova Era 0.9.18 and becomes the one that evolves; Nova Era is
+  frozen until the new engines; old `purpurina/` stays as it is (redirect + music); shelf 117. Before it (PR #244): the
+  GitHub test robot, green on 21 folders after fixing timing-sensitive tests; Mão na Massa 0.12.6.
+- Before: 08/Dez/2026 (eighth, Claude Code cloud, project "PIXEL Image Engine") — owner approved 3D DJ videos:
   `clipes/dj-piscina|discoteca|luau.mp4` (720p H.264, no sound, seamless loop) on the DJ screen and the big clip screen, one
   after another, whole (contain), only with music; drawing offline; spec `docs/specs/clipe-dj-videos.md`, `arquitetura.json`
   (module `clipe-dj`, version 116.0), `CREDITOS.md`; shelf 116. Ponte answered below the KIDS sync entry.

@@ -255,6 +255,8 @@ test('tela estreita (320 px, celular com zoom de tela): PEGAR, setas e câmera i
   const pg = await abrir({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }, '&semente=3');
   try {
     // 🔊 no menu: desliga efeitos E música; de novo, liga tudo
+    // o botão de tela cheia (../telacheia.js) entra um pouco depois do jogo ficar pronto: espera até 5 s, depois confere
+    await pg.waitForSelector('.bt-tela', { state: 'visible', timeout: 5000 }).catch(() => {});
     assert.equal(await pg.isVisible('.bt-tela'), true, 'botão de tela cheia no menu');
     await pg.click('#btEfeitos');
     await pg.waitForTimeout(400);

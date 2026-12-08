@@ -4,8 +4,10 @@
 
 > **Purpurina 80's = cópia congelada da Purpurina Nova Era de 22/Nov/2026 (versão 0.9.17)** (dono, 24/Nov/2026: "a
 > Purpurina de hoje no lugar da Purpurina 80s; as que têm o Higgsfield e os recursos do Poki são a Nova Era"). O cartão
-> "Purpurina 80's" da estante abre esta pasta, e o endereço antigo `/kids/purpurina/` leva para cá. A **Nova Era**
-> (`purpurina-nova/`) continua evoluindo; aqui só correções. O texto abaixo veio da Nova Era (os nomes foram trocados).
+> "Purpurina 80's" da estante abre esta pasta, e o endereço antigo `/kids/purpurina/` leva para cá.
+> **Desde 08/Dez/2026 (dono) é esta que evolui:** recebeu os cenários pintados da Nova Era 0.9.18 (versão 1.1.0, imagens
+> em `fundos/`) e as novidades entram aqui. A **Nova Era** (`purpurina-nova/`) fica **congelada** até ser refeita sobre os
+> motores novos (motor-pixel, motor de câmera, SonarONE). O texto abaixo veio da Nova Era (os nomes foram trocados).
 > Diferenças desta pasta:
 > - endereço `/kids/purpurina-80s/`, interruptores `purpurina-80s` e `purpurina-80s-ia` no RootifyONE;
 > - guarda tudo no aparelho com chaves `purpurina80s.*` (não mistura com a Nova Era nem com a Purpurina antiga);

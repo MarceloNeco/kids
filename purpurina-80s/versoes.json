@@ -2,6 +2,20 @@
   "app": "purpurina-80s",
   "versoes": [
     {
+      "versao": "1.1.0",
+      "data": "08/Dez/2026",
+      "hora": "15:51:00",
+      "pt": [
+        "🎨 Cenários pintados de verdade: Camarim (o novo cenário de começo), Provador, Manicure, Estúdio de maquiagem e Passarela. Ficam em Cenário, junto com os de antes, e aparecem também na foto e no GIF. Agora a Purpurina 80's é a que ganha as novidades; a Nova Era fica parada até os motores novos."
+      ],
+      "en": [
+        "🎨 Truly painted scenes: Dressing room (the new starting scene), Fitting room, Nail salon, Makeup studio and Runway. They're in Scene, together with the old ones, and show up in the photo and the GIF too. Purpurina 80's is now the one getting new features; New Age is on hold until the new engines."
+      ],
+      "es": [
+        "🎨 Escenarios pintados de verdad: Camerino (el nuevo escenario de inicio), Probador, Manicura, Estudio de maquillaje y Pasarela. Están en Escenario, junto con los de antes, y también salen en la foto y en el GIF. Ahora la Purpurina 80's es la que recibe las novedades; la Nueva Era queda en pausa hasta los motores nuevos."
+      ]
+    },
+    {
       "versao": "1.0.0",
       "data": "24/Nov/2026",
       "hora": "04:10:00",
