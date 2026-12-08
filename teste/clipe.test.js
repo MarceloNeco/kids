@@ -7,6 +7,8 @@
 // - tela do DJ (dono, 20/Nov/2026: "é dentro da página do Bolinho FM"): aparece no alto da página do Bolinho FM ao abrir,
 //   fica parada sem música e dança com a música da página e também com a rádio da estante tocando; tocando, tocar nela
 //   abre o telão (e a página continua aberta ao fechar o telão); a barra da rádio não tem mais telinha; não aparece na TV.
+// - vídeo dos DJs (08/Dez/2026): clipes/radio-dj.mp4 em H.264 (toca no tablet Fire), ligado em CLIPES_VIDEO.telinha; com
+//   internet aparece por cima do desenho e só mexe com música; sem o vídeo (sem internet ou não abriu) fica o desenho.
 // Rodar da raiz do repositório: node --test teste/clipe.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -17,7 +19,7 @@ const fs = require('fs');
 const raiz = path.join(__dirname, '..');
 const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png',
-  '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+  '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json' };
 
 test('clipe.js ligado: estante (index.html e sw.js) e H-rraaa (index.html e sw.js), textos nos três idiomas', () => {
   assert.ok(ler('index.html').includes('<script src="/kids/clipe.js"></script>'), 'estante carrega o clipe.js');
@@ -30,7 +32,12 @@ test('clipe.js ligado: estante (index.html e sw.js) e H-rraaa (index.html e sw.j
   for (const m of c.matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() sem o espanhol: ' + m[0]);
   for (const m of c.matchAll(/nome: \[([^\]]*)\]/g)) assert.equal(m[1].split("', '").length, 3, 'cena sem os três idiomas: ' + m[1]);
   assert.match(c, /var CLIPES_VIDEO = \{/, 'lugar para os vídeos de IA');
-  assert.match(c, /\n    telinha: \[[^\]]*\]\n/, 'lugar para o vídeo de IA da telinha');
+  assert.match(c, /\n    telinha: \[[^\]]*\][^\n]*\n/, 'lugar para o vídeo de IA da telinha');
+  const vt = c.match(/\n    telinha: \[([^\]]*)\]/)[1].match(/'([^']+)'/g) || [];
+  for (const v of vt) assert.ok(fs.existsSync(path.join(raiz, v.slice(1, -1).replace(/^\/kids\//, ''))), 'vídeo da telinha existe: ' + v);
+  const mp4 = fs.readFileSync(path.join(raiz, 'clipes/radio-dj.mp4'));
+  assert.ok(mp4.includes(Buffer.from('avc1')) && !mp4.includes(Buffer.from('hvc1')) && !mp4.includes(Buffer.from('hev1')), 'vídeo dos DJs em H.264 (HEVC não toca no tablet Fire)');
+  assert.ok(mp4.length < 4 * 1024 * 1024, 'vídeo dos DJs leve: ' + mp4.length);
   assert.match(ler('sw.js'), /if \(\/\\\.\(mp4\|webm\)\$\/i\.test\(url\.pathname\)\) return;/, 'sw.js da estante deixa o vídeo passar direto (sem gaveta)');
   for (const m of r.matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() sem o espanhol no radio.js: ' + m[0]);
   assert.ok(!/r-telinha|rt-tela|com-telinha|bolinho:radio:telinha/.test(r), 'a barra da rádio não tem mais telinha');
@@ -129,6 +136,7 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
     await ctx.addInitScript(() => { localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:idioma', 'pt'); localStorage.setItem('bolinho:radio:pausado', '1'); });
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await ctx.route('**/solverone-dados/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"recursos":{}}' }));
+    await ctx.route('**/clipes/**', (r) => r.abort());   // sem o vídeo (sem internet ou não abriu): o desenho em código
     const pg = await ctx.newPage();
     const erros = [];
     pg.on('pageerror', (e) => erros.push(e.message));
@@ -228,6 +236,54 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
     assert.strictEqual(await pg.locator('.bib-dj').count(), 0, 'na TV não tem tela do DJ');
 
     assert.deepStrictEqual(erros, [], 'erro no console');
+    await ctx.close();
+  } finally { await b.close(); srv.close(); }
+});
+
+test('vídeo dos DJs na tela do Bolinho FM: aparece por cima do desenho, só mexe com música', async () => {
+  const { chromium } = require('playwright');
+  const srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]);
+    if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
+    p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(raiz, p);
+    if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
+  const b = await chromium.launch();
+  try {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:idioma', 'pt'); localStorage.setItem('bolinho:radio:pausado', '1'); });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+    await ctx.route('**/solverone-dados/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"recursos":{}}' }));
+    const pg = await ctx.newPage();
+    const erros = [];
+    pg.on('pageerror', (e) => erros.push(e.message));
+    const video = () => pg.evaluate(() => { const v = document.querySelector('.bib-tela video'); return v ? { parado: v.paused, src: v.getAttribute('src'), visto: document.querySelector('.bib-tela').classList.contains('com-video') } : null; });
+
+    await pg.goto(base);
+    await pg.click('#btBiblioteca');
+    await pg.waitForSelector('.bib .bib-tela video');
+    await pg.waitForTimeout(800);
+    let v = await video();
+    assert.strictEqual(v.src, '/kids/clipes/radio-dj.mp4');
+    assert.ok(v.parado, 'sem música, o vídeo fica parado');
+
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-tela').classList.contains('com-video'), null, { timeout: 8000 });
+    v = await video();
+    assert.ok(!v.parado && v.visto, 'com música, o vídeo toca por cima do desenho');
+    const t1 = await pg.evaluate(() => document.querySelector('.bib-tela video').currentTime);
+    await pg.waitForTimeout(500);
+    assert.ok(await pg.evaluate((t) => document.querySelector('.bib-tela video').currentTime > t, t1), 'o vídeo anda');
+
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-tela video').paused, null, { timeout: 4000 });
+    assert.ok((await video()).visto, 'pausou: o vídeo para no quadro em que estava');
+
+    assert.deepStrictEqual(erros, [], 'erro na página');
     await ctx.close();
   } finally { await b.close(); srv.close(); }
 });

@@ -50,7 +50,7 @@
   var CLIPES_VIDEO = {
     radio: [],
     garra: [],
-    telinha: []
+    telinha: ['/kids/clipes/radio-dj.mp4']   // vídeo dos DJs (08/Dez/2026; 8 s em laço, H.264 sem som; sem internet fica o desenho)
   };
 
   var d = raiz.document, TAU = Math.PI * 2;
@@ -1415,6 +1415,10 @@
     if (tl.meia && agora - tl.ultimoDesenho < 31) return;   // 30 quadros por segundo
     // sem música: os DJs ficam parados (dono, 20/Nov/2026: "aparece sempre, só mexe quando estiver tocando"): um quadro e chega
     var parada = !!(tl.audio && tl.audio.paused);
+    if (tl.video && parada !== tl.video.paused) {   // o vídeo dos DJs também só mexe com música
+      if (parada) try { tl.video.pause(); } catch (e) { /* ok */ }
+      else { var pv = tl.video.play(); if (pv && pv.catch) pv.catch(function () {}); }
+    }
     if (parada && tl.parouDesenhado && tl.V && tl.caixa.clientWidth === tl.mw) return;
     tl.parouDesenhado = parada;
     var t = agora / 1000, dt = tl.ultimoT ? Math.min(0.1, Math.max(0.001, t - tl.ultimoT)) : 0.016;
@@ -1463,7 +1467,7 @@
     if (deve) {
       ligarRitmo(tl.audio);
       tlVideo();
-      if (tl.video) { var p = tl.video.play(); if (p && p.catch) p.catch(function () {}); }
+      if (tl.video && !(tl.audio && tl.audio.paused)) { var p = tl.video.play(); if (p && p.catch) p.catch(function () {}); }
       tl.ultimoT = 0; tl.raf = raiz.requestAnimationFrame(tlQuadro);
     } else {
       if (tl.raf) raiz.cancelAnimationFrame(tl.raf);
