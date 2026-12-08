@@ -42,3 +42,4 @@ Nenhuma.
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 08/Dez/2026 | estante 115 | Ficha criada; `arquitetura.json` em dia (RN-1 a RN-3); bloco comum 1.0.3 (RN-4) | Dono (prioridades da revisão) |
+| 08/Dez/2026 | estante 115 | Robô de testes no GitHub (RN-5, CA-3): um trabalho por pasta de jogo, um arquivo por vez | Dono (prioridades da revisão) |

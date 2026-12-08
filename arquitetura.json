@@ -534,7 +534,7 @@
     }
   ],
   "testes": {
-    "comando": "node --test teste/<arquivo>.test.js (um arquivo por vez, da raiz)",
+    "comando": "node ferramentas/testar.js (todos, um arquivo por vez, da raiz)",
     "arquivos": [
       "teste/biblioteca-musicas.test.js",
       "teste/clipe.test.js",
@@ -560,6 +560,17 @@
       "meu-amiguinho/teste/alinhamento.test.js"
     ]
   },
+  "robos": [
+    {
+      "id": "testes",
+      "workflow": ".github/workflows/testes.yml",
+      "cadencia": "a cada pull request e a cada push no main",
+      "faz": {
+        "pt": "Roda os testes de cada jogo e da estante no Chromium, um trabalho por pasta.",
+        "en": "Runs each game's and the shelf's tests in Chromium, one job per folder."
+      }
+    }
+  ],
   "documentos": {
     "arquitetura": "ARQUITETURA.md",
     "pendencias": "PENDENCIAS.md",
