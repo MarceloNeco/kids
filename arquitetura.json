@@ -1,0 +1,510 @@
+{
+  "contrato": 1,
+  "app": "kids",
+  "nivel": 1,
+  "nome": {
+    "pt": "Bolinho de Chuva: jogos para crianças e famílias",
+    "en": "Rainy Day Donuts: games for children and families"
+  },
+  "descricao": {
+    "pt": "Estante de jogos para crianças e famílias, em PT, EN e ES, publicada em solverone.com.br/kids/. Site aberto, sem login e sem banco: tudo fica no aparelho, e cada jogo é baixado inteiro para funcionar sem internet. Os interruptores do RootifyONE ligam e desligam cada jogo. Planejado: gráficos 3D e vetoriais virão do motor-pixel e todo som do SonarONE (motor-audio); hoje a H-rraaa e a Mão na Massa ainda têm o Three.js próprio e alguns jogos usam a voz do aparelho.",
+    "en": "Shelf of games for children and families, in PT, EN and ES, published at solverone.com.br/kids/. Open site, no login and no database: everything stays on the device, and each game is downloaded whole to work offline. RootifyONE switches turn each game on and off. Planned: 3D and vector graphics will come from motor-pixel and all sound from SonarONE (motor-audio); today H-rraaa and Mão na Massa still ship their own Three.js and some games use the device voice."
+  },
+  "versao": "112.0",
+  "atualizado": "2026-12-08",
+  "repositorio": {
+    "github": "MarceloNeco/kids",
+    "visibilidade": "publico",
+    "branch": "main"
+  },
+  "hospedagem": {
+    "tipo": "github-pages",
+    "url": "https://solverone.com.br/kids/"
+  },
+  "estado": "beta",
+  "linguagens": [
+    "html",
+    "css",
+    "js"
+  ],
+  "interruptores": "recursos-do-app.json",
+  "modulos": [
+    {
+      "id": "estante",
+      "nome": {
+        "pt": "Estante: lista de jogos, filtros, instalar, Bolinho FM, novidades",
+        "en": "Shelf: games list, filters, install, Bolinho FM, news"
+      },
+      "arquivos": [
+        "index.html",
+        "catalogo.js",
+        "jogos.js",
+        "instalar.js",
+        "radio.js",
+        "novidades.js",
+        "sw.js"
+      ],
+      "recurso": "app"
+    },
+    {
+      "id": "pecas-comuns",
+      "nome": {
+        "pt": "Peças comuns que os jogos usam (idioma, navegação, músicas, atualização)",
+        "en": "Shared pieces the games use (language, navigation, music, updates)"
+      },
+      "arquivos": [
+        "idioma.js",
+        "navegacao.js",
+        "trilha.js",
+        "sw-comum.js",
+        "carregando.js",
+        "atualizar.js",
+        "personagens.js",
+        "carrossel.js"
+      ],
+      "recurso": "app"
+    },
+    {
+      "id": "danca-na-sala",
+      "nome": {
+        "pt": "Dança na Sala",
+        "en": "Living Room Dance"
+      },
+      "arquivos": [
+        "danca-na-sala.html"
+      ],
+      "recurso": "danca-na-sala"
+    },
+    {
+      "id": "baguncolandia",
+      "nome": {
+        "pt": "Bagunçolândia",
+        "en": "Mayhemland"
+      },
+      "arquivos": [
+        "baguncolandia/index.html"
+      ],
+      "recurso": "baguncolandia"
+    },
+    {
+      "id": "peluqueria",
+      "nome": {
+        "pt": "Peluqueria",
+        "en": "Peluqueria"
+      },
+      "arquivos": [
+        "peluqueria/index.html"
+      ],
+      "recurso": "peluqueria"
+    },
+    {
+      "id": "vruuum",
+      "nome": {
+        "pt": "Vruuum!",
+        "en": "Vruuum!"
+      },
+      "arquivos": [
+        "vruuum/index.html"
+      ],
+      "recurso": "vruuum"
+    },
+    {
+      "id": "purpurina",
+      "nome": {
+        "pt": "Purpurina (biblioteca de desenho, música e personagem)",
+        "en": "Purpurina (drawing, music and character library)"
+      },
+      "arquivos": [
+        "purpurina/index.html"
+      ],
+      "recurso": "purpurina"
+    },
+    {
+      "id": "purpurina-80s",
+      "nome": {
+        "pt": "Purpurina 80s (cópia congelada)",
+        "en": "Purpurina 80s (frozen copy)"
+      },
+      "arquivos": [
+        "purpurina-80s/index.html"
+      ],
+      "recurso": "purpurina-80s"
+    },
+    {
+      "id": "purpurina-nova",
+      "nome": {
+        "pt": "Purpurina Nova Era",
+        "en": "Purpurina New Era"
+      },
+      "arquivos": [
+        "purpurina-nova/index.html"
+      ],
+      "recurso": "purpurina-nova"
+    },
+    {
+      "id": "rabiscolandia",
+      "nome": {
+        "pt": "Rabiscolândia",
+        "en": "Scribbleland"
+      },
+      "arquivos": [
+        "rabiscolandia/index.html"
+      ],
+      "recurso": "rabiscolandia"
+    },
+    {
+      "id": "campo-minado",
+      "nome": {
+        "pt": "Campo Minado",
+        "en": "Minesweeper"
+      },
+      "arquivos": [
+        "campo-minado/index.html"
+      ],
+      "recurso": "campo-minado"
+    },
+    {
+      "id": "batalha-naval",
+      "nome": {
+        "pt": "Batalha Naval",
+        "en": "Battleship"
+      },
+      "arquivos": [
+        "batalha-naval/index.html"
+      ],
+      "recurso": "batalha-naval"
+    },
+    {
+      "id": "enigmas",
+      "nome": {
+        "pt": "Enigmas",
+        "en": "Riddles"
+      },
+      "arquivos": [
+        "enigmas/index.html"
+      ],
+      "recurso": "enigmas"
+    },
+    {
+      "id": "labirinto",
+      "nome": {
+        "pt": "Labirinto",
+        "en": "Maze"
+      },
+      "arquivos": [
+        "labirinto/index.html"
+      ],
+      "recurso": "labirinto"
+    },
+    {
+      "id": "cozinha",
+      "nome": {
+        "pt": "Mão na Massa (cozinha 3D)",
+        "en": "Hands-on (3D kitchen)"
+      },
+      "arquivos": [
+        "cozinha/index.html"
+      ],
+      "recurso": "cozinha"
+    },
+    {
+      "id": "a-garra",
+      "nome": {
+        "pt": "H-rraaa (máquina de garra 3D)",
+        "en": "H-rraaa (3D claw machine)"
+      },
+      "arquivos": [
+        "a-garra/index.html"
+      ],
+      "recurso": "a-garra"
+    },
+    {
+      "id": "aqua",
+      "nome": {
+        "pt": "Aqua",
+        "en": "Aqua"
+      },
+      "arquivos": [
+        "aqua/index.html"
+      ],
+      "recurso": "aqua"
+    },
+    {
+      "id": "quem-e",
+      "nome": {
+        "pt": "Quem é?",
+        "en": "Who is it?"
+      },
+      "arquivos": [
+        "quem-e/index.html"
+      ],
+      "recurso": "quem-e"
+    },
+    {
+      "id": "glub-glub",
+      "nome": {
+        "pt": "Glub Glub",
+        "en": "Glub Glub"
+      },
+      "arquivos": [
+        "glub-glub/index.html"
+      ],
+      "recurso": "glub-glub"
+    },
+    {
+      "id": "jogoteca",
+      "nome": {
+        "pt": "Jogoteca (clássicos)",
+        "en": "Game library (classics)"
+      },
+      "arquivos": [
+        "jogoteca/index.html"
+      ],
+      "recurso": "jogoteca"
+    },
+    {
+      "id": "fruta-podre",
+      "nome": {
+        "pt": "Fruta Podre",
+        "en": "Rotten Fruit"
+      },
+      "arquivos": [
+        "fruta-podre/index.html"
+      ],
+      "recurso": "fruta-podre"
+    },
+    {
+      "id": "tijolaco",
+      "nome": {
+        "pt": "Tijolaço",
+        "en": "Brick Smash"
+      },
+      "arquivos": [
+        "tijolaco/index.html"
+      ],
+      "recurso": "tijolaco"
+    },
+    {
+      "id": "meu-amiguinho",
+      "nome": {
+        "pt": "Meu Pequeno Amiguinho",
+        "en": "My Little Buddy"
+      },
+      "arquivos": [
+        "meu-amiguinho/index.html"
+      ],
+      "recurso": "meu-amiguinho"
+    },
+    {
+      "id": "tv-lg",
+      "nome": {
+        "pt": "Atalhos para a TV LG",
+        "en": "LG TV shortcuts"
+      },
+      "arquivos": [
+        "tv-lg/index.html"
+      ]
+    }
+  ],
+  "dados": [
+    {
+      "id": "progresso",
+      "nome": {
+        "pt": "Progresso, escolhas, bichinhos e desenhos de cada jogo",
+        "en": "Progress, choices, plushes and drawings of each game"
+      },
+      "onde": "aparelho",
+      "pessoal": false,
+      "sensivel": false,
+      "retencao": {
+        "pt": "No navegador do aparelho até a pessoa apagar; nada vai para servidor.",
+        "en": "In the device browser until the person deletes it; nothing goes to a server."
+      }
+    },
+    {
+      "id": "camera",
+      "nome": {
+        "pt": "Imagem da câmera (boneco que imita o corpo, selfies)",
+        "en": "Camera image (body-mirroring puppet, selfies)"
+      },
+      "onde": "aparelho",
+      "pessoal": true,
+      "sensivel": true,
+      "retencao": {
+        "pt": "Lida só na memória, no próprio aparelho (MediaPipe local); foto só fica guardada se a pessoa salvar ou compartilhar.",
+        "en": "Read only in memory, on the device (local MediaPipe); a photo is kept only if the person saves or shares it."
+      }
+    },
+    {
+      "id": "foto-ia",
+      "nome": {
+        "pt": "Foto enviada para a IA (Purpurina, foto de cinema)",
+        "en": "Photo sent to AI (Purpurina, movie-style photo)"
+      },
+      "onde": "servidor-externo",
+      "pessoal": true,
+      "sensivel": true,
+      "retencao": {
+        "pt": "Só quando um adulto liga o interruptor (começa desligado) e usa a própria chave; vai direto ao fornecedor de IA, que segue as regras dele.",
+        "en": "Only when an adult turns the switch on (starts off) and uses their own key; goes straight to the AI provider, under its own rules."
+      }
+    }
+  ],
+  "integracoes": [
+    {
+      "id": "supabase-sala",
+      "nome": "Salas de jogo em dupla (Supabase Realtime, só mensagens ao vivo)",
+      "tipo": "supabase",
+      "host": "qvdvkqydhnadhewcidia.supabase.co",
+      "chave": "publica",
+      "onde_chave": "nao-se-aplica",
+      "plano": "gratuito",
+      "nota": {
+        "pt": "Bagunçolândia, Vruuum (duelo), Batalha Naval e Purpurina 80s. Nenhuma tabela: só o canal ao vivo entre dois aparelhos.",
+        "en": "Bagunçolândia, Vruuum (duel), Battleship and Purpurina 80s. No tables: only the live channel between two devices."
+      }
+    },
+    {
+      "id": "interruptores-rootify",
+      "nome": "Interruptores do RootifyONE (recursos.js)",
+      "tipo": "plataforma",
+      "chave": "nenhuma",
+      "onde_chave": "nao-se-aplica",
+      "plano": "gratuito"
+    },
+    {
+      "id": "ia-foto",
+      "nome": "Foto de cinema na Purpurina (Gemini ou OpenAI, chave da pessoa)",
+      "tipo": "ia",
+      "host": "generativelanguage.googleapis.com",
+      "chave": "da-pessoa",
+      "onde_chave": "cofre",
+      "situacao": "por-usuario",
+      "nota": {
+        "pt": "A chave fica no cofre comum (cofre.js). A migrar para o porteiro solverone-ia (D-A17).",
+        "en": "The key lives in the shared vault (cofre.js). To be moved to the solverone-ia gateway (D-A17)."
+      }
+    },
+    {
+      "id": "elevenlabs-quem-e",
+      "nome": "Voz animada do Quem é? (ElevenLabs, chave da pessoa)",
+      "tipo": "voz",
+      "host": "api.elevenlabs.io",
+      "chave": "da-pessoa",
+      "onde_chave": "cofre",
+      "situacao": "por-usuario",
+      "nota": {
+        "pt": "Chamada direta, a retirar: a voz passa a vir do SonarONE pelo porteiro (pedido na Ponte em 08/Dez/2026). Sem chave, usa a voz do aparelho.",
+        "en": "Direct call, to be removed: the voice will come from SonarONE through the gateway (asked in the Ponte on 08/Dec/2026). Without a key it uses the device voice."
+      }
+    },
+    {
+      "id": "youtube-busca",
+      "nome": "Busca de vídeos na Dança na Sala (YouTube Data API, chave da pessoa)",
+      "tipo": "api-externa",
+      "host": "www.googleapis.com",
+      "chave": "da-pessoa",
+      "onde_chave": "cofre",
+      "situacao": "por-usuario",
+      "nota": {
+        "pt": "ATENÇÃO: hoje a chave fica guardada solta no navegador (localStorage \"danca:ytkey\"), fora do cofre. Corrigir: PENDENCIAS #77.",
+        "en": "WARNING: today the key is stored loose in the browser (localStorage \"danca:ytkey\"), outside the vault. Fix: PENDENCIAS #77."
+      }
+    },
+    {
+      "id": "spotify",
+      "nome": "Música do Spotify na Bagunçolândia (login da pessoa)",
+      "tipo": "auth",
+      "host": "accounts.spotify.com",
+      "chave": "publica",
+      "onde_chave": "nao-se-aplica",
+      "situacao": "por-usuario",
+      "nota": {
+        "pt": "Só o identificador público do app (config.js); a pessoa entra com a própria conta.",
+        "en": "Only the public app id (config.js); the person signs in with their own account."
+      }
+    },
+    {
+      "id": "youtube-video",
+      "nome": "Vídeos e clipes do YouTube (youtube-nocookie)",
+      "tipo": "api-externa",
+      "host": "www.youtube-nocookie.com",
+      "chave": "nenhuma",
+      "onde_chave": "nao-se-aplica"
+    }
+  ],
+  "arquivos_mestre": [
+    {
+      "arquivo": "recursos.js",
+      "origem": "rootify-one"
+    },
+    {
+      "arquivo": "cofre.js",
+      "origem": "rootify-one"
+    },
+    {
+      "arquivo": "janela.js",
+      "origem": "rootify-one"
+    }
+  ],
+  "dependencias": [
+    {
+      "nome": "three.js",
+      "versao": "r187",
+      "licenca": "MIT",
+      "como": "copiado"
+    },
+    {
+      "nome": "supabase-js",
+      "licenca": "MIT",
+      "como": "copiado"
+    },
+    {
+      "nome": "MediaPipe Tasks Vision",
+      "licenca": "Apache-2.0",
+      "como": "copiado"
+    },
+    {
+      "nome": "matter.js",
+      "licenca": "MIT",
+      "como": "copiado"
+    }
+  ],
+  "testes": {
+    "comando": "node --test teste/<arquivo>.test.js (um arquivo por vez, da raiz)",
+    "arquivos": [
+      "teste/biblioteca-musicas.test.js",
+      "teste/clipe.test.js",
+      "teste/estante-cartoes.test.js",
+      "teste/estante-filtros.test.js",
+      "teste/estante.test.js",
+      "teste/guardar-atualiza.test.js",
+      "teste/idioma.test.js",
+      "teste/instalar.test.js",
+      "teste/janelas.test.js",
+      "teste/jogar-a-vista.test.js",
+      "teste/musica-ao-abrir.test.js",
+      "teste/musica-offline.test.js",
+      "teste/navegacao.test.js",
+      "teste/novidades.test.js",
+      "teste/paisagem.test.js",
+      "teste/personagens.test.js",
+      "teste/regra-musica.test.js",
+      "teste/sw-estante.test.js",
+      "teste/sw-jogos.test.js",
+      "teste/versao-nova.test.js",
+      "meu-amiguinho/teste/alinhamento.test.js"
+    ]
+  },
+  "documentos": {
+    "arquitetura": "ARQUITETURA.md",
+    "pendencias": "PENDENCIAS.md",
+    "agentes": "AGENTS.md",
+    "creditos": "CREDITOS.md",
+    "especificacoes": "docs"
+  },
+  "liga_com": [
+    "rootify-one",
+    "solverone-app"
+  ]
+}

@@ -140,7 +140,8 @@ put photos of people or children's names in the repository (it is public).
   Amiguinho voice recording and girl/boy voice (request sent in the Ponte on 08/Dez/2026).
 - **Every architecture change updates ArchONE** (owner, 08/Dez/2026): this repository must keep an `arquitetura.json`
   (contract v1) at its root, updated in the same PR as any change to dependencies, hosting, external calls or engines.
-  It does not exist yet: create it in the next delivery, after the owner's "pode" (asked in the Ponte on 08/Dez/2026).
+  Created on 08/Dez/2026 (owner's "pode"); check it with `node <rootify-one>/teste/arquitetura.js --raiz . arquitetura.json`.
+  The manifest is written by hand: before changing it, look at the code (keys, hosts, libraries), not only at the documents.
 - **Graphics belong to motor-pixel**: 3D, vector/SVG and motion that serve more than one game come from
   `MarceloNeco/motor-pixel` (solverone.com.br/motor-pixel), kept once on the device for every app; never one copy per game
   (today H-rraaa and Mão na Massa still load their own Three.js: join them when the engine conversation does it; H-rraaa
@@ -193,7 +194,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 — `AGENTS.md` adopted (common block v1.0.2); `CLAUDE.md` became the one line `@AGENTS.md`;
+- Last delivery: 08/Dez/2026 (second) — `arquitetura.json` created (contract v1, validator OK); the code survey found the
+  Dança na Sala YouTube key stored outside the vault (PENDENCIAS #77); platform-wide audit asked in the Ponte.
+- Before: 08/Dez/2026 — `AGENTS.md` adopted (common block v1.0.2); `CLAUDE.md` became the one line `@AGENTS.md`;
   owner's rules on audio (SonarONE) and ArchONE recorded; requests written in the Ponte for the SonarONE conversation and the
   ArchONE conversation.
 - Before: 26/Nov/2026 — Meu Pequeno Amiguinho 0.3.1, shelf 109 (new versions always arrive; no duplicate icons),
@@ -204,5 +207,5 @@ put photos of people or children's names in the repository (it is public).
   |---|---|---|---|
   | 2026-11-01 | 2026-12-08 | Claude Code (cloud), conversation "(KIDS) Bolinho de Chuva" (old account) | Migration from FeatureTesting, shelf, games, Meu Pequeno Amiguinho, shared pieces, `AGENTS.md` adoption |
 
-- Next step: when the owner resumes, start with `PENDENCIAS.md` "Retomar aqui"; create `arquitetura.json` after his "pode";
+- Next step: when the owner resumes, start with `PENDENCIAS.md` "Retomar aqui"; fix PENDENCIAS #77 after his "pode";
   switch games to SonarONE when its API is ready (answer expected in the Ponte).
