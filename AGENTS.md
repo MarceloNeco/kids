@@ -1,4 +1,4 @@
-<!-- solverone:common v1.0.2 start — generated from rootify-one/agents-md/AGENTS.template.md; do not edit by hand -->
+<!-- solverone:common v1.0.3 start — generated from rootify-one/agents-md/AGENTS.template.md; do not edit by hand -->
 # kids — instructions for any AI tool or developer
 
 This file is the single source of instructions for this repository. `CLAUDE.md` only imports it.
@@ -45,6 +45,11 @@ Read it first, then `ARQUITETURA.md` (Portuguese, for the owner), `PENDENCIAS.md
    one chat to another or to type an agreed phrase: anything meant for another conversation is written in the Ponte
    (short there, long in the owning repository); (c) ask the owner only what is his decision, with a recommendation, so
    he can answer yes or no.
+10. **Sweep the code with the manifest** (owner, 08/Dez/2026): whenever you create or change `arquitetura.json`, sweep
+    the code, not only the documents: external hosts called, where every key is stored (never in `localStorage` or
+    `sessionStorage` outside the vault), libraries loaded from a CDN, outdated copies of platform masters. Every
+    difference between the manifest and the code becomes an entry in this repository's `PENDENCIAS.md`, in the same
+    pull request; an exposed secret is fixed at once.
 
 ## 3. Working on an item (the EaglePlanONE protocol)
 
@@ -194,7 +199,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (sixth, Claude Code cloud, project "PIXEL Image Engine") — owner rejected the DJ video
+- Last delivery: 08/Dez/2026 (seventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — organization
+  review (`docs/revisao-organizacao-08-Dez-2026.md`) item 1: `arquitetura.json` brought up to date (version 115, STUN,
+  photo AI, WhatsApp, missing libraries, Spotify off), common block v1.0.3, first spec sheets in `docs/specs/`,
+  PENDENCIAS #78. Next: item 2, the GitHub test robot.
+- Before: 08/Dez/2026 (sixth, Claude Code cloud, project "PIXEL Image Engine") — owner rejected the DJ video
   (looked like the drawing, cut the scene): removed from the DJ screen and the big clip screen, file deleted; video now
   always shown whole (`object-fit: contain`) if one returns; shelf 115. Next: static 3D prototype images first.
 - Before: 08/Dez/2026 (fifth, Claude Code cloud, project "PIXEL Image Engine") — the same DJ video also on the
