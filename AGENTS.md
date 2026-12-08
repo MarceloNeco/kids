@@ -201,7 +201,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (ninth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's Purpurina
+- Last delivery: 08/Dez/2026 (tenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — proposal of the platform
+  directive "Revisão de código por IA" (`docs/proposta-diretriz-revisao-codigo.md`, sent to the directives conversation
+  through the Ponte) and the review findings as PENDENCIAS #80–#82. Next: item 3 of the organization review (root `libs/`,
+  pointing to `/motor-pixel/1.0/libs/` for Three.js as PIXEL asked).
+- Before: 08/Dez/2026 (ninth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's Purpurina
   decision: Purpurina 80's 1.1.0 got the painted scenes of Nova Era 0.9.18 and becomes the one that evolves; Nova Era is
   frozen until the new engines; old `purpurina/` stays as it is (redirect + music); shelf 117. Before it (PR #244): the
   GitHub test robot, green on 21 folders after fixing timing-sensitive tests; Mão na Massa 0.12.6.
