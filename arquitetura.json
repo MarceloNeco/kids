@@ -10,7 +10,7 @@
     "pt": "Estante de jogos para crianças e famílias, em PT, EN e ES, publicada em solverone.com.br/kids/. Site aberto, sem login e sem banco: tudo fica no aparelho, e cada jogo é baixado inteiro para funcionar sem internet. Os interruptores do RootifyONE ligam e desligam cada jogo. Planejado: gráficos 3D e vetoriais virão do motor-pixel e todo som do SonarONE (motor-audio); hoje a H-rraaa e a Mão na Massa ainda têm o Three.js próprio e alguns jogos usam a voz do aparelho.",
     "en": "Shelf of games for children and families, in PT, EN and ES, published at solverone.com.br/kids/. Open site, no login and no database: everything stays on the device, and each game is downloaded whole to work offline. RootifyONE switches turn each game on and off. Planned: 3D and vector graphics will come from motor-pixel and all sound from SonarONE (motor-audio); today H-rraaa and Mão na Massa still ship their own Three.js and some games use the device voice."
   },
-  "versao": "112.0",
+  "versao": "115.0",
   "atualizado": "2026-12-08",
   "repositorio": {
     "github": "MarceloNeco/kids",
@@ -331,8 +331,8 @@
       "pessoal": true,
       "sensivel": true,
       "retencao": {
-        "pt": "Lida só na memória, no próprio aparelho (MediaPipe local); foto só fica guardada se a pessoa salvar ou compartilhar.",
-        "en": "Read only in memory, on the device (local MediaPipe); a photo is kept only if the person saves or shares it."
+        "pt": "Corpo, mãos, rosto e QR lidos só na memória do aparelho; na Dança na Sala a imagem vai direto do celular para a TV, sem servidor. Foto só fica se a pessoa salvar.",
+        "en": "Body, hands, face and QR read only in device memory; in Living Room Dance the image goes straight from phone to TV, no server. A photo stays only if saved."
       }
     },
     {
@@ -360,8 +360,21 @@
       "onde_chave": "nao-se-aplica",
       "plano": "gratuito",
       "nota": {
-        "pt": "Bagunçolândia, Vruuum (duelo), Batalha Naval e Purpurina 80s. Nenhuma tabela: só o canal ao vivo entre dois aparelhos.",
-        "en": "Bagunçolândia, Vruuum (duel), Battleship and Purpurina 80s. No tables: only the live channel between two devices."
+        "pt": "Bagunçolândia, Peluqueria, Vruuum (duelo), Purpurina (as três), Rabiscolândia, Batalha Naval, Quem é? e Dança na Sala. Nenhuma tabela: só o canal ao vivo entre aparelhos. Biblioteca em baguncolandia/libs/supabase.js.",
+        "en": "Bagunçolândia, Peluqueria, Vruuum (duel), Purpurina (all three), Rabiscolândia, Battleship, Who is it? and Living Room Dance. No tables: only the live channel between devices. Library in baguncolandia/libs/supabase.js."
+      }
+    },
+    {
+      "id": "stun-google",
+      "nome": "Servidor público STUN do Google (achar o caminho entre dois aparelhos na ligação direta)",
+      "tipo": "api-externa",
+      "host": "stun.l.google.com",
+      "chave": "nenhuma",
+      "onde_chave": "nao-se-aplica",
+      "plano": "gratuito",
+      "nota": {
+        "pt": "Bagunçolândia, Dança na Sala e \"Jogar pertinho\" da Batalha Naval: a imagem e os dados vão direto de um aparelho para o outro; o STUN só informa o endereço.",
+        "en": "Bagunçolândia, Living Room Dance and Battleship \"Play nearby\": image and data go straight between devices; STUN only reports the address."
       }
     },
     {
@@ -383,6 +396,19 @@
       "nota": {
         "pt": "A chave fica no cofre comum (cofre.js). A migrar para o porteiro solverone-ia (D-A17).",
         "en": "The key lives in the shared vault (cofre.js). To be moved to the solverone-ia gateway (D-A17)."
+      }
+    },
+    {
+      "id": "ia-foto-openai",
+      "nome": "Foto de cinema na Purpurina pela OpenAI (chave da pessoa, opção ao Gemini)",
+      "tipo": "ia",
+      "host": "api.openai.com",
+      "chave": "da-pessoa",
+      "onde_chave": "cofre",
+      "situacao": "por-usuario",
+      "nota": {
+        "pt": "Mesma tela e mesmo interruptor da foto por Gemini; chave no cofre comum (ia:openai). A migrar para o porteiro solverone-ia (D-A17).",
+        "en": "Same screen and switch as the Gemini photo; key in the shared vault (ia:openai). To be moved to the solverone-ia gateway (D-A17)."
       }
     },
     {
@@ -418,17 +444,25 @@
       "host": "accounts.spotify.com",
       "chave": "publica",
       "onde_chave": "nao-se-aplica",
-      "situacao": "por-usuario",
+      "situacao": "em-construcao",
       "nota": {
-        "pt": "Só o identificador público do app (config.js); a pessoa entra com a própria conta.",
-        "en": "Only the public app id (config.js); the person signs in with their own account."
+        "pt": "DESLIGADO hoje: o identificador público em baguncolandia/config.js está vazio, então o botão não aparece. Quando ligado, a pessoa entra com a própria conta (PKCE) e o acesso fica só na aba (sessionStorage); toca pela api.spotify.com.",
+        "en": "OFF today: the public id in baguncolandia/config.js is empty, so the button does not show. When on, the person signs in with their own account (PKCE) and access stays in the tab only (sessionStorage); plays through api.spotify.com."
       }
     },
     {
       "id": "youtube-video",
-      "nome": "Vídeos e clipes do YouTube (youtube-nocookie)",
+      "nome": "Vídeos e clipes do YouTube (youtube-nocookie e miniaturas i.ytimg.com)",
       "tipo": "api-externa",
       "host": "www.youtube-nocookie.com",
+      "chave": "nenhuma",
+      "onde_chave": "nao-se-aplica"
+    },
+    {
+      "id": "whatsapp-compartilhar",
+      "nome": "Compartilhar pelo WhatsApp no Quem é? (link wa.me, só abre o app)",
+      "tipo": "api-externa",
+      "host": "wa.me",
       "chave": "nenhuma",
       "onde_chave": "nao-se-aplica"
     }
@@ -449,24 +483,53 @@
   ],
   "dependencias": [
     {
-      "nome": "three.js",
+      "nome": "three.js (a-garra/libs)",
       "versao": "r187",
       "licenca": "MIT",
       "como": "copiado"
     },
     {
-      "nome": "supabase-js",
+      "nome": "three.js (aqua/libs e cozinha/libs, o mesmo arquivo duas vezes)",
+      "versao": "r170",
       "licenca": "MIT",
       "como": "copiado"
     },
     {
-      "nome": "MediaPipe Tasks Vision",
+      "nome": "supabase-js (baguncolandia/libs)",
+      "versao": "2",
+      "licenca": "MIT",
+      "como": "copiado"
+    },
+    {
+      "nome": "MediaPipe Tasks Vision (baguncolandia/libs/mediapipe)",
       "licenca": "Apache-2.0",
       "como": "copiado"
     },
     {
-      "nome": "matter.js",
+      "nome": "Modelo de rosto BlazeFace (vruuum/rosto.tflite)",
+      "licenca": "Apache-2.0",
+      "como": "copiado"
+    },
+    {
+      "nome": "matter.js (fruta-podre/libs)",
       "licenca": "MIT",
+      "como": "copiado"
+    },
+    {
+      "nome": "qrcode-generator (batalha-naval/libs)",
+      "versao": "2.0.4",
+      "licenca": "MIT",
+      "como": "copiado"
+    },
+    {
+      "nome": "jsQR (batalha-naval/libs)",
+      "versao": "1.4.0",
+      "licenca": "Apache-2.0",
+      "como": "copiado"
+    },
+    {
+      "nome": "Fonte Fredoka (rabiscolandia/fontes e mais 7 cópias iguais)",
+      "licenca": "OFL-1.1",
       "como": "copiado"
     }
   ],
