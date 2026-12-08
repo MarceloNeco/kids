@@ -1,0 +1,208 @@
+<!-- solverone:common v1.0.2 start — generated from rootify-one/agents-md/AGENTS.template.md; do not edit by hand -->
+# kids — instructions for any AI tool or developer
+
+This file is the single source of instructions for this repository. `CLAUDE.md` only imports it.
+Read it first, then `ARQUITETURA.md` (Portuguese, for the owner), `PENDENCIAS.md` and `docs/specs/`.
+
+## 1. The platform in five lines
+
+- SolverONE is a family of web apps (solverone.com.br). The owner, Marcelo, is not a developer: talk to him in
+  plain Brazilian Portuguese, step by step. He decides product; technical decisions are proposed with a recommendation.
+- Source of truth for directives, backlog, specs and work orders: **EaglePlanONE** (when live; until then, the platform
+  directive and this repository's documents). Resource inventory (repositories, databases, hosting): **ArchONE**.
+  Switches, plans, accounts and families: **RootifyONE**. Help and tours: **AssistONE** (package `assistone.json`).
+- The platform directive is `diretrizes/DIRETRIZES-GERAIS.md` (Portuguese; master in `rootify-one`).
+  This file points to its sections instead of repeating them.
+- Nothing in the platform is a harness: the tool reading this file writes the code. Model and effort are chosen by the
+  tool, never by the platform. Anything a tool sends to EaglePlanONE is a pending proposal until the owner approves it.
+- Zero cost: free tiers only. A piece that needs a paid service is designed and documented, not switched on.
+
+## 2. Non-negotiable rules
+
+1. **No secrets** in code, repository, chat or files. Keys live only in the server vault (Supabase secrets) or in the
+   person's browser vault. If a key shows up in the chat, ask the owner to revoke it.
+2. **Rule zero:** before building anything the directive asks for and this repository does not have yet, list what is
+   missing and get the owner's explicit "pode". Never create repositories. Publishing rules are in the repository block.
+3. **Code in English** (identifiers, comments, file names, SQL objects, JSON keys, commit messages). User-facing text in
+   pt-BR, en-US and es-ES. Documents for the owner in Portuguese. Legacy is translated only when rewritten for another
+   reason; public contracts keep their names.
+4. **No AI vendor or model names** in code, comments, commit messages or user-facing text. No co-author trailers.
+5. **Spec first (SDD):** nothing is built or changed without a spec sheet in `docs/specs/` with acceptance criteria;
+   every criterion has a test (or says "sem teste"); every change names the sheet that asks for it; if reality changed,
+   fix the sheet first. Format: directive section "Especificação antes do código", model in
+   `rootify-one/docs/specs/sdd-solverone.md`.
+6. **Definition of done:** 14 points with the applicability rule (directive section "Definição de pronto"). What does
+   not apply today is written as "não aplicável hoje" with the reason in one line.
+7. **Ownership by prefix:** never create, alter or grant on database objects, master files or contracts owned by another
+   repository. Ask through the Ponte (`01-PONTE-GERAL`, section 5) instead.
+8. **Never edit the AssistONE copies:** `assistone.js` and the `assistone/` folder are identical to the master in
+   `MarceloNeco/assist-one` (private) and are only replaced whole, from a published master version. If a copy has a bug,
+   ask the ASSISTONE conversation through the Ponte. `assistone.json` is not a copy: it is this repository's AssistONE
+   package; keep it up to date in the same pull request whenever a screen, a place (`data-ajuda`) or a tour step changes.
+9. **The Ponte first; the owner is not a courier** (owner, 06/Dez/2026): (a) at the start of a session, and whenever the
+   owner comes back after a pause (another day or a new subject), read the Ponte (`01-PONTE-GERAL`, section 5) on your
+   own before answering, and act on what is asked of this conversation there; (b) never ask the owner to copy output from
+   one chat to another or to type an agreed phrase: anything meant for another conversation is written in the Ponte
+   (short there, long in the owning repository); (c) ask the owner only what is his decision, with a recommendation, so
+   he can answer yes or no.
+
+## 3. Working on an item (the EaglePlanONE protocol)
+
+1. Every piece of work has an **item code** `PREFIX-000000` (e.g. `OMNI-000008`), issued by EaglePlanONE. Until it is
+   live, the owner gives the code or the `PENDENCIAS.md` number.
+2. **With the port** (an MCP connection to EaglePlanONE): read the work order by its code, mark it picked up, write the
+   spec copy into `docs/specs/`, ask the owner through the port, and return the deliverables below. **Without the port:**
+   the owner pastes the order; the spec copy still goes into `docs/specs/`; everything else is the same.
+3. **Branch:** `<prefix>-<number>-<short-slug>`, lowercase ASCII (e.g. `omni-000008-car-service-order`). If your tool
+   imposes the branch name, keep it and put the code in the PR title and in the first line of the PR body
+   (`Item: OMNI-000008`).
+4. **Pull request title:** `OMNI-000008 · <short title in Portuguese>`. Several items: all codes before the `·`.
+5. **"Done" has four deliverables:** (a) the pull request link; (b) the acceptance results published by this
+   repository's automated check (`acceptance-results.json`, contract `acceptance-results/1`; generated by the test
+   runner, never written by hand); (c) `assistone.json` updated in the same PR and passing the AssistONE validator
+   (only when this repository uses the AssistONE);
+   (d) knowledge-base article proposals, through the port or under the heading `## Knowledge base proposals` in the
+   PR body. A pull request missing one of them is not done.
+6. **Propose, never write truth:** directives, backlog items and articles go to EaglePlanONE as pending proposals.
+   Until EaglePlanONE is live, the owner's spreadsheet ("0-SolverONE DIRETRIZES E BACKLOG") is the source of truth for
+   directives and backlog, and **only the directives conversation (rootify-one) writes to it**: every other conversation
+   asks it through the Ponte, section 5 (tab, subject, ready text), and the four rules apply (one file; new row at the
+   end of the tab; never renumber "#"; never sort part of a tab) (owner, 06/Dez/2026). Once EaglePlanONE is live, nobody
+   writes to it. `PENDENCIAS.md` numbers are never changed or reused.
+7. **Work started without an item:** open the pull request anyway (no code in the title) and propose the record through
+   the port. EaglePlanONE lists it under "Trabalho sem item" for the owner to link or create.
+
+## 4. Before you push
+
+- Run this repository's tests (section "How to test" below): they generate `acceptance-results.json` locally so you see
+  what you are about to publish. Run the AssistONE validator (`node assistone/pacote.js .`; `teste/rodar.js` also calls
+  it). Update `versoes.json`, `sw.js`, `ARQUITETURA.md`,
+  `PENDENCIAS.md` and the spec sheet's history, as the repository block says.
+- Keep each pull request to one item. Never rewrite history on a branch you did not create.
+
+## 5. Handoff
+
+Every delivery ends by updating the Handoff section of the repository block (date, tool, incremental, next step)
+before the final commit. Every agent reads it first and handles everything dated after its own last pass.
+<!-- solverone:common end -->
+
+<!-- repository block: maintained by this repository's own conversation -->
+## 6. This repository
+
+**Bolinho de Chuva** (EN *Rainy Day Donuts*, ES *Buñuelos de Lluvia*; owner, 14/Nov/2026; in code `BolinhoIdioma.marca()`):
+games for children and families. Published at **https://solverone.com.br/kids/** (GitHub Pages of this repository; the
+domain comes from the Portal). Stage: open site, no login, no database, everything stays on the device. It came from
+FeatureTesting and the Portal on 02/Nov/2026 with its history; the old addresses (`/FeatureTesting/<game>/`,
+`/FeatureTesting/danca-na-sala.html`, `/bolinho-de-chuva/`) only redirect here: never touch the games there.
+It must never: hold a secret or a key; call an AI or voice provider directly (everything goes through the platform's
+gateway `solverone-ia`, D-A17); build its own audio (section 9); copy the 3D/vector engine instead of using `motor-pixel`;
+put photos of people or children's names in the repository (it is public).
+
+## 7. Layout
+
+| Path | What lives there |
+|---|---|
+| Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
+| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games) |
+| One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (frozen copy of Nova Era from 22/Nov), `purpurina-nova/` (Nova Era, the one that evolves), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala.html`; LG TV shortcuts in `tv-lg*/` |
+| `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
+| `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
+| `docs/` | `referencias/` (owner's visual references), `anamnese-poki/`, `tijolaco/` |
+| `.claude/skills/threejs/` | Official Three.js instructions for AI tools, adapted to the platform (read it for any 3D work, whatever the tool) |
+| `ARQUITETURA.md`, `PENDENCIAS.md` | Full map (Portuguese); living backlog and the owner's "Retomar aqui" section (numbers never change or get reused) |
+
+## 8. How to test and publish
+
+- Tests: `node --test <game>/teste/*.test.js` and the shelf watchers `node --test teste/<file>.test.js`, **one file at a
+  time**, from the repository root (Playwright with the environment's Chromium). No GitHub robot runs them yet.
+- Version bump, per game: `APP_VERSION` in `app.js`, `VERSAO` in the game's `sw.js` and a new entry on top of
+  `versoes.json` (PT/EN/ES, date and time); the tests check the three are equal. A new file of a game goes into the
+  `ARQUIVOS` list of its `sw.js`, and every file listed there must exist. Changed what a person sees or plays? Also update
+  the game's `atualizado: { data, pt, en, es }` in `catalogo.js` (shown for 7 days in "✨ Novidades da semana").
+- Shelf (root) change: bump `var VERSAO` in the root `sw.js` and `data-versao` in `index.html`. Changed a shared piece
+  (`idioma.js`, `navegacao.js`, `trilha.js`, …)? Run `node ferramentas/pecas-comuns.js`.
+- Several conversations work here at the same time (owner, 14/Nov/2026): start from the newest `main`, touch only your
+  game's folder, keep root shared files to small changes on your own lines, merge `main` into your branch before every
+  PR (never rebase or force-push; on conflict keep both sides; for versions take `main`'s value plus one), rerun your
+  game's tests and the watchers after merging, keep PRs small. If a conflict touches another game's logic, stop and tell
+  the owner.
+- Publishing: **always authorized** (owner, 02/Nov/2026): after testing, open the PR and merge it without asking, then
+  tell the owner in plain Portuguese what changed and where to see it. Undo: revert the merge commit on `main`.
+
+## 9. Owner's rules specific to this repository
+
+- **Audio belongs to SonarONE** (owner, 08/Dez/2026): the platform audio engine (`MarceloNeco/motor-audio`; gateway
+  `solverone-ia` in `solverone-app`; test page `solverone.com.br/FeatureTesting/motor-audio/`). Do not build or change
+  dictation, speech transcription, text-to-speech, recording or any audio here. Games use SonarONE only as clients (🎤 from
+  the ready engine, never a copy), PT-BR/EN/ES, never downloading a voice model on phones. Need something new from it? Write
+  the request in the Ponte (section 5) for the SonarONE conversation; do not build it here. Existing audio to migrate when
+  SonarONE is ready: device voice (`speechSynthesis`) in several games, Quem é? calling ElevenLabs directly, Meu Pequeno
+  Amiguinho voice recording and girl/boy voice (request sent in the Ponte on 08/Dez/2026).
+- **Every architecture change updates ArchONE** (owner, 08/Dez/2026): this repository must keep an `arquitetura.json`
+  (contract v1) at its root, updated in the same PR as any change to dependencies, hosting, external calls or engines.
+  It does not exist yet: create it in the next delivery, after the owner's "pode" (asked in the Ponte on 08/Dez/2026).
+- **Graphics belong to motor-pixel**: 3D, vector/SVG and motion that serve more than one game come from
+  `MarceloNeco/motor-pixel` (solverone.com.br/motor-pixel), kept once on the device for every app; never one copy per game
+  (today H-rraaa and Mão na Massa still load their own Three.js: join them when the engine conversation does it; H-rraaa
+  only with the owner's approval). 3D work follows the `threejs` skill: Three.js only from the engine, no CDN, WebGL by
+  default (the kids' Amazon Fire tablet has no WebGPU).
+- **Languages** (owner, 14/Nov/2026): PT-BR, EN-US and ES-ES everywhere, humanized. The language is chosen **only on the
+  shelf** (one button with SVG flag + code that asks to keep or change); no game has its own language button. Shared piece
+  `idioma.js` (right after `recursos.js`): `BolinhoIdioma.atual()`, `BolinhoIdioma.t(pt, en, es)`, `BolinhoIdioma.voz()`;
+  every new text is born in the three (`data-t="pt|en|es"`). Spain Spanish words (móvil, ordenador, coger, gafas, zumo);
+  dates `14/nov/2026`. Watcher `teste/idioma.test.js`.
+- **Standard navigation** (owner, 07 and 14/Nov/2026): every game has 🏠 Início and 🚪 Saída at the top through
+  `navegacao.js` (`BolinhoNav.iniciar({ jogo, noInicio, irParaInicio, emAndamento })`; details at the top of the file):
+  phone Back goes back inside the game, on the start screen the 1st Back warns and only the 2nd leaves; opened without the
+  shelf, Back on the start screen goes to the shelf; no own 🏠/✕ in the corner; on TV (`?tv=`) the bar hides. Watcher
+  `teste/navegacao.test.js`.
+- **Character built from parts = mandatory alignment test** (owner, 22/Nov/2026): every game that assembles a character
+  from parts has a test that draws every combination and checks the pixels (one piece, on the floor, nothing cut, head and
+  body on the axis). Model `meu-amiguinho/teste/alinhamento.test.js`; never loosen it nor shrink the character. Text or
+  balloon never covers the face: it fades on its own and closes on a tap.
+- **Choices in steps and Play always visible** (owner, 20/Nov/2026): on a phone held upright the start screen does not
+  scroll; many choices become short steps ("1 de 3", Voltar/Próximo); the Play button is visible on every step with a
+  default choice. Watcher `teste/jogar-a-vista.test.js` (new game = one line there).
+- **New game**: own folder + entry in `catalogo.js` (with `novo: 'YYYY-MM-DD'` and `rec` features, which also feed the
+  shelf filters) + switch in `recursos-do-app.json` + `data-app="kids"` on `../recursos.js` + `../idioma.js` +
+  `../navegacao.js` + `sw.js` through `../sw-comum.js` + `../carregando.js` right after the manifest + 3 levels + at least 10
+  songs (`trilha.js`), unless the owner decides otherwise for that game (Meu Pequeno Amiguinho has no levels, owner
+  22/Nov/2026). **A big new version of a game is a new game next to the old one** (owner, 19/Nov/2026).
+- **Whole game on the device** (owner, 15/Nov/2026): a new version only enters when it arrives complete; the loading
+  screen waits for it, resumes interrupted downloads and warns if it could not arrive (`sw-comum.js`, `carregando.js`;
+  watchers `teste/sw-jogos.test.js`, `teste/versao-nova.test.js`).
+- **Shared resources, one copy on the device** (owner, 16/Nov/2026): engines, libraries, shared pieces, characters,
+  scenes, sounds and repeated music are downloaded once into a shared drawer (Cache Storage) and used by all games, online
+  and offline. Measure the weight before and after and tell the owner.
+- **Music** (owner, 06, 14 and 20/Nov/2026): online, all of a game's recorded songs (real instruments) play in shuffled
+  order, the game's favorite last (`Trilha.embaralhar`); offline only the favorite stored on the device; code-made 8-bit
+  music never plays online; chiptune recordings are left out of the list; at least 10 songs per game; opened from the
+  shelf the music already starts (`Trilha.podeTocarJa()`). Music library on the shelf ("Bolinho FM"): new or changed game
+  music goes into `teste/listas-musica.js`, credit in `CREDITOS.md`/`LICENCAS.md`, then run
+  `node ferramentas/biblioteca-musicas.js`. Watchers `teste/regra-musica.test.js`, `teste/musica-ao-abrir.test.js`,
+  `teste/biblioteca-musicas.test.js`.
+- **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
+  feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
+  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. Watchers
+  `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.
+- **Owner's new ideas for the shelf or access**: write them in `PENDENCIAS.md` ("Backlog da estante e do acesso"), with
+  the date, before answering (until EaglePlanONE is live; then propose them through its port).
+- **AssistONE** (owner, 26/Nov and 01/Dez/2026): owned by the ASSISTONE conversation (new account, private repository
+  `MarceloNeco/assist-one`); ask in the Ponte before touching anything of it. App knowledge goes in `assistone.json` at the
+  root (contract 1) and must pass the AssistONE validator; no app builds its own assistant.
+
+## 10. Handoff (state of the repository)
+
+- Last delivery: 08/Dez/2026 — `AGENTS.md` adopted (common block v1.0.2); `CLAUDE.md` became the one line `@AGENTS.md`;
+  owner's rules on audio (SonarONE) and ArchONE recorded; requests written in the Ponte for the SonarONE conversation and the
+  ArchONE conversation.
+- Before: 26/Nov/2026 — Meu Pequeno Amiguinho 0.3.1, shelf 109 (new versions always arrive; no duplicate icons),
+  `threejs` skill; owner paused the Bolinho for other priorities (see `PENDENCIAS.md`, "Retomar aqui").
+- Who worked when:
+
+  | From | To | Tool | Summary |
+  |---|---|---|---|
+  | 2026-11-01 | 2026-12-08 | Claude Code (cloud), conversation "(KIDS) Bolinho de Chuva" (old account) | Migration from FeatureTesting, shelf, games, Meu Pequeno Amiguinho, shared pieces, `AGENTS.md` adoption |
+
+- Next step: when the owner resumes, start with `PENDENCIAS.md` "Retomar aqui"; create `arquitetura.json` after his "pode";
+  switch games to SonarONE when its API is ready (answer expected in the Ponte).
