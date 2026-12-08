@@ -407,8 +407,8 @@
       "onde_chave": "cofre",
       "situacao": "por-usuario",
       "nota": {
-        "pt": "ATENÇÃO: hoje a chave fica guardada solta no navegador (localStorage \"danca:ytkey\"), fora do cofre. Corrigir: PENDENCIAS #77.",
-        "en": "WARNING: today the key is stored loose in the browser (localStorage \"danca:ytkey\"), outside the vault. Fix: PENDENCIAS #77."
+        "pt": "Chave no cofre comum (nome api:youtube) desde 08/Dez/2026; a cópia solta antiga passa para o cofre na primeira busca (PENDENCIAS #77, teste teste/danca-chave.test.js).",
+        "en": "Key in the shared vault (name api:youtube) since 08/Dec/2026; the old loose copy moves into the vault on the first search (PENDENCIAS #77, test teste/danca-chave.test.js)."
       }
     },
     {
@@ -475,6 +475,7 @@
     "arquivos": [
       "teste/biblioteca-musicas.test.js",
       "teste/clipe.test.js",
+      "teste/danca-chave.test.js",
       "teste/estante-cartoes.test.js",
       "teste/estante-filtros.test.js",
       "teste/estante.test.js",

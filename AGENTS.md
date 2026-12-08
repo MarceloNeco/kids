@@ -194,7 +194,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (second) — `arquitetura.json` created (contract v1, validator OK); the code survey found the
+- Last delivery: 08/Dez/2026 (third) — Dança na Sala YouTube key moved into the shared vault (`api:youtube`) and its
+  Supabase library switched from CDN to the local copy (PENDENCIAS #77, test `teste/danca-chave.test.js`).
+- Before: 08/Dez/2026 (second) — `arquitetura.json` created (contract v1, validator OK); the code survey found the
   Dança na Sala YouTube key stored outside the vault (PENDENCIAS #77); platform-wide audit asked in the Ponte.
 - Before: 08/Dez/2026 — `AGENTS.md` adopted (common block v1.0.2); `CLAUDE.md` became the one line `@AGENTS.md`;
   owner's rules on audio (SonarONE) and ArchONE recorded; requests written in the Ponte for the SonarONE conversation and the
@@ -207,5 +209,5 @@ put photos of people or children's names in the repository (it is public).
   |---|---|---|---|
   | 2026-11-01 | 2026-12-08 | Claude Code (cloud), conversation "(KIDS) Bolinho de Chuva" (old account) | Migration from FeatureTesting, shelf, games, Meu Pequeno Amiguinho, shared pieces, `AGENTS.md` adoption |
 
-- Next step: when the owner resumes, start with `PENDENCIAS.md` "Retomar aqui"; fix PENDENCIAS #77 after his "pode";
+- Next step: when the owner resumes, start with `PENDENCIAS.md` "Retomar aqui";
   switch games to SonarONE when its API is ready (answer expected in the Ponte).
