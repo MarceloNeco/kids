@@ -804,7 +804,7 @@ var modo = { solo: false, comp: false };   // solo: sem TV, tudo no celular; com
 function entrar() {
   var nome = $('nome').value.trim(), cod = modo.solo ? 'SOLO' : $('codigo').value.trim().toUpperCase();
   var erro = $('entrarErro'); erro.style.display = 'none';
-  if (!nome || cod.length !== 6) { erro.textContent = T('Digite o nome e as 6 letras do código.', 'Type the name and the 6-letter code.', 'Escribe el nombre y las 6 letras del código.'); erro.style.display = 'block'; return; }
+  if (!nome || (!modo.solo && cod.length !== 6)) { erro.textContent = T('Digite o nome e as 6 letras do código.', 'Type the name and the 6-letter code.', 'Escribe el nombre y las 6 letras del código.'); erro.style.display = 'block'; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
     erro.textContent = T('Este navegador não deixa usar a câmera. Abra no Chrome ou no Safari.', 'This browser cannot use the camera. Open it in Chrome or Safari.', 'Este navegador no deja usar la cámara. Ábrelo en Chrome o en Safari.'); erro.style.display = 'block'; return;
   }
