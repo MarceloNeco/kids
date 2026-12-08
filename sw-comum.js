@@ -37,7 +37,7 @@
   delas, rode  node ferramentas/pecas-comuns.js  (o vigia teste/sw-jogos.test.js avisa): todos os jogos baixam de novo.
   Escrito em JavaScript antigo (sem =>) de propósito: o tablet Fire mais velho também roda.
 */
-var PECAS = '757933c4b2';
+var PECAS = '4251856b21';
 function BolinhoSW(op) {
   'use strict';
   var P = op.prefixo, CACHE = P + 'v' + op.versao + '-' + PECAS, MANTER = op.manter || [];
