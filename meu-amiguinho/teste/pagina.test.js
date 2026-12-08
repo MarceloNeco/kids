@@ -222,6 +222,8 @@ test('sem níveis nem Encomenda: começo só com Criar e Coleção, todas as op�
         enc: { base: 'coelha', pelo: 'rosa', roupa: 'pijama', acess: {} }, etapa: 3, nivel: 'dificil' }));
     });
     await pg2.reload(); await pg2.waitForFunction(() => window.AmiguinhoDebug && AmiguinhoDebug.pronto);
+    // a tela de começo é pintada logo depois do "pronto": numa máquina lenta espera o botão aparecer (até 5 s)
+    await pg2.waitForSelector('#btContinuar', { state: 'visible', timeout: 5000 }).catch(() => {});
     assert.ok(await pg2.isVisible('#btContinuar'));
     await pg2.click('#btContinuar'); await pg2.waitForTimeout(200);
     const e = await est(pg2); assert.equal(e.tela, 'oficina'); assert.equal(e.etapa, 3); assert.equal(e.amigo.base, 'gato'); assert.deepEqual(e.amigo.acess, { laco: 'laco' });
