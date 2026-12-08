@@ -222,7 +222,7 @@ async function comecar(pg, nivel) {
     tv.on('console', m => { const t = m.text() + ' @' + (m.location() && m.location().url); if (m.type() === 'error' && !IGNORAR.test(t)) errosTV.push(t); }); tv.on('pageerror', e => errosTV.push(e.message));
     await tv.goto(base + '?tv=auto&teste'); await tv.waitForFunction(() => window.PeluqueriaTVDebug && PeluqueriaTVDebug.pronto);
     const codigo = (await tv.textContent('#codigo')).trim();
-    confere(/^[A-Z]{4}$/.test(codigo) && await tv.isVisible('#tvLobby') && await D(tv, () => document.documentElement.classList.contains('tv')), 'TV mostra o código de 4 letras', codigo);
+    confere(/^[A-HJ-NP-Z]{6}$/.test(codigo) && await tv.isVisible('#tvLobby') && await D(tv, () => document.documentElement.classList.contains('tv')), 'TV mostra o código de 6 letras', codigo);
     // TV sozinha com o controle remoto: OK começa e OK para
     await tv.keyboard.press('Enter'); await D(tv, () => PeluqueriaTVDebug.passo(2200));
     confere(await tv.isVisible('#tvJogo') && await D(tv, () => PeluqueriaTVDebug.jogadores()) === 1, 'TV sem celular: OK começa a rodada de 1 jogador');

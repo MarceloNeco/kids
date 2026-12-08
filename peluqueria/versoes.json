@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.6.17",
+      "data": "08/Dez/2026",
+      "hora": "19:30:00",
+      "pt": [
+        "🔒 O código da sala agora tem 6 letras (antes eram 4): fica muito mais difícil alguém de fora adivinhar e entrar na partida. Pelo QR code ou pelo link do convite, nada muda."
+      ],
+      "en": [
+        "🔒 The room code now has 6 letters (it used to be 4): much harder for a stranger to guess it and join the game. With the QR code or the invite link, nothing changes."
+      ],
+      "es": [
+        "🔒 El código de la sala ahora tiene 6 letras (antes eran 4): es mucho más difícil que alguien de fuera lo adivine y entre en la partida. Con el código QR o el enlace de la invitación, no cambia nada."
+      ]
+    },
+    {
       "versao": "0.6.16",
       "data": "20/Nov/2026",
       "hora": "11:06:14",

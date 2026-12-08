@@ -169,7 +169,7 @@ test('passar o aparelho: a tela de "não espie" aparece entre as vezes e esconde
 async function criarSala(aba, nome, nivel) {
   await aba.pg.click('#btAmigos'); await aba.pg.fill('#nome', nome); await aba.pg.click('#btCriar'); await aba.pg.click(`[data-nivel="${nivel}"]`);
   await aba.pg.waitForSelector('#sala.ativa');
-  await aba.pg.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('salaCodigo').textContent));
+  await aba.pg.waitForFunction(() => /^[A-HJ-NP-Z]{6}$/.test(document.getElementById('salaCodigo').textContent));
   return aba.pg.textContent('#salaCodigo');
 }
 async function entrarSala(aba, nome, codigo) {
@@ -357,8 +357,8 @@ test('entrar com código que não existe avisa; sair da sala volta para o iníci
   assert.ok(await pg.evaluate(() => !localStorage.getItem('batalha-naval.rede')));
   assert.ok(!/sala=/.test(pg.url()));
   // link do convite (?sala=CODIGO): abre direto em Entrar, com o código preenchido; só falta o nome
-  await pg.goto(base + '?sala=QWER&teste'); await pg.waitForSelector('#amigos.ativa');
-  assert.equal(await pg.inputValue('#codigo'), 'QWER');
+  await pg.goto(base + '?sala=QWERTY&teste'); await pg.waitForSelector('#amigos.ativa');
+  assert.equal(await pg.inputValue('#codigo'), 'QWERTY');
   assert.deepEqual(erros, []);
   await ctx.close();
 });

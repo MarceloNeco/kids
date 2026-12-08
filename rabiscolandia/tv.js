@@ -1,5 +1,5 @@
 /* Rabiscolândia — TV com o celular de controle.
-   TV: "📺 Esta é a TV" (ou o endereço com ?tv=auto) abre a folha e mostra um código de 4 letras. Até 4 celulares
+   TV: "📺 Esta é a TV" (ou o endereço com ?tv=auto) abre a folha e mostra um código de 6 letras. Até 4 celulares
    entram com o código; cada um ganha uma mira de uma cor e desenha ao mesmo tempo que os outros.
    Celular: "🎮 Controlar a TV" → código e nome → escolhe como mirar:
      👆 Dedo: a área branca do celular é a TV em miniatura; encostar o dedo desenha.
@@ -111,7 +111,7 @@
   $('ctrlEntrar').addEventListener('submit', function (e) {
     e.preventDefault();
     var codigo = $('ctrlCodigo').value.trim(), nome = $('ctrlNome').value.trim().slice(0, 16);
-    if (codigo.length !== 4) { $('ctrlMsg').textContent = t('O código tem 4 letras (está na TV).', 'The code has 4 letters (it\'s on the TV).', 'El código tiene 4 letras (está en la tele).'); return; }
+    if (codigo.length !== 6) { $('ctrlMsg').textContent = t('O código tem 6 letras (está na TV).', 'The code has 6 letters (it\'s on the TV).', 'El código tiene 6 letras (está en la tele).'); return; }
     A.pref.nome = nome; A.salvarPref();
     $('ctrlMsg').textContent = t('Conectando…', 'Connecting…', 'Conectando…');
     var id = S.idNovo();

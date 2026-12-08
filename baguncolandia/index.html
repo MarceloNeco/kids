@@ -18,7 +18,7 @@
   Bagunçolândia / Mayhemland — primeira brincadeira da família Bolinho de Chuva (SolverONE · Feature Tester)
 
   A MESMA página serve a TV e o celular (como o Dança na Sala):
-    TV      → "Esta é a TV": carrega tudo, mostra um código de 4 letras e espera os celulares.
+    TV      → "Esta é a TV": carrega tudo, mostra um código de 6 letras e espera os celulares.
     Celular → "Este é o celular": nome + código, liga a câmera, manda o vídeo e o movimento para a TV.
   Sem login, sem banco, sem cookie: só arquivos estáticos (cache no aparelho pelo sw.js). O pareamento
   usa o Supabase Realtime (broadcast, chave publishable, pública por desenho) só para mensagens pequenas;
@@ -134,7 +134,7 @@
     <label for="nome" data-t="Seu nome|Your name|Tu nombre">Seu nome</label>
     <input id="nome" maxlength="14" autocomplete="off" data-ph="Ex.: Ana|E.g. Ana|Ej.: Ana">
     <label for="codigo" id="lblCodigo" data-t="Código que a TV mostra|Code shown on the TV|Código que sale en la TV">Código que a TV mostra</label>
-    <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" class="codigoInput" data-ph="ABCD|ABCD|ABCD">
+    <input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" class="codigoInput" data-ph="ABCDEF|ABCDEF|ABCDEF">
     <details class="boneco" id="bonecoEntrar"><summary data-t="👗 Meu boneco (monte o seu)|👗 My avatar (build yours)|👗 Mi muñeco (crea el tuyo)">👗 Meu boneco (monte o seu)</summary><div class="col picker"></div></details>
     <button class="big" id="btEntrar" type="button" data-t="Entrar e ligar a câmera|Join and start the camera|Entrar y encender la cámara">Entrar e ligar a câmera</button>
     <div id="entrarErro" class="erro" style="display:none"></div>

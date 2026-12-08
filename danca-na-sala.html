@@ -13,7 +13,7 @@
   Dança na Sala / Living Room Dance — Bolinho de Chuva (SolverONE)
 
   A MESMA página serve a TV e o celular:
-    TV      → abre no navegador da TV, aperta "Esta é a TV", mostra um código de 4 letras.
+    TV      → abre no navegador da TV, aperta "Esta é a TV", mostra um código de 6 letras.
     Celular → abre a mesma página, digita nome e código, liga a câmera.
   O celular manda o vídeo da câmera para a TV direto pelo Wi-Fi (WebRTC, ponto a ponto: por isso
   não tem atraso) e mede quanto a pessoa se mexe (diferença entre quadros, sem IA). A TV toca a
@@ -208,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
   <h1>📱 <span data-t="Entrar na sala|Join the room|Entrar en la sala"></span></h1>
   <div class="col">
     <input id="nome" maxlength="14" autocomplete="off" data-ph="Seu nome (ex.: Ana)|Your name (e.g. Ana)|Tu nombre (p. ej., Ana)">
-    <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;font-size:1.6rem;letter-spacing:.3em;text-align:center" data-ph="CÓDIGO DA TV|TV CODE|CÓDIGO DE LA TELE">
+    <input id="codigo" maxlength="6" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;font-size:1.6rem;letter-spacing:.3em;text-align:center" data-ph="CÓDIGO DA TV|TV CODE|CÓDIGO DE LA TELE">
     <button class="big" id="btEntrar" data-t="Entrar e ligar a câmera|Join and start the camera|Entrar y encender la cámara"></button>
     <div id="entrarErro" class="erro" style="display:none"></div>
   </div>
@@ -305,7 +305,7 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
 <script>
 (function () {
 'use strict';
-var APP_VERSION = '1.3.8', APP_UPDATED = '07/11/2026';
+var APP_VERSION = '1.3.9', APP_UPDATED = '08/12/2026';
 
 /* ---------- Supabase (público por desenho; igual ao config.js do solverone-app) ---------- */
 var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
@@ -361,7 +361,7 @@ var tv = { pcs: {}, tiles: {}, pontos: {}, energia: {}, quente: {}, mov: {}, com
 
 function iniciarTV() {
   var letras = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = '';
-  for (var i = 0; i < 4; i++) c += letras[Math.floor(Math.random() * letras.length)];
+  for (var i = 0; i < 6; i++) c += letras[Math.floor(Math.random() * letras.length)];
   CODIGO = c;
   tela('');
   $('tv').classList.add('ativa');
@@ -804,7 +804,7 @@ var modo = { solo: false, comp: false };   // solo: sem TV, tudo no celular; com
 function entrar() {
   var nome = $('nome').value.trim(), cod = modo.solo ? 'SOLO' : $('codigo').value.trim().toUpperCase();
   var erro = $('entrarErro'); erro.style.display = 'none';
-  if (!nome || cod.length !== 4) { erro.textContent = T('Digite o nome e as 4 letras do código.', 'Type the name and the 4-letter code.', 'Escribe el nombre y las 4 letras del código.'); erro.style.display = 'block'; return; }
+  if (!nome || cod.length !== 6) { erro.textContent = T('Digite o nome e as 6 letras do código.', 'Type the name and the 6-letter code.', 'Escribe el nombre y las 6 letras del código.'); erro.style.display = 'block'; return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
     erro.textContent = T('Este navegador não deixa usar a câmera. Abra no Chrome ou no Safari.', 'This browser cannot use the camera. Open it in Chrome or Safari.', 'Este navegador no deja usar la cámara. Ábrelo en Chrome o en Safari.'); erro.style.display = 'block'; return;
   }

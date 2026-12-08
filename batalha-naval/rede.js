@@ -1,6 +1,6 @@
 /* Batalha Naval — jogar em aparelhos diferentes (2 a 4 jogadores).
 
-   O CANAL: Supabase Realtime "broadcast" num canal "batalha-naval-<código>" (código de 4 letras), com a URL e a chave
+   O CANAL: Supabase Realtime "broadcast" num canal "batalha-naval-<código>" (código de 6 letras), com a URL e a chave
    publishable da plataforma — públicas por desenho, não dão acesso a tabela nenhuma (a mesma da Rabiscolândia).
    O supabase-js é o da Bagunçolândia (../baguncolandia/libs/supabase.js), carregado só quando alguém joga em rede.
    Com ?teste (ou ?local) o canal é um BroadcastChannel do próprio navegador (testes sem internet: várias abas).
@@ -107,7 +107,7 @@
     }
   }
 
-  function codigoNovo(rnd) { rnd = rnd || Math.random; var A = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 4; i++) c += A[Math.floor(rnd() * A.length)]; return c; }
+  function codigoNovo(rnd) { rnd = rnd || Math.random; var A = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += A[Math.floor(rnd() * A.length)]; return c; }
   function idNovo() { var c = ''; while (c.length < 8) c += Math.random().toString(36).slice(2).replace(/[^a-z0-9]/g, ''); return c.slice(0, 8); }
 
   // ======================= a partida (sem tela) =======================

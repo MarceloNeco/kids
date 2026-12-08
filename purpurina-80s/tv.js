@@ -1,5 +1,5 @@
 /* Purpurina — TV e celular-controle, e a tela 🎵 Música.
-   TV (?tv=auto, o cartão do Kids ou solverone.com.br/tv/purpurina): mostra um código de 4 letras; cada celular que
+   TV (?tv=auto, o cartão do Kids ou solverone.com.br/tv/purpurina): mostra um código de 6 letras; cada celular que
    conecta vira uma personagem grande na TV (até 4, lado a lado). Tudo o que a criança faz no celular aparece na
    hora na TV (maquiagem, roupa, giro, desfile), e a música (da Purpurina, do YouTube ou do Spotify) toca na TV,
    comandada pelo celular. Sem celular, dá para brincar na TV com o controle remoto.
@@ -30,8 +30,8 @@
     cel.sala.mandar(m);
   }
   function conectar(codigo, nome) {
-    codigo = String(codigo || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); nome = String(nome || '').trim().slice(0, 16) || t('Jogadora', 'Player', 'Jugadora');
-    if (codigo.length !== 4) { $('conectarAviso').textContent = t('O código tem 4 letras. Ele aparece na TV.', 'The code has 4 letters. It shows on the TV.', 'El código tiene 4 letras. Aparece en la tele.'); return; }
+    codigo = String(codigo || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6); nome = String(nome || '').trim().slice(0, 16) || t('Jogadora', 'Player', 'Jugadora');
+    if (codigo.length !== 6) { $('conectarAviso').textContent = t('O código tem 6 letras. Ele aparece na TV.', 'The code has 6 letters. It shows on the TV.', 'El código tiene 6 letras. Aparece en la tele.'); return; }
     $('conectarAviso').textContent = t('Conectando…', 'Connecting…', 'Conectando…');
     desconectar(true);
     S.abrir(codigo, receberNoCelular).then(function (sala) {
@@ -64,7 +64,7 @@
     $('ondeToca').textContent = c ? t('📺 A música toca na TV.', '📺 Music plays on the TV.', '📺 La música suena en la tele.') : t('📱 A música toca neste celular.', '📱 Music plays on this phone.', '📱 La música suena en este móvil.');
   }
   $('btConectar').addEventListener('click', function () { Som.tocar('clique'); conectar($('codigoTV').value, $('nomeTV').value); });
-  $('codigoTV').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+  $('codigoTV').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6); });
   $('btDesconectar').addEventListener('click', function () { desconectar(false); });
   $('seloTV').addEventListener('click', function () { A.ir('conectar'); });
   try { var salvo = JSON.parse(localStorage.getItem('purpurina80s.tv') || 'null'); if (salvo) { $('codigoTV').value = salvo.codigo || ''; $('nomeTV').value = salvo.nome || ''; } } catch (e) { /* ok */ }

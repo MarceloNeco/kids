@@ -5,7 +5,7 @@
    (para voltar se a página recarregar). Nada de dado pessoal: só o apelido que a pessoa digitar. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.1';
+  var APP_VERSION = '0.4.2';
   var L = window.BNLogica, R = window.BNRede;
   var Som = window.BNSom || { iniciar: function () {}, ligar: function () {}, efeito: function () {} };
   var Nav = window.BNNavios;
@@ -685,11 +685,11 @@
   }
   function guardarNome() { pref.nome = R.nome($('nome').value); salvarPref(); return pref.nome; }
   $('btCriar').addEventListener('click', function () { guardarNome(); escolherNivel('criar'); });
-  $('codigo').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+  $('codigo').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6); });
   $('formEntrar').addEventListener('submit', function (e) {
     e.preventDefault();
     var c = $('codigo').value.trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(c)) { $('amigosMsg').textContent = t('O código tem 4 letras (quem criou a partida vê na tela).', 'The code has 4 letters (whoever created the game sees it on screen).', 'El código tiene 4 letras (quien ha creado la partida lo ve en la pantalla).'); $('codigo').focus(); return; }
+    if (!/^[A-Z]{6}$/.test(c)) { $('amigosMsg').textContent = t('O código tem 6 letras (quem criou a partida vê na tela).', 'The code has 6 letters (whoever created the game sees it on screen).', 'El código tiene 6 letras (quien ha creado la partida lo ve en la pantalla).'); $('codigo').focus(); return; }
     var nome = guardarNome();
     conectar({ id: R.idNovo(), nome: nome, codigo: c, host: false });
   });
@@ -831,7 +831,7 @@
     var status = $('salaStatus'), bA = $('btArrumar'), bC = $('btComecar');
     bA.hidden = eu < 0; bC.hidden = !p.souHost();
     if (!g.conectado) status.textContent = g.perto ? t('📡 Sem conexão com o outro aparelho.', '📡 Not connected to the other device.', '📡 Sin conexión con el otro dispositivo.') : t('📡 Conectando…', '📡 Connecting…', '📡 Conectando…');
-    else if (eu < 0) status.textContent = Date.now() - g.desde > 10000 ? t('🤔 Ninguém respondeu nesse código ainda. Confira as 4 letras com quem criou a partida (ela precisa estar com o jogo aberto).', '🤔 No one answered on that code yet. Check the 4 letters with whoever created the game (they need the game open).', '🤔 Nadie ha respondido con ese código todavía. Revisa las 4 letras con quien ha creado la partida (tiene que tener el juego abierto).') : t('Entrando na sala…', 'Joining the room…', 'Entrando en la sala…');
+    else if (eu < 0) status.textContent = Date.now() - g.desde > 10000 ? t('🤔 Ninguém respondeu nesse código ainda. Confira as 6 letras com quem criou a partida (ela precisa estar com o jogo aberto).', '🤔 No one answered on that code yet. Check the 6 letters with whoever created the game (they need the game open).', '🤔 Nadie ha respondido con ese código todavía. Revisa las 6 letras con quien ha creado la partida (tiene que tener el juego abierto).') : t('Entrando na sala…', 'Joining the room…', 'Entrando en la sala…');
     else if (p.semAnfitriao() > 8000) status.textContent = t('📡 Sem notícias de quem criou a sala…', '📡 No news from the room creator…', '📡 No hay noticias de quien ha creado la sala…');
     else if (p.souHost()) {
       var prontos = s.j.filter(function (x) { return x.p; }).length;
@@ -1055,7 +1055,7 @@
   traduzir(); aplicarSom();
   if (window.Trilha) Trilha.iniciar({ jogo: 'batalha-naval', musicas: MUSICAS, creditos: 'CREDITOS.md' });
   (function () {
-    var m = /[?&]sala=([A-Za-z]{4})\b/.exec(location.search);
+    var m = /[?&]sala=([A-Za-z]{6})\b/.exec(location.search);
     if (m) {
       var c = m[1].toUpperCase(), d = salvoRede(true) || salvoRede();
       if (d && d.codigo === c) { conectar({ dados: d }); return; }     // recarregou a página: volta para a mesma partida

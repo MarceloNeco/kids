@@ -128,7 +128,7 @@
   /* ---------- entrar e sair ---------- */
   function entrar() {
     var codigo = $('ctCodigo').value.trim().toUpperCase(), nome = $('ctNome').value.replace(/\s+/g, ' ').trim();
-    if (!/^[A-Z]{4}$/.test(codigo)) { $('ctCodigo').focus(); return; }
+    if (!/^[A-Z]{6}$/.test(codigo)) { $('ctCodigo').focus(); return; }
     if (!nome || nome.length > 14) { $('ctNome').focus(); return; }
     ct.codigo = codigo; ct.nome = nome; ct.id = idProprio(); ct.k = senha(); ct.recusado = false; ct.ultimaTV = agora();
     var pref = A.pref(); pref.nome = nome; A.gravarPref();

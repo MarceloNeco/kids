@@ -29,5 +29,5 @@ test('sala: só passa mensagem conhecida, sem lixo', () => {
   assert.equal(m.id, 'ab12cd'); assert.equal(m.nome, 'bLara/b'); assert.deepEqual(m.e, { batom: 'gloss' }); assert.equal(m.ang, 90); assert.ok(!('extra' in m));
   assert.equal(S.validar({ t: 'som', acao: 'apagar-tudo' }).acao, '');
   assert.equal(S.validar({ t: 'musica', fonte: 'youtube', ref: 'v:abc<>' }).ref, 'v:abc');
-  assert.match(S.codigoNovo(), /^[A-Z]{4}$/);
+  assert.match(S.codigoNovo(), /^[A-HJ-NP-Z]{6}$/);
 });

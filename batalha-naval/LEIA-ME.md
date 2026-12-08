@@ -55,7 +55,7 @@ quando cada um mostra a frota, vale o nome de verdade.
 
 ## 👫 Com amigos (cada um no seu aparelho) — precisa de internet
 
-1. Um toca em **👫 Jogar com amigos → ➕ Criar partida** e escolhe o nível. Aparece um **código de 4 letras** bem grande,
+1. Um toca em **👫 Jogar com amigos → ➕ Criar partida** e escolhe o nível. Aparece um **código de 6 letras** bem grande,
    o botão **📤 Mandar convite** (WhatsApp etc.) e **🔗 Copiar link** (`.../batalha-naval/?sala=CODIGO`).
 2. Os outros abrem o link do convite **ou** entram em **👫 Jogar com amigos**, digitam o código e tocam **Entrar**.
 3. Cada um toca **⚓ Arrumar minha frota** e **✅ Pronto!**. Quem criou toca **▶️ Começar a batalha!** (de 2 a 4 jogadores).
