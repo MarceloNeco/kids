@@ -7,9 +7,8 @@
 // - tela do DJ (dono, 20/Nov/2026: "é dentro da página do Bolinho FM"): aparece no alto da página do Bolinho FM ao abrir,
 //   fica parada sem música e dança com a música da página e também com a rádio da estante tocando; tocando, tocar nela
 //   abre o telão (e a página continua aberta ao fechar o telão); a barra da rádio não tem mais telinha; não aparece na TV.
-// - vídeo dos DJs (08/Dez/2026): clipes/radio-dj.mp4 em H.264 (toca no tablet Fire), ligado em CLIPES_VIDEO.telinha; com
-//   internet aparece por cima do desenho e só mexe com música; sem o vídeo (sem internet ou não abriu) fica o desenho;
-//   o mesmo vídeo no telão grande da rádio (CLIPES_VIDEO.radio, dono 08/Dez/2026).
+// - vídeo dos DJs: tirado pelo dono em 08/Dez/2026 (igual ao desenho e cortava o cenário); a tela do DJ e o telão da rádio
+//   ficam com o desenho. Se um vídeo novo entrar, ele aparece inteiro (object-fit: contain) e só mexe com música.
 // Rodar da raiz do repositório: node --test teste/clipe.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -36,9 +35,6 @@ test('clipe.js ligado: estante (index.html e sw.js) e H-rraaa (index.html e sw.j
   assert.match(c, /\n    telinha: \[[^\]]*\][^\n]*\n/, 'lugar para o vídeo de IA da telinha');
   const vt = c.match(/\n    telinha: \[([^\]]*)\]/)[1].match(/'([^']+)'/g) || [];
   for (const v of vt) assert.ok(fs.existsSync(path.join(raiz, v.slice(1, -1).replace(/^\/kids\//, ''))), 'vídeo da telinha existe: ' + v);
-  const mp4 = fs.readFileSync(path.join(raiz, 'clipes/radio-dj.mp4'));
-  assert.ok(mp4.includes(Buffer.from('avc1')) && !mp4.includes(Buffer.from('hvc1')) && !mp4.includes(Buffer.from('hev1')), 'vídeo dos DJs em H.264 (HEVC não toca no tablet Fire)');
-  assert.ok(mp4.length < 4 * 1024 * 1024, 'vídeo dos DJs leve: ' + mp4.length);
   assert.match(ler('sw.js'), /if \(\/\\\.\(mp4\|webm\)\$\/i\.test\(url\.pathname\)\) return;/, 'sw.js da estante deixa o vídeo passar direto (sem gaveta)');
   for (const m of r.matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() sem o espanhol no radio.js: ' + m[0]);
   assert.ok(!/r-telinha|rt-tela|com-telinha|bolinho:radio:telinha/.test(r), 'a barra da rádio não tem mais telinha');
@@ -242,58 +238,8 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
   } finally { await b.close(); srv.close(); }
 });
 
-test('vídeo dos DJs na tela do Bolinho FM e no telão: aparece por cima do desenho, só mexe com música', async () => {
-  const { chromium } = require('playwright');
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]);
-    if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
-    p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
-    const f = path.join(raiz, p);
-    if (!f.startsWith(raiz) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r);
-  });
-  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  const base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
-  const b = await chromium.launch();
-  try {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-    await ctx.addInitScript(() => { localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:idioma', 'pt'); localStorage.setItem('bolinho:radio:pausado', '1'); });
-    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-    await ctx.route('**/solverone-dados/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"recursos":{}}' }));
-    const pg = await ctx.newPage();
-    const erros = [];
-    pg.on('pageerror', (e) => erros.push(e.message));
-    const video = () => pg.evaluate(() => { const v = document.querySelector('.bib-tela video'); return v ? { parado: v.paused, src: v.getAttribute('src'), visto: document.querySelector('.bib-tela').classList.contains('com-video') } : null; });
-
-    await pg.goto(base);
-    await pg.click('#btBiblioteca');
-    await pg.waitForSelector('.bib .bib-tela video');
-    await pg.waitForTimeout(800);
-    let v = await video();
-    assert.strictEqual(v.src, '/kids/clipes/radio-dj.mp4');
-    assert.ok(v.parado, 'sem música, o vídeo fica parado');
-
-    await pg.click('.bib li .tocar');
-    await pg.waitForFunction(() => document.querySelector('.bib-tela').classList.contains('com-video'), null, { timeout: 8000 });
-    v = await video();
-    assert.ok(!v.parado && v.visto, 'com música, o vídeo toca por cima do desenho');
-    const t1 = await pg.evaluate(() => document.querySelector('.bib-tela video').currentTime);
-    await pg.waitForTimeout(500);
-    assert.ok(await pg.evaluate((t) => document.querySelector('.bib-tela video').currentTime > t, t1), 'o vídeo anda');
-
-    await pg.click('.bib li .tocar');
-    await pg.waitForFunction(() => document.querySelector('.bib-tela video').paused, null, { timeout: 4000 });
-    assert.ok((await video()).visto, 'pausou: o vídeo para no quadro em que estava');
-
-    // telão grande (📺 Clipe): o mesmo vídeo por cima do desenho
-    await pg.click('.bib li .tocar');
-    await pg.waitForFunction(() => document.querySelector('.bib-dj').classList.contains('tocando'), null, { timeout: 8000 });
-    await pg.click('.bib-tela');
-    await pg.waitForFunction(() => document.querySelector('.clp.aberto.com-video video'), null, { timeout: 8000 });
-    assert.strictEqual(await pg.evaluate(() => document.querySelector('.clp video').getAttribute('src')), '/kids/clipes/radio-dj.mp4', 'telão com o vídeo dos DJs');
-    assert.ok(!(await pg.evaluate(() => document.querySelector('.clp video').paused)), 'o vídeo toca no telão');
-
-    assert.deepStrictEqual(erros, [], 'erro na página');
-    await ctx.close();
-  } finally { await b.close(); srv.close(); }
+test('sem vídeo dos DJs (dono, 08/Dez/2026): a tela do DJ e o telão da rádio ficam com o desenho', () => {
+  const c = ler('clipe.js');
+  assert.match(c, /\n    radio: \[\],\n/, 'telão da rádio sem vídeo: os vários cenários desenhados');
+  assert.match(c, /\n    telinha: \[\][^\n]*\n/, 'tela do DJ sem vídeo: o desenho');
 });

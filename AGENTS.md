@@ -194,7 +194,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (fifth, Claude Code cloud, project "PIXEL Image Engine") — the same DJ video also on the
+- Last delivery: 08/Dez/2026 (sixth, Claude Code cloud, project "PIXEL Image Engine") — owner rejected the DJ video
+  (looked like the drawing, cut the scene): removed from the DJ screen and the big clip screen, file deleted; video now
+  always shown whole (`object-fit: contain`) if one returns; shelf 115. Next: static 3D prototype images first.
+- Before: 08/Dez/2026 (fifth, Claude Code cloud, project "PIXEL Image Engine") — the same DJ video also on the
   big 📺 Clip screen of the radio (`CLIPES_VIDEO.radio`; whole video on an upright phone); shelf 114.
 - Before: 08/Dez/2026 (fourth, Claude Code cloud, project "PIXEL Image Engine") — DJ video on the Bolinho FM
   screen: `clipes/radio-dj.mp4` (H.264, no sound) in `CLIPES_VIDEO.telinha`, plays only with music, code drawing offline;
