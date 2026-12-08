@@ -33,7 +33,9 @@ test('mapa: bloquinhos, ruas, o cozinheirinho na porta de casa e a faixa da miss
   assert.equal(await pg.locator('#vila .lugar svg.bloco').count(), 10, '10 lugares (com a padaria e a feira, v0.10.0)');
   await pg.waitForFunction(() => document.querySelector('#vila .ruas path'));
   assert.ok(await pg.evaluate(() => document.querySelector('#vila .ruas path').getAttribute('d').split('M').length > 4), 'ruas desenhadas');
-  // o cozinheirinho começa na porta de casa (na rua embaixo do bloco da casa)
+  // o cozinheirinho começa na porta de casa (na rua embaixo do bloco da casa); numa máquina lenta ele é posto no lugar
+  // um pouco depois das ruas: espera ele chegar perto antes de conferir
+  await pg.waitForFunction(() => { const b = document.querySelector('#vila .boneco').getBoundingClientRect(), c = document.querySelector('[data-lugar="casa"]').getBoundingClientRect(); return b.left + b.width / 2 >= c.left && b.left + b.width / 2 <= c.right && Math.abs(b.bottom - c.bottom) < 40; }, null, { timeout: 3000 }).catch(() => {});
   const perto = await pg.evaluate(() => {
     const b = document.querySelector('#vila .boneco').getBoundingClientRect(), c = document.querySelector('[data-lugar="casa"]').getBoundingClientRect();
     return { x: b.left + b.width / 2 >= c.left && b.left + b.width / 2 <= c.right, y: Math.abs(b.bottom - c.bottom) < 40 };
