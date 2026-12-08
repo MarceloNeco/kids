@@ -15,7 +15,7 @@
   var V = root.Bagunca.validar;
 
   function idNovo() { return Math.random().toString(36).slice(2, 10); }
-  function codigoNovo() { var L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+  function codigoNovo() { var L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
 
   /* ---------- canal de pareamento ---------- */
   var sb = null;

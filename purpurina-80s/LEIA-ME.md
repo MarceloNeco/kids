@@ -102,7 +102,7 @@ normal — só TV de verdade (sem toque, ou com nome de TV no navegador) mostra 
 "TV", abra com `?tv=sim`.
 
 1. Na TV, abra **solverone.com.br/tv/purpurina** (ou o cartão Purpurina em `solverone.com.br/kids`). Aparece um **código
-   de 4 letras**. Aperte **OK** no controle para ligar o som.
+   de 6 letras**. Aperte **OK** no controle para ligar o som.
 2. No celular, abra a Purpurina (cartão em `solverone.com.br/bolinho-de-chuva`), toque em **📺 Conectar na TV**, digite o
    código e o nome. Até **4 celulares**: cada um vira uma personagem, lado a lado na TV.
 3. Tudo o que a criança faz no celular aparece na TV na hora: maquiagem, roupa, giro (inclusive a volta com rastro) e

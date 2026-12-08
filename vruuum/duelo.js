@@ -1,7 +1,7 @@
 /* Vruuum! — duelo, cada um no seu celular (dono, 16/Nov/2026: "2 no mesmo celular não funciona no celular").
 
    O CANAL: o mesmo dos outros jogos do Bolinho que jogam em aparelhos diferentes (Batalha Naval, Rabiscolândia):
-   Supabase Realtime "broadcast" num canal "vruuum-<código>" (código de 4 letras), com a URL e a chave publishable da
+   Supabase Realtime "broadcast" num canal "vruuum-<código>" (código de 6 letras), com a URL e a chave publishable da
    plataforma — públicas por desenho, não dão acesso a tabela nenhuma. O supabase-js é o da Bagunçolândia, carregado
    só quando alguém joga em rede. Com ?teste (ou ?local) o canal é um BroadcastChannel do navegador (testes sem internet).
    A sala é pública (quem tem o código manda mensagem): TODA mensagem passa por validar() antes de ser usada, e a tela
@@ -30,9 +30,9 @@
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // sem I e O (parecem 1 e 0)
 
-  function codigoNovo() { var s = ''; for (var k = 0; k < 4; k++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; return s; }
+  function codigoNovo() { var s = ''; for (var k = 0; k < 6; k++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; return s; }
   function idNovo() { var s = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var k = 0; k < 8; k++) s += a[Math.floor(Math.random() * a.length)]; return s; }
-  function codigo(v) { v = typeof v === 'string' ? v.trim().toUpperCase() : ''; return /^[A-Z]{4}$/.test(v) ? v : null; }
+  function codigo(v) { v = typeof v === 'string' ? v.trim().toUpperCase() : ''; return /^[A-Z]{6}$/.test(v) ? v : null; }
 
   // ---------- validar o que chega ----------
   function id8(v) { return typeof v === 'string' && /^[a-z0-9]{8}$/.test(v) ? v : null; }

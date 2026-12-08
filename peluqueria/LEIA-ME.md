@@ -28,7 +28,7 @@ controle para o item e as setas andam entre os botões.
 ## Jogar na TV (com o celular como controle)
 
 1. Na TV, abra `solverone.com.br/tv/peluqueria` (ou o cartão Peluqueria em `/kids`, ou o app da LG em
-   `tv-lg-peluqueria/`). Aparece um **código de 4 letras**.
+   `tv-lg-peluqueria/`). Aparece um **código de 6 letras**.
 2. No celular, abra `solverone.com.br/kids/peluqueria`, toque em **📱 Sou o controle**, digite o código e o
    seu nome. Até **2 celulares**.
 3. No celular: escolha o nível e toque em **Começar**. Para parar o item, toque em **PARAR**.

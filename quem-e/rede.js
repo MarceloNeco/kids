@@ -1,7 +1,7 @@
 /* Quem é? — Duelo de Caras em dois aparelhos (cada um no seu celular), sem tela: roda no Node para os testes.
 
    O CANAL: o mesmo jeito da Batalha Naval (batalha-naval/rede.js). Supabase Realtime "broadcast" no canal
-   "quem-e-<código>" (código de 4 letras), com a URL e a chave publishable da plataforma, públicas por desenho (não dão
+   "quem-e-<código>" (código de 6 letras), com a URL e a chave publishable da plataforma, públicas por desenho (não dão
    acesso a tabela nenhuma). O supabase-js é o da Bagunçolândia, carregado só quando alguém joga em rede.
    Com ?teste o canal é um BroadcastChannel do navegador (testes com duas abas, sem internet).
    A sala é pública (quem tem o código manda mensagem): TODA mensagem que chega passa por validar(), e a tela só usa
@@ -75,7 +75,7 @@
     }
   }
 
-  function codigoNovo(rnd) { rnd = rnd || Math.random; var A = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 4; i++) c += A[Math.floor(rnd() * A.length)]; return c; }
+  function codigoNovo(rnd) { rnd = rnd || Math.random; var A = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += A[Math.floor(rnd() * A.length)]; return c; }
   function idNovo() { var c = ''; while (c.length < 8) c += Math.random().toString(36).slice(2).replace(/[^a-z0-9]/g, ''); return c.slice(0, 8); }
 
   // ======================= a sala (sem tela) =======================

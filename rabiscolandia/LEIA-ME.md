@@ -67,7 +67,7 @@ Para ver de novo: **❓** na tela de desenhar ou **🎓 Aprender a brincar** no 
 ## 📺 Na TV, com o celular de controle
 
 1. Na TV, abra **solverone.com.br/tv/rabiscolandia** (ou o cartão em `solverone.com.br/kids`) e aperte **OK**. Aparece um
-   **código de 4 letras**.
+   **código de 6 letras**.
 2. No celular: Rabiscolândia → **📺 Na TV** → **🎮 Controlar a TV** → código e nome. Até **4 celulares** desenham juntos,
    cada um com a sua mira colorida e o seu pincel.
 3. Três jeitos de mirar: **👆 Dedo** (a área branca é a TV em miniatura; encostou, desenhou), **📱 Mexer o celular**

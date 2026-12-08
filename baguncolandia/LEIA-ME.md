@@ -10,7 +10,7 @@ Endereço: `https://solverone.com.br/kids/baguncolandia/` (atalho para digitar n
 ## Como jogar (passo a passo)
 
 1. **Na TV**: abra o navegador, digite `solverone.com.br/tv/bagunca` e aperte **📺 Esta é a TV**.
-   A TV carrega tudo (0 a 100 %) e mostra um **código de 4 letras**.
+   A TV carrega tudo (0 a 100 %) e mostra um **código de 6 letras**.
 2. **No celular**: abra o mesmo endereço, aperte **📱 Este é o celular**, digite o seu nome e o código.
    Deixe a câmera ligar (o celular pergunta uma vez).
 3. **Apoie o celular** deitado, virado para quem vai jogar, a uns 2 metros, com luz boa.

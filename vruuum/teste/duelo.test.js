@@ -4,11 +4,13 @@ const assert = require('node:assert/strict');
 const DU = require('../duelo.js');
 const M = require('../motor.js');
 
-test('código de 4 letras e identidade de 8 letras/números', () => {
-  for (let k = 0; k < 50; k++) { assert.match(DU.codigoNovo(), /^[A-HJ-NP-Z]{4}$/); assert.match(DU.idNovo(), /^[a-z0-9]{8}$/); }
-  assert.equal(DU.codigo(' abcd '), 'ABCD');
-  assert.equal(DU.codigo('AB1D'), null);
+test('código de 6 letras (sem I e O) e identidade de 8 letras/números', () => {
+  for (let k = 0; k < 50; k++) { assert.match(DU.codigoNovo(), /^[A-HJ-NP-Z]{6}$/); assert.match(DU.idNovo(), /^[a-z0-9]{8}$/); }
+  assert.equal(DU.codigo(' abcdef '), 'ABCDEF');
+  assert.equal(DU.codigo('AB1DEF'), null);
+  assert.equal(DU.codigo('ABCD'), null, 'o código antigo de 4 letras não vale mais');
   assert.equal(DU.codigo('ABCDE'), null);
+  assert.equal(DU.codigo('ABCDEFG'), null);
 });
 
 test('mensagens certas passam; estranhas ou maldosas são jogadas fora', () => {

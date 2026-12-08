@@ -5,8 +5,8 @@
    voz e a meleca escolhida. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.6.4';
-  var APP_DATA = '15/Nov/2026', APP_DATA_EN = 'Nov/15/2026', APP_DATA_ES = '15/nov/2026';
+  var APP_VERSION = '0.6.5';
+  var APP_DATA = '08/Dez/2026', APP_DATA_EN = 'Dec/08/2026', APP_DATA_ES = '08/dic/2026';
   var L = window.QELogica, QP = window.QEPartida, CARAS = window.QECaras, MEL = window.QEMelecas, REDE = window.QERede;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -680,7 +680,7 @@
   }
   function entrarSala(cod) {
     cod = String(cod || '').toUpperCase().replace(/[^A-Z]/g, '');
-    if (cod.length !== 4) { $('redeStatus').textContent = t('O código tem 4 letras. Confira e tente de novo.', 'The code has 4 letters. Check it and try again.', 'El código tiene 4 letras. Revísalo e inténtalo otra vez.'); return; }
+    if (cod.length !== 6) { $('redeStatus').textContent = t('O código tem 6 letras. Confira e tente de novo.', 'The code has 6 letters. Check it and try again.', 'El código tiene 6 letras. Revísalo e inténtalo otra vez.'); return; }
     modo = 'rede';
     var guardado = lerSessao(), volta = guardado && guardado.codigo === cod && guardado.dados;
     // primeiro a tela de espera; se a partida já existe, conectar() leva direto para ela
@@ -1004,7 +1004,7 @@
 
   pintarMelecas(); pintarBotoes(); traduzir();
   // convite: ?sala=ABCD entra direto na partida
-  (function () { var m = /[?&]sala=([A-Za-z]{4})\b/.exec(location.search); if (m) entrarSala(m[1]); })();
+  (function () { var m = /[?&]sala=([A-Za-z]{6})\b/.exec(location.search); if (m) entrarSala(m[1]); })();
 
   // peças para a segunda brincadeira (adivinha-tela.js)
   window.QEApp = {

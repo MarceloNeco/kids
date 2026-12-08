@@ -155,7 +155,7 @@ test('cada um no seu celular: duas abas jogam pelo código', async () => {
   await a.click('#btCriarSala'); await a.click('#btFacil');
   await a.waitForSelector('#redeSala:not([hidden])');
   const codigo = (await a.textContent('#codigoSala')).trim();
-  assert.match(codigo, /^[A-Z]{4}$/);
+  assert.match(codigo, /^[A-HJ-NP-Z]{6}$/);
   const b = await a.ctx.newPage(); const errosB = [];
   b.on('pageerror', e => errosB.push(e.message));
   await b.goto(base + '?teste&sala=' + codigo);

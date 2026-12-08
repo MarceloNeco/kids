@@ -15,7 +15,7 @@
   var V = root.Peluqueria.validarMensagem;
   var sb = null, carregando = null;
 
-  function codigoNovo() { var L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+  function codigoNovo() { var L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
   function idNovo() { var c = ''; while (c.length < 8) c += Math.random().toString(36).slice(2); return c.slice(0, 8); }
   function receber(aoReceber) { return function (dado) { var m = V(dado); if (m) { try { aoReceber(m); } catch (e) { if (root.console) console.warn(e); } } }; }
 

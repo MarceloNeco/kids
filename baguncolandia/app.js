@@ -3,7 +3,7 @@
    Partes: comum · TVApp (também o modo "só o celular") · CelApp · botões. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.8.47', APP_UPDATED = '20/11/2026';
+  var APP_VERSION = '0.8.48', APP_UPDATED = '08/12/2026';
   // o idioma vem da estante (../idioma.js): pt, en ou es; o jogo não tem botão de idioma próprio
   function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
   function T(pt, en, es) { var l = lingua(); return l === 'en' ? en : l === 'es' ? (es != null ? es : pt) : pt; }
@@ -539,7 +539,7 @@
 
     function entrar() {
       var nome = $('nome').value.trim(), cod = cel.local ? 'SOLO' : $('codigo').value.trim().toUpperCase(), erro = $('entrarErro'); erro.style.display = 'none';
-      if (!nome || (!cel.local && !/^[A-Z]{4}$/.test(cod))) { erro.textContent = T('Digite o nome e as 4 letras do código.', 'Type the name and the 4-letter code.', 'Escribe el nombre y las 4 letras del código.'); erro.style.display = 'block'; return; }
+      if (!nome || (!cel.local && !/^[A-Z]{6}$/.test(cod))) { erro.textContent = T('Digite o nome e as 6 letras do código.', 'Type the name and the 6-letter code.', 'Escribe el nombre y las 6 letras del código.'); erro.style.display = 'block'; return; }
       if (!cel.toque && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection)) { erro.textContent = T('Este navegador não deixa usar a câmera. Abra no Chrome ou no Safari.', 'This browser cannot use the camera. Open it in Chrome or Safari.', 'Este navegador no deja usar la cámara. Ábrelo en Chrome o en Safari.'); erro.style.display = 'block'; return; }
       try { localStorage.setItem('bagunca:nome', nome); if (!cel.local) localStorage.setItem('bagunca:codigo', cod); } catch (e) {}
       $('btEntrar').disabled = true; Som.iniciar(); Voz.liberar();

@@ -128,7 +128,7 @@ test('validar: só passa mensagem conhecida e certinha', () => {
   assert.equal(v({ ...estado, h: 5 }), null);
   const comNome = v({ ...estado, j: [{ ...estado.j[0], nome: '<script>x</script>' }, estado.j[1]] });
   assert.ok(!/[<>]/.test(comNome.j[0].nome));
-  assert.match(R.codigoNovo(), /^[A-Z]{4}$/);
+  assert.match(R.codigoNovo(), /^[A-HJ-NP-Z]{6}$/);
   assert.match(R.idNovo(), /^[a-z0-9]{8}$/);
 });
 

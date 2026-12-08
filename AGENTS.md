@@ -201,7 +201,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (tenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — proposal of the platform
+- Last delivery: 08/Dez/2026 (eleventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "Pode" on
+  PENDENCIAS #81: room codes went from 4 to 6 letters (no I or O) in the 8 games with rooms (Vruuum! 1.41.1, Bagunçolândia
+  0.8.48, Batalha Naval 0.4.2, Peluqueria 0.6.17, Purpurina 80's 1.1.1, Quem é? 0.6.5, Rabiscolândia 0.1.20, Dança na Sala
+  1.3.9); frozen Nova Era kept 4; spec `docs/specs/codigo-sala-6-letras.md`; shelf 118. Next: item 3 of the organization review.
+- Before: 08/Dez/2026 (tenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — proposal of the platform
   directive "Revisão de código por IA" (`docs/proposta-diretriz-revisao-codigo.md`, sent to the directives conversation
   through the Ponte) and the review findings as PENDENCIAS #80–#82. Next: item 3 of the organization review (root `libs/`,
   pointing to `/motor-pixel/1.0/libs/` for Three.js as PIXEL asked).

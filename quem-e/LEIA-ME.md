@@ -16,7 +16,7 @@ todas as caras que não servem (ou vire uma por uma com o dedo) e **"✅ Pronto,
 vira e a vez passa. Acertou, ganhou.
 
 - **Modos:** 🤖 contra a meleca (ela escolhe o segredo, responde e pergunta sozinha) · 📱 cada um no seu celular, com
-  um código de 4 letras (precisa de internet nos dois) ou 📶 pertinho. O 🔁 "passando o aparelho" saiu em 0.6.3 (dono: difícil,
+  um código de 6 letras (precisa de internet nos dois) ou 📶 pertinho. O 🔁 "passando o aparelho" saiu em 0.6.3 (dono: difícil,
   a criança tinha que decorar); o `partida.js` ainda sabe o modo 'passar' (os testes de regra usam), mas a tela não oferece.
 - **✋ Jeito livre** (0.6.3, dono, 14/Nov/2026; na escolha do nível, fica guardado; contra a meleca e cada um no seu
   celular): sem vez e sem "Pronto", como o jogo de tabuleiro. Cada um vira as carinhas com o dedo e, quando quiser, toca

@@ -50,5 +50,5 @@ test('sala: só passa mensagem conhecida, com números entre 0 e 1', () => {
   const f = S.validar({ t: 'ferramenta', id: 'a', cor: 'red;x', pincel: 'neon', tam: 9999 });
   assert.equal(f.cor, undefined); assert.equal(f.pincel, 'neon'); assert.equal(f.tam, 200);
   assert.equal(S.validar({ t: 'oi', id: 'a', nome: '<b>Ana</b>' }).nome, 'bAna/b');
-  assert.match(S.codigoNovo(), /^[A-Z]{4}$/);
+  assert.match(S.codigoNovo(), /^[A-HJ-NP-Z]{6}$/);
 });

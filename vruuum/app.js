@@ -2,7 +2,7 @@
    e o laço da corrida. As regras ficam em motor.js; o desenho em desenho.js; o som em som.js. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.41.0';
+  var APP_VERSION = '1.41.1';
   var $ = function (id) { return document.getElementById(id); };
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega
@@ -1047,7 +1047,7 @@
   $('btDueloCriar').addEventListener('click', function () { Som.iniciar(); dueloConectar(DU.codigoNovo(), true); });
   $('btDueloEntrar').addEventListener('click', function () {
     var cod = DU.codigo($('dueloCodigo').value);
-    if (!cod) { dueloAviso(t('O código tem 4 letras (ex.: ABCD).', 'The code has 4 letters (e.g. ABCD).', 'El código tiene 4 letras (p. ej., ABCD).')); return; }
+    if (!cod) { dueloAviso(t('O código tem 6 letras (ex.: ABCDEF).', 'The code has 6 letters (e.g. ABCDEF).', 'El código tiene 6 letras (p. ej., ABCDEF).')); return; }
     Som.iniciar(); dueloConectar(cod, false);
   });
   $('btDueloSair').addEventListener('click', dueloSair);
@@ -1058,8 +1058,8 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(function () { dueloAviso(t('Convite copiado! Cole na conversa.', 'Invite copied! Paste it in the chat.', '¡Invitación copiada! Pégala en la conversación.')); });
   });
   window.addEventListener('pagehide', function () { if (duelo && duelo.canal) duelo.canal.mandar({ t: 'tchau', id: duelo.meuId }); });
-  (function () {   // abriu pelo convite (?duelo=ABCD): já deixa o código pronto e o painel aberto
-    var m = /[?&]duelo=([A-Za-z]{4})\b/.exec(location.search); if (!m || !DU) return;
+  (function () {   // abriu pelo convite (?duelo=ABCDEF): já deixa o código pronto e o painel aberto
+    var m = /[?&]duelo=([A-Za-z]{6})\b/.exec(location.search); if (!m || !DU) return;
     $('dueloCodigo').value = m[1].toUpperCase(); $('duelo').hidden = false; $('btDuelo').setAttribute('aria-expanded', 'true');
   })();
 
@@ -1117,7 +1117,7 @@
   }
   function ctlConectar() {
     var cod = DU && DU.codigo($('controleCodigo').value);
-    if (!cod) { $('controleStatus').textContent = t('O código da TV tem 4 letras (ex.: ABCD).', 'The TV code has 4 letters (e.g. ABCD).', 'El código de la tele tiene 4 letras (p. ej., ABCD).'); return; }
+    if (!cod) { $('controleStatus').textContent = t('O código da TV tem 6 letras (ex.: ABCDEF).', 'The TV code has 6 letters (e.g. ABCDEF).', 'El código de la tele tiene 6 letras (p. ej., ABCDEF).'); return; }
     var este = ctlc = { cod: cod, canal: null, j: null, d: 0, p: 0, g: 0 };
     tela('controle'); ctlQuem(t('Conectando à TV…', 'Connecting to the TV…', 'Conectando a la tele…'));
     if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { este.trava = l; }).catch(function () { /* ok */ });
