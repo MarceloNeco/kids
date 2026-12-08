@@ -136,6 +136,8 @@ for (const [W, H] of [[360, 740], [390, 844]]) {
       const pg = await abrir({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, '', lingua);
       let e = await est(pg);
       assert.equal(e.etapas, true, 'no celular em pé, em etapas'); assert.equal(e.etapa, 1);
+      // numa máquina lenta a etapa 1 pode ainda estar se arrumando (letra do jogo chegando): espera assentar, depois confere
+      await pg.waitForFunction(() => { const v = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; }; return v('[data-forma="redondo"]') && !v('[data-nivel="medio"]'); }, null, { timeout: 3000 }).catch(() => {});
       assert.ok(await pg.isVisible('[data-forma="redondo"]') && !(await pg.isVisible('[data-nivel="medio"]')), 'etapa 1: só o formato');
       assert.match(await pg.textContent('#indEtapa'), /1 (de|of) 2/);
       assert.match(await pg.textContent('#resumo'), lingua === 'en' ? /Square · Easy · 🐶/ : lingua === 'es' ? /Cuadrado · Fácil · 🐶/ : /Quadrado · Fácil · 🐶/);

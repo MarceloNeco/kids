@@ -66,7 +66,8 @@ function ok(msg) { console.log('✓ ' + msg); }
   await pg.evaluate(() => { window.BaguncaTeste = { pontos: () => null, corpo: () => null, esqueleto: ts => { const t = ts / 1000, hx = 0.5 + 0.45 * Math.sin(t * 6), hy = 0.3 + 0.3 * Math.abs(Math.cos(t * 4)); return [[0.5, 0.2], [0.42, 0.33], [0.58, 0.33], [0.36, 0.45], [0.64, 0.45], [0.33, 0.58], [hx, hy], [0.45, 0.56], [0.55, 0.56], [0.45, 0.73], [0.55, 0.73], [0.45, 0.9], [0.55, 0.9]]; } }; });
   await pg.evaluate(() => window.BaguncaApp.TVApp.comando({ acao: 'comecar' }));
   await pg.waitForFunction(() => window.BaguncaApp.TVApp.tv.fase === 'jogando', null, { timeout: 15000 });
-  await pg.waitForTimeout(6000);
+  // até a mão de mentira cortar a 1ª fruta (máquina lenta, poucos quadros por segundo: pode levar mais que 6 s)
+  await pg.waitForFunction(() => window.BaguncaDebug.partida.estado().jogadores[0].pontos > 0, null, { timeout: 20000, polling: 200 }).catch(() => {});
   const sk = await pg.evaluate(() => { const e = window.BaguncaDebug.partida.estado(); return { pontos: e.jogadores[0].pontos, esq: !!e.jogadores[0].esqueleto }; });
   if (sk.esq && sk.pontos > 0) ok('esqueleto: mão cortou frutas (' + sk.pontos + ' pontos), marionete desenhada'); else falhou('esqueleto: ' + JSON.stringify(sk));
   await pg.screenshot({ path: '/tmp/pagina-esqueleto.png' });
