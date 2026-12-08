@@ -41,6 +41,8 @@ async function abrir(ctxOp, busca, idioma) {
   pg.on('pageerror', e => erros.push('pageerror: ' + e.message));
   await pg.goto(base + '?teste' + (busca || ''));
   await pg.waitForFunction(() => window.LabirintoDebug && LabirintoDebug.pronto);
+  // o menu é rearrumado quando a letra do jogo termina de chegar (app.js, document.fonts.ready): espera isso e dois quadros
+  await pg.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
   pg.erros = erros; pg.ctx = ctx;
   return pg;
 }
