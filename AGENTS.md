@@ -194,7 +194,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (third) — Dança na Sala YouTube key moved into the shared vault (`api:youtube`) and its
+- Last delivery: 08/Dez/2026 (fourth, Claude Code cloud, project "PIXEL Image Engine") — DJ video on the Bolinho FM
+  screen: `clipes/radio-dj.mp4` (H.264, no sound) in `CLIPES_VIDEO.telinha`, plays only with music, code drawing offline;
+  shelf 113; PENDENCIAS #72 done; new test in `teste/clipe.test.js`.
+- Before: 08/Dez/2026 (third) — Dança na Sala YouTube key moved into the shared vault (`api:youtube`) and its
   Supabase library switched from CDN to the local copy (PENDENCIAS #77, test `teste/danca-chave.test.js`).
 - Before: 08/Dez/2026 (second) — `arquitetura.json` created (contract v1, validator OK); the code survey found the
   Dança na Sala YouTube key stored outside the vault (PENDENCIAS #77); platform-wide audit asked in the Ponte.
