@@ -99,6 +99,8 @@ test('Campo Minado: guarda inteiro, abre sem internet, versão nova pela metade 
     // versão nova no site, mas um arquivo falha: a nova é descartada e a anterior continua inteira
     estado.nova = '9.9.8'; estado.falhar = 'campo-minado/campo.js';
     await pg.goto(base); await visivel();
+    // garante que a tentativa de instalar a 9.9.8 já aconteceu (senão a conferência abaixo pode passar antes de ela começar)
+    await pg.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}));
     // o navegador pode tentar instalar mais de uma vez: espera não haver instalação em andamento
     await ate(() => navigator.serviceWorker.getRegistration().then((r) => !r.installing && !r.waiting)
       .then((livre) => livre && caches.keys().then((ks) => ks.filter((k) => k.indexOf('campo-minado-') === 0).length === 1)));
