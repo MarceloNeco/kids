@@ -249,7 +249,7 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
         </div>
         <div class="col" id="buscaResultados" style="gap:6px;margin-top:0"></div>
         <div id="chaveBox" class="col" style="gap:6px;margin-top:0;display:none">
-          <div class="aviso" data-t="Para buscar aqui dentro, o YouTube exige uma chave sua (grátis, 100 buscas por dia). Ela fica só neste celular. Como criar: 1) abra console.cloud.google.com e entre com sua conta Google; 2) crie um projeto; 3) menu “APIs e serviços” → “Biblioteca” → procure “YouTube Data API v3” → Ativar; 4) “Credenciais” → “Criar credenciais” → “Chave de API” → copiar; 5) cole aqui.|Searching inside the app needs your own YouTube key (free, 100 searches a day). It stays on this phone only. How: 1) open console.cloud.google.com and sign in; 2) create a project; 3) “APIs & Services” → “Library” → search “YouTube Data API v3” → Enable; 4) “Credentials” → “Create credentials” → “API key” → copy; 5) paste it here.|Para buscar aquí dentro, YouTube pide una clave tuya (gratis, 100 búsquedas al día). Se queda solo en este móvil. Cómo crearla: 1) abre console.cloud.google.com e inicia sesión con tu cuenta de Google; 2) crea un proyecto; 3) menú «APIs y servicios» → «Biblioteca» → busca «YouTube Data API v3» → Habilitar; 4) «Credenciales» → «Crear credenciales» → «Clave de API» → copiar; 5) pégala aquí."></div>
+          <div class="aviso" data-t="Para buscar aqui dentro, o YouTube exige uma chave sua (grátis, 100 buscas por dia). Ela fica guardada no cofre, trancada pelo seu PIN, só neste aparelho. Como criar: 1) abra console.cloud.google.com e entre com sua conta Google; 2) crie um projeto; 3) menu “APIs e serviços” → “Biblioteca” → procure “YouTube Data API v3” → Ativar; 4) “Credenciais” → “Criar credenciais” → “Chave de API” → copiar; 5) cole aqui.|Searching inside the app needs your own YouTube key (free, 100 searches a day). It is kept in the vault, locked by your PIN, on this device only. How: 1) open console.cloud.google.com and sign in; 2) create a project; 3) “APIs & Services” → “Library” → search “YouTube Data API v3” → Enable; 4) “Credentials” → “Create credentials” → “API key” → copy; 5) paste it here.|Para buscar aquí dentro, YouTube pide una clave tuya (gratis, 100 búsquedas al día). Se guarda en la caja fuerte, cerrada con tu PIN, solo en este dispositivo. Cómo crearla: 1) abre console.cloud.google.com e inicia sesión con tu cuenta de Google; 2) crea un proyecto; 3) menú «APIs y servicios» → «Biblioteca» → busca «YouTube Data API v3» → Habilitar; 4) «Credenciales» → «Crear credenciales» → «Clave de API» → copiar; 5) pégala aquí."></div>
           <div class="row"><input id="chaveYT" autocomplete="off" data-ph="Cole a chave AIza…|Paste the AIza… key|Pega la clave AIza…"><button class="sec" id="btChaveYT" style="flex:0 0 auto" data-t="Guardar|Save|Guardar"></button></div>
           <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener" class="muted" data-t="Abrir a página da YouTube Data API no Google Cloud ↗|Open the YouTube Data API page on Google Cloud ↗|Abrir la página de YouTube Data API en Google Cloud ↗"></a>
         </div>
@@ -299,7 +299,9 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
 <script src="idioma.js"></script>
 <script src="navegacao.js"></script>
 <script src="telacheia.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="janela.js"></script>
+<script src="cofre.js"></script>
+<script src="baguncolandia/libs/supabase.js"></script>
 <script>
 (function () {
 'use strict';
@@ -1264,15 +1266,40 @@ var SUGESTOES = [
 ];
 SUGESTOES.forEach(function (sg) { var b = document.createElement('button'); b.className = 'sec'; b.textContent = '📜 ' + sg[1]; b.onclick = function () { tocarLink('https://www.youtube.com/playlist?list=' + sg[0]); }; $('sugestoes').appendChild(b); });
 
-/* Busca dentro do app: usa a YouTube Data API com a chave da própria pessoa, guardada só neste
-   celular (localStorage). Nenhuma chave entra no código nem sai para outro lugar além do Google. */
-function chaveYT() { try { return localStorage.getItem('danca:ytkey') || ''; } catch (e) { return ''; } }
-$('btChaveYT').onclick = function () { var k = $('chaveYT').value.trim(); if (!/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) { alert(T('Essa não parece uma chave do Google (começa com AIza).', 'That does not look like a Google key (starts with AIza).', 'Eso no parece una clave de Google (empieza por AIza).')); return; } try { localStorage.setItem('danca:ytkey', k); } catch (e) {} $('chaveYT').value = ''; $('chaveBox').style.display = 'none'; buscarNoApp(); };
+/* Busca dentro do app: usa a YouTube Data API com a chave da própria pessoa, guardada no cofre comum
+   (cofre.js, nome 'api:youtube', trancado pelo PIN). Nenhuma chave entra no código nem sai para outro lugar além
+   do Google. Até 08/Dez/2026 a chave ficava solta no navegador ('danca:ytkey'): na primeira busca ela passa para
+   o cofre e a cópia solta é apagada. */
+var CHAVE_YT = 'api:youtube', CHAVE_YT_VELHA = 'danca:ytkey';
+var MOTIVO_YT = { pt: 'Abra o cofre para usar a sua chave do YouTube na busca.', en: 'Open the vault to use your YouTube key for searching.', es: 'Abre la caja fuerte para usar tu clave de YouTube en la búsqueda.' };
+function chaveYTVelha() { try { return localStorage.getItem(CHAVE_YT_VELHA) || ''; } catch (e) { return ''; } }
+function apagarChaveYTVelha() { try { localStorage.removeItem(CHAVE_YT_VELHA); } catch (e) {} }
+/* Promise: a chave ('' = ainda não tem; null = a pessoa não quis abrir o cofre agora) */
+function chaveYT() {
+  var C = window.SolverCofre, velha = chaveYTVelha();
+  if (!C) return Promise.resolve(null);
+  if (velha) return C.gravar(CHAVE_YT, velha, { motivo: MOTIVO_YT }).then(function () { apagarChaveYTVelha(); return velha; }, function () { return null; });
+  if (!C.tem(CHAVE_YT)) return Promise.resolve('');
+  return C.ler(CHAVE_YT, { motivo: MOTIVO_YT }).then(function (k) { return k || ''; }, function () { return null; });
+}
+$('btChaveYT').onclick = function () {
+  var k = $('chaveYT').value.trim();
+  if (!/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) { alert(T('Essa não parece uma chave do Google (começa com AIza).', 'That does not look like a Google key (starts with AIza).', 'Eso no parece una clave de Google (empieza por AIza).')); return; }
+  if (!window.SolverCofre) return;
+  window.SolverCofre.gravar(CHAVE_YT, k, { motivo: MOTIVO_YT }).then(function () {
+    $('chaveYT').value = ''; $('chaveBox').style.display = 'none'; buscarNoApp();
+  }, function () {});
+};
 function buscarNoApp() {
   var q = $('busca').value.trim(), out = $('buscaResultados');
   if (!q) return;
-  var k = chaveYT();
-  if (!k) { $('chaveBox').style.display = ''; return; }
+  chaveYT().then(function (k) {
+    if (k === null) return;
+    if (!k) { $('chaveBox').style.display = ''; return; }
+    buscarComChave(q, k, out);
+  });
+}
+function buscarComChave(q, k, out) {
   out.innerHTML = '<div class="muted">' + T('Buscando…', 'Searching…', 'Buscando…') + '</div>';
   var base = 'https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&safeSearch=strict&key=' + encodeURIComponent(k) + '&q=' + encodeURIComponent(q);
   Promise.all([
@@ -1280,7 +1307,7 @@ function buscarNoApp() {
     fetch(base + '&type=playlist&maxResults=4').then(function (r) { return r.json(); }).catch(function () { return {}; })
   ]).then(function (rs) {
     var v = rs[0], pl = rs[1];
-    if (v.error) { out.innerHTML = '<div class="erro">' + T('O Google recusou a chave (', 'Google refused the key (', 'Google ha rechazado la clave (') + escapar(v.error.message || v.error.code) + ').' + T(' Confira se a YouTube Data API v3 está ativada, ou se acabou a cota do dia.', ' Check that YouTube Data API v3 is enabled, or the daily quota ran out.', ' Comprueba que YouTube Data API v3 está habilitada o si se ha acabado el cupo del día.') + '</div>'; if (v.error.code === 400 || v.error.code === 403) { try { localStorage.removeItem('danca:ytkey'); } catch (e) {} $('chaveBox').style.display = ''; } return; }
+    if (v.error) { out.innerHTML = '<div class="erro">' + T('O Google recusou a chave (', 'Google refused the key (', 'Google ha rechazado la clave (') + escapar(v.error.message || v.error.code) + ').' + T(' Confira se a YouTube Data API v3 está ativada, ou se acabou a cota do dia.', ' Check that YouTube Data API v3 is enabled, or the daily quota ran out.', ' Comprueba que YouTube Data API v3 está habilitada o si se ha acabado el cupo del día.') + '</div>'; if (v.error.code === 400 || v.error.code === 403) { $('chaveBox').style.display = ''; } return; }
     out.innerHTML = '';
     var itens = (pl.items || []).concat(v.items || []);
     if (!itens.length) { out.innerHTML = '<div class="muted">' + T('Nada encontrado.', 'Nothing found.', 'No se ha encontrado nada.') + '</div>'; return; }
