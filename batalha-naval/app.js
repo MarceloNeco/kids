@@ -44,7 +44,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { var p = el.getAttribute('data-t').split('|'); el.textContent = p[IDX[l]] != null ? p[IDX[l]] : p[0]; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rotulo]'), function (el) { var p = el.getAttribute('data-rotulo').split('|'); el.setAttribute('aria-label', p[IDX[l]] != null ? p[IDX[l]] : p[0]); });
     document.title = t('Batalha Naval', 'Sea Battle', 'Batalla Naval') + ' — Bolinho de Chuva · SolverONE';
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t('15/Nov/2026', 'Nov/15/2026', '15/nov/2026');
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t('08/Dez/2026', 'Dec/08/2026', '08/dic/2026');
     if (jogo && (atual === 'jogo' || atual === 'sala')) desenhar();
     if (atual === 'arrumar' && arr) pintarArr();
     atualizarInicio();

@@ -46,7 +46,7 @@ test('abre sem erro no celular em pé e no computador, nos três idiomas da esta
   for (const [vp, toque] of [[{ width: 360, height: 740 }, true], [{ width: 1280, height: 800 }, false], [{ width: 800, height: 1280 }, true]]) {
     const ctx = await browser.newContext({ viewport: vp, hasTouch: toque, locale: 'pt-BR' });
     const { pg, erros } = await novaAba(ctx);
-    assert.match(await pg.textContent('#versao'), /0\.4\.1/);
+    assert.match(await pg.textContent('#versao'), /0\.4\.2/);
     assert.equal(await pg.textContent('#btPC'), '🤖 Contra o computador');
     assert.equal(await pg.$('#btLingua'), null, 'sem botão de idioma no jogo');
     // a escolha é feita na estante (../idioma.js); trocar lá (outra aba) troca aqui na hora
@@ -348,7 +348,7 @@ test('entrar com código que não existe avisa; sair da sala volta para o iníci
   const ctx = await browser.newContext({ locale: 'pt-BR' });
   const { pg, erros } = await novaAba(ctx);
   await pg.click('#btAmigos'); await pg.fill('#codigo', 'AB'); await pg.click('#btEntrar');
-  assert.match(await pg.textContent('#amigosMsg'), /4 letras/);
+  assert.match(await pg.textContent('#amigosMsg'), /6 letras/);
   const codigo = await (async () => { await pg.click('.voltar >> nth=1').catch(() => {}); await pg.goto(base + '?teste'); return criarSala({ pg }, 'Ana', 'medio'); })();
   assert.ok(await pg.evaluate(() => !!localStorage.getItem('batalha-naval.rede')));
   assert.match(pg.url(), new RegExp('sala=' + codigo));

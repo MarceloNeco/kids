@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var APP_VERSION = '0.6.5';
-  var APP_DATA = '15/Nov/2026', APP_DATA_EN = 'Nov/15/2026', APP_DATA_ES = '15/nov/2026';
+  var APP_DATA = '08/Dez/2026', APP_DATA_EN = 'Dec/08/2026', APP_DATA_ES = '08/dic/2026';
   var L = window.QELogica, QP = window.QEPartida, CARAS = window.QECaras, MEL = window.QEMelecas, REDE = window.QERede;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
