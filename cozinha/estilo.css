@@ -565,6 +565,7 @@ html.parado *, html.parado *::before, html.parado *::after { animation-duration:
   .j-vizinha > .casinha { grid-row: 1 / span 3; min-height: 8rem; width: 100%; }
   .j-vizinha > #btObrigado { grid-column: 1; grid-row: 4; justify-self: center; }
   .j-vizinha > .pedidos { grid-row: 3 / span 2; width: 100%; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); }
+  .j-vizinha .pedido { padding: 3px 4px; }   /* folga: com nomes de duas linhas a 2ª fileira encostava na cesta (844×390) */
   .j-vizinha > .fato { grid-row: 5; }
   .cida { font-size: 4rem; } .balao { font-size: .95rem; padding: 6px 10px; }
   /* cozinha: ficha | bancada (passo e palco | utensílios) — os utensílios terminam antes do cantinho da música */

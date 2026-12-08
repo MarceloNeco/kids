@@ -2,6 +2,20 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.12.6",
+      "data": "08/Dez/2026",
+      "hora": "16:05:00",
+      "pt": [
+        "🏡 Na casa da vizinha, com o celular deitado, os botões dos pedidos ficaram um pouquinho mais baixos e não encostam mais na cesta."
+      ],
+      "en": [
+        "🏡 At the neighbor's house, with the phone sideways, the request buttons are a little shorter and no longer touch the basket."
+      ],
+      "es": [
+        "🏡 En casa de la vecina, con el móvil en horizontal, los botones de los pedidos son un poco más bajos y ya no tocan la cesta."
+      ]
+    },
+    {
       "versao": "0.12.5",
       "data": "20/Nov/2026",
       "hora": "16:41:00",

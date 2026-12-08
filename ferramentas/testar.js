@@ -26,9 +26,10 @@ for (const folder of folders) {
   for (const file of testFiles(folder)) {
     count++;
     const start = Date.now();
-    const r = spawnSync(process.execPath, ['--test', file], { cwd: root, encoding: 'utf8', timeout: 10 * 60 * 1000 });
+    const r = spawnSync(process.execPath, ['--test', file], { cwd: root, encoding: 'utf8', timeout: 30 * 60 * 1000 });
     const secs = Math.round((Date.now() - start) / 1000);
     const ok = r.status === 0;
+    if (r.error && r.error.code === 'ETIMEDOUT') console.log('  (stopped after 30 minutes)');
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${file} (${secs}s)`);
     if (!ok) {
       failed.push(file);

@@ -227,6 +227,8 @@ test('📷 Guardar a foto no computador: baixa o PNG', { timeout: 60000 }, async
 // inteiro na tela e por cima de tudo.
 const cobertos = (pg, rolando) => pg.evaluate(async rolando => {
   const tr = document.querySelector('.trilha'); tr.classList.add('mini');
+  // a bolinha encolhe com transição: mede só depois de ela assentar (senão, numa máquina lenta, mede ainda grande)
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
   const res = [], alto = document.documentElement.scrollHeight - innerHeight, pos = [0];
   if (rolando) for (let y = 60; y < alto; y += 60) pos.push(y);
   pos.push(alto);
