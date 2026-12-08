@@ -48,7 +48,7 @@
   //   3. suba a VERSAO do sw.js da raiz e o data-versao do index.html, e rode  node ferramentas/pecas-comuns.js .
   // Sem internet, ou se o vídeo não abrir, a telinha continua com o desenho.
   var CLIPES_VIDEO = {
-    radio: [],
+    radio: ['/kids/clipes/radio-dj.mp4'],   // o mesmo vídeo dos DJs no telão grande (dono, 08/Dez/2026)
     garra: [],
     telinha: ['/kids/clipes/radio-dj.mp4']   // vídeo dos DJs (08/Dez/2026; 8 s em laço, H.264 sem som; sem internet fica o desenho)
   };
@@ -1158,6 +1158,8 @@
     '.clp.aberto{display:block}' +
     '.clp canvas,.clp video{position:absolute;left:0;top:0;width:100%;height:100%;display:block}' +
     '.clp video{object-fit:cover;opacity:0;transition:opacity .4s}.clp.com-video video{opacity:1}' +
+    // celular em pé: o vídeo inteiro (faixa 16:9 no meio, fundo escuro), senão os DJs ficariam cortados
+    '.clp.com-video video{background:#0b0a1f}@media (max-aspect-ratio:4/3){.clp video{object-fit:contain}}' +
     '.clp-topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:.5rem;padding:max(.6rem,env(safe-area-inset-top)) max(.6rem,env(safe-area-inset-right)) .6rem max(.7rem,env(safe-area-inset-left));pointer-events:none}' +
     '.clp-cena{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.35rem .8rem;border-radius:999px;background:rgba(14,10,40,.62);' +
     'border:1.5px solid rgba(255,255,255,.22);font-weight:800;font-size:.9rem;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}' +

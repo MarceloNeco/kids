@@ -8,7 +8,8 @@
 //   fica parada sem música e dança com a música da página e também com a rádio da estante tocando; tocando, tocar nela
 //   abre o telão (e a página continua aberta ao fechar o telão); a barra da rádio não tem mais telinha; não aparece na TV.
 // - vídeo dos DJs (08/Dez/2026): clipes/radio-dj.mp4 em H.264 (toca no tablet Fire), ligado em CLIPES_VIDEO.telinha; com
-//   internet aparece por cima do desenho e só mexe com música; sem o vídeo (sem internet ou não abriu) fica o desenho.
+//   internet aparece por cima do desenho e só mexe com música; sem o vídeo (sem internet ou não abriu) fica o desenho;
+//   o mesmo vídeo no telão grande da rádio (CLIPES_VIDEO.radio, dono 08/Dez/2026).
 // Rodar da raiz do repositório: node --test teste/clipe.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -64,6 +65,7 @@ test('telão: abre pelo 📺 da rádio e do H-rraaa, anima, fecha pelo ✕ e pel
     await ctx.addInitScript(() => { localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:idioma', 'pt'); });
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await ctx.route('**/solverone-dados/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"recursos":{}}' }));
+    await ctx.route('**/clipes/**', (r) => r.abort());   // sem o vídeo (sem internet ou não abriu): o desenho em código
     const pg = await ctx.newPage();
     const erros = [];
     pg.on('pageerror', (e) => erros.push(e.message));
@@ -240,7 +242,7 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
   } finally { await b.close(); srv.close(); }
 });
 
-test('vídeo dos DJs na tela do Bolinho FM: aparece por cima do desenho, só mexe com música', async () => {
+test('vídeo dos DJs na tela do Bolinho FM e no telão: aparece por cima do desenho, só mexe com música', async () => {
   const { chromium } = require('playwright');
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
@@ -282,6 +284,14 @@ test('vídeo dos DJs na tela do Bolinho FM: aparece por cima do desenho, só mex
     await pg.click('.bib li .tocar');
     await pg.waitForFunction(() => document.querySelector('.bib-tela video').paused, null, { timeout: 4000 });
     assert.ok((await video()).visto, 'pausou: o vídeo para no quadro em que estava');
+
+    // telão grande (📺 Clipe): o mesmo vídeo por cima do desenho
+    await pg.click('.bib li .tocar');
+    await pg.waitForFunction(() => document.querySelector('.bib-dj').classList.contains('tocando'), null, { timeout: 8000 });
+    await pg.click('.bib-tela');
+    await pg.waitForFunction(() => document.querySelector('.clp.aberto.com-video video'), null, { timeout: 8000 });
+    assert.strictEqual(await pg.evaluate(() => document.querySelector('.clp video').getAttribute('src')), '/kids/clipes/radio-dj.mp4', 'telão com o vídeo dos DJs');
+    assert.ok(!(await pg.evaluate(() => document.querySelector('.clp video').paused)), 'o vídeo toca no telão');
 
     assert.deepStrictEqual(erros, [], 'erro na página');
     await ctx.close();
