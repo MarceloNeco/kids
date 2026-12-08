@@ -299,8 +299,8 @@ test('fundo: cada cena aparece, as fotos carregam e os desenhos pintam alguma co
       assert.ok(larg >= 900, id + ': foto pequena demais (' + larg + ')');
     } else {
       // o desenho é pintado aos poucos: numa máquina lenta espera passar de 25 cores (até 3 s) e só então conta
-      await pg.waitForFunction(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 400) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size > 25; }, null, { timeout: 3000, polling: 100 }).catch(() => {});
-      const cores = await pg.evaluate(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 400) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
+      await pg.waitForFunction(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 40) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size > 25; }, null, { timeout: 3000, polling: 100 }).catch(() => {});
+      const cores = await pg.evaluate(() => { const c = [...document.querySelectorAll('#cenario .cn-camada')].pop().querySelector('canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 40) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
       assert.ok(cores > 25, id + ': desenho quase vazio (' + cores + ' cores)');
     }
   }
