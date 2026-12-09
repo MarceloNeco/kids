@@ -186,9 +186,12 @@ put photos of people or children's names in the repository (it is public).
 - **Music** (owner, 06, 14 and 20/Nov/2026): online, all of a game's recorded songs (real instruments) play in shuffled
   order, the game's favorite last (`Trilha.embaralhar`); offline only the favorite stored on the device; code-made 8-bit
   music never plays online; chiptune recordings are left out of the list; at least 10 songs per game; opened from the
-  shelf the music already starts (`Trilha.podeTocarJa()`). Music library on the shelf ("Bolinho FM"): new or changed game
-  music goes into `teste/listas-musica.js`, credit in `CREDITOS.md`/`LICENCAS.md`, then run
-  `node ferramentas/biblioteca-musicas.js`. Watchers `teste/regra-musica.test.js`, `teste/musica-ao-abrir.test.js`,
+  shelf the music already starts (`Trilha.podeTocarJa()`). **Single music catalog** (owner, 09/Dez/2026):
+  `musicas/catalogo.json` has one entry per MP3 (title, author, license, games, favoriteOf, use: one-game, shared,
+  shelf-only, retired); new or changed music = an entry there (spec `docs/specs/catalogo-musicas.md`). Music library on the
+  shelf ("Bolinho FM"): new or changed game music also goes into `teste/listas-musica.js`, credit in
+  `CREDITOS.md`/`LICENCAS.md`, then run `node ferramentas/biblioteca-musicas.js` (it reads names from the catalog). Watchers
+  `teste/catalogo-musicas.test.js`, `teste/regra-musica.test.js`, `teste/musica-ao-abrir.test.js`,
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
   feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
@@ -202,7 +205,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (twelfth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "pode trocar"
+- Last delivery: 09/Dez/2026 (thirteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — music catalog,
+  step 1 (PENDENCIAS #84, item 5 of the organization review): `musicas/catalogo.json` (129 songs, use and games checked
+  against the code by `teste/catalogo-musicas.test.js`); the shelf music library and the music rule read from it (two
+  wrong titles fixed); spec `docs/specs/catalogo-musicas.md`; shelf 120. Next: step 2 (single music folder, without the 13
+  duplicates; Peluqueria and `trilha.js` favorites reading the catalog), after SonarONE's answer on the format if it comes.
+- Before: 09/Dez/2026 (twelfth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "pode trocar"
   on Three.js (PENDENCIAS #83): H-rraaa 0.5.6, Aqua 0.4.2 and Mão na Massa 0.12.7 import Three.js r187 from
   `/motor-pixel/1.0/libs/` (their `libs/` copies removed); `sw-comum.js` keeps the engine files once in the shared
   `motor-pixel-<version>` drawer (option `motor`); CI checks out `motor-pixel` beside the games; locally, put a
