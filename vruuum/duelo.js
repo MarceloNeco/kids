@@ -26,7 +26,7 @@
   'use strict';
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // sem I e O (parecem 1 e 0)
 

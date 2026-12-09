@@ -5,8 +5,8 @@
    voz e a meleca escolhida. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.6.5';
-  var APP_DATA = '08/Dez/2026', APP_DATA_EN = 'Dec/08/2026', APP_DATA_ES = '08/dic/2026';
+  var APP_VERSION = '0.6.6';
+  var APP_DATA = '09/Dez/2026', APP_DATA_EN = 'Dec/09/2026', APP_DATA_ES = '09/dic/2026';
   var L = window.QELogica, QP = window.QEPartida, CARAS = window.QECaras, MEL = window.QEMelecas, REDE = window.QERede;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -765,11 +765,11 @@
   }
 
   // ---------- 📶 Jogar pertinho (sem internet): dois celulares no mesmo Wi-Fi, ligados direto ----------
-  // Peças da Batalha Naval, usadas como estão: ../batalha-naval/pertinho.js (a ligação direta e o código curto) e
-  // ../batalha-naval/qr.js (desenhar e ler o QR, com as bibliotecas de ../batalha-naval/libs/). O código mostrado
+  // Peças comuns da raiz (as mesmas da Batalha Naval): ../pertinho.js (a ligação direta e o código curto) e
+  // ../qr.js (desenhar e ler o QR, com as bibliotecas da pasta comum ../libs/). O código mostrado
   // ganha "QE" na frente: assim um código da Batalha Naval aqui (ou o nosso lá) avisa em vez de ligar errado.
   // Depois de ligados, a partida é a mesma do "cada um no seu celular" (rede.js com o canal direto).
-  var P = window.BNPertinho, Q = window.BNQR, PREFIXO = 'QE', LIBS = '../batalha-naval/libs/';
+  var P = window.BNPertinho, Q = window.BNQR, PREFIXO = 'QE', LIBS = '../libs/';
   var perto = null, pertoNivel = false, trava = null;      // perto = { papel: 'criar' | 'entrar', nivel, religar, volta, ses, leitor, codigo, qr, etapa }
   var ESPERA_ABRIR = TESTE ? 4000 : 20000, ESPERA_DICA = TESTE ? 4000 : 45000;
   function libsQR() { return Promise.all([Q.carregar(LIBS + 'qrcode.js', 'qrcode'), Q.carregar(LIBS + 'jsQR.js', 'jsQR')]); }

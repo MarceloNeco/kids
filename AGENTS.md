@@ -108,7 +108,7 @@ put photos of people or children's names in the repository (it is public).
 | Path | What lives there |
 |---|---|
 | Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
-| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games) |
+| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`) |
 | One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala.html`; LG TV shortcuts in `tv-lg*/` |
 | `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
 | `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
@@ -205,7 +205,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (thirteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — music catalog,
+- Last delivery: 09/Dez/2026 (fourteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 3 of the
+  organization review (PENDENCIAS #85): shared `libs/` folder at the root (supabase-js and MediaPipe out of
+  `baguncolandia/libs/`, qrcode-generator and jsQR out of `batalha-naval/libs/`) and `pertinho.js` + `qr.js` moved to the
+  root; 10 games point there (versions bumped; frozen Nova Era only got the new path); watcher `teste/libs-comum.test.js`;
+  spec `docs/specs/libs-comum.md`; shelf 121. Next: item 4 (translator in `idioma.js`, `versao.js`), then item 6
+  (`sala-rede.js`), 7 (Dança na Sala folder), 12 (H-rraaa art out of `clipe.js`); the Fredoka font copies are still open.
+- Before: 09/Dez/2026 (thirteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — music catalog,
   step 1 (PENDENCIAS #84, item 5 of the organization review): `musicas/catalogo.json` (129 songs, use and games checked
   against the code by `teste/catalogo-musicas.test.js`); the shelf music library and the music rule read from it (two
   wrong titles fixed); spec `docs/specs/catalogo-musicas.md`; shelf 120. Next: step 2 (single music folder, without the 13

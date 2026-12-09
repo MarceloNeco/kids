@@ -5,7 +5,7 @@
    (para voltar se a página recarregar). Nada de dado pessoal: só o apelido que a pessoa digitar. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.2';
+  var APP_VERSION = '0.4.3';
   var L = window.BNLogica, R = window.BNRede;
   var Som = window.BNSom || { iniciar: function () {}, ligar: function () {}, efeito: function () {} };
   var Nav = window.BNNavios;
@@ -44,7 +44,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { var p = el.getAttribute('data-t').split('|'); el.textContent = p[IDX[l]] != null ? p[IDX[l]] : p[0]; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rotulo]'), function (el) { var p = el.getAttribute('data-rotulo').split('|'); el.setAttribute('aria-label', p[IDX[l]] != null ? p[IDX[l]] : p[0]); });
     document.title = t('Batalha Naval', 'Sea Battle', 'Batalla Naval') + ' — Bolinho de Chuva · SolverONE';
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t('08/Dez/2026', 'Dec/08/2026', '08/dic/2026');
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t('09/Dez/2026', 'Dec/09/2026', '09/dic/2026');
     if (jogo && (atual === 'jogo' || atual === 'sala')) desenhar();
     if (atual === 'arrumar' && arr) pintarArr();
     atualizarInicio();
@@ -853,7 +853,7 @@
 
   // ======================= JOGAR PERTINHO (sem internet, por QR code) =======================
   // Quem cria: oferta (QR) → lê a resposta do outro → conectados. Quem entra: lê a oferta → mostra a resposta (QR).
-  // A conexão e os códigos ficam no pertinho.js; desenhar e ler QR no qr.js; a partida é a mesma do jogo em rede.
+  // A conexão e os códigos ficam no ../pertinho.js; desenhar e ler QR no ../qr.js (peças comuns da raiz); a partida é a mesma do jogo em rede.
   var P = window.BNPertinho, Q = window.BNQR;
   var perto = null;                 // { papel: 'criar' | 'entrar', nivel, g (reconectar uma partida), ses, leitor, codigo, qr, etapa, tempo }
   var ESPERA_ABRIR = TESTE ? 4000 : 20000, ESPERA_DICA = TESTE ? 4000 : 45000;

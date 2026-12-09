@@ -38,7 +38,7 @@
   var QP = raiz.QEPartida || (typeof require === 'function' ? require('./partida.js') : null);
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var TEMPO = { pulso: 3000, oi: 2000, ausente: 12000 };
   var MAXN = 2000, TIPOS = ['pergunta', 'resposta', 'fimvez', 'palpite', 'veredito'];
@@ -281,7 +281,7 @@
       });
     });
   }
-  // "📶 Jogar pertinho": canal de dados direto entre os dois aparelhos (../batalha-naval/pertinho.js), sem servidor
+  // "📶 Jogar pertinho": canal de dados direto entre os dois aparelhos (../pertinho.js, peça comum da raiz), sem servidor
   function abrirDireto(conexao, aoReceber, aoCair) {
     var r = entregar(aoReceber), fechado = false;
     conexao.ouvir(function (txt) {

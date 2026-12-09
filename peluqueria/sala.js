@@ -1,7 +1,7 @@
 /* Peluqueria — a "sala": o canal por onde a TV e os celulares trocam mensagens pequenas (sem vídeo).
    De verdade: Supabase Realtime broadcast, canal "peluqueria-<código>", com a URL e a chave publishable da
    plataforma (as mesmas da Bagunçolândia; públicas por desenho, não dão acesso a tabela nenhuma). O
-   supabase-js é o da Bagunçolândia (../baguncolandia/libs/supabase.js), carregado só quando alguém abre a TV
+   supabase-js é o da pasta comum (../libs/supabase.js), carregado só quando alguém abre a TV
    ou o controle. Com ?teste (ou ?local), o canal é um BroadcastChannel do próprio navegador: o teste abre a TV
    e o celular em duas abas, sem internet.
    Toda mensagem que chega passa por Peluqueria.validarMensagem antes de ser usada.
@@ -10,7 +10,7 @@
   'use strict';
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((root.location && root.location.search) || '');
   var V = root.Peluqueria.validarMensagem;
   var sb = null, carregando = null;

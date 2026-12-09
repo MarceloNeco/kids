@@ -87,7 +87,7 @@ Endereço: https://solverone.com.br/kids/vruuum/ · também pelos cartões em
   a cabeça do menino. Desenhado ao vivo por `cabeca.js`, por cima do veículo, recortado pela janela.
 - **📸 Selfie**: na garagem, o botão 📸 abre a janela da selfie. Ali dá para **🤳 Tirar selfie** (câmera da frente) ou
   **🖼️ Escolher foto**. O rosto é achado **sem internet** pelo MediaPipe Face Detector, que roda no aparelho: o motor
-  fica em `../baguncolandia/libs/mediapipe/` (~14 MB, baixado na primeira selfie e guardado) e o modelo de rosto em
+  fica em `../libs/mediapipe/` (~14 MB, baixado na primeira selfie e guardado) e o modelo de rosto em
   `rosto.tflite` (229 KB). Um círculo marca o rosto e dá para arrastar e mudar de tamanho. **✅ Usar este rosto**
   recorta 256×256 e guarda. De costas aparece um cabelo da cor tirada da foto, e de frente, o rosto.
 - **Privacidade**: a foto **nunca sai do aparelho**. Fica no `localStorage` (`vruuum.foto.0` e `.1`, ~17 KB cada) e se

@@ -124,7 +124,7 @@ Tire uma foto dessa caixa e mande: é o que falta para achar o problema. O desen
 | `voz.js` / `som.js` | fala (speechSynthesis, regras SolverONE), sons sintetizados (WebAudio) e as músicas |
 | `musicas/` | 13 MP3 de domínio público (FreePD, CC0); lista em `TRILHA` no `som.js` |
 | `batida.js` | microfone → batida e BPM (sem IA; `estimarBpm` é pura e testada no Node) |
-| `esqueleto.js` | esqueleto por IA (MediaPipe Pose em `libs/mediapipe/`, carregado só quando a pessoa liga); devolve 13 pontos espelhados |
+| `esqueleto.js` | esqueleto por IA (MediaPipe Pose na pasta comum `../libs/mediapipe/`, carregado só quando a pessoa liga); devolve 13 pontos espelhados |
 | `spotify.js` / `config.js` | Spotify como controle remoto (PKCE, sem segredo); `config.js` guarda só o Client ID público |
 | `sw.js` | cache da pasta; `VERSAO` tem de ser igual a `APP_VERSION` |
 | `teste/` | `jogo.test.js`, `figuras.test.js`, `batida.test.js` e `casa.test.js` (Node), `pagina.test.js`, `voltar.test.js`, `som.test.js`, `musica.test.js` e `reacao.test.js` (Chromium) |

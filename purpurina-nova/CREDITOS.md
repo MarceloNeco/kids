@@ -12,5 +12,5 @@
 Nenhuma foto ou desenho de terceiros; as únicas músicas de terceiros são as 21 gravadas acima, todas de licença
 livre (nenhuma é de artista famoso). O jogo é de um gênero clássico (vestir e maquiar), mas a personagem,
 as peças, os desafios, as regras e a arte são próprios.
-| Biblioteca **supabase-js** (canal da TV) | a mesma da Bagunçolândia (`../baguncolandia/libs/supabase.js`, licença ao lado) | MIT |
+| Biblioteca **supabase-js** (canal da TV) | a da pasta comum (`../libs/supabase.js`, licença ao lado) | MIT |
 | Tocadores do **YouTube** e do **Spotify** | carregados dos próprios serviços só quando alguém escolhe tocar algo deles; as músicas são de quem as publicou | termos de uso do YouTube e do Spotify |

@@ -1,5 +1,6 @@
-/* Batalha Naval — QR code para o "📶 Jogar pertinho": desenhar o código na tela e ler o do outro aparelho com a câmera.
-   Bibliotecas na própria pasta (nada de internet), carregadas só quando alguém usa o Jogar pertinho:
+/* Peça comum (raiz): QR code para o "📶 Jogar pertinho" (Batalha Naval e Quem é?): desenhar o código na tela e ler o do
+   outro aparelho com a câmera. Bibliotecas na pasta comum libs/ ao lado deste arquivo (nada de internet), carregadas só
+   quando alguém usa o Jogar pertinho:
      libs/qrcode.js  — qrcode-generator 2.0.4 (Kazuhiko Arase, MIT) para desenhar
      libs/jsQR.js    — jsQR 1.4.0 (Cosmo Wolfe, Apache-2.0) para ler, quando o aparelho não tem leitor próprio
    Ler: câmera de trás (getUserMedia) → quadro a quadro; usa o leitor do próprio aparelho (BarcodeDetector, Android) se
@@ -9,6 +10,8 @@
 (function (raiz) {
   'use strict';
   var carregando = {};
+  // the shared libs/ folder next to this file (the repository root), whatever page loads it
+  var LIBS = (function () { try { var s = document.currentScript; if (s && s.src) return s.src.replace(/[^\/]*$/, '') + 'libs/'; } catch (e) {} return '../libs/'; })();
   function carregar(src, nome) {
     if (raiz[nome]) return Promise.resolve();
     if (carregando[src]) return carregando[src];
@@ -22,7 +25,7 @@
   function erro(codigo) { var e = new Error(codigo); e.codigo = codigo; return e; }
 
   function desenhar(canvas, texto) {
-    return carregar('libs/qrcode.js', 'qrcode').then(function () {
+    return carregar(LIBS + 'qrcode.js', 'qrcode').then(function () {
       var q = raiz.qrcode(0, 'M'); q.addData(texto, 'Alphanumeric'); q.make();
       var n = q.getModuleCount(), total = n + 8, esc = Math.max(4, Math.floor(640 / total)), lado = total * esc;
       canvas.width = lado; canvas.height = lado;
@@ -51,11 +54,11 @@
         var p = video.play(); if (p && p.catch) p.catch(function () { /* o próximo quadro tenta de novo */ });
         var controle = { parar: function () { parado = true; clearTimeout(tempo); st.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ok */ } }); video.srcObject = null; }, stream: st };
         return detectorNativo().then(function (det) {
-          var jsqr = det ? null : carregar('libs/jsQR.js', 'jsQR');
+          var jsqr = det ? null : carregar(LIBS + 'jsQR.js', 'jsQR');
           function proximo() { if (!parado) tempo = setTimeout(quadro, 120); }
           function achou(txt) { if (!parado && txt) aoLer(txt); }
           function comJsQR() {
-            if (!jsqr) jsqr = carregar('libs/jsQR.js', 'jsQR');
+            if (!jsqr) jsqr = carregar(LIBS + 'jsQR.js', 'jsQR');
             return jsqr.then(function () {
               var w = video.videoWidth, h = video.videoHeight, k = Math.min(1, 720 / Math.max(w, h));
               canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);

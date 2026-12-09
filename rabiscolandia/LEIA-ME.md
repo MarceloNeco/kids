@@ -106,8 +106,8 @@ diminuída junto). Nada vai para a internet; não há login, cookie nem coleta.
 | `versoes.json` | novidades de cada versão (PT e EN). |
 | `teste/` | testes no Node: `node --test rabiscolandia/teste/*.test.js` (rodar da raiz do repositório). `regra-de-ouro.test.js` abre o Chromium (Playwright) e confere que toda área de todo desenho tem lugar para o número (bolinha de raio 16). |
 
-Depende de: `../recursos.js` (interruptor `data-recurso="rabiscolandia"`), `../baguncolandia/libs/mediapipe/`
-(biblioteca da mão + `hand_landmarker.task`) e `../baguncolandia/libs/supabase.js` (TV) — **não apague** essas pastas.
+Depende de: `../recursos.js` (interruptor `data-recurso="rabiscolandia"`), `../libs/mediapipe/`
+(biblioteca da mão + `hand_landmarker.task`) e `../libs/supabase.js` (TV) — **não apague** essas pastas.
 
 A cada versão: subir `APP_VERSION` (`app.js`), `VERSAO` (`sw.js`) e a entrada nova do `versoes.json` (os testes
 avisam se diferirem). Arquivo novo entra na lista do `sw.js`.
