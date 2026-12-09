@@ -70,8 +70,9 @@ test('o tocador comum e a rádio usam a ordem sorteada com a favorita no fim', (
 // ---------- playlists: ≥ 10 arquivos que existem; nada de som de videogame nem arquivo mudo ----------
 // Medidos em 06/Nov/2026: som de videogame / 8 bits (ondas quadradas, notas secas), synth retrô (Spazzmatica) ou artista de
 // chiptune (DarkNES). (Seis arquivos da Rabiscolândia que estavam mudos foram refeitos dos originais no mesmo dia.)
-const FORA = ['spazzmatica-polka',
-  'bit-bit-loop', 'comic-game-loop-mischief', 'pixel-peeker-polka', 'pookatori-and-friends', 'laserpack', 'retrofuture-nasty'];
+// The list lives in the music catalog (use "retired"; musicas/catalogo.json, watcher teste/catalogo-musicas.test.js).
+const FORA = [...new Set(JSON.parse(fs.readFileSync(path.join(raiz, 'musicas/catalogo.json'), 'utf8')).songs
+  .filter((s) => s.use === 'retired').map((s) => path.basename(s.file, '.mp3')))];
 const LISTAS = require('./listas-musica.js');
 
 test('playlists: pelo menos 10 arquivos que existem, sem repetir, nenhum mudo ou com som de videogame; favorita entre elas e até 2,5 MB', () => {
