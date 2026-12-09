@@ -33,10 +33,7 @@
 (function (raiz) {
   'use strict';
   var L = raiz.BNLogica || (typeof require === 'function' ? require('./logica.js') : null);
-  var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../libs/supabase.js';
-  var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
+  var R = raiz.BolinhoRede || (typeof require === 'function' ? require('../sala-rede.js') : null);   // shared piece ../sala-rede.js
   var TEMPO = { pulso: 3000, estado: 3000, oi: 2000, tiro: 1500, ausente: 12000, anfitriao: 15000 };
   var MAX = 4, MAXSEQ = 2000, FASES = ['sala', 'jogo', 'fim'];
 
@@ -107,8 +104,7 @@
     }
   }
 
-  function codigoNovo(rnd) { rnd = rnd || Math.random; var A = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += A[Math.floor(rnd() * A.length)]; return c; }
-  function idNovo() { var c = ''; while (c.length < 8) c += Math.random().toString(36).slice(2).replace(/[^a-z0-9]/g, ''); return c.slice(0, 8); }
+  var codigoNovo = R.codigoNovo, idNovo = R.idNovo;
 
   // ======================= a partida (sem tela) =======================
   function criar(op) {
@@ -365,62 +361,14 @@
     return API;
   }
 
-  // ======================= o canal de verdade =======================
-  var sb = null, carregando = null;
-  function carregarLib() {
-    if (raiz.supabase) return Promise.resolve();
-    if (carregando) return carregando;
-    carregando = new Promise(function (ok, falha) {
-      var sc = document.createElement('script'); sc.src = LIB;
-      sc.onload = function () { ok(); }; sc.onerror = function () { carregando = null; falha(new Error('supabase-js não carregou')); };
-      document.head.appendChild(sc);
-    });
-    return carregando;
-  }
-  function entregar(aoReceber) { return function (dado) { var m = validar(dado); if (m) { try { aoReceber(m); } catch (e) { if (raiz.console) console.warn(e); } } }; }
-  function abrirLocal(codigo, aoReceber) {
-    var bc = new BroadcastChannel('batalha-naval-' + codigo), r = entregar(aoReceber);
-    bc.onmessage = function (ev) { r(ev.data); };
-    return Promise.resolve({ mandar: function (m) { try { bc.postMessage(JSON.parse(JSON.stringify(m))); } catch (e) { /* fechado */ } }, fechar: function () { try { bc.close(); } catch (e) { /* ok */ } } });
-  }
-  // aoCair(): o canal caiu depois de conectado (celular travou a tela, Wi-Fi caiu) — a tela abre outro
-  function abrirSupabase(codigo, aoReceber, aoCair) {
-    return carregarLib().then(function () {
-      if (!sb) sb = raiz.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 20 } }, auth: { persistSession: false, autoRefreshToken: false } });
-      return new Promise(function (ok, falha) {
-        var pronto = false, fechado = false, r = entregar(aoReceber), canal = sb.channel('batalha-naval-' + codigo, { config: { broadcast: { self: false } } });
-        canal.on('broadcast', { event: 'm' }, function (x) { r(x.payload); });
-        var limite = setTimeout(function () { if (!pronto) { pronto = true; try { sb.removeChannel(canal); } catch (e) { /* ok */ } falha(new Error('TIMED_OUT')); } }, 15000);
-        canal.subscribe(function (st) {
-          if (st === 'SUBSCRIBED' && !pronto) {
-            pronto = true; clearTimeout(limite);
-            ok({ mandar: function (m) { try { canal.send({ type: 'broadcast', event: 'm', payload: m }); } catch (e) { /* sem rede: o reenvio cuida */ } }, fechar: function () { fechado = true; try { sb.removeChannel(canal); } catch (e) { /* ok */ } } });
-          } else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !pronto) { pronto = true; clearTimeout(limite); falha(new Error(st)); }
-          else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') && pronto && !fechado && aoCair) { fechado = true; try { aoCair(); } catch (e) { /* ok */ } }
-        });
-      });
-    });
-  }
-
-  // "📶 Jogar pertinho": canal de dados direto entre os dois aparelhos (pertinho.js), sem servidor nenhum.
-  // As mensagens são as mesmas; chegam como texto JSON e passam pelo mesmo validar().
-  function abrirDireto(conexao, aoReceber, aoCair) {
-    var r = entregar(aoReceber), fechado = false;
-    conexao.ouvir(function (txt) {
-      if (typeof txt !== 'string' || txt.length > 200000) return;
-      var m; try { m = JSON.parse(txt); } catch (e) { return; }
-      r(m);
-    }, function () { if (!fechado && aoCair) { fechado = true; try { aoCair(); } catch (e) { /* ok */ } } });
-    return Promise.resolve({ mandar: function (m) { try { conexao.enviar(JSON.stringify(m)); } catch (e) { /* fechado: o reenvio cuida */ } }, fechar: function () { fechado = true; conexao.fechar(); } });
-  }
-
-  // o transporte é trocável; todos devolvem Promise<{ mandar(msg), fechar() }> e entregam só mensagens validadas:
-  //   conexao (do pertinho.js) → canal direto · ?teste → BroadcastChannel · senão → Supabase Realtime
+  // ======================= the channel =======================
+  // ../sala-rede.js: conexao (from ../pertinho.js) → direct · ?teste → BroadcastChannel · otherwise → Supabase Realtime;
+  // every transport returns Promise<{ mandar(msg), fechar() }> and delivers only validated messages.
+  // aoCair(): the channel dropped after connecting (phone locked the screen, Wi-Fi dropped) — the screen opens another
   var API = {
-    criar: criar, validar: validar, codigoNovo: codigoNovo, idNovo: idNovo, nome: nome, TEMPO: TEMPO, LOCAL: LOCAL,
+    criar: criar, validar: validar, codigoNovo: codigoNovo, idNovo: idNovo, nome: nome, TEMPO: TEMPO, LOCAL: R.LOCAL,
     abrir: function (codigo, aoReceber, aoCair, conexao) {
-      if (conexao) return abrirDireto(conexao, aoReceber, aoCair);
-      return LOCAL ? abrirLocal(codigo, aoReceber) : abrirSupabase(codigo, aoReceber, aoCair);
+      return R.abrir({ canal: 'batalha-naval-' + codigo, validar: validar, aoReceber: aoReceber, aoCair: aoCair, limite: 15000, conexao: conexao, maxTexto: 200000 });
     }
   };
   raiz.BNRede = API;

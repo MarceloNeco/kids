@@ -1,6 +1,6 @@
 /* Bagunçolândia — a "sala": como a TV e os celulares se encontram e conversam.
    Copiado do Dança na Sala 0.9.0 (FeatureTesting) e endurecido:
-   - canal de pareamento: Supabase Realtime (broadcast) com a chave publishable, pública por desenho;
+   - canal de pareamento: Supabase Realtime (broadcast) pela peça comum ../sala-rede.js (chave publishable, pública);
      só mensagens pequenas (join/offer/answer/ice/estado); nenhum vídeo passa pelo servidor;
    - vídeo e dados de jogo: WebRTC ponto a ponto (Wi-Fi de casa), canal de dados 'jogo' nos dois sentidos;
    - toda mensagem que chega passa por Bagunca.validar(); nome e textos nunca viram HTML;
@@ -8,31 +8,18 @@
    Visão (no celular): diferença entre quadros pequenos, sem IA — Visao.criar(video). */
 (function (root) {
   'use strict';
-  var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
+  var R = root.BolinhoRede;   // ../sala-rede.js (shared piece: address, key, code, channel)
   var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
   var MAX_JOGADORES = 4;
   var V = root.Bagunca.validar;
 
-  function idNovo() { return Math.random().toString(36).slice(2, 10); }
-  function codigoNovo() { var L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = ''; for (var i = 0; i < 6; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
+  var idNovo = R.idNovo, codigoNovo = R.codigoNovo;
 
   /* ---------- canal de pareamento ---------- */
-  var sb = null;
-  function abrirCanal(codigo, aoReceber) {
-    if (!root.supabase) return Promise.reject(new Error('supabase-js não carregou'));
-    if (!sb) sb = root.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 20 } }, auth: { persistSession: false, autoRefreshToken: false } });
-    return new Promise(function (ok, falha) {
-      var pronto = false, canal = sb.channel('bagunca-' + codigo, { config: { broadcast: { self: false } } });
-      canal.on('broadcast', { event: 'm' }, function (x) { var m = V(x.payload); if (m) { try { aoReceber(m); } catch (e) { console.warn(e); } } });
-      canal.subscribe(function (st) {
-        if (st === 'SUBSCRIBED' && !pronto) { pronto = true; ok(canal); }
-        else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !pronto) { pronto = true; falha(new Error(st)); }
-      });
-    });
-  }
-  function mandar(canal, m) { if (canal) { try { canal.send({ type: 'broadcast', event: 'm', payload: m }); } catch (e) {} } }
-  function fecharCanal(canal) { try { if (canal && sb) sb.removeChannel(canal); } catch (e) {} }
+  // always the real server, even with ?teste (the shelf tests open the TV without pairing)
+  function abrirCanal(codigo, aoReceber) { return R.abrir({ canal: 'bagunca-' + codigo, validar: V, aoReceber: aoReceber, local: false }); }
+  function mandar(canal, m) { if (canal) canal.mandar(m); }
+  function fecharCanal(canal) { if (canal) canal.fechar(); }
 
   /* =====================================================================
      TV
