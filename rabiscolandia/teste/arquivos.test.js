@@ -64,8 +64,8 @@ test('interruptor rabiscolandia no recursos-do-app.json do Feature Tester', () =
   assert.ok(r.recursos.some(x => x.id === 'rabiscolandia' && x.pagina === 'rabiscolandia/'));
 });
 
-test('modelo da mão existe na pasta compartilhada da Bagunçolândia', () => {
-  const base = path.join(pasta, '..', 'baguncolandia', 'libs', 'mediapipe');
+test('modelo da mão existe na pasta comum libs/', () => {
+  const base = path.join(pasta, '..', 'libs', 'mediapipe');
   for (const f of ['hand_landmarker.task', 'vision_bundle.mjs', 'vision_wasm_internal.wasm', 'vision_wasm_internal.js']) assert.ok(fs.existsSync(path.join(base, f)), 'falta ' + f);
   assert.match(ler('mao.js'), /hand_landmarker\.task/);
 });

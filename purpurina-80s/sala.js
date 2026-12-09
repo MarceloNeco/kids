@@ -2,7 +2,7 @@
    personagem, giro, desfile e os comandos de música). Mesmo jeito da Peluqueria (peluqueria/sala.js):
    Supabase Realtime broadcast, canal "purpurina-<código>", com a URL e a chave publishable da plataforma
    (públicas por desenho: não dão acesso a tabela nenhuma). O supabase-js é o da Bagunçolândia
-   (../baguncolandia/libs/supabase.js), carregado só quando alguém abre a TV ou conecta o celular.
+   (../libs/supabase.js), carregado só quando alguém abre a TV ou conecta o celular.
    Com ?teste (ou ?local), o canal é um BroadcastChannel do próprio navegador (testes sem internet).
    Toda mensagem que chega passa por validar() antes de ser usada.
    PurpurinaSala.abrir(codigo, aoReceber) → Promise<{ mandar(msg), fechar() }> */
@@ -10,7 +10,7 @@
   'use strict';
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var sb = null, carregando = null;
 

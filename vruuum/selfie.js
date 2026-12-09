@@ -1,13 +1,13 @@
 /* Vruuum! — selfie no carrinho. A pessoa tira uma selfie (ou escolhe uma foto), o jogo acha o rosto
    SEM INTERNET (MediaPipe Face Detector, rodando no próprio aparelho: o motor fica em
-   ../baguncolandia/libs/mediapipe e o modelo de rosto em rosto.tflite), mostra um círculo em volta
+   ../libs/mediapipe e o modelo de rosto em rosto.tflite), mostra um círculo em volta
    do rosto que dá para arrastar e aumentar, recorta e guarda.
    PRIVACIDADE: a foto nunca sai do aparelho. Fica só no localStorage deste navegador (uma imagem
    pequena de 256×256), por jogador, e tem botão para apagar. Nada é enviado para lugar nenhum.
    Sem o detector (aparelho antigo, arquivo baixado), o círculo começa no meio e a pessoa ajusta. */
 (function (raiz) {
   'use strict';
-  var CHAVE = 'vruuum.foto.', TAM = 256, MEDIAPIPE = '../baguncolandia/libs/mediapipe';
+  var CHAVE = 'vruuum.foto.', TAM = 256, MEDIAPIPE = '../libs/mediapipe';
   var memoria = {}, detector = null, carregando = null;
 
   function ler(k) { try { var v = localStorage.getItem(CHAVE + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }

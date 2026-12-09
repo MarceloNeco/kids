@@ -1,5 +1,5 @@
 // Quem é? — "📶 Jogar pertinho" (sem internet, por QR code): node --test quem-e/teste/pertinho.test.js (rodar da raiz)
-// Usa as peças da Batalha Naval como estão (../batalha-naval/pertinho.js, qr.js e libs/). Dois "celulares" de mentira
+// Usa as peças comuns da raiz (../pertinho.js, ../qr.js e a pasta ../libs/). Dois "celulares" de mentira
 // em dois contextos separados do Chromium (não dividem nada: só a ligação direta, RTCDataChannel, os junta):
 // o QR aparece na tela e é lido de verdade (print → jsQR → câmera falsa do Chromium), a partida corre, a ligação cai
 // no meio e volta trocando os códigos de novo, e nada sai para fora do 127.0.0.1.
@@ -10,7 +10,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const { chromium } = require('playwright');
-const jsQR = require('../../batalha-naval/libs/jsQR.js');
+const jsQR = require('../../libs/jsQR.js');
 
 const raiz = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.md': 'text/markdown' };

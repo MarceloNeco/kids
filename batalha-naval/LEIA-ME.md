@@ -123,9 +123,6 @@ senão jsQR), as duas bibliotecas em `libs/`, guardadas no aparelho pelo `sw.js`
 | `efeitos.js` | Míssil, explosões, coluna d'água, bolhas e tremor num `<canvas>` por cima da tela (desligado com "menos movimento"). |
 | `logica.js` | Regras sem tela (roda no Node): níveis, coordenadas, posicionar, tiro, afundou, frota aleatória, a IA nos 3 jeitos. |
 | `rede.js` | Jogo em rede sem tela: validação de toda mensagem, a partida (vez, diário de tiros, voltar, sair, anfitrião que some) e o canal, trocável: Supabase Realtime broadcast; `?teste` usa BroadcastChannel; o Jogar pertinho usa o canal direto. |
-| `pertinho.js` | Jogar pertinho: os códigos curtos (SDP ↔ texto do QR, com versão e conferência) e a ligação WebRTC sem servidor. |
-| `qr.js` | Desenhar o QR (`libs/qrcode.js`) e ler com a câmera (BarcodeDetector ou `libs/jsQR.js`), carregados só quando usa. |
-| `libs/` | qrcode-generator 2.0.4 (MIT) e jsQR 1.4.0 (Apache-2.0), com as licenças ao lado. |
 | `som.js` | Efeitos sonoros feitos na hora (Web Audio, com compressor) e a música abaixando durante eles. |
 | `app.js` | Telas, arrumar a frota (tocar/arrastar/girar), as partidas dos quatro modos (as telas do Jogar pertinho também) e a música (`../trilha.js`). `APP_VERSION`. |
 | `sw.js`, `manifest.webmanifest`, `icone-192.png`, `icone-512.png`, `icone.svg` | Instalável e sem internet (cache `batalha-naval-v…`). Ícones gerados do `icone.svg` com o Playwright. |
@@ -134,7 +131,8 @@ senão jsQR), as duas bibliotecas em `libs/`, guardadas no aparelho pelo `sw.js`
 
 Peças compartilhadas usadas com `../`: `recursos.js` (interruptor `batalha-naval` do RootifyONE, no app "kids" (Bolinho de Chuva)
 como os outros jogos), `atualizar.js`, `telacheia.js`, `trilha.js`, `instalar.js` (com `?instalar=1`),
-`baguncolandia/libs/supabase.js`, `rabiscolandia/fontes/fredoka.woff2` e as músicas de `vruuum/musicas/`.
+`pertinho.js` (Jogar pertinho: códigos curtos e ligação WebRTC sem servidor), `qr.js` (desenhar e ler o QR),
+a pasta comum `libs/` (`supabase.js`, `qrcode.js`, `jsQR.js`, com as licenças), `rabiscolandia/fontes/fredoka.woff2` e as músicas de `vruuum/musicas/`.
 
 ## O protocolo em rede (resumo; detalhe no topo do `rede.js`)
 

@@ -2,7 +2,7 @@
 
    O CANAL: Supabase Realtime "broadcast" num canal "batalha-naval-<código>" (código de 6 letras), com a URL e a chave
    publishable da plataforma — públicas por desenho, não dão acesso a tabela nenhuma (a mesma da Rabiscolândia).
-   O supabase-js é o da Bagunçolândia (../baguncolandia/libs/supabase.js), carregado só quando alguém joga em rede.
+   O supabase-js é o da pasta comum (../libs/supabase.js), carregado só quando alguém joga em rede.
    Com ?teste (ou ?local) o canal é um BroadcastChannel do próprio navegador (testes sem internet: várias abas).
    No "📶 Jogar pertinho" (sem internet) o canal é um RTCDataChannel direto entre os dois aparelhos (pertinho.js).
    A sala é pública (quem tem o código manda mensagem): TODA mensagem que chega passa por validar() antes de ser usada,
@@ -35,7 +35,7 @@
   var L = raiz.BNLogica || (typeof require === 'function' ? require('./logica.js') : null);
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var TEMPO = { pulso: 3000, estado: 3000, oi: 2000, tiro: 1500, ausente: 12000, anfitriao: 15000 };
   var MAX = 4, MAXSEQ = 2000, FASES = ['sala', 'jogo', 'fim'];

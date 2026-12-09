@@ -14,9 +14,9 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const { chromium } = require('playwright');
-const P = require('../pertinho.js');
-const jsQR = require('../libs/jsQR.js');
-const qrcode = require('../libs/qrcode.js');
+const P = require('../../pertinho.js');
+const jsQR = require('../../libs/jsQR.js');
+const qrcode = require('../../libs/qrcode.js');
 
 const raiz = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8' };

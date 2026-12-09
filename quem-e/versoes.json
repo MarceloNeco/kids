@@ -2,6 +2,20 @@
   "app": "quem-e",
   "versoes": [
     {
+      "versao": "0.6.6",
+      "data": "09/Dez/2026",
+      "hora": "08:13:02",
+      "pt": [
+        "🔌 A peça das salas, a do \"📶 Jogar pertinho\" e a do QR code agora vêm da pasta comum do Bolinho, iguais para todos os jogos; o jogo continua igual"
+      ],
+      "en": [
+        "🔌 The rooms, \"📶 Play nearby\" and QR code pieces now come from the Bolinho's shared folder, the same for every game; the game stays the same"
+      ],
+      "es": [
+        "🔌 Las piezas de las salas, del \"📶 Jugar cerquita\" y del código QR ahora vienen de la carpeta común del Bolinho, iguales para todos los juegos; el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.6.5",
       "data": "08/Dez/2026",
       "hora": "19:30:00",

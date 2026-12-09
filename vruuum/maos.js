@@ -5,7 +5,7 @@
    - uma mão só: vale a posição dela (mais para a direita, vira para a direita).
    - 2 jogadores: cada um usa as mãos na sua metade da imagem (esquerda = jogador 1).
    A parte de contas é pura (roda no Node, testes). A parte da câmera usa o MediaPipe Hand Landmarker,
-   que roda no próprio aparelho (motor e modelo em ../baguncolandia/libs/mediapipe, os mesmos da
+   que roda no próprio aparelho (motor e modelo em ../libs/mediapipe, os mesmos da
    Rabiscolândia). O vídeo NUNCA sai do aparelho: nada é gravado nem enviado. */
 (function (raiz) {
   'use strict';
@@ -63,7 +63,7 @@
   }
 
   // ---------- câmera (só no navegador) ----------
-  var BASE = '../baguncolandia/libs/mediapipe/', detector = null, fluxo = null, video = null, rodando = false, ultimo = 0, aoLer = null, ultimasMaos = [];
+  var BASE = '../libs/mediapipe/', detector = null, fluxo = null, video = null, rodando = false, ultimo = 0, aoLer = null, ultimasMaos = [];
   function prepararDetector() {
     if (detector) return Promise.resolve(detector);
     var base = new URL(BASE, raiz.location.href).href;

@@ -5,7 +5,7 @@
       suaviza a posição, só troca de estado depois de 2 quadros iguais (nada de piscar) e leva a área
       confortável da câmera (o meio) para a tela inteira.
    2. Câmera + MediaPipe Hand Landmarker (navegador): REAPROVEITA a biblioteca da Bagunçolândia
-      (../baguncolandia/libs/mediapipe/) e o modelo hand_landmarker.task (7,8 MB) — só baixa quando a pessoa
+      (../libs/mediapipe/) e o modelo hand_landmarker.task (7,8 MB) — só baixa quando a pessoa
       liga a mão; o service worker guarda. Tudo roda NO APARELHO: a imagem da câmera nunca sai dele.
    DesenhoMao.ligar(video, aoMudar) → Promise; aoMudar({ x, y, estado: 'aberta'|'fechada'|'nenhuma', pontos })
    DesenhoMao.desligar() */
@@ -15,7 +15,7 @@
   else raiz.DesenhoMao = api;
 })(typeof self !== 'undefined' ? self : this, function (raiz) {
   'use strict';
-  var BASE = '../baguncolandia/libs/mediapipe/';
+  var BASE = '../libs/mediapipe/';
   var PONTAS = [8, 12, 16, 20], JUNTAS = [6, 10, 14, 18];   // pontas e juntas do meio de indicador, médio, anelar e mindinho
   var PALMA = [0, 5, 9, 13, 17];                             // pulso e base dos dedos: o centro não muda ao fechar a mão
 

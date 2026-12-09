@@ -1,4 +1,4 @@
-/* Batalha Naval — "📶 Jogar pertinho (sem internet)": dois aparelhos na mesma rede Wi-Fi (por exemplo, um celular com o
+/* Peça comum (raiz), usada pela Batalha Naval e pelo Quem é? — "📶 Jogar pertinho (sem internet)": dois aparelhos na mesma rede Wi-Fi (por exemplo, um celular com o
    Roteador Wi-Fi / Ponto de acesso ligado, mesmo em modo avião, e o outro conectado nele), sem servidor nenhum.
 
    COMO OS DOIS SE ACHAM: WebRTC (RTCPeerConnection + RTCDataChannel) sem servidor de ICE (iceServers: []), então só os

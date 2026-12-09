@@ -2,6 +2,20 @@
   "app": "purpurina",
   "versoes": [
     {
+      "versao": "0.25.2",
+      "data": "09/Dez/2026",
+      "hora": "08:13:02",
+      "pt": [
+        "🔌 A peça das salas agora vem da pasta comum do Bolinho (libs/), igual para todos os jogos; o jogo continua igual"
+      ],
+      "en": [
+        "🔌 The rooms piece now comes from the Bolinho's shared folder (libs/), the same for every game; the game stays the same"
+      ],
+      "es": [
+        "🔌 La pieza de las salas ahora viene de la carpeta común del Bolinho (libs/), igual para todos los juegos; el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.25.1",
       "data": "24/Nov/2026",
       "hora": "04:20:00",

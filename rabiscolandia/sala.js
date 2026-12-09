@@ -1,7 +1,7 @@
 /* Rabiscolândia — a "sala": canal por onde a TV e os celulares trocam mensagens pequenas. Mesmo jeito da
    Purpurina e da Peluqueria (Supabase Realtime broadcast, canal "rabisco-<código>", com a URL e a chave
    publishable da plataforma — públicas por desenho: não dão acesso a tabela nenhuma). O supabase-js é o da
-   Bagunçolândia (../baguncolandia/libs/supabase.js), carregado só quando alguém abre a TV ou conecta o celular.
+   pasta comum (../libs/supabase.js), carregado só quando alguém abre a TV ou conecta o celular.
    Com ?teste (ou ?local), o canal é um BroadcastChannel do próprio navegador (testes sem internet).
    Só passam pontos (onde mirar) e comandos — NUNCA imagem da câmera. Toda mensagem que chega passa por
    validar() antes de ser usada (a sala é pública: qualquer um com o código manda).
@@ -10,7 +10,7 @@
   'use strict';
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../baguncolandia/libs/supabase.js';
+  var LIB = '../libs/supabase.js';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var sb = null, carregando = null;
 

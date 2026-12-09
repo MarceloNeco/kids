@@ -10,7 +10,7 @@
     "pt": "Estante de jogos para crianças e famílias, em PT, EN e ES, publicada em solverone.com.br/kids/. Site aberto, sem login e sem banco: tudo fica no aparelho, e cada jogo é baixado inteiro para funcionar sem internet. Os interruptores do RootifyONE ligam e desligam cada jogo. O 3D (Three.js) vem do motor-pixel, uma cópia só no aparelho para H-rraaa, Aqua e Mão na Massa. Planejado: todo som do SonarONE (motor-audio); hoje alguns jogos usam a voz do aparelho.",
     "en": "Shelf of games for children and families, in PT, EN and ES, published at solverone.com.br/kids/. Open site, no login and no database: everything stays on the device, and each game is downloaded whole to work offline. RootifyONE switches turn each game on and off. 3D (Three.js) comes from motor-pixel, a single copy on the device for H-rraaa, Aqua and Mão na Massa. Planned: all sound from SonarONE (motor-audio); today some games use the device voice."
   },
-  "versao": "120.0",
+  "versao": "121.0",
   "atualizado": "2026-12-09",
   "repositorio": {
     "github": "MarceloNeco/kids",
@@ -49,8 +49,8 @@
     {
       "id": "pecas-comuns",
       "nome": {
-        "pt": "Peças comuns que os jogos usam (idioma, navegação, músicas, atualização)",
-        "en": "Shared pieces the games use (language, navigation, music, updates)"
+        "pt": "Peças comuns que os jogos usam (idioma, navegação, músicas, atualização, Jogar pertinho, pasta libs/)",
+        "en": "Shared pieces the games use (language, navigation, music, updates, Play nearby, libs/ folder)"
       },
       "arquivos": [
         "idioma.js",
@@ -60,7 +60,10 @@
         "carregando.js",
         "atualizar.js",
         "personagens.js",
-        "carrossel.js"
+        "carrossel.js",
+        "pertinho.js",
+        "qr.js",
+        "libs/supabase.js"
       ],
       "recurso": "app"
     },
@@ -374,8 +377,8 @@
       "onde_chave": "nao-se-aplica",
       "plano": "gratuito",
       "nota": {
-        "pt": "Bagunçolândia, Peluqueria, Vruuum (duelo), Purpurina (as três), Rabiscolândia, Batalha Naval, Quem é? e Dança na Sala. Nenhuma tabela: só o canal ao vivo entre aparelhos. Biblioteca em baguncolandia/libs/supabase.js.",
-        "en": "Bagunçolândia, Peluqueria, Vruuum (duel), Purpurina (all three), Rabiscolândia, Battleship, Who is it? and Living Room Dance. No tables: only the live channel between devices. Library in baguncolandia/libs/supabase.js."
+        "pt": "Bagunçolândia, Peluqueria, Vruuum (duelo), Purpurina (as três), Rabiscolândia, Batalha Naval, Quem é? e Dança na Sala. Nenhuma tabela: só o canal ao vivo entre aparelhos. Biblioteca na pasta comum libs/supabase.js.",
+        "en": "Bagunçolândia, Peluqueria, Vruuum (duel), Purpurina (all three), Rabiscolândia, Battleship, Who is it? and Living Room Dance. No tables: only the live channel between devices. Library in the shared folder libs/supabase.js."
       }
     },
     {
@@ -387,8 +390,8 @@
       "onde_chave": "nao-se-aplica",
       "plano": "gratuito",
       "nota": {
-        "pt": "Bagunçolândia, Dança na Sala e \"Jogar pertinho\" da Batalha Naval: a imagem e os dados vão direto de um aparelho para o outro; o STUN só informa o endereço.",
-        "en": "Bagunçolândia, Living Room Dance and Battleship \"Play nearby\": image and data go straight between devices; STUN only reports the address."
+        "pt": "Bagunçolândia, Dança na Sala e \"Jogar pertinho\" (Batalha Naval e Quem é?): a imagem e os dados vão direto de um aparelho para o outro; o STUN só informa o endereço.",
+        "en": "Bagunçolândia, Living Room Dance and \"Play nearby\" (Battleship and Who is it?): image and data go straight between devices; STUN only reports the address."
       }
     },
     {
@@ -503,13 +506,13 @@
       "como": "copiado"
     },
     {
-      "nome": "supabase-js (baguncolandia/libs)",
+      "nome": "supabase-js (pasta comum libs/)",
       "versao": "2",
       "licenca": "MIT",
       "como": "copiado"
     },
     {
-      "nome": "MediaPipe Tasks Vision (baguncolandia/libs/mediapipe)",
+      "nome": "MediaPipe Tasks Vision (pasta comum libs/mediapipe)",
       "licenca": "Apache-2.0",
       "como": "copiado"
     },
@@ -524,13 +527,13 @@
       "como": "copiado"
     },
     {
-      "nome": "qrcode-generator (batalha-naval/libs)",
+      "nome": "qrcode-generator (pasta comum libs/)",
       "versao": "2.0.4",
       "licenca": "MIT",
       "como": "copiado"
     },
     {
-      "nome": "jsQR (batalha-naval/libs)",
+      "nome": "jsQR (pasta comum libs/)",
       "versao": "1.4.0",
       "licenca": "Apache-2.0",
       "como": "copiado"
