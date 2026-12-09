@@ -39,6 +39,7 @@ Progresso salvo e preferências não se perdem: tudo continua no mesmo site (sol
 | `telacheia.js`, `cofre.js`, `janela.js` | Peças comuns usadas pelos jogos (`../`). `cofre.js` e `janela.js` são cópias dos módulos comuns da plataforma. | Com cuidado |
 | `libs/` (pasta comum, desde 09/Dez/2026) | Bibliotecas hospedadas que vários jogos usam: supabase-js (salas), MediaPipe (`libs/mediapipe/`, corpo e mão), qrcode-generator e jsQR (QR do Jogar pertinho), com as licenças ao lado. Antes ficavam em `baguncolandia/libs/` e `batalha-naval/libs/`. O three.js vem do motor-pixel e o matter.js fica na Fruta Podre (só ela usa). Ficha `docs/specs/libs-comum.md`. | Não (só atualizar versão) |
 | `pertinho.js`, `qr.js` | **Jogar pertinho** (dois celulares sem internet, por QR): ligação direta e códigos curtos; desenhar e ler o QR. Usados pela Batalha Naval e pelo Quem é? (antes moravam na pasta da Batalha Naval). | Com cuidado |
+| `pertinho-tela.js` | **Telas do Jogar pertinho** (desde 09/Dez/2026): a troca dos dois códigos QR nas telas do jogo (mostrar, ler, avisos, tentar de novo, tela acesa). Cada jogo dá as próprias palavras e decide o que fazer quando liga e quando a ligação cai. Usada pela Batalha Naval e pelo Quem é?. Ficha `docs/specs/pertinho-tela.md`. | Com cuidado |
 | `tv-lg*/` | Atalhos para a barra de apps da TV LG (Modo Desenvolvedor). | Sim |
 | `docs/superpowers/` | Planos e especificações dos jogos. | Só registro |
 

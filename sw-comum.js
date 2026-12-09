@@ -42,7 +42,7 @@
 */
 // Three.js do motor de imagem (motor-pixel 1.0, r187): os jogos 3D usam  motor: MOTOR_PIXEL_3D  no BolinhoSW
 var MOTOR_PIXEL_3D = ['/motor-pixel/1.0/libs/three.module.js', '/motor-pixel/1.0/libs/three.core.js'];
-var PECAS = '770f8a9b1c';
+var PECAS = '45da3e1b6d';
 function BolinhoSW(op) {
   'use strict';
   var P = op.prefixo, CACHE = P + 'v' + op.versao + '-' + PECAS, MANTER = op.manter || [];
