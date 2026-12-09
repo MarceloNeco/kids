@@ -205,7 +205,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (fourteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 3 of the
+- Last delivery: 09/Dez/2026 (fifteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — shelf CSP
+  (PENDENCIAS #80, shelf part) and the two unhandled promises (#82) in `radio.js` and the root `sw.js`; watcher
+  `teste/csp-estante.test.js`; spec `docs/specs/seguranca-estante.md`; shelf 122. Item 4 of the organization review was
+  reassessed (small gain, 21 version bumps; done only when a game is touched for another reason; see PENDENCIAS #78).
+  Next: item 7 (Dança na Sala in its own folder, script out of the page, then its CSP closes #80), item 6 (`sala-rede.js`).
+- Before: 09/Dez/2026 (fourteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 3 of the
   organization review (PENDENCIAS #85): shared `libs/` folder at the root (supabase-js and MediaPipe out of
   `baguncolandia/libs/`, qrcode-generator and jsQR out of `batalha-naval/libs/`) and `pertinho.js` + `qr.js` moved to the
   root; 10 games point there (versions bumped; frozen Nova Era only got the new path); watcher `teste/libs-comum.test.js`;
