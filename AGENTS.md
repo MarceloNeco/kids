@@ -108,7 +108,7 @@ put photos of people or children's names in the repository (it is public).
 | Path | What lives there |
 |---|---|
 | Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
-| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`) |
+| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `sala-rede.js` (live rooms: server address, public key, room code, the channel; every game with a room uses it; spec `docs/specs/sala-rede.md`), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`) |
 | One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala/` (online only, uses the shelf `sw.js`; the old `danca-na-sala.html` only redirects, keeping the query); LG TV shortcuts in `tv-lg*/` |
 | `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
 | `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
@@ -206,7 +206,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (seventeenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — SonarONE's
+- Last delivery: 09/Dez/2026 (eighteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 6 of the
+  organization review (PENDENCIAS #87): shared piece `sala-rede.js` at the root (server address and public key, room code,
+  channel through the server, `?teste` BroadcastChannel and the "Jogar pertinho" direct channel); Bagunçolândia 0.8.50,
+  Peluqueria 0.6.19, Purpurina 80's 1.1.3, Rabiscolândia 0.1.22, Vruuum! 1.41.3, Batalha Naval 0.4.4 and Quem é? 0.6.7 use
+  it; Dança na Sala keeps its own copy until it is touched again; watcher `teste/sala-rede.test.js`; spec
+  `docs/specs/sala-rede.md`; shelf 124. Next: item 12 (H-rraaa art out of `clipe.js`), Fredoka font copies.
+- Before: 09/Dez/2026 (seventeenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — SonarONE's
   answer on the music catalog: fixed `id` per song plus measured `durationS` and `loudnessLufs` (tool
   `ferramentas/medir-musicas.js`, ffmpeg); watcher checks them; step 2 (single folder) postponed until each game moves to
   the SonarONE player (moving files changes URLs that keep each person's offline favorite and muted songs). No version bump

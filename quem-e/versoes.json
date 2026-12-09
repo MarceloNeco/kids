@@ -2,6 +2,20 @@
   "app": "quem-e",
   "versoes": [
     {
+      "versao": "0.6.7",
+      "data": "09/Dez/2026",
+      "hora": "09:55:56",
+      "pt": [
+        "🔌 O jeito de abrir a sala ao vivo agora é uma peça só, a mesma em todos os jogos (sala-rede.js); o jogo continua igual"
+      ],
+      "en": [
+        "🔌 Opening the live room is now a single piece, the same in every game (sala-rede.js); the game stays the same"
+      ],
+      "es": [
+        "🔌 La forma de abrir la sala en directo ahora es una sola pieza, la misma en todos los juegos (sala-rede.js); el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.6.6",
       "data": "09/Dez/2026",
       "hora": "08:13:02",

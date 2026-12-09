@@ -1,9 +1,8 @@
 /* Vruuum! — duelo, cada um no seu celular (dono, 16/Nov/2026: "2 no mesmo celular não funciona no celular").
 
    O CANAL: o mesmo dos outros jogos do Bolinho que jogam em aparelhos diferentes (Batalha Naval, Rabiscolândia):
-   Supabase Realtime "broadcast" num canal "vruuum-<código>" (código de 6 letras), com a URL e a chave publishable da
-   plataforma — públicas por desenho, não dão acesso a tabela nenhuma. O supabase-js é o da Bagunçolândia, carregado
-   só quando alguém joga em rede. Com ?teste (ou ?local) o canal é um BroadcastChannel do navegador (testes sem internet).
+   Supabase Realtime "broadcast" num canal "vruuum-<código>" (código de 6 letras), aberto pela peça comum
+   ../sala-rede.js (endereço, chave publishable e o supabase-js da pasta comum, carregado só quando alguém joga em rede). Com ?teste (ou ?local) o canal é um BroadcastChannel do navegador (testes sem internet).
    A sala é pública (quem tem o código manda mensagem): TODA mensagem passa por validar() antes de ser usada, e a tela
    só usa textContent com o que veio de fora.
 
@@ -24,14 +23,7 @@
    VruuumDuelo.validar(msg) → a mensagem limpa, ou null */
 (function (raiz) {
   'use strict';
-  var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../libs/supabase.js';
-  var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
-  var LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // sem I e O (parecem 1 e 0)
-
-  function codigoNovo() { var s = ''; for (var k = 0; k < 6; k++) s += LETRAS[Math.floor(Math.random() * LETRAS.length)]; return s; }
-  function idNovo() { var s = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var k = 0; k < 8; k++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+  var R = raiz.BolinhoRede || (typeof require === 'function' ? require('../sala-rede.js') : null);   // shared piece
   function codigo(v) { v = typeof v === 'string' ? v.trim().toUpperCase() : ''; return /^[A-Z]{6}$/.test(v) ? v : null; }
 
   // ---------- validar o que chega ----------
@@ -83,45 +75,9 @@
     return null;
   }
 
-  // ---------- o canal ----------
-  var sb = null, carregando = null;
-  function carregarLib() {
-    if (raiz.supabase) return Promise.resolve();
-    if (carregando) return carregando;
-    carregando = new Promise(function (ok, falha) {
-      var sc = document.createElement('script'); sc.src = LIB;
-      sc.onload = function () { ok(); }; sc.onerror = function () { carregando = null; falha(new Error('supabase-js não carregou')); };
-      document.head.appendChild(sc);
-    });
-    return carregando;
-  }
-  function entregar(aoReceber) { return function (dado) { var m = validar(dado); if (m) { try { aoReceber(m); } catch (e) { if (raiz.console) console.warn(e); } } }; }
-  function abrirLocal(cod, aoReceber) {
-    var bc = new BroadcastChannel('vruuum-' + cod), r = entregar(aoReceber);   // cod já vem com "tv-" na frente quando é controle
-    bc.onmessage = function (ev) { r(ev.data); };
-    return Promise.resolve({ mandar: function (m) { try { bc.postMessage(JSON.parse(JSON.stringify(m))); } catch (e) { /* fechado */ } }, fechar: function () { try { bc.close(); } catch (e) { /* ok */ } } });
-  }
-  function abrirSupabase(cod, aoReceber, aoCair) {
-    return carregarLib().then(function () {
-      if (!sb) sb = raiz.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 30 } }, auth: { persistSession: false, autoRefreshToken: false } });
-      return new Promise(function (ok, falha) {
-        var pronto = false, fechado = false, r = entregar(aoReceber), canal = sb.channel('vruuum-' + cod, { config: { broadcast: { self: false } } });
-        canal.on('broadcast', { event: 'm' }, function (x) { r(x.payload); });
-        var limite = setTimeout(function () { if (!pronto) { pronto = true; try { sb.removeChannel(canal); } catch (e) { /* ok */ } falha(new Error('TIMED_OUT')); } }, 15000);
-        canal.subscribe(function (st) {
-          if (st === 'SUBSCRIBED' && !pronto) {
-            pronto = true; clearTimeout(limite);
-            ok({ mandar: function (m) { try { canal.send({ type: 'broadcast', event: 'm', payload: m }); } catch (e) { /* sem rede: a próxima posição cuida */ } }, fechar: function () { fechado = true; try { sb.removeChannel(canal); } catch (e) { /* ok */ } } });
-          } else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !pronto) { pronto = true; clearTimeout(limite); falha(new Error(st)); }
-          else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') && pronto && !fechado && aoCair) { fechado = true; try { aoCair(); } catch (e) { /* ok */ } }
-        });
-      });
-    });
-  }
-
   var API = {
-    validar: validar, codigoNovo: codigoNovo, idNovo: idNovo, codigo: codigo, nome: nome, LOCAL: LOCAL,
-    abrir: function (cod, aoReceber, aoCair, tv) { cod = (tv ? 'tv-' : '') + cod; return LOCAL ? abrirLocal(cod, aoReceber) : abrirSupabase(cod, aoReceber, aoCair); }
+    validar: validar, codigoNovo: R.codigoNovo, idNovo: R.idNovo, codigo: codigo, nome: nome, LOCAL: R.LOCAL,
+    abrir: function (cod, aoReceber, aoCair, tv) { return R.abrir({ canal: 'vruuum-' + (tv ? 'tv-' : '') + cod, validar: validar, aoReceber: aoReceber, aoCair: aoCair, eventos: 30, limite: 15000 }); }
   };
   raiz.VruuumDuelo = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
