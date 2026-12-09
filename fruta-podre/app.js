@@ -5,7 +5,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.0', APP_DATA = '19/Nov/2026';
+  var APP_VERSION = '0.1.1', APP_DATA = '09/Dez/2026';
   var R = window.FrutaRegras, F = window.FrutaFases, MUNDO = window.FrutaMundo, A = window.FrutaArte, Som = window.FrutaSom;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);

@@ -3,7 +3,7 @@
    líquidos. Menu e lojinha: rolam. Jogo: ocupa a tela toda, sem rolar; a barra fica em cima, as ajudas embaixo (ou à
    direita, com o celular deitado) e os frascos no meio, do maior tamanho que couber.
    Nada fica embaixo do recorte da câmera: env(safe-area-inset-*). Respeita "reduzir movimento". */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --agua: #c9f4f1; --agua2: #7fd6dc; --fundo: #1aa6a6; --tinta: #17324d; --tinta2: #3d5a78; --papel: #ffffff; --coral: #ff5d73; --sol: #ffce1f;
   --limao: #9bdc28; --turquesa: #17c3c9; --uva: #9340e0;
   --fonte: 'Fredoka', system-ui, -apple-system, sans-serif;

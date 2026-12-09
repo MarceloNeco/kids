@@ -2,7 +2,7 @@
 
 | O quê | De onde | Licença |
 |---|---|---|
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`, emprestada da Rabiscolândia) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Gerador de labirintos, colisão, cachorrinho, osso, chave, estrela, baú, cadeado, bandeira, paredes em 3D, confetes e ícone (`icone.svg` → `icone-192.png`, `icone-512.png`) | feitos em código para este jogo | mesma licença do repositório |
 | Efeitos sonoros (passo, parede, item, porta, vitória) | sintetizados no WebAudio pelo próprio jogo (`som.js`) | mesma licença do repositório |
 

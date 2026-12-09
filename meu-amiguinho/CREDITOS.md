@@ -5,7 +5,7 @@
 | Os 26 bichinhos da turma (corpo de pelúcia em pé e de 4 patas, cabeças, orelhas, focinhos, olhos, caudas, robozinho com telinha de LED), as roupas (incluindo os 6 heróis e heroínas deste jogo), os acessórios, a máquina de fofura, a caixinha-casinha, a certidão, a vitrine e o balcão de caixinhas | desenhados em código para este jogo (`arte.js`, SVG), sem nenhuma imagem de fora | mesma licença do repositório |
 | Nomes e personalidades da turma (Biscoito, Algodão, Pipoca, Bigode, Jabuticaba, Mochi, Nuvem, Paçoca, Cometa, Girassol, Botão, Aurora, Tapioca, Eucalipta, Faísca, Picolé, Juba, Pescoção, Cachinho, Mostarda, Neve, Flocão, Listrado, Pimenta, Bip, Torresmo) e as frases prontas | escritos para este jogo (`dados.js`) | mesma licença do repositório |
 | Ícone (`icone.svg`, `icone-192.png`, `icone-512.png`) | o ursinho Biscoito com laço, gerado do próprio `arte.js`; os PNG saíram do SVG | mesma licença do repositório |
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`, emprestada da Rabiscolândia) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Efeitos sonoros (toque, pop, beijinho com brilho, vento da máquina, estrelinhas, festa, apertão) e os sons fofos (cantarolar, apitinho, ronronar, risadinha, beijinhos) | sintetizados no WebAudio pelo próprio jogo (`voz.js`) | mesma licença do repositório |
 | Fala das frases | a voz do próprio aparelho (`speechSynthesis`), no idioma escolhido na estante | — |
 

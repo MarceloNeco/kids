@@ -26,7 +26,7 @@ test('sw.js: cache com o nome do app e guarda todos os arquivos publicados', () 
   const lista = JSON.parse(sw.match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   for (const a of lista) if (a !== './') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|webmanifest)$/.test(f) && f !== 'sw.js');
-  publicados.push('fontes/fredoka.woff2');
+  publicados.push('../fontes/fredoka.woff2');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
   for (const f of ['../recursos.js', '../atualizar.js', '../telacheia.js', '../janela.js', '../trilha.js']) assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
 });
@@ -107,7 +107,7 @@ test('nenhum segredo nem dado pessoal nos arquivos', () => {
 });
 
 test('documentos do app existem', () => {
-  for (const f of ['LEIA-ME.md', 'PENDENCIAS.md', 'CREDITOS.md', 'fontes/OFL.txt', 'icone.svg']) assert.ok(fs.existsSync(path.join(pasta, f)), 'falta ' + f);
+  for (const f of ['LEIA-ME.md', 'PENDENCIAS.md', 'CREDITOS.md', '../fontes/OFL.txt', 'icone.svg']) assert.ok(fs.existsSync(path.join(pasta, f)), 'falta ' + f);
 });
 
 test('nome Enigmatic (igual em PT, EN e ES) na página, no manifesto, na barra de instalar, na estante e no interruptor', () => {

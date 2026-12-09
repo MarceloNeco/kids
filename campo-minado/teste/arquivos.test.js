@@ -6,7 +6,7 @@ const path = require('path');
 const pasta = path.resolve(__dirname, '..');
 const ler = f => fs.readFileSync(path.join(pasta, f), 'utf8');
 
-test('versão igual nos três lugares (app.js, sw.js e versoes.json) e é a 0.2.6 de 15/Nov/2026', () => {
+test('versão igual nos três lugares (app.js, sw.js e versoes.json) e é a 0.2.7 de 09/Dez/2026', () => {
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const j = JSON.parse(ler('versoes.json'));
@@ -17,7 +17,7 @@ test('versão igual nos três lugares (app.js, sw.js e versoes.json) e é a 0.2.
   assert.match(v.data, /^\d{2}\/[A-Z][a-z]{2}\/\d{4}$/);
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(ler('app.js').match(/APP_DATA = '([^']+)'/)[1], v.data);
-  assert.equal(a, '0.2.6'); assert.equal(v.data, '15/Nov/2026');
+  assert.equal(a, '0.2.7'); assert.equal(v.data, '09/Dez/2026');
   assert.ok(v.es && v.es.length === v.pt.length, 'versoes.json sem espanhol');
 });
 
@@ -27,7 +27,7 @@ test('sw.js guarda todos os arquivos publicados (e os de fora, com ../)', () => 
   for (const a of lista) if (a !== './') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|svg|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
-  for (const f of ['../recursos.js', '../atualizar.js', '../telacheia.js', '../trilha.js', '../rabiscolandia/fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
+  for (const f of ['../recursos.js', '../atualizar.js', '../telacheia.js', '../trilha.js', '../fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
   assert.match(sw, /BolinhoSW\(\{ prefixo: 'campo-minado-'/);
   assert.match(sw, /prefixo: 'campo-minado-'/, 'só apaga os caches do próprio jogo');
   assert.match(sw, /\\\.mp3\$\/i\.test/, 'não mexe nas músicas');

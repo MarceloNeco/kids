@@ -5,7 +5,7 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.1', APP_DATA = '23/Nov/2026';
+  var APP_VERSION = '0.3.2', APP_DATA = '09/Dez/2026';
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -746,7 +746,7 @@
   $('certJanela').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   function carregarFonte() {
     if (fonteDados) return Promise.resolve(fonteDados);
-    return fetch('../rabiscolandia/fontes/fredoka.woff2').then(function (r) { return r.blob(); }).then(function (b) {
+    return fetch('../fontes/fredoka.woff2').then(function (r) { return r.blob(); }).then(function (b) {
       return new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { fonteDados = fr.result; ok(fonteDados); }; fr.onerror = function () { ok(null); }; fr.readAsDataURL(b); });
     }).catch(function () { return null; });
   }

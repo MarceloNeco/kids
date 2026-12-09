@@ -1,7 +1,7 @@
 /* Purpurina — visual (família Bolinho de Chuva, fonte Fredoka). Funciona com o celular em pé ou deitado:
    em pé, a personagem fica em cima e o painel embaixo; deitado (e no computador), lado a lado.
    Nada fica embaixo do recorte da câmera nem dos cantos: env(safe-area-inset-*). */
-@font-face { font-family: 'Fredoka'; src: url('fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --bg: #2a1146; --bg2: #5a1f7a; --card: #3e1a66; --card2: #52237f; --borda: #6c3a9c; --text: #fff4fb; --muted: #e2c8f2;
   --rosa: #ff5fb4; --rosa2: #ff9fd2; --ouro: #ffd166; --lilas: #cfa8ff; --menta: #86ecc8; --fonte: 'Fredoka', system-ui, -apple-system, sans-serif;
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);

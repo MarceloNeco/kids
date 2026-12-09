@@ -10,7 +10,7 @@ test('versão 0.5.6 igual nos três lugares (app.js, sw.js, versoes.json)', () =
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const v = JSON.parse(ler('versoes.json')).versoes[0];
-  assert.equal(a, '0.5.6'); assert.equal(a, s); assert.equal(v.versao, a);
+  assert.equal(a, '0.5.7'); assert.equal(a, s); assert.equal(v.versao, a);
   assert.equal(v.data, '09/Dez/2026');
   assert.match(ler('app.js'), /APP_DATA = \['09\/Dez\/2026', 'Dec\/09\/2026', '09\/dic\/2026'\]/);
   for (const k of ['data', 'hora', 'pt', 'en', 'es']) assert.ok(v[k], 'versoes.json sem ' + k);
@@ -26,7 +26,7 @@ test('sw.js guarda todos os arquivos publicados, cache com o nome da pasta', () 
   for (const a of lista) if (a !== './') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
-  for (const f of ['../trilha.js', '../clipe.js', '../recursos.js', '../atualizar.js', '../telacheia.js', '../rabiscolandia/fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
+  for (const f of ['../trilha.js', '../clipe.js', '../recursos.js', '../atualizar.js', '../telacheia.js', '../fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
 });
 
 test('index.html: CSP sem script inline, scripts existem, interruptor e textos PT|EN|ES, sem botão de idioma', () => {

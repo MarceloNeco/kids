@@ -1,5 +1,5 @@
 /* Jogoteca — visual da casca (menu de capas, prévia, barra do jogo, janelas). Cada jogo traz o próprio estilo (jogos/<id>.js). */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --fundo: #1b2a6b; --fundo2: #2b1d5c; --ouro: #ffcf4a; --ouro2: #ff9d2e; --texto: #fff; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --barra: 52px; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--fundo); }

@@ -25,7 +25,7 @@ test('sw.js pela peça comum; todo arquivo do ARQUIVOS existe; tudo o que é pub
   for (const a of lista) if (a !== './') assert.ok(fs.existsSync(path.join(pasta, a)) && fs.statSync(path.join(pasta, a)).isFile(), 'falta no disco: ' + a);
   const publicados = fs.readdirSync(pasta).filter((f) => /\.(js|css|html|json|png|svg|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
-  for (const f of ['../carregando.js', '../trilha.js', '../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../instalar.js', '../personagens.js', '../rabiscolandia/fontes/fredoka.woff2', 'vozes/lista.json'])
+  for (const f of ['../carregando.js', '../trilha.js', '../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../instalar.js', '../personagens.js', '../fontes/fredoka.woff2', 'vozes/lista.json'])
     assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
 });
 
@@ -42,7 +42,7 @@ test('index.html: CSP sem script inline, carregando logo depois do manifest, pe�
   for (const id of ['btCriar', 'btPronto', 'btProximo', 'btVoltar', 'btColecao', 'btCoracao', 'btCertidao', 'btSalvarPng']) assert.match(html, new RegExp('id="' + id + '"'));
   for (const m of html.matchAll(/data-(?:t|rotulo)="([^"]*)"/g)) assert.equal(m[1].split('|').length, 3, 'texto sem as três línguas: ' + m[1]);
   assert.ok(!/id="btLingua"/.test(html), 'sem botão de idioma próprio');
-  assert.match(ler('estilo.css'), /\.\.\/rabiscolandia\/fontes\/fredoka\.woff2/);
+  assert.match(ler('estilo.css'), /\.\.\/fontes\/fredoka\.woff2/);
 });
 
 test('app.js: interruptor, navegação, trilha, personagens, ?instalar=1; ids existem', () => {

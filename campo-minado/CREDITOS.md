@@ -35,7 +35,7 @@ O crédito aparece no tocador quando cada música começa e no rodapé do menu.
 
 | O quê / What | De onde / From | Licença / License |
 |---|---|---|
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`) | Google Fonts (cópia da Rabiscolândia / Purpurina) | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`) | Google Fonts, pasta comum da raiz | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Ouriço (`ourico.svg`), flor (`flor.svg`), ícone (`icone.svg`, `icone-192.png`, `icone-512.png`), grama, terra e sons | **originais**, feitos em código para este jogo / original, made in code for this game | — |
 | Emojis (🚩 ⏱ 🙂 …) | fonte de emoji do próprio aparelho / the device's emoji font | — |
 

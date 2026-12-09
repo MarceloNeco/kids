@@ -5,7 +5,7 @@
    voz e a meleca escolhida. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.6.7';
+  var APP_VERSION = '0.6.8';
   var APP_DATA = '09/Dez/2026', APP_DATA_EN = 'Dec/09/2026', APP_DATA_ES = '09/dic/2026';
   var L = window.QELogica, QP = window.QEPartida, CARAS = window.QECaras, MEL = window.QEMelecas, REDE = window.QERede;
   var $ = function (id) { return document.getElementById(id); };

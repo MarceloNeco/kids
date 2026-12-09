@@ -6,7 +6,7 @@ import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 import { MAQUINAS, NOMES, FESTA, criarPremio, animar } from './premios3d.js';
 import { montarMaquina, montarTesoura, MEDIDAS_TESOURA } from './cenario3d.js';
 
-const APP_VERSION = '0.5.6', APP_DATA = ['09/Dez/2026', 'Dec/09/2026', '09/dic/2026'];
+const APP_VERSION = '0.5.7', APP_DATA = ['09/Dez/2026', 'Dec/09/2026', '09/dic/2026'];
 const $ = (id) => document.getElementById(id);
 const BUSCA = location.search;
 const TESTE = /[?&]teste\b/.test(BUSCA);

@@ -3,7 +3,7 @@
    cartas brancas de borda grossa que viram com um giro curto. O memorável é o logo com o "?" de meleca e as melecas vivas;
    o resto fica quieto. Jogo: o tabuleiro inteiro cabe na tela (app.js calcula o tamanho da carta), painel embaixo
    (ou ao lado, no celular deitado). Respeita "reduzir movimento" e as bordas do celular (env(safe-area-inset-*)). */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root {
   --menta: #d8f8ea; --menta2: #b9f0d8; --tinta: #3a1450; --tinta2: #6a4a7e; --branco: #ffffff;
   --blue: #2e8bff; --blue2: #1b4fd1; --pink: #ff5fa8; --pink2: #d6347f; --mel: #ffb52e; --verde: #2fa86a;

@@ -4,8 +4,8 @@
    na estante (../idioma.js: português, inglês ou espanhol). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.6';
-  var APP_DATA = '15/Nov/2026';
+  var APP_VERSION = '0.2.7';
+  var APP_DATA = '09/Dez/2026';
   var CM = window.CampoMinado;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

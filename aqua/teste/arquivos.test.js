@@ -18,7 +18,7 @@ test('versão igual nos três lugares (app.js, sw.js e versoes.json) e é a 0.4.
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(v.pt.length, v.es.length, 'PT e ES com o mesmo número de itens');
   assert.equal(ler('app.js').match(/APP_DATA = '([^']+)'/)[1], v.data);
-  assert.equal(a, '0.4.2'); assert.equal(v.data, '09/Dez/2026');
+  assert.equal(a, '0.4.3'); assert.equal(v.data, '09/Dez/2026');
 });
 
 test('sw.js guarda todos os arquivos publicados (e os de fora, com ../)', () => {
@@ -27,7 +27,7 @@ test('sw.js guarda todos os arquivos publicados (e os de fora, com ../)', () => 
   for (const a of lista) if (a !== './') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|svg|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
-  for (const f of ['../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../trilha.js', '../rabiscolandia/fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
+  for (const f of ['../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../trilha.js', '../fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
   assert.match(sw, /BolinhoSW\(\{ prefixo: 'aqua-'/);
   assert.match(sw, /prefixo: 'aqua-'/, 'só apaga os caches do próprio jogo');
   assert.match(sw, /\\\.mp3\$\/i\.test\(url\.pathname\) && !efeito;/, 'não mexe nas músicas (só guarda os efeitos da pasta sons/)');

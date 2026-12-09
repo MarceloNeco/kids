@@ -28,7 +28,7 @@ test('sw.js guarda todos os arquivos publicados e as peças de fora', () => {
   for (const f of fs.readdirSync(path.join(pasta, 'personagens'))) assert.ok(lista.includes('personagens/' + f), 'sw.js não guarda: personagens/' + f);
   const html = ler('index.html');
   for (const m of html.matchAll(/src="(\.\.\/[^"]+)"/g)) assert.ok(lista.includes(m[1]), 'sw.js não guarda: ' + m[1]);
-  assert.ok(lista.includes('../rabiscolandia/fontes/fredoka.woff2'));
+  assert.ok(lista.includes('../fontes/fredoka.woff2'));
   assert.match(sw, /BolinhoSW\(\{ prefixo: 'quem-e-'/);
   assert.match(sw, /prefixo: 'quem-e-'/, 'só apaga os caches do próprio jogo');
   assert.match(sw, /\\\.mp3\$\/i\.test/, 'não mexe nas músicas');

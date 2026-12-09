@@ -3,7 +3,7 @@
    Texto nunca sai da caixinha nem vira reticências (dono, 22/Nov/2026): nomes quebram em até 2 linhas e, se preciso,
    a fonte diminui um pouco (encaixarTextos no app.js); nada fica embaixo da bolinha 🎵 (canto de baixo à direita).
    Vigia: teste/textos.test.js. */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --rosa: #f06292; --rosa2: #f7b6cf; --lilas: #b79be8; --azul: #8fc3ef; --menta: #8fdcc0; --creme: #fff7ee; --tinta: #5a3a6a; --tinta2: #9a6a8a;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }

@@ -10,7 +10,7 @@
     "pt": "Estante de jogos para crianças e famílias, em PT, EN e ES, publicada em solverone.com.br/kids/. Site aberto, sem login e sem banco: tudo fica no aparelho, e cada jogo é baixado inteiro para funcionar sem internet. Os interruptores do RootifyONE ligam e desligam cada jogo. O 3D (Three.js) vem do motor-pixel, uma cópia só no aparelho para H-rraaa, Aqua e Mão na Massa. Planejado: todo som do SonarONE (motor-audio); hoje alguns jogos usam a voz do aparelho.",
     "en": "Shelf of games for children and families, in PT, EN and ES, published at solverone.com.br/kids/. Open site, no login and no database: everything stays on the device, and each game is downloaded whole to work offline. RootifyONE switches turn each game on and off. 3D (Three.js) comes from motor-pixel, a single copy on the device for H-rraaa, Aqua and Mão na Massa. Planned: all sound from SonarONE (motor-audio); today some games use the device voice."
   },
-  "versao": "124.0",
+  "versao": "125.0",
   "atualizado": "2026-12-09",
   "repositorio": {
     "github": "MarceloNeco/kids",
@@ -62,6 +62,7 @@
         "personagens.js",
         "carrossel.js",
         "sala-rede.js",
+        "fontes/fredoka.woff2",
         "pertinho.js",
         "qr.js",
         "libs/supabase.js"
@@ -543,7 +544,7 @@
       "como": "copiado"
     },
     {
-      "nome": "Fonte Fredoka (rabiscolandia/fontes e mais 7 cópias iguais)",
+      "nome": "Fonte Fredoka (pasta comum fontes/, uma cópia só)",
       "licenca": "OFL-1.1",
       "como": "copiado"
     }

@@ -1,5 +1,5 @@
-/* Labirinto — visual. Fonte Fredoka emprestada da Rabiscolândia (../rabiscolandia/fontes/). */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+/* Labirinto — visual. Fonte Fredoka emprestada da Rabiscolândia (../fontes/). */
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {

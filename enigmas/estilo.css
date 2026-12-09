@@ -2,7 +2,7 @@
    Tela de jogo: ocupa o aparelho todo, sem rolar (a lousa não rola para o dedo poder riscar). As cartas dividem a altura
    da lousa; o tamanho do desenho e das letras de cada carta é medido no app.js (ajustarCarta). Embaixo fica um espaço para a música (trilha.js).
    Respeita "reduzir movimento" e as bordas do aparelho (env(safe-area-inset-*)). */
-@font-face { font-family: 'Fredoka'; src: url('fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --lousa: #2d5b3d; --lousa2: #244b32; --madeira: #8a5a2e; --madeira2: #5b3a1c; --giz: #fbf8ee; --giz2: rgba(251, 248, 238, .72);
   --amarelo: #ffe680; --azul: #9fd8ff; --rosa: #ffb0d8; --verde: #b9f5a3;
   --fonte: 'Fredoka', 'Comic Sans MS', system-ui, -apple-system, sans-serif;

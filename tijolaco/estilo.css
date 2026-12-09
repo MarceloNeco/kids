@@ -1,5 +1,5 @@
 /* TIJOLAÇO — telas e painéis (o canteiro é desenhado no canvas #cena, por trás de tudo, pelo arte.js) */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --amarelo: #ffcc00; --laranja: #ef5a2c; --placa: #1c252d; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --zebra: repeating-linear-gradient(-45deg, #ffcc00 0 12px, #1b1b1b 12px 24px); }
 html, body { margin: 0; height: 100%; background: #6b4528; overflow: hidden; overscroll-behavior: none; }
