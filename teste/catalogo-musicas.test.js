@@ -3,7 +3,8 @@
 // - every MP3 in a musicas/ folder has exactly one entry, and every entry points to an existing file;
 // - title, author and license are filled in;
 // - "games" = the games that play the song (read from their code); "favoriteOf" = whose offline favorite it is (trilha.js);
-// - "use" matches "games": one-game, shared, shelf-only (only the shelf radio) or retired (video-game sound, left out).
+// - "use" matches "games": one-game, shared, shelf-only (only the shelf radio) or retired (video-game sound, left out);
+// - "id" (fixed song code), "durationS" and "loudnessLufs" come from ferramentas/medir-musicas.js (measured, never typed).
 // New or changed song in a game? Add or fix its entry in the catalog and run:
 //   node --test teste/catalogo-musicas.test.js
 const test = require('node:test');
@@ -73,4 +74,23 @@ test('catálogo: "favoriteOf" = de quem a música é a favorita no trilha.js (a 
   for (const [j, u] of Object.entries(FAV)) { const a = u.replace(/^.*?\/kids\//, ''); (favOf[a] = favOf[a] || []).push(j); }
   for (const s of CAT.songs) assert.deepStrictEqual(s.favoriteOf, (favOf[s.file] || []).sort(), s.file + ': favorita de quem?');
   for (const s of CAT.songs) for (const j of s.favoriteOf) assert.ok(s.games.includes(j), s.file + ': favorita de ' + j + ', mas ' + j + ' não toca');
+});
+
+test('catálogo: código fixo (id) em ASCII minúsculo; o mesmo id é sempre a mesma música (mesmo nome e autor)', () => {
+  const byId = {};
+  for (const s of CAT.songs) {
+    assert.match(s.id || '', /^[a-z0-9]+(-[a-z0-9]+)*$/, s.file + ': id fora do padrão');
+    (byId[s.id] = byId[s.id] || []).push(s);
+  }
+  for (const [id, list] of Object.entries(byId)) for (const s of list) {
+    assert.strictEqual(s.title, list[0].title, id + ': mesmo id com nomes diferentes');
+    assert.strictEqual(s.author, list[0].author, id + ': mesmo id com autores diferentes');
+  }
+});
+
+test('catálogo: duração e volume medidos em toda música (rode node ferramentas/medir-musicas.js)', () => {
+  for (const s of CAT.songs) {
+    assert.ok(typeof s.durationS === 'number' && s.durationS > 5 && s.durationS < 900, s.file + ': durationS');
+    assert.ok(typeof s.loudnessLufs === 'number' && s.loudnessLufs < 0 && s.loudnessLufs > -40, s.file + ': loudnessLufs');
+  }
 });

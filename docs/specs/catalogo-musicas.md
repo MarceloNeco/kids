@@ -22,7 +22,9 @@ Este é o passo 1. O passo 2 (outra ficha, depois) junta os arquivos numa pasta 
 | RN-3 | `games` e `favoriteOf` não são opinião: são o que o código dos jogos e o `trilha.js` tocam; o vigia reprova se divergirem | 🟢 | organização (um lugar só, conferido) |
 | RN-4 | Nome, autor e licença da 🎵 Biblioteca da estante vêm do catálogo (antes eram adivinhados dos CREDITOS.md) | 🟢 | organização |
 | RN-5 | A lista de músicas "de videogame" que nunca tocam vem do catálogo (`retired`) | 🟢 | regra da música, 06/Nov/2026 |
-| RN-6 | Música nova composta pelo SonarONE entra como arquivo + uma linha no catálogo (licença e crédito) | 🟡 | combinado na Ponte, 09/Dez/2026 (formato a confirmar com o SonarONE) |
+| RN-6 | Música nova composta pelo SonarONE entra por pull request no kids: MP3 + linha no catálogo + crédito, com licença de uso público e comercial | 🟢 | SonarONE na Ponte, 09/Dez/2026 |
+| RN-8 | Cada música tem um código fixo (`id`, ASCII minúsculo) que nunca muda nem é reutilizado e não depende da pasta; duas linhas com o mesmo `id` são a mesma música guardada duas vezes | 🟢 | pedido do SonarONE na Ponte, 09/Dez/2026 |
+| RN-9 | Duração (`durationS`) e volume (`loudnessLufs`) são medidos pela ferramenta `ferramentas/medir-musicas.js` (ffmpeg), nunca digitados | 🟢 | SonarONE na Ponte, 09/Dez/2026 |
 | RN-7 | Nada muda no que toca: os jogos continuam com as mesmas listas, a mesma ordem sorteada e a mesma favorita | 🟢 | dono ("não estrague os joguinhos") |
 
 ## 3. Critérios de aceite
@@ -35,13 +37,17 @@ Este é o passo 1. O passo 2 (outra ficha, depois) junta os arquivos numa pasta 
 | CA-5 | as favoritas do `trilha.js` | o vigia roda | `favoriteOf` bate, e a favorita é tocada pelo próprio jogo | `teste/catalogo-musicas.test.js` |
 | CA-6 | a 🎵 Biblioteca da estante | é gerada | usa nome, autor e licença do catálogo ("Carefree" e "Fluffing a Duck" deixam de aparecer como "Scheming Weasel") | `teste/biblioteca-musicas.test.js` (a biblioteca gerada é igual à publicada) |
 | CA-7 | as músicas aposentadas | a regra da música roda | nenhuma está em lista de jogo nem é favorita | `teste/regra-musica.test.js` |
+| CA-8 | o catálogo | o vigia roda | toda música tem `id` no padrão, e o mesmo `id` tem sempre o mesmo nome e autor | `teste/catalogo-musicas.test.js` |
+| CA-9 | o catálogo | o vigia roda | toda música tem `durationS` e `loudnessLufs` medidos (números plausíveis) | `teste/catalogo-musicas.test.js` (a medição em si é da ferramenta; o vigia não roda o ffmpeg) |
 
 ## 4. Telas e fluxo
 Nenhuma tela nova. Na 🎵 Biblioteca de músicas da estante, duas músicas passam a mostrar o nome certo.
 
 ## 5. Dados
-Arquivo `musicas/catalogo.json` (contrato `music-catalog/1`): `songs[]` com `file`, `title`, `author`, `license`, `use`,
-`games`, `favoriteOf`. Retrato de 09/Dez/2026: 129 músicas; 10 só da estante, 23 de um jogo, 88 compartilhadas,
+Arquivo `musicas/catalogo.json` (contrato `music-catalog/1`): `songs[]` com `id`, `file`, `title`, `author`, `license`, `use`,
+`games`, `favoriteOf`, `durationS`, `loudnessLufs`. Campos opcionais que o SonarONE poderá usar depois (só quando houver
+quem leia): `instrumental`, `loop` {`startS`, `endS`}, `style`, `origin` (`recorded` ou `sonarone`). 116 músicas diferentes
+em 129 arquivos. Retrato de 09/Dez/2026: 129 músicas; 10 só da estante, 23 de um jogo, 88 compartilhadas,
 8 aposentadas (7 gravações; a Laserpack tem duas cópias). Nada é gravado no aparelho.
 
 ## 6. Segurança e LGPD
@@ -56,11 +62,17 @@ dado nem acesso).
 - **Músicas repetidas em pastas diferentes** (mesma música, arquivo diferente): Americana, Classic, Jams, Gearhead,
   Hotrock, RetroFuture Clean e Feelin Good (estante e Vruuum!/Peluqueria); Airport Lounge, Beachfront Celebration,
   Who Likes to Party, Disco Medusae, Voxel Revolution e Laserpack (entre Purpurina, Rabiscolândia e Peluqueria).
-  O passo 2 (pasta única) fica com uma cópia de cada.
+  A medição de 09/Dez mostrou que **não são cópias iguais**: as da Peluqueria e do Vruuum! foram cortadas (150 s) ou
+  ficaram mais altas (até 5 LUFS a mais). Juntar exige escolher a versão de cada jogo, não só apagar uma.
+- **Passo 2 (pasta única, aprovada pelo SonarONE) adiado de propósito (09/Dez/2026):** mudar os arquivos de lugar muda o
+  endereço de cada música, e os jogos guardam no aparelho a favorita sem internet e as músicas que a pessoa desligou pelo
+  endereço; mexeria em ~25 arquivos de ~20 jogos (inclusive a Nova Era, congelada). Fica para quando cada jogo passar a
+  tocar pelo tocador do SonarONE, jogo por jogo, já lendo o catálogo pelo `id`. Até lá, o `id` já é o código estável.
 - A Peluqueria ainda tem a sua lista própria em `peluqueria/musicas/musicas.json`; no passo 2 ela passa a ler do catálogo.
-- Aguardando o SonarONE dizer se o catálogo deve seguir algum formato (pergunta na Ponte, 09/Dez/2026).
+- O SonarONE respondeu na Ponte (09/Dez/2026): de acordo com a divisão; pediu o `id` (feito) e campos opcionais.
 
 ## 9. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 09/Dez/2026 | estante 120 | Ficha criada; catálogo único, vigia, biblioteca e regra da música lendo do catálogo | Dono (09/Dez/2026) |
+| 09/Dez/2026 | catálogo 1 (mesmo contrato) | `id`, `durationS` e `loudnessLufs` em toda música, medidos por `ferramentas/medir-musicas.js`; passo 2 adiado até o tocador do SonarONE | SonarONE (Ponte) e dono |

@@ -187,8 +187,9 @@ put photos of people or children's names in the repository (it is public).
   order, the game's favorite last (`Trilha.embaralhar`); offline only the favorite stored on the device; code-made 8-bit
   music never plays online; chiptune recordings are left out of the list; at least 10 songs per game; opened from the
   shelf the music already starts (`Trilha.podeTocarJa()`). **Single music catalog** (owner, 09/Dez/2026):
-  `musicas/catalogo.json` has one entry per MP3 (title, author, license, games, favoriteOf, use: one-game, shared,
-  shelf-only, retired); new or changed music = an entry there (spec `docs/specs/catalogo-musicas.md`). Music library on the
+  `musicas/catalogo.json` has one entry per MP3 (id: fixed song code, title, author, license, games, favoriteOf, use:
+  one-game, shared, shelf-only, retired; durationS and loudnessLufs measured by `node ferramentas/medir-musicas.js`, never
+  typed); new or changed music = an entry there, then run the tool (spec `docs/specs/catalogo-musicas.md`). Music library on the
   shelf ("Bolinho FM"): new or changed game music also goes into `teste/listas-musica.js`, credit in
   `CREDITOS.md`/`LICENCAS.md`, then run `node ferramentas/biblioteca-musicas.js` (it reads names from the catalog). Watchers
   `teste/catalogo-musicas.test.js`, `teste/regra-musica.test.js`, `teste/musica-ao-abrir.test.js`,
@@ -205,7 +206,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (sixteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 7 of the
+- Last delivery: 09/Dez/2026 (seventeenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — SonarONE's
+  answer on the music catalog: fixed `id` per song plus measured `durationS` and `loudnessLufs` (tool
+  `ferramentas/medir-musicas.js`, ffmpeg); watcher checks them; step 2 (single folder) postponed until each game moves to
+  the SonarONE player (moving files changes URLs that keep each person's offline favorite and muted songs). No version bump
+  (data only). Next: item 6 (`sala-rede.js`), item 12 (H-rraaa art out of `clipe.js`), Fredoka font copies.
+- Before: 09/Dez/2026 (sixteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 7 of the
   organization review (PENDENCIAS #86): Dança na Sala moved into `danca-na-sala/` (`index.html` with CSP, `app.js`,
   `estilo.css`, `manifest.webmanifest` keeping the old app id); the old `danca-na-sala.html` redirects keeping query and
   hash (TV LG app, installed icons, shared room links); catalog, switch, TV shortcut and tests updated; this closes #80;
