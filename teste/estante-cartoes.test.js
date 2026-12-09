@@ -13,6 +13,7 @@ function servidor() {
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   return http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);

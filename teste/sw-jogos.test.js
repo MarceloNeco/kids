@@ -39,6 +39,7 @@ function servidor(estado) {
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
   return http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     if (estado.falhar && p === estado.falhar) { r.writeHead(500); return r.end(); }

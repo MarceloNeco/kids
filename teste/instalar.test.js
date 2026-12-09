@@ -30,6 +30,7 @@ test('estante: botão de instalar com a frase de cada aparelho, numa linha, nos 
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);
@@ -162,6 +163,7 @@ test('instalado: lembra o ícone, botão "✓ Na tela inicial", sem prompt de no
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);

@@ -22,6 +22,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.tflite': 'application/octet-stream' };
 const servidor = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
   if (!p.startsWith('/kids/')) { res.writeHead(404); res.end(); return; }
   p = p.slice('/kids'.length); if (p.endsWith('/')) p += 'index.html';
   const f = path.join(raiz, p);
