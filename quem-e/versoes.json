@@ -2,6 +2,20 @@
   "app": "quem-e",
   "versoes": [
     {
+      "versao": "0.6.9",
+      "data": "09/Dez/2026",
+      "hora": "14:51:00",
+      "pt": [
+        "📶 As telas do \"Jogar pertinho\" (mostrar e ler os códigos QR) agora vêm de uma peça comum, a mesma da Batalha Naval; o jogo continua igual"
+      ],
+      "en": [
+        "📶 The \"Play nearby\" screens (showing and scanning the QR codes) now come from a shared piece, the same as Sea Battle; the game stays the same"
+      ],
+      "es": [
+        "📶 Las pantallas de \"Jugar de cerca\" (mostrar y leer los códigos QR) ahora vienen de una pieza común, la misma de Batalla Naval; el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.6.8",
       "data": "09/Dez/2026",
       "hora": "10:49:30",

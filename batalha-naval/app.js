@@ -5,7 +5,7 @@
    (para voltar se a página recarregar). Nada de dado pessoal: só o apelido que a pessoa digitar. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.5';
+  var APP_VERSION = '0.4.6';
   var L = window.BNLogica, R = window.BNRede;
   var Som = window.BNSom || { iniciar: function () {}, ligar: function () {}, efeito: function () {} };
   var Nav = window.BNNavios;
@@ -75,7 +75,7 @@
     if (!$('cortina').hidden) return;
     if (atual === 'nivel') mostrar(nivelPara === 'criar' ? 'amigos' : nivelPara === 'perto' ? 'perto' : 'inicio');
     else if (atual === 'amigos' || atual === 'perto') mostrar('inicio');
-    else if (atual === 'pertoCodigo' || atual === 'pertoLer') cancelarPerto();
+    else if (atual === 'pertoCodigo' || atual === 'pertoLer') pertoTela.cancelar();
     else if (atual === 'arrumar') { if (jogo && jogo.modo === 'rede') mostrar('sala'); else confirmarSair(); }
     else if (atual === 'sala' || atual === 'jogo') confirmarSair();
   }
@@ -139,9 +139,9 @@
   // 🚪 Saída sai do jogo (com partida rolando, pergunta antes e avisa os outros aparelhos)
   function irAoInicio() {
     if (!$('janela').hidden) fecharJanela();
-    if (perto && jogo) cancelarPerto();
+    if (pertoTela.atual() && jogo) pertoTela.cancelar();
     if (jogo) { confirmarSair(); return; }
-    if (perto) { var s = perto; perto = null; limparPerto(s); }
+    pertoTela.largar();
     mostrar('inicio');
   }
   if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'batalha-naval', noInicio: function () { return atual === 'inicio'; }, irParaInicio: irAoInicio,
@@ -182,7 +182,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-nivel]'), function (b) {
     b.addEventListener('click', function () {
       var nv = b.getAttribute('data-nivel');
-      if (nivelPara === 'criar') criarRede(nv); else if (nivelPara === 'perto') pertoCriar(nv); else novoLocal(nivelPara, nv);
+      if (nivelPara === 'criar') criarRede(nv); else if (nivelPara === 'perto') pertoTela.criar(nv); else novoLocal(nivelPara, nv);
     });
   });
 
@@ -854,15 +854,44 @@
   // ======================= JOGAR PERTINHO (sem internet, por QR code) =======================
   // Quem cria: oferta (QR) → lê a resposta do outro → conectados. Quem entra: lê a oferta → mostra a resposta (QR).
   // A conexão e os códigos ficam no ../pertinho.js; desenhar e ler QR no ../qr.js (peças comuns da raiz); a partida é a mesma do jogo em rede.
-  var P = window.BNPertinho, Q = window.BNQR;
-  var perto = null;                 // { papel: 'criar' | 'entrar', nivel, g (reconectar uma partida), ses, leitor, codigo, qr, etapa, tempo }
+  var P = window.BNPertinho;
   var ESPERA_ABRIR = TESTE ? 4000 : 20000, ESPERA_DICA = TESTE ? 4000 : 45000;
-  var trava = null;
-  function manterTelaAcesa(liga) {    // tela apagada derruba a conexão direta; enquanto joga pertinho, a tela fica acesa
-    if (!liga) { if (trava) { try { trava.release(); } catch (e) { /* ok */ } } trava = null; return; }
-    if (trava || document.hidden || !navigator.wakeLock) return;
-    navigator.wakeLock.request('screen').then(function (w) { trava = w; w.addEventListener('release', function () { if (trava === w) trava = null; }); }).catch(function () { /* sem trava */ });
-  }
+  // the try on screen: pertoTela.atual() = { papel: 'criar' | 'entrar', nivel, religar (the match that dropped), codigo, qr, etapa }
+  var pertoTela = BolinhoPertinhoTela.iniciar({ t: t, mostrar: mostrar, janela: abrirJanela, espera: { abrir: ESPERA_ABRIR, dica: ESPERA_DICA },
+    aoLer: function () { Som.efeito('por'); vibrar(40); },
+    aoComecar: function (s) { if (s.religar) s.religar.religando = true; },
+    aoLigar: conectou,
+    // cancel while linking a dropped match again: back to that match, with the warning again
+    aoCancelar: function (s) {
+      var g = s.religar; if (!g || jogo !== g) return false;
+      g.religando = false; mostrar(g.p.estado().fase === 'sala' ? 'sala' : 'jogo'); desenhar(); caiuPerto(g, true); return true;
+    },
+    textos: {
+      criarTitulo: ['1️⃣ Mostre este código para o outro aparelho', '1️⃣ Show this code to the other device', '1️⃣ Muestra este código al otro dispositivo'],
+      criarDica: ['No outro aparelho: 📶 Jogar pertinho → 📷 Entrar pertinho, e aponte a câmera para este quadrado.', 'On the other device: 📶 Play nearby → 📷 Join nearby, and point the camera at this square.', 'En el otro dispositivo: 📶 Jugar de cerca → 📷 Entrar de cerca, y apunta la cámara a este cuadrado.'],
+      criarStatus: ['Quando o outro aparelho mostrar o código dele, toque no botão aqui embaixo.', 'When the other device shows its code, tap the button below.', 'Cuando el otro dispositivo muestre su código, toca el botón de aquí abajo.'],
+      lerRespostaTitulo: ['3️⃣ Leia o código do outro aparelho', "3️⃣ Scan the other device's code", '3️⃣ Lee el código del otro dispositivo'],
+      lerRespostaDica: ['Aponte a câmera para o quadrado que apareceu no outro aparelho.', 'Point the camera at the square on the other device.', 'Apunta la cámara al cuadrado que ha aparecido en el otro dispositivo.'],
+      entrarDica: ['Aponte a câmera para o quadrado preto e branco na tela do outro aparelho.', 'Point the camera at the black and white square on the other device.', 'Apunta la cámara al cuadrado blanco y negro en la pantalla del otro dispositivo.'],
+      cameraNegada: ['📷 A câmera não foi liberada. Libere a câmera para este site (no cadeado ao lado do endereço) ou cole o código em texto aqui embaixo.', '📷 The camera was not allowed. Allow the camera for this site (padlock next to the address) or paste the text code below.', '📷 No se ha dado permiso a la cámara. Permite la cámara para este sitio (en el candado junto a la dirección) o pega el código en texto aquí abajo.'],
+      lidoResposta: ['🔗 Código lido! Ligando os dois aparelhos…', '🔗 Code scanned! Linking the two devices…', '🔗 ¡Código leído! Conectando los dos dispositivos…'],
+      respostaTitulo: ['4️⃣ Agora mostre este código para quem criou', '4️⃣ Now show this code to the creator', '4️⃣ Ahora muestra este código a quien ha creado la partida'],
+      respostaDica: ['Quem criou toca em "📷 Agora ler o código do outro celular" e aponta a câmera para cá.', 'The creator taps "📷 Now scan the other phone\'s code" and points the camera here.', 'Quien ha creado la partida pulsa "📷 Ahora leer el código del otro móvil" y apunta la cámara hacia aquí.'],
+      respostaStatus: ['⏳ Esperando o outro aparelho ler este código…', '⏳ Waiting for the other device to scan this code…', '⏳ Esperando que el otro dispositivo lea este código…'],
+      aindaNao: ['🤔 Ainda não ligou. Confira: os dois estão no MESMO Wi-Fi (o do celular-roteador)? Wi-Fi de avião, hotel ou loja costuma não deixar um aparelho ver o outro. Se quem criou já leu este código, toque em Começar de novo nos dois.', "🤔 Not linked yet. Check: are both on the SAME Wi-Fi (the hotspot phone's)? Plane, hotel or shop Wi-Fi often doesn't let devices see each other. If the creator already scanned this code, tap Start over on both.", '🤔 Todavía no se han conectado. Revisa: ¿los dos estáis en el MISMO Wi-Fi (el del móvil que comparte la conexión)? El Wi-Fi de avión, hotel o tienda no suele dejar que un dispositivo vea al otro. Si quien ha creado la partida ya ha leído este código, pulsad Empezar de nuevo en los dos.'],
+      avisoVersao: ['⚠️ Esse código é de outra versão da Batalha Naval. Abram o jogo com internet nos dois aparelhos para atualizar e tentem de novo.', '⚠️ That code is from another version of Sea Battle. Open the game with internet on both devices to update, then try again.', '⚠️ Ese código es de otra versión de Batalla Naval. Abrid el juego con internet en los dos dispositivos para actualizarlo e intentadlo otra vez.'],
+      avisoResposta: ['⚠️ Esse é o código de resposta. Leia o código que aparece no aparelho de quem criou a partida.', "⚠️ That's an answer code. Scan the code on the device of whoever created the game.", '⚠️ Ese es el código de respuesta. Lee el código que aparece en el dispositivo de quien ha creado la partida.'],
+      avisoOferta: ['⚠️ Esse é o código de criar partida. Leia o código que o OUTRO aparelho mostra depois de ler o seu.', "⚠️ That's a create-game code. Scan the code the OTHER device shows after scanning yours.", '⚠️ Ese es el código para crear la partida. Lee el código que muestra el OTRO dispositivo después de leer el tuyo.'],
+      avisoLixo: ['⚠️ Esse não é um código da Batalha Naval. Aponte para o quadrado preto e branco na tela do outro aparelho.', "⚠️ That's not a Sea Battle code. Point at the black and white square on the other device.", '⚠️ Ese no es un código de Batalla Naval. Apunta al cuadrado blanco y negro en la pantalla del otro dispositivo.'],
+      erroSemRedeTitulo: ['📶 Este aparelho não está em nenhum Wi-Fi', '📶 This device is not on any Wi-Fi', '📶 Este dispositivo no está en ningún Wi-Fi'],
+      erroSemRede: ['Ligue o Roteador Wi-Fi (Ponto de acesso) neste celular, ou conecte no Wi-Fi do outro, e tente de novo.', "Turn on this phone's Wi-Fi hotspot, or join the other one's Wi-Fi, and try again.", 'Activa el punto de acceso Wi-Fi en este móvil, o conéctate al Wi-Fi del otro, e inténtalo otra vez.'],
+      erroTitulo: ['😕 Não deu para preparar a ligação', "😕 Couldn't prepare the link", '😕 No se pudo preparar la conexión'],
+      erroOutro: ['Tente de novo. Se continuar, feche e abra o jogo de novo.', 'Try again. If it keeps happening, close and reopen the game.', 'Inténtalo otra vez. Si sigue pasando, cierra el juego y ábrelo de nuevo.'],
+      tentar: ['🔄 Tentar de novo', '🔄 Try again', '🔄 Intentar otra vez'],
+      falhouTitulo: ['📡 Os aparelhos não se acharam', "📡 The devices couldn't find each other", '📡 Los dispositivos no se encontraron'],
+      falhouTexto: ['O que costuma ser: 1) os dois não estão no MESMO Wi-Fi — o outro precisa estar conectado no Roteador Wi-Fi deste celular (ou os dois no mesmo Wi-Fi); 2) Wi-Fi de avião, hotel, loja ou escola costuma não deixar um aparelho ver o outro — use o Roteador de um dos celulares; 3) o código lido era de uma tentativa anterior. Toque em Tentar de novo nos dois aparelhos.', 'Usually: 1) the two are not on the SAME Wi-Fi — the other one must be joined to this phone\'s hotspot (or both on the same Wi-Fi); 2) plane, hotel, shop or school Wi-Fi often stops devices from seeing each other — use one phone\'s hotspot; 3) the scanned code was from an earlier try. Tap Try again on both devices.', 'Lo que suele pasar: 1) los dos no estáis en el MISMO Wi-Fi: el otro tiene que estar conectado al punto de acceso de este móvil (o los dos al mismo Wi-Fi); 2) el Wi-Fi de avión, hotel, tienda o colegio no suele dejar que un dispositivo vea al otro: usad el punto de acceso de uno de los móviles; 3) el código leído era de un intento anterior. Pulsad Intentar otra vez en los dos dispositivos.']
+    } });
+  function manterTelaAcesa(liga) { pertoTela.telaAcesa(liga); }
   function abrirPerto() {
     $('nomePerto').value = pref.nome || '';
     $('pertoMsg').textContent = P.temWebRTC() ? '' : t('😕 Este navegador não consegue ligar dois aparelhos direto. Use o Chrome (Android) ou o Safari (iPhone) atualizados.', "😕 This browser can't link two devices directly. Use an up-to-date Chrome (Android) or Safari (iPhone).", '😕 Este navegador no puede conectar dos dispositivos directamente. Usa Chrome (Android) o Safari (iPhone) actualizados.');
@@ -871,36 +900,8 @@
   function nomePerto() { pref.nome = R.nome($('nomePerto').value); salvarPref(); return pref.nome; }
   $('btPerto').addEventListener('click', abrirPerto);
   $('btPertoCriar').addEventListener('click', function () { if (!P.temWebRTC()) return; nomePerto(); escolherNivel('perto'); });
-  $('btPertoEntrar').addEventListener('click', function () { if (!P.temWebRTC()) return; nomePerto(); pertoEntrar(null); });
+  $('btPertoEntrar').addEventListener('click', function () { if (!P.temWebRTC()) return; nomePerto(); pertoTela.entrar(null); });
 
-  function limparPerto(s) {
-    if (!s) return;
-    clearTimeout(s.tempo); clearTimeout(s.dica);
-    if (s.leitor) { s.leitor.parar(); s.leitor = null; }
-    if (s.ses && !s.conectou) s.ses.fechar();
-  }
-  // cancelar (ou o botão Voltar): fecha tudo e volta para onde estava
-  function cancelarPerto() {
-    var s = perto; perto = null; limparPerto(s);
-    if (s && s.g && jogo === s.g) { s.g.religando = false; mostrar(s.g.p.estado().fase === 'sala' ? 'sala' : 'jogo'); desenhar(); caiuPerto(s.g, true); return; }
-    mostrar('perto');
-  }
-  $('btPertoCancelar1').addEventListener('click', cancelarPerto);
-  $('btPertoCancelar2').addEventListener('click', cancelarPerto);
-  $('btPertoDeNovo').addEventListener('click', function () { var s = perto; if (!s) return; if (s.papel === 'criar') pertoCriar(s.nivel, s.g); else pertoEntrar(s.g); });
-
-  function telaCodigo(s, titulo, dica) {
-    $('pertoCodTitulo').textContent = titulo; $('pertoCodDica').textContent = dica;
-    $('pertoCodStatus').textContent = t('⏳ Preparando o código…', '⏳ Getting the code ready…', '⏳ Preparando el código…');
-    $('pertoCodTexto').textContent = ''; $('btPertoLerResposta').hidden = true; $('btPertoDeNovo').hidden = true;
-    var cv = $('pertoQR'); cv.width = cv.height = 1; cv.hidden = true;
-    mostrar('pertoCodigo');
-  }
-  function mostrarQR(s, codigo, status) {
-    s.codigo = codigo; $('pertoCodTexto').textContent = codigo; $('pertoCodStatus').textContent = status;
-    return Q.desenhar($('pertoQR'), codigo).then(function (info) { if (perto !== s) return; s.qr = info; $('pertoQR').hidden = false; },
-      function () { if (perto === s) $('pertoCodStatus').textContent = t('😕 Não consegui desenhar o QR. Use o código em texto aqui embaixo.', "😕 Couldn't draw the QR. Use the text code below.", '😕 No he podido dibujar el QR. Usa el código en texto de aquí abajo.'); });
-  }
   $('btPertoCopiar').addEventListener('click', function () {
     var txt = $('pertoCodTexto').textContent; if (!txt) return;
     var ok = function () { aviso(t('📋 Código copiado!', '📋 Code copied!', '📋 ¡Código copiado!')); };
@@ -908,121 +909,9 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, manual); else manual();
   });
 
-  // quem cria: g = partida que caiu (reconectar sem perder nada)
-  function pertoCriar(nivel, g) {
-    limparPerto(perto);
-    var s = perto = { papel: 'criar', nivel: nivel, g: g || null, etapa: 'oferta' };
-    if (g) g.religando = true;
-    telaCodigo(s, t('1️⃣ Mostre este código para o outro aparelho', '1️⃣ Show this code to the other device', '1️⃣ Muestra este código al otro dispositivo'),
-      t('No outro aparelho: 📶 Jogar pertinho → 📷 Entrar pertinho, e aponte a câmera para este quadrado.', 'On the other device: 📶 Play nearby → 📷 Join nearby, and point the camera at this square.', 'En el otro dispositivo: 📶 Jugar de cerca → 📷 Entrar de cerca, y apunta la cámara a este cuadrado.'));
-    $('pertoCodStatus').textContent = t('⏳ Preparando o código… (se pedir a câmera, toque em Permitir)', '⏳ Getting the code ready… (if it asks for the camera, tap Allow)', '⏳ Preparando el código… (si pide la cámara, toca Permitir)');
-    P.criar({ camera: true }).then(function (ses) {
-      if (perto !== s) { ses.fechar(); return; }
-      s.ses = ses;
-      ses.aberta.then(function (cx) { conectou(s, cx); }, function () { falhouPerto(s); });
-      mostrarQR(s, ses.codigo, t('Quando o outro aparelho mostrar o código dele, toque no botão aqui embaixo.', 'When the other device shows its code, tap the button below.', 'Cuando el otro dispositivo muestre su código, toca el botón de aquí abajo.'));
-      $('btPertoLerResposta').hidden = false;
-    }, function (e) { erroPerto(s, e); });
-  }
-  $('btPertoLerResposta').addEventListener('click', function () {
-    var s = perto; if (!s || s.papel !== 'criar' || !s.ses) return;
-    s.etapa = 'lerResposta';
-    abrirLeitor(s, t('3️⃣ Leia o código do outro aparelho', "3️⃣ Scan the other device's code", '3️⃣ Lee el código del otro dispositivo'), t('Aponte a câmera para o quadrado que apareceu no outro aparelho.', 'Point the camera at the square on the other device.', 'Apunta la cámara al cuadrado que ha aparecido en el otro dispositivo.'));
-  });
-  // quem entra
-  function pertoEntrar(g) {
-    limparPerto(perto);
-    var s = perto = { papel: 'entrar', g: g || null, etapa: 'lerOferta' };
-    if (g) g.religando = true;
-    abrirLeitor(s, t('2️⃣ Leia o código de quem criou', '2️⃣ Scan the creator’s code', '2️⃣ Lee el código de quien ha creado la partida'), t('Aponte a câmera para o quadrado preto e branco na tela do outro aparelho.', 'Point the camera at the black and white square on the other device.', 'Apunta la cámara al cuadrado blanco y negro en la pantalla del otro dispositivo.'));
-  }
-  function abrirLeitor(s, titulo, dica) {
-    $('pertoLerTitulo').textContent = titulo; $('pertoLerDica').textContent = dica;
-    $('pertoLerStatus').textContent = t('📷 Abrindo a câmera…', '📷 Opening the camera…', '📷 Abriendo la cámara…');
-    $('pertoColar').value = ''; $('pertoVideo').hidden = false;
-    mostrar('pertoLer');
-    Q.ler($('pertoVideo'), lerCodigo).then(function (leitor) {
-      if (perto !== s) { leitor.parar(); return; }
-      s.leitor = leitor; if (!s.avisou && (s.etapa === 'lerOferta' || s.etapa === 'lerResposta')) $('pertoLerStatus').textContent = t('🔎 Procurando o código…', '🔎 Looking for the code…', '🔎 Buscando el código…');
-    }, function (e) {
-      if (perto !== s) return;
-      $('pertoLerStatus').textContent = e.codigo === 'negado'
-        ? t('📷 A câmera não foi liberada. Libere a câmera para este site (no cadeado ao lado do endereço) ou cole o código em texto aqui embaixo.', '📷 The camera was not allowed. Allow the camera for this site (padlock next to the address) or paste the text code below.', '📷 No se ha dado permiso a la cámara. Permite la cámara para este sitio (en el candado junto a la dirección) o pega el código en texto aquí abajo.')
-        : t('📷 Não achei a câmera. Cole o código em texto aqui embaixo.', "📷 Couldn't find a camera. Paste the text code below.", '📷 No he encontrado la cámara. Pega el código en texto aquí abajo.');
-      $('pertoColarCaixa').open = true;
-    });
-  }
-  $('btPertoUsar').addEventListener('click', function () { lerCodigo($('pertoColar').value); });
-
-  // um código lido pela câmera (ou colado) — o mesmo caminho para os dois
-  function lerCodigo(texto) {
-    var s = perto; if (!s || (s.etapa !== 'lerOferta' && s.etapa !== 'lerResposta')) return false;
-    var r;
-    try { r = P.deCodigo(texto); } catch (e) { avisoCodigo(e.codigo); return false; }
-    var quero = s.etapa === 'lerOferta' ? 'offer' : 'answer';
-    if (r.type !== quero) { avisoCodigo(quero === 'offer' ? 'resposta' : 'oferta'); return false; }
-    Som.efeito('por'); vibrar(40);
-    if (s.etapa === 'lerResposta') {
-      s.etapa = 'conectando';
-      if (s.leitor) { s.leitor.parar(); s.leitor = null; }
-      $('pertoVideo').hidden = true;
-      $('pertoLerStatus').textContent = t('🔗 Código lido! Ligando os dois aparelhos…', '🔗 Code scanned! Linking the two devices…', '🔗 ¡Código leído! Conectando los dos dispositivos…');
-      s.ses.aceitar(texto).then(function () {
-        if (perto !== s) return;
-        s.tempo = setTimeout(function () { if (perto === s && !s.conectou) falhouPerto(s); }, ESPERA_ABRIR);
-      }, function () { if (perto === s) { s.etapa = 'lerResposta'; avisoCodigo('lixo'); } });
-      return true;
-    }
-    s.etapa = 'resposta';
-    $('pertoLerStatus').textContent = t('✅ Código lido! Preparando a resposta…', '✅ Code scanned! Getting the answer ready…', '✅ ¡Código leído! Preparando la respuesta…');
-    // a câmera continua ligada enquanto o aparelho junta os endereços (assim ele mostra o endereço de verdade na rede)
-    P.entrar(texto, { camera: !s.leitor }).then(function (ses) {
-      if (s.leitor) { s.leitor.parar(); s.leitor = null; }
-      if (perto !== s) { ses.fechar(); return; }
-      s.ses = ses;
-      ses.aberta.then(function (cx) { conectou(s, cx); }, function () { falhouPerto(s); });
-      telaCodigo(s, t('4️⃣ Agora mostre este código para quem criou', '4️⃣ Now show this code to the creator', '4️⃣ Ahora muestra este código a quien ha creado la partida'),
-        t('Quem criou toca em "📷 Agora ler o código do outro celular" e aponta a câmera para cá.', 'The creator taps "📷 Now scan the other phone\'s code" and points the camera here.', 'Quien ha creado la partida pulsa "📷 Ahora leer el código del otro móvil" y apunta la cámara hacia aquí.'));
-      mostrarQR(s, ses.codigo, t('⏳ Esperando o outro aparelho ler este código…', '⏳ Waiting for the other device to scan this code…', '⏳ Esperando que el otro dispositivo lea este código…'));
-      s.dica = setTimeout(function () {
-        if (perto !== s || s.conectou) return;
-        $('pertoCodStatus').textContent = t('🤔 Ainda não ligou. Confira: os dois estão no MESMO Wi-Fi (o do celular-roteador)? Wi-Fi de avião, hotel ou loja costuma não deixar um aparelho ver o outro. Se quem criou já leu este código, toque em Começar de novo nos dois.', "🤔 Not linked yet. Check: are both on the SAME Wi-Fi (the hotspot phone's)? Plane, hotel or shop Wi-Fi often doesn't let devices see each other. If the creator already scanned this code, tap Start over on both.", '🤔 Todavía no se han conectado. Revisa: ¿los dos estáis en el MISMO Wi-Fi (el del móvil que comparte la conexión)? El Wi-Fi de avión, hotel o tienda no suele dejar que un dispositivo vea al otro. Si quien ha creado la partida ya ha leído este código, pulsad Empezar de nuevo en los dos.');
-        $('btPertoDeNovo').hidden = false;
-      }, ESPERA_DICA);
-    }, function (e) { if (s.leitor) { s.leitor.parar(); s.leitor = null; } erroPerto(s, e); });
-    return true;
-  }
-  function avisoCodigo(cod) {
-    if (perto) perto.avisou = true;          // a câmera terminando de abrir não apaga este aviso
-    $('pertoLerStatus').textContent = cod === 'versao' ? t('⚠️ Esse código é de outra versão da Batalha Naval. Abram o jogo com internet nos dois aparelhos para atualizar e tentem de novo.', '⚠️ That code is from another version of Sea Battle. Open the game with internet on both devices to update, then try again.', '⚠️ Ese código es de otra versión de Batalla Naval. Abrid el juego con internet en los dos dispositivos para actualizarlo e intentadlo otra vez.')
-      : cod === 'resposta' ? t('⚠️ Esse é o código de resposta. Leia o código que aparece no aparelho de quem criou a partida.', "⚠️ That's an answer code. Scan the code on the device of whoever created the game.", '⚠️ Ese es el código de respuesta. Lee el código que aparece en el dispositivo de quien ha creado la partida.')
-      : cod === 'oferta' ? t('⚠️ Esse é o código de criar partida. Leia o código que o OUTRO aparelho mostra depois de ler o seu.', "⚠️ That's a create-game code. Scan the code the OTHER device shows after scanning yours.", '⚠️ Ese es el código para crear la partida. Lee el código que muestra el OTRO dispositivo después de leer el tuyo.')
-      : t('⚠️ Esse não é um código da Batalha Naval. Aponte para o quadrado preto e branco na tela do outro aparelho.', "⚠️ That's not a Sea Battle code. Point at the black and white square on the other device.", '⚠️ Ese no es un código de Batalla Naval. Apunta al cuadrado blanco y negro en la pantalla del otro dispositivo.');
-  }
-  function erroPerto(s, e) {
-    if (perto !== s) return;
-    perto = null; limparPerto(s);
-    var semRede = e && e.codigo === 'semrede';
-    abrirJanela({ titulo: semRede ? t('📶 Este aparelho não está em nenhum Wi-Fi', '📶 This device is not on any Wi-Fi', '📶 Este dispositivo no está en ningún Wi-Fi') : t('😕 Não deu para preparar a ligação', "😕 Couldn't prepare the link", '😕 No se pudo preparar la conexión'),
-      texto: semRede ? t('Ligue o Roteador Wi-Fi (Ponto de acesso) neste celular, ou conecte no Wi-Fi do outro, e tente de novo.', "Turn on this phone's Wi-Fi hotspot, or join the other one's Wi-Fi, and try again.", 'Activa el punto de acceso Wi-Fi en este móvil, o conéctate al Wi-Fi del otro, e inténtalo otra vez.')
-        : e && e.codigo === 'lixo' ? t('O código lido não funcionou. Tentem de novo do começo.', "The scanned code didn't work. Try again from the start.", 'El código leído no ha funcionado. Volved a intentarlo desde el principio.') : t('Tente de novo. Se continuar, feche e abra o jogo de novo.', 'Try again. If it keeps happening, close and reopen the game.', 'Inténtalo otra vez. Si sigue pasando, cierra el juego y ábrelo de nuevo.'),
-      botoes: [{ t: t('🔄 Tentar de novo', '🔄 Try again', '🔄 Intentar otra vez'), fn: function () { if (s.papel === 'criar') pertoCriar(s.nivel, s.g); else pertoEntrar(s.g); } },
-        { t: t('Voltar', 'Back', 'Volver'), fn: function () { perto = s; cancelarPerto(); } }] });
-  }
-  // não abriu a tempo (ou falhou): dizer o que costuma ser e deixar tentar de novo
-  function falhouPerto(s) {
-    if (perto !== s || s.conectou) return;
-    perto = null; limparPerto(s);
-    abrirJanela({ titulo: t('📡 Os aparelhos não se acharam', "📡 The devices couldn't find each other", '📡 Los dispositivos no se encontraron'),
-      texto: t('O que costuma ser: 1) os dois não estão no MESMO Wi-Fi — o outro precisa estar conectado no Roteador Wi-Fi deste celular (ou os dois no mesmo Wi-Fi); 2) Wi-Fi de avião, hotel, loja ou escola costuma não deixar um aparelho ver o outro — use o Roteador de um dos celulares; 3) o código lido era de uma tentativa anterior. Toque em Tentar de novo nos dois aparelhos.', 'Usually: 1) the two are not on the SAME Wi-Fi — the other one must be joined to this phone\'s hotspot (or both on the same Wi-Fi); 2) plane, hotel, shop or school Wi-Fi often stops devices from seeing each other — use one phone\'s hotspot; 3) the scanned code was from an earlier try. Tap Try again on both devices.', 'Lo que suele pasar: 1) los dos no estáis en el MISMO Wi-Fi: el otro tiene que estar conectado al punto de acceso de este móvil (o los dos al mismo Wi-Fi); 2) el Wi-Fi de avión, hotel, tienda o colegio no suele dejar que un dispositivo vea al otro: usad el punto de acceso de uno de los móviles; 3) el código leído era de un intento anterior. Pulsad Intentar otra vez en los dos dispositivos.'),
-      botoes: [{ t: t('🔄 Tentar de novo', '🔄 Try again', '🔄 Intentar otra vez'), fn: function () { if (s.papel === 'criar') pertoCriar(s.nivel, s.g); else pertoEntrar(s.g); } },
-        { t: t('Voltar', 'Back', 'Volver'), fn: function () { perto = s; cancelarPerto(); } }] });
-  }
   function conectou(s, cx) {
-    if (perto !== s) { cx.fechar(); return; }
-    s.conectou = true; perto = null; limparPerto(s);
     fecharJanela(); Som.efeito('comecou'); vibrar([40, 40, 40]);
-    var g = s.g;
+    var g = s.religar;
     if (g && jogo === g) {                 // reconectou: a mesma partida continua de onde parou
       g.religando = false;
       g.conexao = cx;
@@ -1041,7 +930,7 @@
       texto: (criei ? t('Para continuar de onde parou, toque em Ligar de novo e mostre o código novo; no outro aparelho, tocar em Ligar de novo e ler o código.', 'To go on where you stopped, tap Link again and show the new code; on the other device, tap Link again and scan it.', 'Para seguir donde lo habéis dejado, pulsa Conectar otra vez y muestra el código nuevo; en el otro dispositivo, que pulsen Conectar otra vez y lean el código.')
         : t('Para continuar de onde parou, toque em Ligar de novo e leia o código novo que vai aparecer no aparelho de quem criou a partida (lá também tocam em Ligar de novo).', "To go on where you stopped, tap Link again and scan the new code that will show on the creator's device (they tap Link again too).", 'Para seguir donde lo habéis dejado, pulsa Conectar otra vez y lee el código nuevo que va a aparecer en el dispositivo de quien ha creado la partida (allí también pulsan Conectar otra vez).'))
         + ' ' + t('Os dois precisam continuar no mesmo Wi-Fi.', 'Both need to stay on the same Wi-Fi.', 'Los dos tienen que seguir en el mismo Wi-Fi.'),
-      botoes: [{ t: t('🔁 Ligar de novo', '🔁 Link again', '🔁 Conectar otra vez'), fn: function () { if (jogo !== g) return; if (criei) pertoCriar(g.p.estado().nivel, g); else pertoEntrar(g); } },
+      botoes: [{ t: t('🔁 Ligar de novo', '🔁 Link again', '🔁 Conectar otra vez'), fn: function () { if (jogo !== g) return; if (criei) pertoTela.criar(g.p.estado().nivel, g); else pertoTela.entrar(g); } },
         { t: t('🚪 Sair da partida', '🚪 Leave game', '🚪 Salir de la partida'), fn: function () { sairDoJogo(); mostrar('inicio'); } }] });
   }
 
@@ -1066,7 +955,7 @@
   // para os testes (e para quem quiser olhar no console)
   window.BNApp = { versao: APP_VERSION, jogo: function () { return jogo; }, dados: function () { return jogo ? dados() : null; }, MUSICAS: MUSICAS, alvo: function () { return alvoSel; },
     // Jogar pertinho: o mesmo caminho da câmera quando ela lê um código; e o que está na tela agora
-    lerCodigo: function (txt) { return lerCodigo(txt); }, perto: function () { return perto ? { papel: perto.papel, codigo: perto.codigo || null, qr: perto.qr || null, etapa: perto.etapa } : null; } };
+    lerCodigo: function (txt) { return pertoTela.lerCodigo(txt); }, perto: function () { var perto = pertoTela.atual(); return perto ? { papel: perto.papel, codigo: perto.codigo || null, qr: perto.qr || null, etapa: perto.etapa } : null; } };
 })();
 
 /* Botão "📲 Instalar" do Bolinho de Chuva: o cartão abre o jogo com ?instalar=1 e só então carrega a barra
