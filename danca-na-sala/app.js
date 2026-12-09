@@ -1,4 +1,10 @@
-(function () {
+// The room comes from ../sala-rede.js. This page has no service worker of its own (the shelf one answers, network
+// first): on a slow line an older stored index.html, without that script tag, can arrive with this newer app.js, so the
+// piece is loaded here when it is missing instead of the page breaking.
+(function (iniciar) {
+  if (window.BolinhoRede) { iniciar(); return; }
+  var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
+})(function () {
 'use strict';
 var APP_VERSION = '1.3.12', APP_UPDATED = '09/12/2026';
 
@@ -1050,4 +1056,4 @@ if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'danca-na-sala', cuidarDoVolta
   irParaInicio: function () { if ($('jogo').classList.contains('ativa')) sair(); tela('inicio'); },
   emAndamento: function () { return $('jogo').classList.contains('ativa'); },
   esconder: function () { return /[?&]tv=auto\b/.test(location.search) || $('tv').classList.contains('ativa'); } });
-})();
+});
