@@ -10,7 +10,7 @@
     "pt": "Estante de jogos para crianças e famílias, em PT, EN e ES, publicada em solverone.com.br/kids/. Site aberto, sem login e sem banco: tudo fica no aparelho, e cada jogo é baixado inteiro para funcionar sem internet. Os interruptores do RootifyONE ligam e desligam cada jogo. O 3D (Three.js) vem do motor-pixel, uma cópia só no aparelho para H-rraaa, Aqua e Mão na Massa. Planejado: todo som do SonarONE (motor-audio); hoje alguns jogos usam a voz do aparelho.",
     "en": "Shelf of games for children and families, in PT, EN and ES, published at solverone.com.br/kids/. Open site, no login and no database: everything stays on the device, and each game is downloaded whole to work offline. RootifyONE switches turn each game on and off. 3D (Three.js) comes from motor-pixel, a single copy on the device for H-rraaa, Aqua and Mão na Massa. Planned: all sound from SonarONE (motor-audio); today some games use the device voice."
   },
-  "versao": "126.0",
+  "versao": "127.0",
   "atualizado": "2026-12-09",
   "repositorio": {
     "github": "MarceloNeco/kids",
@@ -383,8 +383,8 @@
       "onde_chave": "nao-se-aplica",
       "plano": "gratuito",
       "nota": {
-        "pt": "Bagunçolândia, Peluqueria, Vruuum (duelo), Purpurina (as três), Rabiscolândia, Batalha Naval, Quem é? e Dança na Sala. Nenhuma tabela: só o canal ao vivo entre aparelhos. Biblioteca na pasta comum libs/supabase.js; endereço e chave numa peça só, sala-rede.js (a Dança na Sala e as Purpurinas antigas ainda têm cópia própria).",
-        "en": "Bagunçolândia, Peluqueria, Vruuum (duel), Purpurina (all three), Rabiscolândia, Battleship, Who is it? and Living Room Dance. No tables: only the live channel between devices. Library in the shared folder libs/supabase.js; address and key in one shared piece, sala-rede.js (Living Room Dance and the old Purpurinas still keep their own copy)."
+        "pt": "Bagunçolândia, Peluqueria, Vruuum (duelo), Purpurina (as três), Rabiscolândia, Batalha Naval, Quem é? e Dança na Sala. Nenhuma tabela: só o canal ao vivo entre aparelhos. Biblioteca na pasta comum libs/supabase.js; endereço e chave numa peça só, sala-rede.js (só as Purpurinas antigas ainda têm cópia própria).",
+        "en": "Bagunçolândia, Peluqueria, Vruuum (duel), Purpurina (all three), Rabiscolândia, Battleship, Who is it? and Living Room Dance. No tables: only the live channel between devices. Library in the shared folder libs/supabase.js; address and key in one shared piece, sala-rede.js (only the old Purpurinas still keep their own copy)."
       }
     },
     {

@@ -1,10 +1,13 @@
-(function () {
+// The room comes from ../sala-rede.js. This page has no service worker of its own (the shelf one answers, network
+// first): on a slow line an older stored index.html, without that script tag, can arrive with this newer app.js, so the
+// piece is loaded here when it is missing instead of the page breaking.
+(function (iniciar) {
+  if (window.BolinhoRede) { iniciar(); return; }
+  var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
+})(function () {
 'use strict';
-var APP_VERSION = '1.3.11', APP_UPDATED = '09/12/2026';
+var APP_VERSION = '1.3.12', APP_UPDATED = '09/12/2026';
 
-/* ---------- Supabase (público por desenho; igual ao config.js do solverone-app) ---------- */
-var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
-var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 /* ---------- PT / EN / ES: o idioma escolhido na estante (idioma.js, 14/Nov/2026) ---------- */
@@ -22,22 +25,16 @@ function tela(id) { document.querySelectorAll('.tela').forEach(function (s) { s.
 /* Interruptor do RootifyONE: se o dono desligar "danca-na-sala", a página inteira para. */
 if (window.SolverRecursos && !SolverRecursos.ligado('danca-na-sala', true)) { tela('desligado'); return; }
 
-/* ---------- Canal (celular e TV) ---------- */
-var sb = null, canal = null, CODIGO = '';
+/* ---------- Canal (celular e TV): the shared live-room piece ../sala-rede.js (spec docs/specs/sala-rede.md) ---------- */
+var sala = null, CODIGO = '';
+// the room is public: only the messages this game sends get through (the TV and the phones ignore anything else)
+var TIPOS = { tv: 1, join: 1, offer: 1, answer: 1, ice: 1, energia: 1, estado: 1, cmd: 1, sair: 1 };
+function validar(m) { return m && typeof m === 'object' && typeof m.t === 'string' && TIPOS.hasOwnProperty(m.t) ? m : null; }
 function abrirCanal(codigo, aoReceber) {
-  if (!sb) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
-  return new Promise(function (ok, falha) {
-    var pronto = false;
-    canal = sb.channel('danca-' + codigo, { config: { broadcast: { self: false } } });
-    canal.on('broadcast', { event: 'm' }, function (x) { try { aoReceber(x.payload || {}); } catch (e) { console.warn(e); } });
-    canal.subscribe(function (st) {
-      if (st === 'SUBSCRIBED' && !pronto) { pronto = true; ok(); }
-      else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && !pronto) { pronto = true; falha(new Error(st)); }
-    });
-  });
+  return BolinhoRede.abrir({ canal: 'danca-' + codigo, validar: validar, aoReceber: aoReceber }).then(function (s) { sala = s; });
 }
-function enviar(m) { if (canal) canal.send({ type: 'broadcast', event: 'm', payload: m }); }
-function idNovo() { return Math.random().toString(36).slice(2, 10); }
+function enviar(m) { if (sala) sala.mandar(m); }
+function idNovo() { return BolinhoRede.idNovo(); }
 
 /* ---------- YouTube: link → id ---------- */
 function idPlaylist(s) { var m = (s || '').match(/[?&]list=([A-Za-z0-9_-]{10,})/); return m ? m[1] : ''; }
@@ -55,8 +52,7 @@ function idYouTube(s) {
 var tv = { pcs: {}, tiles: {}, pontos: {}, energia: {}, quente: {}, mov: {}, composto: {}, tocando: false, player: null, titulo: '', fimMostrado: false, videoAtual: '', lista: [], indice: -1, podioAte: 0, timerPodio: 0 };
 
 function iniciarTV() {
-  var letras = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = '';
-  for (var i = 0; i < 6; i++) c += letras[Math.floor(Math.random() * letras.length)];
+  var c = BolinhoRede.codigoNovo();
   CODIGO = c;
   tela('');
   $('tv').classList.add('ativa');
@@ -785,8 +781,8 @@ function sair() {
   clearInterval(cel.timerEnergia);
   try { cel.pc && cel.pc.close(); } catch (e) {}
   if (cel.stream) cel.stream.getTracks().forEach(function (t) { t.stop(); });
-  try { canal && sb.removeChannel(canal); } catch (e) {}
-  canal = null; cel.pc = null; cel.tvViu = false;
+  if (sala) sala.fechar();
+  sala = null; cel.pc = null; cel.tvViu = false;
   $('btEntrar').disabled = false;
   tela('entrar');
 }
@@ -1060,4 +1056,4 @@ if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'danca-na-sala', cuidarDoVolta
   irParaInicio: function () { if ($('jogo').classList.contains('ativa')) sair(); tela('inicio'); },
   emAndamento: function () { return $('jogo').classList.contains('ativa'); },
   esconder: function () { return /[?&]tv=auto\b/.test(location.search) || $('tv').classList.contains('ativa'); } });
-})();
+});

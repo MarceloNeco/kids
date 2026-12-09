@@ -40,8 +40,9 @@ O teste dos atalhos da TV confere que nenhum endereço leva chave ou senha.
 Definição de pronto: (1) testes; (8) registro do item; (12) documentos. Os outros pontos: não aplicável hoje (só testes).
 
 ## 8. Lacunas e perguntas
-- Dança na Sala: o jogo (pontos, energia) e a ligação celular→TV ainda não têm teste de navegador; entram junto com a
-  passagem dela para a peça comum das salas (`sala-rede.js`), que traz o modo de teste em duas abas.
+- Dança na Sala: a ligação celular→TV ganhou teste em 09/Dez/2026 (`teste/danca-ligacao.test.js`: código, nome na TV,
+  câmera do celular na TV, saída), junto com a passagem dela para `sala-rede.js`. Os pontos durante a música ainda não têm
+  teste.
 
 ## 9. Histórico
 | Data | Versão | O que mudou | Quem pediu |

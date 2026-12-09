@@ -206,7 +206,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (twenty-first, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — tests for the
+- Last delivery: 09/Dez/2026 (twenty-second, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — Dança na Sala
+  1.3.12 uses the shared room piece `sala-rede.js` (closes PENDENCIAS #87): its `validar` lets through only its own messages;
+  with `?teste` the TV and the phone find each other in two tabs; watcher `teste/danca-ligacao.test.js` (code, name tile,
+  phone camera on the TV, leaving); shelf 127. The big files (review section 4) were reassessed: the mini-games part of
+  `cozinha/app.js` uses about 40 things from the rest of the file, so splitting it moves risk around without changing the
+  game; done when that game is touched for another reason (PENDENCIAS #78). Next: switch games to SonarONE when its API is
+  ready; camera piece (owner and CamTV); Vruuum! 3D on motor-pixel (Ponte).
+- Before: 09/Dez/2026 (twenty-first, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — tests for the
   shared pieces that had none (PENDENCIAS #90, organization review section 6): `teste/tela-cheia.test.js`,
   `teste/carrossel.test.js`, `teste/diagnostico.test.js`, `teste/tv-lg.test.js`; spec `docs/specs/testes-pecas-comuns.md`; no
   version bump (tests only). `tela-cheia.js` and `telacheia.js` keep their names (a rename changes stored addresses and makes
