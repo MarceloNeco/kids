@@ -89,7 +89,7 @@ na tabela. A foto do *pacotinho de gelatina* é uma gelatina pronta (não havia 
 
 | O quê | De onde | Licença |
 |---|---|---|
-| **three.js** r170 (`libs/three.module.min.js`, cópia de `libs/three-LICENSE.txt`), a biblioteca que desenha a cidade em 3D (`cidade3d.js`) | https://threejs.org (pacote npm `three@0.170.0`) | **MIT** |
+| **three.js** r187, do motor de imagem (`/motor-pixel/1.0/libs/three.module.js`, uma cópia só no aparelho para todos os jogos), a biblioteca que desenha a cidade, a cozinha e o banheiro em 3D | https://threejs.org (pacote npm `three@0.187.0`, guardado no repositório `motor-pixel`) | **MIT** |
 | Ícones em 3D de ingredientes e utensílios (`render/*.webp`) | Gerados para este jogo no **Higgsfield** (GPU alugada pelo dono), com o modelo aberto **Qwen-Image** (Qwen/Qwen-Image), e o fundo tirado com o **rembg** (MIT, modelo isnet-general-use); 256 × 256, WebP com transparência | Qwen-Image: **Apache 2.0** (as imagens geradas são livres para uso pessoal e comercial) |
 
 Prédios, carros, árvores, a vaca, as galinhas e o cozinheirinho da cidade 3D, a cozinha 3D (`cozinha3d.js`) e o banheiro com a criança lavando as mãos (`lavar3d.js`): **originais, montados em código** com o three.js. Ícones 3D: 50 imagens (30 ingredientes e 20 utensílios), uma por item, geradas para este jogo em 14/Nov/2026.

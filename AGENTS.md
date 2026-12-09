@@ -151,8 +151,9 @@ put photos of people or children's names in the repository (it is public).
   The manifest is written by hand: before changing it, look at the code (keys, hosts, libraries), not only at the documents.
 - **Graphics belong to motor-pixel**: 3D, vector/SVG and motion that serve more than one game come from
   `MarceloNeco/motor-pixel` (solverone.com.br/motor-pixel), kept once on the device for every app; never one copy per game
-  (today H-rraaa and Mão na Massa still load their own Three.js: join them when the engine conversation does it; H-rraaa
-  only with the owner's approval). 3D work follows the `threejs` skill: Three.js only from the engine, no CDN, WebGL by
+  (since 09/Dez/2026 H-rraaa, Aqua and Mão na Massa import Three.js from `/motor-pixel/1.0/libs/`; a 3D game's `sw.js`
+  passes `motor: MOTOR_PIXEL_3D` to `BolinhoSW`, which keeps those files once in the `motor-pixel-<version>` drawer;
+  spec `docs/specs/three-motor-pixel.md`). 3D work follows the `threejs` skill: Three.js only from the engine, no CDN, WebGL by
   default (the kids' Amazon Fire tablet has no WebGPU).
 - **Languages** (owner, 14/Nov/2026): PT-BR, EN-US and ES-ES everywhere, humanized. The language is chosen **only on the
   shelf** (one button with SVG flag + code that asks to keep or change); no game has its own language button. Shared piece
@@ -201,7 +202,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 08/Dez/2026 (eleventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "Pode" on
+- Last delivery: 09/Dez/2026 (twelfth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "pode trocar"
+  on Three.js (PENDENCIAS #83): H-rraaa 0.5.6, Aqua 0.4.2 and Mão na Massa 0.12.7 import Three.js r187 from
+  `/motor-pixel/1.0/libs/` (their `libs/` copies removed); `sw-comum.js` keeps the engine files once in the shared
+  `motor-pixel-<version>` drawer (option `motor`); CI checks out `motor-pixel` beside the games; locally, put a
+  `motor-pixel` worktree at the root (ignored by git); spec `docs/specs/three-motor-pixel.md`; shelf 119. Next: music
+  catalog (item 5), then the rest of item 3 (root `libs/`, network piece out of Batalha Naval).
+- Before: 08/Dez/2026 (eleventh, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — owner's "Pode" on
   PENDENCIAS #81: room codes went from 4 to 6 letters (no I or O) in the 8 games with rooms (Vruuum! 1.41.1, Bagunçolândia
   0.8.48, Batalha Naval 0.4.2, Peluqueria 0.6.17, Purpurina 80's 1.1.1, Quem é? 0.6.5, Rabiscolândia 0.1.20, Dança na Sala
   1.3.9); frozen Nova Era kept 4; spec `docs/specs/codigo-sala-6-letras.md`; shelf 118. Next: item 3 of the organization review.

@@ -12,7 +12,7 @@ const raiz = path.join(__dirname, '..');
 function arquivosDe(jogo) {
   const sb = { self: { addEventListener() {}, registration: { scope: 'https://x/kids/' + jogo + '/' }, navigator: {} },
     caches: {}, fetch() {}, URL, location: { origin: 'https://x' }, Promise, Request: function () {}, Response: function () {},
-    importScripts() {}, BolinhoSW() { return 'teste'; } };
+    importScripts() {}, BolinhoSW() { return 'teste'; }, MOTOR_PIXEL_3D: [] };
   vm.createContext(sb);
   vm.runInContext(fs.readFileSync(path.join(raiz, jogo, 'sw.js'), 'utf8'), sb);
   return sb.ARQUIVOS;

@@ -4,7 +4,7 @@
    enxágua, fecha a torneira e seca na toalha. Cada etapa é um botão grande (e tocar na cena também avança); a esfregação
    é fazendo círculos com o dedo na cena, como antes. API: window.Lavar3D.montar(caixa, op) → função que para.
    op = { textos: { [etapa]: [instrução, botão] }, aoFim(), calmo, rapido }. */
-import * as THREE from './libs/three.module.min.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 
 let tem3D = null;   // v0.12.2: pergunta uma vez só e devolve a tela de teste (senão a cidade 3D ficava branca)
 function suportado() { if (window.Cidade3D) return Cidade3D.suportado(); if (tem3D === null) { try { const c = document.createElement('canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl'); tem3D = !!gl; const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { tem3D = false; } } return tem3D; }

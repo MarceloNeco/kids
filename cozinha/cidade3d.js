@@ -1,13 +1,13 @@
 /* Mão na Massa — a cidade em 3D de verdade (v0.12.0, pedido do dono de 14/Nov/2026: "estilo SimCity", girar a cidade,
    carro andando, o bonequinho indo a pé até o lugar).
-   Feita com o three.js (libs/three.module.min.js, licença MIT, guardado no jogo para funcionar sem internet): os prédios
+   Feita com o three.js do motor de imagem (/motor-pixel/1.0/libs/, r187, licença MIT, guardado uma vez no aparelho para funcionar sem internet): os prédios
    são montados no código, com luz e sombra; carros rodam pelas ruas; o cozinheirinho anda pela rua da porta de casa até
    a porta do lugar tocado. Dá para girar a cidade arrastando o dedo (ou com ⟲ ⟳) e aproximar com dois dedos.
    Em pé (celular em pé) a cidade fica em 2 colunas; deitada, em 5 colunas: assim cada lugar fica grande na tela.
    Os nomes dos lugares são os próprios botões do app (data-lugar), postos em cima de cada prédio a cada quadro.
    API (window.Cidade3D): suportado(), montar(el, op), andar(id, aoChegar), porNaPorta(id), pausar(), girar(passo).
    op = { pos: 'casa', aoTocar(id), placas: { mercado: 'MERCADO', padaria: 'PADARIA' }, instantaneo: bool }. */
-import * as THREE from './libs/three.module.min.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 
 const PASSO = 12, LOTE = 9;
 const RETRATO = [['rio', 'pomar'], ['horta', 'galinheiro'], ['vaca', 'mercado'], ['padaria', 'feira'], ['vizinha', 'casa']];

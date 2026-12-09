@@ -9,7 +9,7 @@
    de metal, buraco de acrílico no canto da frente à esquerda, luz de LED no teto.
    As medidas são as da física (maquina.js): x 0..L, z 0..P (fundo → frente), y 0..A.
      montarMaquina(cena, tema, M)  → { atualizar(t, garra, extra), alvo (Vector3 para a câmera), visor(fichas, tempo, ganhos) } */
-import * as THREE from './libs/three.module.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 import { criarPremio, MAQUINAS } from './premios3d.js';
 
 const TEMAS = {

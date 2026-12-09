@@ -5,7 +5,7 @@
      NOMES[tipo]          [pt, en, es]
      criarPremio(tipo)    THREE.Group de raio ~1 (o app escala pelo raio da física)
      animar(obj, t, vivo) olhos piscando, asas batendo, bichinho vivo se mexendo */
-import * as THREE from './libs/three.module.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 
 export const MAQUINAS = {
   telefone: { nome: ['Cabine de Telefone', 'Phone Booth', 'Cabina de Teléfono'], prem: ['Pelúcias', 'Plushies', 'Peluches'],
