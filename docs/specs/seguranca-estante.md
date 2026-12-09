@@ -38,8 +38,7 @@ Definição de pronto: (1) testes; (5) segurança; (8) registro do item; (11) ve
 `arquitetura.json`. Os outros pontos: não aplicável hoje (não muda tela, texto, dado nem acesso).
 
 ## 8. Lacunas e perguntas
-- A Dança na Sala (`danca-na-sala.html`) ainda não tem CSP: o código dela está todo dentro da página (1.000 linhas).
-  Entra junto com o item 7 da revisão de organização (Dança na Sala em pasta própria, com o código num arquivo `.js`).
+- A Dança na Sala ganhou a CSP em 09/Dez/2026, ao mudar para a pasta própria (ficha `danca-na-sala-pasta.md`).
 
 ## 9. Histórico
 | Data | Versão | O que mudou | Quem pediu |

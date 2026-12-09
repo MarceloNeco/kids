@@ -34,7 +34,7 @@ async function abrir(chaveSolta) {
   await pg.route('https://www.googleapis.com/**', (r) => { pedidos.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ items: [{ id: { kind: 'youtube#video', videoId: 'abc' }, snippet: { title: 'Música', channelTitle: 'Canal' } }] }) }); });
   await pg.route(/^https:\/\/(?!www\.googleapis\.com)/, (r) => r.abort());
   if (chaveSolta) await pg.addInitScript((k) => { if (!sessionStorage.getItem('ja')) { sessionStorage.setItem('ja', '1'); localStorage.setItem('danca:ytkey', k); } }, chaveSolta);
-  await pg.goto(base + 'danca-na-sala.html?teste');
+  await pg.goto(base + 'danca-na-sala/?teste');
   await pg.waitForFunction(() => window.SolverCofre && document.getElementById('btBuscarApp').onclick);
   assert.ok(await pg.evaluate(() => !!(window.supabase && window.supabase.createClient)), 'a biblioteca das salas (cópia local) tinha de carregar');
   return pg;
@@ -44,7 +44,7 @@ async function abrir(chaveSolta) {
 const buscar = (pg) => pg.evaluate(() => { document.getElementById('busca').value = 'dança'; document.getElementById('btBuscarApp').click(); });
 
 test('nada de chave solta nem biblioteca por CDN no código da Dança na Sala', () => {
-  const html = fs.readFileSync(path.join(raiz, 'danca-na-sala.html'), 'utf8');
+  const html = ['index.html', 'app.js'].map((f) => fs.readFileSync(path.join(raiz, 'danca-na-sala', f), 'utf8')).join('\n');
   assert.doesNotMatch(html, /localStorage\.setItem\([^)]*ytkey/, 'a chave do YouTube não pode ser gravada no localStorage');
   assert.doesNotMatch(html, /<script[^>]+src="https?:/, 'nenhum <script> pode vir de fora (CDN)');
 });

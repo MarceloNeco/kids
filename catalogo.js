@@ -54,7 +54,7 @@
       es: "El probador loco de la familia: una corona, un bigote o una peluca baja sobre el animalito y tú tocas justo a tiempo. Cuanto más cerca, más puntos. ¡YUJU!",
       tag: '▶ Brincar / Play / Jugar', instalar: true,
       tv: { texto: 'Um chapéu, um bigode ou uma peruca desce sobre o bicho: aperte OK na hora certa.', tag: '▶ Abrir na TV', param: '?tv=auto' } },
-    { id: 'danca-na-sala', rec: ['tv', 'cam', 'dois'], nomes: { en: "Living Room Dance", es: "Baile en la Sala" }, nome: 'Dança na Sala', ico: '💃', cor: '#ff4fa3', url: '/kids/danca-na-sala.html',
+    { id: 'danca-na-sala', rec: ['tv', 'cam', 'dois'], nomes: { en: "Living Room Dance", es: "Baile en la Sala" }, nome: 'Dança na Sala', ico: '💃', cor: '#ff4fa3', url: '/kids/danca-na-sala/',
       texto: 'A TV toca a música do YouTube e mostra quem está dançando, com neon, fogos e placar de energia. O celular filma e comanda.',
       en: "The TV plays music from YouTube and shows everyone who's dancing, with neon lights, fireworks and an energy score. The phone films and runs the show.",
       es: "La tele pone música de YouTube y muestra a todos los que bailan, con luces de neón, fuegos artificiales y un marcador de energía. El móvil graba y lo controla todo.",
