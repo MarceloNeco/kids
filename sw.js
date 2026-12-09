@@ -7,7 +7,7 @@
   Este endereço (/kids/sw.js) é o mesmo da antiga página /kids do Portal: quem já tinha, atualiza sozinho.
   A cada mudança na estante, suba a VERSAO.
 */
-var VERSAO = 121;
+var VERSAO = 122;
 var PASTA = (self.registration.scope.replace(/\/$/, '').split('/').pop() || 'raiz');
 var PREFIXO = 'dgo-' + PASTA + '-';
 var CACHE = PREFIXO + 'v' + VERSAO;
@@ -54,7 +54,7 @@ self.addEventListener('fetch', function (e) {
     var prazo = setTimeout(daCopia, 4000);
     fetch(req, { cache: 'no-cache' }).then(function (r) {
       clearTimeout(prazo);
-      if (r && r.ok) { var copia = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copia); }); }
+      if (r && r.ok) { var copia = r.clone(); caches.open(CACHE).then(function (c) { return c.put(req, copia); }).catch(function () { /* aparelho cheio: segue sem guardar */ }); }
       if (!respondeu) { respondeu = true; resolve(r); }
     }).catch(function () {
       clearTimeout(prazo);

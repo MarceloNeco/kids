@@ -198,7 +198,7 @@
 
   if ('mediaSession' in navigator) {
     try {
-      navigator.mediaSession.setActionHandler('play', function () { lembrarPausa(false); if (!comecou) tocar(atual); else audio.play(); });
+      navigator.mediaSession.setActionHandler('play', function () { lembrarPausa(false); if (!comecou) tocar(atual); else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } });
       navigator.mediaSession.setActionHandler('pause', function () { lembrarPausa(true); audio.pause(); });
       navigator.mediaSession.setActionHandler('previoustrack', function () { tocar(atual - 1); });
       navigator.mediaSession.setActionHandler('nexttrack', function () { tocar(atual + 1); });

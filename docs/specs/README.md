@@ -5,6 +5,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
+| [seguranca-estante.md](seguranca-estante.md) | Proteção da página (CSP) na estante e dois erros sem tratamento (pendências #80 e #82) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [libs-comum.md](libs-comum.md) | Pasta comum `libs/` na raiz e "Jogar pertinho" fora da Batalha Naval (pendência #85) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
