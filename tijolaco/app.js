@@ -46,7 +46,8 @@
   function nomeFase(i) { var n = F[i].nome; return n[lingua] || n.pt; }
   function dataVersao() {   // PT 19/Nov/2026 · EN Nov/19/2026 · ES 19/nov/2026
     var p = APP_DATA.split('/');
-    return t(APP_DATA, p[1] + '/' + p[0] + '/' + p[2], p[0] + '/' + p[1].toLowerCase() + '/' + p[2]);
+    var mes = ({ Jan: ['Jan', 'ene'], Fev: ['Feb', 'feb'], Abr: ['Apr', 'abr'], Mai: ['May', 'may'], Ago: ['Aug', 'ago'], Set: ['Sep', 'sep'], Out: ['Oct', 'oct'], Dez: ['Dec', 'dic'] })[p[1]] || [p[1], p[1].toLowerCase()];   // month in EN and ES
+    return t(APP_DATA, mes[0] + '/' + p[0] + '/' + p[2], p[0] + '/' + mes[1] + '/' + p[2]);
   }
   function traduzir() {
     document.documentElement.lang = t('pt-BR', 'en-US', 'es-ES');

@@ -53,7 +53,8 @@
     if (logo.getAttribute('aria-label') !== nome) { logo.setAttribute('aria-label', nome); logo.innerHTML = nome.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); }
     document.title = nome + ' — Bolinho de Chuva · SolverONE';
     var d = APP_DATA.split('/');   // 14/Nov/2026 · Nov/14/2026 · 14/nov/2026
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, d[1] + '/' + d[0] + '/' + d[2], d[0] + '/' + d[1].toLowerCase() + '/' + d[2]);
+    var mes = ({ Jan: ['Jan', 'ene'], Fev: ['Feb', 'feb'], Abr: ['Apr', 'abr'], Mai: ['May', 'may'], Ago: ['Aug', 'ago'], Set: ['Sep', 'sep'], Out: ['Oct', 'oct'], Dez: ['Dec', 'dic'] })[d[1]] || [d[1], d[1].toLowerCase()];   // month in EN and ES
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, mes[0] + '/' + d[0] + '/' + d[2], d[0] + '/' + mes[1] + '/' + d[2]);
     pintarRecordes(); pintarResumo(); arrumarMenu();
     if (jogo) atualizarMissao();
   }

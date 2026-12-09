@@ -29,7 +29,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = parte(el.getAttribute('data-t')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rotulo]'), function (el) { var r = parte(el.getAttribute('data-rotulo')); el.setAttribute('aria-label', r); el.title = r; });
     pintarEfeitos();
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Nov/15/2026', '15/nov/2026') +
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Dec/09/2026', '09/dic/2026') +
       t(' · Músicas: Kevin MacLeod (incompetech.com), CC BY', ' · Music: Kevin MacLeod (incompetech.com), CC BY', ' · Música: Kevin MacLeod (incompetech.com), CC BY');
     $('tabuleiro').setAttribute('aria-label', t('Jardim', 'Garden', 'Jardín'));
     mostrarRecordes(); pintarModo();
