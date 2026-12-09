@@ -1,6 +1,6 @@
 // A cidade em 3D de verdade (v0.12.0, cidade3d.js com o three.js): monta com os 10 lugares, os nomes ficam em cima de
-// cada prédio, tocar num lugar faz o cozinheirinho andar até lá e depois entra; ⟲ ⟳ giram a cidade; o three.js está
-// guardado no jogo (sem internet). node --test cozinha/teste/*.test.js (da raiz do repositório kids)
+// cada prédio, tocar num lugar faz o cozinheirinho andar até lá e depois entra; ⟲ ⟳ giram a cidade; o three.js vem
+// do motor-pixel, guardado uma vez só no aparelho (sem internet). node --test cozinha/teste/*.test.js (da raiz do repositório kids)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -10,13 +10,13 @@ const { iniciar, fechar, abrir, comecar } = require('./navegador.js');
 test.before(iniciar);
 test.after(fechar);
 
-test('three.js guardado no jogo com a licença MIT, e a cidade no sw.js', () => {
+test('three.js vem do motor-pixel (uma cópia só no aparelho), e a cidade no sw.js', () => {
   const pasta = path.resolve(__dirname, '..');
-  assert.ok(fs.statSync(path.join(pasta, 'libs', 'three.module.min.js')).size > 500000);
-  assert.match(fs.readFileSync(path.join(pasta, 'libs', 'three-LICENSE.txt'), 'utf8'), /MIT License/);
+  assert.ok(!fs.existsSync(path.join(pasta, 'libs')), 'o jogo não guarda mais cópia própria do three.js');
   const sw = fs.readFileSync(path.join(pasta, 'sw.js'), 'utf8');
-  for (const f of ['cidade3d.js', 'libs/three.module.min.js']) assert.ok(sw.includes("'" + f + "'"), f);
-  assert.match(fs.readFileSync(path.join(pasta, 'cidade3d.js'), 'utf8'), /from '\.\/libs\/three\.module\.min\.js'/, 'importa o three.js do próprio jogo, não de fora');
+  assert.ok(sw.includes("'cidade3d.js'"), 'cidade3d.js');
+  assert.match(sw, /motor: MOTOR_PIXEL_3D/, 'sw.js guarda o three.js na gaveta do motor');
+  for (const f of ['cidade3d.js', 'cozinha3d.js', 'lavar3d.js']) assert.match(fs.readFileSync(path.join(pasta, f), 'utf8'), /from '\/motor-pixel\/1\.0\/libs\/three\.module\.js'/, f + ' importa o three.js do motor');
 });
 
 for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }]) {

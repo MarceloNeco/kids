@@ -9,7 +9,7 @@
    - face montada (uma cor só) brilha; "reduzir movimento" encurta as animações e tira o balanço parado.
    Fica em window.AquaCubo: iniciar(el, op) · carregar(est) · desfazer() · dica() · seta(dx, dy) · ativo(sim)
    · redimensionar() · ocupado() · projetar(id) · girar(g) · simbolos(sim) */
-import * as THREE from './libs/three.module.min.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 
 const C = window.CuboMotor;
 const ESP = 1.02;            // distância entre os centros dos cubinhos

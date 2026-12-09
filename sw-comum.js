@@ -6,7 +6,10 @@
       var ARQUIVOS = ['./', 'index.html', …, '../idioma.js', …];   // tudo o que o jogo precisa para abrir sem internet
       importScripts('../sw-comum.js');
       var CACHE = BolinhoSW({ prefixo: 'meujogo-', versao: VERSAO, arquivos: ARQUIVOS });
-  Opções extras (só os jogos que precisam): manter (gavetas que nunca são apagadas, ex.: músicas), depois (função que
+  Opções extras (só os jogos que precisam): motor (arquivos de um motor da plataforma, ex.: o Three.js do motor-pixel:
+  ['/motor-pixel/1.0/libs/three.module.js', …]; ficam UMA vez no aparelho, na gaveta compartilhada do motor
+  "motor-pixel-<versão>", a mesma que o motor e os outros apps usam, e contam para a versão do jogo estar inteira),
+  manter (gavetas que nunca são apagadas, ex.: músicas), depois (função que
   roda em segundo plano depois de ativar, ex.: guardar músicas), pular(url) (true = o service worker não mexe, ex.: MP3
   tocado aos pedaços) e rota(evento, url) (devolve a resposta de um tipo de arquivo especial, ou nada).
 
@@ -37,12 +40,15 @@
   delas, rode  node ferramentas/pecas-comuns.js  (o vigia teste/sw-jogos.test.js avisa): todos os jogos baixam de novo.
   Escrito em JavaScript antigo (sem =>) de propósito: o tablet Fire mais velho também roda.
 */
+// Three.js do motor de imagem (motor-pixel 1.0, r187): os jogos 3D usam  motor: MOTOR_PIXEL_3D  no BolinhoSW
+var MOTOR_PIXEL_3D = ['/motor-pixel/1.0/libs/three.module.js', '/motor-pixel/1.0/libs/three.core.js'];
 var PECAS = '4251856b21';
 function BolinhoSW(op) {
   'use strict';
   var P = op.prefixo, CACHE = P + 'v' + op.versao + '-' + PECAS, MANTER = op.manter || [];
   var MARCA = new URL('__bolinho-completo__', self.registration.scope).href;
   var ARQ = op.arquivos;
+  var MOTOR = op.motor || [], PASTA_MOTOR = '/motor-pixel/', PREFIXO_MOTOR = 'motor-pixel-';
 
   function completo(nome) {
     return caches.has(nome).then(function (tem) {
@@ -89,19 +95,48 @@ function BolinhoSW(op) {
     return Promise.all(ARQ.map(function (a) { return c.match(a).then(function (r) { return r ? null : a; }); }))
       .then(function (f) { return f.filter(Boolean); });
   }
+  // motor da plataforma (motor-pixel): a gaveta compartilhada tem o nome da versão do manifesto do motor
+  function gavetaMotor() {
+    return buscar(new Request(PASTA_MOTOR + '1.0/manifesto.json', { cache: 'reload' }), 20000)
+      .then(function (r) { if (r.status !== 200) throw new Error('manifesto do motor: ' + r.status); return r.json(); })
+      .then(function (m) { return PREFIXO_MOTOR + m.versao; });
+  }
+  // procura o arquivo em qualquer gaveta do motor (a mais nova primeiro)
+  function doMotor(req) {
+    return caches.keys().then(function (ks) {
+      var ms = ks.filter(function (k) { return k.indexOf(PREFIXO_MOTOR) === 0; }).sort().reverse();
+      function tentar(i) {
+        if (i >= ms.length) return null;
+        return caches.open(ms[i]).then(function (c) { return c.match(req, { ignoreSearch: true }); }).then(function (r) { return r || tentar(i + 1); });
+      }
+      return tentar(0);
+    });
+  }
+  // os arquivos do motor que ainda não estão em nenhuma gaveta do motor
+  function faltandoMotor() {
+    return Promise.all(MOTOR.map(function (a) { return doMotor(a).then(function (r) { return r ? null : a; }); }))
+      .then(function (f) { return f.filter(Boolean); });
+  }
+  function encherMotor(lista, aoGuardar) {
+    if (!lista.length) return Promise.resolve();
+    return gavetaMotor().then(function (nome) { return caches.open(nome); }).then(function (c) { return encher(c, lista, aoGuardar); });
+  }
   function instalar() {
     return completo(CACHE).then(function (ok) {
-      if (ok) return;   // a mesma versão já está inteira no aparelho
+      if (ok) return faltandoMotor().then(function (m) { return encherMotor(m); }).catch(function () {});   // a mesma versão já está inteira no aparelho (o motor que faltar, curar() completa depois)
       // sobra de uma instalação que o aparelho interrompeu: continua de onde parou (só baixa o que falta)
       return caches.open(CACHE).then(function (c) {
-        return faltando(c).then(function (lista) {
-          var total = ARQ.length, feitos = total - lista.length;
+        return Promise.all([faltando(c), faltandoMotor()]).then(function (l) {
+          var lista = l[0], doMotorFalta = l[1];
+          var total = ARQ.length + MOTOR.length, feitos = total - lista.length - doMotorFalta.length;
+          function andou() { feitos++; contar('baixando', feitos, total); }
           contar('baixando', feitos, total);
-          return encher(c, lista, function () { feitos++; contar('baixando', feitos, total); });
+          // o jogo só fica inteiro com as peças do motor também guardadas (na gaveta compartilhada)
+          return encher(c, lista, andou).then(function () { return encherMotor(doMotorFalta, andou); });
         }).then(function () { return c.put(MARCA, new Response(String(op.versao))); });
       }).catch(function (e) {
         // não baixou tudo: descarta a gaveta nova; a versão anterior continua valendo (e as páginas avisam)
-        contar('falhou', 0, ARQ.length, e && e.name === 'QuotaExceededError' ? 'espaco' : 'rede');
+        contar('falhou', 0, ARQ.length + MOTOR.length, e && e.name === 'QuotaExceededError' ? 'espaco' : 'rede');
         return caches.delete(CACHE).then(function () { throw e; });
       });
     });
@@ -117,6 +152,9 @@ function BolinhoSW(op) {
           return encher(c, faltam).then(function () { return c.put(MARCA, new Response(String(op.versao))); });
         });
       });
+    }).then(function () {
+      // peça do motor que sumiu da gaveta compartilhada (ex.: o motor trocou de versão): volta com internet
+      return faltandoMotor().then(function (m) { return encherMotor(m); });
     }).then(function () { curando = null; }, function () { curando = null; });   // confere de novo na próxima abertura
     return curando;
   }
@@ -150,6 +188,16 @@ function BolinhoSW(op) {
     if (op.pular && op.pular(url)) return;
     var especial = op.rota && op.rota(e, url);
     if (especial) { e.respondWith(especial); return; }
+    // peças do motor: da gaveta compartilhada do motor; o que faltar vem da internet e fica guardado lá
+    if (MOTOR.length && url.pathname.indexOf(PASTA_MOTOR) === 0) {
+      e.respondWith(doMotor(req).then(function (r) {
+        return r || buscar(req, 20000).then(function (resp) {
+          if (resp && resp.status === 200) { var c3 = resp.clone(); gavetaMotor().then(function (n) { return caches.open(n); }).then(function (c) { return c.put(req, c3); }).catch(function () {}); }
+          return resp;
+        });
+      }));
+      return;
+    }
     var nav = req.mode === 'navigate';
     if (nav) e.waitUntil(curar());
     // conferir se tem versão nova: da internet; sem internet, a da gaveta

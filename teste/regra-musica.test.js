@@ -250,6 +250,7 @@ test('no navegador: Campo Minado e Labirinto dão a volta com a favorita no fim;
   const { chromium } = require('playwright');
   const srv = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { res.writeHead(404); res.end(); return; }
     p = p.slice('/kids'.length); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);

@@ -80,7 +80,7 @@ licença do repositório. The 8 drawn scenes are made in the game's own code (`f
 
 | Arquivo / File | O que é / What it is | Origem / Source | Licença / License |
 |---|---|---|---|
-| `libs/three.module.min.js` | three.js r170, que desenha o Cubo d'Água em 3D (cópia igual à de `../cozinha/libs/`) / draws the 3D Water Cube | https://threejs.org (pacote npm `three@0.170.0`) | **MIT** — `libs/three-LICENSE.txt` |
+| three.js r187 do motor de imagem (`/motor-pixel/1.0/libs/three.module.js`, uma cópia só no aparelho para todos os jogos), que desenha o Cubo d'Água em 3D / draws the 3D Water Cube, from the shared image engine | https://threejs.org (pacote npm `three@0.187.0`, guardado no repositório `motor-pixel`) | **MIT** — licença em `motor-pixel/1.0/libs/` |
 
 O cubo, as pastilhas, o vidro, a luz e os reflexos são feitos no código (`cubo3d.js`), sem imagem nenhuma.
 

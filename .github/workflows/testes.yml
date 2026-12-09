@@ -47,6 +47,12 @@ jobs:
           - vruuum
     steps:
       - uses: actions/checkout@v4
+      # The 3D games load Three.js from the image engine (/motor-pixel/1.0/libs/), published from its own repository;
+      # the test servers serve the kids root, so the engine is checked out beside the games.
+      - uses: actions/checkout@v4
+        with:
+          repository: MarceloNeco/motor-pixel
+          path: motor-pixel
       - uses: actions/setup-node@v4
         with:
           node-version: 22

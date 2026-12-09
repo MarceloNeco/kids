@@ -17,6 +17,7 @@ function servidor() {
     let p = decodeURIComponent(req.url.split('?')[0]);
     let f = null;
     if (p.startsWith('/solverone-dados/')) f = path.join(dados, p.slice('/solverone-dados/'.length));
+    else if (p.startsWith('/motor-pixel/')) f = path.join(raiz, p.slice(1));   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado
     else if (p.startsWith('/kids/')) { if (p.endsWith('/')) p += 'index.html'; f = path.join(raiz, p.slice('/kids/'.length)); }
     if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });

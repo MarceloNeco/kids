@@ -5,6 +5,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
+| [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [codigo-sala-6-letras.md](codigo-sala-6-letras.md) | Código das salas com 6 letras nos 8 jogos com sala (pendência #81) | aprovada pelo dono (08/Dez/2026, "Pode") | 08/Dez/2026 |
 | [organizacao-repositorio.md](organizacao-repositorio.md) | Organização do repositório: manifesto da arquitetura, instruções, robô de testes | aprovada pelo dono (08/Dez/2026, "sobre o que arrumar primeiro… beleza") | 08/Dez/2026 |
 

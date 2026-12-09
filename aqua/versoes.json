@@ -2,6 +2,20 @@
   "app": "aqua",
   "versoes": [
     {
+      "versao": "0.4.2",
+      "data": "09/Dez/2026",
+      "hora": "00:56:43",
+      "pt": [
+        "🧊 O 3D agora vem do motor de imagem da SolverONE: uma cópia só no aparelho, que todos os jogos 3D usam (menos espaço ocupado, o jogo continua igual e funciona sem internet)"
+      ],
+      "en": [
+        "🧊 3D now comes from the SolverONE image engine: a single copy on the device shared by every 3D game (less space used; the game stays the same and works offline)"
+      ],
+      "es": [
+        "🧊 El 3D ahora viene del motor de imagen de SolverONE: una sola copia en el dispositivo para todos los juegos 3D (ocupa menos espacio; el juego sigue igual y funciona sin internet)"
+      ]
+    },
+    {
       "versao": "0.4.1",
       "data": "15/Nov/2026",
       "hora": "09:30:00",

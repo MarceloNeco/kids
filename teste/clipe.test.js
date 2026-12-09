@@ -48,6 +48,7 @@ test('telão: abre pelo 📺 da rádio e do H-rraaa, anima, fecha pelo ✕ e pel
   const { chromium } = require('playwright');
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);
@@ -120,6 +121,7 @@ test('tela do DJ no Bolinho FM: sempre à vista, parada sem música, dança com 
   const { chromium } = require('playwright');
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);
@@ -254,6 +256,7 @@ test('vídeos dos DJs em 3D (dono, 08/Dez/2026): 3 cenas na tela do DJ e no tel�
   const { chromium } = require('playwright');
   const srv = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(5); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(raiz, p);

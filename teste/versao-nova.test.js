@@ -30,6 +30,7 @@ function servidor(st) {
   return http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]);
     if (p === '/kids/' + JOGO + 'pendurado.txt') return;   // nunca responde (Wi-Fi do tablet acordando)
+    if (p.startsWith('/motor-pixel/')) p = '/kids' + p;   // motor de imagem: no site fica fora de /kids/; aqui, a cópia ao lado (motor-pixel/)
     if (!p.startsWith('/kids/')) { r.writeHead(404); return r.end(); }
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     // só o Meu Pequeno Amiguinho é guardado neste teste (os outros jogos ficam de fora para ser rápido); músicas também

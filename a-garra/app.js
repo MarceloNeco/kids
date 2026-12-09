@@ -2,11 +2,11 @@
    A máquina por dentro é a maquina.js (window.Maquina); os prêmios, a premios3d.js; as máquinas, a cenario3d.js; os efeitos,
    a som.js (window.Som). Aqui só junta tudo. Com ?teste aparece window.GarraDebug (usado pelos testes no navegador);
    ?semente=N repete a mesma máquina. Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
-import * as THREE from './libs/three.module.js';
+import * as THREE from '/motor-pixel/1.0/libs/three.module.js';
 import { MAQUINAS, NOMES, FESTA, criarPremio, animar } from './premios3d.js';
 import { montarMaquina, montarTesoura, MEDIDAS_TESOURA } from './cenario3d.js';
 
-const APP_VERSION = '0.5.5', APP_DATA = ['20/Nov/2026', 'Nov/20/2026', '20/nov/2026'];
+const APP_VERSION = '0.5.6', APP_DATA = ['09/Dez/2026', 'Dec/09/2026', '09/dic/2026'];
 const $ = (id) => document.getElementById(id);
 const BUSCA = location.search;
 const TESTE = /[?&]teste\b/.test(BUSCA);
