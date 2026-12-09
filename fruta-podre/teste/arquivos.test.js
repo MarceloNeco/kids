@@ -6,13 +6,13 @@ const path = require('path');
 const pasta = path.resolve(__dirname, '..');
 const ler = f => fs.readFileSync(path.join(pasta, f), 'utf8');
 
-test('versão 0.1.0 igual nos três lugares (app.js, sw.js, versoes.json)', () => {
+test('versão 0.1.1 igual nos três lugares (app.js, sw.js, versoes.json)', () => {
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const v = JSON.parse(ler('versoes.json')).versoes[0];
-  assert.equal(a, '0.1.0'); assert.equal(a, s); assert.equal(v.versao, a);
-  assert.equal(v.data, '19/Nov/2026');
-  assert.match(ler('app.js'), /APP_DATA = '19\/Nov\/2026'/);
+  assert.equal(a, '0.1.1'); assert.equal(a, s); assert.equal(v.versao, a);
+  assert.equal(v.data, '09/Dez/2026');
+  assert.match(ler('app.js'), /APP_DATA = '09\/Dez\/2026'/);
   for (const k of ['data', 'hora', 'pt', 'en', 'es']) assert.ok(v[k], 'versoes.json sem ' + k);
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(v.pt.length, v.es.length, 'PT e ES com o mesmo número de itens');
@@ -27,7 +27,7 @@ test('sw.js guarda todos os arquivos publicados (todos existem), cache com o nom
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|svg|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
   assert.ok(lista.includes('libs/matter.min.js'), 'sw.js não guarda a física (libs/matter.min.js)');
-  for (const f of ['../carregando.js', '../trilha.js', '../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../rabiscolandia/fontes/fredoka.woff2'])
+  for (const f of ['../carregando.js', '../trilha.js', '../recursos.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../fontes/fredoka.woff2'])
     assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
   assert.ok(!lista.some(f => /\.mp3$/.test(f)), 'música não entra no ARQUIVOS (a trilha comum cuida)');
 });
@@ -58,7 +58,7 @@ test('app.js: navegação, interruptor, trilha, instalar e a fonte', () => {
   assert.match(js, /if \(window\.Trilha && !TESTE\) Trilha\.iniciar\(\{ jogo: 'fruta-podre', musicas: MUSICAS, creditos: 'CREDITOS\.md' \}\);/);
   assert.match(js, /s\.src = '\.\.\/instalar\.js'/);
   assert.match(js, /function esperar\(n\)/, 'o laço só começa depois da tela "Carregando…"');
-  assert.match(ler('estilo.css'), /\.\.\/rabiscolandia\/fontes\/fredoka\.woff2/);
+  assert.match(ler('estilo.css'), /\.\.\/fontes\/fredoka\.woff2/);
   assert.match(ler('estilo.css'), /--nav-alto/); assert.match(ler('estilo.css'), /--nav-largo/);
 });
 

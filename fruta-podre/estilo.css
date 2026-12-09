@@ -1,6 +1,6 @@
 /* FRUTA PODRE — visual das telas (a quitanda e a fase são desenhadas em canvas pelo arte.js, por trás de tudo).
    Estilo de desenho animado: contorno marrom-escuro grosso, sombras chapadas e placas de feira. */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --out: #2a160b; --creme: #fff4dc; --vermelho: #e8433a; --amarelo: #ffd23f; --verde: #4caf50; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 html, body { margin: 0; height: 100%; background: #9fe0fa; overflow: hidden; overscroll-behavior: none; touch-action: none; }
 body { font-family: 'Fredoka', system-ui, sans-serif; color: var(--out); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

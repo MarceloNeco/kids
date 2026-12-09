@@ -1,6 +1,6 @@
 /* Bagunçolândia — visual. Paleta: noite #0b0a1f→#1a1446, lima #c6ff3d, rosa #ff4fa3, ciano #3ee8ff, dourado #ffd166.
    Fonte Fredoka (variável, hospedada). Tudo em rem; sem rolagem lateral a partir de 320 px. */
-@font-face { font-family: 'Fredoka'; src: url('fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --bg: #0b0a1f; --bg2: #1a1446; --card: #221b4d; --text: #f3f0ff; --muted: #b3acd6; --border: #3a2f73; --lima: #c6ff3d; --rosa: #ff4fa3; --ciano: #3ee8ff; --ouro: #ffd166; --erro: #ff5252; --fonte: 'Fredoka', system-ui, -apple-system, sans-serif; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; }

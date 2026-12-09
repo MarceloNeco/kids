@@ -2,7 +2,7 @@
 
 | O quê | De onde | Licença |
 |---|---|---|
-| Fonte Fredoka (`fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors (cópia da Rabiscolândia) | SIL Open Font License 1.1 (`fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Desenhos das cartas | emojis do próprio aparelho (fonte de emoji do sistema) | — |
 | Ícone (`icone.svg` → `icone-192.png`, `icone-512.png`), lousa, risco de giz e sons de acerto, erro e festa | feitos para este jogo, em SVG, CSS e WebAudio | mesma licença do repositório |
 | Enigmas (`rodadas.js`) | escritos para este jogo | mesma licença do repositório |

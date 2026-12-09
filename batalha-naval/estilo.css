@@ -1,6 +1,6 @@
 /* Batalha Naval — visual próprio: mar azul-noite que se mexe, navios de guerra desenhados (navios.js), fogo, fumaça e respingos,
    cores fortes e botões grandes para dedo de criança. */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root {
   --fundo: #071a30; --fundo2: #0d2d52; --mar: #1565a0; --mar2: #1e7fc4; --linha: #0b3a63;
   --amarelo: #ffd23f; --rosa: #ff6fb5; --ciano: #3ee8ff; --verde: #4cd964; --laranja: #ff8a3d; --vermelho: #ff4d4d;

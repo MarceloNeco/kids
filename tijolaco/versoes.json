@@ -2,6 +2,20 @@
   "app": "tijolaco",
   "versoes": [
     {
+      "versao": "0.1.2",
+      "data": "09/Dez/2026",
+      "hora": "10:49:30",
+      "pt": [
+        "🔤 A letra do jogo (fonte Fredoka) agora vem de uma pasta só, a mesma para todos os jogos; o jogo continua igual"
+      ],
+      "en": [
+        "🔤 The game's lettering (Fredoka font) now comes from a single folder, the same for every game; the game stays the same"
+      ],
+      "es": [
+        "🔤 La letra del juego (fuente Fredoka) ahora viene de una sola carpeta, la misma para todos los juegos; el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.1.1",
       "data": "20/Nov/2026",
       "hora": "10:53:31",

@@ -1,7 +1,7 @@
 /* Cozinha — visual (família Bolinho de Chuva, fonte Fredoka da Rabiscolândia).
    Celular em pé: tudo numa coluna, a cesta fica presa embaixo. Tablet e computador: a vila em 4 colunas e, na
    cozinha, a ficha da receita ao lado da bancada. Respeita "reduzir movimento" e a área do recorte da câmera. */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --bg: #fff4e0; --bg2: #ffe2b8; --card: #fffaf2; --tinta: #4a2c17; --muted: #8a6447; --borda: #f0c48a;
   --tomate: #e84a3c; --laranja: #ff8a3d; --ouro: #ffc93c; --verde: #2bb673; --azul: #3aa0e8; --rosa: #ff5e9c; --roxo: #8e6bff;
   --fonte: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;

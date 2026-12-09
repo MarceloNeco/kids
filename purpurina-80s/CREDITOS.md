@@ -2,7 +2,7 @@
 
 | O quê | Origem | Licença |
 |---|---|---|
-| Fonte **Fredoka** (variável, `fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors (a mesma da Peluqueria e do Vruuum!) | SIL Open Font License 1.1 (`fontes/OFL.txt`) |
+| Fonte **Fredoka** (variável, `../fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Todos os desenhos: personagem (rosto, olhos, cabelos), maquiagem, roupas, estampas, sapatos, acessórios, adesivos e os 8 cenários | desenhados em código (SVG) para a SolverONE neste repositório (`boneca.js`) | mesma licença do repositório |
 | Ícone do jogo | a própria personagem, desenhada pelo `boneca.js` e exportada para PNG | mesma licença do repositório |
 | As três músicas (Brilho de Purpurina, Passarela Rosa, Laço de Estrela; tocam no arquivo baixado) e os efeitos | compostos e sintetizados no WebAudio pelo próprio jogo (`som.js`, mesmo motor do Vruuum!); nenhuma melodia copiada | mesma licença do repositório |

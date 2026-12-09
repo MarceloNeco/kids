@@ -4,7 +4,7 @@
 |---|---|---|
 | Capas dos jogos (`capas.js`), ícone (`icone.svg`, `icone-192.png`, `icone-512.png`) | desenhados em código para a Jogoteca (19/Nov/2026) | mesma licença do repositório |
 | Paciência, Sudoku e Boliche (`jogos/*.js`): regras, cartas, grade, pista, pinos, avatares e placar | feitos em código para a Jogoteca; as regras dos jogos clássicos são de domínio público | mesma licença do repositório |
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`, emprestada da Rabiscolândia) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Efeitos sonoros (toque, carta, acerto, erro, pino, vitória) | sintetizados no WebAudio pela própria Jogoteca (`app.js`) | mesma licença do repositório |
 
 Nada foi copiado dos jogos de referência que o dono fotografou no avião (`../docs/referencias/jogoteca/`): nem arte, nem

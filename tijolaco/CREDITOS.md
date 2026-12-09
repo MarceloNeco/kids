@@ -5,7 +5,7 @@
 | Canteiro de obra (terra batida, tapume, andaimes, cones, fita zebrada, areia, paletes, sacos de cimento, carrinho de mão, tábuas, vergalhões, poça), canaleta, manilhas, pontes, caçamba com giroflex, betoneira-canhão, rolo compressor, portões, capacete dourado, tijolo de ouro, os 6 tijolos de material (tijolo, azulejo, tinta, telha, madeira e pedra) e as partículas | desenhados em código para este jogo (`arte.js`), em canvas, sem nenhuma imagem de fora | mesma licença do repositório |
 | Letreiro de tijolos, cartões dos modos e ícones dos modos "Em breve" | feitos em CSS e SVG para este jogo (`estilo.css`, `index.html`) | mesma licença do repositório |
 | Ícone (`icone.svg`, `icone-192.png`, `icone-512.png`) | tijolos empilhados com um capacete, desenhado em SVG para este jogo; os PNG foram gerados do SVG | mesma licença do repositório |
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`, emprestada da Rabiscolândia) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Efeitos sonoros (choque de tijolo com nota subindo no combo, estouro, betoneira girando, apito de obra, bate-estaca da zona de perigo, portão, capacete, poderes, vitória e derrota) | sintetizados no WebAudio pelo próprio jogo (`som.js`) | mesma licença do repositório |
 
 ## A mecânica é livre; nada foi copiado

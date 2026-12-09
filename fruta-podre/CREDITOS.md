@@ -6,7 +6,7 @@
 | Toda a arte: frutas, pragas, blocos, galão de vinagre, estilingue, a Duda e o Téo, a quitanda, as casas, o céu e as partículas (`arte.js`) | desenhada em código para este jogo, em canvas | mesma licença do repositório |
 | Ícone (`icone.svg`, `icone-192.png`, `icone-512.png`) | desenhado à mão em SVG para este jogo (a Maçã Podre com o vermezinho de capacete); os PNG saem do SVG | mesma licença do repositório |
 | Efeitos sonoros (elástico, gritos das frutas, poderes, vidro, madeira, pedra, splat, explosão, puf, estrelas) | sintetizados no WebAudio pelo próprio jogo (`som.js`), sem arquivo de som | mesma licença do repositório |
-| Fonte Fredoka (`../rabiscolandia/fontes/fredoka.woff2`, emprestada da Rabiscolândia) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../rabiscolandia/fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 
 O jogo e os personagens são originais: a ideia de estilingue com física é um gênero de jogo, mas nada de outro jogo foi
 copiado (nem nome, nem personagem, nem visual, nem som). As pragas não se machucam: ficam tontas, com estrelinhas, e

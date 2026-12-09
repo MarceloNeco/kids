@@ -2,7 +2,7 @@
    Telas de menu: rolam. Tela de pintar: ocupa o aparelho todo, com a barra de ferramentas na borda que é o
    "embaixo" do aparelho (classes no <html>: barra-baixo, barra-direita, barra-esquerda — quem decide é a
    folha.js). Nada fica embaixo do recorte da câmera: env(safe-area-inset-*). Respeita "reduzir movimento". */
-@font-face { font-family: 'Fredoka'; src: url('fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --bg: #1b1446; --bg2: #3a1f7a; --card: #2a2163; --card2: #3a2f86; --borda: #5141a8; --text: #fbf8ff; --muted: #cfc7f2;
   --rosa: #ff4fa3; --ciano: #3ee8ff; --lima: #c6ff3d; --ouro: #ffd166; --laranja: #ff8a3d; --roxo: #9b6bff;
   --fonte: 'Fredoka', system-ui, -apple-system, sans-serif;

@@ -86,4 +86,4 @@ O cubo, as pastilhas, o vidro, a luz e os reflexos são feitos no código (`cubo
 
 ## Fonte / Font
 
-Fredoka (`../rabiscolandia/fontes/fredoka.woff2`), SIL Open Font License 1.1; créditos em `../rabiscolandia/CREDITOS.md`.
+Fredoka (`../fontes/fredoka.woff2`), SIL Open Font License 1.1; licença em `../fontes/OFL.txt`.

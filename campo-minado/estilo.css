@@ -2,7 +2,7 @@
    Menu: rola. Jogo: ocupa a tela toda; a barra fica em cima (ou à esquerda no celular deitado) e o jardim inteiro
    cabe no resto; só rola depois do zoom.
    Nada fica embaixo do recorte da câmera: env(safe-area-inset-*). Respeita "reduzir movimento". */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --bg: #12361f; --bg2: #2b7a3d; --card: #1c4a2a; --borda: #3f8f4f; --text: #fbfff6; --muted: #d6ecd0;
   --grama: #7bd65b; --grama2: #6cc94d; --terra: #f2dfb8; --terra2: #ecd6aa; --ouro: #ffd166; --rosa: #ff7bb0;
   --fonte: 'Fredoka', system-ui, -apple-system, sans-serif; --cel: 40px;

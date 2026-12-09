@@ -2,7 +2,7 @@
 
 | O quê | De onde | Licença |
 |---|---|---|
-| Fonte Fredoka (`fontes/fredoka.woff2`) | Google Fonts (cópia da Purpurina) | SIL Open Font License 1.1 (`fontes/OFL.txt`) |
+| Fonte Fredoka (`../fontes/fredoka.woff2`) | Google Fonts, pasta comum da raiz | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | MediaPipe Tasks Vision (`../libs/mediapipe/vision_bundle.mjs`, `vision_wasm_internal.*`) | Google (pasta comum `libs/`) | Apache 2.0 (`../libs/mediapipe/LICENSE`) |
 | Modelo da mão `hand_landmarker.task` (float16, versão 1) em `../libs/mediapipe/` | Google, `storage.googleapis.com/mediapipe-models/hand_landmarker/` | Apache 2.0 |
 | supabase-js (`../libs/supabase.js`) | Supabase | MIT (`../libs/LICENSE-supabase.txt`) |

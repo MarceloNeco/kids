@@ -1,5 +1,5 @@
 /* GLUB GLUB — visual das telas (o lago é desenhado em canvas pelo arte.js, por trás de tudo) */
-@font-face { font-family: 'Fredoka'; src: url('../rabiscolandia/fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 :root { --azul: #0b3f82; --amarelo: #ffd23f; --laranja: #ff9f1c; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
 html, body { margin: 0; height: 100%; background: var(--azul); overflow: hidden; overscroll-behavior: none; }
 body { font-family: 'Fredoka', system-ui, sans-serif; color: #fff; -webkit-user-select: none; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

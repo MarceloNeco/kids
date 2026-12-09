@@ -5,7 +5,7 @@
    estrelas, as gotinhas e o que já foi trocado na lojinha. Sem dinheiro, sem anúncio, sem conta. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.2';
+  var APP_VERSION = '0.4.3';
   var APP_DATA = '09/Dez/2026';
   var M = window.AquaMotor, D = window.AquaDesenho, Som = window.AquaSom, Fundo = window.AquaFundo;
   var $ = function (id) { return document.getElementById(id); };

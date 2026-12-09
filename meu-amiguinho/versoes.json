@@ -2,60 +2,140 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.2",
+      "data": "09/Dez/2026",
+      "hora": "10:49:30",
+      "pt": [
+        "🔤 A letra do jogo (fonte Fredoka) agora vem de uma pasta só, a mesma para todos os jogos; o jogo continua igual"
+      ],
+      "en": [
+        "🔤 The game's lettering (Fredoka font) now comes from a single folder, the same for every game; the game stays the same"
+      ],
+      "es": [
+        "🔤 La letra del juego (fuente Fredoka) ahora viene de una sola carpeta, la misma para todos los juegos; el juego sigue igual"
+      ]
+    },
+    {
       "versao": "0.3.1",
       "data": "23/Nov/2026",
       "hora": "00:30:00",
-      "pt": ["📐 Tablet e computador deitados: bichinho grande à esquerda, cartões maiores com o nome inteiro, cores e barra de tom fáceis para o dedo, botões do rodapé proporcionais"],
-      "en": ["📐 Tablets and computers in landscape: big buddy on the left, larger cards with full names, easy-to-tap colors and shade slider, balanced bottom buttons"],
-      "es": ["📐 Tablets y ordenadores en horizontal: peluche grande a la izquierda, tarjetas más grandes con el nombre entero, colores y barra de tono fáciles de tocar, botones de abajo proporcionados"]
+      "pt": [
+        "📐 Tablet e computador deitados: bichinho grande à esquerda, cartões maiores com o nome inteiro, cores e barra de tom fáceis para o dedo, botões do rodapé proporcionais"
+      ],
+      "en": [
+        "📐 Tablets and computers in landscape: big buddy on the left, larger cards with full names, easy-to-tap colors and shade slider, balanced bottom buttons"
+      ],
+      "es": [
+        "📐 Tablets y ordenadores en horizontal: peluche grande a la izquierda, tarjetas más grandes con el nombre entero, colores y barra de tono fáciles de tocar, botones de abajo proporcionados"
+      ]
     },
     {
       "versao": "0.3.0",
       "data": "22/Nov/2026",
       "hora": "21:30:00",
-      "pt": ["👗 54 roupas novas tiradas das fotos de referência: 13 roupas inteiras, 20 partes de cima (camisetas, blusas, moletons, jaquetas) e 21 saias, shortinhos e calças", "🧩 Agora dá para combinar parte de cima com saia ou short, cada um da sua cor e do seu tom", "🗂️ A etapa Me veste! tem prateleira: Roupas inteiras · Partes de cima · Saias e shorts"],
-      "en": ["👗 54 new outfits taken from the reference photos: 13 full outfits, 20 tops (tees, blouses, hoodies, jackets) and 21 skirts, shorts and pants", "🧩 Now you can mix a top with a skirt or shorts, each in its own color and shade", "🗂️ The Dress me! step has a shelf: Full outfits · Tops · Skirts and shorts"],
-      "es": ["👗 54 prendas nuevas sacadas de las fotos de referencia: 13 conjuntos enteros, 20 partes de arriba (camisetas, blusas, sudaderas, chaquetas) y 21 faldas, shorts y pantalones", "🧩 Ahora puedes combinar la parte de arriba con falda o short, cada una con su color y su tono", "🗂️ El paso ¡Vísteme! tiene estantería: Conjuntos · Partes de arriba · Faldas y shorts"]
+      "pt": [
+        "👗 54 roupas novas tiradas das fotos de referência: 13 roupas inteiras, 20 partes de cima (camisetas, blusas, moletons, jaquetas) e 21 saias, shortinhos e calças",
+        "🧩 Agora dá para combinar parte de cima com saia ou short, cada um da sua cor e do seu tom",
+        "🗂️ A etapa Me veste! tem prateleira: Roupas inteiras · Partes de cima · Saias e shorts"
+      ],
+      "en": [
+        "👗 54 new outfits taken from the reference photos: 13 full outfits, 20 tops (tees, blouses, hoodies, jackets) and 21 skirts, shorts and pants",
+        "🧩 Now you can mix a top with a skirt or shorts, each in its own color and shade",
+        "🗂️ The Dress me! step has a shelf: Full outfits · Tops · Skirts and shorts"
+      ],
+      "es": [
+        "👗 54 prendas nuevas sacadas de las fotos de referencia: 13 conjuntos enteros, 20 partes de arriba (camisetas, blusas, sudaderas, chaquetas) y 21 faldas, shorts y pantalones",
+        "🧩 Ahora puedes combinar la parte de arriba con falda o short, cada una con su color y su tono",
+        "🗂️ El paso ¡Vísteme! tiene estantería: Conjuntos · Partes de arriba · Faldas y shorts"
+      ]
     },
     {
       "versao": "0.2.1",
       "data": "22/Nov/2026",
       "hora": "19:30:00",
-      "pt": ["☀️🌙 Barra de tom: arraste para deixar a cor do pelo, da roupa e de cada acessório mais clara ou mais escura"],
-      "en": ["☀️🌙 Shade slider: drag to make the fur, outfit and each accessory color lighter or darker"],
-      "es": ["☀️🌙 Barra de tono: arrastra para que el color del pelo, de la ropa y de cada accesorio sea más claro o más oscuro"]
+      "pt": [
+        "☀️🌙 Barra de tom: arraste para deixar a cor do pelo, da roupa e de cada acessório mais clara ou mais escura"
+      ],
+      "en": [
+        "☀️🌙 Shade slider: drag to make the fur, outfit and each accessory color lighter or darker"
+      ],
+      "es": [
+        "☀️🌙 Barra de tono: arrastra para que el color del pelo, de la ropa y de cada accesorio sea más claro o más oscuro"
+      ]
     },
     {
       "versao": "0.2.0",
       "data": "22/Nov/2026",
       "hora": "18:50:00",
-      "pt": ["🎀 93 acessórios novos (agora são 144), todos com várias cores: bolsas e mochilas, asinhas, sapatos, óculos, laços, chapéus, colares, pulseiras, filhotinhos e o andador", "🧸 Sem níveis: é só criar, com tudo liberado", "♀♂ Voz de menininha ou de menininho", "🔤 Nenhum nome cortado ou saindo da caixinha; todas as categorias à vista", "🔍 As miniaturas mostram o acessório de perto", "📤 Compartilhar a certidão"],
-      "en": ["🎀 93 new accessories (144 in all), each in lots of colors: bags and backpacks, wings, shoes, glasses, bows, hats, necklaces, bracelets, little babies and a walker", "🧸 No levels: just create, everything unlocked", "♀♂ Little girl or little boy voice", "🔤 No name cut off or spilling out of its box; every category in view", "🔍 Thumbnails show the accessory up close", "📤 Share the certificate"],
-      "es": ["🎀 93 accesorios nuevos (ahora son 144), todos en muchos colores: bolsos y mochilas, alitas, zapatos, gafas, lazos, sombreros, collares, pulseras, bebés y un andador", "🧸 Sin niveles: solo crear, con todo desbloqueado", "♀♂ Voz de niña o de niño", "🔤 Ningún nombre cortado ni fuera de su caja; todas las categorías a la vista", "🔍 Las miniaturas muestran el accesorio de cerca", "📤 Compartir el certificado"]
+      "pt": [
+        "🎀 93 acessórios novos (agora são 144), todos com várias cores: bolsas e mochilas, asinhas, sapatos, óculos, laços, chapéus, colares, pulseiras, filhotinhos e o andador",
+        "🧸 Sem níveis: é só criar, com tudo liberado",
+        "♀♂ Voz de menininha ou de menininho",
+        "🔤 Nenhum nome cortado ou saindo da caixinha; todas as categorias à vista",
+        "🔍 As miniaturas mostram o acessório de perto",
+        "📤 Compartilhar a certidão"
+      ],
+      "en": [
+        "🎀 93 new accessories (144 in all), each in lots of colors: bags and backpacks, wings, shoes, glasses, bows, hats, necklaces, bracelets, little babies and a walker",
+        "🧸 No levels: just create, everything unlocked",
+        "♀♂ Little girl or little boy voice",
+        "🔤 No name cut off or spilling out of its box; every category in view",
+        "🔍 Thumbnails show the accessory up close",
+        "📤 Share the certificate"
+      ],
+      "es": [
+        "🎀 93 accesorios nuevos (ahora son 144), todos en muchos colores: bolsos y mochilas, alitas, zapatos, gafas, lazos, sombreros, collares, pulseras, bebés y un andador",
+        "🧸 Sin niveles: solo crear, con todo desbloqueado",
+        "♀♂ Voz de niña o de niño",
+        "🔤 Ningún nombre cortado ni fuera de su caja; todas las categorías a la vista",
+        "🔍 Las miniaturas muestran el accesorio de cerca",
+        "📤 Compartir el certificado"
+      ]
     },
     {
       "versao": "0.1.3",
       "data": "22/Nov/2026",
       "hora": "17:38:00",
-      "pt": ["🐾 Todos os bichinhos conferidos peça por peça: nada solto, cortado ou flutuando (rabos dentro da imagem e presos no corpo, balão preso na mão, rodinhas do skate e dos patins no chão)"],
-      "en": ["🐾 Every buddy checked piece by piece: nothing loose, cut off or floating (tails inside the picture and attached to the body, balloon tied to the paw, skateboard and roller skate wheels on the ground)"],
-      "es": ["🐾 Todos los peluches revisados pieza a pieza: nada suelto, cortado ni flotando (colas dentro de la imagen y pegadas al cuerpo, globo atado a la mano, ruedas del monopatín y de los patines en el suelo)"]
+      "pt": [
+        "🐾 Todos os bichinhos conferidos peça por peça: nada solto, cortado ou flutuando (rabos dentro da imagem e presos no corpo, balão preso na mão, rodinhas do skate e dos patins no chão)"
+      ],
+      "en": [
+        "🐾 Every buddy checked piece by piece: nothing loose, cut off or floating (tails inside the picture and attached to the body, balloon tied to the paw, skateboard and roller skate wheels on the ground)"
+      ],
+      "es": [
+        "🐾 Todos los peluches revisados pieza a pieza: nada suelto, cortado ni flotando (colas dentro de la imagen y pegadas al cuerpo, globo atado a la mano, ruedas del monopatín y de los patines en el suelo)"
+      ]
     },
     {
       "versao": "0.1.2",
       "data": "22/Nov/2026",
       "hora": "14:45:00",
-      "pt": ["💬 O balão com o jeitinho do bichinho fica embaixo, nos pés: não tampa mais a cabeça, some sozinho e fecha num toque", "🎵 A bolinha da música não tampa mais o botão Pronto"],
-      "en": ["💬 The buddy's speech bubble now sits at the bottom, by the feet: it no longer covers the head, fades on its own and closes with a tap", "🎵 The music button no longer covers the Done button"],
-      "es": ["💬 El bocadillo del peluche ahora sale abajo, en los pies: ya no tapa la cabeza, se va solo y se cierra con un toque", "🎵 El botón de la música ya no tapa el botón Listo"]
+      "pt": [
+        "💬 O balão com o jeitinho do bichinho fica embaixo, nos pés: não tampa mais a cabeça, some sozinho e fecha num toque",
+        "🎵 A bolinha da música não tampa mais o botão Pronto"
+      ],
+      "en": [
+        "💬 The buddy's speech bubble now sits at the bottom, by the feet: it no longer covers the head, fades on its own and closes with a tap",
+        "🎵 The music button no longer covers the Done button"
+      ],
+      "es": [
+        "💬 El bocadillo del peluche ahora sale abajo, en los pies: ya no tapa la cabeza, se va solo y se cierra con un toque",
+        "🎵 El botón de la música ya no tapa el botón Listo"
+      ]
     },
     {
       "versao": "0.1.1",
       "data": "22/Nov/2026",
       "hora": "14:20:00",
-      "pt": ["🐾 Bichinhos de 4 patas com a cabeça encostada no corpo, com pescocinho de pelúcia (antes a cabeça ficava solta)"],
-      "en": ["🐾 Four-legged buddies now have their head attached to the body, with a little plush neck (before, the head floated)"],
-      "es": ["🐾 Los peluches de 4 patas ya tienen la cabeza pegada al cuerpo, con un cuellito de peluche (antes la cabeza flotaba)"]
+      "pt": [
+        "🐾 Bichinhos de 4 patas com a cabeça encostada no corpo, com pescocinho de pelúcia (antes a cabeça ficava solta)"
+      ],
+      "en": [
+        "🐾 Four-legged buddies now have their head attached to the body, with a little plush neck (before, the head floated)"
+      ],
+      "es": [
+        "🐾 Los peluches de 4 patas ya tienen la cabeza pegada al cuerpo, con un cuellito de peluche (antes la cabeza flotaba)"
+      ]
     },
     {
       "versao": "0.1.0",
