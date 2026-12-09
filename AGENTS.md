@@ -109,7 +109,7 @@ put photos of people or children's names in the repository (it is public).
 |---|---|
 | Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
 | Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`) |
-| One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala.html`; LG TV shortcuts in `tv-lg*/` |
+| One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala/` (online only, uses the shelf `sw.js`; the old `danca-na-sala.html` only redirects, keeping the query); LG TV shortcuts in `tv-lg*/` |
 | `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
 | `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
 | `docs/` | `referencias/` (owner's visual references), `anamnese-poki/`, `tijolaco/` |
@@ -205,7 +205,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (fifteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — shelf CSP
+- Last delivery: 09/Dez/2026 (sixteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — item 7 of the
+  organization review (PENDENCIAS #86): Dança na Sala moved into `danca-na-sala/` (`index.html` with CSP, `app.js`,
+  `estilo.css`, `manifest.webmanifest` keeping the old app id); the old `danca-na-sala.html` redirects keeping query and
+  hash (TV LG app, installed icons, shared room links); catalog, switch, TV shortcut and tests updated; this closes #80;
+  watcher `teste/danca-pasta.test.js`; spec `docs/specs/danca-na-sala-pasta.md`; Dança na Sala 1.3.11; shelf 123.
+  Next: item 6 (`sala-rede.js`), item 12 (H-rraaa art out of `clipe.js`), Fredoka font copies.
+- Before: 09/Dez/2026 (fifteenth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — shelf CSP
   (PENDENCIAS #80, shelf part) and the two unhandled promises (#82) in `radio.js` and the root `sw.js`; watcher
   `teste/csp-estante.test.js`; spec `docs/specs/seguranca-estante.md`; shelf 122. Item 4 of the organization review was
   reassessed (small gain, 21 version bumps; done only when a game is touched for another reason; see PENDENCIAS #78).

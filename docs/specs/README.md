@@ -5,6 +5,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
+| [danca-na-sala-pasta.md](danca-na-sala-pasta.md) | Dança na Sala em pasta própria, com o código fora da página e a proteção CSP (pendências #86 e #80) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [seguranca-estante.md](seguranca-estante.md) | Proteção da página (CSP) na estante e dois erros sem tratamento (pendências #80 e #82) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [libs-comum.md](libs-comum.md) | Pasta comum `libs/` na raiz e "Jogar pertinho" fora da Batalha Naval (pendência #85) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |

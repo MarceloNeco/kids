@@ -76,7 +76,7 @@ const JOGOS = [
   { id: 'meu-amiguinho', url: 'meu-amiguinho/?teste', inicio: '#btCriar',
     entrar: async (pg) => { await pg.click('#btCriar'); await pg.waitForTimeout(600); },
     fundo: async (pg) => { await pg.click('#btProximo'); await pg.waitForTimeout(400); await pg.click('#btProximo'); await pg.waitForTimeout(500); } },
-  { id: 'danca-na-sala', url: 'danca-na-sala.html?teste', inicio: '#btSolo',
+  { id: 'danca-na-sala', url: 'danca-na-sala/?teste', inicio: '#btSolo',
     entrar: async (pg) => { await pg.click('#btSolo'); await pg.fill('#nome', 'Lara').catch(() => {}); await pg.click('#btEntrar'); await pg.waitForSelector('#jogo.solo', { timeout: 15000 }); await pg.waitForTimeout(500); } },
 ];
 
@@ -245,12 +245,12 @@ test('navegação padrão: a peça está em todo jogo, no sw.js de cada um e na 
   const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
   assert.match(ler('sw.js'), /'navegacao\.js'/, 'sw.js da estante não guarda o navegacao.js');
   for (const j of JOGOS) {
-    const pagina = j.id === 'danca-na-sala' ? 'danca-na-sala.html' : j.id + '/index.html';
+    const pagina = j.id + '/index.html';
     const html = ler(pagina);
     assert.match(html, /<script src="(\.\.\/|\/kids\/)?navegacao\.js"/, pagina + ' não carrega o navegacao.js');
     assert.ok(html.search(/<script src="[^"]*idioma\.js"/) < html.search(/<script src="[^"]*navegacao\.js"/), pagina + ': navegacao.js antes do idioma.js');
     if (j.id !== 'danca-na-sala') assert.match(ler(j.id + '/sw.js'), /'\.\.\/navegacao\.js'/, j.id + '/sw.js não guarda o ../navegacao.js');
-    const js = j.id === 'danca-na-sala' ? html : ler(j.id + '/app.js');
+    const js = ler(j.id + '/app.js');
     assert.match(js, /BolinhoNav\.iniciar\(/, j.id + ' não chama BolinhoNav.iniciar');
   }
 });
