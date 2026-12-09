@@ -107,8 +107,8 @@ put photos of people or children's names in the repository (it is public).
 
 | Path | What lives there |
 |---|---|
-| Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js`, `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
-| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js`, `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `sala-rede.js` (live rooms: server address, public key, room code, the channel; every game with a room uses it; spec `docs/specs/sala-rede.md`), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?; `pertinho-tela.js` runs the swap of the two QR codes on the game's screens, each game gives its own words; spec `docs/specs/pertinho-tela.md`), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`), `fontes/` (the Fredoka font, one copy for every game, license beside it; spec `docs/specs/fonte-comum.md`) |
+| Root (the **shelf**, "estante") | `index.html`, `catalogo.js` (**the single games list**: a new game is one entry there), `jogos.js`, `kids.js` (TV control), `instalar.js`, `radio.js` (Bolinho FM), `biblioteca.js` + `biblioteca-musicas.js` (generated), `novidades.js`, `tela-cheia.js` (shelf only: full screen on the first touch; not the games' `telacheia.js`), `estante.css`, `sw.js`, `manifest.webmanifest`, `musicas/`, `CREDITOS.md` |
+| Shared pieces at the root, used by games with `../` | `recursos.js` (RootifyONE switches), `idioma.js` (PT/EN/ES chosen on the shelf), `navegacao.js` (🏠/🚪), `atualizar.js`, `carregando.js`, `sw-comum.js`, `telacheia.js` (the "Tela inteira" tab on the left edge of every game), `cofre.js`, `janela.js`, `trilha.js` (game music), `clipe.js` (📺 clip screen), `personagens.js` (characters that travel between games, contract at the top of the file), `carrossel.js` (perspective wheel for games with several mini-games), `sala-rede.js` (live rooms: server address, public key, room code, the channel; every game with a room uses it; spec `docs/specs/sala-rede.md`), `pertinho.js` + `qr.js` ("Jogar pertinho": two phones without internet through QR; Batalha Naval and Quem é?; `pertinho-tela.js` runs the swap of the two QR codes on the game's screens, each game gives its own words; spec `docs/specs/pertinho-tela.md`), `libs/` (libraries several games use: supabase-js, MediaPipe, qrcode-generator, jsQR, licenses beside them; spec `docs/specs/libs-comum.md`), `fontes/` (the Fredoka font, one copy for every game, license beside it; spec `docs/specs/fonte-comum.md`) |
 | One folder per game | `baguncolandia/`, `peluqueria/`, `vruuum/`, `purpurina/` (now a library: drawing, music and character other games use; its address leads to `purpurina-80s/`), `purpurina-80s/` (the Purpurina that evolves: Nova Era 0.9.18 brought in on 08/Dez), `purpurina-nova/` (Nova Era, **frozen** since 08/Dez/2026 until it is rebuilt on the new engines; do not change it), `rabiscolandia/`, `campo-minado/`, `batalha-naval/`, `enigmas/`, `labirinto/`, `cozinha/` (Mão na Massa), `aqua/`, `glub-glub/`, `quem-e/`, `a-garra/` (H-rraaa), `jogoteca/` (classics library; new game inside it follows `jogoteca/LEIA-ME.md`), `fruta-podre/` (Matter.js in `fruta-podre/libs/`, spec in `ESPECIFICACAO.md`), `tijolaco/` (proposal in `docs/tijolaco/`), `meu-amiguinho/` (plush workshop in 7 steps, 2nd on the shelf), `danca-na-sala/` (online only, uses the shelf `sw.js`; the old `danca-na-sala.html` only redirects, keeping the query); LG TV shortcuts in `tv-lg*/` |
 | `teste/` | Shelf watchers (`node --test teste/<file>.test.js`, one file at a time) |
 | `ferramentas/` | `pecas-comuns.js` (fingerprint of shared pieces), `biblioteca-musicas.js` (music library generator) |
@@ -191,7 +191,7 @@ put photos of people or children's names in the repository (it is public).
   one-game, shared, shelf-only, retired; durationS and loudnessLufs measured by `node ferramentas/medir-musicas.js`, never
   typed); new or changed music = an entry there, then run the tool (spec `docs/specs/catalogo-musicas.md`). Music library on the
   shelf ("Bolinho FM"): new or changed game music also goes into `teste/listas-musica.js`, credit in
-  `CREDITOS.md`/`LICENCAS.md`, then run `node ferramentas/biblioteca-musicas.js` (it reads names from the catalog). Watchers
+  `CREDITOS.md` (and the game's `musicas/LICENCAS.md` where it has one), then run `node ferramentas/biblioteca-musicas.js` (it reads names from the catalog). Watchers
   `teste/catalogo-musicas.test.js`, `teste/regra-musica.test.js`, `teste/musica-ao-abrir.test.js`,
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
@@ -206,7 +206,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (twentieth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — the "Jogar pertinho"
+- Last delivery: 09/Dez/2026 (twenty-first, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — tests for the
+  shared pieces that had none (PENDENCIAS #90, organization review section 6): `teste/tela-cheia.test.js`,
+  `teste/carrossel.test.js`, `teste/diagnostico.test.js`, `teste/tv-lg.test.js`; spec `docs/specs/testes-pecas-comuns.md`; no
+  version bump (tests only). `tela-cheia.js` and `telacheia.js` keep their names (a rename changes stored addresses and makes
+  every game download again); the difference is written in section 7. Next: Dança na Sala onto `sala-rede.js` with a
+  two-tab link test.
+- Before: 09/Dez/2026 (twentieth, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — the "Jogar pertinho"
   screens in one shared piece, `pertinho-tela.js` (PENDENCIAS #89, organization review section 3, repetition 6): the swap of
   the two QR codes, warnings, try again and screen kept on; Batalha Naval 0.4.6 and Quem é? 0.6.9 give their own words
   (unchanged) and keep what happens once linked or when the link drops; watcher `teste/pertinho-tela.test.js`; spec
