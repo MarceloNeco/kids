@@ -10,8 +10,8 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // game → its room file (loaded right after ../sala-rede.js)
 const GAMES = { baguncolandia: 'sala.js', peluqueria: 'sala.js', 'purpurina-80s': 'sala.js', rabiscolandia: 'sala.js', vruuum: 'duelo.js', 'batalha-naval': 'rede.js', 'quem-e': 'rede.js' };
-// still with their own copy: old Purpurina (library + redirect), frozen Nova Era, Dança na Sala (PENDENCIAS #87)
-const OWN_COPY = ['purpurina/sala.js', 'purpurina-nova/sala.js', 'danca-na-sala/app.js'];
+// still with their own copy: old Purpurina (library + redirect) and frozen Nova Era
+const OWN_COPY = ['purpurina/sala.js', 'purpurina-nova/sala.js'];
 
 // loads sala-rede.js in a sandbox with a fake Supabase that records what the piece asks for
 function load(search) {
@@ -50,6 +50,9 @@ test('CA-2: each game loads sala-rede.js before its room file and keeps it on th
     assert.ok(a > 0 && b > a, g + ': ../sala-rede.js must come right before ' + f);
     assert.match(read(g + '/sw.js'), /'\.\.\/sala-rede\.js'/, g + '/sw.js must keep ../sala-rede.js');
   }
+  // Dança na Sala is online only (no sw.js of its own); its room lives in app.js
+  const html = read('danca-na-sala/index.html');
+  assert.ok(html.includes('<script src="../sala-rede.js"></script>\n<script src="app.js"></script>'), 'danca-na-sala: ../sala-rede.js right before app.js');
 });
 
 test('CA-3: room code has 6 letters without I and O; player id has 8 lowercase letters or digits', () => {
