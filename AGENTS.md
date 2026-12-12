@@ -120,8 +120,12 @@ put photos of people or children's names in the repository (it is public).
 
 - Tests: `node --test <game>/teste/*.test.js` and the shelf watchers `node --test teste/<file>.test.js`, **one file at a
   time**, from the repository root (Playwright with the environment's Chromium). All of them: `node ferramentas/testar.js`
-  (or only some folders: `node ferramentas/testar.js vruuum/teste teste`). The GitHub robot (`.github/workflows/testes.yml`)
-  runs them on every pull request and push to `main`, one job per game folder; wait for it before merging.
+  (or only some folders: `node ferramentas/testar.js vruuum/teste teste`). **GitHub Actions minutes are limited** (owner,
+  12/Dec/2026): run the full battery here, in the session, before every pull request (the games and folders you touched
+  plus `teste`; everything when a shared piece changed). The GitHub robot (`.github/workflows/testes.yml`) runs only the
+  quick tests on pull requests (`node ferramentas/testar.js --rapido`, no browser, one job), nothing for pull requests
+  that only change `*.md` or `docs/`, nothing on push to `main`, no schedule; wait for it before merging. The full battery
+  on GitHub runs only by hand (Actions → testes → Run workflow). Never add a schedule, a push trigger or a bigger matrix.
 - Version bump, per game: `APP_VERSION` in `app.js`, `VERSAO` in the game's `sw.js` and a new entry on top of
   `versoes.json` (PT/EN/ES, date and time); the tests check the three are equal. A new file of a game goes into the
   `ARQUIVOS` list of its `sw.js`, and every file listed there must exist. Changed what a person sees or plays? Also update
@@ -206,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 09/Dez/2026 (twenty-second, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — Dança na Sala
+- Last delivery: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
+  robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
+  (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to
+  `main`; the full battery runs in the session before every pull request, and on GitHub only by hand. Also 09/Dec:
+  PENDENCIAS #91 (owner's "yes" to ready-made premium voice lines for the games; the Contador is left out). Next: the
+  list of fixed lines per game when SonarONE answers in the Ponte.
+- Before: 09/Dez/2026 (twenty-second, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — Dança na Sala
   1.3.12 uses the shared room piece `sala-rede.js` (closes PENDENCIAS #87): its `validar` lets through only its own messages;
   with `?teste` the TV and the phone find each other in two tabs; watcher `teste/danca-ligacao.test.js` (code, name tile,
   phone camera on the TV, leaving); shelf 127. The big files (review section 4) were reassessed: the mini-games part of

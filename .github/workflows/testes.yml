@@ -1,11 +1,16 @@
-# Runs the games' and the shelf's tests on every pull request and every push to main.
-# One job per folder so a failure points at the game; inside a job, one test file at a time.
+# Tests on GitHub (owner, 12/Dec/2026: GitHub Actions minutes are limited, so keep the robot light).
+# - Pull request: only the quick tests (no browser, about 3 minutes, one job). Pull requests that only change
+#   documents (*.md, docs/) do not run anything.
+# - Nothing on push to main and no schedule.
+# - The full battery (browser tests, one job per folder) runs in the working session before every pull request
+#   (`node ferramentas/testar.js`); here it only runs when started by hand (Actions → testes → Run workflow).
 name: testes
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -16,8 +21,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  testes:
+  rapido:
+    name: rapido
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MarceloNeco/motor-pixel
+          path: motor-pixel
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Quick tests (no browser)
+        run: node ferramentas/testar.js --rapido
+
+  completo:
     name: ${{ matrix.pasta }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
