@@ -2,7 +2,7 @@
 
 App: kids (Bolinho de Chuva) · Unidade: `sala-rede` · Versão base: estante 123 (09/Dez/2026) · Estado: aprovada pelo dono (08/Dez/2026, ordem da revisão de organização; 09/Dez/2026, "pode seguir para os próximos passos sem ficar me perguntando")
 Arquivos: `sala-rede.js` (raiz) e a peça de sala de cada jogo: `baguncolandia/sala.js`, `peluqueria/sala.js`,
-`purpurina-80s/sala.js`, `rabiscolandia/sala.js`, `vruuum/duelo.js`, `batalha-naval/rede.js`, `quem-e/rede.js` ·
+`purpurina-80s/sala.js`, `rabiscolandia/sala.js`, `vruuum/duelo.js`, `batalha-naval/rede.js`, `quem-e/rede.js`, `glub-glub/rede.js` ·
 Origem: revisão de organização de 08/Dez/2026 (item 6) · Pendência: #78 (item 6) e #87
 
 ## 1. Para que serve
@@ -62,3 +62,4 @@ Idiomas: a nota de versão de cada jogo nasce em PT, EN e ES. Os outros pontos: 
 |---|---|---|---|
 | 09/Dez/2026 | estante 124; Bagunçolândia 0.8.50, Peluqueria 0.6.19, Purpurina 80's 1.1.3, Rabiscolândia 0.1.22, Vruuum! 1.41.3, Batalha Naval 0.4.4, Quem é? 0.6.7 | Ficha criada; peça `sala-rede.js` na raiz e os 7 jogos usando ela | Dono (08 e 09/Dez/2026) |
 | 09/Dez/2026 | estante 127; Dança na Sala 1.3.12 | A Dança na Sala também usa a peça; vigia da ligação celular→TV em duas abas (`teste/danca-ligacao.test.js`) | Dono (09/Dez/2026) |
+| 23/Dez/2026 | estante 136; GLUB GLUB 0.1.8 | O GLUB GLUB também abre sala pela peça (dupla cada um no seu celular; ficha `glub-glub-dupla-online.md`) e entra no vigia CA-2 | Dono (23/Dez/2026) |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>GLUB GLUB — Bolinho de Chuva · SolverONE</title>
 <link rel="icon" href="icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#0b3f82">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="GLUB GLUB: pescaria com o Juca e a Lili no lago encantado. O anzol balança: solte na hora certa e pesque os bichos do fundo, que valem mais. Sozinho ou em dois no mesmo aparelho. / GLUB GLUB: fishing with Juca and Lili in the enchanted lake. Drop the swinging hook at the right moment and catch the deep creatures. Alone or two on the same device. / GLUB GLUB: a pescar con Juca y Lili en el lago encantado. Suelta el anzuelo en el momento justo y pesca los animales del fondo. Solo o dos en el mismo aparato.">
+<meta name="description" content="GLUB GLUB: pescaria com o Juca e a Lili no lago encantado. O anzol balança: solte na hora certa e pesque os bichos do fundo, que valem mais. Sozinho, em dois no mesmo aparelho ou cada um no seu celular. / GLUB GLUB: fishing with Juca and Lili in the enchanted lake. Drop the swinging hook at the right moment and catch the deep creatures. Alone, two on one device, or each on your own phone. / GLUB GLUB: a pescar con Juca y Lili en el lago encantado. Suelta el anzuelo en el momento justo y pesca los animales del fondo. Solo, dos en el mismo aparato o cada uno con su móvil.">
 <link rel="stylesheet" href="estilo.css">
 <!--
   GLUB GLUB — pescaria da família Bolinho de Chuva (SolverONE · kids).
@@ -29,7 +29,8 @@
     <div class="grupo" role="radiogroup" aria-label="Jeito de jogar" data-rotulo="Jeito de jogar|Game mode|Modo de juego">
       <div class="seg">
         <button id="btSozinho" class="chip grande-chip" type="button" role="radio" aria-checked="true" data-modo="sozinho" data-t="🎣 Sozinho|🎣 Solo|🎣 Solo"></button>
-        <button id="btDois" class="chip grande-chip" type="button" role="radio" aria-checked="false" data-modo="dois" data-t="👫 Em dois|👫 Two players|👫 Dos jugadores"></button>
+        <button id="btDois" class="chip grande-chip" type="button" role="radio" aria-checked="false" data-modo="dois" data-t="👫 Em dois|👫 Together|👫 Juntos"></button>
+        <button id="btOnline" class="chip grande-chip" type="button" role="radio" aria-checked="false" data-modo="online" data-t="📱 Online|📱 Online|📱 En línea"></button>
       </div>
     </div>
     <div id="linhaSozinho" class="grupo">
@@ -56,6 +57,7 @@
       </div>
     </div>
     <p id="avisoDeitar" class="aviso" hidden data-t="📱↻ Deite o celular para jogar em dois: cada um segura um lado.|📱↻ Turn the phone sideways to play together: each of you holds one side.|📱↻ Pon el móvil en horizontal para jugar dos: cada uno sujeta un lado."></p>
+    <p id="avisoSala" class="aviso" role="status" hidden></p>
     <button id="btJogar" class="jogar" type="button" data-t="▶ Pescar!|▶ Let's fish!|▶ ¡A pescar!"></button>
     <div class="rodape">
       <button id="btAlbum" class="mini" type="button" data-t="📒 Álbum|📒 Album|📒 Álbum"></button>
@@ -68,8 +70,30 @@
       <p data-t="🎣 O anzol balança sozinho. Aperte 🎣 e ele mergulha reto, para o lado em que estava, e pega o primeiro bicho que encostar.|🎣 The hook swings by itself. Press 🎣 and it dives straight, the way it was pointing, catching the first creature it touches.|🎣 El anzuelo se balancea solo. Pulsa 🎣 y se hunde recto, hacia el lado al que apuntaba, y coge lo primero que toque."></p>
       <p data-t="⬇ Quanto mais fundo, mais vale: o número em cima de cada bicho mostra os pontos. ⬆️ puxa mais rápido (e desiste, se você viu que vai pegar um peixinho).|⬇ The deeper, the more it's worth: the number over each creature shows its points. ⬆️ reels faster (or gives up, if you see a little fish in the way).|⬇ Cuanto más hondo, más vale: el número encima de cada animal indica sus puntos. ⬆️ recoge el sedal más rápido (y te deja rendirte si ves que va a picar un pececito)."></p>
       <p data-t="🪣 Encha o balde com o que ele pede e ganhe tempo extra. Bolhas trazem poderes: 🕸️ rede, ⚡ anzol ligeiro e 🪱 minhoca dourada. No meio da partida vem uma rodada surpresa: limpar o rio com a rede, jogar boias, levar filhotes, pegar estrelas ou acertar o gigante 3 vezes. Cuidado com as piranhas: elas cortam a linha!|🪣 Fill the bucket with what it asks for to win extra time. Bubbles bring powers: 🕸️ net, ⚡ quick hook and 🪱 golden worm. Halfway through comes a surprise round: clean the river with a net, throw life rings, carry baby turtles, catch stars or hit the giant 3 times. Watch out for piranhas: they cut the line!|🪣 Llena el cubo con lo que pide y ganarás tiempo extra. Las burbujas traen poderes: 🕸️ red, ⚡ anzuelo veloz y 🪱 lombriz dorada. A mitad de partida llega una ronda sorpresa: limpiar el río con la red, lanzar flotadores, llevar tortuguitas, coger estrellas o darle 3 veces al gigante. ¡Cuidado con las pirañas: cortan el sedal!"></p>
+      <p data-t="📱 Online: cada um no seu celular. Um aperta &quot;Criar sala&quot; e mostra o código de 6 letras; o outro digita o código e aperta &quot;Entrar&quot;. Quem criou escolhe o personagem e aperta ▶.|📱 Online: each on your own phone. One taps &quot;Create a room&quot; and shows the 6-letter code; the other types the code and taps &quot;Join&quot;. Whoever created the room picks the character and taps ▶.|📱 En línea: cada uno con su móvil. Uno pulsa &quot;Crear sala&quot; y enseña el código de 6 letras; el otro escribe el código y pulsa &quot;Entrar&quot;. Quien creó la sala elige el personaje y pulsa ▶."></p>
     </div>
     <p id="versao" class="versao"></p>
+  </div>
+</section>
+
+<section id="sala" class="tela" data-recurso="glub-glub">
+  <div class="painel sala-caixa">
+    <h2 data-t="📱 Cada um no seu celular|📱 Each on your own phone|📱 Cada uno con su móvil"></h2>
+    <div id="salaEscolha">
+      <button id="btCriarSala" class="jogar" type="button" data-t="🏠 Criar sala|🏠 Create a room|🏠 Crear sala"></button>
+      <p class="rotulo" data-t="ou digite o código que apareceu no outro celular:|or type the code shown on the other phone:|o escribe el código que salió en el otro móvil:"></p>
+      <div class="linha-codigo">
+        <input id="codigoSala" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sala" data-rotulo="Código da sala|Room code|Código de la sala">
+        <button id="btEntrarSala" class="chip grande-chip" type="button" data-t="Entrar|Join|Entrar"></button>
+      </div>
+    </div>
+    <div id="salaEspera" hidden>
+      <p class="rotulo" data-t="Código da sala (digite no outro celular):|Room code (type it on the other phone):|Código de la sala (escríbelo en el otro móvil):"></p>
+      <b id="salaCodigo" class="sala-codigo"></b>
+      <button id="btComecarSala" class="jogar" type="button" disabled data-t="▶ Pescar!|▶ Let's fish!|▶ ¡A pescar!"></button>
+    </div>
+    <p id="salaStatus" class="aviso" role="status" aria-live="polite"></p>
+    <button id="btSairSala" class="mini" type="button" data-t="← Voltar|← Back|← Volver"></button>
   </div>
 </section>
 
@@ -118,6 +142,8 @@
 <script src="regras.js"></script>
 <script src="arte.js"></script>
 <script src="som.js"></script>
+<script src="../sala-rede.js"></script>
+<script src="rede.js"></script>
 <script src="../recursos.js" data-app="kids" data-fora-do-arquivo></script>
 <script src="../idioma.js" data-fora-do-arquivo></script>
 <script src="../navegacao.js" data-fora-do-arquivo></script>
