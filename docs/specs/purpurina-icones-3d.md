@@ -1,7 +1,7 @@
 # Ficha: ícones 3D da Purpurina Nova Era
 
-App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (estúdio) · Versão base: 0.9.20 · Estado: em construção (visual espera o "aprovado" do dono)
-Arquivos: `purpurina-nova/icones/*.webp`, `app.js` (`porIcone`), `estilo.css`, `sw.js`, `teste/icones.test.js` · Pendência: #95
+App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (estúdio) · Versão base: 0.9.20 · Estado: aprovada pelo dono (23/Dez/2026, "Pode")
+Arquivos: `purpurina-nova/icones/*.webp`, `app.js` (`porIcone`), `estilo.css`, `sw.js`, `teste/icones.test.js` · Pendência: #96
 
 ## 1. Para que serve
 No estúdio, as 6 abas e as 41 partes (Base, Blush, Vestidos…) mostram um desenho 3D no lugar do emoji do aparelho.
