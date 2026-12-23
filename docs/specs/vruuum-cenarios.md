@@ -19,6 +19,7 @@ de verdade, com luz e sombra, **fotografados antes** num estúdio dentro do repo
 | RN-6 | A pista é a mesma: posição de curvas, enfeites e itens não muda (o duelo depende disso) | 🟢 | regra do duelo |
 | RN-7 | Só as imagens do mundo atual e do próximo ficam na memória; a do mundo que passou é solta | 🟢 | desempenho |
 | RN-8 | Se uma imagem não chegou, o desenho antigo aparece no lugar, sem erro | 🟢 | robustez |
+| RN-9 | O jogo mede a própria fluidez: abaixo de 26 quadros por segundo por uns 2 segundos, tira os detalhes caros (1º: textura do paredão e do túnel e miudezas; 2º: textura do chão e do asfalto). Aparelho em economia de bateria (30 por segundo) não perde nada | 🟢 | dono ("fluido, rápido") |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então |
@@ -32,6 +33,7 @@ de verdade, com luz e sombra, **fotografados antes** num estúdio dentro do repo
 | CA-7 | uma corrida com 4 mundos | passo de um para o outro | no máximo 2 mundos ficam na memória |
 | CA-8 | imagens que não chegam | a corrida é desenhada | aparece o desenho antigo, sem erro |
 | CA-9 | a noite | olho o chão | a grade aparece na Cidade Neon e não aparece na Floresta |
+| CA-10 | um aparelho lento (45 ms por quadro) | passam 2 segundos | o desenho fica mais simples, em até 2 degraus; com 33 ms por quadro, nada muda |
 
 ## 4. Desempenho desde o desenho
 Medido na 1.42.0 (1266×585, comandos por quadro): dia 650, noite 1.260; mundos com paredão 1.380 e 1.980. **Limite novo:** dia 800,

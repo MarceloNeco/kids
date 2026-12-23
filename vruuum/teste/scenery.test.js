@@ -152,3 +152,16 @@ test('CA-9 the ground grid at night only in the neon city', async () => {
   });
   assert.ok(lines.neon > 10, 'neon: ' + lines.neon); assert.equal(lines.floresta, 0); await page.close();
 });
+
+test('CA-10 a slow device gets a simpler drawing, a phone saving battery does not', async () => {
+  const { page } = await open(); await load(page, ['canion']);
+  const r = await page.evaluate(() => {
+    const S = VruuumScenery, PR = CanvasRenderingContext2D.prototype, q = race(['canion'], 'colorido', 420); let n = 0;
+    ['fill', 'fillRect', 'stroke', 'drawImage'].forEach(k => { const o = PR[k]; PR[k] = function () { n++; return o.apply(this, arguments); }; });
+    const cost = () => { n = 0; q.draw(); return n; }, feed = (ms, s) => { for (let t = 0; t < s * 1000; t += ms) S.pace(ms); };
+    const out = { full: cost() }; feed(33.4, 20); out.saving = S.level(); feed(16.7, 5); feed(45, 1); out.hiccup = S.level(); feed(16.7, 5);
+    feed(45, 3); out.one = S.level(); out.simpler = cost(); feed(45, 3); out.two = S.level(); out.simplest = cost(); feed(45, 20); out.last = S.level(); return out;
+  });
+  assert.equal(r.saving, 0); assert.equal(r.hiccup, 0); assert.equal(r.one, 1); assert.equal(r.two, 2); assert.equal(r.last, 2);
+  assert.ok(r.simpler < r.full, r.simpler + ' < ' + r.full); assert.ok(r.simplest < r.simpler, r.simplest + ' < ' + r.simpler); await page.close();
+});
