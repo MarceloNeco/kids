@@ -76,7 +76,7 @@ async function fazerPasso(pg) {
     case 'lavar': case 'mexer': await circulos(pg, '#palco .alvo-giro', 3.2); break;
     case 'cortar': for (let i = 0; i < 12 && await pg.evaluate(n => window.Cozinha.jogo().cz.feitos.length === n, feitos); i++) { await deslizar(pg, '#palco .tabua-alvo'); await pg.waitForTimeout(i % 4 === 3 ? 520 : 40); } break;
     case 'por': for (const i of p.ing) await pg.click('#palco .chip-ing[data-ing="' + i + '"]'); break;
-    case 'bater': await segurar(pg, '#palco .bt-segurar', 700); break;
+    case 'bater': { const c = await centro(pg, '#palco .bt-segurar'); await pg.mouse.move(c.x, c.y); await pg.mouse.down(); await pg.waitForFunction(k => window.Cozinha.jogo().cz.feitos.length > k, feitos, { timeout: 5000 }); await pg.mouse.up(); break; }   // segura até a barra encher
     case 'ligar': case 'desligar': await pg.click('#palco .botao-fogao'); break;
     case 'despejar': await pg.click('#palco .origem'); break;
     case 'virar': await pg.waitForSelector('#palco .bt-virar.luz'); await pg.click('#palco .bt-virar'); break;

@@ -61,7 +61,7 @@ Três níveis, PT/EN/ES, sem internet, reduzir movimento, um só Three.js no apa
 
 ## 8. Lacunas
 
-- Os passos da receita na cozinha (cortar, bater, despejar) continuam desenhados; só a cozinha em volta e a pia são 3D.
+- ~~Os passos da receita na cozinha continuam desenhados~~: feitos em 3D na 0.14.0 (ficha `mao-na-massa-passos-3d.md`).
 - As peças são feitas por código. Modelos prontos em 3D dependem de o gerador de imagens estar ligado e ter crédito.
 
 ## 9. Histórico

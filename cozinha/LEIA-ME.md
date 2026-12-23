@@ -7,7 +7,7 @@ certos. No fim aparece a **receita da família**, com estrelas. Sem login, e **s
 
 Endereço: https://solverone.com.br/kids/cozinha/
 
-Versão atual: **0.13.0** (23/Dez/2026) — **mapa e lugares em 3D, leve** (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
+Versão atual: **0.14.0** (23/Dez/2026) — **passos da receita em 3D** (ficha `docs/specs/mao-na-massa-passos-3d.md`); mapa e lugares em 3D desde a 0.13.0 (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
 
 | Arquivo | O que mora nele |
 |---|---|
@@ -15,6 +15,8 @@ Versão atual: **0.13.0** (23/Dez/2026) — **mapa e lugares em 3D, leve** (fich
 | `places3d.js` | a **aparência** em 3D desses lugares: põe cada botão, transparente, em cima do objeto e lê o estado dele |
 | `stage3d.js` | o **palco único** (uma tela WebGL para o jogo todo), as peças de montar, a luz e o `bake` (junta o que não se mexe) |
 | `characters3d.js` · `nature3d.js` | personagens e bichos · árvores, flores, cerca |
+| `passos.js` | a **regra** de cada passo da receita (quantos cortes, quanto segurar, quando acaba), em botões comuns; avisa o 3D por `T` |
+| `steps3d.js` · `vessels3d.js` · `food3d.js` | a aparência dos passos em 3D · recipientes e líquido (sempre na horizontal, mesmo tombando) · alimentos em fatias, pedaços e pratos prontos. Nos testes só com `?teste&passo3d` |
 | `cidade3d.js` · `cozinha3d.js` · `lavar3d.js` | a cidade · a cozinha · lavar as mãos, todos no mesmo palco |
 | `app.js` | telas, mapa, missão, cesta e passos da receita |
 
