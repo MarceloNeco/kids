@@ -119,8 +119,8 @@ Fotos e figuras que o dono mandou como "pose natural decente". **Ficam só como 
 `app.js`, usado também pelo `gif.js`), porque o desenho vira uma imagem fechada que não busca arquivos. Falta: o resto
 abaixo.
 
-Fundos pintados (salão, provador, manicure, maquiagem, passarela), músicas compostas e ícones 3D: ver a tarefa
-programada "Purpurina: checar créditos do Higgsfield" e `../purpurina/AGENDA.md`. Personagem pintada por IA em
+**Ícones 3D das abas e partes: feitos** (23/Dez/2026; ficha `../docs/specs/purpurina-icones-3d.md`). Músicas compostas:
+pedidas ao SonarONE (`../purpurina/AGENDA.md`). Personagem pintada por IA em
 camadas (pendência da Nova Era) só depois dos fundos.
 
 ## 10. Como conferir sem celular
