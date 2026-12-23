@@ -25,6 +25,7 @@ E o jogo ainda dizia "−1 vida", embora ninguém morra desde a 0.8.42.
 | RN-12 | Fim de jogo no aparelho: troféu, nome e pontos sem nada atrás nem por baixo dos botões; o botão diz "Jogar de novo"; em pé, o boneco comemora. Instrução de controle remoto só na TV | 🟡 | revisão de 23/Dez/2026 ("Nada mais pra melhorar?") |
 | RN-13 | No dedo, a tela do nome pergunta "Quem vai jogar?" e não fala de câmera, TV nem sala | 🟡 | idem |
 | RN-14 | A fala dos pais serve para menino e menina, sem "(a)" | 🟡 | idem |
+| RN-15 | Empate: as duas crianças ganham ouro | 🟡 | revisão de 23/Dez/2026 |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então | Teste |
@@ -41,6 +42,7 @@ E o jogo ainda dizia "−1 vida", embora ninguém morra desde a 0.8.42.
 | CA-10 | partida no aparelho | acaba o tempo | nenhum texto sobre controle, celular ou TV; pontos inteiros acima dos botões; botão "Jogar de novo" (3 idiomas) começa outra partida | idem |
 | CA-11 | toque em "Com o dedo" | abre a tela do nome | título "Quem vai jogar?" e sem a frase da câmera; em "Com a TV" continua "Entrar na sala" com a frase | idem |
 | CA-12 | qualquer fala dos pais | aparece | não tem "(a)" nem "(o)" | `baguncolandia/teste/jogo.test.js` |
+| CA-13 | 2 pessoas com os mesmos pontos | acaba o tempo | as duas aparecem com 🥇 | `baguncolandia/teste/tela-jogo.test.js` |
 
 ## 4. Telas e fluxo
 Nenhuma tela nova e nenhum botão novo.
@@ -62,4 +64,4 @@ Câmera (kids #60), palco em pé para a casa e para 2 pessoas, modos mais difere
 | Data | Versão | O que mudou |
 |---|---|---|
 | 23/Dez/2026 | 0.8.52 | Ficha criada; itens RN-1 a RN-10 |
-| 23/Dez/2026 | 0.8.53 | RN-11 (aviso de deitar por cima do jogo, defeito da 0.8.52) a RN-14 |
+| 23/Dez/2026 | 0.8.53 | RN-11 (aviso de deitar por cima do jogo, defeito da 0.8.52) a RN-15 |

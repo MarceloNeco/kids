@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
+- Last delivery: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.53 (game PENDENCIAS #60,
+  #61): the landscape hint was drawn over the game (defect of 0.8.52), clean end screen on the device, "Who is playing?" name
+  screen, gold for both on a tie; checks CA-9 to CA-13 in `baguncolandia/teste/tela-jogo.test.js`; shelf 134. Next: owner's word on
+  the house upright (#59) and on the rooms on 2021 TVs (root #95).
+- Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
   Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
   `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
   tests `rabiscolandia/teste/motion.test.js` and `life.test.js` (committed red before the code); shelf 133. Next: hear the
