@@ -2,6 +2,35 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.0",
+      "data": "23/Dez/2026",
+      "hora": "19:09:59",
+      "pt": [
+        "🚗 O celular virou o volante da TV: incline para virar, dê um toquinho para cima para pular",
+        "📷 A TV mostra um quadrado (QR code): aponte a câmera do celular e ele já abre como volante, sem digitar nada",
+        "🎮 Quem prefere botões troca com um toque; aparelho que não sente a inclinação já abre com os botões",
+        "⚡ De Bruxinha, o celular ganha o botão de RAIO",
+        "📺 A ligação entre a TV e o celular agora funciona também em TVs de 2021, e os botões do menu ficaram separados nelas",
+        "🔇 O celular que é volante não toca mais a música junto com a TV"
+      ],
+      "en": [
+        "🚗 The phone is now the TV's steering wheel: lean it to steer, give it a little flick up to jump",
+        "📷 The TV shows a square (QR code): point the phone's camera at it and it opens as the wheel, nothing to type",
+        "🎮 Prefer buttons? Switch with one tap; a device that can't feel leaning opens with the buttons",
+        "⚡ As the Little Witch, the phone gets a RAY button",
+        "📺 The link between TV and phone now works on 2021 TVs too, and the menu buttons are properly spaced on them",
+        "🔇 The phone that is the wheel no longer plays the music along with the TV"
+      ],
+      "es": [
+        "🚗 El móvil es ahora el volante de la tele: inclínalo para girar y dale un toquecito hacia arriba para saltar",
+        "📷 La tele muestra un cuadrado (código QR): apunta con la cámara del móvil y se abre como volante, sin escribir nada",
+        "🎮 Si prefieres botones, cambia con un toque; el dispositivo que no nota la inclinación ya se abre con los botones",
+        "⚡ Con la Brujita, el móvil tiene el botón de RAYO",
+        "📺 La conexión entre la tele y el móvil funciona también en teles de 2021, y los botones del menú quedan separados en ellas",
+        "🔇 El móvil que hace de volante ya no pone la música a la vez que la tele"
+      ]
+    },
+    {
       "versao": "1.43.0",
       "data": "23/Dez/2026",
       "hora": "18:09:32",
