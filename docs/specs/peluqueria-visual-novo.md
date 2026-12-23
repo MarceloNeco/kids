@@ -48,6 +48,9 @@ nada muda.
 | CA-12 | a palavra do resultado ("UHUL!", "Quase!") no celular e na TV | aparece | não fica em cima do rosto do personagem | `peluqueria/teste/pagina.test.js` |
 | CA-13 | os testes de pontos, níveis, partida, TV, controle e gesto de hoje | rodam | passam sem mudar (63 de 63 em 23/Dez/2026) | `peluqueria/teste/jogo.test.js`, `partida.test.js`, `gesto.test.js`, `mensagens.test.js` |
 | CA-14 | um personagem novo (imagem 768 × 1024) e uma imagem quadrada, no nível Criança | o item é parado 0,19 s antes ou depois do ponto certo; depois, 0,22 s | com 0,19 s dá PERFEITO nas duas imagens, como nos desenhos antigos; com 0,22 s dá BOM nas duas | `peluqueria/teste/jogo.test.js` |
+| CA-15 | um aparelho que não abre imagem WebP (iPad ou iPhone anterior ao iOS 14) | o jogo abre e a pessoa toca em Jogar | os 22 personagens, as piscadas, os 27 itens e as figuras dos botões abrem pela cópia em PNG e a rodada começa; se nenhuma imagem abrir, aparece um aviso em vez de o botão não fazer nada | `peluqueria/teste/pagina.test.js` |
+| CA-16 | uma queda em andamento, fora do modo leve | passam os dois primeiros quadros | cada quadro seguinte só copia desenhos prontos: não cria degradê nem sombra borrada | `peluqueria/teste/pagina.test.js` |
+| CA-17 | celular deitado, 844×390 e 640×360 | a tela de início abre | o Jogar aparece inteiro, sem rolar, e os quatro botões de "Quem aparece?" têm pelo menos 44 px de altura | `peluqueria/teste/pagina.test.js` |
 
 ## 4. Telas e fluxo
 - **Início:** depois do nível (Criança, Normal, Maluco) entra uma linha "Quem aparece?" com os quatro botões da RN-4, cada um
@@ -73,6 +76,9 @@ nada muda.
   (6 em desenho, 4 realistas), 27 itens (17 em desenho, 10 realistas). Em 3 anos: até o dobro.
 - Peso por imagem: personagem até 160 KB, recorte dos olhos até 25 KB, fundo até 100 KB, item até 110 KB. Total novo até
   6 MB (o CA-11 confere). Medido com as 81 imagens prontas: 4,5 MB.
+- Cópia em PNG (256 cores) dos personagens, das piscadas e dos itens, para aparelho que não abre WebP (CA-15): 71 arquivos,
+  3,9 MB. Ficam fora da lista do `sw.js`: quem abre WebP nunca baixa; o aparelho antigo baixa ao abrir o jogo com internet e
+  a peça comum guarda no aparelho para jogar sem internet depois.
 - As imagens dos personagens e dos itens são lidas ao abrir o jogo, como hoje (o jogo inteiro já fica no aparelho); os fundos
   são lidos junto. Na rodada, personagem, contorno e item viram desenho pronto uma vez por queda, e cada quadro só copia.
 - Meta: a primeira queda começa em menos de 1 s com as imagens já guardadas no aparelho. No modo leve da TV o fundo fica
@@ -116,4 +122,5 @@ publicar só os bichos em desenho deixaria o jogo pela metade. As três modalida
 |---|---|---|---|
 | 23/Dez/2026 | base 0.6.20 | Rascunho da ficha, feito junto com a amostra do visual; esperando o dono | Dono (23/Dez/2026) |
 | 23/Dez/2026 | 0.7.0 | Ao construir: CA-14 (a distância passa a usar a altura da imagem, para o tempo de acerto ficar igual ao de antes com as imagens mais altas); regra do tamanho do personagem na tela e do lugar das palavras; a modalidade fica guardada no aparelho; lista de arquivos da fatia 1 corrigida; termos do plano conferidos | Realidade (teste do gesto na TV falhou com as imagens altas) |
+| 23/Dez/2026 | 0.7.0 | Depois da revisão independente: CA-15 (aparelho sem WebP joga com cópia em PNG; aviso se nenhuma imagem abrir), CA-16 (cada quadro só copia desenhos prontos, como a seção 6 já dizia) e CA-17 (Jogar à vista com o celular deitado) | Revisão independente (3 achados) |
 | 23/Dez/2026 | base 0.6.20 | Dono aprovou ("Pode"). Ficha corrigida antes do código: uma fatia só para celular e TV com as três modalidades; lugares novos (`peruca`, `cabelo`, `enfeite`, `bigode`, `queixo`); olhos fechados como recorte; custo real | Dono (23/Dez/2026) |

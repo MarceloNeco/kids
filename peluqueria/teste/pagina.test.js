@@ -26,6 +26,7 @@ async function abrir(browser, url, opcoes = {}) {
   const pg = await ctx.newPage(); const erros = [];
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
   if (opcoes.antes) await pg.addInitScript(opcoes.antes);
+  if (opcoes.preparar) await opcoes.preparar(pg);   // e.g. network routes that must exist before the page opens
   if (opcoes.rotas) for (const [padrao, corpo] of opcoes.rotas) await pg.route(padrao, r => r.fulfill({ status: 200, contentType: 'application/json', body: corpo }));
   pg.on('console', m => { if (m.type() === 'error') erros.push(m.text() + ' @' + (m.location() && m.location().url)); });
   pg.on('pageerror', e => erros.push('pageerror: ' + e.message));
@@ -624,6 +625,59 @@ async function comecar(pg, nivel) {
     confere(palavras.length === 0, 'CA-12: a palavra do resultado e o UHUL não ficam em cima do rosto (22 personagens, celular e TV)', palavras);
     confere(pn.erros().length === 0 && pr3.erros().length === 0, 'visual novo: sem erros no console', pn.erros().concat(pr3.erros()));
     await pn.context().close(); await pr3.context().close();
+  }
+
+  /* ---------- found by the independent review (23/Dez/2026) ---------- */
+  // CA-15: a device that cannot open WebP (iPad or iPhone before iOS 14) plays with the PNG copies; if no picture opens, Play says why
+  {
+    const lixo = r => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' });
+    const velho = await abrir(browser, base + '?teste', { preparar: pgX => pgX.route('**/*.webp', lixo) });
+    const caras = await D(velho, () => [...document.querySelectorAll('.quem-bt img')].map(i => i.complete && i.naturalWidth > 0 && /\.png$/.test(i.currentSrc || i.src)));
+    confere(caras.length >= 4 && caras.every(Boolean), 'CA-15: sem WebP, as figuras dos quatro botões abrem em PNG', caras);
+    const cat = await D(velho, () => { const c = PeluqueriaApp.catalogo(); return { p: c.cenarios.length, i: c.itens.length, pisca: c.cenarios.filter(x => x.imgPisca).length }; });
+    confere(cat.p === 22 && cat.i === 27 && cat.pisca === 22, 'CA-15: sem WebP, os 22 personagens (com a piscada) e os 27 itens abrem em PNG', cat);
+    await comecar(velho, 'Crianca');
+    const ev = await D(velho, () => { const e = PeluqueriaDebug.estado(); const q = e && e.quedas && e.quedas[e.i]; return { fase: e && e.fase, imagem: !!(q && q.cenario.img.naturalWidth > 0 && q.item.img.naturalWidth > 0) }; });
+    confere(ev.fase === 'caindo' && ev.imagem, 'CA-15: sem WebP, tocar em Jogar começa a rodada com as imagens abertas', ev);
+    await velho.context().close();
+    const nada = await abrir(browser, base + '?teste', { preparar: async pgX => { await pgX.route('**/*.webp', lixo); await pgX.route('**/personagens/*.png', lixo); await pgX.route('**/itens/*.png', lixo); } });
+    await nada.click('#btJogar');
+    const av = await D(nada, () => { const el = document.getElementById('semImagens'); return { visivel: !!el && !el.hidden && el.getBoundingClientRect().height > 0, texto: el ? el.textContent.trim() : '' }; });
+    confere(av.visivel && av.texto.length > 10, 'CA-15: se nenhuma imagem abre, o Jogar explica o motivo em vez de não fazer nada', av);
+    await nada.context().close();
+  }
+
+  // CA-16 (spec section 6): after the first frames of a drop, a frame only copies ready-made drawings (no gradient, no blurred shadow)
+  {
+    const p16 = await abrir(browser, base + '?teste', { antes: () => {
+      window.__caro = { grad: 0, sombra: 0 };
+      const C2 = CanvasRenderingContext2D.prototype, g0 = C2.createRadialGradient, d = Object.getOwnPropertyDescriptor(C2, 'shadowBlur');
+      C2.createRadialGradient = function () { window.__caro.grad++; return g0.apply(this, arguments); };
+      Object.defineProperty(C2, 'shadowBlur', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v > 0) window.__caro.sombra++; d.set.call(this, v); } });
+    } });
+    await palco(p16, 390, 844, false);
+    const r16 = await D(p16, () => {
+      const cat = PeluqueriaApp.catalogo(), out = {};
+      for (const cid of ['cao-real', 'gato-desenho']) {
+        const c = cat.cenarios.find(x => x.id === cid), f = cat.fundos.find(x => x.estilo === c.estilo && (c.estilo !== 'real' || x.enfeite.indexOf('bokeh') >= 0)), it = cat.itens.find(i => Peluqueria.combina(c, i));
+        const estado = window.__queda(c, it, f), pos = n => ({ x: 0.5, y: 0.1 + n * 0.01, rot: 0 });
+        for (let n = 0; n < 2; n++) window.__quadro(estado, 0.05, { pos: pos(n), semContorno: false });
+        window.__caro.grad = 0; window.__caro.sombra = 0;
+        for (let n = 2; n < 22; n++) window.__quadro(estado, 0.05, { pos: pos(n), semContorno: false });
+        out[cid] = { fundo: f && f.id, grad: window.__caro.grad, sombra: window.__caro.sombra };
+      }
+      return out;
+    });
+    confere(Object.values(r16).every(v => v.fundo && v.grad === 0 && v.sombra === 0), 'CA-16: depois dos primeiros quadros da queda, cada quadro só copia desenhos prontos (nenhum degradê, nenhuma sombra borrada)', r16);
+    await p16.context().close();
+  }
+
+  // CA-5, phone lying down: Play whole in sight on the start screen, the four buttons still big enough
+  for (const [w, h] of [[844, 390], [640, 360]]) {
+    const dt = await abrir(browser, base + '?teste', { ctx: { viewport: { width: w, height: h } } });
+    const v = await D(dt, () => { const r = document.getElementById('btJogar').getBoundingClientRect(); return { topo: Math.round(r.top), base: Math.round(r.bottom), alt: innerHeight, rolou: scrollY, bts: [...document.querySelectorAll('[data-modalidade]')].map(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.top >= 0 && q.bottom <= innerHeight; }) }; });
+    confere(v.topo >= 0 && v.base <= v.alt && v.rolou === 0 && v.bts.length === 4 && v.bts.every(Boolean), 'CA-5: celular deitado ' + w + '×' + h + ': Jogar inteiro à vista e os quatro botões com pelo menos 44 px', v);
+    await dt.context().close();
   }
 
   /* ---------- 320 px ---------- */
