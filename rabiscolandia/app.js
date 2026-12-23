@@ -4,7 +4,7 @@
    (banco "rabiscolandia"). Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.23';
+  var APP_VERSION = '0.1.24';
   var $ = function (id) { return document.getElementById(id); };
   var F = window.DesenhoFolha, P = window.DesenhoPaginas || { LISTA: [], CATEGORIAS: [] }, Pt = window.DesenhoPintura;
   var Som = window.DesenhoSom || { iniciar: function () {}, musica: function () {}, musicaLigada: function () { return false; }, efeito: function () {}, efeitos: function () {}, efeitosLigados: function () { return false; }, proxima: function () {}, nomeAtual: function () { return ''; } };
@@ -64,6 +64,7 @@
     if (window.DesenhoTour && DesenhoTour.aberto()) { tourNoHistorico = false; DesenhoTour.terminar(true); return; }   // Voltar do celular fecha só o passo a passo
     if (janelaAberta) { fecharJanela(); return; }
     if (!$('painel').hidden) { fecharPainel(true); return; }
+    if (!$('vidaFaixa').hidden) { closeLife(true); return; }
     if (pilha.length) mostrar(pilha.pop());
   });
   Array.prototype.forEach.call(document.querySelectorAll('.voltar'), function (b) { b.addEventListener('click', voltar); });
@@ -226,7 +227,7 @@
     if (motor) return;
     motor = Pt.criar($('tela'), {
       calmo: CALMO,
-      aoMudar: function () { $('btDesfazer').disabled = !motor.podeDesfazer(); if (motor.modo() === 'numeros') atualizarPaleta(); agendarSalvar(); },
+      aoMudar: function () { $('btDesfazer').disabled = !motor.podeDesfazer(); if (motor.modo() === 'numeros') atualizarPaleta(); updateLifeButton(); if (!$('vidaFaixa').hidden) renderLife(); agendarSalvar(); },
       aoNumero: function (ok, n, terminouCor) {
         if (!ok) { Som.efeito('erro'); var b = document.querySelector('.num[data-n="' + n + '"]'); if (b && !CALMO && b.animate) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 400); aviso(t('Essa área é a cor ', 'That area is color ', 'Esa parte es del color ') + n + ' 🎨', 1400); return; }
         Som.efeito('acerto');
@@ -234,15 +235,16 @@
       },
       aoTerminar: function () {
         Som.efeito('festa'); var p = motor.pagina(); if (p) { pref.feitas[p.id + ':numeros'] = 1; salvarPref(); }
-        setTimeout(function () { abrirJanela({ titulo: t('🎉 Ficou lindo!', '🎉 It looks great!', '🎉 ¡Te ha quedado precioso!'), img: motor.miniatura(600), botoes: [{ t: t('📸 Salvar foto', '📸 Save photo', '📸 Guardar foto'), fn: tirarFoto }, { t: t('Continuar', 'Continue', 'Seguir') }] }); }, 2200);
+        setTimeout(function () { abrirJanela({ titulo: t('🎉 Ficou lindo!', '🎉 It looks great!', '🎉 ¡Te ha quedado precioso!'), img: motor.miniatura(600), botoes: [{ t: t('✨ Dar vida', '✨ Bring to life', '✨ Dar vida'), fn: openLife }, { t: t('📸 Salvar foto', '📸 Save photo', '📸 Guardar foto'), fn: tirarFoto }, { t: t('Continuar', 'Continue', 'Seguir') }] }); }, 2200);
       },
       aoBalde: function () { Som.efeito('balde'); }, aoAdesivo: function () { Som.efeito('adesivo'); },
       aoApagarObjeto: function () { Som.efeito('apagar'); },
-      aoTocar: function () { if (!$('painel').hidden) fecharPainel(); }
+      aoTocar: function () { if (!$('painel').hidden) fecharPainel(); },
+      onLifePick: function (some, circled) { if (some) Som.efeito(circled ? 'adesivo' : 'toque'); renderLife(); }
     });
     window.DesenhoMotor = motor;
   }
-  function preparar(fn) { criarMotor(); fecharPainel(true); if (atual !== 'pintar') ir('pintar'); else entrarNoPintar(); requestAnimationFrame(function () { aplicarLado(); fn(); }); }
+  function preparar(fn) { criarMotor(); fecharPainel(true); closeLife(true); if (atual !== 'pintar') ir('pintar'); else entrarNoPintar(); requestAnimationFrame(function () { aplicarLado(); fn(); }); }
   function abrirLivre() { preparar(function () { atualId = null; motor.livre(); depoisDeAbrir(); }); }
   function abrirPagina(p, modo, vi) {
     preparar(function () {
@@ -265,7 +267,7 @@
   function tourDe(m) { return m === 'numeros' ? 'numeros' : m === 'colorir' ? 'colorir' : 'livre'; }
   function comecarTour(qual) {
     if (!window.DesenhoTour) return;
-    fecharPainel(true);
+    fecharPainel(true); closeLife();
     pref.tour[qual] = 1; salvarPref();   // já viu (mesmo que saia no meio): não abre sozinho de novo
     if (!tourNoHistorico) { tourNoHistorico = true; try { history.pushState({ tour: 1 }, ''); } catch (e) { /* ok */ } }
     DesenhoTour.comecar(qual, { t: t, lingua: lingua, voz: pref.voz, aoMudarVoz: function (v) { pref.voz = v; salvarPref(); },
@@ -276,13 +278,13 @@
   $('btAprender').addEventListener('click', function () { pref.tour.livre = 0; abrirLivre(); });
   function entrarNoPintar() { if (motor) { motor.iniciar(); aplicarLado(); } }
   function sairDoPintar() {
-    if (window.DesenhoTour) { DesenhoTour.terminar(true); tourNoHistorico = false; } salvarAgora(); fecharPainel(true); if (motor) motor.parar(); desligarMao(); }
+    if (window.DesenhoTour) { DesenhoTour.terminar(true); tourNoHistorico = false; } salvarAgora(); fecharPainel(true); closeLife(true); if (motor) motor.parar(); desligarMao(); }
   // navegação padrão (../navegacao.js): 🏠 Início volta ao menu de qualquer tela (fecha antes o passo a passo, o painel e a
   // janela, e tira do histórico as telas de dentro); o ← do Controle continua voltando um passo; 🚪 Saída sai do jogo
   function irAoMenu() {
     if (janelaAberta) { fecharPeloBotao(irAoMenu); return; }
-    var extra = (tourNoHistorico ? 1 : 0) + (painelNoHistorico ? 1 : 0);
-    tourNoHistorico = false; painelNoHistorico = false;
+    var extra = (tourNoHistorico ? 1 : 0) + (painelNoHistorico ? 1 : 0) + (lifeInHistory ? 1 : 0);
+    tourNoHistorico = false; painelNoHistorico = false; lifeInHistory = false;
     if (window.DesenhoTour && DesenhoTour.aberto()) DesenhoTour.terminar(true);
     fecharPainel(true);
     var i = pilha.lastIndexOf('menu'), n = extra + (i < 0 ? 0 : pilha.length - i);
@@ -355,6 +357,8 @@
   function montarBarra() {
     if (!motor) return;
     var m = motor.modo(), f = motor.ferramenta(), caixa = $('ferramentas'), cores = $('cores');
+    updateLifeButton();
+    if (!$('vidaFaixa').hidden) { renderLife(); return; }
     $('paleta').hidden = m !== 'numeros'; caixa.hidden = m === 'numeros'; cores.hidden = m === 'numeros';
     if (m === 'numeros') { montarPaleta(); return; }
     caixa.innerHTML = '';
@@ -421,6 +425,45 @@
     motor.ferramenta(muda); Som.efeito('cor'); montarBarra();
   }
   function escolherPincel(id) { if (PINCEIS_LIVRES.indexOf(id) >= 0) ultimoPincel = id; motor.ferramenta({ pincel: id }); Som.efeito('pincel'); montarBarra(); }
+
+  // ---------- ✨ bring to life (docs/specs/dar-vida.md): one tap and the drawing moves; the choices take the place of the tools ----------
+  var lifeInHistory = false;
+  function updateLifeButton() {
+    var b = $('btVida'); if (!motor) return;
+    b.hidden = motor.modo() === 'numeros' && !motor.completo();
+    b.setAttribute('aria-pressed', motor.estado().life ? 'true' : 'false'); b.classList.toggle('novo', !pref.vida);
+  }
+  function openLife() {
+    if (!$('vidaFaixa').hidden) return;
+    if (!motor.life.start()) { aviso(t('Desenhe alguma coisa primeiro, e ela vai se mexer! ✏️', 'Draw something first, and it will move! ✏️', '¡Dibuja algo primero y se moverá! ✏️'), 2800); return; }
+    fecharPainel(true); pref.vida = 1; salvarPref(); Som.efeito('festa');
+    motor.life.edit(true); $('vidaFaixa').hidden = false; $('vidaDica').hidden = false; $('ferramentas').hidden = $('cores').hidden = $('paleta').hidden = true;
+    if (!lifeInHistory) { lifeInHistory = true; try { history.pushState({ life: 1 }, ''); } catch (e) { /* ok */ } }
+    renderLife(); updateLifeButton();
+  }
+  function closeLife(noHistory) {
+    if ($('vidaFaixa').hidden) return;
+    $('vidaFaixa').hidden = $('vidaDica').hidden = true; motor.life.edit(false); montarBarra();
+    if (lifeInHistory) { lifeInHistory = false; if (!noHistory) { ignorar++; history.back(); } }
+  }
+  function renderLife() {
+    var box = $('vidaFaixa'); if (box.hidden) return;
+    var now = motor.life.current(), part = motor.life.info().selected, focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.m : '';
+    $('vidaDica').textContent = part ? t('Agora escolha como esta parte se mexe 👇', 'Now choose how this part moves 👇', 'Ahora elige cómo se mueve esta parte 👇')
+      : t('👆 Toque numa parte do desenho, ou faça um círculo em volta dela', '👆 Tap a part of the drawing, or draw a circle around it', '👆 Toca una parte del dibujo, o haz un círculo a su alrededor');
+    box.innerHTML = '';
+    function choice(id, icon, name, fn) {
+      var b = document.createElement('button'), i = document.createElement('span'); b.type = 'button'; b.dataset.m = id; i.textContent = icon; i.setAttribute('aria-hidden', 'true');
+      b.appendChild(i); b.appendChild(document.createTextNode(name)); b.setAttribute('aria-pressed', now === id ? 'true' : 'false'); b.addEventListener('click', fn); box.appendChild(b); return b;
+    }
+    function set(id) { return function () { motor.life.set(id); Som.efeito('adesivo'); renderLife(); }; }
+    choice('magic', '✨', part ? t('Surpresa', 'Surprise', 'Sorpresa') : t('Mágica', 'Magic', 'Magia'), set('magic'));
+    window.DesenhoMotion.MOTIONS.forEach(function (m) { choice(m.id, m.icon, N(m), set(m.id)); });
+    choice('still', '⏸️', t('Parar', 'Stop', 'Parar'), set('still'));
+    var done = choice('done', '✅', t('Pronto', 'Done', 'Listo'), function () { closeLife(); }); done.id = 'vidaPronto'; done.removeAttribute('aria-pressed');
+    if (focused) { var f = box.querySelector('[data-m="' + focused + '"]'); if (f) f.focus(); }
+  }
+  $('btVida').addEventListener('click', openLife);
 
   // ---------- pintar por números: paleta numerada ----------
   function corTexto(hex) { var n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#222' : '#fff'; }

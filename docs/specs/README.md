@@ -5,6 +5,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
+| [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-veiculos-dois-lados.md](vruuum-veiculos-dois-lados.md) | Vruuum!: veículos certos dos dois lados, sombra redonda, bola que amassa (pendência #93) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [danca-na-sala-pasta.md](danca-na-sala-pasta.md) | Dança na Sala em pasta própria, com o código fora da página e a proteção CSP (pendências #86 e #80) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
