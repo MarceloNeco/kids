@@ -129,6 +129,23 @@ test('distância usa o lado menor da imagem', () => {
   assert.ok(Math.abs(d - 0.1) < 1e-9);
 });
 
+// CA-14 (docs/specs/peluqueria-visual-novo.md): the new characters are taller than wide; the time window to stop the item stays
+// the one of the old square drawings (Criança: PERFEITO up to 0.03 x 1.5 / 0.22 = 0.2045 s before or after the right moment)
+test('a janela de tempo do PERFEITO é a mesma em imagem alta e em imagem quadrada', () => {
+  const parada = (largura, altura, erro) => {
+    const c = Object.assign(cen('x'), { largura, altura });
+    const e = P.criarRodada({ nivel: 'crianca', cenarios: [c], itens: ITENS, semente: 7 });
+    P.avancar(e, ateAlvo(e) + erro);
+    return P.parar(e).categoria;
+  };
+  for (const [w, h] of [[1000, 1000], [768, 1024], [2000, 1000]]) {
+    assert.equal(parada(w, h, 0.19), 'PERFEITO', w + 'x' + h + ' 0.19 s late');
+    assert.equal(parada(w, h, -0.19), 'PERFEITO', w + 'x' + h + ' 0.19 s early');
+    assert.equal(parada(w, h, 0.22), 'BOM', w + 'x' + h + ' 0.22 s late');
+    assert.equal(parada(w, h, -0.22), 'BOM', w + 'x' + h + ' 0.22 s early');
+  }
+});
+
 test('validação rejeita entradas ruins', () => {
   const bom = cen('cachorro');
   const limpo = P.validarCenario(bom);

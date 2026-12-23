@@ -11,7 +11,10 @@ Hoje um item em desenho cai em cima de foto de verdade, nada se mexe, a imagem o
 lugar certo só aparece depois do toque e alguns itens tampam o rosto. O visual novo troca tudo o que se vê na rodada: cada
 personagem pisca, o fundo ocupa a tela toda e se mexe, o lugar certo brilha desde o começo no formato do item, e entra a
 modalidade de pessoas. As regras do jogo (pontos, níveis, 10 quedas, "UHUL!", TV, controle, dois jogadores, gesto, música)
-não mudam.
+não mudam. Um acerto fino, visto ao construir: as imagens novas são mais altas que largas, e com a conta antiga da
+distância (pelo lado menor da imagem) a janela de tempo para o PERFEITO ficaria um quarto mais curta. Para o jogo continuar
+com a mesma dificuldade, a distância passa a ser medida pela altura da imagem (CA-14): nas imagens quadradas e deitadas
+nada muda.
 
 ## 2. Regras de negócio
 | # | Regra | Confiança | Fonte |
@@ -44,11 +47,14 @@ não mudam.
 | CA-11 | os catálogos | são lidos | todo arquivo existe, está dentro do peso da seção 6, está no `sw.js` e no `CREDITOS.md`; nenhuma imagem antiga continua citada | `peluqueria/teste/arquivos.test.js`, `peluqueria/teste/sw.test.js` |
 | CA-12 | a palavra do resultado ("UHUL!", "Quase!") no celular e na TV | aparece | não fica em cima do rosto do personagem | `peluqueria/teste/pagina.test.js` |
 | CA-13 | os testes de pontos, níveis, partida, TV, controle e gesto de hoje | rodam | passam sem mudar (63 de 63 em 23/Dez/2026) | `peluqueria/teste/jogo.test.js`, `partida.test.js`, `gesto.test.js`, `mensagens.test.js` |
+| CA-14 | um personagem novo (imagem 768 × 1024) e uma imagem quadrada, no nível Criança | o item é parado 0,19 s antes ou depois do ponto certo; depois, 0,22 s | com 0,19 s dá PERFEITO nas duas imagens, como nos desenhos antigos; com 0,22 s dá BOM nas duas | `peluqueria/teste/jogo.test.js` |
 
 ## 4. Telas e fluxo
 - **Início:** depois do nível (Criança, Normal, Maluco) entra uma linha "Quem aparece?" com os quatro botões da RN-4, cada um
   com uma figura. O Jogar continua à vista. Nada de "em breve".
-- **Rodada:** fundo na tela toda; personagem do peito para cima, encostado embaixo; item caindo; contorno brilhando no lugar.
+- **Rodada:** fundo na tela toda; personagem do peito para cima, encostado embaixo, com até 80% da altura da tela e nunca
+  mais largo que ela (a regra da amostra aprovada); item caindo; contorno brilhando no lugar. A palavra do resultado fica
+  acima dos olhos e o "UHUL!" abaixo da boca (CA-12).
 - **Resultado, TV, controle e tela dividida:** como hoje, com as imagens novas.
 
 ## 5. Dados
@@ -60,7 +66,7 @@ não mudam.
   personagem; largura do item = `tam` do lugar × `escala` do item × largura do personagem.
 - `itens/itens.json`: os campos de hoje mais `estilo` e `grupo` (homem, mulher, todos).
 - `fundos/fundos.json` (novo): `id`, `arquivo`, `estilo`, `enfeite` (nuvens, bolhas, luzes…).
-- Nenhum dado de pessoa. Nada vai para a internet. A escolha da modalidade fica só na memória da partida.
+- Nenhum dado de pessoa. Nada vai para a internet. A escolha da modalidade fica guardada só no aparelho, junto com o nível (CA-5).
 
 ## 6. Desempenho desde o desenho
 - Quantidade (aprovada): 8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho (adultos), 10 fundos
@@ -87,17 +93,18 @@ Corrigido em 23/Dez/2026 antes de começar o código: o desenho novo não conseg
 publicar só os bichos em desenho deixaria o jogo pela metade. As três modalidades entram juntas.
 1. **Visual novo inteiro no celular e na TV:** formato novo dos dados, RN-1 a RN-11, as três modalidades, os quatro botões no
    celular, e a TV, o controle e a tela dividida usando o mesmo desenho novo, sempre em "Tudo". Todo o visual antigo sai.
-   Arquivos: `jogo.js`, `desenho.js`, `cenarios.js`, `itens.js`, `partida.js`, `app.js`, `tv.js` (só a linha que passa os
-   fundos), `index.html`, `estilo.css`, `marcar.js` e `marcar.html` (lista de lugares), `sw.js`, `versoes.json`, `CREDITOS.md`,
-   `LEIA-ME.md`, `PENDENCIAS.md`, `personagens/`, `itens/`, `fundos/`, `teste/`; saem `cenarios/` e os itens antigos.
+   Arquivos: `jogo.js`, `desenho.js`, `cenarios.js`, `partida.js`, `app.js`, `tv.js` (só a linha que passa os fundos),
+   `index.html`, `estilo.css`, `sw.js`, `versoes.json`, `CREDITOS.md`, `LEIA-ME.md`, `PENDENCIAS.md`, `personagens/`,
+   `itens/`, `fundos/`, `teste/`; saem `cenarios/` e os itens antigos. `itens.js` não precisou mudar. A ferramenta de marcar
+   do dono (`marcar.js`, `marcar.html`) ficou como estava: ela só conhece os lugares antigos (pendência do jogo).
 2. **Escolher a modalidade pela TV e pelo controle** (hoje a TV só escolhe o nível). Arquivos: `tv.js`, `controle.js`,
    `jogo.js` (mensagem nova) e os testes deles. Só com novo "pode" do dono.
 
 ## 10. Lacunas e perguntas
 - **Respondido pelo dono em 23/Dez/2026 ("Pode"):** (a) as quantidades da seção 6; (b) quatro botões em um passo só; (c) em
   Maluco o contorno aparece no primeiro segundo e some.
-- **Para conferir antes de publicar:** os termos do plano da conta onde as imagens são geradas permitem publicar as imagens
-  no site. Se não estiver claro, perguntar ao dono antes da primeira publicação.
+- **Conferido antes de publicar (23/Dez/2026):** a conta onde as imagens foram geradas está num plano pago e ativo, que dá
+  direito de uso comercial do que é gerado; as imagens podem ficar no site.
 - Custo real, em créditos da conta do dono: personagem 237, olhos fechados 315, fundo 63, item de 73 a 98 (o preço por
   imagem dobrou depois da amostra; os olhos, os fundos e os itens foram feitos no nível médio de qualidade). Conjunto
   inteiro: 81 imagens, 15,1 mil créditos (perto de 3 dólares). Nenhuma refeita.
@@ -108,4 +115,5 @@ publicar só os bichos em desenho deixaria o jogo pela metade. As três modalida
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 23/Dez/2026 | base 0.6.20 | Rascunho da ficha, feito junto com a amostra do visual; esperando o dono | Dono (23/Dez/2026) |
+| 23/Dez/2026 | 0.7.0 | Ao construir: CA-14 (a distância passa a usar a altura da imagem, para o tempo de acerto ficar igual ao de antes com as imagens mais altas); regra do tamanho do personagem na tela e do lugar das palavras; a modalidade fica guardada no aparelho; lista de arquivos da fatia 1 corrigida; termos do plano conferidos | Realidade (teste do gesto na TV falhou com as imagens altas) |
 | 23/Dez/2026 | base 0.6.20 | Dono aprovou ("Pode"). Ficha corrigida antes do código: uma fatia só para celular e TV com as três modalidades; lugares novos (`peruca`, `cabelo`, `enfeite`, `bigode`, `queixo`); olhos fechados como recorte; custo real | Dono (23/Dez/2026) |
