@@ -21,6 +21,14 @@ button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
 .nivel { border-radius: 16px; padding: 10px 16px; font-size: 1.1rem; font-weight: 600; background: var(--card); border: 3px solid transparent; }
 .nivel.crianca { color: var(--lima); } .nivel.normal { color: var(--ciano); } .nivel.maluco { color: var(--rosa); }
 .nivel.marcado { border-color: currentColor; background: rgba(255,255,255,.1); }
+/* who shows up (v0.7.0): four choices in one row, each with the faces of who it brings */
+.quem-titulo { color: var(--muted); font-size: .95rem; margin-bottom: -8px; }
+.quem { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 430px; }
+.quem-bt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; min-width: 0; border-radius: 14px; background: var(--card); border: 3px solid transparent; color: var(--text); font-size: .76rem; font-weight: 600; line-height: 1.1; }
+.quem-bt.marcado { border-color: var(--ouro); background: rgba(255,255,255,.12); }
+.caras { display: flex; justify-content: center; }
+.caras img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #cfe3ff; object-fit: cover; object-position: 50% 30%; }
+.caras img + img { margin-left: -12px; }
 .chave { border-radius: 999px; padding: 0 18px; background: var(--card); color: var(--muted); }
 .chave[aria-pressed="true"] { color: #1b1030; background: var(--ouro); }
 .grande { background: linear-gradient(180deg, #ff7cc0, var(--rosa)); color: #fff; font-size: 1.6rem; font-weight: 700; border-radius: 22px; padding: 12px 40px; box-shadow: 0 6px 0 #a3226a, 0 0 24px rgba(255,79,163,.5); }

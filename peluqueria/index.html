@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="estilo.css">
 <!--
   Peluqueria — segunda brincadeira da família Bolinho de Chuva (SolverONE · Feature Tester).
-  Um item (coroa, bigode, peruca…) desce sobre uma imagem; toque em qualquer ponto para parar.
+  Um item (coroa, bigode, peruca…) desce sobre um personagem; toque em qualquer ponto para parar.
   Quanto mais perto do lugar certo, mais pontos. Sem login, sem banco, sem cookie: só arquivos
   estáticos (cache no aparelho pelo sw.js). Nenhum script inline: a CSP acima não permite.
   Mapa dos arquivos: LEIA-ME.md. Versão: APP_VERSION em app.js e VERSAO em sw.js.
@@ -47,6 +47,13 @@
     <button id="btCrianca" class="nivel crianca" type="button" data-nivel="crianca"><span data-t="Criança|Kids|Niños"></span></button>
     <button id="btNormal" class="nivel normal" type="button" data-nivel="normal"><span data-t="Normal|Normal|Normal"></span></button>
     <button id="btMaluco" class="nivel maluco" type="button" data-nivel="maluco"><span data-t="Maluco|Crazy|Loco"></span></button>
+  </div>
+  <p class="quem-titulo" data-t="Quem aparece?|Who shows up?|¿Quién aparece?"></p>
+  <div class="quem" role="group" aria-label="Quem aparece?" data-rotulo="Quem aparece?|Who shows up?|¿Quién aparece?">
+    <button class="quem-bt" type="button" data-modalidade="desenho"><span class="caras" aria-hidden="true"><img src="personagens/gato-desenho.webp" alt=""></span><span data-t="Bichos em desenho|Cartoon animals|Animales en dibujo"></span></button>
+    <button class="quem-bt" type="button" data-modalidade="real"><span class="caras" aria-hidden="true"><img src="personagens/cao-real.webp" alt=""></span><span data-t="Bichos de verdade|Real animals|Animales de verdad"></span></button>
+    <button class="quem-bt" type="button" data-modalidade="pessoas"><span class="caras" aria-hidden="true"><img src="personagens/mulher-desenho.webp" alt=""><img src="personagens/homem-desenho.webp" alt=""></span><span data-t="Pessoas|People|Personas"></span></button>
+    <button class="quem-bt" type="button" data-modalidade="tudo"><span class="caras" aria-hidden="true"><img src="personagens/raposa-desenho.webp" alt=""><img src="personagens/coala-real.webp" alt=""><img src="personagens/homem2-desenho.webp" alt=""></span><span data-t="Tudo|Everything|Todo"></span></button>
   </div>
   <button id="btMinhas" class="chave" type="button" aria-pressed="false" hidden><span data-t="Minhas imagens|My pictures|Mis imágenes"></span></button>
   <button id="btJogar" class="grande" type="button" data-t="Jogar|Play|Jugar"></button>
