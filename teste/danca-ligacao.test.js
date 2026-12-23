@@ -39,7 +39,7 @@ test('real path (no ?teste): the TV opens "danca-<code>" on the platform server,
   try {
     const pg = await b.newPage();
     const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
-    await pg.route('**/libs/supabase.js', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_SUPABASE }));
+    await pg.route('**/libs/supabase-es2019.js', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_SUPABASE }));
     await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await pg.goto(base + '?tv=auto');
     await pg.waitForFunction(() => window.__sala && window.__sala.canais.length === 1);
