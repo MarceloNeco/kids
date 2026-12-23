@@ -1124,9 +1124,9 @@ html.parado .sobe-texto { animation: none; }
 }
 
 /* ---------- os passos da receita em 3D (steps3d.js, v0.14.0): a cena enche o palco e os botões ficam por cima ---------- */
-#cozinha.fazendo .ficha, #cozinha.fazendo .utensilios { display: none; }
-#cozinha.fazendo .cz-corpo, #cozinha.fazendo .bancada { grid-template-columns: minmax(0, 1fr); }
-@media (orientation: portrait) { #cozinha.fazendo .lavar3d .lv-cena { height: 48dvh; } }
+#cozinha.passo3d .ficha, #cozinha.passo3d .utensilios { display: none; }
+/* em pé, a lista e a bandeja saem durante o passo (num celular baixo a bandeja tapava a pia); deitado elas ficam ao lado */
+@media (orientation: portrait) { #cozinha.fazendo .ficha, #cozinha.fazendo .utensilios { display: none; } #cozinha.fazendo .lavar3d .lv-cena { height: 48dvh; } }
 #cozinha.passo3d { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: calc(6px + var(--sb)); display: flex; flex-direction: column; }
 #cozinha.passo3d .cz-corpo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 #cozinha.passo3d .bancada { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; padding: 6px; }

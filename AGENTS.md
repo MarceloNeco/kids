@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.44.0 (PENDENCIAS #59; spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.14.0 (PENDENCIAS #102; spec
+  `docs/specs/mao-na-massa-passos-3d.md`): the 14 kinds of recipe step in 3D on the game's single stage; the rules left `app.js` for
+  `cozinha/passos.js`, the look is `steps3d.js` + `vessels3d.js` (level liquid while tilting) + `food3d.js`; 20 to 37 drawings per
+  frame; tests `passos3d` and `passos3d-receitas` (the 15 recipes, committed red before the code); shelf 139. Next: owner tries it
+  on the Fire tablet; the final screen (family eating) is still drawn.
+- Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.44.0 (PENDENCIAS #59; spec
   `docs/specs/vruuum-volante-tv.md`): the phone is the steering wheel of the TV (lean, flick, QR code `?controle=CODE`, ray button);
   works on the 2021 LG TV browser (Chromium 79) through `libs/supabase-es2019.js`, loaded by `vruuum/duelo.js` only there (#95 stays
   open for the other games); test `vruuum/teste/wheel.test.js`; shelf 138. Next: Vruuum! 2.0 in 3D (#62, #68).

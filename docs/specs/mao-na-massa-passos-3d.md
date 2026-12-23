@@ -3,7 +3,7 @@
 - **App:** kids (Bolinho de Chuva) · **Unidade:** Mão na Massa (`cozinha/`)
 - **Versão base:** 0.13.0 · **Entrega:** 0.14.0
 - **Estado:** aprovada pelo dono (23/Dez/2026: "Pode fazer", em resposta a "posso fazer os passos da receita em 3D: cortar, bater, despejar e forno?")
-- **Arquivos:** `cozinha/passos.js` (novo: a regra), `cozinha/steps3d.js` e `cozinha/food3d.js` (novos: a aparência); `app.js`, `estilo.css`
+- **Arquivos:** `cozinha/passos.js` (novo: a regra), `cozinha/steps3d.js`, `cozinha/vessels3d.js` e `cozinha/food3d.js` (novos: a aparência); `app.js`, `estilo.css`
 - **Pendência:** `PENDENCIAS.md` #102; `cozinha/PENDENCIAS.md` #36
 
 ## 1. Para que serve
@@ -31,15 +31,16 @@ desenho chapado. Agora ela corta, bate, mexe, despeja, assa e serve em 3D, com o
 
 | # | Dado / Quando / Então | Teste |
 |---|---|---|
-| A1 | Dado um aparelho com 3D, quando a criança faz as 15 receitas, então todo passo abre em 3D, sem erro, e a receita termina | `teste/passos3d.test.js` |
-| A2 | Em todos os passos: uma tela WebGL só e no máximo 90 desenhos por quadro | `teste/passos3d.test.js` |
+| A1 | Dado um aparelho com 3D, quando a criança faz as 15 receitas, então todo passo abre em 3D, sem erro, e a receita termina | `teste/passos3d-receitas.test.js` |
+| A2 | Em todos os passos: uma tela WebGL só e no máximo 90 desenhos por quadro | `teste/passos3d-receitas.test.js` |
 | A3 | Dado o passo de cortar, quando corta uma vez, então o alimento tem uma fatia solta a mais, e no fim todas | `teste/passos3d.test.js` |
 | A4 | Dado o passo de despejar, quando o líquido cai, então o ponto onde ele cai está dentro da boca do recipiente, para todas as combinações de recipientes das receitas | `teste/passos3d.test.js` |
 | A5 | Dado que pôs os ingredientes na tigela, quando abre o passo de mexer, então eles estão na tigela; depois de mexida a massa, os pedaços somem; na salada ficam | `teste/passos3d.test.js` |
 | A6 | Em pé (390×844), deitado (844×390) e tablet (1280×800): a cena ocupa pelo menos 40% da altura (55% em pé), e o botão do passo está inteiro na tela e recebe o toque | `teste/passos3d.test.js` |
 | A7 | Dado que o aparelho apagou o 3D no meio de um passo, então o passo volta desenhado e dá para terminar | `teste/passos3d.test.js` |
 | A8 | Sem 3D tudo continua como antes | testes que já existiam |
-| A9 | Fluidez no tablet Fire de verdade | sem teste (só com o aparelho na mão) |
+| A9 | Dado um celular baixo (360×640), quando abre o passo de lavar as mãos, então nada tapa a pia (defeito antigo achado nesta entrega) | `teste/passos3d.test.js` |
+| A10 | Fluidez no tablet Fire de verdade | sem teste (só com o aparelho na mão) |
 
 ## 4. Telas e fluxo
 
@@ -58,4 +59,4 @@ Nada novo guardado. Sem rede, chave ou dado pessoal novo. Three.js só do motor-
 
 | Data | Mudança |
 |---|---|
-| 23/Dez/2026 | Criada |
+| 23/Dez/2026 | Criada; entregue na 0.14.0; A9 (pia tapada em celular baixo) acrescentado |

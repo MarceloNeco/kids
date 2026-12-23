@@ -2,6 +2,32 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.14.0",
+      "data": "23/Dez/2026",
+      "hora": "19:37:28",
+      "pt": [
+        "🔪 Cozinhar agora é em 3D: a cenoura vira fatias debaixo da faca, a massa gira na tigela, o liquidificador bate e o jorro cai dentro do recipiente",
+        "🔥 Fogão com botão e chama, forno que acende e doura, geladeira que abre a porta, panqueca que voa e vira",
+        "🍽️ Na hora de servir, levante a tampa e veja o prato pronto; o cozinheirinho comemora do outro lado da bancada",
+        "📱 A cena enche a tela; com o celular deitado os botões vão para o lado, e o nome da música não tapa mais os botões",
+        "🧼 Em celular baixo a bandeja tapava a pia na hora de lavar as mãos: corrigido"
+      ],
+      "en": [
+        "🔪 Cooking is now in 3D: the carrot turns into slices under the knife, the batter swirls in the bowl, the blender spins and the stream falls right into the bowl",
+        "🔥 A stove with a knob and flames, an oven that glows and browns, a fridge that opens, a pancake that flies and flips",
+        "🍽️ When serving, lift the lid and see the finished dish; the little chef celebrates across the counter",
+        "📱 The scene fills the screen; with the phone sideways the buttons move to the side, and the song name no longer covers the buttons",
+        "🧼 On short phones the tray covered the sink when washing hands: fixed"
+      ],
+      "es": [
+        "🔪 Cocinar ahora es en 3D: la zanahoria se vuelve rodajas bajo el cuchillo, la masa gira en el bol, la batidora bate y el chorro cae dentro del recipiente",
+        "🔥 Fogón con mando y llama, horno que se enciende y dora, nevera que abre la puerta, tortita que vuela y se da la vuelta",
+        "🍽️ Al servir, levanta la tapa y mira el plato listo; el pequeño chef lo celebra al otro lado de la encimera",
+        "📱 La escena llena la pantalla; con el móvil tumbado los botones van al lado, y el nombre de la canción ya no tapa los botones",
+        "🧼 En móviles bajos la bandeja tapaba el lavabo al lavarse las manos: corregido"
+      ]
+    },
+    {
       "versao": "0.13.0",
       "data": "23/Dez/2026",
       "hora": "17:23:50",
