@@ -211,7 +211,7 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 23/Dez/2026 (twenty-fourth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
-  parts of the Purpurina Nova Era studio (PENDENCIAS #93; spec `docs/specs/purpurina-icones-3d.md`; test
+  parts of the Purpurina Nova Era studio (PENDENCIAS #95; spec `docs/specs/purpurina-icones-3d.md`; test
   `purpurina-nova/teste/icones.test.js`): `purpurina-nova/icones/<id>.webp`, emoji as fallback; Nova Era 0.9.21, shelf 128.
   Owner's decision of the day: Nova Era evolves again and the 80's stays as the old version (replaces the freeze of
   08/Dez, #79). Next: the 14 songs asked to SonarONE go to Nova Era when they arrive.
