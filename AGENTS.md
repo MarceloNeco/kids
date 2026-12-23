@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
+- Last delivery: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
+  phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
+  van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
+  phase 2 (phone as steering wheel for the TV, #59), phase 3 (Vruuum! 2.0 in 3D, #62 and #68; the owner said go on 23/Dec/2026).
+- Before: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
   robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
   (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to
   `main`; the full battery runs in the session before every pull request, and on GitHub only by hand. Also 09/Dec:

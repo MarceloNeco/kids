@@ -31,6 +31,7 @@ existem num deles. Esta ficha conserta e cria o teste que não deixa voltar. Jun
 | CA-6 | a bola | bate no chão / está subindo | fica mais larga que alta / mais alta que larga |
 | CA-7 | a viatura | escolho rosa ou azul | o desenho é idêntico |
 | CA-8 | o palhaço visto de trás | passam 5 s | em parte do tempo o nariz vermelho aparece, na outra parte não |
+| CA-9 | o Drácula visto de trás | olho a capa | as duas asas têm a mesma cor |
 
 ## 4. Desempenho
 Mesmo número de desenhos por quadro, com no máximo uma face a mais por roda. Nenhum arquivo novo para baixar.

@@ -495,6 +495,16 @@ Na raiz do repositório: `python3 -m http.server 8000` e abra http://localhost:8
   é efeito, não música). `desenho.js`: a moto de polícia deita nas curvas como a moto.
 - Testes: `teste/policia.test.js` (garagem, nomes, sirene piscando nos quadros e no relógio, a bolha rolando, o palhaço pedalando).
 
+## 1.42.0 — veículos certos dos dois lados (dono, 23/Dez/2026)
+
+- Ficha: `docs/specs/vruuum-veiculos-dois-lados.md`. Teste: `teste/lados.test.js` (Chromium: desenha virado para os dois lados).
+- `modelos3d.js`, `roda`: roda no meio do veículo escolhe o lado que a câmera vê; a face de dentro é sempre fechada.
+- Van: a lateral é uma parede só, com faixas projetadas ponto a ponto (`P(u, y)`) e três janelas; bancos no vidro de trás.
+  **Lateral comprida: projetar as faixas; não esticar um desenho 100×100** (em perspectiva ele entorta).
+- Bola: `molda` e `amassado` (amassa até 12%, estica até 5%), costuras até o polo, mais clarinhas na frente da criança.
+- Palhaço olha para trás (1,6 s a cada 5 s); viatura sempre preta e branca; `contornoSombra` arredonda a sombra de todos;
+  as duas asas da capa do Drácula com a mesma face para fora.
+
 ## 1.41.0 — 🫧 bolha dando pulinhos (dono, 23/Nov/2026)
 
 - Pedido: "a water ball tem que ir dando pulinhos".

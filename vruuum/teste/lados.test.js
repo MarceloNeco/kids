@@ -25,11 +25,12 @@ test.before(async () => {
 });
 test.after(() => browser.close());
 
-// share of the silhouette that differs between one side and the mirror of the other
+// share of the lower half (wheels, body) that differs between one side and the mirror of the other; the top is left out:
+// the police siren lights one side at a time
 const mirrorDiff = id => page.evaluate(([id, S]) => {
   const a = window.draw(id, -0.8, 0.62), b = window.draw(id, 0.8, 0.62);
   let union = 0, diff = 0;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+  for (let y = S * 0.55 | 0; y < S; y++) for (let x = 0; x < S; x++) {
     const p = a[(y * S + x) * 4 + 3] > 250, q = b[(y * S + S - 1 - x) * 4 + 3] > 250;
     if (p || q) union++; if (p !== q) diff++;
   }
@@ -59,16 +60,23 @@ test('CA-3 van: nothing dark crosses the side between the windows and the grey b
   for (const side of [-0.7, 0.7]) {
     const worst = await page.evaluate(([side, S]) => {
       const a = window.draw('van', side, 0.62); let worst = 0;
-      // green columns of the side: longest run of shaded green (much darker than the panel) between two panel greens
-      const lum = (x, y) => { const i = (y * S + x) * 4; return a[i + 3] < 250 || a[i + 1] < a[i] * 1.5 || a[i + 1] < a[i + 2] * 1.5 ? -1 : a[i + 1]; };
-      const from = side < 0 ? 60 : 175, to = side < 0 ? 125 : 240;
-      for (let x = from; x < to; x += 5) {
-        let max = 0; for (let y = 90; y < 230; y++) max = Math.max(max, lum(x, y));
-        let run = 0; for (let y = 120; y < 215; y++) { const v = lum(x, y); if (v > 0 && v < max * 0.88) run++; else { worst = Math.max(worst, run); run = 0; } }
+      const px = (x, y) => { const i = (y * S + x) * 4; return [a[i], a[i + 1], a[i + 2]]; };
+      const green = p => p[1] > p[0] * 1.6 && p[1] > p[2] * 1.4 && p[1] > 70, grey = p => p[1] > 60 && Math.abs(p[0] - p[2]) < 24 && Math.abs(p[0] - p[1]) < 24;
+      const from = side < 0 ? 60 : 200, to = side < 0 ? 100 : 240;
+      let measured = 0;
+      for (let x = from; x < to; x += 4) {   // each column: from the window sill down to the grey band
+        let sill = 0; for (let y = 95; y < 190; y++) if (px(x, y)[1] < 60) sill = y;
+        let band = 0; for (let y = sill + 1; sill && y < 230 && !band; y++) if (grey(px(x, y))) band = y;
+        if (!sill || band - sill < 8) continue;
+        const col = []; for (let y = sill + 2; y < band - 1; y++) if (green(px(x, y))) col.push(px(x, y)[1]);
+        const usual = 166; let run = 0;   // the van's own green, #27a645
+        for (const v of col.concat(999)) { if (v < usual * 0.9) run++; else { worst = Math.max(worst, run); run = 0; } }
+        measured++;
       }
+      if (measured < 4) return 'only ' + measured + ' columns measured';
       return worst;
     }, [side, SIZE]);
-    assert.ok(worst <= 3, 'side ' + side + ': dark band of ' + worst + ' px');
+    assert.ok(typeof worst === 'number' && worst <= 3, 'side ' + side + ': dark band of ' + worst + ' px');
   }
 });
 
@@ -110,6 +118,15 @@ test('CA-6 ball: flattens on the ground, stretches on the way up', async () => {
   const ground = await box(0.625), rising = await box(0.625 + 0.12);
   assert.ok(ground < 0.93, 'on the ground ' + ground.toFixed(3));
   assert.ok(rising > 1.02, 'rising ' + rising.toFixed(3));
+});
+
+test('CA-9 Dracula: both wings of the cape show the same colour from behind', async () => {
+  const [left, right] = await page.evaluate(S => {
+    const a = window.draw('dracula', 0, 0.62), n = [0, 0];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (y * S + x) * 4; if (a[i + 3] > 250 && a[i] > 90 && a[i + 1] < 50 && a[i + 2] < 60) n[x < S / 2 ? 0 : 1]++; }
+    return n;
+  }, SIZE);
+  assert.ok(Math.abs(left - right) < 150, 'red pixels: left ' + left + ', right ' + right);
 });
 
 test('CA-7 police car: the chosen colour changes nothing', async () => {
