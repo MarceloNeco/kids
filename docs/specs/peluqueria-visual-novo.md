@@ -1,7 +1,7 @@
 # Ficha: visual novo da Peluqueria (personagens, fundos e itens novos, sem misturar desenho com foto)
 
-App: kids (Bolinho de Chuva) · Unidade: `peluqueria-visual-novo` · Versão base: Peluqueria 0.6.20 (09/Dez/2026) · Estado: **rascunho,
-esperando o "gostei" do dono na amostra e o "pode" nesta ficha** (nada do jogo foi alterado)
+App: kids (Bolinho de Chuva) · Unidade: `peluqueria-visual-novo` · Versão base: Peluqueria 0.6.20 (09/Dez/2026) · Estado: **aprovada pelo dono em
+23/Dez/2026** (ele viu a amostra e respondeu "Pode"; valeu também para as três perguntas da seção 10)
 Arquivos: só a pasta `peluqueria/` (lista por fatia na seção 9), mais a linha `atualizado` do jogo no `catalogo.js` da raiz ·
 Origem: pedido do dono em 23/Dez/2026, depois de jogar a 0.6.20 ("horrível", "muito ridículo") · Pendência: Peluqueria #19 ·
 Amostra aprovada (protótipo): https://claude.ai/artifact/NQzXzo6cZWEFZSsXAhoLUP (descartável; só o dono abre)
@@ -18,13 +18,13 @@ não mudam.
 |---|---|---|---|
 | RN-1 | Nunca misturar: personagem em desenho só recebe item em desenho e fundo em desenho; personagem realista só recebe item realista e fundo realista | 🟢 | dono, 23/Dez/2026 |
 | RN-2 | Realista é só para bicho. Pessoa só existe em desenho. Nenhuma foto de pessoa de verdade entra no repositório | 🟢 | dono, 23/Dez/2026 ("Só pessoas em desenho"); AGENTS.md |
-| RN-3 | Cada item tem um grupo: só homem (bigode, barba, gravata, cartola), só mulher (laço, tiara, brinco, colar, peruca comprida) ou todos (óculos, boné, fone, sorvete…). Item de homem nunca cai em mulher e item de mulher nunca cai em homem. Bicho aceita todos | 🟢 a regra; 🟡 a lista | dono, 23/Dez/2026 ("coisa séria, minhas filhas são crianças") |
+| RN-3 | Cada item tem um grupo: só homem (bigode, barba, gravata-borboleta, gravata, cartola), só mulher (laço, tiara, colar, peruca loira comprida) ou todos (óculos, boné, chapéu de festa, coroa, nariz de palhaço, peruca colorida, sorvete, pirulito). Item de homem nunca cai em mulher e item de mulher nunca cai em homem. Bicho aceita todos os que cabem nele | 🟢 a regra; 🟡 a lista | dono, 23/Dez/2026 ("coisa séria, minhas filhas são crianças") |
 | RN-4 | Antes de jogar a pessoa escolhe quem aparece, em um passo só, com quatro botões: Bichos em desenho, Bichos de verdade, Pessoas, Tudo. "Tudo" troca de modalidade a cada queda, sempre respeitando a RN-1. Começa em Tudo | 🟢 escolher ou misto; 🟡 quatro botões | dono, 23/Dez/2026; regra "escolhas em passos, Jogar sempre à vista" |
 | RN-5 | O personagem pisca de tempos em tempos. Só os olhos mudam: o resto do personagem e o lugar do item ficam parados | 🟢 | dono, 23/Dez/2026 |
 | RN-6 | O fundo ocupa a tela inteira no celular e na TV, anda devagar e tem peças que se mexem no mesmo estilo dele (desenho: nuvens, pétalas, bolhas, brilhos; realista: luzes desfocadas e poeira). Com "reduzir movimento" ligado no aparelho ou no modo leve da TV, o fundo fica parado | 🟢 animado e bonito; 🟡 o detalhe | dono, 23/Dez/2026 |
 | RN-7 | O lugar certo aparece desde o começo da queda como um contorno que brilha no formato do item. Em Criança e Normal fica até o toque; em Maluco aparece no primeiro segundo e some | 🟢 dar para ver o lugar; 🟡 Maluco | dono, 23/Dez/2026 ("você não sabe onde é a boca") |
 | RN-8 | No lugar certo o item não tampa o rosto: sorvete encosta na boca e fica para baixo, bigode entre o nariz e a boca, chapéu acima da testa, peruca deixa o rosto livre | 🟢 | dono, 23/Dez/2026 |
-| RN-9 | O visual antigo sai do jogo (10 fotos, 12 desenhos e 16 itens); o histórico guarda. "Minhas imagens" continua como está. Vale para este caso no lugar da regra "versão nova grande é jogo novo ao lado" (19/Nov/2026) | 🟢 | dono, 23/Dez/2026 ("Sim, no mesmo jogo") |
+| RN-9 | O visual antigo sai do jogo (10 fotos, 12 desenhos e 16 itens); o histórico guarda. "Minhas imagens" continua: a foto do dono entra como bicho de verdade, sem piscar. Vale para este caso no lugar da regra "versão nova grande é jogo novo ao lado" (19/Nov/2026) | 🟢 | dono, 23/Dez/2026 ("Sim, no mesmo jogo") |
 | RN-10 | Jogo inteiro no aparelho: toda imagem nova entra na lista do `sw.js` e o jogo abre sem internet | 🟢 | AGENTS.md |
 | RN-11 | Toda imagem nova tem a origem anotada no `CREDITOS.md` | 🟢 | `CREDITOS.md`, `meus/LEIA-ME.md` |
 
@@ -40,7 +40,7 @@ não mudam.
 | CA-7 | um personagem com imagem de olhos fechados | passam 10 s de jogo com o fundo parado | ele piscou pelo menos uma vez e nenhum ponto fora da região dos olhos mudou | `peluqueria/teste/pagina.test.js` |
 | CA-8 | celular 390×844 e TV 1280×720 | a rodada abre | o fundo cobre a tela toda, sem faixa escura; dois quadros com 2 s de diferença são diferentes no fundo; com "reduzir movimento" ou modo leve são iguais | `peluqueria/teste/pagina.test.js` |
 | CA-9 | todo par permitido de personagem e item | o item está no lugar certo | o item não cobre ao mesmo tempo os olhos e a boca; o ponto de encaixe do item cai dentro da região do lugar | `peluqueria/teste/encaixe.test.js` (novo) |
-| CA-10 | cada personagem | as duas imagens são lidas | a de olhos fechados tem o mesmo tamanho da outra e só tem tinta dentro da região dos olhos | `peluqueria/teste/encaixe.test.js` (novo) |
+| CA-10 | cada personagem | as duas imagens são lidas | a de olhos fechados é só o recorte dos olhos: tem o tamanho da região `olhos` do personagem, e essa região fica na metade de cima, cobre os dois olhos e não passa de 75% da largura nem de 30% da altura | `peluqueria/teste/encaixe.test.js` (novo) |
 | CA-11 | os catálogos | são lidos | todo arquivo existe, está dentro do peso da seção 6, está no `sw.js` e no `CREDITOS.md`; nenhuma imagem antiga continua citada | `peluqueria/teste/arquivos.test.js`, `peluqueria/teste/sw.test.js` |
 | CA-12 | a palavra do resultado ("UHUL!", "Quase!") no celular e na TV | aparece | não fica em cima do rosto do personagem | `peluqueria/teste/pagina.test.js` |
 | CA-13 | os testes de pontos, níveis, partida, TV, controle e gesto de hoje | rodam | passam sem mudar (63 de 63 em 23/Dez/2026) | `peluqueria/teste/jogo.test.js`, `partida.test.js`, `gesto.test.js`, `mensagens.test.js` |
@@ -53,17 +53,22 @@ não mudam.
 
 ## 5. Dados
 - `personagens/personagens.json` (no lugar de `cenarios/cenarios.json`): `id`, `nome` (PT, EN, ES), `tipo` (bicho, homem,
-  mulher), `estilo` (desenho, real), `arquivo`, `pisca`, `olhos` (região), `lugares` (cabeça, olhos, nariz, boca, pescoço).
+  mulher), `estilo` (desenho, real), `arquivo`, `pisca`, `largura`, `altura`, `olhos` (retângulo dos olhos, onde o recorte de olhos fechados é pintado) e `lugares`. Lugares que
+  existem: `cabeca` (chapéu, boné, coroa, tiara), `peruca` (peruca redonda, que emoldura o rosto), `cabelo` (peruca comprida),
+  `enfeite` (laço no lado da cabeça), `olhos`, `nariz`, `bigode`, `boca`, `queixo` (barba) e `pescoco`. Cada personagem só tem os
+  lugares em que o item fica bonito nele (ex.: bicho de olhos muito afastados não tem `cabelo`). Tudo em fração da imagem do
+  personagem; largura do item = `tam` do lugar × `escala` do item × largura do personagem.
 - `itens/itens.json`: os campos de hoje mais `estilo` e `grupo` (homem, mulher, todos).
 - `fundos/fundos.json` (novo): `id`, `arquivo`, `estilo`, `enfeite` (nuvens, bolhas, luzes…).
 - Nenhum dado de pessoa. Nada vai para a internet. A escolha da modalidade fica só na memória da partida.
 
 ## 6. Desempenho desde o desenho
-- Quantidade proposta: 8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho (adultos), 10 fundos
-  (6 em desenho, 4 realistas), cerca de 27 itens (17 em desenho, 10 realistas). Em 3 anos: até o dobro.
-- Peso por imagem (medido na amostra): personagem até 160 KB, olhos fechados até 25 KB, fundo até 100 KB, item até 110 KB.
-  Total novo até 6 MB (o CA-11 confere).
-- A rodada carrega só as quatro imagens dela e adianta as da próxima queda; não carrega o catálogo inteiro de imagens.
+- Quantidade (aprovada): 8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho (adultos), 10 fundos
+  (6 em desenho, 4 realistas), 27 itens (17 em desenho, 10 realistas). Em 3 anos: até o dobro.
+- Peso por imagem: personagem até 160 KB, recorte dos olhos até 25 KB, fundo até 100 KB, item até 110 KB. Total novo até
+  6 MB (o CA-11 confere). Medido com as 81 imagens prontas: 4,5 MB.
+- As imagens dos personagens e dos itens são lidas ao abrir o jogo, como hoje (o jogo inteiro já fica no aparelho); os fundos
+  são lidos junto. Na rodada, personagem, contorno e item viram desenho pronto uma vez por queda, e cada quadro só copia.
 - Meta: a primeira queda começa em menos de 1 s com as imagens já guardadas no aparelho. No modo leve da TV o fundo fica
   parado e sem peças soltas.
 
@@ -78,22 +83,29 @@ Pessoa realista; foto pessoal com edição por IA (pendência #5); Spotify (#6);
 movimentos (orelha, língua, careta); mudar pontos, níveis ou o pareamento da TV; mudar "Minhas imagens".
 
 ## 9. Fatias (cada uma: teste vermelho antes, código, bateria, publicação)
-1. **Bichos em desenho no celular:** formato novo dos dados, RN-1, contorno, piscar, fundo na tela toda; os desenhos antigos saem.
-   Arquivos: `jogo.js`, `desenho.js`, `cenarios.js`, `app.js`, `sw.js`, `versoes.json`, `CREDITOS.md`, `LEIA-ME.md`, `PENDENCIAS.md`,
-   `personagens/`, `itens/`, `fundos/`, `teste/`.
-2. **Bichos de verdade:** entram os realistas com itens e fundos realistas; as fotos antigas saem. Mesmos arquivos de dados e teste.
-3. **Pessoas e a escolha:** homens e mulheres em desenho, RN-3, os quatro botões. Arquivos: os da fatia 1 mais `index.html`.
-4. **TV, controle e tela dividida** com o visual novo e o modo leve. Arquivos: `tv.js`, `controle.js`, `tv.html` e os testes deles.
+Corrigido em 23/Dez/2026 antes de começar o código: o desenho novo não consegue mostrar as fotos e os desenhos antigos, então
+publicar só os bichos em desenho deixaria o jogo pela metade. As três modalidades entram juntas.
+1. **Visual novo inteiro no celular e na TV:** formato novo dos dados, RN-1 a RN-11, as três modalidades, os quatro botões no
+   celular, e a TV, o controle e a tela dividida usando o mesmo desenho novo, sempre em "Tudo". Todo o visual antigo sai.
+   Arquivos: `jogo.js`, `desenho.js`, `cenarios.js`, `itens.js`, `partida.js`, `app.js`, `tv.js` (só a linha que passa os
+   fundos), `index.html`, `estilo.css`, `marcar.js` e `marcar.html` (lista de lugares), `sw.js`, `versoes.json`, `CREDITOS.md`,
+   `LEIA-ME.md`, `PENDENCIAS.md`, `personagens/`, `itens/`, `fundos/`, `teste/`; saem `cenarios/` e os itens antigos.
+2. **Escolher a modalidade pela TV e pelo controle** (hoje a TV só escolhe o nível). Arquivos: `tv.js`, `controle.js`,
+   `jogo.js` (mensagem nova) e os testes deles. Só com novo "pode" do dono.
 
 ## 10. Lacunas e perguntas
-- **Para o dono:** (a) as quantidades da seção 6 estão boas para começar? (b) quatro botões em um passo só, em vez de duas
-  perguntas, está bom? (c) em Maluco o contorno some depois de 1 segundo: pode?
+- **Respondido pelo dono em 23/Dez/2026 ("Pode"):** (a) as quantidades da seção 6; (b) quatro botões em um passo só; (c) em
+  Maluco o contorno aparece no primeiro segundo e some.
 - **Para conferir antes de publicar:** os termos do plano da conta onde as imagens são geradas permitem publicar as imagens
   no site. Se não estiver claro, perguntar ao dono antes da primeira publicação.
-- Custo medido na amostra, em créditos da conta do dono: personagem 119, olhos fechados 240, fundo 95, item 169. Conjunto
-  inteiro: cerca de 81 imagens e 13,4 mil créditos (perto de 2,50 dólares), mais uns 15% de refações.
+- Custo real, em créditos da conta do dono: personagem 237, olhos fechados 315, fundo 63, item de 73 a 98 (o preço por
+  imagem dobrou depois da amostra; os olhos, os fundos e os itens foram feitos no nível médio de qualidade). Conjunto
+  inteiro: 81 imagens, 15,1 mil créditos (perto de 3 dólares). Nenhuma refeita.
+- O coelho de verdade: a imagem de olhos fechados veio com o bicho inteiro redesenhado; o recorte dos olhos dele foi
+  montado à mão a partir das duas imagens, sem gerar outra.
 
 ## 11. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 23/Dez/2026 | base 0.6.20 | Rascunho da ficha, feito junto com a amostra do visual; esperando o dono | Dono (23/Dez/2026) |
+| 23/Dez/2026 | base 0.6.20 | Dono aprovou ("Pode"). Ficha corrigida antes do código: uma fatia só para celular e TV com as três modalidades; lugares novos (`peruca`, `cabelo`, `enfeite`, `bigode`, `queixo`); olhos fechados como recorte; custo real | Dono (23/Dez/2026) |
