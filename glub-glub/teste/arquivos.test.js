@@ -6,13 +6,13 @@ const path = require('path');
 const pasta = path.resolve(__dirname, '..');
 const ler = f => fs.readFileSync(path.join(pasta, f), 'utf8');
 
-test('versão 0.1.7 igual nos três lugares (app.js, sw.js, versoes.json)', () => {
+test('versão 0.1.8 igual nos três lugares (app.js, sw.js, versoes.json)', () => {
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const v = JSON.parse(ler('versoes.json')).versoes[0];
-  assert.equal(a, '0.1.7'); assert.equal(a, s); assert.equal(v.versao, a);
-  assert.equal(v.data, '09/Dez/2026');
-  assert.match(ler('app.js'), /APP_DATA = '09\/Dez\/2026'/);
+  assert.equal(a, '0.1.8'); assert.equal(a, s); assert.equal(v.versao, a);
+  assert.equal(v.data, '23/Dez/2026');
+  assert.match(ler('app.js'), /APP_DATA = '23\/Dez\/2026'/);
   for (const k of ['data', 'hora', 'pt', 'en', 'es']) assert.ok(v[k], 'versoes.json sem ' + k);
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(v.pt.length, v.es.length, 'PT e ES com o mesmo número de itens');
@@ -98,4 +98,15 @@ test('imagens 3D: uma para cada bicho (menos a sacolinha, a estrela e o filhote,
   }
   assert.ok(total < 3.2 * 1048576, 'imagens pesadas demais: ' + total);
   assert.match(cred, /Qwen-Image/); assert.match(cred, /Apache/);
+});
+
+test('poses do Juca e da Lili (0.1.8): as 10 imagens existem, estão no arte.js com caixa e ponta da vara, e têm crédito', () => {
+  const arte = ler('arte.js'), cred = ler('CREDITOS.md');
+  for (const q of ['juca', 'lili']) for (const p of ['acena', 'boceja', 'coca', 'comemora', 'dorme']) {
+    const f = path.join(pasta, 'img', q + '-' + p + '.webp');
+    assert.ok(fs.existsSync(f), 'falta img/' + q + '-' + p + '.webp');
+    assert.ok(fs.statSync(f).size < 90 * 1024, 'pose pesada: ' + q + '-' + p);
+  }
+  assert.match(arte, /acena: \{ dx: -?\d+, dy: -?\d+, w: \d+, h: \d+, ponta: \[-?\d+, -?\d+\] \}/);
+  assert.match(cred, /juca-acena\.webp/); assert.match(cred, /lili-dorme\.webp/);
 });

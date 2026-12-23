@@ -308,3 +308,64 @@ test('piranhas na tela: cortam a linha do jogador, e a vara volta a pescar depoi
   assert.equal((await est(pg)).fases[0], 'balanca');
   await pg.ctx.close();
 });
+
+// ---------- 0.1.8: sozinho sem concorrente e gente viva (dono, 23/Dez/2026) ----------
+async function jogarSozinhoCom(pg, quem) { await pg.click('#btSozinho'); await pg.click('[data-quem="' + quem + '"]'); await pg.click('#btJogar'); await pg.waitForFunction(() => GlubDebug.estado().tela === 'jogo'); }
+
+test('sozinho com a Lili: o Juca não pesca nem pontua, o placar dele some, e o 🎣 mexe o anzol da Lili', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoCom(pg, 'lili');
+  let e = await est(pg);
+  assert.deepEqual(e.fora, [true, false]);
+  assert.equal(await pg.$eval('#placar0', el => getComputedStyle(el).visibility), 'hidden');
+  assert.equal(await pg.$eval('#placar1', el => getComputedStyle(el).visibility), 'visible');
+  await pg.evaluate(() => GlubDebug.avancar(25));
+  e = await est(pg);
+  assert.equal(e.fases[0], 'balanca'); assert.equal(e.pontos[0], 0);
+  await pg.tap('#pescar0');
+  await pg.waitForTimeout(120);
+  assert.notEqual((await est(pg)).fases[1], 'balanca', 'o botão de quem joga mexe o anzol da Lili');
+  assert.equal((await est(pg)).fases[0], 'balanca', 'e não o do Juca');
+  assert.equal((await est(pg)).vista[0], null, 'quem só olha não tem linha');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('sozinho: a tela de fim mostra só quem jogou, sem "venceu" nem total do time', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoCom(pg, 'juca');
+  await pg.evaluate(() => GlubDebug.avancar(66));
+  await pg.waitForFunction(() => GlubDebug.estado().fim, null, { timeout: 8000 });
+  assert.equal(await pg.$$eval('#fimPlacar .lado', l => l.length), 1);
+  assert.equal(await pg.$eval('#fimPlacar .lado span', el => el.textContent), 'Juca');
+  assert.equal(await pg.$eval('#fimTime', el => el.hidden), true);
+  assert.equal(await pg.$eval('#fimTitulo', el => el.textContent), 'Muito bem! 🎣');
+  await pg.ctx.close();
+});
+
+test('gente viva: quem só olha troca de pose sozinho, quem joga comemora quando pega, e as 10 poses carregam', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoCom(pg, 'juca');
+  await pg.waitForFunction(() => GlubArte.estatisticas().imagens >= 52, null, { timeout: 8000 });
+  await pg.waitForFunction(() => { const v = GlubDebug.estado().vida.lili; return v && v.pose !== 'base'; }, null, { timeout: 15000 });
+  const pose = (await est(pg)).vida.lili.pose;
+  assert.ok(['acena', 'coca', 'boceja', 'dorme'].includes(pose), 'pose de quem olha: ' + pose);
+  await pg.evaluate(() => GlubDebug.pescarUm('baleia'));
+  await pg.waitForFunction(() => { const v = GlubDebug.estado().vida.juca; return v && v.pose === 'comemora'; }, null, { timeout: 15000 });
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('a linha sai da ponta da vara desenhada, que fica perto da ponta das regras (em pé e deitado)', async () => {
+  for (const op of [DEITADO, FONE]) {
+    const pg = await abrir(op);
+    await pg.click('#btSozinho'); await pg.click('[data-quem="juca"]'); await pg.click('#btJogar');
+    await pg.waitForFunction(() => GlubDebug.estado().tela === 'jogo' && GlubDebug.estado().vista[0]);
+    for (let i = 0; i < 5; i++) {
+      const d = await pg.evaluate(() => { const v = GlubDebug.estado().vista[0], E = GlubDebug.lago(), p = GlubRegras.ponta(E, 0); return Math.hypot(v.x - p.x, v.y - p.y); });
+      assert.ok(d < 30, 'ponta desenhada longe da ponta das regras: ' + d.toFixed(1));
+      await pg.waitForTimeout(300);
+    }
+    await pg.ctx.close();
+  }
+});

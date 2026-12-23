@@ -4,7 +4,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.7', APP_DATA = '09/Dez/2026';
+  var APP_VERSION = '0.1.8', APP_DATA = '23/Dez/2026';
   var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
@@ -150,10 +150,11 @@
     var jogadores;
     if (dois) jogadores = [{ lado: 'esq', nivel: pref.niveis[0], robo: false }, { lado: 'dir', nivel: pref.niveis[1], robo: false }];
     else {
+      // sozinho (dono, 23/Dez/2026): o outro personagem não pesca nem concorre; fica olhando, acenando, cochilando
       var eu = pref.quem === 'lili' ? 1 : 0, nv = pref.niveis[0];
-      jogadores = [{ lado: 'esq', nivel: nv, robo: eu !== 0 }, { lado: 'dir', nivel: nv, robo: eu !== 1 }];
+      jogadores = [{ lado: 'esq', nivel: nv, fora: eu !== 0 }, { lado: 'dir', nivel: nv, fora: eu !== 1 }];
     }
-    humano = jogadores.map(function (j, i) { return j.robo ? -1 : i; }).filter(function (i) { return i >= 0; });
+    humano = jogadores.map(function (j, i) { return j.robo || j.fora ? -1 : i; }).filter(function (i) { return i >= 0; });
     cenario = ['roca', 'mar', 'serra'][Math.floor(Math.random() * 3)];
     E = R.criar({ semente: Math.floor(Math.random() * 1e9), aspecto: aspecto(), jogadores: jogadores, rodada: RODADA_PEDIDA });
     E.modoDois = dois;
@@ -161,7 +162,7 @@
     efeitos = []; ultimoT = 0; pausado = false;
     montarTela();
     document.body.classList.toggle('sozinho', !dois);
-    $('placar0').classList.toggle('robo', !!E.j[0].robo); $('placar1').classList.toggle('robo', !!E.j[1].robo);
+    $('placar0').classList.toggle('fora', !!E.j[0].fora); $('placar1').classList.toggle('fora', !!E.j[1].fora);
     // botões: no modo dois, os da esquerda são do Juca e os da direita da Lili; sozinho, só os da esquerda, de quem joga
     $('controles1').hidden = !dois;
     pintarHud(true);
@@ -263,8 +264,16 @@
     if (!album[id]) novasDaPartida.push(id);
     album[id] = (album[id] || 0) + 1; gravarJSON(CH_ALBUM, album);
   }
+  // o personagem de quem pescou reage: comemora o que vale, coça a cabeça quando volta vazio ou perde a linha
+  function reagir(e) {
+    if (e.j == null || !E.j[e.j]) return;
+    var quem = E.j[e.j].lado === 'dir' ? 'lili' : 'juca';
+    if ((e.tipo === 'pegou' && e.pontos >= 3) || e.tipo === 'salvou' || e.tipo === 'entregou' || e.tipo === 'chefe' || e.tipo === 'balde') A.reagir(quem, 'comemora');
+    else if (e.tipo === 'vazio' || e.tipo === 'cortou') A.reagir(quem, 'coca');
+  }
   function tratar(ev) {
     ev.forEach(function (e) {
+      reagir(e);
       if (e.tipo === 'fisgou') { if (!e.n) Som.fisgou(); if (e.bicho.faixa === 6) Som.raro(); }
       else if (e.tipo === 'pegou') {
         var J = E.j[e.j], pt = R.ponta(E, e.j);
@@ -296,16 +305,20 @@
   }
   function mostrarFim() {
     var P = R.placar(E), nomes = ['Juca', 'Lili'];
-    $('fimTitulo').textContent = P.vencedor < 0 ? t('Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝') : E.modoDois ? t(nomes[P.vencedor] + ' venceu! 🏆', nomes[P.vencedor] + ' wins! 🏆', '¡' + nomes[P.vencedor] + ' gana! 🏆')
+    var sozinho = E.j.some(function (J) { return J.fora; });
+    $('fimTitulo').textContent = sozinho ? t('Muito bem! 🎣', 'Well done! 🎣', '¡Muy bien! 🎣')
+      : P.vencedor < 0 ? t('Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝') : E.modoDois ? t(nomes[P.vencedor] + ' venceu! 🏆', nomes[P.vencedor] + ' wins! 🏆', '¡' + nomes[P.vencedor] + ' gana! 🏆')
       : (humano[0] === P.vencedor ? t('Você venceu! 🏆', 'You win! 🏆', '¡Has ganado! 🏆') : t('Quase! 🎣', 'So close! 🎣', '¡Casi! 🎣'));
     var fp = $('fimPlacar'); fp.textContent = '';
     E.j.forEach(function (J, j) {
-      var d = document.createElement('div'); d.className = 'lado' + (P.vencedor === j ? ' venceu' : '');
-      var n = document.createElement('span'); n.textContent = nomes[j] + (J.robo ? ' 🤖' : ''); d.appendChild(n);
+      if (J.fora) return;
+      var d = document.createElement('div'); d.className = 'lado' + (P.vencedor === j && !sozinho ? ' venceu' : '');
+      var n = document.createElement('span'); n.textContent = nomes[j]; d.appendChild(n);
       var b = document.createElement('b'); b.textContent = String(J.pontos); d.appendChild(b);
       fp.appendChild(d);
     });
-    $('fimTime').textContent = t('Juntos vocês pescaram ', 'Together you scored ', '¡Juntos habéis pescado ') + P.time + t(' pontos!', ' points!', ' puntos!');
+    $('fimTime').textContent = sozinho ? '' : t('Juntos vocês pescaram ', 'Together you scored ', '¡Juntos habéis pescado ') + P.time + t(' pontos!', ' points!', ' puntos!');
+    $('fimTime').hidden = sozinho;
     var nv = $('fimNovas'); nv.textContent = '';
     if (novasDaPartida.length) {
       var p = document.createElement('p'); p.textContent = t('Figurinhas novas no álbum:', 'New stickers in your album:', 'Cromos nuevos en el álbum:'); p.style.margin = '4px 0'; p.style.width = '100%'; nv.appendChild(p);
@@ -379,11 +392,13 @@
     pronto: true, versao: APP_VERSION,
     estado: function () {
       return { tela: tela, aspecto: aspecto(), album: album, fim: !$('fim').hidden,
-        fases: E ? E.j.map(function (J) { return J.anzol.fase; }) : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [],
+        fases: E ? E.j.map(function (J) { return J.anzol.fase; }) : [], fora: E ? E.j.map(function (J) { return !!J.fora; }) : [],
+        vida: { juca: A.vida('juca'), lili: A.vida('lili') }, vista: E ? [A.vista(0), A.vista(1)] : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [],
         tempo: E ? E.tempo : null, pontos: E ? E.j.map(function (J) { return J.pontos; }) : [], bichos: E ? E.bichos.length : 0, bonus: E ? !!E.bonus : false,
         rodada: E ? E.rodada : null, tipos: E ? E.bichos.map(function (o) { return o.tipo; }) : [] };
     },
     pescar: function (j) { pescar(j); }, subir: function (j, s) { subir(j, s); }, irMenu: function () { irMenu(); },
+    lago: function () { return E; },
     // uma piranha bem no caminho do anzol de j: o anzol desce, encosta e a linha é cortada
     cortar: function (j) {
       var a = E.j[j].anzol, p = R.repouso(E, j, 0);

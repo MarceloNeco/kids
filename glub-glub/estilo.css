@@ -70,7 +70,7 @@ body.jogando .trilha .tr-nome { display: none; }
 .placar .nome { font-size: 13px; font-weight: 600; opacity: .9; }
 .placar b { font-size: 26px; line-height: 1; color: var(--amarelo); }
 .placar.dir b { color: #7ff0ff; }
-.placar.robo .nome::after { content: ' 🤖'; }
+.placar.fora { visibility: hidden; }   /* sozinho: o outro personagem só olha, não tem placar nem balde */
 .balde { display: flex; gap: 4px; margin-top: 3px; align-items: center; }
 .balde:empty { display: none; }
 .balde .item { position: relative; width: 30px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(255, 255, 255, .15); }
