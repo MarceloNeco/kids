@@ -17,9 +17,10 @@ const server = http.createServer((q, r) => {
 let browser, base;
 before(async () => { await new Promise(ok => server.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + server.address().port + '/kids/'; browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); });
 after(async () => { if (browser) await browser.close(); server.close(); });
-async function open(url, init) {
+// force: this machine has no graphics chip, so the 3D is asked for by hand (CA-11 checks what happens without asking)
+async function open(url, init, force) {
   const ctx = await browser.newContext({ viewport: { width: 480, height: 300 }, serviceWorkers: 'block' });
-  await ctx.addInitScript(() => localStorage.setItem('bolinho:idioma', 'pt')); if (init) await ctx.addInitScript(init);
+  await ctx.addInitScript(() => localStorage.setItem('bolinho:idioma', 'pt')); if (force !== false) await ctx.addInitScript(() => { window.VruuumForce3D = true; }); if (init) await ctx.addInitScript(init);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   const page = await ctx.newPage(), errors = [], asked = [];
   page.on('pageerror', e => errors.push(e.message)); page.on('request', r => asked.push(new URL(r.url()).pathname));
@@ -80,6 +81,11 @@ test('CA-4 without 3D the race goes on with the drawing of today', async () => {
   await page.evaluate(() => document.getElementById('btEntrar').click()); await page.waitForSelector('#menu.ativa'); await page.evaluate(() => document.getElementById('btCorrer').click()); await page.waitForSelector('#jogo.ativa'); await page.waitForTimeout(800);
   const s = await page.evaluate(() => { const c = document.getElementById('tela'), d = c.getContext('2d').getImageData(0, c.height * 0.8 | 0, c.width, 1).data, k = new Set(); for (let i = 0; i < d.length; i += 4) k.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ',' + d[i + 3]); return { on: !!(window.VruuumMundo3D && VruuumMundo3D.on), colours: k.size }; });
   assert.equal(s.on, false); assert.ok(s.colours > 8, 'the road is drawn'); assert.deepEqual(errors, []); await ctx.close();
+});
+test('CA-11 a device that would draw the 3D without a graphics chip uses the drawing of today', async () => {
+  const { ctx, page, errors } = await open('vruuum-3d/?teste', null, false); await page.waitForFunction(() => window.VruuumMundo3D, null, { timeout: 30000 });
+  await page.evaluate(() => document.getElementById('btEntrar').click()); await page.waitForSelector('#menu.ativa'); await page.evaluate(() => document.getElementById('btCorrer').click()); await page.waitForSelector('.bolinho-nav .bn-casa:not([hidden])', { timeout: 3000 });
+  assert.equal(await page.evaluate(() => VruuumMundo3D.on), false); assert.deepEqual(errors, []); await ctx.close();
 });
 test('CA-6 the path is continuous and the loop goes all the way round', async () => {
   const { ctx, page } = await open('vruuum-3d/?teste'); await ready(page);

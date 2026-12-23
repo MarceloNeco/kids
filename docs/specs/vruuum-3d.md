@@ -33,6 +33,7 @@ estrada, morros, curvas, túneis, looping, paredões e veículos com volume, luz
 | CA-8 | a página do 2.0 | comparo com a do Vruuum! | é a gerada pela ferramenta, e a gaveta tem todos os arquivos e a impressão digital certa |
 | CA-9 | dois jogadores, quem voa, looping, túnel e rio | corro | as cenas desenham sem erro |
 | CA-10 | aparelho lento | os quadros demoram | os detalhes diminuem em passos e não voltam |
+| CA-11 | um aparelho que só desenha 3D pelo processador, sem placa de vídeo | abro e corro | a corrida usa o desenho de hoje e responde na hora |
 
 ## 4. Desempenho desde o desenho
 Meta: 30 quadros por segundo ou mais num celular médio. A pista (até 6 mil pedaços) é montada em blocos de cerca de 40 pedaços, só perto da
