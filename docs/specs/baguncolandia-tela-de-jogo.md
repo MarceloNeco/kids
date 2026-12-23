@@ -21,6 +21,10 @@ E o jogo ainda dizia "−1 vida", embora ninguém morra desde a 0.8.42.
 | RN-8 | Na Bagunça total, a piscina de bolinhas só aparece na parte do Chuta-chuta | 🟢 | dono, 23/Dez/2026 |
 | RN-9 | Machucou mostra só "Ai!"; os corações ficam menores | 🟢 | dono, 14/Nov/2026 ("não morre") e 23/Dez/2026 |
 | RN-10 | O aviso "Fica melhor com o aparelho deitado" só aparece quando é verdade (RN-4) | 🟡 | consequência da RN-1 |
+| RN-11 | Durante a partida e no fim dela, nada escrito fica por cima do jogo além do que é do jogo (o aviso de deitar só existe no lobby) | 🟢 | defeito da 0.8.52 |
+| RN-12 | Fim de jogo no aparelho: troféu, nome e pontos sem nada atrás nem por baixo dos botões; o botão diz "Jogar de novo"; em pé, o boneco comemora. Instrução de controle remoto só na TV | 🟡 | revisão de 23/Dez/2026 ("Nada mais pra melhorar?") |
+| RN-13 | No dedo, a tela do nome pergunta "Quem vai jogar?" e não fala de câmera, TV nem sala | 🟡 | idem |
+| RN-14 | A fala dos pais serve para menino e menina, sem "(a)" | 🟡 | idem |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então | Teste |
@@ -33,6 +37,10 @@ E o jogo ainda dizia "−1 vida", embora ninguém morra desde a 0.8.42.
 | CA-6 | Bagunça total | passam as partes | só na do Chuta-chuta existe piscina | `baguncolandia/teste/jogo.test.js` |
 | CA-7 | palco em pé, cada modo | joga 60 s | frutas sobem até mais da metade, bichos e pais ficam dentro, dá para fazer gol e acertar os dois alvos | `baguncolandia/teste/jogo.test.js` |
 | CA-8 | a criança se machuca | aparece o texto | diz "Ai!", sem "vida", nos três idiomas | `baguncolandia/teste/tela-jogo.test.js` |
+| CA-9 | em pé, casa ou 2 pessoas | começa e termina a partida | o aviso de deitar some; volta no lobby | `baguncolandia/teste/tela-jogo.test.js` |
+| CA-10 | partida no aparelho | acaba o tempo | nenhum texto sobre controle, celular ou TV; pontos inteiros acima dos botões; botão "Jogar de novo" (3 idiomas) começa outra partida | idem |
+| CA-11 | toque em "Com o dedo" | abre a tela do nome | título "Quem vai jogar?" e sem a frase da câmera; em "Com a TV" continua "Entrar na sala" com a frase | idem |
+| CA-12 | qualquer fala dos pais | aparece | não tem "(a)" nem "(o)" | `baguncolandia/teste/jogo.test.js` |
 
 ## 4. Telas e fluxo
 Nenhuma tela nova e nenhum botão novo.
@@ -54,3 +62,4 @@ Câmera (kids #60), palco em pé para a casa e para 2 pessoas, modos mais difere
 | Data | Versão | O que mudou |
 |---|---|---|
 | 23/Dez/2026 | 0.8.52 | Ficha criada; itens RN-1 a RN-10 |
+| 23/Dez/2026 | 0.8.53 | RN-11 (aviso de deitar por cima do jogo, defeito da 0.8.52) a RN-14 |

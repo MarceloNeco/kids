@@ -41,6 +41,20 @@ let falhas=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) falhas
   await Promise.all(['pt','en','es'].map(async l=>{ const pg=await open(360,740,l); await play(pg,'corta'); await pg.evaluate(()=>{window.said=[]; const f=CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText=function(t){window.said.push(String(t)); return f.apply(this,arguments);}; const p=window.BaguncaDebug.partida,s=p.estado().stage||{w:1280,h:720},c=p.lancar({fig:'pimentao',x:300,y:400,j:0},0)||p.lancar({fig:Figuras.lista().filter(f=>f.papel==='vilao')[0],x:300,y:400,j:0},0); p.movimento(0,[[c.x/s.w,c.y/s.h,100]],performance.now());}); await pg.waitForTimeout(300);
     const said=await pg.evaluate(()=>[...new Set(window.said)]); conf(said.some(t=>/^(Ai!|Ouch!|¡Ay!)$/.test(t)) && !said.some(t=>/vida|life/i.test(t)), 'CA-8 '+l+': só "Ai!" ('+said.filter(t=>/Ai|Ouch|Ay/.test(t)).join()+')'); await pg.context().close(); }));
 
+  const vis=(pg,sel)=>pg.evaluate(s=>{const e=document.querySelector(s); return !!e&&e.offsetHeight>0;},sel);
+  const spy=pg=>pg.evaluate(()=>{window.said=[]; const f=CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText=function(t,x,y){window.said.push([String(t),y]); return f.apply(this,arguments);};});
+  const finish=async pg=>{ await pg.evaluate(()=>window.BaguncaDebug.partida.terminar()); await pg.waitForTimeout(3000); };
+  await Promise.all([['bagunca',false],['arrumar',false],['corta',true]].map(async([m,two])=>{ const pg=await open(360,740); if(two) await pg.tap('#localPessoas'); await pg.tap('#localModos button[data-v="'+m+'"]'); await play(pg,m); const during=await hint(pg); await finish(pg);
+    conf(!during && !(await hint(pg)), 'CA-9 '+m+(two?' (2 pessoas)':'')+': aviso de deitar some no jogo e no fim'); await pg.context().close(); }));
+  const AGAIN={pt:'Jogar de novo',en:'Play again',es:'Jugar otra vez'};
+  await Promise.all([[360,740,'pt','pega'],[360,740,'en','corta'],[800,360,'es','pega'],[915,412,'pt','bagunca']].map(async([w,h,l,m])=>{ const pg=await open(w,h,l); await play(pg,m); await finish(pg); await spy(pg); await pg.waitForTimeout(300);
+    const r=await pg.evaluate(()=>{ const st=Desenho.stageSize(), c=document.getElementById('tvCanvas').getBoundingClientRect(), top=document.getElementById('localModos').getBoundingClientRect().top, said=window.said, low=Math.max(...said.map(t=>c.top+(t[1]+36)*c.height/st.h)); return {texts:[...new Set(said.map(t=>t[0]))], low, top, btn:document.getElementById('localComecar').textContent}; });
+    conf(!r.texts.some(t=>/controle|remote|mando|TV|celular|phone|móvil/i.test(t)) && r.low<=r.top && r.btn.includes(AGAIN[l]), 'CA-10 '+w+'×'+h+' '+l+' '+m+': fim limpo '+JSON.stringify(r));
+    await pg.tap('#localComecar'); const again=await pg.waitForFunction(()=>window.BaguncaApp.TVApp.tv.fase==='jogando',null,{timeout:12000}).then(()=>true,()=>false); conf(again,'CA-10 '+l+': o botão começa outra partida'); await pg.context().close(); }));
+  { const c=await b.newContext({viewport:{width:360,height:740},isMobile:true,hasTouch:true,locale:'pt-BR'}), pg=await c.newPage(); await pg.goto(base); await pg.waitForTimeout(500); await pg.tap('#btPassoCel'); await pg.tap('#btToque'); const h1=()=>pg.evaluate(()=>document.querySelector('#entrar h1').innerText);
+    conf(/Quem vai jogar\?/.test(await h1()) && !(await vis(pg,'#entrarCam')),'CA-11: no dedo, "Quem vai jogar?" sem falar de câmera'); await pg.goto(base); await pg.waitForTimeout(500); await pg.evaluate(()=>document.getElementById('btCel').click());
+    conf(/Entrar na sala/.test(await h1()) && await vis(pg,'#entrarCam'),'CA-11: com a TV continua "Entrar na sala"'); await c.close(); }
+
   conf(!erros.length,'sem erro de JavaScript '+erros.slice(0,3).join(' | '));
   await b.close(); server.close(); process.exit(falhas?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

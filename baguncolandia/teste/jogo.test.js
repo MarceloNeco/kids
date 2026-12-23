@@ -631,3 +631,7 @@ test('CA-5: turning the phone keeps score, time and what is in play, inside the 
     }
   }
 });
+test('CA-12: what dad and mom say fits a boy and a girl', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'jogo.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.equal((src.match(/'[^'\n]*\((a|o)\)[^'\n]*'/g) || []).length, 0);
+});
