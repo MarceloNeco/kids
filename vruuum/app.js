@@ -2,7 +2,8 @@
    e o laço da corrida. As regras ficam em motor.js; o desenho em desenho.js; o som em som.js. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.44.0';
+  var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
+  var APP_VERSION = EDICAO.versao || '1.44.0';
   var $ = function (id) { return document.getElementById(id); };
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega
@@ -132,7 +133,7 @@
     var folha = new Image();
     folha.onload = function () { fotosNosCartoes(folha); };
     folha.onerror = function () { fotosNosCartoes(null); };
-    folha.src = 'scenery/cards.webp';
+    folha.src = EDICAO.base + 'scenery/cards.webp';
   }
   function fotosNosCartoes(folha) {
     if (!M.novaCorrida || !D.desenhar) return;
@@ -1226,7 +1227,7 @@
   if (!/[?&]instalar\b/.test(location.search) || location.protocol === 'file:') return;
   var s = document.createElement('script');
   s.src = '../instalar.js';
-  s.setAttribute('data-nome', 'Vruuum!'); s.setAttribute('data-icone', 'icone-192.png');
+  s.setAttribute('data-nome', window.VruuumEdicao ? VruuumEdicao.nome : 'Vruuum!'); s.setAttribute('data-icone', 'icone-192.png');
   s.setAttribute('data-so-com', 'instalar'); s.setAttribute('data-flutuante', ''); s.setAttribute('data-sw', 'nao');
   document.body.appendChild(s);
 })();

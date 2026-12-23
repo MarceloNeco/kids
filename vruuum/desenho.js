@@ -156,6 +156,7 @@
   }
   function sprCeu(tipo) { if (NO_CEU[tipo]) return NO_CEU[tipo]; if (tipo.indexOf('carro') === 0) return 'aviaoTrafego' + tipo.slice(5); return tipo; }
   function hash(i) { return ((i * 9301 + 49297) % 233280) / 233280; }
+  function mundo3d() { var m = raiz.VruuumMundo3D; return m && m.on ? m : null; }   // Vruuum! 2.0: quem desenha o mundo em 3D (vruuum-3d/world3d.js); no Vruuum! não existe
   var VS = [];   // estado de cada vista (fundo andando, inclinação, partículas, faixas de texto)
   var porSeg = {};
 
@@ -292,8 +293,10 @@
   }
   var quadroAntes = 0;
   function passo(dt, estado, entradas) {
-    if (SC()) {
-      var agora = performance.now(); if (quadroAntes) SC().pace(agora - quadroAntes); quadroAntes = agora;   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
+    var m3d = mundo3d(), agora = performance.now(), durou = quadroAntes ? agora - quadroAntes : 0; quadroAntes = agora;
+    if (m3d) m3d.pace(durou);
+    else if (SC()) {
+      if (durou) SC().pace(durou);   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
       var quais = [], ms = estado.pista.mundos;
       estado.jogadores.forEach(function (j) { var sg = P.achar(estado.pista, j.z), m = sg.mundo, viz = m > 0 && sg.i - Math.round(estado.pista.chegada / 4 * m) < 95 ? ms[m - 1] : ms[m + 1]; [ms[m], viz].forEach(function (q) { if (q && quais.indexOf(q) < 0) quais.push(q); }); });
       SC().keep(quais);
@@ -357,8 +360,8 @@
     var j = e.jogadores[ji], pista = e.pista, segs = pista.segs, vs = VS[ji];
     var w = v.w, h = v.h, g = geom(v), K = g.K, KY = g.KY, cx = g.cx, cy = g.cy;
     c.save(); c.beginPath(); c.rect(v.x, v.y, w, h); c.clip(); c.translate(v.x, v.y);
-    if (j.tremor > 0 || j.rodando > 0) c.translate((Math.random() - 0.5) * K * 0.025, (Math.random() - 0.5) * K * 0.025);
-    else if (j.turbo > 0) c.translate((Math.random() - 0.5) * K * 0.008, (Math.random() - 0.5) * K * 0.008);   // turbo: tremidinha
+    var treme = j.tremor > 0 || j.rodando > 0 ? 0.025 : j.turbo > 0 ? 0.008 : 0, tX = (Math.random() - 0.5) * K * treme, tY = (Math.random() - 0.5) * K * treme;   // turbo: tremidinha
+    if (treme) c.translate(tX, tY);
 
     var camZ = Math.max(0, j.z - JOG_Z);
     var baseI = Math.floor(camZ / SEG), basePct = (camZ % SEG) / SEG;
@@ -366,7 +369,9 @@
     var jY = jSeg.p1.y + (jSeg.p2.y - jSeg.p1.y) * jPct;
     var voa = !!VOA[ji], bruxa = !!(VEIC[ji] && VEIC[ji].bruxa), camY = jY + ALTURA_CAM + (bruxa ? ALT_VOO * (vs.subida || 0) : voa ? ALT_VOO : 0), camX = j.x * LARG;
     var lpV = voa ? null : loopDaCamera(pista, j.z), orb = voa || lpV ? null : orbitaAtiva(e, j, VEIC[ji]);
-    if (lpV) vistaLoop(c, e, ji, lpV, g, w, h, vs);   // dentro do looping: a câmera gira junto (cena toda em 3D)
+    var m3d = mundo3d();
+    if (m3d) m3d.view(c, v, e, ji, { g: g, loop: lpV, orbit: orb, fly: bruxa ? vs.subida || 0 : voa ? 1 : 0, flying: voa, shakeX: tX, shakeY: tY, W: op.W, H: op.H, two: e.jogadores.length > 1 && op.so == null });   // Vruuum! 2.0
+    else if (lpV) vistaLoop(c, e, ji, lpV, g, w, h, vs);   // dentro do looping: a câmera gira junto (cena toda em 3D)
     else if (orb) vistaOrbita(c, e, ji, g, w, h, vs, orb);   // volta de 360° na largada e na chegada
     else {
 
@@ -1334,7 +1339,8 @@
     var K = g.K, esc = K / ALTURA_CAM, spr = carrosJog[j.n], cw = spr.w * esc, ch = spr.h * esc;
     var chao = g.cy + g.KY, lift = j.pulo > 0 ? Math.sin(Math.PI * (1 - j.pulo / (j.puloMax || raiz.VruuumMotor.PULO))) * K * 0.42 * (j.puloMax || 1.1) / 1.1 : 0;
     if (j.fora && j.vel > 100) lift += Math.random() * K * 0.012;
-    if (j.turbo > 0) {
+    var m3d = mundo3d();   // no 2.0, o veículo, a sombra e as luzes no chão já estão no mundo 3D
+    if (j.turbo > 0 && !m3d) {
       var tr = Math.min(1, j.turbo), lw = cw * 0.8 / 7;
       for (var k = 0; k < 7; k++) {
         var gr = c.createLinearGradient(0, chao - lift, 0, h); gr.addColorStop(0, ESTILO !== 'colorido' ? (k % 2 ? '#ff2bd6' : '#2bf4ff') : S.ARCO[k]); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -1344,11 +1350,11 @@
     }
     var vv = VEIC[j.n], voa = !!VOA[j.n], tt = Date.now() / 1000;
     if (voa) lift += Math.sin(tt * 2.2) * K * 0.012;   // flutuando no ar
-    if (lift > 0 && !voa) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse ? c.ellipse(g.cx, chao, cw * 0.45 * (1 - lift / K), ch * 0.06, 0, 0, Math.PI * 2) : c.arc(g.cx, chao, cw * 0.4, 0, Math.PI * 2); c.fill(); }
+    if (lift > 0 && !voa && !m3d) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse ? c.ellipse(g.cx, chao, cw * 0.45 * (1 - lift / K), ch * 0.06, 0, 0, Math.PI * 2) : c.arc(g.cx, chao, cw * 0.4, 0, Math.PI * 2); c.fill(); }
     var segAqui = P.achar(e.pista, j.z), forcaLuz = segAqui.tunel ? 1 : noiteEm(segAqui.i), acesas = forcaLuz > 0.02;   // faróis acendem aos poucos ao anoitecer
     var naAgua = !voa && !!segAqui.agua && !j.loop;
     if (naAgua) { lift += (0.5 + 0.5 * Math.sin(tt * 5)) * K * 0.008; esteira(c, g.cx, chao, cw, ch, h, tt, Math.min(1, j.vel / e.pista.cfg.velMax)); }
-    if (acesas) {
+    if (acesas && !m3d) {
       c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = forcaLuz;
       // faróis iluminando a estrada à frente
       var yF = chao - lift - ch * 0.25, yL = g.cy + g.KY * 0.3;
@@ -1377,7 +1383,8 @@
     c.rotate(vs.lado * inclina + (derr ? j.ladoDerrapa * 0.14 : 0) + (j.rodando > 0 ? Math.sin(j.rodando * 22) * 0.25 : 0));
     if (j.rodando > 0) c.scale(Math.max(0.25, Math.abs(Math.cos(j.rodando * 9))) * (Math.cos(j.rodando * 9) < 0 ? -1 : 1), 1);
     var faseQ = spr.quadros ? faseSkate(vs, j, e, vv) : 0, corJ = INFO[j.n] && INFO[j.n].cor, onde = null;
-    if (vv && vv.cavalo && CAV()) onde = CAV().vivo(c, -cw / 2, -ch, cw, ch, corJ, faseQ, vs.lado, INFO[j.n].corpo, tt, vv.bicho);   // ao vivo: de lado nas curvas
+    if (m3d) onde = null;
+    else if (vv && vv.cavalo && CAV()) onde = CAV().vivo(c, -cw / 2, -ch, cw, ch, corJ, faseQ, vs.lado, INFO[j.n].corpo, tt, vv.bicho);   // ao vivo: de lado nas curvas
     else if (vv && vv.dracula) morcegoDracula(c, vs, j.dracula, cw, ch, tt, function (id) { var v2 = Object.create(vv); v2.modelo = id; modeloVivo(c, v2, -cw / 2, -ch, cw, ch, INFO[j.n], faseQ, vs.lado, 0, j.n * 3.3, 7, 0); });
     else if (vv && vv.modelo && MOD()) {   // 3D: no morro inclina (subindo mostra a traseira de baixo, descendo mostra o teto) e no pulo empina
       var sg = P.achar(e.pista, j.z), alvoI = Math.atan((sg.p2.y - sg.p1.y) / SEG) * 1.4 + (j.pulo > 0 ? Math.sin(Math.PI * 2 * (1 - j.pulo / (j.puloMax || 1))) * 0.25 : 0);
@@ -1385,7 +1392,7 @@
       modeloVivo(c, vv, -cw / 2, -ch, cw, ch, INFO[j.n], spr.quadros ? faseQ : tt * 0.5, vs.lado + (derr ? j.ladoDerrapa * 0.5 : 0), vs.incl, j.n * 3.3, 7, j.pulo > 0 ? 1 : 0, 0, naAgua, j.ri);
     }
     else c.drawImage((spr.quadros ? S.quadro(spr, faseQ) : spr).img, -cw / 2, -ch, cw, ch);
-    if (!(vv && (vv.modelo || vv.semPiloto))) pilotoVivo(c, vv, -cw / 2, -ch, cw, ch, INFO[j.n], j.n * 3.3, 7, onde);
+    if (!m3d && !(vv && (vv.modelo || vv.semPiloto))) pilotoVivo(c, vv, -cw / 2, -ch, cw, ch, INFO[j.n], j.n * 3.3, 7, onde);
     if (naAgua) borrifos(c, cw, ch, tt, Math.min(1, j.vel / e.pista.cfg.velMax));
     else if (!voa && vv && (vv.cavalo || vv.galinha || vv.id === 'ovo' || vv.urso) && j.pulo <= 0) poeira(c, cw, ch, tt, Math.min(1, j.vel / e.pista.cfg.velMax));
     if (j.turbo > 0 && !voa && !naAgua && !(vv && (vv.cavalo || vv.semMotor))) fogoEscape(c, cw, ch, Math.min(1, j.turbo), j.foguete > 0);
@@ -1649,7 +1656,7 @@
     (estado.rivais || []).forEach(function (r, k) { var i = Math.floor(r.z / SEG); (porSegR[i] || (porSegR[i] = [])).push(k); });
     estado.carros.forEach(function (car) { var i = Math.floor(car.z / SEG); (porSeg[i] || (porSeg[i] = [])).push(car); });
     var vv = op.so != null ? [{ x: 0, y: 0, w: W, h: H }] : vistas(W, H, estado.jogadores.length);   // so: só a vista de um (demonstração)
-    c.fillStyle = '#0b0a1f'; c.fillRect(0, 0, W, H);
+    if (mundo3d()) c.clearRect(0, 0, W, H); else { c.fillStyle = '#0b0a1f'; c.fillRect(0, 0, W, H); }
     op.dist = op.dist || (vv.length > 1 ? 110 : 160); op.W = W; op.H = H;
     vv.forEach(function (v, k) { desenharVista(c, v, estado, op.so != null ? op.so : k, op); });
     return vv;
@@ -1793,5 +1800,11 @@
   }
 
   function definirEstilo(v) { ESTILO = v === 'colorido' || v === 'neon' ? v : 'misto'; cachePal = []; }
-  raiz.VruuumDesenho = { podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
+  // o que o mundo em 3D (Vruuum! 2.0) usa daqui: regras, cores e desenhos ficam num lugar só
+  var nucleo = { S: S, PROF: PROF, JOG_Z: JOG_Z, ALTURA_CAM: ALTURA_CAM, ALT_VOO: ALT_VOO, TEMAS: TEMAS, NEON: NEON, ITEM_NEON: ITEM_NEON, AGUA_NOITE: AGUA_NOITE, corPedaco: corPedaco, noiteEm: noiteEm, hexRgb: hexRgb, mixRgb: mixRgb, hash: hash,
+    sprCeu: sprCeu, sprAgua: sprAgua, faseSkate: faseSkate, noLooping: noLooping, alturaParede: alturaParede, etiquetaNome: etiquetaNome, gosmaEm: gosmaEm, relampago: relampago, aboboraVoando: aboboraVoando, bolaGosma: bolaGosma, caixaSurpresa: caixaSurpresa };
+  var vivos = { base: function () { return base; }, portais: function () { return portais; }, largada: function () { return largada; }, chegada: function () { return chegada; }, carrosJog: function () { return carrosJog; }, VEIC: function () { return VEIC; },
+    INFO: function () { return INFO; }, VOA: function () { return VOA; }, RIV: function () { return RIV; }, VS: function () { return VS; }, ESTILO: function () { return ESTILO; } };
+  Object.keys(vivos).forEach(function (k) { Object.defineProperty(nucleo, k, { get: vivos[k] }); });
+  raiz.VruuumDesenho = { nucleo: nucleo, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
 })(this);

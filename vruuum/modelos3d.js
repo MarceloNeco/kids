@@ -85,6 +85,7 @@
       var cc = mul(pts.reduce(function (a2, p) { return add(a2, p); }, [0, 0, 0]), 1 / pts.length), n = [0, 0, 0];
       for (var k = 0; k < pts.length; k++) n = add(n, cross(pts[k], pts[(k + 1) % pts.length]));
       n = norm(n); if (dot(n, n) < 0.5) return; if (dot(n, sub(cc, centro)) < 0) n = mul(n, -1);
+      if (cam.g3) { cam.g3.face(pts, n, corF, desenho, alfaF); return; }
       if (!cam.ve(cc, n)) return;
       var q = pts.map(cam.pt), dm = 0; q.forEach(function (p) { dm += p.d; }); dm /= q.length;
       var asp = 1;
@@ -125,6 +126,7 @@
   }
   // luz acesa (lanterna, farol, giroflex): um brilho redondo somado por cima
   function luzinha(cam, L, p, r, cor, forca) {
+    if (cam.g3) { cam.g3.glow(p, r, cor, forca == null ? 0.55 : forca); return; }
     var q = cam.pt(p);
     L.push({ d: q.d - 0.3, f: function (c) {
       var R = r * q.s; if (R < 0.5) return;
@@ -136,7 +138,8 @@
   // fumacinha do escapamento: três baforadas indo para trás, crescendo e sumindo
   function fumaca(cam, L, p) {
     for (var k = 0; k < 3; k++) {
-      var f = (relogio * 1.6 + k / 3) % 1, q = cam.pt(add(p, [Math.sin(k * 2.1 + relogio) * 0.1 * f, 0.15 * f, -1.1 * f]));
+      var f = (relogio * 1.6 + k / 3) % 1, onde = add(p, [Math.sin(k * 2.1 + relogio) * 0.1 * f, 0.15 * f, -1.1 * f]), q = cam.pt(onde);
+      if (cam.g3) { cam.g3.puff(onde, 0.08 + f * 0.28, '#d8dbe6', 0.45 * (1 - f)); continue; }
       (function (q, f) { L.push({ d: q.d + 0.05, f: function (c) {
         var R = (0.08 + f * 0.28) * q.s; if (R < 0.5) return;
         c.globalAlpha = 0.45 * (1 - f); c.fillStyle = '#d8dbe6'; c.beginPath(); c.arc(q.x, q.y, R, 0, PI * 2); c.fill(); c.globalAlpha = 1;
@@ -146,7 +149,8 @@
   // rastro no céu (1.23.0): bolinhas ficando para trás e sumindo (fumaça branca das asas, purpurina do trenó)
   function rastro(cam, L, p, cor, tam, comp) {
     for (var k = 0; k < 7; k++) {
-      var f = ((relogio * 2.2 + k / 7) % 1), q = cam.pt(add(p, [0, -f * 0.1, -f * (comp || 3)]));
+      var f = ((relogio * 2.2 + k / 7) % 1), onde = add(p, [0, -f * 0.1, -f * (comp || 3)]), q = cam.pt(onde);
+      if (cam.g3) { cam.g3.puff(onde, (tam || 0.07) * (1 + f * 1.8), cor, 0.6 * (1 - f)); continue; }
       (function (q, f) { L.push({ d: q.d + 0.1, f: function (c) {
         var R = (tam || 0.07) * (1 + f * 1.8) * q.s; if (R < 0.4) return;
         c.globalAlpha = 0.6 * (1 - f); c.fillStyle = cor; c.beginPath(); c.arc(q.x, q.y, R, 0, PI * 2); c.fill(); c.globalAlpha = 1;
@@ -160,6 +164,7 @@
      trocar a cor de uma face (faixa, friso); as pontas (trás e frente) são tampadas. */
   function casco(cam, L, fatias, cor, op) {
     op = op || {};
+    if (cam.g3) { cam.g3.hull(fatias, cor, op); return; }
     var M = 16, an = fatias.map(function (f) {
       var r = [], n = f.n || 3;
       for (var k = 0; k < M; k++) { var a = k / M * PI * 2, cs = Math.cos(a), sn = Math.sin(a); r.push([(f.x || 0) + f.w * (cs < 0 ? -1 : 1) * Math.pow(Math.abs(cs), 2 / n), f.y + f.h * (sn < 0 ? -1 : 1) * Math.pow(Math.abs(sn), 2 / n), f.z]); }
@@ -191,6 +196,7 @@
     op = op || {};
     var centro = mul(pts.reduce(function (a, b) { return add(a, b); }, [0, 0, 0]), 1 / pts.length);
     var nr = norm(cross(sub(pts[1], pts[0]), sub(pts[pts.length - 1], pts[0]))), frente = cam.ve(centro, nr);
+    if (cam.g3) { cam.g3.sheet(pts, nr, cor, op.verso || cor, op.alfa); return; }
     if (!frente) nr = mul(nr, -1);
     var q = pts.map(cam.pt), dm = 0; q.forEach(function (p) { dm += p.d; }); dm /= q.length;
     var c3 = luzDe(!frente && op.verso ? op.verso : cor, nr);
@@ -199,17 +205,20 @@
   // rede (1.28.0, pula-pula): tela vermelha quase transparente com a malha em losangos; cantos: cima-esq, cima-dir, baixo-dir, baixo-esq
   function rede(cam, L, pts) {
     var q = pts.map(cam.pt), dm = 0; q.forEach(function (p) { dm += p.d; }); dm /= q.length;
-    L.push({ d: dm, f: function (c) { poligono(c, q, '#d62828', function (g) {
+    var malha = function (g) {
       g.strokeStyle = 'rgba(150,16,24,.6)'; g.lineWidth = 0.55; g.beginPath();
       for (var k = -100; k <= 100; k += 10) { g.moveTo(k, 0); g.lineTo(k + 100, 100); g.moveTo(k + 100, 0); g.lineTo(k, 100); }
       g.stroke();
-    }, 0.12); } });
+    };
+    if (cam.g3) { cam.g3.face(pts, norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0]))), '#d62828', malha, 0.12, true); return; }
+    L.push({ d: dm, f: function (c) { poligono(c, q, '#d62828', malha, 0.12); } });
   }
   /* painel (1.29.0): quadro plano com desenho (janelas, letreiro), cantos na ordem cima-esq, cima-dir, baixo-dir,
      baixo-esq vistos de fora; de dentro só aparece se tiver op.verso (a cor do lado de dentro, sem desenho) */
   function painel(cam, L, pts, cor, desenho, op) {
     op = op || {};
     var centro = mul(pts.reduce(function (a, b) { return add(a, b); }, [0, 0, 0]), 1 / pts.length), n = norm(cross(sub(pts[1], pts[0]), sub(pts[3], pts[0]))), fora = cam.ve(centro, n);
+    if (cam.g3) { cam.g3.face(pts, n, cor, desenho, op.alfa); if (op.verso) cam.g3.face(pts.slice().reverse(), mul(n, -1), op.verso, null, op.alfa); return; }
     if (!fora && !op.verso) return;
     var q = pts.map(cam.pt), dm = 0; q.forEach(function (p) { dm += p.d; }); dm /= q.length;
     var dw = sub(pts[1], pts[0]), dh = sub(pts[3], pts[0]), asp = Math.sqrt(dot(dh, dh)) / (Math.sqrt(dot(dw, dw)) || 1);
@@ -234,6 +243,7 @@
   var rodasDe = null;   // teste/lados.test.js: collects where each wheel's inner face lands (op.rodas)
   function roda(cam, L, cen, r, larg, calota, dosDois) {   // dosDois: veículo aberto (carrinho de bebê) mostra a calota do lado de dentro também
     if (emBarco) return;
+    if (cam.g3) { cam.g3.wheel(cen, r, larg, calota || '#c9ced6', dosDois, relogio); return; }
     var N = 12, lado = cen[0] >= 0 ? 1 : -1, fora = [], dentro = [];
     // 1.42.0: a wheel in the middle of the vehicle (motorbikes) has two outer faces; seen from the left it had none
     if (cen[0] === 0 && cam.pos[0] < 0) lado = -1;
@@ -264,6 +274,7 @@
   }
   // bola esticada (raios rx, ry, rz), com sombreado redondo
   function bola(cam, L, p, rx, ry, rz, cores, vies) {
+    if (cam.g3) { cam.g3.ball(p, rx, ry, rz, cores, vies); return; }
     var q = cam.pt(p), e = [cam.pt(add(p, [rx, 0, 0])), cam.pt(add(p, [0, ry, 0])), cam.pt(add(p, [0, 0, rz]))];
     var ax = e.map(function (m) { return [m.x - q.x, m.y - q.y]; });
     var m11 = 0, m12 = 0, m22 = 0; ax.forEach(function (a) { m11 += a[0] * a[0]; m12 += a[0] * a[1]; m22 += a[1] * a[1]; });
@@ -279,6 +290,7 @@
   function tres(cor) { return [tom(cor, 0.35), cor, tom(cor, -0.4)]; }
   // pedaço de "cano" (braço, perna, cabo): uma sequência de bolinhas cobriria mal; aqui um quadrilátero afinando
   function cano(cam, L, a, b, ra, rb, cor, vies) {
+    if (cam.g3) { cam.g3.tube(a, b, ra, rb, cor); return; }
     var p = cam.pt(a), q = cam.pt(b);
     L.push({ d: (p.d + q.d) / 2 + (vies || 0), f: function (c) {
       var dx = q.x - p.x, dy = q.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 0.001, nx = -dy / d, ny = dx / d, r1 = ra * p.s, r2 = rb * q.s;
@@ -290,6 +302,7 @@
   function piloto(cam, L, p, r, op, vies) {   // vies < 0: pinta depois (carro baixo: a tampa de trás não tapa)
     var q = cam.pt(p), onde = { x: q.x, y: q.y, r: r * q.s };
     if (op.aqui) op.aqui(onde);
+    if (cam.g3) { cam.g3.head(p, r); return onde; }
     L.push({ d: q.d + (vies || 0), f: function (c) { if (op.cabeca) op.cabeca(c, q.x, q.y, r * q.s); } });
     return onde;
   }
@@ -300,6 +313,7 @@
     return pts;
   }
   function sombra(cam, L, larg, comp) {
+    if (cam.g3) return;
     var camadas = [0.2, 0.1, 0].map(function (sobra) { return contornoSombra(larg * 1.05 + sobra, comp * 1.05 + sobra).map(cam.pt); });
     L.push({ d: 1e9, f: function (c) { c.save(); c.globalAlpha = 0.115; c.fillStyle = '#000'; camadas.forEach(function (q) { c.beginPath(); q.forEach(function (p, k) { if (k) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.closePath(); c.fill(); }); c.restore(); } });
   }
@@ -394,7 +408,7 @@
       cano(cam, L, [0, 1.3, 0.3], [0, 2.6, 0.3], 0.03, 0.03, '#e9e4f2');
       for (var k = 0; k < 8; k++) {   // guarda-sol de 8 gomos, listrado
         var a0 = k / 8 * PI * 2 + f * PI, a1 = (k + 1) / 8 * PI * 2 + f * PI, topo = [0, 2.75, 0.3], p0 = [Math.cos(a0) * 1.25, 2.35, 0.3 + Math.sin(a0) * 1.25], p1 = [Math.cos(a1) * 1.25, 2.35, 0.3 + Math.sin(a1) * 1.25];
-        (function (t0, q0, q1, cc) { var q = [t0, q0, q1].map(cam.pt); L.push({ d: (q[1].d + q[2].d) / 2 - 0.4, f: function (c) { poligono(c, q, cc); } }); })(topo, p0, p1, k % 2 ? '#ffffff' : '#ff4fa3');
+        (function (t0, q0, q1, cc) { if (cam.g3) { cam.g3.sheet([t0, q0, q1], norm(cross(sub(q0, t0), sub(q1, t0))), cc, cc); return; } var q = [t0, q0, q1].map(cam.pt); L.push({ d: (q[1].d + q[2].d) / 2 - 0.4, f: function (c) { poligono(c, q, cc); } }); })(topo, p0, p1, k % 2 ? '#ffffff' : '#ff4fa3');
       }
       cano(cam, L, [0.55, 1.3, 0.8], [0.55, 1.8, 0.8], 0.02, 0.14, '#e9b56a');   // casquinha gigante
       bola(cam, L, [0.55, 1.95, 0.8], 0.2, 0.18, 0.2, tres('#ff8fab')); bola(cam, L, [0.55, 2.2, 0.8], 0.16, 0.15, 0.16, tres('#fff3b0')); bola(cam, L, [0.55, 2.38, 0.8], 0.06, 0.06, 0.06, tres('#e63946'));
@@ -647,14 +661,14 @@
         { z: 1.35, y: 0.63, w: 1.02, h: 0.3, n: 2.6 }, { z: 1.95, y: 0.57, w: 0.92, h: 0.24, n: 2.8 }, { z: 2.3, y: 0.5, w: 0.62, h: 0.15, n: 2.4 }
       ], rosa, { pinta: function (k, p) { return (k === 3 || k === 4 || k === 5) && Math.abs(p[0]) < 0.32 ? cor : (k === 8 || k === 0) ? tom(rosa, -0.12) : null; } });
       // o habitáculo (fundo escuro em cima do casco), bancos de couro claro e as corcovas atrás dos bancos
-      var hab = [[-0.82, 1.0, -1.05], [0.82, 1.0, -1.05], [0.78, 0.98, 0.45], [-0.78, 0.98, 0.45]].map(cam.pt);
-      L.push({ d: (hab[0].d + hab[2].d) / 2 - 0.15, f: function (c) { poligono(c, hab, '#3b1630'); } });
+      var hab3 = [[-0.82, 1.0, -1.05], [0.82, 1.0, -1.05], [0.78, 0.98, 0.45], [-0.78, 0.98, 0.45]], hab = hab3.map(cam.pt);
+      if (cam.g3) cam.g3.sheet(hab3.map(function (p) { return add(p, [0, 0.035, 0]); }), [0, 1, 0], '#3b1630', '#3b1630'); else L.push({ d: (hab[0].d + hab[2].d) / 2 - 0.15, f: function (c) { poligono(c, hab, '#3b1630'); } });
       bola(cam, L, [0, 1.06, -0.8], 0.36, 0.17, 0.1, ['#fff8ee', '#f2dcc6', '#c9a98a'], -0.2);   // encosto de couro, baixinho
       bola(cam, L, [0, 0.98, -1.45], 0.26, 0.13, 0.55, tres(rosa), -0.1);   // corcova atrás do banco
       caixa(cam, L, [0, 1.0, -1.1], [0.12, 0.06, 0.04], CROMO, null, { vies: -0.15 });
       // para-brisa baixo e inclinado, com moldura cromada
       var pb = [[-0.8, 1.38, 0.38], [0.8, 1.38, 0.38], [0.86, 0.98, 0.62], [-0.86, 0.98, 0.62]];
-      var pbT = pb.map(cam.pt); L.push({ d: (pbT[0].d + pbT[2].d) / 2 - 0.1, f: function (c) { poligono(c, pbT, '#bfe6ff', null, 0.32); } });
+      var pbT = pb.map(cam.pt); if (cam.g3) cam.g3.sheet(pb, norm(cross(sub(pb[1], pb[0]), sub(pb[3], pb[0]))), '#bfe6ff', '#bfe6ff', 0.32); else L.push({ d: (pbT[0].d + pbT[2].d) / 2 - 0.1, f: function (c) { poligono(c, pbT, '#bfe6ff', null, 0.32); } });
       cano(cam, L, pb[0], pb[1], 0.025, 0.025, CROMO, -0.12); cano(cam, L, pb[0], pb[3], 0.02, 0.02, CROMO, -0.12); cano(cam, L, pb[1], pb[2], 0.02, 0.02, CROMO, -0.12);
       [-1, 1].forEach(function (l) { bola(cam, L, [l * 1.0, 1.05, 0.5], 0.08, 0.06, 0.05, tres(rosa), -0.05); });   // retrovisores
       // traseira: 4 lanternas redondas, escapes duplos cromados e a placa
@@ -1178,10 +1192,11 @@
          back corner and steps in the stripes. Painted before the wheels (depth of the farthest corner). */
       [-1, 1].forEach(function (l) {
         var P = function (u, y) { return cam.pt([l * 1.15, y, -3.2 + u * 6.4]); }, d = Math.max(P(0, 0.4).d, P(1, 0.4).d), fora = cam.ve([l * 1.15, 1.5, 0], [l, 0, 0]);
+        if (cam.g3) { fora = true; P = function (u, y) { return { x: (l > 0 ? u : 1 - u) * 100, y: (2.7 - y) / 2.3 * 100, d: 0 }; }; }
         var faixa = function (c, corF, u0, y0, u1, y1, larg, sobe) {   // strip from (u0, y0) to (u1, y1); larg along u, or along y if sobe
           poligono(c, sobe ? [P(u0, y0), P(u1, y1), P(u1, y1 - larg), P(u0, y0 - larg)] : [P(u0, y0), P(u0 + larg, y0), P(u1 + larg, y1), P(u1, y1)], corF);
         };
-        L.push({ d: d, f: function (c) {
+        var lateral = function (c) {
           var nl = [l, 0, 0];
           poligono(c, [P(0, 2.7), P(1, 2.7), P(1, 0.4), P(0, 0.4)], fora ? VD : luzDe('#1d5a30', nl));
           if (!fora) return;
@@ -1194,7 +1209,8 @@
             var u0 = l > 0 ? j[0] : j[1], u1 = l > 0 ? j[1] : j[0], q = [P(u0, 2.47), P(u1, 2.47), P(u1, 1.62), P(u0, 1.62)];
             poligono(c, q, '#13241b', gente(n * 2 + (l > 0 ? 2 : 0), 2), null, 0.47);
           });
-        } });
+        };
+        if (cam.g3) cam.g3.face([[l * 1.15, 2.7, -3.2 * l], [l * 1.15, 2.7, 3.2 * l], [l * 1.15, 0.4, 3.2 * l], [l * 1.15, 0.4, -3.2 * l]], [l, 0, 0], VD, lateral); else L.push({ d: d, f: lateral });
       });
       painel(cam, L, [[-1.15, 1.4, -3.205], [1.15, 1.4, -3.205], [1.15, 0.4, -3.205], [-1.15, 0.4, -3.205]], VD, trasBaixo);
       // atrás em cima: moldura verde e o vidro de trás de verdade (dá para ver o piloto no último banco)
@@ -1209,8 +1225,8 @@
       var vidro = [[-J, JT, Z], [J, JT, Z], [J, JB, Z], [-J, JB, Z]].map(cam.pt), dentroDela = [
         [[[-1.1, 1.5, 3.1], [1.1, 1.5, 3.1], [1.1, 2.7, 3.1], [-1.1, 2.7, 3.1]], '#2b4a3a'],
         [[[-1.1, 1.5, -3.15], [-1.1, 2.7, -3.15], [-1.1, 2.7, 3.1], [-1.1, 1.5, 3.1]], '#223d30'], [[[1.1, 1.5, -3.15], [1.1, 2.7, -3.15], [1.1, 2.7, 3.1], [1.1, 1.5, 3.1]], '#223d30'],
-        [[[-1.1, 1.5, -3.15], [1.1, 1.5, -3.15], [1.1, 1.5, 3.1], [-1.1, 1.5, 3.1]], '#1b2f27']].map(function (p3) { return [p3[0].map(cam.pt), p3[1]]; });
-      L.push({ d: cam.pt([0, 2.12, -2.6]).d + 0.1, f: function (c) {
+        [[[-1.1, 1.5, -3.15], [1.1, 1.5, -3.15], [1.1, 1.5, 3.1], [-1.1, 1.5, 3.1]], '#1b2f27']].map(function (p3) { if (cam.g3) cam.g3.sheet(p3[0], norm(cross(sub(p3[0][1], p3[0][0]), sub(p3[0][3], p3[0][0]))), p3[1], p3[1]); return [p3[0].map(cam.pt), p3[1]]; });
+      if (!cam.g3) L.push({ d: cam.pt([0, 2.12, -2.6]).d + 0.1, f: function (c) {
         c.save(); c.beginPath(); vidro.forEach(function (p, k) { if (k) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.closePath(); c.clip();
         c.fillStyle = '#223d30'; c.fill(); dentroDela.forEach(function (p3) { poligono(c, p3[0], p3[1]); });
         c.restore();
@@ -1245,8 +1261,8 @@
       var ang0 = a + 0.6, U = [0, Math.cos(ang0), Math.sin(ang0)], V = [0, -Math.sin(ang0), Math.cos(ang0)], Wx = [1, 0, 0];
       function naBola(t, fi, raio) { var ct = Math.cos(t), st = Math.sin(t), cf = Math.cos(fi), sf = Math.sin(fi); return molda([raio * (ct * U[0] + st * (cf * V[0] + sf * Wx[0])), raio * (ct * U[1] + st * (cf * V[1] + sf * Wx[1])), raio * (ct * U[2] + st * (cf * V[2] + sf * Wx[2]))]); }
       var costFrente = [], costTras = [], costMeio = [], perto = R * q.s * 0.5;   // costMeio: in front of the child, fainter (1.42.0)
-      function linha(pts) { for (var j = 1; j < pts.length; j++) { var p0 = pts[j - 1], p1 = pts[j]; ((p0.d + p1.d) / 2 >= q.d ? costTras : Math.hypot(p0.x - q.x, p0.y - q.y) < perto ? costMeio : costFrente).push([p0, p1]); } }
-      for (var gm = 0; gm < 8; gm++) { var pts = []; for (var j = 0; j <= 24; j++) pts.push(cam.pt(naBola(j / 24 * PI, gm / 8 * PI * 2, R))); linha(pts); }   // os gomos
+      function linha(pts) { if (cam.g3) return; for (var j = 1; j < pts.length; j++) { var p0 = pts[j - 1], p1 = pts[j]; ((p0.d + p1.d) / 2 >= q.d ? costTras : Math.hypot(p0.x - q.x, p0.y - q.y) < perto ? costMeio : costFrente).push([p0, p1]); } }
+      for (var gm = 0; gm < 8; gm++) { var pts = []; var pts3 = []; for (var j = 0; j <= 24; j++) { pts3.push(naBola(j / 24 * PI, gm / 8 * PI * 2, R)); pts.push(cam.pt(pts3[j])); } linha(pts); if (cam.g3) cam.g3.line(pts3, 0.016, '#ffffff', 0.7); }   // os gomos
       function costurar(c, lista, alfa, Rp) {
         c.lineCap = 'round';
         c.strokeStyle = 'rgba(255,255,255,' + alfa + ')'; c.lineWidth = Math.max(1, Rp * 0.016); c.beginPath(); lista.forEach(function (sg) { c.moveTo(sg[0].x, sg[0].y); c.lineTo(sg[1].x, sg[1].y); }); c.stroke();
@@ -1257,6 +1273,7 @@
       for (var j = 0; j < 10; j++) {
         (function (j) {
           var s0 = -0.55 + j * 0.11, s1 = s0 + 0.115, P = function (s) { return molda([R * 0.995 * Math.sin(s), R * 0.995 * Math.cos(s) * Math.cos(fiZ), R * 0.995 * Math.cos(s) * Math.sin(fiZ)]); };
+          if (cam.g3) { cam.g3.line([P(s0), P(s1)], 0.05, '#e8283a', 1); return; }
           var p0 = cam.pt(P(s0)), p1 = cam.pt(P(s1));
           L.push({ d: (p0.d + p1.d) / 2, f: function (c) {
             var w = Math.max(2, R * q.s * 0.07); c.save(); c.lineCap = 'round';
@@ -1267,8 +1284,9 @@
         })(j);
       }
       var pv = cam.pt(molda([R * 0.995 * Math.sin(0.62), R * 0.995 * Math.cos(0.62) * Math.cos(fiZ - 0.25), R * 0.995 * Math.cos(0.62) * Math.sin(fiZ - 0.25)]));
-      L.push({ d: pv.d, f: function (c) { var r = Math.max(1.5, R * q.s * 0.045); c.save(); c.strokeStyle = '#2a2d33'; c.lineWidth = r * 0.5; c.beginPath(); c.arc(pv.x, pv.y, r, 0, PI * 2); c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(pv.x, pv.y, r * 0.45, 0, PI * 2); c.fill(); c.restore(); } });   // válvula
-      L.push({ d: q.d + R, f: function (c) {   // o fundo da bola (do lado de lá): azulado bem clarinho
+      if (cam.g3) { cam.g3.bubble(C, R * sx, R * sy); cam.g3.blob(R * 0.85, 0.28 * (1 - salto * 0.9)); }
+      else L.push({ d: pv.d, f: function (c) { var r = Math.max(1.5, R * q.s * 0.045); c.save(); c.strokeStyle = '#2a2d33'; c.lineWidth = r * 0.5; c.beginPath(); c.arc(pv.x, pv.y, r, 0, PI * 2); c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(pv.x, pv.y, r * 0.45, 0, PI * 2); c.fill(); c.restore(); } });   // válvula
+      if (!cam.g3) L.push({ d: q.d + R, f: function (c) {   // o fundo da bola (do lado de lá): azulado bem clarinho
         var Rp = R * q.s; if (Rp < 1) return;
         c.save(); var g = c.createRadialGradient(q.x, q.y, Rp * 0.3, q.x, q.y, Rp); g.addColorStop(0, 'rgba(235,248,255,.03)'); g.addColorStop(0.8, 'rgba(225,242,255,.06)'); g.addColorStop(1, 'rgba(210,235,255,.24)');   // 1.39.0 (dono): transparente de verdade
         c.save(); amassado(c); c.fillStyle = g; c.beginPath(); c.arc(q.x, q.y, Rp, 0, PI * 2); c.fill(); c.restore(); costurar(c, costTras, 0.28, Rp); c.restore();
@@ -1279,9 +1297,9 @@
       // 1.41.0 (dono: "a water ball tem que ir dando pulinhos"): a bola inteira quica pela pista (salto); a sombra fica no
       // chão e encolhe e clareia quando a bola sobe
       var chao = [], enc = 1 - salto * 0.5; for (var k0 = 0; k0 <= 24; k0++) { var tc = k0 / 24 * PI * 2; chao.push(cam.pt([Math.cos(tc) * R * 0.85 * enc, 0, Math.sin(tc) * R * 0.85 * enc])); }
-      L.push({ d: 1e9, f: function (c) { c.save(); c.globalAlpha = 0.28 * (1 - salto * 0.9); c.fillStyle = '#000'; c.beginPath(); chao.forEach(function (p, k) { if (k) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.closePath(); c.fill(); c.restore(); } });
+      if (!cam.g3) L.push({ d: 1e9, f: function (c) { c.save(); c.globalAlpha = 0.28 * (1 - salto * 0.9); c.fillStyle = '#000'; c.beginPath(); chao.forEach(function (p, k) { if (k) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); }); c.closePath(); c.fill(); c.restore(); } });
       var yP = 0.18 + salto, pePiso = cam.pt([0, yP, 0.05]);
-      L.push({ d: q.d + R * 0.6, f: function (c) {   // sombrinha dos pés no fundo da bola
+      if (!cam.g3) L.push({ d: q.d + R * 0.6, f: function (c) {   // sombrinha dos pés no fundo da bola
         if (R * q.s < 2) return;
         c.save(); c.fillStyle = 'rgba(20,40,60,.25)'; c.beginPath(); c.ellipse(pePiso.x, pePiso.y, R * q.s * 0.17, R * q.s * 0.045, 0, 0, PI * 2); c.fill(); c.restore();
       } });
@@ -1297,7 +1315,7 @@
       });
       bola(cam, L, [0, y0 + 0.86, 0.08], 0.22, 0.29, 0.17, tres(cor));   // camiseta
       piloto(cam, L, [0, y0 + 1.31, 0.13], 0.25, op);
-      L.push({ d: q.d - R - 0.2, f: function (c) {   // a frente: borda, costuras e o brilho do plástico
+      if (!cam.g3) L.push({ d: q.d - R - 0.2, f: function (c) {   // a frente: borda, costuras e o brilho do plástico
         var Rp = R * q.s; if (Rp < 1) return;
         c.save();
         costurar(c, costFrente, 0.7, Rp); costurar(c, costMeio, 0.32, Rp); amassado(c);
@@ -1318,7 +1336,8 @@
     palhaco: { alt: 3.5, y: 1.15, larg: 0.4, comp: 1.0, semPiloto: true, montar: function (cam, L, cor, f, op) {
       var a = op.t ? op.t * 7 : f * PI * 2, esc = tom(cor, -0.35), PELE = '#f8ece2', LARANJA = '#ff7a1a', MAC = '#ffcf33', MAC2 = '#2f6fe0';
       var R = 0.37, tras = [0, R, -0.58], frente = [0, R, 0.62], mov = [0, 0.38, -0.04], selim = [0, 1.0, -0.26], cabeca = [0, 1.02, 0.43];
-      function aro(cen, giro) {   // roda de bicicleta: pneu fino, aro prateado e raios girando
+      function aro(cen, giro) {
+        if (cam.g3) { cam.g3.ring(cen, R, 0.035, '#1d1d22'); cam.g3.ring(cen, R * 0.87, 0.018, '#c9ced6'); for (var r3 = 0; r3 < 8; r3++) { var a3 = giro + r3 / 8 * PI * 2; cam.g3.line([cen, add(cen, [0, Math.cos(a3) * R * 0.86, Math.sin(a3) * R * 0.86])], 0.006, '#dce0e6', 1); } cam.g3.ball(cen, 0.05, 0.04, 0.04, tres('#9aa0a6')); return; }   // roda de bicicleta: pneu fino, aro prateado e raios girando
         var pts = [], ptsA = [], raios = [];
         for (var k = 0; k <= 24; k++) { var t = k / 24 * PI * 2; pts.push(cam.pt(add(cen, [0, Math.cos(t) * R, Math.sin(t) * R]))); ptsA.push(cam.pt(add(cen, [0, Math.cos(t) * R * 0.86, Math.sin(t) * R * 0.86]))); }
         for (k = 0; k < 8; k++) { var t2 = giro + k / 8 * PI * 2; raios.push(cam.pt(add(cen, [0, Math.cos(t2) * R * 0.86, Math.sin(t2) * R * 0.86]))); }
@@ -1520,6 +1539,7 @@
   function montar(id, x0, y0, W, H, cor, fase, lado, inclina, op) {
     var m = MODELOS[id], L = [], giro = Math.max(-1.2, Math.min(1.2, lado || 0)) * 0.62 + (op.orbita || 0);
     var cam = camera(x0, y0, W, H, giro, 0.3 - (inclina || 0) * 0.6, m.alt, m.y, m.z);
+    if (op.g3) cam.g3 = op.g3;   // Vruuum! 2.0: the pieces go to the 3D world instead of the list
     if (!m.semSombra) sombra(cam, L, m.larg, m.comp);
     var o = { cabeca: op.cabeca, giro: op.giroCabeca, aqui: op.aqui, voo: op.voo, t: op.t, corpo: op.corpo, ri: op.ri };
     relogio = op.t || 0; rodasDe = op.rodas || null;
@@ -1541,7 +1561,7 @@
   // onde fica a cabeça do piloto (para os quadros parados dos rivais e da garagem)
   function cabeca(id, x0, y0, W, H, fase, lado, inclina) { var onde = null; montar(id, x0, y0, W, H, '#ff4fa3', fase, lado, inclina, { aqui: function (o) { onde = o; } }); return onde; }
 
-  var VruuumModelos = { MODELOS: MODELOS, vivo: vivo, desenhar: desenhar, montar: montar, cabeca: cabeca, contornoSombra: contornoSombra };
+  var VruuumModelos = { MODELOS: MODELOS, vivo: vivo, desenhar: desenhar, montar: montar, cabeca: cabeca, contornoSombra: contornoSombra, camera: camera, aspecto: function (v) { ASP = v || 1; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = VruuumModelos;
   else raiz.VruuumModelos = VruuumModelos;
 })(this);

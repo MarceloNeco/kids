@@ -29,7 +29,7 @@ const ready = page => page.waitForFunction(() => window.VruuumMundo3D && VruuumM
 // a race drawn by hand, without the clock of the game: worlds, style, vehicles, place on the track
 const scene = (page, o) => page.evaluate(async o => {
   const D = VruuumDesenho, M = VruuumMotor, W = VruuumMundo3D, w = o.w || 480, h = o.h || 300;
-  const players = o.vehicles.map((v, k) => ({ cor: D.CORES[k], piloto: D.PILOTOS[k], veic: v })), rivals = (o.rivals || []).map((v, k) => ({ id: 'juju', veic: v, cor: D.CORES[k + 2], mod: {} }));
+  const players = o.vehicles.map((v, k) => ({ cor: D.CORES[k], piloto: D.PILOTOS[k], veic: v })), rivals = (o.rivals || []).map((v, k) => ({ id: 'juju', veic: v, cor: D.CORES[(k + 2) % D.CORES.length], mod: {} }));
   const e = M.novaCorrida(o.level || 'normal', o.seed || 7, players.length, rivals, o.worlds); e.fase = 'corrida'; e.t = 1;
   D.definirEstilo(o.style || 'colorido'); D.preparar(e, players, 'pt', o.style || 'colorido');
   const at = o.at === 'loop' ? e.pista.loops[0].ini + 60 : o.at === 'tunnel' ? e.pista.tuneis[0][0] + 20 : o.at === 'river' ? e.pista.rios[0][0] + 20 : o.at || 60;
@@ -61,14 +61,14 @@ test('CA-2, CA-5 every world by day and at night, within the budget', async () =
 });
 test('CA-3 every vehicle: one body, on the ground, on the axis, right size', async () => {
   const { ctx, page, errors } = await open('vruuum-3d/?teste'); await ready(page);
-  const all = await page.evaluate(() => VruuumVeiculos.LISTA.map(v => ({ id: v.id, w: v.w / 1000, h: v.h / 1000, fly: v.grupo === 'ar', box: VruuumMundo3D.measure(v.id) })));
-  assert.equal(all.length, 37);
+  const all = await page.evaluate(() => VruuumVeiculos.LISTA.map(v => ({ id: v.id, w: v.w / 1000, h: v.h / 1000, fly: v.grupo === 'ar', least: v.cavalo ? 0.3 : 0.4, box: VruuumMundo3D.measure(v.id) })));
+  assert.equal(all.length, 37);   // least: the frame of the horse and of the dinosaur leaves room for the tail and the legs, seen from behind they are a third of it (as in the drawing of today)
   for (const v of all) {
     const b = v.box, wide = b.max[0] - b.min[0], tall = b.max[1] - b.min[1];
     assert.ok(b.parts > 3, v.id + ' parts ' + b.parts); assert.ok(b.calls <= 8, v.id + ' draws ' + b.calls);
     assert.ok(Math.abs(b.min[0] + b.max[0]) / 2 < wide * 0.12, v.id + ' off the axis ' + JSON.stringify(b));
     assert.ok(v.fly || Math.abs(b.min[1]) < 0.06, v.id + ' not on the ground ' + b.min[1]);
-    assert.ok(tall > v.h * 0.4 && tall < v.h * 1.25 && wide > v.w * 0.4 && wide < v.w * 1.35, v.id + ' size ' + wide.toFixed(2) + 'x' + tall.toFixed(2) + ' for ' + v.w + 'x' + v.h);
+    assert.ok(tall > v.h * 0.4 && tall < v.h * 1.25 && wide > v.w * v.least && wide < v.w * 1.35, v.id + ' size ' + wide.toFixed(2) + 'x' + tall.toFixed(2) + ' for ' + v.w + 'x' + v.h);
     assert.ok(b.loose < 0.16, v.id + ' has a loose part, ' + b.loose + ' away');
   }
   assert.deepEqual(errors, []); await ctx.close();
