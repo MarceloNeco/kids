@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.14.0 (PENDENCIAS #102; spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.7.0 (game PENDENCIAS #19; spec
+  `docs/specs/peluqueria-visual-novo.md`): new look with 22 characters that blink (`personagens/`), 27 items and 10 moving
+  backgrounds (`fundos/`), never mixing drawings with real pictures; men's items only on men and women's only on women; "Who shows
+  up?" choice on the start screen; glowing outline of the right place; `desenho.js` rewritten; distance measured against the picture
+  height (same time window as before on the taller pictures); tests `encaixe`, `catalogo` and new blocks in `pagina` (committed red
+  before the code); shelf 140. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
+  owner's "pode".
+- Before: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.14.0 (PENDENCIAS #102; spec
   `docs/specs/mao-na-massa-passos-3d.md`): the 14 kinds of recipe step in 3D on the game's single stage; the rules left `app.js` for
   `cozinha/passos.js`, the look is `steps3d.js` + `vessels3d.js` (level liquid while tilting) + `food3d.js`; 20 to 37 drawings per
   frame; tests `passos3d` and `passos3d-receitas` (the 15 recipes, committed red before the code); shelf 139. Next: owner tries it
