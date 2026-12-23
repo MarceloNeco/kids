@@ -1,7 +1,7 @@
 # Ficha: a tela durante a partida da Bagunçolândia
 
 App: kids (Bolinho de Chuva) · Unidade: `baguncolandia` · Versão base: 0.8.51 · Estado: aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis")
-Arquivos: `baguncolandia/jogo.js`, `desenho.js`, `app.js`, `estilo.css` · Origem: revisão de 23/Dez/2026 (os 8 modos abertos no celular em pé e deitado) · Pendências: #54 a #58 do jogo
+Arquivos: `baguncolandia/jogo.js`, `desenho.js`, `app.js`, `estilo.css` · Origem: revisão de 23/Dez/2026 (os 8 modos abertos no celular em pé e deitado) · Pendências: #55 a #59 do jogo
 
 ## 1. Para que serve
 Com o celular em pé, a partida ocupava só 25 % a 27 % da tela. Deitado, a barra 🏠 🚪 cobria os pontos. O boneco que a
