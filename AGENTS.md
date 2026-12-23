@@ -210,10 +210,15 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026 (twenty-eighth, cloud coding session, Purpurina conversation) — the 8 scenes of the
-  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #98; spec
+- Last delivery: 23/Dez/2026 (twenty-ninth, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #99; spec
   `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
-  Nova Era 0.9.22, shelf 133. Next: a painted-character sample for the owner to judge.
+  Nova Era 0.9.22, shelf 134. Next: a painted-character sample for the owner to judge.
+- Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
+  Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
+  `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
+  tests `rabiscolandia/teste/motion.test.js` and `life.test.js` (committed red before the code); shelf 133. Next: hear the
+  owner and the child; possible follow-ups: recording a video, a TV remote command.
 - Before: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
   whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
   rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
