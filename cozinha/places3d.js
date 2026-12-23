@@ -206,7 +206,7 @@ function aim(now) {
   const n = N, P = n.P, h = n.view.h || 1;
   if (P.plane) { const far = n.tall ? 19 : 12.4; n.camera.position.set(0, far * 0.12, far); n.camera.lookAt(0, 0, 0); n.camera.updateMatrixWorld(); return; }
   const room = { left: 0.02, right: 0.02, top: (n.ctx.extra.length ? 66 : 10) / h, bottom: ((n.foot.offsetHeight || 0) + 10) / h };
-  if (P.shop) room.left = room.right = 0.01;
+  if (P.shop) { room.left = room.right = 0.01; if (!n.tall) room.bottom = 10 / h; }   // lying down: helping happens over the floor, the shelves keep their size
   if (P.aside && !n.tall) room.right = 0.42;
   const f = frame(n.camera, P.points, 0, P.tilt, room); n.goal = f; if (now || !n.cam) n.cam = { target: f.target.clone(), dist: f.dist, dir: f.dir.clone() };
   if (P.shop) { n.sun.target.position.set(f.target.x, 0, 0); n.sun.position.copy(n.sunAt).setX(n.sunAt.x + f.target.x); n.scene.add(n.sun.target); shadowsChanged(); }
@@ -241,7 +241,7 @@ function place() {
 function pointing(dt, t) {
   const n = N; n.quiet += dt * 1000; if (!n.op.dica || n.quiet < n.op.dica) { if (!n.hand.hidden) n.hand.hidden = true; return; }
   const miss = n.op.falta(), ok = k => (!k.ready || k.ready()) && !k.ghost && !k.label && !k.stay && !k.out && k.el.isConnected && k.ready, h = n.hits.find(k => ok(k) && (!k.el.dataset.ing || miss.indexOf(k.el.dataset.ing) >= 0));
-  if (!h || !miss.length) { n.hand.hidden = true; return; } n.hand.hidden = false; let x, y; if (h.plain) { const r = h.el.getBoundingClientRect(), b = n.area.getBoundingClientRect(); x = r.left - b.left + r.width / 2; y = r.top - b.top + r.height * 0.6; } else { x = h.px[0]; y = h.px[1] + 10; }
+  if (!h || !miss.length || q(n.area, '.caixas, .caixa:not([hidden])')) { n.hand.hidden = true; return; } n.hand.hidden = false; let x, y; if (h.plain) { const r = h.el.getBoundingClientRect(), b = n.area.getBoundingClientRect(); x = r.left - b.left + r.width / 2; y = r.top - b.top + r.height * 0.6; } else { x = h.px[0]; y = h.px[1] + 10; }
   n.hand.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y + (n.op.calmo ? 0 : Math.abs(Math.sin(t * 4)) * 12)) + 'px) translateX(-40%)';
 }
 

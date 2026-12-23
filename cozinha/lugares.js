@@ -398,7 +398,7 @@ window.CozinhaLugares = function (K) {
       var cx = qs(z, '.caixas'), restam = 5;
       for (var i = 0; i < 5; i++) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'caixinha'; b.textContent = '📦';
-        b.style.left = (8 + Math.random() * 78) + '%'; b.style.top = (Math.random() * 50) + '%'; b.setAttribute('aria-label', t('Caixa', 'Box', 'Caja'));
+        b.style.left = (3 + i * 19 + Math.random() * 6) + '%'; b.style.top = (Math.random() * 50) + '%'; b.setAttribute('aria-label', t('Caixa', 'Box', 'Caja'));
         b.addEventListener('click', function () {
           this.disabled = true; this.classList.add('guardou'); Som.toca('toque'); restam--;
           if (!restam) { K.jogo().moedas += 2; Som.toca('moeda'); desenharCarteira(); aviso(t('Obrigado pela ajuda! Tome 2 moedas. 💰💰', 'Thanks for helping! Here are 2 coins. 💰💰', '¡Gracias por ayudar! Toma 2 monedas. 💰💰')); mostrarAjudar(); }

@@ -1090,6 +1090,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 .l3d .abas3d .falta::after { content: ''; position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: var(--verde); border: 3px solid #fff; }
 .l3d .dedo3d { position: absolute; left: 0; top: 0; z-index: 6; font-size: 2.9rem; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
 .l3d .caixas { background: rgba(255, 243, 227, .94); }
+.l3d .ajudar-zona .instr { background: rgba(255, 255, 255, .95); border-radius: 999px; padding: 2px 14px; }
 .sobe-texto { position: fixed; z-index: 60; transform: translate(-50%, -50%); font-size: calc(1.7rem * var(--tam, 1)); font-weight: 700; color: #fff; -webkit-text-stroke: 6px #e8541c; paint-order: stroke fill; pointer-events: none; animation: sobeTexto 1s ease-out both; }
 @keyframes sobeTexto { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -210%) scale(1); } }
 html.parado .sobe-texto { animation: none; }
@@ -1111,6 +1112,7 @@ html.parado .sobe-texto { animation: none; }
   /* deitado: o que falta cabe no alto, ao lado do nome */
   #lugar.p3d #lugarPrecisa { position: absolute; z-index: 5; right: 10.2rem; top: .6rem; min-height: 0; flex-wrap: nowrap; gap: 3px; font-size: .8rem; }
   #lugar.p3d #lugarPrecisa .pq { font-size: .85rem; padding: 0 6px; }
+  .l3d .ajudar-zona:has(> #btAjudar) { align-items: flex-end; padding-right: 10px; } .l3d #btAjudar { font-size: .85rem; min-height: 44px; padding: 6px 12px; }
   .l3d .agua { bottom: 0; } .l3d.j-rio .fundo3d { left: auto; right: 16px; }
   #lugar.p3d #lugarPrecisa .lbl { display: none; }
 }
