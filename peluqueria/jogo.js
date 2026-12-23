@@ -2,7 +2,10 @@
    Coordenadas em fração da imagem do cenário (0..1 na largura e na altura); a distância é medida em
    fração do LADO MENOR da imagem. O tempo é passado por quem chama (avancar(estado, dt em segundos)).
    Uma rodada tem 10 quedas; cada queda é um par (cenário, item) e o item tem de parar no lugar do
-   seu tipo (cabeca | olhos | nariz | boca) naquele cenário. */
+   seu tipo (cabeca | olhos | nariz | boca) naquele cenário.
+   New look (spec docs/specs/peluqueria-visual-novo.md): a "cenario" is now a character (tipo: bicho | homem |
+   mulher; estilo: desenho | real). A drop never mixes styles: character, item and background share the same
+   estilo, and an item for men never falls on a woman (nor the other way round). See combina(). */
 (function (root, fabrica) {
   if (typeof module !== 'undefined' && module.exports) module.exports = fabrica();
   else root.Peluqueria = fabrica();
@@ -19,7 +22,10 @@
   var ORDEM = ['PERFEITO', 'BOM', 'QUASE', 'LONGE'];
   var MULTS = [1, 1.5, 2, 2.5, 3];
   var QUEDAS = 10, TOPO = -0.25, FUNDO = 1.25, ACELERA = 0.05, GIRO_LIMITE = 25;
-  var LUGARES = ['cabeca', 'olhos', 'nariz', 'boca', 'mao', 'orelha', 'ombro', 'pescoco'];
+  var LUGARES = ['cabeca', 'olhos', 'nariz', 'boca', 'mao', 'orelha', 'ombro', 'pescoco', 'cabelo', 'peruca', 'enfeite', 'bigode', 'queixo'];
+  var TIPOS = ['bicho', 'homem', 'mulher'], ESTILOS = ['desenho', 'real'], GRUPOS = ['todos', 'homem', 'mulher'];
+  var MODALIDADES = ['desenho', 'real', 'pessoas', 'tudo'];                 // what the player chose to see
+  var ENFEITES = ['cloud', 'petal', 'spark', 'bubble', 'bokeh', 'dust'];    // moving pieces a background may have
   var LATERAIS = ['mao', 'orelha', 'ombro'];   // fora do centro (o resto fica no meio do corpo)
   /* quais quedas da rodada são de lado: Criança nenhuma, Normal metade, Maluco 8 de 10 */
   var DE_LADO = { crianca: function () { return false; }, normal: function (k) { return k % 2 === 1; }, maluco: function (k) { return k % 5 !== 0; } };
@@ -36,21 +42,40 @@
     };
   }
 
-  function sortear(cenarios, itens, n, rnd, nivel) {
+  /* An entry without estilo or tipo (the owner's pictures in meus/) counts as a real-style animal, for everyone. */
+  function estiloDe(x) { return x.estilo === 'desenho' ? 'desenho' : 'real'; }
+  function tipoDe(c) { return c.tipo === 'homem' || c.tipo === 'mulher' ? c.tipo : 'bicho'; }
+  function modalidadeDe(c) { return tipoDe(c) !== 'bicho' ? 'pessoas' : estiloDe(c); }
+  /* May this item fall on this character? Same style, the character has the item's place, and the item's group
+     allows it (men's items only on men, women's only on women; animals take them all). */
+  function combina(c, it) {
+    if (!c || !it || !c.lugares || !c.lugares[it.lugar]) return false;
+    if (estiloDe(c) !== estiloDe(it)) return false;
+    var g = it.grupo || 'todos', t = tipoDe(c);
+    return g === 'todos' || t === 'bicho' || g === t;
+  }
+
+  /* op (optional): { modalidade, fundos }. With fundos, each drop gets a background of the character's style. */
+  function sortear(cenarios, itens, n, rnd, nivel, op) {
+    var modalidade = op && MODALIDADES.indexOf(op.modalidade) >= 0 ? op.modalidade : 'tudo', fundos = (op && op.fundos) || [];
+    if (modalidade !== 'tudo') {
+      var escolhidos = cenarios.filter(function (c) { return modalidadeDe(c) === modalidade; });
+      if (escolhidos.length) cenarios = escolhidos;   // nobody of that kind (e.g. only the owner's pictures): use what there is
+    }
     var todos = [];
-    cenarios.forEach(function (c) { itens.forEach(function (it) { if (c.lugares && c.lugares[it.lugar]) todos.push({ cenario: c, item: it, lugar: it.lugar }); }); });
+    cenarios.forEach(function (c) { itens.forEach(function (it) { if (combina(c, it)) todos.push({ cenario: c, item: it, lugar: it.lugar }); }); });
     if (!todos.length) return [];
     var lado = todos.filter(function (p) { return LATERAIS.indexOf(p.lugar) >= 0; }), meio = todos.filter(function (p) { return LATERAIS.indexOf(p.lugar) < 0; });
     var regra = DE_LADO[nivel];
-    var lista = [], ant = null;
+    var lista = [], ant = null, fundoAnt = null;
     for (var k = 0; k < n; k++) {
       var pares = !regra ? todos : regra(k) ? (lado.length ? lado : todos) : (meio.length ? meio : todos);
       var cand = pares;
       if (ant) {
         // prefere mudar cenário E item; se não der, ao menos o item; depois ao menos o cenário
-        // primeiro tenta trocar também o estilo (foto ↔ desenho), para alternar
+        // first try to change the kind too (cartoon animal, real animal, person), so "everything" takes turns
         var filtros = [
-          function (p) { return p.cenario.estilo !== ant.cenario.estilo && p.cenario !== ant.cenario && p.item !== ant.item; },
+          function (p) { return modalidadeDe(p.cenario) !== modalidadeDe(ant.cenario) && p.cenario !== ant.cenario && p.item !== ant.item; },
           function (p) { return p.cenario !== ant.cenario && p.item !== ant.item; },
           function (p) { return p.item !== ant.item; },
           function (p) { return p.cenario !== ant.cenario; }
@@ -58,7 +83,14 @@
         for (var f = 0; f < filtros.length; f++) { var c2 = pares.filter(filtros[f]); if (c2.length) { cand = c2; break; } }
       }
       ant = cand[Math.floor(rnd() * cand.length) % cand.length];
-      lista.push({ cenario: ant.cenario, item: ant.item, lugar: ant.lugar });
+      var queda = { cenario: ant.cenario, item: ant.item, lugar: ant.lugar, fundo: null };
+      var doEstilo = fundos.filter(function (x) { return estiloDe(x) === estiloDe(ant.cenario); });
+      if (doEstilo.length) {
+        var outros = doEstilo.filter(function (x) { return x !== fundoAnt; });
+        if (outros.length) doEstilo = outros;
+        queda.fundo = fundoAnt = doEstilo[Math.floor(rnd() * doEstilo.length) % doEstilo.length];
+      }
+      lista.push(queda);
     }
     return lista;
   }
@@ -89,7 +121,7 @@
 
   function criarRodada(op) {
     var rnd = aleatorio(op.semente == null ? Date.now() : op.semente);
-    var quedas = sortear(op.cenarios, op.itens, QUEDAS, rnd, op.nivel).map(function (q) {
+    var quedas = sortear(op.cenarios, op.itens, QUEDAS, rnd, op.nivel, { modalidade: op.modalidade, fundos: op.fundos }).map(function (q) {
       q.fase = rnd() * 2 * Math.PI; q.d = rnd() * 2 - 1; return q;
     });
     return { nivel: op.nivel, quedas: quedas, i: 0, t: 0, fase: quedas.length ? 'caindo' : 'fim', pontos: 0, combo: 0, mult: 1, resultados: [] };
@@ -139,13 +171,17 @@
   function texto(v) { return typeof v === 'string' && v.length > 0 && v.length <= 30; }
   function nomeOk(n) {
     if (texto(n)) return n;
-    if (n && typeof n === 'object' && texto(n.pt) && texto(n.en)) return { pt: n.pt, en: n.en };
+    if (n && typeof n === 'object' && texto(n.pt) && texto(n.en)) {
+      if (n.es == null) return { pt: n.pt, en: n.en };
+      return texto(n.es) ? { pt: n.pt, en: n.en, es: n.es } : null;
+    }
     return null;
   }
+  function arquivoOk(a) { return typeof a === 'string' && ARQ.test(a) && a.indexOf('..') < 0; }
   function base(o) {
     if (!o || typeof o !== 'object') return null;
     if (typeof o.id !== 'string' || !ID.test(o.id)) return null;
-    if (typeof o.arquivo !== 'string' || !ARQ.test(o.arquivo) || o.arquivo.indexOf('..') >= 0) return null;
+    if (!arquivoOk(o.arquivo)) return null;
     var nome = nomeOk(o.nome); if (!nome) return null;
     return { id: o.id, nome: nome, arquivo: o.arquivo };
   }
@@ -162,8 +198,18 @@
       if (!num(L.x, 0, 1) || !num(L.y, 0, 1) || !num(L.tam, 0.03, 1) || !num(rot, -45, 45)) return null;
       lug[nomeL] = { x: L.x, y: L.y, tam: L.tam, rot: rot };
     }
-    c.largura = o.largura; c.altura = o.altura; c.lugares = lug;
-    if (o.estilo === 'foto' || o.estilo === 'desenho') c.estilo = o.estilo;   // v0.6.1: o jogo alterna foto e desenho
+    if (o.tipo != null) { if (TIPOS.indexOf(o.tipo) < 0) return null; c.tipo = o.tipo; }
+    if (ESTILOS.indexOf(o.estilo) >= 0) c.estilo = o.estilo;   // anything else (the old "foto") is dropped: counts as real
+    if ((c.tipo === 'homem' || c.tipo === 'mulher') && c.estilo !== 'desenho') return null;   // people exist only as drawings
+    if (o.pisca != null) {   // closed-eyes cut-out, painted over the rectangle "olhos" (fractions of the picture)
+      var z = o.olhos;
+      if (!arquivoOk(o.pisca) || !z || typeof z !== 'object') return null;
+      if (!num(z.x, 0, 1) || !num(z.y, 0, 1) || !num(z.l, 0.01, 1) || !num(z.a, 0.01, 1) || z.x + z.l > 1 || z.y + z.a > 1) return null;
+      c.pisca = o.pisca;
+    }
+    c.largura = o.largura; c.altura = o.altura;
+    if (c.pisca) c.olhos = { x: o.olhos.x, y: o.olhos.y, l: o.olhos.l, a: o.olhos.a };
+    c.lugares = lug;
     return c;
   }
   function validarItem(o) {
@@ -172,7 +218,17 @@
     if (!o.encaixe || !num(o.encaixe.x, 0, 1) || !num(o.encaixe.y, 0, 1)) return null;
     it.lugar = o.lugar; it.encaixe = { x: o.encaixe.x, y: o.encaixe.y };
     if (o.escala != null) { if (!num(o.escala, 0.3, 3)) return null; it.escala = o.escala; }   // largura = tam do lugar × escala
+    if (o.estilo != null) { if (ESTILOS.indexOf(o.estilo) < 0) return null; it.estilo = o.estilo; }
+    if (o.grupo != null) { if (GRUPOS.indexOf(o.grupo) < 0) return null; it.grupo = o.grupo; }
     return it;
+  }
+  /* background: { id, arquivo, estilo, enfeite: [up to 4 moving pieces] } */
+  function validarFundo(o) {
+    if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !ID.test(o.id) || !arquivoOk(o.arquivo)) return null;
+    if (ESTILOS.indexOf(o.estilo) < 0) return null;
+    var e = o.enfeite == null ? [] : o.enfeite;
+    if (!Array.isArray(e) || e.length > 4 || e.some(function (x) { return ENFEITES.indexOf(x) < 0; })) return null;
+    return { id: o.id, arquivo: o.arquivo, estilo: o.estilo, enfeite: e.slice() };
   }
 
   /* ---------- mensagens TV ↔ celular (v0.4.0): tudo que vem do canal passa aqui antes de ser usado ---------- */
@@ -216,9 +272,9 @@
 
   return {
     validarMensagem: validarMensagem,
-    NIVEIS: NIVEIS, GIRO: GIRO, LIMITES: LIMITES, BASE: BASE, MULTS: MULTS, QUEDAS: QUEDAS, TOPO: TOPO, FUNDO: FUNDO, LUGARES: LUGARES, LATERAIS: LATERAIS,
+    NIVEIS: NIVEIS, GIRO: GIRO, LIMITES: LIMITES, BASE: BASE, MULTS: MULTS, QUEDAS: QUEDAS, TOPO: TOPO, FUNDO: FUNDO, LUGARES: LUGARES, LATERAIS: LATERAIS, MODALIDADES: MODALIDADES,
     aleatorio: aleatorio, sortear: sortear, posicao: posicao, distancia: distancia, pontuar: pontuar,
     criarRodada: criarRodada, avancar: avancar, parar: parar, proxima: proxima, estrelas: estrelas,
-    validarCenario: validarCenario, validarItem: validarItem
+    validarCenario: validarCenario, validarItem: validarItem, validarFundo: validarFundo, combina: combina, modalidadeDe: modalidadeDe
   };
 });

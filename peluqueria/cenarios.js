@@ -1,6 +1,7 @@
-/* Peluqueria — carrega e valida os cenários: cenarios/cenarios.json (do jogo) e meus/cenarios.json (do dono).
-   Também traz o carregador comum usado por itens.js. Lista quebrada, arquivo que não existe ou entrada
-   inválida nunca derrubam o jogo: ficam de fora e o motivo vai para "avisos" (aparece no ?debug). */
+/* Peluqueria — carrega e valida os personagens: personagens/personagens.json (do jogo) e meus/cenarios.json (do dono),
+   e os fundos: fundos/fundos.json. Também traz o carregador comum usado por itens.js. Lista quebrada, arquivo que
+   não existe ou entrada inválida nunca derrubam o jogo: ficam de fora e o motivo vai para "avisos" (aparece no ?debug).
+   Each character of the game also loads its closed-eyes cut-out (imgPisca); an entry from meus/ is marked "meu". */
 (function (root, fabrica) {
   if (typeof module !== 'undefined' && module.exports) module.exports = fabrica(require('./jogo.js'));
   else root.PeluqueriaCenarios = fabrica(root.Peluqueria);
@@ -30,28 +31,37 @@
 
   /* Lê <pasta>/<arquivo> e meus/<arquivo>, valida cada entrada e carrega a imagem.
      Devolve { jogo: [...], meus: [...] }; cada entrada ganha src e img. */
-  function carregarCatalogo(pasta, arquivo, validar, avisos) {
-    function origem(dir, max) {
-      return lista(dir + '/' + arquivo, avisos).then(function (v) {
-        if (v.length > max) { avisos.push(dir + '/' + arquivo + ': só as primeiras ' + max); v = v.slice(0, max); }
-        return Promise.all(v.map(function (o, k) {
-          var limpo = validar(o);
-          if (!limpo) { avisos.push(dir + '/' + arquivo + ': entrada ' + (k + 1) + ' inválida'); return null; }
-          limpo.src = dir + '/' + limpo.arquivo;
-          return imagem(limpo.src).then(function (im) {
-            if (!im) { avisos.push(limpo.src + ': imagem não carregou'); return null; }
-            limpo.img = im; return limpo;
+  function origem(dir, arquivo, validar, avisos, max) {
+    return lista(dir + '/' + arquivo, avisos).then(function (v) {
+      if (v.length > max) { avisos.push(dir + '/' + arquivo + ': só as primeiras ' + max); v = v.slice(0, max); }
+      return Promise.all(v.map(function (o, k) {
+        var limpo = validar(o);
+        if (!limpo) { avisos.push(dir + '/' + arquivo + ': entrada ' + (k + 1) + ' inválida'); return null; }
+        limpo.src = dir + '/' + limpo.arquivo;
+        return imagem(limpo.src).then(function (im) {
+          if (!im) { avisos.push(limpo.src + ': imagem não carregou'); return null; }
+          limpo.img = im;
+          if (!limpo.pisca) return limpo;
+          return imagem(dir + '/' + limpo.pisca).then(function (fechado) {   // without it the character just does not blink
+            if (fechado) limpo.imgPisca = fechado; else avisos.push(dir + '/' + limpo.pisca + ': imagem não carregou');
+            return limpo;
           });
-        }));
-      }).then(function (v) { return v.filter(Boolean); });
-    }
-    return Promise.all([origem(pasta, Infinity), origem('meus', MAX_MEUS)]).then(function (r) { return { jogo: r[0], meus: r[1] }; });
+        });
+      }));
+    }).then(function (v) { return v.filter(Boolean); });
+  }
+  function carregarCatalogo(pasta, arquivo, validar, avisos, arquivoMeus) {
+    return Promise.all([origem(pasta, arquivo, validar, avisos, Infinity), origem('meus', arquivoMeus || arquivo, validar, avisos, MAX_MEUS)]).then(function (r) {
+      r[1].forEach(function (o) { o.meu = true; delete o.pisca; delete o.olhos; delete o.imgPisca; });   // the owner's picture: shown whole, never blinks
+      return { jogo: r[0], meus: r[1] };
+    });
   }
 
   var avisos = [];
   return {
     avisos: avisos,
-    carregar: function () { return carregarCatalogo('cenarios', 'cenarios.json', P.validarCenario, avisos); },
+    carregar: function () { return carregarCatalogo('personagens', 'personagens.json', P.validarCenario, avisos, 'cenarios.json'); },
+    carregarFundos: function () { return origem('fundos', 'fundos.json', P.validarFundo, avisos, Infinity); },
     carregarCatalogo: carregarCatalogo
   };
 });

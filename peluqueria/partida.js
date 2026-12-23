@@ -10,7 +10,7 @@
 
   function criar(op) {
     var n = op.jogadores === 2 ? 2 : 1, rodadas = [], fila = [], espera = 0, pausada = false;
-    for (var k = 0; k < n; k++) rodadas.push(P.criarRodada({ nivel: op.nivel, cenarios: op.cenarios, itens: op.itens, semente: op.semente }));
+    for (var k = 0; k < n; k++) rodadas.push(P.criarRodada({ nivel: op.nivel, cenarios: op.cenarios, itens: op.itens, fundos: op.fundos, modalidade: op.modalidade, semente: op.semente }));
     var p = {
       rodadas: rodadas, fase: rodadas[0].fase === 'fim' ? 'fim' : 'jogo', nivel: op.nivel,
       espera: function () { return espera; },
