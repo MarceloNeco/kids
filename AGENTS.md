@@ -210,10 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-fourth, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #94): one 3D stage for the
+- Last delivery: 23/Dec/2026 (twenty-fifth, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #94): one 3D stage for the
   whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
   rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
-  `docs/specs/mao-na-massa-3d.md`; shelf 128. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+  `docs/specs/mao-na-massa-3d.md`; shelf 129. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
+  phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
+  van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
+  phase 2 (phone as steering wheel for the TV, #59), phase 3 (Vruuum! 2.0 in 3D, #62 and #68; the owner said go on 23/Dec/2026).
 - Before: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
   robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
   (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to
