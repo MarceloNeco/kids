@@ -113,3 +113,16 @@ test('CA-7: direct channel (pertinho) parses JSON, drops text over maxTexto and 
   sala.mandar({ a: 1 }); assert.deepEqual(enviados, ['{"a":1}']);
   conexao.c(); conexao.c(); assert.equal(caiu, 1);
 });
+
+test('CA-8: every game that opens a live room is allowed to reach the room server (page protection, connect-src)', () => {
+  // the rooms of the other tests use a BroadcastChannel (?teste), which the protection never blocks: Vruuum! stayed closed
+  // to the real server without any test noticing (23/Dec/2026)
+  const games = fs.readdirSync(root).filter(d => fs.existsSync(path.join(root, d, 'index.html')) && /sala-rede\.js/.test(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8')));
+  assert.ok(games.length >= 8, 'games found: ' + games);
+  for (const g of games) {
+    const html = fs.readFileSync(path.join(root, g, 'index.html'), 'utf8'), csp = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html);
+    if (!csp) continue;
+    const connect = /connect-src ([^;]*)/.exec(csp[1])[1];
+    for (const host of ['https://*.supabase.co', 'wss://*.supabase.co']) assert.ok(connect.split(' ').includes(host), g + ': connect-src without ' + host);
+  }
+});
