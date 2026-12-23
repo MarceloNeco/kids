@@ -6,7 +6,9 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
+| [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [purpurina-cenarios-pintados.md](purpurina-cenarios-pintados.md) | Os 13 cenários da Purpurina Nova Era pintados (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-veiculos-dois-lados.md](vruuum-veiculos-dois-lados.md) | Vruuum!: veículos certos dos dois lados, sombra redonda, bola que amassa (pendência #93) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [danca-na-sala-pasta.md](danca-na-sala-pasta.md) | Dança na Sala em pasta própria, com o código fora da página e a proteção CSP (pendências #86 e #80) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [seguranca-estante.md](seguranca-estante.md) | Proteção da página (CSP) na estante e dois erros sem tratamento (pendências #80 e #82) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
