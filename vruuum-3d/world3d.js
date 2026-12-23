@@ -310,7 +310,7 @@ function other(p, key, obj, vv0, spr, info, flies, phase, seed, period, lift, k)
 M3.pace = ms => {
   if (!ms || ms > 1500) return; ms = Math.min(ms, 250);   // longer: the game was hidden
   slow = ms > (step < 3 ? 38 : 60) ? slow + ms : Math.max(0, slow - ms * 2);
-  if (step < 3) { if (slow > 2600) { step++; slow = 0; } } else if (slow > 4000) M3.on = false;   // 1: no shadows, 2: less sharp, 3: shorter view; never back. Still too slow: the drawing of Vruuum!
+  if (step < 3) { if (slow > 2600) { step++; slow = 0; } } else if (slow > 4000 && !window.VruuumForce3D) M3.on = false;   // 1: no shadows, 2: less sharp, 3: shorter view; never back. Still too slow: the drawing of Vruuum!
 };
 M3.level = () => step; M3.stats = () => Object.assign({}, tick); M3.load = load;
 M3.measure = (id, f) => { const vv = CARS.achar(id), v = new Vehicle(vv.modelo || id, true), al = vv.cavalo ? CAM_HORSE.alt : MOD.MODELOS[vv.modelo || id].alt; v.build.boxes = true; v.pose(run(vv, vv.modelo || id, '#ff4fa3', f == null ? 0.3 : f, { t: 0.4 + (f || 0), voo: 0, giro: 0, corpo: 'menina' }), true); const r = sizeOf(v.build, vv.h / al / 1000); r.calls = [v.body, v.glass, v.shadow].filter(m => m.visible).length; r.triangles = (v.build.solid.i + v.build.glass.i) / 3; v.dispose(); return r; };

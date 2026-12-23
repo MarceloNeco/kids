@@ -252,7 +252,8 @@ test('navegação padrão: a peça está em todo jogo, no sw.js de cada um e na 
     assert.match(html, /<script src="(\.\.\/|\/kids\/)?navegacao\.js"/, pagina + ' não carrega o navegacao.js');
     assert.ok(html.search(/<script src="[^"]*idioma\.js"/) < html.search(/<script src="[^"]*navegacao\.js"/), pagina + ': navegacao.js antes do idioma.js');
     if (j.id !== 'danca-na-sala') assert.match(ler(j.id + '/sw.js'), /'\.\.\/navegacao\.js'/, j.id + '/sw.js não guarda o ../navegacao.js');
-    const js = ler(j.id + '/app.js');
+    const programa = html.match(/<script src="([^"]*app\.js)"/);   // o Vruuum! 2.0 usa o programa do Vruuum! (../vruuum/app.js)
+    const js = ler(programa ? path.join(j.id, programa[1]) : j.id + '/app.js');
     assert.match(js, /BolinhoNav\.iniciar\(/, j.id + ' não chama BolinhoNav.iniciar');
   }
 });
