@@ -3,7 +3,7 @@
 App: kids (Bolinho de Chuva) · Unidade: `danca-tv-antiga` · Versão base: Dança na Sala 1.3.12 (09/Dez/2026) · Estado: aprovada pelo dono (23/Dez/2026, "pode sim, desde que alinhado com a ponte")
 Arquivos: `danca-na-sala/` (`index.html`, `estilo.css`, `app.js`), `libs/supabase-es2019.js` (novo), `teste/danca-old-tv.test.js` (novo) ·
 Origem: pesquisa do Motor CamTV de 23/Dez/2026 (`motor-camtv/docs/RELATORIO-rodada-2-TV-rosto-gestos-espelhamento-2026-12-23.md`, seções 1 e 2) ·
-Pendência: #93
+Pendência: #94
 
 ## 1. Para que serve
 A TV LG do dono (65UP7750PSB, webOS 6.5) roda um navegador da geração Chromium 79, de 2019/2021. Nele a Dança na Sala
@@ -45,7 +45,7 @@ não aplicável hoje (não muda tela, dado nem acesso).
 - **Não foi testado na TV de verdade.** O Chromium 79 de computador não é o da LG; a LG pode ter desligado funções.
 - Os outros jogos com sala (Bagunçolândia, Peluqueria, Vruuum!, Rabiscolândia, Purpurina, Batalha Naval, Quem é?) continuam
   com o mesmo defeito na TV antiga: a peça comum `sala-rede.js` carrega a `libs/supabase.js` nova. Consertar ali muda uma
-  peça que todos guardam no aparelho e faz todos baixarem de novo; fica como pendência #94, para decisão do dono.
+  peça que todos guardam no aparelho e faz todos baixarem de novo; fica como pendência #95, para decisão do dono.
 - Vídeo da câmera na TV antiga (WebRTC): a pesquisa mediu o canal de dados entre um Chromium 79 e um atual; o vídeo não foi medido.
 
 ## 9. Histórico

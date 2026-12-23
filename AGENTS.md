@@ -210,14 +210,18 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-fourth, Claude Code cloud, Brazino account, conversation that built the first
-  Dança na Sala) — Dança na Sala 1.3.13 works on a 2021 TV browser (Chromium 79; PENDENCIAS #93, spec
+- Last delivery: 23/Dec/2026 (twenty-fifth, cloud coding session, Brazino account, conversation that built the first
+  Dança na Sala) — Dança na Sala 1.3.13 works on a 2021 TV browser (Chromium 79; PENDENCIAS #94, spec
   `docs/specs/danca-tv-antiga.md`): it loads `libs/supabase-es2019.js` (the same library converted to ES2019 with esbuild;
   regenerate it whenever `libs/supabase.js` changes) and its stylesheet no longer uses `inset`, with margin fallbacks for
-  flex `gap` inside `@supports not (inset:0)`; watcher `teste/danca-old-tv.test.js` (no browser); shelf 128. Measured in
+  flex `gap` inside `@supports not (inset:0)`; watcher `teste/danca-old-tv.test.js` (no browser); shelf 129. Measured in
   the session with a desktop Chromium 79 as the TV and a current Chromium as the phone through the real room server; not
-  tested on the real TV. Open: the other games with rooms have the same defect on old TVs (PENDENCIAS #94, owner's call).
-  Next: owner tests on the LG TV; then #94.
+  tested on the real TV. Open: the other games with rooms have the same defect on old TVs (PENDENCIAS #95, owner's call).
+  Next: owner tests on the LG TV; then #95.
+- Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
+  phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
+  van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
+  phase 2 (phone as steering wheel for the TV, #59), phase 3 (Vruuum! 2.0 in 3D, #62 and #68; the owner said go on 23/Dec/2026).
 - Before: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
   robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
   (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to
