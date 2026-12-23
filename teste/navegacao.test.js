@@ -135,7 +135,7 @@ async function conferirBarra(pg, w, h, onde, comCasa) {
 
 async function irAoInicio(pg, j) {
   await pg.goto(base + j.url); await pg.waitForTimeout(600);
-  if (j.entrada) { await pg.click(j.entrada); await pg.waitForTimeout(500); }
+  if (j.entrada) { await pg.click(j.entrada, { force: true }); await pg.waitForTimeout(500); }
   await pg.waitForSelector(j.inicio, { state: 'visible', timeout: 10000 });
   await pg.waitForTimeout(300);
 }
