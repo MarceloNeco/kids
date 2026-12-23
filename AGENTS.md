@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
+- Last delivery: 23/Dec/2026 (twenty-fourth, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #94): one 3D stage for the
+  whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
+  rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
+  `docs/specs/mao-na-massa-3d.md`; shelf 128. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
   robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
   (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to
   `main`; the full battery runs in the session before every pull request, and on GitHub only by hand. Also 09/Dec:

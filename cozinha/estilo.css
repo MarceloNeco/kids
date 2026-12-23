@@ -1044,3 +1044,79 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   #btCozinhar .ic-foto { font-size: 1.8rem; }
   .rec-n { font-size: .82rem; } .rec-est { font-size: .7rem; }
 }
+
+/* ---------- v0.13.0: cada lugar em 3D (places3d.js). A cena ocupa tudo entre o alto e a cesta; os botões da brincadeira
+   ficam transparentes em cima das coisas (.hit); o que não é coisa da cena fica embaixo (.fundo3d). ---------- */
+#lugar.p3d { height: 100vh; height: 100dvh; min-height: 0; gap: 6px; padding-left: 0; padding-right: 0; overflow: hidden; }
+#lugar.p3d .cabeca { padding-right: 10px; }
+#lugar.p3d #lugarPrecisa { min-height: 1.9rem; margin: 0; }
+.jogo-lugar.l3d { position: relative; display: block; flex: 1 1 0; width: 100%; max-width: none; min-height: 0; overflow: hidden; animation: none !important; background: #bfe9fb; touch-action: none; user-select: none; -webkit-user-select: none; }
+.l3d .palco3d { position: absolute; inset: 0; }
+.l3d .palco3d canvas { width: 100% !important; height: 100% !important; display: block; }
+.l3d .pomar, .l3d .pe, .l3d .pe-quadro, .l3d .canteiro, .l3d .poleiro, .l3d .ninho, .l3d .prateleira, .l3d .setor, .l3d .itens, .l3d .pasto, .l3d .jarra-zona, .l3d .casinha { display: contents; }
+.l3d .instr:not(.ajudar-zona .instr), .l3d .toldo, .l3d .placa, .l3d .ordenhador, .l3d .jorro-leite, .l3d .cida, .l3d .pe-quadro > svg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.l3d .hit { position: absolute !important; left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; margin: 0 !important; padding: 0 !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; border: 0 !important;
+  background: none !important; box-shadow: none !important; border-radius: 22px; z-index: 2; animation: none !important; transition: none !important; opacity: 1 !important; filter: none !important; font-size: 0; touch-action: none; }
+.l3d .hit::before, .l3d .hit::after, .l3d .pasto::before, .l3d .canteiro::before, .l3d .poleiro::before, .l3d .poleiro::after, .l3d .setor::after, .l3d .setor::before { content: none !important; }
+.l3d .hit > * { display: none !important; }
+.l3d .hit.na-frente { z-index: 3; }
+.l3d .hit[hidden], .l3d .some3d { visibility: hidden; }
+.l3d .fantasma { pointer-events: none; }
+.l3d .hit:focus-visible { outline: 4px solid #ff8a3d; outline-offset: -4px; }
+.l3d .hit.produto > .preco, .l3d .hit.produto > .pn { display: block !important; }
+.l3d .hit.com-desenho > .ic { display: grid !important; font-size: 2.4rem; height: 62%; place-items: center; }
+.l3d .hit.produto > .pn { position: absolute; left: 0; right: 0; bottom: -2px; font-size: .74rem; font-weight: 700; line-height: 1; padding: 2px 3px; background: rgba(255, 255, 255, .94); border-radius: 8px; color: #5b3415; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l3d .hit.produto > .preco { position: absolute; right: 2px; top: 2px; font-size: .78rem; font-weight: 700; padding: 1px 7px; background: #fff; color: #7a4a00; border-radius: 999px; }
+.l3d .hit.produto.precisa > .pn { background: #1f9d5c; color: #fff; }
+.l3d .rotulo3d { position: absolute !important; left: 0 !important; top: 0 !important; bottom: auto !important; right: auto !important; margin: 0; z-index: 2; pointer-events: none; white-space: nowrap; }
+.l3d .pe-nome.rotulo3d { background: rgba(255, 255, 255, .92); color: #5b3415; border-radius: 999px; padding: 2px 12px; font-size: .9rem; width: auto; }
+.l3d .na-mao.rotulo3d { font-size: 3.4rem; }
+.l3d .fundo3d { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.l3d .fundo3d > * { pointer-events: auto; margin: 0; }
+.l3d .fundo3d .favores-txt, .l3d .fundo3d .bt-voz-vovo { background: rgba(255, 255, 255, .92); border-radius: 999px; padding: 2px 12px; }
+.l3d .pedidos { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(96%, 40rem); gap: 6px; }
+.l3d .pedido { padding: 4px 2px; font-size: .78rem; min-height: 60px; animation: none !important; }
+.l3d .balao { position: absolute; left: 12px; right: 12px; top: 10px; max-width: 34rem; margin: 0 auto; z-index: 3; }
+.l3d .balao::before { left: 50%; top: auto; bottom: -18px; border: 9px solid transparent; border-top: 12px solid #fff; border-bottom: 0; }
+.l3d .fato { position: absolute; left: 12px; right: 12px; top: 10px; margin: 0 auto; z-index: 5; max-width: 30rem; font-size: .95rem; pointer-events: none; animation: fatoPassa 4.6s ease both; }
+.l3d.j-mercado .fato { top: 72px; }
+@keyframes fatoPassa { 0% { opacity: 0; transform: translateY(-12px); } 8%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.l3d .agua { justify-self: stretch; align-self: stretch; position: absolute; inset: 0 0 74px; width: auto; height: auto; aspect-ratio: auto; max-width: none; border: 0; border-radius: 0; background: none; box-shadow: none; z-index: 1; animation: none !important; }
+.l3d .agua::before, .l3d .agua::after { content: none; }
+.l3d .agua > :not(.respingo) { visibility: hidden; }
+.l3d .abas3d { position: absolute; left: 0; right: 0; top: 8px; z-index: 4; display: flex; justify-content: center; gap: 8px; }
+.l3d .abas3d button { width: 56px; height: 52px; font-size: 1.6rem; line-height: 1; border-radius: 16px; background: rgba(255, 255, 255, .92); border: 3px solid var(--borda); padding: 0; position: relative; }
+.l3d .abas3d button[aria-pressed="true"] { border-color: var(--laranja); background: #fff3dc; transform: scale(1.08); }
+.l3d .abas3d .falta::after { content: ''; position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: var(--verde); border: 3px solid #fff; }
+.l3d .dedo3d { position: absolute; left: 0; top: 0; z-index: 6; font-size: 2.9rem; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .35)); }
+.l3d .caixas { background: rgba(255, 243, 227, .94); }
+.sobe-texto { position: fixed; z-index: 60; transform: translate(-50%, -50%); font-size: calc(1.7rem * var(--tam, 1)); font-weight: 700; color: #fff; -webkit-text-stroke: 6px #e8541c; paint-order: stroke fill; pointer-events: none; animation: sobeTexto 1s ease-out both; }
+@keyframes sobeTexto { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -210%) scale(1); } }
+html.parado .sobe-texto { animation: none; }
+/* o mapa: nome do próximo lugar na beirada quando ele está fora da tela */
+#mapa.m3d { padding-left: 0; padding-right: 0; gap: 6px; }
+#mapa.m3d .cabeca { padding-right: 10px; } #mapa.m3d .missao { margin: 0 10px; max-width: calc(100% - 20px); }
+#mapa.m3d .vila.vila3d { width: 100%; max-width: none; border-radius: 0; }
+.vila3d .rotulos .lugar .nome { font-size: .9rem; padding: 4px 12px; }
+.vila3d .rotulos .lugar.na-borda .nome { font-size: 1.05rem; padding: 8px 16px; background: #1f9d5c; color: #fff; }
+.vila3d .rotulos .lugar .seta { display: none; }
+.vila3d .rotulos .lugar.na-borda .brilho { display: none; }
+.vila3d .girar { flex-direction: column; gap: 10px; }
+.vila3d .girar .mini { width: 56px; height: 56px; font-size: 1.7rem; }
+@media (orientation: landscape) and (max-height: 32rem) {
+  .l3d .hit.produto > .pn { width: auto; height: auto; clip: auto; font-size: .7rem; }
+  .l3d.j-vizinha .fundo3d { flex-flow: row wrap; justify-content: flex-end; right: 8px; }
+  .l3d .pedidos { display: flex; width: 100%; padding-left: 8px; } .l3d .pedido { flex: 1 1 0; min-width: 0; font-size: .72rem; min-height: 56px; }
+  .l3d .balao { left: 54%; right: 8px; font-size: .95rem; } .l3d .balao::before { left: -12px; top: 18px; bottom: auto; border: 8px solid transparent; border-right: 14px solid #fff; border-left: 0; }
+  /* deitado: o que falta cabe no alto, ao lado do nome */
+  #lugar.p3d #lugarPrecisa { position: absolute; z-index: 5; right: 10.2rem; top: .6rem; min-height: 0; flex-wrap: nowrap; gap: 3px; font-size: .8rem; }
+  #lugar.p3d #lugarPrecisa .pq { font-size: .85rem; padding: 0 6px; }
+  .l3d .agua { bottom: 0; } .l3d.j-rio .fundo3d { left: auto; right: 16px; }
+  #lugar.p3d #lugarPrecisa .lbl { display: none; }
+}
+@media (max-width: 40rem) and (orientation: portrait) {
+  /* em pé o alto é estreito: o nome do lugar vai para a linha de baixo, junto do que falta */
+  #lugar.p3d .cabeca h2, #mapa.m3d .cabeca h2 { visibility: hidden; }
+  #lugar.p3d #lugarPrecisa.muitos .lbl { display: none; }
+  #lugar.p3d #lugarPrecisa::before { content: attr(data-nome) ' · '; font-weight: 700; }
+}

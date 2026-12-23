@@ -6,12 +6,12 @@ const path = require('path');
 const pasta = path.resolve(__dirname, '..');
 const ler = f => fs.readFileSync(path.join(pasta, f), 'utf8');
 
-test('versão 0.12.8 igual nos três lugares (app.js, sw.js e versoes.json), de 09/Dez/2026', () => {
+test('versão 0.13.0 igual nos três lugares (app.js, sw.js e versoes.json), de 23/Dez/2026', () => {
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const v = JSON.parse(ler('versoes.json')).versoes[0];
-  assert.equal(a, '0.12.8'); assert.equal(s, a); assert.equal(v.versao, a);
-  assert.equal(v.data, '09/Dez/2026'); assert.match(ler('app.js'), /APP_UPDATED = '09\/Dez\/2026'/);
+  assert.equal(a, '0.13.0'); assert.equal(s, a); assert.equal(v.versao, a);
+  assert.equal(v.data, '23/Dez/2026'); assert.match(ler('app.js'), /APP_UPDATED = '23\/Dez\/2026'/);
   for (const k of ['hora', 'pt', 'en', 'es']) assert.ok(v[k], 'versoes.json sem ' + k);
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(v.pt.length, v.es.length, 'PT e ES com o mesmo número de itens');
@@ -123,7 +123,7 @@ test('fotos de verdade (v0.6.0): toda receita e todo ingrediente tem a sua foto 
 
 test('voz gravada da Dona Cida (v0.6.1): cada frase que ela fala tem o seu mp3, guardado para sem internet e com crédito', () => {
   const D = require('../dados.js');
-  const js = ler('app.js'), sw = ler('sw.js'), cred = ler('CREDITOS.md');
+  const js = ler('app.js') + ler('lugares.js'), sw = ler('sw.js'), cred = ler('CREDITOS.md');
   const lista = JSON.parse(sw.match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   const chaves = [...js.matchAll(/, (?:false|true), '([a-z-]+)'\);/g)].map(m => m[1]).filter(c => c !== 'aqui-');
   assert.ok(chaves.length >= 6, 'frases fixas: ' + chaves);

@@ -1,5 +1,5 @@
 // A cidade em 3D de verdade (v0.12.0, cidade3d.js com o three.js): monta com os 10 lugares, os nomes ficam em cima de
-// cada prédio, tocar num lugar faz o cozinheirinho andar até lá e depois entra; ⟲ ⟳ giram a cidade; o three.js vem
+// cada prédio, tocar num lugar faz o cozinheirinho andar até lá e depois entra; ⟳ gira e 🗺️ mostra a cidade inteira; o three.js vem
 // do motor-pixel, guardado uma vez só no aparelho (sem internet). node --test cozinha/teste/*.test.js (da raiz do repositório kids)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,7 +16,9 @@ test('three.js vem do motor-pixel (uma cópia só no aparelho), e a cidade no sw
   const sw = fs.readFileSync(path.join(pasta, 'sw.js'), 'utf8');
   assert.ok(sw.includes("'cidade3d.js'"), 'cidade3d.js');
   assert.match(sw, /motor: MOTOR_PIXEL_3D/, 'sw.js guarda o three.js na gaveta do motor');
-  for (const f of ['cidade3d.js', 'cozinha3d.js', 'lavar3d.js']) assert.match(fs.readFileSync(path.join(pasta, f), 'utf8'), /from '\/motor-pixel\/1\.0\/libs\/three\.module\.js'/, f + ' importa o three.js do motor');
+  assert.match(fs.readFileSync(path.join(pasta, 'stage3d.js'), 'utf8'), /from '\/motor-pixel\/1\.0\/libs\/three\.module\.js'/, 'stage3d.js importa o three.js do motor');
+  // v0.13.0: um palco só; as outras cenas nunca abrem uma tela WebGL própria
+  for (const f of ['cidade3d.js', 'cozinha3d.js', 'lavar3d.js', 'places3d.js', 'characters3d.js', 'nature3d.js']) { const js = fs.readFileSync(path.join(pasta, f), 'utf8'); assert.match(js, /from '\.\/stage3d\.js'/, f + ' usa o palco'); assert.doesNotMatch(js, /WebGLRenderer|motor-pixel\/1/, f + ' com tela própria'); assert.ok(sw.includes("'" + f + "'"), f + ' no sw.js'); }
 });
 
 for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }]) {
@@ -29,12 +31,15 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }]) {
     assert.equal(await pg.locator('#vila .rotulos .lugar').count(), 10);
     // cada nome fica dentro da cidade (posto em cima do seu prédio)
     await pg.waitForTimeout(400);
-    const dentro = await pg.evaluate(() => { const v = document.querySelector('#vila').getBoundingClientRect(); return [...document.querySelectorAll('#vila .rotulos .lugar')].every(b => { const r = b.getBoundingClientRect(); return r.left > v.left - 40 && r.right < v.right + 40 && r.top > v.top - 30 && r.bottom < v.bottom + 10; }); });
+    const dentro = await pg.evaluate(() => { const v = document.querySelector('#vila').getBoundingClientRect(); return [...document.querySelectorAll('#vila .rotulos .lugar:not(.escondido)')].every(b => { const r = b.getBoundingClientRect(); return r.left > v.left - 40 && r.right < v.right + 40 && r.top > v.top - 30 && r.bottom < v.bottom + 10; }); });
     assert.ok(dentro, 'nomes dentro da cidade');
     // girar
     const az0 = await pg.evaluate(() => Cidade3D.estado().az);
     await pg.click('[data-girar="1"]', { force: true }); await pg.waitForTimeout(700);
     assert.notEqual(await pg.evaluate(() => Cidade3D.estado().az), az0, 'a cidade girou');
+    for (let i = 0; i < 3; i++) await pg.click('[data-girar="1"]', { force: true });   // volta de frente (de lado, os nomes que se tocam se escondem)
+    if (await pg.evaluate(() => Cidade3D.estado().vista) !== 'tudo') await pg.click('[data-vista]', { force: true });
+    await pg.waitForTimeout(1400);
     // tocar no mercado: anda (ainda na vila) e depois entra
     await pg.click('[data-lugar="mercado"]', { force: true });
     await pg.waitForTimeout(250);
@@ -47,30 +52,42 @@ for (const vp of [{ width: 390, height: 844 }, { width: 915, height: 412 }]) {
   });
 }
 
-test('v0.12.1: ➕ aproxima sem a cidade fugir para o canto, o dedo arrasta a cidade aproximada, os nomes não se encavalam e a cesta fica numa fileira', { timeout: 60000 }, async () => {
+test('v0.13.0: 🗺️ mostra os 10 lugares sem encavalar; de perto, o próximo lugar fica à vista na beirada; o dedo arrasta; a rua anda e a moeda soma uma vez só', { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: 390, height: 844 }, { isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
-  await pg.goto(pg.url() + '&vila3d');
+  await pg.goto(pg.url() + '&vila3d&devagar');
   await pg.addStyleTag({ content: '.tela-inteira-bt{display:none!important}' });
   await comecar(pg, 'medio', 'panqueca');
   await pg.waitForFunction(() => window.Cidade3D && document.querySelector('#vila.vila3d canvas'), null, { timeout: 15000 });
-  await pg.waitForTimeout(500);
-  // nomes curtos e nenhum par de nomes à vista um em cima do outro
+  if (await pg.evaluate(() => Cidade3D.estado().vista) !== 'tudo') await pg.click('[data-vista]', { force: true });
+  await pg.waitForTimeout(1500);
   assert.match(await pg.textContent('#vila .rotulos [data-lugar="mercado"] .nome'), /^Mercado$/);
-  const bate = await pg.evaluate(() => { const r = [...document.querySelectorAll('#vila .rotulos .lugar:not(.escondido)')].map(b => b.getBoundingClientRect());
+  const bate = await pg.evaluate(() => { const r = [...document.querySelectorAll('#vila .rotulos .lugar:not(.escondido) .nome')].map(b => b.getBoundingClientRect());
     return r.some((a, i) => r.some((c, j) => j > i && a.left < c.right - 2 && a.right > c.left + 2 && a.top < c.bottom - 2 && a.bottom > c.top + 2)); });
   assert.equal(bate, false, 'nomes encavalados');
-  assert.ok(await pg.locator('#vila .rotulos .lugar:not(.escondido)').count() >= 8, 'quase todos os nomes à vista');
-  // aproximar: o centro da cidade continua no meio
-  await pg.click('[data-zoom="1.3"]', { force: true }); await pg.click('[data-zoom="1.3"]', { force: true });
-  const e1 = await pg.evaluate(() => Cidade3D.estado());
-  assert.ok(e1.zoom > 1.6); assert.deepEqual(e1.pan, { x: 0, y: 0 }, 'aproxima do meio');
-  // arrastar com um dedo move a cidade (sem girar)
-  const c = await pg.locator('#vila canvas').boundingBox();
-  await pg.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await pg.mouse.down();
-  await pg.mouse.move(c.x + c.width / 2 + 100, c.y + c.height / 2 + 60, { steps: 6 }); await pg.mouse.up();
+  assert.equal(await pg.locator('#vila .rotulos .lugar:not(.escondido)').count(), 10, 'os 10 lugares à vista');
+  // de perto: o próximo lugar da missão nunca some
+  await pg.click('[data-vista]', { force: true }); await pg.waitForTimeout(1500);
+  assert.equal(await pg.evaluate(() => Cidade3D.estado().vista), 'perto');
+  const alvo = await pg.evaluate(() => { const b = document.querySelector('#vila .rotulos .lugar.proximo') || document.querySelector('#vila .rotulos .lugar.na-borda'), v = document.querySelector('#vila').getBoundingClientRect(), r = b && b.querySelector('.nome').getBoundingClientRect(); return b && { some: b.classList.contains('escondido'), dentro: r.left >= v.left - 1 && r.right <= v.right + 1 && r.top >= v.top - 1 && r.bottom <= v.bottom + 1 }; });
+  assert.deepEqual(alvo, { some: false, dentro: true }, 'próximo lugar à vista');
+  // tocar na rua faz andar, e a moeda no caminho soma 1
+  const antes = await pg.evaluate(() => ({ m: Cozinha.jogo().moedas, n: Cidade3D.estado().moedas.length, chef: Cidade3D.estado().chef }));
+  assert.equal(antes.n, 6);
+  for (let i = 0; i < 3; i++) {   // com a cidade inteira à vista, toca na rua em cima da moeda mais perto
+    if (await pg.evaluate(() => Cidade3D.estado().vista) !== 'tudo') await pg.click('[data-vista]', { force: true }); await pg.waitForTimeout(1500);
+    const p = await pg.evaluate(() => { const e = Cidade3D.estado(), v = document.querySelector('#vila').getBoundingClientRect(); const c = e.moedas.slice().sort((a, b) => Math.hypot(a.x - e.chef.x, a.z - e.chef.z) - Math.hypot(b.x - e.chef.x, b.z - e.chef.z))[0]; const q = Cidade3D.naTela(c.x, c.z); return { x: Math.max(v.left + 60, Math.min(v.right - 90, q.x)), y: Math.max(v.top + 60, Math.min(v.bottom - 60, q.y)) }; });
+    await pg.evaluate(q => { const cv = document.querySelector('#vila canvas'); for (const t of ['pointerdown', 'pointerup']) cv.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: q.x, clientY: q.y, pointerId: 7, isPrimary: true, button: 0 })); }, p);
+    await pg.waitForFunction(() => !Cidade3D.estado().andando, null, { timeout: 9000 }); await pg.waitForTimeout(500);
+    if (await pg.evaluate(() => Cozinha.jogo().rua.some(Boolean))) break;
+  }
+  const depois = await pg.evaluate(() => ({ m: Cozinha.jogo().moedas, pegas: Cozinha.jogo().rua.filter(Boolean).length, n: Cidade3D.estado().moedas.length, chef: Cidade3D.estado().chef }));
+  assert.ok(Math.hypot(depois.chef.x - antes.chef.x, depois.chef.z - antes.chef.z) > 1, 'andou pela rua');
+  assert.ok(depois.pegas >= 1, 'pegou moeda'); assert.equal(depois.m, antes.m + depois.pegas); assert.equal(depois.n, 6 - depois.pegas, 'a moeda pega não volta');
+  // arrastar move a cidade, sem girar
+  const e1 = await pg.evaluate(() => Cidade3D.estado()), c = await pg.locator('#vila canvas').boundingBox();
+  await pg.mouse.move(c.x + c.width / 2, c.y + c.height * 0.8); await pg.mouse.down(); await pg.mouse.move(c.x + c.width / 2 + 90, c.y + c.height * 0.8 + 70, { steps: 6 }); await pg.mouse.up();
   const e2 = await pg.evaluate(() => Cidade3D.estado());
-  assert.ok(Math.abs(e2.pan.x) > 0.5 || Math.abs(e2.pan.y) > 0.5, 'arrastou'); assert.equal(e2.az, e1.az, 'não girou');
-  // a cesta numa fileira só, com o nome embaixo
+  assert.ok(Math.hypot(e2.pan.x - e1.pan.x, e2.pan.y - e1.pan.y) > 0.5, 'arrastou'); assert.ok(Math.abs(e2.az - e1.az) < 0.01, 'não girou');
   const linhas = await pg.evaluate(() => new Set([...document.querySelectorAll('#cestaMapa .item')].map(i => Math.round(i.getBoundingClientRect().top))).size);
   assert.equal(linhas, 1, 'cesta numa fileira');
   assert.match(await pg.textContent('#cestaMapa .item[data-ing="ovo"] .ces-n'), /ovo/i);
@@ -94,6 +111,7 @@ test('v0.12.2: a cidade não fica branca — perguntar se tem 3D não abre tela 
   await pg.waitForTimeout(200);
   await pg.evaluate(() => window.__ext.restoreContext());
   await pg.waitForFunction(() => { const c = document.querySelector('#vila.vila3d canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); return gl && !gl.isContextLost(); }, null, { timeout: 8000 });
+  await pg.waitForTimeout(500);
   // apagou e não devolveu: vira a vila desenhada (sem tela branca)
   await pg.evaluate(() => { const c = document.querySelector('#vila.vila3d canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl'); gl.getExtension('WEBGL_lose_context').loseContext(); });
   await pg.waitForFunction(() => !document.querySelector('#vila').classList.contains('vila3d') && document.querySelectorAll('#vila .lugar .cena').length === 10, null, { timeout: 8000 });
