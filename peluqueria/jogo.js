@@ -107,9 +107,11 @@
     return { x: x, y: y, rot: rot };
   }
 
+  /* measured against the picture's height, the same unit as the speed of the fall: the time window to stop is the
+     same on every picture, whatever its shape (on a square or wide picture the height is also the smaller side) */
   function distancia(pos, lugar, cenario) {
     var w = cenario.largura, h = cenario.altura;
-    return Math.hypot((pos.x - lugar.x) * w, (pos.y - lugar.y) * h) / Math.min(w, h);
+    return Math.hypot((pos.x - lugar.x) * w, (pos.y - lugar.y) * h) / h;
   }
 
   function pontuar(d, rotErro, nivel) {
