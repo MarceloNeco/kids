@@ -3,7 +3,7 @@
    Partes: comum · TVApp (também o modo "só o celular") · CelApp · botões. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.8.52', APP_UPDATED = '23/12/2026';
+  var APP_VERSION = '0.8.53', APP_UPDATED = '23/12/2026';
   // o idioma vem da estante (../idioma.js): pt, en ou es; o jogo não tem botão de idioma próprio
   function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
   function T(pt, en, es) { var l = lingua(); return l === 'en' ? en : l === 'es' ? (es != null ? es : pt) : pt; }
@@ -176,7 +176,7 @@
     function lobby() {
       if (tv.fase === 'jogando' || tv.fase === 'calibrando' || tv.fase === 'contagem' || tv.fase === 'pausa') return;
       if (!tv.jog.length && !tv.local) { if (tv.fase !== 'carregando') capa(); return; }
-      tv.fase = 'lobby'; cheia('tvLobby');
+      tv.fase = 'lobby'; cheia('tvLobby'); startLabel(false);
       var L = $('lobbyJogadores'); while (L.firstChild) L.removeChild(L.firstChild);
       var cores = Desenho.CORES.j;
       // o boneco escolhido aparece em cima do nome (os dois, quando uma câmera filma duas pessoas)
@@ -201,6 +201,7 @@
       requestAnimationFrame(vivo);
     }
     function duracaoDe(c) { return c.modo === 'bagunca' && c.duracao && c.duracao < 90 ? 90 : c.duracao; }   // 🧸 o boneco anda até o dedo: a rodada da bagunça tem pelo menos 90 s
+    function startLabel(again) { $('localComecar').querySelector('span').textContent = again ? T('Jogar de novo', 'Play again', 'Jugar otra vez') : T('Começar', 'Start', 'Empezar'); }
     function resumo() {
       var c = tv.cfg, m = { corta: T('🍉 Corta-corta', '🍉 Slice', '🍉 Corta-corta'), pega: T('🎈 Pega-pega', '🎈 Catch', '🎈 Pilla-pilla'), chuta: T('⚽ Chuta-chuta', '⚽ Kick', '⚽ Chuta-chuta'), pula: T('🪵 Pula e abaixa', '🪵 Jump and duck', '🪵 Salta y agáchate'), bolas: T('🎳 Bagunça de bolas', '🎳 Ball mayhem', '🎳 Alboroto de pelotas'), mistura: T('🎪 Bagunça total', '🎪 Total mayhem', '🎪 Alboroto total'), bagunca: T('🧸 Bagunça na casa (6 lugares)', '🧸 House mayhem (6 places)', '🧸 Alboroto en casa (6 lugares)'), arrumar: T('🧹 Arrumar a casa', '🧹 Tidy up the house', '🧹 Ordenar la casa') }[c.modo] || '';
       var dd = duracaoDe(c), d = dd ? (dd >= 120 ? '2 min' : dd + ' s') : T('🎵 a música inteira', '🎵 the whole song', '🎵 toda la canción');
@@ -210,7 +211,7 @@
       $('lobbyDica').textContent = c.jogadores !== 2 ? (pc && c.modo !== 'arrumar' && c.modo !== 'pula' ? teclado : '') : tv.toque ? T('👥 Duas pessoas: cada uma joga numa metade da tela, uma na esquerda e outra na direita.', '👥 Two people: each plays on one half of the screen, one left and one right.', '👥 Dos personas: cada una juega en una mitad de la pantalla, una a la izquierda y otra a la derecha.') : (tv.local || c.celulares === 1) ? T('👥 Duas pessoas: fiquem lado a lado na frente da câmera, uma na esquerda e outra na direita.', '👥 Two people: stand side by side in front of the camera, one left and one right.', '👥 Dos personas: pónganse lado a lado frente a la cámara, una a la izquierda y otra a la derecha.') : T('👥 Duas pessoas: cada uma com o seu celular filmando.', '👥 Two people: each with their own phone filming.', '👥 Dos personas: cada una con su móvil grabando.');
       $('lobbyResumo').textContent = m + ' · ' + amb + ' · ' + c.jogadores + (c.jogadores > 1 ? T(' pessoas', ' people', ' personas') : T(' pessoa', ' person', ' persona')) + (tv.local ? '' : ' · ' + c.celulares + (c.celulares > 1 ? T(' celulares', ' phones', ' móviles') : T(' celular', ' phone', ' móvil'))) + ' · ' + d + ' · ' + n + (vaiLigado() ? T(' · 💪 difícil: o boneco vai até lá', ' · 💪 hard: the avatar goes there', ' · 💪 difícil: el muñeco va hasta allí') : tv.toque && JEITO_MODOS.indexOf(c.modo) >= 0 ? T(' · 😊 fácil: o dedo pega na hora', ' · 😊 easy: your finger catches right away', ' · 😊 fácil: tu dedo coge al instante') : '');
       if (tv.toque) botaoJeito();
-      $('tv').classList.toggle('noTilt', canBeTall());   // "Fica melhor deitado" only when it is true
+      $('tv').classList.toggle('noTilt', canBeTall() || tv.fase === 'fim');   // "Fica melhor deitado" only when it is true
     }
     var estadoBroadcastEm = 0;
     function estadoParaCelulares() {
@@ -357,7 +358,7 @@
       $('tv').classList.toggle('jogando', rodando); $('tv').classList.toggle('pausa', tv.fase === 'pausa');
       if (tv.local) { var lp = $('localPausa'), txt = tv.fase === 'pausa' ? '▶' : '⏸'; if (lp.textContent !== txt) lp.textContent = txt; }
       if (tv.debug) depurar(ts);
-      if (estado && estado.fase === 'fim' && tv.fase !== 'fim') { $('tv').classList.toggle('podearrumar', !!(tv.toque && tv.partida && tv.partida.arrumar && !tv.arrumando)); tv.fase = 'fim'; $('tv').classList.remove('jogando'); tv.podio = estado; Som.tocar('fim'); dizer('Acabou! Muito bem!', 'Time’s up! Well done!', '¡Se acabó! ¡Muy bien!'); setTimeout(function () { if (tv.fase === 'fim') Desenho.legenda(tv.toque ? T('Quer jogar com o corpo todo? Chame a TV! ▶ joga de novo', 'Want to play with your whole body? Get the TV! ▶ plays again', '¿Quieres jugar con todo el cuerpo? ¡Usa la TV! ▶ juega otra vez') : T('Toque em ▶ para jogar de novo', 'Tap ▶ to play again', 'Toca ▶ para jugar otra vez'), '#ffd166'); }, 2500); }
+      if (estado && estado.fase === 'fim' && tv.fase !== 'fim') { $('tv').classList.toggle('podearrumar', !!(tv.toque && tv.partida && tv.partida.arrumar && !tv.arrumando)); tv.fase = 'fim'; $('tv').classList.remove('jogando'); resumo(); startLabel(true); tv.podio = estado; Som.tocar('fim'); dizer('Acabou! Muito bem!', 'Time’s up! Well done!', '¡Se acabó! ¡Muy bien!'); if (tv.local) Desenho.legenda(null);   /* the buttons would cover it */ if (!tv.local) setTimeout(function () { if (tv.fase === 'fim') Desenho.legenda(T('Toque em ▶ para jogar de novo', 'Tap ▶ to play again', 'Toca ▶ para jugar otra vez'), '#ffd166'); }, 2500); }
       if (tv.fase === 'fim' && tv.podio) { var ordem = tv.podio.jogadores.map(function (j, i) { return { j: i, pontos: j.pontos }; }).sort(function (a, b) { return b.pontos - a.pontos; }); Desenho.podio(null, ordem, tv.nomes, ts); }
     }
     /* ?debug na TV: caixa no canto com navegador, modo leve, quadros/s e os últimos erros (para o dono fotografar) */
@@ -846,10 +847,16 @@
   $('btPassoCel').onclick = function () { abrirPasso('cel', 'btToque'); };
   $('btPassoTV').onclick = function () { abrirPasso('tv', 'btTV'); };
   document.querySelectorAll('#inicio .voltaPasso').forEach(function (b) { b.onclick = function () { history.back(); }; });
+  /* the name screen: joining the TV's room (or using the camera) and playing with the finger need different words */
+  function nameScreen(finger, room) {
+    $('entrarTitulo').textContent = room ? T('Entrar na sala', 'Join the room', 'Entrar en la sala') : T('Quem vai jogar?', 'Who is playing?', '¿Quién va a jugar?');
+    $('entrarCam').style.display = finger ? 'none' : '';
+    if (!room) { $('codigo').style.display = 'none'; $('lblCodigo').style.display = 'none'; $('btEntrar').textContent = T('Começar', 'Start', 'Empezar'); }
+  }
   $('btTV').onclick = function () { TVApp.iniciar({ gesto: true }); };
-  $('btCel').onclick = function () { CelApp.cel.local = false; CelApp.cel.toque = false; $('codigo').style.display = ''; $('lblCodigo').style.display = ''; $('btEntrar').textContent = T('Entrar e ligar a câmera', 'Join and start the camera', 'Entrar y encender la cámara'); tela('entrar'); Nav.abrir(function () { tela('inicio'); }); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; $('codigo').value = localStorage.getItem('bagunca:codigo') || ''; } catch (e) {} ($('nome').value ? $('codigo') : $('nome')).focus(); };
-  $('btToque').onclick = function () { CelApp.cel.local = true; CelApp.cel.toque = true; tela('entrar'); Nav.abrir(function () { tela('inicio'); }); $('codigo').style.display = 'none'; $('lblCodigo').style.display = 'none'; $('btEntrar').textContent = T('Começar', 'Start', 'Empezar'); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; } catch (e) {} $('nome').focus(); };
-  $('btSolo').onclick = function () { CelApp.cel.toque = false; CelApp.cel.local = true; tela('entrar'); Nav.abrir(function () { tela('inicio'); }); $('codigo').style.display = 'none'; $('lblCodigo').style.display = 'none'; $('btEntrar').textContent = T('Começar', 'Start', 'Empezar'); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; } catch (e) {} $('nome').focus(); };
+  $('btCel').onclick = function () { CelApp.cel.local = false; CelApp.cel.toque = false; nameScreen(false, true); $('codigo').style.display = ''; $('lblCodigo').style.display = ''; $('btEntrar').textContent = T('Entrar e ligar a câmera', 'Join and start the camera', 'Entrar y encender la cámara'); tela('entrar'); Nav.abrir(function () { tela('inicio'); }); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; $('codigo').value = localStorage.getItem('bagunca:codigo') || ''; } catch (e) {} ($('nome').value ? $('codigo') : $('nome')).focus(); };
+  $('btToque').onclick = function () { CelApp.cel.local = true; CelApp.cel.toque = true; tela('entrar'); Nav.abrir(function () { tela('inicio'); }); nameScreen(true, false); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; } catch (e) {} $('nome').focus(); };
+  $('btSolo').onclick = function () { CelApp.cel.toque = false; CelApp.cel.local = true; tela('entrar'); Nav.abrir(function () { tela('inicio'); }); nameScreen(false, false); try { $('nome').value = localStorage.getItem('bagunca:nome') || ''; } catch (e) {} $('nome').focus(); };
   function sairDoJogoLocal(destino) { TVApp.sairLocal(); if (CelApp.cel.streamLocal) CelApp.cel.streamLocal.getTracks().forEach(function (t) { t.stop(); }); tela(destino); }
   /* navegação padrão (../navegacao.js): 🏠 Início volta ao menu inicial de qualquer tela (era o ✕ do jogo no celular);
      🚪 Saída sai do jogo. O Voltar do celular continua fechando uma tela por vez. Na TV de verdade a barra some. */

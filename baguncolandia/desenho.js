@@ -51,13 +51,14 @@
     D.estrelas.forEach(function (s) { s.x = Math.random() * W; s.y = Math.random() * H; });
     leve(D.leve); rasterizarCena();
   }
+  function scatter(n) { var v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }   // fixed scatter, 0 to 1: the same stars every frame, no visible rows
   var SCENE_K = 1.1;   // tall stage: the scene (1280 × 720) sits on the floor, a little bigger, and the sky goes on above it
   function tallSky(ctx, ts) {
     var c = D.cenaImg, sh = 720 * SCENE_K, sw = 1280 * SCENE_K, y = H - sh, f = { praia: 0.06, fazenda: 0.82, jardim: 0.62, cidade: 0.5 }[D.cena.id];
     var x = -(sw - W) * (f == null ? 0.5 : f);
     ctx.drawImage(c, 0, 0, c.width, 2, 0, 0, W, y + 2); ctx.drawImage(c, x, y, sw, sh);
     if (D.cena.id === 'espaco') {   // more stars, a ringed planet and a small moon in the upper sky
-      ctx.fillStyle = '#fff'; for (var q = 0; q < 70; q++) { ctx.globalAlpha = 0.35 + (q % 5) * 0.13; ctx.beginPath(); ctx.arc((q * 197.3) % W, 130 + (q * 131.7) % (y - 60), 1.2 + (q % 4) * 0.7, 0, 6.2832); ctx.fill(); } ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff'; for (var q = 0; q < 70; q++) { ctx.globalAlpha = 0.35 + (q % 5) * 0.13; ctx.beginPath(); ctx.arc(scatter(q) * W, 130 + scatter(q + 500) * (y - 60), 1.2 + (q % 4) * 0.7, 0, 6.2832); ctx.fill(); } ctx.globalAlpha = 1;
       var px = W * 0.74, py = H * 0.25, g = ctx.createRadialGradient(px - 25, py - 28, 8, px, py, 84); g.addColorStop(0, '#ffb3d9'); g.addColorStop(1, '#a03fd0'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 78, 0, 6.2832); ctx.fill();
       ctx.strokeStyle = 'rgba(255,209,102,.85)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(px, py, 132, 30, -0.3, -0.35, Math.PI + 0.35); ctx.stroke();
       ctx.fillStyle = '#b7c9e8'; ctx.beginPath(); ctx.arc(W * 0.2, H * 0.36, 34, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(80,100,150,.35)'; [[-10, -8, 8], [9, 6, 6], [-4, 14, 5]].forEach(function (k) { ctx.beginPath(); ctx.arc(W * 0.2 + k[0], H * 0.36 + k[1], k[2], 0, 6.2832); ctx.fill(); });
@@ -288,8 +289,8 @@
     if (D.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, D.flash) + ')'; ctx.fillRect(0, 0, W, H); D.flash -= dt * 1.5; }
     // chuva do Chuvisco: a tela molha
     if (D.chuva > 0) { D.chuva -= dtMs; ctx.fillStyle = 'rgba(79,195,247,' + Math.min(0.35, D.chuva / 4000) + ')'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(200,235,255,.7)'; for (var q = 0; q < (D.menos ? 10 : 40); q++) { var rx = (q * 173 + ts / 3) % W, ry = (q * 97 + ts / 1.5) % H; ctx.fillRect(rx, ry, 2, 14); } }
-    if (casa) { seguro('luz', function () { root.Casa.luz(ctx, estado.casa, ts); }); seguro('medidor', function () { root.Casa.medidor(ctx, estado.bagunca || 0, ts, estado.arrumando); }); }
-    seguro('placar', function () { hud(ctx, estado, ts); });
+    if (casa) { seguro('luz', function () { root.Casa.luz(ctx, estado.casa, ts); }); if (estado.fase !== 'fim') seguro('medidor', function () { root.Casa.medidor(ctx, estado.bagunca || 0, ts, estado.arrumando); }); }
+    if (estado.fase !== 'fim') seguro('placar', function () { hud(ctx, estado, ts); });   // at the end the podium shows the score
     seguro('legenda', function () { camadaTexto(ctx, ts, dtMs); });
     if (t0 && !D.leve) { D.medidas.push(performance.now() - t0); if (D.medidas.length >= 60) { var soma = 0; D.medidas.forEach(function (m) { soma += m; }); if (soma / D.medidas.length > 40) leve(true); D.medidas = []; } }
   }
@@ -547,10 +548,16 @@
   /* pódio no fim: desenha sobre o palco escurecido */
   function podio(ctx, ordem, nomesJ, ts) {
     ctx = ctx || D.ctx; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 96px ' + D.fonte; ctx.fillStyle = CORES.ouro; sombra(ctx, CORES.ouro, 40); ctx.fillText('🏆', W / 2, 150);
+    var here = !!D.icones, wide = H <= W, y0 = here && wide ? 100 : 150;   // on this device the mode buttons cover the lower part: everything stays above them
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 ' + (here && wide ? 84 : 96) + 'px ' + D.fonte; ctx.fillStyle = CORES.ouro; sombra(ctx, CORES.ouro, 40); ctx.fillText('🏆', W / 2, y0);
     ctx.shadowBlur = 0; var med = ['🥇', '🥈'];
-    ordem.forEach(function (o, i) { ctx.font = '700 ' + (i ? 48 : 64) + 'px ' + D.fonte; ctx.fillStyle = i ? '#fff' : CORES.ouro; ctx.fillText((ordem.length > 1 ? med[i] + ' ' : '') + (nomesJ[o.j] || (T('Jogador ', 'Player ', 'Jugador ') + (o.j + 1))) + '  ' + o.pontos, W / 2, 290 + i * 90); });
-    ctx.font = '600 32px ' + D.fonte; ctx.fillStyle = 'rgba(255,255,255,.85)'; lines(ctx, T('Jogar de novo: toque em ▶ no celular (ou OK no controle)', 'Play again: tap ▶ on the phone (or OK on the remote)', 'Jugar otra vez: toca ▶ en el móvil (u OK en el mando)'), W - 80).forEach(function (l, i) { ctx.fillText(l, W / 2, 560 + i * 42, W - 80); });
+    ordem.forEach(function (o, i) { var first = o.pontos === ordem[0].pontos; ctx.font = '700 ' + (first ? 64 : 48) + 'px ' + D.fonte; ctx.fillStyle = first ? CORES.ouro : '#fff';   /* a tie is gold for both */ ctx.fillText((ordem.length > 1 ? med[o.pontos === ordem[0].pontos ? 0 : i] + ' ' : '') + (nomesJ[o.j] || (T('Jogador ', 'Player ', 'Jugador ') + (o.j + 1))) + '  ' + o.pontos, W / 2, y0 + (here && wide ? 100 : 140) + i * (here && wide ? 70 : 90), W - 60); });
+    if (here && !wide) {   // phone upright: the child's avatar celebrates between the score and the buttons
+      var A = 370, up = D.menos ? 0 : 26 * Math.abs(Math.sin(ts / 170));
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(W / 2, 744, A * 0.22, A * 0.04, 0, 0, 6.2832); ctx.fill();
+      ctx.save(); ctx.translate(W / 2, 740 - up); root.Boneco.corpoEmPe(ctx, avatarCfg(ordem[0].j), A, { bE: 1, bD: 1, pose: 'festa', pulando: up > 12, balanco: 0, ts: ts }); ctx.restore();
+    }
+    if (!here) { ctx.font = '600 32px ' + D.fonte; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(T('Jogar de novo: toque em ▶ no celular (ou OK no controle)', 'Play again: tap ▶ on the phone (or OK on the remote)', 'Jugar otra vez: toca ▶ en el móvil (u OK en el mando)'), W / 2, 560, W - 80); }
     ctx.restore();
   }
 
