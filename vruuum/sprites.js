@@ -450,6 +450,8 @@
     c.save(); if (dir < 0) { c.translate(W, 0); c.scale(-1, 1); }
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(155,92,255,0)'); g.addColorStop(0.5, 'rgba(90,40,200,.35)'); g.addColorStop(1, 'rgba(155,92,255,0)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
+    var lados = c.createLinearGradient(0, 0, W, 0); [[0, 0], [0.14, 1], [0.86, 1], [1, 0]].forEach(function (q) { lados.addColorStop(q[0], 'rgba(0,0,0,' + q[1] + ')'); });   // o painel some aos poucos dos lados (1.43.0)
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = lados; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over';
     for (var k = 0; k < 4; k++) {
       var x = W * (0.1 + k * 0.215), y = H * 0.5, a = W * 0.11, b = H * 0.36, e = W * 0.075, luz = k === acesa, perto = Math.abs(k - acesa) === 1;
       brilho(c, luz ? '#ffffff' : '#3ee8ff', W * (luz ? 0.07 : 0.04));

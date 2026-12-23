@@ -7,7 +7,18 @@ certos. No fim aparece a **receita da família**, com estrelas. Sem login, e **s
 
 Endereço: https://solverone.com.br/kids/cozinha/
 
-Versão atual: **0.12.5** (20/Nov/2026) — **jogar sempre à vista** (dono: "o jogar tem que estar sempre lá, com alguma opção padrão, visível"; "celular está muito ruim" de tanto rolar): no menu, o **▶ Cozinhar** (`#btCozinhar`) abre a receita da última vez (`pref.rec`; sem ela, a primeira), e o cartão dela ganha ▶ e fundo verde (`.rec.escolhida`); tocar num cartão continua abrindo a receita direto. No celular, em pé e deitado, o menu cabe na tela sem rolar a página: níveis numa fileira curtinha (a explicação do escolhido em `#nivelTexto`), receitas numa fileira dupla (deitado, uma) que corre para o lado, ❓ abre por cima. Tablet e computador continuam com a grade; o ▶ Cozinhar fica preso embaixo se a página rolar. Na ficha, o 🧺 Vamos buscar! também fica preso embaixo. Não usamos a roda (`../carrossel.js`): com 15 receitas ela fica apertada e a receita da vez mudaria sozinha a cada 3 s. Antes — Versão **0.12.0** (14/Nov/2026) — **cidade em 3D de verdade** (`cidade3d.js`, three.js em `libs/`, módulo ES): 10
+Versão atual: **0.13.0** (23/Dez/2026) — **mapa e lugares em 3D, leve** (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
+
+| Arquivo | O que mora nele |
+|---|---|
+| `lugares.js` | a **regra** de cada lugar (horta, pomar, galinheiro, fazenda, rio, lojas, vizinha), em botões comuns; é a única fonte da regra |
+| `places3d.js` | a **aparência** em 3D desses lugares: põe cada botão, transparente, em cima do objeto e lê o estado dele |
+| `stage3d.js` | o **palco único** (uma tela WebGL para o jogo todo), as peças de montar, a luz e o `bake` (junta o que não se mexe) |
+| `characters3d.js` · `nature3d.js` | personagens e bichos · árvores, flores, cerca |
+| `cidade3d.js` · `cozinha3d.js` · `lavar3d.js` | a cidade · a cozinha · lavar as mãos, todos no mesmo palco |
+| `app.js` | telas, mapa, missão, cesta e passos da receita |
+
+Nos testes (`?teste`) os lugares ficam desenhados; `&lugar3d`, `&vila3d`, `&lavar3d` e `&cozinha3d` ligam o 3D. Antes — **0.12.5** (20/Nov/2026) — **jogar sempre à vista** (dono: "o jogar tem que estar sempre lá, com alguma opção padrão, visível"; "celular está muito ruim" de tanto rolar): no menu, o **▶ Cozinhar** (`#btCozinhar`) abre a receita da última vez (`pref.rec`; sem ela, a primeira), e o cartão dela ganha ▶ e fundo verde (`.rec.escolhida`); tocar num cartão continua abrindo a receita direto. No celular, em pé e deitado, o menu cabe na tela sem rolar a página: níveis numa fileira curtinha (a explicação do escolhido em `#nivelTexto`), receitas numa fileira dupla (deitado, uma) que corre para o lado, ❓ abre por cima. Tablet e computador continuam com a grade; o ▶ Cozinhar fica preso embaixo se a página rolar. Na ficha, o 🧺 Vamos buscar! também fica preso embaixo. Não usamos a roda (`../carrossel.js`): com 15 receitas ela fica apertada e a receita da vez mudaria sozinha a cada 3 s. Antes — Versão **0.12.0** (14/Nov/2026) — **cidade em 3D de verdade** (`cidade3d.js`, three.js em `libs/`, módulo ES): 10
 lugares montados em código com luz e sombra, ruas com carros, fumaça, cata-vento, galinhas; girar com o dedo ou ⟲ ⟳, zoom
 com dois dedos; o cozinheirinho anda pela rua até a porta (`Cidade3D.andar`); os nomes são os botões `data-lugar` postos em
 cima de cada prédio. Sem WebGL (ou com `?vila2d`, e nos testes sem `&vila3d`) fica a vila desenhada de antes. **Janela do

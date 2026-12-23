@@ -495,6 +495,28 @@ Na raiz do repositório: `python3 -m http.server 8000` e abra http://localhost:8
   é efeito, não música). `desenho.js`: a moto de polícia deita nas curvas como a moto.
 - Testes: `teste/policia.test.js` (garagem, nomes, sirene piscando nos quadros e no relógio, a bolha rolando, o palhaço pedalando).
 
+## 1.44.0 — o celular vira o volante da TV (dono, 17/Nov e 23/Dez/2026)
+Ficha: `docs/specs/vruuum-volante-tv.md`. Teste: `vruuum/teste/wheel.test.js`.
+- TV: `tvQr()` desenha o QR com `../libs/qrcode.js`; o link é o do jogo com `?controle=CÓDIGO`, e `tvDoLink` leva direto ao volante.
+- Celular: `ctlPasso()` (20 vezes por segundo) lê a inclinação (`movimento.js`), gira o volante e manda só o que mudou; `ctlModo()`
+  troca Volante/Botões. Sem sensor em 1,5 s, abre com os botões. A tela fica travada e acesa.
+- Mensagens: `ctl` ganhou `r` (raios) e `vaga` ganhou `b` (é a Bruxinha), os dois opcionais (versões diferentes se entendem).
+- TV antiga (LG 2021, Chromium 79): `preparar()` no `duelo.js` carrega `../libs/supabase-es2019.js` antes da peça das salas; o fim do
+  `estilo.css` põe margens onde esse navegador ignora `gap`. A peça comum das salas não mudou (pendência #95 da raiz).
+
+## 1.43.0 — cenários em 3D (dono, 23/Dez/2026)
+Ficha: `docs/specs/vruuum-cenarios.md`. Os enfeites, os fundos, as bocas de túnel e as texturas são modelos 3D feitos por código
+nosso no estúdio `ferramentas/cenario-vruuum/`, iluminados e **fotografados antes**: o celular só copia as fotos.
+- `scenery/<mundo>-day|night|ground.webp` e `scenery/cards.webp` (4,8 MB, guardados uma vez no aparelho); `scenery-data.js` diz onde
+  cada desenho está (gerado, nunca editar à mão).
+- `scenery.js` (`VruuumScenery`): carrega no máximo 2 mundos (`keep`), chão em fatias (`ground`), chão visto por câmera solta
+  (`plane`, no looping e na volta de 360°), fundo em 3 camadas (`backdrop`), paredão e túnel (`cliff`), asfalto (`road`).
+- `desenho.js` pergunta `cenarioPronto(mundo)`: se a foto não chegou, vale o desenho antigo. A pista (`pista.js`) não mudou.
+- `VruuumScenery.pace`: abaixo de 26 quadros por segundo por 2 segundos, tira detalhes (2 degraus). Não volta na mesma visita.
+- Refazer as fotos: cópia do `motor-pixel` na raiz e, em `ferramentas/cenario-vruuum/`, `node bake.mjs praia,floresta` (ou `all`),
+  depois `node cards.mjs`. Ver um modelo só: `node sheet.mjs saida.png coqueiro`.
+- O jogo guardado como arquivo único (`baixar.js`) continua com os desenhos antigos: as fotos não cabem nele.
+
 ## 1.42.0 — veículos certos dos dois lados (dono, 23/Dez/2026)
 
 - Ficha: `docs/specs/vruuum-veiculos-dois-lados.md`. Teste: `teste/lados.test.js` (Chromium: desenha virado para os dois lados).

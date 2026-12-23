@@ -2,7 +2,7 @@
    e o laço da corrida. As regras ficam em motor.js; o desenho em desenho.js; o som em som.js. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.42.0';
+  var APP_VERSION = '1.44.0';
   var $ = function (id) { return document.getElementById(id); };
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega
@@ -107,10 +107,14 @@
     D.desenhar(cv.getContext('2d'), W2, H2, e, { toque: false, jogadores: demo.jogs, margem: {}, so: demo.cena % 2, semPlacar: true });
     requestAnimationFrame(passoDemo);
   }
+  // ?controle=ABCDEF: opened by the camera pointed at the QR code of the TV (1.44.0)
+  var tvDoLink = (/[?&]controle=([A-Za-z]{6})\b/.exec(location.search) || [])[1] || null;
+  if (tvDoLink) $('btEntrar').setAttribute('data-t', '🚗 Toque para virar o volante da TV!|🚗 Tap to become the TV wheel!|🚗 ¡Toca para ser el volante de la tele!');
   // o primeiro toque em qualquer lugar da apresentação já liga a música (o navegador só deixa tocar depois de um toque)
-  $('entrada').addEventListener('pointerdown', function () { if (estadoTela === 'entrada') { Som.iniciar(); Som.musica(true); } });
+  $('entrada').addEventListener('pointerdown', function () { if (estadoTela === 'entrada' && !tvDoLink) { Som.iniciar(); Som.musica(true); } });
   function entrar() {
     if (estadoTela !== 'entrada') return;
+    if (tvDoLink) { Som.iniciar(); ctlConectar(tvDoLink); return; }   // opened from the QR code of the TV: straight to the wheel
     Som.iniciar(); Som.tocar('whoosh'); Som.musica(true);
     $('entrada').classList.add('saindo');
     setTimeout(function () { $('entrada').classList.remove('saindo'); etapa = etapaDoHistorico(); tela('menu'); montarMenu(); focarPrimeiro(); }, 380);
@@ -124,7 +128,13 @@
   function botao(classe, rotulo, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = classe; if (Array.isArray(rotulo)) { b.setAttribute('data-aria', rotulo.join('|')); rotulo = tn(rotulo); } b.setAttribute('aria-label', rotulo); b.addEventListener('click', fn); return b; }
   /* fotinho de cada cenário (1.24.0): o próprio jogo desenha um instante da corrida naquele mundo, uma vez, quando o
      menu é montado; depois a corrida de demonstração do fundo volta a ser a dela */
-  function fotosDosMundos() {
+  function fotosDosMundos() {   // 1.43.0: as fotinhos já vêm prontas numa folha só (scenery/cards.webp); sem ela, o jogo desenha
+    var folha = new Image();
+    folha.onload = function () { fotosNosCartoes(folha); };
+    folha.onerror = function () { fotosNosCartoes(null); };
+    folha.src = 'scenery/cards.webp';
+  }
+  function fotosNosCartoes(folha) {
     if (!M.novaCorrida || !D.desenhar) return;
     var jf = [{ cor: '#ff4fa3', piloto: '🐱', veic: 'classico', foto: null, personagem: null, corpo: 'menina' }];
     Array.prototype.forEach.call(document.querySelectorAll('.cartao-mundo'), function (b) {
@@ -134,6 +144,7 @@
         c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); c.font = '110px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🎲', cv.width / 2, cv.height / 2 + 6);
         return;
       }
+      if (folha) { var qual = window.VruuumPista.MUNDOS.indexOf(m); c.drawImage(folha, qual % 4 * 320, Math.floor(qual / 4) * 200, 320, 200, 0, 0, cv.width, cv.height); return; }
       try {
         var e = M.novaCorrida('crianca', 7, 1, [], [m]), j = e.jogadores[0];
         j.mod = { vel: 1, curva: 1 }; e.fase = 'corrida'; e.t = 5; j.z = 70 * window.VruuumPista.SEG; j.vel = e.pista.cfg.velMax * 0.8;
@@ -141,7 +152,7 @@
         D.desenhar(c, cv.width, cv.height, e, { toque: false, jogadores: jf, margem: {}, semPlacar: true });
       } catch (err) { /* sem foto: fica só o nome */ }
     });
-    if (demo) D.preparar(demo.e, demo.jogs, lingua, pref.visual);
+    if (demo && !folha) D.preparar(demo.e, demo.jogs, lingua, pref.visual);
   }
   // a fileira de cenários dá uma tremidinha para mostrar que tem mais para o lado (quando cabe tudo, não treme)
   // setas da fileira de cenários: aparecem só quando há mais para aquele lado; tocando, anda uma tela
@@ -899,8 +910,10 @@
     }
     if (tvc) for (k = 0; k < n; k++) {   // 1.27.0: celular como controle (o jogador k é o k-ésimo celular que entrou)
       var sc = tvc.ctl[k]; if (!sc || performance.now() - sc.visto > 1500) continue;
-      ent[k].dir += sc.d;
+      sc.v += (sc.d - sc.v) * 0.4; if (Math.abs(sc.d - sc.v) < 0.01) sc.v = sc.d;   // about 0.1 s to follow: the messages come 20 times a second, the picture 60
+      ent[k].dir += sc.v;
       if (sc.p > sc.pAnt) { sc.pAnt = sc.p; pularPend[k] = true; }
+      if (sc.r > sc.rAnt) { sc.rAnt = sc.r; raioPend[k] = true; }
     }
     for (k = 0; k < n; k++) { ent[k].dir = Math.max(-1, Math.min(1, ent[k].dir)); ent[k].pular = pularPend[k]; pularPend[k] = false; ent[k].raio = raioPend[k]; raioPend[k] = false; }
     if (usaMov && mov.pulou()) ent[0].pular = true;
@@ -1076,28 +1089,42 @@
     if (k < 0) {   // celular novo: pega a primeira vaga livre
       k = !tvc.ctl[0] ? 0 : !tvc.ctl[1] ? 1 : -1;
       if (k < 0) { tvc.canal.mandar({ t: 'vaga', id: dueloId, alvo: m.id, j: -1 }); return; }
-      tvc.ctl[k] = { id: m.id, d: 0, p: m.p, pAnt: m.p, g: m.g, gAnt: m.g, visto: agora };
+      tvc.ctl[k] = { id: m.id, d: 0, v: 0, p: m.p, pAnt: m.p, g: m.g, gAnt: m.g, r: m.r || 0, rAnt: m.r || 0, visto: agora };
       tvc.canal.mandar({ t: 'vaga', id: dueloId, alvo: m.id, j: k }); Som.tocar('mundo');
       if (tvc.ctl[0] && tvc.ctl[1] && estadoTela === 'menu' && pref.jogadores !== 2) { pref.jogadores = 2; salvar(); marcar(); }
       tvStatus();
     }
-    var s = tvc.ctl[k]; s.d = m.d; s.p = m.p; s.g = m.g; s.visto = agora;
+    var s = tvc.ctl[k]; s.d = m.d; s.p = m.p; s.g = m.g; s.r = m.r || 0; s.visto = agora;
     if (s.g > s.gAnt) {   // tocou em Começar no celular
       s.gAnt = s.g;
       if (estadoTela === 'menu' || estadoTela === 'fim') { pref.jogadores = tvc.ctl[0] && tvc.ctl[1] ? 2 : 1; salvar(); marcar(); iniciarCorrida(); }
     }
   }
+  function ehBruxa(k) { return estadoTela === 'jogo' && estado && estado.jogadores[k] && estado.jogadores[k].mod.bruxa ? 1 : 0; }
+  // the QR code: the phone's camera opens the game already as the controller of this TV
+  function tvQr(cod) {
+    var q = $('tvQr'), link = location.origin + location.pathname + '?controle=' + cod + (DU.LOCAL ? '&teste' : '');
+    function desenhar() {
+      var g = window.qrcode(0, 'M'); g.addData(link, 'Byte'); g.make();
+      var n = g.getModuleCount(), e = 6, c = q.getContext('2d'); q.width = q.height = (n + 8) * e;
+      c.fillStyle = '#fff'; c.fillRect(0, 0, q.width, q.height); c.fillStyle = '#000';
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (g.isDark(y, x)) c.fillRect((x + 4) * e, (y + 4) * e, e, e);
+      q.setAttribute('data-link', link); q.hidden = false;
+    }
+    if (window.qrcode) { desenhar(); return; }
+    var s = document.createElement('script'); s.src = '../libs/qrcode.js'; s.onload = desenhar; document.head.appendChild(s);   // no QR code: the 6 letters are still there
+  }
   function tvAbrir() {
     if (tvc || !DU) return;
     var cod = DU.codigoNovo(), este = tvc = { cod: cod, canal: null, ctl: [null, null] };
-    $('tvCod').textContent = t('Código da TV: ', 'TV code: ', 'Código de la tele: ') + cod; tvStatus();
+    $('tvCod').textContent = t('Código da TV: ', 'TV code: ', 'Código de la tele: ') + cod; tvStatus(); tvQr(cod);
     DU.abrir(cod, tvReceber, function () { if (tvc === este) $('tvStatus').textContent = t('A internet caiu. Feche e abra de novo o 📺.', 'The internet dropped. Close and open 📺 again.', 'Se ha caído internet. Cierra y abre otra vez el 📺.'); }, true)
       .then(function (canal) {
         if (tvc !== este) { canal.fechar(); return; }
         este.canal = canal; tvStatus();
         este.pulso = setInterval(function () {   // a cada 2 s: lembra cada celular de quem ele é; quem sumiu libera a vaga
           var agora = performance.now();
-          [0, 1].forEach(function (k) { var s = este.ctl[k]; if (!s) return; if (agora - s.visto > 6000) { este.ctl[k] = null; tvStatus(); } else canal.mandar({ t: 'vaga', id: dueloId, alvo: s.id, j: k }); });
+          [0, 1].forEach(function (k) { var s = este.ctl[k]; if (!s) return; if (agora - s.visto > 6000) { este.ctl[k] = null; tvStatus(); } else canal.mandar({ t: 'vaga', id: dueloId, alvo: s.id, j: k, b: ehBruxa(k) }); });
         }, 2000);
       }, function () { if (tvc === este) { tvc = null; $('tvStatus').textContent = t('Não deu para conectar. Veja se tem internet e tente de novo.', "Couldn't connect. Check the internet and try again.", 'No se ha podido conectar. Mira si hay internet y prueba otra vez.'); } });
   }
@@ -1106,44 +1133,72 @@
     var p = $('tvControles'), abrir = p.hidden; p.hidden = !abrir; $('btTvControles').setAttribute('aria-expanded', String(abrir)); Som.tocar('clique');
     if (abrir) tvAbrir(); else tvFechar();
   });
-  // ----- o celular que vira controle -----
-  function ctlEnviar() { if (ctlc && ctlc.canal) ctlc.canal.mandar({ t: 'ctl', id: dueloId, d: ctlc.d, p: ctlc.p, g: ctlc.g }); }
+  // ----- o celular que vira controle (1.44.0: volante; ficha docs/specs/vruuum-volante-tv.md) -----
+  function ctlEnviar() { if (!ctlc || !ctlc.canal) return; ctlc.canal.mandar({ t: 'ctl', id: dueloId, d: ctlc.d, p: ctlc.p, g: ctlc.g, r: ctlc.r }); ctlc.mandou = performance.now(); ctlc.dMandado = ctlc.d; }
+  // 20 times a second: reads the lean, turns the wheel and sends only what changed (or a sign of life every 0.4 s)
+  function ctlPasso() {
+    var c = ctlc; if (!c) return;
+    var agora = performance.now(), mandar = agora - c.mandou > 400;
+    if (mov.temSensor()) {
+      if (!c.sensor) { c.sensor = agora; mov.zerar(); mov.calibrar(); if (!c.escolheu) ctlModo('volante'); }
+      else if (!c.pronto && agora - c.sensor > 400) { c.pronto = true; mov.fimCalibrar(); }
+    } else if (!c.escolheu && c.modo === 'volante' && agora - c.inicio > 1500) ctlModo('botoes');
+    if (c.modo === 'volante') {
+      c.d = Math.round(mov.direcao() * 50) / 50; $('ctlRoda').style.transform = 'rotate(' + Math.round(c.d * 75) + 'deg)';
+      if (mov.pulou()) { c.p++; tremer([20]); mandar = true; }
+    }
+    if (mandar || c.d !== c.dMandado) ctlEnviar();
+  }
+  function ctlModo(m) {
+    ctlc.modo = m; ctlc.d = 0; $('controle').setAttribute('data-modo', m);
+    $('ctlModo').textContent = m === 'volante' ? t('🎮 Botões', '🎮 Buttons', '🎮 Botones') : t('🚗 Volante', '🚗 Wheel', '🚗 Volante');
+    $('ctlDica').textContent = m === 'volante' ? t('Incline o celular para virar. Um toquinho para cima pula!', 'Lean the phone to steer. A little flick up jumps!', 'Inclina el móvil para girar. ¡Un toquecito hacia arriba salta!')
+      : mov.temSensor() ? '' : t('Este aparelho não sente a inclinação: use os botões.', "This device can't feel leaning: use the buttons.", 'Este dispositivo no nota la inclinación: usa los botones.');
+  }
   function ctlQuem(txt, cor) { $('ctlQuem').textContent = txt; $('ctlQuem').style.color = cor || ''; }
   function ctlReceber(m) {
     if (!ctlc || m.t !== 'vaga' || m.alvo !== dueloId) return;
     if (m.j < 0) { ctlQuem(t('Esta TV já tem dois controles.', 'This TV already has two controllers.', 'Esta tele ya tiene dos mandos.')); return; }
     if (ctlc.j !== m.j) { ctlc.j = m.j; tremer([60]); }
+    $('ctlRaio').hidden = !m.b;
     ctlQuem('🎮 ' + t('Jogador ', 'Player ', 'Jugador ') + (m.j + 1), m.j ? '#3ee8ff' : '#ffd166');
   }
-  function ctlConectar() {
-    var cod = DU && DU.codigo($('controleCodigo').value);
+  function ctlConectar(doLink) {
+    var cod = DU && DU.codigo(typeof doLink === 'string' ? doLink : $('controleCodigo').value);
     if (!cod) { $('controleStatus').textContent = t('O código da TV tem 6 letras (ex.: ABCDEF).', 'The TV code has 6 letters (e.g. ABCDEF).', 'El código de la tele tiene 6 letras (p. ej., ABCDEF).'); return; }
-    var este = ctlc = { cod: cod, canal: null, j: null, d: 0, p: 0, g: 0 };
+    var este = ctlc = { cod: cod, canal: null, j: null, d: 0, p: 0, g: 0, r: 0, inicio: performance.now(), mandou: 0 };
+    telaCheia(true);   // leaning must not turn the screen
+    ligarMovimento(); ctlModo('volante'); $('ctlRaio').hidden = true; Som.musica(false);   // the sound is the TV's
+    este.pulso = setInterval(ctlPasso, 50);
     tela('controle'); ctlQuem(t('Conectando à TV…', 'Connecting to the TV…', 'Conectando a la tele…'));
     if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { este.trava = l; }).catch(function () { /* ok */ });
     DU.abrir(cod, ctlReceber, function () { if (ctlc === este) ctlQuem(t('A internet caiu. Toque em Parar e conecte de novo.', 'The internet dropped. Tap Stop and connect again.', 'Se ha caído internet. Pulsa Dejar y conecta otra vez.')); }, true)
       .then(function (canal) {
         if (ctlc !== este) { canal.fechar(); return; }
         este.canal = canal; ctlQuem(t('Esperando a TV…', 'Waiting for the TV…', 'Esperando a la tele…'));
-        este.pulso = setInterval(ctlEnviar, 100);
+        ctlEnviar();
       }, function () { if (ctlc === este) ctlQuem(t('Não deu para conectar. Veja se tem internet e o código.', "Couldn't connect. Check the internet and the code.", 'No se ha podido conectar. Mira si hay internet y el código.')); });
   }
   function ctlSair() {
     if (!ctlc) return;
     clearInterval(ctlc.pulso); if (ctlc.canal) ctlc.canal.fechar(); if (ctlc.trava) try { ctlc.trava.release(); } catch (e) { /* ok */ }
-    ctlc = null; tela('menu');
+    ctlc = null; tvDoLink = null; telaCheia(false); Som.musica(true); tela('menu'); montarMenu();
   }
   $('btSerControle').addEventListener('click', function () { var p = $('serControle'), abrir = p.hidden; p.hidden = !abrir; $('btSerControle').setAttribute('aria-expanded', String(abrir)); Som.tocar('clique'); });
   $('btControleEntrar').addEventListener('click', ctlConectar);
   $('ctlSair').addEventListener('click', ctlSair);
+  $('ctlModo').addEventListener('click', function () { if (!ctlc) return; ctlc.escolheu = true; ctlModo(ctlc.modo === 'volante' ? 'botoes' : 'volante'); ctlEnviar(); });
   $('ctlComecar').addEventListener('click', function () { if (!ctlc) return; ctlc.g++; ctlEnviar(); tremer([40]); });
   [['ctlEsq', -1], ['ctlDir', 1]].forEach(function (b) {   // segurar = virar; soltar = reto
     var el = $(b[0]);
     el.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!ctlc) return; ctlc.d = b[1]; el.classList.add('apertado'); ctlEnviar(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, function () { if (ctlc && ctlc.d === b[1]) { ctlc.d = 0; ctlEnviar(); } el.classList.remove('apertado'); }); });
   });
-  $('ctlPular').addEventListener('pointerdown', function (e) { e.preventDefault(); if (!ctlc) return; ctlc.p++; ctlEnviar(); tremer([20]); $('ctlPular').classList.add('apertado'); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { $('ctlPular').addEventListener(ev, function () { $('ctlPular').classList.remove('apertado'); }); });
+  [['ctlPular', 'p'], ['ctlRaio', 'r']].forEach(function (b) {
+    var el = $(b[0]);
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!ctlc) return; ctlc[b[1]]++; ctlEnviar(); tremer([20]); el.classList.add('apertado'); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove('apertado'); }); });
+  });
 
   // ---------- começo ----------
   $('ver').textContent = 'v' + APP_VERSION;

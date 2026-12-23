@@ -160,7 +160,7 @@ test('espanhol: com ES escolhido na estante tudo fica em espanhol (menu, ficha, 
   assert.match(await pg.textContent('#niveis'), /Fácil.*Medio.*Difícil/);
   assert.match(await pg.textContent('#receitas'), /Tarta de zanahoria/);
   assert.equal(await pg.getAttribute('#btVoz', 'aria-label'), 'Leer en voz alta');
-  assert.match(await pg.textContent('#versao'), /Versión .*09\/dic\/2026/);
+  assert.match(await pg.textContent('#versao'), /Versión .*23\/dic\/2026/);
   await pg.click('[data-nivel="facil"]'); await pg.click('[data-rec="vitamina"]');
   assert.match(await pg.textContent('#recTitulo'), /Batido de plátano/);
   assert.match(await pg.textContent('#recIngredientes'), /1 plátano/);
@@ -330,7 +330,7 @@ test('Dona Cida em inglês fala em inglês; com a voz desligada ela não fala (s
 
 // ---------- o jogo também ensina: cada fruta na sua planta, cada legume onde cresce ----------
 const PLANTA_DE = { banana: 'bananeira', maca: 'macieira', laranja: 'laranjeira', limao: 'limoeiro', morango: 'morangueiro', uva: 'parreira' };
-const NOME_PLANTA = { bananeira: ['bananeira', 'banana plant'], macieira: ['macieira', 'apple tree'], laranjeira: ['laranjeira', 'orange tree'], limoeiro: ['limoeiro', 'lemon tree'], morangueiro: ['pé de morango', 'strawberry plant'], parreira: ['parreira', 'grapevine'] };
+const NOME_PLANTA = { bananeira: ['bananeira'], macieira: ['macieira'], laranjeira: ['laranjeira'], limoeiro: ['limoeiro'], morangueiro: ['pé de morango'], parreira: ['parreira'] };
 
 test('pomar: cada fruta só aparece na sua planta de verdade, com o nome da planta (a banana no cacho da bananeira)', { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: 412, height: 915 }, { isMobile: true, hasTouch: true });
@@ -365,7 +365,7 @@ test('pomar no Fácil da vitamina: a bananeira aparece com o nome, e no máximo 
   await noLugar(pg, 'pomar');
   const plantas = await pg.$$eval('.pomar .pe', l => l.map(p => p.dataset.planta));
   assert.equal(plantas[0], 'bananeira'); assert.ok(plantas.length <= 2, 'plantas demais: ' + plantas);
-  assert.match(await pg.textContent('.pe[data-planta="bananeira"] .pe-nome'), /bananeira.*banana plant/);
+  assert.match(await pg.textContent('.pe[data-planta="bananeira"] .pe-nome'), /^bananeira$/);
   assert.deepEqual(erros, [], 'erros no console');
   await ctx.close();
 });
@@ -379,7 +379,7 @@ test('horta: cenoura e batata embaixo da terra (puxar 3 vezes), tomate no tomate
     const esperado = { cenoura: 'f-raiz', batata: 'f-raiz', tomate: 'f-estaca', alface: 'f-cabeca', cheiro: 'f-touceira' }[f.ing];
     assert.equal(f.forma, esperado, f.ing + ' cresce do jeito errado');
   }
-  assert.ok(formas.some(f => f.ing === 'cenoura' && /pé de cenoura/.test(f.nome) && /carrot plant/.test(f.nome)));
+  assert.ok(formas.some(f => f.ing === 'cenoura' && f.nome === 'pé de cenoura'));
   assert.ok(formas.some(f => f.ing === 'tomate' && /tomateiro/.test(f.nome)));
   // a cenoura fica embaixo da terra: precisa puxar 3 vezes
   const cen = pg.locator('.planta[data-ing="cenoura"]:not(:disabled)').first();

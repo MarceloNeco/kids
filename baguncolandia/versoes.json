@@ -2,6 +2,58 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.8.53",
+      "data": "23/Dez/2026",
+      "hora": "18:50:00",
+      "pt": [
+        "🔄 O aviso \"Fica melhor com o aparelho deitado\" não aparece mais por cima do jogo (defeito da versão anterior)",
+        "🏆 Fim de jogo mais bonito: o placar não fica mais atrás dos botões, o seu boneco comemora com o celular em pé e o botão agora diz \"Jogar de novo\"",
+        "🥇 Empatou? As duas crianças ganham medalha de ouro",
+        "👋 Para jogar com o dedo, a tela do nome pergunta \"Quem vai jogar?\" e não fala mais de câmera nem de TV",
+        "💬 As falas do papai e da mamãe servem para menino e menina"
+      ],
+      "en": [
+        "🔄 The \"Better with the device in landscape\" hint no longer shows on top of the game (a defect of the previous version)",
+        "🏆 A nicer end of game: the score is no longer behind the buttons, your avatar celebrates when the phone is upright, and the button now says \"Play again\"",
+        "🥇 A tie? Both children get a gold medal",
+        "👋 When you play with your finger, the name screen asks \"Who is playing?\" and no longer mentions the camera or the TV",
+        "💬 What dad and mom say now fits boys and girls"
+      ],
+      "es": [
+        "🔄 El aviso \"Mejor con el dispositivo en horizontal\" ya no sale encima del juego (fallo de la versión anterior)",
+        "🏆 Un final de partida más bonito: los puntos ya no quedan detrás de los botones, tu muñeco lo celebra con el móvil en vertical y el botón ahora dice \"Jugar otra vez\"",
+        "🥇 ¿Empate? Medalla de oro para los dos",
+        "👋 Para jugar con el dedo, la pantalla del nombre pregunta \"¿Quién va a jugar?\" y ya no habla de la cámara ni de la TV",
+        "💬 Lo que dicen papá y mamá sirve para niños y niñas"
+      ]
+    },
+    {
+      "versao": "0.8.52",
+      "data": "23/Dez/2026",
+      "hora": "17:20:00",
+      "pt": [
+        "📱 Com o celular em pé, o jogo agora ocupa a tela toda (antes usava só um quarto dela): tudo maior nos 6 modos ao ar livre. Pode girar o celular no meio da partida",
+        "🧍 O seu boneco aparece desde o começo; o botão 🧍 esconde",
+        "🏠 Os pontos não ficam mais atrás dos botões Início e Saída",
+        "🎪 Na Bagunça total, a piscina de bolinhas só aparece na hora de chutar",
+        "💗 Machucou? Agora é só um \"Ai!\", e os corações ficaram menores"
+      ],
+      "en": [
+        "📱 With the phone upright, the game now fills the whole screen (it used only a quarter of it before): everything is bigger in the 6 outdoor modes. You can turn the phone in the middle of a game",
+        "🧍 Your avatar shows from the start; the 🧍 button hides it",
+        "🏠 The score no longer hides behind the Home and Exit buttons",
+        "🎪 In Total mayhem, the ball pit only shows up when it is time to kick",
+        "💗 Got hurt? Now it is just an \"Ouch!\", and the hearts are smaller"
+      ],
+      "es": [
+        "📱 Con el móvil en vertical, el juego ahora ocupa toda la pantalla (antes usaba solo una cuarta parte): todo más grande en los 6 modos al aire libre. Puedes girar el móvil en mitad de la partida",
+        "🧍 Tu muñeco aparece desde el principio; el botón 🧍 lo esconde",
+        "🏠 Los puntos ya no quedan detrás de los botones Inicio y Salida",
+        "🎪 En Alboroto total, la piscina de bolas solo aparece a la hora de chutar",
+        "💗 ¿Te has hecho daño? Ahora es solo un \"¡Ay!\", y los corazones son más pequeños"
+      ]
+    },
+    {
       "versao": "0.8.51",
       "data": "09/Dez/2026",
       "hora": "10:49:30",

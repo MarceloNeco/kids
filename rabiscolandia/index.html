@@ -145,6 +145,7 @@
   <div id="topo" class="topo">
     <button id="btDesfazer" class="mini" type="button" aria-label="Desfazer" data-rotulo="Desfazer|Undo|Deshacer" disabled>↩</button>
     <span id="tituloPintar" class="titulo-pintar"></span>
+    <button id="btVida" class="vida" type="button" aria-pressed="false" data-t="✨ Dar vida|✨ Bring to life|✨ Dar vida"></button>
     <button id="btMao" class="mini" type="button" aria-label="Desenhar com a mão" data-rotulo="Desenhar com a mão|Draw with your hand|Dibujar con la mano" aria-pressed="false">🖐</button>
     <button id="btMusica2" class="mini" type="button" aria-label="Música" data-rotulo="Música|Music|Música">🎵</button>
     <button id="btLimpar" class="mini" type="button" aria-label="Começar de novo" data-rotulo="Começar de novo|Start over|Empezar de nuevo">🗑️</button>
@@ -153,6 +154,7 @@
   <div class="area-tela">
     <canvas id="tela" aria-label="Folha de desenho" data-rotulo="Folha de desenho|Drawing sheet|Hoja de dibujo"></canvas>
     <div id="tvChip" class="tv-chip" hidden></div>
+    <p id="vidaDica" class="vida-dica" hidden aria-live="polite"></p>
     <div id="flutua" class="flutua">
       <button id="btTour" class="mini" type="button" aria-label="Como brincar (passo a passo)" data-rotulo="Como brincar (passo a passo)|How to play (tour)|Cómo jugar (paso a paso)">❓</button>
       <button id="btColinha" class="mini" type="button" hidden aria-label="Colinha" data-rotulo="Colinha|Cheat sheet|Modelo" aria-pressed="false">👀</button>
@@ -174,6 +176,7 @@
     <div id="ferramentas" class="ferramentas"></div>
     <div id="cores" class="faixa-cores"></div>
     <div id="paleta" class="paleta" hidden></div>
+    <div id="vidaFaixa" class="vida-faixa" hidden role="group" aria-label="Movimento" data-rotulo="Movimento|Motion|Movimiento"></div>
   </div>
   <div id="painel" class="painel" hidden role="dialog" aria-modal="false">
     <div class="painel-cabeca"><h3 id="painelTitulo"></h3><button id="painelFechar" class="mini" type="button" aria-label="Fechar" data-rotulo="Fechar|Close|Cerrar">✕</button></div>
@@ -204,6 +207,8 @@
 <script src="fundos.js"></script>
 <script src="adesivos.js"></script>
 <script src="som.js"></script>
+<script src="motion.js"></script>
+<script src="life.js"></script>
 <script src="pintura.js"></script>
 <script src="mao.js"></script>
 <script src="../recursos.js" data-app="kids" data-fora-do-arquivo></script>

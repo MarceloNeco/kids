@@ -210,7 +210,46 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026 (twenty-sixth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
+- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.44.0 (PENDENCIAS #59; spec
+  `docs/specs/vruuum-volante-tv.md`): the phone is the steering wheel of the TV (lean, flick, QR code `?controle=CODE`, ray button);
+  works on the 2021 LG TV browser (Chromium 79) through `libs/supabase-es2019.js`, loaded by `vruuum/duelo.js` only there (#95 stays
+  open for the other games); test `vruuum/teste/wheel.test.js`; shelf 138. Next: Vruuum! 2.0 in 3D (#62, #68).
+- Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #101; spec
+  `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
+  `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
+  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 137.
+  Next: phone as steering wheel for the TV (#59), then Vruuum! 2.0 in 3D with the same models (#62, #68).
+- Before: 23/Dec/2026 (thirty-first, cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.8 (spec
+  `docs/specs/glub-glub-dupla-online.md`): Juca and Lili come alive (10 AI-made poses aligned to their own images in
+  `glub-glub/img/`, crossfade, breathing, blinking, line from the drawn rod tip); solo leaves the other character out
+  (`fora` in `regras.js`: no hook, bucket or score); online duo each on their own phone through `sala-rede.js`
+  (`glub-glub/rede.js`: the host runs the lake and sends snapshots 10/s, the guest draws them and sends taps; everything
+  through `validar`); shelf 136 (GLUB GLUB in the "Em dois" filter and in the week's news). `teste/clipe.test.js` (telão)
+  and `teste/guardar-atualiza.test.js` (Aqua) also fail on `main` without this change: they need the `motor-pixel`
+  worktree at the root. Next: owner tests the room on two phones.
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.53 (game PENDENCIAS #60,
+  #61): the landscape hint was drawn over the game (defect of 0.8.52), clean end screen on the device, "Who is playing?" name
+  screen, gold for both on a tie; checks CA-9 to CA-13 in `baguncolandia/teste/tela-jogo.test.js`; shelf 135. Next: owner's word on
+  the house upright (#59) and on the rooms on 2021 TVs (root #95).
+- Before: 23/Dez/2026 (twenty-ninth, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #99; spec
+  `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
+  Nova Era 0.9.22, shelf 134. Next: a painted-character sample for the owner to judge.
+- Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
+  Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
+  `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
+  tests `rabiscolandia/teste/motion.test.js` and `life.test.js` (committed red before the code); shelf 133. Next: hear the
+  owner and the child; possible follow-ups: recording a video, a TV remote command.
+- Before: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
+  whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
+  rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
+  `docs/specs/mao-na-massa-3d.md`; shelf 132. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
+  #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
+  720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of
+  the 🏠 🚪 bar; avatar visible by default; ball pit only in the kick part of the mix; "Ouch!" without lives; watcher
+  `baguncolandia/teste/tela-jogo.test.js`; shelf 131. Next: owner's word on the house rooms and 2 players upright (#59).
+- Before: 23/Dez/2026 (twenty-sixth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
   parts of the Purpurina Nova Era studio (PENDENCIAS #96; spec `docs/specs/purpurina-icones-3d.md`; test
   `purpurina-nova/teste/icones.test.js`): `purpurina-nova/icones/<id>.webp`, emoji as fallback; Nova Era 0.9.21, shelf 130.
   Owner's decision of the day: Nova Era evolves again and the 80's stays as the old version (replaces the freeze of
