@@ -32,9 +32,10 @@ async function open(run, opt = {}) {
 const free = async pg => { await pg.click('#btLivre'); await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(250); };
 const page = async (pg, id, mode = 'colorir') => { await pg.evaluate(([i, m]) => DesenhoApp.abrirPagina(DesenhoPaginas.LISTA.find(p => p.id === i), m, -1), [id, mode]); await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(300); };
 // a filled blob drawn with the engine, in screen fractions
-const blob = (pg, fx, fy, color = '#ff4f6d', r = 26) => pg.evaluate(([fx, fy, color, r]) => {
+const blob = (pg, fx, fy, color = '#ff4f6d', r = 26) => pg.evaluate(async ([fx, fy, color, r]) => {
   const m = DesenhoMotor, s = m.tamanhoTela(), x = fx * s.larg, y = fy * s.alt; m.ferramenta({ pincel: 'canetinha', cor: color, tam: 46 });
   m.apontar('test', x - r, y, true); for (let a = 0; a < 7; a += 0.3) m.apontar('test', x - r * Math.cos(a), y + r * Math.sin(a), true); m.apontar('test', x, y, true); m.apontar('test', x, y, false);
+  for (let k = 0; k < 6; k++) await new Promise(requestAnimationFrame);   // until the stroke is on the screen (the game draws at most every other frame)
 }, [fx, fy, color, r]);
 const info = pg => pg.evaluate(() => DesenhoMotor.life.info());
 // does this area of the sheet (screen fractions) change by itself?
