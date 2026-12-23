@@ -214,7 +214,11 @@ put photos of people or children's names in the repository (it is public).
   #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
   720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of
   the 🏠 🚪 bar; avatar visible by default; ball pit only in the kick part of the mix; "Ouch!" without lives; watcher
-  `baguncolandia/teste/tela-jogo.test.js`; shelf 128. Next: owner's word on the house rooms and 2 players upright (#59).
+  `baguncolandia/teste/tela-jogo.test.js`; shelf 129. Next: owner's word on the house rooms and 2 players upright (#59).
+- Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
+  phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
+  van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
+  phase 2 (phone as steering wheel for the TV, #59), phase 3 (Vruuum! 2.0 in 3D, #62 and #68; the owner said go on 23/Dec/2026).
 - Before: 12/Dec/2026 (twenty-third, Claude Code cloud, conversation "(KIDS) Bolinho de Chuva") — light GitHub test
   robot (PENDENCIAS #92; owner: the account's free Actions minutes ran out): pull requests run only the quick tests
   (`node ferramentas/testar.js --rapido`, no browser, ~3 min); document-only pull requests run nothing; nothing on push to

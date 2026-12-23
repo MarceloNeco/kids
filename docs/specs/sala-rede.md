@@ -31,6 +31,7 @@ canal. Agora isso mora numa peça só, na raiz. Cada jogo continua com as própr
 | CA-6 | `?teste` | o jogo abre a sala | usa o canal do navegador; a Bagunçolândia continua no servidor (`local: false`), como antes | `teste/sala-rede.test.js` |
 | CA-7 | o "📶 Jogar pertinho" | chega texto | lê o JSON, joga fora o que passa do tamanho e o que não passa no `validar` | `teste/sala-rede.test.js` |
 | CA-8 | os 7 jogos e a Dança na Sala | jogam em duas abas (`?teste`) ou pelo pertinho | jogam como antes | `teste/danca-ligacao.test.js` e os testes de cada jogo (`batalha-naval/teste/`, `quem-e/teste/`, `vruuum/teste/`, `peluqueria/teste/`, `rabiscolandia/teste/`, `purpurina-80s/teste/`, `baguncolandia/teste/`) |
+| CA-9 | qualquer jogo com sala | abre a sala no servidor de verdade | a proteção da página (CSP, `connect-src`) deixa falar com o servidor das salas (o Vruuum! estava bloqueado até a 1.41.4; o modo `?teste` não mostrava) | `teste/sala-rede.test.js` |
 
 ## 4. Telas e fluxo
 Nenhuma tela muda.
