@@ -2,6 +2,32 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.13.0",
+      "data": "23/Dez/2026",
+      "hora": "17:23:50",
+      "pt": [
+        "🏙️ A cidade ficou leve e a câmera acompanha o cozinheirinho; 🗺️ mostra a cidade inteira, e o nome do próximo lugar nunca some",
+        "🌽 Todos os lugares agora são em 3D: horta, pomar, galinheiro, fazenda, rio, mercado, padaria, feira e a casa da Dona Cida. O cozinheirinho corre até onde você toca",
+        "🛒 O mercadinho virou um corredor com 5 setores: troque pelos botões do alto ou arrastando",
+        "💰 Moedas na rua para pegar andando (no Fácil, estrelinhas), e x2!, x3! quando você pega vários seguidos",
+        "👆 Uma mãozinha mostra o que fazer, no lugar dos textos compridos"
+      ],
+      "en": [
+        "🏙️ The town is light now and the camera follows the little chef; 🗺️ shows the whole town, and the name of the next place never disappears",
+        "🌽 Every place is now in 3D: vegetable garden, orchard, henhouse, farm, river, market, bakery, street fair and Grandma Cida's house. The little chef runs to wherever you tap",
+        "🛒 The market is now an aisle with 5 sections: switch with the buttons at the top or by swiping",
+        "💰 Coins on the street to pick up as you walk (little stars on Easy), and x2!, x3! when you pick several in a row",
+        "👆 A little hand shows what to do, instead of long texts"
+      ],
+      "es": [
+        "🏙️ El pueblo ahora es ligero y la cámara sigue al pequeño chef; 🗺️ muestra todo el pueblo, y el nombre del próximo sitio nunca desaparece",
+        "🌽 Todos los sitios son ahora en 3D: huerto, frutales, gallinero, granja, río, mercado, panadería, mercadillo y la casa de doña Cida. El pequeño chef corre hasta donde tocas",
+        "🛒 El mercado es ahora un pasillo con 5 secciones: cambia con los botones de arriba o deslizando",
+        "💰 Monedas en la calle para coger al andar (en Fácil, estrellitas), y ¡x2!, ¡x3! cuando coges varias seguidas",
+        "👆 Una manita enseña qué hacer, en lugar de textos largos"
+      ]
+    },
+    {
       "versao": "0.12.8",
       "data": "09/Dez/2026",
       "hora": "10:49:30",
