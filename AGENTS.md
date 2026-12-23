@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
+- Last delivery: 23/Dez/2026 (twenty-ninth, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #99; spec
+  `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
+  Nova Era 0.9.22, shelf 134. Next: a painted-character sample for the owner to judge.
+- Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
   Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
   `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
   tests `rabiscolandia/teste/motion.test.js` and `life.test.js` (committed red before the code); shelf 133. Next: hear the

@@ -4,7 +4,7 @@
    livre", os looks favoritos e as estrelas de cada desafio. Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.9.21';
+  var APP_VERSION = '0.9.22';
   var $ = function (id) { return document.getElementById(id); };
   var P = window.PurpurinaPecas, V = window.PurpurinaVisual, B = window.PurpurinaBoneca, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -701,8 +701,8 @@
      então a imagem do fundo vai junto, embutida (lida uma vez, ao abrir o jogo) */
   var PurpurinaFundos = window.PurpurinaFundos = (function () {
     var dados = {};
-    ['camarim', 'provador', 'manicure', 'maquiagem', 'passarela'].forEach(function (n) {
-      var u = 'fundos/' + n + '.webp';
+    P.categoria('cenario').opcoes.forEach(function (o) {
+      var u = 'fundos/' + o.id + '.webp';
       if (window.fetch && window.FileReader) fetch(u).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
         if (!b) return; var fr = new FileReader(); fr.onload = function () { dados[u] = fr.result; }; fr.readAsDataURL(b);
       }).catch(function () { /* sem internet e sem cópia: a foto sai sem o fundo */ });
