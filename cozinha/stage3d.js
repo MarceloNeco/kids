@@ -178,6 +178,7 @@ export const stats = { calls: 0, triangles: 0, contexts: 0, fixedSharpness: fals
 function makeRenderer() {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); stats.contexts++;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  renderer.localClippingEnabled = true;   // the level surface of what is inside a tilted pot (vessels3d.js)
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
   const c = renderer.domElement;
   // the device erased the 3D (memory): it usually gives it back; if not, the game goes on with the drawn screens (R3)
