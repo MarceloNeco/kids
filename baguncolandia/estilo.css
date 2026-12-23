@@ -129,7 +129,7 @@ select { font: inherit; width: 100%; padding: .7rem; border-radius: 14px; border
 #tv.local #tvLocalBar { display: flex; }
 #tvLocalBar .grupo { flex: 1 1 100%; justify-content: center; }
 #dicaGire { flex: 1 1 100%; text-align: center; font-size: .8rem; margin: 0; display: none; }
-@media (orientation: portrait) { #tv.local #dicaGire { display: block; } }
+@media (orientation: portrait) { #tv.local:not(.noTilt) #dicaGire { display: block; } }
 #tv.toque #tvCanvas { touch-action: none; cursor: crosshair; }
 #tv.toque #tvFundo { display: none; }
 #tvLocalBar .grupo button { flex: 0 0 auto; font-size: 1.3rem; padding: .4rem .7rem; }
@@ -304,3 +304,6 @@ select { font: inherit; width: 100%; padding: .7rem; border-radius: 14px; border
   #tv.local .lobbyLista .bonecos canvas:not(:only-child), #tv.local .lobbyLista .jog:not(:only-child) .bonecos canvas { height: clamp(110px, calc(100vh - var(--barra, 18rem) - 420px), 46vw); max-width: 34vw; }   /* duas pessoas: dois bonecos lado a lado, menores */
   #tv.local .lobbyLista { flex-wrap: nowrap; gap: .8rem; }   /* o boneco cresce com a altura do celular: sem buraco no meio */
 }
+
+/* phone upright, outdoor modes, 1 player: the stage fills the screen below the buttons (fitStage in app.js) */
+#tv.local.tall #tvPalco { left: 0; top: max(var(--nav-alto, 56px), calc(1.5vh + 48px)); bottom: env(safe-area-inset-bottom); width: 100%; height: auto; max-height: none; transform: none; aspect-ratio: auto; }
