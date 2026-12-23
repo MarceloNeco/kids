@@ -14,8 +14,8 @@
      riv    { id, rid, r: [[z, x, tu, c, tm], ...] }  onde estão os rivais do computador (só quem criou manda)
      tchau  { id }                              saí do duelo
    CELULAR COMO CONTROLE DA TV (canal "vruuum-tv-<código>"; a TV mostra o código, cada celular vira um controle):
-     ctl    { id, d, p, g }   do celular: direção (-1 a 1), quantos pulos já pediu, quantas vezes tocou em Começar
-     vaga   { id, alvo, j }   da TV: o celular "alvo" é o jogador j (0 ou 1; -1 = já tem dois controles)
+     ctl    { id, d, p, g, r? }   do celular: direção (-1 a 1), quantos pulos já pediu, quantas vezes tocou em Começar, quantos raios
+     vaga   { id, alvo, j, b? }   da TV: o celular "alvo" é o jogador j (0 ou 1; -1 = já tem dois controles); b 1 = é a Bruxinha (mostra o ⚡)
    Cada aparelho corre a SUA corrida (mesma semente = mesma pista); o outro aparece como mais um corredor, movido pelo
    que chega do canal (com um pouquinho de atraso, que o dono aceitou). Os rivais do computador quem move é quem criou.
 
@@ -70,14 +70,21 @@
       return { t: 'riv', id: id, rid: rd, r: lista };
     }
     if (m.t === 'tchau') return { t: 'tchau', id: id };
-    if (m.t === 'ctl') { var cl = { t: 'ctl', id: id, d: num(m.d, -1, 1), p: num(m.p, 0, 1e6), g: num(m.g, 0, 1e6) }; return cl.d === null || cl.p === null || cl.g === null ? null : cl; }
-    if (m.t === 'vaga') { var al = id8(m.alvo), jv = [-1, 0, 1].indexOf(m.j) >= 0 ? m.j : null; return al && jv !== null ? { t: 'vaga', id: id, alvo: al, j: jv } : null; }
+    if (m.t === 'ctl') { var cl = { t: 'ctl', id: id, d: num(m.d, -1, 1), p: num(m.p, 0, 1e6), g: num(m.g, 0, 1e6) }; if (m.r !== undefined) { cl.r = num(m.r, 0, 1e6); if (cl.r === null) return null; } return cl.d === null || cl.p === null || cl.g === null ? null : cl; }   // r: rays (1.44.0, optional)
+    if (m.t === 'vaga') { var al = id8(m.alvo), jv = [-1, 0, 1].indexOf(m.j) >= 0 ? m.j : null; if (!al || jv === null || (m.b !== undefined && m.b !== 0 && m.b !== 1)) return null; var vg = { t: 'vaga', id: id, alvo: al, j: jv }; if (m.b !== undefined) vg.b = m.b; return vg; }   // b: this player is the little witch (1.44.0, optional)
     return null;
+  }
+
+  /* 1.44.0: the room library in the syntax of older browsers (the 2021 LG TV, Chromium 79, cannot read the usual copy).
+     Loaded before sala-rede.js asks for the usual one, only where it is needed */
+  function preparar() {
+    if (R.LOCAL || raiz.supabase || ''.replaceAll) return Promise.resolve();
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '../libs/supabase-es2019.js'; s.onload = s.onerror = function () { ok(); }; document.head.appendChild(s); });
   }
 
   var API = {
     validar: validar, codigoNovo: R.codigoNovo, idNovo: R.idNovo, codigo: codigo, nome: nome, LOCAL: R.LOCAL,
-    abrir: function (cod, aoReceber, aoCair, tv) { return R.abrir({ canal: 'vruuum-' + (tv ? 'tv-' : '') + cod, validar: validar, aoReceber: aoReceber, aoCair: aoCair, eventos: 30, limite: 15000 }); }
+    abrir: function (cod, aoReceber, aoCair, tv) { return preparar().then(function () { return R.abrir({ canal: 'vruuum-' + (tv ? 'tv-' : '') + cod, validar: validar, aoReceber: aoReceber, aoCair: aoCair, eventos: 30, limite: 15000 }); }); }
   };
   raiz.VruuumDuelo = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

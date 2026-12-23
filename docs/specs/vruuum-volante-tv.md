@@ -1,7 +1,7 @@
 # Ficha: Vruuum!, o celular vira o volante da TV
 
 App: kids (Bolinho de Chuva) · Unidade: `vruuum/app.js` (parte "celular que vira controle"), `vruuum/duelo.js` · Versão base: Vruuum! 1.43.0 ·
-Estado: pedida pelo dono (17/Nov/2026, raiz #59; "pode fazer todas as fases", 23/Dez/2026) · Teste: `vruuum/teste/wheel.test.js`
+Estado: entregue na 1.44.0; pedida pelo dono (17/Nov/2026, raiz #59; "pode fazer todas as fases", 23/Dez/2026) · Teste: `vruuum/teste/wheel.test.js`
 
 ## 1. Para que serve
 Dono, 17/Nov/2026: "nos jogos que vão para a TV, o celular mostra **só a interface de controle** (inclinar o celular ou botões) e o jogo
@@ -45,4 +45,5 @@ Outros jogos de TV (Rabiscolândia, #59); consertar a peça comum das salas para
 Nenhum dado novo: só direção, pulo, raio e começar, pelo canal que já existia, com cada mensagem conferida.
 
 ## Histórico
-- 23/Dez/2026: ficha criada.
+- 23/Dez/2026: ficha criada; entregue na 1.44.0. Medido no Chromium 79 (o mesmo da TV LG de 2021): o jogo abre, a biblioteca das salas
+  carrega e o QR aparece. Não testado: a TV e o celular de verdade.

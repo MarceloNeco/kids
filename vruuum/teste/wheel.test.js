@@ -90,7 +90,8 @@ test('CA-6 the ray button shows up only for the little witch', async () => {
 });
 
 test('CA-7 the controller fits the screen, upright and lying down', async () => {
-  const ctx = await context(), { link } = await openTv(ctx, 'bruxa'), ph = await openPhone(ctx, link); await lean(ph, 0);
+  const ctx = await context(); await ctx.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });   // a full screen window cannot be resized
+  const { link } = await openTv(ctx, 'bruxa'), ph = await openPhone(ctx, link); await lean(ph, 0);
   await ph.evaluate(() => { document.getElementById('ctlRaio').hidden = false; });
   for (const [w, h] of [[360, 640], [390, 844], [667, 375], [844, 390]]) for (const mode of ['wheel', 'buttons']) {
     await ph.setViewportSize({ width: w, height: h });

@@ -10,7 +10,7 @@
 <script src="../carregando.js" data-fora-do-arquivo></script>
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#0b0a1f">
-<meta name="versao" content="1.43.0">
+<meta name="versao" content="1.44.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="Corrida de carrinho para a família: desvie, pegue estrelas, pule rampas e passe por 4 mundos. 1 ou 2 jogadores. / Family kart race: dodge, grab stars, jump ramps across 4 worlds.">
 <link rel="stylesheet" href="estilo.css">
@@ -145,8 +145,9 @@
         <button id="btSerControle" class="opcao" type="button" aria-expanded="false" aria-controls="serControle" data-t="🎮 Ser controle da TV|🎮 Be the TV controller|🎮 Ser el mando de la tele"></button>
       </div>
       <div id="tvControles" class="duelo" hidden>
+        <canvas id="tvQr" class="tv-qr" hidden></canvas>
         <p class="duelo-cod" id="tvCod" aria-live="polite"></p>
-        <p class="dica" data-t="No celular: abra o Vruuum!, toque em 🎮 Ser controle da TV e digite este código. O primeiro celular é o Jogador 1, o segundo, o Jogador 2.|On the phone: open Vruuum!, tap 🎮 Be the TV controller and type this code. The first phone is Player 1, the second is Player 2.|En el móvil: abre Vruuum!, pulsa 🎮 Ser el mando de la tele y escribe este código. El primer móvil es el Jugador 1 y el segundo, el Jugador 2."></p>
+        <p class="dica" data-t="Aponte a câmera do celular para o quadrado: ele vira o volante! Ou abra o Vruuum! no celular, toque em 🎮 Ser controle da TV e digite este código. O primeiro celular é o Jogador 1, o segundo, o Jogador 2.|Point the phone's camera at the square: it becomes the wheel! Or open Vruuum! on the phone, tap 🎮 Be the TV controller and type this code. The first phone is Player 1, the second is Player 2.|Apunta la cámara del móvil al cuadrado: ¡se convierte en el volante! O abre Vruuum! en el móvil, pulsa 🎮 Ser el mando de la tele y escribe este código. El primer móvil es el Jugador 1 y el segundo, el Jugador 2."></p>
         <p id="tvStatus" class="dica" aria-live="polite"></p>
       </div>
       <div id="serControle" class="duelo" hidden>
@@ -263,16 +264,28 @@
 </section>
 
 <!-- 1.27.0: o celular virou controle da TV -->
-<section id="controle" class="tela">
+<section id="controle" class="tela" data-modo="volante">
   <p id="ctlQuem" class="ctl-quem" aria-live="polite"></p>
   <div class="ctl-botoes">
+    <div class="ctl-volante"><svg id="ctlRoda" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#0d0a26" stroke-width="30"/><circle cx="100" cy="100" r="84" fill="none" stroke="#3a3560" stroke-width="22"/>
+      <path d="M28 57A84 84 0 0 1 172 57" fill="none" stroke="#ff4fa3" stroke-width="22"/><path d="M41 41A84 84 0 0 1 159 41" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5"/>
+      <path d="M22 92H178L172 118H130L116 180H84L70 118H28Z" fill="#26214a" stroke="#0d0a26" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="100" cy="104" r="27" fill="#ffd166" stroke="#0d0a26" stroke-width="5"/><path d="M100 86l5.6 11.6 12.6 1.7-9.2 8.8 2.3 12.6-11.3-6.1-11.3 6.1 2.3-12.6-9.2-8.8 12.6-1.7z" fill="#e63946"/>
+      <rect x="95" y="7" width="10" height="18" rx="3" fill="#c6ff3d"/>
+    </svg></div>
     <button id="ctlEsq" class="ctl-seta" type="button" aria-label="Esquerda" data-aria="Esquerda|Left|Izquierda">◀</button>
-    <button id="ctlPular" class="ctl-pular" type="button" data-t="⬆ PULAR|⬆ JUMP|⬆ SALTAR"></button>
     <button id="ctlDir" class="ctl-seta" type="button" aria-label="Direita" data-aria="Direita|Right|Derecha">▶</button>
+    <div class="ctl-acoes">
+      <button id="ctlPular" class="ctl-pular" type="button" data-t="⬆ PULAR|⬆ JUMP|⬆ SALTAR"></button>
+      <button id="ctlRaio" class="ctl-pular ctl-raio" type="button" data-t="⚡ RAIO|⚡ RAY|⚡ RAYO" hidden></button>
+    </div>
   </div>
+  <p id="ctlDica" class="dica" aria-live="polite"></p>
   <div class="ctl-baixo">
-    <button id="ctlComecar" class="grande" type="button" data-t="🏁 Começar a corrida|🏁 Start the race|🏁 Empezar la carrera"></button>
-    <button id="ctlSair" class="medio" type="button" data-t="✕ Parar de ser controle|✕ Stop being the controller|✕ Dejar de ser el mando"></button>
+    <button id="ctlComecar" class="medio" type="button" data-t="🏁 Começar|🏁 Start|🏁 Empezar"></button>
+    <button id="ctlModo" class="medio" type="button"></button>
+    <button id="ctlSair" class="medio" type="button" aria-label="Parar de ser controle" data-aria="Parar de ser controle|Stop being the controller|Dejar de ser el mando" data-t="✕ Parar|✕ Stop|✕ Dejar"></button>
   </div>
 </section>
 

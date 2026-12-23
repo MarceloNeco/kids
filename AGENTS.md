@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #101; spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.44.0 (PENDENCIAS #59; spec
+  `docs/specs/vruuum-volante-tv.md`): the phone is the steering wheel of the TV (lean, flick, QR code `?controle=CODE`, ray button);
+  works on the 2021 LG TV browser (Chromium 79) through `libs/supabase-es2019.js`, loaded by `vruuum/duelo.js` only there (#95 stays
+  open for the other games); test `vruuum/teste/wheel.test.js`; shelf 138. Next: Vruuum! 2.0 in 3D (#62, #68).
+- Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #101; spec
   `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
   `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
   `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 137.
