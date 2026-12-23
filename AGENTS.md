@@ -214,7 +214,15 @@ put photos of people or children's names in the repository (it is public).
   #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
   720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of
   the 🏠 🚪 bar; avatar visible by default; ball pit only in the kick part of the mix; "Ouch!" without lives; watcher
-  `baguncolandia/teste/tela-jogo.test.js`; shelf 129. Next: owner's word on the house rooms and 2 players upright (#59).
+  `baguncolandia/teste/tela-jogo.test.js`; shelf 130. Next: owner's word on the house rooms and 2 players upright (#59).
+- Before: 23/Dec/2026 (twenty-fifth, cloud coding session, Brazino account, conversation that built the first
+  Dança na Sala) — Dança na Sala 1.3.13 works on a 2021 TV browser (Chromium 79; PENDENCIAS #94, spec
+  `docs/specs/danca-tv-antiga.md`): it loads `libs/supabase-es2019.js` (the same library converted to ES2019 with esbuild;
+  regenerate it whenever `libs/supabase.js` changes) and its stylesheet no longer uses `inset`, with margin fallbacks for
+  flex `gap` inside `@supports not (inset:0)`; watcher `teste/danca-old-tv.test.js` (no browser); shelf 129. Measured in
+  the session with a desktop Chromium 79 as the TV and a current Chromium as the phone through the real room server; not
+  tested on the real TV. Open: the other games with rooms have the same defect on old TVs (PENDENCIAS #95, owner's call).
+  Next: owner tests on the LG TV; then #95.
 - Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
   phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
   van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
