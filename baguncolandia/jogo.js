@@ -202,14 +202,14 @@
     if (nJog === 1 && modoBase === 'pega') parentes.push(novoParente('mae', W * 0.72));
     if (nJog === 1 && modoBase === 'pula') { parentes.push(novoParente('pai', W * 0.86)); parentes.push(novoParente('mae', W * 0.14)); }
     var A_PARENTE = 400, G_PARENTE = 2600, FALAS = {
-      pai: [['Toca pra mim!', 'Pass it to me!', '¡Pásamela!'], ['Aqui, aqui!', 'Over here!', '¡Aquí, aquí!'], ['Joga pro papai!', 'Throw it to Dad!', '¡Pásasela a papá!'], ['Vai, campeã(o)!', 'Go, champ!', '¡Vamos, campeón!']],
+      pai: [['Toca pra mim!', 'Pass it to me!', '¡Pásamela!'], ['Aqui, aqui!', 'Over here!', '¡Aquí, aquí!'], ['Joga pro papai!', 'Throw it to Dad!', '¡Pásasela a papá!'], ['Vai com tudo!', 'Go for it!', '¡A por todas!']],
       mae: [['Olha ali um bichinho!', 'Look, a little critter!', '¡Mira, un bichito!'], ['Pega, pega!', 'Catch it, catch it!', '¡Cógelo, cógelo!'], ['Vem com a mamãe!', 'Come with Mom!', '¡Ven con mamá!'], ['Corre que ele foge!', 'Run, it’s getting away!', '¡Corre, que se escapa!']],
       paiPula: [['Pula comigo!', 'Jump with me!', '¡Salta conmigo!'], ['Faz igual ao papai!', 'Do like Dad!', '¡Haz como papá!'], ['Olha o papai!', 'Watch Dad!', '¡Mira a papá!']],
       maePula: [['Abaixa junto com a mamãe!', 'Duck with Mom!', '¡Agáchate con mamá!'], ['Você consegue!', 'You can do it!', '¡Tú puedes!'], ['Presta atenção!', 'Watch out!', '¡Atención!']]
     };
     var REACOES = {   // o que cada um fala quando a criança acerta ou se machuca
-      festa: { pai: [['Isso aí, campeã(o)!', "That's it, champ!", '¡Eso es, campeón!'], ['Boa! Toca aqui!', 'Nice! High five!', '¡Muy bien! ¡Choca esos cinco!'], ['Uhuuu!', 'Woohoo!', '¡Yujuuu!']], mae: [['Muito bem, meu amor!', 'Well done, sweetie!', '¡Muy bien, cariño!'], ['Que lindo!', 'Beautiful!', '¡Qué bonito!'], ['Parabéns!', 'Congrats!', '¡Enhorabuena!']] },
-      triste: { pai: [['Ih! Machucou?', 'Oops! Did it hurt?', '¡Uy! ¿Te has hecho daño?'], ['Ai, essa doeu!', 'Ouch, that hurt!', '¡Ay, eso ha dolido!']], mae: [['Ai, coitadinho(a)!', 'Aww, poor thing!', '¡Ay, pobrecito!'], ['Tudo bem, meu amor?', 'Are you okay, sweetie?', '¿Estás bien, cariño?']] }
+      festa: { pai: [['Isso aí, craque!', 'That’s it, superstar!', '¡Eso es, crack!'], ['Boa! Toca aqui!', 'Nice! High five!', '¡Muy bien! ¡Choca esos cinco!'], ['Uhuuu!', 'Woohoo!', '¡Yujuuu!']], mae: [['Muito bem, meu amor!', 'Well done, sweetie!', '¡Muy bien, cariño!'], ['Que lindo!', 'Beautiful!', '¡Qué bonito!'], ['Parabéns!', 'Congrats!', '¡Enhorabuena!']] },
+      triste: { pai: [['Ih! Machucou?', 'Oops! Did it hurt?', '¡Uy! ¿Te has hecho daño?'], ['Ai, essa doeu!', 'Ouch, that hurt!', '¡Ay, eso ha dolido!']], mae: [['Ai, que dó, meu bem!', 'Aww, poor thing!', '¡Ay, mi vida!'], ['Tudo bem, meu amor?', 'Are you okay, sweetie?', '¿Estás bien, cariño?']] }
     };
     function falaParente(P, f, ms) { P.fala = f; P.falaAte = tempo + (ms || 1800); }
     function sorteia(L) { return L[Math.floor(rnd() * L.length)]; }

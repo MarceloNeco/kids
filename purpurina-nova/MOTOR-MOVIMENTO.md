@@ -115,9 +115,12 @@ Fotos e figuras que o dono mandou como "pose natural decente". **Ficam só como 
 
 **Fundos pintados: feitos** (24/Nov/2026, aprovados pelo dono): `fundos/camarim.webp`, `provador`, `manicure`, `maquiagem`,
 `passarela` (Qwen-Image, 1328×1328, ~50–70 KB cada), como cenários em `pecas.js` (o camarim é o padrão). No desenho é um
-`<image>` que cobre o quadro (`boneca.js`, `PINTADOS`); a foto e o GIF embutem a imagem (`PurpurinaFundos.embutir` no
+`<image>` que cobre o quadro (`boneca.js`, `cenario`); a foto e o GIF embutem a imagem (`PurpurinaFundos.embutir` no
 `app.js`, usado também pelo `gif.js`), porque o desenho vira uma imagem fechada que não busca arquivos. Falta: o resto
 abaixo.
+
+Os outros 8 cenários (quarto, praia, castelo, palco, jardim, neve, festa, mar) foram pintados em 23/Dez/2026, 720×1280, e o
+desenho chapado saiu do código (ficha `../docs/specs/purpurina-cenarios-pintados.md`).
 
 **Ícones 3D das abas e partes: feitos** (23/Dez/2026; ficha `../docs/specs/purpurina-icones-3d.md`). Músicas compostas:
 pedidas ao SonarONE (`../purpurina/AGENDA.md`). Personagem pintada por IA em

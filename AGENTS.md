@@ -210,11 +210,19 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #99; spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #101; spec
   `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
   `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
-  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 134.
+  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 136.
   Next: phone as steering wheel for the TV (#59), then Vruuum! 2.0 in 3D with the same models (#62, #68).
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.53 (game PENDENCIAS #60,
+  #61): the landscape hint was drawn over the game (defect of 0.8.52), clean end screen on the device, "Who is playing?" name
+  screen, gold for both on a tie; checks CA-9 to CA-13 in `baguncolandia/teste/tela-jogo.test.js`; shelf 135. Next: owner's word on
+  the house upright (#59) and on the rooms on 2021 TVs (root #95).
+- Before: 23/Dez/2026 (twenty-ninth, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #99; spec
+  `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
+  Nova Era 0.9.22, shelf 134. Next: a painted-character sample for the owner to judge.
 - Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
   Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
   `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
