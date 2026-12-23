@@ -18,7 +18,7 @@ before(async () => { await new Promise(ok => server.listen(0, ok)); base = 'http
 after(async () => { await browser.close(); server.close(); });
 
 async function open(run, opt = {}) {
-  const ctx = await browser.newContext({ viewport: opt.size || { width: 412, height: 860 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: opt.calm ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: opt.size || { width: 412, height: 860 }, hasTouch: true, isMobile: true, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: opt.calm ? 'reduce' : 'no-preference' });
   const pg = await ctx.newPage(), errors = [];
   pg.on('pageerror', e => errors.push(e.message));
   await pg.addInitScript(lang => {
