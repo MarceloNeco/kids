@@ -138,7 +138,7 @@
       ctx.strokeStyle = tras ? tom(cfg.pele, 0.88) : cfg.pele; ctx.lineWidth = L; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
       ctx.fillStyle = tras ? tom(cfg.pele, 0.88) : cfg.pele; ctx.beginPath(); ctx.arc(hx, hy, L * 0.95, 0, 6.2832); ctx.fill();
     }
-    var bal = o.chute != null ? -0.6 + o.chute * 1.2 : o.andando && !o.noAr ? Math.sin(f) * 0.6 : 0, angTras = o.cima ? Math.PI * 0.92 : (o.noAr ? -2.45 : -bal + 0.1), angFrente = o.cima ? Math.PI * 0.82 : (o.noAr ? -2.15 : bal + 0.15);   // no ar: braços para cima e para trás (não tapam o rosto)
+    var bal = o.chute != null ? -0.6 + o.chute * 1.2 : o.andando && !o.noAr ? Math.sin(f) * 0.6 : 0, angTras = o.cima || o.noAr ? -2.45 : -bal + 0.1, angFrente = o.cima || o.noAr ? -2.15 : bal + 0.15;   // no ar: braços para cima e para trás (não tapam o rosto)
     if (ab) { angTras += (0.55 - angTras) * ab; angFrente += (1.05 - angFrente) * ab; }   // abaixando: braços para a frente, mãos perto dos joelhos (equilíbrio)
     if (cfg.acessorio === 'asas') asas(ctx, A, ombroY + th * 0.3, o.ts || 0);
     desenhaBraco(angTras, true);

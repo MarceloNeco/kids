@@ -565,3 +565,69 @@ test('⚽ gol: quem está sentado na cadeirinha comemora; quem caiu na piscina n
   assert.notEqual(pai.fase, 'sentado'); assert.equal(mae.reacao, 'festa', 'a mamãe comemora o papai caindo');
   void b;
 });
+
+/* Tall stage (phone upright) and the ball pit only in the kick part. Spec: docs/specs/baguncolandia-tela-de-jogo.md */
+const TALL = { w: 720, h: 1368 };
+function seeded(n) { let s = n; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+function tallMatch(modo, extra) {
+  const p = partida(Object.assign({ modo, toque: true, stage: TALL, figuras: FIGS.concat(BICHOS), aleatorio: seeded(7), duracao: 0 }, extra || {}));
+  p.calibrar(0, { x: 0.4, y: 0.1, w: 0.2, h: 0.8 }); p.comecar(); return p;
+}
+test('CA-4 (stage): without cfg.stage the stage is still 1280 × 720', () => {
+  const s = partida().estado().stage; assert.deepEqual([s.w, s.h, s.tall, Math.round(s.floor)], [1280, 720, false, 619]);
+});
+test('CA-6: in the mix, the ball pit exists only in the kick part', () => {
+  const p = partida({ modo: 'mistura', duracao: 0, aleatorio: seeded(3) }); p.comecar(); const seen = {};
+  for (let t = 0; t < 100000; t += 50) { p.avancar(50); p.eventos(); const e = p.estado(); (seen[e.modo] = seen[e.modo] || new Set()).add(!!e.tanques); }
+  assert.deepEqual(Object.keys(seen).sort(), ['bolas', 'chuta', 'corta', 'pega', 'pula']);
+  for (const m of Object.keys(seen)) assert.deepEqual([...seen[m]], [m === 'chuta'], m);
+});
+test('CA-7: tall stage, 60 s of every mode: nothing breaks and everybody stays inside', () => {
+  for (const modo of ['corta', 'pega', 'chuta', 'pula', 'bolas', 'mistura']) for (const vai of [false, true]) {
+    const p = tallMatch(modo, { vai });
+    for (let t = 0; t < 60000; t += 33) {
+      if (vai && t % 990 === 0) p.alvo(0, (t / 990 * 0.37) % 1, 0.5);
+      p.avancar(33); p.eventos(); const e = p.estado();
+      for (const c of e.coisas) assert.ok(isFinite(c.x) && isFinite(c.y), modo + ': position is a number');
+      for (const P of e.parentes) assert.ok(P.x > 40 && P.x < TALL.w - 40, modo + ': ' + P.quem + ' inside');
+      for (const k of e.tanques || []) assert.ok(k.x - 135 >= 0 && k.x + 135 <= TALL.w && k.alvo.x - k.alvo.r > 0 && k.alvo.x + k.alvo.r < TALL.w, 'pit and target inside');
+      if (vai) assert.ok(e.jogadores[0].corpo.x > 0.05 && e.jogadores[0].corpo.x < 0.95, 'avatar inside');
+    }
+  }
+});
+test('CA-7: tall stage: fruit rises past the middle and critters stay within reach', () => {
+  const p = tallMatch('corta'); let top = TALL.h; for (let t = 0; t < 20000; t += 16) { p.avancar(16); p.estado().coisas.forEach(c => { top = Math.min(top, c.y); }); }
+  assert.ok(top < TALL.h * 0.45 && top > 60, 'highest fruit at ' + Math.round(top));
+  const q = tallMatch('pega'); let n = 0; for (let t = 0; t < 40000; t += 16) { q.avancar(16); q.estado().coisas.forEach(c => { if (c.estilo === 'bicho' && c.b.fase === 'fica') { n++; assert.ok(c.x > 0 && c.x < TALL.w && c.y > TALL.h * 0.3 && c.y < TALL.h, c.fig); } }); }
+  assert.ok(n > 100, 'critters stopped on the stage');
+});
+test('CA-7: tall stage: a straight kick is a goal and a side kick hits each target', () => {
+  for (const [dx, want] of [[0, 'gol'], [-1, 'pai'], [1, 'mae']]) {
+    const p = tallMatch('chuta', { aleatorio: sorteioFixo([0.5]) }); limpar(p);
+    const b = p.lancar({ fig: 'bola', x: 360, y: 1290, estilo: 'voa' }, 0);
+    const x0 = 360 - dx * 120, y0 = dx ? 1310 : 1355;
+    p.movimento(0, [[x0 / 720, y0 / 1368, 100]], 1000); p.movimento(0, [[(360 + dx * 10) / 720, 1285 / 1368, 100]], 1050);
+    assert.equal(b.mira, want); const ev = [];
+    for (let t = 0; t < 1500; t += 16) { p.avancar(16); ev.push(...p.eventos()); }
+    assert.ok(ev.some(e => want === 'gol' ? e.t === 'gol' : e.t === 'tanque' && e.quem === want), want);
+  }
+});
+test('CA-7: tall stage: the child has at least 1 s to see the log or the branch coming', () => {
+  const p = tallMatch('pula'); const born = {}; let n = 0;
+  for (let t = 0; t < 40000; t += 16) { p.avancar(16); for (const c of p.estado().coisas) { if (born[c.id] == null) born[c.id] = t; } for (const e of p.eventos()) if (e.t === 'bateu' || e.t === 'desviou') { n++; assert.ok(t - born[e.id] >= 1000, 'arrived after ' + (t - born[e.id]) + ' ms'); } }
+  assert.ok(n >= 5, 'obstacles really arrive (' + n + ')');
+});
+test('CA-5: turning the phone keeps score, time and what is in play, inside the new stage', () => {
+  for (const modo of ['corta', 'pega', 'chuta', 'bolas', 'pula']) {
+    const p = tallMatch(modo, { duracao: 60, vai: modo !== 'pula' }); for (let t = 0; t < 9000; t += 16) p.avancar(16);
+    for (const [w, h] of [[1280, 720], [720, 1368]]) {
+      const before = p.estado(), ids = before.coisas.map(c => c.id).join();
+      p.resizeStage(w, h); const e = p.estado();
+      assert.equal(e.jogadores[0].pontos, before.jogadores[0].pontos); assert.equal(e.restante, before.restante); assert.equal(e.coisas.map(c => c.id).join(), ids, modo);
+      assert.deepEqual([e.stage.w, e.stage.h], [w, h]);
+      for (const P of e.parentes) assert.ok(P.x > 0 && P.x < w); for (const k of e.tanques || []) assert.ok(k.x > 0 && k.x < w && k.alvo.y < h);
+      for (const c of e.coisas) assert.ok(c.x > -400 && c.x < w + 400 && c.y < h + 120, modo + ' ' + c.fig + ' ' + Math.round(c.x) + ',' + Math.round(c.y));
+      for (let t = 0; t < 1000; t += 16) p.avancar(16);
+    }
+  }
+});
