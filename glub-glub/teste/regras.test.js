@@ -451,3 +451,38 @@ test('girar a tela com a boia no ar: ela cai dentro da tela, na água', () => {
   const a = E.j[0].anzol;
   assert.ok(a.para.x <= E.W && a.para.y === E.sup + 6, JSON.stringify(a.para));
 });
+
+// ---------- 0.1.8: sozinho, o outro personagem fica de fora (dono, 23/Dez/2026: "a menininha não tem que pescar") ----------
+const SO = (lado = 'esq', nivel = 'facil') => [{ lado: 'esq', nivel, fora: lado !== 'esq' }, { lado: 'dir', nivel, fora: lado !== 'dir' }];
+
+test('sozinho: quem fica de fora não pesca, não mexe o anzol e não pede balde', () => {
+  const E = R.criar({ semente: 3, aspecto: 16 / 9, jogadores: SO('esq') });
+  assert.equal(E.j[1].fora, true);
+  assert.equal(R.pescar(E, 1, 0), false, 'a Lili não pesca');
+  const a = E.j[1].anzol, antes = { x: a.x, y: a.y, fase: a.fase };
+  const ev = rodar(E, 20);
+  assert.deepEqual({ x: a.x, y: a.y, fase: a.fase }, antes, 'o anzol de quem está de fora fica parado');
+  assert.equal(ev.filter(e => e.j === 1).length, 0, 'nenhum evento da Lili');
+  assert.equal(E.j[1].pontos, 0);
+});
+
+test('sozinho: quem fica de fora nunca vira robô, mesmo pedindo robo', () => {
+  const E = R.criar({ semente: 5, aspecto: 16 / 9, jogadores: [{ lado: 'esq', nivel: 'dificil', fora: true, robo: true }, { lado: 'dir', nivel: 'facil' }] });
+  rodar(E, 30);
+  assert.equal(E.j[0].pontos, 0);
+  assert.equal(E.j[0].anzol.fase, 'balanca');
+});
+
+test('sozinho: o nível do lago é o de quem joga, e o placar aponta quem joga como vencedor', () => {
+  const E = R.criar({ semente: 9, aspecto: 16 / 9, jogadores: [{ lado: 'esq', nivel: 'facil', fora: true }, { lado: 'dir', nivel: 'dificil' }] });
+  assert.equal(E.nv, R.NIVEIS.dificil);
+  E.j[1].pontos = 0;
+  assert.equal(R.placar(E).vencedor, 1);
+  assert.equal(R.placar(E).time, 0);
+});
+
+test('sozinho: quem fica de fora não tem balde nem pedido', () => {
+  const E = R.criar({ semente: 11, aspecto: 16 / 9, jogadores: SO('dir') });
+  assert.equal(E.j[0].balde.pedido.length, 0, 'quem está de fora não tem pedido');
+  assert.ok(E.j[1].balde.pedido.length > 0, 'quem joga tem pedido');
+});
