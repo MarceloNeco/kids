@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026 (twenty-sixth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
+- Last delivery: 23/Dez/2026 (twenty-seventh, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #97; spec
+  `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
+  Nova Era 0.9.22, shelf 131. Next: a painted-character sample for the owner to judge.
+- Before: 23/Dez/2026 (twenty-sixth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
   parts of the Purpurina Nova Era studio (PENDENCIAS #96; spec `docs/specs/purpurina-icones-3d.md`; test
   `purpurina-nova/teste/icones.test.js`): `purpurina-nova/icones/<id>.webp`, emoji as fallback; Nova Era 0.9.21, shelf 130.
   Owner's decision of the day: Nova Era evolves again and the 80's stays as the old version (replaces the freeze of
