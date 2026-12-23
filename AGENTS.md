@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
+- Last delivery: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
+  whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
+  rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
+  `docs/specs/mao-na-massa-3d.md`; shelf 132. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
   #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
   720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of
   the 🏠 🚪 bar; avatar visible by default; ball pit only in the kick part of the mix; "Ouch!" without lives; watcher
