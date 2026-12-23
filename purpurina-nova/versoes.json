@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.9.22",
+      "data": "23/Dez/2026",
+      "hora": "21:10:00",
+      "pt": [
+        "🏰 Oito cenários novos, pintados: quarto, praia, baile no castelo, palco do show, jardim, neve, festa de aniversário e fundo do mar"
+      ],
+      "en": [
+        "🏰 Eight new painted scenes: bedroom, beach, castle ball, concert stage, garden, snow, birthday party and under the sea"
+      ],
+      "es": [
+        "🏰 Ocho escenarios nuevos, pintados: habitación, playa, baile en el castillo, escenario del concierto, jardín, nieve, fiesta de cumpleaños y fondo del mar"
+      ]
+    },
+    {
       "versao": "0.9.21",
       "data": "23/Dez/2026",
       "hora": "18:10:00",
