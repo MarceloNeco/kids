@@ -37,6 +37,8 @@ const JOGOS = [
     jogar: async (pg) => { await pg.click('#btJogar'); await pg.waitForSelector('#rodada.ativa, #rodada:not([hidden])', { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(3600); } },
   { id: 'vruuum', url: 'vruuum/?teste', entrada: '#btEntrar', capa: ['#btCorrer'], alvo: '#tela',
     jogar: async (pg) => { await pg.click('#btCorrer'); await pg.waitForTimeout(2000); } },
+  { id: 'vruuum-3d', url: 'vruuum-3d/?teste', entrada: '#btEntrar', capa: ['#btCorrer'], alvo: '#tela',
+    jogar: async (pg) => { await pg.click('#btCorrer'); await pg.waitForTimeout(2000); } },
   { id: 'purpurina', url: 'purpurina/?teste', entrada: '#btEntrar', capa: ['#btLivre'], alvo: '#palco',
     jogar: async (pg) => { await pg.click('#btLivre'); await pg.waitForTimeout(600); } },
   { id: 'rabiscolandia', url: 'rabiscolandia/?teste', entrada: '#btEntrar', capa: ['#btLivre', '#btLivro', '#btNumeros'], alvo: '#tela',

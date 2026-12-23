@@ -2,6 +2,20 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.1",
+      "data": "23/Dez/2026",
+      "hora": "20:08:54",
+      "pt": [
+        "🏎️ Nasceu o Vruuum! 2.0, com o mundo em 3D de verdade: está logo ao lado deste na estante. Este aqui continua igual"
+      ],
+      "en": [
+        "🏎️ Vruuum! 2.0 is here, with a real 3D world: find it right next to this one on the shelf. This one stays the same"
+      ],
+      "es": [
+        "🏎️ Ya está aquí Vruuum! 2.0, con el mundo en 3D de verdad: lo tienes justo al lado de este en la estantería. Este sigue igual"
+      ]
+    },
+    {
       "versao": "1.44.0",
       "data": "23/Dez/2026",
       "hora": "19:09:59",

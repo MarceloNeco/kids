@@ -32,7 +32,8 @@ const JOGOS = {
   'a-garra': [[], '#btJogar'],
   labirinto: [[], '#btJogar'],
   cozinha: [['#btEntrar'], '#btCozinhar'],
-  vruuum: [['#btEntrar'], '#btCorrer']
+  vruuum: [['#btEntrar'], '#btCorrer'],
+  'vruuum-3d': [['#btEntrar'], '#btCorrer']
 };
 
 function servidor() {

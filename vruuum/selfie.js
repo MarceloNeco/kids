@@ -48,7 +48,7 @@
     var base = new URL(MEDIAPIPE, raiz.location.href).href;
     carregando = import(base + '/vision_bundle.mjs').then(function (mp) {
       return mp.FilesetResolver.forVisionTasks(base).then(function (fs) {
-        return mp.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: new URL('rosto.tflite', raiz.location.href).href, delegate: 'CPU' }, runningMode: 'IMAGE', minDetectionConfidence: 0.4 });
+        return mp.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: new URL((raiz.VruuumEdicao ? raiz.VruuumEdicao.base : '') + 'rosto.tflite', raiz.location.href).href, delegate: 'CPU' }, runningMode: 'IMAGE', minDetectionConfidence: 0.4 });
       });
     }).then(function (d) { detector = d; return d; }).catch(function () { carregando = null; return null; });
     return carregando;

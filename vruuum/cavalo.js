@@ -56,6 +56,7 @@
   }
   // bola esticada (raios rx, ry, rz) em p, inclinada de inc (frente para cima): a sombra dela na tela é uma elipse
   function bola(cam, lista, p, rx, ry, rz, inc, cores, vies) {
+    if (cam.g3) { cam.g3.ball(p, rx, ry, rz, cores, vies, inc); return; }
     var q = cam.pt(p), ci = Math.cos(inc || 0), si = Math.sin(inc || 0);
     var a = cam.dir([rx, 0, 0], q.s), b = cam.dir([0, ry * ci, -ry * si], q.s), e = cam.dir([0, rz * si, rz * ci], q.s);
     var m11 = a[0] * a[0] + b[0] * b[0] + e[0] * e[0], m12 = a[0] * a[1] + b[0] * b[1] + e[0] * e[1], m22 = a[1] * a[1] + b[1] * b[1] + e[1] * e[1];
@@ -76,11 +77,13 @@
     c.fill();
   }
   function cano(cam, lista, p1, p2, r1, r2, cores, vies) {
+    if (cam.g3) { cam.g3.tube(p1, p2, r1, r2, cores[1]); return; }
     var a = cam.pt(p1), b = cam.pt(p2);
     lista.push({ d: (a.d + b.d) / 2 + (vies || 0), f: function (c) { canoTela(c, a, b, r1 * a.s, r2 * b.s, cores); } });
   }
   // fita grossa por uma linha de pontos (rabo, crina): larguras em cada ponto
   function fita(cam, lista, pts, largs, cores, vies, fios) {
+    if (cam.g3) { cam.g3.ribbon(pts, largs, cores[1]); return; }
     var q = pts.map(cam.pt), dm = 0;
     q.forEach(function (p) { dm += p.d; });
     lista.push({ d: dm / q.length + (vies || 0), f: function (c) {
@@ -125,14 +128,14 @@
 
   /* monta a lista de peças. fase < 0 = parado. lado: -1 (curva para a esquerda) a 1 (direita).
      Devolve também onde fica a cabeça de quem monta (centro e raio, na tela). */
-  function montar(x0, y0, W, H, cor, fase, lado, corpoPiloto, t, bicho) {
+  function montar(x0, y0, W, H, cor, fase, lado, corpoPiloto, t, bicho, g3) {
     var dino = bicho === 'dino', PELE_B = dino ? DINO : PELO, PATA = dino ? DINO : PRETO;
-    var yaw = lado && lado.yaw != null ? lado.yaw : Math.max(-1, Math.min(1, lado || 0)) * GIRO, cam = camera(x0, y0, W, H, yaw), L = [];   // {yaw}: giro livre (volta de 360° na largada)
+    var yaw = lado && lado.yaw != null ? lado.yaw : Math.max(-1, Math.min(1, lado || 0)) * GIRO, cam = camera(x0, y0, W, H, yaw), L = []; if (g3) cam.g3 = g3;   // {yaw}: giro livre (volta de 360° na largada)
     var cp = corpo(fase), C0 = [0, 1.2, 0];
     function B(p) { var q = gira(p, cp.inc, C0); return [q[0], q[1] + cp.sobe, q[2]]; }   // ponto preso ao corpo do cavalo
     var menina = corpoPiloto === 'menina', camisa = tres(cor), manta = [tom(cor, 0.45), tom(cor, 0.12), tom(cor, -0.35)];
     // sombra no chão
-    L.push({ d: 99, f: function (c) {
+    if (!g3) L.push({ d: 99, f: function (c) {
       var a = cam.pt([0, 0, -0.75]), b = cam.pt([0, 0, 0.75]), m = cam.pt([0, 0, 0]), lx = cam.pt([0.42, 0, 0]);
       c.save(); c.globalAlpha = 0.28 * (1 - Math.min(0.6, cp.sobe * 3)); c.fillStyle = '#000'; c.beginPath();
       var rx = Math.max(Math.abs(lx.x - m.x), Math.abs(b.x - a.x) / 2 + 4), ry = Math.max(3, Math.abs(b.y - a.y) / 2 + m.s * 0.05);
@@ -213,7 +216,7 @@
     cano(cam, L, P([0, 0.17, 0]), P([0, 0.44, 0.01]), 0.15, largO - 0.02, camisa, -0.2);   // tronco: cintura fina, ombros largos
     if (menina) {   // blusinha com coração nas costas
       var cz = cam.pt(P([0, 0.4, -0.13]));
-      L.push({ d: cz.d - 0.3, f: function (c) {
+      if (!g3) L.push({ d: cz.d - 0.3, f: function (c) {
         var r = cz.s * 0.05; c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath();
         c.moveTo(cz.x, cz.y + r * 0.9); c.bezierCurveTo(cz.x - r * 1.4, cz.y - r * 0.2, cz.x - r * 0.6, cz.y - r * 1.2, cz.x, cz.y - r * 0.4);
         c.bezierCurveTo(cz.x + r * 0.6, cz.y - r * 1.2, cz.x + r * 1.4, cz.y - r * 0.2, cz.x, cz.y + r * 0.9); c.fill();
@@ -230,7 +233,8 @@
       maos.push(mao);
     });
     var bocaL = N([-0.08, 1.76, 1.36]), bocaR = N([0.08, 1.76, 1.36]), qa = cam.pt(maos[0]), qb = cam.pt(maos[1]), ba = cam.pt(bocaL), bb = cam.pt(bocaR);
-    L.push({ d: (qa.d + ba.d) / 2, f: function (c) {   // rédeas
+    if (g3) { g3.line([maos[0], bocaL], 0.012, '#3a2412', 1); g3.line([maos[1], bocaR], 0.012, '#3a2412', 1); }
+    else L.push({ d: (qa.d + ba.d) / 2, f: function (c) {   // rédeas
       c.strokeStyle = '#3a2412'; c.lineWidth = Math.max(1, qa.s * 0.014); c.lineCap = 'round';
       c.beginPath(); c.moveTo(qa.x, qa.y); c.quadraticCurveTo((qa.x + ba.x) / 2, Math.max(qa.y, ba.y) + qa.s * 0.06, ba.x, ba.y);
       c.moveTo(qb.x, qb.y); c.quadraticCurveTo((qb.x + bb.x) / 2, Math.max(qb.y, bb.y) + qb.s * 0.06, bb.x, bb.y); c.stroke();
@@ -243,7 +247,7 @@
       bola(cam, L, soma(tor, [0, -0.04, 0.04]), 0.062, 0.07, 0.12, 0, BOTA, -0.26);
       cano(cam, L, soma(tor, [-l * 0.02, 0.22, 0.02]), soma(tor, [0, -0.08, 0.04]), 0.008, 0.008, ['#999', '#666', '#333'], -0.24);   // estribo
     });
-    var cab = cam.pt(P([0, 0.88, 0.02]));
+    var cab = cam.pt(P([0, 0.88, 0.02])); if (g3) g3.head(P([0, 0.88, 0.02]), 0.2);
     return { pecas: L, cabeca: { x: cab.x, y: cab.y, r: cab.s * 0.2, d: cab.d } };
   }
   function pintar(c, m) {
@@ -265,7 +269,7 @@
   }
   function cabeca(x0, y0, W, H, fase, lado, bicho) { return montar(x0, y0, W, H, '#ff4fa3', fase, lado, 'menina', 0, bicho).cabeca; }
 
-  var VruuumCavalo = { desenhar: desenhar, vivo: vivo, cabeca: cabeca, perna: perna, corpo: corpo, BATIDA: BATIDA, APOIO: APOIO };
+  var VruuumCavalo = { desenhar: desenhar, vivo: vivo, cabeca: cabeca, montar: montar, perna: perna, corpo: corpo, BATIDA: BATIDA, APOIO: APOIO };
   if (typeof module !== 'undefined' && module.exports) module.exports = VruuumCavalo;
   else raiz.VruuumCavalo = VruuumCavalo;
 })(this);
