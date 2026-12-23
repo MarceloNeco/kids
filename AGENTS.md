@@ -210,14 +210,18 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (thirtieth, cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.8 (spec
+- Last delivery: 23/Dec/2026 (thirty-first, cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.8 (spec
   `docs/specs/glub-glub-dupla-online.md`): Juca and Lili come alive (10 AI-made poses aligned to their own images in
   `glub-glub/img/`, crossfade, breathing, blinking, line from the drawn rod tip); solo leaves the other character out
   (`fora` in `regras.js`: no hook, bucket or score); online duo each on their own phone through `sala-rede.js`
   (`glub-glub/rede.js`: the host runs the lake and sends snapshots 10/s, the guest draws them and sends taps; everything
-  through `validar`); shelf 135 (GLUB GLUB in the "Em dois" filter and in the week's news). `teste/clipe.test.js` (telão)
+  through `validar`); shelf 136 (GLUB GLUB in the "Em dois" filter and in the week's news). `teste/clipe.test.js` (telão)
   and `teste/guardar-atualiza.test.js` (Aqua) also fail on `main` without this change: they need the `motor-pixel`
   worktree at the root. Next: owner tests the room on two phones.
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.53 (game PENDENCIAS #60,
+  #61): the landscape hint was drawn over the game (defect of 0.8.52), clean end screen on the device, "Who is playing?" name
+  screen, gold for both on a tie; checks CA-9 to CA-13 in `baguncolandia/teste/tela-jogo.test.js`; shelf 135. Next: owner's word on
+  the house upright (#59) and on the rooms on 2021 TVs (root #95).
 - Before: 23/Dez/2026 (twenty-ninth, cloud coding session, Purpurina conversation) — the 8 scenes of the
   Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #99; spec
   `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
