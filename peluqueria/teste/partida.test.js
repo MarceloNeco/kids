@@ -53,3 +53,15 @@ test('pausada não anda', () => {
   const p = nova(1); p.pausar(true); p.avancar(30);
   assert.equal(p.rodadas[0].fase, 'caindo'); assert.equal(p.rodadas[0].t, 0);
 });
+
+/* visual novo (ficha docs/specs/peluqueria-visual-novo.md): a partida da TV repassa os fundos e a modalidade */
+test('os dois jogadores veem o mesmo fundo em cada queda, do estilo do personagem', () => {
+  const pers = ['desenho', 'real'].flatMap(e => [0, 1, 2].map(i => ({ id: e + i, nome: 'c', arquivo: 'c.webp', largura: 768, altura: 1024, tipo: 'bicho', estilo: e, lugares: LUG })));
+  const objs = ['desenho', 'real'].flatMap(e => [0, 1, 2].map(i => ({ id: 'i' + e + i, nome: 'i', arquivo: 'i.webp', lugar: i % 2 ? 'boca' : 'cabeca', encaixe: { x: 0.5, y: 0.5 }, estilo: e, grupo: 'todos' })));
+  const fundos = ['desenho', 'real'].flatMap(e => [0, 1].map(i => ({ id: 'f' + e + i, arquivo: 'f.jpg', estilo: e, enfeite: [] })));
+  const p = Pt.criar({ nivel: 'normal', cenarios: pers, itens: objs, fundos, semente: 5, jogadores: 2 });
+  assert.deepEqual(p.rodadas[0].quedas.map(q => q.fundo.id), p.rodadas[1].quedas.map(q => q.fundo.id));
+  for (const q of p.rodadas[0].quedas) { assert.equal(q.fundo.estilo, q.cenario.estilo); assert.equal(q.item.estilo, q.cenario.estilo); }
+  const so = Pt.criar({ nivel: 'normal', cenarios: pers, itens: objs, fundos, modalidade: 'real', semente: 5, jogadores: 1 });
+  for (const q of so.rodadas[0].quedas) assert.equal(q.cenario.estilo, 'real');
+});

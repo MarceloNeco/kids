@@ -5,7 +5,7 @@ const path = require('path');
 const http = require('http');
 const fs = require('fs');
 const raiz = path.resolve(__dirname, '..', '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
   // interruptor "ingles" do RootifyONE ligado (../idioma.js): o teste troca o idioma, como antes
@@ -467,6 +467,165 @@ async function comecar(pg, nivel) {
     confere(ph.erros().length === 0, '🏠/Voltar: sem erros', ph.erros());
   }
 
+  /* ---------- visual novo (ficha docs/specs/peluqueria-visual-novo.md) ---------- */
+  // helper: a canvas of our own with the game's renderer, to measure one thing at a time (no item, no outline unless asked)
+  const palco = (pgX, w, h, leve) => D(pgX, ({ w, h, leve }) => {
+    const velho = document.getElementById('palcoTeste'); if (velho) velho.remove();
+    const cv = document.createElement('canvas'); cv.id = 'palcoTeste'; cv.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:' + h + 'px;z-index:99';
+    document.body.appendChild(cv);
+    window.__d = PeluqueriaDesenho.criar(cv, { leve }); window.__d.redimensionar();
+    window.__queda = (c, it, f) => ({ nivel: 'crianca', i: 0, t: 0, fase: 'caindo', quedas: [{ cenario: c, item: it, lugar: it.lugar, fundo: f }] });
+    window.__quadro = (estado, dt, extra) => { window.__d.pintar(estado, Object.assign({ pos: null, resultado: null, rotulo: '', uhul: '', pausado: false, dt, semContorno: true }, extra || {})); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; };
+    return { w: cv.width, h: cv.height };
+  }, { w, h, leve });
+
+  // CA-5: the four buttons, in three languages, each changing what is drawn, with Play in sight on a small phone
+  {
+    const NOMES = { pt: ['Quem aparece?', 'Bichos em desenho', 'Bichos de verdade', 'Pessoas', 'Tudo'], en: ['Who shows up?', 'Cartoon animals', 'Real animals', 'People', 'Everything'], es: ['¿Quién aparece?', 'Animales en dibujo', 'Animales de verdad', 'Personas', 'Todo'] };
+    const ler = pgX => D(pgX, () => ({
+      titulo: (document.querySelector('.quem-titulo') || {}).textContent, grupo: (document.querySelector('.quem') || { getAttribute() {} }).getAttribute('aria-label'),
+      bts: [...document.querySelectorAll('[data-modalidade]')].map(b => { const r = b.getBoundingClientRect(); return { m: b.getAttribute('data-modalidade'), t: b.textContent.trim(), ligado: b.getAttribute('aria-pressed'), figura: [...b.querySelectorAll('img')].some(i => i.complete && i.naturalWidth > 0), dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, alto: r.height }; }),
+      jogar: (() => { const r = document.getElementById('btJogar').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })(),
+      rola: document.documentElement.scrollHeight > innerHeight + 1, largo: document.documentElement.scrollWidth > innerWidth
+    }));
+    const pq = await abrir(browser, base + '?teste', { ctx: { viewport: { width: 360, height: 640 } } });
+    await pq.waitForFunction(() => [...document.querySelectorAll('[data-modalidade] img')].every(i => i.complete), null, { timeout: 5000 }).catch(() => {});
+    const t = await ler(pq);
+    confere(JSON.stringify(t.bts.map(b => b.m)) === '["desenho","real","pessoas","tudo"]', 'CA-5: quatro botões de quem aparece', t.bts.map(b => b.m));
+    confere(t.titulo === NOMES.pt[0] && t.grupo === NOMES.pt[0] && JSON.stringify(t.bts.map(b => b.t)) === JSON.stringify(NOMES.pt.slice(1)), 'CA-5: nomes em português', [t.titulo, t.grupo, t.bts.map(b => b.t)]);
+    confere(t.bts.length === 4 && t.bts.every(b => b.figura && b.dentro && b.alto >= 44), 'CA-5: cada botão tem figura, cabe na tela de 360×640 e tem pelo menos 44 px', t.bts);
+    confere(t.jogar && !t.rola && !t.largo, 'CA-5: Jogar à vista em 360×640, sem rolar', { jogar: t.jogar, rola: t.rola, largo: t.largo });
+    confere(JSON.stringify(t.bts.map(b => b.ligado)) === '["false","false","false","true"]', 'CA-5: começa em Tudo', t.bts.map(b => b.ligado));
+    const tipos = () => D(pq, () => PeluqueriaDebug.estado().quedas.map(q => q.cenario.tipo !== 'bicho' ? 'pessoas' : q.cenario.estilo));
+    for (const m of ['desenho', 'real', 'pessoas', 'tudo']) {
+      await pq.click('[data-modalidade="' + m + '"]');
+      const ligado = await D(pq, () => [...document.querySelectorAll('[data-modalidade]')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-modalidade')));
+      await pq.click('#btJogar'); await passo(pq, 2200);
+      const v = await tipos(), ok1 = m === 'tudo' ? new Set(v).size >= 2 : v.length === 10 && v.every(x => x === m);
+      confere(JSON.stringify(ligado) === JSON.stringify([m]) && ok1, 'CA-5: botão "' + m + '" muda o que é sorteado', [ligado, v]);
+      await pq.click('.bolinho-nav .bn-casa');
+    }
+    await pq.click('[data-modalidade="pessoas"]');
+    await pq.reload(); await pq.waitForFunction(() => window.PeluqueriaDebug && PeluqueriaDebug.pronto);
+    confere(await D(pq, () => document.querySelector('[data-modalidade="pessoas"]').getAttribute('aria-pressed')) === 'true', 'CA-5: a escolha fica guardada no aparelho');
+    confere(pq.erros().length === 0, 'CA-5: sem erros no console', pq.erros());
+    await pq.context().close();
+    for (const cod of ['en', 'es']) {
+      const pi = await abrir(browser, base + '?teste', { ctx: { viewport: { width: 360, height: 640 } }, antes: 'localStorage.setItem("bolinho:idioma", "' + cod + '")' });
+      const ti = await ler(pi);
+      confere(ti.titulo === NOMES[cod][0] && ti.grupo === NOMES[cod][0] && JSON.stringify(ti.bts.map(b => b.t)) === JSON.stringify(NOMES[cod].slice(1)) && ti.jogar && !ti.rola && !ti.largo && ti.bts.every(b => b.dentro), 'CA-5: nomes e tela em ' + cod.toUpperCase(), [ti.titulo, ti.bts.map(b => b.t), ti.jogar, ti.rola, ti.largo]);
+      await pi.context().close();
+    }
+  }
+
+  // CA-6: the glowing outline shows the right place from the start of the fall
+  {
+    const pc = await abrir(browser, base + '?teste');
+    const cena = () => D(pc, () => { const e = PeluqueriaDebug.estado(), q = e.quedas[e.i], L = q.cenario.lugares[q.lugar], s = PeluqueriaDebug.cena(); return { ct: s.contorno, alvo: { x: s.caixa.x + L.x * s.caixa.w, y: s.caixa.y + L.y * s.caixa.h }, res: e.resultados.length }; });
+    const noLugar = c => c.ct && c.ct.alfa >= 0.3 && c.alvo.x > c.ct.x && c.alvo.x < c.ct.x + c.ct.w && c.alvo.y > c.ct.y && c.alvo.y < c.ct.y + c.ct.h;
+    for (const nivel of ['crianca', 'normal']) {
+      await D(pc, n => PeluqueriaDebug.novaRodada(n, 'tudo'), nivel); await passo(pc, 100);
+      const c0 = await cena();
+      confere(c0.res === 0 && noLugar(c0), 'CA-6 ' + nivel + ': contorno no lugar certo desde o começo, antes de qualquer toque', c0);
+      if (nivel === 'crianca') {
+        const dif = await D(pc, () => {
+          const cv = document.getElementById('palco'), g = cv.getContext('2d'), k = cv.width / cv.clientWidth, ct = PeluqueriaDebug.cena().contorno;
+          const com = g.getImageData(0, 0, cv.width, cv.height).data.slice();
+          PeluqueriaDebug.semContorno(true); PeluqueriaDebug.repintar();
+          const sem = g.getImageData(0, 0, cv.width, cv.height).data;
+          PeluqueriaDebug.semContorno(false); PeluqueriaDebug.repintar();
+          const de = g.getImageData(0, 0, cv.width, cv.height).data;
+          let dentro = 0, fora = 0, volta = 0;
+          for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+            const i = (y * cv.width + x) * 4;
+            if (com[i] !== de[i] || com[i + 1] !== de[i + 1] || com[i + 2] !== de[i + 2]) volta++;
+            if (com[i] === sem[i] && com[i + 1] === sem[i + 1] && com[i + 2] === sem[i + 2]) continue;
+            if (x / k >= ct.x && x / k <= ct.x + ct.w && y / k >= ct.y && y / k <= ct.y + ct.h) dentro++; else fora++;
+          }
+          return { dentro, fora, volta };
+        });
+        confere(dif.dentro > 300 && dif.fora === 0 && dif.volta === 0, 'CA-6: o contorno é desenhado de verdade, e só em volta do lugar certo', dif);
+      }
+      await passo(pc, 1500);
+      const c1 = await cena();
+      confere(c1.res === 0 && noLugar(c1), 'CA-6 ' + nivel + ': o contorno fica até o toque', c1);
+    }
+    await D(pc, () => PeluqueriaDebug.novaRodada('maluco', 'tudo')); await passo(pc, 500);
+    const m1 = await cena(); await passo(pc, 1000); const m2 = await cena();
+    confere(noLugar(m1) && m2.res === 0 && (!m2.ct || m2.ct.alfa === 0), 'CA-6 Maluco: contorno no primeiro segundo, depois some', [m1, m2]);
+    await tocar(pc); await passo(pc, 100);
+    const m3 = await cena();
+    confere(m3.res === 1 && noLugar(m3), 'depois do toque o lugar certo aparece de novo, também no Maluco', m3);
+    confere(pc.erros().length === 0, 'CA-6: sem erros no console', pc.erros());
+    await pc.context().close();
+  }
+
+  // CA-7, CA-8 and CA-12: blink, background and words, measured on a canvas of our own
+  {
+    const pn = await abrir(browser, base + '?teste'), pr3 = await abrir(browser, base + '?teste', { ctx: { viewport: { width: 390, height: 844 }, locale: 'pt-BR', reducedMotion: 'reduce' } });
+    // CA-7: 10 s of game with the background still: the character blinks and nothing outside the eyes changes
+    await palco(pr3, 390, 844, false);
+    const pisca = await D(pr3, () => {
+      const cat = PeluqueriaApp.catalogo(), c = cat.cenarios.find(x => x.id === 'gato-desenho'), it = cat.itens.find(x => x.id === 'gravata'), f = cat.fundos.find(x => x.id === 'parque');
+      const cv = document.getElementById('palcoTeste'), W = cv.width, H = cv.height, estado = window.__queda(c, it, f);
+      const base = window.__quadro(estado, 0).slice(), cx = window.__d.caixaImagem(c), z = c.olhos;
+      const x0 = cx.x + z.x * cx.w - 2, x1 = cx.x + (z.x + z.l) * cx.w + 2, y0 = cx.y + z.y * cx.h - 2, y1 = cx.y + (z.y + z.a) * cx.h + 2;
+      let quadros = 0, fora = 0, maior = 0;
+      for (let n = 0; n < 200; n++) {
+        const a = window.__quadro(estado, 0.05); let dentro = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const k = (y * W + x) * 4; if (a[k] === base[k] && a[k + 1] === base[k + 1] && a[k + 2] === base[k + 2]) continue;
+          if (x >= x0 && x <= x1 && y >= y0 && y <= y1) dentro++; else fora++;
+        }
+        if (dentro) quadros++; maior = Math.max(maior, dentro);
+      }
+      return { quadros, fora, maior, piscadas: window.__d.info().piscadas, temImagem: !!c.imgPisca };
+    });
+    confere(pisca.temImagem && pisca.piscadas >= 1 && pisca.quadros >= 1 && pisca.maior > 300 && pisca.fora === 0, 'CA-7: em 10 s o personagem pisca e nada fora dos olhos muda', pisca);
+
+    // CA-8: the background covers the whole screen and moves; still with reduced motion and in light mode (TV)
+    const fundo = (pgX, w, h, leve) => palco(pgX, w, h, leve).then(() => D(pgX, () => {
+      const cat = PeluqueriaApp.catalogo(), c = cat.cenarios.find(x => x.id === 'gato-desenho'), it = cat.itens.find(x => x.id === 'gravata'), f = cat.fundos.find(x => x.id === 'parque');
+      const cv = document.getElementById('palcoTeste'), W = cv.width, H = cv.height, estado = window.__queda(c, it, f);
+      const a = window.__quadro(estado, 0).slice(); for (let n = 0; n < 40; n++) window.__quadro(estado, 0.05); const b = window.__quadro(estado, 0);
+      const cx = window.__d.caixaImagem(c); let area = 0, mudou = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!(y < cx.y - 4 || x < cx.x - 4 || x > cx.x + cx.w + 4)) continue;   // only where there is nothing but background
+        area++; const k = (y * W + x) * 4; if (a[k] !== b[k] || a[k + 1] !== b[k + 1] || a[k + 2] !== b[k + 2]) mudou++;
+      }
+      const borda = pontos => { const cores = new Set(); let opaco = true; for (const [x, y] of pontos) { const k = (y * W + x) * 4; if (b[k + 3] !== 255) opaco = false; cores.add(b[k] + ',' + b[k + 1] + ',' + b[k + 2]); } return { opaco, cores: cores.size }; };
+      const linha = y => Array.from({ length: W }, (_, x) => [x, y]), coluna = x => Array.from({ length: H }, (_, y) => [x, y]);
+      return { area, mudou, bordas: [borda(linha(0)), borda(linha(H - 1)), borda(coluna(0)), borda(coluna(W - 1))], fundo: window.__d.info().fundo };
+    }));
+    for (const [nome, pgX, w, h, leve, mexe] of [['celular 390×844', pn, 390, 844, false, true], ['TV 1280×720 (modo leve)', pn, 1280, 720, true, false], ['TV dividida 640×720 (modo leve)', pn, 640, 720, true, false], ['celular com "reduzir movimento"', pr3, 390, 844, false, false]]) {
+      const r = await fundo(pgX, w, h, leve);
+      confere(r.fundo === 'parque' && r.area > 1000 && r.bordas.every(b => b.opaco && b.cores >= 8), 'CA-8 ' + nome + ': o fundo cobre a tela toda, sem faixa lisa', r);
+      confere(mexe ? r.mudou > r.area * 0.02 : r.mudou === 0, 'CA-8 ' + nome + (mexe ? ': o fundo se mexe' : ': o fundo fica parado'), { area: r.area, mudou: r.mudou });
+    }
+
+    // CA-12: the words of the result never sit on the face, for every character, on the phone and on the TV
+    const palavras = [];
+    for (const [w, h, leve] of [[390, 844, false], [640, 720, true], [1280, 720, true]]) {
+      await palco(pn, w, h, leve);
+      palavras.push(...await D(pn, ({ w, h }) => {
+        const cat = PeluqueriaApp.catalogo(), ruins = [];
+        for (const c of cat.cenarios) {
+          const it = cat.itens.find(i => Peluqueria.combina(c, i)), f = cat.fundos.find(x => x.estilo === c.estilo), L = c.lugares[it.lugar];
+          const estado = Object.assign(window.__queda(c, it, f), { fase: 'parado' });
+          window.__quadro(estado, 0.016, { pos: { x: L.x, y: L.y, rot: L.rot || 0 }, resultado: { categoria: 'PERFEITO', pontos: 100, mult: 1 }, rotulo: 'PERFEITO!', uhul: 'UHUL!', semContorno: false });
+          const s = window.__d.info(), topo = s.caixa.y + c.olhos.y * s.caixa.h, baixo = s.caixa.y + c.lugares.boca.y * s.caixa.h;
+          if (!s.rotulo || !s.uhul) ruins.push(c.id + ' ' + w + '×' + h + ': sem palavra');
+          else if (s.rotulo.base > topo || s.rotulo.topo < 0) ruins.push(c.id + ' ' + w + '×' + h + ': resultado em ' + Math.round(s.rotulo.topo) + '–' + Math.round(s.rotulo.base) + ', olhos em ' + Math.round(topo));
+          else if (s.uhul.topo < baixo || s.uhul.base > h) ruins.push(c.id + ' ' + w + '×' + h + ': UHUL em ' + Math.round(s.uhul.topo) + '–' + Math.round(s.uhul.base) + ', boca em ' + Math.round(baixo));
+        }
+        return ruins.concat(cat.cenarios.length === 22 ? [] : ['personagens: ' + cat.cenarios.length]);
+      }, { w, h }));
+    }
+    confere(palavras.length === 0, 'CA-12: a palavra do resultado e o UHUL não ficam em cima do rosto (22 personagens, celular e TV)', palavras);
+    confere(pn.erros().length === 0 && pr3.erros().length === 0, 'visual novo: sem erros no console', pn.erros().concat(pr3.erros()));
+    await pn.context().close(); await pr3.context().close();
+  }
+
   /* ---------- 320 px ---------- */
   const p320 = await abrir(browser, base + '?teste', { ctx: { viewport: { width: 320, height: 640 } } });
   confere(await D(p320, () => document.documentElement.scrollWidth <= 320), '320 px sem rolagem lateral (início)');
@@ -477,11 +636,11 @@ async function comecar(pg, nivel) {
   confere(!(await pm.isVisible('#btMinhas')) && pm.erros().length === 0, 'meus/ inválido: abre sem erro e sem "Minhas imagens"', pm.erros());
 
   /* ---------- meus/ com uma imagem ---------- */
-  const pm2 = await abrir(browser, base + '?teste', { rotas: [['**/meus/cenarios.json', JSON.stringify([{ id: 'teste', nome: 'Teste', arquivo: '../cenarios/gato.jpg', largura: 1000, altura: 1000, lugares: { cabeca: { x: 0.5, y: 0.2, tam: 0.4 } } }, { id: 'teste2', nome: 'Teste', arquivo: 'nao-existe.png', largura: 1000, altura: 1000, lugares: { cabeca: { x: 0.5, y: 0.2, tam: 0.4 } } }])]] });
+  const pm2 = await abrir(browser, base + '?teste', { rotas: [['**/meus/cenarios.json', JSON.stringify([{ id: 'teste', nome: 'Teste', arquivo: '../personagens/gato-real.webp', largura: 1000, altura: 1000, lugares: { cabeca: { x: 0.5, y: 0.2, tam: 0.4 } } }, { id: 'teste2', nome: 'Teste', arquivo: 'nao-existe.png', largura: 1000, altura: 1000, lugares: { cabeca: { x: 0.5, y: 0.2, tam: 0.4 } } }])]] });
   confere(!(await pm2.isVisible('#btMinhas')), 'meus/ só com entradas ruins não liga "Minhas imagens"');
 
   /* ---------- meus/ com uma imagem boa ---------- */
-  const gato = fs.readFileSync(path.join(raiz, 'peluqueria/cenarios/gato.jpg'));
+  const gato = fs.readFileSync(path.join(raiz, 'peluqueria/fundos/real-sala.jpg'));   // any JPEG of the game stands in for the owner's photo
   const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
   const p3 = await ctx3.newPage();
   await p3.route('**/meus/cenarios.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ id: 'foto', nome: 'Foto', arquivo: 'foto.jpg', largura: 960, altura: 803, lugares: { cabeca: { x: 0.5, y: 0.17, tam: 0.4 } } }]) }));
@@ -490,6 +649,15 @@ async function comecar(pg, nivel) {
   confere(await p3.isVisible('#btMinhas'), 'meus/ com imagem boa mostra "Minhas imagens"');
   await p3.click('#btMinhas');
   confere((await p3.getAttribute('#btMinhas', 'aria-pressed')) === 'true', '"Minhas imagens" liga');
+  // the owner's photo is a whole rectangular picture: it is shown entire inside the screen, over a real-style background
+  const minha = await D(p3, () => {
+    const cat = PeluqueriaApp.catalogo(), c = cat.cenarios.find(x => x.meu), it = cat.itens.find(i => Peluqueria.combina(c, i)), f = cat.fundos.find(x => x.estilo === 'real');
+    const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:844px;z-index:99'; document.body.appendChild(cv);
+    const d = PeluqueriaDesenho.criar(cv, {}); d.redimensionar();
+    d.pintar({ nivel: 'crianca', i: 0, t: 0.5, fase: 'caindo', quedas: [{ cenario: c, item: it, lugar: it.lugar, fundo: f }] }, { pos: { x: 0.5, y: 0.1, rot: 0 }, resultado: null, rotulo: '', uhul: '', pausado: false, dt: 0.016 });
+    return { achou: !!c, item: it && it.estilo, caixa: d.info().caixa, piscadas: d.info().piscadas };
+  });
+  confere(minha.achou && minha.item === 'real' && minha.caixa.x >= 0 && minha.caixa.x + minha.caixa.w <= 390.5 && minha.caixa.y >= 0 && minha.caixa.y + minha.caixa.h <= 844.5, 'foto do dono aparece inteira na tela e recebe item de verdade', minha);
 
   await browser.close(); server.close();
   console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
