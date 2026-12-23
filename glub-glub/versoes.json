@@ -2,6 +2,26 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.1.8",
+      "data": "23/Dez/2026",
+      "hora": "17:50:00",
+      "pt": [
+        "😊 O Juca e a Lili ganharam vida: respiram, balançam com o barquinho, piscam, bocejam, coçam a cabeça, acenam e cochilam; comemoram quando pegam um bicho bom e coçam a cabeça quando o anzol volta vazio",
+        "🎣 Sozinho, agora é só você: o outro personagem não pesca nem concorre, fica olhando, acenando e cochilando",
+        "📱 Dupla online: cada um no seu celular. Um cria a sala e o outro digita o código de 6 letras"
+      ],
+      "en": [
+        "😊 Juca and Lili came to life: they breathe, sway with the boat, blink, yawn, scratch their heads, wave and nap; they cheer when they catch a good one and scratch their heads when the hook comes back empty",
+        "🎣 In solo play it's just you now: the other character doesn't fish or compete, just watches, waves and naps",
+        "📱 Online duo: each on your own phone. One creates the room and the other types the 6-letter code"
+      ],
+      "es": [
+        "😊 Juca y Lili cobran vida: respiran, se mecen con la barca, parpadean, bostezan, se rascan la cabeza, saludan y echan la siesta; lo celebran cuando pescan algo bueno y se rascan la cabeza cuando el anzuelo vuelve vacío",
+        "🎣 Si juegas solo, ahora eres solo tú: el otro personaje no pesca ni compite, solo mira, saluda y se echa la siesta",
+        "📱 Dúo en línea: cada uno con su móvil. Uno crea la sala y el otro escribe el código de 6 letras"
+      ]
+    },
+    {
       "versao": "0.1.7",
       "data": "09/Dez/2026",
       "hora": "10:49:30",

@@ -9,6 +9,14 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 .tela { display: none; position: fixed; inset: 0; }
 .tela.ativa { display: block; }
 #album.ativa { display: flex; align-items: center; justify-content: center; }
+/* sala online: código grande, fácil de ler em voz alta e de digitar no outro celular */
+#sala.ativa { display: flex; align-items: center; justify-content: center; padding-top: var(--nav-alto, 56px); box-sizing: border-box; }
+.sala-caixa h2 { margin: 2px 0 8px; font-size: 22px; }
+.linha-codigo { display: flex; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+#codigoSala { width: 9.5ch; min-height: 48px; padding: 0 10px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .92);
+  color: var(--azul); font: 700 24px Fredoka, system-ui, sans-serif; letter-spacing: 3px; text-transform: uppercase; text-align: center; }
+.sala-codigo { display: block; margin: 2px 0 8px; font-size: 44px; letter-spacing: 6px; color: var(--amarelo); text-shadow: 0 3px 0 #c46a00; }
+.sala-caixa .mini { margin: 4px 0 2px; }
 /* começo: o nome no céu, a caixa de escolhas embaixo e o lago vivo (peixes, raios de sol, bolhas) à vista no meio */
 #menu.ativa { display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   padding: calc(var(--nav-alto, 56px) + 2px) 0 calc(var(--sb) + 10px); box-sizing: border-box; pointer-events: none; }
