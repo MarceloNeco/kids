@@ -53,7 +53,7 @@ function montar(caixaEl, op) {
   banco.position.set(-0.1, 0, 0.55); still.add(banco);
   bake(still);
   // a criança, a espuma (bolhas) e as gotinhas
-  const kid = cook({ basket: false }), K = kid.userData; kid.scale.setScalar(1.25); kid.position.set(-2.6, 0, 1.5); kid.rotation.y = Math.PI / 2; cena.add(kid);
+  const kid = cook({ basket: false }), K = kid.userData; kid.scale.setScalar(1.25); kid.position.set(-1.35, 0, 0.85); kid.rotation.y = Math.PI / 2; cena.add(kid);
   const espuma = new THREE.Group(); cena.add(espuma);
   const bolhas = []; for (let i = 0; i < 26; i++) { const b = bola(0.05 + Math.random() * 0.06, '#ffffff', 0, 0, 0, { transparent: true, opacity: 0.9 }); b.visible = false; b.userData = { a: Math.random() * 6.28, r: 0.05 + Math.random() * 0.18, y: Math.random() * 0.25 }; espuma.add(b); bolhas.push(b); }
   const gotas = []; for (let i = 0; i < 10; i++) { const d = bola(0.035, '#7fcfff', 0, -10, 0, { transparent: true, opacity: 0.8 }); d.castShadow = false; gotas.push(d); cena.add(d); }
