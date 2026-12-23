@@ -210,11 +210,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #97; spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #99; spec
   `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
   `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
-  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 132.
+  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 134.
   Next: phone as steering wheel for the TV (#59), then Vruuum! 2.0 in 3D with the same models (#62, #68).
+- Before: 23/Dec/2026 (twenty-eighth, cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "✨ Dar vida" in
+  Rabiscolândia 0.1.24 (PENDENCIAS #98; spec `docs/specs/dar-vida.md`): one tap brings the drawing to life, without AI;
+  `motion.js` (pure: motions, splitting ink into parts) and `life.js` (cuts and draws the parts) are used only by this game;
+  tests `rabiscolandia/teste/motion.test.js` and `life.test.js` (committed red before the code); shelf 133. Next: hear the
+  owner and the child; possible follow-ups: recording a video, a TV remote command.
+- Before: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
+  whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
+  rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
+  `docs/specs/mao-na-massa-3d.md`; shelf 132. Next: owner tries it on the Fire tablet; recipe steps in 3D.
 - Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
   #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
   720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of

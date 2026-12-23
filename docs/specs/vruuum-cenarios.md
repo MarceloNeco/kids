@@ -1,7 +1,7 @@
 # Ficha: Vruuum!, cenários em 3D que não pesam
 
 App: kids (Bolinho de Chuva) · Unidade: `vruuum/scenery.js`, `vruuum/desenho.js` · Versão base: Vruuum! 1.42.0 · Estado: entregue na 1.43.0 (23/Dez/2026)
-Pendência: raiz #97 · Teste: `vruuum/teste/scenery.test.js` · Estúdio: `ferramentas/cenario-vruuum/`
+Pendência: raiz #99 · Teste: `vruuum/teste/scenery.test.js` · Estúdio: `ferramentas/cenario-vruuum/`
 
 ## 1. Para que serve
 Dono, 23/Dez/2026: os cenários estão "muito quadradão", "fliperama dos anos 70"; dá para melhorar "desde que não deixe o jogo

@@ -5,7 +5,8 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
-| [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #97) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-veiculos-dois-lados.md](vruuum-veiculos-dois-lados.md) | Vruuum!: veículos certos dos dois lados, sombra redonda, bola que amassa (pendência #93) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [danca-na-sala-pasta.md](danca-na-sala-pasta.md) | Dança na Sala em pasta própria, com o código fora da página e a proteção CSP (pendências #86 e #80) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
@@ -13,6 +14,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [libs-comum.md](libs-comum.md) | Pasta comum `libs/` na raiz e "Jogar pertinho" fora da Batalha Naval (pendência #85) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
+| [mao-na-massa-3d.md](mao-na-massa-3d.md) | Mão na Massa: mapa e lugares em 3D, leve, com um palco só | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [codigo-sala-6-letras.md](codigo-sala-6-letras.md) | Código das salas com 6 letras nos 8 jogos com sala (pendência #81) | aprovada pelo dono (08/Dez/2026, "Pode") | 08/Dez/2026 |
 | [organizacao-repositorio.md](organizacao-repositorio.md) | Organização do repositório: manifesto da arquitetura, instruções, robô de testes | aprovada pelo dono (08/Dez/2026, "sobre o que arrumar primeiro… beleza") | 08/Dez/2026 |
 | [baguncolandia-tela-de-jogo.md](baguncolandia-tela-de-jogo.md) | Bagunçolândia: a tela durante a partida (celular em pé com a tela toda, placar, boneco, piscina) | aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis") | 23/Dez/2026 |
