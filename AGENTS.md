@@ -213,7 +213,12 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
   whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
   rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
-  `docs/specs/mao-na-massa-3d.md`; shelf 131. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+  `docs/specs/mao-na-massa-3d.md`; shelf 132. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
+  #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
+  720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of
+  the 🏠 🚪 bar; avatar visible by default; ball pit only in the kick part of the mix; "Ouch!" without lives; watcher
+  `baguncolandia/teste/tela-jogo.test.js`; shelf 131. Next: owner's word on the house rooms and 2 players upright (#59).
 - Before: 23/Dez/2026 (twenty-sixth, Claude Code cloud, Purpurina conversation) — 3D icons on the 6 tabs and 41
   parts of the Purpurina Nova Era studio (PENDENCIAS #96; spec `docs/specs/purpurina-icones-3d.md`; test
   `purpurina-nova/teste/icones.test.js`): `purpurina-nova/icones/<id>.webp`, emoji as fallback; Nova Era 0.9.21, shelf 130.

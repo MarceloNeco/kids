@@ -15,6 +15,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [mao-na-massa-3d.md](mao-na-massa-3d.md) | Mão na Massa: mapa e lugares em 3D, leve, com um palco só | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [codigo-sala-6-letras.md](codigo-sala-6-letras.md) | Código das salas com 6 letras nos 8 jogos com sala (pendência #81) | aprovada pelo dono (08/Dez/2026, "Pode") | 08/Dez/2026 |
 | [organizacao-repositorio.md](organizacao-repositorio.md) | Organização do repositório: manifesto da arquitetura, instruções, robô de testes | aprovada pelo dono (08/Dez/2026, "sobre o que arrumar primeiro… beleza") | 08/Dez/2026 |
+| [baguncolandia-tela-de-jogo.md](baguncolandia-tela-de-jogo.md) | Bagunçolândia: a tela durante a partida (celular em pé com a tela toda, placar, boneco, piscina) | aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis") | 23/Dez/2026 |
 
-Fichas dos jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
+Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.
