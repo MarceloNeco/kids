@@ -130,7 +130,8 @@ for (const j of JOGOS) {
       try {
         await pg.goto(base + j.url); await pg.waitForTimeout(500);
         // capa: os botões de começar aparecem sem rolar e nada sai para o lado
-        if (j.entrada) { await botoesVisiveis(pg, [j.entrada], w, h, onde + ' (entrada)'); await pg.click(j.entrada); await pg.waitForTimeout(400); }
+        // force: a real click without waiting for the button to stand still (Vruuum!'s pulses all the time)
+        if (j.entrada) { await botoesVisiveis(pg, [j.entrada], w, h, onde + ' (entrada)'); await pg.click(j.entrada, { force: true }); await pg.waitForTimeout(400); }
         if (j.capa) {
           await botoesVisiveis(pg, j.capa, w, h, onde + ' (capa)');
           const c = await medir(pg, j.capa[0]);

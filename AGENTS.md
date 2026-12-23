@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (thirty-first, cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.8 (spec
+- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #101; spec
+  `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
+  `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
+  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 137.
+  Next: phone as steering wheel for the TV (#59), then Vruuum! 2.0 in 3D with the same models (#62, #68).
+- Before: 23/Dec/2026 (thirty-first, cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.8 (spec
   `docs/specs/glub-glub-dupla-online.md`): Juca and Lili come alive (10 AI-made poses aligned to their own images in
   `glub-glub/img/`, crossfade, breathing, blinking, line from the drawn rod tip); solo leaves the other character out
   (`fora` in `regras.js`: no hook, bucket or score); online duo each on their own phone through `sala-rede.js`

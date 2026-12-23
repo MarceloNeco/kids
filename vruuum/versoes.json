@@ -2,6 +2,38 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.43.0",
+      "data": "23/Dez/2026",
+      "hora": "18:09:32",
+      "pt": [
+        "🌴 Cenários todos novos nos 11 mundos: árvores, montanhas, doces, lanches, prédios e ruínas feitos em 3D, com luz e sombra",
+        "🏔️ O fundo tem três camadas que andam em velocidades diferentes na curva: dá para sentir a distância",
+        "🌱 O chão ganhou textura de verdade: grama com flores, areia com conchas, neve, lava, glacê com granulado, toalha xadrez",
+        "🪨 Paredões de pedra, gelo e lava com relevo, túneis com entrada na montanha e parede de pedra por dentro",
+        "🌙 A noite ficou de luar, com luzes acesas; a grade de linhas no chão agora é só da Cidade Neon",
+        "🖼️ As fotinhos da escolha de mundo mostram os cenários novos",
+        "⚡ Continua leve: se o aparelho não acompanhar, o jogo simplifica o desenho sozinho"
+      ],
+      "en": [
+        "🌴 Brand new scenery in all 11 worlds: trees, mountains, candy, snacks, buildings and ruins made in 3D, with light and shadow",
+        "🏔️ The background has three layers that move at different speeds in the curves, so you can feel the distance",
+        "🌱 The ground has real texture: grass with flowers, sand with shells, snow, lava, frosting with sprinkles, a checkered tablecloth",
+        "🪨 Rock, ice and lava cliffs with relief, tunnels that go into the mountain and stone walls inside",
+        "🌙 Nights are now moonlit, with the lights on; the grid of lines on the ground stays only in Neon City",
+        "🖼️ The little pictures in the world menu show the new scenery",
+        "⚡ Still light: if your device can't keep up, the game simplifies the drawing by itself"
+      ],
+      "es": [
+        "🌴 Escenarios totalmente nuevos en los 11 mundos: árboles, montañas, dulces, meriendas, edificios y ruinas hechos en 3D, con luz y sombra",
+        "🏔️ El fondo tiene tres capas que se mueven a distinta velocidad en las curvas: se nota la distancia",
+        "🌱 El suelo tiene textura de verdad: hierba con flores, arena con conchas, nieve, lava, glaseado con fideos de colores, mantel de cuadros",
+        "🪨 Paredes de roca, hielo y lava con relieve, túneles que entran en la montaña y piedra por dentro",
+        "🌙 Las noches son de luna, con las luces encendidas; la cuadrícula del suelo queda solo en Ciudad Neón",
+        "🖼️ Las fotitos para elegir mundo muestran los escenarios nuevos",
+        "⚡ Sigue siendo ligero: si tu dispositivo no da más, el juego simplifica el dibujo solo"
+      ]
+    },
+    {
       "versao": "1.42.0",
       "data": "23/Dez/2026",
       "hora": "17:03:01",

@@ -2,7 +2,7 @@
    e o laço da corrida. As regras ficam em motor.js; o desenho em desenho.js; o som em som.js. */
 (function () {
   'use strict';
-  var APP_VERSION = '1.42.0';
+  var APP_VERSION = '1.43.0';
   var $ = function (id) { return document.getElementById(id); };
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega
@@ -124,7 +124,13 @@
   function botao(classe, rotulo, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = classe; if (Array.isArray(rotulo)) { b.setAttribute('data-aria', rotulo.join('|')); rotulo = tn(rotulo); } b.setAttribute('aria-label', rotulo); b.addEventListener('click', fn); return b; }
   /* fotinho de cada cenário (1.24.0): o próprio jogo desenha um instante da corrida naquele mundo, uma vez, quando o
      menu é montado; depois a corrida de demonstração do fundo volta a ser a dela */
-  function fotosDosMundos() {
+  function fotosDosMundos() {   // 1.43.0: as fotinhos já vêm prontas numa folha só (scenery/cards.webp); sem ela, o jogo desenha
+    var folha = new Image();
+    folha.onload = function () { fotosNosCartoes(folha); };
+    folha.onerror = function () { fotosNosCartoes(null); };
+    folha.src = 'scenery/cards.webp';
+  }
+  function fotosNosCartoes(folha) {
     if (!M.novaCorrida || !D.desenhar) return;
     var jf = [{ cor: '#ff4fa3', piloto: '🐱', veic: 'classico', foto: null, personagem: null, corpo: 'menina' }];
     Array.prototype.forEach.call(document.querySelectorAll('.cartao-mundo'), function (b) {
@@ -134,6 +140,7 @@
         c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); c.font = '110px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🎲', cv.width / 2, cv.height / 2 + 6);
         return;
       }
+      if (folha) { var qual = window.VruuumPista.MUNDOS.indexOf(m); c.drawImage(folha, qual % 4 * 320, Math.floor(qual / 4) * 200, 320, 200, 0, 0, cv.width, cv.height); return; }
       try {
         var e = M.novaCorrida('crianca', 7, 1, [], [m]), j = e.jogadores[0];
         j.mod = { vel: 1, curva: 1 }; e.fase = 'corrida'; e.t = 5; j.z = 70 * window.VruuumPista.SEG; j.vel = e.pista.cfg.velMax * 0.8;
@@ -141,7 +148,7 @@
         D.desenhar(c, cv.width, cv.height, e, { toque: false, jogadores: jf, margem: {}, semPlacar: true });
       } catch (err) { /* sem foto: fica só o nome */ }
     });
-    if (demo) D.preparar(demo.e, demo.jogs, lingua, pref.visual);
+    if (demo && !folha) D.preparar(demo.e, demo.jogs, lingua, pref.visual);
   }
   // a fileira de cenários dá uma tremidinha para mostrar que tem mais para o lado (quando cabe tudo, não treme)
   // setas da fileira de cenários: aparecem só quando há mais para aquele lado; tocando, anda uma tela
