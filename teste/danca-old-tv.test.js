@@ -98,14 +98,20 @@ test('CA-1: every script the Dança na Sala page loads can be parsed by a Chromi
   }
 });
 
-test('CA-2: the TV side of the stylesheet uses nothing a Chromium 79 ignores', () => {
+test('CA-2: the TV side of the stylesheet uses nothing a Chromium 79 ignores, or gives it a fallback', () => {
   const css = read('danca-na-sala/estilo.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(!/\binset\s*:/.test(css), 'estilo.css uses inset (Chromium 87+): write top/right/bottom/left');
+  const at = css.indexOf('@supports not (inset:0)');
+  const main = at < 0 ? css : css.slice(0, at), fallback = at < 0 ? '' : css.slice(at);
+  assert.ok(!/\binset\s*:/.test(main), 'estilo.css uses inset (Chromium 87+): write top/right/bottom/left');
   const bad = [];
-  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const sel = m[1].trim(), body = m[2];
-    if (!/(^|[\s,])(#tv|\.tile|\.col\b|\.row\b)/.test(sel)) continue;
-    if (/(^|;)\s*(gap|row-gap|column-gap)\s*:/.test(body) && !/display\s*:\s*grid/.test(body)) bad.push(sel);
+  for (const m of main.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const body = m[2];
+    if (!/(^|;)\s*(gap|row-gap|column-gap)\s*:/.test(body) || /display\s*:\s*grid/.test(body)) continue;
+    for (const sel of m[1].split(',').map((x) => x.trim())) {
+      if (!/^(#tv|\.tile|\.col$|\.row$)/.test(sel)) continue;
+      // flex gap (Chromium 84+): the old-browser block must space the children of this very selector with margins
+      if (!fallback.includes(sel + '>')) bad.push(sel);
+    }
   }
-  assert.deepEqual(bad, [], 'flex gap (Chromium 84+) in TV-side rules: ' + bad.join(' | '));
+  assert.deepEqual(bad, [], 'flex gap in TV-side rules without a margin fallback in "@supports not (inset:0)": ' + bad.join(' | '));
 });

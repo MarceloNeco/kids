@@ -22,7 +22,7 @@ navegador, sem mudar nada para quem joga no celular.
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
 | CA-1 | a página `danca-na-sala/index.html` | seus scripts são lidos | nenhum tem `?.`, `??` ou `??=` | `teste/danca-old-tv.test.js` |
-| CA-2 | o `danca-na-sala/estilo.css` | é lido | não tem `inset`, e as regras do lado da TV (`#tv…`, `.tile…`) e da tela de escolha (`.col`, `.row`) não têm `gap` | `teste/danca-old-tv.test.js` |
+| CA-2 | o `danca-na-sala/estilo.css` | é lido | não tem `inset`; cada regra do lado da TV (`#tv…`, `.tile…`) ou da tela de escolha (`.col`, `.row`) com `gap` em flex tem a mesma distância feita com margem no bloco `@supports not (inset:0)`, que só o navegador antigo lê | `teste/danca-old-tv.test.js` |
 | CA-3 | o leitor de escrita do próprio teste | recebe exemplos certos e errados | acusa `a?.b`, `a??b`, `a??=b` e não acusa `a?.5:1`, texto, comentário, modelo de texto nem expressão regular | `teste/danca-old-tv.test.js` |
 | CA-4 | a página aberta num Chromium 79 com `?tv=auto` | carrega | nenhum erro de sintaxe; a biblioteca das salas existe; a TV mostra o código e ocupa a tela inteira | sem teste automático no repositório (o Chromium 79 não vem com o Playwright); medido na sessão, resultado no pull request |
 | CA-5 | TV e celular em duas abas (`?teste`) num navegador novo | pareiam | tudo como antes: código, cartão com o nome, câmera na TV, sair | `teste/danca-ligacao.test.js` (já existia) |
