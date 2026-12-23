@@ -369,3 +369,63 @@ test('a linha sai da ponta da vara desenhada, que fica perto da ponta das regras
     await pg.ctx.close();
   }
 });
+
+// ---------- 0.1.8: dupla online, cada um no seu celular (duas abas com ?teste: o canal é o do navegador) ----------
+async function abrirNa(ctx, busca) {
+  const pg = await ctx.newPage(), erros = [];
+  pg.on('console', m => { if (m.type() === 'error') { const u = (m.location() && m.location().url) || ''; if (!IGNORAR.test(u + m.text())) erros.push(m.text() + ' @' + u); } });
+  pg.on('pageerror', e => erros.push('pageerror: ' + e.message));
+  await pg.goto(base + '?teste' + (busca || ''));
+  await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+  pg.erros = erros;
+  return pg;
+}
+async function salaDeDois() {
+  const ctx = await browser.newContext(Object.assign({ locale: 'pt-BR' }, DEITADO));
+  const anf = await abrirNa(ctx), conv = await abrirNa(ctx);
+  await anf.click('#btOnline'); await anf.click('#btJogar');
+  await anf.click('#btCriarSala');
+  const codigo = await anf.$eval('#salaCodigo', el => el.textContent);
+  assert.match(codigo, /^[A-HJ-NP-Z]{6}$/);
+  await conv.click('#btOnline'); await conv.click('#btJogar');
+  await conv.fill('#codigoSala', codigo.toLowerCase()); await conv.click('#btEntrarSala');
+  await anf.waitForFunction(() => !document.getElementById('btComecarSala').disabled, null, { timeout: 8000 });
+  await conv.waitForFunction(() => /Esperando/.test(document.getElementById('salaStatus').textContent));
+  await anf.click('#btComecarSala');
+  await anf.waitForFunction(() => GlubDebug.estado().tela === 'jogo');
+  await conv.waitForFunction(() => GlubDebug.estado().tela === 'jogo' && GlubDebug.estado().fases.length === 2, null, { timeout: 8000 });
+  return { ctx, anf, conv, codigo };
+}
+
+test('online em duas abas: o convidado entra pelo código, o 🎣 dele mexe o anzol da Lili nas duas, e uma terceira aba ouve "cheia"', async () => {
+  const { ctx, anf, conv, codigo } = await salaDeDois();
+  assert.deepEqual((await est(anf)).fora, [false, false]);
+  assert.equal(await conv.$eval('#controles1', el => el.hidden), true, 'o convidado só tem um par de botões');
+  await conv.waitForTimeout(400);
+  await conv.tap('#pescar0');
+  await anf.waitForFunction(() => GlubDebug.estado().fases[1] !== 'balanca', null, { timeout: 4000 });
+  assert.equal((await est(anf)).fases[0], 'balanca', 'o anzol do Juca continua balançando');
+  await conv.waitForFunction(() => GlubDebug.estado().fases[1] !== 'balanca', null, { timeout: 4000 });
+  const terceira = await abrirNa(ctx);
+  await terceira.click('#btOnline'); await terceira.click('#btJogar');
+  await terceira.fill('#codigoSala', codigo); await terceira.click('#btEntrarSala');
+  await terceira.waitForFunction(() => /cheia/i.test(document.getElementById('salaStatus').textContent), null, { timeout: 8000 });
+  assert.deepEqual(anf.erros, []); assert.deepEqual(conv.erros, []);
+  await ctx.close();
+});
+
+test('online: fim nas duas com os dois placares, "Pescar de novo" do convidado recomeça as duas; quem sai avisa o outro', async () => {
+  const { ctx, anf, conv } = await salaDeDois();
+  await anf.evaluate(() => GlubDebug.avancar(66));
+  await anf.waitForFunction(() => GlubDebug.estado().fim, null, { timeout: 8000 });
+  await conv.waitForFunction(() => GlubDebug.estado().fim, null, { timeout: 8000 });
+  assert.equal(await conv.$$eval('#fimPlacar .lado', l => l.length), 2);
+  await conv.click('#btDeNovo');
+  await anf.waitForFunction(() => !GlubDebug.estado().fim && GlubDebug.estado().tempo > 50, null, { timeout: 8000 });
+  await conv.waitForFunction(() => !GlubDebug.estado().fim && GlubDebug.estado().tempo > 50, null, { timeout: 8000 });
+  await conv.evaluate(() => GlubDebug.irMenu());
+  await anf.waitForFunction(() => GlubDebug.estado().tela === 'menu', null, { timeout: 8000 });
+  assert.match(await anf.$eval('#avisoSala', el => el.hidden ? '' : el.textContent), /saiu|caiu/);
+  assert.deepEqual(anf.erros, []); assert.deepEqual(conv.erros, []);
+  await ctx.close();
+});
