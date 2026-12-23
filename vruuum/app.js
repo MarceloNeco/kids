@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = EDICAO.versao || '1.44.1';
+  var APP_VERSION = '1.44.1'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega

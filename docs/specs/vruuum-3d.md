@@ -34,6 +34,7 @@ estrada, morros, curvas, túneis, looping, paredões e veículos com volume, luz
 | CA-9 | dois jogadores, quem voa, looping, túnel e rio | corro | as cenas desenham sem erro |
 | CA-10 | aparelho lento | os quadros demoram | os detalhes diminuem em passos e não voltam |
 | CA-11 | um aparelho que só desenha 3D pelo processador, sem placa de vídeo | abro e corro | a corrida usa o desenho de hoje e responde na hora |
+| CA-12 | um aparelho lento demais até com o mínimo de detalhes | corro | no meio da corrida o jogo volta sozinho ao desenho de hoje, sem erro |
 
 ## 4. Desempenho desde o desenho
 Meta: 30 quadros por segundo ou mais num celular médio. A pista (até 6 mil pedaços) é montada em blocos de cerca de 40 pedaços, só perto da

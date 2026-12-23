@@ -113,3 +113,11 @@ test('CA-10 a slow device loses details step by step and they do not come back',
   const r = await page.evaluate(() => { const W = VruuumMundo3D, out = [W.level()]; for (let k = 0; k < 4; k++) { for (let i = 0; i < 60; i++) W.pace(60); out.push(W.level()); } for (let i = 0; i < 300; i++) W.pace(16); out.push(W.level()); return out; });
   assert.equal(r[0], 0); assert.ok(r[1] >= 1 && r[2] > r[1], r.join()); assert.equal(r[5], r[4]); await ctx.close();
 });
+test('CA-12 a device too slow even with the least detail goes back to the drawing of today, in the middle of the race', async () => {
+  const { ctx, page, errors } = await open('vruuum-3d/?teste'); await ready(page);
+  await page.evaluate(() => document.getElementById('btEntrar').click()); await page.waitForSelector('#menu.ativa'); await page.evaluate(() => document.getElementById('btCorrer').click()); await page.waitForSelector('#jogo.ativa');
+  const r = await page.evaluate(() => { const W = VruuumMundo3D, out = []; for (let i = 0; i < 300; i++) W.pace(45); out.push(W.on, W.level()); for (let i = 0; i < 60; i++) W.pace(400); out.push(W.on); return out; });
+  assert.deepEqual(r, [true, 3, false]);   // 45 ms a frame is still played in 3D; 400 ms is not
+  await page.waitForTimeout(1500); const colours = await page.evaluate(() => { const c = document.getElementById('tela'), d = c.getContext('2d').getImageData(0, c.height * 0.8 | 0, c.width, 1).data, k = new Set(); for (let i = 0; i < d.length; i += 4) k.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ',' + d[i + 3]); return k.size; });
+  assert.ok(colours > 8, 'the road is drawn'); assert.deepEqual(errors, []); await ctx.close();
+});

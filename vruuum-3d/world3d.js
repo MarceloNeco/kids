@@ -70,6 +70,11 @@ const got = w => worlds[w] && worlds[w].ready ? worlds[w] : null;
 /* ---------- start ---------- */
 function start() {
   const cv = document.getElementById('mundo3d'); if (!cv || !window.WebGL2RenderingContext) return;
+  if (!window.VruuumForce3D) {   // 3D drawn by the processor is too slow to play: the race keeps the drawing of Vruuum!
+    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!probe) return;
+    const info = probe.getExtension('WEBGL_debug_renderer_info'), name = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER)), lose = probe.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext(); if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)) return;
+  }
   try { gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; return; }
   gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.autoClear = false; gl.setPixelRatio(1); gl.setScissorTest(true);
   scene = new THREE.Scene(); scene.matrixWorldAutoUpdate = false; dummy = new THREE.Camera(); track = new Track(scene, core); track.u.uGrain.value = grain(); sky = new Batch(scene, 10, true); front = new Batch(scene, 40, true); live = new Live();
