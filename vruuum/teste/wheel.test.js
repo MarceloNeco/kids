@@ -24,7 +24,7 @@ async function context(opt) {
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); return ctx;
 }
 const tap = (page, id) => page.evaluate(i => document.getElementById(i).click(), id);
-const visible = (page, id) => page.evaluate(i => { const e = document.getElementById(i); return !!e && e.offsetWidth > 0; }, id);
+const visible = (page, id) => page.evaluate(i => { const e = document.getElementById(i); return !!e && e.getBoundingClientRect().width > 0; }, id);
 async function until(what, fn, ms = 8000) { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await new Promise(ok => setTimeout(ok, 60)); } assert.fail('never happened: ' + what); }
 // the TV: opens the 📺 panel and records what the race engine receives
 async function openTv(ctx, vehicle) {
@@ -80,7 +80,7 @@ test('CA-5 without a sensor the buttons show up and steer; the switch works both
 });
 
 test('CA-6 the ray button shows up only for the little witch', async () => {
-  for (const [v, has] of [['bruxa', true], ['carro', false]]) {
+  for (const [v, has] of [['bruxa', true], ['classico', false]]) {
     const ctx = await context(), { tv, link } = await openTv(ctx, v), ph = await openPhone(ctx, link); await lean(ph, 0);
     assert.equal(await visible(ph, 'ctlRaio'), false); await start(ph, tv);
     if (has) { await until('ray button', () => visible(ph, 'ctlRaio')); await ph.dispatchEvent('#ctlRaio', 'pointerdown'); await until('ray', () => tv.evaluate(() => got.rays > 0)); }
@@ -119,4 +119,13 @@ test('CA-9 messages of older versions are still good, broken ones are refused', 
   assert.deepEqual(DU.validar({ t: 'vaga', id, alvo: id, j: 0 }), { t: 'vaga', id, alvo: id, j: 0 });
   assert.deepEqual(DU.validar({ t: 'vaga', id, alvo: id, j: 0, b: 1 }), { t: 'vaga', id, alvo: id, j: 0, b: 1 });
   assert.equal(DU.validar({ t: 'vaga', id, alvo: id, j: 0, b: 7 }), null);
+});
+
+test('CA-10 while it is a wheel the screen does not rotate; leaving lets it go', async () => {
+  const ctx = await context();
+  await ctx.addInitScript(() => { window.calls = []; Element.prototype.requestFullscreen = function () { calls.push('full'); return Promise.resolve(); };
+    ScreenOrientation.prototype.lock = function (o) { calls.push('lock ' + o); return Promise.resolve(); }; ScreenOrientation.prototype.unlock = function () { calls.push('unlock'); }; });
+  const { link } = await openTv(ctx), ph = await openPhone(ctx, link);
+  await until('lock', () => ph.evaluate(() => calls.includes('full') && calls.some(c => /^lock/.test(c)))); await tap(ph, 'ctlSair');
+  await until('unlock', () => ph.evaluate(() => calls.includes('unlock'))); await ph.waitForSelector('#menu.ativa #btCorrer', { state: 'visible' }); await ctx.close();
 });

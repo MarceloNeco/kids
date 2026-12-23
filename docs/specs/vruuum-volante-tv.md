@@ -12,12 +12,13 @@ aparece **na TV**". Desde a 1.27.0 o celular já é controle por botões e códi
 |---|---|---|---|
 | RN-1 | Inclinar o celular vira o carro na TV, aos poucos (pouca inclinação = pouca curva); o volante desenhado no celular gira junto | 🟢 | dono (#59) |
 | RN-2 | Um toquinho do celular para cima pula; o botão PULAR continua | 🟢 | igual a jogar no próprio celular |
-| RN-3 | Dá para trocar entre 🛞 Volante e 🎮 Botões; se o aparelho não sente inclinação, os botões aparecem sozinhos | 🟢 | dono ("inclinar **ou** botões") |
+| RN-3 | Dá para trocar entre 🚗 Volante e 🎮 Botões; se o aparelho não sente inclinação, os botões aparecem sozinhos | 🟢 | dono ("inclinar **ou** botões") |
 | RN-4 | A TV mostra um QR code: apontou a câmera, abriu o jogo já como volante, sem digitar. O código de 6 letras continua | 🟡 | proposta (criança não digita) |
 | RN-5 | De Bruxinha, o celular ganha o botão ⚡ RAIO (hoje só dá para soltar raio na tela) | 🟡 | proposta (faltava na TV) |
 | RN-6 | O celular que é controle não toca música: o som é da TV | 🟡 | proposta (tocava nos dois) |
 | RN-7 | Funciona na TV LG de 2021 do dono (navegador Chromium 79): biblioteca das salas em escrita antiga e botões com espaço | 🟢 | #95, só no Vruuum!; as peças comuns não mudam |
 | RN-8 | Celular e TV em versões diferentes continuam se entendendo: campo novo é opcional | 🟢 | retrocompatibilidade |
+| RN-9 | Enquanto é volante, a tela do celular não gira sozinha ao inclinar, e fica acesa | 🟢 | dono (reclamação da v0.8, pendência #18 do jogo) |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então |
@@ -31,6 +32,7 @@ aparece **na TV**". Desde a 1.27.0 o celular já é controle por botões e códi
 | CA-7 | celular em pé e deitado | abro o controle | tudo cabe sem rolar |
 | CA-8 | um navegador antigo | abre a sala | carrega `libs/supabase-es2019.js`; o navegador novo continua com a de sempre |
 | CA-9 | mensagens antigas (sem os campos novos) e erradas | chegam | as antigas valem, as erradas são recusadas |
+| CA-10 | o celular vira volante | ele abre | pede tela cheia e trava a posição da tela; ao parar, solta |
 
 ## 4. Desempenho desde o desenho
 O celular manda só quando algo muda, no máximo 20 vezes por segundo, e um sinal de vida a cada 0,4 s (antes: 10 por segundo o tempo todo).
