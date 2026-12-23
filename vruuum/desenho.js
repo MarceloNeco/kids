@@ -105,7 +105,10 @@
     fundosNoite[nome] = cv; return cv;
   }
   var NAO_ESCURECE = { blocoOuro: 1, poste: 1, predio: 1, palmeiraNeon: 1, tocha: 1, pocoLava: 1, cristal: 1, arvoreLuz: 1, cogumeloLuz: 1, florLanterna: 1 };
-  function enfeiteSpr(tipo, nS) { var b = base[tipo]; if (!b || !nS || NAO_ESCURECE[tipo]) return b; return S.escurecido(tipo, b, 0.6); }
+  var SC = function () { return raiz.VruuumScenery; };
+  function cenarioPronto(m) { return !!(SC() && SC().ready(m)); }
+  // mundo e idx: com o cenário 3D na memória, a foto do modelo; senão o desenho antigo
+  function enfeiteSpr(tipo, nS, mundo, idx) { var f3 = mundo && SC() && SC().sprite(mundo, tipo, idx, nS); if (f3) return f3; var b = base[tipo]; if (!b || !nS || NAO_ESCURECE[tipo]) return b; return S.escurecido(tipo, b, 0.6); }
   var ITEM_NEON = { estrela: 'estrelaNeon', turbo: 'turboNeon', lama: 'oleo' };
 
   var CORES = ['#ff3b5c', '#ffb703', '#3a86ff', '#2ec4b6', '#9b5de5', '#ff7ac6'];
@@ -178,7 +181,7 @@
     portais = estado.pista.mundos.map(function (m) { var tm = TEMAS[m]; return S.arco(tm.emoji + ' ' + t(tm.nome[0], tm.nome[1], tm.nome[2]), tm.cor, '#ffffff', false); });
     largada = S.arco(t('🚦 VAI! 🚦', '🚦 GO! 🚦', '🚦 ¡YA! 🚦'), '#ff4fa3', '#ffffff', false);
     chegada = S.arco(t('🏁 CHEGADA 🏁', '🏁 FINISH 🏁', '🏁 META 🏁'), '#1a1446', '#ffffff', true);
-    VS = jogadores.map(function () { return { fundoX: 0, nuvemX: 0, lado: 0, parts: [], faixa: null, chegouT: -1 }; });
+    VS = jogadores.map(function () { return { fundoX: 0, giro: 0, nuvemX: 0, lado: 0, parts: [], faixa: null, chegouT: -1 }; });
   }
 
   function vistas(W, H, n) {
@@ -288,10 +291,15 @@
     else if (ev.tipo === 'chegou') { vs.chegouT = 0; vs.lugar = ev.lugar; confete(vs, 70, 'cima'); fogos(vs, 8); }
   }
   function passo(dt, estado, entradas) {
+    if (SC()) {   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
+      var quais = [], ms = estado.pista.mundos;
+      estado.jogadores.forEach(function (j) { var sg = P.achar(estado.pista, j.z), m = sg.mundo, viz = m > 0 && sg.i - Math.round(estado.pista.chegada / 4 * m) < 95 ? ms[m - 1] : ms[m + 1]; [ms[m], viz].forEach(function (q) { if (q && quais.indexOf(q) < 0) quais.push(q); }); });
+      SC().keep(quais);
+    }
     estado.jogadores.forEach(function (j, k) {
       var vs = VS[k]; if (!vs) return;
       var seg = P.achar(estado.pista, j.z), pct = j.vel / estado.pista.cfg.velMax;
-      vs.fundoX = (vs.fundoX + seg.curva * pct * dt * 0.015 + 10) % 1;
+      vs.fundoX = (vs.fundoX + seg.curva * pct * dt * 0.015 + 10) % 1; vs.giro += seg.curva * pct * dt * 0.015;   // giro: igual, sem dar a volta (fundo em 3 camadas)
       vs.nuvemX = (vs.nuvemX + seg.curva * pct * dt * 0.007 + dt * 0.004 + 10) % 1;
       var alvo = (entradas && entradas[k] && entradas[k].dir) || 0;
       vs.lado += (alvo - vs.lado) * Math.min(1, dt * 8);
@@ -325,8 +333,9 @@
   }
   function poligono(c, x1, y1, x2, y2, x3, y3, x4, y4, cor) { c.fillStyle = cor; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.lineTo(x4, y4); c.closePath(); c.fill(); }
   function sprite(c, spr, esc, x, y, clip, w) {
-    var dw = spr.w * esc, dh = spr.h * esc, dx = x - dw / 2, dy = y - dh;
+    var dw = spr.w * esc, dh = spr.h * esc, dx = x - dw / 2, dy = y - dh * (1 - (spr.foot || 0));
     if (dw < 1 || dx > w || dx + dw < 0) return;
+    if (spr.foot && clip >= y - 1) clip = 0;   // o pé está à vista: a sombra e a base não são cortadas
     var corte = clip ? Math.max(0, dy + dh - clip) : 0;
     if (corte >= dh) return;
     var ih = spr.img.height * (1 - corte / dh);
@@ -375,12 +384,15 @@
     // frente não aparece como uma faixa escura embaixo de um céu ainda claro)
     var corCeuDia = mixRgb(hexRgb(TEMAS[pista.mundos[m > 0 ? m - 1 : m]].ceu[1]), hexRgb(TEMAS[pista.mundos[m]].ceu[1]), f);
     var corCeuNoite = mixRgb(hexRgb(NEON[pista.mundos[m > 0 ? m - 1 : m]].ceu[1]), hexRgb(NEON[pista.mundos[m]].ceu[1]), f);
-    var nevoa = mixRgb(corCeuDia, corCeuNoite, noiteAqui);
+    var nevoa = mixRgb(corCeuDia, corCeuNoite, noiteAqui); noiteCam = noiteAqui;
     var diaN = (TEMAS[pista.mundos[m]].noite ? 1 : 0), noite = Math.max(noiteAqui, diaN);
     if (noite > 0) camada(c, base.estrelasCeu, w, cy, cy, vs.nuvemX * 0.5, noite);
     var solCor = TEMAS[pista.mundos[m]].sol;
-    if (solCor && noite < 1) { c.globalAlpha = 1 - noite; c.shadowColor = solCor; c.shadowBlur = K * 0.2; c.fillStyle = solCor; c.beginPath(); c.arc(w * 0.78, cy * 0.35, K * 0.1, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; }
-    if (noite < 1) camada(c, base.nuvens, w, cy * 0.75, cy * 0.5, vs.nuvemX, 1 - noite);
+    var m3 = pista.mundos[m], s3 = cenarioPronto(m3);
+    if (solCor && noite < 1 && s3) { c.globalAlpha = 1 - noite; c.drawImage(SC().sun(), w * 0.78 - K * 0.42, cy * 0.35 - K * 0.42, K * 0.84, K * 0.84); c.globalAlpha = 1; }
+    else if (solCor && noite < 1) { c.globalAlpha = 1 - noite; c.shadowColor = solCor; c.shadowBlur = K * 0.2; c.fillStyle = solCor; c.beginPath(); c.arc(w * 0.78, cy * 0.35, K * 0.1, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.globalAlpha = 1; }
+    if (noite < 1 && s3) { camada(c, SC().clouds(), w, cy * 0.86, cy * 0.62, vs.nuvemX * 0.6, 0.75 * (1 - noite)); }
+    else if (noite < 1) camada(c, base.nuvens, w, cy * 0.75, cy * 0.5, vs.nuvemX, 1 - noite);
     if (noiteAqui > 0) {   // lua com halo
       c.globalAlpha = noiteAqui;
       luz(c, w * 0.8, cy * 0.3, K * 0.32, '#bfd4ff', 0.35);
@@ -390,16 +402,26 @@
     }
     var altF = Math.min(K * (noiteAqui > 0.5 ? 0.85 : 0.6), cy * (noiteAqui > 0.5 ? 1.0 : 0.9));
     var camadaFundo = function (nome, alfa) {
+      if (cenarioPronto(nome)) {
+        var un = Math.min(K * 0.15, cy / 7.2);   // 1 unidade do estúdio na tela
+        if (noiteAqui < 1) SC().backdrop(c, nome, false, w, cy + 2, un, vs.giro, alfa);
+        if (noiteAqui > 0) SC().backdrop(c, nome, true, w, cy + 2, un, vs.giro, alfa * noiteAqui);
+        return;
+      }
       if (noiteAqui < 1) camada(c, base.fundos[nome], w, cy + 2, altF, vs.fundoX, alfa * (1 - noiteAqui));
       if (noiteAqui > 0) camada(c, fundoNoite(nome), w, cy + 2, altF, vs.fundoX, alfa * noiteAqui);
     };
     if (f < 1) camadaFundo(pista.mundos[m - 1], 1);
     camadaFundo(pista.mundos[m], f);
+    if (s3) {   // na descida, o chão distante aparece atrás do morro: esmaece para a cor do ar perto do horizonte
+      var longe = mixRgb(SC().flat(m3, false), SC().flat(m3, true), noiteAqui), gl = c.createLinearGradient(0, cy, 0, cy + (h - cy) * 0.35); gl.addColorStop(0, css(mixRgb(longe, nevoa, 0.3))); gl.addColorStop(1, css(longe));
+      c.fillStyle = gl; c.fillRect(0, cy + 1, w, h);
+    }
 
     // estrada, do perto para o longe
-    var maxy = h, x = 0, dx = -(segs[baseI].curva * basePct), n, cnt = op.dist, s;
+    var px = c.getTransform ? Math.max(0.5, c.getTransform().d || 1) : 1, maxy = h, x = 0, dx = -(segs[baseI].curva * basePct), n, cnt = op.dist, s;
     // neon: grade no chão dos dois lados da estrada (linhas que correm para o horizonte + linhas atravessadas)
-    var GRADE = [1.8, 2.7, 3.9, 5.6, 8], grade = ESTILO !== 'colorido' ? GRADE.map(function () { return [[], []]; }) : null, corGrade = null;
+    var GRADE = [1.8, 2.7, 3.9, 5.6, 8], grade = ESTILO !== 'colorido' && pista.mundos.indexOf('neon') >= 0 ? GRADE.map(function () { return [[], []]; }) : null, corGrade = null;
     // looping lá na frente: os pedaços dele não são estrada reta (o arco é desenhado à parte, em 3D) e a estrada que sai
     // dele fica fisicamente logo depois da entrada, LOOP_DESVIO para o lado: por isso o z volta e o x anda
     var loopsF = voa ? [] : (pista.loops || []).filter(function (l) { return l.ini >= baseI && l.ini < baseI + op.dist; });
@@ -419,6 +441,7 @@
       aX[n] = X1; aY[n] = Y1; aS[n] = sc1; aClip[n] = maxy; aZ[n] = z1;
       if (naFita) { pulados++; continue; }
       x += dx; dx += s.curva;
+      Y1 = Math.round(Y1 * px) / px; Y2 = Math.round(Y2 * px) / px;   // pontos inteiros da tela: sem risquinho entre um pedaço e outro
       if (z1 <= PROF || Y2 >= Y1 || Y2 >= maxy) continue;
       var nS = ehNeon(s.i), ts = tema(pista.mundos[s.mundo], s.i), par = s.listra, pc = corPedaco(pista, s), nt = pc.noite;
       var nF = n - pulados, cntF = op.dist, fn = Math.max(0, (nF - cntF * 0.4) / (cntF * 0.6)), fog = Math.min(0.8, Math.pow(fn, 1.4) * 0.8);
@@ -428,7 +451,17 @@
           borda: [css(mixRgb(pn.borda[0], nevoa, fog)), css(mixRgb(pn.borda[1], nevoa, fog))], faixa: css(mixRgb(pn.faixa, nevoa, fog)), bordaNoite: pc.bordaNoite };
         nt = pc.noite;
       }
-      c.fillStyle = pc.grama[par]; c.fillRect(0, Y2, w, Y1 - Y2 + 1);
+      var mS = pista.mundos[s.mundo], tex = cenarioPronto(mS), e1x = sc1 * K, e2x = sc2 * K;
+      if (tex) {
+        if (fog > 0.5 || w / e1x > 52000) { c.fillStyle = css(mixRgb(mixRgb(SC().flat(mS, false), SC().flat(mS, true), noiteEm(s.i)), nevoa, fog)); c.fillRect(0, Y2, w, Y1 - Y2 + 1); }
+        else {
+          var nTx = noiteEm(s.i), za = s.p1.z, zb = s.p2.z, fatia = 3.4 + Math.max(0, Y1 - cy) * 0.016;   // perto, a escala muda devagar: fatias mais grossas
+          if (nTx < 1) SC().ground(c, mS, false, w, X1, Y1, e1x, za, X2, Y2, e2x, zb, fatia);
+          if (nTx > 0) { c.globalAlpha = nTx; SC().ground(c, mS, true, w, X1, Y1, e1x, za, X2, Y2, e2x, zb, fatia); c.globalAlpha = 1; }
+          if (fog > 0.03) { c.fillStyle = 'rgba(' + nevoa.map(Math.round).join(',') + ',' + fog.toFixed(3) + ')'; c.fillRect(0, Y2, w, Y1 - Y2 + 0.8); }
+        }
+        par = 0;
+      } else { c.fillStyle = pc.grama[par]; c.fillRect(0, Y2, w, Y1 - Y2 + 1); }
       if (s.agua && !voa) {   // rio: margem de areia, água azul com ondinhas de espuma (andam junto com a pista)
         var nta = Math.min(1, nt), corA = css(mixRgb(mixRgb(AGUA[par], AGUA_NOITE, nta * 0.8), nevoa, fog)), corM = css(mixRgb(mixRgb(MARGEM[par], [40, 34, 60], nta * 0.7), nevoa, fog));
         var m1 = W1 / 4, m2 = W2 / 4;
@@ -451,12 +484,13 @@
       // de dia: zebra nas bordas; de noite: a zebra some no asfalto escuro e acende o fio de neon (troca aos poucos)
       if (nt < 1) {
         c.globalAlpha = 1 - nt;
-        poligono(c, X1 - W1 - r1, Y1, X1 - W1, Y1, X2 - W2, Y2, X2 - W2 - r2, Y2, pc.borda[par]);
-        poligono(c, X1 + W1 + r1, Y1, X1 + W1, Y1, X2 + W2, Y2, X2 + W2 + r2, Y2, pc.borda[par]);
+        poligono(c, X1 - W1 - r1, Y1, X1 - W1, Y1, X2 - W2, Y2, X2 - W2 - r2, Y2, pc.borda[s.listra]);
+        poligono(c, X1 + W1 + r1, Y1, X1 + W1, Y1, X2 + W2, Y2, X2 + W2 + r2, Y2, pc.borda[s.listra]);
         c.globalAlpha = 1;
       }
       var lp = 1 + 0.06 * nt;
       poligono(c, X1 - W1 * lp, Y1, X1 + W1 * lp, Y1, X2 + W2 * lp, Y2, X2 - W2 * lp, Y2, pc.pista[par]);
+      if (tex && Y1 - Y2 > 3 && !s.xadrez) SC().road(c, X1, Y1, W1, s.p1.z, X2, Y2, W2, s.p2.z, 7 + Math.max(0, Y1 - cy) * 0.03);
       if (nt > 0) {
         var e1 = W1 * 0.025, e2 = W2 * 0.025, cor0 = pc.bordaNoite;
         c.globalAlpha = 0.22 * nt;
@@ -472,13 +506,13 @@
           var a = -1 + q / 4, b = a + 0.25;
           poligono(c, X1 + W1 * a, Y1, X1 + W1 * b, Y1, X2 + W2 * b, Y2, X2 + W2 * a, Y2, (q + s.i) % 2 ? '#111' : '#fff');
         }
-      } else if (!par) {
+      } else if (!s.listra) {
         var l1 = W1 / 32, l2 = W2 / 32;
         c.globalAlpha = 1 - 0.15 * nt;
         for (var fx = -1 / 3; fx < 0.5; fx += 2 / 3) poligono(c, X1 + W1 * fx - l1, Y1, X1 + W1 * fx + l1, Y1, X2 + W2 * fx + l2, Y2, X2 + W2 * fx - l2, Y2, pc.faixa);
         c.globalAlpha = 1;
       }
-      if (grade && nt > 0.02 && !s.tunel) {   // a grade do chão acende aos poucos, junto com a noite
+      if (grade && nt > 0.02 && !s.tunel && pista.mundos[s.mundo] === 'neon') {   // a grade do chão acende aos poucos, junto com a noite
         corGrade = corGrade || ts.borda[0];
         if (s.i % 2 === 0) { c.fillStyle = rgba(NEON[pista.mundos[s.mundo]].borda[0], 0.2 * nt); c.fillRect(0, Y1 - 1, Math.max(0, X1 - W1 * 1.12), 1.2); c.fillRect(X1 + W1 * 1.12, Y1 - 1, Math.max(0, w - X1 - W1 * 1.12), 1.2); }
         for (var gk = 0; gk < GRADE.length; gk++) { grade[gk][0].push([X1 - W1 * GRADE[gk], Y1, nt]); grade[gk][1].push([X1 + W1 * GRADE[gk], Y1, nt]); }
@@ -539,6 +573,14 @@
     // enfeites, coisas, trânsito e o outro jogador, do longe para o perto
     var outro = e.jogadores.length === 2 ? e.jogadores[1 - ji] : null, oSeg = outro ? Math.floor(outro.z / SEG) : -1;
     var primeiro = 0; while (primeiro < cnt && aZ[primeiro] <= PROF) primeiro++;
+    // capim, flores e pedrinhas na beira da estrada: o lugar sai do número do pedaço (não mexe na pista nem no sorteio)
+    function miudezas(c, mundo, idx, esc, sx, sy, clip, w, noite, parede) {
+      for (var q = 0; q < 2; q++) {
+        var a = SC().hash(idx * 3 + q), b = SC().hash(idx * 5 + q + 40); if (a > 0.72) continue;
+        var lado = (idx + q) % 2 ? 1 : -1, x = lado * (parede ? 1.2 + b * 0.4 : q ? 1.2 + b * 0.35 : 1.5 + b * b * 3), sp = SC().sprite(mundo, mundo + (a < 0.4 ? 0 : a < 0.58 ? 1 : 2), idx, noite);
+        if (sp) sprite(c, sp, esc * (0.8 + b * 0.5), sx + esc * x * LARG, sy, clip, w);
+      }
+    }
     function paredoes(c, idx, s, n, pista, nt, nevoa, cnt) {
       var cor = PAREDE[pista.mundos[s.mundo]] || PAREDE.outro, fn = Math.max(0, (n - cnt * 0.35) / (cnt * 0.65)), fog = Math.min(0.85, Math.pow(fn, 1.3) * 0.85);
       var X1 = aX[n], Y1 = aY[n], S1 = aS[n], X2 = aX[n + 1], Y2 = aY[n + 1], S2 = aS[n + 1], cl = aClip[n];
@@ -548,6 +590,17 @@
         var b1 = X1 + l * S1 * LARG * K * 1.75, b2 = X2 + l * S2 * LARG * K * 1.75, t1 = X1 + l * S1 * LARG * K * 2.6, t2 = X2 + l * S2 * LARG * K * 2.6;
         var y1 = Math.min(Y1, cl), y2 = Math.min(Y2, cl), yt1 = Math.min(Y1 - S1 * h1 * KY, cl), yt2 = Math.min(Y2 - S2 * h2 * KY, cl);
         if (y1 <= yt1 && y2 <= yt2) return;
+        var mP = pista.mundos[s.mundo];
+        if (cenarioPronto(mP) && SC().get(mP).wall) {
+          if (Math.abs(b2 - b1) < 2.5 || fog > 0.7) { var ex = b2 > b1 ? 0.9 : -0.9; poligono(c, b1 - ex, y1, b2 + ex, y2, t2 + ex, yt2, t1 - ex, yt1, css(mixRgb(mixRgb(SC().wallFlat(mP, false, l), SC().wallFlat(mP, true, l), nt), nevoa, fog))); return; }
+          var tapado = Y1 > cl || Y2 > cl; if (tapado) { c.save(); c.beginPath(); c.rect(-10, -10, w + 20, cl + 10); c.clip(); }
+          var ta = Y1 - S1 * h1 * KY, tb = Y2 - S2 * h2 * KY;
+          if (nt < 0.98) SC().cliff(c, mP, false, l, idx, b1, Y1, b2, Y2, t1, ta, t2, tb);
+          if (nt > 0.02) { c.globalAlpha = nt; SC().cliff(c, mP, true, l, idx, b1, Y1, b2, Y2, t1, ta, t2, tb); c.globalAlpha = 1; }
+          if (fog > 0.03) poligono(c, b1, Y1, b2, Y2, t2, tb, t1, ta, 'rgba(' + nevoa.map(Math.round).join(',') + ',' + fog.toFixed(3) + ')');
+          if (tapado) c.restore();
+          return;
+        }
         poligono(c, b1, y1, b2, y2, t2, yt2, t1, yt1, tom(cor[0], luz * (idx % 2 ? 1 : 0.94)));
         if (fog < 0.6) [0.3, 0.62].forEach(function (f, k) {   // camadas de pedra
           var fa = f, fb = f + 0.07, ya1 = Y1 - S1 * h1 * KY * fa, yb1 = Y1 - S1 * h1 * KY * fb, ya2 = Y2 - S2 * h2 * KY * fa, yb2 = Y2 - S2 * h2 * KY * fb;
@@ -588,6 +641,7 @@
       // postes e pórticos de neon acendem aos poucos com a noite (e somem aos poucos de dia)
       if (ntS > 0.02 && !s.tunel && n > 2 && idx % 8 === 0) { c.globalAlpha = ntS; postesNeon(c, idx, sx, sy, esc, clip, NEON[pista.mundos[s.mundo]], w, escY); c.globalAlpha = 1; }
       if (ntS > 0.02 && !s.tunel && n > 3 && idx % 48 === 24) { c.globalAlpha = ntS; portico(c, idx, sx, voa ? syAr : sy, esc, voa ? 0 : clip, NEON[pista.mundos[s.mundo]], w, escY, voa); c.globalAlpha = 1; }
+      if (n > 2 && n < 58 && !s.tunel && !s.agua && !voa && esc > 0.02 && cenarioPronto(pista.mundos[s.mundo])) miudezas(c, pista.mundos[s.mundo], idx, esc, sx, sy, clip, w, ntS >= 0.5, s.parede);
       for (k2 = 0; n > 3 && k2 < s.enfeites.length; k2++) {   // enfeite colado na câmera taparia a tela
         var en = s.enfeites[k2];
         if (s.parede && !voa && Math.abs(en.x) > 1.6) continue;   // atrás do paredão
@@ -596,11 +650,11 @@
           sprite(c, base[en.tipo + (Math.floor(Date.now() / 110) % 4)], esc, sx + esc * en.x * LARG, sy - escY * 450, clip, w);
           continue;
         }
-        var arco = en.tipo === 'portal' || en.tipo === 'chegada' || en.tipo === 'largada', spr = en.tipo === 'portal' ? portais[en.mundo] : en.tipo === 'chegada' ? chegada : en.tipo === 'largada' ? largada : enfeiteSpr(en.tipo, ntS >= 0.5);
+        var arco = en.tipo === 'portal' || en.tipo === 'chegada' || en.tipo === 'largada', spr = en.tipo === 'portal' ? portais[en.mundo] : en.tipo === 'chegada' ? chegada : en.tipo === 'largada' ? largada : enfeiteSpr(en.tipo, ntS >= 0.5, pista.mundos[s.mundo], idx + k2);
         if (!spr) continue;
         if (voa && arco) sprite(c, spr, esc, sx + esc * en.x * LARG, syAr + escY * 1900, 0, w);   // no céu, o portal fica na altura do voo
         else if (!arco && ntS > 0.02 && ntS < 0.98) {   // na troca dia/noite: o enfeite claro e o escurecido se misturam
-          var claro = enfeiteSpr(en.tipo, false), escuro = enfeiteSpr(en.tipo, true);
+          var claro = enfeiteSpr(en.tipo, false, pista.mundos[s.mundo], idx + k2), escuro = enfeiteSpr(en.tipo, true, pista.mundos[s.mundo], idx + k2);
           c.globalAlpha = 1 - ntS; sprite(c, claro, esc, sx + esc * en.x * LARG, sy, clip, w);
           c.globalAlpha = ntS; sprite(c, escuro, esc, sx + esc * en.x * LARG, sy, clip, w); c.globalAlpha = 1;
         }
@@ -917,7 +971,7 @@
         var pista = [mais(ca, [1, 0, 0], -W), mais(ca, [1, 0, 0], W), mais(cb, [1, 0, 0], W), mais(cb, [1, 0, 0], -W)];
         lista.push({ d: profundidade(cam, pista), f: function (c) {
           var cor = deCima ? pc.pista[par] : css(mixRgb(pc.num.pista[par], [10, 8, 20], 0.55));
-          poli3(c, cam, g, [mais(ca, [1, 0, 0], -W * 1.13), mais(ca, [1, 0, 0], W * 1.13), mais(cb, [1, 0, 0], W * 1.13), mais(cb, [1, 0, 0], -W * 1.13)], pc.borda[par]);
+          [-1, 1].forEach(function (q) { poli3(c, cam, g, [mais(ca, [1, 0, 0], q * W * 0.98), mais(ca, [1, 0, 0], q * W * 1.13), mais(cb, [1, 0, 0], q * W * 1.13), mais(cb, [1, 0, 0], q * W * 0.98)], pc.borda[par]); });   // só as beiradas: por baixo da pista, a borda aparecia como risquinho
           poli3(c, cam, g, pista, cor);
           if (deCima && !par) [-1 / 3, 1 / 3].forEach(function (fx) { poli3(c, cam, g, [mais(ca, [1, 0, 0], W * fx - W / 32), mais(ca, [1, 0, 0], W * fx + W / 32), mais(cb, [1, 0, 0], W * fx + W / 32), mais(cb, [1, 0, 0], W * fx - W / 32)], pc.faixa); });
           // muretas dos dois lados (dão a grossura da fita) e luzinhas acesas à noite
@@ -936,7 +990,7 @@
     var a = naTela(q, g), b = naTela(noCam(cam, mais(base, up, 600)), g), esc = PROF / q[2] * g.K;
     c.save(); c.translate(a[0], a[1]); c.rotate(Math.atan2(b[0] - a[0], -(b[1] - a[1])));
     var dw = spr.w * esc, dh = spr.h * esc;
-    c.drawImage(spr.img, -dw / 2, -dh, dw, dh);
+    c.drawImage(spr.img, -dw / 2, -dh * (1 - (spr.foot || 0)), dw, dh);
     if (desenhaMais) desenhaMais(c, -dw / 2, -dh, dw, dh);
     c.restore();
   }
@@ -1007,6 +1061,15 @@
     else if (vv && vv.cavalo && CAV()) { var on = CAV().vivo(c, b[0] - W / 2, b[1] - H * 0.93, W, H, info.cor, fase, { yaw: th }, info.corpo, Date.now() / 1000, vv.bicho); pilotoVivo(c, vv, b[0] - W / 2, b[1] - H, W, H, info, semente, 6, on); }
     else { emPe(c, cam, g, p, [0, 1, 0], S.quadro(spr, fase), function (c2, x0, y0, dw, dh) { if (dw > 24) pilotoVivo(c2, vv, x0, y0, dw, dh, info, semente, 6, ondeCabeca(vv, x0, y0, dw, dh, fase)); }); }
   }
+  // chão com textura visto por uma câmera solta; devolve a cor da estrada sem listras quando o cenário 3D está na memória
+  function chaoSolto(c, nome, nt, cam, g, w, h, yh, z0) {
+    var lon = mixRgb(SC().flat(nome, false), SC().flat(nome, true), nt);
+    if (nt < 1) SC().plane(c, nome, false, cam, g, PROF, w, h, yh, z0, lon);
+    if (nt > 0) { c.globalAlpha = nt; SC().plane(c, nome, true, cam, g, PROF, w, h, yh, z0, lon); c.globalAlpha = 1; }
+  }
+  function fundoSolto(c, nome, nt, g, w, y, giro, alfa) {
+    var un = Math.min(g.K * 0.15, g.cy / 7.2); SC().backdrop(c, nome, false, w, y, un, giro, alfa * (nt < 1 ? 1 : 0)); SC().backdrop(c, nome, true, w, y, un, giro, alfa * nt);
+  }
   function vistaOrbita(c, e, ji, g, w, h, vs, orb) {
     var j = e.jogadores[ji], pista = e.pista, segs = pista.segs, i0 = Math.floor(j.z / SEG), dz0 = j.z - i0 * SEG;
     var P = [j.x * LARG, 0, 0], Dc = JOG_Z * (1 + orb.zoom * 1.3), Hc = ALTURA_CAM * (1 + orb.zoom * 0.25), th = orb.th;
@@ -1020,22 +1083,25 @@
     var yh = g.cy + f[1] * PROF * g.KY / Math.max(0.2, u[1]), gr = c.createLinearGradient(0, yh, 0, yh - h);
     gr.addColorStop(0, css(ceuB)); gr.addColorStop(1, css(ceuA)); c.fillStyle = gr; c.fillRect(0, 0, w, h);
     if (nt > 0.3) camada(c, base.estrelasCeu, w, yh, yh, vs.nuvemX + th / (Math.PI * 2), nt);
-    camada(c, nt > 0.5 ? fundoNoite(nomeM) : base.fundos[nomeM], w, yh + 2, Math.min(g.K * 0.6, g.cy * 0.9), vs.fundoX + th / (Math.PI * 2) * 3, 1);
-    c.fillStyle = css(pc.num.grama[0]); c.fillRect(0, Math.max(0, yh), w, h);
+    var s3 = cenarioPronto(nomeM);
+    if (s3) fundoSolto(c, nomeM, nt, g, w, yh + 2, vs.giro + th * 0.6, 1);
+    else camada(c, nt > 0.5 ? fundoNoite(nomeM) : base.fundos[nomeM], w, yh + 2, Math.min(g.K * 0.6, g.cy * 0.9), vs.fundoX + th / (Math.PI * 2) * 3, 1);
+    c.fillStyle = css(s3 ? mixRgb(SC().flat(nomeM, false), SC().flat(nomeM, true), nt) : pc.num.grama[0]); c.fillRect(0, Math.max(0, yh), w, h);
+    if (s3) chaoSolto(c, nomeM, nt, cam, g, w, h, yh, j.z);
     var F = 1600;
-    for (var z = 40000; z > -24000; z -= F) poli3(c, cam, g, [[-50000, 0, z], [50000, 0, z], [50000, 0, z - F], [-50000, 0, z - F]], (Math.floor((z + i0 * SEG) / F) & 1) ? pc.grama[0] : pc.grama[1]);
+    if (!s3) for (var z = 40000; z > -24000; z -= F) poli3(c, cam, g, [[-50000, 0, z], [50000, 0, z], [50000, 0, z - F], [-50000, 0, z - F]], (Math.floor((z + i0 * SEG) / F) & 1) ? pc.grama[0] : pc.grama[1]);
     var Ls = LARG, S2 = 800, zb = Math.floor(-20000 / S2) * S2 - dz0 % S2;
     for (var zz = 40000; zz > -20000; zz -= S2) {
       var par = (Math.floor((zz + j.z) / S2) & 1);
-      poli3(c, cam, g, [[-Ls * 1.13, 0, zz], [Ls * 1.13, 0, zz], [Ls * 1.13, 0, zz - S2], [-Ls * 1.13, 0, zz - S2]], pc.borda[par]);
-      poli3(c, cam, g, [[-Ls, 0, zz], [Ls, 0, zz], [Ls, 0, zz - S2], [-Ls, 0, zz - S2]], pc.pista[par]);
+      [-1, 1].forEach(function (q) { poli3(c, cam, g, [[q * Ls * 0.98, 0, zz], [q * Ls * 1.13, 0, zz], [q * Ls * 1.13, 0, zz - S2], [q * Ls * 0.98, 0, zz - S2]], pc.borda[par]); });
+      poli3(c, cam, g, [[-Ls, 0, zz], [Ls, 0, zz], [Ls, 0, zz - S2 - (s3 ? 60 : 0)], [-Ls, 0, zz - S2 - (s3 ? 60 : 0)]], pc.pista[s3 ? 0 : par]);
       if (par) [-1 / 3, 1 / 3].forEach(function (fx) { poli3(c, cam, g, [[Ls * fx - Ls / 32, 0, zz], [Ls * fx + Ls / 32, 0, zz], [Ls * fx + Ls / 32, 0, zz - S2], [Ls * fx - Ls / 32, 0, zz - S2]], pc.faixa); });
     }
     // enfeites, rivais, o outro jogador e quem joga, do mais longe para o mais perto
     var lista = [];
     for (var i = Math.max(0, i0 - 80); i < Math.min(segs.length, i0 + 160); i++) segs[i].enfeites.forEach(function (en) {
       if (en.tipo === 'portal' || en.tipo === 'chegada' || en.tipo === 'largada') return;
-      var sp = enfeiteSpr(en.tipo, nt >= 0.5); if (!sp) return;
+      var sp = enfeiteSpr(en.tipo, nt >= 0.5, pista.mundos[segs[i].mundo], i); if (!sp) return;
       var p = [en.x * LARG, 0, i * SEG - j.z];
       lista.push({ d: noCam(cam, p)[2], f: function (c2) { emPe(c2, cam, g, p, [0, 1, 0], sp); } });
     });
@@ -1058,7 +1124,7 @@
     var pc = corPedaco(pista, segs[l.ini]), m = segs[l.ini].mundo, nomeM = pista.mundos[m], nt = pc.noite;
     // céu e chão: a linha do horizonte depende de quanto a câmera está inclinada (de cabeça para baixo, o céu fica embaixo)
     var uy = up[1], uz = fr[1], ceuA = mixRgb(hexRgb(TEMAS[nomeM].ceu[0]), hexRgb(NEON[nomeM].ceu[0]), nt), ceuB = mixRgb(hexRgb(TEMAS[nomeM].ceu[1]), hexRgb(NEON[nomeM].ceu[1]), nt);
-    var chao = css(pc.num.grama[0]);
+    var s3 = cenarioPronto(nomeM), chao = css(s3 ? mixRgb(SC().flat(nomeM, false), SC().flat(nomeM, true), nt) : pc.num.grama[0]);
     if (Math.abs(uy) < 1e-3) { c.fillStyle = uz > 0 ? css(ceuB) : chao; c.fillRect(0, 0, w, h); }
     else {
       var yh = g.cy + uz * PROF * g.KY / uy, sobe = uy > 0, gr = c.createLinearGradient(0, yh, 0, sobe ? yh - h : yh + h);
@@ -1066,23 +1132,25 @@
       c.fillStyle = gr; c.fillRect(0, 0, w, h);
       if (sobe && uy > 0.3 && yh > 0 && yh < h + g.cy) {   // de pé: as montanhas lá no fundo
         c.globalAlpha = Math.min(1, (uy - 0.3) * 2);
-        camada(c, nt > 0.5 ? fundoNoite(nomeM) : base.fundos[nomeM], w, yh + 2, Math.min(g.K * 0.6, g.cy * 0.9), vs.fundoX, 1);
+        if (s3) fundoSolto(c, nomeM, nt, g, w, yh + 2, vs.giro, Math.min(1, (uy - 0.3) * 2));
+        else camada(c, nt > 0.5 ? fundoNoite(nomeM) : base.fundos[nomeM], w, yh + 2, Math.min(g.K * 0.6, g.cy * 0.9), vs.fundoX, 1);
         c.globalAlpha = 1;
       }
       c.fillStyle = chao; c.beginPath();
       if (sobe) c.rect(0, Math.max(-10, yh), w, h + 20); else c.rect(0, -10, w, Math.max(0, yh + 10));
       c.fill();
+      if (s3 && uy > 0.02) chaoSolto(c, nomeM, nt, cam, g, w, h, yh, 0);
     }
     // chão em faixas (de longe para perto)
     var F = 1600, Z0 = -40000, Z1 = 64000;
-    for (var z = Z1; z > Z0; z -= F) poli3(c, cam, g, [[-60000, 0, z], [60000, 0, z], [60000, 0, z - F], [-60000, 0, z - F]], (Math.floor(z / F) & 1) ? pc.grama[0] : pc.grama[1]);
+    if (!s3) for (var z = Z1; z > Z0; z -= F) poli3(c, cam, g, [[-60000, 0, z], [60000, 0, z], [60000, 0, z - F], [-60000, 0, z - F]], (Math.floor(z / F) & 1) ? pc.grama[0] : pc.grama[1]);
     // as estradas de antes (x = 0) e de depois (x = desvio)
     var Ls = LARG, S2 = 800;
     function estrada(x0, za, zb) {
       for (var zz = zb; zz > za; zz -= S2) {
         var par = (Math.floor(zz / S2) & 1);
-        poli3(c, cam, g, [[x0 - Ls * 1.13, 0, zz], [x0 + Ls * 1.13, 0, zz], [x0 + Ls * 1.13, 0, zz - S2], [x0 - Ls * 1.13, 0, zz - S2]], pc.borda[par]);
-        poli3(c, cam, g, [[x0 - Ls, 0, zz], [x0 + Ls, 0, zz], [x0 + Ls, 0, zz - S2], [x0 - Ls, 0, zz - S2]], pc.pista[par]);
+        [-1, 1].forEach(function (q) { poli3(c, cam, g, [[x0 + q * Ls * 0.98, 0, zz], [x0 + q * Ls * 1.13, 0, zz], [x0 + q * Ls * 1.13, 0, zz - S2], [x0 + q * Ls * 0.98, 0, zz - S2]], pc.borda[par]); });
+        poli3(c, cam, g, [[x0 - Ls, 0, zz], [x0 + Ls, 0, zz], [x0 + Ls, 0, zz - S2 - (s3 ? 60 : 0)], [x0 - Ls, 0, zz - S2 - (s3 ? 60 : 0)]], pc.pista[s3 ? 0 : par]);
         if (par) [-1 / 3, 1 / 3].forEach(function (fx) { poli3(c, cam, g, [[x0 + Ls * fx - Ls / 32, 0, zz], [x0 + Ls * fx + Ls / 32, 0, zz], [x0 + Ls * fx + Ls / 32, 0, zz - S2], [x0 + Ls * fx - Ls / 32, 0, zz - S2]], pc.faixa); });
       }
     }
@@ -1095,8 +1163,10 @@
     for (var i = Math.max(0, l.ini - 150); i < Math.min(segs.length, l.fim + 200); i++) {
       if (segs[i].loop) continue;
       segs[i].enfeites.forEach(function (en) {
-        var sp = enfeiteSpr(en.tipo, nt >= 0.5); if (!sp || en.tipo === 'portal' || en.tipo === 'chegada' || en.tipo === 'largada') return;
+        var sp = enfeiteSpr(en.tipo, nt >= 0.5, pista.mundos[segs[i].mundo], i); if (!sp || en.tipo === 'portal' || en.tipo === 'chegada' || en.tipo === 'largada') return;
         var p = i < l.ini ? [en.x * LARG, 0, (i - l.ini) * SEG] : [l.desvio + en.x * LARG, 0, (i - l.fim) * SEG];
+        // a estrada se desloca de lado no looping: enfeite que cairia em cima da outra pista (ou da fita) não aparece
+        var xo = i < l.ini ? l.desvio : 0, zo = i < l.ini ? 1 : -1; if (p[2] * zo > -7000 && p[0] > Math.min(xo, l.desvio - xo) - LARG * 1.3 - sp.w * 0.3 && p[0] < Math.max(xo, l.desvio - xo) + LARG * 1.3 + sp.w * 0.3) return;
         lista.push({ d: noCam(cam, p)[2], f: function (c2) { emPe(c2, cam, g, p, [0, 1, 0], sp); } });
       });
     }
@@ -1113,6 +1183,7 @@
      anéis de luz em volta da rota. A: este pedaço (perto); B: o seguinte (longe), ou null. */
   // boca do túnel por mundo: [cor de dia, cor de noite, cobertura no topo (dia), cobertura (noite)]
   var BOCA = { praia: ['#b98a52', '#2a2238', '#e9cf94', '#3a2f4a'], floresta: ['#6e6a5e', '#1a2420', '#4cc35a', '#163a24'], doces: ['#7a4a33', '#2a1426', '#ffb6e1', '#5a2050'], neve: ['#7d8aa3', '#1e2638', '#f4f8ff', '#3a4a6a'], neon: ['#2c2752', '#15122e', '#ff2bd6', '#ff2bd6'], canion: ['#c2703d', '#3a1e14', '#e8b36a', '#4a2a18'], templo: ['#6f7f7a', '#162420', '#2f8a5a', '#123a28'], lava: ['#3a2a2a', '#1a0c0c', '#ff6a00', '#ff4d00'], flutuante: ['#4b3f7a', '#1a1440', '#1d8a7a', '#3effd8'], lanche: ['#d2862e', '#3a1e10', '#f6c46e', '#ffd23f'], blocos: ['#8d8d8d', '#26262e', '#5fd068', '#5fd068'] };
+  var noiteCam = 0;   // quanto é noite onde está a câmera: a boca do túnel acompanha o céu
   function tunel(c, s, idx, A, B, w, h, voa, ts, pista, nevoa, cobrirTela) {
     var nt = noiteEm(idx), tt = Date.now() / 1000, sx = A.x, sy = A.y, esc = A.e, escY = A.eY;
     var meia = esc * LARG * 1.32, x1 = sx - meia, x2 = sx + meia;
@@ -1137,8 +1208,18 @@
     var alto = escY * 2700, yC = sy - alto, yF = sy + 1;
     if (B) {
       var meiaB = B.e * LARG * 1.32, xL2 = B.x - meiaB, xR2 = B.x + meiaB, yC2 = B.y - B.eY * 2700, yF2 = B.y + 1;
+      var mT = pista.mundos[s.mundo], pedra = cenarioPronto(mT) && Math.max(Math.abs(xL2 - x1), Math.abs(xR2 - x2), Math.abs(yC2 - yC)) > 1.6;
+      if (pedra) {   // paredes de pedra do próprio mundo
+        [[x1, xL2, -1], [x2, xR2, 1]].forEach(function (q) {
+          if (nt < 1) SC().cliff(c, mT, false, q[2], idx, q[0], yF, q[1], yF2, q[0], yC, q[1], yC2, true);
+          if (nt > 0) { c.globalAlpha = nt; SC().cliff(c, mT, true, q[2], idx, q[0], yF, q[1], yF2, q[0], yC, q[1], yC2, true); c.globalAlpha = 1; }
+          if (luzFora > 0.03) poligono(c, q[0], yF, q[0], yC, q[1], yC2, q[1], yF2, 'rgba(' + nevoa.map(Math.round).join(',') + ',' + luzFora.toFixed(3) + ')');
+        });
+      } else {
+      if (cenarioPronto(mT)) { parede = mixRgb(mixRgb(SC().tunnelFlat(mT, false, -1), SC().tunnelFlat(mT, true, -1), nt), nevoa, luzFora); lado2 = mixRgb(mixRgb(SC().tunnelFlat(mT, false, 1), SC().tunnelFlat(mT, true, 1), nt), nevoa, luzFora); }
       poligono(c, x1, yF, x1, yC, xL2, yC2, xL2, yF2, css(parede));       // parede esquerda
       poligono(c, x2, yF, x2, yC, xR2, yC2, xR2, yF2, css(lado2));        // parede direita (um pouco mais escura)
+      }
       poligono(c, x1, yC, x2, yC, xR2, yC2, xL2, yC2, css(teto));         // teto
       if (idx % 3 === 0) {   // lâmpada no teto e filetes de luz nos cantos
         c.globalCompositeOperation = 'lighter';
@@ -1159,7 +1240,12 @@
       c.fillStyle = gl; c.fillRect(B.x - meiaB * 2.3, yC2 - meiaB * 1.5, meiaB * 4.6, (yF2 - yC2) + meiaB * 3);
       c.globalCompositeOperation = 'source-over';
     }
-    if (idx === ini) {   // boca do túnel: um morro (ou prédio) com abertura em arco
+    var bocaD = idx === ini && enfeiteSpr('tunnel_' + pista.mundos[s.mundo], false, pista.mundos[s.mundo], idx);
+    if (bocaD) {   // boca do túnel: a foto do morro em 3D, com o vão vazado
+      var bN = enfeiteSpr('tunnel_' + pista.mundos[s.mundo], true, pista.mundos[s.mundo], idx), bw = bocaD.w * esc, bh = bocaD.h * escY, by = sy - bh * (1 - bocaD.foot);
+      if (noiteCam < 1) c.drawImage(bocaD.img, sx - bw / 2, by, bw, bh);
+      if (noiteCam > 0) { c.globalAlpha = noiteCam; c.drawImage(bN.img, sx - bw / 2, by, bw, bh); c.globalAlpha = 1; }
+    } else if (idx === ini) {   // boca do túnel: um morro (ou prédio) com abertura em arco
       var bc = BOCA[pista.mundos[s.mundo]] || BOCA.floresta, cor = mixRgb(hexRgb(bc[0]), hexRgb(bc[1]), nt);
       var L = meia * 4.2, topo = sy - escY * 6200, r = meia;
       c.fillStyle = css(cor); c.beginPath();
