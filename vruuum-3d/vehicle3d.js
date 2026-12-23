@@ -152,7 +152,7 @@ export class Builder {
   ribbon(pts, half, cor) {   // hair, tail: flat strip that follows a line, thick in the middle
     const z = pts.length; for (let k = 1; k < z; k++) this.tube(pts[k - 1], pts[k], Math.max(0.012, half[k - 1] * 0.85), Math.max(0.012, half[k] * 0.85), cor);
   }
-  bubble(p, rx, ry) { const M = this.glass, B = BALLS[3], D = B.dir, n = D.length / 3, f = M.n, w = this.white, c = [226, 244, 255]; M.room(n, B.tri.length); for (let k = 0; k < n; k++) M.v(p[0] + D[k * 3] * rx, p[1] + D[k * 3 + 1] * ry, p[2] + D[k * 3 + 2] * rx, D[k * 3], D[k * 3 + 1], D[k * 3 + 2], 2, c, 14, w, w); for (const t of B.tri) M.idx[M.i++] = f + t; }
+  bubble(p, rx, ry) { const M = this.glass, B = BALLS[3], D = B.dir, n = D.length / 3, f = M.n, w = this.white, c = [226, 244, 255]; M.room(n, B.tri.length); for (let k = 0; k < n; k++) M.v(p[0] + D[k * 3] * rx, p[1] + D[k * 3 + 1] * ry, p[2] + D[k * 3 + 2] * rx, D[k * 3], D[k * 3 + 1], D[k * 3 + 2], 2, c, 14, w, w); for (const t of B.tri) M.idx[M.i++] = f + t; this.mark(M, f); }
   blob(r, a) { this.shade = [r, a]; }
   glow(p, r, cor, force) { this.glows.push([p, r, colour(cor), force]); }
   puff(p, r, cor, a) { this.puffs.push([p, r, colour(cor), a]); }

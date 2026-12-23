@@ -61,13 +61,15 @@ test('CA-2, CA-5 every world by day and at night, within the budget', async () =
 });
 test('CA-3 every vehicle: one body, on the ground, on the axis, right size', async () => {
   const { ctx, page, errors } = await open('vruuum-3d/?teste'); await ready(page);
-  const all = await page.evaluate(() => VruuumVeiculos.LISTA.map(v => ({ id: v.id, w: v.w / 1000, h: v.h / 1000, fly: v.grupo === 'ar', least: v.cavalo ? 0.3 : 0.4, box: VruuumMundo3D.measure(v.id) })));
+  const all = await page.evaluate(() => VruuumVeiculos.LISTA.map(v => ({ id: v.id, w: v.w / 1000, h: v.h / 1000, fly: v.grupo === 'ar', least: v.cavalo ? 0.3 : 0.4, box: VruuumMundo3D.measure(v.id),
+    cycle: Array.from({ length: 16 }, (_, k) => k / 16).map(f => VruuumMundo3D.measure(v.id, f)) })));   // cycle: axis and ground are taken over a whole cycle of movement (the stop sign of the bus opens, the skater kicks one leg at a time, the water ball hops)
   assert.equal(all.length, 37);   // least: the frame of the horse and of the dinosaur leaves room for the tail and the legs, seen from behind they are a third of it (as in the drawing of today)
   for (const v of all) {
     const b = v.box, wide = b.max[0] - b.min[0], tall = b.max[1] - b.min[1];
+    const axis = v.cycle.reduce((sum, m) => sum + (m.min[0] + m.max[0]) / 2, 0) / v.cycle.length, foot = Math.min(...v.cycle.map(m => m.min[1]));
     assert.ok(b.parts > 3, v.id + ' parts ' + b.parts); assert.ok(b.calls <= 8, v.id + ' draws ' + b.calls);
-    assert.ok(Math.abs(b.min[0] + b.max[0]) / 2 < wide * 0.12, v.id + ' off the axis ' + JSON.stringify(b));
-    assert.ok(v.fly || Math.abs(b.min[1]) < 0.06, v.id + ' not on the ground ' + b.min[1]);
+    assert.ok(Math.abs(axis) < wide * 0.12, v.id + ' off the axis ' + axis + JSON.stringify(b));
+    assert.ok(v.fly || Math.abs(foot) < 0.06, v.id + ' not on the ground ' + foot);
     assert.ok(tall > v.h * 0.4 && tall < v.h * 1.25 && wide > v.w * v.least && wide < v.w * 1.35, v.id + ' size ' + wide.toFixed(2) + 'x' + tall.toFixed(2) + ' for ' + v.w + 'x' + v.h);
     assert.ok(b.loose < 0.16, v.id + ' has a loose part, ' + b.loose + ' away');
   }

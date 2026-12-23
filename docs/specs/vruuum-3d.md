@@ -46,3 +46,9 @@ Modelos 3D dos enfeites (são as fotos dos modelos do estúdio, sempre de frente
 
 ## 6. Histórico
 - 23/Dez/2026: ficha criada.
+- 23/Dez/2026: 2.0.0 feita. O teste foi corrigido em três pontos em que ele errava contra a referência (o desenho de hoje): a cor do rival
+  dá a volta na lista de cores, e a largura mínima do cavalo e do dinossauro é 0,3 (a moldura deles guarda lugar para o rabo e as pernas); e o
+  eixo e o chão são medidos num ciclo inteiro de movimento, com o mesmo limite (a placa de PARE do ônibus abre, o patinador chuta uma perna
+  de cada vez, a bola transparente dá pulinhos).
+  Medido: 13 a 34 desenhos e até 93 mil triângulos por vista. O programa gasta por quadro 4,6 a 6,6 ms num computador (o desenho de antes: 4,2 a 5,6 ms).
+  Não medido: celular, tablet e TV de verdade.

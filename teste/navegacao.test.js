@@ -44,6 +44,8 @@ const JOGOS = [
     entrar: async (pg) => { await pg.click('#btJogar'); await pg.waitForTimeout(1500); } },
   { id: 'vruuum', url: 'vruuum/?teste', entrada: '#btEntrar', inicio: '#btCorrer',
     entrar: async (pg) => { await pg.click('#btCorrer'); await pg.waitForTimeout(1500); } },
+  { id: 'vruuum-3d', url: 'vruuum-3d/?teste', entrada: '#btEntrar', inicio: '#btCorrer',
+    entrar: async (pg) => { await pg.click('#btCorrer'); await pg.waitForTimeout(1500); } },
   { id: 'purpurina', url: 'purpurina/?teste', entrada: '#btEntrar', inicio: '#btLivre',
     entrar: async (pg) => { await pg.click('#btLivre'); await pg.waitForTimeout(600); } },
   { id: 'rabiscolandia', url: 'rabiscolandia/?teste', entrada: '#btEntrar', inicio: '#btLivre',

@@ -68,6 +68,7 @@ jobs:
           - rabiscolandia
           - tijolaco
           - vruuum
+          - vruuum-3d
     steps:
       - uses: actions/checkout@v4
       # The 3D games load Three.js from the image engine (/motor-pixel/1.0/libs/), published from its own repository;
