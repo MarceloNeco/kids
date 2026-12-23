@@ -1,11 +1,13 @@
 /* GLUB GLUB — telas (começo, jogo, fim, álbum), botões, placar, baldes, faixas e o laço do jogo.
    As regras ficam em regras.js (GlubRegras), o desenho em arte.js (GlubArte), os sons em som.js (GlubSom).
+   Dupla online (cada um no seu celular): a sala é a de rede.js (GlubRede); o anfitrião roda o lago e manda fotos, o
+   convidado desenha as fotos e manda os toques (ficha docs/specs/glub-glub-dupla-online.md).
    Com ?teste aparece window.GlubDebug (usado pelos testes no navegador); ?vitrine põe todos os bichos no lago (prints).
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.7', APP_DATA = '09/Dez/2026';
-  var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom;
+  var APP_VERSION = '0.1.8', APP_DATA = '23/Dez/2026';
+  var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom, G = window.GlubRede;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
   var calmo = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -67,6 +69,7 @@
   }
   function entrar(id) { if (!empurrado) { try { history.pushState({ glub: id }, ''); empurrado = true; } catch (e) {} } mostrar(id); }
   function irMenu() {
+    sairDaSala(true);
     fecharFim(); E = null; humano = [];
     if (window.Trilha) Trilha.volume(null);
     mostrar('menu'); pintarMenu(); novoLagoDeEnfeite();
@@ -86,7 +89,7 @@
     marcar('[data-nivel-j="0"]', 'data-nivel', pref.niveis[0]);
     marcar('[data-nivel-j="1"]', 'data-nivel', pref.niveis[1]);
     var dois = pref.modo === 'dois';
-    $('linhaSozinho').hidden = dois;
+    $('linhaSozinho').hidden = dois;   // no online, quem cria a sala escolhe o personagem (o outro fica com o outro)
     $('linhaNivel1').hidden = !dois;
     $('rotuloNivel0').textContent = dois ? t('Nível do Juca', "Juca's level", 'Nivel de Juca') : t('Nível', 'Level', 'Nivel');
     var bloqueia = dois && !cabemDois();
@@ -104,9 +107,12 @@
   $('btAjuda').addEventListener('click', function () { var a = $('ajuda'); a.hidden = !a.hidden; this.setAttribute('aria-expanded', String(!a.hidden)); });
   function pintarEfeitos() { $('btEfeitos').textContent = pref.efeitos ? '🔊' : '🔈'; $('btEfeitos').setAttribute('aria-pressed', String(!!pref.efeitos)); Som.ligar(pref.efeitos); }
   $('btEfeitos').addEventListener('click', function () { pref.efeitos = !pref.efeitos; salvarPref(); pintarEfeitos(); Som.toque(); });
-  $('btJogar').addEventListener('click', function () { Som.acordar(); novaPartida(); });
+  $('btJogar').addEventListener('click', function () { Som.acordar(); $('avisoSala').hidden = true; if (pref.modo === 'online') abrirSala(); else novaPartida(); });
   $('btAlbum').addEventListener('click', function () { Som.toque(); abrirAlbum(); });
-  $('btDeNovo').addEventListener('click', function () { fecharFim(); novaPartida(); });
+  $('btDeNovo').addEventListener('click', function () {
+    if (E && E.convidado) { mandar({ tipo: 'denovo' }); $('btDeNovo').disabled = true; return; }   // quem começa é o anfitrião
+    fecharFim(); novaPartida();
+  });
   $('btFimMenu').addEventListener('click', voltarMenu);
 
   /* ---------- hora do dia e cenário ---------- */
@@ -120,9 +126,18 @@
   /* ---------- lago (canvas) ---------- */
   var cv = $('lago'), ctx = cv.getContext('2d'), E = null, enfeite = null, humano = [], efeitos = [], t0 = performance.now();
   function aspecto() { return innerWidth / Math.max(1, innerHeight); }
+  // o convidado desenha o lago no formato da tela do anfitrião, com faixas nas bordas se a dele for diferente
+  function caixaDoLago() {
+    var w = innerWidth, h = innerHeight;
+    if (E && E.convidado && rede && rede.fB) { var asp = rede.fB.W / R.H; if (w / h > asp) w = Math.round(h * asp); else h = Math.round(w / asp); }
+    return { w: w, h: h };
+  }
   function montarTela(trocouHora) {
-    A.preparar(cv, innerWidth, innerHeight, Math.min(2, devicePixelRatio || 1), { periodo: periodo(), cenario: cenario });
-    if (E) R.redimensionar(E, aspecto());
+    var cx = caixaDoLago();
+    A.preparar(cv, cx.w, cx.h, Math.min(2, devicePixelRatio || 1), { periodo: periodo(), cenario: cenario });
+    cv.style.width = cx.w + 'px'; cv.style.height = cx.h + 'px';
+    cv.style.left = Math.round((innerWidth - cx.w) / 2) + 'px'; cv.style.top = Math.round((innerHeight - cx.h) / 2) + 'px';
+    if (E && !E.convidado) R.redimensionar(E, aspecto());
     if (enfeite) R.redimensionar(enfeite, aspecto());
     if (!trocouHora) pintarMenu();
   }
@@ -144,34 +159,210 @@
     });
   }
 
+  /* ---------- sala online: cada um no seu celular (rede.js, ficha docs/specs/glub-glub-dupla-online.md) ---------- */
+  var rede = null, relogioSala = 0;
+  var NOMES = ['Juca', 'Lili'];
+  function statusSala(txt) { $('salaStatus').textContent = txt; }
+  function abrirSala() {
+    sairDaSala(true);
+    $('salaEscolha').hidden = false; $('salaEspera').hidden = true; $('codigoSala').value = ''; statusSala('');
+    entrar('sala');
+  }
+  function mandar(m) { if (rede && rede.canal) { m.de = rede.id; rede.canal.mandar(m); } }
+  function sairDaSala(avisar) {
+    var r = rede; if (!r) return;
+    if (avisar && r.canal && r.outro) mandar({ tipo: 'tchau' });
+    rede = null; clearInterval(relogioSala);
+    if (r.canal) r.canal.fechar();
+  }
+  // a outra ponta saiu ou sumiu: aviso no começo
+  function caiu(saiu) {
+    if (!rede) return;
+    sairDaSala(false);
+    var aviso = saiu ? t('O outro celular saiu da sala.', 'The other phone left the room.', 'El otro móvil ha salido de la sala.')
+      : t('A conexão com o outro celular caiu.', 'The connection to the other phone dropped.', 'Se ha caído la conexión con el otro móvil.');
+    voltarMenu();
+    $('avisoSala').textContent = aviso; $('avisoSala').hidden = false;
+  }
+  function conectar(papel, codigo) {
+    sairDaSala(true);
+    var r = rede = { papel: papel, codigo: codigo, id: BolinhoRede.idNovo(), canal: null, outro: null, quem: pref.quem === 'lili' ? 1 : 0, nvOutro: 'facil',
+      p: 0, k: -1, evs: [], ultimaFoto: 0, ultimo: performance.now(), oiEm: 0, pulsoEm: 0, fA: null, fB: null, tA: 0, tB: 0 };
+    statusSala(t('Ligando…', 'Connecting…', 'Conectando…'));
+    G.abrir(codigo, receber, function () { if (rede === r) caiu(false); }).then(function (c) {
+      if (rede !== r) { c.fechar(); return; }
+      r.canal = c; r.ultimo = performance.now();
+      if (papel === 'anf') statusSala(t('Esperando o outro celular digitar o código…', 'Waiting for the other phone to type the code…', 'Esperando a que el otro móvil escriba el código…'));
+      else { statusSala(t('Procurando a sala…', 'Looking for the room…', 'Buscando la sala…')); mandar({ tipo: 'oi', nv: pref.niveis[0] }); r.oiEm = performance.now(); }
+      relogioSala = setInterval(cuidarDaSala, 500);
+    }, function () {
+      if (rede !== r) return;
+      rede = null;
+      statusSala(t('Não deu para ligar. Confira a internet e tente de novo.', "Couldn't connect. Check the internet and try again.", 'No se ha podido conectar. Revisa internet e inténtalo otra vez.'));
+    });
+  }
+  // a cada meio segundo: avisa que está aqui e confere se o outro continua
+  function cuidarDaSala() {
+    var r = rede; if (!r || !r.canal) return;
+    var agora = performance.now(), jogando = tela === 'jogo' && E && (E.online || E.convidado) && !E.encerrado;
+    if (r.papel === 'conv' && !r.outro) { if (agora - r.oiEm > 1500) { mandar({ tipo: 'oi', nv: pref.niveis[0] }); r.oiEm = agora; } return; }
+    if (!r.outro) return;
+    if (agora - r.pulsoEm > 2000) {
+      r.pulsoEm = agora;
+      if (r.papel === 'conv') mandar({ tipo: 'pulso' });
+      else if (!jogando) mandar({ tipo: 'sala', para: r.outro, quem: r.quem });   // no jogo, as fotos já dizem "estou aqui"
+    }
+    if (agora - r.ultimo > 10000) caiu(false);
+  }
+  function receber(m) {
+    var r = rede; if (!r || m.de === r.id) return;
+    if (r.papel === 'anf') {
+      if (m.tipo === 'oi') {
+        if (!r.outro) {
+          r.outro = m.de; r.nvOutro = m.nv; r.ultimo = performance.now();
+          statusSala(t(NOMES[1 - r.quem] + ' chegou! Aperte ▶ para pescar.', NOMES[1 - r.quem] + ' is here! Press ▶ to fish.', '¡' + NOMES[1 - r.quem] + ' ha llegado! Pulsa ▶ para pescar.'));
+          $('btComecarSala').disabled = false; Som.toque();
+        }
+        if (r.outro === m.de) mandar({ tipo: 'sala', para: m.de, quem: r.quem });
+        else mandar({ tipo: 'cheia', para: m.de });
+        return;
+      }
+      if (m.de !== r.outro) return;
+      r.ultimo = performance.now();
+      var j = 1 - r.quem;
+      if (m.tipo === 'pesca' && E && E.online && tela === 'jogo' && R.pescar(E, j, m.ang)) { /* o som vem com o próximo evento no convidado */ }
+      else if (m.tipo === 'sobe' && E && E.online) R.subir(E, j, m.s);
+      else if (m.tipo === 'denovo' && E && E.online && !$('fim').hidden) { fecharFim(); novaPartida(); }
+      else if (m.tipo === 'tchau') caiu(true);
+      return;
+    }
+    // convidado
+    if (m.tipo === 'sala' && m.para === r.id) {
+      if (!r.outro) {
+        r.outro = m.de; r.quem = m.quem;
+        statusSala(t('Você é ' + NOMES[1 - m.quem] + '. Esperando ' + NOMES[m.quem] + ' começar…', "You're " + NOMES[1 - m.quem] + '. Waiting for ' + NOMES[m.quem] + ' to start…', 'Eres ' + NOMES[1 - m.quem] + '. Esperando a que ' + NOMES[m.quem] + ' empiece…'));
+        Som.toque();
+      }
+      if (m.de === r.outro) r.ultimo = performance.now();
+      return;
+    }
+    if (m.tipo === 'cheia' && m.para === r.id && !r.outro) {
+      sairDaSala(false);
+      statusSala(t('Essa sala já está cheia: já tem dupla lá.', 'That room is full: there are already two players.', 'Esa sala ya está llena: ya hay dos jugadores.'));
+      return;
+    }
+    if (m.de !== r.outro) return;
+    r.ultimo = performance.now();
+    if (m.tipo === 'foto') receberFoto(m);
+    else if (m.tipo === 'tchau') caiu(true);
+  }
+  // anfitrião: a foto do lago e os eventos desde a última (para os sons, as faixas e os pontos do convidado)
+  function mandarFoto() {
+    var r = rede; if (!r || !r.outro || !E) return;
+    r.ultimaFoto = performance.now(); r.k++;
+    var ev = r.evs.slice(-40); r.evs = [];
+    mandar({ tipo: 'foto', p: r.p, k: r.k, f: G.foto(E), ev: ev });
+  }
+  // convidado: partida nova monta o lago; foto nova vira o alvo do movimento suave
+  function receberFoto(m) {
+    var r = rede, nova = !E || !E.convidado || m.p !== r.p;
+    if (!nova && m.k <= r.k) return;   // chegou atrasada
+    var trocouFormato = !r.fB || r.fB.W !== m.f.W;
+    r.k = m.k; r.fA = nova ? m.f : r.fB; r.tA = nova ? performance.now() - 100 : r.tB; r.fB = m.f; r.tB = performance.now();
+    if (nova) {
+      r.p = m.p; fecharFim();
+      E = R.criar({ semente: 1, aspecto: m.f.W / R.H, jogadores: [{ lado: 'esq', nivel: 'facil' }, { lado: 'dir', nivel: 'facil' }] });
+      E.modoDois = true; E.online = true; E.convidado = true; humano = [1 - r.quem];
+      G.montar(E, m.f);
+      comecarNaTela();
+    } else {
+      G.montar(E, m.f);
+      if (trocouFormato) montarTela();
+    }
+    guardarAntes(r.fA);
+    tratar(m.ev);
+  }
+  // de onde cada bicho e cada anzol saem no movimento suave até a foto nova
+  function guardarAntes(fA) {
+    var antes = {};
+    fA.b.forEach(function (b) { antes[b[0]] = b; });
+    E.bichos.forEach(function (o) { var b = antes[o.n]; o.bx = o.x; o.by = o.y; o.ax = b ? b[2] : o.x; o.ay = b ? b[3] : o.y; });
+    E.j.forEach(function (J, j) { var a = J.anzol, x = fA.j[j]; a.bx = a.x; a.by = a.y; a.bang = a.ang; a.ax = x[2]; a.ay = x[3]; a.aang = x[4]; });
+  }
+  function interpolar() {
+    var r = rede; if (!r || !r.fB) return;
+    var k = Math.min(1, (performance.now() - r.tB) / Math.max(60, Math.min(400, r.tB - r.tA)));
+    E.bichos.forEach(function (o) { if (o.bx == null) return; o.x = o.ax + (o.bx - o.ax) * k; o.y = o.ay + (o.by - o.ay) * k; });
+    E.j.forEach(function (J) { var a = J.anzol; if (a.bx == null) return; a.x = a.ax + (a.bx - a.ax) * k; a.y = a.ay + (a.by - a.ay) * k; a.ang = a.aang + (a.bang - a.aang) * k; });
+  }
+  $('btCriarSala').addEventListener('click', function () {
+    Som.toque();
+    var codigo = BolinhoRede.codigoNovo();
+    $('salaCodigo').textContent = codigo; $('salaEscolha').hidden = true; $('salaEspera').hidden = false; $('btComecarSala').disabled = true;
+    conectar('anf', codigo);
+  });
+  $('codigoSala').addEventListener('input', function () { var v = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6); if (v !== this.value) this.value = v; });
+  function entrarNaSala() {
+    var codigo = $('codigoSala').value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!/^[A-HJ-NP-Z]{6}$/.test(codigo)) { statusSala(t('O código tem 6 letras.', 'The code has 6 letters.', 'El código tiene 6 letras.')); return; }
+    Som.toque(); conectar('conv', codigo);
+  }
+  $('btEntrarSala').addEventListener('click', entrarNaSala);
+  $('codigoSala').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrarNaSala(); });
+  $('btComecarSala').addEventListener('click', function () { if (rede && rede.outro) { Som.acordar(); novaPartida(); } });
+  $('btSairSala').addEventListener('click', voltarMenu);
+
   /* ---------- partida ---------- */
   function novaPartida() {
-    var dois = pref.modo === 'dois' && cabemDois();
+    var online = !!(rede && rede.papel === 'anf' && rede.outro);
+    var dois = pref.modo === 'dois' && cabemDois() && !online;
     var jogadores;
-    if (dois) jogadores = [{ lado: 'esq', nivel: pref.niveis[0], robo: false }, { lado: 'dir', nivel: pref.niveis[1], robo: false }];
-    else {
-      var eu = pref.quem === 'lili' ? 1 : 0, nv = pref.niveis[0];
-      jogadores = [{ lado: 'esq', nivel: nv, robo: eu !== 0 }, { lado: 'dir', nivel: nv, robo: eu !== 1 }];
+    if (online) {   // cada um no seu celular: o anfitrião fica com o personagem que escolheu, o convidado com o outro
+      jogadores = [{ lado: 'esq', nivel: 'facil' }, { lado: 'dir', nivel: 'facil' }];
+      jogadores[rede.quem].nivel = pref.niveis[0]; jogadores[1 - rede.quem].nivel = rede.nvOutro;
     }
-    humano = jogadores.map(function (j, i) { return j.robo ? -1 : i; }).filter(function (i) { return i >= 0; });
+    else if (dois) jogadores = [{ lado: 'esq', nivel: pref.niveis[0], robo: false }, { lado: 'dir', nivel: pref.niveis[1], robo: false }];
+    else {
+      // sozinho (dono, 23/Dez/2026): o outro personagem não pesca nem concorre; fica olhando, acenando, cochilando
+      var eu = pref.quem === 'lili' ? 1 : 0, nv = pref.niveis[0];
+      jogadores = [{ lado: 'esq', nivel: nv, fora: eu !== 0 }, { lado: 'dir', nivel: nv, fora: eu !== 1 }];
+    }
+    humano = jogadores.map(function (j, i) { return j.robo || j.fora ? -1 : i; }).filter(function (i) { return i >= 0; });
     cenario = ['roca', 'mar', 'serra'][Math.floor(Math.random() * 3)];
+    if (online) { humano = [rede.quem]; rede.p++; rede.k = 0; rede.evs = []; rede.ultimaFoto = 0; }
     E = R.criar({ semente: Math.floor(Math.random() * 1e9), aspecto: aspecto(), jogadores: jogadores, rodada: RODADA_PEDIDA });
-    E.modoDois = dois;
+    E.modoDois = dois || online; E.online = online;
+    comecarNaTela();
+    if (online) mandarFoto();
+  }
+  // o que a tela faz ao começar uma partida (a mesma no anfitrião, no convidado e fora da sala)
+  function comecarNaTela() {
+    var umPar = !E.modoDois || E.online;
     novasDaPartida = [];
     efeitos = []; ultimoT = 0; pausado = false;
     montarTela();
-    document.body.classList.toggle('sozinho', !dois);
-    $('placar0').classList.toggle('robo', !!E.j[0].robo); $('placar1').classList.toggle('robo', !!E.j[1].robo);
-    // botões: no modo dois, os da esquerda são do Juca e os da direita da Lili; sozinho, só os da esquerda, de quem joga
-    $('controles1').hidden = !dois;
+    document.body.classList.toggle('sozinho', umPar);
+    $('placar0').classList.toggle('fora', !!E.j[0].fora); $('placar1').classList.toggle('fora', !!E.j[1].fora);
+    // botões: no modo dois, os da esquerda são do Juca e os da direita da Lili; sozinho e online, só os da esquerda, de quem joga
+    $('controles1').hidden = umPar;
+    $('btDeNovo').disabled = false;
     pintarHud(true);
     entrar('jogo');
     if (window.Trilha) Trilha.volume(0.55);
     faixa(t('Pesque! 🎣', "Let's fish! 🎣", '¡A pescar! 🎣'), 1200);
   }
-  function jogadorDoBotao(n) { return E && E.modoDois ? n : humano[0]; }
-  function pescar(n) { if (!E || tela !== 'jogo' || pausado) return; var j = jogadorDoBotao(n); if (j == null) return; if (R.pescar(E, j)) { if (E.j[j].anzol.fase === 'joga') Som.boia(); else Som.mergulho(); } }
-  function subir(n, s) { if (!E || tela !== 'jogo') return; var j = jogadorDoBotao(n); if (j == null) return; R.subir(E, j, s); }
+  function doisNaTela() { return !!E && E.modoDois && !E.online; }
+  function jogadorDoBotao(n) { return doisNaTela() ? n : humano[0]; }
+  function pescar(n) {
+    if (!E || tela !== 'jogo' || pausado) return; var j = jogadorDoBotao(n); if (j == null) return;
+    if (E.convidado) {   // o convidado só manda o toque, com o ângulo que ele está vendo; o lago do anfitrião decide
+      var a = E.j[j].anzol;
+      if (a.fase === 'balanca' && !E.acabou) { mandar({ tipo: 'pesca', ang: Math.round(a.ang * 1000) / 1000 }); if (E.bonus && E.bonus.tipo === 'socorro') Som.boia(); else Som.mergulho(); }
+      return;
+    }
+    if (R.pescar(E, j)) { if (E.j[j].anzol.fase === 'joga') Som.boia(); else Som.mergulho(); }
+  }
+  function subir(n, s) { if (!E || tela !== 'jogo') return; var j = jogadorDoBotao(n); if (j == null) return; if (E.convidado) { mandar({ tipo: 'sobe', s: !!s }); return; } R.subir(E, j, s); }
   ['0', '1'].forEach(function (n) {
     var bp = $('pescar' + n), bs = $('subir' + n);
     bp.addEventListener('pointerdown', function (e) { e.preventDefault(); pescar(+n); });
@@ -182,19 +373,19 @@
   // tocar no lago também pesca: sozinho em qualquer lugar; em dois, cada um no seu lado da tela
   cv.addEventListener('pointerdown', function (e) {
     if (tela !== 'jogo' || !E) return;
-    if (!E.modoDois) pescar(0); else pescar(e.clientX < innerWidth / 2 ? 0 : 1);
+    if (!doisNaTela()) pescar(0); else pescar(e.clientX < innerWidth / 2 ? 0 : 1);
   });
   addEventListener('keydown', function (e) {
     if (tela !== 'jogo' || e.repeat) return;
     var k = e.key.toLowerCase();
-    if (!E.modoDois) { if (k === ' ' || k === 'arrowdown' || k === 'enter') { e.preventDefault(); pescar(0); } else if (k === 'arrowup') subir(0, true); return; }
+    if (!doisNaTela()) { if (k === ' ' || k === 'arrowdown' || k === 'enter') { e.preventDefault(); pescar(0); } else if (k === 'arrowup') subir(0, true); return; }
     if (k === 'a' || k === 's') pescar(0); else if (k === 'w') subir(0, true);
     else if (k === 'l' || k === 'arrowdown') pescar(1); else if (k === 'o' || k === 'arrowup') subir(1, true);
   });
   addEventListener('keyup', function (e) {
     if (tela !== 'jogo' || !E) return;
     var k = e.key.toLowerCase();
-    if (!E.modoDois) { if (k === 'arrowup') subir(0, false); return; }
+    if (!doisNaTela()) { if (k === 'arrowup') subir(0, false); return; }
     if (k === 'w') subir(0, false); else if (k === 'o' || k === 'arrowup') subir(1, false);
   });
 
@@ -263,15 +454,24 @@
     if (!album[id]) novasDaPartida.push(id);
     album[id] = (album[id] || 0) + 1; gravarJSON(CH_ALBUM, album);
   }
+  // o personagem de quem pescou reage: comemora o que vale, coça a cabeça quando volta vazio ou perde a linha
+  function reagir(e) {
+    if (e.j == null || !E.j[e.j]) return;
+    var quem = E.j[e.j].lado === 'dir' ? 'lili' : 'juca';
+    if ((e.tipo === 'pegou' && e.pontos >= 3) || e.tipo === 'salvou' || e.tipo === 'entregou' || e.tipo === 'chefe' || e.tipo === 'balde') A.reagir(quem, 'comemora');
+    else if (e.tipo === 'vazio' || e.tipo === 'cortou') A.reagir(quem, 'coca');
+  }
+  function meu(e) { return !E.online && !E.convidado ? true : e.j === humano[0]; }   // online: cada um cola só o que pescou
   function tratar(ev) {
     ev.forEach(function (e) {
+      reagir(e);
       if (e.tipo === 'fisgou') { if (!e.n) Som.fisgou(); if (e.bicho.faixa === 6) Som.raro(); }
       else if (e.tipo === 'pegou') {
         var J = E.j[e.j], pt = R.ponta(E, e.j);
         efeito('respingo', J.anzol.x, E.sup);
         efeito('pontos', pt.x, E.sup - 40, '+' + e.pontos, e.j ? '#7ff0ff' : '#ffd23f');
         Som.ponto(e.pontos);
-        if (figurinha(R.POR_ID[e.bicho.id])) colar(e.bicho.id);
+        if (figurinha(R.POR_ID[e.bicho.id]) && meu(e)) colar(e.bicho.id);
         if (e.bicho.faixa === 6) faixa(t('🌟 Pirarucu Dourado! +500', '🌟 Golden Arapaima! +500', '🌟 ¡Arapaima Dorado! +500'), 2200);
         else if (e.bicho.raro) faixa('✨ ' + nomeBicho(e.bicho.id) + '! +' + e.pontos, 2200);
       }
@@ -280,7 +480,7 @@
         if (e.tipo === 'salvou') { Som.salvou(); efeito('respingo', e.x, E.sup); faixa(t('🛟 Salvou! Que alegria!', '🛟 Saved! Hooray!', '🛟 ¡Salvado! ¡Qué alegría!'), 1300); }
         else if (e.tipo === 'entregou') { Som.balde(); faixa(t('🐢 O filhote voltou para a mamãe!', '🐢 The baby is back with mom!', '🐢 ¡La tortuguita volvió con su mamá!'), 1500); }
         else if (e.tipo === 'acertou') { Som.acerto(); faixa(t('🎯 Acertou! Faltam ', '🎯 Hit! ', '🎯 ¡Tocado! Faltan ') + (3 - e.acertos) + t('', ' to go', ''), 1200); }
-        else { Som.gigante(); colar('gigante'); faixa(t('🐉 Você pescou o Dragão-do-mar! +', '🐉 You caught the Sea Dragon! +', '🐉 ¡Has pescado el Dragón marino! +') + e.pontos, 2400); }
+        else { Som.gigante(); if (meu(e)) colar('gigante'); faixa(t('🐉 Você pescou o Dragão-do-mar! +', '🐉 You caught the Sea Dragon! +', '🐉 ¡Has pescado el Dragón marino! +') + e.pontos, 2400); }
       }
       else if (e.tipo === 'filhote') { Som.poder(); faixa(t('🐢 Agora leve o filhote até a mamãe, lá no fundo!', '🐢 Now take the baby down to its mom!', '🐢 ¡Ahora lleva la tortuguita hasta su mamá, al fondo!'), 1800); }
       else if (e.tipo === 'cortou') { Som.corte(); efeito('pontos', e.x, e.y, '✂️', '#ff8a80'); faixa(t('✂️ As piranhas cortaram a linha!', '✂️ The piranhas cut the line!', '✂️ ¡Las pirañas cortaron el sedal!'), 1600, true); }
@@ -296,16 +496,20 @@
   }
   function mostrarFim() {
     var P = R.placar(E), nomes = ['Juca', 'Lili'];
-    $('fimTitulo').textContent = P.vencedor < 0 ? t('Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝') : E.modoDois ? t(nomes[P.vencedor] + ' venceu! 🏆', nomes[P.vencedor] + ' wins! 🏆', '¡' + nomes[P.vencedor] + ' gana! 🏆')
+    var sozinho = E.j.some(function (J) { return J.fora; });
+    $('fimTitulo').textContent = sozinho ? t('Muito bem! 🎣', 'Well done! 🎣', '¡Muy bien! 🎣')
+      : P.vencedor < 0 ? t('Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝') : E.modoDois ? t(nomes[P.vencedor] + ' venceu! 🏆', nomes[P.vencedor] + ' wins! 🏆', '¡' + nomes[P.vencedor] + ' gana! 🏆')
       : (humano[0] === P.vencedor ? t('Você venceu! 🏆', 'You win! 🏆', '¡Has ganado! 🏆') : t('Quase! 🎣', 'So close! 🎣', '¡Casi! 🎣'));
     var fp = $('fimPlacar'); fp.textContent = '';
     E.j.forEach(function (J, j) {
-      var d = document.createElement('div'); d.className = 'lado' + (P.vencedor === j ? ' venceu' : '');
-      var n = document.createElement('span'); n.textContent = nomes[j] + (J.robo ? ' 🤖' : ''); d.appendChild(n);
+      if (J.fora) return;
+      var d = document.createElement('div'); d.className = 'lado' + (P.vencedor === j && !sozinho ? ' venceu' : '');
+      var n = document.createElement('span'); n.textContent = nomes[j]; d.appendChild(n);
       var b = document.createElement('b'); b.textContent = String(J.pontos); d.appendChild(b);
       fp.appendChild(d);
     });
-    $('fimTime').textContent = t('Juntos vocês pescaram ', 'Together you scored ', '¡Juntos habéis pescado ') + P.time + t(' pontos!', ' points!', ' puntos!');
+    $('fimTime').textContent = sozinho ? '' : t('Juntos vocês pescaram ', 'Together you scored ', '¡Juntos habéis pescado ') + P.time + t(' pontos!', ' points!', ' puntos!');
+    $('fimTime').hidden = sozinho;
     var nv = $('fimNovas'); nv.textContent = '';
     if (novasDaPartida.length) {
       var p = document.createElement('p'); p.textContent = t('Figurinhas novas no álbum:', 'New stickers in your album:', 'Cromos nuevos en el álbum:'); p.style.margin = '4px 0'; p.style.width = '100%'; nv.appendChild(p);
@@ -344,8 +548,14 @@
     if (pausado) dt = 0;
     var L = tela === 'jogo' && E ? E : enfeite;
     if (!L) return;
-    if (dt) {
+    if (L === E && E.convidado) {   // convidado: nada de regras aqui, só a foto mais nova do anfitrião, com movimento suave
+      if (dt) interpolar();
+      pintarHud();
+      if (E.encerrado && !E.fimMostrado) { E.fimMostrado = true; mostrarFim(); }
+    }
+    else if (dt) {
       var ev = R.passo(L, dt);
+      if (L === E && E.online && rede) { rede.evs = rede.evs.concat(ev); if (agora - rede.ultimaFoto >= 100) mandarFoto(); }
       if (L === E) {
         tratar(ev); pintarHud();
         if (E.encerrado && !E.fimMostrado) { E.fimMostrado = true; mostrarFim(); }   // depois da folga de 1,5 s do último peixe
@@ -379,11 +589,13 @@
     pronto: true, versao: APP_VERSION,
     estado: function () {
       return { tela: tela, aspecto: aspecto(), album: album, fim: !$('fim').hidden,
-        fases: E ? E.j.map(function (J) { return J.anzol.fase; }) : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [],
+        fases: E ? E.j.map(function (J) { return J.anzol.fase; }) : [], fora: E ? E.j.map(function (J) { return !!J.fora; }) : [],
+        vida: { juca: A.vida('juca'), lili: A.vida('lili') }, vista: E ? [A.vista(0), A.vista(1)] : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [],
         tempo: E ? E.tempo : null, pontos: E ? E.j.map(function (J) { return J.pontos; }) : [], bichos: E ? E.bichos.length : 0, bonus: E ? !!E.bonus : false,
         rodada: E ? E.rodada : null, tipos: E ? E.bichos.map(function (o) { return o.tipo; }) : [] };
     },
     pescar: function (j) { pescar(j); }, subir: function (j, s) { subir(j, s); }, irMenu: function () { irMenu(); },
+    lago: function () { return E; },
     // uma piranha bem no caminho do anzol de j: o anzol desce, encosta e a linha é cortada
     cortar: function (j) {
       var a = E.j[j].anzol, p = R.repouso(E, j, 0);

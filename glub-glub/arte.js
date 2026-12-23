@@ -394,13 +394,120 @@
   // onde fica a ponta da vara em cada imagem 3D (fração da largura e da altura): a imagem é posta de modo que essa ponta
   // caia exatamente na ponta das regras, de onde o anzol balança
   var PONTAS = { juca: [0.985, 0.15], lili: [0.012, 0.12] };
+
+  /* ---------- gente viva (0.1.8; dono, 23/Dez/2026: "piscar os olhos, olhar para a câmera, coçar a cabeça, bocejar") ----------
+     Poses geradas com IA a partir do desenho de cada um (img/<quem>-<pose>.webp, CREDITOS.md), já alinhadas a ele por
+     programa: caixa (dx, dy, w, h) e ponta da vara, em pixels do desenho base. Uma pose entra devagar sobre a outra
+     (TROCA s); por cima, o corpo respira e balança, o barquinho do Juca leva o menino junto, e no desenho base os olhos
+     piscam. Quem joga boceja ou coça a cabeça quando fica parado, comemora quando pega e coça a cabeça quando volta
+     vazio; quem só olha (sozinho, o outro personagem) acena, coça a cabeça, boceja e cochila. A linha sai da ponta da
+     vara desenhada (A.vista), que acompanha a pose e o balanço. */
+  var POSES = {
+    juca: { base: { ponta: [539, 84] },
+      acena: { dx: 58, dy: 37, w: 498, h: 525, ponta: [554, 134] }, boceja: { dx: 25, dy: -11, w: 554, h: 587, ponta: [575, 98] },
+      coca: { dx: 31, dy: 31, w: 513, h: 531, ponta: [542, 123] }, comemora: { dx: 16, dy: -13, w: 562, h: 598, ponta: [569, 119] },
+      dorme: { dx: 96, dy: 45, w: 499, h: 536, ponta: [588, 145], zzz: [430, 120] } },
+    lili: { base: { ponta: [6, 67] },
+      acena: { dx: 9, dy: 31, w: 521, h: 530, ponta: [20, 98] }, boceja: { dx: -14, dy: 23, w: 537, h: 537, ponta: [-10, 86] },
+      coca: { dx: 4, dy: 29, w: 512, h: 532, ponta: [7, 88] }, comemora: { dx: -3, dy: 27, w: 542, h: 532, ponta: [-2, 86] },
+      dorme: { dx: -7, dy: 31, w: 508, h: 532, ponta: [-5, 101], zzz: [150, 90] } }
+  };
+  var NOMES_POSE = ['acena', 'boceja', 'coca', 'comemora', 'dorme'];
+  // olhos do desenho base: centro, raios e a cor da pálpebra (px do desenho base)
+  var OLHOS = { juca: [[255, 198, 26, 23, '#e6a378'], [330, 197, 19, 22, '#f8b98d']], lili: [[268, 153, 18, 20, '#a96b47'], [337, 163, 24, 21, '#c47540']] };
+  var DURA = { acena: 2.6, boceja: 2.4, coca: 2.6, comemora: 1.8, dorme: 9 }, TROCA = 0.35, VIDA = {};
+  function sorte(a, b) { return a + Math.random() * (b - a); }
+  function trocar(v, pose, t, dura, reacao) { v.antiga = v.pose; v.pose = pose; v.troca = t; v.ate = t + dura; v.reacao = !!reacao; }
+  // decide a pose de cada um a cada quadro; olhando = não joga; livre = joga e o anzol está só balançando
+  function vida(id, t, olhando, livre) {
+    var v = VIDA[id];
+    if (!v || t < v.troca) v = VIDA[id] = { pose: 'base', antiga: 'base', troca: t - 1, ate: t + (olhando ? sorte(1.5, 3.5) : sorte(6, 10)), pisca: t + sorte(0.8, 2.5), pedido: null, reacao: false };
+    if (v.pedido) { trocar(v, v.pedido, t, DURA[v.pedido], true); v.pedido = null; }
+    else if (!olhando && !livre && !v.reacao && v.pose !== 'base' && t - v.troca > 0.05) trocar(v, 'base', t, sorte(5, 9));   // foi pescar: larga o bocejo
+    else if (t >= v.ate) {
+      if (v.pose !== 'base') trocar(v, 'base', t, olhando ? sorte(2.5, 5) : sorte(6, 11));
+      else if (olhando) { var p = ['acena', 'coca', 'boceja', 'dorme', 'acena', 'coca'][Math.floor(Math.random() * 6)]; trocar(v, p, t, p === 'dorme' ? sorte(7, 11) : DURA[p]); }
+      else if (livre) trocar(v, Math.random() < 0.6 ? 'boceja' : 'coca', t, DURA.boceja);
+      else v.ate = t + 1;
+    }
+    var m = Math.min(1, Math.max(0, (t - v.troca) / TROCA)), fecha = 0;
+    if (v.pose === 'base' && m >= 1) {   // pisca: fecha e abre em 0,18 s; às vezes duas vezes seguidas
+      if (t >= v.pisca + 0.18) v.pisca = Math.random() < 0.18 ? t + 0.12 : t + sorte(2.2, 5.5);
+      if (t >= v.pisca) fecha = Math.sin(Math.PI * Math.min(1, (t - v.pisca) / 0.18));
+    }
+    return { pose: v.pose, antiga: v.antiga, m: m, fecha: fecha, desde: t - v.troca };
+  }
+  function reagir(id, tipo) { var v = VIDA[id]; if (v && tipo && POSES[id][tipo]) v.pedido = tipo; }
+  // matriz 2D simples (a, b, c, d, e, f), para mover a imagem e saber onde a ponta da vara foi parar
+  function mx(m, a, b, c2, d, e2, f) { return [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c2 + m[2] * d, m[1] * c2 + m[3] * d, m[0] * e2 + m[2] * f + m[4], m[1] * e2 + m[3] * f + m[5]]; }
+  function mt(m, x, y) { return mx(m, 1, 0, 0, 1, x, y); }
+  function mr(m, ang) { var co = Math.cos(ang), si = Math.sin(ang); return mx(m, co, si, -si, co, 0, 0); }
+  function ms(m, sx, sy) { return mx(m, sx, 0, 0, sy, 0, 0); }
+  function mp(m, x, y) { return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] }; }
+  function imagemPose(id, pose) { return pose === 'base' ? IMG[id] : IMG[id + '-' + pose]; }
+  function desenharPose(c, id, pose, x0, y0, k, alfa) {
+    var im = imagemPose(id, pose), P = POSES[id][pose];
+    if (!im || alfa <= 0) return;
+    c.globalAlpha = Math.min(1, alfa);
+    if (pose === 'base') c.drawImage(im, x0, y0, im.naturalWidth * k, im.naturalHeight * k);
+    else c.drawImage(im, x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
+    c.globalAlpha = 1;
+  }
+  function palpebras(c, id, x0, y0, k, fecha) {
+    if (fecha < 0.05) return;
+    OLHOS[id].forEach(function (o) {
+      var cx = x0 + o[0] * k, cy = y0 + o[1] * k, rx = o[2] * k, ry = o[3] * k, yb = cy - ry + 2 * ry * fecha, curva = ry * 0.4 * fecha;
+      c.save(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.clip();
+      c.fillStyle = grad(c, 0, cy - ry, 0, cy + ry, [[0, o[4]], [1, rgba(o[4], 0.96)]]);
+      c.beginPath(); c.moveTo(cx - rx - 1, cy - ry - 1); c.lineTo(cx + rx + 1, cy - ry - 1); c.lineTo(cx + rx + 1, yb); c.quadraticCurveTo(cx, yb + curva, cx - rx - 1, yb); c.closePath(); c.fill();
+      c.restore();
+      c.strokeStyle = 'rgba(70,35,20,0.9)'; c.lineWidth = Math.max(0.8, ry * 0.16); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(cx - rx * 0.92, yb); c.quadraticCurveTo(cx, yb + curva, cx + rx * 0.92, yb); c.stroke();
+    });
+  }
+  function zzz(c, x, y, k, desde) {   // cochilando: três "z" subindo e sumindo
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    for (var i = 0; i < 3; i++) {
+      var f = ((desde * 0.45 + i / 3) % 1), tam = (34 + 22 * f) * k;
+      c.globalAlpha = Math.min(1, f * 4) * (1 - f);
+      c.font = '700 ' + tam.toFixed(1) + 'px Fredoka, system-ui, sans-serif';
+      var zx = x + (f * 70 + Math.sin(desde * 2 + i) * 10) * k, zy = y - f * 150 * k;
+      c.lineWidth = tam * 0.22; c.strokeStyle = 'rgba(20,40,80,0.8)'; c.strokeText('z', zx, zy); c.fillStyle = '#ffffff'; c.fillText('z', zx, zy);
+    }
+    c.restore();
+  }
   function personagem(c, E, j, t) {
-    var L = lugar(E, j), pt = R.ponta(E, j), id = L.dir ? 'lili' : 'juca', im = IMG[id];
+    var L = lugar(E, j), pt = R.ponta(E, j), id = L.dir ? 'lili' : 'juca', im = IMG[id], J = E.j[j];
+    if (!A.vista) A.vista = [];
+    A.vista[j] = null;
     if (im) {
       var P = PONTAS[id], base = L.dir ? E.sup - 22 : E.sup + 14, alt = (base - pt.y) / (1 - P[1]), larg = alt * im.naturalWidth / im.naturalHeight;
-      var x0 = pt.x - P[0] * larg, y0 = pt.y - P[1] * alt, e = alt / 175;
-      if (L.dir) { c.save(); c.translate(x0 + larg * 0.62, E.sup); c.scale(e, e); lili(c, t); c.restore(); c.drawImage(im, x0, y0, larg, alt); }
-      else { c.drawImage(im, x0, y0, larg, alt); c.save(); c.translate(x0 + larg * 0.42, E.sup); c.scale(e * 1.1, e); juca(c, t); c.restore(); }
+      var x0 = pt.x - P[0] * larg, y0 = pt.y - P[1] * alt, e = alt / 175, k = larg / im.naturalWidth;
+      var bx = x0 + larg * (L.dir ? 0.62 : 0.42), fase = L.dir ? 1.7 : 0;
+      if (L.dir) { c.save(); c.translate(bx, E.sup); c.scale(e, e); lili(c, t); c.restore(); }
+      var V = t ? vida(id, t, !!J.fora, J.anzol.fase === 'balanca' && !E.acabou) : { pose: 'base', antiga: 'base', m: 1, fecha: 0, desde: 0 };
+      // o barquinho balança e leva o Juca junto (as mesmas contas do barco em juca()); os dois respiram e balançam
+      var M = [1, 0, 0, 1, 0, 0];
+      if (!L.dir) { M = mt(M, bx, E.sup); M = mr(M, Math.sin(t * 1.3) * 0.025); M = mt(M, 0, Math.sin(t * 1.6) * 2.5 * e); M = mt(M, -bx, -E.sup); }
+      var dorme = V.pose === 'dorme' ? V.m : V.antiga === 'dorme' ? 1 - V.m : 0;
+      var resp = Math.sin(t * (2.1 - 0.9 * dorme) + fase) * (0.011 + 0.012 * dorme), giro = Math.sin(t * 0.8 + fase) * 0.012;
+      var pula = V.pose === 'comemora' ? -Math.abs(Math.sin(V.desde * 7)) * 7 * Math.max(0, 1 - V.desde / DURA.comemora) : 0;
+      var px = x0 + larg * 0.5, py = y0 + alt;
+      M = mt(M, px, py + pula); M = mr(M, giro); M = ms(M, 1 - resp * 0.35, 1 + resp); M = mt(M, -px, -py);
+      c.save(); c.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
+      if (V.m < 1 && V.antiga !== V.pose) {   // uma pose entrando sobre a outra
+        desenharPose(c, id, V.antiga, x0, y0, k, 2 * (1 - V.m));
+        desenharPose(c, id, V.pose, x0, y0, k, 2 * V.m);
+      } else desenharPose(c, id, V.pose, x0, y0, k, 1);
+      if (V.pose === 'base') palpebras(c, id, x0, y0, k, V.fecha);
+      c.restore();
+      if (dorme > 0.5 && POSES[id].dorme.zzz) { var z = mp(M, x0 + POSES[id].dorme.zzz[0] * k, y0 + POSES[id].dorme.zzz[1] * k); zzz(c, z.x, z.y, k * 1.6, V.desde); }
+      // a ponta da vara desenhada, de onde sai a linha (mistura das duas poses durante a troca)
+      var pa = POSES[id][V.antiga].ponta, pn = POSES[id][V.pose].ponta, f = V.antiga === V.pose ? 1 : V.m;
+      if (!imagemPose(id, V.pose)) pn = POSES[id].base.ponta;
+      if (!imagemPose(id, V.antiga)) pa = POSES[id].base.ponta;
+      if (!J.fora) A.vista[j] = mp(M, x0 + (pa[0] + (pn[0] - pa[0]) * f) * k, y0 + (pa[1] + (pn[1] - pa[1]) * f) * k);
+      if (!L.dir) { c.save(); c.translate(bx, E.sup); c.scale(e * 1.1, e); juca(c, t); c.restore(); }
       return;
     }
     c.save(); c.translate(L.x, L.y); c.scale(L.e, L.e);
@@ -890,6 +997,7 @@
     R.BICHOS.map(function (b) { return b.id; }).concat(['juca', 'lili', 'mergulhador']).filter(function (id) { return ['sacola', 'estrela', 'filhote'].indexOf(id) < 0; }).forEach(function (id) {   // a sacolinha continua desenhada no código
       var im = new Image(); im.onload = function () { IMG[id] = im; esquecer(id + ':'); if (id === 'tartaruga') esquecer('filhote:'); }; im.src = base + id + '.webp';
     });
+    ['juca', 'lili'].forEach(function (q) { NOMES_POSE.forEach(function (p) { var im = new Image(); im.onload = function () { IMG[q + '-' + p] = im; }; im.src = base + q + '-' + p + '.webp'; }); });
   }
   // a tira de quadros de um bicho num tamanho (px de comprimento): cada quadro com as nadadeiras numa fase, o corpo
   // ondulando (colunas de 1 px deslocadas por uma onda que corre da cabeça para o rabo) e o brilho dos bichos do fundo
@@ -1092,7 +1200,7 @@
 
   /* =================================================================== linha, anzol, bolhas de poder */
   function linhaEAnzol(c, E, j, t) {
-    var pt = R.ponta(E, j), a = E.j[j].anzol;
+    var pt = (A.vista && A.vista[j]) || R.ponta(E, j), a = E.j[j].anzol;
     var px1 = 1 / A.s;   // 1 px de tela, em unidades do mundo
     c.lineCap = 'round';
     if (a.fase === 'cortada') {   // as piranhas cortaram: só um toco de linha, enquanto amarra outro anzol
@@ -1170,7 +1278,7 @@
     for (var j = 0; j < E.j.length; j++) {
       E.j[j].anzol.presos.forEach(function (o) { desenharBicho(c, o.id, o.x, o.y, o.tam * H * E.esc, 1, t * 5 + o.fase, -Math.PI / 2 + Math.sin(t * 14 + o.fase) * 0.35); });
       personagem(c, E, j, t);
-      linhaEAnzol(c, E, j, t);
+      if (!E.j[j].fora) linhaEAnzol(c, E, j, t);
     }
   }
   // banhista: só a parte de cima fica fora da água; salvo, ganha a boia e vai sorrindo para a margem
@@ -1216,5 +1324,6 @@
     bicho(c, 'pacu', tam * 0.5, tam * 0.58, tam * 0.78, 1, 0.2);
   }
 
-  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar };
+  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
+    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga } : null; }, vista: function (j) { return A.vista && A.vista[j]; } };
 })(this);

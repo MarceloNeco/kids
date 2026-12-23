@@ -8,7 +8,8 @@
 
    GlubRegras.NIVEIS                      facil | medio | dificil (ver NIVEIS abaixo)
    GlubRegras.BICHOS                      { id, nome: {pt, en, es}, faixa, pontos, tam, peso, tipo, alt, raro? }
-   GlubRegras.criar({ semente, aspecto, jogadores: [{ lado, nivel, robo }] })  → E
+   GlubRegras.criar({ semente, aspecto, jogadores: [{ lado, nivel, robo, fora }] })  → E
+                                          fora = não joga (sozinho, o outro personagem só olha): não pesca, não tem balde
    GlubRegras.passo(E, dt)                → eventos: fisgou | pegou | vazio | balde | poder | bonus | bonusFim | fim
                                             | piranhas | cortou | raro | salvou | filhote | entregou | acertou | chefe
    Rodada especial (uma por partida, sorteada; E.rodada): limpa (rede pega até 3 lixos), socorro (boias nos banhistas),
@@ -16,7 +17,7 @@
    GlubRegras.pescar(E, j, ang?)          → true se o mergulho começou (ang de fora: TV e rede, entregas 2 e 3)
    GlubRegras.subir(E, j, segurando)
    GlubRegras.redimensionar(E, aspecto)   tela girou: tudo fica no mesmo lugar, proporcionalmente
-   GlubRegras.placar(E)                   → { pontos: [a, b], time, vencedor: 0 | 1 | -1 }
+   GlubRegras.placar(E)                   → { pontos: [a, b], time, vencedor: 0 | 1 | -1 } (sozinho: quem joga)
    GlubRegras.ponta(E, j), repouso(E, j, ang)   onde ficam a ponta da vara e o anzol parado
    GlubRegras.colocar(E, id, x, y, {vel}), colocarBolha(E, id, x, y)   para os testes e a vitrine */
 (function (raiz) {
@@ -331,24 +332,24 @@
       bichos: [], bolhas: [], fila: [], pend: [], repor: true, proxBolha: 8, proxRaro: RARO_CADA, proxPiranha: 0,
       bonus: null, bonusFeito: false, acabou: false, fimT: 0, encerrado: false
     };
-    E.nv = nivelDoLago(op.jogadores); E.cardume = E.nv.cardume;
+    E.nv = nivelDoLago(op.jogadores.filter(function (x) { return !x.fora; }).concat(op.jogadores.every(function (x) { return x.fora; }) ? op.jogadores : [])); E.cardume = E.nv.cardume;
     E.rodada = RODADAS.indexOf(op.rodada) >= 0 ? op.rodada : sortear(E, RODADAS);
     E.proxPiranha = 6 + E.nv.piranha.cada * 0.5 * E.rnd();
     E.j = op.jogadores.map(function (x) {
-      return { lado: x.lado, nivel: NIVEIS[x.nivel] ? x.nivel : 'facil', robo: !!x.robo, pontos: 0, poder: null,
+      return { lado: x.lado, nivel: NIVEIS[x.nivel] ? x.nivel : 'facil', robo: !!x.robo && !x.fora, fora: !!x.fora, pontos: 0, poder: null,
         anzol: { fase: 'balanca', ang: 0, x: 0, y: 0, presos: [], dist: 0, dirAng: 0, segurando: false, tb: x.lado === 'dir' ? 1.3 : 0,
           levando: null, ate: 0, jt: 0, de: null, para: null },
         balde: { pedido: [], cheios: 0 }, roboProx: 1 + (x.lado === 'dir' ? 0.5 : 0) };
     });
     povoar(E);
-    E.j.forEach(function (J, j) { novoPedido(E, j); var p = repouso(E, j, 0); J.anzol.x = p.x; J.anzol.y = p.y; });
+    E.j.forEach(function (J, j) { if (!J.fora) novoPedido(E, j); var p = repouso(E, j, 0); J.anzol.x = p.x; J.anzol.y = p.y; });
     return E;
   }
   function veloz(E, J) { return J.poder && J.poder.id === 'ligeiro' && E.t < J.poder.ate ? 2 : 1; }
 
   function pescar(E, j, ang) {
     var a = E.j[j].anzol;
-    if (E.acabou || a.fase !== 'balanca') return false;
+    if (E.acabou || E.j[j].fora || a.fase !== 'balanca') return false;
     a.dirAng = typeof ang === 'number' ? ang : a.ang; a.ang = a.dirAng;
     if (E.bonus && E.bonus.tipo === 'socorro') {   // joga a boia: quanto mais inclinada a linha, mais longe ela cai
       a.fase = 'joga'; a.jt = 0; a.de = { x: a.x, y: a.y }; a.para = { x: ondeCai(E, j, a.dirAng), y: E.sup + 6 };
@@ -360,6 +361,7 @@
   }
   function subir(E, j, segurando) {
     var a = E.j[j].anzol;
+    if (E.j[j].fora) return;
     a.segurando = !!segurando;
     if (segurando && a.fase === 'desce') { a.fase = 'sobe'; E.pend.push({ tipo: 'vazio', j: j }); }
   }
@@ -563,7 +565,7 @@
       piranhas(E, ev);
       moverBichos(E, h);
       moverBolhas(E, h);
-      for (var j = 0; j < E.j.length; j++) { if (E.j[j].robo) robo(E, j); moverAnzol(E, j, h, ev); }
+      for (var j = 0; j < E.j.length; j++) { if (E.j[j].fora) continue; if (E.j[j].robo) robo(E, j); moverAnzol(E, j, h, ev); }
     }
     return ev;
   }
@@ -578,8 +580,9 @@
     E.bolhas.forEach(function (o) { o.y = fundoY(E, o.fy); });
   }
   function placar(E) {
-    var p = E.j.map(function (J) { return J.pontos; });
-    return { pontos: p, time: p.reduce(function (s, x) { return s + x; }, 0), vencedor: p[0] === p[1] ? -1 : p[0] > p[1] ? 0 : 1 };
+    var p = E.j.map(function (J) { return J.pontos; }), so = E.j.map(function (J, j) { return J.fora ? -1 : j; }).filter(function (j) { return j >= 0; });
+    var vencedor = so.length === 1 ? so[0] : p[0] === p[1] ? -1 : p[0] > p[1] ? 0 : 1;
+    return { pontos: p, time: p.reduce(function (s, x) { return s + x; }, 0), vencedor: vencedor };
   }
   function colocar(E, id, x, y, op) {
     var d = POR_ID[id], v = op && typeof op.vel === 'number' ? op.vel : velDe(E, Math.max(1, d.faixa), id);
