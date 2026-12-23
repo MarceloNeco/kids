@@ -140,3 +140,13 @@ test('RN-2: paint by numbers offers it only when finished', () => open(async pg 
 test('RN-10: with "reduce motion" on, the button still works', () => open(async pg => {
   await free(pg); await blob(pg, 0.3, 0.6); await pg.click('#btVida'); await settle(pg); assert.ok(await moves(pg, 0, 0, 1, 1) > 20);
 }, { calm: true }));
+
+test('a line that ties two parts keeps them together (the kitty holds the umbrella) and changing the motion does not cut again', () => open(async pg => {
+  await page(pg, 'gato-chuva'); await pg.click('#btVida'); await settle(pg); const i = await info(pg);
+  const big = i.parts.filter(p => p.box.w > 650 && p.box.h > 700); assert.equal(big.length, 1, 'kitty and umbrella must be one part');
+  await pg.click('#vidaFaixa [data-m="fly"]'); await settle(pg); assert.ok((await info(pg)).buildMs < i.buildMs / 2 + 20, 'the pictures were made again');
+}));
+
+test('the tour shows the new button in free drawing and in the coloring book', () => open(async pg => {
+  const n = await pg.evaluate(() => ['livre', 'colorir'].map(k => DesenhoTour.PASSOS[k].filter(p => p.alvo === '#btVida').length)); assert.deepEqual(n, [1, 1]);
+}));

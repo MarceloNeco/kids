@@ -2,6 +2,26 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.24",
+      "data": "23/Dez/2026",
+      "hora": "12:00:00",
+      "pt": [
+        "✨ Dar vida: um toque e o desenho começa a se mexer, durante ou depois de desenhar, no desenho livre, no livro de colorir e nos números prontos",
+        "👆 Toque numa parte (ou faça um círculo em volta dela) e escolha: pular, dançar, acenar, girar, pulsar, voar, nadar, passear ou tremer",
+        "💾 O movimento fica guardado com o desenho, funciona sem internet e o ↩ desfaz"
+      ],
+      "en": [
+        "✨ Bring to life: one tap and the drawing starts to move, while you draw or afterwards, in free drawing, the coloring book and finished numbers",
+        "👆 Tap a part (or draw a circle around it) and choose: jump, dance, wave, spin, pulse, fly, swim, walk or wobble",
+        "💾 The motion is saved with the drawing, works offline, and ↩ undoes it"
+      ],
+      "es": [
+        "✨ Dar vida: un toque y el dibujo empieza a moverse, mientras dibujas o después, en el dibujo libre, el libro para colorear y los números terminados",
+        "👆 Toca una parte (o haz un círculo a su alrededor) y elige: saltar, bailar, saludar, girar, latir, volar, nadar, pasear o temblar",
+        "💾 El movimiento se guarda con el dibujo, funciona sin internet y ↩ lo deshace"
+      ]
+    },
+    {
       "versao": "0.1.23",
       "data": "09/Dez/2026",
       "hora": "10:49:30",
