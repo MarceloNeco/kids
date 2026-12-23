@@ -16,7 +16,8 @@ Nome, foto, carro e recordes são os mesmos nos dois jogos.
 | `versoes.json`, `manifest.webmanifest`, ícones | Novidades da versão e instalação |
 
 - **Aparelho sem 3D** (ou TV antiga): a corrida acontece com o desenho do Vruuum! de antes.
-- **Aparelho lento:** perde primeiro as sombras, depois nitidez, depois distância. Não volta durante a corrida.
+- **Aparelho lento:** perde primeiro as sombras, depois nitidez, depois distância. Se ainda assim travar, volta ao desenho de antes. Não volta ao 3D nessa vez.
+- **Sem placa de vídeo** (3D feito pelo processador): desenho de antes. Para ver o 3D assim mesmo (testes): `window.VruuumForce3D = true` antes de abrir.
 - **Não há `app.js` nesta pasta de propósito:** o programa do jogo é o `../vruuum/app.js`.
 - Testes: `node --test vruuum-3d/teste/files.test.js` (rápido) e `node --test vruuum-3d/teste/game3d.test.js` (navegador). O
   jogo precisa da cópia do `motor-pixel` na raiz, como a H-rraaa e a Mão na Massa.
