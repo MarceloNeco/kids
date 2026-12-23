@@ -504,6 +504,7 @@ Na raiz do repositório: `python3 -m http.server 8000` e abra http://localhost:8
 - Bola: `molda` e `amassado` (amassa até 12%, estica até 5%), costuras até o polo, mais clarinhas na frente da criança.
 - Palhaço olha para trás (1,6 s a cada 5 s); viatura sempre preta e branca; `contornoSombra` arredonda a sombra de todos;
   as duas asas da capa do Drácula com a mesma face para fora.
+- **Conserto:** `connect-src` do `index.html` com o servidor das salas (duelo e celular como controle estavam bloqueados).
 
 ## 1.41.0 — 🫧 bolha dando pulinhos (dono, 23/Nov/2026)
 

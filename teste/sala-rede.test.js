@@ -114,7 +114,7 @@ test('CA-7: direct channel (pertinho) parses JSON, drops text over maxTexto and 
   conexao.c(); conexao.c(); assert.equal(caiu, 1);
 });
 
-test('CA-8: every game that opens a live room is allowed to reach the room server (page protection, connect-src)', () => {
+test('CA-9: every game that opens a live room is allowed to reach the room server (page protection, connect-src)', () => {
   // the rooms of the other tests use a BroadcastChannel (?teste), which the protection never blocks: Vruuum! stayed closed
   // to the real server without any test noticing (23/Dec/2026)
   const games = fs.readdirSync(root).filter(d => fs.existsSync(path.join(root, d, 'index.html')) && /sala-rede\.js/.test(fs.readFileSync(path.join(root, d, 'index.html'), 'utf8')));
