@@ -27,6 +27,10 @@ Endereço: https://solverone.com.br/kids/rabiscolandia/ · também pelo cartão 
   cor, pula para a próxima; ao terminar tudo, **fogos de artifício** e a foto.
 - **⭐ Adesivos**: animados (fogos, sorriso, estrela, coração, bolhas, borboleta, sol, chuva, neve, confete, arco-íris,
   peixe…) e emojis por tema. Escolha **como ele mexe** (parado, pula, balança, gira, pulsa, flutua) e toque na folha.
+- **✨ Dar vida** (no alto da folha): um toque e o desenho se mexe, durante ou depois de desenhar, sem IA e sem internet. Cada
+  coisa separada na folha é uma parte; no livro de colorir, o personagem, o sol e as nuvens se mexem e o cenário fica. Toque
+  numa parte, ou faça um **círculo** em volta dela (um braço, por exemplo), e escolha entre 9 movimentos, ✨ Mágica ou ⏸ Parar.
+  Fica guardado com o desenho; enquanto alguém desenha, tudo volta ao lugar. A foto sai com o desenho parado.
 - **🏞️ Fundo**: papel, cores, **paisagens** (praia com ondas, fundo do mar com bolhas, espaço com estrelas, neve
   caindo…) ou **📷 uma foto sua** (fica só no aparelho).
 - **🧽 Borracha** (a borracha rosa e azul): apaga traços **e também** adesivos e pincéis vivos — basta passar por cima de qualquer parte deles.
@@ -92,6 +96,8 @@ diminuída junto). Nada vai para a internet; não há login, cookie nem coleta.
 | `index.html` | as telas (entrada, menu, livro, meus desenhos, TV, controle, pintar, janela). CSP sem script inline. |
 | `estilo.css` | visual; barra embaixo/à direita/à esquerda (classes `barra-*` no `<html>`); respeita "reduzir movimento". |
 | `folha.js` | **puro**: mundo 8192 × 8192, vista, folha esperta ao girar, zoom, pinça e lado da barra. Testado no Node. |
+| `motion.js` | ✨ Dar vida, a parte de contas (sem tela): os 9 movimentos, a separação do desenho em partes, a escolha mágica. |
+| `life.js` | ✨ Dar vida, a parte de figuras: recorta cada parte (desenho livre pelo que se encosta; livro de colorir pelas formas) e mostra cada uma se mexendo. |
 | `pintura.js` | o motor: camadas, pincéis (parados e vivos), balde, números, adesivos, fundos, desfazer por quadradinhos, foto, guardar/abrir. Entrada única `M.apontar(fonte, x, y, apertado)` para dedo, mão e celular. |
 | `paginas.js` | **só dados**: os desenhos de colorir (formas com número de cor, linhas de detalhe, paleta e variações). Desenho novo entra aqui. Os da Turminha usam `olhao`/`rostinho` (olhos grandes com brilho, bochechas, boca), `fofo` (lã, touca) e `tutu` (saia de tule). |
 | `fundos.js` | paisagens desenhadas em código (parte parada + parte viva). |
