@@ -31,6 +31,7 @@ canal. Agora isso mora numa peça só, na raiz. Cada jogo continua com as própr
 | CA-6 | `?teste` | o jogo abre a sala | usa o canal do navegador; a Bagunçolândia continua no servidor (`local: false`), como antes | `teste/sala-rede.test.js` |
 | CA-7 | o "📶 Jogar pertinho" | chega texto | lê o JSON, joga fora o que passa do tamanho e o que não passa no `validar` | `teste/sala-rede.test.js` |
 | CA-8 | os 7 jogos e a Dança na Sala | jogam em duas abas (`?teste`) ou pelo pertinho | jogam como antes | `teste/danca-ligacao.test.js` e os testes de cada jogo (`batalha-naval/teste/`, `quem-e/teste/`, `vruuum/teste/`, `peluqueria/teste/`, `rabiscolandia/teste/`, `purpurina-80s/teste/`, `baguncolandia/teste/`) |
+| CA-9 | qualquer jogo com sala | abre a sala no servidor de verdade | a proteção da página (CSP, `connect-src`) deixa falar com o servidor das salas (o Vruuum! estava bloqueado até a 1.41.4; o modo `?teste` não mostrava) | `teste/sala-rede.test.js` |
 
 ## 4. Telas e fluxo
 Nenhuma tela muda.
@@ -61,4 +62,4 @@ Idiomas: a nota de versão de cada jogo nasce em PT, EN e ES. Os outros pontos: 
 |---|---|---|---|
 | 09/Dez/2026 | estante 124; Bagunçolândia 0.8.50, Peluqueria 0.6.19, Purpurina 80's 1.1.3, Rabiscolândia 0.1.22, Vruuum! 1.41.3, Batalha Naval 0.4.4, Quem é? 0.6.7 | Ficha criada; peça `sala-rede.js` na raiz e os 7 jogos usando ela | Dono (08 e 09/Dez/2026) |
 | 09/Dez/2026 | estante 127; Dança na Sala 1.3.12 | A Dança na Sala também usa a peça; vigia da ligação celular→TV em duas abas (`teste/danca-ligacao.test.js`) | Dono (09/Dez/2026) |
-| 23/Dez/2026 | estante 128; GLUB GLUB 0.1.8 | O GLUB GLUB também abre sala pela peça (dupla cada um no seu celular; ficha `glub-glub-dupla-online.md`) e entra no vigia CA-2 | Dono (23/Dez/2026) |
+| 23/Dez/2026 | estante 130; GLUB GLUB 0.1.8 | O GLUB GLUB também abre sala pela peça (dupla cada um no seu celular; ficha `glub-glub-dupla-online.md`) e entra no vigia CA-2 | Dono (23/Dez/2026) |
