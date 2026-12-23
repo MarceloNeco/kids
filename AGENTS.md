@@ -210,10 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026 (twenty-seventh, cloud coding session, Purpurina conversation) — the 8 scenes of the
-  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #97; spec
+- Last delivery: 23/Dez/2026 (twenty-eighth, cloud coding session, Purpurina conversation) — the 8 scenes of the
+  Purpurina Nova Era that were still flat drawings are now paintings, like the other 5 (PENDENCIAS #98; spec
   `docs/specs/purpurina-cenarios-pintados.md`; test `purpurina-nova/teste/cenarios.test.js`); the flat drawing code is gone;
-  Nova Era 0.9.22, shelf 132. Next: a painted-character sample for the owner to judge.
+  Nova Era 0.9.22, shelf 133. Next: a painted-character sample for the owner to judge.
+- Before: 23/Dec/2026 (twenty-seventh, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #97): one 3D stage for the
+  whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
+  rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
+  `docs/specs/mao-na-massa-3d.md`; shelf 132. Next: owner tries it on the Fire tablet; recipe steps in 3D.
 - Before: 23/Dez/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.52 (game PENDENCIAS
   #55 to #58, spec `docs/specs/baguncolandia-tela-de-jogo.md`): phone upright, the 6 outdoor modes fill the screen (stage
   720 × available height; the engine gets it in `cfg.stage` and `resizeStage`, the drawing in `Desenho.stage`); score clear of

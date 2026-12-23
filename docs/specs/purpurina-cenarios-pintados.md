@@ -1,7 +1,7 @@
 # Ficha: todos os cenários pintados na Purpurina Nova Era
 
 App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (cenários) · Versão base: 0.9.21 · Estado: aprovada pelo dono (23/Dez/2026, "Pode fazer o máximo de coisas possíveis")
-Arquivos: `purpurina-nova/fundos/*.webp`, `boneca.js` (`cenario`), `app.js` (`PurpurinaFundos`), `sw.js`, `teste/cenarios.test.js` · Pendência: #97
+Arquivos: `purpurina-nova/fundos/*.webp`, `boneca.js` (`cenario`), `app.js` (`PurpurinaFundos`), `sw.js`, `teste/cenarios.test.js` · Pendência: #98
 
 ## 1. Para que serve
 Dos 13 cenários, 5 já eram pintados (0.9.18) e 8 ainda eram desenho chapado: quarto, praia, castelo, palco, jardim, neve,
