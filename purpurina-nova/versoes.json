@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.9.21",
+      "data": "23/Dez/2026",
+      "hora": "18:10:00",
+      "pt": [
+        "💄 Ícones novos em 3D nas 6 abas e nas 41 partes do estúdio: batom, vestido, coroa, cabelo e muito mais, no lugar dos emojis"
+      ],
+      "en": [
+        "💄 New 3D icons on the 6 tabs and 41 parts of the studio: lipstick, dress, crown, hair and much more, instead of emojis"
+      ],
+      "es": [
+        "💄 Iconos nuevos en 3D en las 6 pestañas y las 41 partes del estudio: pintalabios, vestido, corona, pelo y mucho más, en lugar de los emojis"
+      ]
+    },
+    {
       "versao": "0.9.20",
       "data": "09/Dez/2026",
       "hora": "10:49:30",
