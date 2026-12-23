@@ -1,6 +1,6 @@
 # Ficha: Vruuum!, cenários em 3D que não pesam
 
-App: kids (Bolinho de Chuva) · Unidade: `vruuum/scenery.js`, `vruuum/desenho.js` · Versão base: Vruuum! 1.42.0 · Estado: pedida pelo dono (23/Dez/2026)
+App: kids (Bolinho de Chuva) · Unidade: `vruuum/scenery.js`, `vruuum/desenho.js` · Versão base: Vruuum! 1.42.0 · Estado: entregue na 1.43.0 (23/Dez/2026)
 Pendência: raiz #94 · Teste: `vruuum/teste/scenery.test.js` · Estúdio: `ferramentas/cenario-vruuum/`
 
 ## 1. Para que serve
@@ -47,3 +47,4 @@ Não aplicável: só desenho, nenhum dado. Os modelos são feitos por código no
 
 ## Histórico
 - 23/Dez/2026: ficha criada a partir do pedido do dono.
+- 23/Dez/2026: RN-9 e CA-10 (proteção para aparelho lento), depois de medir. Medido na 1.43.0 (comandos por quadro): dia 720 a 780, noite 1.175 a 1.240; paredões 890 e 1.340. Entregue na v1.43.0.

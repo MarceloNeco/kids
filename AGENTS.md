@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
+- Last delivery: 23/Dec/2026 (twenty-fifth, cloud coding session, Vruuum! conversation) — Vruuum! 1.43.0 (PENDENCIAS #94; spec
+  `docs/specs/vruuum-cenarios.md`): scenery of the 11 worlds from our own 3D models, lit and baked to pictures beforehand by the studio
+  `ferramentas/cenario-vruuum/` (needs the `motor-pixel` copy at the root; `node bake.mjs`, then `node cards.mjs`); new
+  `vruuum/scenery.js` + generated `scenery-data.js`; simpler drawing on slow devices; test `vruuum/teste/scenery.test.js`; shelf 129.
+  Next: phone as steering wheel for the TV (#59), then Vruuum! 2.0 in 3D with the same models (#62, #68).
+- Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
   phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
   van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
   phase 2 (phone as steering wheel for the TV, #59), phase 3 (Vruuum! 2.0 in 3D, #62 and #68; the owner said go on 23/Dec/2026).

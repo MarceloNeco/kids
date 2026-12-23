@@ -70,6 +70,12 @@
   // keeps only these worlds (loads what is missing, lets the others go)
   function keep(list) { if (root.JOGO_EM_ARQUIVO) return; loaded().forEach(function (w) { if (list.indexOf(w) < 0) delete worlds[w]; }); list.forEach(function (w) { if (DATA[w] && !worlds[w]) load(w).catch(function () {}); }); }
 
+  /* pace: how long each frame is taking. Under 26 frames a second for 2 seconds, the costly details go away, one step at a time:
+     1 = plain cliffs and tunnels, no small plants; 2 = plain ground and road too. It never comes back in the same visit (it would
+     keep flickering). 33 ms is a phone saving battery, not a slow one */
+  var step = 0, slow = 0;
+  function pace(ms) { if (ms > 250) return; slow = ms > 38 ? slow + ms : Math.max(0, slow - ms * 2); if (slow > 2000 && step < 2) { step++; slow = 0; } }
+  function level() { return step; }
   function hash(i) { var v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }
   // picture of a roadside object: some have two versions, chosen by the place on the track
   function sprite(w, type, i, night) { var r = get(w); if (!r) return null; var s = r.sprites[night ? 'night' : 'day']; return (s[type + '~2'] && hash(i) < 0.5 ? s[type + '~2'] : s[type]) || null; }
@@ -170,5 +176,5 @@
     sun = canvas(256, 256); var c = sun.getContext('2d'), g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
     [[0, 'rgba(255,255,255,1)'], [0.17, 'rgba(255,255,240,1)'], [0.21, 'rgba(255,240,180,.75)'], [0.4, 'rgba(255,232,160,.28)'], [1, 'rgba(255,225,150,0)']].forEach(function (s) { g.addColorStop(s[0], s[1]); }); c.fillStyle = g; c.fillRect(0, 0, 256, 256); return sun;
   }
-  root.VruuumScenery = { data: DATA, load: load, ready: ready, get: get, loaded: loaded, keep: keep, sprite: sprite, ground: ground, flat: flat, road: road, plane: plane, backdrop: backdrop, cliff: cliff, wallFlat: wallFlat, tunnelFlat: tunnelFlat, clouds: cloudStrip, sun: sunGlow, hash: hash };
+  root.VruuumScenery = { data: DATA, load: load, ready: ready, get: get, loaded: loaded, keep: keep, sprite: sprite, ground: ground, flat: flat, road: road, plane: plane, backdrop: backdrop, cliff: cliff, wallFlat: wallFlat, tunnelFlat: tunnelFlat, clouds: cloudStrip, sun: sunGlow, hash: hash, pace: pace, level: level };
 })(this);

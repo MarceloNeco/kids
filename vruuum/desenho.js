@@ -290,8 +290,10 @@
     else if (ev.tipo === 'buzina') { var vz = VEIC[ev.j] && VEIC[ev.j].voz, BZ = { galo: t('Cocoricó!', 'Cock-a-doodle-doo!', '¡Quiquiriquí!'), cavalo: t('Iiirrrí!', 'Neigh!', '¡Hiiiii!'), dino: t('ROOOAR!', 'ROOOAR!', '¡ROOOAR!'), arara: t('Cráá!', 'Squawk!', '¡Craaa!'), morcego: t('Iiiik!', 'Eeek!', '¡Iiiik!') }; texto(vs, BZ[vz] || t('Bi-bi!', 'Beep-beep!', '¡Bip-bip!'), '#ff7ac6', 1.1); }
     else if (ev.tipo === 'chegou') { vs.chegouT = 0; vs.lugar = ev.lugar; confete(vs, 70, 'cima'); fogos(vs, 8); }
   }
+  var quadroAntes = 0;
   function passo(dt, estado, entradas) {
-    if (SC()) {   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
+    if (SC()) {
+      var agora = performance.now(); if (quadroAntes) SC().pace(agora - quadroAntes); quadroAntes = agora;   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
       var quais = [], ms = estado.pista.mundos;
       estado.jogadores.forEach(function (j) { var sg = P.achar(estado.pista, j.z), m = sg.mundo, viz = m > 0 && sg.i - Math.round(estado.pista.chegada / 4 * m) < 95 ? ms[m - 1] : ms[m + 1]; [ms[m], viz].forEach(function (q) { if (q && quais.indexOf(q) < 0) quais.push(q); }); });
       SC().keep(quais);
@@ -453,7 +455,7 @@
       }
       var mS = pista.mundos[s.mundo], tex = cenarioPronto(mS), e1x = sc1 * K, e2x = sc2 * K;
       if (tex) {
-        if (fog > 0.5 || w / e1x > 52000) { c.fillStyle = css(mixRgb(mixRgb(SC().flat(mS, false), SC().flat(mS, true), noiteEm(s.i)), nevoa, fog)); c.fillRect(0, Y2, w, Y1 - Y2 + 1); }
+        if (fog > 0.5 || w / e1x > 52000 || SC().level() > 1) { c.fillStyle = css(mixRgb(mixRgb(SC().flat(mS, false), SC().flat(mS, true), noiteEm(s.i)), nevoa, fog)); c.fillRect(0, Y2, w, Y1 - Y2 + 1); }
         else {
           var nTx = noiteEm(s.i), za = s.p1.z, zb = s.p2.z, fatia = 3.4 + Math.max(0, Y1 - cy) * 0.016;   // perto, a escala muda devagar: fatias mais grossas
           if (nTx < 1) SC().ground(c, mS, false, w, X1, Y1, e1x, za, X2, Y2, e2x, zb, fatia);
@@ -490,7 +492,7 @@
       }
       var lp = 1 + 0.06 * nt;
       poligono(c, X1 - W1 * lp, Y1, X1 + W1 * lp, Y1, X2 + W2 * lp, Y2, X2 - W2 * lp, Y2, pc.pista[par]);
-      if (tex && Y1 - Y2 > 3 && !s.xadrez) SC().road(c, X1, Y1, W1, s.p1.z, X2, Y2, W2, s.p2.z, 7 + Math.max(0, Y1 - cy) * 0.03);
+      if (tex && Y1 - Y2 > 3 && !s.xadrez && SC().level() < 2) SC().road(c, X1, Y1, W1, s.p1.z, X2, Y2, W2, s.p2.z, 7 + Math.max(0, Y1 - cy) * 0.03);
       if (nt > 0) {
         var e1 = W1 * 0.025, e2 = W2 * 0.025, cor0 = pc.bordaNoite;
         c.globalAlpha = 0.22 * nt;
@@ -592,7 +594,7 @@
         if (y1 <= yt1 && y2 <= yt2) return;
         var mP = pista.mundos[s.mundo];
         if (cenarioPronto(mP) && SC().get(mP).wall) {
-          if (Math.abs(b2 - b1) < 2.5 || fog > 0.7) { var ex = b2 > b1 ? 0.9 : -0.9; poligono(c, b1 - ex, y1, b2 + ex, y2, t2 + ex, yt2, t1 - ex, yt1, css(mixRgb(mixRgb(SC().wallFlat(mP, false, l), SC().wallFlat(mP, true, l), nt), nevoa, fog))); return; }
+          if (Math.abs(b2 - b1) < 2.5 || fog > 0.7 || SC().level() > 0) { var ex = b2 > b1 ? 0.9 : -0.9; poligono(c, b1 - ex, y1, b2 + ex, y2, t2 + ex, yt2, t1 - ex, yt1, css(mixRgb(mixRgb(SC().wallFlat(mP, false, l), SC().wallFlat(mP, true, l), nt), nevoa, fog))); return; }
           var tapado = Y1 > cl || Y2 > cl; if (tapado) { c.save(); c.beginPath(); c.rect(-10, -10, w + 20, cl + 10); c.clip(); }
           var ta = Y1 - S1 * h1 * KY, tb = Y2 - S2 * h2 * KY;
           if (nt < 0.98) SC().cliff(c, mP, false, l, idx, b1, Y1, b2, Y2, t1, ta, t2, tb);
@@ -641,7 +643,7 @@
       // postes e pórticos de neon acendem aos poucos com a noite (e somem aos poucos de dia)
       if (ntS > 0.02 && !s.tunel && n > 2 && idx % 8 === 0) { c.globalAlpha = ntS; postesNeon(c, idx, sx, sy, esc, clip, NEON[pista.mundos[s.mundo]], w, escY); c.globalAlpha = 1; }
       if (ntS > 0.02 && !s.tunel && n > 3 && idx % 48 === 24) { c.globalAlpha = ntS; portico(c, idx, sx, voa ? syAr : sy, esc, voa ? 0 : clip, NEON[pista.mundos[s.mundo]], w, escY, voa); c.globalAlpha = 1; }
-      if (n > 2 && n < 58 && !s.tunel && !s.agua && !voa && esc > 0.02 && cenarioPronto(pista.mundos[s.mundo])) miudezas(c, pista.mundos[s.mundo], idx, esc, sx, sy, clip, w, ntS >= 0.5, s.parede);
+      if (n > 2 && n < 58 && !s.tunel && !s.agua && !voa && esc > 0.02 && cenarioPronto(pista.mundos[s.mundo]) && SC().level() < 1) miudezas(c, pista.mundos[s.mundo], idx, esc, sx, sy, clip, w, ntS >= 0.5, s.parede);
       for (k2 = 0; n > 3 && k2 < s.enfeites.length; k2++) {   // enfeite colado na câmera taparia a tela
         var en = s.enfeites[k2];
         if (s.parede && !voa && Math.abs(en.x) > 1.6) continue;   // atrás do paredão
@@ -1208,7 +1210,7 @@
     var alto = escY * 2700, yC = sy - alto, yF = sy + 1;
     if (B) {
       var meiaB = B.e * LARG * 1.32, xL2 = B.x - meiaB, xR2 = B.x + meiaB, yC2 = B.y - B.eY * 2700, yF2 = B.y + 1;
-      var mT = pista.mundos[s.mundo], pedra = cenarioPronto(mT) && Math.max(Math.abs(xL2 - x1), Math.abs(xR2 - x2), Math.abs(yC2 - yC)) > 1.6;
+      var mT = pista.mundos[s.mundo], pedra = cenarioPronto(mT) && SC().level() < 1 && Math.max(Math.abs(xL2 - x1), Math.abs(xR2 - x2), Math.abs(yC2 - yC)) > 1.6;
       if (pedra) {   // paredes de pedra do próprio mundo
         [[x1, xL2, -1], [x2, xR2, 1]].forEach(function (q) {
           if (nt < 1) SC().cliff(c, mT, false, q[2], idx, q[0], yF, q[1], yF2, q[0], yC, q[1], yC2, true);
