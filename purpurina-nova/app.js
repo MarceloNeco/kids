@@ -4,7 +4,7 @@
    livre", os looks favoritos e as estrelas de cada desafio. Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.9.20';
+  var APP_VERSION = '0.9.21';
   var $ = function (id) { return document.getElementById(id); };
   var P = window.PurpurinaPecas, V = window.PurpurinaVisual, B = window.PurpurinaBoneca, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -355,6 +355,12 @@
     });
   }
   window.addEventListener('resize', encaixarAbas);
+  // ícone 3D da aba ou da parte (icones/<id>.webp); se o desenho não abrir, volta o emoji
+  function porIcone(el, id, emoji) {
+    var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = 'icones/' + id + '.webp';
+    im.onerror = function () { el.textContent = emoji; };
+    el.textContent = ''; el.appendChild(im);
+  }
   var naParte = false;
   function entrarNaParte() {
     if (!naParte && !parteNoHist) { parteNoHist = true; try { history.pushState({ parte: 1 }, ''); } catch (e) { parteNoHist = false; } }
@@ -369,7 +375,7 @@
     P.GRUPOS.forEach(function (g) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'grupo-bt'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(g.id === grupoAtual)); b.setAttribute('aria-label', N(g));
-      var i = document.createElement('span'); i.className = 'i'; i.textContent = g.ico;
+      var i = document.createElement('span'); i.className = 'i'; porIcone(i, 'g-' + g.id, g.ico);
       var tx = document.createElement('span'); tx.className = 't'; tx.textContent = N(g); tx.setAttribute('data-curto', g.curto ? N(g.curto) : '');
       b.appendChild(i); b.appendChild(tx);
       b.addEventListener('click', function () { grupoAtual = g.id; Som.tocar('aba'); sairDaParte(); naParte = false; desenharGrupos(); desenharOpcoes(); zoomDaParte(); chegar($('cats'), $('cores'), $('estilos')); });
@@ -384,14 +390,15 @@
     cc.hidden = mostrandoOpcoes;
     $('opcoes').hidden = !mostrandoOpcoes;
     $('parteBar').hidden = soUma || !naParte;
-    $('parteNome').textContent = atualC.ico + ' ' + N(atualC);
+    var pn = $('parteNome'), pi = document.createElement('span'); pi.className = 'i'; porIcone(pi, atualC.id, atualC.ico);
+    pn.textContent = ' ' + N(atualC); pn.insertBefore(pi, pn.firstChild);
     $('estudio').classList.toggle('escolhendo', mostrandoOpcoes && !soUma);
     setTimeout(conferirMais, 30);
     combinacoes(cc);
     cats.forEach(function (c) {
       // botão quadradinho (desenho em cima, nome embaixo): todas as partes ficam à vista, nada escondido para o lado
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cat-bt';
-      var ci = document.createElement('span'); ci.className = 'i'; ci.textContent = c.ico; var ct = document.createElement('span'); ct.textContent = N(c);
+      var ci = document.createElement('span'); ci.className = 'i'; porIcone(ci, c.id, c.ico); var ct = document.createElement('span'); ct.textContent = N(c);
       b.appendChild(ci); b.appendChild(ct);
       b.setAttribute('aria-pressed', String(c.id === catPorGrupo[grupoAtual]));
       b.addEventListener('click', function () { catPorGrupo[grupoAtual] = c.id; Som.tocar('clique'); entrarNaParte(); desenharGrupos(); desenharOpcoes(); $('opcoes').scrollTop = 0; zoomDaParte(); chegar($('cores'), $('estilos')); });
