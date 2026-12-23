@@ -210,10 +210,18 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (twenty-fifth, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #94): one 3D stage for the
+- Last delivery: 23/Dec/2026 (twenty-sixth, Claude Code cloud) — Mão na Massa 0.13.0 (PENDENCIAS #96): one 3D stage for the
   whole game (`cozinha/stage3d.js`), follow camera and coins on the map, the 9 places in 3D (`places3d.js` is only the look; the
   rules stay in `lugares.js`), town from 963 to under 60 drawings per frame; tests `lugares3d` and `personagens3d`; spec
-  `docs/specs/mao-na-massa-3d.md`; shelf 129. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+  `docs/specs/mao-na-massa-3d.md`; shelf 130. Next: owner tries it on the Fire tablet; recipe steps in 3D.
+- Before: 23/Dec/2026 (twenty-fifth, cloud coding session, Brazino account, conversation that built the first
+  Dança na Sala) — Dança na Sala 1.3.13 works on a 2021 TV browser (Chromium 79; PENDENCIAS #94, spec
+  `docs/specs/danca-tv-antiga.md`): it loads `libs/supabase-es2019.js` (the same library converted to ES2019 with esbuild;
+  regenerate it whenever `libs/supabase.js` changes) and its stylesheet no longer uses `inset`, with margin fallbacks for
+  flex `gap` inside `@supports not (inset:0)`; watcher `teste/danca-old-tv.test.js` (no browser); shelf 129. Measured in
+  the session with a desktop Chromium 79 as the TV and a current Chromium as the phone through the real room server; not
+  tested on the real TV. Open: the other games with rooms have the same defect on old TVs (PENDENCIAS #95, owner's call).
+  Next: owner tests on the LG TV; then #95.
 - Before: 23/Dec/2026 (twenty-fourth, cloud coding session, Vruuum! conversation) — Vruuum! 1.42.0 (PENDENCIAS #93,
   phase 1; spec `docs/specs/vruuum-veiculos-dois-lados.md`): vehicles right on both sides (motorbike wheels, hollow far wheels,
   van side), rounded shadows, ball that squashes, clown looking back; new `vruuum/teste/lados.test.js`; shelf 128. Next:
