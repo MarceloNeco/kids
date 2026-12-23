@@ -27,7 +27,7 @@
   function most(votes) { var best = null, n = 0; Object.keys(votes).forEach(function (k) { if (votes[k] > n) { n = votes[k]; best = k; } }); return best === null ? -1 : +best; }
 
   /* src: { page, paths, origin, unit, line, colors (paint by numbers) or null, paper (color) or null, tiles(ctx), tilesBox,
-            lives, stickers, drawLive(ctx, v, t), drawSticker(ctx, a, t), state } */
+            pictures (kept by the caller while the painting is the same), lives, stickers, drawLive(ctx, v, t), drawSticker(ctx, a, t), state } */
   function build(src) {
     var s = src.page ? buildPage(src) : buildFree(src);
     s.parts.forEach(function (p) {
@@ -122,11 +122,16 @@
   }
   /* fills the hole left by a circled part with the colors around it, softly (smaller and smaller copies, then back) */
   function heal(P, l) {
-    var steps = [P.c], w = P.c.width, h = P.c.height, i;
-    while (w > 2 && h > 2) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); var c = canvas(w, h); c.getContext('2d').drawImage(steps[steps.length - 1], 0, 0, w, h); steps.push(c); }
-    for (i = steps.length - 2; i > 0; i--) { var x = steps[i].getContext('2d'); x.globalCompositeOperation = 'destination-over'; x.drawImage(steps[i + 1], 0, 0, steps[i].width, steps[i].height); }
+    var soft = spread(P.c, 99);
     P.x.save(); trace(P.x, l.polys); P.x.clip(); P.x.globalCompositeOperation = 'destination-over'; P.x.setTransform(1, 0, 0, 1, 0, 0);
-    P.x.drawImage(steps[1], 0, 0, P.c.width, P.c.height); P.x.drawImage(steps[1], 0, 0, P.c.width, P.c.height); P.x.restore();
+    P.x.drawImage(soft, 0, 0, P.c.width, P.c.height); P.x.drawImage(soft, 0, 0, P.c.width, P.c.height); P.x.restore();
+  }
+  /* the same picture at half size with its colors spread into the empty space around them (more levels = further) */
+  function spread(c, levels) {
+    var steps = [c], w = c.width, h = c.height, i;
+    while (levels-- && w > 2 && h > 2) { w = Math.ceil(w / 2); h = Math.ceil(h / 2); var n = canvas(w, h); n.getContext('2d').drawImage(steps[steps.length - 1], 0, 0, w, h); steps.push(n); }
+    for (i = steps.length - 2; i > 0; i--) { var x = steps[i].getContext('2d'); x.globalCompositeOperation = 'destination-over'; x.drawImage(steps[i + 1], 0, 0, steps[i].width, steps[i].height); }
+    return steps[1] || c;
   }
 
   /* ================= coloring page ================= */
@@ -159,13 +164,19 @@
     }
     // detail lines (whiskers, sun rays, waves): with the shape under them or the nearest part; far from everything they stay still
     var lines = (page.linhas || []).map(function (l) {
-      var p = new Path2D(l), on = {}, near = {}, all = cells(function () { y.lineWidth = 8; y.stroke(p); });
+      var p = new Path2D(l), on = {}, near = {}, touch = {}, all = cells(function () { y.lineWidth = 8; y.stroke(p); });
       all.forEach(function (q) {
         var cx = Math.round((q % S + 0.5) * N / S), cy = Math.round((Math.floor(q / S) + 0.5) * N / S), at = id[cy * N + cx]; if (at >= 0) on[at] = (on[at] || 0) + 1;
-        for (var r = 0; r <= 14; r += 2) for (var a = 0; a < 8; a++) { var nx = Math.round(cx + Math.cos(a * 0.785) * r), ny = Math.round(cy + Math.sin(a * 0.785) * r), o = nx >= 0 && ny >= 0 && nx < N && ny < N ? id[ny * N + nx] : -1; if (o >= 0 && !still[o]) { near[o] = (near[o] || 0) + 1; r = 99; break; } }
+        for (var r = 0; r <= 18; r += 2) for (var a = 0; a < 8; a++) { var nx = Math.round(cx + Math.cos(a * 0.785) * r), ny = Math.round(cy + Math.sin(a * 0.785) * r), o = nx >= 0 && ny >= 0 && nx < N && ny < N ? id[ny * N + nx] : -1; if (o >= 0 && !still[o]) { near[o] = (near[o] || 0) + 1; if (r <= 4) touch[o] = (touch[o] || 0) + 1; r = 99; break; } }
       });
       var u = most(on), v = most(near), n = 0; Object.keys(near).forEach(function (q) { n += near[q]; });
-      return { path: p, shape: u >= 0 && !still[u] ? u : n > all.length * 0.6 ? v : u >= 0 ? u : 0 };
+      var B = boxFrom(all), wide = B.w >= 900;                           // from side to side (the string of the party flags): scenery
+      return { path: p, cells: all, box: B, touch: wide ? [] : Object.keys(touch).map(Number), wide: wide, shape: wide ? 0 : u >= 0 && !still[u] ? u : n > all.length * 0.34 ? v : most(touch) >= 0 ? most(touch) : u >= 0 ? u : 0 };
+    });
+    // a line that continues another one goes with it, and a line that ties two parts (umbrella handle, balloon string) makes them one
+    lines.forEach(function (l) {
+      if (still[l.shape] && !l.wide) lines.some(function (o) { if (o === l || still[o.shape] || !o.cells.some(function (q) { return l.cells.indexOf(q) >= 0; })) return false; l.shape = o.shape; return true; });
+      l.touch.forEach(function (k) { var from = group[k], to = group[l.touch[0]]; if (from !== to) group = group.map(function (g) { return g === from ? to : g; }); });
     });
     return (facts[page.id] = { id: id, boxes: boxes, still: still, group: group, count: sp.count, lines: lines });
   }
@@ -187,6 +198,7 @@
     groups.forEach(function (g, n) {
       if (!g.shapes.length) return;
       var b = null; g.shapes.forEach(function (s) { b = join(b, f.boxes[s]); });
+      f.lines.forEach(function (l) { if (g.shapes.indexOf(l.shape) >= 0) b = join(b, l.box); });
       numberOf[n] = parts.length; g.box = pad(world(b), 34); g.i = parts.length; parts.push(g);
     });
     parts.forEach(function (g) {
@@ -227,6 +239,8 @@
   }
   /* the picture of a group of shapes: paint (g.picture) and, when live brushes go between them, the outline apart (g.outline) */
   function paintGroup(src, f, g, mean, apart) {
+    var key = [g.shapes.join(), g.box.x, g.box.y, apart, src.paper].join('|'), had = src.pictures[key];
+    if (had) { g.picture = had.picture; g.outline = had.outline; return; }
     var shapes = src.paths.formas, P = picture(g.box), U = src.unit, O = src.origin, inGroup = {}, first = g.shapes[0];
     g.shapes.forEach(function (s) { inGroup[s] = 1; });
     function page(x, fn) { x.save(); x.translate(O.x, O.y); x.scale(U, U); fn(x); x.restore(); }
@@ -234,9 +248,12 @@
     if (!src.colors) {
       var seen = picture(g.box), paint = picture(g.box);
       // only what was in sight, without the strip under the neighbour's outline (the child's paint does not reach there)
-      page(seen.x, function (x) { x.lineJoin = 'round'; x.lineWidth = src.line + 7; for (var s = first; s < shapes.length; s++) { x.globalCompositeOperation = inGroup[s] ? 'source-over' : 'destination-out'; x.fill(shapes[s]); if (!inGroup[s]) x.stroke(shapes[s]); } x.globalCompositeOperation = 'destination-out'; f.lines.forEach(function (l) { if (!inGroup[l.shape]) x.stroke(l.path); }); });
-      src.tiles(paint.x); over(paint, seen.c, 'destination-in');
-      if (src.paper) { seen.x.globalCompositeOperation = 'source-in'; seen.x.fillStyle = src.paper; seen.x.fillRect(g.box.x, g.box.y, g.box.w + 9, g.box.h + 9); over(P, seen.c, 'source-over'); } else over(P, seen.c, 'destination-out');
+      page(seen.x, function (x) { x.lineJoin = 'round'; x.lineWidth = src.line + 11; for (var s = first; s < shapes.length; s++) { x.globalCompositeOperation = inGroup[s] ? 'source-over' : 'destination-out'; x.fill(shapes[s]); if (!inGroup[s]) x.stroke(shapes[s]); } x.globalCompositeOperation = 'destination-out'; f.lines.forEach(function (l) { if (!inGroup[l.shape]) x.stroke(l.path); }); });
+      src.tiles(paint.x);
+      if (src.paper) { paint.x.globalCompositeOperation = 'destination-over'; paint.x.fillStyle = src.paper; paint.x.fillRect(g.box.x, g.box.y, g.box.w + 9, g.box.h + 9); } else over(P, seen.c, 'destination-out');
+      over(paint, seen.c, 'destination-in');
+      // right beside what was in sight, the neighbour's color; further inside, the average color of the shape
+      if (src.paper) { var near = picture(g.box), soft = spread(paint.c, 5); near.x.setTransform(1, 0, 0, 1, 0, 0); for (var n = 0; n < 3; n++) near.x.drawImage(soft, 0, 0, near.c.width, near.c.height); over(near, P.c, 'destination-in'); over(P, near.c, 'source-over'); }
       over(P, paint.c, 'source-over');
     }
     var L = picture(g.box);
@@ -246,7 +263,7 @@
       f.lines.forEach(function (l) { if (inGroup[l.shape]) x.stroke(l.path); });
     });
     if (apart) g.outline = L; else over(P, L.c, 'source-over');
-    g.picture = P;
+    g.picture = P; src.pictures[key] = { picture: P, outline: g.outline };
   }
   function over(P, c, how) { P.x.save(); P.x.setTransform(1, 0, 0, 1, 0, 0); P.x.globalCompositeOperation = how; P.x.drawImage(c, 0, 0); P.x.restore(); }
 

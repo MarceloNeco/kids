@@ -189,9 +189,9 @@
     var fontes = {}, cursores = {}, festa = null;
     var calmo = !!op.calmo, sujo = true, rodando = false, ultimoQuadro = 0;
     // ✨ bring to life: what was chosen (saved with the drawing), the parts ready to draw, and the choosing mode
-    var life = null, lifeScene = null, lifeFrom = 0, lifeWait = 0, lifeEdit = false, lifeSel = null, buildMs = 0, frameMs = 0;
+    var life = null, lifeScene = null, lifePictures = {}, lifeFrom = 0, lifeWait = 0, lifeEdit = false, lifeSel = null, buildMs = 0, frameMs = 0;
 
-    function avisar() { sujo = true; lifeScene = null; lifeWait = agora() + 0.5; if (op.aoMudar) op.aoMudar(); }
+    function avisar() { sujo = true; lifeScene = null; lifePictures = {}; lifeWait = agora() + 0.5; if (op.aoMudar) op.aoMudar(); }
 
     /* ---------- tamanho da tela e girar ---------- */
     function redimensionar() {
@@ -609,7 +609,7 @@
       Object.keys(quadros).forEach(function (k) { box = F.unir(box, { x: (k % NTX) * TS, y: Math.floor(k / NTX) * TS, w: TS, h: TS }); });
       try {
         lifeScene = raiz.DesenhoLife.build({ page: pag, paths: pag ? pathsDe(pag) : null, origin: PAG, unit: ESC, line: CONTORNO, colors: pag && modo === 'numeros' ? pag.formas.map(function (f, i) { return feitos[i] ? cores[f.n - 1] : '#ffffff'; }) : null,
-          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, lives: vivos, stickers: adesivos, state: life, drawLive: desenharVivo,
+          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, pictures: lifePictures, lives: vivos, stickers: adesivos, state: life, drawLive: desenharVivo,
           drawSticker: function (c, a, tv) { try { raiz.DesenhoAdesivos.desenhar(c, calmo ? { tipo: a.tipo, v: a.v, x: a.x, y: a.y, s: a.s, mov: 'parado', fase: a.fase } : a, tv); } catch (e) { /* unknown sticker */ } } });
       } catch (e) { lifeScene = { parts: [], order: [], moving: false }; }     // the drawing still shows, at rest
       buildMs = (agora() - t0) * 1000; frameMs = 0;
@@ -624,7 +624,7 @@
     }
     function lifeTime() { return { t: lifeFrom ? agora() - lifeFrom : 0, k: lifeStrength() }; }
     function lifeStrength() { var u = lifeFrom ? Math.min(1, (agora() - lifeFrom) / 0.6) : 0; return u * u * (3 - 2 * u) * (calmo ? 0.5 : 1); }
-    function lifeChange(next) { empilhar({ t: 'life', life: life }); life = next; lifeWait = 0; if (op.aoMudar) op.aoMudar(); }
+    function lifeChange(next) { var same = lifePictures; empilhar({ t: 'life', life: life }); lifePictures = same; life = next; lifeWait = 0; if (op.aoMudar) op.aoMudar(); }
     function lifeCopy() { return life ? JSON.parse(JSON.stringify(life)) : { all: null, parts: [] }; }
     /* a tap chooses the part under the finger; a circle makes a new part, already waving */
     function lifePick(tr) {
@@ -847,7 +847,7 @@
       caixaTinta = e.caixa || null;
       life = raiz.DesenhoMotion ? raiz.DesenhoMotion.readState(e.life) : null; lifeWait = agora() + 0.5;
       vista = null; redimensionar();
-      if (Array.isArray(blob) && raiz.createImageBitmap) return Promise.all(blob.map(function (q) { return createImageBitmap(q.b).then(function (bm) { quadro_(q.k, true).getContext('2d').drawImage(bm, 0, 0); }).catch(function () { /* quadradinho estragado: segue */ }); })).then(function () { sujo = true; lifeScene = null; });
+      if (Array.isArray(blob) && raiz.createImageBitmap) return Promise.all(blob.map(function (q) { return createImageBitmap(q.b).then(function (bm) { quadro_(q.k, true).getContext('2d').drawImage(bm, 0, 0); }).catch(function () { /* quadradinho estragado: segue */ }); })).then(function () { sujo = true; lifeScene = null; lifePictures = {}; });
       return Promise.resolve();
     }
 
