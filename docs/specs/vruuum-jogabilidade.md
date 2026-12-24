@@ -53,7 +53,7 @@ Enfeites da beira da estrada como objetos 3D inteiros: hoje são fotos de modelo
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
-- 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 152).
-- 24/Dez/2026: fase 2 publicada (2.2.0, Vruuum! 1.44.3, estante 152).
-- 24/Dez/2026: fase 3 publicada (2.3.0, Vruuum! 1.44.4, estante 152).
+- 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 153).
+- 24/Dez/2026: fase 2 publicada (2.2.0, Vruuum! 1.44.3, estante 153).
+- 24/Dez/2026: fase 3 publicada (2.3.0, Vruuum! 1.44.4, estante 153).
 - 24/Dez/2026: fase 4 publicada (2.4.0, Vruuum! 1.44.5, estante 153).
