@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
+- Last delivery: 23/Dez/2026, night (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.10.0 (PENDENCIAS
+  #105, slice 1): menu button "👗 Desfile novo" opens the painted character walking the runway, 12 outfits and 6 hairs
+  (`purpurina-nova/painted-rig.js`, `painted-show.js`, `painted/`; test `teste/pintada.test.js`, committed red before the
+  code). The old runway and the 80's are untouched. How the pictures were cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/`. Next: owner's word, speed on the Fire tablet, then colours (slice 2).
+- Before: 23/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
   character that walks in the Purpurina Nova Era (PENDENCIAS #105; spec `docs/specs/purpurina-personagem-pintada.md`, 5
   slices). A walking proof exists on the owner's private page; no game file changed. Next: owner's "pode" on slice 1, then
   measure on the Fire tablet and prove the colour change before anything else.

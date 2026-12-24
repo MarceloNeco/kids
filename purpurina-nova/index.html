@@ -51,6 +51,7 @@
   <div id="menuBoneca" class="menu-boneca" aria-hidden="true"></div>
   <div class="botoes-menu">
     <button id="btLivre" class="grande" type="button" data-t="🎨 Brincar livre|🎨 Free play|🎨 Juego libre"></button>
+    <button id="btPainted" class="grande painted-open" type="button" data-t="👗 Desfile novo|👗 New runway|👗 Desfile nuevo"></button>
     <button id="btDesafios" class="grande roxo" type="button" data-t="⭐ Desafios|⭐ Challenges|⭐ Desafíos"></button>
     <button id="btLooks" class="medio" type="button"><span data-t="💖 Meus looks|💖 My looks|💖 Mis looks"></span> <span id="qtdLooks" class="bolha">0</span></button>
     <div class="linha-menu">
@@ -242,6 +243,20 @@
   </div>
 </section>
 
+<!-- painted runway: the painted character that walks (painted-show.js) -->
+<section id="painted" class="tela" data-recurso="purpurina-nova">
+  <div id="paintedStage" class="painted-stage" role="img" aria-label="Desfile" data-rotulo="A personagem desfilando na passarela|The character walking on the runway|El personaje desfilando en la pasarela">
+    <canvas id="paintedFloor" width="720" height="1280"></canvas>
+    <canvas id="paintedGirl" width="720" height="1280"></canvas>
+    <div id="paintedLight" class="painted-light"></div>
+  </div>
+  <div class="painted-panel">
+    <p id="paintedNotice" class="dica" role="status" hidden data-t="Esta roupa não chegou. Confira a internet e toque de novo.|This outfit didn't arrive. Check the internet and tap again.|Esta ropa no ha llegado. Revisa internet y toca otra vez."></p>
+    <div id="paintedOutfits" class="painted-row" role="group" aria-label="Roupas" data-rotulo="Roupas|Outfits|Ropa"></div>
+    <div id="paintedHairs" class="painted-row" role="group" aria-label="Cabelos" data-rotulo="Cabelos|Hairstyles|Peinados"></div>
+  </div>
+</section>
+
 <section id="desligado" class="tela">
   <p data-t="Esta brincadeira está desligada no momento.|This game is turned off right now.|Este juego está apagado ahora mismo."></p>
 </section>
@@ -279,6 +294,8 @@
 <script src="../telacheia.js" data-fora-do-arquivo></script>
 <script src="../versao.js" data-alvo="#entrada" data-fora-do-arquivo defer></script>
 <script src="../trilha.js" data-fora-do-arquivo></script>
+<script src="painted-rig.js"></script>
+<script src="painted-show.js"></script>
 <script src="gif.js"></script>
 <script src="app.js"></script>
 <script src="viajar.js"></script>

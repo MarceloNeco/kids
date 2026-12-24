@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.10.0",
+      "data": "23/Dez/2026",
+      "hora": "21:46:49",
+      "pt": [
+        "👗 Desfile novo, no menu: a personagem pintada anda na passarela, faz pose, dá tchau e pisca. São 12 roupas e 6 cabelos para trocar na hora"
+      ],
+      "en": [
+        "👗 New runway, on the menu: the painted character walks the runway, strikes a pose, waves and blinks. 12 outfits and 6 hairstyles to change on the spot"
+      ],
+      "es": [
+        "👗 Desfile nuevo, en el menú: el personaje pintado camina por la pasarela, posa, saluda y parpadea. Son 12 conjuntos y 6 peinados para cambiar al momento"
+      ]
+    },
+    {
       "versao": "0.9.22",
       "data": "23/Dez/2026",
       "hora": "21:10:00",

@@ -75,11 +75,12 @@ async function open(opts, fn) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true }, opts.ctx));
     if (opts.lang) await ctx.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) { /* ok */ } }, opts.lang);
     if (opts.noGL) await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; });
-    const pg = await ctx.newPage(), errors = [];
+    if (opts.init) await ctx.addInitScript(opts.init);
+    const pg = await ctx.newPage(), errors = []; if (opts.route) await opts.route(pg);
     pg.on('pageerror', e => errors.push(e.message));
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/kids/purpurina-nova/');
     await pg.click('#btEntrar'); await pg.click('#btPainted');
-    await pg.waitForFunction(() => window.PaintedShow && PaintedShow.current && PaintedShow.current.ready, null, { timeout: 30000 });
+    if (opts.wait !== false) await pg.waitForFunction(() => window.PaintedShow && PaintedShow.current && PaintedShow.current.ready, null, { timeout: 30000 });
     await fn(pg); assert.deepEqual(errors, []);
   } finally { await browser.close(); srv.close(); }
 }
@@ -134,4 +135,39 @@ test('CA-7: less motion, or no WebGL: she stands there, whole and dressed, and t
     const shot = () => pg.evaluate(() => document.getElementById('paintedGirl').toDataURL()), a = await shot(); await pg.waitForTimeout(400); assert.equal(await shot(), a, 'moved');
     await pg.click('#paintedOutfits [data-id=party]'); await pg.waitForFunction(() => PaintedShow.current.outfit === 'party', null, { timeout: 20000 }); assert.notEqual(await shot(), a);
   });
+});
+
+// ---- found by the independent review ----
+const ready = pg => pg.waitForFunction(() => PaintedShow.current && PaintedShow.current.ready, null, { timeout: 30000 });
+const lightOff = pg => pg.waitForFunction(() => +document.getElementById('paintedLight').style.opacity < 0.05, null, { timeout: 20000 });
+const seen = pg => pg.waitForFunction(() => { const c = document.createElement('canvas'); c.width = 90; c.height = 160; const g = c.getContext('2d'); g.drawImage(document.getElementById('paintedGirl'), 0, 0, 90, 160); const d = g.getImageData(0, 0, 90, 160).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n > 150; }, null, { timeout: 20000 });
+const lose = pg => pg.evaluate(() => { const c = document.getElementById('paintedGirl'); (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext(); });
+
+test('review 1: browser without aspect-ratio (2021 TV): the stage has a size, standing and lying screens', { timeout: 60000 }, async () => {
+  const route = async pg => pg.route('**/purpurina-nova/estilo.css', r => r.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(game, 'estilo.css'), 'utf8').replace(/aspect-ratio/g, 'x-aspect') }));
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) await open({ ctx: { viewport }, route }, async pg => {
+    const b = await pg.evaluate(() => { const r = document.getElementById('paintedStage').getBoundingClientRect(); return [r.width, r.height]; });
+    assert.ok(b[0] > 250 && b[1] > 400 && Math.abs(b[0] / b[1] - 0.5625) < 0.09, viewport.width + ': ' + b);
+  });
+});
+test('review 3 and 4: a picture that does not arrive never leaves the stage dark nor loses a newer choice', { timeout: 60000 }, async () => {
+  let block = /head-loose/; const route = pg => pg.route('**/painted/*.webp', async r => { if (block && block.test(r.request().url())) { await new Promise(k => setTimeout(k, 300)); return r.abort(); } return r.continue(); });
+  await open({ route, wait: false }, async pg => {
+    await pg.waitForSelector('#paintedNotice', { state: 'visible', timeout: 10000 }); block = null; await ready(pg); await lightOff(pg); assert.equal(await pg.isVisible('#paintedNotice'), false);
+    block = /top-fairy/; await pg.evaluate(() => { document.querySelector('#paintedOutfits [data-id=fairy]').click(); setTimeout(() => document.querySelector('#paintedOutfits [data-id=denim]').click(), 60); });
+    await pg.waitForFunction(() => PaintedShow.current.outfit === 'denim', null, { timeout: 15000 });
+    await pg.click('#paintedOutfits [data-id=fairy]'); await pg.waitForSelector('#paintedNotice', { state: 'visible', timeout: 10000 });
+    assert.equal(await pg.getAttribute('#paintedOutfits [data-id=denim]', 'aria-pressed'), 'true'); await lightOff(pg);
+  });
+});
+test('review 2 and 6: the video memory is lost with the screen open, and with it closed: she comes back', { timeout: 90000 }, async () => {
+  await open({}, async pg => {
+    await lose(pg); await pg.click('#paintedOutfits [data-id=party]'); await pg.waitForFunction(() => PaintedShow.current.outfit === 'party', null, { timeout: 20000 }); await lightOff(pg); await seen(pg);
+    await pg.goBack(); await pg.waitForSelector('#menu.ativa'); await lose(pg); await pg.waitForTimeout(200);
+    await pg.click('#btPainted'); await ready(pg); await lightOff(pg); await seen(pg);
+  });
+});
+test('review 5 and 7: an engine that breaks becomes the standing picture', { timeout: 60000 }, async () => {
+  for (const init of [() => { WebGL2RenderingContext.prototype.getShaderParameter = () => false; }, () => { WebGL2RenderingContext.prototype.texImage2D = () => { throw new Error('memory'); }; }])
+    await open({ init }, async pg => { await lightOff(pg); await seen(pg); await pg.click('#paintedOutfits [data-id=jeans]'); await pg.waitForFunction(() => PaintedShow.current.outfit === 'jeans', null, { timeout: 15000 }); });
 });
