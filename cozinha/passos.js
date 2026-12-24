@@ -23,13 +23,15 @@ window.CozinhaPassos = function (K) {
       Array.prototype.forEach.call(palco.querySelectorAll('.chips, .grande, .bt-alt, .contador'), function (e) { var q = e.getBoundingClientRect(); if (!q.height) return; if (getComputedStyle(e).position === 'absolute') x = Math.min(x, q.left); else y = Math.min(y, q.top); });
       return { baixo: r.bottom - y, lado: r.right - x }; } }, mais || {}));
     T = cena;
-    // a mãozinha mostra o gesto até a criança começar (Fácil e Médio)
-    var mao = null;
+    // a mãozinha mostra o gesto só quando a criança fica parada (Fácil e Médio)
+    var mao = null, esperar = null;
     if (nv.brilho) {
       var botao = qs(palco, '.chip-ing, .bt-segurar, .bt-timer, .bt-virar');
-      if (!botao) { mao = document.createElement('span'); mao.className = 'mao-gesto ' + (GESTO[p.a] || 'toca'); mao.textContent = '👆'; mao.setAttribute('aria-hidden', 'true'); palco.appendChild(mao); }
+      var espera = 0, acenar = function () { if (mao || botao || K.jogo().cz.fase !== 'acao') return; mao = document.createElement('span'); mao.className = 'mao-gesto ' + (GESTO[p.a] || 'toca'); mao.textContent = '👆'; mao.setAttribute('aria-hidden', 'true'); palco.appendChild(mao); };
+      esperar = function () { clearTimeout(espera); espera = setTimeout(acenar, K.paciencia()); };
+      esperar(); K.aoSair(function () { clearTimeout(espera); });
     }
-    function comecou() { if (mao) { mao.remove(); mao = null; } }
+    function comecou() { if (mao) { mao.remove(); mao = null; } if (esperar) esperar(); }
     palco.addEventListener('pointerdown', comecou, true);
     K.aoSair(function () { palco.removeEventListener('pointerdown', comecou, true); comecou(); tela.classList.remove('passo3d'); document.body.classList.remove('no-passo'); cena.fechar(); if (T === cena) T = null; });
   }
