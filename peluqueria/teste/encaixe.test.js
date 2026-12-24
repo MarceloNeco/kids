@@ -129,6 +129,12 @@ test('Natal CA-5: só a barba de Natal fica em cima da boca (dos outros itens de
   assert.deepEqual(ruins, []);
 });
 
+// Peluqueria #28: the same zone for every item, not only the Christmas ones (the clown nose lay on the top of the mouth of five animals).
+test('CA-9: só o que vai na boca, no bigode ou no queixo fica em cima da boca, medida como zona (dos outros itens, no máximo 1 % dela fica debaixo)', () => {
+  const ruins = medidas.pares.filter(p => !['boca', 'queixo', 'bigode'].includes(p.lugar) && p.bocaTampada > BOCA_LIVRE).map(p => p.i + ' em ' + p.c + ': ' + (p.bocaTampada * 100).toFixed(1) + ' % da boca');
+  assert.deepEqual(ruins, []);
+});
+
 test('CA-10: a imagem de olhos fechados é só o recorte dos olhos', () => {
   for (const c of json('personagens/personagens.json')) {
     const m = medidas.personagens[c.id], z = c.olhos;
