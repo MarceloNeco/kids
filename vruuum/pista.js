@@ -213,6 +213,30 @@
     return pista.segs[i];
   }
 
+  /* Shortcuts of the 2.0 (docs/specs/vruuum-jogabilidade.md, RN-10): a golden strip beside the road, faster, with cones to jump. Put on a
+     finished track with its own draw of numbers, so everything else stays the same as in Vruuum! 1 (they race each other in a duel). */
+  function atalhos(pista) {
+    var r = sorteio((pista.semente || 1) ^ 0x5a17), segs = pista.segs, l = [], quer = { crianca: 3, normal: 4, turbo: 5 }[pista.nivel] || 4, tentativas = 0;
+    function livre(a, b) {
+      for (var i = a - 10; i < b + 10; i++) { var s = segs[i]; if (s.tunel || s.agua || s.loop || s.parede || s.enfeites.some(function (f) { return f.tipo === 'portal'; })) return false; }
+      return !l.some(function (o) { return b > o.ini - 120 && a < o.fim + 120; });
+    }
+    while (l.length < quer && tentativas++ < 900) {
+      var n = tentativas < 500 ? 80 + Math.floor(r() * 40) : 56, a = 230 + Math.floor(r() * (pista.chegada - 330 - n));
+      if (!livre(a, a + n)) continue;
+      var soma = 0; for (var i = a; i < a + n; i++) soma += segs[i].curva;
+      l.push({ ini: a, fim: a + n, lado: Math.abs(soma) > n * 0.5 ? (soma > 0 ? 1 : -1) : r() < 0.5 ? -1 : 1 });   // on the inside of a bend, as a shortcut is
+    }
+    l.sort(function (x, y) { return x.ini - y.ini; });
+    l.forEach(function (o) {
+      for (var k = o.ini; k < o.fim; k++) { segs[k].atalho = o.lado; segs[k].enfeites = segs[k].enfeites.filter(function (f) { return f.x * o.lado <= 0 || Math.abs(f.x) >= 1.9; }); }
+      var n = o.fim - o.ini, cones = pista.nivel === 'crianca' ? [0.5] : [0.36, 0.7], por = function (k, tipo) { segs[k].coisas.push({ tipo: tipo, x: o.lado * 1.22, alt: tipo === 'cone' ? 0 : ALT_CHAO, pego: [false, false], atalho: true }); };
+      cones = cones.map(function (f) { return o.ini + Math.round(n * f); }); cones.forEach(function (k) { por(k, 'cone'); });
+      for (k = o.ini + 6; k < o.fim - 14; k += 5) if (cones.every(function (q) { return Math.abs(q - k) > 7; })) por(k, 'estrela');
+    });
+    pista.atalhos = l; return pista;
+  }
+
   // o looping em que está o ponto z (ou null)
   function noLoop(pista, z) {
     var i = Math.floor(z / SEG), l = pista.loops || [];
@@ -220,7 +244,7 @@
     return null;
   }
 
-  var VruuumPista = { noLoop: noLoop, LOOP_N: LOOP_N, LOOP_R: LOOP_R, FANTASTICOS: FANTASTICOS, SEG: SEG, LARGURA: LARGURA, FAIXAS: FAIXAS, ALT_CHAO: ALT_CHAO, ALT_AR: ALT_AR, MUNDOS: MUNDOS, ENFEITES: ENFEITES, NIVEIS: NIVEIS, sorteio: sorteio, montar: montar, achar: achar };
+  var VruuumPista = { atalhos: atalhos, noLoop: noLoop, LOOP_N: LOOP_N, LOOP_R: LOOP_R, FANTASTICOS: FANTASTICOS, SEG: SEG, LARGURA: LARGURA, FAIXAS: FAIXAS, ALT_CHAO: ALT_CHAO, ALT_AR: ALT_AR, MUNDOS: MUNDOS, ENFEITES: ENFEITES, NIVEIS: NIVEIS, sorteio: sorteio, montar: montar, achar: achar };
   if (typeof module !== 'undefined' && module.exports) module.exports = VruuumPista;
   else raiz.VruuumPista = VruuumPista;
 })(this);

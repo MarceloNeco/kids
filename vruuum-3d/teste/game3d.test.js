@@ -79,7 +79,8 @@ test('CA-3 every vehicle: one body, on the ground, on the axis, right size', asy
 test('CA-4 without 3D the race goes on with the drawing of today', async () => {
   const { ctx, page, errors } = await open('vruuum-3d/?teste', () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; });
   await page.evaluate(() => document.getElementById('btEntrar').click()); await page.waitForSelector('#menu.ativa'); await page.evaluate(() => document.getElementById('btCorrer').click()); await page.waitForSelector('#jogo.ativa'); await page.waitForTimeout(800);
-  const s = await page.evaluate(() => { const c = document.getElementById('tela'), d = c.getContext('2d').getImageData(0, c.height * 0.8 | 0, c.width, 1).data, k = new Set(); for (let i = 0; i < d.length; i += 4) k.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ',' + d[i + 3]); return { on: !!(window.VruuumMundo3D && VruuumMundo3D.on), colours: k.size }; });
+  // the middle of the lower part: road, painted lines and the car, without the score
+  const s = await page.evaluate(() => { const c = document.getElementById('tela'), d = c.getContext('2d').getImageData(c.width * 0.25 | 0, c.height * 0.6 | 0, c.width * 0.5 | 0, c.height * 0.38 | 0).data, k = new Set(); for (let i = 0; i < d.length; i += 4) k.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2] + ',' + d[i + 3]); return { on: !!(window.VruuumMundo3D && VruuumMundo3D.on), colours: k.size }; });
   assert.equal(s.on, false); assert.ok(s.colours > 8, 'the road is drawn'); assert.deepEqual(errors, []); await ctx.close();
 });
 test('CA-11 a device that would draw the 3D without a graphics chip uses the drawing of today', async () => {
