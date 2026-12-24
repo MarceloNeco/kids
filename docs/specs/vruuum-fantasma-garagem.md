@@ -46,4 +46,4 @@ Rastros e poeira, chão molhado e replay (fase 3, sem aprovação); fantasma de 
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada.
-- 24/Dez/2026: publicada na 2.6.0 (Vruuum! 1.44.7, estante 167).
+- 24/Dez/2026: publicada na 2.6.0 (Vruuum! 1.44.7, estante 169).
