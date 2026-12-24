@@ -127,7 +127,8 @@ as telas; trocar uma peça refaz só aquela peça. Se a tela ficar lenta (média
 ainda não foi medido. Persistência: `purpurinaNova.atual` e `.looks` no aparelho; dado pessoal: nenhum.
 
 ## 11. Fatia 3: acessórios e maquiagem (0.12.0)
-**Duas abas novas** no estúdio, nada mais de botão: 👑 Acessórios e 💄 Maquiagem. Tocar põe; tocar de novo tira.
+**Duas abas novas** no estúdio, nada mais de botão: 👑 Acessórios e 💄 Maquiagem. Tocar põe; tocar de novo tira. Os nomes
+debaixo dos ícones ficam curtos para caber em 8 abas no celular (Looks, Extras, Make, Fundo); o leitor de tela ouve o nome inteiro.
 
 | Onde | O que tem (um de cada linha por vez) | Preso a |
 |---|---|---|
@@ -135,7 +136,7 @@ ainda não foi medido. Persistência: `purpurinaNova.atual` e `.looks` no aparel
 | Óculos (6) | coração, redondo, estrela, gatinho, de sol, vermelho | cabeça, por cima dos olhos |
 | Brincos (4) | pérola, coração, estrela, argola | orelhas |
 | Colar (4) | pérolas, coração, bolinhas, estrela | peito |
-| Costas (4) | asas de borboleta, de anjo, de fada (batem devagar), capa | peito, atrás de tudo |
+| Costas (4) | asas de borboleta, de anjo, de fada (batem devagar), capa com fecho dourado no pescoço | peito, atrás de tudo |
 | Bolsa (4) | coelho, coração, morango, brilho, com alça atravessada | tronco |
 | Maquiagem | batom, sombra e blush, cada um com 6 cores (bolinhas); pintura no rosto (6): borboleta, arco-íris, flores, estrelas, corações, pedrinhas | rosto e pálpebra |
 
@@ -157,6 +158,7 @@ A cor da maquiagem é calculada sobre a pintura (máscara de boca, pálpebra e b
 | CC-6 | look antigo, da 80's ou guardado, com laço, óculos, batom… | abre | o mais parecido aparece; valor desconhecido vira "sem" |
 | CC-7 | sem WebGL, foto, GIF, cartões, TV | usa com acessórios | tudo aparece igual |
 | CC-8 | cada conjunto e o desafio novo | veste | os acessórios do conjunto entram; o desafio começa com menos de 3 estrelas e chega a 3 |
+| CC-10 | outra cor de pele, em cabelo escuro | troca | o cabelo não muda de cor e as duas orelhas mudam; cílios e sobrancelhas continuam escuros (na 0.11.0 o chanel ganhava manchas) |
 | CC-9 | os arquivos | mede | cada acessório até 25 KB; `painted/` até 1,7 MB; tudo na lista do modo sem internet |
 
 **Desempenho desde o desenho:** só as peças vestidas são baixadas para a memória (até 3 camadas a mais: costas, rosto, tronco); as miniaturas da aba

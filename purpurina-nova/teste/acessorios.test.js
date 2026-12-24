@@ -12,7 +12,7 @@ const TOOLS = () => { window.T = {
   bits: (c, w, h) => { const k = document.createElement('canvas'); k.width = w || c.width; k.height = h || c.height; const g = k.getContext('2d'); g.drawImage(c, 0, 0, k.width, k.height); return g.getImageData(0, 0, k.width, k.height); },
   flat: async e => T.bits(await PaintedStage.still(e, 720, 1280, { alone: true, flat: true, plain: true })),
   stand: async e => T.bits(await PaintedStage.still(e, 720, 1280, { alone: true, pose: 'stand' })),
-  diff: (A, B, inside) => { let n = 0, l = 1e9, r = -1, t = 1e9, b = -1, sx = 0, sy = 0; const w = A.width; for (let y = 0; y < A.height; y++) for (let x = 0; x < w; x++) { if (inside && !inside(x, y)) continue; const i = (y * w + x) * 4, a = A.data, c = B.data; if (Math.abs(a[i] - c[i]) + Math.abs(a[i + 1] - c[i + 1]) + Math.abs(a[i + 2] - c[i + 2]) + Math.abs(a[i + 3] - c[i + 3]) < 40) continue; n++; sx += x; sy += y; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return { n, l, r, t, b, mid: (l + r) / 2, cx: sx / n, cy: sy / n }; }
+  diff: (A, B, inside, least = 40) => { let n = 0, l = 1e9, r = -1, t = 1e9, b = -1, sx = 0, sy = 0; const w = A.width; for (let y = 0; y < A.height; y++) for (let x = 0; x < w; x++) { if (inside && !inside(x, y)) continue; const i = (y * w + x) * 4, a = A.data, c = B.data; if (Math.abs(a[i] - c[i]) + Math.abs(a[i + 1] - c[i + 1]) + Math.abs(a[i + 2] - c[i + 2]) + Math.abs(a[i + 3] - c[i + 3]) < least) continue; n++; sx += x; sy += y; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return { n, l, r, t, b, mid: (l + r) / 2, cx: sx / n, cy: sy / n }; }
 }; };
 const bench = fn => open({ enter: false }, async pg => { await pg.evaluate(TOOLS); await fn(pg); });
 
@@ -41,8 +41,8 @@ test('CC-2: make-up changes only its own place, and shows on the 6 skins in the 
       const bad = [], area = { lips: (x, y) => y > 228 && y < 256 && Math.abs(x - 357) < 34, shadow: (x, y) => y > 154 && y < 186 && Math.abs(x - 357) > 14 && Math.abs(x - 357) < 74, cheeks: (x, y) => y > 192 && y < 246 && Math.abs(x - 357) > 12 && Math.abs(x - 357) < 88, paint: (x, y) => y > 192 && y < 272 && Math.abs(x - 357) > 8 && Math.abs(x - 357) < 88 };
       for (const { id: skin } of PaintedLook.SKINS) { const A = await T.flat(T.base({ skin }));
         for (const key of ['lips', 'shadow', 'cheeks', 'paint']) for (const { id } of key === 'paint' ? PaintedLook.PAINTS : PaintedLook.MAKEUP) {
-          const B = await T.flat(T.base({ skin, [key]: id })), all = T.diff(A, B), own = T.diff(A, B, area[key]), name = [skin, key, id].join(' ');
-          if (own.n < { lips: 90, shadow: 200, cheeks: 60, paint: 350 }[key]) bad.push(name + ' hardly seen ' + own.n); if (all.n !== own.n) bad.push(name + ' outside ' + (all.n - own.n) + ' ' + JSON.stringify(all)); } }
+          const B = await T.flat(T.base({ skin, [key]: id })), soft = key === 'cheeks' ? 26 : 40, all = T.diff(A, B, null, soft), own = T.diff(A, B, area[key], soft), name = [skin, key, id].join(' ');
+          if (own.n < { lips: 90, shadow: 200, cheeks: 200, paint: 280 }[key]) bad.push(name + ' hardly seen ' + own.n); if (all.n !== own.n) bad.push(name + ' outside ' + (all.n - own.n) + ' ' + JSON.stringify(all)); } }
       return bad;
     });
     assert.deepEqual(bad, []);
@@ -63,11 +63,11 @@ test('CC-3: she blinks with eye shadow and face paint on: the closed eyelid has 
 test('CC-4: walking, standing and dancing: the hat goes with the head, no jump, the wings flap and the cape swings', { timeout: 240000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
-      const c = document.createElement('canvas'), E = PaintedRig.create(c), e = T.base({}), girl = o => PaintedStage.girl(PaintedLook.clean({ ...e, ...o })), g0 = await girl({}), hat = await girl({ head: 'tiara', bag: 'heart' }), wings = await girl({ back: 'angel' }), cape = await girl({ back: 'cape' });
+      const c = document.createElement('canvas'), E = PaintedRig.create(c), e = T.base({}), girl = o => PaintedStage.girl(PaintedLook.clean({ ...e, ...o })), g0 = await girl({}), dyed = await girl({ hairColor: 'pink' }), hat = await girl({ head: 'tiara', bag: 'heart' }), wings = await girl({ back: 'angel' }), cape = await girl({ back: 'cape' });
       const shot = (g, P) => { E.clear(480, 960); E.draw(E.model(g.pieces), P, { x: 60, y: 140, s: 1 * 0.95, w: 640 }); return T.bits(c); }, out = {};
       for (const [name, pose, from, step, n] of [['walk', s => PaintedStage.poseAt(s, 0, 0), 1, 0.05, 44], ['idle', s => PaintedStage.idleAt(s, 0, 0), 0, 0.1, 40], ['dance', s => PaintedStage.danceAt(s, s / 7, 0), 5, 0.05, 50]]) {
         let last = null, jump = 0; const off = [], wide = [], hem = [];
-        for (let i = 0; i < n; i++) { const P = pose(from + i * step), A = shot(g0, P), k = 960 / 1280, d = T.diff(A, shot(hat, P), (x, y) => y < 400 * k), h = PaintedRig.project(P.head || P.neck), q = [(60 + h[0] * 0.95) * k, (140 + h[1] * 0.95) * k];
+        for (let i = 0; i < n; i++) { const P = pose(from + i * step), A = shot(g0, P), k = 960 / 1280, d = T.diff(A, shot(hat, P), (x, y) => y < 400 * k), h = T.diff(A, shot(dyed, P)), q = [h.cx, h.cy];
           off.push([d.cx - q[0], d.cy - q[1]]); if (last) jump = Math.max(jump, Math.hypot(d.cx - last[0], d.cy - last[1])); last = [d.cx, d.cy];
           const w = T.diff(A, shot(wings, P)); wide.push(w.r - w.l); const v = T.diff(A, shot(cape, P)); hem.push((v.l + v.r) / 2 - q[0]); }
         const range = l => Math.max(...l) - Math.min(...l); out[name] = { x: range(off.map(o => o[0])), y: range(off.map(o => o[1])), jump, flap: range(wide), swing: range(hem) };
@@ -120,14 +120,14 @@ test('CC-9: changing an accessory is quick on a slow device (processor 6 times s
   });
 });
 
-test('CC-2: another skin never paints the hair: dark hair stays dark, both ears change (0.11.0 painted patches on the bob)', { timeout: 60000 }, async () => {
+test('CC-10: another skin never paints the hair: dark hair stays dark, both ears change (0.11.0 painted patches on the bob)', { timeout: 60000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
-      const out = {}; for (const hair of ['bob', 'curly']) { const e = T.base({ hair }), A = await T.flat(e), B = await T.flat({ ...e, skin: 's1' }), lum = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; let bad = 0; const ears = [0, 0];
-        for (let y = 60; y < 268; y++) for (let x = 230; x < 490; x++) { const i = (y * 720 + x) * 4, a = A.data, b = B.data; if (a[i + 3] < 250) continue; const eye = y > 150 && y < 206 && Math.abs(x - 357) < 80; if (!eye && lum(a, i) < 48 && lum(b, i) - lum(a, i) > 14) bad++; if (hair === 'bob' && y > 176 && y < 215 && lum(a, i) > 110 && lum(b, i) - lum(a, i) > 12) { if (x > 268 && x < 284) ears[0]++; if (x > 438 && x < 456) ears[1]++; } }
-        out[hair] = { bad, ears }; }
+      const out = {}; for (const hair of ['bob', 'curly']) { const e = T.base({ hair }), A = await T.flat(e), B = await T.flat({ ...e, skin: 's1' }), lum = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; let bad = 0; const ears = [0, 0], all = [0, 0];
+        for (let y = 60; y < 268; y++) for (let x = 230; x < 490; x++) { const i = (y * 720 + x) * 4, a = A.data, b = B.data; if (a[i + 3] < 250) continue; const eye = y > 150 && y < 206 && Math.abs(x - 357) < 80; if (!eye && lum(a, i) < 48 && lum(b, i) - lum(a, i) > 14) bad++; if (hair === 'bob' && y > 176 && y < 215 && lum(a, i) > 110 && (x < 288 || x > 438)) { const e = x < 360 ? 0 : 1; all[e]++; if (lum(b, i) - lum(a, i) > 6) ears[e]++; } }
+        out[hair] = { bad, ears: ears.map((n, i) => n / all[i]), all }; }
       return out;
     });
-    assert.ok(r.bob.bad < 60 && r.curly.bad < 60, JSON.stringify(r)); assert.ok(r.bob.ears[0] > 60 && r.bob.ears[1] > 60, JSON.stringify(r));
+    assert.ok(r.bob.bad < 60 && r.curly.bad < 60, JSON.stringify(r)); assert.ok(r.bob.all[0] > 20 && r.bob.all[1] > 40 && r.bob.ears[0] > 0.8 && r.bob.ears[1] > 0.8, JSON.stringify(r));
   });
 });

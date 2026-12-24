@@ -33,7 +33,7 @@ test('CB-6 and CB-7: the studio: names in the three languages and what each butt
     const pick = async (tab, id, box) => { await pg.click(`#tabs [data-id=${tab}]`); await pg.click(`${box || '#options'} [data-id=${id}]`); assert.equal(await pg.getAttribute(`${box || '#options'} [data-id=${id}]`, 'aria-pressed'), 'true'); };
     await pick('set', 'fairy'); await wearing(pg, '#studioStage', { top: 'fairy', bottom: 'petals', hair: 'braids' });
     await pick('top', 'hoodie'); await pick('top', 'red', '#colors'); await pick('bottom', 'denim'); await pick('bottom', 'yellow', '#colors'); await pick('hair', 'bob'); await pick('hair', 'pink', '#colors'); await pick('skin', 's5'); await pick('scene', 'mar');
-    const mine = { top: 'hoodie', topColor: 'red', bottom: 'denim', bottomColor: 'yellow', hair: 'bob', hairColor: 'pink', skin: 's5', scene: 'mar' };
+    const mine = { top: 'hoodie', topColor: 'red', bottom: 'denim', bottomColor: 'yellow', hair: 'bob', hairColor: 'pink', skin: 's5', scene: 'mar', head: 'flowers', back: 'fairy' };   // the accessories of the fairy set stay
     await wearing(pg, '#studioStage', mine); assert.deepEqual(await look(pg), L.clean(mine));
     // two quick taps: the last one wins
     await pg.click('#tabs [data-id=bottom]'); await pg.evaluate(() => { for (const i of ['gown', 'jeans']) document.querySelector(`#options [data-id=${i}]`).click(); }); await wearing(pg, '#studioStage', { bottom: 'jeans' }); await pg.waitForTimeout(600); assert.equal((await look(pg)).bottom, 'jeans');

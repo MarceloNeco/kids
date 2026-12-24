@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
+- Last delivery: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
+  slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
+  new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
+  `front`, `face`) from `painted/acc-*.webp` and `makeup.webp`; sets bring accessories; skin colours no longer fade the lashes nor stain
+  the bob; test `teste/acessorios.test.js` (committed red before the code); shelf 146. Next: hear the owner and his daughters; slices 4 (boy, ages)
+  and 5 (back view) need his "pode"; measure on the Fire tablet.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
   slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
   (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
   icons, the AI photo and the switch `purpurina-nova-ia` left this game (they stay in `purpurina-80s/`, untouched); new cover, icon and pink
