@@ -62,6 +62,8 @@
   function tomDe(a, parte, id) { var T = a && a.tom; if (!T || typeof T !== 'object') return 0; return id ? (T.acess && +T.acess[id]) || 0 : +T[parte] || 0; }
   A.comTom = comTom;
   A.util = { mistura: mistura, escuro: escuro, claro: claro, coracaoD: coracaoD, estrelaD: estrelaD, esc: esc };
+  // prints, words and patches on the clothes: the 3D game (../meu-amiguinho-3d/) prints the same ones on its cloth
+  A.print = { Ctx: Ctx, words: textoRoupa, emblem: emblemaRoupa, unicorn: emblemaUnicornio, symbol: simboloD, pad: controle, patch: patch };
 
   /* ---------- contexto de um desenho: ids únicos, gradientes, recortes e estampas ---------- */
   function Ctx(id) { this.id = id || 'ma'; this.defs = []; this.k = 0; this.cache = {}; }
@@ -2154,14 +2156,41 @@
 
   /* ---------- fofura: murchinha → no ponto → cheia demais ---------- */
   A.zonaFofura = function (f) { return f < 45 ? 'pouco' : f <= 85 ? 'ponto' : 'cheio'; };
+  // Stuffing fills the BODY only; the head keeps its shape and just rides on the neck (owner, 24/Dez/2026: it looked squashed).
+  // Returns how much the body grows (sx, sy), the head size (h) and how much the floppy head leans (tilt, degrees).
   A.escalaFofura = function (f) {
     if (f == null) f = 70;
-    if (f < 55) { var t = Math.max(0, f) / 55; return { sx: 0.84 + 0.16 * t, sy: 0.62 + 0.38 * t }; }
-    if (f <= 85) return { sx: 1, sy: 1 };
-    var u = Math.min(1, (f - 85) / 35); return { sx: 1 + 0.2 * u, sy: 1 + 0.03 * u };
+    if (f < 55) { var t = suave01(f / 55); return { sx: 0.86 + 0.14 * t, sy: 0.74 + 0.26 * t, h: 0.95 + 0.05 * t, tilt: 8 * (1 - t) }; }
+    if (f <= 85) return { sx: 1, sy: 1, h: 1, tilt: 0 };
+    var u = Math.min(1, (f - 85) / 35); return { sx: 1 + 0.2 * u, sy: 1, h: 1, tilt: 0 };
   };
-  function transformaFofura(g, f) { var e = A.escalaFofura(f); return 'translate(150 ' + g.chao + ') scale(' + n(e.sx * 100) / 100 + ' ' + n(e.sy * 100) / 100 + ') translate(-150 ' + (-g.chao) + ')'; }
-  A.transformaFofura = transformaFofura;
+  function suave01(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  function d2(v) { return Math.round(v * 1000) / 1000; }
+  // the transform of each wrapper: 'corpo' (body, clothes, limbs) and 'cabeca' (head and what sits on it)
+  function enchimento(g, f) {
+    var e = A.escalaFofura(f), q = g.corpo === 'q', px = q ? g.b.x + (e.sx > 1 ? 112 : 30) : 150, py = g.pendurada ? 10 : g.chao;
+    var sx = q && e.sx > 1 ? 1 + (e.sx - 1) * 0.35 : e.sx, sy = q && e.sx > 1 ? 1 + (e.sx - 1) * 0.2 : e.sy;   // 4 legs: round without leaving the picture
+    var nx = q ? g.b.x - g.b.rx * 0.55 : 150, ny = q ? g.b.y - g.b.ry * 0.3 : g.t.y0 + 10;   // the neck
+    var dx = q && sx > 1 ? 0 : (nx - px) * (sx - 1), dy = (ny - py) * (sy - 1);
+    return {
+      sx: sx, sy: sy, px: px, py: py,
+      corpo: 'translate(' + n(px) + ' ' + n(py) + ') scale(' + d2(sx) + ' ' + d2(sy) + ') translate(' + n(-px) + ' ' + n(-py) + ')',
+      cabeca: 'translate(' + d2(dx) + ' ' + d2(dy) + ') rotate(' + d2(q ? -e.tilt * 0.6 : e.tilt) + ' ' + n(nx) + ' ' + n(ny) + ') translate(' + n(nx) + ' ' + n(ny) + ') scale(' + d2(e.h) + ') translate(' + n(-nx) + ' ' + n(-ny) + ')'
+    };
+  }
+  // what must not stretch with the body (the little friend on the lap, the wheelchair) gets the opposite scale around its own point
+  function firme(s, en, x, y) {
+    return s ? gr(s, { 'class': 'ma-enche', 'data-enche': 'firme', 'data-cx': n(x), 'data-cy': n(y), transform: desfaz(en, n(x), n(y)) }) : '';
+  }
+  function desfaz(en, x, y) { return 'translate(' + x + ' ' + y + ') scale(' + d2(1 / en.sx) + ' ' + d2(1 / en.sy) + ') translate(' + (-x) + ' ' + (-y) + ')'; }
+  // fills an already drawn plush without drawing again (60 times a second while the button is held)
+  A.encher = function (caixa, a, f, pose) {
+    var t = enchimento(A.geo(a.base, a.corpo, pose, a), f), L = caixa.querySelectorAll('.ma-enche');
+    for (var i = 0; i < L.length; i++) {
+      var k = L[i].getAttribute('data-enche');
+      L[i].setAttribute('transform', k === 'firme' ? desfaz(t, +L[i].getAttribute('data-cx'), +L[i].getAttribute('data-cy')) : t[k]);
+    }
+  };
 
   /* ---------- montagem: todas as camadas na ordem ---------- */
   function desenhar(c, a, op) {
@@ -2175,13 +2204,13 @@
     var S = especRoupa(a);
     var capuzVestido = S && S.capuz;
     var corA = function (id) { return acessCor(a, id); };
-    var lev = A.levantar(a);
+    var lev = A.levantar(a), f = op.fofura != null ? op.fofura : a.fofura, en = enchimento(g, f);
     // sombra no chão
     s += elip(q ? g.b.x - 6 : 150, g.chao + 4, q ? 110 : 76, 10, { fill: '#3a1830', opacity: 0.16 });
     if (pose === 'pendurada') s += galho();
     if (e.chao === 'skate') s += skate(g, corA('skate'));
     var corpo = '';
-    if (e.apoio === 'cadeira') corpo += cadeira(g, false, corA('cadeira'));
+    if (e.apoio === 'cadeira') corpo += firme(cadeira(g, false, corA('cadeira')), en, en.px, en.py);
     if (e.asas) corpo += asasAcess(c, a, g, e.asas, corA(e.asas), false, S);
     if (e.costas) corpo += bolsaAcess(c, a, g, e.costas, corA(e.costas), 'tras');
     if (S && S.capa && !q) corpo += p('M' + n(150 - g.t.wt - 10) + ',' + n(g.t.y0) + ' Q' + n(150 - g.t.wb - 40) + ',' + n(g.t.y1) + ' ' + n(150 - g.t.wb - 30) + ',' + n(g.t.y1 + 26) + ' L' + n(150 + g.t.wb + 30) + ',' + n(g.t.y1 + 26) + ' Q' + n(150 + g.t.wb + 40) + ',' + n(g.t.y1) + ' ' + n(150 + g.t.wt + 10) + ',' + n(g.t.y0) + 'Z', { fill: escuro(S.capa.cor, 0.12), stroke: escuro(S.capa.cor, 0.35), 'stroke-width': 2 });
@@ -2203,8 +2232,8 @@
       corpo += corpoQ(c, a, g, T, roupaCorpo, patas);
       if (e.asas) corpo += asasAcess(c, a, g, e.asas, corA(e.asas), true, S);
       if (e.costas) corpo += bolsaAcess(c, a, g, e.costas, corA(e.costas), 'frente');
-      if (e.colo) corpo += miniPelucia(c, a, g, e.colo);
-      if (e.apoio === 'cadeira') corpo += cadeira(g, true, corA('cadeira'));
+      if (e.colo) corpo += firme(miniPelucia(c, a, g, e.colo), en, g.colo[0], g.colo[1]);
+      if (e.apoio === 'cadeira') corpo += firme(cadeira(g, true, corA('cadeira')), en, en.px, en.py);
     } else {
       corpo += pernasPe(c, a, g, T);
       corpo += troncoPe(c, a, g, T);
@@ -2213,7 +2242,7 @@
       if (e.abraco === 'abracadinho-perna') corpo += abracadinho(c, a, g, e.abraco);
       if (e.asas) corpo += asasAcess(c, a, g, e.asas, corA(e.asas), true, S);
       if (e.costas) corpo += bolsaAcess(c, a, g, e.costas, corA(e.costas), 'frente');
-      if (e.colo && !g.pendurada) corpo += miniPelucia(c, a, g, e.colo);
+      if (e.colo && !g.pendurada) corpo += firme(miniPelucia(c, a, g, e.colo), en, g.colo[0], g.colo[1]);
       var bracos = '';
       for (var k = 0; k < 2; k++) {
         var lado = bracoPe(c, a, g, T, k) + mangaLado(c, a, g, S, k);
@@ -2225,7 +2254,7 @@
       }
       if (g.pendurada) corpo = bracos + corpo; else corpo += bracos;
       if (e.costas) corpo += bolsaAcess(c, a, g, e.costas, corA(e.costas), 'cima');
-      if (e.apoio === 'cadeira') corpo += cadeira(g, true, corA('cadeira'));
+      if (e.apoio === 'cadeira') corpo += firme(cadeira(g, true, corA('cadeira')), en, en.px, en.py);
     }
     // cabeça
     var cab = cabeca(c, a, g, T, capuz(c, a, g, S, false));
@@ -2242,14 +2271,15 @@
     if (e.apoio === 'muletas' && !q) frente += muletas(g);
     if (e.apoio === 'andador' && !q) frente += andador(g, corA('andador'));
     var murcho = '';
-    var f = op.fofura != null ? op.fofura : a.fofura;
     if (f != null && f < 45) {   // ruguinhas da pelúcia murcha
       var op2 = n((45 - f) / 45 * 0.7);
-      murcho = gr(p(q ? 'M126,230 q14,8 30,0 M176,250 q14,8 30,0 M146,272 q10,6 22,0' : 'M122,236 q14,8 30,0 M150,260 q14,8 30,0 M126,280 q10,6 22,0 M124,104 q12,6 24,0 M156,92 q12,6 24,0', { stroke: T.s, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }), { opacity: op2 });
+      murcho = gr(p(q ? 'M126,230 q14,8 30,0 M176,250 q14,8 30,0 M146,272 q10,6 22,0' : 'M122,236 q14,8 30,0 M150,260 q14,8 30,0 M126,280 q10,6 22,0', { stroke: T.s, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }), { opacity: op2 });
     }
-    var conteudo = gr(gr(corpo + murcho, { 'class': op.anim ? 'ma-corpo' : null, 'data-px': q ? g.b.x : 150, 'data-py': g.chao }) + gr(cab, { 'class': op.anim ? 'ma-cabeca' : null, 'data-px': n(g.cab.x), 'data-py': n(q ? g.cab.y + g.cab.ry * 0.7 : g.t.y0 + 10) }) + frente, { 'class': op.anim ? 'ma-respira' : null, 'data-px': q ? g.b.x : 150, 'data-py': g.chao });
-    var trans = (lev ? 'translate(0 ' + (-lev) + ') ' : '') + transformaFofura(g, f);
-    return gr(s + gr(conteudo, { transform: trans, 'class': 'ma-fofura' }), { 'class': op.anim ? 'ma-viva' : null });
+    var wrap = function (part, t) { return part ? gr(part, { 'class': 'ma-enche', 'data-enche': t, transform: en[t] }) : ''; };
+    var conteudo = gr(wrap(gr(corpo + murcho, { 'class': op.anim ? 'ma-corpo' : null, 'data-px': q ? g.b.x : 150, 'data-py': g.chao }), 'corpo') +
+      wrap(gr(cab, { 'class': op.anim ? 'ma-cabeca' : null, 'data-px': n(g.cab.x), 'data-py': n(q ? g.cab.y + g.cab.ry * 0.7 : g.t.y0 + 10) }), 'cabeca') +
+      wrap(frente, q ? 'cabeca' : 'corpo'), { 'class': op.anim ? 'ma-respira' : null, 'data-px': q ? g.b.x : 150, 'data-py': g.chao });
+    return gr(s + (lev ? gr(conteudo, { transform: 'translate(0 ' + (-lev) + ')' }) : conteudo), { 'class': op.anim ? 'ma-viva' : null });
   }
   function galho() {
     return p('M10,10 Q150,-4 290,12', { stroke: '#7a5236', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' }) + p('M10,10 Q150,-4 290,12', { stroke: '#9a6a46', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round' }) +

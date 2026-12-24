@@ -29,6 +29,7 @@ const JOGOS = {
   'fruta-podre': [[], '#btJogar'],
   tijolaco: [[], '#btJogar'],
   'meu-amiguinho': [[], '#btCriar'],
+  'meu-amiguinho-3d': [[], '#btCriar'],
   'a-garra': [[], '#btJogar'],
   labirinto: [[], '#btJogar'],
   cozinha: [['#btEntrar'], '#btCozinhar'],

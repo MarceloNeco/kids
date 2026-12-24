@@ -123,7 +123,7 @@
     var roda = 0;
     // o toque: cada toque, uma reação diferente
     v.tocar = function () {
-      var q = v.amigo.corpo === 'q', lista = op.pose === 'pendurada' ? ['balanco', 'cabeca'] : q ? ['abraco', 'pulinho', 'andar', 'cabeca', 'rolar'] : ['abraco', 'acenar', 'pulinho', 'cabeca'];
+      var q = geo.corpo === 'q', lista = op.pose === 'pendurada' ? ['balanco', 'cabeca'] : q ? ['abraco', 'pulinho', 'andar', 'cabeca', 'rolar'] : ['abraco', 'acenar', 'pulinho', 'cabeca'];
       var n = lista[roda++ % lista.length];
       v.acao(n);
       if (robo) v.expressao(roda % 2 ? 'coracao' : 'estrela');

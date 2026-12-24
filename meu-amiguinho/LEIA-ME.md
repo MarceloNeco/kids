@@ -82,6 +82,6 @@ corpo 384×512) e aparece no Vruuum! e na Purpurina; apagar tira de lá.
 | `voz.js` | Efeitos WebAudio, fala do aparelho (voz de menininha ou de menininho), gravação e IndexedDB (`meu-amiguinho`/`vozes`), vozes prontas (`vozes/lista.json`, hoje vazia; `vozes/<idioma>/<f\|m>/<frase>.mp3`). |
 | `vivo.js` | A pelúcia viva: partes com pivô animadas com curvas suaves; ~30 qps no aparelho fraco; "reduzir movimento" = só pisca. |
 | `app.js` | Telas, histórico (uma entrada por etapa), painéis, máquina, Pronto, certidão PNG, coleção, personagens. `?teste` → `window.AmiguinhoDebug`. |
-| `teste/` | `regras.test.js` (montagem, encaixe de cada peça em cada base, coleção), `arquivos.test.js`, `pagina.test.js`, `textos.test.js` (nenhum texto fora da caixinha, em pé e deitado × 3 idiomas × todas as opções), `paisagem.test.js` (aproveitamento da tela deitada), `voz.test.js` (menininha/menininho), `alinhamento.test.js` (no Chromium). |
+| `teste/` | `regras.test.js` (montagem, encaixe de cada peça em cada base, coleção), `arquivos.test.js`, `pagina.test.js`, `textos.test.js` (nenhum texto fora da caixinha, em pé e deitado × 3 idiomas × todas as opções), `paisagem.test.js` (aproveitamento da tela deitada), `voz.test.js` (menininha/menininho), `alinhamento.test.js` (no Chromium), `enchimento.test.js` (de murcho a cheio demais: uma peça só, no chão, rosto sem deformar). |
 
 Versão: `APP_VERSION` no `app.js` = `VERSAO` no `sw.js` = 1ª entrada do `versoes.json`.

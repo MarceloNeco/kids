@@ -2,6 +2,23 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.3",
+      "data": "24/Dez/2026",
+      "hora": "00:40:00",
+      "pt": [
+        "💨 Encher não achata mais: só o corpo fica gordinho, e o rosto continua do mesmo jeito",
+        "🧸 Na tela do começo, os bichinhos ficam em cima da prateleira"
+      ],
+      "en": [
+        "💨 Filling no longer squashes your buddy: only the body gets chubby, and the face keeps its shape",
+        "🧸 On the start screen, the buddies sit on the shelf"
+      ],
+      "es": [
+        "💨 Al rellenarlo ya no se aplasta: solo engorda el cuerpo y la cara sigue igual",
+        "🧸 En la pantalla de inicio, los amiguitos están encima del estante"
+      ]
+    },
+    {
       "versao": "0.3.2",
       "data": "09/Dez/2026",
       "hora": "10:49:30",

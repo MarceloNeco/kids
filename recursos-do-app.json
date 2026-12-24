@@ -201,6 +201,14 @@
         "en": "My Little Buddy (plush workshop)"
       },
       "pagina": "meu-amiguinho/"
+    },
+    {
+      "id": "meu-amiguinho-3d",
+      "nome": {
+        "pt": "Meu Pequeno Amiguinho 3D (oficina de pelúcia em 3D)",
+        "en": "My Little Buddy 3D (3D plush workshop)"
+      },
+      "pagina": "meu-amiguinho-3d/"
     }
   ]
 }
