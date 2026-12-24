@@ -2,6 +2,20 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.8.54",
+      "data": "23/Dez/2026",
+      "hora": "21:11:00",
+      "pt": [
+        "📺 Agora funciona nas TVs de 2021 (como as LG com webOS 6): a TV volta a conectar com o celular e a tela fica no lugar certo"
+      ],
+      "en": [
+        "📺 Now works on 2021 TVs (such as LG with webOS 6): the TV connects to the phone again and the screen stays in place"
+      ],
+      "es": [
+        "📺 Ahora funciona en las teles de 2021 (como las LG con webOS 6): la tele vuelve a conectar con el móvil y la pantalla queda en su sitio"
+      ]
+    },
+    {
       "versao": "0.8.53",
       "data": "23/Dez/2026",
       "hora": "18:50:00",

@@ -2,6 +2,20 @@
   "app": "quem-e",
   "versoes": [
     {
+      "versao": "0.6.10",
+      "data": "23/Dez/2026",
+      "hora": "21:11:00",
+      "pt": [
+        "📺 As salas online e a tela do jogo agora funcionam também em navegadores antigos, como os das TVs de 2021"
+      ],
+      "en": [
+        "📺 Online rooms and the game screen now also work on older browsers, such as the ones on 2021 TVs"
+      ],
+      "es": [
+        "📺 Las salas online y la pantalla del juego ahora funcionan también en navegadores antiguos, como los de las teles de 2021"
+      ]
+    },
+    {
       "versao": "0.6.9",
       "data": "09/Dez/2026",
       "hora": "14:51:00",
