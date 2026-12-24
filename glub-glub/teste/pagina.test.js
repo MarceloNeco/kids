@@ -565,7 +565,7 @@ test('0.2.0 CA-4: no fácil a linha pontilhada mostra por onde o anzol desce; no
 });
 
 test('0.2.0 CA-6 e CA-7: fim com 0 ponto sem estrela; recorde guardado, festa só quando bate', async () => {
-  const pg = await abrir(FONE);
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });   // com figurinha: a mãozinha da primeira partida não segura o relógio
   await jogarSozinho(pg);
   await acabarCom(pg, 0);
   assert.equal(await acesas(pg), 0);
@@ -601,7 +601,7 @@ test('0.2.0 CA-8: o fim mostra o maior bicho da partida', async () => {
 });
 
 test('0.2.0 CA-9: nos últimos 10 s o relógio pulsa e faz um tique por segundo', async () => {
-  const pg = await abrir(FONE);
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });   // com figurinha: a mãozinha da primeira partida não segura o relógio
   await jogarSozinho(pg);
   await pg.evaluate(() => { window.TIQUES = 0; const f = GlubSom.tique; GlubSom.tique = function () { TIQUES++; return f && f.apply(this, arguments); }; });
   await pg.waitForTimeout(300);

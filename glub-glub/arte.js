@@ -19,7 +19,7 @@
   var LEVE = /Silk\/|; KF[A-Z]{2,6}\b|\bKF[A-Z]{2,6} Build/.test(nav.userAgent || '') || (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2) || (nav.deviceMemory > 0 && nav.deviceMemory <= 2) ||
     (typeof location !== 'undefined' && /[?&]leve\b/.test(location.search));
   var R = raiz.GlubRegras;
-  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca', mira: [] };
+  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca', mira: [], roupa: {} };
   // horas do dia: as cores do céu, das serras, dos morros, da água e da luz
   var PERIODOS = {
     dia:   { ceu: ['#4bb8f2', '#9fe0ff', '#d8f6ff'], astro: '#fff6c9', brilho: [255, 245, 190], astroY: 0.28, serra: ['#a9c8e8', '#8fb8cf'], morro: ['#86c99a', '#5fb35f'],
@@ -522,12 +522,15 @@
   function ms(m, sx, sy) { return mx(m, sx, 0, 0, sy, 0, 0); }
   function mp(m, x, y) { return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] }; }
   function imagemPose(id, pose) { return pose === 'base' ? IMG[id] : IMG[id + '-' + pose]; }
+  // a pose com os prêmios que a pessoa veste (roupa.js); sem prêmio, ou enquanto a máscara não chega, o desenho original
+  function nomePose(id, pose) { return pose === 'base' ? id : id + '-' + pose; }
+  function vestida(id, pose, roupa) { var im = imagemPose(id, pose); return (raiz.GlubRoupa && raiz.GlubRoupa.vestida(nomePose(id, pose), im, roupa || A.roupa[id])) || im; }
   function desenharPose(c, id, pose, x0, y0, k, alfa) {
     var im = imagemPose(id, pose), P = POSES[id][pose];
     if (!im || alfa <= 0) return;
     c.globalAlpha = Math.min(1, alfa);
-    if (pose === 'base') c.drawImage(im, x0, y0, im.naturalWidth * k, im.naturalHeight * k);
-    else c.drawImage(im, x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
+    if (pose === 'base') c.drawImage(vestida(id, pose), x0, y0, im.naturalWidth * k, im.naturalHeight * k);
+    else c.drawImage(vestida(id, pose), x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
     c.globalAlpha = 1;
   }
   function palpebras(c, id, x0, y0, k, fecha, mapa) {
@@ -556,7 +559,8 @@
   function camada(id, pose, alfa) {
     var im = imagemPose(id, pose), P = POSES[id][pose];
     if (!im) return { im: null, alfa: 0 };
-    return pose === 'base' ? { im: im, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: im, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
+    var ve = vestida(id, pose);
+    return pose === 'base' ? { im: ve, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: ve, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
   }
   // o molejo de cada quadro: para onde vai cada ponto do desenho base (RN-1 a RN-5)
   function moverDe(id, t, V, mE, dorme, fase, puxa) {
@@ -613,6 +617,7 @@
   function personagem(c, E, j, t) {
     var L = lugar(E, j), pt = R.ponta(E, j), id = L.dir ? 'lili' : 'juca', im = IMG[id], J = E.j[j];
     if (!A.vista) A.vista = [];
+    A.roupa[id] = J.roupa || null;
     A.vista[j] = null;
     if (im) {
       var P = PONTAS[id], base = L.dir ? E.sup - 22 : E.sup + 14, alt = (base - pt.y) / (1 - P[1]), larg = alt * im.naturalWidth / im.naturalHeight;
@@ -1478,7 +1483,10 @@
   }
 
   raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, numeros: numeros, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
-    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, vista: function (j) { return A.vista && A.vista[j]; },
+    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, // para o álbum e os testes: a pose com aqueles prêmios; espera as 6 poses ficarem prontas para pintar; só a peça
+    pose: vestida, prontas: function (id, roupa) { var poses = ['base'].concat(NOMES_POSE); return raiz.GlubRoupa.carregar(poses.map(function (p) { return nomePose(id, p); })).then(function () { return poses.length; }); },
+    peca: function (id, roupa, qual) { return raiz.GlubRoupa.recorte(id, IMG[id], roupa, qual); },
+    vista: function (j) { return A.vista && A.vista[j]; },
     fisgada: function (j) { var F = FISGA[j]; return { forca: F ? F.forca : 0, bolhas: BOLHAS_FISGA.length }; }, mira: function (j) { return A.mira[j] || null; },
     molejo: function () { return { ativo: !!A.molejoOk, cabeca: A.cabeca || [], olhar: { juca: VIDA.juca ? VIDA.juca.olhar : 0, lili: VIDA.lili ? VIDA.lili.olhar : 0 } }; } };
 })(this);

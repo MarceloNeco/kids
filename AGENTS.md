@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.3.0, pack 2 of 3 (spec
+  `docs/specs/glub-glub-missoes.md`): a little hand teaches the first game (`guiar` in `app.js`), points for catches in a row, daily
+  mission (`missao` in `regras.js`, `bolinho:glub-glub:missao`), album in 6 pages with hats and rods as prizes, worn by Juca and Lili:
+  `glub-glub/roupa.js` recolours the same drawing through the masks `img/roupa-*.webp` (made by `ferramentas/roupa-glub-glub.py`; run it
+  again if a drawing changes); in a room each one shows the own choice (`rp` in `rede.js`); shelf 155. Tests committed red before the
+  code. Not tried on a real phone. Next: pack 3 (living lake).
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
   pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
   `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
   on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 154.

@@ -8,7 +8,7 @@ ele: primeira partida guiada, sequência de acertos, missão do dia e prêmios d
 - RN-1 **Mãozinha.** Na primeira partida sozinho deste aparelho, uma mão aparece em cima do
   🎣 na hora em que, apertando, o anzol pega um bicho; com o bicho no anzol, ela segura o ⬆️. Sem texto para ler. Acaba depois do segundo bicho e
   não volta. Enquanto ela ensina, o relógio não anda (no máximo 25 segundos) e, com
-  um bicho na mira, o anzol balança bem devagar, para dar tempo de apertar. Quem já tem figurinha no álbum não a vê. Em dois e no online ela não aparece.
+  um bicho na mira, o anzol quase para, para dar tempo de apertar. Quem já tem figurinha no álbum não a vê. Em dois e no online ela não aparece.
 - RN-2 **Sequência.** Mergulhos seguidos que trazem alguma coisa valem pontos extras: no 3º, +2; no 4º, +3; do 5º em diante, +5.
   Voltar vazio ou ter a linha cortada zera. Bolha de poder e a rodada especial não contam nem zeram.
   As estrelas sobem junto, para continuar valendo o mesmo esforço (quem mira ganha três em cerca de metade das partidas): fácil 120 e

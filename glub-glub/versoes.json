@@ -2,6 +2,29 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.3.0",
+      "data": "24/Dez/2026",
+      "hora": "02:30:00",
+      "pt": [
+        "👆 Primeira vez no jogo? Uma mãozinha mostra a hora de apertar 🎣 e de segurar ⬆️, e o relógio espera enquanto ela ensina",
+        "🔥 Pescou sem errar várias vezes seguidas? A partir do terceiro bicho vêm pontos extras",
+        "🎯 Todo dia tem uma missão nova, como pescar 3 tartarugas; ela aparece no começo e vai somando de uma partida para a outra",
+        "🎁 O álbum tem 6 páginas: complete uma e ganhe um chapéu ou uma vara nova para o Juca e a Lili; com 3 missões cumpridas vem a vara arco-íris"
+      ],
+      "en": [
+        "👆 First time here? A little hand shows when to tap 🎣 and when to hold ⬆️, and the clock waits while it teaches",
+        "🔥 Caught several in a row without missing? Extra points start at the third one",
+        "🎯 There is a new mission every day, like catching 3 turtles; it shows on the start screen and adds up from one game to the next",
+        "🎁 The album has 6 pages: complete one and win a hat or a new rod for Juca and Lili; 3 completed missions bring the rainbow rod"
+      ],
+      "es": [
+        "👆 ¿Es tu primera vez? Una manita enseña cuándo tocar 🎣 y cuándo mantener ⬆️, y el reloj espera mientras te enseña",
+        "🔥 ¿Has pescado varios seguidos sin fallar? A partir del tercero hay puntos extra",
+        "🎯 Cada día hay una misión nueva, como pescar 3 tortugas; sale en el inicio y va sumando de una partida a otra",
+        "🎁 El álbum tiene 6 páginas: completa una y gana un sombrero o una caña nueva para Juca y Lili; con 3 misiones cumplidas llega la caña arcoíris"
+      ]
+    },
+    {
       "versao": "0.2.0",
       "data": "24/Dez/2026",
       "hora": "01:10:00",
