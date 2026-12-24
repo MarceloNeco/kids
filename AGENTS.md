@@ -214,7 +214,25 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
   and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
   +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
-  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 153. Not tried on a real phone. Next: hear the owner.
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 154. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
+  drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test
+  `vruuum-3d/teste/show.test.js`; shelf 153. Roadside props stay pictures of 3D models on purpose (weight on phones). Not tried on a real
+  phone, tablet or TV. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
+  `vruuum-3d/extras.js`, page in `vruuum-3d/extras-screen.js`, called by `vruuum/app.js` as `EX`; the album is `vruuum.album` in the
+  device); test `vruuum-3d/teste/extras.test.js`; shelf 153. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.2.0, phase 2 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): turbo start, slipstream, golden shortcuts and living camera, only in the 2.0
+  (`novaCorrida(..., { plus: true })` in `vruuum/motor.js`, `atalhos()` in `vruuum/pista.js` with its own draw, so the track of a duel with
+  Vruuum! 1 stays the same; `camera()` and `folga()` in `desenho.js`; strip in `vruuum-3d/track3d.js`); tests `plus-rules.test.js` and
+  `plus.test.js`; shelf 153. Not tried on a real phone, tablet or TV. Next: phase 3 (cup, stickers, mission).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.1.0, phase 1 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
+  code of `vruuum/` asks `PLUS` in `desenho.js` and the class `plus` in `estilo.css`); tests in `vruuum-3d/teste/plus.test.js` measure every
+  piece of the score through `op.boxes`; shelf 153. Next: phase 2 (driving).
 - Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
   `docs/specs/mao-na-massa-conforto.md`): the music starts as
   a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
