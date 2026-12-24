@@ -215,7 +215,18 @@ put photos of people or children's names in the repository (it is public).
   The world stays 1280 × 720 and the new `baguncolandia/camera.js` (numbers only) shows it from close (`house`, follows the child) or in
   two halves (`duo`); an upright tablet with two players keeps the wide stage. The room picture is cached at the exact size shown: any
   resizing on every frame costs about 20 frames per second in software drawing. Test `baguncolandia/teste/tela-casa.test.js` (committed
-  red before the code); shelf 147. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+  red before the code); shelf 149. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+- Before: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
+  `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
+  WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
+  bends from the seat, chest breathes, head tilts and turns, eyes look around; pose switch 0.7 s with a soft dip; without WebGL
+  it draws like 0.1.8. The AI video test the owner also asked for was blocked by the image service filter (about 580 credits
+  spent, nothing generated); not retried without the owner. Shelf 148. Next: owner's word on the motion; video only if he asks again.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.3.14
+  (PENDENCIAS #106; specs `danca-podio-sem-pausa.md` and `danca-modo-leve.md`): the podium between playlist songs no
+  longer pauses YouTube (6 s overlay, hides at once when the next song is late); the automatic light mode now also turns
+  off the camera CSS filters and glow layers (class `leve` on `#tv`; measured on a desktop Chromium 79: they cost the
+  frames, the canvas does not) and stays on the second time; shelf 147. Not tested on the real TV. Next: owner tests.
 - Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
