@@ -15,7 +15,7 @@ TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solvero
 - **Capa**: ela anda na passarela; toque em **✨ Toque para brilhar!** (o navegador só deixa tocar som depois de um toque).
 - **🎨 Brincar livre**: o estúdio. Oito abas: **Quem é** (menina ou menino, 4 idades e 6 tons de pele), **Conjuntos** (18 prontos; para o menino, os 6 dele), **Blusas** (17),
   **De baixo** (17 saias, calças e bermudas), **Cabelo** (6 dela e 6 dele), **Acessórios** (33: cabeça, óculos, brincos, colar, costas e bolsa), **Maquiagem** (batom, sombra e blush em 6 cores e
-  6 pinturas de rosto; para o menino, só as pinturas) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira). Bolinhas de cor em cima
+  6 pinturas de rosto; para o menino, só as pinturas) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira; com várias peças postas, o primeiro toque escolhe). Em Acessórios, a barra muda o tamanho da peça escolhida. Bolinhas de cor em cima
   das opções trocam a cor da peça ou do cabelo. **↩** desfaz, **🎲** sorteia, **💖** guarda.
 - **✨ Desfilar!**: ela vem do fundo da passarela com a roupa que a criança montou, para, faz pose e dá tchau.
 - **💃 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.

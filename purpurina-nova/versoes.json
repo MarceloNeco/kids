@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.17.0",
+      "data": "24/Dez/2026",
+      "hora": "19:55:00",
+      "pt": [
+        "Na aba Extras, uma barra deixa a peça maior ou menor: chapéus, óculos, brincos, colares, asas, capa e bolsas. No meio fica o tamanho certo.",
+        "Com várias peças, toque na que quer mudar. Tocar nela de novo tira.",
+        "No celular, os nomes dos botões aparecem inteiros."
+      ],
+      "en": [
+        "In the Extras tab, a bar makes a piece bigger or smaller: hats, glasses, earrings, necklaces, wings, cape and bags. The middle is the right size.",
+        "Wearing several pieces? Tap the one you want to change. Tap it again to take it off.",
+        "On phones, button names now show in full."
+      ],
+      "es": [
+        "En la pestaña Extras, una barra hace la pieza más grande o más pequeña: sombreros, gafas, pendientes, collares, alas, capa y bolsos. En el centro está el tamaño justo.",
+        "¿Llevas varias piezas? Toca la que quieras cambiar. Si la tocas otra vez, se quita.",
+        "En el móvil, los nombres de los botones se ven enteros."
+      ]
+    },
+    {
       "versao": "0.16.0",
       "data": "24/Dez/2026",
       "hora": "19:55:00",

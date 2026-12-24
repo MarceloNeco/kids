@@ -118,3 +118,12 @@ test('CG-6: remote and keyboard: left and right change the size, up and down lea
     await pg.keyboard.press('ArrowDown'); assert.notEqual(await at(), 'sizeBar'); assert.ok(await pg.evaluate(() => document.querySelector('#options').contains(document.activeElement))); await pg.keyboard.press('ArrowUp'); assert.equal(await at(), 'sizeBar'); await pg.keyboard.press('ArrowUp'); assert.ok(await pg.evaluate(() => document.querySelector('#tabs').contains(document.activeElement)));
   });
 });
+
+test('CG-1: the TV shows the size chosen on the phone', { timeout: 60000 }, async () => {
+  await open({ query: '?tv=sim&teste', enter: false, ctx: { viewport: { width: 1280, height: 720 } } }, async (tv, page) => {
+    await tv.waitForSelector('#tv.ativa'); const code = await tv.textContent('#tvCodigo');
+    const ph = await page('?teste'); await ph.setViewportSize({ width: 390, height: 844 }); await ph.click('#btEntrar'); await ph.click('#btTV'); await ph.fill('#codigoTV', code); await ph.fill('#nomeTV', 'Lia'); await ph.click('#btConectar');
+    await ph.waitForSelector('#estudio.ativa', { timeout: 15000 }); await ready(ph, '#studioStage'); await ph.click('#tabs [data-id=gear]'); await put(ph, 'head-beanie'); await slide(ph, 3);
+    await tv.waitForFunction(() => { const c = document.querySelector('.tv-palco canvas'), s = c && PaintedStage.of(c); return s && s.look && s.look.head === 'beanie' && s.look.headSize === 3; }, null, { timeout: 20000 });
+  });
+});

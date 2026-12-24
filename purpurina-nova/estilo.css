@@ -12,7 +12,7 @@ html, body { height: 100%; }
 body { background: linear-gradient(180deg, var(--bg2) 0%, var(--bg) 55%) fixed; color: var(--text); font-family: var(--fonte); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; min-height: 44px; min-width: 44px; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
 a { color: var(--rosa); }
 ul { list-style: none; }
 .tela { display: none; }
@@ -120,12 +120,21 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 .cor-bt { flex: none; width: 38px; height: 38px; min-width: 38px; min-height: 38px; margin-right: 7px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--borda); }
 .cor-bt.own { background: conic-gradient(#ff7ab6, #ffd166, #86ecc8, #7ec8ff, #b98bff, #ff7ab6); }
 .cor-bt[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--rosa); }
+/* the size of a piece: in the place, and with the height, of the row of colours; it covers nothing */
+.tamanho { display: flex; align-items: center; justify-content: center; height: 46px; padding: 6px 4px 2px; overflow: hidden; }
+.tamanho span { font-size: .84rem; line-height: 1.1; font-weight: 600; text-align: center; }
+.tamanho img { flex: none; width: 36px; height: 36px; object-fit: contain; pointer-events: none; } .tamanho .small { width: 20px; height: 20px; }
+.tamanho input { -webkit-appearance: none; appearance: none; flex: 1 1 0; min-width: 0; max-width: 420px; height: 38px; margin: 0 10px; background: transparent; border-radius: 12px; cursor: pointer; touch-action: none; }
+.tamanho input::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, transparent calc(50% - 2px), var(--rosa) calc(50% - 2px), var(--rosa) calc(50% + 2px), transparent calc(50% + 2px)), #f9cfe2; }
+.tamanho input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -10px; border-radius: 50%; border: 4px solid #fff; background: var(--rosa); box-shadow: 0 1px 6px rgba(61, 35, 82, .45); }
+.tamanho input::-moz-range-track { height: 12px; border-radius: 6px; background: linear-gradient(90deg, transparent calc(50% - 2px), var(--rosa) calc(50% - 2px), var(--rosa) calc(50% + 2px), transparent calc(50% + 2px)), #f9cfe2; }
+.tamanho input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 4px solid #fff; background: var(--rosa); box-shadow: 0 1px 6px rgba(61, 35, 82, .45); }
 .options { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 76px; gap: 6px; overflow-x: auto; overscroll-behavior: contain; padding: 6px 3px 4px; scrollbar-width: none; justify-content: start; }
 .options::-webkit-scrollbar { display: none; }
 .op-bt { background: #fff; border: 3px solid var(--borda); border-radius: 16px; padding: 0; overflow: hidden; }
 .op-bt .thumb { display: block; width: 100%; height: 0; padding-top: 100%; background: url('painted/thumbs.webp') 0 0 / 800% 1100% no-repeat; }
 .op-bt .item { display: block; position: relative; width: 100%; height: 0; padding-top: 100%; font-size: .7rem; overflow: hidden; } .op-bt .item img { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; }
-.options.makeup .item { background: #fde3d3; } .options.makeup .now .item { background: #f9b9d3; }
+.options.makeup .item { background: #fde3d3; } .options.makeup .now .item, .options.gear .now .item { background: #f9b9d3; }
 .op-bt .swatch { display: block; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; border: 2px solid rgba(61, 35, 82, .15); }
 .op-bt[aria-pressed="true"] { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(229, 87, 154, .4); }
 /* the 3 tips of a challenge all in sight when there is room */
@@ -171,6 +180,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   #menu > .logo { margin-top: 36px; }
   .botoes-menu .grande, .botoes-menu .medio { min-height: 40px; font-size: .88rem; } .botoes-menu #btLivre { min-height: 44px; font-size: 1.1rem; }
   .cores { padding-top: 3px; } .cor-bt { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  .tamanho { height: 39px; padding-top: 3px; } .tamanho input { height: 34px; } .tamanho img { width: 32px; height: 32px; }
   .acoes .medio { min-height: 38px; font-size: .84rem; }
 }
 
@@ -238,7 +248,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   .botoes-menu { max-width: 700px; gap: 10px; } .botoes-menu .grande, .botoes-menu .medio { min-height: 66px; font-size: 1.12rem; border-radius: 18px; } .botoes-menu #btLivre { min-height: 78px; font-size: 1.8rem; } .guardar .medio { min-height: 52px; font-size: 1.1rem; padding: 0 20px; }
   #musica { gap: 20px; } .opcao-fonte { min-height: 60px; padding: 0 24px; font-size: 1.35rem; } .tipos .opcao-fonte { min-height: 54px; padding: 0 20px; font-size: 1.2rem; } .musica-agora { font-size: 1.5rem; } .controles-musica .mini { min-width: 72px; min-height: 66px; font-size: 1.7rem; }
   .acoes .medio { min-height: 54px; font-size: 1.12rem; border-radius: 16px; } #btFerramentas { min-width: 54px; min-height: 50px; height: 50px; } .ferramentas { grid-template-columns: repeat(3, 58px); } .ferramentas .mini { height: 56px; }
-  .grupo-bt { font-size: .95rem; } .grupo-bt .i img { width: 46px; height: 46px; } .cor-bt { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } .options { grid-auto-columns: 112px; } .op-bt .swatch { width: 66px; height: 66px; } .dicas li { font-size: 1.05rem; padding: 5px 14px; }
+  .grupo-bt { font-size: .95rem; } .grupo-bt .i img { width: 46px; height: 46px; } .cor-bt { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } .tamanho { height: 56px; } .tamanho input { height: 48px; } .tamanho img { width: 46px; height: 46px; } .tamanho .small { width: 26px; height: 26px; } .tamanho span { font-size: 1.1rem; } .options { grid-auto-columns: 112px; } .op-bt .swatch { width: 66px; height: 66px; } .dicas li { font-size: 1.05rem; padding: 5px 14px; }
   .stage-buttons { max-width: 760px; gap: 8px; } .stage-buttons .grande { min-height: 66px; font-size: 1.5rem; } .stage-buttons .medio { min-height: 58px; font-size: 1.08rem; }
   .desafio .nome { font-size: 1.3rem; } .desafio .est { font-size: 1.3rem; } .lista-looks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .janela-caixa { max-width: 640px; }
 }
@@ -247,3 +257,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 /* narrow tablet lying down: the names of the tabs and buttons fit whole */
 @media (orientation: landscape) and (max-width: 1100px) and (min-height: 600px) { .acoes .medio { font-size: 1.07rem; padding: 0; } }
 @media (orientation: landscape) and (max-width: 999px) and (min-height: 501px) { .acoes .medio { font-size: .86rem; } .grupo-bt { font-size: .7rem; padding: 3px 0; } }
+/* phone upright: each button takes the room its name needs, so no name is cut */
+@media (orientation: portrait) and (max-width: 699px) { .acoes { grid-template-columns: repeat(4, auto); } .grupo-bt { padding: 3px 0; } }
+@media (orientation: portrait) and (max-width: 379px) { .grupo-bt { letter-spacing: -.3px; } }
+@media (orientation: portrait) and (max-width: 340px) { .acoes .medio { font-size: .74rem; } .grupo-bt { font-size: .53rem; border-width: 1px; } }

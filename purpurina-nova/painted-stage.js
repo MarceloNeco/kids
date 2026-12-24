@@ -107,8 +107,8 @@
   }
   const put = (img, box, mirror) => ({ box, paint: g => { if (mirror) { g.translate(2 * box[0] + box[2], 0); g.scale(-1, 1); } g.drawImage(img, ...box); } });
   // the strap goes from the shoulder to the bag and comes back behind her
-  function bag(img, b, only) {
-    const box = spot(b.at), y = box[1] + box[3] * b.rings[2], a = box[0] + box[2] * b.rings[0], c = box[0] + box[2] * b.rings[1];
+  function bag(img, b, e, only) {
+    const box = spot(L.place('bag', e)), y = box[1] + box[3] * b.rings[2], a = box[0] + box[2] * b.rings[0], c = box[0] + box[2] * b.rings[1];
     const line = g => { g.beginPath(); g.moveTo(295, 314); g.quadraticCurveTo(335, 480, a, y); g.moveTo(434, 512); g.quadraticCurveTo(476, 556, c, y); };
     const strap = { box: [292, 312, c - 292, y - 312], paint: g => { for (const [w, k] of [[5.5, '#a8733a'], [3.4, '#e9bd6c'], [1.2, '#fbe6b0']]) { g.lineWidth = w; g.strokeStyle = k; line(g); g.stroke(); } } }; return only ? [only === 'bag' ? put(img, box) : strap] : [strap, put(img, box)];
   }
@@ -125,17 +125,17 @@
     for (const k in L.GEAR) if (on(k)) need[k] = acc(k, e[k]); if (e.paint !== 'none') need.paint = acc('paint', e.paint); if (makeup) need.makeup = picture('painted/makeup');
     return Promise.all(Object.values(need)).then(got => {
       const pic = {}, out = {}, face = [], tone = k => colour(L.MAKEUP, e[k]), square = [FACE[0], FACE[1], FACE[2], FACE[2]]; Object.keys(need).forEach((k, i) => { pic[k] = got[i]; });
-      if (on('back')) { const b = on('back'); out.back = { ...layer(b.id, [put(pic.back, spot(b.at))]), flap: b.flap, swing: b.swing }; }
-      const around = []; if (e.back === 'cape') around.push(TIE); if (on('neck')) around.push(put(pic.neck, spot(on('neck').at))); if (around.length) out.neck = layer(e.neck + '/' + (e.back === 'cape'), around);
-      if (on('bag')) out.front = layer(e.bag, bag(pic.bag, on('bag')));
+      if (on('back')) { const b = on('back'); out.back = { ...layer(b.id + e.backSize, [put(pic.back, spot(L.place('back', e)))]), flap: b.flap, swing: b.swing }; }
+      const around = []; if (e.back === 'cape') around.push(TIE); if (on('neck')) around.push(put(pic.neck, spot(L.place('neck', e)))); if (around.length) out.neck = layer(e.neck + e.neckSize + '/' + (e.back === 'cape'), around);
+      if (on('bag')) out.front = layer(e.bag + e.bagSize, bag(pic.bag, on('bag'), e));
       if (e.cheeks !== 'none') face.push(blush(tone('cheeks')));
       if (e.shadow !== 'none') { face.push({ box: square, paint: g => g.drawImage(tint(pic.makeup, 1, tone('shadow')), FACE[0], FACE[1]) }); out.eyelid = c => { const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'source-atop'; g.drawImage(tint(pic.makeup, 2, tone('shadow')), FACE[0], FACE[1]); g.restore(); return c; }; }
       if (e.lips !== 'none') face.push({ box: square, paint: g => g.drawImage(tint(pic.makeup, 0, tone('lips')), FACE[0], FACE[1]) });
       if (e.paint !== 'none') L.by(L.PAINTS, e.paint).ats.forEach((at, i) => face.push(put(pic.paint, spot(at), i > 0)));
-      const ears = []; if (on('ears')) { const b = spot(on('ears').at); ears.push(put(pic.ears, b), put(pic.ears, [W - b[0] - b[2], b[1], b[2], b[3]], true)); face.push(...ears); }
-      if (on('glasses')) face.push(put(pic.glasses, spot(on('glasses').at)));
-      if (on('head')) { const q = put(pic.head, spot(on('head').at)); face.push(q); if (ROUND_HATS.includes(e.head)) ears.push(q); }
-      if (face.length) out.face = layer(['cheeks', 'shadow', 'lips', 'paint', 'ears', 'glasses', 'head'].map(k => e[k]).join('/'), face); if (ears.length && face.length > ears.length) out.bare = layer(out.face.key + '/bare', face.filter(i => !ears.includes(i)));   // what the turn draws by itself is not here
+      const ears = []; if (on('ears')) { const b = spot(L.place('ears', e)); ears.push(put(pic.ears, b), put(pic.ears, [W - b[0] - b[2], b[1], b[2], b[3]], true)); face.push(...ears); }
+      if (on('glasses')) face.push(put(pic.glasses, spot(L.place('glasses', e))));
+      if (on('head')) { const q = put(pic.head, spot(L.place('head', e))); face.push(q); if (ROUND_HATS.includes(e.head)) ears.push(q); }
+      if (face.length) out.face = layer(['cheeks', 'shadow', 'lips', 'paint', 'ears', 'glasses', 'head', 'earsSize', 'glassesSize', 'headSize'].map(k => e[k]).join('/'), face); if (ears.length && face.length > ears.length) out.bare = layer(out.face.key + '/bare', face.filter(i => !ears.includes(i)));   // what the turn draws by itself is not here
       return out;
     });
   }
@@ -149,9 +149,9 @@
       const item = n => { const i = names.indexOf(n), [k, id, s, c] = need[n]; return { key: 'behind/' + need[n].map(String).join('/'), draw: () => dye((k === 'hair' ? 'back' : k) + '-' + id, got[i], null, s, c, BOX[k]) }; }, pic = k => acc[worn.indexOf(k)], out = { legs: item('legs') }, t = item('top'), head = item('head');
       out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(head.draw(), 0, 0); return c; }, tails: h.tails };
       if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair');
-      if (on('bag')) { out.bag = layer('bag/' + e.bag, bag(pic('bag'), on('bag'), 'bag')); out.strap = layer('strap/' + e.bag, bag(pic('bag'), on('bag'), 'strap')); }
-      const round = ROUND_HATS.includes(e.head); if (on('ears')) { const q = spot(on('ears').at); out.earL = layer('earL/' + e.ears, [put(pic('ears'), q)]); out.earR = layer('earR/' + e.ears, [put(pic('ears'), [W - q[0] - q[2], q[1], q[2], q[3]], true)]); }
-      if (on('head')) { const q = put(pic('head'), spot(on('head').at)); if (round) out.hat = { key: 'hat/' + e.head, up: 160, draw: () => { const c = sheet(W, H), x = c.getContext('2d'); x.translate(0, 160); q.paint(x); return c; } }; else out.rise = layer('rise/' + e.head, [q]); }
+      if (on('bag')) { out.bag = layer('bag/' + e.bag + e.bagSize, bag(pic('bag'), on('bag'), e, 'bag')); out.strap = layer('strap/' + e.bag + e.bagSize, bag(pic('bag'), on('bag'), e, 'strap')); }
+      const round = ROUND_HATS.includes(e.head); if (on('ears')) { const q = spot(L.place('ears', e)); out.earL = layer('earL/' + e.ears + e.earsSize, [put(pic('ears'), q)]); out.earR = layer('earR/' + e.ears + e.earsSize, [put(pic('ears'), [W - q[0] - q[2], q[1], q[2], q[3]], true)]); }
+      if (on('head')) { const q = put(pic('head'), spot(L.place('head', e))); if (round) out.hat = { key: 'hat/' + e.head + e.headSize, up: 160, draw: () => { const c = sheet(W, H), x = c.getContext('2d'); x.translate(0, 160); q.paint(x); return c; } }; else out.rise = layer('rise/' + e.head + e.headSize, [q]); }
       if (front.face) out.face = on('ears') || round ? front.bare : front.face;
       return out;
     });
@@ -183,7 +183,7 @@
   }
   const redraw = () => api.stages.forEach(s => s.frame());
   // a girl (or a boy) ready to be drawn: { e, pieces, arms, body, sole, high (top of the hair or of the hat), chin (the zoom looks at it), wide }
-  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom), body = R.body(e.who, e.age); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), body, sole: R.soleY(body, b.sole), high: R.headY(body, Math.min(e.who === 'boy' ? 46 : 54, e.head === 'none' ? 54 : L.by(L.GEAR.head, e.head).at[1])), chin: R.headY(body, 250), wide: (b.wide || 190) * body.hip })); }
+  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom), body = R.body(e.who, e.age); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), body, sole: R.soleY(body, b.sole), high: R.headY(body, Math.min(e.who === 'boy' ? 46 : 54, e.head === 'none' ? 54 : L.place('head', e)[1])), chin: R.headY(body, 250), wide: (b.wide || 190) * body.hip })); }
   const fit = (g, s) => Math.min(s * g.body.size, 1206 / (g.sole - g.high + 18));   // a tall hat: she gets a little smaller, the hat is never cut
   // without the engine there is no skeleton: the painting is drawn line by line, each height with the size of its part of the body
   function reshape(c, b) {
@@ -246,7 +246,7 @@
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
     let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null;
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, calm };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
@@ -282,7 +282,7 @@
       return Promise.all([girl(w.e), picture('fundos/' + (mode === 'show' ? 'passarela' : mode === 'dance' ? 'palco' : w.e.scene))].concat(!me.ready && o.friends ? o.friends.map(girl) : [])).then(l => new Promise(done => {
         if (!alive || wanted !== w) return done('old');
         const put = () => { if (!alive || wanted !== w) return done('old'); now = l[0]; scene = l[1]; if (!calm && mode !== 'dance') backs(now); if (l.length > 2) friends = l.slice(2); me.look = w.e; wanted = null; const first = !me.ready; me.ready = true; size(); frame(); if (first) { if (o.onReady) o.onReady(); if (calm && mode === 'show') arrive(); } done('ok'); };
-        const go = () => { if (!alive || wanted !== w) return done('old'); if (change) { const f = change.put; change.put = null; if (f) f(); } if (!me.ready || calm || broken || onlyScene(me.look, w.e)) put(); else change = { q: 0, put }; };
+        const go = () => { if (!alive || wanted !== w) return done('old'); if (change) { const f = change.put; change.put = null; if (f) f(); } if (!me.ready || calm || broken || instant(me.look, w.e)) put(); else change = { q: 0, put }; };
         if (hold) { const f = hold.go; hold = null; f(); }
         if (me.ready && !broken && l[0] !== now && busy()) { backs(l[0]); hold = { g: l[0], go }; } else go();   // she is turning: the new clothes wait for their back, or for the end of the turn
       }), () => {
@@ -291,7 +291,7 @@
         if (o.onTrouble) o.onTrouble(); return 'failed';
       });
     }
-    const onlyScene = (a, b) => L.same({ ...a, scene: b.scene }, b);
+    const instant = (a, b) => { const n = { ...a, scene: b.scene }; for (const k in L.GEAR) n[k + 'Size'] = b[k + 'Size']; return L.same(n, b); };   // another scene or size: no glow
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
     function tap() { taps++; if (mode === 'dance') turn = skip(turn); else me.wave(); if (calm) frame(); }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
