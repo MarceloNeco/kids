@@ -69,12 +69,15 @@ test('CC-4: walking, standing and dancing: the hat goes with the head, no jump, 
         let last = null, jump = 0; const off = [], wide = [], hem = [];
         for (let i = 0; i < n; i++) { const P = pose(from + i * step), A = shot(g0, P), k = 960 / 1280, d = T.diff(A, shot(hat, P), (x, y) => y < 400 * k), h = T.diff(A, shot(dyed, P)), q = [h.cx, h.cy];
           off.push([d.cx - q[0], d.cy - q[1]]); if (last) jump = Math.max(jump, Math.hypot(d.cx - last[0], d.cy - last[1])); last = [d.cx, d.cy];
-          const w = T.diff(A, shot(wings, P)); wide.push(w.r - w.l); const v = T.diff(A, shot(cape, P)); hem.push((v.l + v.r) / 2 - q[0]); }
+          wide.push(P.flap); const v = T.diff(A, shot(cape, P)); hem.push((v.l + v.r) / 2 - q[0]); }
         const range = l => Math.max(...l) - Math.min(...l); out[name] = { x: range(off.map(o => o[0])), y: range(off.map(o => o[1])), jump, flap: range(wide), swing: range(hem) };
       }
+      // the same pose, wings open and closed: the wings get narrower, the rest stays
+      const P = PaintedStage.idleAt(0, 0, 0), size = f => { P.flap = f; const A = shot(g0, P), d = T.diff(A, shot(wings, P)); return d.r - d.l; }; out.wings = [size(0), size(1)];
       return out;
     });
-    for (const k in r) { const v = r[k], t = k + ' ' + JSON.stringify(v); assert.ok(v.x < 18 && v.y < 14, 'hat away from the head: ' + t); assert.ok(v.jump < 16, 'jump: ' + t); assert.ok(v.flap >= 12, 'wings stand still: ' + t); }
+    assert.ok(r.wings[0] - r.wings[1] > 15, 'wings stand still: ' + r.wings); delete r.wings;
+    for (const k in r) { const v = r[k], t = k + ' ' + JSON.stringify(v); assert.ok(v.x < 18 && v.y < 14, 'hat away from the head: ' + t); assert.ok(v.jump < 16, 'jump: ' + t); assert.ok(v.flap > 0.8, 'the wings do not beat: ' + t); }
     assert.ok(r.walk.swing > 4, JSON.stringify(r.walk));
   });
 });
