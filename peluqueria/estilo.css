@@ -47,6 +47,13 @@ button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
   #inicio .baixo { flex-flow: row wrap; justify-content: center; }
   #inicio .baixo > p { flex-basis: 100%; }
 }
+/* phone lying down with the browser bar in sight (under 360 px tall): name, levels and choices do not fit above the "Tela inteira"
+   tab, so the name of the game leaves the start screen (the entry screen still shows it) and the lower half loses its spare margins */
+@media (orientation: landscape) and (max-height: 359px) {
+  #inicio .logo { display: none; }
+  #inicio.ativa { padding-bottom: 2px; }
+  #inicio .rodape { margin-top: 0; }
+}
 /* short upright phone: the name of the game gets smaller and the two lines of words leave, so both halves fit */
 @media (orientation: portrait) and (max-height: 700px) {
   #inicio .sub, .quem-titulo { display: none; }
