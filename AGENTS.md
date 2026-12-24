@@ -212,7 +212,8 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.1 (game PENDENCIAS #28): the clown nose is
   smaller and a little higher, clear of the mouth; the fit test measures the mouth as a zone for every item (`peluqueria/teste/encaixe.test.js`,
-  spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix); shelf unchanged (149). Next: owner and daughters play.
+  spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix) and a nose item stays on the nose; the game's file test checks
+  that its shelf news is not older than its newest version note; shelf 153. Next: owner and daughters play.
 - Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
   `docs/specs/mao-na-massa-conforto.md`): the music starts as
   a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
