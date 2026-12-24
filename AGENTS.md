@@ -218,6 +218,10 @@ put photos of people or children's names in the repository (it is public).
   before the code); every `.webp` of `personagens/` and `itens/` has a `.png` copy beside it for devices without WebP (kept out of the
   `sw.js` list; redo the copy when a picture changes); shelf 142. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
   owner's "pode".
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
+  character that walks in the Purpurina Nova Era (PENDENCIAS #105; spec `docs/specs/purpurina-personagem-pintada.md`, 5
+  slices). A walking proof exists on the owner's private page; no game file changed. Next: owner's "pode" on slice 1, then
+  measure on the Fire tablet and prove the colour change before anything else.
 - Before: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.15.0 (PENDENCIAS #104; spec
   `docs/specs/mao-na-massa-mesa-3d.md`): the last drawn screen is now the family eating in 3D (`cozinha/family3d.js` people,
   `cozinha/dinner3d.js` table, fork to mouth, "want more?" tap, family photo); test `cozinha/teste/mesa3d.test.js` (1 to 6 people
