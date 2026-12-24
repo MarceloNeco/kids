@@ -2,6 +2,29 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.8.56",
+      "data": "24/Dez/2026",
+      "hora": "00:50:00",
+      "pt": [
+        "🥤 Corta-corta: cada fruta ou doce cortado cai no liquidificador. Juntou 8, ele bate e sai um copo de suco: +30",
+        "🎳 Bagunça de bolas: agora tem 6 pinos para derrubar com a bola. Derrubou todos, é strike: +30, e eles levantam de novo",
+        "👫 Com duas crianças, cada uma tem o seu liquidificador e os seus pinos",
+        "📱 Celular em pé com duas crianças: o aviso do começo agora diz certo, uma em cima e outra embaixo"
+      ],
+      "en": [
+        "🥤 Slice: every fruit or sweet you cut falls into the blender. Get 8 and it makes a glass of juice: +30",
+        "🎳 Ball mayhem: there are now 6 pins to knock down with the ball. Get them all for a strike: +30, and they stand up again",
+        "👫 With two children, each one has their own blender and pins",
+        "📱 Upright phone with two children: the start screen now says it right, one on top and one below"
+      ],
+      "es": [
+        "🥤 Corta-corta: cada fruta o dulce que cortas cae en la batidora. Con 8 sale un vaso de zumo: +30",
+        "🎳 Alboroto de pelotas: ahora hay 6 bolos para tirar con la pelota. Si caen todos, ¡pleno!: +30, y se levantan otra vez",
+        "👫 Con dos niños, cada uno tiene su batidora y sus bolos",
+        "📱 Móvil en vertical con dos niños: el aviso del principio ahora lo dice bien, uno arriba y otro abajo"
+      ]
+    },
+    {
       "versao": "0.8.55",
       "data": "24/Dez/2026",
       "hora": "00:10:00",
