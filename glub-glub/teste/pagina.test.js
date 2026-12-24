@@ -683,10 +683,10 @@ test('0.3.0 CA-1 e CA-2: a mãozinha mostra a hora de pescar e de puxar, o reló
 test('0.3.0 CA-2: sem ninguém tocar, o relógio volta a andar em até 26 s', async () => {
   const pg = await abrir(FONE);
   await jogarSozinho(pg);
-  const antes = (await est(pg)).tempo;
-  await pg.waitForTimeout(27500);
-  const depois = (await est(pg)).tempo;
-  assert.ok(antes > 59 && depois < 59.5 && depois > 54, antes + ' → ' + depois);
+  // pelo tempo do próprio jogo (E.t): com o computador cheio ele anda mais devagar que o relógio da parede
+  const r = await pg.evaluate(() => new Promise(ok => { const E = GlubDebug.lago(), t0 = performance.now(), q = {}; (function f() {
+    if (E.t < 24 && E.tempo < 59) q.cedo = E.t; if (E.tempo < 59.9 || performance.now() - t0 > 60000) { q.t = E.t; q.tempo = E.tempo; ok(q); } else requestAnimationFrame(f); })(); }));
+  assert.ok(!r.cedo && r.t > 24 && r.t < 26 && r.tempo < 59.9, JSON.stringify(r));
   await pg.ctx.close();
 });
 
