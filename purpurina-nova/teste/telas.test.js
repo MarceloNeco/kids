@@ -23,7 +23,8 @@ test('CB-4: she is there and alive on every screen; no old doll anywhere', { tim
 });
 
 test('CB-6 and CB-7: the studio: names in the three languages and what each button does', { timeout: 180000 }, async () => {
-  const TABS = ['set', 'top', 'bottom', 'hair', 'skin', 'scene'], LISTS = { set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS, skin: L.SKINS, scene: L.SCENES }, DOTS = { top: L.COLORS, bottom: L.COLORS, hair: L.HAIR_COLORS };
+  const GEAR = Object.entries(L.GEAR).flatMap(([k, l]) => l), MAKE = [{ name: ['Batom', 'Lipstick', 'Pintalabios'] }, { name: ['Sombra', 'Eye shadow', 'Sombra de ojos'] }, { name: ['Blush', 'Blush', 'Colorete'] }].concat(L.PAINTS);
+  const TABS = ['set', 'top', 'bottom', 'hair', 'gear', 'makeup', 'skin', 'scene'], LISTS = { gear: GEAR, makeup: MAKE, set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS, skin: L.SKINS, scene: L.SCENES }, DOTS = { makeup: L.MAKEUP, top: L.COLORS, bottom: L.COLORS, hair: L.HAIR_COLORS };
   for (const lang of Object.keys(LANG)) await open({ lang }, async pg => {
     await studio(pg); assert.deepEqual(await pg.$$eval('#tabs button', l => l.map(b => b.dataset.id)), TABS);
     for (const b of await pg.$$eval('#estudio button, #tabs button', l => l.map(b => b.getAttribute('aria-label') || b.textContent.trim()))) assert.ok(b, 'button without a name');
@@ -120,7 +121,7 @@ test('CB-10: a phone with the 80s version joins the Nova Era TV by typing the co
 test('CB-4: she keeps her shape on every tab of the studio (the color row changes the size of the stage)', { timeout: 60000 }, async () => {
   await open({}, async pg => {
     await studio(pg); const bad = [];
-    for (const tab of ['top', 'scene', 'hair', 'skin', 'bottom', 'set']) { await pg.click(`#tabs [data-id=${tab}]`); await pg.waitForTimeout(250);
+    for (const tab of ['top', 'scene', 'hair', 'skin', 'bottom', 'gear', 'makeup', 'set']) { await pg.click(`#tabs [data-id=${tab}]`); await pg.waitForTimeout(250);
       const r = await pg.evaluate(() => { const c = document.querySelector('#studioStage'), b = c.getBoundingClientRect(); return (c.width / c.height) / (b.width / b.height); }); if (Math.abs(r - 1) > 0.02) bad.push(tab + ' ' + r.toFixed(3)); }
     assert.deepEqual(bad, []);
   });
