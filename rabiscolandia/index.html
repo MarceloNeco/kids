@@ -156,15 +156,6 @@
     <canvas id="tela" aria-label="Folha de desenho" data-rotulo="Folha de desenho|Drawing sheet|Hoja de dibujo"></canvas>
     <div id="tvChip" class="tv-chip" hidden></div>
     <p id="vidaDica" class="vida-dica" hidden aria-live="polite"></p>
-    <div id="flutua" class="flutua">
-      <button id="btTour" class="mini" type="button" aria-label="Como brincar (passo a passo)" data-rotulo="Como brincar (passo a passo)|How to play (tour)|Cómo jugar (paso a paso)">❓</button>
-      <button id="btColinha" class="mini" type="button" hidden aria-label="Colinha" data-rotulo="Colinha|Cheat sheet|Modelo" aria-pressed="false">👀</button>
-      <button id="btVariacao" class="mini" type="button" hidden aria-label="Outras cores" data-rotulo="Outras cores|Other colors|Otros colores">🎨</button>
-      <button id="btDica" class="mini" type="button" hidden aria-label="Dica" data-rotulo="Dica|Hint|Pista">🪄</button>
-      <button id="btZoomMais" class="mini so-sem-toque" type="button" aria-label="Aumentar" data-rotulo="Aumentar|Zoom in|Acercar">🔍+</button>
-      <button id="btZoomMenos" class="mini so-sem-toque" type="button" aria-label="Diminuir" data-rotulo="Diminuir|Zoom out|Alejar">🔍−</button>
-      <button id="btAjustar" class="mini" type="button" aria-label="Ver tudo" data-rotulo="Ver tudo|Fit|Ver todo">⤢</button>
-    </div>
     <div id="colinha" class="colinha" hidden><img id="colinhaImg" alt=""><span data-t="Colinha|Cheat sheet|Modelo"></span></div>
     <div id="camBox" class="cam-box" hidden>
       <video id="camVideo" playsinline muted></video>
@@ -174,6 +165,17 @@
     <p id="avisoPerto" class="aviso-perto" hidden data-t="Use dois dedos para chegar perto e ver os números 🔍|Use two fingers to zoom in and see the numbers 🔍|Usa dos dedos para acercarte y ver los números 🔍"></p>
   </div>
   <div id="barra" class="barra">
+    <div id="flutua" class="helpers">
+      <button id="btTour" class="help" type="button" aria-label="Ajuda: como brincar, passo a passo" data-rotulo="Ajuda: como brincar, passo a passo|Help: how to play, step by step|Ayuda: cómo jugar, paso a paso"><i aria-hidden="true">❓</i><span data-t="Ajuda|Help|Ayuda">Ajuda</span></button>
+      <button id="btColinha" class="help" type="button" hidden aria-label="Colinha" data-rotulo="Colinha|Cheat sheet|Modelo" aria-pressed="false"><i aria-hidden="true">👀</i><span data-t="Colinha|Cheat sheet|Modelo">Colinha</span></button>
+      <button id="btVariacao" class="help" type="button" hidden aria-label="Outras cores" data-rotulo="Outras cores|Other colors|Otros colores"><i aria-hidden="true">🎨</i><span data-t="Outras cores|Other colors|Otros colores">Outras cores</span></button>
+      <button id="btDica" class="help" type="button" hidden aria-label="Dica" data-rotulo="Dica|Hint|Pista"><i aria-hidden="true">🪄</i><span data-t="Dica|Hint|Pista">Dica</span></button>
+      <button id="btZoomMais" class="help so-sem-toque" type="button" aria-label="Aumentar" data-rotulo="Aumentar|Zoom in|Acercar"><i aria-hidden="true">🔍+</i><span data-t="Aumentar|Zoom in|Acercar">Aumentar</span></button>
+      <button id="btZoomMenos" class="help so-sem-toque" type="button" aria-label="Diminuir" data-rotulo="Diminuir|Zoom out|Alejar"><i aria-hidden="true">🔍−</i><span data-t="Diminuir|Zoom out|Alejar">Diminuir</span></button>
+      <button id="btAjustar" class="help" type="button" aria-label="Ver tudo" data-rotulo="Ver tudo|See all|Ver todo"><i aria-hidden="true">⤢</i><span data-t="Ver tudo|See all|Ver todo">Ver tudo</span></button>
+      <button id="btLinha" class="help" type="button" hidden aria-label="Não sai da linha" data-rotulo="Não sai da linha|Stay inside the lines|Sin salirse" aria-pressed="true"><i aria-hidden="true"><b></b></i><span data-t="Não sai da linha|Stay inside the lines|Sin salirse">Não sai da linha</span></button>
+    </div>
+    <div id="grossuras" class="thickness"></div>
     <div id="ferramentas" class="ferramentas"></div>
     <div id="cores" class="faixa-cores"></div>
     <div id="paleta" class="paleta" hidden></div>
@@ -213,6 +215,7 @@
 <script src="motion.js"></script>
 <script src="life.js"></script>
 <script src="video.js"></script>
+<script src="region.js"></script>
 <script src="pintura.js"></script>
 <script src="mao.js"></script>
 <script src="../recursos.js" data-app="kids" data-fora-do-arquivo></script>

@@ -29,6 +29,17 @@ test('versão igual nos três lugares', () => {
   for (const k of ['data', 'hora', 'pt', 'en']) assert.ok(v[k], 'versoes.json sem ' + k);
 });
 
+// Review of 0.8.1: the news of the game on the shelf (catalogo.js, "atualizado") was older than the newest version note.
+test('a novidade do jogo na estante não é mais velha que a versão do topo de versoes.json', () => {
+  const w = {}; new Function('window', 'document', fs.readFileSync(path.join(pasta, '..', 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] });
+  const jogo = w.BolinhoCatalogo.jogos.find(j => j.id === 'peluqueria');
+  const MES = { Jan: 1, Fev: 2, Mar: 3, Abr: 4, Mai: 5, Jun: 6, Jul: 7, Ago: 8, Set: 9, Out: 10, Nov: 11, Dez: 12 };
+  const [d, m, a] = JSON.parse(ler('versoes.json')).versoes[0].data.split('/');
+  const versao = a + '-' + String(MES[m]).padStart(2, '0') + '-' + d.padStart(2, '0');
+  assert.match(versao, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(jogo.atualizado && jogo.atualizado.data >= versao, 'catalogo.js: a novidade é de ' + (jogo.atualizado && jogo.atualizado.data) + ' e a versão do topo é de ' + versao);
+});
+
 test('sw.js guarda todos os arquivos que existem', () => {
   const lista = arquivosSW();
   for (const a of lista) if (a !== './' && a !== '../recursos.js') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);

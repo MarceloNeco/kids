@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.8.1",
+      "data": "24/Dez/2026",
+      "hora": "00:10:00",
+      "pt": [
+        "🤡 O nariz de palhaço ficou um pouco menor e não encosta mais na boca"
+      ],
+      "en": [
+        "🤡 The clown nose is a little smaller and no longer touches the mouth"
+      ],
+      "es": [
+        "🤡 La nariz de payaso es un poco más pequeña y ya no toca la boca"
+      ]
+    },
+    {
       "versao": "0.8.0",
       "data": "23/Dez/2026",
       "hora": "23:30:00",
