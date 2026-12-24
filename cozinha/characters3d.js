@@ -6,7 +6,7 @@ import { THREE, box, soft, cyl, ball, cone, capsule, torus, glow, group, bake, f
 
 const SKIN = '#f3c19a', INK = '#3b2412';
 
-function face(head, opts) {
+export function face(head, opts) {
   opts = opts || {}; const r = opts.r || 0.42;
   for (const s of [-1, 1]) {
     const eye = ball(0.06, INK, s * r * 0.36, r * 0.04, r * 0.9); eye.scale.set(0.85, 1.25, 0.6); head.add(eye);
@@ -18,7 +18,7 @@ function face(head, opts) {
   head.add(ball(0.045, opts.nose || '#e8a882', 0, -r * 0.08, r * 0.99));
 }
 // legs, arms, head and body, each one baked and hung from its joint
-function person(o) {
+export function person(o) {
   const g = new THREE.Group(), hip = o.hip || 0.42, shoulder = hip + 0.62;
   const legs = [-1, 1].map(s => { const l = group(cyl(0.11, 0.1, hip - 0.08, o.pants, 0, -hip + 0.08, 0, 10), soft(0.2, 0.13, 0.32, o.shoes || '#7a4a2a', 0, -hip, 0.05, 0.06)); l.position.set(s * 0.14, hip, 0); g.add(bake(l)); return l; });
   const body = new THREE.Group(); body.position.y = hip; o.body(body); g.add(bake(body));
@@ -44,19 +44,20 @@ export function cook(opts) {
       h.add(ball(0.4, '#7a4322', 0, 0.03, -0.09));   // hair at the back
       h.add(cyl(0.34, 0.34, 0.2, '#ffffff', 0, 0.26, 0, 20)); h.add(ball(0.25, '#ffffff', -0.2, 0.58, 0)); h.add(ball(0.25, '#ffffff', 0.2, 0.58, 0)); h.add(ball(0.26, '#ffffff', 0, 0.6, 0.16)); h.add(ball(0.26, '#ffffff', 0, 0.62, -0.14)); h.add(ball(0.24, '#ffffff', 0, 0.72, 0));
     },
-    hold: opts.basket === false ? null : a => {
+    hold: opts.hold || (opts.basket === false ? null : a => {
       a.add(cyl(0.21, 0.16, 0.2, '#c98a4b', 0, -0.72, 0.06, 14)); a.add(cyl(0.225, 0.225, 0.05, '#e0a868', 0, -0.55, 0.06, 14)); a.add(torus(0.17, 0.025, Math.PI, '#a8692f', 0, -0.52, 0.06));
       a.add(ball(0.08, '#e8432f', -0.06, -0.5, 0.1)); a.add(ball(0.08, '#7bc950', 0.07, -0.5, 0.04));
-    }
+    })
   });
   return g;
 }
-export function grandma() {
+export function grandma(opts) {
+  opts = opts || {}; const dress = opts.dress || '#b985e0';
   return person({
-    pants: '#8a6bb8', shirt: '#c79be8', shoes: '#6b4a8a', hip: 0.34,
+    hold: opts.hold, pants: '#8a6bb8', shirt: opts.dress || '#c79be8', shoes: '#6b4a8a', hip: 0.34,
     body: b => {
-      b.add(cyl(0.26, 0.46, 0.8, '#b985e0', 0, -0.2, 0, 18)); const ap = cyl(0.27, 0.45, 0.6, '#fff3f8', 0, -0.05, 0.035, 18); ap.scale.x = 0.72; b.add(ap);
-      for (const x of [-0.14, 0, 0.14]) b.add(ball(0.045, '#ff7fa8', x, 0.12, 0.4)); const shawl = cyl(0.2, 0.36, 0.2, '#ff9fb8', 0, 0.44, 0, 18); b.add(shawl);
+      b.add(cyl(0.26, 0.46, 0.8, dress, 0, -0.2, 0, 18)); const ap = cyl(0.27, 0.45, 0.6, opts.apron || '#fff3f8', 0, -0.05, 0.035, 18); ap.scale.x = 0.72; b.add(ap);
+      for (const x of [-0.14, 0, 0.14]) b.add(ball(0.045, '#ff7fa8', x, 0.12, 0.4)); const shawl = cyl(0.2, 0.36, 0.2, opts.shawl || '#ff9fb8', 0, 0.44, 0, 18); b.add(shawl);
     },
     head: h => {
       h.add(ball(0.42, '#f1c3a2', 0, 0, 0)); face(h, { cheek: '#f28f9a' });
@@ -141,5 +142,5 @@ export function idle(c, t) {
 export function reach(c, k) { const u = c.userData; u.arms.forEach(a => { a.rotation.x = -1.7 * k; }); u.head.rotation.x = 0.18 * k; c.position.y = u.baseY + Math.sin(k * Math.PI) * 0.08; }
 export function waveHand(c, t) { const u = c.userData; u.arms[0].rotation.x = 0; u.arms[0].rotation.z = -2.5 + Math.sin(t * 8) * 0.35; }
 
-const BUILD = { cook, grandma, hen, cow, fish, car: () => car('#e84a3c'), mercado: () => shopkeeper('mercado'), padaria: () => shopkeeper('padaria'), feira: () => shopkeeper('feira') };
-window.Characters3D = { names: Object.keys(BUILD), build: n => BUILD[n]() };
+export const BUILD = { cook, grandma, hen, cow, fish, car: () => car('#e84a3c'), mercado: () => shopkeeper('mercado'), padaria: () => shopkeeper('padaria'), feira: () => shopkeeper('feira') };
+window.Characters3D = { get names() { return Object.keys(BUILD); }, build: n => BUILD[n]() };

@@ -5,7 +5,7 @@
    ?teste no endereço: tempos de espera bem curtos e frutas já maduras (usado pelos testes automáticos). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.14.0';
+  var APP_VERSION = '0.15.0';
   var APP_UPDATED = '23/Dez/2026';
   var D = window.CozinhaDados, L = window.CozinhaLogica, ART = window.CozinhaDesenhos, C = window.CozinhaCenas;
   var RAPIDO = /[?&]teste\b/.test(location.search);
@@ -554,7 +554,7 @@
   // o aparelho apagou o 3D e não devolveu: a tela em que a criança está volta desenhada (stage3d.js)
   window.addEventListener('stage3d-lost', function () {
     if (!jogo) return;
-    if (atual === 'mapa') desenharMapa(); else if (atual === 'lugar' && lugarAtual) abrirLugar(lugarAtual); else if (atual === 'cozinha' && jogo.cz) desenharCozinha();
+    if (atual === 'mapa') desenharMapa(); else if (atual === 'lugar' && lugarAtual) abrirLugar(lugarAtual); else if (atual === 'cozinha' && jogo.cz) desenharCozinha(); else if (atual === 'pronto') porMesa();
   });
   function desenharMapa() {
     if (!jogo) return;
@@ -915,13 +915,7 @@
     var est = L.estrelas({ erros: jogo.erros, atrasou: atrasou }), nv = jogo.cfg;
     clearInterval(tSol);
     salvarProgresso(jogo.rec.id, jogo.nivel, est);
-    // o menininho comendo o prato (garfo e faquinha, mastiga, lambe os lábios, "Hmm!"), com vapor e brilhos
-    pararMenino();
-    $('prontoPrato').innerHTML = C.menino({ cor: jogo.rec.cor, prato: jogo.rec.e, foto: ART.foto(jogo.rec.id), hmm: t('Hmm!', 'Yum!', '¡Mmm!') });
-    if (!calmo()) pararMenino = C.animarMenino(qs($('prontoPrato'), 'svg'));
-    // a família à mesa: cada um com o seu prato (a foto de verdade), comendo junto com o menininho
     var outros = jogo.familia.filter(function (x) { return x !== 'eu'; }).map(function (id) { return Object.assign({}, D.pessoa[id], { nome: tx(D.pessoa[id]) }); });
-    $('prontoFamilia').innerHTML = outros.length ? C.familia(outros, ART.foto(jogo.rec.id)) : ''; $('prontoFamilia').hidden = !outros.length;
     foto = { rec: jogo.rec, est: est, nivel: nv.e + ' ' + tx(nv) };
     $('prontoTitulo').textContent = t('🎉 Oba! Você fez: ', '🎉 Yay! You made: ', '🎉 ¡Genial! Has hecho: ') + tx(jogo.rec) + '!';
     $('prontoEstrelas').innerHTML = '<span aria-label="' + est + t(' estrelas', ' stars', ' estrellas') + '">' + '⭐'.repeat(est) + '<span class="apagada">' + '☆'.repeat(3 - est) + '</span></span>';
@@ -942,6 +936,44 @@
     falar($('prontoTitulo').textContent);
     pilha = []; try { history.pushState({ cozinha: 'pronto' }, ''); } catch (e) { /* ok */ }
     mostrar('pronto');
+    porMesa();
+  }
+  // todo mundo comendo: a mesa em 3D (dinner3d.js) ou, sem 3D no aparelho, o menininho e a família desenhados (cenas.js)
+  var mesa = null;
+  function usaMesa3D() { return !!(window.Dinner3D && Dinner3D.suportado() && (!RAPIDO || /[?&]passo3d\b/.test(location.search))); }
+  function porMesa() {
+    pararMenino();
+    var em3D = usaMesa3D(), alvo = $('prontoMesa'), outros = jogo.familia.filter(function (x) { return x !== 'eu'; });
+    alvo.hidden = !em3D; alvo.innerHTML = ''; $('pronto').classList.toggle('com-mesa', em3D); document.body.classList.toggle('no-passo', em3D); $('prontoPrato').hidden = em3D; $('prontoFamilia').hidden = em3D || !outros.length;
+    $('prontoPrato').innerHTML = $('prontoFamilia').innerHTML = '';
+    if (em3D) { mesa3D(alvo); return; }
+    // o menininho comendo o prato (garfo e faquinha, mastiga, lambe os lábios, "Hmm!"), com vapor e brilhos
+    $('prontoPrato').innerHTML = C.menino({ cor: jogo.rec.cor, prato: jogo.rec.e, foto: ART.foto(jogo.rec.id), hmm: t('Hmm!', 'Yum!', '¡Mmm!') });
+    if (!calmo()) pararMenino = C.animarMenino(qs($('prontoPrato'), 'svg'));
+    // a família à mesa: cada um com o seu prato (a foto de verdade), comendo junto com o menininho
+    if (outros.length) $('prontoFamilia').innerHTML = C.familia(outros.map(function (id) { return Object.assign({}, D.pessoa[id], { nome: tx(D.pessoa[id]) }); }), ART.foto(jogo.rec.id));
+  }
+  function mesa3D(alvo) {
+    var cena = document.createElement('div'); cena.className = 'mesa-cena'; cena.setAttribute('aria-hidden', 'true'); alvo.appendChild(cena);
+    var lugares = {};
+    jogo.familia.forEach(function (id) {
+      var b = document.createElement('button'), n = tx(D.pessoa[id]); b.type = 'button'; b.className = 'lugar-mesa'; b.setAttribute('data-quem', id);
+      b.setAttribute('aria-label', t('Servir mais: ', 'Serve more: ', 'Servir más: ') + n); b.innerHTML = '<span class="pedido" aria-hidden="true">🙋</span><span class="nome">' + n + '</span>';
+      b.addEventListener('click', function () {
+        if (!mesa || !mesa.servir(id)) return; Som.toca('pega');
+        if (!calmo()) { var r = b.getBoundingClientRect(); C.faiscas(r.left + r.width / 2, r.top + r.height * 0.3, 8); }
+      });
+      lugares[id] = b; alvo.appendChild(b);
+    });
+    var dica = document.createElement('p'); dica.className = 'mesa-dica'; dica.textContent = t('🙋 Quer mais? Toque para servir', '🙋 Want more? Tap to serve', '🙋 ¿Quieren más? Toca para servir'); alvo.appendChild(dica);
+    mesa = Dinner3D.abrir(cena, { pessoas: jogo.familia.slice(), receita: jogo.rec, calmo: calmo(), ritmo: VA,
+      aoPedir: function (id, quer) { lugares[id].classList.toggle('pede', quer); },
+      aoPosicionar: function (l) {
+        l.forEach(function (p) {
+          var b = lugares[p.id].style, larg = Math.max(p.rosto[2] - p.rosto[0], 44); b.left = (p.rosto[0] + p.rosto[2] - larg) / 2 + 'px'; b.width = larg + 'px'; b.top = p.rosto[1] + 'px'; b.height = Math.max(44, p.nome[1] + 8 - p.rosto[1]) + 'px';
+          b.setProperty('--nx', p.nome[0] - (p.rosto[0] + p.rosto[2]) / 2 + 'px'); });
+      } });
+    pararMenino = function () { if (mesa) { mesa.fechar(); mesa = null; document.body.classList.remove('no-passo'); } pararMenino = function () {}; };
   }
   function hoje() {
     var d = new Date(), M = ix([['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']]);
@@ -956,7 +988,7 @@
     var bt = $('btFoto'); bt.disabled = true;
     var d = new Date(), dia = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var nome = 'mao-na-massa-' + foto.rec.id + '-' + dia + '.png';
-    C.foto({ titulo: t('Mão na Massa', 'My Little Big Chef', 'Manos a la Masa'), receita: tx(foto.rec), prato: foto.rec.e, foto: ART.foto(foto.rec.id), cor: foto.rec.cor, estrelas: foto.est, hmm: t('Hmm!', 'Yum!', '¡Mmm!'),
+    C.foto({ cena: mesa ? mesa.foto(1260, 1185) : null, titulo: t('Mão na Massa', 'My Little Big Chef', 'Manos a la Masa'), receita: tx(foto.rec), prato: foto.rec.e, foto: ART.foto(foto.rec.id), cor: foto.rec.cor, estrelas: foto.est, hmm: t('Hmm!', 'Yum!', '¡Mmm!'),
       linha: t('Feito em ', 'Made on ', 'Hecho el ') + hoje() + ' · ' + foto.nivel, rodape: 'solverone.com.br/kids · Bolinho de Chuva' }).then(function (blob) {
       var arq = null; try { arq = new File([blob], nome, { type: 'image/png' }); } catch (e) { arq = null; }
       var celular = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -1007,7 +1039,7 @@
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) { lingua = c; traduzir(); desenharMenu(); });
 
   // para os testes e para quem quiser espiar no console
-  window.Cozinha = { versao: APP_VERSION, jogo: function () { return jogo; }, atual: function () { return atual; }, ir: ir, mostrar: mostrar, redesenhar: function () { desenharCozinha(); } };
+  window.Cozinha = { versao: APP_VERSION, jogo: function () { return jogo; }, atual: function () { return atual; }, ir: ir, mostrar: mostrar, redesenhar: function () { desenharCozinha(); }, terminar: terminar };
 })();
 
 /* Botão "📲 Instalar" do Bolinho de Chuva: o cartão abre o jogo com ?instalar=1 e só então carrega a barra
