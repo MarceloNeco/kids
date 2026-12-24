@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
+- Last delivery: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
+  `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
+  WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
+  bends from the seat, chest breathes, head tilts and turns, eyes look around; pose switch 0.7 s with a soft dip; without WebGL
+  it draws like 0.1.8. The AI video test the owner also asked for was blocked by the image service filter (about 580 credits
+  spent, nothing generated); not retried without the owner. Shelf 146. Next: owner's word on the motion; video only if he asks again.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
   slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
   (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
   icons, the AI photo and the switch `purpurina-nova-ia` left this game (they stay in `purpurina-80s/`, untouched); new cover, icon and pink

@@ -1,6 +1,6 @@
-# GLUB GLUB 0.1.9 — molejo: Juca e Lili se mexendo bastante e suave
+# GLUB GLUB 0.1.10 — molejo: Juca e Lili se mexendo bastante e suave
 
-Pedido do dono (24/Dez/2026), sobre a 0.1.8: "Eles se mexem pouco e os movimentos NÃO são suaves". Ele escolheu "os dois":
+Pedido do dono (23/Dez/2026, noite), sobre a 0.1.8: "Eles se mexem pouco e os movimentos NÃO são suaves". Ele escolheu "os dois":
 o boneco que entorta (sem créditos) agora e um teste de vídeo com IA para comparar (o teste foi bloqueado pelo filtro do
 serviço de imagens; fica fora desta versão).
 
@@ -55,4 +55,4 @@ e um `drawImage` por imagem. As texturas sobem uma vez por imagem.
 
 | Data | Versão | O quê |
 |---|---|---|
-| 24/Dez/2026 | 0.1.9 | Ficha criada (pedido do dono) |
+| 23/Dez/2026 | 0.1.10 | Ficha criada (pedido do dono); a 0.1.9 foi de outra conversa (TVs antigas) |

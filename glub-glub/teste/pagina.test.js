@@ -287,8 +287,12 @@ test('rodadas especiais: cada uma começa com a sua faixa, os seus bichos e o �
     const e = await est(pg);
     assert.ok(e.bonus, rodada + ': rodada em andamento');
     assert.ok(e.tipos.includes(ESPERA[rodada]), rodada + ': ' + e.tipos);
+    // o 🎣 funciona quando o anzol sai para pescar; olhar só a fase depois falhava às vezes: na chuva de estrelas uma estrela
+    // pode cair bem em cima do anzol, que pega e volta antes da conferência
+    await pg.evaluate(() => { const R = GlubRegras, o = R.pescar; window.__saiu = null; R.pescar = function (E, j) { const r = o.apply(this, arguments); window.__saiu = r ? E.j[j].anzol.fase : 'recusou'; return r; }; });
     await pg.tap('#pescar0');
-    assert.ok(['desce', 'joga', 'sobe'].includes((await est(pg)).fases[0]), rodada + ': ' + (await est(pg)).fases[0]);
+    const saiu = await pg.evaluate(() => window.__saiu);
+    assert.ok(['desce', 'joga'].includes(saiu), rodada + ': o 🎣 não pescou (' + saiu + ')');
     const f = await caixa(pg, '#faixa');
     if (f.vis) assert.ok(f.x >= 0 && f.x + f.w <= 390, rodada + ': faixa cortada');
     await pg.waitForTimeout(600);
@@ -370,7 +374,7 @@ test('a linha sai da ponta da vara desenhada, que fica perto da ponta das regras
   }
 });
 
-// ---------- 0.1.9: molejo (docs/specs/glub-glub-molejo.md) ----------
+// ---------- 0.1.10: molejo (docs/specs/glub-glub-molejo.md) ----------
 async function jogarSozinhoJuca(pg) {
   await pg.click('#btSozinho'); await pg.click('[data-quem="juca"]'); await pg.click('#btJogar');
   await pg.waitForFunction(() => GlubDebug.estado().tela === 'jogo' && GlubDebug.estado().vista[0]);

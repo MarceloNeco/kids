@@ -8,6 +8,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [peluqueria-visual-novo.md](peluqueria-visual-novo.md) | Visual novo da Peluqueria: personagens que piscam, fundo animado, lugar que brilha, modalidade de pessoas, sem misturar desenho com foto (Peluqueria #19) | aprovada pelo dono (23/Dez/2026, "Pode"); no ar na Peluqueria 0.7.0 | 23/Dez/2026 |
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [glub-glub-molejo.md](glub-glub-molejo.md) | GLUB GLUB 0.1.10: Juca e Lili se mexendo bastante e suave (malha WebGL) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
