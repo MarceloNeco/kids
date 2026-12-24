@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
+- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.13.0 (PENDENCIAS #105, slice 4; spec
+  section 12): tab "Quem é" with girl or boy, 4 ages and the skins; look fields `who` and `age`; the age is only numbers of the skeleton
+  (`R.body` in `painted-rig.js`), the boy has his own 6 heads (one `eyes-boy` for all) and never make-up, moustache or beard; flag `boy` in
+  `painted-look.js` marks what he sees first and what his surprises, sets and challenges use (`shown`, `turn`, `forWho`); 6 new outfits;
+  test `purpurina-nova/teste/menino.test.js` (committed red before the code); shelf 168. Not measured on the Fire tablet nor a real TV.
+  Next: hear the owner and his daughters; slice 5 (back view) needs his "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
   spec `docs/specs/toque-certo-e-espelho.md`): in paint by numbers a tap close to a tiny part of the chosen number paints it (`magnet` in
   `pintura.js`), every button of the drawing screen has its name (upright, the top has two rows: `.topo-linha`), ↪ redo (`refazer`, kept
   in the same memory limit as undo) and the 🦋 mirror in the free drawing (`mirror`; the saved drawing gains `espelho`, the place of the

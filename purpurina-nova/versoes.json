@@ -2,6 +2,32 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.13.0",
+      "data": "24/Dez/2026",
+      "hora": "10:04:00",
+      "pt": [
+        "Aba nova 🙂 Quem é: agora dá para brincar com uma menina ou um menino, em 4 idades: até 5 anos, 6 a 10, 11 a 15 e 16 ou mais. O corpo inteiro muda com a idade, e o jeito de andar também. A cor da pele ficou nessa aba.",
+        "O menino tem 6 cabelos só dele: curto, cachos, raspado, espetado, topete e black power.",
+        "Seis conjuntos novos: futebol, festa elegante, super-herói, dinossauro, fim de semana e astronauta. As blusas e calças deles servem para todo mundo.",
+        "Dois acessórios novos: gorro azul e chapéu com fita azul.",
+        "Os 9 desafios mudam as dicas quando é um menino, e na Baladinha dançam sempre uma menina e um menino da mesma idade."
+      ],
+      "en": [
+        "New 🙂 Who tab: now you can play with a girl or a boy, at 4 ages: up to 5 years, 6 to 10, 11 to 15 and 16 or more. The whole body changes with the age, and so does the walk. The skin color is in this tab now.",
+        "The boy has 6 hairstyles of his own: short, curls, buzz cut, spiky, quiff and afro.",
+        "Six new outfits: soccer, dressed up, superhero, dinosaur, weekend and astronaut. Their tops and pants fit everybody.",
+        "Two new accessories: a blue beanie and a hat with a blue ribbon.",
+        "The 9 challenges change their tips for a boy, and at the dance party there is always a girl and a boy of the same age."
+      ],
+      "es": [
+        "Pestaña nueva 🙂 Quién es: ahora puedes jugar con una niña o un niño, en 4 edades: hasta 5 años, de 6 a 10, de 11 a 15 y 16 o más. Todo el cuerpo cambia con la edad, y la forma de andar también. El color de piel está ahora en esta pestaña.",
+        "El niño tiene 6 peinados solo suyos: corto, rizos, rapado, de punta, tupé y afro.",
+        "Seis conjuntos nuevos: fútbol, fiesta elegante, superhéroe, dinosaurio, fin de semana y astronauta. Sus prendas le sirven a todo el mundo.",
+        "Dos accesorios nuevos: un gorro azul y un sombrero con cinta azul.",
+        "Los 9 desafíos cambian las pistas cuando es un niño, y en la minidisco siempre bailan una niña y un niño de la misma edad."
+      ]
+    },
+    {
       "versao": "0.12.0",
       "data": "24/Dez/2026",
       "hora": "01:30:00",

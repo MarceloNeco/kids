@@ -43,8 +43,8 @@
   </div>
   <h1 class="logo pequeno">Purpurina <span class="nova-era" data-t="Nova Era|New Age|Nueva Era"></span></h1>
   <div id="ajuda" class="ajuda" hidden>
-    <p data-t="👗 Toque em Brincar livre. Embaixo, cada figura abre uma parte: conjuntos, blusas, saias e calças, cabelo, pele e cenário. Toque numa roupa e ela veste na hora. As bolinhas trocam a cor.|👗 Tap Free play. At the bottom, each picture opens a part: outfits, tops, skirts and pants, hair, skin and scene. Tap something and she puts it on right away. The dots change the color.|👗 Toca Juego libre. Abajo, cada dibujo abre una parte: conjuntos, blusas, faldas y pantalones, pelo, piel y escenario. Toca una prenda y se la pone al momento. Las bolitas cambian el color."></p>
-    <p data-t="✨ Desfilar: ela anda na passarela com o look que você montou. 🪩 Baladinha: ela dança com duas amigas; toque para trocar o passo.|✨ Runway: she walks with the look you made. 🪩 Dance party: she dances with two friends; tap to change the move.|✨ ¡Desfila!: camina por la pasarela con el look que has creado. 🪩 Minidisco: baila con dos amigas; toca para cambiar el paso."></p>
+    <p data-t="👗 Toque em Brincar livre. Embaixo, cada figura abre uma parte. Na primeira, 🙂 Quem é, escolha menina ou menino, a idade e a cor da pele. Toque numa roupa para vestir na hora. As bolinhas trocam a cor.|👗 Tap Free play. At the bottom, each picture opens a part. In the first one, 🙂 Who, pick a girl or a boy, the age and the skin color. Tap any clothes to put them on right away. The dots change the color.|👗 Toca Juego libre. Abajo, cada dibujo abre una parte. En la primera, 🙂 Quién es, elige niña o niño, la edad y el color de piel. Toca una prenda y se la pone al momento. Las bolitas cambian el color."></p>
+    <p data-t="✨ Desfilar: um desfile na passarela com o look que você montou. 🪩 Baladinha: uma dança com dois amigos; toque para trocar o passo.|✨ Runway: a walk down the runway with the look you made. 🪩 Dance party: a dance with two friends; tap to change the move.|✨ ¡Desfila!: un paseo por la pasarela con el look que has creado. 🪩 Minidisco: un baile con dos amigos; toca para cambiar el paso."></p>
     <p data-t="📸 tira uma foto e 🎞️ faz um GIF do desfile ou da Baladinha para guardar ou mandar para alguém. 💖 guarda o look. No botão ⋯: ↩ desfaz, 🎲 sorteia um look e 🔄 começa de novo.|📸 takes a photo and 🎞️ makes a GIF of the runway or the party to save or send. 💖 saves the look. In the ⋯ button: ↩ undoes, 🎲 picks a surprise look and 🔄 starts over.|📸 hace una foto y 🎞️ hace un GIF del desfile o de la minidisco para guardar o enviar. 💖 guarda el look. En el botón ⋯: ↩ deshace, 🎲 elige un look sorpresa y 🔄 empieza de nuevo."></p>
     <p data-t="⭐ Desafios: siga as 3 dicas e toque em ✨ Desfilar! Ninguém perde: todo desfile ganha pelo menos 1 estrela.|⭐ Challenges: follow the 3 tips and tap ✨ Runway! Nobody loses: every show gets at least 1 star.|⭐ Desafíos: sigue las 3 pistas y toca ✨ ¡Desfila! Nadie pierde: cada desfile gana por lo menos 1 estrella."></p>
   </div>
@@ -161,7 +161,7 @@
       <button id="btProxMusica" class="mini" type="button" aria-label="Próxima música" data-rotulo="Próxima música|Next song|Siguiente canción">⏭</button>
     </div>
   </div>
-  <div class="palco"><canvas id="studioStage" class="stage" role="img" aria-label="Sua personagem" data-rotulo="Sua personagem: toque para ela dar tchau|Your character: tap and she waves|Tu personaje: toca y te saluda"></canvas></div>
+  <div class="palco"><canvas id="studioStage" class="stage" role="img" aria-label="Sua personagem" data-rotulo="Personagem: toque para dar tchau|Your character: tap for a wave|Tu personaje: toca y te saluda"></canvas></div>
   <div id="tipsBox" class="dicas" hidden><ul id="tips"></ul></div>
   <div class="acoes">
     <button id="btFoto" class="medio" type="button" data-t="📸 Foto|📸 Photo|📸 Foto"></button>
@@ -178,7 +178,7 @@
 
 <section id="desfile" class="tela" data-recurso="purpurina-nova">
   <div class="palco">
-    <canvas id="showStage" class="stage" role="img" aria-label="Desfile" data-rotulo="Ela desfilando na passarela|She walks on the runway|Ella desfila en la pasarela"></canvas>
+    <canvas id="showStage" class="stage" role="img" aria-label="Desfile" data-rotulo="Desfile na passarela|The walk down the runway|Desfile en la pasarela"></canvas>
     <div id="showResult" class="result" aria-live="polite" hidden>
       <p id="showTitle"></p>
       <p id="showStars" role="img"></p>
@@ -196,7 +196,7 @@
 </section>
 
 <section id="balada" class="tela" data-recurso="purpurina-nova">
-  <div class="palco"><canvas id="partyStage" class="stage" role="img" aria-label="Baladinha" data-rotulo="Ela dança com as amigas: toque para trocar o passo|She dances with her friends: tap to change the move|Ella baila con sus amigas: toca para cambiar el paso"></canvas></div>
+  <div class="palco"><canvas id="partyStage" class="stage" role="img" aria-label="Baladinha" data-rotulo="Dança com os amigos: toque para trocar o passo|Dancing with friends: tap to change the move|Baile con los amigos: toca para cambiar el paso"></canvas></div>
   <div class="stage-buttons">
     <button id="btPartyMove" class="grande" type="button" data-t="🪩 Trocar o passo|🪩 Change the move|🪩 Cambiar el paso"></button>
     <button id="btBaladaVoltar" class="medio" type="button" data-t="✏️ Trocar roupa|✏️ Change clothes|✏️ Cambiar ropa"></button>
