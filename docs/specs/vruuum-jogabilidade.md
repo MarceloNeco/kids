@@ -19,6 +19,9 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | RN-9 | Carona do vento: ficar 1 segundo logo atrás de alguém, na mesma linha, dá um empurrão | 🟢 | dono |
 | RN-10 | Atalho: uma faixa dourada ao lado da estrada, em alguns trechos; nela se corre mais, mas há cones para pular. No duelo com o Vruuum! 1 a pista de verdade é a mesma | 🟢 | dono |
 | RN-11 | Câmera viva (1 jogador): abre no turbo, inclina de leve nas curvas, dá um solavanco na batida; com "reduzir movimento" no aparelho ela fica parada. O carro fica um pouco menor | 🟢 | dono |
+| RN-12 | Fase 3, copa: 3 corridas seguidas contra os mesmos rivais; o lugar em cada uma vale pontos (10, 8, 6, 5, 4, 3); no fim, o pódio da copa. Sair para o menu acaba a copa. No duelo não há copa | 🟢 | dono |
+| RN-13 | Álbum de 24 figurinhas: 11 mundos e 13 façanhas. Ganha-se jogando, fica no aparelho, vê-se pelo 📒 do menu e do fim da corrida. A que falta mostra como ganhar. Nada fica trancado por causa dele | 🟢 | dono |
+| RN-14 | Missão da corrida: um pedido curto no começo, aviso ao cumprir (+500 pontos) e o resultado no fim. Não cumprir não tira nada | 🟢 | dono |
 | RN-7 | Ninguém perde a corrida e nada fica trancado | 🟢 | regra do Vruuum! |
 
 ## 3. Critérios de aceite
@@ -33,12 +36,16 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | CA-7 | as pistas dos três níveis, 40 sorteios | comparo com a do Vruuum! 1 | tudo igual, menos 2 a 6 atalhos, nunca em túnel, rio, looping, paredão, portal, largada ou chegada; no atalho o carro não freia, passa da velocidade da estrada, e o cone freia |
 | CA-8 | turbo, curva e batida | a câmera se mexe | os limites são respeitados e a tela nunca mostra canto vazio; com "reduzir movimento", nada se mexe |
 | CA-9 | um atalho à frente | olho a tela em 3D e no desenho simples | a faixa dourada aparece do lado certo |
+| CA-10 | o menu do 2.0 com "🏆 Copa" escolhida | corro 3 vezes | os rivais são os mesmos, os pontos somam, o botão diz "Próxima corrida", e depois da terceira aparece o campeão da copa; correr de novo começa outra copa |
+| CA-11 | o álbum vazio | jogo e faço uma façanha | a figurinha aparece como nova no fim da corrida e fica no álbum depois de recarregar; nunca vem repetida |
+| CA-12 | cada missão | cumpro na corrida | o aviso vem uma vez só e soma 500; missão que a corrida não permite (sem rivais, quem voa) não é pedida |
+| CA-13 | o álbum aberto, em PT, EN e ES, no celular em pé e deitado e na TV | olho e fecho | as 24 cabem ou rolam, o ✕ e o Voltar fecham, e o Vruuum! 1 não tem álbum nem copa |
 
 ## 4. Desempenho desde o desenho
 Fase 2: a câmera inclina o quadro pronto (o navegador faz isso na placa de vídeo) e o atalho usa a malha que já existe. Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é uma marca pequena (`vruuum.aprendeu`).
 
 ## 5. Fora desta fase
-Copa, figurinhas e missão (fase 3); enfeites 3D, clima, pódio e abertura 3D (fase 4).
+Enfeites 3D, clima, pódio e abertura 3D (fase 4).
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
