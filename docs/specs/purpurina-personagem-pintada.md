@@ -275,13 +275,14 @@ iPad e no computador os botões e as miniaturas tinham tamanho de celular. Nas f
 
 | Regra | |
 |---|---|
-| RN-27 | Em tela grande (a partir de 700 de largura e 600 de altura) botões, letras e miniaturas crescem. No celular, em pé ou deitado, nada muda |
+| RN-27 | Em tela grande (em pé a partir de 700 de largura, deitada a partir de 1000, e 600 de altura) botões, letras e miniaturas crescem. No celular, em pé ou deitado, nada muda |
 | RN-28 | Nenhum desenho de botão usa emoji criado depois de 2018 |
 
 | Critério | Dado / Quando | Então |
 |---|---|---|
 | CF-1 | iPad em pé e deitado, computador normal e grande; menu, música, vestir, desfile e Baladinha | botões de 50 pontos de altura ou mais, letra de 17 ou mais, miniaturas de 100 ou mais; nada cortado, sobreposto ou fora da tela; a boneca continua grande |
 | CF-2 | textos do jogo | nenhum emoji novo demais |
+| CF-3 | 14 tamanhos, de 768 a 1920 de largura, nas 3 línguas | nenhum nome de aba ou botão da tela de vestir cortado (achado da revisão: em tablet estreito deitado cortava) |
 | CB-7 | celular em pé, pequeno e deitado | continua igual |
 
 Teste: `purpurina-nova/teste/tela-grande.test.js`.
