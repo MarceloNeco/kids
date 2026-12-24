@@ -4,7 +4,7 @@
    (banco "rabiscolandia"). Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.28';
+  var APP_VERSION = '0.1.29';
   var $ = function (id) { return document.getElementById(id); };
   var F = window.DesenhoFolha, P = window.DesenhoPaginas || { LISTA: [], CATEGORIAS: [] }, Pt = window.DesenhoPintura;
   var Som = window.DesenhoSom || { iniciar: function () {}, musica: function () {}, musicaLigada: function () { return false; }, efeito: function () {}, efeitos: function () {}, efeitosLigados: function () { return false; }, proxima: function () {}, nomeAtual: function () { return ''; } };
@@ -99,7 +99,7 @@
   function aplicarSom() {
     Som.efeitos(pref.efeitos); Som.musica(pref.musica);
     $('btMusica').textContent = pref.musica ? '🎵' : '🔇'; $('btMusica').setAttribute('aria-pressed', pref.musica ? 'true' : 'false');
-    $('btMusica2').textContent = pref.musica ? '🎵' : '🔇'; $('btMusica2').setAttribute('aria-pressed', pref.musica ? 'true' : 'false');
+    $('btMusica2').querySelector('i').textContent = pref.musica ? '🎵' : '🔇'; $('btMusica2').setAttribute('aria-pressed', pref.musica ? 'true' : 'false');
     $('btEfeitos').textContent = pref.efeitos ? '🔊' : '🔈';
   }
   function trocarMusica() { pref.musica = !pref.musica; salvarPref(); aplicarSom(); aviso(pref.musica ? t('🎵 Música ligada', '🎵 Music on', '🎵 Música encendida') + (Som.nomeAtual() ? ': ' + Som.nomeAtual() : '') : t('🔇 Música desligada', '🔇 Music off', '🔇 Música apagada')); }
@@ -242,7 +242,7 @@
     if (motor) return;
     motor = Pt.criar($('tela'), {
       calmo: CALMO,
-      aoMudar: function () { cancelParty(); $('btDesfazer').disabled = !motor.podeDesfazer(); if (motor.modo() === 'numeros') atualizarPaleta(); updateLifeButton(); if (!$('vidaFaixa').hidden) renderLife(); agendarSalvar(); },
+      aoMudar: function () { cancelParty(); showSteps(); if (motor.modo() === 'numeros') atualizarPaleta(); updateLifeButton(); if (!$('vidaFaixa').hidden) renderLife(); agendarSalvar(); },
       aoNumero: function (ok, n, terminouCor) {
         if (!ok) { Som.efeito('erro'); var b = document.querySelector('.num[data-n="' + n + '"]'); if (b && !CALMO && b.animate) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 400); aviso(t('Essa área é a cor ', 'That area is color ', 'Esa parte es del color ') + n + ' 🎨', 1400); return; }
         Som.efeito('acerto');
@@ -280,7 +280,7 @@
     var pag = motor.pagina(), m = motor.modo();
     $('tituloPintar').textContent = pag ? N(pag) : t('Desenho livre', 'Free drawing', 'Dibujo libre');
     $('btColinha').hidden = !pag; $('btVariacao').hidden = !pag; $('btDica').hidden = m !== 'numeros'; $('btLinha').hidden = m !== 'colorir';
-    showLines(); colinha(false); montarBarra(); motor.fit(); $('btDesfazer').disabled = !motor.podeDesfazer();
+    showLines(); showMirror(); colinha(false); montarBarra(); motor.fit(); showSteps();
     // primeira vez neste jeito de brincar: o Rabisquinho aparece sozinho e ensina (na TV, só pelo ❓)
     var qual = tourDe(m);
     if (!TV && !pref.tour[qual]) setTimeout(function () { if (atual === 'pintar' && !(window.DesenhoTour && DesenhoTour.aberto())) comecarTour(qual); }, 700);
@@ -318,6 +318,15 @@
     noInicio: function () { return atual === 'entrada' || atual === 'menu' || atual === 'desligado'; }, irParaInicio: irAoMenu,
     emAndamento: function () { return atual === 'pintar'; }, esconder: function () { return TV; } });
   $('btDesfazer').addEventListener('click', function () { if (motor && motor.desfazer()) Som.efeito('desfazer'); });
+  $('btRefazer').addEventListener('click', function () { if (motor && motor.refazer()) Som.efeito('pincel'); });
+  function showSteps() { $('btDesfazer').disabled = !motor.podeDesfazer(); $('btRefazer').disabled = !motor.podeRefazer(); }
+  // 🦋 what is drawn on one side of the line shows on the other (docs/specs/toque-certo-e-espelho.md)
+  function showMirror() { $('btEspelho').hidden = motor.modo() !== 'livre'; $('btEspelho').setAttribute('aria-pressed', motor.mirror() ? 'true' : 'false'); }
+  $('btEspelho').addEventListener('click', function () {
+    var on = motor.mirror(!motor.mirror()); showMirror(); Som.efeito('toque');
+    aviso(on ? t('Desenhe de um lado da linha: o outro lado se desenha sozinho! 🦋', 'Draw on one side of the line: the other side draws itself! 🦋', '¡Dibuja a un lado de la línea: el otro lado se dibuja solo! 🦋')
+      : t('Espelho desligado', 'Mirror off', 'Espejo apagado'), on ? 3200 : 1400);
+  });
   $('btZoomMais').addEventListener('click', function () { motor.zoom(1.4); });
   $('btZoomMenos').addEventListener('click', function () { motor.zoom(1 / 1.4); });
   $('btAjustar').addEventListener('click', function () { motor.ajustar(); });
@@ -411,9 +420,10 @@
   var PINCEIS_LIVRES = ['canetinha', 'lapis', 'giz', 'pincel', 'spray', 'arcoiris', 'neon', 'purpurina', 'minhoca'];
   function infoPincel(id) { return Pt.PINCEIS.filter(function (p) { return p.id === id; })[0]; }
   var ultimoPincel = 'canetinha';
-  function botaoFerr(id, ico, rotulo, fn, apertado) {
+  function botaoFerr(id, ico, nome, rotulo, fn, apertado) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ferramenta'; b.setAttribute('aria-label', rotulo); b.title = rotulo;
-    if (ico instanceof Node) b.appendChild(ico); else b.textContent = ico;
+    if (!(ico instanceof Node)) { var i = document.createElement('i'); i.textContent = ico; i.setAttribute('aria-hidden', 'true'); ico = i; }
+    var s = document.createElement('span'); s.className = 'nome-f'; s.textContent = nome; b.appendChild(ico); b.appendChild(s);
     b.setAttribute('aria-pressed', apertado ? 'true' : 'false'); b.dataset.f = id;
     b.addEventListener('click', fn); return b;
   }
@@ -426,12 +436,12 @@
     if (m === 'numeros') { montarPaleta(); fitBar(); return; }
     caixa.innerHTML = '';
     var pinc = PINCEIS_LIVRES.indexOf(f.pincel) >= 0 ? f.pincel : ultimoPincel, ip = infoPincel(pinc);
-    caixa.appendChild(botaoFerr('pinceis', ip.ico, t('Pincéis', 'Brushes', 'Pinceles') + ': ' + N(ip), function () { if (motor.ferramenta().pincel !== pinc) { motor.ferramenta({ pincel: pinc }); montarBarra(); } else abrirPainel('pinceis'); }, f.pincel === pinc));
-    caixa.appendChild(botaoFerr('balde', '🪣', t('Balde de tinta', 'Paint bucket', 'Cubo de pintura'), function () { escolherPincel('balde'); }, f.pincel === 'balde'));
-    caixa.appendChild(botaoFerr('borracha', iconeBorracha(), t('Borracha', 'Eraser', 'Goma de borrar'), function () { escolherPincel('borracha'); aviso(t('Borracha: apaga traços, adesivos e animados — é só passar por cima', 'Eraser: erases strokes, stickers and animations — just rub over them', 'Goma: borra trazos, pegatinas y animaciones — solo pásala por encima'), 2600); }, f.pincel === 'borracha'));
-    caixa.appendChild(botaoFerr('adesivo', f.pincel === 'adesivo' && f.adesivo.tipo === 'emoji' ? f.adesivo.v : '⭐', t('Adesivos', 'Stickers', 'Pegatinas'), function () { abrirPainel('adesivos'); }, f.pincel === 'adesivo'));
-    caixa.appendChild(botaoFerr('mover', '✋', t('Mover adesivo', 'Move sticker', 'Mover pegatina'), function () { escolherPincel('mover'); aviso(t('Arraste um adesivo para mudar de lugar ✋', 'Drag a sticker to move it ✋', 'Arrastra una pegatina para cambiarla de lugar ✋')); }, f.pincel === 'mover'));
-    caixa.appendChild(botaoFerr('fundo', '🏞️', t('Fundo', 'Background', 'Fondo'), function () { abrirPainel('fundos'); }, false));
+    caixa.appendChild(botaoFerr('pinceis', ip.ico, t('Pincéis', 'Brushes', 'Pinceles'), t('Pincéis', 'Brushes', 'Pinceles') + ': ' + N(ip), function () { if (motor.ferramenta().pincel !== pinc) { motor.ferramenta({ pincel: pinc }); montarBarra(); } else abrirPainel('pinceis'); }, f.pincel === pinc));
+    caixa.appendChild(botaoFerr('balde', '🪣', t('Balde', 'Bucket', 'Cubo'), t('Balde de tinta', 'Paint bucket', 'Cubo de pintura'), function () { escolherPincel('balde'); }, f.pincel === 'balde'));
+    caixa.appendChild(botaoFerr('borracha', iconeBorracha(), t('Borracha', 'Eraser', 'Goma'), t('Borracha', 'Eraser', 'Goma de borrar'), function () { escolherPincel('borracha'); aviso(t('Borracha: apaga traços, adesivos e animados — é só passar por cima', 'Eraser: erases strokes, stickers and animations — just rub over them', 'Goma: borra trazos, pegatinas y animaciones — solo pásala por encima'), 2600); }, f.pincel === 'borracha'));
+    caixa.appendChild(botaoFerr('adesivo', f.pincel === 'adesivo' && f.adesivo.tipo === 'emoji' ? f.adesivo.v : '⭐', t('Adesivos', 'Stickers', 'Pegatinas'), t('Adesivos', 'Stickers', 'Pegatinas'), function () { abrirPainel('adesivos'); }, f.pincel === 'adesivo'));
+    caixa.appendChild(botaoFerr('mover', '✋', t('Mover', 'Move', 'Mover'), t('Mover adesivo', 'Move sticker', 'Mover pegatina'), function () { escolherPincel('mover'); aviso(t('Arraste um adesivo para mudar de lugar ✋', 'Drag a sticker to move it ✋', 'Arrastra una pegatina para cambiarla de lugar ✋')); }, f.pincel === 'mover'));
+    caixa.appendChild(botaoFerr('fundo', '🏞️', t('Fundo', 'Scene', 'Fondo'), t('Fundo', 'Scene behind the drawing', 'Fondo'), function () { abrirPainel('fundos'); }, false));
     montarCores(cores); fitBar();
   }
   /* ---------- every color in sight (docs/specs/tela-de-pintar.md): measures what is left for the colors (or the numbers)

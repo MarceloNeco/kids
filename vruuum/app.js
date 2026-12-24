@@ -719,7 +719,7 @@
   $('btSair').addEventListener('click', irMenu);
   $('btMenu').addEventListener('click', irMenu);
   if (EX) ['btAlbum', 'btAlbumFim'].forEach(function (id) { $(id).addEventListener('click', function () { Som.tocar('clique'); EX.screen.show(traduzir); }); });
-  if (FA) $('btFantasma').addEventListener('click', function () {   // 2.0: race against the race that has just ended, or ask for another track
+  if (FA) EX.screen.ghost.addEventListener('click', function () {   // 2.0: race against the race that has just ended, or ask for another track
     if (!nascendo) return; Som.tocar('clique'); FA.keep(nascendo.level, nascendo.contra ? null : nascendo.novo); pref.rivais = 'fantasma'; salvar(); iniciarCorrida();
   });
   $('btDeNovo').addEventListener('click', function () { if (duelo && !duelo.host) { irMenu(); iniciarCorrida(); return; } iniciarCorrida(); });

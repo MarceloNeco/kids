@@ -28,6 +28,11 @@ Endereço: https://solverone.com.br/kids/rabiscolandia/ · também pelo cartão 
   cor, pula para a próxima; ao terminar tudo, **fogos de artifício** e a foto.
 - **⭐ Adesivos**: animados (fogos, sorriso, estrela, coração, bolhas, borboleta, sol, chuva, neve, confete, arco-íris,
   peixe…) e emojis por tema. Escolha **como ele mexe** (parado, pula, balança, gira, pulsa, flutua) e toque na folha.
+- **🦋 Espelho** (no desenho livre): aparece uma linha rosa no meio da folha; o que se faz de um lado aparece do outro, com qualquer pincel,
+  o balde, os adesivos e a borracha. A linha não sai na foto. Bom para borboletas, flores e carinhas.
+- **↩ Desfazer e ↪ Refazer**: um tira a última coisa, o outro traz de volta. Fez algo novo, o Refazer se apaga.
+- **Partes miúdas na pintura por números**: não precisa acertar em cheio; tocar pertinho (cerca de meio dedo) já pinta a parte do número
+  escolhido.
 - **▶ Continuar meu desenho** (no começo do menu): o último desenho que ainda dá para continuar, com a figura dele. Um toque abre do
   jeito que ficou. Pintura por números já terminada fica só em Meus desenhos.
 - **🎉 Festa ao terminar de pintar por números**: o desenho inteiro aparece e dança por uns 5 segundos, com confete e fogos; depois vem

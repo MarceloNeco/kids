@@ -237,15 +237,36 @@
       bytes -= o.b || 0;
     }
     function empilhar(o) {
+      redos.forEach(function (r) { bytes -= r.b; }); redos = [];
       ops.push(o);
       while (ops.length > MAX_OPS || (bytes > LIMITE_BYTES && ops.length > 1)) { var velho = ops.shift(); bytes -= velho.b || 0; }
       avisar();
     }
+    /* ↪ redo (docs/specs/toque-certo-e-espelho.md): before an undo, how everything is now; what is light is copied whole,
+       the painting only in the tiles that this step had changed */
+    var redos = [];
+    function rememberNow(o) {
+      var r = { op: o, q: {}, b: 0, lives: vivos.slice(), stickers: adesivos.slice(), at: o.t === 'mover' && { x: o.obj.x, y: o.obj.y }, done: Object.keys(feitos), box: caixaTinta, paper: fundo, life: life };
+      Object.keys(o.q || {}).forEach(function (k) { r.q[k] = quadros[k] ? quadros[k].getContext('2d').getImageData(0, 0, TS, TS) : 0; if (r.q[k]) r.b += TS * TS * 4; });
+      r.b += o.b || 0; bytes += r.b; redos.push(r);             // the undone step is still kept: it counts too
+      while (bytes > LIMITE_BYTES && redos.length > 1) bytes -= redos.shift().b;
+    }
+    function refazer() {
+      if (busy()) return false;
+      var r = redos.pop(); if (!r) return false;
+      Object.keys(r.q).forEach(function (k) { if (r.q[k]) quadro_(+k, true).getContext('2d').putImageData(r.q[k], 0, 0); else delete quadros[k]; });
+      vivos = r.lives; adesivos = r.stickers; if (r.at) { r.op.obj.x = r.at.x; r.op.obj.y = r.at.y; }
+      feitos = {}; quandoFeito = {}; r.done.forEach(function (i) { feitos[i] = 1; });
+      caixaTinta = r.box; if (fundo !== r.paper) definirFundo(r.paper, true); life = r.life; lifeSel = null;
+      bytes += (r.op.b || 0) - r.b; ops.push(r.op);
+      avisar(); return true;
+    }
     function desfazer() {
       var o = ops.pop(); if (!o) return false;
+      rememberNow(o);
       if (o.q) devolverQuadros(o);
-      if (o.t === 'vivo') tirar(vivos, o.obj);
-      if (o.t === 'adesivo') tirar(adesivos, o.obj);
+      if (o.t === 'vivo') { tirar(vivos, o.obj); if (o.twin) tirar(vivos, o.twin); }
+      if (o.t === 'adesivo') { tirar(adesivos, o.obj); if (o.twin) tirar(adesivos, o.twin); }
       if (o.t === 'mover') { o.obj.x = o.de.x; o.obj.y = o.de.y; }
       if (o.t === 'num') { delete feitos[o.i]; delete quandoFeito[o.i]; }
       if (o.t === 'fundo') { definirFundo(o.de, true); }
@@ -371,6 +392,11 @@
       return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
     }
     function balde(wx, wy, cor) {
+      var o = { t: 'balde', q: {}, b: 0 }, m = twinX(wx); encher(wx, wy, cor, o);
+      if (m !== null) encher(m, wy, cor, o, true);
+      if (Object.keys(o.q).length) empilhar(o);
+    }
+    function encher(wx, wy, cor, o, onlyClosed) {
       var R = regiaoDoBalde(wx, wy); if (!R) return;
       var RW = R.w, RH = R.h, x = Math.round(wx - R.x), y = Math.round(wy - R.y);
       if (x < 0 || y < 0 || x >= RW || y >= RH) return;
@@ -407,7 +433,7 @@
         if (l < x0) x0 = l; if (rr > x1) x1 = rr; if (py < y0) y0 = py; if (py > y1) y1 = py;
       }
       // papel vazio que vaza até a borda (não é uma forma fechada) na folha livre: pinta o FUNDO todo, não um retângulo
-      if (!pag && a0 < 40 && (x0 === 0 || y0 === 0 || x1 === RW - 1 || y1 === RH - 1)) { definirFundo({ tipo: 'cor', v: cor }); return; }
+      if (!pag && a0 < 40 && (x0 === 0 || y0 === 0 || x1 === RW - 1 || y1 === RH - 1)) { if (!onlyClosed) definirFundo({ tipo: 'cor', v: cor }); return; }
       // engorda 2 px para cobrir a franjinha clara junto do contorno
       x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(RW - 1, x1 + 2); y1 = Math.min(RH - 1, y1 + 2);
       for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) {
@@ -422,9 +448,27 @@
       }
       tc.putImageData(img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
       var bx = R.x + x0, by = R.y + y0, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-      var o = { t: 'balde', q: {}, b: 0 }; guardarQuadros(o, bx, by, bx + bw, by + bh);
+      guardarQuadros(o, bx, by, bx + bw, by + bh);
       emQuadros(bx, by, bx + bw, by + bh, function (c) { c.beginPath(); c.rect(bx, by, bw, bh); c.clip(); c.clearRect(bx, by, bw, bh); c.drawImage(tmp, R.x, R.y); });
-      sujo = true; empilhar(o);
+      sujo = true;
+    }
+
+    /* ---------- 🦋 mirror (docs/specs/toque-certo-e-espelho.md): only in the free drawing. axis = x of the line in the world, 0 = never used here ---------- */
+    var mirrorOn = false, axis = 0;
+    function mirror(on) {
+      if (on !== undefined) {
+        mirrorOn = !!on && modo === 'livre';
+        var x = vista.ox + axis * vista.s; if (mirrorOn && (!axis || x < 0 || x > larg)) axis = Math.round(F.aMundo(vista, larg / 2, 0).x);
+        sujo = true;
+      }
+      return mirrorOn;
+    }
+    function twinX(x) { return mirrorOn ? 2 * axis - x : null; }
+    function mirrorLine(c) {
+      if (!mirrorOn || lifeEdit) return;
+      var x = Math.round(vista.ox + axis * vista.s) + 0.5; if (x < 0 || x > larg) return;
+      c.save(); c.strokeStyle = '#ff4fa3'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(x, 34); c.lineTo(x, alt); c.stroke();
+      c.font = '24px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ff4fa3'; c.fillText('🦋', x, 17); c.restore();
     }
 
     /* ---------- pintar por números ---------- */
@@ -435,9 +479,22 @@
       for (var i = p.length - 1; i >= 0; i--) if (hit.isPointInPath(p[i], px, py)) return i;
       return -1;
     }
+    /* a tiny part of the chosen number, still to paint, close to the tap (docs/specs/toque-certo-e-espelho.md): the closest one.
+       PULL: how far it pulls; TINY: radius of the biggest circle that fits in it; both in screen points */
+    var PULL = 24, TINY = 14;
+    function magnet(x, y) {
+      var rot = rotulosDe(pag), tiny = pag.formas.some(function (f, i) { return pulls(f, i, rot); }); if (!tiny) return -1;
+      for (var r = 2; r <= PULL; r += 2) for (var n = Math.max(8, Math.ceil(r * 3.2)), k = 0; k < n; k++) {
+        var i = areaEm(x + Math.cos(k / n * 6.2832) * r / vista.s, y + Math.sin(k / n * 6.2832) * r / vista.s);
+        if (i >= 0 && pulls(pag.formas[i], i, rot)) return i;
+      }
+      return -1;
+    }
+    function pulls(f, i, rot) { return f.n === selNum && !feitos[i] && rot[i].r * ESC * vista.s < TINY; }
     function tocarNumero(x, y) {
-      var i = areaEm(x, y); if (i < 0) return;
-      if (feitos[i]) return;
+      var i = areaEm(x, y);
+      if (i < 0 || feitos[i] || pag.formas[i].n !== selNum) { var near = magnet(x, y); if (near >= 0) i = near; }
+      if (i < 0 || feitos[i]) return;
       var n = pag.formas[i].n;
       if (n !== selNum) { if (op.aoNumero) op.aoNumero(false, n); return; }
       feitos[i] = 1; quandoFeito[i] = { t: agora(), x: (x - PAG.x) / ESC, y: (y - PAG.y) / ESC };
@@ -476,13 +533,15 @@
     /* ---------- fontes: dedo, mouse, mão, celular ---------- */
     function ferramentaDe(fonte) { return ferrDe[fonte] || ferr; }
     function comecar(fonte, x, y, pressao) {
-      var f = ferramentaDe(fonte), tr = { f: { pincel: f.pincel, cor: f.cor, tam: f.tam }, x: x, y: y, ini: agora(), n: 0 };
+      var f = ferramentaDe(fonte), tr = { f: { pincel: f.pincel, cor: f.cor, tam: f.tam }, x: x, y: y, ini: agora(), n: 0, m: twinX(x) === null ? 0 : 2 * axis };
       if (lifeEdit && !ferrDe[fonte]) { tr.tipo = 'life'; tr.loop = [x, y]; tr.at = lifeTime(); return tr; }
       if (modo === 'numeros') { tr.tipo = 'numero'; return tr; }
       if (f.pincel === 'balde') { balde(x, y, f.cor); if (op.aoBalde) op.aoBalde(); tr.tipo = 'feito'; return tr; }
       if (f.pincel === 'adesivo') {
         var a = { tipo: f.adesivo.tipo, v: f.adesivo.v, mov: f.adesivo.mov, x: x, y: y, s: f.tamAdesivo || 170, fase: Math.random() };
-        adesivos.push(a); empilhar({ t: 'adesivo', obj: a }); if (op.aoAdesivo) op.aoAdesivo(); tr.tipo = 'feito'; return tr;
+        var o = { t: 'adesivo', obj: a }; adesivos.push(a);
+        if (tr.m) { o.twin = JSON.parse(JSON.stringify(a)); o.twin.x = tr.m - x; adesivos.push(o.twin); }
+        empilhar(o); if (op.aoAdesivo) op.aoAdesivo(); tr.tipo = 'feito'; return tr;
       }
       if (f.pincel === 'mover') {
         var alvo = adesivoEm(x, y);
@@ -491,17 +550,22 @@
         return tr;
       }
       if (insideLines && f.pincel !== 'borracha') tr.region = regionAt(x, y);
-      if (VIVO[f.pincel]) { tr.tipo = 'vivo'; tr.obj = { p: f.pincel, cor: f.cor, tam: f.tam, pts: [x, y], fase: Math.random() }; if (tr.region) tr.obj.inside = tr.region.inside; vivos.push(tr.obj); sujo = true; return tr; }
+      if (VIVO[f.pincel]) { tr.tipo = 'vivo'; tr.obj = { p: f.pincel, cor: f.cor, tam: f.tam, pts: [x, y], fase: Math.random() }; if (tr.region) tr.obj.inside = tr.region.inside; vivos.push(tr.obj); if (tr.m) { tr.twin = { p: f.pincel, cor: f.cor, tam: f.tam, pts: [tr.m - x, y], fase: tr.obj.fase + (f.pincel === 'minhoca' ? Math.PI / 6 : 0) }; vivos.push(tr.twin); } sujo = true; return tr; }
       tr.tipo = 'parado'; tr.o = { t: 'traco', q: {}, b: 0 }; tr.caixa = null;
-      if (f.pincel === 'borracha') borrachaObjetos(tr, x, y);
-      segmento(tr, x, y, x, y, pressao);
+      both(tr, x, y, x, y, pressao);
       return tr;
+    }
+    function both(tr, x0, y0, x1, y1, pressao) {
+      if (tr.f.pincel === 'borracha') borrachaObjetos(tr, x1, y1);
+      segmento(tr, x0, y0, x1, y1, pressao); if (!tr.m) return;
+      if (tr.f.pincel === 'borracha') borrachaObjetos(tr, tr.m - x1, y1);
+      segmento(tr, tr.m - x0, y0, tr.m - x1, y1, pressao);
     }
     function continuar(tr, x, y, pressao) {
       if (Math.hypot(x - tr.x, y - tr.y) < 1.5) return;
       tr.n++;
-      if (tr.tipo === 'parado') { if (tr.f.pincel === 'borracha') borrachaObjetos(tr, x, y); segmento(tr, tr.x, tr.y, x, y, pressao); }
-      else if (tr.tipo === 'vivo') { tr.obj.pts.push(x, y); sujo = true; }
+      if (tr.tipo === 'parado') both(tr, tr.x, tr.y, x, y, pressao);
+      else if (tr.tipo === 'vivo') { tr.obj.pts.push(x, y); if (tr.twin) tr.twin.pts.push(tr.m - x, y); sujo = true; }
       else if (tr.tipo === 'mover') { tr.obj.x = x + tr.dx; tr.obj.y = y + tr.dy; sujo = true; }
       else if (tr.tipo === 'life') { tr.loop.push(Math.round(x), Math.round(y)); if (Math.hypot(x - tr.loop[0], y - tr.loop[1]) * vista.s > 14) tr.long = true; sujo = true; }
       tr.x = x; tr.y = y;
@@ -509,14 +573,14 @@
     function common(a, b) { var x = Math.max(a.x, b.x), y = Math.max(a.y, b.y); return { x: x, y: y, w: Math.max(0, Math.min(a.x + a.w, b.x + b.w) - x), h: Math.max(0, Math.min(a.y + a.h, b.y + b.h) - y) }; }
     function terminar(tr) {
       if (tr.tipo === 'parado') { tr.o.caixa = caixaTinta; if (tr.f.pincel !== 'borracha') caixaTinta = F.unir(caixaTinta, tr.region && !tr.region.open ? common(tr.caixa, tr.region.area) : tr.caixa); empilhar(tr.o); }
-      else if (tr.tipo === 'vivo') empilhar({ t: 'vivo', obj: tr.obj });
+      else if (tr.tipo === 'vivo') empilhar({ t: 'vivo', obj: tr.obj, twin: tr.twin });
       else if (tr.tipo === 'mover' && (tr.obj.x !== tr.de.x || tr.obj.y !== tr.de.y)) empilhar({ t: 'mover', obj: tr.obj, de: tr.de });
       else if (tr.tipo === 'numero') tocarNumero(tr.x, tr.y);
       else if (tr.tipo === 'life') lifePick(tr);
     }
     function cancelar(tr) {
       if (tr.tipo === 'parado') { devolverQuadros(tr.o); if (tr.o.vivos) tr.o.vivos.forEach(function (x) { vivos.splice(Math.min(x.i, vivos.length), 0, x.obj); }); if (tr.o.adesivos) tr.o.adesivos.forEach(function (x) { adesivos.splice(Math.min(x.i, adesivos.length), 0, x.obj); }); }
-      else if (tr.tipo === 'vivo') tirar(vivos, tr.obj);
+      else if (tr.tipo === 'vivo') { tirar(vivos, tr.obj); if (tr.twin) tirar(vivos, tr.twin); }
       else if (tr.tipo === 'mover') { tr.obj.x = tr.de.x; tr.obj.y = tr.de.y; }
       sujo = true;
     }
@@ -825,7 +889,7 @@
       var a0 = F.aMundo(vista, 0, 0), a1 = F.aMundo(vista, larg, alt);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); cena(ctx, t, false, { x: a0.x, y: a0.y, w: a1.x - a0.x, h: a1.y - a0.y }); ctx.restore();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      lifeLoopNaTela(ctx); numerosNaTela(ctx); festaNaTela(ctx, t); cursoresNaTela(ctx, t);
+      mirrorLine(ctx); lifeLoopNaTela(ctx); numerosNaTela(ctx); festaNaTela(ctx, t); cursoresNaTela(ctx, t);
     }
     var resting = false;                                      // the sheet rests while the video is made: one drawing at a time
     function iniciar() { if (!rodando) { rodando = true; raiz.requestAnimationFrame(quadro); } }
@@ -833,7 +897,7 @@
 
     /* ---------- abrir desenho, modos, cores ---------- */
     function limparTudo() {
-      quadros = {}; ops = []; bytes = 0; vivos = []; adesivos = []; feitos = {}; quandoFeito = {}; caixaTinta = null; fontes = {}; life = null; lifeSel = null; lifeScene = null; lifeWait = 0;
+      quadros = {}; ops = []; redos = []; bytes = 0; axis = 0; mirrorOn = false; vivos = []; adesivos = []; feitos = {}; quandoFeito = {}; caixaTinta = null; fontes = {}; life = null; lifeSel = null; lifeScene = null; lifeWait = 0;
     }
     function abrirPagina(p, m, vi) {
       limparTudo(); pag = p; modo = p ? (m === 'numeros' ? 'numeros' : 'colorir') : 'livre'; varIdx = vi == null ? -1 : vi;
@@ -895,7 +959,7 @@
       return { v: 1, modo: modo, pagina: pag ? pag.id : null, varIdx: varIdx, fundo: fundo, feitos: Object.keys(feitos).map(Number), selNum: selNum,
         vivos: vivos.map(function (v) { return { p: v.p, cor: v.cor, tam: v.tam, fase: v.fase, inside: v.inside, pts: v.pts.map(function (n) { return Math.round(n * 10) / 10; }) }; }),
         adesivos: adesivos.map(function (a) { return { tipo: a.tipo, v: a.v, mov: a.mov, x: Math.round(a.x), y: Math.round(a.y), s: Math.round(a.s), fase: a.fase }; }),
-        caixa: caixaTinta, temPintura: temPintura(), life: life };
+        caixa: caixaTinta, temPintura: temPintura(), life: life, espelho: axis };
     }
     /* a pintura vai para o banco como uma lista de quadradinhos em PNG (só os que têm tinta) */
     function pinturaBlob() {
@@ -910,7 +974,7 @@
       selNum = e.selNum || 1;
       vivos = (e.vivos || []).filter(function (v) { return VIVO[v.p] && Array.isArray(v.pts); });
       adesivos = (e.adesivos || []).filter(function (a) { return a && typeof a.x === 'number'; });
-      caixaTinta = e.caixa || null;
+      caixaTinta = e.caixa || null; axis = +e.espelho || 0;
       life = raiz.DesenhoMotion ? raiz.DesenhoMotion.readState(e.life) : null; lifeWait = agora() + 0.5;
       vista = null; redimensionar();
       if (Array.isArray(blob) && raiz.createImageBitmap) return Promise.all(blob.map(function (q) { return createImageBitmap(q.b).then(function (bm) { quadro_(q.k, true).getContext('2d').drawImage(bm, 0, 0); }).catch(function () { /* quadradinho estragado: segue */ }); })).then(function () { sujo = true; lifeScene = null; lifePictures = {}; });
@@ -928,7 +992,7 @@
       cursor: function (fonte, u) { if (u) cursores[fonte] = u; else delete cursores[fonte]; sujo = true; },
       ferramenta: function (f) { if (f) { Object.keys(f).forEach(function (k) { ferr[k] = f[k]; }); } return ferr; },
       ferramentaDe: function (fonte, f) { if (f === null) { delete ferrDe[fonte]; return null; } ferrDe[fonte] = ferrDe[fonte] || JSON.parse(JSON.stringify(ferr)); if (f) Object.keys(f).forEach(function (k) { ferrDe[fonte][k] = f[k]; }); return ferrDe[fonte]; },
-      desfazer: desfazer, podeDesfazer: function () { return ops.length > 0; },
+      mirror: mirror, desfazer: desfazer, podeDesfazer: function () { return ops.length > 0; }, refazer: refazer, podeRefazer: function () { return redos.length > 0; }, memoria: function () { return bytes; },
       limpar: limpar, vazio: function () { return !ops.length && !vivos.length && !adesivos.length && !temPintura() && !Object.keys(feitos).length; },
       zoom: function (fator) { animarVista(F.zoom(vista, fator, larg / 2, alt / 2, larg, alt)); },
       ajustar: function () { animarVista(F.ajustar(larg, alt, conteudo())); },
