@@ -2,6 +2,14 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.4",
+      "data": "24/Dez/2026",
+      "hora": "20:30:00",
+      "pt": ["🔧 Ajuste interno para o jogo 3D trocar de cor sem piscar; aqui nada muda"],
+      "en": ["🔧 Internal change so the 3D game switches colors without blinking; nothing changes here"],
+      "es": ["🔧 Ajuste interno para que el juego 3D cambie de color sin parpadear; aquí nada cambia"]
+    },
+    {
       "versao": "0.3.3",
       "data": "24/Dez/2026",
       "hora": "00:40:00",

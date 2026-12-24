@@ -5,7 +5,7 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.3', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.3.4', APP_DATA = '24/Dez/2026';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
   var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
   var SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)
@@ -183,15 +183,17 @@
     l.appendChild(el('span', 'rot rot-tom', rot));
     $('painel').classList.add('com-tom');
     var b = el('label', 'barra', '<span class="barra-ponta" aria-hidden="true">☀️</span><input type="range" min="-100" max="100" step="1"><span class="barra-ponta" aria-hidden="true">🌙</span>');
-    var r = b.querySelector('input'), raf = 0;
+    var r = b.querySelector('input'), raf = 0, rest = 0;
+    function sharp() { clearTimeout(rest); cancelAnimationFrame(raf); raf = 0; if (vOf && amigo && r.isConnected) vOf.trocar(amigo); }   // the finger stopped: the full drawing
     r.value = String(Math.round(R.tomDe(amigo, parte, id) * 100));
     r.setAttribute('aria-label', rot); r.dataset.tom = parte;
     r.style.background = 'linear-gradient(90deg, ' + A.comTom(hex, -1) + ', ' + hex + ', ' + A.comTom(hex, 1) + ')';
     r.addEventListener('input', function () {
       R.tom(amigo, parte, +r.value / 100, id);
-      if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (vOf) vOf.trocar(amigo); });
+      clearTimeout(rest); rest = setTimeout(sharp, 300);
+      if (!raf) raf = requestAnimationFrame(function () { raf = 0; if (vOf) vOf.trocar(amigo, null, true); });
     });
-    r.addEventListener('change', function () { guardarRascunho(); });
+    r.addEventListener('change', function () { sharp(); guardarRascunho(); });
     l.appendChild(b);
     return l;
   }
@@ -263,8 +265,8 @@
       e.style.overflowWrap = '';
     });
   }
-  function depoisDoPainel() { encaixarTextos($('painel')); marcarRolagem($('painel')); }
-  function limparPainel() { var p = $('painel'); p.innerHTML = ''; p.classList.remove('com-tom'); return p; }
+  function depoisDoPainel() { if (A.reuse) A.reuse($('painel')); encaixarTextos($('painel')); marcarRolagem($('painel')); }
+  function limparPainel() { var p = $('painel'); if (A.keep) A.keep(p); p.innerHTML = ''; p.classList.remove('com-tom'); return p; }
   // fileira que corre para o lado: marca se tem mais para ver (a ponta fica esfumada até chegar no fim)
   function marcarRolagem(raiz) {
     raiz.querySelectorAll('.roda').forEach(function (r) {
