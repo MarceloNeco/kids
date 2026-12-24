@@ -30,11 +30,11 @@
 
   var NIVEIS = {
     facil:   { id: 'facil',   cardume: 6,  vel: 0.045, zigue: 0,   balanco: 0.25, angMax: 0.75, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.3,  espera: [1.6, 3.2] }, estrelas: [100, 200], pedido: { tipos: 2, total: 3 }, piranha: { n: 4, cada: 26 } },
+               robo: { erro: 0.3,  espera: [1.6, 3.2] }, estrelas: [120, 240], pedido: { tipos: 2, total: 3 }, piranha: { n: 4, cada: 26 } },
     medio:   { id: 'medio',   cardume: 10, vel: 0.075, zigue: 0.5, balanco: 0.35, angMax: 0.85, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.14, espera: [1.0, 2.2] }, estrelas: [90, 180], pedido: { tipos: 3, total: 5 }, piranha: { n: 6, cada: 18 } },
+               robo: { erro: 0.14, espera: [1.0, 2.2] }, estrelas: [100, 200], pedido: { tipos: 3, total: 5 }, piranha: { n: 6, cada: 18 } },
     dificil: { id: 'dificil', cardume: 14, vel: 0.11,  zigue: 1,   balanco: 0.5,  angMax: 0.95, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.04, espera: [0.4, 1.0] }, estrelas: [75, 150], pedido: { tipos: 3, total: 7 }, piranha: { n: 8, cada: 12 } }
+               robo: { erro: 0.04, espera: [0.4, 1.0] }, estrelas: [80, 160], pedido: { tipos: 3, total: 7 }, piranha: { n: 8, cada: 12 } }
   };
   var ORDEM = ['facil', 'medio', 'dificil'];
 
@@ -102,6 +102,7 @@
   var PODERES = ['rede', 'ligeiro', 'minhoca'];
   function daFaixa(f, tipo) { return BICHOS.filter(function (x) { return x.faixa === f && x.tipo === (tipo || 'bicho') && !x.raro; }); }
 
+  var EXTRA_SEQ = [0, 0, 0, 2, 3, 5];   // pontos extras pelo tamanho da sequência
   function mulberry32(a) {
     return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }
@@ -210,8 +211,8 @@
   }
   // deitado, a tela é baixinha: os bichos ficam maiores (E.esc) para dar para ver os detalhes; o toque e o desenho usam o mesmo tamanho
   function escDe(aspecto) { return aspecto >= 1 ? 1.45 : 1; }
-  function encosta(E, o, x, y) {
-    var rx = o.tam * H * E.esc / 2 + 6, ry = o.tam * H * E.esc / 2 * o.alt + 6, dx = (x - o.x) / rx, dy = (y - o.y) / ry;
+  function encosta(E, o, x, y, k) {   // k = quanto do corpo conta (1 = inteiro)
+    var rx = (o.tam * H * E.esc / 2 + 6) * (k || 1), ry = (o.tam * H * E.esc / 2 * o.alt + 6) * (k || 1), dx = (x - o.x) / rx, dy = (y - o.y) / ry;
     return dx * dx + dy * dy <= 1;
   }
 
@@ -350,7 +351,7 @@
     E.rodada = RODADAS.indexOf(op.rodada) >= 0 ? op.rodada : sortear(E, RODADAS);
     E.proxPiranha = 6 + E.nv.piranha.cada * 0.5 * E.rnd();
     E.j = op.jogadores.map(function (x) {
-      return { lado: x.lado, nivel: NIVEIS[x.nivel] ? x.nivel : 'facil', robo: !!x.robo && !x.fora, fora: !!x.fora, pontos: 0, poder: null,
+      return { lado: x.lado, nivel: NIVEIS[x.nivel] ? x.nivel : 'facil', robo: !!x.robo && !x.fora, fora: !!x.fora, roupa: [0, 0], seq: 0, pontos: 0, poder: null,
         anzol: { fase: 'balanca', ang: 0, x: 0, y: 0, presos: [], dist: 0, dirAng: 0, segurando: false, tb: x.lado === 'dir' ? 1.3 : 0,
           levando: null, ate: 0, jt: 0, de: null, para: null },
         balde: { pedido: [], cheios: 0 }, roboProx: 1 + (x.lado === 'dir' ? 0.5 : 0) };
@@ -369,7 +370,7 @@
       a.fase = 'joga'; a.jt = 0; a.de = { x: a.x, y: a.y }; a.para = { x: ondeCai(E, j, a.dirAng), y: E.sup + 6 };
       return true;
     }
-    a.fase = 'desce'; a.dist = 0;
+    a.fase = 'desce'; a.dist = 0; a.bolha = false;
     var p = repouso(E, j, a.dirAng); a.x = p.x; a.y = p.y;
     return true;
   }
@@ -397,7 +398,7 @@
       o.preso = null; o.fy = Math.max(0.04, Math.min(0.95, (o.y - E.sup) / (H - E.sup))); o.fy0 = o.fy;
       o.dir = E.rnd() < 0.5 ? 1 : -1; if (!o.v && o.tipo === 'bicho') o.v = velDe(E, Math.max(1, o.faixa), o.id);
     });
-    a.presos = []; a.fase = 'cortada'; a.ate = E.t + CORTADA; a.dist = 0; a.segurando = false;
+    a.presos = []; a.fase = 'cortada'; a.ate = E.t + CORTADA; a.dist = 0; a.segurando = false; E.j[j].seq = 0;
     ev.push({ tipo: 'cortou', j: j, x: a.x, y: a.y });
   }
   function piranhaNaLinha(E, a) {
@@ -427,6 +428,14 @@
         }
       }
     });
+    // sequência (0.3.0): do 3º mergulho seguido com bicho em diante, pontos extras; na rodada especial não conta nem zera
+    if (!E.bonus && valeu) {
+      if (a.presos.length) {
+        J.seq++;
+        var extra = EXTRA_SEQ[Math.min(J.seq, 5)];
+        if (extra) { J.pontos += extra; ev.push({ tipo: 'sequencia', j: j, n: Math.min(20, J.seq), pontos: extra }); }
+      } else if (!a.bolha) J.seq = 0;
+    }
     a.presos = []; a.fase = 'balanca'; a.segurando = a.segurando && !J.robo ? a.segurando : false;
   }
 
@@ -455,6 +464,7 @@
             var grandes = E.bichos.filter(function (o) { return o.faixa >= 4 && o.faixa <= 5 && o.preso == null && o.tipo === 'bicho'; });
             if (grandes.length) sortear(E, grandes).minhoca = E.t + 6;
           } else J.poder = { id: bo.id, ate: bo.id === 'rede' ? Infinity : E.t + 10 };
+          a.bolha = true;
           ev.push({ tipo: 'poder', j: j, poder: bo.id });
         }
       }
@@ -541,6 +551,16 @@
     }
     return null;
   }
+  // se apertar 🎣 agora, que bicho vem? (conta o nado dele enquanto o anzol desce: para a mãozinha da primeira partida)
+  function vaiPegar(E, j, adiante) {   // adiante: olha a mira de daqui a pouco (segundos de balanço)
+    var J = E.j[j], a = J.anzol, pt = ponta(E, j), ang = adiante ? anguloEm(E, j, a.tb + adiante) : a.ang, sx = Math.sin(ang), sy = Math.cos(ang), v = NIVEIS[J.nivel].mergulho * H;
+    for (var d = L_LINHA; d < 1400; d += 14) {
+      var x = pt.x + sx * d, y = pt.y + sy * d, tp = (d - L_LINHA) / v;
+      if (y >= H - 15 || x <= 0 || x >= E.W) return null;
+      for (var i = 0; i < E.bichos.length; i++) { var o = E.bichos[i]; if ((o.tipo === 'piranha' || pegavel(E, J, o)) && encosta(E, o, x - o.dir * o.v * E.W * tp, y, o.tipo === 'piranha' ? 1 : 0.6)) return o; }   // mira firme: raspando não conta
+    }
+    return null;
+  }
   function robo(E, j) {
     var J = E.j[j], a = J.anzol, rb = NIVEIS[J.nivel].robo;
     if (a.fase === 'sobe') { a.segurando = a.presos.length > 0 && (J.nivel === 'dificil' || (J.nivel === 'medio' && a.presos[0].peso >= 3)); return; }
@@ -603,8 +623,33 @@
     return novoBicho(E, id, x, (y - E.sup) / (H - E.sup), 1, v);
   }
 
+  /* ---------- páginas do álbum, prêmios e missão do dia (0.3.0; docs/specs/glub-glub-missoes.md) ---------- */
+  var PAGINAS = [
+    { id: 'raso', premio: 'chapeu-azul', ids: ['lambari', 'piaba', 'palhaco', 'tilapia', 'agua-viva', 'cirurgiao', 'baiacu'] },
+    { id: 'meio', premio: 'vara-vermelha', ids: ['traira', 'pacu', 'cavalo-marinho', 'bagre', 'tartaruga'] },
+    { id: 'tesouros', premio: 'vara-dourada', ids: ['bota', 'garrafa', 'bau'] },
+    { id: 'fundo', premio: 'chapeu-roxo', ids: ['polvo', 'lagosta', 'caranguejo', 'morsa', 'tubarao', 'martelo'] },
+    { id: 'encantado', premio: 'chapeu-arcoiris', ids: ['tubarao-baleia', 'abissal', 'lanterna', 'orca', 'baleia', 'sereia'] },
+    { id: 'raros', premio: null, ids: ['agua-viva-gigante', 'lula-gigante', 'peixe-dragao', 'gigante', 'pirarucu'] }
+  ];
+  // roupa de cada um = [chapéu, vara]: 0 é o original; o resto é a posição nestas listas
+  var CHAPEUS = [null, 'chapeu-azul', 'chapeu-roxo', 'chapeu-arcoiris'], VARAS = [null, 'vara-vermelha', 'vara-dourada', 'vara-arcoiris'];
+  var MISSOES_PREMIO = 3;
+  function faltam(pagina, album) { return pagina.ids.filter(function (id) { return !album[id]; }); }
+  function premios(album, missoes) {
+    var l = PAGINAS.filter(function (p) { return p.premio && !faltam(p, album).length; }).map(function (p) { return p.premio; });
+    return missoes >= MISSOES_PREMIO ? l.concat('vara-arcoiris') : l;
+  }
+  var MISSOES = [['lambari', 5], ['traira', 3], ['palhaco', 4], ['garrafa', 3], ['baiacu', 4], ['cavalo-marinho', 3], ['piaba', 5], ['polvo', 2], ['agua-viva', 4],
+    ['pacu', 3], ['tilapia', 4], ['bau', 2], ['cirurgiao', 4], ['tartaruga', 3], ['caranguejo', 2], ['bagre', 3], ['lagosta', 2]];
+  function missao(dia) {   // dia = 'AAAA-MM-DD'
+    var n = Math.floor(Date.parse(dia + 'T00:00:00Z') / 864e5), m = MISSOES[((n % MISSOES.length) + MISSOES.length) % MISSOES.length];
+    return { id: m[0], n: m[1] };
+  }
+
   var GlubRegras = { NIVEIS: NIVEIS, ORDEM: ORDEM, BICHOS: BICHOS, POR_ID: POR_ID, LINHAS: LINHAS, H: H, L_LINHA: L_LINHA,
-    RODADAS: RODADAS, GIGANTES: GIGANTES, ondeCai: ondeCai, estrelas: estrelas,
+    RODADAS: RODADAS, GIGANTES: GIGANTES, ondeCai: ondeCai, estrelas: estrelas, vaiPegar: vaiPegar,
+    PAGINAS: PAGINAS, CHAPEUS: CHAPEUS, VARAS: VARAS, MISSOES_PREMIO: MISSOES_PREMIO, faltam: faltam, premios: premios, missao: missao,
     criar: criar, passo: passo, pescar: pescar, subir: subir, redimensionar: redimensionar, placar: placar,
     ponta: ponta, repouso: repouso, colocar: colocar, colocarBolha: colocarBolha };
   if (typeof module !== 'undefined' && module.exports) module.exports = GlubRegras;

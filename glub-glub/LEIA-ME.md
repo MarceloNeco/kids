@@ -33,7 +33,14 @@ instalado). Endereço: https://solverone.com.br/kids/glub-glub/
 - **Fisgada** (v0.2.0): com um bicho no anzol a vara dobra, quem pesca se inclina para trás, o bicho se debate, saem bolhas e o
   celular vibra (desligou os sons 🔈, não vibra). **Linha pontilhada**: só no fácil, mostra por onde o anzol desce. O anzol só
   balança até onde ainda há lago (`limites` em `regras.js`). Ficha `docs/specs/glub-glub-fisgada.md`.
-- **📒 Álbum**: cada bicho pescado vira figurinha (fica no aparelho).
+- **📒 Álbum**: cada bicho pescado vira figurinha (fica no aparelho). São 6 páginas (`PAGINAS` em `regras.js`); página completa dá um
+  **prêmio** de vestir, chapéu ou vara, para o Juca e a Lili (v0.3.0). O `roupa.js` pinta o próprio desenho pela máscara
+  `img/roupa-*.webp`, então a arte é a mesma. Ficha `docs/specs/glub-glub-missoes.md`.
+- **🎯 Missão do dia** (v0.3.0): um bicho e uma quantidade, iguais para todos no mesmo dia; soma entre partidas e recomeça no outro
+  dia. Três missões cumpridas dão a vara arco-íris.
+- **🔥 Sequência** (v0.3.0): a partir do 3º lance certo seguido, pontos extras (2, 3 e depois 5).
+- **👆 Primeira partida** (v0.3.0): com o álbum vazio e jogando sozinho, a mãozinha mostra a hora de apertar 🎣 e de segurar ⬆️; o
+  relógio espera, por até 25 segundos.
 - **Jeitos de jogar**: sozinho (desde a v0.1.8 o outro personagem não pesca nem concorre: fica olhando, acenando e
   cochilando), **em dois no mesmo aparelho** (tablet ou celular deitado, cada um com o seu nível; o lago segue o nível
   mais fácil dos dois) ou **📱 online, cada um no seu celular** (v0.1.8): um cria a sala, o outro digita o código de 6
@@ -58,6 +65,7 @@ instalado). Endereço: https://solverone.com.br/kids/glub-glub/
 | `regras.js` | Todas as regras, sem tela (roda no Node para os testes): bichos, níveis, pêndulo, mergulho, balde, poderes, bônus, robô, relógio. |
 | `arte.js` | Desenho em canvas: cenário (3 lugares × 3 horas do dia), recife vivo, raios de sol, bolhas, personagens, linha e anzol; os bichos vêm das imagens 3D de `img/` (com o desenho do código de reserva) e ondulam ao nadar. |
 | `som.js` | Efeitos sonoros feitos no WebAudio. |
+| `roupa.js` | Pinta o chapéu e a vara do prêmio escolhido, pelas máscaras `img/roupa-*.webp` (geradas por `../ferramentas/roupa-glub-glub.py`). |
 | `molejo.js` | Entorta o desenho do Juca e da Lili por uma malha (WebGL); quem diz para onde vai cada ponto é o `arte.js`. |
 | `rede.js` | Dupla online: mensagens da sala (peça comum `../sala-rede.js`), o conferidor de tudo o que chega (`validar`) e a foto do lago (`foto`/`montar`). |
 | `app.js` | Telas (começo, jogo, fim, álbum), botões, placar, baldes, faixas e o laço. `?teste` liga o `GlubDebug`; `?vitrine` põe todos os bichos no lago; `?rodada=limpa|socorro|filhotes|estrelas|gigante` escolhe a rodada especial. |

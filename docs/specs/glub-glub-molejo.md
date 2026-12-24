@@ -56,3 +56,5 @@ e um `drawImage` por imagem. As texturas sobem uma vez por imagem.
 | Data | Versão | O quê |
 |---|---|---|
 | 23/Dez/2026 | 0.1.10 | Ficha criada (pedido do dono); a 0.1.9 foi de outra conversa (TVs antigas) |
+- 24/Dez/2026 (0.3.0): a cabeça passou a acompanhar o corpo; antes os dois balanços às vezes se anulavam e ela andava menos de 10 pontos
+  (CA-2). Medido em 18 partidas: de 14 a 28 pontos.
