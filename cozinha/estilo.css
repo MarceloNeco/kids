@@ -1249,3 +1249,6 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 #cozinha .palco .diorama.d3 { cursor: pointer; }
 .utensilio { transition: opacity .2s, transform .2s; } .utensilio.longe { opacity: .3; transform: scale(.88); }
 .passo-barra .feito:last-of-type, .passo-barra .atual { transition: background .3s; }
+@media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio span { -webkit-line-clamp: 3; line-height: 1.05; } #cozinha.escolhe3d .utensilio[data-u="tabua"] { font-size: .47rem; } }
+/* the question sits on the empty floor at the left, so the table can be touched too */
+#cozinha.escolhe3d .diorama + .pergunta { left: 6px; right: auto; transform: none; margin: 0; width: max-content; max-width: 64%; padding: 6px 12px; animation: none; } #cozinha.escolhe3d .diorama + .pergunta > :not(p) { display: none; }

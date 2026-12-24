@@ -18,12 +18,12 @@ const SOLID = [[-1.5, 1.5, -0.95, 0.95], [1.5, 3.7, 1.7, 4.3]], CORNER = [[-1.9,
 // what can be touched: where it is (x0, x1, y0, y1, z0, z1), where the cook stands and which tools live there
 const ZONES = {
   maquinas: { at: [-3.45, -2, 0.1, 2.3, -3.5, -2.2], stand: 'maquinas', tools: ['liquidificador', 'batedeira', 'espremedor'] },
-  pia: { at: [-1.95, -0.45, 0.1, 2, -3.5, -2.2], stand: 'pia', tools: ['pia'] },
-  fogao: { at: [0.65, 1.95, 1.02, 2, -3.5, -2.2], stand: 'fogao', tools: ['fogao', 'frigideira', 'panela', 'espatula', 'grelha'] },
-  forno: { at: [0.65, 1.95, 0, 1, -3.4, -2.2], stand: 'fogao', tools: ['forno', 'forma'] },
+  pia: { at: [-1.75, -0.25, 0.1, 2, -3.5, -2.2], stand: 'pia', tools: ['pia'] },
+  fogao: { at: [0.65, 1.95, 1.02, 2.55, -3.5, -2.2], stand: 'fogao', tools: ['fogao', 'frigideira', 'panela', 'espatula', 'grelha'] },
+  forno: { at: [0.6, 2.05, -0.6, 1, -3.4, -2.2], stand: 'fogao', tools: ['forno', 'forma'] },
   geladeira: { at: [2.75, 4.05, 0, 3.2, -3.4, -2.2], stand: 'geladeira', tools: ['geladeira'] },
   bancada: { at: [-1.2, 1.2, 0, 1.45, -0.65, 0.65], stand: 'bancada', tools: ['tabua', 'tigela', 'colher', 'espeto', 'relogio', 'maos'] },
-  mesa: { at: [1.6, 3.6, 0, 1.1, 2.2, 4.1], stand: 'mesa', tools: ['prato', 'copo'] }
+  mesa: { at: [1.6, 3.6, 0.05, 1.3, 2.2, 4.1], stand: 'mesa', tools: ['prato', 'copo'] }
 };
 function blocked(a, b) { for (let i = 0; i <= 40; i++) { const x = a[0] + (b[0] - a[0]) * i / 40, z = a[1] + (b[1] - a[1]) * i / 40; if (SOLID.some(s => x > s[0] && x < s[1] && z > s[2] && z < s[3])) return true; } return false; }
 function around(a, b) {   // the shortest way through at most two corners
