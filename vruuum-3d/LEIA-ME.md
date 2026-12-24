@@ -14,6 +14,7 @@ Nome, foto, carro e recordes são os mesmos nos dois jogos.
 | `garage.js` | A garagem: rodas, adesivos e aerofólios, em que veículo cada um cabe e o desenho das peças |
 | `garage-screen.js` | Os botões da garagem na etapa do veículo |
 | `ghost.js` | O carro fantasma: grava a corrida, guarda a melhor de cada nível no aparelho (`vruuum.fantasma`) e a repete |
+| `replay.js` | O replay: guarda na memória os últimos segundos, escolhe o melhor momento e diz onde cada um estava; quem desenha é o `desenho.js`, no quadro do pódio |
 | `world3d.js` | O mundo: céu, estrada, enfeites, túneis, luzes, veículos na pista e os degraus de detalhe do aparelho lento |
 | `track3d.js` | A pista em blocos, dobrada na placa de vídeo por uma tabela de posições (curvas, morros, looping, paredões) |
 | `vehicle3d.js` | Transforma os veículos de `vruuum/modelos3d.js` em peças com volume, luz e sombra |

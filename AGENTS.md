@@ -216,8 +216,14 @@ put photos of people or children's names in the repository (it is public).
   start screen so the choices end above the tab); no floating items and no help button; the countdown is drawn
   over the character on the round screen and steps aside from the glowing place; after a stop the item slides to the right place
   (`assentar` in `jogo.js`, drawing only, phone and TV); ten dots instead of "4/10"; a hand teaches the first drop until a tap scores on
-  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 172. Not tried on a
+  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 173. Not tried on a
   real phone. Next: owner and daughters play; step 2 (mural at the end of the round) needs the owner's "pode".
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.0, trails, wet road and replay (PENDENCIAS #123; spec
+  `docs/specs/vruuum-rastros-replay.md`), only in the 2.0: what the wheels throw up (`GROUND`, `trail`) and the tyre marks (`mark`, `marks`) are in
+  `vruuum-3d/world3d.js`, in the batch of the roadside (no extra drawing call; fewer on slow devices, none with reduced motion); the wet road is `uWet` in
+  `track3d.js` (temple only); `vruuum-3d/replay.js` keeps the last 6 s in memory and the best moment, and `D.replay` in `desenho.js` paints it in the frame of
+  the podium with the camera of `e.view`; tests `trails` and `replay` (committed red before the code); shelf 172. Not tried on a real phone,
+  tablet or TV. Next: hear the owner; nothing else is approved.
 - Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.6.0
   (PENDENCIAS #122; second round: one set of scoring rules shared by the TV and phone-only mode, game sounds, phone shows multiplier and challenge, podium count-up with a house record kept on the device, reduced-motion support and a switch for challenges; spec `docs/specs/danca-jogo-2.md`, test `teste/danca-jogo-2.test.js`); shelf 171. Not tested on the real TV.
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #121; spec
