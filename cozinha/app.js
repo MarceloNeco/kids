@@ -5,8 +5,8 @@
    ?teste no endereço: tempos de espera bem curtos e frutas já maduras (usado pelos testes automáticos). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.15.0';
-  var APP_UPDATED = '23/Dez/2026';
+  var APP_VERSION = '0.16.0';
+  var APP_UPDATED = '24/Dez/2026';
   var D = window.CozinhaDados, L = window.CozinhaLogica, ART = window.CozinhaDesenhos, C = window.CozinhaCenas;
   var RAPIDO = /[?&]teste\b/.test(location.search);
   var V = RAPIDO ? 0.12 : 1;   // multiplica os tempos de espera
@@ -54,6 +54,13 @@
     gravar(CH_PROG, prog);
   }
 
+  // the game in progress stays on the device, to continue later (save.js); in the kitchen it is saved between steps
+  var CH_PART = 'bolinho:cozinha:partida', Save = window.CozinhaSave;
+  function lerPartida() { var v = null; try { v = localStorage.getItem(CH_PART); } catch (e) { /* ok */ } return v ? Save.unpack(v, D, L, Date.now()) : null; }
+  function guardarPartida() { if (jogo && !jogo.acabou && !(atual === 'cozinha' && jogo.cz && jogo.cz.fase === 'acao')) try { localStorage.setItem(CH_PART, Save.pack(jogo, Date.now(), atual)); } catch (e) { /* ok */ } }
+  function apagarPartida() { try { localStorage.removeItem(CH_PART); } catch (e) { /* ok */ } }
+  ['pagehide', 'visibilitychange'].forEach(function (k) { window.addEventListener(k, function () { if (atual === 'mapa' || atual === 'lugar' || atual === 'cozinha') guardarPartida(); }, true); });
+
   function en() { return lingua === 'en'; }
   var IX = { pt: 0, en: 1, es: 2 };
   // texto no idioma escolhido: t('português', 'English', 'español'); sem o espanhol, cai no português
@@ -75,7 +82,7 @@
       });
     });
     document.title = ix(qs(document, '.logo[data-logo]').getAttribute('data-logo').split('|')) + ' — Bolinho de Chuva · SolverONE';
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + (en() ? 'Dec/23/2026' : lingua === 'es' ? '23/dic/2026' : APP_UPDATED) +
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + (en() ? 'Dec/24/2026' : lingua === 'es' ? '24/dic/2026' : APP_UPDATED) +
       t(' · Músicas: Kevin MacLeod (incompetech.com), CC BY · ', ' · Music: Kevin MacLeod (incompetech.com), CC BY · ', ' · Música: Kevin MacLeod (incompetech.com), CC BY · ');
     var a = document.createElement('a'); a.href = 'CREDITOS.md'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('créditos', 'credits', 'créditos'); $('versao').appendChild(a);
     $('btVoz').setAttribute('aria-pressed', String(pref.voz)); $('btEfeitos').setAttribute('aria-pressed', String(pref.efeitos));
@@ -215,6 +222,7 @@
       if (jogo && jogo.seguir) { var sg = jogo.seguir; jogo.seguir = null; setTimeout(function () { if (atual === 'mapa' && jogo) irPara(sg); }, 700); }
     }
     if (id === 'cozinha' && jogo && jogo.cz) { if (jogo.cz.fase === 'feito') proximo(); else desenharCozinha(); }
+    if (id === 'mapa' || id === 'lugar') guardarPartida();
     if (id === 'menu') { desenharMenu(); mostrarEscolhida(); }
   }
   // a receita do ▶ Cozinhar fica à vista na fileira das receitas (no celular a fileira corre para o lado)
@@ -342,9 +350,16 @@
     var r = D.receita[rp];
     $('btCozinhar').innerHTML = '<span class="ic-foto" aria-hidden="true"><img src="' + ART.foto(r.id) + '" alt="" draggable="false"></span>' +
       '<span class="cz-t">' + t('▶ Cozinhar', '▶ Cook', '▶ Cocinar') + '<b>' + tx(r) + '</b></span>';
+    var sv = lerPartida(), bc = $('btContinuar'); bc.hidden = !sv; $('menu').classList.toggle('com-partida', !!sv);
+    if (sv) bc.innerHTML = '<span class="ic-foto" aria-hidden="true"><img src="' + ART.foto(sv.game.rec.id) + '" alt="" draggable="false"></span><span class="cz-t">' + t('▶ Continuar', '▶ Continue', '▶ Continuar') + '<b>' + tx(sv.game.rec) + '</b></span>';
   }
   $('niveis').addEventListener('click', function (e) { var b = e.target.closest('[data-nivel]'); if (!b) return; pref.nivel = b.getAttribute('data-nivel'); salvarPref(); Som.toca('toque'); desenharMenu(); });
   $('receitas').addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (!b) return; Som.toca('toque'); abrirReceita(b.getAttribute('data-rec')); });
+  $('btContinuar').addEventListener('click', function () {
+    var sv = lerPartida(); if (!sv) { desenharMenu(); return; }
+    Som.toca('toque'); jogo = sv.game; prepararPartida(); ir('mapa');
+    if (sv.screen === 'cozinha') { $('czTitulo').innerHTML = ART.imgFoto(jogo.rec.id, 'ic-titulo') + ' ' + tx(jogo.rec); ir('cozinha'); }
+  });
   $('btCozinhar').addEventListener('click', function () { Som.toca('toque'); abrirReceita(recPadrao()); });
 
   // ---------- ficha da receita (antes de sair para buscar) ----------
@@ -396,6 +411,10 @@
     var fam = familiaDoNivel(nv), fator = L.fatorDe(fam.length);
     jogo = { rec: r, nivel: nivel, cfg: nv, familia: fam, fator: fator, precisa: L.ingredientesDoNivel(r, nv, fator), passos: L.passosDoNivel(r, nv), cesta: {},
       moedas: L.moedasIniciais(r, nv, fator), favores: nv.favores, pendente: null, erros: 0, inicio: Date.now(), imprevistoFeito: false, cz: null, pos: 'casa', rua: [false, false, false, false, false, false], estrelinhas: 0 };
+    prepararPartida();
+  }
+  function prepararPartida() {
+    var r = jogo.rec, nv = jogo.cfg;
     ultimaPega = 0; seguidas = 0;
     clearInterval(tSol);
     $('sol').hidden = !nv.tempo;
@@ -469,7 +488,7 @@
     voar(icone(id), de, null, Object.assign({ id: id }, op || {})); Som.toca('pega'); festaSeguidas(de);
     var r = L.resumo(jogo.precisa, jogo.cesta).filter(function (x) { return x.id === id; })[0];
     var nome = emojiDe(id) + L.nomeIng(id, lingua);
-    desenharCesta(); desenharPrecisa();
+    desenharCesta(); desenharPrecisa(); guardarPartida();
     if (L.completa(jogo.precisa, jogo.cesta)) aviso(t('🧺 Tudo na cesta! Volte para a vila e vá para 🏠 Casa cozinhar.', '🧺 Everything is in the basket! Go back to the village and head 🏠 Home to cook.', '🧺 ¡Todo está en la cesta! Vuelve al pueblo y ve a 🏠 Casa a cocinar.'), 3600);
     else if (!r) aviso(t('A receita não pede ' + nome + ', mas fica na cesta.', 'The recipe doesn\'t need ' + nome + ', but you can keep it in the basket.', 'La receta no lleva ' + nome + ', pero se queda en la cesta.'));
     else if (r.falta === 0) aviso(t('✅ Já tem ' + nome + ' que chega!', '✅ You have enough ' + nome + '!', '✅ ' + nome + ': ¡ya tienes lo que hace falta!'));
@@ -789,7 +808,7 @@
     var cz = jogo.cz;
     limparCozinha();
     if (cz.feitos.length === jogo.passos.length) { terminar(); return; }
-    cz.errosPasso = 0; cz.dicaTempo = false;
+    cz.errosPasso = 0; cz.dicaTempo = false; guardarPartida();
     if (jogo.cfg.fichas) { cz.fase = 'ficha'; cz.atual = null; }
     else { cz.atual = L.proximoNaOrdem(jogo.passos, cz.feitos); cz.fase = 'utensilio'; }
     desenharCozinha();
@@ -812,6 +831,8 @@
       var feito = cz.feitos.indexOf(x.id) >= 0;
       return '<li class="' + (feito ? 'feito' : '') + (p && x.id === p.id ? ' atual' : '') + '">' + icone(x.u) + '<span>' + texto(x) + '</span>' + (feito ? '<b aria-label="' + t('feito', 'done', 'hecho') + '">✔</b>' : '') + '</li>';
     }).join('') + (jogo.cfg.fichas && cz.feitos.length < total ? '<li class="misturadas">🃏 ' + t('Fichas misturadas: ', 'Mixed-up cards: ', 'Fichas mezcladas: ') + (total - cz.feitos.length) + '</li>' : '');
+    $('passoBarra').innerHTML = jogo.passos.map(function (x, i) { return '<span class="' + (i < cz.feitos.length ? 'feito' : i === cz.feitos.length ? 'atual' : '') + '"></span>'; }).join('');
+    $('cozinha').classList.toggle('escolhe3d', cz.fase !== 'acao' && usaCozinha3D());
     var at = qs($('ficha'), '.atual'); if (at) $('ficha').scrollTop = Math.max(0, at.offsetTop - $('ficha').offsetTop - 8);
     var r = tempoRestante();
     $('passoNum').textContent = t('Passo ', 'Step ', 'Paso ') + Math.min(total, cz.feitos.length + 1) + t(' de ', ' of ', ' de ') + total + (r != null ? (r > 0 ? '  ·  ☀️' : '  ·  🌙') : '');
@@ -824,7 +845,7 @@
     var brilha = deveBrilhar();
     $('utensilios').innerHTML = '<div class="bandeja">' + cz.utens.map(function (id) {
       var x = D.utensilio[id];
-      return '<button type="button" class="utensilio' + (brilha && p && id === p.u ? ' luz' : '') + (cz.fase === 'acao' && p && id === p.u ? ' usando' : '') + '" data-u="' + id + '"' + (cz.fase === 'utensilio' ? '' : ' aria-disabled="true"') + '>' + icone(id) + '<span>' + tx(x) + '</span></button>';
+      return '<button type="button" class="utensilio' + (brilha && p && id === p.u ? ' luz' : '') + (cz.fase === 'acao' && p && id === p.u ? ' usando' : '') + '" data-u="' + id + '"' + (cz.fase === 'utensilio' ? '' : ' aria-disabled="true"') + '>' + icone(id) + '<span>' + tx(x).replace('uidific', 'uidi\u00ADfic') + '</span></button>';
     }).join('') + '</div>';
     // palco
     var palco = $('palco'); palco.className = 'palco';
@@ -914,7 +935,7 @@
     var r = tempoRestante(), atrasou = r != null && r <= 0;
     var est = L.estrelas({ erros: jogo.erros, atrasou: atrasou }), nv = jogo.cfg;
     clearInterval(tSol);
-    salvarProgresso(jogo.rec.id, jogo.nivel, est);
+    salvarProgresso(jogo.rec.id, jogo.nivel, est); jogo.acabou = true; apagarPartida();
     var outros = jogo.familia.filter(function (x) { return x !== 'eu'; }).map(function (id) { return Object.assign({}, D.pessoa[id], { nome: tx(D.pessoa[id]) }); });
     foto = { rec: jogo.rec, est: est, nivel: nv.e + ' ' + tx(nv) };
     $('prontoTitulo').textContent = t('🎉 Oba! Você fez: ', '🎉 Yay! You made: ', '🎉 ¡Genial! Has hecho: ') + tx(jogo.rec) + '!';
@@ -1031,6 +1052,7 @@
       { a: B + 'city-sunshine.mp3', t: 'City Sunshine', au: au, lic: cc0 },
       { a: B + 'funshine.mp3', t: 'Funshine', au: au, lic: cc0 }
     ] });
+    var tocador = qs(document, '.trilha'); if (tocador) tocador.classList.add('mini');   // starts as the ball, so it never covers a button
   }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () { /* sem modo offline */ });
 

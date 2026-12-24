@@ -3,7 +3,7 @@
    ilha no meio e a mesa da família. O cozinheirinho anda até a estação do passo (pia, fogão, geladeira, bancada, mesa) e
    ela acende. Um só desenho fica vivo entre os passos: o app pede anexar(caixa) a cada tela e o canvas muda de lugar.
    API: window.Cozinha3D = { suportado(), anexar(el, estacao), ir(estacao, aoChegar), soltar() }. */
-import { THREE, supported, box, soft, cyl, ball, bake, light, show, hide, isShown } from './stage3d.js';
+import { THREE, supported, box, soft, cyl, ball, bake, light, frame, show, hide, isShown } from './stage3d.js';
 import { cook, walk, idle } from './characters3d.js';
 
 function own(m, cor, op) { if (op) { m.material = new THREE.MeshLambertMaterial({ color: cor, transparent: true, opacity: op }); m.userData.color = null; m.castShadow = false; } return m; }
@@ -12,17 +12,28 @@ function cil(r1, r2, h, cor, x, y, z, op) { return own(cyl(r1, r2, h, cor, x, y,
 const bola = ball;
 
 // onde o cozinheirinho fica em cada estação (x, z) e para onde olha
-const EST = { porta: [3.2, 3.2, Math.PI * 0.75], pia: [-1.2, -1.3, Math.PI], fogao: [1.3, -1.3, Math.PI], geladeira: [3.1, -1.0, Math.PI * 0.8], bancada: [0, 0.9, Math.PI], mesa: [2.6, 2.2, -Math.PI / 2] };
+const EST = { porta: [-1.9, 2.2, 0.35], pia: [-1.9, -1.5, Math.PI * 0.85], fogao: [0.5, -1.5, Math.PI * 0.85], geladeira: [2.5, -1.3, Math.PI * 0.75], bancada: [-0.9, 1.35, Math.PI * 0.85], mesa: [0.9, 2.7, Math.PI / 2] };
+// what the cook walks around: the island and the family table (x0, x1, z0, z1, with room for the body)
+const SOLID = [[-1.5, 1.5, -0.95, 0.95], [1.5, 3.7, 1.7, 4.3]], CORNER = [[-1.9, -1.3], [-1.9, 1.3], [1.75, -1.3], [1.75, 1.3], [1.2, 1.35]];
+function blocked(a, b) { for (let i = 0; i <= 40; i++) { const x = a[0] + (b[0] - a[0]) * i / 40, z = a[1] + (b[1] - a[1]) * i / 40; if (SOLID.some(s => x > s[0] && x < s[1] && z > s[2] && z < s[3])) return true; } return false; }
+function around(a, b) {   // the shortest way through at most two corners
+  if (!blocked(a, b)) return [a, b];
+  const len = l => l.reduce((s, p, i) => i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0, 0), ways = [];
+  CORNER.forEach(c => { ways.push([a, c, b]); CORNER.forEach(d => { if (d !== c) ways.push([a, c, d, b]); }); });
+  return ways.filter(w => w.every((p, i) => !i || !blocked(w[i - 1], p))).sort((m, n) => len(m) - len(n))[0] || [a, b];
+}
 let R = null;
 
 function montar() {
   const palco = new THREE.Scene(), cena = new THREE.Group(); palco.add(cena); light(palco, 8, { floor: '#e6d8c4', sky: '#ffffff' });
-  const cam = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
-  // piso xadrez
-  cena.add(caixa(9, 0.3, 8, '#e8dcc6', 0.5, -0.31, 0.5)); for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) cena.add(box(1, 0.02, 1, '#9fd6c9', i - 3.5, -0.012, j - 3));
-  // paredes do fundo e da esquerda
-  cena.add(caixa(9, 4.2, 0.2, '#c4ecf5', 0.5, 0, -3.6)); cena.add(caixa(0.2, 4.2, 8, '#9fd8e8', -4.1, 0, 0.5));
-  cena.add(caixa(1.6, 1.3, 0.05, '#bfe9ff', -0.2, 2.2, -3.48)); cena.add(caixa(1.7, 0.08, 0.15, '#ffffff', -0.2, 2.15, -3.45));
+  const cam = new THREE.PerspectiveCamera(30, 1, 1, 80);
+  // checkered floor and wall go on to both sides: the scene fills any screen
+  cena.add(box(44, 0.3, 22, '#f1e6d2', 0, -0.3, 7)); for (let i = -14; i < 16; i++) for (let j = 0; j < 16; j++) if ((i + j) % 2) cena.add(box(1, 0.02, 1, '#a9dccf', i + 0.5, -0.012, j - 3));
+  cena.add(box(44, 9, 0.2, '#bfe6ef', 0, 0, -3.6)); cena.add(box(44, 0.35, 0.1, '#ffffff', 0, 0, -3.46));
+  for (const x of [-0.2, -9.5, 10]) { cena.add(caixa(2, 1.5, 0.05, '#ffffff', x, 1.55, -3.48)); const v = box(1.76, 1.26, 0.05, '#8fd6fb', x, 1.67, -3.44); cena.add(v, box(0.07, 1.26, 0.06, '#ffffff', x, 1.67, -3.42)); }
+  // pantry on the left, plates rack on the right: something to see on wide screens
+  const loja = (x, cores) => { cena.add(caixa(2.4, 3.2, 0.8, '#c98a4b', x, 0, -3)); for (let r = 0; r < 3; r++) { cena.add(box(2.1, 0.8, 0.1, '#8a5a2b', x, 0.25 + r, -2.62)); for (let k = 0; k < 4; k++) cena.add(cil(0.17, 0.17, 0.5, cores[(k + r) % cores.length], x - 0.75 + k * 0.5, 0.25 + r, -2.5)); } };
+  loja(-5.6, ['#ff7a4d', '#ffd23f', '#7bc950', '#ff9ec2']); loja(6.3, ['#8ec5ff', '#ffffff', '#ffb3cb', '#c9f0a8']);
   // bancada do fundo: armários, tampo, pia e fogão (com forno), armários de cima
   cena.add(caixa(5.4, 1.1, 1.1, '#ffd76a', -0.5, 0, -2.9)); cena.add(caixa(5.6, 0.12, 1.25, '#f4f1ea', -0.5, 1.1, -2.9));
   const pia = new THREE.Group(); pia.add(caixa(1.1, 0.06, 0.7, '#a9b6c4', 0, 1.2, 0)); pia.add(cil(0.05, 0.05, 0.5, '#c9d2dc', 0, 1.2, -0.42));
@@ -31,7 +42,7 @@ function montar() {
   const chamas = []; for (const [fx, fz] of [[-0.28, -0.2], [0.28, -0.2], [-0.28, 0.2], [0.28, 0.2]]) { fogao.add(cil(0.15, 0.15, 0.02, '#555', fx, 1.25, fz)); const ch = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.25, 10), new THREE.MeshBasicMaterial({ color: '#3aa0ff', transparent: true, opacity: 0.85 })); ch.position.set(fx, 1.4, fz); ch.visible = false; fogao.add(ch); chamas.push(ch); }
   fogao.add(caixa(1.1, 0.75, 0.04, '#2d2d3a', 0, 0.2, 0.56)); const vidro = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.45, 0.02), new THREE.MeshBasicMaterial({ color: '#5a4038' })); vidro.position.set(0, 0.555, 0.6); fogao.add(vidro);
   fogao.position.set(1.3, 0, -2.9); cena.add(fogao);
-  cena.add(caixa(5.4, 0.9, 0.6, '#ffffff', -0.5, 2.6, -3.25));
+  for (const x of [-2.55, 1.6]) { cena.add(caixa(1.9, 0.95, 0.6, '#ffffff', x, 2.35, -3.25)); cena.add(box(0.04, 0.8, 0.02, '#d8d2c4', x, 2.42, -2.94)); }
   // geladeira
   const gel = new THREE.Group(); gel.add(caixa(1.2, 3.2, 1.1, '#8fc9ff', 0, 0, 0)); gel.add(caixa(1.18, 0.04, 0.02, '#5a8fc9', 0, 1.9, 0.56));
   gel.add(caixa(0.06, 0.6, 0.06, '#ffffff', -0.4, 2.3, 0.58)); gel.add(caixa(0.06, 0.6, 0.06, '#ffffff', -0.4, 1.0, 0.58)); gel.position.set(3.4, 0, -2.85); cena.add(gel);
@@ -46,17 +57,17 @@ function montar() {
   for (const [cx, cz] of [[0, -1.0], [0, 1.0]]) mesa.add(caixa(0.6, 0.08, 0.6, '#2bb673', cx, 0.45, cz));
   mesa.position.set(2.6, 0, 3.2); cena.add(mesa);
   // vaso de planta
-  cena.add(cil(0.25, 0.2, 0.45, '#c96a3a', -3.5, 0, 3.3)); cena.add(bola(0.45, '#4caf50', -3.5, 0.85, 3.3));
+  cena.add(cil(0.34, 0.26, 0.55, '#c96a3a', -3.6, 0, 0.6)); for (const [x, y, z, r] of [[-3.6, 1.05, 0.6, 0.5], [-3.9, 0.85, 0.8, 0.34], [-3.3, 0.9, 0.75, 0.32]]) cena.add(bola(r, '#4caf50', x, y, z));
   const ch = cook({ basket: false }); ch.scale.setScalar(1.25); bake(cena); palco.add(ch);
   R = { ch, agua, chamas, vidro, pos: 'porta', anda: null, luz: 'porta', vista: { host: null, scene: palco, camera: cam, shadows: 'live', resize: tamanho, update: quadro } };
   porEm('porta');
 }
 function porEm(id) { const e = EST[id] || EST.porta; R.ch.position.set(e[0], 0, e[1]); R.ch.rotation.y = e[2]; R.pos = id; acender(id); }
 function acender(id) { R.agua.visible = id === 'pia'; R.chamas.forEach(c => { c.visible = id === 'fogao'; }); R.luz = id; }
-function tamanho(w, h) {
-  const c = R.vista.camera, asp = w / h, meio = 4.4; c.position.set(9, 10, 11); c.lookAt(0.3, 0.6, 0.2);
-  let hw = meio, hh = meio; if (asp > 1) hw = hh * asp; else hh = hw / asp;
-  c.left = -hw; c.right = hw; c.top = hh * 0.95; c.bottom = -hh * 1.05; c.updateProjectionMatrix();
+const KEY = []; for (const x of [-3.7, 4.2]) KEY.push(new THREE.Vector3(x, 0, -3), new THREE.Vector3(x, 3, -3), new THREE.Vector3(x * 0.92, 0, 3.4), new THREE.Vector3(x * 0.92, 1, 3.4));
+function tamanho() {   // the whole kitchen fits, seen from the front; what is left of the screen is more wall and floor
+  const c = R.vista.camera, tall = R.vista.w < R.vista.h * 1.15, f = frame(c, KEY, 0.12, tall ? 0.62 : 0.5, { left: 0.01, right: 0.01, top: 0.03, bottom: tall ? 0.09 : 0.02 });
+  c.position.copy(f.target).addScaledVector(f.dir, f.dist); c.lookAt(f.target); c.updateMatrixWorld();
 }
 function anexar(el, estacao) {
   if (!R) montar();
@@ -64,16 +75,17 @@ function anexar(el, estacao) {
 }
 function ir(id, aoChegar) {
   if (!R) { aoChegar && aoChegar(); return; }
-  const a = R.ch.position.clone(), e = EST[id] || EST.porta, b = new THREE.Vector3(e[0], 0, e[1]);
-  const dist = a.distanceTo(b);
-  if (dist < 0.05) { porEm(id); aoChegar && aoChegar(); return; }
-  R.anda = { a, b, d: 0, tot: dist, vel: Math.max(3, dist / 0.9), id, aoChegar, rot: e[2] };
+  const e = EST[id] || EST.porta, way = around([R.ch.position.x, R.ch.position.z], e), seg = []; let tot = 0;
+  for (let i = 1; i < way.length; i++) { const l = Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]); seg.push(l); tot += l; }
+  if (tot < 0.05) { porEm(id); aoChegar && aoChegar(); return; }
+  R.anda = { way, seg, d: 0, tot, vel: Math.max(3, tot / 1.05), id, aoChegar };
 }
 function quadro(dt, t) {
   const ch = R.ch;
   if (R.anda) {
-    const A = R.anda; A.d = Math.min(A.tot, A.d + dt * A.vel); const f = A.d / A.tot;
-    ch.position.lerpVectors(A.a, A.b, f); ch.rotation.y = Math.atan2(A.b.x - A.a.x, A.b.z - A.a.z); walk(ch, t);
+    const A = R.anda; A.d = Math.min(A.tot, A.d + dt * A.vel); let d = A.d, i = 0; while (i < A.seg.length - 1 && d > A.seg[i]) d -= A.seg[i++];
+    const a = A.way[i], b = A.way[i + 1], k = Math.min(1, d / (A.seg[i] || 1)), f = A.d / A.tot; ch.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
+    let turn = Math.atan2(b[0] - a[0], b[1] - a[1]) - ch.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); ch.rotation.y += turn * Math.min(1, dt * 14); walk(ch, t);
     if (f >= 1) { R.anda = null; porEm(A.id); const cb = A.aoChegar; cb && setTimeout(cb, 120); }
   } else { idle(ch, t); if (R.luz !== 'porta') ch.userData.arms.forEach((b, i) => { b.rotation.x = -0.9 + Math.sin(t * 5 + i) * 0.15; }); }
   R.chamas.forEach((c, i) => { c.scale.y = 1 + Math.sin(t * 18 + i) * 0.2; });
@@ -82,4 +94,4 @@ function quadro(dt, t) {
 function soltar() { if (R && isShown(R.vista)) hide(R.vista); }
 window.addEventListener('stage3d-lost', () => { R = null; });
 
-window.Cozinha3D = { suportado: supported, anexar, ir, soltar, estado: () => R && { pos: R.pos, andando: !!R.anda } };
+window.Cozinha3D = { suportado: supported, anexar, ir, soltar, bate: (a, b) => { const w = around(EST[a], EST[b]); return w.some((p, i) => i && blocked(w[i - 1], p)); }, estado: () => R && { pos: R.pos, andando: !!R.anda } };

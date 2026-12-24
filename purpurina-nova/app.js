@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.11.0';
+  var APP_VERSION = '0.12.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -178,14 +178,24 @@
   // ---------- studio ----------
   // look = what she is wearing (or about to); challenge = the open one, or null in the free play
   var look = free, challenge = null, undo = [], tab = 'set';
-  // icon = picture in icones/; list = what the tab shows; key = part of the look it changes; colors = the dots; near = the camera goes to the face
+  // accessories and make-up: key = part of the look, value = what a tap puts there (another tap takes it off); a make-up product has the colours instead
+  var GEAR = []; Object.keys(L.GEAR).forEach(function (key) { L.GEAR[key].forEach(function (x) { GEAR.push({ id: key + '-' + x.id, key: key, value: x.id, name: x.name, picture: 'painted/acc-' + key + '-' + x.id }); }); });
+  var MAKEUP = [
+    { id: 'lips', key: 'lips', name: ['Batom', 'Lipstick', 'Pintalabios'], picture: 'icones/batom', last: 'red' },
+    { id: 'shadow', key: 'shadow', name: ['Sombra', 'Eye shadow', 'Sombra de ojos'], picture: 'icones/sombra', last: 'purple' },
+    { id: 'cheeks', key: 'cheeks', name: ['Blush', 'Blush', 'Colorete'], picture: 'icones/blush', last: 'pink' }
+  ].concat(L.PAINTS.map(function (x) { return { id: 'paint-' + x.id, key: 'paint', value: x.id, name: x.name, picture: 'painted/acc-paint-' + x.id }; }));
+  var product = MAKEUP[0];   // the one the colours of the make-up tab are for
+  // short = the name that fits under the icon; icon = picture in icones/; list = what the tab shows; key = part of the look it changes; colors = the dots; near = the camera goes to the face
   var TABS = [
-    { id: 'set', icon: 'vestido', emoji: '👗', name: ['Conjuntos', 'Outfits', 'Conjuntos'], list: L.SETS },
+    { id: 'set', icon: 'vestido', emoji: '👗', name: ['Conjuntos', 'Outfits', 'Conjuntos'], short: ['Looks', 'Looks', 'Looks'], list: L.SETS },
     { id: 'top', icon: 'blusa', emoji: '👚', name: ['Blusas', 'Tops', 'Blusas'], list: L.TOPS, key: 'top', colors: L.COLORS, color: 'topColor' },
-    { id: 'bottom', icon: 'saia', emoji: '👖', name: ['De baixo', 'Bottoms', 'Abajo'], list: L.BOTTOMS, key: 'bottom', colors: L.COLORS, color: 'bottomColor' },
+    { id: 'bottom', icon: 'saia', emoji: '👖', name: ['De baixo', 'Bottoms', 'Abajo'], short: ['Baixo', 'Bottoms', 'Abajo'], list: L.BOTTOMS, key: 'bottom', colors: L.COLORS, color: 'bottomColor' },
     { id: 'hair', icon: 'cabelo', emoji: '💇', name: ['Cabelo', 'Hair', 'Pelo'], list: L.HAIRS, key: 'hair', colors: L.HAIR_COLORS, color: 'hairColor', near: true },
+    { id: 'gear', icon: 'acessorios', emoji: '👑', name: ['Acessórios', 'Accessories', 'Accesorios'], short: ['Extras', 'Extras', 'Extras'], list: GEAR, near: true },
+    { id: 'makeup', icon: 'maquiagem', emoji: '💄', name: ['Maquiagem', 'Make-up', 'Maquillaje'], short: ['Make', 'Make-up', 'Maqui'], list: MAKEUP, colors: L.MAKEUP, near: true },
     { id: 'skin', icon: 'pele', emoji: '🙂', name: ['Pele', 'Skin', 'Piel'], list: L.SKINS, key: 'skin', near: true },
-    { id: 'scene', icon: 'cenario', emoji: '🏞️', name: ['Cenário', 'Scene', 'Escenario'], list: L.SCENES, key: 'scene' }
+    { id: 'scene', icon: 'cenario', emoji: '🏞️', name: ['Cenário', 'Scene', 'Escenario'], short: ['Fundo', 'Scene', 'Fondo'], list: L.SCENES, key: 'scene' }
   ];
   function button(cls, id, name) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.id = id; b.setAttribute('aria-label', name); b.title = name; return b; }
   function begin(c) { challenge = c; undo = []; look = c ? L.start(c, free) : free; tab = 'set'; ir('estudio'); }
@@ -198,28 +208,38 @@
     var box = $('tabs'); box.innerHTML = '';
     TABS.forEach(function (o) {
       var b = button('grupo-bt', o.id, N(o)), i = document.createElement('span'), n = document.createElement('span'), img = document.createElement('img'); b.setAttribute('role', 'tab');
-      i.className = 'i'; img.alt = ''; img.onerror = function () { i.textContent = o.emoji; }; img.src = 'icones/' + o.icon + '.webp'; i.appendChild(img); n.className = 't'; n.textContent = N(o);
+      i.className = 'i'; img.alt = ''; img.onerror = function () { i.textContent = o.emoji; }; img.src = 'icones/' + o.icon + '.webp'; i.appendChild(img); n.className = 't'; n.textContent = N({ name: o.short || o.name });
       b.appendChild(i); b.appendChild(n); b.addEventListener('click', function () { Som.tocar('aba'); tab = o.id; drawOptions(); chegar($('options'), $('colors')); }); box.appendChild(b);
     });
   }
   function drawOptions() {
     var o = TABS.find(function (x) { return x.id === tab; }), box = $('options'), dots = $('colors'); box.innerHTML = dots.innerHTML = ''; box.scrollLeft = 0; box.className = 'options ' + o.id;
-    (o.colors || []).forEach(function (c) { var b = button('cor-bt' + (c.color ? '' : ' own'), c.id, N(c)); if (c.color) b.style.background = c.color; b.addEventListener('click', function () { var part = {}; part[o.color] = c.id; Som.tocar('pincel'); change(part); }); dots.appendChild(b); });
+    (o.colors || []).forEach(function (c) { var b = button('cor-bt' + (c.color ? '' : ' own'), c.id, N(c)); if (c.color) b.style.background = c.color; b.addEventListener('click', function () { var part = {}; part[o.color || product.key] = c.id; if (!o.color) product.last = c.id; Som.tocar('pincel'); change(part); }); dots.appendChild(b); });
     dots.hidden = !o.colors;
     o.list.forEach(function (x, i) {
       var b = button('op-bt', x.id, N(x)), p = document.createElement('span');
       if (o.id === 'skin') { p.className = 'swatch'; p.style.background = x.color || x.dot; }
+      else if (x.picture) { var img = document.createElement('img'); p.className = 'item'; img.alt = ''; img.onerror = function () { p.textContent = N(x); }; img.src = x.picture + '.webp'; p.appendChild(img); }
       else { var k = L.SHEET[o.id] + i; p.className = 'thumb'; p.style.backgroundPosition = (k % 8) / 7 * 100 + '% ' + Math.floor(k / 8) / 6 * 100 + '%'; }
-      b.appendChild(p); b.addEventListener('click', function () { var part = {}; if (o.key) part[o.key] = x.id; else part = L.wear(look, x); Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(part); }); box.appendChild(b);
+      b.appendChild(p); b.addEventListener('click', function () { if (x.picture) { put(x); return; } var part = {}; if (o.key) part[o.key] = x.id; else part = L.wear(look, x); Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(part); }); box.appendChild(b);
     });
     if (stage) stage.zoom(!!o.near); mark();
+  }
+  function put(x) {
+    if (stage) stage.zoom(x.key !== 'back' && x.key !== 'bag');   // wings and bags are seen from further away
+    if (x.value) { Som.tocar('roupa'); change(L.toggle(look, x.key, x.value)); return; }
+    var other = product !== x; product = x; Som.tocar('pincel');
+    if (other && look[x.key] !== 'none') mark(); else { if (look[x.key] !== 'none') x.last = look[x.key]; change(L.toggle(look, x.key, x.last)); }
   }
   // shows what is chosen in the open tab and in the tabs themselves
   function mark() {
     var o = TABS.find(function (x) { return x.id === tab; });
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === tab)); });
-    Array.prototype.forEach.call($('options').children, function (b) { b.setAttribute('aria-pressed', String(o.key ? look[o.key] === b.dataset.id : L.same(look, L.wear(look, L.by(L.SETS, b.dataset.id))))); });
-    Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color] === b.dataset.id)); });
+    Array.prototype.forEach.call($('options').children, function (b, i) {
+      var x = o.list[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === product); return; }
+      b.setAttribute('aria-pressed', String(o.key ? look[o.key] === b.dataset.id : L.same(look, L.wear(look, L.by(L.SETS, b.dataset.id)))));
+    });
+    Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color || product.key] === b.dataset.id)); });
     $('btDesfazer').disabled = !undo.length;
   }
   function change(part, back) {

@@ -41,3 +41,4 @@ Situação: 🟡 aberta · 🔵 em andamento · ⏸ aguardando o dono · ✅ fei
 | 35 | Ver no tablet Fire e no celular do dono se o 3D ficou liso e se a pescaria e o pomar estão fáceis de tocar. | v0.13.0 | ⏸ dono testar |
 | 36 | Passos da receita na cozinha (cortar, bater, despejar, forno) também em 3D: hoje só a cozinha em volta e a pia são 3D. | v0.14.0 | ✅ 23/Dez/2026 (ficha `docs/specs/mao-na-massa-passos-3d.md`) |
 | 37 | A tela final (família comendo) em 3D, com "quero mais" e a foto da família. | dono, 23/Dez/2026 | ✅ v0.15.0 (ficha `docs/specs/mao-na-massa-mesa-3d.md`) |
+| 38 | Conforto: música na bolinha, mapa enquadrado, cozinha 3D grande com um passo por vez, continuar de onde parou (ficha `docs/specs/mao-na-massa-conforto.md`). | dono, 24/Dez/2026 | ✅ v0.16.0 |

@@ -22,6 +22,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [libs-comum.md](libs-comum.md) | Pasta comum `libs/` na raiz e "Jogar pertinho" fora da Batalha Naval (pendência #85) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
+| [mao-na-massa-conforto.md](mao-na-massa-conforto.md) | Mão na Massa: música, mapa, cozinha grande e continuar | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [mao-na-massa-mesa-3d.md](mao-na-massa-mesa-3d.md) | Mão na Massa: a família comendo à mesa, em 3D, e a foto dela | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-passos-3d.md](mao-na-massa-passos-3d.md) | Mão na Massa: os passos da receita em 3D (cortar, bater, despejar, assar, servir) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-3d.md](mao-na-massa-3d.md) | Mão na Massa: mapa e lugares em 3D, leve, com um palco só | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
