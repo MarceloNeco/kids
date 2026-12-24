@@ -25,24 +25,24 @@
 
 <section id="entrada" class="tela ativa" data-recurso="peluqueria">
   <div class="luzes" aria-hidden="true"><div class="feixe a"></div><div class="feixe b"></div><div class="feixe c"></div><div class="brilhos"></div></div>
-  <h1 class="logo">Peluqueria</h1>
-  <p class="sub" data-t="o provador maluco da família|the family's crazy fitting room|el probador loco de la familia"></p>
+  <div class="cima">
+    <h1 class="logo">Peluqueria</h1>
+    <p class="sub" data-t="o provador maluco da família|the family's crazy fitting room|el probador loco de la familia"></p>
+  </div>
+  <div class="baixo">
   <button id="btEntrar" class="grande entrar" type="button" data-t="🎵 Toque para começar a festa!|🎵 Tap to start the party!|🎵 ¡Toca para empezar la fiesta!"></button>
   <p class="dica" data-t="Aumente o volume 🔊|Turn the volume up 🔊|Sube el volumen 🔊"></p>
+  </div>
 </section>
 
 <section id="inicio" class="tela" data-recurso="peluqueria">
   <div class="luzes" aria-hidden="true"><div class="feixe a"></div><div class="feixe b"></div><div class="feixe c"></div><div class="brilhos"></div></div>
-  <div id="flutuantes" class="flutuantes" aria-hidden="true"></div>
   <div class="faixa">
     <button id="btSom" class="mini" type="button" aria-label="Som" data-rotulo="Som|Sound|Sonido">🔊</button>
-    <button id="btAjuda" class="mini" type="button" aria-label="Como jogar" data-rotulo="Como jogar|How to play|Cómo jugar">❓</button>
   </div>
+  <div class="cima">
   <h1 class="logo">Peluqueria</h1>
   <p class="sub" data-t="o provador maluco da família|the family's crazy fitting room|el probador loco de la familia"></p>
-  <div id="ajuda" class="ajuda" hidden>
-    <p data-t="Um item vai descer sobre a imagem. Toque em qualquer ponto da tela para ele parar. Quanto mais perto do lugar certo, mais pontos: Perfeito vale 100, Bom 60, Quase 30. Acertos seguidos multiplicam até ×3. São 10 quedas por rodada.|An item will fall over the picture. Tap anywhere on the screen to stop it. The closer to the right spot, the more points: Perfect is 100, Good 60, Almost 30. Hits in a row multiply up to ×3. 10 drops per round.|Un objeto va a caer sobre la imagen. Toca en cualquier parte de la pantalla para detenerlo. Cuanto más cerca del lugar correcto, más puntos: Perfecto vale 100, Bien 60, Casi 30. Los aciertos seguidos multiplican hasta ×3. Son 10 caídas por ronda."></p>
-  </div>
   <div class="niveis" role="group" aria-label="Nível" data-rotulo="Nível|Level|Nivel">
     <button id="btCrianca" class="nivel crianca" type="button" data-nivel="crianca"><span data-t="Criança|Kids|Niños"></span></button>
     <button id="btNormal" class="nivel normal" type="button" data-nivel="normal"><span data-t="Normal|Normal|Normal"></span></button>
@@ -55,6 +55,8 @@
     <button class="quem-bt" type="button" data-modalidade="pessoas"><span class="caras" aria-hidden="true"><img src="personagens/mulher-desenho.webp" alt=""><img src="personagens/homem-desenho.webp" alt=""></span><span data-t="Pessoas|People|Personas"></span></button>
     <button class="quem-bt" type="button" data-modalidade="tudo"><span class="caras" aria-hidden="true"><img src="personagens/raposa-desenho.webp" alt=""><img src="personagens/coala-real.webp" alt=""><img src="personagens/homem2-desenho.webp" alt=""></span><span data-t="Tudo|Everything|Todo"></span></button>
   </div>
+  </div>
+  <div class="baixo">
   <button id="btMinhas" class="chave" type="button" aria-pressed="false" hidden><span data-t="Minhas imagens|My pictures|Mis imágenes"></span></button>
   <button id="btJogar" class="grande" type="button" data-t="Jogar|Play|Jugar"></button>
   <p id="semImagens" class="sem-imagens" role="alert" hidden data-t="As imagens não abriram neste aparelho. Ligue a internet e abra o jogo de novo.|The pictures did not open on this device. Connect to the internet and open the game again.|Las imágenes no se han abierto en este dispositivo. Conéctate a internet y vuelve a abrir el juego."></p>
@@ -64,15 +66,13 @@
   </div>
   <p id="tocando" class="rodape tocando" aria-live="polite"></p>
   <p class="rodape"><span id="ver"></span> · SolverONE · Bolinho de Chuva</p>
-</section>
-
-<section id="contagem" class="tela">
-  <div id="numero" class="numero">3</div>
+  </div>
 </section>
 
 <section id="rodada" class="tela">
   <canvas id="palco"></canvas>
-  <div class="placar"><span id="pontos">0</span><span id="mult" class="mult" hidden></span><span id="queda">1/10</span></div>
+  <div class="placar"><span id="pontos">0</span><span id="mult" class="mult" hidden></span></div>
+  <div id="queda" class="bolinhas" role="img" aria-label=""></div>
   <button id="btPausa" class="mini pausa" type="button" aria-label="Pausar" data-rotulo="Pausar|Pause|Pausa"><span class="barras" aria-hidden="true"></span></button>
   <button id="btSeguir" class="seguir" type="button" aria-label="Continuar" data-rotulo="Continuar|Resume|Seguir" hidden>▶</button>
 </section>

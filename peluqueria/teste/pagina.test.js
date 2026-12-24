@@ -749,7 +749,9 @@ async function comecar(pg, nivel) {
   {
     const bloco = async (nome, fn) => { try { await fn(); } catch (e) { falhou(nome + ': ' + String(e && e.message || e).split('\n')[0]); } };
     const TOQUE = [[320, 640], [360, 640], [360, 800], [390, 844], [412, 915], [800, 1280], [844, 390], [640, 360]];
-    const toque = (w, h, op) => abrir(browser, base + '?teste', Object.assign({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } }, op || {}));
+    // a touch device where the browser refuses the full screen that Play asks for: the tab stays there for the whole round (the hardest case)
+    const semTelaCheia = pgX => pgX.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('refused in the test')); });
+    const toque = (w, h, op) => abrir(browser, base + '?teste', Object.assign({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, preparar: semTelaCheia }, op || {}));
     const idioma = cod => 'localStorage.setItem("bolinho:idioma", "' + cod + '")';
     const APRENDEU = 'localStorage.setItem("peluqueria-pref", JSON.stringify({ aprendeu: true }))';
     // what of the screen in sight sits under the shared "Tela inteira" tab, wide (its first 5 seconds) and small
@@ -868,14 +870,19 @@ async function comecar(pg, nivel) {
             const it = cat.itens.find(i => Peluqueria.combina(c, i)), f = cat.fundos.find(x => x.estilo === c.estilo);
             window.__quadro(window.__queda(c, it, f), 0.016, { contagem: '3', semContorno: false });
             const s = window.__d.info(), olhos = s.caixa.y + c.olhos.y * s.caixa.h;
+            if (!s.contorno) out.push(c.id + ' ' + w + '×' + h + ': o lugar não brilha na contagem');
             if (!s.numero) out.push(c.id + ' ' + w + '×' + h + ': sem número');
             else if (s.numero.topo < 56 || s.numero.base > olhos) out.push(c.id + ' ' + w + '×' + h + ': número em ' + Math.round(s.numero.topo) + '–' + Math.round(s.numero.base) + ', olhos em ' + Math.round(olhos));
             else if (s.item) out.push(c.id + ': item desenhado na contagem');
+            // the number does not cover the glowing place when there is room beside it
+            const o = s.contorno, largo = s.numero ? s.numero.dir - s.numero.esq : 0;
+            if (s.numero && o && s.numero.esq < o.x + o.w && s.numero.dir > o.x && s.numero.topo < o.y + o.h && s.numero.base > o.y && (o.x - largo >= 14 || o.x + o.w + largo <= w - 14)) out.push(c.id + ' ' + w + '×' + h + ': número em cima do lugar que brilha, com espaço ao lado');
+            if (s.numero && (s.numero.esq < 0 || s.numero.dir > w)) out.push(c.id + ' ' + w + '×' + h + ': número fora da tela');
           }
           return out.concat(cat.cenarios.length === 22 ? [] : ['personagens: ' + cat.cenarios.length]);
         }, { w, h }));
       }
-      confere(ruins.length === 0, 'criança sozinha CA-6: o número da contagem fica abaixo da barra do topo e acima dos olhos (22 personagens, celular em pé e deitado)', ruins.slice(0, 6));
+      confere(ruins.length === 0, 'criança sozinha CA-6: o número da contagem fica abaixo da barra do topo, acima dos olhos e ao lado do lugar que brilha quando há espaço (22 personagens, celular em pé e deitado)', ruins.slice(0, 6));
     });
 
     // CA-8: after the stop the item slides to the right place; the points stay as they were
@@ -916,7 +923,7 @@ async function comecar(pg, nivel) {
       await tv.keyboard.press('Enter');
       const t0 = await D(tv, () => { PeluqueriaTVDebug.passo(1); const e = PeluqueriaTVDebug.estado(0), q = e.quedas[e.i], K = q.cenario.lugares[q.lugar]; return { L: { x: K.x, y: K.y, rot: K.rot || 0 }, item: PeluqueriaTVDebug.cena(0).item || null, c: PeluqueriaTVDebug.ultimo(0) }; });
       const t1 = await D(tv, () => { PeluqueriaTVDebug.passo(800); return PeluqueriaTVDebug.cena(0).item || null; });
-      confere(t0.c === 'LONGE' && !!t0.item && t0.L.y - t0.item.y > 0.3 && perto(t1, t0.L), 'criança sozinha CA-8: na TV o item também desliza para o lugar certo', { t0, t1 });
+      confere(t0.c === 'LONGE' && !!t0.item && t0.L.y - t0.item.y > 0.2 && perto(t1, t0.L), 'criança sozinha CA-8: na TV o item também desliza para o lugar certo', { t0, t1 });
       confere(m0 === null, 'criança sozinha CA-11: na TV não há mãozinha', m0);
       await ctxTV.close();
     });

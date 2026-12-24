@@ -23,7 +23,7 @@ jogar está num texto. Esta ficha troca cada um desses pontos por algo que se en
   luzes, os brilhos e o nome pulsando continuam.
 - RN-3. **Contagem por cima do personagem.** Ao tocar em Jogar, a tela da rodada aparece na hora: fundo, personagem e o lugar
   do primeiro item já brilhando. O 3, 2, 1 é desenhado acima da cabeça, onde ficam as palavras do resultado, e nunca em cima
-  do rosto. Durante a contagem não há item caindo, o toque não faz nada e o botão de pausa não aparece. A voz e o som da
+  do rosto. Se o lugar que brilha chega até ali (um chapéu alto, o celular deitado), o número vai para o lado, quando há espaço. Durante a contagem não há item caindo, o toque não faz nada e o botão de pausa não aparece. A voz e o som da
   contagem não mudam.
 - RN-4. **O item escorrega para o lugar.** Depois de qualquer parada (toque, ou item que passou direto), o item fica 0,3 s onde
   parou e desliza em 0,45 s até o lugar certo, onde fica até a próxima queda. Os pontos e a palavra são os do momento da
@@ -48,7 +48,7 @@ Tamanhos de toque: em pé 320×640, 360×640, 360×800, 390×844, 412×915 e 800
 | CA-3 | a tela de início | é lida | não há imagem flutuando, botão de ajuda nem texto de ajuda; as luzes continuam | `pagina.test.js` |
 | CA-4 | a rodada e o fim, em 360×640 e 640×360 de toque | aparecem | na rodada, nenhum botão, texto, bolinha ou mãozinha fica embaixo da aba, larga ou pequena; no fim, nada fica embaixo da aba pequena | `pagina.test.js` |
 | CA-5 | a tela de início | toco em Jogar | a rodada aparece na hora, com o lugar do primeiro item brilhando e sem item; o número está desenhado e vai de 3 a 1; o botão de pausa não aparece e tocar não para nada; depois de 2,1 s o item cai e o botão de pausa volta | `pagina.test.js` |
-| CA-6 | os 22 personagens, em 360×640, 390×844, 844×390 e 640×360 | o número da contagem é desenhado | fica abaixo da barra do topo e acima dos olhos | `pagina.test.js` |
+| CA-6 | os 22 personagens, em 360×640, 390×844, 844×390 e 640×360 | o número da contagem é desenhado | fica abaixo da barra do topo, acima dos olhos e fora do lugar que brilha quando há espaço ao lado | `pagina.test.js` |
 | CA-7 | uma posição de parada e um lugar | o tempo passa | até 0,3 s o item está onde parou; de 0,3 a 0,75 s chega cada vez mais perto; de 0,75 s em diante está no lugar, com o giro do lugar; sem movimento, pula aos 0,3 s | `peluqueria/teste/jogo.test.js` |
 | CA-8 | uma queda parada cedo demais (Longe) e outra que passou direto, no celular e na TV | passa 0,8 s | no primeiro quadro o item ainda está onde parou; depois está desenhado no lugar certo; pontos, categoria e multiplicador são os do momento da parada; com "reduzir movimento" não há quadro no meio do caminho | `pagina.test.js` |
 | CA-9 | a rodada no celular | começa e avança | há 10 bolinhas no lugar do "4/10"; a da vez está marcada; cada queda feita tem a cor do seu resultado; o nome é "Queda N de 10" (EN "Drop N of 10", ES "Caída N de 10"); as bolinhas não encostam no botão de pausa, no ▶, nas palavras do resultado, na barra 🏠 nem nos olhos de nenhum personagem (360×640, 390×844 e 640×360) | `pagina.test.js` |
@@ -93,3 +93,4 @@ tela do fim rola com o celular deitado (Peluqueria #30) e, em 320 px, os pontos 
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 24/Dez/2026 | 0.9.0 | Ficha criada e aprovada ("Sim") | Dono |
+| 24/Dez/2026 | 0.9.0 | Ao construir: o número da contagem vai para o lado quando o lugar que brilha chega até ele (RN-3, CA-6); o fim da rodada é conferido com a aba pequena (CA-4) | Construção |

@@ -12,29 +12,51 @@ button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 #entrada, #inicio, #fim, #desligado { flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); text-align: center; }
+/* entry and start screens (v0.9.0): two halves around a free strip in the middle of the screen's height. The shared
+   "Tela inteira" tab (../telacheia.js) lives there, at the left edge, so no button or text of the game sits under it. */
+#entrada.ativa, #inicio.ativa { display: grid; grid-template-rows: minmax(min-content, calc(50vh - 40px)) 64px auto; grid-template-rows: minmax(min-content, calc(50dvh - 40px)) 64px auto; justify-items: center; gap: 0; padding: 8px 16px; }
+.cima, .baixo { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.cima { grid-row: 1; align-self: end; }
+.baixo { grid-row: 3; align-self: start; padding-bottom: env(safe-area-inset-bottom); }
 .faixa { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 8px; display: flex; gap: 6px; }
 .mini { background: rgba(26,20,70,.85); border-radius: 12px; font-size: 1.1rem; padding: 0 10px; }
-.logo { font-size: clamp(2.6rem, 13vw, 5rem); font-weight: 700; letter-spacing: .5px; color: #fff; text-shadow: 0 0 18px var(--rosa), 0 4px 0 #8a1f5c; }
+.logo { font-size: clamp(2.6rem, 13vw, 5rem); line-height: 1.05; font-weight: 700; letter-spacing: .5px; color: #fff; text-shadow: 0 0 18px var(--rosa), 0 4px 0 #8a1f5c; }
 .sub { color: var(--muted); font-size: 1.05rem; margin-top: -8px; }
-.ajuda { max-width: 420px; background: var(--card); border-radius: 16px; padding: 14px; color: var(--text); line-height: 1.45; }
 .niveis { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .nivel { border-radius: 16px; padding: 10px 16px; font-size: 1.1rem; font-weight: 600; background: var(--card); border: 3px solid transparent; }
 .nivel.crianca { color: var(--lima); } .nivel.normal { color: var(--ciano); } .nivel.maluco { color: var(--rosa); }
 .nivel.marcado { border-color: currentColor; background: rgba(255,255,255,.1); }
 /* who shows up (v0.7.0): four choices in one row, each with the faces of who it brings */
 .quem-titulo { color: var(--muted); font-size: .95rem; margin-bottom: -8px; }
-.quem { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 430px; }
-.quem-bt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; min-width: 0; border-radius: 14px; background: var(--card); border: 3px solid transparent; color: var(--text); font-size: .76rem; font-weight: 600; line-height: 1.1; }
+.quem { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 430px; }
+.quem-bt { display: flex; align-items: center; gap: 6px; padding: 4px 6px; min-width: 0; min-height: 52px; border-radius: 14px; background: var(--card); border: 3px solid transparent; color: var(--text); font-size: clamp(13px, 4.2vw, 16px); font-weight: 600; line-height: 1.1; text-align: left; }
 .quem-bt.marcado { border-color: var(--ouro); background: rgba(255,255,255,.12); }
-.caras { display: flex; justify-content: center; }
-.caras img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #cfe3ff; object-fit: cover; object-position: 50% 30%; }
-.caras img + img { margin-left: -12px; }
+.caras { display: flex; flex: none; }
+.caras img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: #cfe3ff; object-fit: cover; object-position: 50% 30%; }
+.caras img + img { margin-left: -14px; }
 .sem-imagens { max-width: 430px; padding: 8px 12px; border-radius: 12px; background: rgba(255,80,110,.18); color: var(--text); font-size: .9rem; text-align: center; }
 .sem-imagens[hidden] { display: none; }
 /* phone lying down: the row of choices gets shorter so Play stays whole in sight */
 @media (orientation: landscape) and (max-height: 480px) {
-  .quem-titulo, .quem-bt .caras { display: none; }
-  .quem-bt { min-height: 44px; justify-content: center; }
+  .quem-titulo, .quem-bt .caras, #inicio .sub { display: none; }
+  .quem { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .quem-bt { min-height: 44px; justify-content: center; text-align: center; font-size: 14px; padding: 2px; }
+  #inicio .logo { font-size: 1.8rem; }
+  .cima, .baixo { gap: 6px; }
+  /* Play and the two TV buttons share one row, so the lower half fits without scrolling */
+  #inicio .baixo { flex-flow: row wrap; justify-content: center; }
+  #inicio .baixo > p { flex-basis: 100%; }
+}
+/* short upright phone: the name of the game gets smaller and the two lines of words leave, so both halves fit */
+@media (orientation: portrait) and (max-height: 700px) {
+  #inicio .sub, .quem-titulo { display: none; }
+  #inicio .logo { font-size: clamp(2.2rem, 11vw, 3rem); }
+}
+.modos-tv .medio { font-size: 1rem; padding: 0 14px; }
+/* very narrow phone (320 px): the three levels stay in one row and "Everything" fits beside two faces */
+@media (max-width: 340px) {
+  .nivel { padding: 10px; }
+  .caras img:nth-child(3) { display: none; }
 }
 .chave { border-radius: 999px; padding: 0 18px; background: var(--card); color: var(--muted); }
 .chave[aria-pressed="true"] { color: #1b1030; background: var(--ouro); }
@@ -42,15 +64,18 @@ button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
 .medio { background: var(--card); border-radius: 16px; padding: 0 26px; font-size: 1.1rem; }
 .rodape { color: var(--muted); font-size: .8rem; margin-top: 8px; }
 
-#contagem { align-items: center; justify-content: center; }
-.numero { font-size: 9rem; font-weight: 700; color: var(--ouro); text-shadow: 0 0 30px rgba(255,209,102,.6); }
 
 #rodada { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: var(--bg); touch-action: none; user-select: none; -webkit-user-select: none; }
 #palco { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
 .placar { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: max(10px, var(--nav-largo, 0px)); display: flex; gap: 10px; align-items: baseline; font-weight: 700; pointer-events: none; text-shadow: 0 2px 6px #000; }
 #pontos { font-size: 2.2rem; color: var(--ouro); }
 .mult { font-size: 1.3rem; color: var(--lima); }
-#queda { font-size: 1.1rem; color: #fff; opacity: .85; }
+/* ten dots, one per drop, in a column at the right edge: clear of the pause button above and of the ▶ below */
+.bolinhas { position: absolute; right: calc(6px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; padding: 7px 5px; border-radius: 999px; background: rgba(11,10,31,.45); pointer-events: none; }
+.bolinhas i { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.28); }
+.bolinhas i.agora { background: #fff; transform: scale(1.3); }
+.bolinhas i.perfeito { background: #ffd166; } .bolinhas i.bom { background: #c6ff3d; } .bolinhas i.quase { background: #3ee8ff; } .bolinhas i.longe { background: #ff8a8a; }
+#rodada.contando #btPausa { visibility: hidden; }
 .pausa { font-size: 1.5rem; position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 10px; background: rgba(0,0,0,.45); }
 /* ícone de pausa desenhado (v0.6.2): tablets como o Amazon Fire não têm o símbolo ⏸ e o botão ficava vazio */
 .pausa .barras { display: inline-block; vertical-align: middle; width: 18px; height: 20px; border-left: 6px solid #fff; border-right: 6px solid #fff; box-sizing: border-box; }
@@ -68,18 +93,16 @@ html.tv button:focus { outline: 4px solid var(--lima); outline-offset: 4px; }
 
 /* ---------- abertura com luz e movimento (v0.3.0) ---------- */
 #inicio, #entrada { position: relative; overflow: hidden; isolation: isolate; }
-#inicio > :not(.luzes):not(.flutuantes):not(.faixa), #entrada > :not(.luzes) { position: relative; z-index: 2; }
+#inicio > :not(.luzes):not(.faixa), #entrada > :not(.luzes) { position: relative; z-index: 2; }
 #inicio > .faixa { z-index: 3; }
-.luzes, .flutuantes { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.luzes { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
 .luzes { z-index: 0; }
-.flutuantes { z-index: 1; }
 .feixe { position: absolute; bottom: -8%; width: 120vmax; height: 120vmax; margin-left: -60vmax; transform-origin: 50% 100%; mix-blend-mode: screen; opacity: .9; }
 .feixe.a { left: 12%; background: conic-gradient(from 180deg at 50% 100%, transparent 0 172deg, rgba(198,255,61,.42) 178deg, rgba(198,255,61,.0) 186deg, transparent 186deg); transform: rotate(-22deg); }
 .feixe.b { left: 50%; background: conic-gradient(from 180deg at 50% 100%, transparent 0 172deg, rgba(255,79,163,.45) 178deg, rgba(255,79,163,.0) 186deg, transparent 186deg); }
 .feixe.c { left: 88%; background: conic-gradient(from 180deg at 50% 100%, transparent 0 172deg, rgba(62,232,255,.42) 178deg, rgba(62,232,255,.0) 186deg, transparent 186deg); transform: rotate(22deg); }
 .brilhos { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: .7;
   background-image: radial-gradient(2px 2px at 12% 18%, #fff, transparent), radial-gradient(2px 2px at 78% 12%, #ffd166, transparent), radial-gradient(3px 3px at 30% 70%, #fff, transparent), radial-gradient(2px 2px at 88% 60%, #c6ff3d, transparent), radial-gradient(2px 2px at 55% 35%, #3ee8ff, transparent), radial-gradient(3px 3px at 20% 88%, #ff4fa3, transparent), radial-gradient(2px 2px at 65% 85%, #fff, transparent), radial-gradient(2px 2px at 45% 8%, #fff, transparent); }
-.flutuantes img { position: absolute; top: -18%; left: var(--x); width: var(--w); opacity: .55; filter: drop-shadow(0 6px 8px rgba(0,0,0,.4)); }
 .logo { transition: transform .12s ease-out; background: linear-gradient(90deg, #fff 0%, #ff8ccb 25%, #ffd166 45%, #3ee8ff 65%, #fff 85%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 14px rgba(255,79,163,.8)) drop-shadow(0 4px 0 #8a1f5c); }
 .logo.bate { transform: scale(1.08); }
 html.tv .brilhos { display: none; }
@@ -90,7 +113,6 @@ html.tv .feixe { mix-blend-mode: normal; opacity: .6; }
   .feixe.b { animation: varreB 4.2s ease-in-out infinite alternate; }
   .feixe.c { animation: varreC 6.3s ease-in-out infinite alternate; }
   .brilhos { animation: pisca 1.6s steps(2) infinite; }
-  .flutuantes img { animation: flutua var(--d) linear var(--atraso) infinite; }
   .logo { animation: brilho 5s linear infinite; }
   #inicio .grande, #entrada .grande { animation: pulsa 1.3s ease-in-out infinite; }
 }
@@ -98,7 +120,6 @@ html.tv .feixe { mix-blend-mode: normal; opacity: .6; }
 @keyframes varreB { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
 @keyframes varreC { from { transform: rotate(38deg); } to { transform: rotate(-18deg); } }
 @keyframes pisca { 50% { opacity: .25; } }
-@keyframes flutua { to { transform: translateY(135vh) rotate(var(--giro)); } }
 @keyframes brilho { to { background-position: 300% 0; } }
 @keyframes pulsa { 50% { box-shadow: 0 6px 0 #a3226a, 0 0 46px rgba(255,79,163,.95); } }
 
