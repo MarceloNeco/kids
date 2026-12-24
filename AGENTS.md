@@ -210,7 +210,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+- Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.1 (game PENDENCIAS #28): the clown nose is
+  smaller and a little higher, clear of the mouth; the fit test measures the mouth as a zone for every item (`peluqueria/teste/encaixe.test.js`,
+  spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix); shelf unchanged (146). Next: owner and daughters play.
+- Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
