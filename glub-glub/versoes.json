@@ -2,6 +2,20 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.4.1",
+      "data": "24/Dez/2026",
+      "hora": "02:16:00",
+      "pt": [
+        "🔥 O aviso de sequência agora aparece dentro da água, inteiro, sem ficar atrás do botão de música"
+      ],
+      "en": [
+        "🔥 The streak message now shows in the water, in full, no longer hidden behind the music button"
+      ],
+      "es": [
+        "🔥 El aviso de racha sale ahora dentro del agua, entero, sin quedar detrás del botón de música"
+      ]
+    },
+    {
       "versao": "0.4.0",
       "data": "24/Dez/2026",
       "hora": "01:57:00",

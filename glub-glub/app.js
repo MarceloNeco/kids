@@ -6,7 +6,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.0', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.4.1', APP_DATA = '24/Dez/2026';
   var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom, G = window.GlubRede;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
@@ -474,6 +474,11 @@
 
   /* ---------- efeitos no lago: pontos que sobem, respingos ---------- */
   function efeito(tipo, x, y, texto, cor) { efeitos.push({ tipo: tipo, x: x, y: y, ini: agoraS(), texto: texto, cor: cor }); }
+  // o aviso da sequência sobe por dentro da água (em cima tem o botão de música e o rosto de quem pesca) e nunca sai pela lateral
+  function avisoSequencia(x, texto) { var m = larguraDe(texto) / 2 + 12; efeito('pontos', Math.max(m, Math.min(E.W - m, x)), E.sup + SOBE + letra(), texto, '#ffb04d'); }
+  var SOBE = 90;   // quanto o texto sobe até sumir
+  function letra() { return 15 / (innerHeight / 1000) * 1.7; }
+  function larguraDe(texto) { ctx.save(); ctx.font = '700 ' + letra().toFixed(1) + 'px Fredoka, system-ui, sans-serif'; var w = ctx.measureText(texto).width + letra() * 0.27; ctx.restore(); return w; }
   function agoraS() { return (performance.now() - t0) / 1000; }
   function desenharEfeitos(tm) {
     var s = 15 / (innerHeight / 1000);
@@ -481,9 +486,9 @@
       var f = efeitos[i], k = (tm - f.ini) / (f.tipo === 'pontos' ? 1.3 : 0.7);
       if (k >= 1) { efeitos.splice(i, 1); continue; }
       if (f.tipo === 'pontos') {
-        ctx.globalAlpha = 1 - k * k; ctx.font = '700 ' + (s * 1.7).toFixed(1) + 'px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-        ctx.lineWidth = s * 0.45; ctx.strokeStyle = 'rgba(60,20,0,0.9)'; ctx.strokeText(f.texto, f.x, f.y - k * 90);
-        ctx.fillStyle = f.cor || '#ffd23f'; ctx.fillText(f.texto, f.x, f.y - k * 90);
+        ctx.globalAlpha = 1 - k * k; ctx.font = '700 ' + letra().toFixed(1) + 'px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+        ctx.lineWidth = s * 0.45; ctx.strokeStyle = 'rgba(60,20,0,0.9)'; ctx.strokeText(f.texto, f.x, f.y - k * SOBE);
+        ctx.fillStyle = f.cor || '#ffd23f'; ctx.fillText(f.texto, f.x, f.y - k * SOBE);
       } else {   // respingo na superfície
         ctx.globalAlpha = 1 - k;
         ctx.strokeStyle = 'rgba(230,250,255,0.9)'; ctx.lineWidth = 3;
@@ -569,7 +574,7 @@
       else if (e.tipo === 'cortou') { Som.corte(); efeito('pontos', e.x, e.y, '✂️', '#ff8a80'); faixa(t('✂️ As piranhas cortaram a linha!', '✂️ The piranhas cut the line!', '✂️ ¡Las pirañas cortaron el sedal!'), 1600, true); }
       else if (e.tipo === 'piranhas') { Som.piranhas(); faixa(t('🐟 Cuidado: piranhas!', '🐟 Watch out: piranhas!', '🐟 ¡Cuidado: pirañas!'), 1500, true); }
       else if (e.tipo === 'raro' && e.id !== 'pirarucu') { Som.raro(); faixa(t('✨ Um gigante que brilha passou lá no fundo!', '✨ A glowing giant is down deep!', '✨ ¡Un gigante que brilla pasa por el fondo!'), 1800); }
-      else if (e.tipo === 'sequencia') { var ps = R.ponta(E, e.j); efeito('pontos', ps.x, E.sup - 95, '🔥 ' + e.n + t(' seguidos! +', ' in a row! +', ' seguidos! +') + e.pontos, '#ffb04d'); }
+      else if (e.tipo === 'sequencia') { avisoSequencia(R.ponta(E, e.j).x, '🔥 ' + e.n + t(' seguidos! +', ' in a row! +', ' seguidos! +') + e.pontos); }
       else if (e.tipo === 'vazio') Som.glub();
       else if (e.tipo === 'balde') { Som.balde(); faixa(t('🪣 Balde cheio! +10 segundos', '🪣 Bucket full! +10 seconds', '🪣 ¡Cubo lleno! +10 segundos'), 1800); }
       else if (e.tipo === 'poder') { Som.poder(); faixa({ rede: t('🕸️ Rede da vovó!', "🕸️ Grandma's net!", '🕸️ ¡La red de la abuela!'), ligeiro: t('⚡ Anzol ligeiro!', '⚡ Quick hook!', '⚡ ¡Anzuelo veloz!'), minhoca: t('🪱 Minhoca dourada!', '🪱 Golden worm!', '🪱 ¡Lombriz dorada!') }[e.poder], 1500); }
@@ -775,6 +780,7 @@
     },
     // pula para a rodada especial (faltando 32 s)
     irRodada: function () { E.tempo = 32.05; tratar(R.passo(E, 0.1)); pintarHud(true); },
+    efeitos: function () { return efeitos.map(function (f) { return { texto: f.texto, x: f.x, y: f.y, larg: f.texto ? larguraDe(f.texto) : 0, alt: letra(), sobe: SOBE }; }); },
     avancar: function (seg) { for (var s = 0; s < seg; s += 0.05) tratar(R.passo(E, 0.05)); pintarHud(true); },
     // põe um bicho bem embaixo do anzol de quem joga e pesca (para testar o álbum)
     pescarUm: function (id) {

@@ -210,7 +210,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.0, pack 3 of 3 (spec
+- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.1 (spec `docs/specs/glub-glub-lago-vivo.md`, CA-10): the
+  streak message (`avisoSequencia` in `app.js`) rises inside the water instead of behind the music button; shelf 163. Test committed red
+  before the code. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.0, pack 3 of 3 (spec
   `docs/specs/glub-glub-lago-vivo.md`): each creature swims its own way (`glub-glub/nado.js`, one motion per kind, bent by the mesh of
   `molejo.js` and baked frame by frame inside the 6 ms budget: `tiraNado` in `arte.js`), smooth turning, flight after a near miss, lanes
   for the big ones (`PISTAS` in `regras.js`), ripples (`superficie`), 11 drawings cleaned (a soft-drink logo removed from the can);

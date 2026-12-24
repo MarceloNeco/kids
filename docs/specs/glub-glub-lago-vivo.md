@@ -56,3 +56,4 @@ Bichos novos, novos lugares, som novo e mudança de pontos.
 - 24/Dez/2026: ficha criada.
 - 24/Dez/2026 (0.4.0): feita. RN-7 ficou maior que o combinado, RN-8 entrou. Bichos grandes um em cima do outro, em pé no fácil: de 26,7 % do
   tempo para menos de 4 %. Os pontos por partida ficaram iguais aos da 0.3.0, então as estrelas não mudaram.
+- 24/Dez/2026 (0.4.1): CA-10, o aviso da sequência saía por trás do botão de música em pé e por cima do chapéu do Juca (visto no vídeo da entrega).
