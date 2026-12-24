@@ -27,7 +27,7 @@ Deixar o carro mais gostoso de dirigir, para quem está aprendendo e para quem j
 | CA-5 | um carro na frente | bato nele e não mexo mais | uma batida só; em até 2 s estou acima de 80% da velocidade, dentro da estrada; o empurrão vem uma vez; no Vruuum! 1 a batida é como antes |
 | CA-6 | um cone, ou a grama | passo por eles | o carro freia, e em até 1,2 s volta a 95% da velocidade |
 | CA-7 | uma corrida de uma pessoa que termina | começo outra, mesmo depois de recarregar | a ajuda guardada vale, por nível; valor estragado é ignorado; com duas pessoas nada é guardado |
-| CA-8 | a corrida depois da batida, em PT, EN e ES | olho | leio "VAMOS!" sem ficar em cima do "Opa!", e o brilho aparece embaixo do carro |
+| CA-8 | a corrida depois da batida, em PT, EN e ES | olho | leio "VAMOS!" e "Opa!", e nenhuma palavra nem ponto fica em cima do outro, e o brilho aparece embaixo do carro |
 
 ## 4. Desempenho desde o desenho
 Só contas: nada novo é baixado nem desenhado (o brilho usa a luz que já existe embaixo do carro). Guarda um registro com três números no aparelho.
