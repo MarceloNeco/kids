@@ -15,6 +15,10 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | RN-4 | A lista de rostos mostra quem está na frente, eu e quem está atrás, em tamanho grande | 🟢 | dono |
 | RN-5 | "segure: virar" e "toque: pular" somem no aparelho depois que a criança já virou e já pulou numa corrida | 🟢 | dono |
 | RN-6 | No menu, com o celular deitado, a escolha de rivais aparece inteira, sem rolar | 🟢 | dono |
+| RN-8 | Fase 2, largada turbo: quem aperta ⬆ (ou OK) no verde sai com turbo; apertar antes ou não apertar não tira nada | 🟢 | dono |
+| RN-9 | Carona do vento: ficar 1 segundo logo atrás de alguém, na mesma linha, dá um empurrão | 🟢 | dono |
+| RN-10 | Atalho: uma faixa dourada ao lado da estrada, em alguns trechos; nela se corre mais, mas há cones para pular. No duelo com o Vruuum! 1 a pista de verdade é a mesma | 🟢 | dono |
+| RN-11 | Câmera viva (1 jogador): abre no turbo, inclina de leve nas curvas, dá um solavanco na batida; com "reduzir movimento" no aparelho ela fica parada. O carro fica um pouco menor | 🟢 | dono |
 | RN-7 | Ninguém perde a corrida e nada fica trancado | 🟢 | regra do Vruuum! |
 
 ## 3. Critérios de aceite
@@ -24,12 +28,17 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | CA-2 | o Vruuum! original | meço do mesmo jeito | o mapa e as três partes da frase continuam lá (e o teste acusa a frase em cima do botão) |
 | CA-3 | alguém que ainda não virou nem pulou | corre | vê as dicas; depois de virar e pular, a próxima corrida não mostra mais |
 | CA-4 | celular deitado (640×360 e 780×360) e em pé (360×740) | abro o menu | os botões "Com rivais" e "Sem rivais" estão inteiros acima do Correr |
+| CA-5 | a contagem | aperto ⬆ no verde (até 0,2 s antes ou 0,4 s depois) | saio com turbo e vejo "LARGADA TURBO!"; fora disso, ou apertando sem parar, saio normal; no Vruuum! 1 nada muda |
+| CA-6 | um rival de 2 a 14 pedaços à frente, na minha linha | fico 1 s atrás dele | ganho um empurrão, uma vez a cada 3 s |
+| CA-7 | as pistas dos três níveis, 40 sorteios | comparo com a do Vruuum! 1 | tudo igual, menos 2 a 6 atalhos, nunca em túnel, rio, looping, paredão, portal, largada ou chegada; no atalho o carro não freia, passa da velocidade da estrada, e o cone freia |
+| CA-8 | turbo, curva e batida | a câmera se mexe | os limites são respeitados e a tela nunca mostra canto vazio; com "reduzir movimento", nada se mexe |
+| CA-9 | um atalho à frente | olho a tela em 3D e no desenho simples | a faixa dourada aparece do lado certo |
 
 ## 4. Desempenho desde o desenho
-Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é uma marca pequena (`vruuum.aprendeu`).
+Fase 2: a câmera inclina o quadro pronto (o navegador faz isso na placa de vídeo) e o atalho usa a malha que já existe. Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é uma marca pequena (`vruuum.aprendeu`).
 
 ## 5. Fora desta fase
-Câmera viva, largada turbo, vácuo e atalhos (fase 2); copa, figurinhas e missão (fase 3); enfeites 3D, clima, pódio e abertura 3D (fase 4).
+Copa, figurinhas e missão (fase 3); enfeites 3D, clima, pódio e abertura 3D (fase 4).
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
