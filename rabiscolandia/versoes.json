@@ -2,6 +2,29 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.29",
+      "data": "24/Dez/2026",
+      "hora": "10:05:00",
+      "pt": [
+        "🦋 Espelho, no desenho livre: você desenha de um lado da linha e o outro lado se desenha sozinho",
+        "↪ Refazer: traz de volta o que o Desfazer tirou",
+        "🔢 Pintar por números: as partes bem pequenas ficaram fáceis de acertar; é só tocar pertinho",
+        "🔤 Todos os botões da tela de desenhar agora têm nome"
+      ],
+      "en": [
+        "🦋 Mirror, in free drawing: you draw on one side of the line and the other side draws itself",
+        "↪ Redo: brings back what Undo took away",
+        "🔢 Paint by numbers: the very small parts are now easy to hit; just tap close to them",
+        "🔤 Every button on the drawing screen now has a name"
+      ],
+      "es": [
+        "🦋 Espejo, en el dibujo libre: dibujas a un lado de la línea y el otro lado se dibuja solo",
+        "↪ Rehacer: trae de vuelta lo que quitó Deshacer",
+        "🔢 Pintar por números: las partes muy pequeñas ahora son fáciles de acertar; basta con tocar cerca",
+        "🔤 Todos los botones de la pantalla de dibujo tienen ahora su nombre"
+      ]
+    },
+    {
       "versao": "0.1.28",
       "data": "24/Dez/2026",
       "hora": "08:36:00",

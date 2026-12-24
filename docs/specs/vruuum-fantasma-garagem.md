@@ -1,7 +1,7 @@
 # Ficha: Vruuum! 2.0, carro fantasma e garagem
 
 App: kids (Bolinho de Chuva) · Unidade: `vruuum-3d/` (código em `vruuum/`, ligado por `VruuumEdicao.plus`) · Versão base: 2.5.0 ·
-Estado: aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 2 também") · PENDENCIAS #119 ·
+Estado: aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 2 também") · PENDENCIAS #120 ·
 Testes: `vruuum-3d/teste/ghost.test.js` e `vruuum-3d/teste/garage.test.js`
 
 ## 1. Para que serve
