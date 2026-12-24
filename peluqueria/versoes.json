@@ -4,7 +4,7 @@
     {
       "versao": "0.8.0",
       "data": "23/Dez/2026",
-      "hora": "23:00:00",
+      "hora": "23:30:00",
       "pt": [
         "🎄 Pacote de Natal: gorro de Papai Noel, chifres de rena, nariz vermelho de rena e barba de Papai Noel, em desenho e de verdade",
         "❄️ Dois fundos novos com neve caindo: a vila de Natal em desenho e o parque nevado de verdade",
@@ -22,6 +22,20 @@
         "❄️ Dos fondos nuevos con nieve cayendo: el pueblo navideño en dibujo y el parque nevado de verdad",
         "🎅 La barba de Papá Noel solo cae en hombres y en animales, nunca en mujeres",
         "👃 Los animales de verdad ahora también reciben nariz"
+      ]
+    },
+    {
+      "versao": "0.7.1",
+      "data": "23/Dez/2026",
+      "hora": "22:22:00",
+      "pt": [
+        "📺 Agora funciona nas TVs de 2021 (como as LG com webOS 6): a TV volta a conectar com o celular e a tela fica no lugar certo"
+      ],
+      "en": [
+        "📺 Now works on 2021 TVs (such as LG with webOS 6): the TV connects to the phone again and the screen stays in place"
+      ],
+      "es": [
+        "📺 Ahora funciona en las teles de 2021 (como las LG con webOS 6): la tele vuelve a conectar con el móvil y la pantalla queda en su sitio"
       ]
     },
     {

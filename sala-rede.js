@@ -5,8 +5,9 @@
      - ?teste or ?local: a BroadcastChannel inside the browser (tests open two tabs, no internet);
      - otherwise: Supabase Realtime broadcast, channel "<name>", event "m".
    Every message that arrives goes through the game's validar() first (the room is public: anyone with the code sends).
-   The supabase-js library is the shared copy (libs/supabase.js beside this file), loaded only when a room opens.
-   Spec: docs/specs/sala-rede.md.
+   The supabase-js library is the shared copy (libs/supabase.js beside this file), loaded only when a room opens; an old browser
+   (no replaceAll: the 2021 LG TV, Chromium 79, cannot read it) gets the same library in older syntax, libs/supabase-es2019.js.
+   Spec: docs/specs/sala-rede.md and docs/specs/salas-tv-antiga.md.
 
    BolinhoRede.abrir({ canal, validar, aoReceber, aoCair, eventos, limite, local, conexao, maxTexto })
      → Promise<{ mandar(msg), fechar() }>
@@ -24,7 +25,7 @@
   var LETRAS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var eu = raiz.document && raiz.document.currentScript;
-  var LIB = (eu && eu.src ? eu.src.replace(/[^/]*$/, '') : '../') + 'libs/supabase.js';
+  var LIB = (eu && eu.src ? eu.src.replace(/[^/]*$/, '') : '../') + (''.replaceAll ? 'libs/supabase.js' : 'libs/supabase-es2019.js');
   var sb = null, carregando = null;
 
   function codigoNovo(rnd) { rnd = rnd || Math.random; var c = ''; for (var i = 0; i < 6; i++) c += LETRAS[Math.floor(rnd() * LETRAS.length)]; return c; }

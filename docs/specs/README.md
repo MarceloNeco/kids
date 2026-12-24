@@ -26,6 +26,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [organizacao-repositorio.md](organizacao-repositorio.md) | Organização do repositório: manifesto da arquitetura, instruções, robô de testes | aprovada pelo dono (08/Dez/2026, "sobre o que arrumar primeiro… beleza") | 08/Dez/2026 |
 | [baguncolandia-tela-de-jogo.md](baguncolandia-tela-de-jogo.md) | Bagunçolândia: a tela durante a partida (celular em pé com a tela toda, placar, boneco, piscina) | aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis") | 23/Dez/2026 |
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
+| [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.
