@@ -61,7 +61,7 @@ test('CB-7: phone upright, small phone, lying phone, computer, 2021 TV: nothing 
 
 test('CB-12: a challenge: tips turn green, 3 stars on the runway, the best result stays', { timeout: 90000 }, async () => {
   await open({}, async pg => {
-    await pg.click('#btDesafios'); assert.equal(await pg.locator('#listaDesafios button').count(), 8); await pg.click('#listaDesafios [data-id=pijama]'); await pg.waitForSelector('#estudio.ativa'); await ready(pg, '#studioStage');
+    await pg.click('#btDesafios'); assert.equal(await pg.locator('#listaDesafios button').count(), 9); await pg.click('#listaDesafios [data-id=pijama]'); await pg.waitForSelector('#estudio.ativa'); await ready(pg, '#studioStage');
     assert.equal(await pg.locator('#tips li').count(), 3); assert.ok(await pg.locator('#tips li.ok').count() < 3);
     for (const [t, i] of [['top', 'stars'], ['bottom', 'stars'], ['hair', 'braids']]) { await pg.click(`#tabs [data-id=${t}]`); await pg.click(`#options [data-id=${i}]`); }
     await pg.waitForFunction(() => document.querySelectorAll('#tips li.ok').length === 3);
