@@ -286,3 +286,34 @@ iPad e no computador os botões e as miniaturas tinham tamanho de celular. Nas f
 | CB-7 | celular em pé, pequeno e deitado | continua igual |
 
 Teste: `purpurina-nova/teste/tela-grande.test.js`.
+
+## 16. Tamanho da peça (0.17.0, pronta e sem publicar até o dono mandar)
+
+Dono, 24/Dez/2026: "Já desenvolve o slider, só não publica ainda, para já antecipar. Toma cuidado com os layouts de celular, tablet e desktop, para não
+tampar nada". A peça continua entrando no tamanho certo; o controle é só para quem quer maior ou menor.
+
+| Regra | |
+|---|---|
+| RN-29 | Na aba Extras, a faixa que nas outras abas é das cores vira o controle: a figura da peça pequena, a barra e a figura grande. Nenhum botão novo, nada por cima da boneca |
+| RN-30 | A faixa está sempre lá, da mesma altura: sem peça, diz "Toque numa peça para mudar o tamanho". Assim a boneca não pula de tamanho |
+| RN-31 | 9 posições, a do meio é o tamanho certo. Cada tipo de peça tem o seu menor e o seu maior (`SIZE` em `painted-look.js`), que não tapam olhos nem boca e não saem do quadro |
+| RN-32 | A peça cresce a partir de onde encosta: chapéu pela base, óculos pelo meio, brinco, colar e bolsa por cima, asas pelo ombro |
+| RN-33 | O controle vale para a última peça tocada (borda rosa forte). Com várias peças postas, tocar numa já posta escolhe essa; tocar de novo tira. É igual à aba de maquiagem |
+| RN-34 | Trocar ou tirar a peça, vestir um conjunto e a 🎲 voltam ao tamanho certo. O tamanho fica guardado com o look e vale no desfile, na Baladinha, na foto, no GIF e na TV |
+| RN-35 | A peça muda na hora, sem o brilho da troca de roupa. Arrastar conta como uma mudança só para o ↩ |
+
+**Quem vê o quê:** a criança, só no próprio aparelho; na sala, a TV mostra a boneca dela com o tamanho escolhido. Uma TV ou um celular com a versão
+antiga ignora o tamanho e mostra o certo. **Desempenho:** no máximo 9 posições, cada uma redesenha só a camada da peça; nada é baixado.
+
+| Critério | Dado / Quando | Então |
+|---|---|---|
+| CG-1 | regras de tamanho | posição 0 igual a hoje; valor estranho, look antigo ou peça tirada = 0; trocar peça, conjunto, 🎲 = 0 |
+| CG-2 | cada peça no menor e no maior, menina e menino | no lugar, olhos e boca livres, óculos sobre os olhos, nada cortado, também no giro |
+| CG-3 | aba Extras, nas 3 línguas | sem peça: aviso; com peça: barra com nome e valor; arrastar muda a peça na boneca, sem brilho; ↩ desfaz de uma vez; fica guardado ao recarregar |
+| CG-4 | duas peças postas | tocar na outra escolhe; tocar de novo tira |
+| CG-5 | 20 telas, de celular pequeno a computador grande, em pé e deitadas | nada tapado nem cortado; barra com 120 pontos ou mais de largura e 34 ou mais de altura; boneca do mesmo tamanho com e sem peça; pelo menos uma fileira de peças à vista |
+| CG-6 | controle remoto e teclado | esquerda e direita mudam o tamanho; cima e baixo saem da barra |
+
+**Fora desta versão:** girar ou arrastar a peça pela boneca; tamanho da pintura do rosto.
+
+Teste: `purpurina-nova/teste/tamanho.test.js`.
