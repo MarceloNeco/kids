@@ -498,7 +498,7 @@
 
   // setas andam entre os botões visíveis (controle da TV e teclado)
   function botoesVisiveis() {
-    var raiz = EX && EX.screen.open() ? $('album') : estadoTela === 'jogo' ? $('pausa') : $(estadoTela);
+    var raiz = EX && EX.screen.open() ? EX.screen.box : estadoTela === 'jogo' ? $('pausa') : $(estadoTela);
     if (!raiz) return [];
     return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href]'), function (b) { return b.offsetParent !== null && !b.disabled; });
   }

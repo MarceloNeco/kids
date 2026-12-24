@@ -44,5 +44,5 @@
     }
     $('btDeNovo').setAttribute('data-t', !o.cup ? AGAIN : o.cup.over ? '🏆 Nova copa|🏆 New cup|🏆 Nueva copa' : '▶ Próxima corrida|▶ Next race|▶ Siguiente carrera');
   }
-  X.screen = { album: album, save: save, show: show, hide: hide, open: function () { return !box.hidden; }, finish: finish };
+  X.screen = { box: box, album: album, save: save, show: show, hide: hide, open: function () { return !box.hidden; }, finish: finish };
 })();
