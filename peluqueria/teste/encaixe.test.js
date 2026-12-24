@@ -135,6 +135,14 @@ test('CA-9: só o que vai na boca, no bigode ou no queixo fica em cima da boca, 
   assert.deepEqual(ruins, []);
 });
 
+// Review of 0.8.1: no test saw a nose item pushed away from the nose (the nose pictures are cut tight, so their middle is the ball's middle).
+test('CA-9: o que vai no nariz fica em cima do nariz (o ponto de encaixe está a no máximo 15 % do meio da imagem do item)', () => {
+  const nariz = json('itens/itens.json').filter(i => i.lugar === 'nariz');
+  assert.ok(nariz.length >= 3, 'itens de nariz: ' + nariz.length);
+  const ruins = nariz.filter(i => Math.abs(i.encaixe.x - 0.5) > 0.15 || Math.abs(i.encaixe.y - 0.5) > 0.15).map(i => i.id + ' ' + JSON.stringify(i.encaixe));
+  assert.deepEqual(ruins, []);
+});
+
 test('CA-10: a imagem de olhos fechados é só o recorte dos olhos', () => {
   for (const c of json('personagens/personagens.json')) {
     const m = medidas.personagens[c.id], z = c.olhos;
