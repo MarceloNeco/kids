@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.7'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.8'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -29,7 +29,7 @@
   pref.jogadores = 1;   // sempre abre com 1 jogador (2 jogadores só quando alguém escolhe, nesta vez)
   if (NIVEIS.indexOf(pref.nivel) < 0) pref.nivel = 'crianca';
   if (pref.controle !== 'maos') pref.controle = 'toque';
-  var EX = window.VruuumExtras || null, taca = null, extra = null, FA = EDICAO.plus && window.VruuumFantasma || null, GA = EDICAO.plus && window.VruuumGaragem || null, nascendo = null;   // 2.0 (../vruuum-3d/extras.js): the cup going on, and what happened in this race
+  var EX = window.VruuumExtras || null, taca = null, extra = null, FA = EDICAO.plus && window.VruuumFantasma || null, GA = EDICAO.plus && window.VruuumGaragem || null, RE = EDICAO.plus && window.VruuumReplay || null, nascendo = null;   // 2.0 (../vruuum-3d/extras.js): the cup going on, and what happened in this race
   if (pref.rivais !== 'sem' && !(EX && pref.rivais === 'copa') && !(FA && pref.rivais === 'fantasma')) pref.rivais = 'com';
   var PE = window.VruuumPersonagens;
   if (!Array.isArray(pref.mundos)) pref.mundos = [];   // cenários escolhidos (vazio = surpresa)
@@ -57,7 +57,7 @@
 
   function tela(id) {
     Array.prototype.forEach.call(document.querySelectorAll('.tela'), function (s) { s.classList.toggle('ativa', s.id === id); });
-    estadoTela = id;
+    estadoTela = id; if (RE && id !== 'fim') RE.stop();
     // a corrida de demonstração fica atrás da apresentação e do menu (1.14.0); na corrida e no fim, some
     var comDemo = id === 'entrada' || id === 'menu';
     document.body.classList.toggle('com-demo', comDemo); document.body.classList.toggle('demo-menu', id === 'menu');
@@ -562,6 +562,7 @@
     }
     estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos, { plus: !!EDICAO.plus, apoio: pref.jogadores === 1 ? [(ler('vruuum.ajuda', {}) || {})[nivel]] : null });
     if (FA) { FA.rec = null; nascendo = null; }
+    if (RE) { RE.stop(); RE.rec = RE.begin(); }
     if (sozinho && pref.rivais !== 'copa') {
       FA.rec = FA.begin(); nascendo = { level: nivel, seed: semente, worlds: mundos.slice(0, 4), veic: jogs[0].veic, cor: jogs[0].cor, corpo: jogs[0].corpo, kit: jogs[0].kit, contra: contra };
       if (contra) estado.aviso = '👻 ' + (FA.join(estado, eco) ? t('Vença o seu fantasma!', 'Beat your ghost!', '¡Gana a tu fantasma!') : t('Corra! Seu fantasma vai nascer!', 'Go! Your ghost will be born!', '¡Corre! ¡Va a nacer tu fantasma!'));
@@ -637,7 +638,7 @@
       var ent = lerEntradas();
       if (duelo && duelo.outro) dueloPasso(agora);
       if (EDICAO.plus && estado.fase === 'contagem') lerBordas();   // the 🏠 of the bar arrives a moment after the race opens
-      aprender(ent); M.atualizar(estado, ent, dt); if (FA) FA.watch(estado);
+      aprender(ent); M.atualizar(estado, ent, dt); if (FA) FA.watch(estado); if (RE) RE.watch(RE.rec, estado, D.nucleo.VS);
       for (var i = 0; i < estado.eventos.length; i++) tratar(estado.eventos[i]);
       D.passo(dt, estado, ent);
       var max = estado.pista.cfg.velMax;
@@ -719,6 +720,7 @@
   $('btSair').addEventListener('click', irMenu);
   $('btMenu').addEventListener('click', irMenu);
   if (EX) ['btAlbum', 'btAlbumFim'].forEach(function (id) { $(id).addEventListener('click', function () { Som.tocar('clique'); EX.screen.show(traduzir); }); });
+  if (RE) EX.screen.film.addEventListener('click', function () { Som.tocar('clique'); RE.play(); window.scrollTo(0, 0); });
   if (FA) EX.screen.ghost.addEventListener('click', function () {   // 2.0: race against the race that has just ended, or ask for another track
     if (!nascendo) return; Som.tocar('clique'); FA.keep(nascendo.level, nascendo.contra ? null : nascendo.novo); pref.rivais = 'fantasma'; salvar(); iniciarCorrida();
   });
@@ -817,8 +819,12 @@
     tela('fim'); traduzir(); focarPrimeiro(); if (EX) window.scrollTo(0, 0);   // 2.0: the podium first; the button to race again is always in sight
     // pódio animado (estádio, torcida, fogos e os pontos subindo)
     Som.tocar('torcida');
-    var t0 = performance.now();
-    (function animar() { if (estadoTela !== 'fim') return; D.podio($('podio'), estado, (performance.now() - t0) / 1000); requestAnimationFrame(animar); })();
+    var t0 = performance.now(), corrida = estado;
+    if (RE) EX.screen.film.hidden = !RE.open(estado, !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+    (function animar() {
+      if (estadoTela !== 'fim' || estado !== corrida) return; var f = RE && RE.tick(performance.now() / 1000);   // 2.0: the best moment, once, in the place of the podium
+      if (f) D.replay($('podio'), f, jogs); else D.podio($('podio'), estado, (performance.now() - t0) / 1000); requestAnimationFrame(animar);
+    })();
   }
 
   // ---------- controles ----------

@@ -16,7 +16,7 @@
   // ---------- before app.js: the buttons and the empty album ----------
   var bt = button('btAlbum', 'mini', '📒'); bt.setAttribute('aria-label', 'Álbum de figurinhas'); bt.setAttribute('data-aria', 'Álbum de figurinhas|Sticker album|Álbum de cromos'); $('btAjuda').parentNode.appendChild(bt);
   var cupBt = button('', 'opcao', ['🏆 Copa', '🏆 Cup', '🏆 Copa']); cupBt.setAttribute('data-rivais', 'copa'); var row = d.querySelector('[data-rivais="com"]').parentNode; row.appendChild(cupBt);
-  var ghostBt = button('', 'opcao', ['👻 Fantasma', '👻 Ghost', '👻 Fantasma']); ghostBt.setAttribute('data-rivais', 'fantasma'); row.appendChild(ghostBt); var again = button('btFantasma', 'medio', ''); again.hidden = true; var foot = el('div', 'fim-botoes'); $('fim').insertBefore(foot, $('btDeNovo')); foot.appendChild($('btDeNovo')); foot.appendChild(again);
+  var ghostBt = button('', 'opcao', ['👻 Fantasma', '👻 Ghost', '👻 Fantasma']); ghostBt.setAttribute('data-rivais', 'fantasma'); row.appendChild(ghostBt); var again = button('btFantasma', 'medio', ''); again.hidden = true; var foot = el('div', 'fim-botoes'); $('fim').insertBefore(foot, $('btDeNovo')); foot.appendChild($('btDeNovo')); foot.appendChild(again); var film = button('btReplay', 'medio replay-bt', ['🎬 Ver de novo', '🎬 Watch again', '🎬 Ver otra vez']); film.hidden = true; var frame = el('div', 'quadro-podio'); $('podio').parentNode.insertBefore(frame, $('podio')); frame.appendChild($('podio')); frame.appendChild(film);
   var extras = el('div', 'extras'); extras.id = 'extras'; $('fim').insertBefore(extras, $('resultado')); var end = button('btAlbumFim', 'medio', ['📒 Álbum', '📒 Album', '📒 Álbum']); $('fim').insertBefore(end, $('btMenu'));
   box = el('div', 'album'); box.id = 'album'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'albumTitulo'); d.body.appendChild(box);
   var tip = el('p', '', ['👻 Fantasma: corra contra a sua melhor corrida, na mesma pista. 🔧 Na etapa do veículo, monte o carro: rodas, adesivo e aerofólio. 🏆 Copa: 3 corridas contra os mesmos rivais; quem chega na frente ganha mais pontos. 🚦 Aperte ⬆ bem no verde para a LARGADA TURBO. 💨 Fique um pouco atrás de outro carro e ganhe um empurrão. ✨ A faixa dourada ao lado da estrada é um atalho. 📒 Cada façanha dá uma figurinha para o álbum.',
@@ -47,5 +47,5 @@
     }
     $('btDeNovo').setAttribute('data-t', !o.cup ? AGAIN : o.cup.over ? '🏆 Nova copa|🏆 New cup|🏆 Nueva copa' : '▶ Próxima corrida|▶ Next race|▶ Siguiente carrera');
   }
-  X.screen = { box: box, ghost: again, album: album, save: save, show: show, hide: hide, open: function () { return !box.hidden; }, finish: finish };
+  X.screen = { box: box, ghost: again, film: film, album: album, save: save, show: show, hide: hide, open: function () { return !box.hidden; }, finish: finish };
 })();

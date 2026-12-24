@@ -75,7 +75,7 @@ void main() {
 }`;
 const FRAG = `
 precision highp float; precision highp int;
-uniform sampler2D uGround, uWall, uBrick, uGrain; uniform vec3 uHaze, uPlain, uFog, uSky; uniform vec4 uVeil, uGlow, uTrail, uUnder; uniform float uNeon; uniform float uTime, uHas, uTall;
+uniform sampler2D uGround, uWall, uBrick, uGrain; uniform vec3 uHaze, uPlain, uFog, uSky; uniform vec4 uVeil, uGlow, uTrail, uUnder; uniform float uNeon, uWet; uniform float uTime, uHas, uTall;
 flat in vec4 fRoad, fKerb, fDash; in vec4 vTint; in highp vec4 vP; in float vZ; out vec4 o;
 float line(float d, float half_, float w) { return 1.0 - smoothstep(half_ - w * 0.5, half_ + w, abs(d)); }
 void main() {
@@ -111,6 +111,11 @@ void main() {
       vec3 r = fRoad.rgb; vec4 n = textureGrad(uGrain, q, qx, qy); r = mix(r, n.rgb, n.a * mix(0.62, 0.3, night));
       if (chess) r = vec3(mod(floor((lat + 1.0) * 4.0) + id, 2.0) < 0.5 ? 0.96 : 0.07);
       else if (fRoad.a < 0.5) r = mix(r, fDash.rgb, line(al - 0.33333, 0.03125, fw) * min(1.0, 0.0625 / fw) * 0.96);
+      if (uWet > 0.5 && !inside && !chess) {   // the temple, where it drizzles: dark asphalt, puddles with the sky and the lights of the kerb in them
+        float u = lat * 6.3 + 0.9 * sin(seg * 0.61), v = seg * 0.52 + 0.8 * sin(lat * 4.3 + 1.0), pn = sin(u + v * 0.35) * sin(v - u * 0.3) + 0.45 * sin(u * 0.47 + 2.0) * sin(v * 0.31) + 0.12 * sin(lat * 31.0) * sin(seg * 2.7), pw = fwidth(pn) + 0.02;
+        float pool = smoothstep(0.60 - pw, 0.60 + pw, pn), rim = smoothstep(0.30, 0.60, pn), low = clamp(vZ / ${SEG * 45}.0, 0.0, 1.0), near = 1.0 - smoothstep(${SEG * 6}.0, ${SEG * 30}.0, vZ), rip = sin(length(vec2(fract(lat * 4.0 + floor(seg * 0.5) * 0.37) - 0.5, fract(seg * 0.5) - 0.5)) * 24.0 - uTime * 8.0);
+        vec3 shine = mix(uSky, uHaze, 0.35) * (0.96 + 0.055 * rip * near) + k * night * 0.4 + vec3(0.10) * smoothstep(0.75, 1.1, pn); r = mix(r * mix(0.70, 0.46, rim), shine, max(0.05 + 0.24 * low, pool * 0.66));
+      }
       r += uSky * 0.05 + k * night * (0.05 + 0.20 * smoothstep(0.55, 1.0, al));
       if (inside) r *= 0.8 + 0.3 * step(mod(id - uTime * 26.0, 18.0), 3.0);
       c = mix(c, r, 1.0 - smoothstep(1.0 + 0.06 * night - fw, 1.0 + 0.06 * night + fw, al));
@@ -138,7 +143,7 @@ export class Track {
   }
   material(w) {
     if (this.mats[w]) return this.mats[w]; const plain = this.core.TEMAS[w].grama[0], n = parseInt(plain.slice(1), 16);
-    return this.mats[w] = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: Object.assign({}, this.u, { uGround: { value: this.one }, uWall: { value: this.one }, uBrick: { value: this.one }, uHas: { value: 0 }, uPlain: { value: new THREE.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) } }) });
+    return this.mats[w] = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: Object.assign({}, this.u, { uGround: { value: this.one }, uWall: { value: this.one }, uBrick: { value: this.one }, uHas: { value: 0 }, uWet: { value: w === 'templo' ? 1 : 0 }, uPlain: { value: new THREE.Vector3((n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) } }) });
   }
   // textures of a world arrived (or left, with null)
   dress(w, t) { const u = this.material(w).uniforms; u.uGround.value = t ? t.ground : this.one; u.uWall.value = t && t.wall || this.one; u.uBrick.value = t ? t.brick : this.one; u.uHas.value = t ? (t.wall ? 2 : 1) : 0; }

@@ -1,6 +1,6 @@
 # Vruuum! 2.0: rastros, chão molhado e replay (fase 3)
 
-Pedido do dono (24/Dez/2026): "Pode fazer a fase 3 também". Pendência #120. Vale só no Vruuum! 2.0; o Vruuum! original não muda.
+Pedido do dono (24/Dez/2026): "Pode fazer a fase 3 também". Pendência #121. Vale só no Vruuum! 2.0; o Vruuum! original não muda.
 Condição do dono, de antes: ficar mais bonito "desde que não deixe o jogo pesado, né, em celular".
 
 ## 1. Regras
@@ -38,3 +38,4 @@ Guardar ou compartilhar o replay, vídeo, reflexo do carro inteiro no chão.
 
 ## 5. Histórico
 - 24/Dez/2026: ficha criada.
+- 24/Dez/2026: publicada na 2.7.0 (Vruuum! 1.44.8, estante 170).
