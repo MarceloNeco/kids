@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.3'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.4'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -29,7 +29,8 @@
   pref.jogadores = 1;   // sempre abre com 1 jogador (2 jogadores só quando alguém escolhe, nesta vez)
   if (NIVEIS.indexOf(pref.nivel) < 0) pref.nivel = 'crianca';
   if (pref.controle !== 'maos') pref.controle = 'toque';
-  if (pref.rivais !== 'sem') pref.rivais = 'com';
+  var EX = window.VruuumExtras || null, taca = null, extra = null;   // 2.0 (../vruuum-3d/extras.js): the cup going on, and what happened in this race
+  if (pref.rivais !== 'sem' && !(EX && pref.rivais === 'copa')) pref.rivais = 'com';
   var PE = window.VruuumPersonagens;
   if (!Array.isArray(pref.mundos)) pref.mundos = [];   // cenários escolhidos (vazio = surpresa)
   if (['neon', 'colorido', 'misto'].indexOf(pref.visual) < 0 || !pref.visualV2) { pref.visual = 'misto'; pref.visualV2 = true; }   // misto: alterna dia e noite (padrão desde a 1.0)
@@ -497,11 +498,11 @@
 
   // setas andam entre os botões visíveis (controle da TV e teclado)
   function botoesVisiveis() {
-    var raiz = estadoTela === 'jogo' ? $('pausa') : $(estadoTela);
+    var raiz = EX && EX.screen.open() ? $('album') : estadoTela === 'jogo' ? $('pausa') : $(estadoTela);
     if (!raiz) return [];
     return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href]'), function (b) { return b.offsetParent !== null && !b.disabled; });
   }
-  function focarPrimeiro() { var l = botoesVisiveis(), alvo = estadoTela === 'menu' ? $('btCorrer') : l[0]; if (alvo) try { alvo.focus({ preventScroll: false }); } catch (e) { alvo.focus(); } }
+  function focarPrimeiro() { var l = botoesVisiveis(), alvo = estadoTela === 'menu' ? $('btCorrer') : l[0]; if (alvo) try { alvo.focus({ preventScroll: !!EX && estadoTela === 'fim' }); } catch (e) { alvo.focus(); } }
   function moverFoco(d) {
     var l = botoesVisiveis(); if (!l.length) return;
     var i = l.indexOf(document.activeElement), n = i < 0 ? 0 : (i + d + l.length) % l.length;
@@ -532,7 +533,8 @@
     // rivais: personagens sorteados (fora os escolhidos), no chão ou no céu como o jogador 1
     var configs = [];
     if (dl) configs = dl.riv.map(function (r) { return { id: r.id, veic: r.veic, cor: r.cor, mod: { vel: r.vel, curva: r.curva } }; });   // os rivais de quem criou
-    else if (pref.rivais === 'com' && PE) {
+    else if (EX && pref.rivais === 'copa' && !duelo && taca && !taca.over && taca.quantos === pref.jogadores) configs = taca.rivals;   // the same rivals in the 3 races
+    else if (pref.rivais !== 'sem' && PE) {
       var voa1 = VE.voa(jogs[0].veic), opcoes = VE.LISTA.filter(function (v) { return (jogs[0] && VE.achar(jogs[0].veic) && VE.achar(jogs[0].veic).bruxa ? true : VE.voa(v.id) === voa1) && !v.urso; });   // a bruxa corre contra carros e voadores (ela sobe e desce)   // o Ursão gigante não é rival (taparia a tela)
       // 1.13.0: ninguém repetido — nem o personagem, nem o veículo de quem joga (escolheu a galinha, não corre contra galinha)
       var livres = opcoes.filter(function (v) { return jogs.every(function (j) { return j.veic !== v.id; }); });
@@ -556,6 +558,11 @@
       configs.push({ id: o.pers && PE && PE.achar(o.pers) ? o.pers : (PE ? PE.LISTA[0].id : 'x'), veic: vo.id, cor: o.cor, mod: { vel: vo.vel, curva: vo.curva } });
     }
     estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos, { plus: !!EDICAO.plus });
+    if (EX) {
+      if (pref.rivais !== 'copa' || duelo) taca = null; else if (!taca || taca.over || taca.rivals !== configs) { taca = EX.cup(configs); taca.quantos = pref.jogadores; }
+      extra = EX.begin(nivel, { rivals: configs.length > 0, fly: jogs.some(function (j) { return VE.voa(j.veic) || (VE.achar(j.veic) || {}).bruxa; }), last: ler('vruuum.missao', '') }); gravar('vruuum.missao', extra.mission.id);
+      estado.missao = { txt: tn(extra.mission.txt), pic: extra.mission.pic };
+    }
     if (duelo && duelo.outro) {
       estado.rivais.forEach(function (r) { if (!duelo.host) r.remoto = true; });   // quem entrou: os rivais do computador vêm de quem criou
       var hum = estado.rivais[estado.rivais.length - 1]; hum.remoto = true; hum.nome = duelo.outro.nome || t('Amigo', 'Friend', 'Amigo');
@@ -642,7 +649,15 @@
   // o aparelho treme junto (celular e tablet que deixam; iPhone não deixa): milissegundos de vibração e de pausa
   var TREME = { batida: [90, 40, 90], cone: [50], lama: [40, 30, 40, 30, 40], turbo: [35], miniturbo: [30, 30, 60], caixa: [15], poder: [20, 40, 20], escudoBate: [60], splat: [25], looping: [40, 60, 40, 60, 40, 60, 80], loopFeito: [30, 40, 30], chegou: [100, 60, 100, 60, 200], tum: [30], pulo: [20], faisca: [15], vai: [120], agua: [40, 30, 40], ursoBate: [80, 40, 80], ursoEmpurra: [40], raio: [30, 30, 60], raioAviso: [20, 60, 20], raioPegou: [120, 50, 120] };
   function tremer(p) { if (navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* sem vibrar */ } }
+  function premiar(ev) {   // 2.0: the mission done and the new stickers, told on the spot
+    EX.event(extra, EX.screen.album(), ev).forEach(function (r) {
+      if (r.mission) { estado.jogadores[ev.j].pontos = (estado.jogadores[ev.j].pontos || 0) + 500; Som.tocar('aplausos'); }
+      var s = r.sticker && EX.STICKERS.filter(function (q) { return q.id === r.sticker; })[0];
+      if (r.mission || r.sticker !== 'missao') D.evento({ tipo: 'premio', j: ev.j, txt: r.mission ? t('🎯 MISSÃO CUMPRIDA! +500', '🎯 MISSION DONE! +500', '🎯 ¡MISIÓN CUMPLIDA! +500') : t('📒 Figurinha nova! ', '📒 New sticker! ', '📒 ¡Cromo nuevo! ') + s.pic }, estado);
+    });
+  }
   function tratar(ev) {
+    if (extra && ev.j != null && estado.jogadores[ev.j]) premiar(ev);
     if (ev.tipo === 'vai') mov.fimCalibrar();   // no 3-2-1 só descobre o sinal do sensor; o meio é o reto de verdade
     var vj = ev.j != null && jogs[ev.j] ? VE.achar(jogs[ev.j].veic) : null;
     if (ev.tipo === 'vai') estado.jogadores.forEach(function (j, k) { var v = VE.achar(jogs[k].veic); if (v && v.voz) setTimeout(function () { Som.tocar(v.voz); }, 300 + k * 400); });   // cada bicho dá o seu grito na largada
@@ -678,6 +693,7 @@
     if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { trava = l; }).catch(function () {});
   }
   function irMenu() {
+    if (EX) { taca = null; extra = null; }
     rodando = false; pausado = false; Som.motor([]); Som.chiado([]); Som.musica(true); soltarTrava(); telaCheia(false); pararMaos();
     tela('menu'); montarMenu(); focarPrimeiro();
   }
@@ -694,6 +710,7 @@
   $('btRecomecar').addEventListener('click', function () { rodando = false; iniciarCorrida(); });
   $('btSair').addEventListener('click', irMenu);
   $('btMenu').addEventListener('click', irMenu);
+  if (EX) ['btAlbum', 'btAlbumFim'].forEach(function (id) { $(id).addEventListener('click', function () { Som.tocar('clique'); EX.screen.show(traduzir); }); });
   $('btDeNovo').addEventListener('click', function () { if (duelo && !duelo.host) { irMenu(); iniciarCorrida(); return; } iniciarCorrida(); });
   // a música toca o tempo todo; só silencia quando o app fica escondido (outra aba, tela apagada)
   document.addEventListener('visibilitychange', function () { if (document.hidden) pausar(); Som.dormir(document.hidden); });
@@ -765,12 +782,20 @@
       todos.forEach(function (o, k) { var li = document.createElement('li'); if (o.eu) li.className = 'eu'; li.textContent = ['🥇', '🥈', '🥉'][k] || ((k + 1) + 'º'); var sp = document.createElement('span'); sp.textContent = o.nome; li.appendChild(sp); ol.appendChild(li); });
       caixa.appendChild(ol);
     }
+    if (extra) {   // 2.0: mission, new stickers and the points of the cup
+      var eus = js.map(function (j) { return 'eu' + j.n; }), nomes = {}, ordem = js.map(function (j) { return { k: 'eu' + j.n, fim: j.chegou ? j.tempo : Infinity, z: j.z }; }).concat(estado.rivais.map(function (r, k) { return { k: 'r' + k, fim: r.chegou ? r.tempo : Infinity, z: r.z }; }));
+      ordem.sort(function (a, b) { return a.fim !== b.fim ? a.fim - b.fim : b.z - a.z; }); ordem = ordem.map(function (o) { return o.k; });
+      js.forEach(function (j) { nomes['eu' + j.n] = js.length === 2 ? t('Jogador ', 'Player ', 'Jugador ') + (j.n + 1) : t('Você', 'You', 'Tú'); }); estado.rivais.forEach(function (r, k) { var p = PE.achar(r.id); nomes['r' + k] = r.nome || (r.veic === 'bruxa' ? t('🧹 Bruxinha', '🧹 Little Witch', '🧹 Brujita') : p ? tn(p.nome) : '🌐'); });
+      var tabela = taca ? EX.score(taca, ordem) : null, vistos = {}; estado.pista.segs.forEach(function (s) { if (s.i * 200 <= estado.pista.zChegada) vistos[estado.pista.mundos[s.mundo]] = 1; });
+      EX.screen.save(EX.end(extra, EX.screen.album(), { worlds: Object.keys(vistos), place: 1 + Math.min.apply(null, eus.map(function (k) { return ordem.indexOf(k); })), rivals: estado.rivais.length > 0, crashes: Math.min.apply(null, js.map(function (j) { return j.batidas; })), cup: !!(taca && taca.over) }));
+      EX.screen.finish({ race: extra, cup: taca, table: tabela, names: nomes, me: eus, won: extra.won, lang: lingua === 'en' ? 1 : lingua === 'es' ? 2 : 0 }); extra = null;
+    }
     var chave = 'vruuum.recordePts.' + estado.pista.nivel, antes = ler(chave, 0);
     $('novoRecorde').hidden = !(melhor > antes);
     if (melhor > antes) gravar(chave, melhor);
     $('recordeFim').textContent = D.milhar(Math.max(antes, melhor));
     Som.musica(true);
-    tela('fim'); traduzir(); focarPrimeiro();
+    tela('fim'); traduzir(); focarPrimeiro(); if (EX) window.scrollTo(0, 0);   // 2.0: the podium first; the button to race again is always in sight
     // pódio animado (estádio, torcida, fogos e os pontos subindo)
     Som.tocar('torcida');
     var t0 = performance.now();
@@ -799,6 +824,7 @@
   document.addEventListener('keydown', function (e) {
     var n = nomeTecla(e);
     if (!$('selfie').hidden) { if (n === 'voltar') { e.preventDefault(); fecharSelfie(); } return; }
+    if (EX && EX.screen.open()) { if (n === 'voltar') { e.preventDefault(); EX.screen.hide(); } else if (n === 'cima' || n === 'baixo') { e.preventDefault(); document.querySelector('#album .figs').scrollTop += n === 'cima' ? -160 : 160; } return; }
     if (estadoTela === 'entrada') { if (n === 'ok' || n === 'espaco') { e.preventDefault(); entrar(); } return; }
     if (estadoTela !== 'jogo' || pausado) {
       if (n === 'esq' || n === 'cima') { e.preventDefault(); moverFoco(-1); }
@@ -1225,7 +1251,7 @@
   // navegação padrão (../navegacao.js): 🏠 Início volta ao menu (da corrida e do fim); o Voltar do celular faz o mesmo
   // (a barra cuida do histórico: este jogo não mexia nele); 🚪 Saída sai do jogo, perguntando antes no meio da corrida
   if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'vruuum', cuidarDoVoltar: true,
-    noInicio: function () { return estadoTela !== 'jogo' && estadoTela !== 'fim'; }, irParaInicio: irMenu,
+    noInicio: function () { return estadoTela !== 'jogo' && estadoTela !== 'fim' && !(EX && EX.screen.open()); }, irParaInicio: function () { if (!(EX && EX.screen.hide())) irMenu(); },
     emAndamento: function () { return estadoTela === 'jogo' && rodando; } });
   // trocaram o idioma na estante (outra aba): o menu troca na hora; o que é desenhado na corrida, na próxima corrida
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) { lingua = c; traduzir(); pintarEtapa(); if (montado) marcar(); pintarMusica(Som.listaMusicas()[Som.musicaAtual()]); });

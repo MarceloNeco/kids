@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.2.0, phase 2 of 4 of
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
+  `vruuum-3d/extras.js`, page in `vruuum-3d/extras-screen.js`, called by `vruuum/app.js` as `EX`; the album is `vruuum.album` in the
+  device); test `vruuum-3d/teste/extras.test.js`; shelf 151. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.2.0, phase 2 of 4 of
   `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): turbo start, slipstream, golden shortcuts and living camera, only in the 2.0
   (`novaCorrida(..., { plus: true })` in `vruuum/motor.js`, `atalhos()` in `vruuum/pista.js` with its own draw, so the track of a duel with
   Vruuum! 1 stays the same; `camera()` and `folga()` in `desenho.js`; strip in `vruuum-3d/track3d.js`); tests `plus-rules.test.js` and

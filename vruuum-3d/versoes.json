@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.3.0",
+      "data": "24/Dez/2026",
+      "hora": "00:35:00",
+      "pt": [
+        "🏆 Copa: 3 corridas contra os mesmos rivais, com pontos em cada uma e um campeão no fim",
+        "📒 Álbum com 24 figurinhas: ganhe jogando e veja o que falta. Nada fica trancado",
+        "🎯 Cada corrida tem uma missão (pegar estrelas, pular, abrir caixas…) que vale 500 pontos",
+        "👀 No fim da corrida, o pódio aparece primeiro e o botão para correr de novo fica sempre à vista"
+      ],
+      "en": [
+        "🏆 Cup: 3 races against the same rivals, with points in each one and a champion at the end",
+        "📒 An album with 24 stickers: win them by playing and see what is missing. Nothing is locked",
+        "🎯 Every race has a mission (catch stars, jump, open boxes…) worth 500 points",
+        "👀 At the end of the race the podium comes first and the button to race again is always in sight"
+      ],
+      "es": [
+        "🏆 Copa: 3 carreras contra los mismos rivales, con puntos en cada una y un campeón al final",
+        "📒 Álbum con 24 cromos: gánalos jugando y mira cuáles te faltan. Nada está bloqueado",
+        "🎯 Cada carrera tiene una misión (coger estrellas, saltar, abrir cajas…) que vale 500 puntos",
+        "👀 Al final de la carrera, primero aparece el podio y el botón para volver a correr está siempre a la vista"
+      ]
+    },
+    {
       "versao": "2.2.0",
       "data": "24/Dez/2026",
       "hora": "00:21:00",

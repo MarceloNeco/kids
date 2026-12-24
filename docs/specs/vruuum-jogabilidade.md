@@ -42,7 +42,7 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | CA-13 | o álbum aberto, em PT, EN e ES, no celular em pé e deitado e na TV | olho e fecho | as 24 cabem ou rolam, o ✕ e o Voltar fecham, e o Vruuum! 1 não tem álbum nem copa |
 
 ## 4. Desempenho desde o desenho
-Fase 2: a câmera inclina o quadro pronto (o navegador faz isso na placa de vídeo) e o atalho usa a malha que já existe. Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é uma marca pequena (`vruuum.aprendeu`).
+Fase 2: a câmera inclina o quadro pronto (o navegador faz isso na placa de vídeo) e o atalho usa a malha que já existe. Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é pequeno e nunca tem dado pessoal: `vruuum.aprendeu` (marca), `vruuum.album` (quais das 24 figurinhas) e `vruuum.missao` (a última missão, para não repetir). Fase 3: dois arquivos pequenos (15 KB), nada novo é desenhado durante a corrida além do aviso da missão.
 
 ## 5. Fora desta fase
 Enfeites 3D, clima, pódio e abertura 3D (fase 4).
@@ -51,3 +51,4 @@ Enfeites 3D, clima, pódio e abertura 3D (fase 4).
 - 24/Dez/2026: ficha criada, fase 1.
 - 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 149).
 - 24/Dez/2026: fase 2 publicada (2.2.0, Vruuum! 1.44.3, estante 150).
+- 24/Dez/2026: fase 3 publicada (2.3.0, Vruuum! 1.44.4, estante 151).

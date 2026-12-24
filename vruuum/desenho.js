@@ -266,6 +266,7 @@
     if (!vs) return;
     if (ev.tipo === 'batida' || ev.tipo === 'cone') vs.golpe = CAM.dura;
     if (ev.tipo === 'largadaTurbo') { texto(vs, t('LARGADA TURBO!', 'TURBO START!', '¡SALIDA TURBO!'), '#3dff6e', 1.5); brilhinhos(vs, 16, '#3dff6e'); fogos(vs, 1); return; }
+    if (ev.tipo === 'premio') { vs.premio = { txt: ev.txt, ate: 2.6 }; brilhinhos(vs, 14, '#ffd166'); return; }
     if (ev.tipo === 'vacuo') { texto(vs, t('CARONA DO VENTO!', 'SLIPSTREAM!', '¡REBUFO!'), '#7cf9ff', 1.3); brilhinhos(vs, 8, '#7cf9ff'); return; }
     if (ev.tipo === 'atalho') { texto(vs, t('ATALHO!', 'SHORTCUT!', '¡ATAJO!'), '#ffd166', 1.3); return; }
     if (ev.tipo === 'lugar') { texto(vs, (ev.subiu ? '⬆ ' : '⬇ ') + ev.lugar + (lingua === 'en' ? ordinalEn(ev.lugar) : 'º'), ev.subiu ? '#c6ff3d' : '#ff9f1c', 1.2); return; }
@@ -328,6 +329,7 @@
         vs.subida = vs.subida == null ? alvoS : alvoS > vs.subida ? Math.min(1, vs.subida + dt / M3.BRUXA.troca) : Math.max(0, vs.subida - dt / M3.BRUXA.troca);
         VOA[k] = vs.subida > 0.5;
       }
+      if (vs.premio) { vs.premio.ate -= dt; if (vs.premio.ate <= 0) vs.premio = null; }
       if (vs.faixa) { vs.faixa.ate -= dt; if (vs.faixa.ate <= 0) vs.faixa = null; }
       if (vs.chegouT >= 0) { vs.chegouT += dt; if (vs.chegouT < 2.5 && Math.random() < dt * 6) confete(vs, 6, 'cima'); if (vs.chegouT < 3 && Math.random() < dt * 2.5) fogos(vs, 1); }
       var novos = [];
@@ -1645,10 +1647,12 @@
     var rMapa = u * 2.3; if (!PLUS) { caixa(op, v, ji, 'map', w - ml.r - reserva - rMapa * 2 - u * 0.4, topo + u * 2.3, rMapa * 2, rMapa * 2); miniMapa(c, e, ji, op, w - ml.r - reserva - rMapa - u * 0.4, topo + u * 2.3 + rMapa, rMapa, u); }
     semaforo(c, e, w, h, K, u, PLUS ? yMeio - u * 2.6 : topo, op, v, ji);
     var vs = VS[ji];
-    if (vs.faixa && !(PLUS && e.t < 1.1)) {   // 2.0: the name of the world waits for the start lights to leave
-      c.globalAlpha = Math.min(1, vs.faixa.ate * 2);
-      var tF = u * 1.3, yF = h * 0.2; if (PLUS) { yF = Math.max(yF, ySlot + u * (temPoder ? 2.6 : 0.2)); tF = cabe(c, vs.faixa.txt, tF, w - 2 * Math.max(u * (yF + u * 2 > botaoPulo(v, ml).y - v.y - u * 1.7 ? 4.7 : 3.2), reserva)); }
-      var lF = pilula(c, w / 2, yF, vs.faixa.txt, tF, '#ffffff', 'meio'); caixa(op, v, ji, 'band', w / 2 - lF / 2, yF, lF, tF * 1.5);
+    // 2.0: one notice at a time: a prize, else the name of the world (it waits for the start lights to leave), else the mission of the race
+    var faixa = vs.premio || vs.faixa || (e.missao && e.fase === 'corrida' && e.t < 8.5 && !j.chegou ? { txt: e.missao.pic + ' ' + t('Missão: ', 'Mission: ', 'Misión: ') + e.missao.txt, ate: 8.5 - e.t } : null);
+    if (faixa && !(PLUS && e.t < 1.1)) {
+      c.globalAlpha = Math.min(1, faixa.ate * 2);
+      var tF = u * 1.3, yF = h * 0.2; if (PLUS) { yF = Math.max(yF, ySlot + u * (temPoder ? 2.6 : 0.2)); tF = cabe(c, faixa.txt, tF, w - 2 * Math.max(u * (yF + u * 2 > botaoPulo(v, ml).y - v.y - u * 1.7 ? 4.7 : 3.2), reserva)); }
+      var lF = pilula(c, w / 2, yF, faixa.txt, tF, vs.premio ? '#ffd166' : '#ffffff', 'meio'); caixa(op, v, ji, 'band', w / 2 - lF / 2, yF, lF, tF * 1.5);
       c.globalAlpha = 1;
     }
     if (e.plus && !VOA[ji] && !j.chegou) {   // 2.0: a shortcut is coming, and on which side
