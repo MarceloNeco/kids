@@ -9,9 +9,9 @@ const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // game → its room file (loaded right after ../sala-rede.js)
-const GAMES = { baguncolandia: 'sala.js', peluqueria: 'sala.js', 'purpurina-80s': 'sala.js', rabiscolandia: 'sala.js', vruuum: 'duelo.js', 'batalha-naval': 'rede.js', 'quem-e': 'rede.js', 'glub-glub': 'rede.js' };
-// still with their own copy: old Purpurina (library + redirect) and frozen Nova Era
-const OWN_COPY = ['purpurina/sala.js', 'purpurina-nova/sala.js'];
+const GAMES = { baguncolandia: 'sala.js', peluqueria: 'sala.js', 'purpurina-80s': 'sala.js', 'purpurina-nova': 'sala.js', rabiscolandia: 'sala.js', vruuum: 'duelo.js', 'batalha-naval': 'rede.js', 'quem-e': 'rede.js', 'glub-glub': 'rede.js' };
+// still with its own copy: old Purpurina (library + redirect)
+const OWN_COPY = ['purpurina/sala.js'];
 
 // loads sala-rede.js in a sandbox with a fake Supabase that records what the piece asks for
 function load(search) {

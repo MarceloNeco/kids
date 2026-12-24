@@ -210,7 +210,16 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — the games with rooms work on the 2021 TV browser
+- Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #106; spec
+  `docs/specs/amiguinho-encher.md`): filling fattens only the body (`A.encher`, groups `.ma-enche`), the face keeps its shape; test
+  `meu-amiguinho/teste/enchimento.test.js` (committed red before the code); shelf 146. Next: the 3D game beside it (PENDENCIAS #107).
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
+  slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
+  (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
+  icons, the AI photo and the switch `purpurina-nova-ia` left this game (they stay in `purpurina-80s/`, untouched); new cover, icon and pink
+  loading screen (CSS of the game over the shared `carregando.js`); shelf 145. Not measured on the Fire tablet. Next: hear the
+  owner and his daughters; slices 3 to 5 need his "pode".
+- Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — the games with rooms work on the 2021 TV browser
   (Chromium 79; closes PENDENCIAS #95, spec `docs/specs/salas-tv-antiga.md`): `sala-rede.js` picks `libs/supabase-es2019.js` on old
   browsers and the new shared piece `old-browser.js` rewrites the stylesheets there (`inset`, flex `gap`, `dvh`, `:focus-visible`,
   `aspect-ratio`, grid buttons); no game stylesheet changed. Eight games got a new version; test `teste/old-browser.test.js`; shelf 144.

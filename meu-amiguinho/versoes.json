@@ -2,20 +2,20 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
-      "versao": "0.4.0",
+      "versao": "0.3.3",
       "data": "24/Dez/2026",
-      "hora": "HORA",
+      "hora": "00:40:00",
       "pt": [
-        "🧸 Os 26 bichinhos agora parecem pelúcia de verdade: pelinho na borda, volume no corpo, olhos de vidro e tecido nas roupas",
-        "💨 Encher não achata mais: só o corpo fica gordinho, e o rosto continua do mesmo jeito"
+        "💨 Encher não achata mais: só o corpo fica gordinho, e o rosto continua do mesmo jeito",
+        "🧸 Na tela do começo, os bichinhos ficam em cima da prateleira"
       ],
       "en": [
-        "🧸 All 26 buddies now look like real plush: fur on the edges, rounder bodies, glass eyes and cloth on the outfits",
-        "💨 Filling no longer squashes them: only the body gets chubby, and the face keeps its shape"
+        "💨 Filling no longer squashes your buddy: only the body gets chubby, and the face keeps its shape",
+        "🧸 On the start screen, the buddies sit on the shelf"
       ],
       "es": [
-        "🧸 Los 26 amiguitos ahora parecen peluches de verdad: pelito en los bordes, volumen en el cuerpo, ojos de cristal y tela en la ropa",
-        "💨 Al rellenarlos ya no se aplastan: solo engorda el cuerpo y la cara sigue igual"
+        "💨 Al rellenarlo ya no se aplasta: solo engorda el cuerpo y la cara sigue igual",
+        "🧸 En la pantalla de inicio, los amiguitos están encima del estante"
       ]
     },
     {
