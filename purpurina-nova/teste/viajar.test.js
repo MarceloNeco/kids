@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 
 const raiz = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png',
-  '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const servidor = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (!p.startsWith('/kids/') || /\.mp3$/.test(p)) { res.writeHead(404); res.end(); return; }
@@ -48,7 +48,7 @@ test('exporta a personagem do Brincar livre da Nova Era para os outros jogos', a
     let pg = await abrir(ctx, erros);
     await pg.waitForTimeout(2000);
     assert.deepEqual(await pg.evaluate(() => BolinhoPersonagens.listar().length), 0, 'sem ter brincado, nada é exportado');
-    await pg.evaluate(() => localStorage.setItem('purpurinaNova.atual', JSON.stringify(PurpurinaVisual.novo())));
+    await pg.evaluate(() => localStorage.setItem('purpurinaNova.atual', JSON.stringify(PaintedLook.fresh())));
     await pg.close(); pg = await abrir(ctx, erros);
     await pg.waitForFunction(() => BolinhoPersonagens.listar({ jogo: 'purpurina-nova' }).length === 1, null, { timeout: 8000 });
     const p = await pg.evaluate(() => BolinhoPersonagens.pegar('purpurina-nova:minha'));
@@ -61,7 +61,7 @@ test('exporta a personagem do Brincar livre da Nova Era para os outros jogos', a
     // mudou no estúdio e saiu: exporta de novo (o retrato muda)
     const antes = p.atualizado;
     // mudou no estúdio e saiu (a tela #estudio deixa de ser a ativa): exporta de novo
-    await pg.evaluate(() => { const e = PurpurinaVisual.surpresa(PurpurinaVisual.novo(), () => 0.3); localStorage.setItem('purpurinaNova.atual', JSON.stringify(e)); document.getElementById('estudio').classList.add('ativa'); });
+    await pg.evaluate(() => { const e = PaintedLook.random(PaintedLook.fresh()); localStorage.setItem('purpurinaNova.atual', JSON.stringify(e)); document.getElementById('estudio').classList.add('ativa'); });
     await pg.waitForTimeout(100);
     await pg.evaluate(() => document.getElementById('estudio').classList.remove('ativa')); await pg.waitForTimeout(1500);
     const depois = await pg.evaluate(() => BolinhoPersonagens.listar({ jogo: 'purpurina-nova' })[0].atualizado);

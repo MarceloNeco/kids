@@ -17,7 +17,7 @@ sala de criança. Com 6 letras são mais de 140 milhões, e chutar deixa de ser 
 | RN-2 | O campo de digitar o código aceita 6 letras e só deixa entrar com 6 | 🟢 | dono, 08/Dez/2026 |
 | RN-3 | O link de convite (`?duelo=` no Vruuum!, `?sala=` na Batalha Naval) leva o código de 6 letras e já o deixa preenchido | 🟢 | comportamento que já existia |
 | RN-4 | Os textos de ajuda e de erro falam "6 letras", em PT, EN e ES | 🟢 | regra de idiomas |
-| RN-5 | Vale para os 8 jogos com sala: Vruuum!, Bagunçolândia, Batalha Naval, Peluqueria, Purpurina 80's, Quem é?, Rabiscolândia e Dança na Sala. Fora: Purpurina Nova Era (congelada) e a `purpurina/` antiga (só redireciona) | 🟢 | a revisão citou 3; os outros 5 tinham o mesmo código de 4 letras |
+| RN-5 | Vale para os 8 jogos com sala: Vruuum!, Bagunçolândia, Batalha Naval, Peluqueria, Purpurina 80's, Quem é?, Rabiscolândia e Dança na Sala. Desde 24/Dez/2026 também a Purpurina Nova Era (voltou a evoluir). Fora: a `purpurina/` antiga (só redireciona) | 🟢 | a revisão citou 3; os outros 5 tinham o mesmo código de 4 letras |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então | Teste |
