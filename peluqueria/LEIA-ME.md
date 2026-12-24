@@ -63,7 +63,7 @@ primeira abertura o jogo funciona sem internet.
 | `jogo.js` | motor puro: queda, balanço, giro, pontos, multiplicador, estrelas, validação |
 | `desenho.js` | desenha no canvas (fundo que se mexe, personagem que pisca, contorno do lugar certo, item, confete, modo leve) |
 | `cenarios.js`, `itens.js` | leem e validam `personagens/`, `itens/`, `fundos/` e `meus/` |
-| `personagens/`, `itens/`, `fundos/` | 22 personagens (8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho), cada um com o recorte de olhos fechados; 27 itens; 10 fundos; listas `.json` (`estilo`: `desenho` ou `real`; item com `grupo`: homem, mulher ou todos). Origem de cada imagem no `CREDITOS.md` |
+| `personagens/`, `itens/`, `fundos/` | 22 personagens (8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho), cada um com o recorte de olhos fechados; 35 itens (8 deles de Natal, desde a 0.8.0); 12 fundos (2 com neve caindo); listas `.json` (`estilo`: `desenho` ou `real`; item com `grupo`: homem, mulher ou todos). Origem de cada imagem no `CREDITOS.md` |
 | cópias `.png` em `personagens/` e `itens/` | a mesma imagem de cada `.webp`, em 256 cores, para aparelho que não abre WebP (iPad ou iPhone anterior ao iOS 14): o jogo só pede a cópia quando o `.webp` não abre. Ficam fora da lista do `sw.js`. Imagem nova ou trocada: refazer a cópia (abrir o `.webp`, reduzir para 256 cores com transparência e salvar como PNG com o mesmo nome); o teste `teste/catalogo.test.js` reclama se faltar ou sobrar uma |
 | `som.js`, `voz.js` | toca as músicas gravadas de `musicas/` e os efeitos; o "u-huuu!" gravado fica em `efeitos/`; fala |
 | `musicas/` | 17 músicas de Kevin MacLeod (CC BY 4.0) e a lista `musicas.json` |

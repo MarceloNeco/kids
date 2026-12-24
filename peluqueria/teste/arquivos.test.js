@@ -39,6 +39,22 @@ test('sw.js guarda todos os arquivos que existem', () => {
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
 });
 
+// Christmas pack (docs/specs/peluqueria-natal.md, CA-8)
+test('Natal CA-8: da versão 0.8.0 em diante, com as 10 imagens de Natal na lista do sw.js (e as cópias em PNG fora dela)', () => {
+  const v = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1].split('.').map(Number);
+  assert.ok(v[0] > 0 || v[1] >= 8, 'versão ' + v.join('.'));
+  const lista = arquivosSW();
+  const novas = ['gorro-natal', 'chifres-rena', 'nariz-rena', 'barba-noel', 'real-gorro-natal', 'real-chifres-rena', 'real-nariz-rena', 'real-barba-noel'];
+  for (const n of novas) {
+    assert.ok(lista.includes('itens/' + n + '.webp'), 'sw.js não guarda itens/' + n + '.webp');
+    assert.ok(!lista.includes('itens/' + n + '.png'), 'a cópia itens/' + n + '.png não entra na lista');
+    assert.ok(fs.existsSync(path.join(pasta, 'itens', n + '.png')), 'falta a cópia itens/' + n + '.png');
+  }
+  for (const f of ['fundos/natal.jpg', 'fundos/real-natal.jpg']) assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
+  const nota = JSON.parse(ler('versoes.json')).versoes.find(x => x.versao === '0.8.0');
+  assert.ok(nota && nota.pt && nota.en && nota.es, 'versoes.json sem a nota da 0.8.0 nos três idiomas');
+});
+
 for (const pagina of ['index.html'].concat(fs.existsSync(path.join(pasta, 'marcar.html')) ? ['marcar.html'] : [])) {
   test('CSP sem inline: ' + pagina, () => {
     const h = ler(pagina);
