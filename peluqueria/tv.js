@@ -78,7 +78,7 @@
   }
   function comecar() {
     var cat = A.catalogo(), n = Math.max(1, usados().length);
-    tv.partida = PeluqueriaPartida.criar({ nivel: tv.nivel, cenarios: cat.cenarios, itens: cat.itens, semente: TESTE ? 7 : Date.now(), jogadores: n });
+    tv.partida = PeluqueriaPartida.criar({ nivel: tv.nivel, cenarios: cat.cenarios, itens: cat.itens, fundos: cat.fundos, semente: TESTE ? 7 : Date.now(), jogadores: n });   // on the TV everybody shows up ("tudo")
     if (tv.partida.fase === 'fim') return;
     if (!(history.state && history.state.peluqueriaTV)) { try { history.pushState({ peluqueriaTV: 1 }, ''); } catch (e) {} }
     $('tvLado1').hidden = n < 2;

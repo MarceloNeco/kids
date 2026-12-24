@@ -32,8 +32,10 @@ test('versão igual nos três lugares', () => {
 test('sw.js guarda todos os arquivos que existem', () => {
   const lista = arquivosSW();
   for (const a of lista) if (a !== './' && a !== '../recursos.js') assert.ok(fs.existsSync(path.join(pasta, a)), 'falta no disco: ' + a);
-  const publicados = todos('.').filter(f => /\.(js|css|html|json|svg|png|woff2|webmanifest)$/.test(f))
-    .filter(f => f !== 'sw.js' && !/^meus\/.*\.(png|jpe?g|webp|svg)$/.test(f));
+  const publicados = todos('.').filter(f => /\.(js|css|html|json|svg|png|webp|jpe?g|woff2|webmanifest)$/.test(f))   // webp and jpg: the pictures of the new look (CA-11)
+    .filter(f => f !== 'sw.js' && !/^meus\/.*\.(png|jpe?g|webp|svg)$/.test(f))
+    // CA-15: the PNG copy of a listed WebP stays out of the list (only a device that cannot open WebP downloads it)
+    .filter(f => !(/^(personagens|itens)\/.*\.png$/.test(f) && lista.includes(f.replace(/\.png$/, '.webp'))));
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
 });
 

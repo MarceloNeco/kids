@@ -214,8 +214,16 @@ put photos of people or children's names in the repository (it is public).
   #105, slice 1): menu button "👗 Desfile novo" opens the painted character walking the runway, 12 outfits and 6 hairs
   (`purpurina-nova/painted-rig.js`, `painted-show.js`, `painted/`; test `teste/pintada.test.js`, committed red before the
   code). The old runway and the 80's are untouched. How the pictures were cut: `frentes`,
-  `passagens/materiais/purpurina-pintada/`. Next: owner's word, speed on the Fire tablet, then colours (slice 2).
-- Before: 23/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
+  `passagens/materiais/purpurina-pintada/`. Next: owner's word, speed on the Fire tablet, then colours (slice 2); shelf 143.
+- Before: 23/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.7.0 (game PENDENCIAS #19; spec
+  `docs/specs/peluqueria-visual-novo.md`): new look with 22 characters that blink (`personagens/`), 27 items and 10 moving
+  backgrounds (`fundos/`), never mixing drawings with real pictures; men's items only on men and women's only on women; "Who shows
+  up?" choice on the start screen; glowing outline of the right place; `desenho.js` rewritten; distance measured against the picture
+  height (same time window as before on the taller pictures); tests `encaixe`, `catalogo` and new blocks in `pagina` (committed red
+  before the code); every `.webp` of `personagens/` and `itens/` has a `.png` copy beside it for devices without WebP (kept out of the
+  `sw.js` list; redo the copy when a picture changes); shelf 142. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
+  owner's "pode".
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
   character that walks in the Purpurina Nova Era (PENDENCIAS #105; spec `docs/specs/purpurina-personagem-pintada.md`, 5
   slices). A walking proof exists on the owner's private page; no game file changed. Next: owner's "pode" on slice 1, then
   measure on the Fire tablet and prove the colour change before anything else.

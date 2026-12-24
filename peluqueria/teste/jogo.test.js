@@ -129,6 +129,23 @@ test('distância usa o lado menor da imagem', () => {
   assert.ok(Math.abs(d - 0.1) < 1e-9);
 });
 
+// CA-14 (docs/specs/peluqueria-visual-novo.md): the new characters are taller than wide; the time window to stop the item stays
+// the one of the old square drawings (Criança: PERFEITO up to 0.03 x 1.5 / 0.22 = 0.2045 s before or after the right moment)
+test('a janela de tempo do PERFEITO é a mesma em imagem alta e em imagem quadrada', () => {
+  const parada = (largura, altura, erro) => {
+    const c = Object.assign(cen('x'), { largura, altura });
+    const e = P.criarRodada({ nivel: 'crianca', cenarios: [c], itens: ITENS, semente: 7 });
+    P.avancar(e, ateAlvo(e) + erro);
+    return P.parar(e).categoria;
+  };
+  for (const [w, h] of [[1000, 1000], [768, 1024], [2000, 1000]]) {
+    assert.equal(parada(w, h, 0.19), 'PERFEITO', w + 'x' + h + ' 0.19 s late');
+    assert.equal(parada(w, h, -0.19), 'PERFEITO', w + 'x' + h + ' 0.19 s early');
+    assert.equal(parada(w, h, 0.22), 'BOM', w + 'x' + h + ' 0.22 s late');
+    assert.equal(parada(w, h, -0.22), 'BOM', w + 'x' + h + ' 0.22 s early');
+  }
+});
+
 test('validação rejeita entradas ruins', () => {
   const bom = cen('cachorro');
   const limpo = P.validarCenario(bom);
@@ -225,4 +242,122 @@ test('atraso é limitado a 0,5 s e nunca negativo', () => {
   const e3 = rodada('crianca');
   P.avancar(e3, ateAlvo(e3));
   assert.equal(P.parar(e3, -1).categoria, 'PERFEITO');
+});
+
+/* ---------- visual novo (ficha docs/specs/peluqueria-visual-novo.md): estilo, grupo, modalidade e fundo ---------- */
+const LUGN = Object.assign({}, LUG, { pescoco: { x: 0.5, y: 0.78, tam: 0.3, rot: 0 }, bigode: { x: 0.5, y: 0.52, tam: 0.3, rot: 0 }, cabelo: { x: 0.5, y: 0.36, tam: 0.5, rot: 0 },
+  peruca: { x: 0.5, y: 0.36, tam: 0.5, rot: 0 }, enfeite: { x: 0.62, y: 0.2, tam: 0.28, rot: 14 }, queixo: { x: 0.5, y: 0.62, tam: 0.5, rot: 0 } });
+const nome3 = id => ({ pt: id, en: id + ' en', es: id + ' es' });
+const per = (id, tipo, estilo) => ({ id, nome: nome3(id), arquivo: id + '.webp', largura: 768, altura: 1024, tipo, estilo, lugares: LUGN });
+const obj = (id, estilo, grupo, lugar) => ({ id, nome: nome3(id), arquivo: id + '.webp', lugar, encaixe: { x: 0.5, y: 0.5 }, estilo, grupo });
+const PERS = [per('gato', 'bicho', 'desenho'), per('cao', 'bicho', 'desenho'), per('leao', 'bicho', 'desenho'), per('gato-real', 'bicho', 'real'), per('cao-real', 'bicho', 'real'), per('leao-real', 'bicho', 'real'),
+  per('homem', 'homem', 'desenho'), per('homem2', 'homem', 'desenho'), per('mulher', 'mulher', 'desenho'), per('mulher2', 'mulher', 'desenho')];
+const OBJS = [obj('chapeu', 'desenho', 'todos', 'cabeca'), obj('oculos', 'desenho', 'todos', 'olhos'), obj('sorvete', 'desenho', 'todos', 'boca'),
+  obj('bigode', 'desenho', 'homem', 'bigode'), obj('barba', 'desenho', 'homem', 'queixo'), obj('gravata', 'desenho', 'homem', 'pescoco'),
+  obj('laco', 'desenho', 'mulher', 'enfeite'), obj('tiara', 'desenho', 'mulher', 'cabeca'), obj('colar', 'desenho', 'mulher', 'pescoco'),
+  obj('r-chapeu', 'real', 'todos', 'cabeca'), obj('r-oculos', 'real', 'todos', 'olhos'), obj('r-gravata', 'real', 'todos', 'pescoco'), obj('r-bigode', 'real', 'todos', 'bigode')];
+const FUNDOS = [{ id: 'parque', arquivo: 'parque.jpg', estilo: 'desenho', enfeite: ['cloud'] }, { id: 'festa', arquivo: 'festa.jpg', estilo: 'desenho', enfeite: ['spark', 'petal'] },
+  { id: 'sala', arquivo: 'sala.jpg', estilo: 'real', enfeite: ['bokeh'] }, { id: 'jardim', arquivo: 'jardim.jpg', estilo: 'real', enfeite: ['bokeh', 'dust'] }];
+const tipoDe = q => q.cenario.tipo !== 'bicho' ? 'pessoas' : q.cenario.estilo;
+const nova = (nivel, modalidade, semente) => P.criarRodada({ nivel, cenarios: PERS, itens: OBJS, fundos: FUNDOS, modalidade, semente }).quedas;
+const cada = f => { for (const m of ['desenho', 'real', 'pessoas', 'tudo']) for (const n of ['crianca', 'normal', 'maluco']) for (let s = 1; s <= 10; s++) nova(n, m, s).forEach((q, k) => f(q, m + '/' + n + '/' + s + '/' + k)); };
+
+test('CA-1: personagem, item e fundo sempre do mesmo estilo (1.200 quedas)', () => {
+  let n = 0;
+  cada((q, onde) => {
+    n++;
+    assert.equal(q.item.estilo, q.cenario.estilo, onde + ': item ' + q.item.id + ' em ' + q.cenario.id);
+    assert.ok(q.fundo, onde + ': sem fundo');
+    assert.equal(q.fundo.estilo, q.cenario.estilo, onde + ': fundo ' + q.fundo.id + ' com ' + q.cenario.id);
+  });
+  assert.equal(n, 1200);
+});
+
+test('CA-2: item de homem nunca cai em mulher, item de mulher nunca cai em homem; bicho recebe de todos os grupos', () => {
+  const noBicho = new Set();
+  cada((q, onde) => {
+    if (q.cenario.tipo === 'bicho') noBicho.add(q.item.grupo);
+    else assert.ok(q.item.grupo === 'todos' || q.item.grupo === q.cenario.tipo, onde + ': ' + q.item.id + ' (' + q.item.grupo + ') em ' + q.cenario.id);
+  });
+  assert.deepEqual([...noBicho].sort(), ['homem', 'mulher', 'todos']);
+});
+
+test('CA-4: cada modalidade só mostra o que ela diz; Tudo mostra pelo menos duas e é o padrão', () => {
+  assert.deepEqual(P.MODALIDADES, ['desenho', 'real', 'pessoas', 'tudo']);
+  for (const n of ['crianca', 'normal', 'maluco']) for (let s = 1; s <= 20; s++) {
+    for (const m of ['desenho', 'real', 'pessoas']) for (const q of nova(n, m, s)) assert.equal(tipoDe(q), m, m + ' semente ' + s + ': veio ' + q.cenario.id);
+    assert.ok(new Set(nova(n, 'tudo', s).map(tipoDe)).size >= 2, 'tudo semente ' + s);
+    assert.deepEqual(nova(n, undefined, s).map(q => q.cenario.id + q.item.id), nova(n, 'tudo', s).map(q => q.cenario.id + q.item.id), 'sem modalidade = tudo');
+    assert.deepEqual(nova(n, 'nao-existe', s).map(q => q.cenario.id), nova(n, 'tudo', s).map(q => q.cenario.id), 'modalidade desconhecida = tudo');
+  }
+});
+
+test('Tudo troca de modalidade a cada queda e o fundo não se repete em seguida', () => {
+  for (const n of ['crianca', 'normal', 'maluco']) for (let s = 1; s <= 20; s++) {
+    const q = nova(n, 'tudo', s);
+    for (let k = 1; k < q.length; k++) {
+      assert.notEqual(tipoDe(q[k]), tipoDe(q[k - 1]), n + ' semente ' + s + ' queda ' + k);
+      assert.notEqual(q[k].fundo, q[k - 1].fundo, n + ' semente ' + s + ' queda ' + k + ': fundo repetido');
+    }
+  }
+});
+
+test('combina() diz se o item pode cair no personagem', () => {
+  const [gato, , , gatoReal, , , homem, , mulher] = PERS, o = id => OBJS.find(x => x.id === id);
+  assert.equal(P.combina(gato, o('bigode')), true);
+  assert.equal(P.combina(gato, o('laco')), true);
+  assert.equal(P.combina(gato, o('r-chapeu')), false);
+  assert.equal(P.combina(gatoReal, o('r-chapeu')), true);
+  assert.equal(P.combina(gatoReal, o('chapeu')), false);
+  assert.equal(P.combina(homem, o('bigode')), true);
+  assert.equal(P.combina(homem, o('laco')), false);
+  assert.equal(P.combina(mulher, o('laco')), true);
+  assert.equal(P.combina(mulher, o('barba')), false);
+  assert.equal(P.combina(mulher, o('chapeu')), true);
+  assert.equal(P.combina(Object.assign({}, gato, { lugares: { olhos: LUG.olhos } }), o('chapeu')), false, 'sem o lugar do item');
+});
+
+test('sem fundos a rodada funciona e a queda fica sem fundo', () => {
+  const q = P.criarRodada({ nivel: 'normal', cenarios: PERS, itens: OBJS, semente: 3 }).quedas;
+  assert.equal(q.length, 10);
+  for (const x of q) assert.equal(x.fundo, null);
+});
+
+test('imagem do dono (sem estilo nem tipo) conta como bicho de verdade; modalidade sem ninguém usa o que há', () => {
+  const minhas = [cen('foto1'), cen('foto2')];
+  for (const m of ['desenho', 'real', 'pessoas', 'tudo']) {
+    const q = P.criarRodada({ nivel: 'crianca', cenarios: minhas, itens: OBJS, fundos: FUNDOS, modalidade: m, semente: 4 }).quedas;
+    assert.equal(q.length, 10, m);
+    for (const x of q) { assert.equal(x.item.estilo, 'real', m + ': ' + x.item.id); assert.equal(x.fundo.estilo, 'real'); }
+  }
+  // item do dono sem estilo: também é "de verdade" e para todos
+  const meu = ite('meu-chapeu');
+  assert.equal(P.combina(cen('foto1'), meu), true);
+  assert.equal(P.combina(PERS[0], meu), false);
+  assert.equal(P.combina(PERS[3], meu), true);
+});
+
+test('validação aceita o formato novo e guarda tipo, estilo, olhos fechados e o nome em três idiomas', () => {
+  for (const l of ['cabelo', 'peruca', 'enfeite', 'bigode', 'queixo']) { assert.ok(P.LUGARES.includes(l), l); assert.ok(P.validarItem(obj('x', 'desenho', 'todos', l)), l); }
+  const gato = Object.assign(per('gato', 'bicho', 'desenho'), { pisca: 'gato-pisca.webp', olhos: { x: 0.15, y: 0.38, l: 0.69, a: 0.22 } });
+  assert.deepEqual(P.validarCenario(gato), gato);
+  assert.deepEqual(P.validarCenario(per('homem', 'homem', 'desenho')).nome, { pt: 'homem', en: 'homem en', es: 'homem es' });
+  assert.deepEqual(P.validarCenario(Object.assign(per('c', 'bicho', 'real'), { nome: { pt: 'Cão', en: 'Dog' } })).nome, { pt: 'Cão', en: 'Dog' });
+  const it = obj('bigode', 'desenho', 'homem', 'bigode');
+  assert.deepEqual(P.validarItem(it), it);
+  const ruins = [{ tipo: 'crianca' }, { tipo: 'homem', estilo: 'real' }, { tipo: 'mulher', estilo: 'real' }, { tipo: 'homem', estilo: undefined },
+    { pisca: '../x.webp' }, { pisca: 'gato-pisca.webp' }, { pisca: 'gato-pisca.webp', olhos: { x: 0.5, y: 0.5, l: 0.7, a: 0.2 } }, { pisca: 'gato-pisca.webp', olhos: { x: 0.1, y: 0.1, l: 0, a: 0.2 } },
+    { pisca: 'gato-pisca.webp', olhos: { x: 0.1, y: 0.9, l: 0.3, a: 0.2 } }, { nome: { pt: 'a', en: 'b', es: 'x'.repeat(31) } }];
+  for (const r of ruins) assert.equal(P.validarCenario(Object.assign(per('c', 'bicho', 'desenho'), r)), null, JSON.stringify(r));
+  assert.equal(P.validarCenario(Object.assign(per('c', 'bicho', 'desenho'), { estilo: 'foto' })).estilo, undefined, 'estilo antigo é ignorado (vale como de verdade)');
+  assert.equal(P.validarItem(Object.assign(obj('x', 'desenho', 'todos', 'cabeca'), { grupo: 'menina' })), null);
+  assert.equal(P.validarItem(Object.assign(obj('x', 'desenho', 'todos', 'cabeca'), { estilo: 'pintura' })), null);
+});
+
+test('validação do fundo', () => {
+  assert.deepEqual(P.validarFundo(FUNDOS[1]), FUNDOS[1]);
+  assert.deepEqual(P.validarFundo({ id: 'liso', arquivo: 'liso.jpg', estilo: 'real' }), { id: 'liso', arquivo: 'liso.jpg', estilo: 'real', enfeite: [] });
+  for (const r of [{ arquivo: '../x.jpg' }, { arquivo: 'x.exe' }, { id: 'A B' }, { estilo: 'foto' }, { estilo: undefined }, { enfeite: 'cloud' }, { enfeite: ['fogo'] }, { enfeite: ['cloud', 'petal', 'spark', 'bubble', 'dust'] }])
+    assert.equal(P.validarFundo(Object.assign({}, FUNDOS[0], r)), null, JSON.stringify(r));
+  assert.equal(P.validarFundo(null), null);
 });

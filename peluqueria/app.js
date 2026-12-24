@@ -3,7 +3,7 @@
    (PeluqueriaDebug.passo). Nada de innerHTML com dado de fora; textos por textContent. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.6.20', APP_UPDATED = '09/12/2026';
+  var APP_VERSION = '0.7.0', APP_UPDATED = '23/12/2026';
   var $ = function (id) { return document.getElementById(id); };
   var P = window.Peluqueria;
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -15,8 +15,9 @@
 
   function ler(k, padrao) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : padrao; } catch (e) { return padrao; } }
   function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var pref = Object.assign({ nivel: 'normal', som: true, minhas: false }, ler(CHAVE_PREF, {}));
+  var pref = Object.assign({ nivel: 'normal', som: true, minhas: false, modalidade: 'tudo' }, ler(CHAVE_PREF, {}));
   if (!P.NIVEIS[pref.nivel]) pref.nivel = 'normal';
+  if (P.MODALIDADES.indexOf(pref.modalidade) < 0) pref.modalidade = 'tudo';   // who shows up: desenho | real | pessoas | tudo
   delete pref.lingua;   // o idioma não fica mais aqui: é o escolhido na estante (../idioma.js, 14/Nov/2026)
   var lingua = window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt';
 
@@ -32,7 +33,7 @@
   var app = { modo: 'inicio', rodada: null, pausado: false, resto: 0, espera: 0, resultado: null, trava: null };
   window.PeluqueriaApp = { tela: tela, T: T, aoTocar: function (el, fn) { aoTocar(el, fn); }, emBotao: emBotao, get lingua() { return lingua; }, estado: function () { return app.rodada; },
     /* para tv.js e controle.js (v0.4.0) */
-    catalogo: function () { var u = pref.minhas && temMinhas(); return { cenarios: catalogo.cenarios.jogo.concat(u ? catalogo.cenarios.meus : []), itens: catalogo.itens.jogo.concat(u ? catalogo.itens.meus : []) }; },
+    catalogo: function () { var u = pref.minhas && temMinhas(); return { cenarios: catalogo.cenarios.jogo.concat(u ? catalogo.cenarios.meus : []), itens: catalogo.itens.jogo.concat(u ? catalogo.itens.meus : []), fundos: catalogo.fundos }; },
     pref: function () { return pref; }, gravarPref: function () { gravar(CHAVE_PREF, pref); },
     definirModo: function (m) { app.modo = m; }, modo: function () { return app.modo; },
     efeito: function (n) { efeito(n); }, falar: function (pt, en, es) { falar(pt, en, es); },
@@ -62,7 +63,8 @@
   function falar(pt, en, es) { if (voz) voz.falar(pt, en, es); }
 
   var desenho = PeluqueriaDesenho.criar($('palco'), { leve: TV });
-  var catalogo = { cenarios: { jogo: [], meus: [] }, itens: { jogo: [], meus: [] } };
+  var catalogo = { cenarios: { jogo: [], meus: [] }, itens: { jogo: [], meus: [] }, fundos: [] };
+  var semContorno = false;   // only the tests turn the outline off (PeluqueriaDebug.semContorno)
   // app.modo: inicio | contagem | jogo | fim
 
   /* ---------- Início ---------- */
@@ -71,6 +73,19 @@
   }
   document.querySelectorAll('[data-nivel]').forEach(function (b) {
     b.addEventListener('click', function () { pref.nivel = b.getAttribute('data-nivel'); gravar(CHAVE_PREF, pref); marcarNivel(); });
+  });
+  /* who shows up: cartoon animals, real animals, people or everything (the engine never mixes styles in one drop) */
+  function marcarModalidade() {
+    document.querySelectorAll('[data-modalidade]').forEach(function (b) { var m = b.getAttribute('data-modalidade') === pref.modalidade; b.classList.toggle('marcado', m); b.setAttribute('aria-pressed', String(m)); });
+  }
+  document.querySelectorAll('[data-modalidade]').forEach(function (b) {
+    b.addEventListener('click', function () { pref.modalidade = b.getAttribute('data-modalidade'); gravar(CHAVE_PREF, pref); marcarModalidade(); });
+  });
+  // faces on those buttons: where WebP does not open (iPad or iPhone before iOS 14), the PNG copy
+  [].forEach.call(document.querySelectorAll('.caras img'), function (im) {
+    var copia = function () { var u = im.getAttribute('src'); if (/\.webp$/.test(u)) im.src = u.replace(/\.webp$/, '.png'); };
+    im.addEventListener('error', copia);
+    if (im.complete && !im.naturalWidth) copia();
   });
   function marcarSom() { $('btSom').textContent = pref.som ? '🔊' : '🔇'; if (som) som.mudo(!pref.som); }
   $('btSom').addEventListener('click', function () { pref.som = !pref.som; gravar(CHAVE_PREF, pref); marcarSom(); });
@@ -112,7 +127,8 @@
     var usar = pref.minhas && temMinhas();
     var cen = catalogo.cenarios.jogo.concat(usar ? catalogo.cenarios.meus : []);
     var its = catalogo.itens.jogo.concat(usar ? catalogo.itens.meus : []);
-    app.rodada = P.criarRodada({ nivel: pref.nivel, cenarios: cen, itens: its, semente: TESTE ? 7 : Date.now() });
+    app.rodada = P.criarRodada({ nivel: pref.nivel, cenarios: cen, itens: its, fundos: catalogo.fundos, modalidade: pref.modalidade, semente: TESTE ? 7 : Date.now() });
+    $('semImagens').hidden = app.rodada.fase !== 'fim';   // no picture opened on this device: say so instead of doing nothing
     if (app.rodada.fase === 'fim') return;
     if (!(history.state && history.state.peluqueria)) { try { history.pushState({ peluqueria: 1 }, ''); } catch (e) {} }
     app.modo = 'contagem'; app.resto = 3 * CONTAGEM; app.pausado = false; app.resultado = null;
@@ -239,7 +255,7 @@
     var r = app.rodada, q = r.quedas[r.i];
     var pos = r.fase === 'caindo' || r.fase === 'parado' ? P.posicao(q, r.nivel, r.i, r.t) : null;
     var res = r.fase === 'parado' ? app.resultado : null, rot = res ? ROTULO[res.categoria] : null;
-    desenho.pintar(r, { pos: pos, resultado: res, rotulo: rot ? T(rot[0], rot[1], rot[2]) : '', uhul: res && res.categoria === 'PERFEITO' ? T('UHUL!', 'WOOHOO!', '¡YUJU!') : '', pausado: app.pausado, dt: app.pausado ? 0 : dt });
+    desenho.pintar(r, { pos: pos, resultado: res, rotulo: rot ? T(rot[0], rot[1], rot[2]) : '', uhul: res && res.categoria === 'PERFEITO' ? T('UHUL!', 'WOOHOO!', '¡YUJU!') : '', pausado: app.pausado, dt: app.pausado ? 0 : dt, semContorno: semContorno });
   }
   var ultimo = 0, errosQuadro = [];
   function quadro(ts) {
@@ -287,14 +303,14 @@
 
   /* ---------- começo ---------- */
   $('ver').textContent = 'v' + APP_VERSION + ' · ' + APP_UPDATED;
-  traduzir(); marcarNivel(); marcarSom(); marcarMinhas();
+  traduzir(); marcarNivel(); marcarModalidade(); marcarSom(); marcarMinhas();
   $('btJogar').disabled = true; $('btTV').disabled = true; $('btControle').disabled = true;
   /* entrada: o navegador só deixa tocar som depois de um toque; este toque já solta a música de abertura */
   $('btEntrar').addEventListener('click', function () { ligarMusica(); tela('inicio'); $('btJogar').focus(); });
   $('btTV').addEventListener('click', function () { if (window.PeluqueriaTV) PeluqueriaTV.abrir(); });
   $('btControle').addEventListener('click', function () { if (window.PeluqueriaControle) PeluqueriaControle.abrir(); });
-  Promise.all([PeluqueriaCenarios.carregar(), PeluqueriaItens.carregar()]).then(function (v) {
-    catalogo.cenarios = v[0]; catalogo.itens = v[1];
+  Promise.all([PeluqueriaCenarios.carregar(), PeluqueriaItens.carregar(), PeluqueriaCenarios.carregarFundos()]).then(function (v) {
+    catalogo.cenarios = v[0]; catalogo.itens = v[1]; catalogo.fundos = v[2];
     $('btMinhas').hidden = !temMinhas();
     flutuantes(catalogo.itens.jogo);
     $('btJogar').disabled = false;
@@ -332,7 +348,10 @@
         var r = app.rodada, q = r.quedas[r.i], n = P.NIVEIS[r.nivel];
         return ((q.cenario.lugares[q.lugar].y - P.TOPO) / (n.vel * (1 + 0.05 * r.i)) - r.t) * 1000;
       },
-      novaRodada: function (nivel) { pref.nivel = nivel; jogar(); this.passo(3 * CONTAGEM * 1000 + 50); }
+      novaRodada: function (nivel, modalidade) { pref.nivel = nivel; if (modalidade) { pref.modalidade = modalidade; marcarModalidade(); } jogar(); this.passo(3 * CONTAGEM * 1000 + 50); },
+      cena: function () { return desenho.info(); },                 // what the last frame drew (box, outline, words)
+      semContorno: function (v) { semContorno = !!v; },
+      repintar: function () { pintar(0); }
     };
   } else requestAnimationFrame(quadro);
 })();
