@@ -214,7 +214,11 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
   and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
   +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
-  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 152. Not tried on a real phone. Next: hear the owner.
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 153. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
+  `docs/specs/mao-na-massa-conforto.md`): the music starts as
+  a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
+  tests `comfort` and `save`. Next: deliveries 2 (touch and feedback) and 3 (family orders, rewards, album), both approved; shelf 152.
 - Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
   slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
   new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
