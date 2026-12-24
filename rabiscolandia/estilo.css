@@ -73,41 +73,60 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 #pintar { position: fixed; inset: 0; display: none; overflow: hidden; background: #d9d4ef; }
 #pintar.ativa { display: grid; }
 .barra-baixo #pintar { grid-template: "topo" auto "tela" 1fr "barra" auto / 1fr; }
-.barra-direita #pintar { grid-template: "topo barra" auto "tela barra" 1fr / 1fr auto; }
-.barra-esquerda #pintar { grid-template: "barra topo" auto "barra tela" 1fr / auto 1fr; }
+.barra-direita #pintar { grid-template: "topo topo" auto "tela barra" 1fr / 1fr auto; }
+.barra-esquerda #pintar { grid-template: "topo topo" auto "barra tela" 1fr / auto 1fr; }
 .topo { grid-area: topo; display: flex; align-items: center; gap: 6px; padding: calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); background: var(--bg); overflow-x: auto; scrollbar-width: none; z-index: 3; }
-.barra-direita .topo { padding-right: 8px; }
-.barra-esquerda .topo { padding-left: 8px; }
 .topo::-webkit-scrollbar { display: none; }
 .topo .mini { flex: 0 0 auto; }
 /* 🏠 e 🚪 (../navegacao.js) no canto de cima à esquerda: as telas de rolar começam embaixo deles; na folha, o topo abre
-   espaço ao lado (com a barra à esquerda, ela também desce) e, em pé, o título vai para a linha de baixo */
+   espaço ao lado e, em pé, o título vai para a linha de baixo */
 .bn-nav #livro, .bn-nav #meus, .bn-nav #tvEscolha, .bn-nav #controle { padding-top: var(--nav-alto); }
 .bn-nav .topo, .bn-nav.barra-esquerda .topo { padding-left: var(--nav-largo); }
-.bn-nav.barra-esquerda .barra { padding-top: var(--nav-alto); }
 @media (orientation: portrait) { .bn-nav .topo { flex-wrap: wrap; gap: 2px; padding-left: calc(var(--nav-largo) - 4px); } .bn-nav .topo .mini { padding: 0; } .bn-nav .titulo-pintar { order: 9; flex-basis: 100%; text-align: center; } }
 .titulo-pintar { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-.flutua { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
-.flutua .mini { box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+/* the bar (docs/specs/tela-de-pintar.md): named buttons, thickness, tools and colors, everything in sight. --n: named buttons
+   showing; --dot, --dot-w and --per: size of the dots and how many per row (or column), measured by fitBar in app.js */
+.helpers, .thickness { display: grid; gap: 4px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.helpers { flex: 1 1 calc(var(--n, 4) * 60px - 4px); }
+.thickness { flex: 1 1 220px; }
+.help { min-width: 0; min-height: 46px; padding: 2px 1px; border-radius: 13px; border: 2px solid transparent; background: var(--card); color: inherit; font-size: .7rem; font-weight: 600; line-height: 1.05; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.help i { font-style: normal; font-size: 1.15rem; line-height: 1.1; }
+.help[aria-pressed="true"] { border-color: var(--ouro); background: var(--card2); }
+#btLinha i { display: block; position: relative; width: 30px; height: 16px; border-radius: 9px; background: #6d6791; transition: background .15s; }   /* a little switch: green = on */
+#btLinha i b { position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+#btLinha[aria-pressed="true"] i { background: #35b46a; }
+#btLinha[aria-pressed="true"] i b { left: 16px; }
 .toque .so-sem-toque { display: none; }
 .area-tela { grid-area: tela; position: relative; overflow: hidden; min-height: 0; min-width: 0; }
 #tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: crosshair; }
-.barra { grid-area: barra; background: var(--bg); display: flex; flex-direction: column; gap: 6px; padding: 6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl)); z-index: 3; min-width: 0; }
-.barra-direita .barra, .barra-esquerda .barra { flex-direction: row; padding: calc(6px + var(--st)) 6px calc(6px + var(--sb)); overflow: hidden; }
+.barra { grid-area: barra; background: var(--bg); display: flex; flex-wrap: wrap; gap: 6px; padding: 6px calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl)); z-index: 3; min-width: 0; }
+.barra-direita .barra, .barra-esquerda .barra { flex-wrap: nowrap; padding: 6px 6px calc(6px + var(--sb)); overflow: hidden; }
 .barra-direita .barra { padding-right: calc(6px + var(--sr)); }
 .barra-esquerda .barra { padding-left: calc(6px + var(--sl)); }
-.ferramentas, .faixa-cores, .paleta { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 2px; }
-.barra-direita .ferramentas, .barra-esquerda .ferramentas, .barra-direita .faixa-cores, .barra-esquerda .faixa-cores, .barra-direita .paleta, .barra-esquerda .paleta { flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+.faixa-cores { display: flex; gap: 6px; padding: 2px; }
+.ferramentas { flex: 1 1 340px; display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.barra .ferramenta { width: auto; height: 52px; }
+.barra .faixa-cores, .paleta { flex: 1 0 100%; padding: 0; display: grid; gap: 4px; justify-content: center; grid-template-columns: repeat(var(--per, 10), var(--dot-w, 36px)); grid-auto-rows: var(--dot, 36px); }
+.barra .cor { width: auto; height: auto; min-width: 0; min-height: 0; border-radius: 999px; }
+.barra .cor[aria-pressed="true"], .barra .num[aria-pressed="true"] { transform: scale(1.06); z-index: 1; }
+.paleta .num { border-radius: 50%; width: var(--dot, 36px); justify-self: center; }
+.barra-direita .helpers, .barra-esquerda .helpers, .barra-direita .thickness, .barra-esquerda .thickness, .barra-direita .ferramentas, .barra-esquerda .ferramentas { flex: 0 0 auto; grid-auto-flow: row; grid-auto-rows: minmax(0, 60px); grid-auto-columns: auto; align-content: center; min-height: 0; }
+.barra-direita .helpers, .barra-esquerda .helpers { width: 66px; }
+.barra-direita .thickness, .barra-esquerda .thickness { width: 48px; }
+.barra-direita .ferramentas, .barra-esquerda .ferramentas { width: 54px; }
+.barra-direita .barra .ferramenta, .barra-esquerda .barra .ferramenta { height: auto; min-height: 0; }
+.barra-direita .barra .faixa-cores, .barra-esquerda .barra .faixa-cores, .barra-direita .paleta, .barra-esquerda .paleta { flex: 0 0 auto; align-content: center; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(var(--per, 8), var(--dot, 36px)); grid-auto-columns: var(--dot, 36px); grid-auto-rows: auto; }
 .ferramenta { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 16px; background: var(--card); font-size: 1.6rem; border: 3px solid transparent; position: relative; display: grid; place-items: center; }
 .ferramenta[aria-pressed="true"] { border-color: var(--ouro); background: var(--card2); }
 .ferramenta .bolinha { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .25); }
 .ferramenta .ponto { background: #fff; border-radius: 50%; }
 .cor { flex: 0 0 auto; width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .5); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15); }
 .cor[aria-pressed="true"] { border-color: #fff; transform: scale(1.18); box-shadow: 0 0 0 3px var(--ouro); }
-.cor.arco { background: conic-gradient(red, orange, yellow, lime, cyan, blue, magenta, red); }
-.num { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; font-weight: 700; font-size: 1.25rem; position: relative; display: grid; place-items: center; border: 3px solid rgba(255, 255, 255, .6);
+.cor.arco { background: conic-gradient(red, orange, yellow, lime, cyan, blue, magenta, red); display: grid; place-items: center; padding: 0; }
+.cor.arco span { height: 56%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff; }
+.num { padding: 0; min-width: 0; min-height: 0; border-radius: 50%; font-weight: 700; font-size: 1.25rem; position: relative; display: grid; place-items: center; border: 3px solid rgba(255, 255, 255, .6);
   background: conic-gradient(var(--ouro) calc(var(--p, 0) * 1turn), rgba(255, 255, 255, .25) 0); }
-.num > span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--tc, #222); }
+.num > span { width: 78%; height: 78%; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--tc, #222); }
 .num[aria-pressed="true"] { transform: scale(1.15); border-color: #fff; box-shadow: 0 0 0 3px var(--ouro); }
 .num.pronto > span::after { content: '✓'; }
 .num.pronto > span > i { display: none; }
@@ -115,8 +134,8 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 
 .painel { position: fixed; z-index: 20; background: #241c5a; border: 2px solid var(--borda); border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column;
   max-height: min(70vh, 560px); width: min(96vw, 620px); left: 50%; transform: translateX(-50%); bottom: calc(150px + var(--sb)); animation: sobe .2s ease-out; }
-.barra-direita .painel { left: auto; right: calc(140px + var(--sr)); transform: none; bottom: auto; top: 10px; max-height: calc(100vh - 20px); width: min(70vw, 560px); }
-.barra-esquerda .painel { left: calc(140px + var(--sl)); transform: none; bottom: auto; top: 10px; max-height: calc(100vh - 20px); width: min(70vw, 560px); }
+.barra-direita .painel { left: auto; right: calc(140px + var(--sr)); transform: none; bottom: auto; top: calc(var(--nav-alto, 0px) + 6px); max-height: calc(100vh - var(--nav-alto, 0px) - 14px); width: min(70vw, 560px); }
+.barra-esquerda .painel { left: calc(140px + var(--sl)); transform: none; bottom: auto; top: calc(var(--nav-alto, 0px) + 6px); max-height: calc(100vh - var(--nav-alto, 0px) - 14px); width: min(70vw, 560px); }
 @keyframes sobe { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
 .painel-cabeca { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 0 16px; }
 .painel-corpo { overflow-y: auto; padding: 10px 14px 14px; display: grid; gap: 12px; }
@@ -135,6 +154,7 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .tv-chip { position: absolute; left: 50%; transform: translateX(-50%); top: 10px; text-align: center; background: rgba(27, 20, 70, .9); border: 2px solid var(--ciano); border-radius: 16px; padding: 8px 14px; font-size: 1.1rem; z-index: 2; pointer-events: none; max-width: 60%; }
 .tv-chip b { font-size: 1.8rem; letter-spacing: 4px; color: var(--ouro); }
 .colinha { position: absolute; left: 10px; top: 10px; width: min(38%, 240px); background: #fff; color: #333; border-radius: 16px; padding: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 2; text-align: center; font-weight: 600; font-size: .85rem; pointer-events: none; }
+.colinha.right { left: auto; right: 10px; }
 .colinha img { width: 100%; display: block; border-radius: 10px; }
 .cam-box { position: absolute; left: 10px; bottom: 10px; width: min(34%, 220px); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; border: 3px solid var(--ciano); z-index: 2; background: #000; pointer-events: none; }
 .cam-box video, .cam-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -174,10 +194,11 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 
 /* ---------- TV: tudo um pouco maior, foco bem visível ---------- */
 .tv .mini { font-size: 1.5rem; min-height: 56px; min-width: 56px; }
-.tv .ferramenta { width: 64px; height: 64px; }
+.tv .ctrl-painel .ferramenta { width: 64px; height: 64px; }
+.tv .help { font-size: .82rem; } .tv .help i { font-size: 1.4rem; } .tv.barra-esquerda .helpers { width: 84px; } .tv.barra-esquerda .thickness, .tv.barra-esquerda .ferramentas { width: 66px; }
 .tv button:focus { outline: 4px solid var(--ouro); outline-offset: 3px; }
 
-@media (max-height: 430px) { .topo { padding-top: calc(3px + var(--st)); padding-bottom: 3px; } .topo .mini { min-height: 40px; min-width: 40px; font-size: 1.05rem; } .ferramenta { width: 48px; height: 48px; font-size: 1.35rem; } .cor { width: 34px; height: 34px; min-width: 34px; min-height: 34px; } .num { width: 46px; height: 46px; } .num > span { width: 34px; height: 34px; } }
+@media (max-height: 430px) { .topo { padding-top: calc(3px + var(--st)); padding-bottom: 3px; } .topo .mini { min-height: 40px; min-width: 40px; font-size: 1.05rem; } .ferramenta { width: 48px; height: 48px; font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .logo span { animation: none; } .painel, .janela-caixa, .aviso { animation: none; } }
 
 /* ---------- painel de adesivos (jeito teclado de emojis: categorias pequenas no alto, adesivos já à vista) ---------- */
@@ -207,11 +228,10 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .musica-item small { color: var(--muted); font-size: .78rem; }
 .musica-item[aria-pressed="true"] { border-color: var(--ouro); background: var(--card2); }
 /* ---------- grossura do traço: traços de verdade, do fininho ao bem grosso ---------- */
+.barra .grossura { width: auto; height: auto; min-width: 0; min-height: 38px; }
+.barra .grossura svg { width: 84%; height: 34px; }
 .grossura { flex: 0 0 auto; width: 58px; height: 44px; min-height: 44px; border-radius: 14px; background: var(--card); border: 3px solid transparent; display: grid; place-items: center; padding: 0; }
 .grossura[aria-pressed="true"] { border-color: var(--ouro); background: var(--card2); box-shadow: 0 0 0 2px rgba(255, 209, 102, .35); }
-.separador { flex: 0 0 auto; width: 3px; border-radius: 2px; background: var(--borda); align-self: stretch; margin: 4px 3px; }
-.barra-direita .separador, .barra-esquerda .separador { width: auto; height: 3px; margin: 3px 4px; }
-.ctrl-painel .separador { display: none; }
 
 /* ---------- passo a passo com o Rabisquinho (tour.js) ---------- */
 .tour { position: fixed; inset: 0; z-index: 80; cursor: pointer; }
@@ -248,13 +268,15 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 @keyframes vida-chama { 50% { box-shadow: 0 0 0 5px rgba(255, 209, 102, .55); } }
 @media (orientation: portrait) { .bn-nav .titulo-pintar { flex: 1 1 40%; text-align: left; padding-left: 8px; } .topo .vida { order: 10; margin-bottom: 2px; } .topo .vida.video { order: 9; margin-right: auto; } .bn-nav .topo .vida.video { margin-left: calc(12px - var(--nav-largo)); position: relative; top: 4px; } .bn-nav .topo::before { content: ""; order: 8; flex-basis: 100%; height: 0; } }
 @media (orientation: portrait) and (max-width: 400px) { .bn-nav .titulo-pintar { flex-basis: calc(var(--nav-largo) + 28px); margin-left: calc(12px - var(--nav-largo)); position: relative; top: 4px; } }   /* narrow phone: the name uses the empty room under 🏠 🚪, not a line of its own */
-.vida-faixa { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.vida-faixa { flex: 1 0 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .vida-faixa button { min-width: 0; min-height: 60px; padding: 3px 1px; border-radius: 14px; border: 3px solid transparent; background: var(--card); color: inherit; font-size: .78rem; font-weight: 600; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .vida-faixa button span { font-size: 1.55rem; line-height: 1.2; }
 .vida-faixa button[aria-pressed="true"] { border-color: var(--ouro); background: var(--card2); }
 #vidaPronto { background: #2f9e44; color: #fff; }
-.barra-direita .vida-faixa, .barra-esquerda .vida-faixa { grid-template-columns: repeat(2, 74px); grid-auto-rows: 1fr; height: 100%; }
+.barra-direita .vida-faixa, .barra-esquerda .vida-faixa { flex: 0 0 auto; grid-template-columns: repeat(2, 74px); grid-auto-rows: 1fr; height: 100%; }
 .barra-direita .vida-faixa button, .barra-esquerda .vida-faixa button { min-height: 44px; }
 .vida-dica { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 8px 14px; border-radius: 16px; background: rgba(36, 28, 90, .92); color: #fff; font-weight: 600; font-size: .95rem; text-align: center; pointer-events: none; z-index: 2; }
 @media (max-height: 430px) { .vida { min-height: 40px; } .vida-faixa button { font-size: .72rem; } .vida-faixa button span { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .vida.novo { animation: none; } }
+/* narrow phone: the top buttons share one line (📸 used to fall alone to a line of its own) */
+@media (orientation: portrait) and (max-width: 400px) { .bn-nav .topo > .mini { flex: 1 1 32px; min-width: 0; } .barra { row-gap: 5px; padding-top: 5px; } .help { min-height: 42px; padding: 1px; } .help i { font-size: 1rem; } .barra .grossura { min-height: 35px; } .barra .grossura svg { height: 30px; } .barra .ferramenta { height: 48px; } }

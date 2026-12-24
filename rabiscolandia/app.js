@@ -259,8 +259,8 @@
   function depoisDeAbrir() {
     var pag = motor.pagina(), m = motor.modo();
     $('tituloPintar').textContent = pag ? N(pag) : t('Desenho livre', 'Free drawing', 'Dibujo libre');
-    $('btColinha').hidden = !pag; $('btVariacao').hidden = !pag; $('btDica').hidden = m !== 'numeros';
-    colinha(false); montarBarra(); $('btDesfazer').disabled = !motor.podeDesfazer();
+    $('btColinha').hidden = !pag; $('btVariacao').hidden = !pag; $('btDica').hidden = m !== 'numeros'; $('btLinha').hidden = m !== 'colorir';
+    showLines(); colinha(false); montarBarra(); motor.fit(); $('btDesfazer').disabled = !motor.podeDesfazer();
     // primeira vez neste jeito de brincar: o Rabisquinho aparece sozinho e ensina (na TV, só pelo ❓)
     var qual = tourDe(m);
     if (!TV && !pref.tour[qual]) setTimeout(function () { if (atual === 'pintar' && !(window.DesenhoTour && DesenhoTour.aberto())) comecarTour(qual); }, 700);
@@ -357,7 +357,20 @@
     if (mostrar) $('colinhaImg').src = Pt.miniaturaPagina(p, 360, motor.cores()).toDataURL();
   }
   $('btColinha').addEventListener('click', function () { colinha($('colinha').hidden); });
+  /* painting under the cheat sheet: it goes to the other side */
+  $('tela').addEventListener('pointermove', awayFromFinger); $('tela').addEventListener('pointerdown', awayFromFinger);
+  function awayFromFinger(e) {
+    var c = $('colinha'); if (c.hidden || (e.type === 'pointermove' && !e.buttons)) return;
+    var r = c.getBoundingClientRect(); if (e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY < r.bottom + 12) c.classList.toggle('right');
+  }
   $('btVariacao').addEventListener('click', function () { abrirPainel('variacoes'); });
+  // the brush that stays inside the lines (region.js): on until the child turns it off
+  function showLines() { $('btLinha').setAttribute('aria-pressed', pref.linha === 0 ? 'false' : 'true'); if (motor) motor.insideLines(pref.linha !== 0); }
+  $('btLinha').addEventListener('click', function () {
+    pref.linha = pref.linha === 0 ? 1 : 0; salvarPref(); showLines(); Som.efeito('toque');
+    aviso(pref.linha ? t('A tinta fica só na parte onde você começou 🖍️', 'The paint stays in the part where you began 🖍️', 'La pintura se queda en la parte donde empezaste 🖍️')
+      : t('Agora a tinta passa da linha!', 'Now the paint can cross the lines!', '¡Ahora la pintura puede salirse!'), 2400);
+  });
 
   // ---------- lado da barra (folha esperta) ----------
   function angulo() { return screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (window.orientation || 0); }
@@ -365,7 +378,7 @@
   function aplicarLado() {
     var lado = F.ladoDaBarra(tipoAparelho(), innerWidth, innerHeight, angulo()), h = document.documentElement;
     if (lado !== ladoAtual) { h.classList.remove('barra-baixo', 'barra-direita', 'barra-esquerda'); h.classList.add('barra-' + lado); ladoAtual = lado; }
-    if (motor && atual === 'pintar') { motor.redimensionar(); posicionarPainel(); }
+    if (motor && atual === 'pintar') { fitBar(); motor.redimensionar(); posicionarPainel(); }
   }
   aplicarLado();
   var tLado = null;
@@ -389,19 +402,44 @@
     var m = motor.modo(), f = motor.ferramenta(), caixa = $('ferramentas'), cores = $('cores');
     updateLifeButton();
     if (!$('vidaFaixa').hidden) { renderLife(); return; }
-    $('paleta').hidden = m !== 'numeros'; caixa.hidden = m === 'numeros'; cores.hidden = m === 'numeros';
-    if (m === 'numeros') { montarPaleta(); return; }
+    $('flutua').hidden = false; $('paleta').hidden = m !== 'numeros'; caixa.hidden = cores.hidden = $('grossuras').hidden = m === 'numeros';
+    if (m === 'numeros') { montarPaleta(); fitBar(); return; }
     caixa.innerHTML = '';
     var pinc = PINCEIS_LIVRES.indexOf(f.pincel) >= 0 ? f.pincel : ultimoPincel, ip = infoPincel(pinc);
     caixa.appendChild(botaoFerr('pinceis', ip.ico, t('Pincéis', 'Brushes', 'Pinceles') + ': ' + N(ip), function () { if (motor.ferramenta().pincel !== pinc) { motor.ferramenta({ pincel: pinc }); montarBarra(); } else abrirPainel('pinceis'); }, f.pincel === pinc));
-    var bol = document.createElement('span'); bol.className = 'bolinha'; bol.style.background = f.cor;
-    caixa.appendChild(botaoFerr('cores', bol, t('Mais cores', 'More colors', 'Más colores'), function () { abrirPainel('cores'); }, false));
     caixa.appendChild(botaoFerr('balde', '🪣', t('Balde de tinta', 'Paint bucket', 'Cubo de pintura'), function () { escolherPincel('balde'); }, f.pincel === 'balde'));
     caixa.appendChild(botaoFerr('borracha', iconeBorracha(), t('Borracha', 'Eraser', 'Goma de borrar'), function () { escolherPincel('borracha'); aviso(t('Borracha: apaga traços, adesivos e animados — é só passar por cima', 'Eraser: erases strokes, stickers and animations — just rub over them', 'Goma: borra trazos, pegatinas y animaciones — solo pásala por encima'), 2600); }, f.pincel === 'borracha'));
     caixa.appendChild(botaoFerr('adesivo', f.pincel === 'adesivo' && f.adesivo.tipo === 'emoji' ? f.adesivo.v : '⭐', t('Adesivos', 'Stickers', 'Pegatinas'), function () { abrirPainel('adesivos'); }, f.pincel === 'adesivo'));
     caixa.appendChild(botaoFerr('mover', '✋', t('Mover adesivo', 'Move sticker', 'Mover pegatina'), function () { escolherPincel('mover'); aviso(t('Arraste um adesivo para mudar de lugar ✋', 'Drag a sticker to move it ✋', 'Arrastra una pegatina para cambiarla de lugar ✋')); }, f.pincel === 'mover'));
     caixa.appendChild(botaoFerr('fundo', '🏞️', t('Fundo', 'Background', 'Fondo'), function () { abrirPainel('fundos'); }, false));
-    montarCores(cores);
+    montarCores(cores); fitBar();
+  }
+  /* ---------- every color in sight (docs/specs/tela-de-pintar.md): measures what is left for the colors (or the numbers)
+     and picks the biggest dots with which all of them fit; the drawing keeps the size it had before this bar ---------- */
+  var DOT_GAP = 4, DOT_MOST = 52, DOT_LEAST = 30;
+  function fitBar() {
+    var bar = $('barra'), box = $('cores').hidden ? $('paleta') : $('cores'), n = box.children.length, side = ladoAtual !== 'baixo';
+    if (!n || box.hidden || atual !== 'pintar') return;
+    bar.style.setProperty('--n', Array.prototype.filter.call($('flutua').children, function (b) { return b.offsetParent; }).length);
+    var style = getComputedStyle(bar), wide = bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), high = bar.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (!side) {
+      box.style.display = 'none'; var whole = $('pintar').clientHeight, room = whole - $('topo').offsetHeight, rest = bar.offsetHeight + 6; box.style.display = '';
+      high = room - rest - (motor.pagina() ? Math.ceil(0.948 * Math.min($('pintar').clientWidth, room - 124)) : whole * 0.56);
+    }
+    else {                                                      // at the side: what the drawing and the other columns leave
+      var others = 0; Array.prototype.forEach.call(bar.children, function (e) { if (e !== box) others += e.offsetWidth ? e.offsetWidth + 6 : 0; });
+      wide = $('pintar').clientWidth - others - 14 - (motor.pagina() ? 0.948 * bar.clientHeight : $('pintar').clientWidth * 0.5);
+    }
+    function dotFor(lines) {                                    // lines: rows, or columns with the bar at the side
+      var per = Math.ceil(n / lines), along = side ? high : wide, across = side ? wide : high;
+      return Math.floor(Math.min(DOT_MOST, (along - (per - 1) * DOT_GAP) / per, (across - (lines - 1) * DOT_GAP) / lines));
+    }
+    var lines = 1, dot = dotFor(1);
+    for (var k = 2; k <= 8 && dot < 44; k++) if (dotFor(k) > dot) { dot = dotFor(k); lines = k; }
+    if (dot < DOT_LEAST) { dot = DOT_LEAST; lines = Math.ceil(n / Math.floor((wide + DOT_GAP) / (dot + DOT_GAP))); }
+    var per = Math.ceil(n / lines);                            // low screen: dots wider than high, to be easier to hit
+    bar.style.setProperty('--dot', dot + 'px'); bar.style.setProperty('--per', per);
+    bar.style.setProperty('--dot-w', (side ? dot : Math.floor(Math.max(dot, Math.min(44, (wide - (per - 1) * DOT_GAP) / per)))) + 'px');
   }
   /* borracha de escola desenhada (rosa e azul): o 🧽 parecia um amendoim para a criança */
   function iconeBorracha() {
@@ -411,13 +449,15 @@
       '<circle cx="8" cy="40" r="2" fill="#ff8fb1"/><circle cx="14" cy="43" r="1.6" fill="#ff8fb1"/><circle cx="4" cy="44" r="1.4" fill="#ff8fb1"/></svg>';
     return s;
   }
+  /* two colors a child would call the same */
+  function almost(a, b) { var d = 0; [1, 3, 5].forEach(function (i) { var e = parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16); d += e * e; }); return d < 900; }
   function coresDaVez() {
     var p = motor.pagina(), lista = CORES.slice();
-    if (p) { var c = motor.cores() || p.cores; lista = c.concat(lista.filter(function (x) { return c.indexOf(x) < 0; })); }
+    if (p) { var c = motor.cores() || p.cores; lista = c.concat(lista.filter(function (x) { return !c.some(function (y) { return almost(x, y); }); })); }
     return lista;
   }
-  /* Grossura do traço: cinco traços de verdade, do fininho ao bem grosso, na cor escolhida, sempre à vista no começo
-     da faixa de cores (a filha do dono não achava o botão da bolinha). Tocar num traço = desenhar daquela grossura.
+  /* Grossura do traço: cinco traços de verdade, do fininho ao bem grosso, na cor escolhida, sempre à vista
+     em cima das ferramentas (a filha do dono não achava o botão da bolinha). Tocar num traço = desenhar daquela grossura.
      Também muda o tamanho do adesivo. Usado aqui e no celular de controle da TV (tv.js). */
   var NOMES_GROSSURA = [['Traço fininho', 'Very thin line', 'Trazo finito'], ['Traço fino', 'Thin line', 'Trazo fino'], ['Traço médio', 'Medium line', 'Trazo mediano'], ['Traço grosso', 'Thick line', 'Trazo grueso'], ['Traço bem grosso', 'Very thick line', 'Trazo muy grueso']];
   function grossuras(tamAtual, cor, aoEscolher) {
@@ -431,21 +471,22 @@
       b.addEventListener('click', function () { aoEscolher(tm, nome); });
       frag.appendChild(b);
     });
-    var sep = document.createElement('span'); sep.className = 'separador'; sep.setAttribute('aria-hidden', 'true'); frag.appendChild(sep);
     return frag;
   }
   function montarCores(caixa) {
-    caixa.innerHTML = '';
-    var f = motor.ferramenta();
-    caixa.appendChild(grossuras(f.tam, f.pincel === 'borracha' ? '#c9c4e6' : f.cor, function (tm, nome) {
+    caixa.innerHTML = $('grossuras').innerHTML = '';
+    var f = motor.ferramenta(), list = coresDaVez();
+    $('grossuras').appendChild(grossuras(f.tam, f.pincel === 'borracha' ? '#c9c4e6' : f.cor, function (tm, nome) {
       motor.ferramenta({ tam: tm, tamAdesivo: 60 + tm * 3.2 }); Som.efeito('pincel'); montarBarra(); aviso('✏️ ' + nome, 1100);
     }));
-    coresDaVez().forEach(function (c) {
+    list.forEach(function (c) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cor'; b.style.background = c; b.setAttribute('aria-label', t('Cor ', 'Color ', 'Color ') + c); b.setAttribute('aria-pressed', f.cor === c ? 'true' : 'false');
       b.addEventListener('click', function () { escolherCor(c); });
       caixa.appendChild(b);
     });
     var arco = document.createElement('button'); arco.type = 'button'; arco.className = 'cor arco'; arco.setAttribute('aria-label', t('Qualquer cor', 'Any color', 'Cualquier color'));
+    var own = list.indexOf(f.cor) < 0; arco.setAttribute('aria-pressed', own ? 'true' : 'false');
+    if (own) { var spot = document.createElement('span'); spot.style.background = f.cor; arco.appendChild(spot); }   // the invented color in use
     arco.addEventListener('click', function () { abrirPainel('cores'); });
     caixa.appendChild(arco);
   }
@@ -468,7 +509,7 @@
     if (!$('vidaFaixa').hidden) return;
     if (!motor.life.start()) { aviso(t('Desenhe alguma coisa primeiro, e ela vai se mexer! ✏️', 'Draw something first, and it will move! ✏️', '¡Dibuja algo primero y se moverá! ✏️'), 2800); return; }
     fecharPainel(true); pref.vida = 1; salvarPref(); Som.efeito('festa');
-    motor.life.edit(true); $('vidaFaixa').hidden = false; $('vidaDica').hidden = false; $('ferramentas').hidden = $('cores').hidden = $('paleta').hidden = true;
+    motor.life.edit(true); $('vidaFaixa').hidden = false; $('vidaDica').hidden = false; $('flutua').hidden = $('grossuras').hidden = $('ferramentas').hidden = $('cores').hidden = $('paleta').hidden = true;
     if (!lifeInHistory) { lifeInHistory = true; try { history.pushState({ life: 1 }, ''); } catch (e) { /* ok */ } }
     renderLife(); updateLifeButton();
   }
@@ -545,10 +586,10 @@
   function posicionarPainel() {
     var p = $('painel'); if (p.hidden) return;
     var r = $('barra').getBoundingClientRect();
-    p.style.bottom = p.style.top = p.style.left = p.style.right = '';
-    if (ladoAtual === 'baixo') p.style.bottom = (innerHeight - r.top + 8) + 'px';
-    else if (ladoAtual === 'direita') p.style.right = (innerWidth - r.left + 8) + 'px';
-    else p.style.left = (r.right + 8) + 'px';
+    p.style.bottom = p.style.top = p.style.left = p.style.right = p.style.maxHeight = p.style.maxWidth = '';
+    if (ladoAtual === 'baixo') { p.style.bottom = (innerHeight - r.top + 8) + 'px'; p.style.maxHeight = Math.min(560, r.top - 16 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-alto')) || 0)) + 'px'; }   // below 🏠 🚪
+    else if (ladoAtual === 'direita') { p.style.right = (innerWidth - r.left + 8) + 'px'; p.style.maxWidth = (r.left - 16) + 'px'; }
+    else { p.style.left = (r.right + 8) + 'px'; p.style.maxWidth = (innerWidth - r.right - 16) + 'px'; }
   }
   function opcao(ico, rotulo, apertado, fn) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'opcao'; b.setAttribute('aria-pressed', apertado ? 'true' : 'false');

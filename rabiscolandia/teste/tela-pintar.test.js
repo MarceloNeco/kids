@@ -48,23 +48,28 @@ for (const [w, h, before] of SIZES) test('CA-1, CA-4, CA-6: ' + w + '×' + h, ()
   await free(pg); await settled(pg);
   const all = '#cores .cor, #grossuras .grossura, #ferramentas .ferramenta';
   assert.equal(await pg.locator('#cores .cor').count(), 20); assert.equal(await pg.locator('.grossura').count(), 5); assert.equal(await pg.locator('#ferramentas .ferramenta').count(), 6);
-  assert.deepEqual(await hidden(pg, all, 30), [], 'free drawing');
+  assert.deepEqual(await hidden(pg, all + ', #topo button', 30), [], 'free drawing');
   const sheet = await pg.locator('#tela').boundingBox(); assert.ok(sheet.width * sheet.height > w * h * 0.4, 'the free sheet became too small: ' + JSON.stringify(sheet));
   for (const [id, mode, sel] of [['turma-gatinha', 'colorir', all], ['unicornio', 'colorir', all], ['gato-sorvete', 'numeros', '#paleta .num']]) {
     await page(pg, id, mode);
     assert.ok(await pg.locator(sel).count() >= 9);
-    assert.deepEqual(await hidden(pg, sel + ', #flutua button', 30), [], id + ' ' + mode);
+    assert.deepEqual(await hidden(pg, sel + ', #flutua button, #topo button', 30), [], id + ' ' + mode);
     const p = await pg.evaluate(() => { const a = DesenhoMotor.aTela(3396, 3396), b = DesenhoMotor.aTela(4796, 4796), s = DesenhoMotor.tamanhoTela(); return { x: a.x, y: a.y, r: s.larg - b.x, b: s.alt - b.y, size: b.x - a.x }; });
     assert.ok(p.size >= before - 1, id + ' ' + mode + ': the drawing shrank from ' + before + ' to ' + p.size);
     assert.ok(Math.min(p.x, p.y, p.r, p.b) >= 0, id + ' ' + mode + ': the drawing is cut ' + JSON.stringify(p));
   }
-  await page(pg, 'unicornio');
+  await page(pg, 'unicornio'); await pg.locator('#cores .cor').nth(3).click(); const o = await pg.locator('#tela').boundingBox();
+  await pg.touchscreen.tap(o.x + o.width / 2, o.y + o.height / 2); await pg.click('#btVida'); await pg.waitForTimeout(900);
+  assert.ok(await pg.locator('#btVideo').isVisible()); assert.deepEqual(await hidden(pg, '#topo button, #vidaFaixa button', 30), [], 'alive');
+  const life = await pg.locator('#vidaFaixa').boundingBox(), bar = await pg.locator('#barra').boundingBox(); assert.ok(life.width > bar.width - 20, 'the motions must use the whole bar');
+  await pg.click('#vidaPronto'); await pg.waitForTimeout(200); assert.deepEqual(await hidden(pg, all + ', #flutua button, #topo button', 30), [], 'after Done');
   const height = () => pg.evaluate(() => document.getElementById('barra').offsetHeight + 'x' + document.getElementById('barra').offsetWidth), was = await height();
   for (const c of [3, 12]) await pg.locator('#cores .cor').nth(c).click();
   assert.equal(await height(), was, 'the bar must not jump when a color is chosen');
   for (const how of ['#btVariacao', '.ferramenta[data-f="pinceis"]', '.ferramenta[data-f="adesivo"]', '.ferramenta[data-f="fundo"]', '#cores .arco']) {
     await pg.click(how); await pg.waitForTimeout(260); if (!await pg.locator('#painel').isVisible()) { await pg.click(how); await pg.waitForTimeout(260); }
     const b = await pg.locator('#painel').boundingBox();
+    const nav = await pg.locator('.bolinho-nav').boundingBox(); assert.ok(b.y >= nav.y + nav.height - 0.5 || b.x >= nav.x + nav.width, how + ': panel under 🏠 🚪');
     assert.ok(b && b.x >= 0 && b.y >= 0 && b.x + b.width <= w + 0.5 && b.y + b.height <= h + 0.5 && b.height > 120 && b.width > 230, how + ': panel outside the screen or squeezed ' + JSON.stringify(b));
     await pg.click('#painelFechar'); await pg.waitForTimeout(120);
   }
@@ -116,8 +121,7 @@ test('CA-5: each named button does what it says', () => open(async pg => {
 }));
 
 test('CA-7: an invented color shows on the rainbow dot', () => open(async pg => {
-  await free(pg); await pg.evaluate(() => { DesenhoMotor.ferramenta({ cor: '#123456' }); }); await pg.click('.ferramenta[data-f="pinceis"]');
-  await pg.keyboard.press('Escape'); const arc = pg.locator('#cores .arco');
+  await free(pg); await pg.click('#cores .arco'); await pg.locator('#painel input[type=color]').fill('#123456'); await pg.click('#painelFechar'); const arc = pg.locator('#cores .arco');
   assert.equal(await arc.getAttribute('aria-pressed'), 'true'); assert.equal(await arc.locator('span').evaluate(e => getComputedStyle(e).backgroundColor), 'rgb(18, 52, 86)');
   await pg.locator('#cores .cor').nth(2).click(); assert.equal(await pg.locator('#cores .arco').getAttribute('aria-pressed'), 'false');
 }));

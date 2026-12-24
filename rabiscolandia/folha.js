@@ -17,7 +17,7 @@
   var W = 8192, H = 8192;
   var VISTO = 900;                       // ao começar, o lado menor da tela mostra 900 unidades do mundo
   var PAGINA = { x: W / 2 - 700, y: H / 2 - 700, w: 1400, h: 1400 };   // onde fica um desenho de colorir (caixa 1000 × 1000 → 1400), no meio do mundo
-  var MARGEM = 0.06;                     // folga em volta do desenho ao ajustar (6 % de cada lado)
+  var MARGEM = 0.03;                     // folga em volta do desenho ao ajustar (3 % de cada lado)
 
   function aTela(v, x, y) { return { x: v.ox + x * v.s, y: v.oy + y * v.s }; }
   function aMundo(v, x, y) { return { x: (x - v.ox) / v.s, y: (y - v.oy) / v.s }; }
