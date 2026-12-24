@@ -672,11 +672,11 @@ async function comecar(pg, nivel) {
     await p16.context().close();
   }
 
-  // CA-5, phone lying down: Play whole in sight on the start screen, the four buttons still big enough
+  // CA-17, phone lying down: Play whole in sight on the start screen, the four buttons still big enough
   for (const [w, h] of [[844, 390], [640, 360]]) {
     const dt = await abrir(browser, base + '?teste', { ctx: { viewport: { width: w, height: h } } });
     const v = await D(dt, () => { const r = document.getElementById('btJogar').getBoundingClientRect(); return { topo: Math.round(r.top), base: Math.round(r.bottom), alt: innerHeight, rolou: scrollY, bts: [...document.querySelectorAll('[data-modalidade]')].map(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.top >= 0 && q.bottom <= innerHeight; }) }; });
-    confere(v.topo >= 0 && v.base <= v.alt && v.rolou === 0 && v.bts.length === 4 && v.bts.every(Boolean), 'CA-5: celular deitado ' + w + '×' + h + ': Jogar inteiro à vista e os quatro botões com pelo menos 44 px', v);
+    confere(v.topo >= 0 && v.base <= v.alt && v.rolou === 0 && v.bts.length === 4 && v.bts.every(Boolean), 'CA-17: celular deitado ' + w + '×' + h + ': Jogar inteiro à vista e os quatro botões com pelo menos 44 px', v);
     await dt.context().close();
   }
 

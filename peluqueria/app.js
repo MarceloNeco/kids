@@ -81,6 +81,12 @@
   document.querySelectorAll('[data-modalidade]').forEach(function (b) {
     b.addEventListener('click', function () { pref.modalidade = b.getAttribute('data-modalidade'); gravar(CHAVE_PREF, pref); marcarModalidade(); });
   });
+  // faces on those buttons: where WebP does not open (iPad or iPhone before iOS 14), the PNG copy
+  [].forEach.call(document.querySelectorAll('.caras img'), function (im) {
+    var copia = function () { var u = im.getAttribute('src'); if (/\.webp$/.test(u)) im.src = u.replace(/\.webp$/, '.png'); };
+    im.addEventListener('error', copia);
+    if (im.complete && !im.naturalWidth) copia();
+  });
   function marcarSom() { $('btSom').textContent = pref.som ? '🔊' : '🔇'; if (som) som.mudo(!pref.som); }
   $('btSom').addEventListener('click', function () { pref.som = !pref.som; gravar(CHAVE_PREF, pref); marcarSom(); });
   $('btAjuda').addEventListener('click', function () { $('ajuda').hidden = !$('ajuda').hidden; });
@@ -122,6 +128,7 @@
     var cen = catalogo.cenarios.jogo.concat(usar ? catalogo.cenarios.meus : []);
     var its = catalogo.itens.jogo.concat(usar ? catalogo.itens.meus : []);
     app.rodada = P.criarRodada({ nivel: pref.nivel, cenarios: cen, itens: its, fundos: catalogo.fundos, modalidade: pref.modalidade, semente: TESTE ? 7 : Date.now() });
+    $('semImagens').hidden = app.rodada.fase !== 'fim';   // no picture opened on this device: say so instead of doing nothing
     if (app.rodada.fase === 'fim') return;
     if (!(history.state && history.state.peluqueria)) { try { history.pushState({ peluqueria: 1 }, ''); } catch (e) {} }
     app.modo = 'contagem'; app.resto = 3 * CONTAGEM; app.pausado = false; app.resultado = null;

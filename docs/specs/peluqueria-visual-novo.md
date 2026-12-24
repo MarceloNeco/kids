@@ -49,7 +49,7 @@ nada muda.
 | CA-13 | os testes de pontos, níveis, partida, TV, controle e gesto de hoje | rodam | passam sem mudar (63 de 63 em 23/Dez/2026) | `peluqueria/teste/jogo.test.js`, `partida.test.js`, `gesto.test.js`, `mensagens.test.js` |
 | CA-14 | um personagem novo (imagem 768 × 1024) e uma imagem quadrada, no nível Criança | o item é parado 0,19 s antes ou depois do ponto certo; depois, 0,22 s | com 0,19 s dá PERFEITO nas duas imagens, como nos desenhos antigos; com 0,22 s dá BOM nas duas | `peluqueria/teste/jogo.test.js` |
 | CA-15 | um aparelho que não abre imagem WebP (iPad ou iPhone anterior ao iOS 14) | o jogo abre e a pessoa toca em Jogar | os 22 personagens, as piscadas, os 27 itens e as figuras dos botões abrem pela cópia em PNG e a rodada começa; se nenhuma imagem abrir, aparece um aviso em vez de o botão não fazer nada | `peluqueria/teste/pagina.test.js` |
-| CA-16 | uma queda em andamento, fora do modo leve | passam os dois primeiros quadros | cada quadro seguinte só copia desenhos prontos: não cria degradê nem sombra borrada | `peluqueria/teste/pagina.test.js` |
+| CA-16 | uma queda em andamento, fora do modo leve | passam os dois primeiros quadros | cada quadro seguinte só copia desenhos prontos: não cria degradê nem sombra borrada (medido em computador, tablet de 800×1280: o quadro em "Bichos de verdade" caiu de 32 para 18 milésimos de segundo; falta medir no tablet de verdade, PENDENCIAS #26 do jogo) | `peluqueria/teste/pagina.test.js` |
 | CA-17 | celular deitado, 844×390 e 640×360 | a tela de início abre | o Jogar aparece inteiro, sem rolar, e os quatro botões de "Quem aparece?" têm pelo menos 44 px de altura | `peluqueria/teste/pagina.test.js` |
 
 ## 4. Telas e fluxo

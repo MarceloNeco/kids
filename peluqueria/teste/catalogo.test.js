@@ -124,6 +124,8 @@ test('CA-11: nas pastas só há o que os catálogos citam, e nada do visual anti
     itens: itens().map(i => i.arquivo).concat('itens.json'),
     fundos: fundos().map(f => f.arquivo).concat('fundos.json')
   };
+  // CA-15: every WebP of a character or an item has its PNG copy beside it, for devices that cannot open WebP
+  for (const d of ['personagens', 'itens']) citados[d] = citados[d].concat(citados[d].filter(f => /\.webp$/.test(f)).map(f => f.replace(/\.webp$/, '.png')));
   for (const d of Object.keys(citados)) assert.deepEqual(fs.readdirSync(path.join(pasta, d)).sort(), citados[d].slice().sort(), d);
   assert.ok(!fs.existsSync(path.join(pasta, 'cenarios')), 'a pasta cenarios/ (visual antigo) ainda existe');
   const sw = fs.readFileSync(path.join(pasta, 'sw.js'), 'utf8');

@@ -13,7 +13,9 @@
     return new Promise(function (ok) {
       var im = new Image();
       im.onload = function () { ok(im); };
-      im.onerror = function () { ok(null); };
+      im.onerror = function () {   // a device that cannot open WebP (iPad or iPhone before iOS 14) gets the PNG copy
+        if (/\.webp$/i.test(src)) imagem(src.replace(/\.webp$/i, '.png')).then(ok); else ok(null);
+      };
       im.src = src;
     });
   }
@@ -41,6 +43,7 @@
         return imagem(limpo.src).then(function (im) {
           if (!im) { avisos.push(limpo.src + ': imagem não carregou'); return null; }
           limpo.img = im;
+          if (/\.webp$/i.test(limpo.src) && /\.png$/i.test(im.src)) limpo.src = limpo.src.replace(/\.webp$/i, '.png');   // the PNG copy opened
           if (!limpo.pisca) return limpo;
           return imagem(dir + '/' + limpo.pisca).then(function (fechado) {   // without it the character just does not blink
             if (fechado) limpo.imgPisca = fechado; else avisos.push(dir + '/' + limpo.pisca + ': imagem não carregou');

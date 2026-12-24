@@ -13,6 +13,7 @@
   var SEM_MOV = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TAU = Math.PI * 2;
   var DRIFT = 0.05;            // the background is painted this much bigger on every side, so it can drift
+  var SHADOW = 14;             // room around the item for its soft shadow, in screen pixels
   var PIECES = { cloud: 4, petal: 12, spark: 14, bubble: 9, bokeh: 10, dust: 16 };
   var PETALS = ['#ffd1e8', '#ffffff', '#ff9ecb', '#a6e07a'];
 
@@ -23,7 +24,7 @@
   function criar(canvas, op) {
     var leve = !!(op && op.leve), ctx = canvas.getContext('2d');
     var still = leve || SEM_MOV;                       // background stands still, no moving pieces
-    var W = 0, H = 0, dpr = 1, quadros = 0, clock = 0;   // clock: seconds of animation, moved only by pintar(dt)
+    var W = 0, H = 0, dpr = 1, quadros = 0, clock = 0, light = null;   // clock: seconds of animation, moved only by pintar(dt)
     var confetti = [], lastResult = null, sinceResult = 0, dropKey = '';
     var bgCache = { key: '', canvas: null }, charCache = { key: '', canvas: null }, itemCache = {}, outlineCache = { key: '' };
     var pieces = { key: '', list: [] };
@@ -87,6 +88,15 @@
       ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s);
       ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill();
     }
+    /* one soft light, painted once; each frame only copies it with its own size and strength */
+    function lightSprite() {
+      if (!light) {
+        var n = 128, g, gr; light = newCanvas(n, n); g = light.getContext('2d'); gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+        gr.addColorStop(0, 'rgba(255,222,160,1)'); gr.addColorStop(0.75, 'rgba(255,214,150,0.85)'); gr.addColorStop(1, 'rgba(255,214,150,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, n, n);
+      }
+      return light;
+    }
     function drawPieces(f) {
       if (pieces.key !== f.id) pieces = { key: f.id, list: buildPieces(f) };
       var t = clock, k = Math.max(1, Math.min(W, H) / 420), x, y, a, u;
@@ -113,9 +123,7 @@
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x - u * 0.38, y - u * 0.4, u * 0.22, u * 0.12, -0.7, 0, TAU); ctx.fill();
         } else if (p.k === 'bokeh') {
           x = wrap(p.x + p.v * t, -0.1, 1.1) * W; y = p.y * H; u = p.s * k; a = 0.10 + 0.16 * (0.5 + 0.5 * Math.sin(p.a + p.w * t));
-          var gr = ctx.createRadialGradient(x, y, 0, x, y, u);
-          gr.addColorStop(0, 'rgba(255,222,160,' + a + ')'); gr.addColorStop(0.75, 'rgba(255,214,150,' + a * 0.85 + ')'); gr.addColorStop(1, 'rgba(255,214,150,0)');
-          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, u, 0, TAU); ctx.fill();
+          ctx.globalAlpha = a; ctx.drawImage(lightSprite(), x - u, y - u, u * 2, u * 2);
         } else {
           a = p.a + p.w * t;
           ctx.globalAlpha = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(a * 2)); ctx.fillStyle = '#fff3d6';
@@ -172,6 +180,16 @@
       }
       return bmp;
     }
+    /* the item with its soft shadow, painted once per size (not in the light mode): each frame only copies it */
+    function shadowed(bmp) {
+      if (leve) return null;
+      if (!bmp.shadowed) {
+        var m = SHADOW * dpr, c = newCanvas(bmp.width + 2 * m, bmp.height + 2 * m), g = c.getContext('2d');
+        g.shadowColor = 'rgba(20,8,40,0.3)'; g.shadowBlur = 6; g.shadowOffsetY = 6; g.drawImage(bmp, m, m);
+        bmp.shadowed = c;
+      }
+      return bmp.shadowed;
+    }
     /* Outline of the item on the right place: a white ring in the item's own shape (faint inside), with a dark
        rim so it shows on a light background and, outside the light mode, a golden glow. Painted once per drop. */
     function outlineBitmap(it, bmp, iw, ih) {
@@ -203,8 +221,9 @@
     }
     function item(bmp, it, cx, iw, ih, pos, alpha) {
       ctx.save(); ctx.globalAlpha = alpha; place(cx.x + pos.x * cx.w, cx.y + pos.y * cx.h, pos.rot || 0);
-      if (!leve) { ctx.shadowColor = 'rgba(20,8,40,0.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 6; }
-      ctx.drawImage(bmp, -it.encaixe.x * iw, -it.encaixe.y * ih, iw, ih);
+      var sh = shadowed(bmp);
+      if (sh) ctx.drawImage(sh, -it.encaixe.x * iw - SHADOW, -it.encaixe.y * ih - SHADOW, iw + 2 * SHADOW, ih + 2 * SHADOW);
+      else ctx.drawImage(bmp, -it.encaixe.x * iw, -it.encaixe.y * ih, iw, ih);
       ctx.restore();
     }
 

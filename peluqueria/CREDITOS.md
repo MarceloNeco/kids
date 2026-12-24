@@ -60,6 +60,9 @@ de foto. Uso permitido pelos termos do serviço (plano pago, com direito de uso 
 passagem da frente Kids, no repositório `frentes`); as imagens são deste jogo, com a mesma licença do repositório. As nuvens, pétalas, brilhos e bolhas que se mexem no fundo são desenhados pelo
 próprio jogo (`desenho.js`).
 
+Cada imagem `.webp` de `personagens/` e de `itens/` tem ao lado uma cópia `.png` com o mesmo nome: é a mesma imagem (mesma
+origem e mesma licença da linha da tabela), em 256 cores, para aparelhos antigos que não abrem WebP.
+
 As imagens antigas (10 fotos do Wikimedia Commons e os desenhos em SVG de cenários e itens) saíram do jogo na v0.7.0;
 os créditos delas estão no histórico deste arquivo.
 

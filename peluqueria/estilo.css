@@ -29,6 +29,13 @@ button:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
 .caras { display: flex; justify-content: center; }
 .caras img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #cfe3ff; object-fit: cover; object-position: 50% 30%; }
 .caras img + img { margin-left: -12px; }
+.sem-imagens { max-width: 430px; padding: 8px 12px; border-radius: 12px; background: rgba(255,80,110,.18); color: var(--text); font-size: .9rem; text-align: center; }
+.sem-imagens[hidden] { display: none; }
+/* phone lying down: the row of choices gets shorter so Play stays whole in sight */
+@media (orientation: landscape) and (max-height: 480px) {
+  .quem-titulo, .quem-bt .caras { display: none; }
+  .quem-bt { min-height: 44px; justify-content: center; }
+}
 .chave { border-radius: 999px; padding: 0 18px; background: var(--card); color: var(--muted); }
 .chave[aria-pressed="true"] { color: #1b1030; background: var(--ouro); }
 .grande { background: linear-gradient(180deg, #ff7cc0, var(--rosa)); color: #fff; font-size: 1.6rem; font-weight: 700; border-radius: 22px; padding: 12px 40px; box-shadow: 0 6px 0 #a3226a, 0 0 24px rgba(255,79,163,.5); }
