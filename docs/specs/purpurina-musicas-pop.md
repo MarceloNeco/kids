@@ -1,0 +1,36 @@
+# Ficha: músicas pop novas da Purpurina Nova Era
+
+App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova-musicas` · Versão base: Nova Era 0.14.0 · Estado: pedida pelo dono
+em 24/Dez/2026: "umas músicas mais legais, animadas, emocionantes, com mais elementos e não tão infantis (…) no mínimo umas
+10" e "deixar a que começa a default, quando carrega o aplicativo pela primeira vez, como uma dessas 10 novas, a mais legal"
+Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo.json`, `CREDITOS.md` · Pendência: #105
+
+## 1. Regras
+| # | Regra | Confiança | Fonte |
+|---|---|---|---|
+| RN-1 | Entram pelo menos 10 músicas pop novas, cantadas, em português e em inglês, só na Nova Era; as que já existiam continuam | 🟢 | dono, 24/Dez/2026 |
+| RN-2 | Na primeira vez que a música toca no aparelho, a música é a escolhida ("Brilha Mais Alto"); das outras vezes a ordem é sorteada | 🟢 | dono, 24/Dez/2026 |
+| RN-3 | Em toda abertura as novas vêm antes das antigas, sorteadas entre si; a favorita sem internet continua no fim | 🟡 | decisão técnica: as novas são o que ele quer ouvir |
+| RN-4 | O desfile sorteia entre as de passarela, e há novas entre elas | 🟢 | regra do desfile |
+| RN-5 | Letra própria, sem nome de artista nem de marca, nada impróprio para criança | 🟢 | segurança do Bolinho |
+| RN-6 | Feitas com programa de licença livre (MIT) rodando na nossa máquina; o crédito diz que foram feitas com IA | 🟢 | custo zero e transparência |
+| RN-7 | Cada MP3 pesa até 2,5 MB; só as 3 primeiras são guardadas em segundo plano, como antes | 🟢 | regra da música |
+
+## 2. Critérios de aceite (`purpurina-nova/teste/musicas.test.js`)
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-1 | um aparelho novo | a música liga pela primeira vez | toca "Brilha Mais Alto" |
+| CA-2 | o mesmo aparelho | abre de novo, em 60 sorteios | começa sempre por uma das novas, e não é sempre a mesma |
+| CA-3 | a volta inteira | toca com internet | todas tocam uma vez, as novas antes das antigas, e a favorita sem internet é a última |
+| CA-4 | a lista | é conferida | há 10 ou mais novas, os arquivos existem, têm de 60 a 180 segundos, até 2,5 MB e volume parecido com o das outras |
+| CA-5 | o desfile | começa | pode sortear músicas novas (3 ou mais são de passarela) |
+| CA-6 | um aparelho que não deixa gravar nada | a música liga | toca do mesmo jeito, sem erro |
+
+## 3. Quem vê o quê, dados e segurança
+Todo mundo vê igual. No aparelho fica só um sinal, `purpurinaNova.abriuMusica`. Nenhum dado pessoal.
+
+## 4. Desempenho desde o desenho
+10 a 12 arquivos de cerca de 2 MB, baixados só quando tocam (menos os 3 primeiros). Nenhuma consulta nova.
+
+## 5. Fora desta versão
+Escolher a música numa lista; letra na tela; as mesmas músicas na 80's ou nos outros jogos.
