@@ -11,3 +11,4 @@
 | 7 | Fase 2 da ficha `docs/specs/vruuum-jogabilidade.md`: largada turbo, carona do vento, atalhos dourados e câmera viva, 2.2.0. | ✅ 24/Dez/2026 |
 | 8 | Fase 3 da ficha `docs/specs/vruuum-jogabilidade.md`: copa de 3 corridas, álbum de 24 figurinhas e missão da corrida, 2.3.0. | ✅ 24/Dez/2026 |
 | 9 | Fase 4 da ficha `docs/specs/vruuum-jogabilidade.md`: clima em cada mundo e pódio em 3D, 2.4.0. | ✅ 24/Dez/2026 |
+| 10 | Dirigir melhor, ficha `docs/specs/vruuum-direcao.md` (raiz #118): volante macio, ajuda que se adapta, batida que não desanima, atalhos que abrem derrapando, 2.5.0. | ✅ 24/Dez/2026 |

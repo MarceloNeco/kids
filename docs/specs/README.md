@@ -18,6 +18,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [continuar-e-festa.md](continuar-e-festa.md) | Rabiscolândia: continuar o último desenho pelo menu e festa ao terminar a pintura por números (Rabiscolândia, pendência #23) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [toque-certo-e-espelho.md](toque-certo-e-espelho.md) | Rabiscolândia: ímã nas partes miúdas, botões com nome, refazer e pincel espelho (Rabiscolândia, pendência #24) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-cenarios-pintados.md](purpurina-cenarios-pintados.md) | Os 13 cenários da Purpurina Nova Era pintados (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
@@ -39,6 +40,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
 | [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
 | [vruuum-jogabilidade.md](vruuum-jogabilidade.md) | Vruuum! 2.0: tela limpa, emoção ao dirigir e motivo para voltar | aprovada pelo dono (24/Dez/2026, "Pode tudo") | 24/Dez/2026 |
+| [vruuum-direcao.md](vruuum-direcao.md) | Vruuum! 2.0: volante macio, ajuda que se adapta e batida que não desanima (pendência #118) | aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 1 e publicar") | 24/Dez/2026 |
 | [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #115) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #116) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 

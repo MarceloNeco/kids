@@ -216,8 +216,19 @@ put photos of people or children's names in the repository (it is public).
   start screen so the choices end above the tab); no floating items and no help button; the countdown is drawn
   over the character on the round screen and steps aside from the glowing place; after a stop the item slides to the right place
   (`assentar` in `jogo.js`, drawing only, phone and TV); ten dots instead of "4/10"; a hand teaches the first drop until a tap scores on
-  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 166. Not tried on a
+  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 168. Not tried on a
   real phone. Next: owner and daughters play; step 2 (mural at the end of the round) needs the owner's "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
+  spec `docs/specs/toque-certo-e-espelho.md`): in paint by numbers a tap close to a tiny part of the chosen number paints it (`magnet` in
+  `pintura.js`), every button of the drawing screen has its name (upright, the top has two rows: `.topo-linha`), ↪ redo (`refazer`, kept
+  in the same memory limit as undo) and the 🦋 mirror in the free drawing (`mirror`; the saved drawing gains `espelho`, the place of the
+  line). Shelf 167. Red tests committed before the code. Not tried on a real phone or TV. Next: item 25 of the game (the book shows
+  pictures already started; brushes with a sample of the stroke).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
+  `docs/specs/vruuum-direcao.md`), only in the 2.0 (`e.plus` in `vruuum/motor.js`): soft wheel (`RODA`), help that adapts (`APOIO`, kept by level in
+  `vruuum.ajuda` on the device, one player only), gentle crashes (`SUAVE`, event `volta`, `j.livre`: 2 s when nothing hits again); drifting no
+  longer keeps the car out of the golden shortcuts (defect of 2.2.0); test `vruuum-3d/teste/drive.test.js` (committed red before the code);
+  shelf 166. Not tried on a real phone, tablet or TV. Next: hear the owner; the ghost car, the garage and the replay wait for his "pode".
 - Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
   spec `docs/specs/continuar-e-festa.md`): the menu opens with the last unfinished drawing (one tap continues it; `showLast` in `app.js`),
   and finishing a paint by numbers shows the whole drawing dancing with confetti for about 5 s before the window (`festejar` / `endParty`
