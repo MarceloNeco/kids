@@ -1,7 +1,7 @@
 # Ficha: personagem pintada que anda, na Purpurina Nova Era
 
 App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (boneca, desfile, Baladinha, GIF) · Versão base: 0.9.22 · Pendência: #105
-Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026** ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10. Fatias 3 a 5: proposta.
+Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026 ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10; fatia 3 na 0.12.0, seção 11; fatia 4 na 0.13.0, seção 12.** Fatia 5 (volta de costas): proposta.
 Arquivos da fatia 1: `painted-rig.js` (esqueleto e desenho), `painted-show.js` (roupas, cabelos, tempo do desfile e botões), `painted/` (44 imagens), tela `#painted` no `index.html`, teste `teste/pintada.test.js`.
 
 ## 1. Para que serve
@@ -29,11 +29,12 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 | Vestidos (13), blusas (14), saias (8), calças (9), sapatos (28), cabelos (42) | Entram pintados aos poucos; 12 roupas e 6 cabelos já pintados |
 | Cor da pele, do cabelo, dos olhos e da roupa | Pele, cabelo e roupa: fatia 2, trocadas por código sobre a pintura (provado em 23/Dez/2026). Olhos: saem até a fatia 3 |
 | Formato de rosto, nariz, testa, olhos, distância dos olhos e boca (38 opções) | **Saíram da Nova Era** (o rosto é pintado); continuam na 80's. Decisão do dono |
-| Tipo de corpo (6) | Fatia 4, esticando a malha; até lá, um corpo só |
+| Tipo de corpo (6) | Fora por enquanto: a fatia 4 traz as idades, um corpo por idade |
 | Maquiagem, unhas, glitter, adesivo | Fatia 3, como camada sobre o rosto |
 | Joias, óculos, laço, chapéu, bolsa, cinto, capa | Fatia 3, presos ao osso certo |
-| Menino e as outras idades | Fatia 4: cada um tem a sua pintura de base e o seu esqueleto (base do menino e da criança até 5 anos já pintadas) |
-| Bigode, mechas, estampa | Fatia 4, junto com o menino |
+| Menino e as outras idades | Fatia 4, seção 12: cabeças pintadas do menino; idade é proporção do esqueleto |
+| Bigode | **Fora da Nova Era** (dono, 24/Dez/2026: "tira o bigodudo"); continua só na 80's |
+| Mechas, estampa | Fora por enquanto |
 | 13 cenários, músicas, foto, TV | Ficam como estão |
 | Desfile | Fatia 1: vem do fundo, para, pose, tchau, próxima roupa. **Sem volta de costas** no começo |
 | Baladinha e GIF | Fatia 2, com o mesmo esqueleto |
@@ -42,7 +43,7 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 1. **Desfile pintado**: menina, as 12 roupas e os 6 cabelos já pintados, piscar. Aberto pelo botão "👗 Desfile novo" do menu; o desfile de hoje fica como está. Sem tocar em nada, ela troca de roupa sozinha a cada volta; quem escolhe uma roupa ou um cabelo fica com ele.
 2. **Só o novo**: a pintada em todas as telas; blusa e parte de baixo separadas (11 × 11), 6 cabelos, cores; desafios, Baladinha, foto, GIF, TV e looks guardados com ela. Detalhe na seção 10.
 3. **Acessórios e maquiagem**.
-4. **Menino, idades e corpos**.
+4. **Menino e idades** (seção 12).
 5. **De costas**: volta completa. A pintura de costas da base encaixou na mesma pose; falta uma de cada roupa.
 
 ## 5. Critérios de aceite da fatia 1
@@ -163,3 +164,42 @@ A cor da maquiagem é calculada sobre a pintura (máscara de boca, pálpebra e b
 
 **Desempenho desde o desenho:** só as peças vestidas são baixadas para a memória (até 3 camadas a mais: costas, rosto, tronco); as miniaturas da aba
 são os próprios arquivos. Trocar um acessório refaz só a camada dele. Limite por troca: 1 s com o processador 6 vezes mais lento.
+
+## 12. Fatia 4: menino e idades (0.13.0)
+Pedido do dono, 24/Dez/2026: "Ok mas tira o bigodudo" (resposta a "posso começar pelo menino e pelas outras idades?") e "Os meninos
+estão muito femininos". A primeira pintura do menino foi refeita: sem cílios, sem batom, sobrancelha grossa, queixo e ombro mais largos.
+
+| Regra | O que vale |
+|---|---|
+| RN-10 | O menino tem cara de menino: sem cílios, sem maquiagem, cintura reta, ombro mais largo. **Nenhum bigode, barba ou sombra no rosto** |
+| RN-11 | Nenhum botão novo: a aba "Pele" vira **"Quem é"**: menina ou menino, 4 idades (até 5, 6 a 10, 11 a 15, 16 ou mais) e 6 peles |
+| RN-12 | Menino: 6 cabelos só dele (curto, cachinhos, raspado, espetado, topete, black power). Menina: os 6 dela. A cor vale para os dois |
+| RN-13 | 6 roupas novas, em cima e embaixo, para os dois: futebol, terno, super-herói, dinossauro com bermuda, xadrez com bermuda, astronauta. Gorro e chapéu de palha ganham uma cópia azul |
+| RN-14 | Para o menino, as roupas e os acessórios dele vêm primeiro; o resto continua lá, para quem quiser. Conjuntos prontos: só os dele. A maquiagem mostra só pinturas de rosto |
+| RN-15 | Quem troca para menino com roupa só de menina ganha a roupa de futebol; desfazer traz tudo de volta |
+| RN-16 | Surpresa: respeita quem é, a idade e a pele; o menino só recebe peças dele |
+| RN-17 | Desafios: os mesmos 9 lugares; para o menino, as dicas (e às vezes o nome) mudam para peças dele |
+| RN-18 | Idade é proporção (cabeça, tronco, pernas, braços, pés) no esqueleto; a pintura é a mesma. Pequena: cerca de 4 cabeças de altura; 6 a 10: 5,3; 11 a 15: 6; adulta: 6,6 |
+
+O visual ganha 2 campos: `who` (`girl`, `boy`) e `age` (`little`, `kid`, `teen`, `grown`). Look sem esses campos: menina de 6 a 10, como era.
+**Quem vê o quê:** igual para todos, sem login; tudo fica no aparelho. Dado pessoal: nenhum.
+**Fora desta versão:** bigode, barba, tipo de corpo, cor dos olhos, mechas, volta de costas, rosto próprio por idade.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CD-1 | menina e menino, 4 idades, cada cabelo | desenha | uma figura só, sem buraco, pés no chão, nada cortado; entre o nariz e a boca e no queixo do menino, só pele |
+| CD-2 | as 4 idades | mede | cabeças de altura: 3,6 a 4,4 · 5 a 5,6 · 5,7 a 6,4 · 6,2 a 7; da menor para a maior a altura cresce |
+| CD-3 | cada idade andando, parada e dançando | mede quadro a quadro | osso sempre do mesmo tamanho, sem salto, o pé de apoio anda com o chão |
+| CD-4 | a aba "Quem é", em PT, EN e ES | toca em cada botão | nome certo, muda só aquilo, mostra o que está em uso |
+| CD-5 | menina de princesa | troca para menino e desfaz | menino de futebol, cabelo dele, sem maquiagem; desfazer devolve a princesa |
+| CD-6 | menino, em cada aba | abre | cabelos e conjuntos só os dele, roupas dele primeiro, só pintura de rosto |
+| CD-7 | surpresa e desafios com o menino | usa | só peças dele; todo desafio começa com menos de 3 estrelas e chega a 3 |
+| CD-8 | look antigo de menino, da 80's | abre | menino, com a idade e o cabelo mais parecido |
+| CD-9 | acessórios no menino | veste | chapéu na cabeça, óculos nos olhos, brinco na orelha; olho e boca livres |
+| CD-10 | sem WebGL, foto, cartões, TV, Baladinha, desfile | usa o menino e as idades | aparecem iguais |
+| CD-11 | os arquivos | mede | peça até 60 KB; miniaturas até 340 KB; `painted/` até 2,4 MB; tudo na lista do modo sem internet |
+| CD-12 | menino escolhido dentro de um desafio | vai para o próximo desafio, para a lista e para o Brincar livre | os desafios seguem com ele (idade e pele também); o Brincar livre fica como estava; o controle da TV não perde o lugar |
+
+**Desempenho desde o desenho:** a idade não baixa nem refaz imagem nenhuma: são números do esqueleto. O menino baixa cabeça e olhos dele (cerca de
+20 KB). Uma cópia só dos olhos fechados serve aos 6 cabelos. Limite por troca: o mesmo da seção 11.
+**Conta das pinturas:** 21 imagens na segunda etapa; 6 cabeças saíram com o rosto errado (engano da conversa) e as 6 do menino foram refeitas a pedido do dono.

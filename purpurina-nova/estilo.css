@@ -123,12 +123,11 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 .options { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 76px; gap: 6px; overflow-x: auto; overscroll-behavior: contain; padding: 6px 3px 4px; scrollbar-width: none; justify-content: start; }
 .options::-webkit-scrollbar { display: none; }
 .op-bt { background: #fff; border: 3px solid var(--borda); border-radius: 16px; padding: 0; overflow: hidden; }
-.op-bt .thumb { display: block; width: 100%; height: 0; padding-top: 100%; background: url('painted/thumbs.webp') 0 0 / 800% 700% no-repeat; }
+.op-bt .thumb { display: block; width: 100%; height: 0; padding-top: 100%; background: url('painted/thumbs.webp') 0 0 / 800% 1100% no-repeat; }
 .op-bt .item { display: block; position: relative; width: 100%; height: 0; padding-top: 100%; font-size: .7rem; overflow: hidden; } .op-bt .item img { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; }
 .options.makeup .item { background: #fde3d3; } .options.makeup .now .item { background: #f9b9d3; }
 .op-bt .swatch { display: block; width: 48px; height: 48px; margin: 0 auto; border-radius: 50%; border: 2px solid rgba(61, 35, 82, .15); }
 .op-bt[aria-pressed="true"] { border-color: var(--rosa); box-shadow: 0 0 0 2px rgba(229, 87, 154, .4); }
-.options.skin { grid-template-rows: auto; grid-auto-columns: 62px; } .options.skin .op-bt { height: 62px; border-radius: 50%; }
 /* the 3 tips of a challenge all in sight when there is room */
 @media (min-height: 721px) { .dicas ul { flex-wrap: wrap; } .dicas li { margin-bottom: 3px; font-size: .84rem; } .options.hair { justify-content: center; } }
 /* small phone: one row of clothes, so she stays big */
@@ -160,13 +159,12 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   .botoes-menu .grande, .botoes-menu .medio { font-size: 1rem; }
   #estudio.ativa { grid-template-areas: "palco topo" "palco dicas" "palco painel" "palco acoes"; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-column-gap: 10px; }
   .painel .options { flex: 1 1 0; min-height: 0; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-columns: auto; grid-auto-rows: max-content; overflow-x: hidden; overflow-y: auto; justify-content: stretch; }
-  .painel .options.skin { grid-template-columns: repeat(auto-fill, 62px); }
   .acoes .medio { min-height: 44px; font-size: 1rem; }
   #desfile.ativa, #balada.ativa { grid-template-areas: "palco botoes"; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-column-gap: 12px; }
   .stage-buttons, #balada .stage-buttons { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; max-width: 420px; }
   .stage-buttons .medio { font-size: 1rem; min-height: 48px; } .stage-buttons .medio:last-child { grid-column: 1 / -1; }
 }
-@media (orientation: landscape) and (min-height: 600px) { .painel .options { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } .painel .options.skin { grid-template-columns: repeat(auto-fill, 84px); } .options.skin .op-bt { height: 84px; } .op-bt .swatch { width: 66px; height: 66px; } }
+@media (orientation: landscape) and (min-height: 600px) { .painel .options { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } .op-bt .swatch { width: 66px; height: 66px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .grupo-bt .t { display: none; } .grupo-bt .i img { width: 28px; height: 28px; }
   .logo { font-size: 2.4rem; } .logo.pequeno { font-size: 1.7rem; } #menu { gap: 5px; }

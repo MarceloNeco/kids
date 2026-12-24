@@ -12,9 +12,24 @@
     thL: ['hipL', 'knL'], siL: ['knL', 'anL'], foL: ['anL', 'solL'], thR: ['hipR', 'knR'], siR: ['knR', 'anR'], foR: ['anR', 'solR'] };
   const NAMES = Object.keys(BONES), IX = Object.fromEntries(NAMES.map((n, i) => [n, i]));
   const len = (a, b) => Math.hypot(J[b][0] - J[a][0], J[b][1] - J[a][1]);
-  const THIGH = len('hipL', 'knL'), SHIN = len('knL', 'anL'), UPPER = len('shL', 'elL'), FORE = len('elL', 'wrL'), HAND = len('wrL', 'tipL'), FOOT = len('anL', 'solL');
+  const REST = [len('hipL', 'knL'), len('knL', 'anL')], UPPER = len('shL', 'elL'), FORE = len('elL', 'wrL'), HAND = len('wrL', 'tipL'), FOOT = len('anL', 'solL');
   const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const mix = (a, b, t) => a + (b - a) * t, D2R = Math.PI / 180;
+
+  // ---------- bodies: the same painting in other proportions (section 12) ----------
+  // how much each part grows compared with the painting, a child of 6 to 10. drop = how much the head sinks into the shoulders;
+  // chest, hip, limb = widths; waist = how much the curve of the waist is filled; size = how big she is drawn alone on a stage
+  const KID = { head: 1, trunk: 1, legs: 1, arms: 1, foot: 1, chest: 1, hip: 1, limb: 1, waist: 0, drop: 0, size: 1 };
+  const AGE = { little: { head: 1, trunk: 0.7, legs: 0.62, arms: 0.68, foot: 0.8, chest: 0.84, hip: 0.86, limb: 0.84, waist: 0.1, drop: 12, size: 1.1 }, kid: {},
+    teen: { head: 0.93, trunk: 1.04, legs: 1.1, arms: 1.08 }, grown: { head: 0.9, trunk: 1.08, legs: 1.18, arms: 1.13, foot: 1.03, chest: 1.03, hip: 1.03, limb: 1.02 } };
+  const BOY = { little: [1.03, 1, 0.06], kid: [1.06, 0.98, 0.16], teen: [1.1, 0.96, 0.18], grown: [1.14, 0.95, 0.2] };   // wider shoulders, straight waist
+  const BODY = {};
+  function body(who, age) {
+    const k = who + age; if (BODY[k]) return BODY[k]; const b = { ...KID, ...AGE[age] };
+    if (who === 'boy') { const [c, h, w] = BOY[age]; b.chest *= c; b.hip *= h; b.waist += w; b.limb *= 1.05; } return BODY[k] = b;
+  }
+  // where a height of the painted head (or of the shoe) goes in that body
+  const headY = (b, y) => 1080 - 448 * b.legs - 326 * b.trunk + (y - 306) * b.head + b.drop, soleY = (b, y) => 1088 + (y - 1088) * b.foot;
 
   // periodic smooth curve through [phase, value] keys (monotone cubic: never overshoots, so a foot never sinks)
   function curve(keys) {
@@ -32,8 +47,8 @@
     const u = (p - STANCE) / (1 - STANCE), v = -2 * STEP / STANCE * (1 - STANCE), u2 = u * u, u3 = u2 * u;   // leaves and lands at the speed of the floor
     return (2 * u3 - 3 * u2 + 1) * -STEP + (u3 - 2 * u2 + u) * v + (-2 * u3 + 3 * u2) * STEP + (u3 - u2) * v; }
 
-  function solve(hip, ank, side) {   // knee of a two-bone leg, always bending to the front
-    const dx = ank[0] - hip[0], dy = ank[1] - hip[1], dz = ank[2] - hip[2], full = THIGH + SHIN - 0.5; let d = Math.hypot(dx, dy, dz);
+  function solve(hip, ank, side, k0) {   // knee of a two-bone leg, always bending to the front
+    const THIGH = REST[0] * k0, SHIN = REST[1] * k0, dx = ank[0] - hip[0], dy = ank[1] - hip[1], dz = ank[2] - hip[2], full = THIGH + SHIN - 0.5; let d = Math.hypot(dx, dy, dz);
     const c = Math.min(d, full), a = (THIGH * THIGH - SHIN * SHIN + c * c) / (2 * c), h = Math.sqrt(Math.max(0, THIGH * THIGH - a * a));
     const u = [dx / d, dy / d, dz / d]; let f = [side * 0.10, 0, 1]; const k = f[0] * u[0] + f[2] * u[2]; f = f.map((v, i) => v - k * u[i]); const n = Math.hypot(...f);
     return [0, 1, 2].map(i => hip[i] + u[i] * a * (d / c) + f[i] / n * h);
@@ -41,32 +56,32 @@
   // t = walking phase (0..1 = two steps); w = how much it is walking (0 standing, 1 walking); s = seconds, for breathing
   // o: arms (extra opening, degrees), hip and wave (gestures, 0 to 1); for standing and dancing: side, dip (hips, pixels), roll, yaw,
   // twist, head (degrees), lean (shoulders, pixels), upL and upR (feet off the floor, pixels), drag (skirt and hair), armL and armR
-  // (three pairs of angles each) and free (how much the arms obey them, 0 to 1)
+  // (three pairs of angles each), free (how much the arms obey them, 0 to 1) and body (proportions, KID when it is missing)
   function pose(t, w, s, o) {
     o = o || {}; const n0 = k => o[k] || 0;
-    const P = {}, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
+    const B = o.body || KID, P = { body: B }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
     const sway = Math.cos(TAU * (t - 0.3));          // +1 = weight on the left-of-picture leg
     const reach = Math.cos(TAU * t);                 // +1 = left-of-picture foot in front
-    const hx = CX - sway * 20 * w - 13 * stand + n0('side'), hy = 640 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand + n0('dip');
+    const hx = CX - sway * 20 * w - 13 * stand + n0('side'), hy = 1088 + (-448 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand + n0('dip')) * B.legs;
     const roll = (sway * 4.8 * w + 3.2 * stand + n0('roll')) * D2R, yaw = (reach * 8 * w + n0('yaw')) * D2R;
     P.hips = [hx, hy - 12, 0];
     for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const p = k === 'L' ? t : t + 0.5, q = p - Math.floor(p), u = q < STANCE ? 0 : (q - STANCE) / (1 - STANCE);
-      const hw = 56; P['hip' + k] = [hx + sd * hw * Math.cos(yaw), hy + sd * hw * Math.sin(roll), -sd * hw * Math.sin(yaw)];
-      const walk = [CX + sd * (24 + 30 * Math.sin(Math.PI * u) ** 2), 1088 - lift(p), footZ(p)];
-      const still = k === 'L' ? [CX - 40, 1088, 0] : [CX + 62, 1086, 26];
+      const hw = 56 * B.hip; P['hip' + k] = [hx + sd * hw * Math.cos(yaw), hy + sd * hw * Math.sin(roll), -sd * hw * Math.sin(yaw)];
+      const walk = [CX + sd * (24 + 30 * Math.sin(Math.PI * u) ** 2) * B.hip, 1088 - lift(p) * B.legs, footZ(p) * B.legs];
+      const still = k === 'L' ? [CX - 40 * B.hip, 1088, 0] : [CX + 62 * B.hip, 1086, 26];
       const an = [0, 1, 2].map(i => mix(still[i], walk[i], w));
-      const up = n0('up' + k); an[1] -= up; an[2] += up * 0.5;
-      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd); P['pitch' + k] = pitch(p) * w + up * 0.011; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
+      const up = n0('up' + k) * B.legs; an[1] -= up; an[2] += up * 0.5;
+      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd, B.legs); P['pitch' + k] = pitch(p) * w + n0('up' + k) * 0.011; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
     }
     P.flap = (1 - Math.cos(s * 3.1)) / 2;   // wings: 0 = open
     P.drag = -Math.cos(TAU * (t - 0.42)) * w + Math.sin(s * 1.1) * 0.08 + n0('drag'); P.flare = Math.cos(2 * TAU * (t - 0.12)) * w;
     const lean = (sway * 13 * w + 7 * stand) + n0('lean'), sroll = (-sway * 2.8 * w - 2.4 * stand - n0('roll') * 0.6) * D2R, syaw = (-reach * 7 * w + n0('twist')) * D2R;
-    P.waist = [hx + lean * 0.35, hy - 162, 4]; P.neck = [hx + lean, hy - 326 - breath * 1.6, 6];
+    P.waist = [hx + lean * 0.35, hy - 162 * B.trunk, 4]; P.neck = [hx + lean, hy - 326 * B.trunk - breath * 1.6, 6];
     P.headRoll = (sway * 1.6 * w + 2.2 * stand + Math.sin(s * 0.7) * 0.7 + n0('head')) * D2R; P.headNod = Math.cos(2 * TAU * (t - 0.1)) * 1.6 * w;
     for (const [k, sd] of [['L', -1], ['R', 1]]) {
-      const hw = 87, f = -sd * -reach * w;            // +1 = this arm in front (opposite to the leg of its side)
-      const sh = [P.neck[0] + sd * hw * Math.cos(syaw), P.neck[1] + 40 + sd * hw * Math.sin(sroll) - breath * 1.2, -sd * hw * Math.sin(syaw)];
+      const hw = 87 * B.chest, f = -sd * -reach * w;            // +1 = this arm in front (opposite to the leg of its side)
+      const sh = [P.neck[0] + sd * hw * Math.cos(syaw), P.neck[1] + 40 * B.trunk + sd * hw * Math.sin(sroll) - breath * 1.2, -sd * hw * Math.sin(syaw)];
       const a = f * 21 * D2R, ab = (11 + stand * 1.5 + (o.arms || 0)) * D2R, bend = (15 + (f + 1) * 9 * w) * D2R, inw = (3 + 4 * stand + (f + 1) * 2.5 * w) * D2R;
       const dir = (sag, abd) => [sd * Math.sin(abd), Math.cos(abd) * Math.cos(sag), Math.cos(abd) * Math.sin(sag)];
       const add = (o, v, l) => o.map((c, i) => c + v[i] * l);
@@ -75,27 +90,27 @@
       if (k === 'R' && o.hip) to([[-12, 44], [16, -38], [10, -20]], o.hip);
       if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to([[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
       if (o.free) to(o['arm' + k], o.free);
-      P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER); P['wr' + k] = add(P['el' + k], dir(...A[1]), FORE); P['tip' + k] = add(P['wr' + k], dir(...A[2]), HAND);
+      P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER * B.arms); P['wr' + k] = add(P['el' + k], dir(...A[1]), FORE * B.arms); P['tip' + k] = add(P['wr' + k], dir(...A[2]), HAND * B.arms);
     }
     return P;
   }
   const project = p => { const s = CAM_D / (CAM_D - p[2]); return [CX + (p[0] - CX) * s, CAM_Y + (p[1] - CAM_Y) * s, s]; };
   // 2D affine of each bone: rest segment -> projected segment (length may shrink with depth, width follows the camera)
   function matrices(P) {
-    const out = new Float32Array(NAMES.length * 6);
+    const out = new Float32Array(NAMES.length * 6), B = P.body;
     const put = (n, A, B, wide) => { const [a, b] = BONES[n].map(k => J[k]), L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
       const vx = (B[0] - A[0]) / L, vy = (B[1] - A[1]) / L, l = Math.hypot(vx, vy) || 1e-6, px = -vy / l * wide, py = vx / l * wide;   // image of u and of its perpendicular
       const m0 = vx * ux - px * uy, m1 = vx * uy + px * ux, m2 = vy * ux - py * uy, m3 = vy * uy + py * ux;
       out.set([m0, m1, m2, m3, A[0] - m0 * a[0] - m1 * a[1], A[1] - m2 * a[0] - m3 * a[1]], IX[n] * 6); };
     const q = k => project(P[k]);
-    const seg = (n, a, b) => put(n, a, b, (a[2] + b[2]) / 2);
-    seg('pelvis', q('hips'), q('waist')); seg('chest', q('waist'), q('neck'));
-    const n = q('neck'), hl = len('neck', 'head'); put('head', [n[0], n[1] + P.headNod], [n[0] + Math.sin(P.headRoll) * hl, n[1] + P.headNod - Math.cos(P.headRoll) * hl], n[2]);
+    const seg = (n, a, b, k) => put(n, a, b, (a[2] + b[2]) / 2 * k);
+    seg('pelvis', q('hips'), q('waist'), B.hip); seg('chest', q('waist'), q('neck'), B.chest);
+    const n = q('neck'), hl = len('neck', 'head') * B.head, ny = n[1] + P.headNod + B.drop; put('head', [n[0], ny], [n[0] + Math.sin(P.headRoll) * hl, ny - Math.cos(P.headRoll) * hl], n[2] * B.head);
     for (const k of ['L', 'R']) {
-      seg('ua' + k, q('sh' + k), q('el' + k)); seg('fa' + k, q('el' + k), q('wr' + k)); seg('ha' + k, q('wr' + k), q('tip' + k));
-      seg('th' + k, q('hip' + k), q('kn' + k)); seg('si' + k, q('kn' + k), q('an' + k));
-      const a = q('an' + k), pt = P['pitch' + k], fl = FOOT * a[2] * (pt > 0 ? 1 + 0.2 * pt : 1 + 0.32 * pt), r = P['turn' + k] - (k === 'L' ? 0 : 0);
-      const rest = (J['sol' + k][0] - J['an' + k][0]) / FOOT; put('fo' + k, a, [a[0] + (rest * 0.4 + r) * fl, a[1] + fl], a[2]);
+      seg('ua' + k, q('sh' + k), q('el' + k), B.limb); seg('fa' + k, q('el' + k), q('wr' + k), B.limb); seg('ha' + k, q('wr' + k), q('tip' + k), B.limb);
+      seg('th' + k, q('hip' + k), q('kn' + k), B.limb); seg('si' + k, q('kn' + k), q('an' + k), B.limb);
+      const a = q('an' + k), pt = P['pitch' + k], fl = FOOT * B.foot * a[2] * (pt > 0 ? 1 + 0.2 * pt : 1 + 0.32 * pt), r = P['turn' + k] - (k === 'L' ? 0 : 0);
+      const rest = (J['sol' + k][0] - J['an' + k][0]) / FOOT; put('fo' + k, a, [a[0] + (rest * 0.4 + r) * fl, a[1] + fl], a[2] * B.foot);
     }
     return out;
   }
@@ -125,6 +140,7 @@
   const EXTRA = ['back', 'neck', 'front', 'face'];
   const AREA = { armL: [0, 316, CX, H], armR: [CX, 316, W, H], legL: [0, 598, CX + 3, H], legR: [CX - 2, 598, W, H], hips: [0, 0, W, 654], body: [0, 0, W, 654] };   // left, top, right, bottom
 
+  const TRUNK = ['body', 'hips', 'skirt', 'front'];
   const VS = 'attribute vec2 p;attribute vec2 q;uniform vec4 view;varying vec2 uv;void main(){uv=q/vec2(720.,1280.);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
   const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;varying vec2 uv;void main(){vec4 c=texture2D(t,(uv*vec2(720.,1280.)-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(c.rgb*k,c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
   function create(canvas) {
@@ -189,12 +205,13 @@
     function clear(w, h) { if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     // view: the point (0, 0) of the painting goes to x, y; s = size; w = width of the picture when its height is 1280
     function draw(parts, P, view) {
-      const M = matrices(P); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
+      const M = matrices(P), fill = P.body.waist; gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       const legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'], arms = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'];
       const order = parts.skirt ? ['back', 'hair', ...legs, 'hips', 'skirt', 'body', 'neck', 'eyes', 'front', 'face', ...arms] : ['back', 'hair', ...legs, 'hips', arms[0], 'body', 'neck', 'eyes', 'front', 'face', arms[1]];
       for (const name of order) {
         const o = parts[name], see = name === 'eyes' ? P.blink || 0 : 1; if (!o || !o.n || !see) continue;
-        for (let i = 0; i < o.bone.length; i++) { const x = o.flap ? CX + (o.rest[2 * i] - CX) * (1 - o.flap * P.flap) : o.rest[2 * i], y = o.rest[2 * i + 1]; let X = 0, Y = 0; for (const [b, v] of o.bone[i]) { const k = b * 6; X += v * (M[k] * x + M[k + 1] * y + M[k + 4]); Y += v * (M[k + 2] * x + M[k + 3] * y + M[k + 5]); } if (o.drag) { X += o.drag[i] * P.drag; X += (x - CX) * 0.0012 * o.drag[i] * P.flare; } o.now[2 * i] = X; o.now[2 * i + 1] = Y; }
+        const trunk = fill && TRUNK.includes(name);
+        for (let i = 0; i < o.bone.length; i++) { const y = o.rest[2 * i + 1], x = CX + (o.rest[2 * i] - CX) * (o.flap ? 1 - o.flap * P.flap : trunk ? 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)) : 1); let X = 0, Y = 0; for (const [b, v] of o.bone[i]) { const k = b * 6; X += v * (M[k] * x + M[k + 1] * y + M[k + 4]); Y += v * (M[k + 2] * x + M[k + 3] * y + M[k + 5]); } if (o.drag) { X += o.drag[i] * P.drag; X += (x - CX) * 0.0012 * o.drag[i] * P.flare; } o.now[2 * i] = X; o.now[2 * i + 1] = Y; }
         gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.bufferData(gl.ARRAY_BUFFER, o.now, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, o.q); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.e); gl.bindTexture(gl.TEXTURE_2D, o.tx);
         const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, name === 'eyes' ? (158 + 68 * see) / H : 2); gl.uniform1f(uL, 1 + Math.min(0, z) * 0.0011); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0);
@@ -202,5 +219,5 @@
     }
     return { model, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, pose, project, J, STEP, STANCE };
+  root.PaintedRig = { create, pose, project, body, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);

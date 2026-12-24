@@ -204,7 +204,7 @@
   function palco(j, mode, onArrive) { j.stage = Stage.start(j.canvas, { look: j.e, mode: mode, calm: A.CALMO, onArrive: onArrive }); }
   // she walks; when she arrives: name, stars and a party. Then she goes back to her scene
   function desfileTV(j, d, est) {
-    var des = d ? L.by(L.CHALLENGES, d) : null, box = $('tvDesfile'), el = document.getElementById('tvp-' + j.id), n = Math.min(3, Math.max(1, est || 1));
+    var des = d && L.by(L.CHALLENGES, d) ? L.forWho(L.by(L.CHALLENGES, d), j.e) : null, box = $('tvDesfile'), el = document.getElementById('tvp-' + j.id), n = Math.min(3, Math.max(1, est || 1));
     if (!j.stage || A.telaAtual() !== 'tv') return;
     if (tv.som) Som.tocar('tada');
     clearTimeout(j.volta); if (el) el.classList.add('holofote');
