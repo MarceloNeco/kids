@@ -1,14 +1,8 @@
-/* Purpurina Nova Era — GIF do desfile e da Baladinha (dono, 22/Nov/2026: "função pra gerar um GIF com o desfile ou a
-   baladinha e compartilhar, por exemplo WhatsApp").
-   Tudo no aparelho, sem internet e sem biblioteca de fora:
-   1. gravar: enquanto a cena roda, 10 vezes por segundo, guarda uma "foto" de cada camada da cena — cada desenho SVG
-      (como texto, com as cores que o CSS dá a ele) e cada <canvas> (fogos) — com a posição e a transparência dela.
-      As sombras coloridas da Baladinha usam o desenho da própria dançarina (data-de / data-id), pintado da cor da luz.
-   2. montar: depois de gravar, desenha cada quadro num canvas pequeno (360 de largura).
-   3. codificar: transforma os quadros num GIF animado que se repete (cada quadro com as suas 256 cores, escolhidas por
-      "corte na mediana", e compressão LZW, como manda o formato GIF89a).
-   PurpurinaGif.gravar(palco, { ms, fps, largura, andamento(0..1) }) → Promise<Blob image/gif>
-   PurpurinaGif.codificar([ImageData], atrasoCentesimos) → Blob (usado também nos testes) */
+/* Purpurina Nova Era: GIF of the runway and of the party (owner, 22/Nov/2026: "função pra gerar um GIF com o desfile ou a
+   baladinha e compartilhar, por exemplo WhatsApp"). Made on the device, without internet or libraries: every frame is painted
+   on a small canvas, gets its own 256 colours (median cut) and is compressed as the GIF89a format asks (LZW).
+   PurpurinaGif.gravar(draw, { n, fps, w, h, andamento }) -> Promise<Blob image/gif>
+   PurpurinaGif.codificar([ImageData], hundredths of a second) -> Blob (used by the tests) */
 (function (raiz) {
   'use strict';
 
@@ -105,106 +99,16 @@
     return g.fim();
   }
 
-  // ---------- gravar a cena ----------
-  var SER = typeof XMLSerializer !== 'undefined' ? new XMLSerializer() : null;
-  function opacidade(el, ate) { var o = 1; for (var e = el; e && e !== ate.parentNode; e = e.parentNode) { if (e.nodeType === 1) o *= parseFloat(getComputedStyle(e).opacity || 1); } return o; }
-  function semTamanho(s) { return s.replace(/^<svg\b([^>]*)>/, function (m, at) { return '<svg' + at.replace(/\s(width|height|style)="[^"]*"/g, '') + '>'; }); }
-  // camada de cenário: as cores vêm do CSS (luz da Baladinha, refletores do desfile) — vão para dentro do desenho
-  function comCores(el) {
-    var cl = el.cloneNode(true), vivos = el.querySelectorAll('[class]'), copias = cl.querySelectorAll('[class]');
-    for (var i = 0; i < vivos.length; i++) { var cs = getComputedStyle(vivos[i]); copias[i].style.fill = cs.fill; copias[i].style.opacity = cs.opacity; copias[i].style.animation = 'none'; }
-    return SER.serializeToString(cl);
-  }
-  function foto(palco) {
-    var R = palco.getBoundingClientRect(), itens = [];
-    Array.prototype.forEach.call(palco.querySelectorAll('svg, canvas'), function (el) {
-      if (el.tagName.toLowerCase() === 'svg' && el.parentNode && el.parentNode.closest && el.parentNode.closest('svg')) return;
-      if (!el.getClientRects().length) return;
-      var cs = getComputedStyle(el); if (cs.visibility === 'hidden') return;
-      var a = opacidade(el, palco); if (a < 0.02) return;
-      var r = el.getBoundingClientRect(), x = r.left - R.left, y = r.top - R.top, w = r.width, h = r.height;
-      // camadas que ocupam o palco inteiro (podem girar ou deslizar): o tamanho é o do palco, só o deslize conta
-      if (el.classList.contains('bal-camada') || el.closest('.cena-desfile')) {
-        var m = cs.transform && cs.transform !== 'none' ? new DOMMatrix(cs.transform) : null;
-        var pr = el.parentNode.getBoundingClientRect();
-        x = pr.left - R.left + (m ? m.e : 0); y = pr.top - R.top + (m ? m.f : 0); w = el.clientWidth || pr.width; h = el.clientHeight || pr.height;
-        if (el.classList.contains('teto-show')) { var rt = el.getBoundingClientRect(); x = rt.left - R.left; y = rt.top - R.top; w = rt.width; h = rt.height; }
-      }
-      var it = { x: x, y: y, w: w, h: h, a: a };
-      if (el.tagName.toLowerCase() === 'canvas') {
-        var c2 = document.createElement('canvas'); c2.width = Math.min(el.width, 480); c2.height = Math.round(c2.width * el.height / Math.max(1, el.width));
-        c2.getContext('2d').drawImage(el, 0, 0, c2.width, c2.height); it.canvas = c2;
-      } else {
-        var sombra = el.closest('[data-de]'), dona = el.closest('[data-id]');
-        if (sombra) { it.de = sombra.getAttribute('data-de'); it.cor = getComputedStyle(sombra).color; }
-        else {
-          it.svg = semTamanho(el.querySelector('[class^="pp-"], .rig-cabeca') ? SER.serializeToString(el) : comCores(el));
-          if (window.PurpurinaFundos) it.svg = window.PurpurinaFundos.embutir(it.svg);   // fundo pintado embutido
-          if (dona) it.id = dona.getAttribute('data-id');
-        }
-      }
-      itens.push(it);
-    });
-    return { w: R.width, h: R.height, fundo: getComputedStyle(palco).backgroundColor, itens: itens };
-  }
-  function imagem(svg, w, h) {
-    return new Promise(function (ok) {
-      var s = svg.replace(/^<svg/, '<svg width="' + Math.max(1, Math.round(w)) + '" height="' + Math.max(1, Math.round(h)) + '"');
-      var url = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), img = new Image();
-      img.onload = function () { ok(img); URL.revokeObjectURL(url); };
-      img.onerror = function () { ok(null); URL.revokeObjectURL(url); };
-      img.src = url;
-    });
-  }
-  function montar(f, W, H) {
-    var esc = W / f.w, porId = {};
-    return Promise.all(f.itens.map(function (it) {
-      if (!it.svg) return Promise.resolve(null);
-      return imagem(it.svg, it.w * esc * 1.5, it.h * esc * 1.5).then(function (img) { it.img = img; if (it.id) porId[it.id] = it; return img; });
-    })).then(function () {
-      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      var c = cv.getContext('2d'); c.fillStyle = f.fundo && f.fundo !== 'rgba(0, 0, 0, 0)' ? f.fundo : '#12031f'; c.fillRect(0, 0, W, H);
-      f.itens.forEach(function (it) {
-        c.globalAlpha = it.a;
-        var x = it.x * esc, y = it.y * esc, w = it.w * esc, h = it.h * esc;
-        if (it.canvas) c.drawImage(it.canvas, x, y, w, h);
-        else if (it.img) c.drawImage(it.img, x, y, w, h);
-        else if (it.de && porId[it.de] && porId[it.de].img) {
-          // sombra colorida: o desenho da dançarina, pintado inteiro da cor da luz
-          var t = document.createElement('canvas'); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h));
-          var tc = t.getContext('2d'); tc.drawImage(porId[it.de].img, 0, 0, t.width, t.height);
-          tc.globalCompositeOperation = 'source-in'; tc.fillStyle = it.cor || '#f0f'; tc.fillRect(0, 0, t.width, t.height);
-          c.drawImage(t, x, y, w, h);
-        }
-      });
-      c.globalAlpha = 1;
-      f.itens.forEach(function (it) { it.img = null; it.svg = null; });   // libera a memória do quadro
-      return c.getImageData(0, 0, W, H);
-    });
-  }
-  function gravar(palco, op) {
-    op = op || {};
-    var ms = op.ms || 3000, fps = op.fps || 10, W = op.largura || 360, fotos = [], andamento = op.andamento || function () {};
+  // draw(ctx, w, h, i) paints frame i; o = { n: frames, fps, w, h, andamento(0..1) }. One frame at a time, so the screen keeps answering
+  function gravar(draw, o) {
     return new Promise(function (ok, erro) {
-      if (!SER || !raiz.DOMMatrix) { erro(new Error('sem suporte')); return; }
-      var ini = performance.now(), n = Math.round(ms / 1000 * fps);
-      (function tirar(k) {
-        if (k >= n) return processar();
-        try { fotos.push(foto(palco)); } catch (e) { erro(e); return; }
-        andamento(0.4 * (k + 1) / n);
-        var alvo = ini + (k + 1) * 1000 / fps;
-        setTimeout(function () { tirar(k + 1); }, Math.max(0, alvo - performance.now()));
-      })(0);
-      function processar() {
-        var H = Math.round(W * fotos[0].h / fotos[0].w / 2) * 2, g = Codificador(W, H, Math.round(100 / fps)), i = 0;
-        (function prox() {
-          if (i >= fotos.length) { ok(g.fim()); return; }
-          montar(fotos[i], W, H).then(function (img) {
-            g.quadro(img); fotos[i] = null; i++; andamento(0.4 + 0.6 * i / fotos.length);
-            setTimeout(prox, 0);   // deixa a tela respirar entre um quadro e outro
-          }).catch(erro);
-        })();
-      }
+      var cv = document.createElement('canvas'), g = Codificador(o.w, o.h, Math.round(100 / o.fps)), i = 0; cv.width = o.w; cv.height = o.h;
+      var c = cv.getContext('2d', { willReadFrequently: true });
+      (function next() {
+        if (i >= o.n) { ok(g.fim()); return; }
+        try { draw(c, o.w, o.h, i); g.quadro(c.getImageData(0, 0, o.w, o.h)); } catch (e) { erro(e); return; }
+        o.andamento(++i / o.n); setTimeout(next, 0);
+      })();
     });
   }
 
