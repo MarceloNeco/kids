@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
+- Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.9.0, "the child understands alone" (game
+  PENDENCIAS #29; spec `docs/specs/peluqueria-crianca-sozinha.md`): nothing under the shared full-screen tab on the entry and start
+  screens (a free band at mid-height, `.cima` and `.baixo` in `estilo.css`); no floating items and no help button; the countdown is drawn
+  over the character on the round screen and steps aside from the glowing place; after a stop the item slides to the right place
+  (`assentar` in `jogo.js`, drawing only, phone and TV); ten dots instead of "4/10"; a hand teaches the first drop until a tap scores on
+  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 166. Not tried on a
+  real phone. Next: owner and daughters play; step 2 (mural at the end of the round) needs the owner's "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
   spec `docs/specs/continuar-e-festa.md`): the menu opens with the last unfinished drawing (one tap continues it; `showLast` in `app.js`),
   and finishing a paint by numbers shows the whole drawing dancing with confetti for about 5 s before the window (`festejar` / `endParty`
   in `pintura.js`; only shown, never saved). Saving no longer skips what is drawn while a save is running. Shelf 165. Red tests committed
