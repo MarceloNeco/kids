@@ -1,2 +1,9 @@
 /* Meu Pequeno Amiguinho 3D: what changes over ../meu-amiguinho/estilo.css (the pictures are the soft part; the screens are the same). */
 .ma-svg image { pointer-events: none; }
+/* a buddy appears whole, never in pieces; .ma-now takes the place of the one before, at once */
+.ma-all { opacity: 0; }
+.ma-all.ma-ok { opacity: 1; transition: opacity .18s; }
+.ma-all.ma-now { transition: none; }
+.ma-wait::before { content: '🧸'; position: absolute; left: 50%; top: 50%; font-size: 44px; line-height: 1; margin: -22px 0 0 -22px; opacity: 0; animation: ma-wait 1.1s .35s ease-in-out infinite; }
+@keyframes ma-wait { 0%, 100% { opacity: .25; transform: scale(.9); } 50% { opacity: .6; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .ma-wait::before { animation: none; opacity: .4; } }

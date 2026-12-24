@@ -215,8 +215,14 @@ put photos of people or children's names in the repository (it is public).
   sung or instrumental (`voz: true` and `PurpurinaSom.tipo` in `som.js`; the TV gets it as `ref`); the 10 sung songs also play on Bolinho FM
   (`radio.js`, 20 songs, from the game's folder); glasses, hats and earrings follow the size of the head (only `at` in `painted-look.js`; a new
   accessory must pass CC-11); from 700 × 600 px up, buttons and pictures grow (last block of `estilo.css`; test `tela-grande`, section 15); no emoji
-  newer than 2018 on buttons. Tests committed red before the code; shelf 177. Not tried on a real phone or tablet. Next: hear the owner; a size
+  newer than 2018 on buttons. Tests committed red before the code; shelf 178. Not tried on a real phone or tablet. Next: hear the owner; a size
   slider only if he still wants it.
+- Before: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 3D 0.1.1 (PENDENCIAS #125; spec
+  `docs/specs/amiguinho-3d.md`, CA-9 and CA-10): nothing blinks when a colour, shade, outfit or accessory changes. The drawing on the screen stays
+  until the next one is complete (`A.swap`, `A.keep`, `A.reuse` in `meu-amiguinho-3d/art3d.js`; `vivo.js` and `app.js` of `meu-amiguinho/` call them
+  only when they exist, so 0.3.4 of the current game looks the same); while a bar is dragged only the latest shade waits, painted at half size.
+  Test `meu-amiguinho-3d/teste/flicker.test.js` films the screen on a slowed-down processor (committed red before the code); shelf 177. The owner
+  filmed the defect on his tablet; he has not tried the fix yet. Next: hear the owner.
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
   spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to
   add one more each time); in `vruuum-3d/world3d.js` the world pictures are unpacked off the main thread (`picture`) and sent one at a time (`alone`);

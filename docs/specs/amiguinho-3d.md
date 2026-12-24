@@ -2,7 +2,7 @@
 
 App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho-3d/` · Pendência: #116 · Origem: dono, 24/Dez/2026
 ("os personagens estão mal feitos e simples demais"; viu a amostra: "Pode seguir com o 3D, começa pelos 6 do guia e depois já emenda todo resto")
-Estado: pronta na 0.1.0 (24/Dez/2026); falta o dono testar no tablet.
+Estado: 0.1.1 (24/Dez/2026), com o defeito que o dono filmou no tablet dele corrigido; falta ele confirmar.
 
 ## 1. Para que serve
 A mesma oficina de pelúcia, com os bichinhos feitos em 3D e pelo de verdade, iguais aos de loja. Jogo novo ao lado do atual, que continua no ar.
@@ -18,6 +18,7 @@ A mesma oficina de pelúcia, com os bichinhos feitos em 3D e pelo de verdade, ig
 | RN-6 | As fotos de referência são guia de estilo: nenhum personagem, logo ou marca copiado, nenhuma foto no repositório | 🟢 | regra da casa |
 | RN-7 | Nada de 3D na hora de brincar: peças prontas em imagem, pintadas com a cor escolhida (tablet fraco) | 🟢 | peso medido da amostra |
 | RN-8 | Sem crédito nem serviço pago: o estúdio roda aqui (`ferramentas/amiguinho-3d/`) | 🟢 | dono |
+| RN-9 | O bichinho, as roupas e as miniaturas nunca somem nem aparecem em pedaços: o desenho da tela fica até o próximo estar inteiro, e a troca é de uma vez | 🟢 | dono, 24/Dez/2026, com 2 vídeos ("ele pisca", "não só com a cor do personagem, mas de todos os apetrechos") |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste |
@@ -32,17 +33,21 @@ A mesma oficina de pelúcia, com os bichinhos feitos em 3D e pelo de verdade, ig
 | CA-6 | Dado o jogo guardado no aparelho, quando não há internet, então ele abre com os bichinhos | idem |
 | CA-7 | Dados os arquivos, então a página é a gerada, as peças batem com o mapa e a versão é a mesma nos três lugares | `teste/files.test.js` |
 | CA-8 | Dado um aparelho 6 vezes mais lento, quando o amiguinho se mexe, então mantém pelo menos 25 quadros por segundo | medido na sessão; no tablet do dono: sem teste |
+| CA-9 | Dado um aparelho 4 vezes mais lento, com a tela filmada, quando a criança arrasta a barra de tom (pelo ou roupa) ou escolhe bichinho, cor, olhos, bochecha, roupa, acessório ou etapa, então em nenhum quadro o bichinho some; o tom acompanha o dedo e, ao parar, fica a imagem nítida do tom escolhido | `teste/flicker.test.js` |
+| CA-10 | Dada uma prateleira já pintada, quando algo é escolhido, então as miniaturas não são refeitas; e nenhum desenho aparece com peça faltando | idem |
 
 ## 4. Como funciona
 O estúdio modela cada peça em 3D (Three.js do `motor-pixel`) e grava uma imagem em tons de cinza, com uma máscara. O corpo é um só para todos, então cada roupa é feita uma vez.
 No jogo, `tint.js` pinta a peça com a cor escolhida e `art3d.js` monta o amiguinho nas mesmas telas do jogo atual (`../meu-amiguinho/`).
 
+Trocar sem piscar (`A.swap` em `art3d.js`): o desenho novo é montado fora da tela, com todas as peças pintadas e abertas, e só então toma o lugar do antigo. Enquanto um é pintado, só o pedido mais recente espera, então arrastar não forma fila. Durante o arrasto a pintura é em meio tamanho; ao parar, em tamanho cheio.
+
 ### Medidas (24/Dez/2026, computador 6 vezes mais lento, tela 1024 × 600)
 | Momento | Jogo atual | 3D |
 |---|---|---|
 | Bichinho aparece na oficina | 1,0 s | 1,1 s |
-| Trocar a cor do pelo | 0,2 s | 0,7 a 1,1 s |
-| Vestir | 0,6 s | 1,2 s |
+| Trocar a cor do pelo | 0,2 s | 0,4 s (0.1.1) |
+| Vestir | 0,6 s | 1,0 s (0.1.1) |
 | Encher (quadros por segundo) | 61 | 60 |
 | Primeira tela da oficina com todas as miniaturas | 1,1 s | 3,5 s |
 | Coleção com 12 bichinhos vestidos, a primeira vez | 2,2 s | 8 a 10 s, um de cada vez |
@@ -57,3 +62,4 @@ Corpo de 4 patas: neste jogo todos ficam em pé, como no guia do dono. Quem foi 
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 24/Dez/2026 | 0.1.0 | Primeira ficha e jogo inteiro: 26 bichinhos, todas as roupas, partes de baixo e acessórios | Dono |
+| 24/Dez/2026 | 0.1.1 | RN-9, CA-9 e CA-10: nada pisca ao trocar cor, tom, roupa ou acessório (teste antes do conserto: na 0.1.0 só 1% do bichinho ficava na tela em 101 de 179 quadros) | Dono, com 2 vídeos |
