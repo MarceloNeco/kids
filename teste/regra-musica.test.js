@@ -85,7 +85,7 @@ test('playlists: pelo menos 10 arquivos que existem, sem repetir, nenhum mudo ou
       assert.ok(fs.existsSync(path.join(raiz, a)), id + ': falta ' + a);
       assert.ok(!FORA.includes(path.basename(a, '.mp3')), id + ': ' + a + ' não pode tocar');
     }
-    const fav = FAV[id].replace(/^.*?\/kids\//, '');
+    const fav = (FAV[id] || FAV.purpurina).replace(/^.*?\/kids\//, '');   // the Nova Era keeps the favorite of the Purpurina
     assert.ok(l.includes(fav), id + ': a favorita ' + fav + ' não está na lista');
     assert.ok(fs.statSync(path.join(raiz, fav)).size <= 2.5 * 1048576, id + ': favorita maior que 2,5 MB');
   }

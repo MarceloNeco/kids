@@ -25,6 +25,8 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-4 | a lista | é conferida | há 10 ou mais novas, os arquivos existem, têm de 60 a 180 segundos, até 2,5 MB e volume parecido com o das outras |
 | CA-5 | o desfile | começa | pode sortear músicas novas (3 ou mais são de passarela) |
 | CA-6 | um aparelho que não deixa gravar nada | a música liga | toca do mesmo jeito, sem erro |
+| CA-7 | as músicas novas guardadas no aparelho | a Purpurina 80's se atualiza | elas continuam guardadas (gaveta própria) |
+| CA-8 | a 🎵 Biblioteca da estante | é aberta | mostra as músicas da Nova Era, e a que for desligada lá não toca no jogo (`teste/biblioteca-musicas.test.js` confere a lista) |
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. No aparelho fica só um sinal, `purpurinaNova.abriuMusica`. Nenhum dado pessoal.
@@ -34,3 +36,11 @@ Todo mundo vê igual. No aparelho fica só um sinal, `purpurinaNova.abriuMusica`
 
 ## 5. Fora desta versão
 Escolher a música numa lista; letra na tela; as mesmas músicas na 80's ou nos outros jogos.
+
+## 6. Como ficou (24/Dez/2026, 0.15.0)
+Doze feitas, dez no jogo: Brilha Mais Alto (a de abertura), Verão Que Não Acaba, Paper Crown, Noite de Estrelas, Confetti Sky,
+Passarela de Neon, Moonlight Rooftop Disco, Sem Medo de Voar, Electric Heartbeat e Main Character (5 em português, 5 em inglês).
+Ficaram de fora "Melhor Amiga" e "Every Color Loud": a letra cantada saiu embolada (56 % e 60 % das palavras entendidas por um
+programa de reconhecer fala; nas dez, de 85 % a 100 %). A nota de qualidade de som (medidor automático, 1 a 10) ficou entre 8,2 e
+8,5, igual à das gravações que já estavam no jogo (8,1 e 8,4). **Ninguém ouviu as dez antes de publicar:** a escolha foi
+por medição; o dono recebeu a de abertura para ouvir. Letras e pedidos: repositório `frentes`, `passagens/materiais/purpurina-musicas/`.

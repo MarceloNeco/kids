@@ -100,7 +100,16 @@
   // (passarela chique ou emocionante, mais sóbrias) tocam no desfile (desfile())
   // pop songs made for this game (24/Dez/2026): the first one opens the game the first time it ever plays on a device
   var NOVAS = [
-    { url: 'musicas/brilha-mais-alto.mp3', nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva' }
+    { url: 'musicas/brilha-mais-alto.mp3', nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/verao-que-nao-acaba.mp3', nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/paper-crown.mp3', nome: 'Paper Crown', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/noite-de-estrelas.mp3', nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/confetti-sky.mp3', nome: 'Confetti Sky', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/passarela-de-neon.mp3', nome: 'Passarela de Neon', autor: 'Bolinho de Chuva', desfile: true },
+    { url: 'musicas/moonlight-rooftop-disco.mp3', nome: 'Moonlight Rooftop Disco', autor: 'Bolinho de Chuva', desfile: true },
+    { url: 'musicas/sem-medo-de-voar.mp3', nome: 'Sem Medo de Voar', autor: 'Bolinho de Chuva' },
+    { url: 'musicas/electric-heartbeat.mp3', nome: 'Electric Heartbeat', autor: 'Bolinho de Chuva', desfile: true },
+    { url: 'musicas/main-character.mp3', nome: 'Main Character', autor: 'Bolinho de Chuva', desfile: true }
   ];
   var GRAVADAS = NOVAS.concat([
     { url: '../purpurina/musicas/disco-medusae.mp3', nome: 'Disco Medusae', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
