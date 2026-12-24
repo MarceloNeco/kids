@@ -18,6 +18,8 @@
   // derrapagem: segurando para dentro numa curva, rápido. Ao soltar, um turbinho do tamanho da derrapagem
   var DERRAPA = [0.6, 1.4, 2.4];          // segundos derrapando para o nível 1 (faísca azul), 2 (laranja), 3 (roxa)
   var MINI_TURBO = [0, 0.7, 1.1, 1.6];    // segundos de turbo ao soltar, por nível
+  // only in the 2.0 (e.plus; docs/specs/vruuum-jogabilidade.md): turbo start, the push of who follows (slipstream) and the golden shortcuts
+  var LARGADA = { antes: 0.2, depois: 0.4, calma: 0.5, turbo: 1.6 }, VACUO = { de: 2, ate: 14, lado: 0.3, espera: 1, turbo: 0.9, descanso: 3 }, ATALHO = { vel: 1.3, borda: 1, fora: 1.42, volta: 14 };
   function nivelDerrapa(t) { return t >= DERRAPA[2] ? 3 : t >= DERRAPA[1] ? 2 : t >= DERRAPA[0] ? 1 : 0; }
   // caixa surpresa: a roleta gira um pouquinho e o poder já vale sozinho (criança não precisa de botão)
   var ROLETA = 1.1, ESCUDO = 6, FOGUETE = 3;
@@ -38,14 +40,14 @@
   var URSO = { vel: 1.1, largura: 0.75, beirada: 0.92, freio: 4, freioAte: 0.15, saltito: 0.38, risada: 2.6 };   // 1.32.0 (dono): um pouco mais lento (era 1,25) e freando mais na beirada (era até 30%)
 
   // rivais (personagens): configs = [{ id, veic, mod: { vel, curva } }]
-  function novaCorrida(nivel, semente, nJogadores, configs, mundos) {
-    var pista = P.montar(nivel, semente, mundos);   // mundos: os cenários que a criança escolheu (os que faltam são sorteados)
+  function novaCorrida(nivel, semente, nJogadores, configs, mundos, op) {
+    var plus = !!(op && op.plus), pista = P.montar(nivel, semente, mundos); if (plus) P.atalhos(pista);   // mundos: os cenários que a criança escolheu (os que faltam são sorteados)
     var n = nJogadores === 2 ? 2 : 1, jogadores = [];
     for (var k = 0; k < n; k++) {
       jogadores.push({ n: k, x: n === 2 ? (k ? 0.4 : -0.4) : 0, z: 1000, vel: 0, estrelas: 0, pontos: 0, tCheck: 0, turbo: 0, pulo: 0, puloMax: 0, recarga: 0, rodando: 0, tremor: 0, chegou: false, tempo: 0, batidas: 0, mundo: 0, fora: false, empurrao: 0, derrapa: 0, ladoDerrapa: 0, roleta: 0, poder: null, escudo: 0, foguete: 0, loop: null, loopings: 0 });
     }
     return {
-      pista: pista, jogadores: jogadores,
+      plus: plus, pista: pista, jogadores: jogadores,
       carros: pista.carros.map(function (c) { return { z: c.z, x: c.x, vel: c.vel, tipo: c.tipo }; }),
       fase: 'contagem', contagem: CONTAGEM, t: 0, depoisDoFim: 0, eventos: [], tiros: [],
       rivais: (configs || []).map(function (cf, k) {
@@ -75,10 +77,27 @@
   }
 
   var FORA_MAX = 0.4;   // força da curva, no máximo, em fração do volante
+  // turbo start: the button on the green light, once, without pressing all the time. A wrong moment takes nothing away
+  function largada(e, j, ent) {
+    if (!ent || !ent.pular || e.t > LARGADA.depois) return;
+    var T = e.fase === 'contagem' ? -e.contagem : e.t, calmo = j.tLargada == null || T - j.tLargada > LARGADA.calma; j.tLargada = T;
+    if (calmo && T >= -LARGADA.antes) { j.vaiTurbo = true; if (T > 0) ent.pular = false; }
+  }
+  function soltar(e, j) { j.vaiTurbo = false; j.turbo = Math.max(j.turbo, LARGADA.turbo); j.vel = Math.max(j.vel, e.pista.cfg.velMax * 0.45); e.eventos.push({ tipo: 'largadaTurbo', j: j.n }); somar(e, j, PONTOS.turbo, 'turbo'); }
+  // slipstream: a while right behind somebody, on the same line, gives a push
+  function vacuo(e, j, dt) {
+    if (j.vacuoRec > 0) j.vacuoRec = Math.max(0, j.vacuoRec - dt);
+    var atras = !(j.vacuoRec > 0) && !j.chegou && !(j.turbo > 0) && j.vel > e.pista.cfg.velMax * 0.5 && e.rivais.concat(e.jogadores).some(function (o) { var d = (o.z - j.z) / SEG; return o !== j && d > VACUO.de && d < VACUO.ate && Math.abs(o.x - j.x) < VACUO.lado; });
+    j.vacuo = Math.max(0, Math.min(VACUO.espera, (j.vacuo || 0) + (atras ? dt : -dt * 2)));
+    if (j.vacuo < VACUO.espera) return;
+    j.vacuo = 0; j.vacuoRec = VACUO.descanso; j.turbo = Math.max(j.turbo, VACUO.turbo); e.eventos.push({ tipo: 'vacuo', j: j.n }); somar(e, j, PONTOS.miniturbo, 'miniturbo');
+  }
   function moverJogador(e, j, ent, dt) {
     var pista = e.pista, cfg = pista.cfg, mod = j.mod || {}, max = cfg.velMax * (mod.vel || 1) * (mod.urso ? URSO.vel : 1);   // mod: jeito do veículo (veiculos.js)
     if (mod.bruxa) mod.voa = !!j.voando;   // a bruxa voa ou anda no chão, conforme o botão
-    var seg = P.achar(pista, j.z), pct = j.vel / max;
+    if (e.plus) { largada(e, j, ent); if (j.vaiTurbo) soltar(e, j); vacuo(e, j, dt); }
+    var seg = P.achar(pista, j.z), pct = j.vel / max, corta = !mod.voa && seg.atalho && j.x * seg.atalho > ATALHO.borda ? seg.atalho : 0;   // corta: on the golden strip, and on which side
+    if (corta && j.corta !== corta) e.eventos.push({ tipo: 'atalho', j: j.n }); j.corta = corta;
     var dir = Math.max(-1, Math.min(1, (ent && ent.dir) || 0));
     if (j.rodando > 0) { j.rodando = Math.max(0, j.rodando - dt); dir = 0; }
     // looping (só no chão): o volante fica parado, a velocidade não cai e no fim ganha pontos
@@ -129,7 +148,7 @@
     // de 40% do volante: segurando para dentro, sempre dá para fazer a curva (antes, nas curvas fortes, ela
     // chegava a 1,5x o volante no Normal e 2,5x no Turbo, e o carro ia para o acostamento mesmo segurando)
     var dx = dt * 2 * Math.max(pct, 0.35) * (mod.curva || 1);
-    var fora = Math.max(-FORA_MAX, Math.min(FORA_MAX, seg.curva * cfg.centrifuga));
+    var fora = Math.max(-FORA_MAX, Math.min(FORA_MAX, seg.curva * cfg.centrifuga)); if (corta) fora *= 0.3;
     // derrapagem: numa curva forte, rápido, segurando para dentro. Derrapando, a curva puxa menos para fora
     var derrapando = !mod.voa && !lp && j.pulo <= 0 && j.rodando <= 0 && !j.chegou && Math.abs(seg.curva) > 1.2 && dir * seg.curva > 0 && Math.abs(dir) > 0.5 && pct > 0.55;
     if (derrapando) {
@@ -148,12 +167,15 @@
     } else j.x += dx * dir;
     j.x -= dx * pct * fora;
     // nível Criança: sem mexer no volante, o carro volta sozinho para a estrada
-    if (cfg.ajuda && !dir && Math.abs(j.x) > 0.8) j.x -= (j.x > 0 ? 1 : -1) * dt * 0.8;
+    if (corta) {   // the strip has a side, and at its end the car comes back to the road by itself
+      j.x = corta * Math.min(ATALHO.fora, j.x * corta); if (!(P.achar(pista, j.z + ATALHO.volta * SEG).atalho)) j.x -= corta * dt * 1.4;
+    }
+    if (cfg.ajuda && !dir && !corta && Math.abs(j.x) > 0.8) j.x -= (j.x > 0 ? 1 : -1) * dt * 0.8;
     j.x = Math.max(-cfg.limiteX, Math.min(cfg.limiteX, j.x));
     if (seg.tunel) j.x = Math.max(-1.1, Math.min(1.1, j.x));   // dentro do túnel as paredes seguram o carro na pista
 
     // acelera sozinho (criança não precisa segurar nada); freio é opcional
-    var alvo = max;
+    var alvo = corta ? max * ATALHO.vel : max;
     if (j.turbo > 0) { alvo = max * 1.45; j.turbo = Math.max(0, j.turbo - dt); }
     if (j.chegou) alvo = max * 0.3;
     if (ent && ent.freio) j.vel -= max * 1.4 * dt;
@@ -167,7 +189,7 @@
       j.naBeira = naBeira;
     }
     // fora da estrada: grama, areia ou neve seguram o carro
-    j.fora = Math.abs(j.x) > 1.05 && j.pulo <= 0;
+    j.fora = Math.abs(j.x) > 1.05 && j.pulo <= 0 && !corta;
     if (j.fora && j.vel > max * 0.4) { j.vel -= max * 1.3 * dt; j.tremor = 0.15; }
     j.vel = Math.max(0, Math.min(max * 1.5, j.vel));
     if (j.tremor > 0) j.tremor = Math.max(0, j.tremor - dt);
@@ -401,7 +423,7 @@
     e.eventos = [];
     if (e.fase === 'fim') return e;
     if (e.fase === 'contagem') {
-      var antes = Math.ceil(e.contagem);
+      var antes = Math.ceil(e.contagem); if (e.plus) e.jogadores.forEach(function (j) { largada(e, j, entradas && entradas[j.n]); });
       e.contagem -= dt;
       if (e.contagem <= 0) { e.fase = 'corrida'; e.contagem = 0; e.eventos.push({ tipo: 'vai' }); }
       else if (Math.ceil(e.contagem) !== antes) e.eventos.push({ tipo: 'bip', n: Math.ceil(e.contagem) });
@@ -440,7 +462,7 @@
     return e;
   }
 
-  var VruuumMotor = { nivelDerrapa: nivelDerrapa, DERRAPA: DERRAPA, MINI_TURBO: MINI_TURBO, ROLETA: ROLETA, ESCUDO: ESCUDO, FOGUETE: FOGUETE, usarPoder: usarPoder, URSO: URSO, BRUXA: BRUXA, RAIO: RAIO, PONTOS: PONTOS, PONTOS_LUGAR: PONTOS_LUGAR, novaCorrida: novaCorrida, atualizar: atualizar, CONTAGEM: CONTAGEM, TURBO: TURBO, PULO: PULO, PULINHO: PULINHO, RECARGA: RECARGA, RODANDO: RODANDO, DEPOIS_DO_FIM: DEPOIS_DO_FIM };
+  var VruuumMotor = { LARGADA: LARGADA, VACUO: VACUO, ATALHO: ATALHO, nivelDerrapa: nivelDerrapa, DERRAPA: DERRAPA, MINI_TURBO: MINI_TURBO, ROLETA: ROLETA, ESCUDO: ESCUDO, FOGUETE: FOGUETE, usarPoder: usarPoder, URSO: URSO, BRUXA: BRUXA, RAIO: RAIO, PONTOS: PONTOS, PONTOS_LUGAR: PONTOS_LUGAR, novaCorrida: novaCorrida, atualizar: atualizar, CONTAGEM: CONTAGEM, TURBO: TURBO, PULO: PULO, PULINHO: PULINHO, RECARGA: RECARGA, RODANDO: RODANDO, DEPOIS_DO_FIM: DEPOIS_DO_FIM };
   if (typeof module !== 'undefined' && module.exports) module.exports = VruuumMotor;
   else raiz.VruuumMotor = VruuumMotor;
 })(this);

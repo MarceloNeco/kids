@@ -53,7 +53,7 @@
   <p id="nivelTexto" class="nivel-texto"></p>
   <h2 class="titulo t-rec" data-t="Escolha a receita|Pick a recipe|Elige la receta"></h2>
   <div id="receitas" class="receitas"></div>
-  <div class="menu-jogar"><button id="btCozinhar" class="grande verde" type="button"></button></div>
+  <div class="menu-jogar"><button id="btContinuar" class="grande verde" type="button" hidden></button><button id="btCozinhar" class="grande verde" type="button"></button></div>
   <p id="versao" class="versao"></p>
 </section>
 
@@ -108,6 +108,7 @@
     <ol id="ficha" class="ficha" aria-label="Passos / Steps" data-rotulo="Passos|Steps|Pasos"></ol>
     <div class="bancada">
       <p id="passoNum" class="passo-num"></p>
+      <div id="passoBarra" class="passo-barra" aria-hidden="true"></div>
       <p id="passoTexto" class="passo-texto" aria-live="polite"></p>
       <p id="dicaAdulto" class="dica-adulto" hidden></p>
       <div id="palco" class="palco"></div>
@@ -141,6 +142,7 @@
 
 <script src="dados.js"></script>
 <script src="logica.js"></script>
+<script src="save.js"></script>
 <script src="desenhos.js"></script>
 <script src="cenas.js"></script>
 <script src="vila.js"></script>

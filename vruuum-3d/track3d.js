@@ -80,7 +80,7 @@ flat in vec4 fRoad, fKerb, fDash; in vec4 vTint; in highp vec4 vP; in float vZ; 
 float line(float d, float half_, float w) { return 1.0 - smoothstep(half_ - w * 0.5, half_ + w, abs(d)); }
 void main() {
   int fl = int(fKerb.a * 255.0 + 0.5); float seg = vP.x, lat = vP.y, al = abs(lat), night = fDash.a, fw = fwidth(lat) + 1e-5, id = floor(seg + 1e-4);
-  bool chess = (fl & 1) > 0, water = (fl & 2) > 0, rock = (fl & 4) > 0, tunnel = (fl & 8) > 0, loop = (fl & 16) > 0, grid = (fl & 32) > 0, inside = (fl & 64) > 0;
+  bool chess = (fl & 1) > 0, water = (fl & 2) > 0, rock = (fl & 4) > 0, tunnel = (fl & 8) > 0, loop = (fl & 16) > 0, grid = (fl & 32) > 0, inside = (fl & 64) > 0, cut = (fl & 128) > 0;
   vec2 g = vec2(lat * 0.83333, seg / 12.0), gx = dFdx(g), gy = dFdy(g), q = vec2(lat * 0.4925 + 0.5, seg * 0.125), qx = dFdx(q), qy = dFdy(q), b = vec2(seg / 12.0, vP.w), bx = dFdx(b), by = dFdy(b);
   vec3 c; bool front = gl_FrontFacing;
   if (tunnel) {
@@ -104,6 +104,10 @@ void main() {
       float day = 1.0 - night; vec3 k = fKerb.rgb;
       if (!inside) { float s = 1.0 - smoothstep(1.14, 1.32, al); c *= 1.0 - 0.28 * s; }   // the ground is a little darker by the road
       c = mix(c, k * (loop ? 1.0 : 0.92 + 0.08 * sin((al - 1.0) * 22.0)), max(day, loop ? 1.0 : 0.0) * (1.0 - smoothstep(1.143 - fw, 1.143 + fw, al)));
+      if (cut) {
+        float m = lat * (fRoad.a > 0.1 && fRoad.a < 0.9 ? -1.0 : 1.0), on = smoothstep(1.03 - fw, 1.03 + fw, m) * (1.0 - smoothstep(1.48 - fw, 1.48 + fw, m)), run = fract(seg * 0.2 + abs(m - 1.255) * 1.5 - uTime * 1.5), aa = fwidth(seg * 0.2) + 0.02;
+        vec3 gold = mix(vec3(1.0, 0.70, 0.13), vec3(1.0, 0.90, 0.52), smoothstep(0.62 - aa, 0.62 + aa, run) * min(1.0, 0.12 / aa)); gold = mix(gold, vec3(1.0), (line(m - 1.05, 0.012, fw) + line(m - 1.46, 0.012, fw)) * 0.8 * min(1.0, 0.03 / fw)); c = mix(c, gold * mix(1.0, 0.86, night), on);
+      }
       vec3 r = fRoad.rgb; vec4 n = textureGrad(uGrain, q, qx, qy); r = mix(r, n.rgb, n.a * mix(0.62, 0.3, night));
       if (chess) r = vec3(mod(floor((lat + 1.0) * 4.0) + id, 2.0) < 0.5 ? 0.96 : 0.07);
       else if (fRoad.a < 0.5) r = mix(r, fDash.rgb, line(al - 0.33333, 0.03125, fw) * min(1.0, 0.0625 / fw) * 0.96);
@@ -154,8 +158,8 @@ export class Track {
     const strip = (f, n) => { for (let c = 0; c < n - 1; c++) { A.idx[ni++] = f + c; A.idx[ni++] = f + c + 1; A.idx[ni++] = f + n + c; A.idx[ni++] = f + c + 1; A.idx[ni++] = f + n + c + 1; A.idx[ni++] = f + n + c; } };
     const mix = (a, c, f) => [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, a[2] + (c[2] - a[2]) * f], data = i => {
       const s = segs[Math.max(0, i)], p = core.corPedaco(this.track, s), n = p.noite, m = p.num, stripe = i < 0 ? Math.floor((i + 600) / 3) % 2 : s.listra;
-      const sea = mix([30, 159, 214], [12, 52, 98], n * 0.8), fl = (s.xadrez ? 1 : 0) | (s.agua ? 2 : 0) | (R.rock[R.at(i)] > 0 || R.rock[R.at(i + 1)] > 0 ? 4 : 0) | (s.loop && loop ? 16 : 0) | (b.world === 'neon' ? 32 : 0) | (s.tunel ? 64 : 0);
-      return { night: n, road: [s.agua ? sea : m.pista[0], stripe * 255], kerb: [mix(m.borda[stripe], m.borda[0], n), fl], dash: [m.faixa, n * 255] };
+      const sea = mix([30, 159, 214], [12, 52, 98], n * 0.8), fl = (s.xadrez ? 1 : 0) | (s.agua ? 2 : 0) | (R.rock[R.at(i)] > 0 || R.rock[R.at(i + 1)] > 0 ? 4 : 0) | (s.loop && loop ? 16 : 0) | (b.world === 'neon' ? 32 : 0) | (s.tunel ? 64 : 0) | (s.atalho ? 128 : 0);   // 128: the golden shortcut; its side goes in the 4th number of the road
+      return { night: n, road: [s.agua ? sea : m.pista[0], s.atalho < 0 ? 51 + stripe * 153 : stripe * 255], kerb: [mix(m.borda[stripe], m.borda[0], n), fl], dash: [m.faixa, n * 255] };
     };
     const hill = i => COLS.map((x, c) => [R.hill(i, c), R.cliff(i, c)]); let near = loop ? null : hill(b.a - 1), here = loop ? null : hill(b.a), next;
     const row = (i, d, now, before, after) => {   // one line of points across, with the light of the slope

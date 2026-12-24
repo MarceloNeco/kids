@@ -1,8 +1,8 @@
 # Ficha: Meu Pequeno Amiguinho 3D
 
-App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho-3d/` · Pendência: #109 · Origem: dono, 24/Dez/2026
+App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho-3d/` · Pendência: #111 · Origem: dono, 24/Dez/2026
 ("os personagens estão mal feitos e simples demais"; viu a amostra: "Pode seguir com o 3D, começa pelos 6 do guia e depois já emenda todo resto")
-Estado: pedida pelo dono (24/Dez/2026).
+Estado: pronta na 0.1.0 (24/Dez/2026); falta o dono testar no tablet.
 
 ## 1. Para que serve
 A mesma oficina de pelúcia, com os bichinhos feitos em 3D e pelo de verdade, iguais aos de loja. Jogo novo ao lado do atual, que continua no ar.
@@ -42,4 +42,4 @@ Corpo de 4 patas: neste jogo todos ficam em pé, como no guia do dono. Quem foi 
 ## 6. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
-| 24/Dez/2026 | 0.1.0 | Primeira ficha | Dono |
+| 24/Dez/2026 | 0.1.0 | Primeira ficha e jogo inteiro: 26 bichinhos, todas as roupas, partes de baixo e acessórios | Dono |

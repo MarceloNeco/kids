@@ -21,6 +21,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [libs-comum.md](libs-comum.md) | Pasta comum `libs/` na raiz e "Jogar pertinho" fora da Batalha Naval (pendência #85) | aprovada pelo dono (08 e 09/Dez/2026) | 09/Dez/2026 |
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
+| [mao-na-massa-conforto.md](mao-na-massa-conforto.md) | Mão na Massa: música, mapa, cozinha grande e continuar | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [mao-na-massa-mesa-3d.md](mao-na-massa-mesa-3d.md) | Mão na Massa: a família comendo à mesa, em 3D, e a foto dela | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-passos-3d.md](mao-na-massa-passos-3d.md) | Mão na Massa: os passos da receita em 3D (cortar, bater, despejar, assar, servir) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-3d.md](mao-na-massa-3d.md) | Mão na Massa: mapa e lugares em 3D, leve, com um palco só | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
@@ -29,8 +30,9 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [baguncolandia-tela-de-jogo.md](baguncolandia-tela-de-jogo.md) | Bagunçolândia: a tela durante a partida (celular em pé com a tela toda, placar, boneco, piscina) | aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis") | 23/Dez/2026 |
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
 | [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
-| [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #108) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
-| [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #109) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [vruuum-jogabilidade.md](vruuum-jogabilidade.md) | Vruuum! 2.0: tela limpa, emoção ao dirigir e motivo para voltar | aprovada pelo dono (24/Dez/2026, "Pode tudo") | 24/Dez/2026 |
+| [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #110) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #111) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.
