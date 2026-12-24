@@ -265,7 +265,7 @@
       if (alvo && P.fase !== 'bate' && !P.reacao && Math.abs(alvo.x - P.x) < Math.max(55, alvo.raio)) {   // chegou: o papai bate na bola, a mamãe pega o bicho
         P.fase = 'bate'; P.t = 0; P.dir = alvo.x > P.x ? 1 : -1; P.alto = alvo.y < chao - 160;
         if (mae) { acertou(0, alvo, 'pega', tempo, { x: P.x, y: alvo.y }); falaParente(P, ['Peguei um!', 'Got one!', '¡He cogido uno!']); }
-        else { alvo.vx = clamp((crianca - alvo.x) / 1.0, -620, 620); alvo.vy = -520; alvo.passe = tempo + 1200; falaParente(P, ['Toma! Pega ela!', 'Here! Get it!', '¡Toma! ¡Cógela!']); }
+        else { alvo.vx = clamp((crianca - alvo.x) / 1.0, -620, 620); alvo.vy = -520; alvo.touched = AIM; alvo.knocked = 0; alvo.passe = tempo + 1200; falaParente(P, ['Toma! Pega ela!', 'Here! Get it!', '¡Toma! ¡Cógela!']); }
         emitir({ t: 'parente', quem: P.quem, x: P.x });
       }
       P.chama = !alvo && P.fase === 'anda' && !P.reacao && Math.abs(P.vx) < 40;
@@ -291,10 +291,12 @@
     function porPapel(papel) { return figs.filter(function (f) { return f.papel === papel; }); }
     function sortear(lista) { return lista.length ? lista[Math.floor(rnd() * lista.length) % lista.length] : null; }
 
+    var AIM = 0.6;   // seconds a touched ball can still knock pins: sending it there counts, wandering there later does not
+    var goals = (typeof self !== 'undefined' && self.Goals || require('./goals.js')).create({ players: nJog, lane: raia, score: function (j, n) { jogadores[j].pontos += mult(j, n); }, emit: emitir });   // 🥤 🎳 the goal of Slice and Ball mayhem (goals.js)
     function emitir(e) {
       eventos.push(e);
       if (e.j === 0 && (e.t === 'bateu' || (e.t === 'vilao' && e.vida))) reagir('triste');   // a criança se machucou
-      else if (e.t === 'gol' || e.t === 'tanque' || e.t === 'chutou' || (e.t === 'desviou' && e.j === 0)) reagir('festa');   // acertou
+      else if (e.t === 'gol' || e.t === 'strike' || e.t === 'tanque' || e.t === 'chutou' || (e.t === 'desviou' && e.j === 0)) reagir('festa');   // acertou
     }
 
     function lancar(o, j) {
@@ -435,6 +437,7 @@
         var fora = c.y > H + c.raio + 60 || c.x < -c.raio - 80 || c.x > W + c.raio + 80 || (c.estilo === 'balao' && c.y > H + c.raio);
         if (fora) { if ((c.papel === 'fruta' || c.papel === 'doce') && c.estilo === 'arco') emitir({ t: 'perdeu', id: c.id, j: c.j, fig: c.fig }); coisas.splice(i, 1); }
       }
+      goals.step(modoAtual, dt, coisas);
       passoTanques(dt);
       passoParente(dt);
       if (vai) passoVai(dt);
@@ -591,7 +594,7 @@
     function acertou(j, c, modo, ts, L0, dirX, forte) {
       var jg = jogadores[j]; L0 = L0 || { x: c.x, y: c.y + 1 };
       if (c.papel === 'fruta' || c.papel === 'doce') {
-        c.morta = true; c.como = 'corte'; jg.pontos += mult(j, PONTOS.fruta);
+        c.morta = true; c.como = 'corte'; goals.cut(modo, j, c.fig); jg.pontos += mult(j, PONTOS.fruta);
         if (jg.combo && tempo > jg.comboAte) jg.combo = 0;
         jg.combo++; jg.comboAte = tempo + 450;
         emitir({ t: 'corte', id: c.id, j: j, fig: c.fig, x: c.x, y: c.y, pontos: PONTOS.fruta, combo: jg.combo });
@@ -619,7 +622,7 @@
         emitir({ t: 'poder', id: c.id, j: j, fig: c.fig, x: c.x, y: c.y, poder: poder });
       } else if (c.papel === 'bola' && c.estilo === 'quica') {
         if (tempo < c.tocadoAte) return;
-        c.tocadoAte = tempo + 400;
+        c.tocadoAte = tempo + 400; c.touched = AIM; c.knocked = 0;
         var ux = c.x - L0.x, uy = c.y - L0.y, nn2 = Math.hypot(ux, uy) || 1;
         c.vx = ux / nn2 * 520 + (rnd() - 0.5) * 100; c.vy = uy / nn2 * 520 - 300;
         if (parentes.length && L0 && !parentes.some(function (P) { return L0.x === P.x; }) && rnd() < 0.25) festaParente(['Boa! Toca aqui!', 'Nice one! High five!', '¡Muy bien! ¡Choca esos cinco!']);
@@ -675,7 +678,7 @@
       return {
         fase: fase, modo: modoAtual, modoBase: modoBase, tempo: tempo, restante: duracao ? Math.max(0, Math.ceil((duracao * 1000 - tempo) / 1000)) : null,
         jogadores: jogadores.map(function (jg, j) { var r = raia(j); return { pontos: Math.round(jg.pontos), vidas: jg.vidas, combo: jg.combo, poder: jg.poder, poderAte: jg.poderAte, lento: jg.lento > tempo, raia: r, zonaChute: jg.zonaChute, rastro: jg.rastro.slice(-8), corpo: jg.corpo, vai: jg.vai ? { x: jg.vai.x, y: jg.vai.y, vx: jg.vai.vx, A: VAI.A, cima: corpoVai(j).cima, alvo: jg.vai.alvo } : null, invencivel: jg.invencivelAte > tempo, esqueleto: jg.esq && tempo - 0 >= 0 ? jg.esq.k : null }; }),
-        stage: { w: W, h: H, floor: FLOOR, tall: TALL, bodyH: BODY_H }, coisas: coisas, trave: trave, bpm: bpm, tanques: tanques, parentes: parentes.map(function (P) { return { quem: P.quem, x: P.x, y: P.y, vx: P.vx, abaixa: P.abaixa, fase: P.fase, t: P.t, alto: P.alto, chama: P.chama, dir: P.dir, reacao: P.reacao, fala: tempo < P.falaAte ? P.fala : null }; })
+        stage: { w: W, h: H, floor: FLOOR, tall: TALL, bodyH: BODY_H }, coisas: coisas, goals: goals.of(modoAtual), trave: trave, bpm: bpm, tanques: tanques, parentes: parentes.map(function (P) { return { quem: P.quem, x: P.x, y: P.y, vx: P.vx, abaixa: P.abaixa, fase: P.fase, t: P.t, alto: P.alto, chama: P.chama, dir: P.dir, reacao: P.reacao, fala: tempo < P.falaAte ? P.fala : null }; })
       };
     }
     /* the phone was turned in the middle of the match: same score, time and things, new stage */
