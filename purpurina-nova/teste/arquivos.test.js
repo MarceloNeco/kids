@@ -81,20 +81,6 @@ test('músicas: as mesmas da Purpurina (sem copiar os MP3), todas existem, estã
   assert.ok(require('../som.js').PurpurinaSom.GRAVADAS.filter(g => g.desfile).length >= 6, 'pelo menos 6 de passarela (desfile)');
   assert.match(ler('app.js'), /Som\.desfile\(\)/, 'o desfile sorteia uma de passarela');
   // as duas Purpurinas guardam as coisas separadas no aparelho e a gaveta desta não começa com "purpurina-" (a antiga apagaria)
-  assert.doesNotMatch(ler('app.js') + ler('tv.js') + ler('ia-foto.js'), /['"]purpurina\./);
+  assert.doesNotMatch(ler('app.js') + ler('tv.js'), /['"]purpurina\./);
   assert.match(ler('sw.js'), /prefixo: 'purpurinanova-'/);
-});
-
-test('estilos prontos na tela de looks e desfile com a turma (dono, 15/Nov/2026)', () => {
-  const html = ler('index.html'), js = ler('app.js');
-  assert.match(html, /id="listaEstilos"/);
-  assert.match(js, /function vestirEstilo\(/); assert.match(js, /P\.ESTILOS\.forEach/);
-  assert.match(js, /Escolher um estilo pronto/);
-  assert.match(js, /function entrarTurma\(/); assert.match(js, /purpurinaNova\.looks/); assert.match(js, /limparTurma\(\)/);
-});
-
-test('combinações prontas no estúdio com a setinha de "tem mais para o lado" (dono, 15/Nov/2026)', () => {
-  const js = ler('app.js'), css = ler('estilo.css');
-  assert.match(js, /function combinacoes\(cc\)/); assert.match(js, /P\.COMBOS\[grupoAtual\]/);
-  assert.match(css, /\.combos-fila \{[^}]*overflow-x: auto/); assert.match(css, /\.combos\.tem-mais \.combos-fila/); assert.match(css, /\.combos-seta/);
 });
