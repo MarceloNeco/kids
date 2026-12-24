@@ -77,7 +77,7 @@ nada muda.
 - Peso por imagem: personagem até 160 KB, recorte dos olhos até 25 KB, fundo até 100 KB, item até 110 KB. Total novo até
   6 MB (o CA-11 confere). Medido com as 81 imagens prontas: 4,5 MB.
 - Cópia em PNG (256 cores) dos personagens, das piscadas e dos itens, para aparelho que não abre WebP (CA-15): 71 arquivos,
-  3,9 MB. Ficam fora da lista do `sw.js`: quem abre WebP nunca baixa; o aparelho antigo baixa ao abrir o jogo com internet e
+  4,0 MB. Ficam fora da lista do `sw.js`: quem abre WebP nunca baixa; o aparelho antigo baixa ao abrir o jogo com internet e
   a peça comum guarda no aparelho para jogar sem internet depois.
 - As imagens dos personagens e dos itens são lidas ao abrir o jogo, como hoje (o jogo inteiro já fica no aparelho); os fundos
   são lidos junto. Na rodada, personagem, contorno e item viram desenho pronto uma vez por queda, e cada quadro só copia.
