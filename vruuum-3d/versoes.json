@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.2.0",
+      "data": "24/Dez/2026",
+      "hora": "00:21:00",
+      "pt": [
+        "🚦 Largada turbo: aperte ⬆ bem no verde e saia voando",
+        "💨 Carona do vento: fique um pouquinho atrás de outro carro e ganhe um empurrão",
+        "✨ Atalhos dourados ao lado da estrada: mais rápidos, mas com cones para pular",
+        "🎥 A câmera ficou viva: abre no turbo, inclina nas curvas e balança na batida"
+      ],
+      "en": [
+        "🚦 Turbo start: press ⬆ right on green and take off flying",
+        "💨 Slipstream: stay behind another car for a moment and get a push",
+        "✨ Golden shortcuts beside the road: faster, but with cones to jump",
+        "🎥 The camera came alive: it opens in a turbo, leans in the bends and shakes in a crash"
+      ],
+      "es": [
+        "🚦 Salida turbo: pulsa ⬆ justo en verde y sal volando",
+        "💨 Rebufo: quédate un momento detrás de otro coche y consigue un empujón",
+        "✨ Atajos dorados al lado de la carretera: más rápidos, pero con conos para saltar",
+        "🎥 La cámara ha cobrado vida: se abre con el turbo, se inclina en las curvas y tiembla en los choques"
+      ]
+    },
+    {
       "versao": "2.1.0",
       "data": "24/Dez/2026",
       "hora": "00:09:00",
