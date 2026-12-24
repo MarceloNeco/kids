@@ -255,7 +255,12 @@
   function camera(k) { var vs = VS[k] || {}, g = (vs.golpe || 0) / CAM.dura; return { zoom: vs.zoom || 0, roll: (vs.rola || 0) + (g ? CAM.golpe * g * Math.cos((1 - g) * 14) : 0) }; }
   // how much a w × h picture has to grow so that, leaning by a, it still covers the screen
   function folga(w, h, a) { return Math.abs(Math.cos(a)) + Math.max(w / h, h / w) * Math.abs(Math.sin(a)); }
-  function texto(vs, txt, cor, tam) { vs.parts.push({ tipo: 'txt', txt: txt, cor: cor, tam: tam || 1, x: 0, y: 0, vx: 0, vy: -1.2, vida: 1.1, max: 1.1 }); }
+  function texto(vs, txt, cor, tam) {
+    if (PLUS) {   // 2.0: a new word pushes up the ones before it, so none covers another
+      var piso = 0, alto = tam || 1; for (var q = vs.parts.length - 1; q >= 0; q--) { var p = vs.parts[q]; if (p.tipo !== 'txt') continue; piso -= 0.09 * (alto + p.tam); if (p.y > piso) p.y = piso; else piso = p.y; alto = p.tam; }
+    }
+    vs.parts.push({ tipo: 'txt', txt: txt, cor: cor, tam: tam || 1, x: 0, y: 0, vx: 0, vy: -1.2, vida: 1.1, max: 1.1 });
+  }
   function confete(vs, n, lugar) {
     for (var k = 0; k < n; k++) vs.parts.push({ tipo: 'conf', cor: S.ARCO[k % 7], x: (Math.random() - 0.5) * 0.3, y: lugar === 'cima' ? -1.6 : -0.3, vx: (Math.random() - 0.5) * 2.2, vy: lugar === 'cima' ? Math.random() * 0.5 : -1.5 - Math.random() * 1.5, vida: 2 + Math.random(), max: 3, giro: Math.random() * 6 });
   }
@@ -268,6 +273,7 @@
     if (ev.tipo === 'largadaTurbo') { texto(vs, t('LARGADA TURBO!', 'TURBO START!', '¡SALIDA TURBO!'), '#3dff6e', 1.5); brilhinhos(vs, 16, '#3dff6e'); fogos(vs, 1); return; }
     if (ev.tipo === 'premio') { vs.premio = { txt: ev.txt, ate: 2.6 }; brilhinhos(vs, 14, '#ffd166'); return; }
     if (ev.tipo === 'vacuo') { texto(vs, t('CARONA DO VENTO!', 'SLIPSTREAM!', '¡REBUFO!'), '#7cf9ff', 1.3); brilhinhos(vs, 8, '#7cf9ff'); return; }
+    if (ev.tipo === 'volta') { texto(vs, t('VAMOS!', 'GO GO GO!', '¡VAMOS!'), '#3dff6e', 1.3); brilhinhos(vs, 8, '#3dff6e'); return; }
     if (ev.tipo === 'atalho') { texto(vs, t('ATALHO!', 'SHORTCUT!', '¡ATAJO!'), '#ffd166', 1.3); return; }
     if (ev.tipo === 'lugar') { texto(vs, (ev.subiu ? '⬆ ' : '⬇ ') + ev.lugar + (lingua === 'en' ? ordinalEn(ev.lugar) : 'º'), ev.subiu ? '#c6ff3d' : '#ff9f1c', 1.2); return; }
     if (ev.tipo === 'pontos') { if (ev.motivo !== 'checkpoint' && ev.motivo !== 'chegada') texto(vs, (ev.p > 0 ? '+' : '') + ev.p, ev.p > 0 ? '#ffd93d' : '#ff6b6b', ev.p >= 200 ? 1.3 : 1); return; }
@@ -1403,6 +1409,7 @@
       });
       c.restore();
     }
+    if (j.livre > 0 && !voa) { c.save(); c.translate(g.cx, chao - lift); c.scale(1, 0.24); luz(c, 0, 0, cw * 0.85, '#5aff8c', Math.min(1, j.livre * 2) * (0.75 + Math.sin(tt * 9) * 0.15)); c.restore(); }   // 2.0: just after a crash nothing hits again
     c.save();
     c.translate(g.cx, chao - lift);
     // avião inclina bem nas curvas; moto deita um pouco; carro quase nada
