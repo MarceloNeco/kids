@@ -38,12 +38,15 @@ async function tvPage(run) {
   try {
     const pg = await b.newPage({ locale: 'pt-BR' });
     const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
+    // the test owns the page clock from before the page loads, so every timer the game starts obeys clock.runFor
+    await pg.clock.install();
     await pg.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
     await pg.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({ contentType: 'text/javascript', body: FAKE_YT }));
     await pg.goto('http://127.0.0.1:' + srv.address().port + '/kids/danca-na-sala/?teste&tv=auto');
     await pg.waitForFunction(() => /^[A-HJ-NP-Z]{6}$/.test(document.getElementById('tvCodigo').textContent));
     await pg.waitForFunction(() => window.__yt && window.__yt.events);
-    await pg.clock.install();
+    // freeze the page clock: from here on time only moves when the test says so (clock.runFor)
+    await pg.clock.pauseAt(new Date(Date.now() + 60000));
     await run(pg);
     return errors;
   } finally { await b.close(); srv.close(); }
