@@ -7,12 +7,13 @@ const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const game = path.join(root, 'purpurina-nova');
 const { open, studio } = require('./apoio/pagina.js');
-const ids = ['vestido', 'blusa', 'saia', 'cabelo', 'pele', 'cenario'];   // the parts that already exist painted; the others come back with them
+const ids = ['vestido', 'blusa', 'saia', 'cabelo', 'acessorios', 'maquiagem', 'pele', 'cenario'];   // the parts that already exist painted; the others come back with them
 const folder = path.join(game, 'icones');
+const extra = ['batom', 'sombra', 'blush'];   // the three make-up products, inside the make-up tab
 const files = fs.existsSync(folder) ? fs.readdirSync(folder) : [];
 
-test('CA-1: one transparent WebP per tab, none left over', () => {
-  assert.deepEqual(files.slice().sort(), ids.map(i => i + '.webp').sort());
+test('CA-1: one transparent WebP per tab and per make-up product, none left over', () => {
+  assert.deepEqual(files.slice().sort(), ids.concat(extra).map(i => i + '.webp').sort());
   for (const f of files) {
     const b = fs.readFileSync(path.join(folder, f));
     assert.equal(b.toString('latin1', 8, 12), 'WEBP', f);
@@ -23,12 +24,12 @@ test('CA-1: one transparent WebP per tab, none left over', () => {
 
 test('CA-2: the service worker keeps them', () => {
   const list = JSON.parse(fs.readFileSync(path.join(game, 'sw.js'), 'utf8').match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  for (const i of ids) assert.ok(list.includes('icones/' + i + '.webp'), i);
+  for (const i of ids.concat(extra)) assert.ok(list.includes('icones/' + i + '.webp'), i);
 });
 
-test('CA-3: up to 60 KB in total', () => {
+test('CA-3: up to 90 KB in total', () => {
   const total = files.reduce((s, f) => s + fs.statSync(path.join(folder, f)).size, 0);
-  assert.ok(files.length && total <= 60 * 1024, Math.round(total / 1024) + ' KB');
+  assert.ok(files.length && total <= 90 * 1024, Math.round(total / 1024) + ' KB');
 });
 
 test('CA-4 to CA-6: icons on the tabs, with the name; the name alone when a picture does not arrive', { timeout: 120000 }, async () => {

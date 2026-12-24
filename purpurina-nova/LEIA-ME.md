@@ -4,8 +4,8 @@
 > versão antiga e não muda.
 >
 > **Só coisas novas (dono, 24/Dez/2026: "Coloca o Nova Era com as coisas novas só").** Desde a 0.11.0 não existe mais aqui a
-> boneca desenhada em código. Maquiagem, formato de rosto, joias, menino e as outras idades continuam na 80's; o que volta,
-> pintado, está na ficha `docs/specs/purpurina-personagem-pintada.md` (fatias 3 a 5).
+> boneca desenhada em código. Acessórios e maquiagem voltaram pintados na 0.12.0. Formato de rosto, menino e as outras idades
+> continuam na 80's; o que ainda volta está na ficha `docs/specs/purpurina-personagem-pintada.md` (fatias 4 e 5).
 
 Jogo de vestir da família **Bolinho de Chuva**, para meninas de uns 10 anos. Celular em pé ou deitado, tablet, computador e
 TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solverone.com.br/kids/purpurina-nova/
@@ -13,8 +13,9 @@ TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solvero
 ## Como brincar
 
 - **Capa**: ela anda na passarela; toque em **✨ Toque para brilhar!** (o navegador só deixa tocar som depois de um toque).
-- **🎨 Brincar livre**: o estúdio. Seis abas: **Conjuntos** (12 prontos), **Blusas** (11), **De baixo** (11 saias e calças),
-  **Cabelo** (6), **Pele** (6 tons) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora. Bolinhas de cor em cima
+- **🎨 Brincar livre**: o estúdio. Oito abas: **Conjuntos** (12 prontos), **Blusas** (11), **De baixo** (11 saias e calças),
+  **Cabelo** (6), **Acessórios** (31: cabeça, óculos, brincos, colar, costas e bolsa), **Maquiagem** (batom, sombra e blush em 6 cores e
+  6 pinturas de rosto), **Pele** (6 tons) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira). Bolinhas de cor em cima
   das opções trocam a cor da peça ou do cabelo. **↩** desfaz, **🎲** sorteia, **💖** guarda.
 - **✨ Desfilar!**: ela vem do fundo da passarela com a roupa que a criança montou, para, faz pose e dá tchau.
 - **🪩 Baladinha**: ela dança com duas amigas; tocar nela faz um passo.
@@ -36,11 +37,11 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `painted-look.js` | **só regras**: listas de roupas, cabelos, peles, cores, cenários e desafios; confere um look, traduz o look antigo, conta estrelas, pinta as cores nas peças |
 | `painted-rig.js` | o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |
-| `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`), as máscaras de cor (`mask-`) e `thumbs.webp` |
+| `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`), os acessórios e as pinturas de rosto (`acc-`), as máscaras de cor (`mask-`, `makeup.webp`) e `thumbs.webp` |
 | `app.js` | telas, botões, desfazer, looks, foto, GIF, instalar. `APP_VERSION` aqui |
 | `gif.js` · `viajar.js` | gera o GIF · leva a personagem para os outros jogos |
 | `tv.js`, `sala.js`, `musica.js`, `som.js` | TV e celular-controle, sala, YouTube/Spotify, música e efeitos |
-| `fundos/`, `icones/` | cenários pintados e ícones 3D das abas |
+| `fundos/`, `icones/` | cenários pintados e ícones 3D das abas e dos produtos de maquiagem |
 | `sw.js`, `versoes.json` | guarda o jogo no aparelho (`VERSAO`) · novidades de cada versão |
 | `teste/` | `node --test purpurina-nova/teste/<arquivo>.test.js`, da raiz do repositório |
 

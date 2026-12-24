@@ -79,6 +79,8 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
+| 24/Dez/2026 | Capa, ícone e tela "Carregando" novos (CB-13); sala da TV com 6 letras (CB-10) | Dono ("deixar a capa mais moderna, aquele ícone quando está carregando") e revisão independente |
 | 23/Dez/2026 | Fatia 2 (seção 10): sai tudo o que era da boneca antiga; RN-6 trocada, RN-9 nova | Dono ("Pode tirar tudo do antigo") |
 | 23/Dez/2026 | Fatia 1 construída e publicada; as cores (CA-6) passam para a fatia 2, para as filhas do dono poderem ver já | Dono ("Você consegue publicar para eu mostrar para minhas filhas", "publicar então") |
 | 23/Dez/2026 | Ficha criada como proposta, com a prova pronta | Dono ("Pode", 23/Dez) |
@@ -123,3 +125,41 @@ Joias, maquiagem e acessórios voltam pintados na fatia 3.
 Desempenho: imagens novas 1,2 MB (limite 1,3 MB), baixadas uma vez; saem 41 ícones e a boneca (cerca de 0,5 MB). Um motor de desenho só para todas
 as telas; trocar uma peça refaz só aquela peça. Se a tela ficar lenta (média acima de 40 ms por quadro), o palco desenha menor. No tablet Fire
 ainda não foi medido. Persistência: `purpurinaNova.atual` e `.looks` no aparelho; dado pessoal: nenhum.
+
+## 11. Fatia 3: acessórios e maquiagem (0.12.0)
+**Duas abas novas** no estúdio, nada mais de botão: 👑 Acessórios e 💄 Maquiagem. Tocar põe; tocar de novo tira. Os nomes
+debaixo dos ícones ficam curtos para caber em 8 abas no celular (Looks, Extras, Make, Fundo); o leitor de tela ouve o nome inteiro.
+
+| Onde | O que tem (um de cada linha por vez) | Preso a |
+|---|---|---|
+| Cabeça (9) | laço rosa, tiara, coroa de flores, orelhas de gatinho, chapéu de palha, boina, gorro, unicórnio, estrelinhas | cabeça |
+| Óculos (6) | coração, redondo, estrela, gatinho, de sol, vermelho | cabeça, por cima dos olhos |
+| Brincos (4) | pérola, coração, estrela, argola | orelhas |
+| Colar (4) | pérolas, coração, bolinhas, estrela | peito |
+| Costas (4) | asas de borboleta, de anjo, de fada (batem devagar), capa com fecho dourado no pescoço | peito, atrás de tudo |
+| Bolsa (4) | coelho, coração, morango, brilho, com alça atravessada | tronco |
+| Maquiagem | batom, sombra e blush, cada um com 6 cores (bolinhas); pintura no rosto (6): borboleta, arco-íris, flores, estrelas, corações, pedrinhas | rosto e pálpebra |
+
+O visual ganha 10 campos: `head`, `glasses`, `ears`, `neck`, `back`, `bag`, `lips`, `shadow`, `cheeks`, `paint`; `none` = sem.
+Conjuntos prontos já vêm com acessórios (a princesa com a tiara, a fada com as asas) e não mexem na maquiagem. A surpresa às vezes põe
+acessório. Volta o desafio "Noite das joias". Looks guardados na versão antiga recuperam o acessório e a maquiagem mais parecidos.
+A cor da maquiagem é calculada sobre a pintura (máscara de boca, pálpebra e bochecha): mantém luz e sombra e serve para as 6 peles.
+
+**Quem vê o quê:** igual para todos, sem login; tudo fica no aparelho. Dado pessoal: nenhum.
+**Fora desta versão:** unhas, anel, pulseira, cinto, óculos de grau de outras formas, cor dos olhos, delineado, cor do acessório.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CC-1 | cada acessório com cada cabelo | desenha | aparece no lugar (centro no eixo da cabeça ou do peito), não tampa olho nem boca (fora os óculos) e não corta na borda da pintura |
+| CC-2 | uma cor de batom, sombra ou blush | troca | muda só boca, pálpebra ou bochecha; nas 6 peles a diferença se vê |
+| CC-3 | ela pisca com sombra ou pintura | fecha os olhos | a pálpebra fechada tem a mesma sombra; a pintura não some |
+| CC-4 | ela andando, parada e dançando, com tudo | mede quadro a quadro | acessório da cabeça anda com a cabeça; sem salto; asas batem |
+| CC-5 | as abas novas, em PT, EN e ES | toca num acessório e toca de novo | põe e tira; o botão mostra o que está em uso; o nome está certo |
+| CC-6 | look antigo, da 80's ou guardado, com laço, óculos, batom… | abre | o mais parecido aparece; valor desconhecido vira "sem" |
+| CC-7 | sem WebGL, foto, GIF, cartões, TV | usa com acessórios | tudo aparece igual |
+| CC-8 | cada conjunto e o desafio novo | veste | os acessórios do conjunto entram; o desafio começa com menos de 3 estrelas e chega a 3 |
+| CC-10 | outra cor de pele, em cabelo escuro | troca | o cabelo não muda de cor e as duas orelhas mudam; cílios e sobrancelhas continuam escuros (na 0.11.0 o chanel ganhava manchas) |
+| CC-9 | os arquivos | mede | cada acessório até 25 KB; `painted/` até 1,7 MB; tudo na lista do modo sem internet |
+
+**Desempenho desde o desenho:** só as peças vestidas são baixadas para a memória (até 3 camadas a mais: costas, rosto, tronco); as miniaturas da aba
+são os próprios arquivos. Trocar um acessório refaz só a camada dele. Limite por troca: 1 s com o processador 6 vezes mais lento.
