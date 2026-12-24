@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+- Last delivery: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.55 (game PENDENCIAS #59; spec
+  `docs/specs/baguncolandia-tela-de-jogo.md`, RN-16 to RN-20): with the phone upright, the house rooms and two players fill the screen.
+  The world stays 1280 × 720 and the new `baguncolandia/camera.js` (numbers only) shows it from close (`house`, follows the child) or in
+  two halves (`duo`); an upright tablet with two players keeps the wide stage. The room picture is cached at the exact size shown: any
+  resizing on every frame costs about 20 frames per second in software drawing. Test `baguncolandia/teste/tela-casa.test.js` (committed
+  red before the code); shelf 147. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+- Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
