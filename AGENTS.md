@@ -216,8 +216,12 @@ put photos of people or children's names in the repository (it is public).
   up?" choice on the start screen; glowing outline of the right place; `desenho.js` rewritten; distance measured against the picture
   height (same time window as before on the taller pictures); tests `encaixe`, `catalogo` and new blocks in `pagina` (committed red
   before the code); every `.webp` of `personagens/` and `itens/` has a `.png` copy beside it for devices without WebP (kept out of the
-  `sw.js` list; redo the copy when a picture changes); shelf 141. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
+  `sw.js` list; redo the copy when a picture changes); shelf 142. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
   owner's "pode".
+- Before: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.15.0 (PENDENCIAS #104; spec
+  `docs/specs/mao-na-massa-mesa-3d.md`): the last drawn screen is now the family eating in 3D (`cozinha/family3d.js` people,
+  `cozinha/dinner3d.js` table, fork to mouth, "want more?" tap, family photo); test `cozinha/teste/mesa3d.test.js` (1 to 6 people
+  on 4 screens, 15 recipes); shelf 141. Next: owner tries the whole game on the Fire tablet.
 - Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — **Vruuum! 2.0.0**, a new game in `vruuum-3d/` (PENDENCIAS
   #103, which closes #62 for Vruuum! and phase 3 of #93; spec `docs/specs/vruuum-3d.md`): the same race with a real 3D world (Three.js from
   `motor-pixel`), next to Vruuum! (1.44.1, unchanged for the player). Rules, menus, sounds and rooms are the files of `vruuum/`; its page
