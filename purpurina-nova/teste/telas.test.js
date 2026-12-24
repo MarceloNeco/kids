@@ -100,12 +100,29 @@ test('CB-8: saved looks: old and new ones are there, wear and delete work', { ti
 
 test('CB-10: the TV shows the painted girl of each phone, also for a phone with the old version', { timeout: 120000 }, async () => {
   await open({ query: '?tv=sim&teste', enter: false, ctx: { viewport: { width: 1280, height: 720 } } }, async (tv, page) => {
-    await tv.waitForSelector('#tv.ativa'); const code = await tv.textContent('#tvCodigo'); assert.match(code, /^[A-Z]{4}$/);
+    await tv.waitForSelector('#tv.ativa'); const code = await tv.textContent('#tvCodigo'); assert.match(code, /^[A-HJ-NP-Z]{6}$/);
     const ph = await page('?teste'); await ph.setViewportSize({ width: 390, height: 844 }); await ph.click('#btEntrar'); await ph.click('#btTV'); await ph.fill('#codigoTV', code); await ph.fill('#nomeTV', 'Lia'); await ph.click('#btConectar');
     await ph.waitForSelector('#estudio.ativa', { timeout: 15000 }); await ready(ph, '#studioStage'); await tv.waitForSelector('.tv-palco canvas'); await ph.click('#tabs [data-id=top]'); await ph.click('#options [data-id=glitter]'); await wearing(tv, '.tv-palco canvas', { top: 'glitter' });
     await ph.click('#btDesfilar'); await ph.waitForSelector('#showResult:not([hidden])', { timeout: 30000 }); await tv.waitForSelector('#tvDesfile:not([hidden])', { timeout: 10000 });
     const e = Object.assign(require('../../purpurina-80s/visual.js').novo(), { vestido: 'princesa' });
     await ph.evaluate(([c, e]) => new BroadcastChannel('purpurina-' + c).postMessage({ t: 'oi', id: 'old1', nome: 'Bia', e, ang: 0 }), [code, e]); await tv.waitForFunction(() => document.querySelectorAll('.tv-palco').length === 2); await wearing(tv, '#tvp-old1 canvas', { top: 'satin', bottom: 'gown' });
+  });
+});
+
+test('CB-10: a phone with the 80s version joins the Nova Era TV by typing the code', { timeout: 60000 }, async () => {
+  await open({ query: '?tv=sim&teste', enter: false, ctx: { viewport: { width: 1280, height: 720 } } }, async (tv, page) => {
+    await tv.waitForSelector('#tv.ativa'); const code = await tv.textContent('#tvCodigo');
+    const ph = await page('../purpurina-80s/?teste'); await ph.setViewportSize({ width: 390, height: 844 }); await ph.click('#btEntrar'); await ph.click('#btTV'); await ph.fill('#codigoTV', code); await ph.fill('#nomeTV', 'Bia'); await ph.click('#btConectar');
+    await tv.waitForFunction(() => { const c = document.querySelector('.tv-palco canvas'), s = c && PaintedStage.of(c); return s && s.ready; }, null, { timeout: 20000 });
+  });
+});
+
+test('CB-4: she keeps her shape on every tab of the studio (the color row changes the size of the stage)', { timeout: 60000 }, async () => {
+  await open({}, async pg => {
+    await studio(pg); const bad = [];
+    for (const tab of ['top', 'scene', 'hair', 'skin', 'bottom', 'set']) { await pg.click(`#tabs [data-id=${tab}]`); await pg.waitForTimeout(250);
+      const r = await pg.evaluate(() => { const c = document.querySelector('#studioStage'), b = c.getBoundingClientRect(); return (c.width / c.height) / (b.width / b.height); }); if (Math.abs(r - 1) > 0.02) bad.push(tab + ' ' + r.toFixed(3)); }
+    assert.deepEqual(bad, []);
   });
 });
 
