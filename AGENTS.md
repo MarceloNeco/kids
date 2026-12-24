@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
+- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+  PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
+  and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
+  drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
+  fit test also measures the whole eye and the mouth as a zone for the Christmas items (`peluqueria/teste/encaixe.test.js`, limit 1 %);
+  tests committed red before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 146. They stay all year (owner may ask for December
+  only). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
   slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
   (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
   icons, the AI photo and the switch `purpurina-nova-ia` left this game (they stay in `purpurina-80s/`, untouched); new cover, icon and pink

@@ -2,6 +2,7 @@
 //   node --test peluqueria/teste/encaixe.test.js   (from the root of the kids repository)
 // Spec sheet docs/specs/peluqueria-visual-novo.md: CA-9 (the item in the right place does not hide the face and
 // every place lies on the character) and CA-10 (the closed-eyes picture is only the cut-out of the eyes).
+// Spec sheet docs/specs/peluqueria-natal.md: CA-5 (no Christmas item touches the eyes; only the beard may lie on the mouth).
 // The item is placed with the rule of the game: width = place.tam × item.escala × character width; height by the
 // picture's own shape; the item's anchor (encaixe) lands on the place; turned by place.rot around the anchor.
 const test = require('node:test');
@@ -38,7 +39,16 @@ test.before(async () => {
     const pixels = im => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
     const alfa = (px, u, v) => (u < 0 || v < 0 || u >= 1 || v >= 1) ? 0 : px.d[(Math.floor(v * px.h) * px.w + Math.floor(u * px.w)) * 4 + 3];
     const P_ = {}, I_ = {}, saida = { personagens: {}, pares: [] };
-    for (const c of pers) P_[c.id] = { c, px: pixels(await ler('personagens/' + c.arquivo)), pisca: pixels(await ler('personagens/' + c.pisca)) };
+    // the eye of a character = every point of its picture that changes when the closed-eyes cut-out is laid over it
+    const olhoDe = (c, im, imP) => {
+      const z = c.olhos, x0 = Math.floor(z.x * im.naturalWidth), y0 = Math.floor(z.y * im.naturalHeight), w = Math.round(z.l * im.naturalWidth), h = Math.round(z.a * im.naturalHeight);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+      g.drawImage(im, -x0, -y0); const a = g.getImageData(0, 0, w, h).data; g.drawImage(imP, 0, 0, w, h); const b = g.getImageData(0, 0, w, h).data, pontos = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4;
+        if (Math.max(Math.abs(a[k] - b[k]), Math.abs(a[k + 1] - b[k + 1]), Math.abs(a[k + 2] - b[k + 2])) > 34) pontos.push([(x0 + x + 0.5) / im.naturalWidth, (y0 + y + 0.5) / im.naturalHeight]); }
+      return pontos;
+    };
+    for (const c of pers) { const im = await ler('personagens/' + c.arquivo), imP = await ler('personagens/' + c.pisca); P_[c.id] = { c, px: pixels(im), pisca: pixels(imP), olho: olhoDe(c, im, imP) }; }
     for (const i of its) I_[i.id] = { i, px: pixels(await ler('itens/' + i.arquivo)) };
     const olhosDe = c => { const o = c.lugares.olhos, meio = o.tam / 1.8 / 2; return [[o.x - meio, o.y], [o.x + meio, o.y]]; };   // tam of the eyes place = eye distance × 1.8
     for (const id of Object.keys(P_)) {
@@ -62,7 +72,11 @@ test.before(async () => {
         return alfa(px, lx / iw + i.encaixe.x, ly / ih + i.encaixe.y);
       };
       const olhos = olhosDe(c).map(([x, y]) => cobre(x, y)), boca = cobre(c.lugares.boca.x, c.lugares.boca.y);
-      saida.pares.push({ c: cid, i: iid, lugar: i.lugar, olhos, boca });
+      const olho = P_[cid].olho, olhoTampado = olho.length ? olho.filter(([x, y]) => cobre(x, y) >= 128).length / olho.length : -1;   // share of the eye under the item
+      // the mouth as a zone around its place (10 % of the character's width by 2.4 % of its height): share of it under the item
+      const B = c.lugares.boca; let naBoca = 0, pontosBoca = 0;
+      for (let kx = -10; kx <= 10; kx++) for (let ky = -6; ky <= 6; ky++) { pontosBoca++; if (cobre(B.x + 0.05 * kx / 10, B.y + 0.012 * ky / 6) >= 128) naBoca++; }
+      saida.pares.push({ c: cid, i: iid, lugar: i.lugar, olhos, boca, olhoTampado, bocaTampada: naBoca / pontosBoca });
     }
     return saida;
   }, { pers, its, pares });
@@ -90,6 +104,28 @@ test('CA-9: só o que vai na boca ou no queixo fica em cima da boca', () => {
 test('CA-9: todo lugar cai em cima do personagem, não no vazio', () => {
   const ruins = [];
   for (const [id, m] of Object.entries(medidas.personagens)) for (const [l, a] of Object.entries(m.lugares)) if (a < SOLIDO) ruins.push(id + ': ' + l);
+  assert.deepEqual(ruins, []);
+});
+
+// Christmas pack (docs/specs/peluqueria-natal.md, RN-3 and CA-5): stricter than the two eye points above. The eye is every
+// point that changes in the blink; a stray point on its soft edge is not seen, so the limit is 1 % of them.
+const OLHO_LIVRE = 0.01;
+test('Natal CA-5: nenhum item de Natal encosta nos olhos (no máximo 1 % dos pontos que mudam na piscada fica debaixo dele)', () => {
+  const natal = medidas.pares.filter(p => /-(natal|rena|noel)$/.test(p.i));
+  const conta = id => natal.filter(p => p.i === id).length;
+  assert.deepEqual(['gorro-natal', 'chifres-rena', 'nariz-rena', 'barba-noel', 'real-gorro-natal', 'real-chifres-rena', 'real-nariz-rena', 'real-barba-noel'].map(conta), [14, 14, 14, 11, 8, 8, 8, 8]);
+  assert.ok(natal.every(p => p.olhoTampado >= 0), 'personagem sem olho medido');
+  const ruins = natal.filter(p => p.olhoTampado > OLHO_LIVRE).map(p => p.i + ' em ' + p.c + ': ' + (p.olhoTampado * 100).toFixed(1) + ' % do olho');
+  assert.deepEqual(ruins, []);
+});
+
+// Found by the independent review of the Christmas pack: one point at the centre of the mouth does not see an item that lies
+// on the top of the mouth (the reindeer nose on the cats). For the Christmas items the mouth is the zone measured above.
+const BOCA_LIVRE = 0.01;
+test('Natal CA-5: só a barba de Natal fica em cima da boca (dos outros itens de Natal, no máximo 1 % da zona da boca fica debaixo)', () => {
+  const natal = medidas.pares.filter(p => /-(natal|rena|noel)$/.test(p.i) && p.lugar !== 'bigode');
+  assert.equal(natal.length, 14 * 3 + 8 * 3);
+  const ruins = natal.filter(p => p.bocaTampada > BOCA_LIVRE).map(p => p.i + ' em ' + p.c + ': ' + (p.bocaTampada * 100).toFixed(1) + ' % da boca');
   assert.deepEqual(ruins, []);
 });
 

@@ -14,7 +14,7 @@
   var TAU = Math.PI * 2;
   var DRIFT = 0.05;            // the background is painted this much bigger on every side, so it can drift
   var SHADOW = 14;             // room around the item for its soft shadow, in screen pixels
-  var PIECES = { cloud: 4, petal: 12, spark: 14, bubble: 9, bokeh: 10, dust: 16 };
+  var PIECES = { cloud: 4, petal: 12, spark: 14, bubble: 9, bokeh: 10, dust: 16, snow: 32 };
   var PETALS = ['#ffd1e8', '#ffffff', '#ff9ecb', '#a6e07a'];
 
   /* small repeatable generator: the moving pieces of a background are always born in the same places */
@@ -78,6 +78,7 @@
           else if (kind === 'petal') list.push({ k: kind, x: between(0, 1), y: between(-0.1, 1), s: between(5, 9), v: between(0.035, 0.07), a: between(0, 6), w: between(0.6, 1.5), c: PETALS[i % 4] });
           else if (kind === 'spark') list.push({ k: kind, x: between(0.04, 0.96), y: between(0.03, 0.5), s: between(5, 11), a: between(0, 6), w: between(1.2, 2.6) });
           else if (kind === 'bubble') list.push({ k: kind, x: between(0, 1), y: between(0, 1.1), s: between(8, 22), v: between(0.03, 0.06), a: between(0, 6), w: between(0.5, 1.1) });
+          else if (kind === 'snow') list.push({ k: kind, x: between(0, 1), y: between(0, 1), s: between(2, 4.6), v: between(0.045, 0.1), a: between(0, 6), w: between(0.5, 1.4) });
           else if (kind === 'bokeh') list.push({ k: kind, x: between(0, 1), y: between(0, 0.6), s: between(26, 70), a: between(0, 6), w: between(0.25, 0.6), v: between(-0.006, 0.006) });
           else list.push({ k: 'dust', x: between(0, 1), y: between(0, 1), s: between(1, 2.4), v: between(0.008, 0.02), a: between(0, 6), w: between(0.6, 1.4) });
         }
@@ -124,6 +125,10 @@
         } else if (p.k === 'bokeh') {
           x = wrap(p.x + p.v * t, -0.1, 1.1) * W; y = p.y * H; u = p.s * k; a = 0.10 + 0.16 * (0.5 + 0.5 * Math.sin(p.a + p.w * t));
           ctx.globalAlpha = a; ctx.drawImage(lightSprite(), x - u, y - u, u * 2, u * 2);
+        } else if (p.k === 'snow') {   // flakes going down, swaying a little; the small ones fainter, as if further away. One plain circle each
+          a = p.a + p.w * t;
+          ctx.globalAlpha = 0.45 + p.s * 0.1; ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc((p.x + Math.sin(a) * 0.02) * W, wrap(p.y + p.v * t, -0.03, 1.03) * H, p.s * k, 0, TAU); ctx.fill();
         } else {
           a = p.a + p.w * t;
           ctx.globalAlpha = 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(a * 2)); ctx.fillStyle = '#fff3d6';
