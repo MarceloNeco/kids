@@ -7,7 +7,7 @@
   'use strict';
   var APP_VERSION = '0.3.3', APP_DATA = '24/Dez/2026';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
-  var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
+  var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION, SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -53,7 +53,7 @@
     function parte(el, at) { var p = el.getAttribute(at).split('|'); return p[li()] != null ? p[li()] : p[0]; }
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = parte(el, 'data-t'); });
     document.querySelectorAll('[data-rotulo]').forEach(function (el) { el.setAttribute('aria-label', parte(el, 'data-rotulo')); });
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + SHOWN + ' · ' + dataTexto('2026-11-22');
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + SHOWN + ' · ' + dataTexto(SHOWN_DATE);
     pintarMenu();
     if (tela === 'oficina') pintarOficina(); else if (tela === 'amigo') pintarAmigo(); else if (tela === 'colecao') pintarColecao();
   }

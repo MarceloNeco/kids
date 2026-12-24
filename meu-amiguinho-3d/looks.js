@@ -1,0 +1,30 @@
+/* Meu Pequeno Amiguinho 3D: how each animal takes the fur colour. own = the shade it is born with; light (muzzle, tummy), accent (inner ear, paw pads) and
+   mark (spots, mane, ear tips…): a fixed colour, or from the fur: 'c+0.5' lighter, 'c-0.4' darker. markDark: the mark when the fur itself is dark. */
+window.BuddyLooks = {
+  urso: { own: '#c98a52', light: '#f3dcb4', accent: '#f0c79c' },
+  cachorro: { own: '#b9783f', light: '#fbf3e4', accent: '#f0b9a8', mark: 'c-0.42' },
+  unicornio: { own: '#f8c0d4', light: '#fdeaf0', accent: '#f59ab8' },
+  panda: { own: '#f8f6f1', light: '#ffffff', accent: '#f2b3c0', mark: '#37323c', markDark: '#f3efe8' },
+  ovelha: { coat: 'wool', own: '#f7efe0', light: '#f3d3b8', accent: '#f4b3b8' },
+  leao: { own: '#edb95c', light: '#fbe9c6', accent: '#f5cba0', mark: '#c06a28', markDark: 'c-0.35' },
+  coelha: { own: '#fbf6f1', light: '#ffffff', accent: '#f6a9bf' },
+  gato: { own: '#aeb4c0', light: '#f7f6f4', accent: '#f4b0bd' },
+  'gata-preta': { own: '#3a3540', light: '#6b6474', accent: '#d98fa6' },
+  'gato-rajado': { own: '#b9ada0', light: '#faf4ea', accent: '#f0b0ac', mark: 'c-0.45', markDark: 'c+0.3' },
+  preguica: { own: '#a08d7c', light: '#f3e3cb', accent: '#e8c4a4', mark: '#6b4f3d' },
+  dino: { own: '#8fd3a2', light: '#f2f7cf', accent: '#ffb35c', mark: 'c-0.3', markDark: 'c+0.3' },
+  braquio: { own: '#8cc9d8', light: '#eef8f2', accent: '#f7c98f', mark: 'c-0.32', markDark: 'c+0.3' },
+  girafa: { own: '#f6d078', light: '#fff1d4', accent: '#f4b69a', mark: '#b8743a', markDark: '#e0a868' },
+  elefante: { own: '#a9b8d0', light: '#dfe6f0', accent: '#f5b8c6' },
+  capivara: { own: '#b07f55', light: '#d9b48c', accent: '#8a5c3c' },
+  coala: { own: '#a8b0bd', light: '#eef0f4', accent: '#f6f2f4' },
+  raposa: { own: '#ee8f45', light: '#fffaf2', accent: '#ffe3cc', mark: '#4f342c', markDark: '#efe4da' },
+  pinguim: { own: '#465680', light: '#ffffff', accent: '#ffb04a' },
+  poodle: { coat: 'wool', own: '#8f5f42', light: '#c99a78', accent: '#e8b9a4' },
+  corgi: { own: '#e8a258', light: '#fffaf0', accent: '#f8c8b4' },
+  lulu: { coat: 'long', own: '#fffaf2', light: '#ffffff', accent: '#f6b4c0' },
+  husky: { own: '#7f8ba0', light: '#ffffff', accent: '#f2b8c0', mark: 'c-0.35', markDark: 'c+0.2' },
+  'ovelha-preta': { coat: 'wool', armMark: 1, own: '#fbf5ea', light: '#ffffff', accent: '#f2b0b8', mark: '#564a52', markDark: '#8a7c86' },
+  robo: { own: '#9cc7ee', light: '#fdfcff', accent: '#ff8fb0', mark: '#5fc8a0' },
+  porquinho: { own: '#f7b7c8', light: '#fbd0da', accent: '#ef8ca6' }
+};

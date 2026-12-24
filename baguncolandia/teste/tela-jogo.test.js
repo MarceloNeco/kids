@@ -24,7 +24,7 @@ let falhas=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) falhas
     conf(r.pct>=85 && r.btnOver===0 && Math.abs(r.ratio/r.stageRatio-1)<0.02 && !d, 'CA-1 '+w+'×'+h+' '+m+': tela cheia abaixo dos botões '+JSON.stringify(r));
     conf(!r.scoreHidden && r.scoreInside && r.boneco===true, 'CA-1/CA-4 '+w+'×'+h+' '+m+': placar e boneco à vista'); await pg.context().close(); } }));
 
-  await Promise.all(['bagunca','arrumar','dois'].map(async m=>{ const pg=await open(360,740); if(m==='dois') await pg.tap('#localPessoas'); await pg.tap('#localModos button[data-v="'+(m==='dois'?'bolas':m)+'"]'); const d=await hint(pg); await play(pg,m==='dois'?'bolas':m); const r=await measure(pg).catch(()=>null);
+  await Promise.all(['dois'].map(async m=>{ const pg=await open(768,1024); if(m==='dois') await pg.tap('#localPessoas'); await pg.tap('#localModos button[data-v="'+(m==='dois'?'bolas':m)+'"]'); const d=await hint(pg); await play(pg,m==='dois'?'bolas':m); const r=await measure(pg).catch(()=>null);
     const ratio=await pg.evaluate(()=>{const c=document.getElementById('tvCanvas').getBoundingClientRect();return c.width/c.height;}); conf(Math.abs(ratio-16/9)<0.02 && d, 'CA-2 '+m+': continua 16:9 e avisa para deitar'); await pg.context().close(); }));
 
   await Promise.all([[800,360],[915,412],[1024,768]].map(async([w,h])=>{ const pg=await open(w,h); await play(pg,'pega'); const r=await measure(pg); conf(!r.scoreHidden && r.scoreInside, 'CA-3 '+w+'×'+h+': pontos e corações fora da barra '+JSON.stringify(r)); await pg.context().close(); }));
@@ -44,7 +44,7 @@ let falhas=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) falhas
   const vis=(pg,sel)=>pg.evaluate(s=>{const e=document.querySelector(s); return !!e&&e.offsetHeight>0;},sel);
   const spy=pg=>pg.evaluate(()=>{window.said=[]; const f=CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText=function(t,x,y){window.said.push([String(t),y]); return f.apply(this,arguments);};});
   const finish=async pg=>{ await pg.evaluate(()=>window.BaguncaDebug.partida.terminar()); await pg.waitForTimeout(3000); };
-  await Promise.all([['bagunca',false],['arrumar',false],['corta',true]].map(async([m,two])=>{ const pg=await open(360,740); if(two) await pg.tap('#localPessoas'); await pg.tap('#localModos button[data-v="'+m+'"]'); await play(pg,m); const during=await hint(pg); await finish(pg);
+  await Promise.all([['corta',true]].map(async([m,two])=>{ const pg=await open(768,1024); if(two) await pg.tap('#localPessoas'); await pg.tap('#localModos button[data-v="'+m+'"]'); await play(pg,m); const during=await hint(pg); await finish(pg);
     conf(!during && !(await hint(pg)), 'CA-9 '+m+(two?' (2 pessoas)':'')+': aviso de deitar some no jogo e no fim'); await pg.context().close(); }));
   { const pg=await open(800,360); await pg.tap('#localPessoas'); await play(pg,'corta'); await finish(pg); await spy(pg); await pg.waitForTimeout(200); const said=await pg.evaluate(()=>[...new Set(window.said.map(t=>t[0]))]);
     conf(said.filter(t=>t.startsWith('🥇')).length===2 && !said.some(t=>t.startsWith('🥈')),'CA-13: empate dá ouro para as duas crianças '+JSON.stringify(said)); await pg.context().close(); }

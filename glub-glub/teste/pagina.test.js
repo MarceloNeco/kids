@@ -287,8 +287,12 @@ test('rodadas especiais: cada uma começa com a sua faixa, os seus bichos e o �
     const e = await est(pg);
     assert.ok(e.bonus, rodada + ': rodada em andamento');
     assert.ok(e.tipos.includes(ESPERA[rodada]), rodada + ': ' + e.tipos);
+    // o 🎣 funciona quando o anzol sai para pescar; olhar só a fase depois falhava às vezes: na chuva de estrelas uma estrela
+    // pode cair bem em cima do anzol, que pega e volta antes da conferência
+    await pg.evaluate(() => { const R = GlubRegras, o = R.pescar; window.__saiu = null; R.pescar = function (E, j) { const r = o.apply(this, arguments); window.__saiu = r ? E.j[j].anzol.fase : 'recusou'; return r; }; });
     await pg.tap('#pescar0');
-    assert.ok(['desce', 'joga', 'sobe'].includes((await est(pg)).fases[0]), rodada + ': ' + (await est(pg)).fases[0]);
+    const saiu = await pg.evaluate(() => window.__saiu);
+    assert.ok(['desce', 'joga'].includes(saiu), rodada + ': o 🎣 não pescou (' + saiu + ')');
     const f = await caixa(pg, '#faixa');
     if (f.vis) assert.ok(f.x >= 0 && f.x + f.w <= 390, rodada + ': faixa cortada');
     await pg.waitForTimeout(600);
@@ -368,6 +372,69 @@ test('a linha sai da ponta da vara desenhada, que fica perto da ponta das regras
     }
     await pg.ctx.close();
   }
+});
+
+// ---------- 0.1.10: molejo (docs/specs/glub-glub-molejo.md) ----------
+async function jogarSozinhoJuca(pg) {
+  await pg.click('#btSozinho'); await pg.click('[data-quem="juca"]'); await pg.click('#btJogar');
+  await pg.waitForFunction(() => GlubDebug.estado().tela === 'jogo' && GlubDebug.estado().vista[0]);
+  await pg.waitForFunction(() => GlubArte.estatisticas().imagens >= 52, null, { timeout: 8000 });
+}
+// junta um valor a cada quadro durante ms milissegundos
+const aCadaQuadro = (pg, fn, ms) => pg.evaluate(([src, ms]) => new Promise(ok => {
+  const f = new Function('return (' + src + ')()'), r = [], t0 = performance.now();
+  (function q(t) { r.push({ t: t - t0, v: f() }); if (t - t0 < ms) requestAnimationFrame(q); else ok(r); })(t0);
+}), [fn.toString(), ms]);
+
+test('molejo CA-1 e CA-2: ligado no jogo e a cabeça do Juca anda pelo menos 10 pontos em 4 s', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoJuca(pg);
+  assert.equal(await pg.evaluate(() => GlubArte.molejo().ativo), true, 'molejo (WebGL) ligado');
+  const r = await aCadaQuadro(pg, () => GlubArte.molejo().cabeca[0], 4000);
+  const xs = r.map(o => o.v.x), ys = r.map(o => o.v.y);
+  const anda = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  assert.ok(anda >= 10, 'a cabeça andou só ' + anda.toFixed(1) + ' pontos');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('molejo CA-3: a troca de pose é lenta e macia e a cabeça nunca dá pulo', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoJuca(pg);
+  await pg.evaluate(() => GlubArte.reagir('juca', 'comemora'));
+  const r = await aCadaQuadro(pg, () => ({ m: GlubArte.vida('juca').m, pose: GlubArte.vida('juca').pose, c: GlubArte.molejo().cabeca[0] }), 1500);
+  const naTroca = r.filter(o => o.v.pose === 'comemora');
+  const t10 = (naTroca.find(o => o.v.m >= 0.1) || {}).t, t90 = (naTroca.find(o => o.v.m >= 0.9) || {}).t;
+  assert.ok(t10 !== undefined && t90 !== undefined, 'a troca aconteceu');
+  assert.ok(t90 - t10 >= 450, 'troca rápida demais: ' + (t90 - t10).toFixed(0) + ' ms');
+  let max = 0;
+  for (let i = 1; i < r.length; i++) { const dt = (r[i].t - r[i - 1].t) / 1000; if (dt > 0.005) max = Math.max(max, Math.hypot(r[i].v.c.x - r[i - 1].v.c.x, r[i].v.c.y - r[i - 1].v.c.y) / dt); }
+  assert.ok(max <= 90, 'a cabeça pulou: ' + max.toFixed(0) + ' pontos por segundo');
+  await pg.ctx.close();
+});
+
+test('molejo CA-4: quem só olha vira o olhar para os dois lados', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoJuca(pg);
+  const r = await aCadaQuadro(pg, () => GlubArte.molejo().olhar.lili, 10000);
+  const vs = r.map(o => o.v);
+  assert.ok(Math.min(...vs) < -0.3 && Math.max(...vs) > 0.3, 'olhar da Lili entre ' + Math.min(...vs).toFixed(2) + ' e ' + Math.max(...vs).toFixed(2));
+  await pg.ctx.close();
+});
+
+test('molejo CA-5: sem WebGL o desenho volta ao jeito antigo, sem erro', async () => {
+  const ctx = await browser.newContext(Object.assign({ locale: 'pt-BR' }, DEITADO));
+  await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
+  const pg = await ctx.newPage(), erros = [];
+  pg.on('pageerror', e => erros.push(e.message));
+  pg.on('console', m => { if (m.type() === 'error' && !IGNORAR.test(m.text() + ((m.location() && m.location().url) || ''))) erros.push(m.text()); });
+  await pg.goto(base + '?teste'); await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+  await jogarSozinhoJuca(pg);
+  await pg.waitForTimeout(500);
+  assert.equal(await pg.evaluate(() => GlubArte.molejo().ativo), false);
+  assert.ok((await est(pg)).vista[0], 'a linha ainda sai da vara');
+  assert.deepEqual(erros, []);
+  await ctx.close();
 });
 
 // ---------- 0.1.8: dupla online, cada um no seu celular (duas abas com ?teste: o canal é o do navegador) ----------

@@ -78,6 +78,9 @@ const JOGOS = [
   { id: 'meu-amiguinho', url: 'meu-amiguinho/?teste', inicio: '#btCriar',
     entrar: async (pg) => { await pg.click('#btCriar'); await pg.waitForTimeout(600); },
     fundo: async (pg) => { await pg.click('#btProximo'); await pg.waitForTimeout(400); await pg.click('#btProximo'); await pg.waitForTimeout(500); } },
+  { id: 'meu-amiguinho-3d', url: 'meu-amiguinho-3d/?teste', inicio: '#btCriar',
+    entrar: async (pg) => { await pg.click('#btCriar'); await pg.waitForTimeout(600); },
+    fundo: async (pg) => { await pg.click('#btProximo'); await pg.waitForTimeout(400); await pg.click('#btProximo'); await pg.waitForTimeout(500); } },
   { id: 'danca-na-sala', url: 'danca-na-sala/?teste', inicio: '#btSolo',
     entrar: async (pg) => { await pg.click('#btSolo'); await pg.fill('#nome', 'Lara').catch(() => {}); await pg.click('#btEntrar'); await pg.waitForSelector('#jogo.solo', { timeout: 15000 }); await pg.waitForTimeout(500); } },
 ];

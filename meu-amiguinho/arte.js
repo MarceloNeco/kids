@@ -62,6 +62,8 @@
   function tomDe(a, parte, id) { var T = a && a.tom; if (!T || typeof T !== 'object') return 0; return id ? (T.acess && +T.acess[id]) || 0 : +T[parte] || 0; }
   A.comTom = comTom;
   A.util = { mistura: mistura, escuro: escuro, claro: claro, coracaoD: coracaoD, estrelaD: estrelaD, esc: esc };
+  // prints, words and patches on the clothes: the 3D game (../meu-amiguinho-3d/) prints the same ones on its cloth
+  A.print = { Ctx: Ctx, words: textoRoupa, emblem: emblemaRoupa, unicorn: emblemaUnicornio, symbol: simboloD, pad: controle, patch: patch };
 
   /* ---------- contexto de um desenho: ids únicos, gradientes, recortes e estampas ---------- */
   function Ctx(id) { this.id = id || 'ma'; this.defs = []; this.k = 0; this.cache = {}; }

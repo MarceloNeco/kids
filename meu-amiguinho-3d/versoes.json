@@ -1,0 +1,13 @@
+{
+  "app": "Meu Pequeno Amiguinho 3D",
+  "versoes": [
+    {
+      "versao": "0.1.0",
+      "data": "24/Dez/2026",
+      "hora": "12:00:00",
+      "pt": ["🧸 Jogo novo: a oficina de pelúcia com bichinhos em 3D"],
+      "en": ["🧸 New game: the plush workshop with 3D buddies"],
+      "es": ["🧸 Juego nuevo: el taller de peluches con animalitos en 3D"]
+    }
+  ]
+}

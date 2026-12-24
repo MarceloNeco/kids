@@ -1,6 +1,6 @@
 # Ficha: Meu Pequeno Amiguinho, encher sem achatar
 
-App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho/` · Versão: 0.3.3 · Pendência: #106 · Origem: dono, 24/Dez/2026
+App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho/` · Versão: 0.3.3 · Pendência: #108 · Origem: dono, 24/Dez/2026
 ("o bichinho quando enche ele fica achatado, feio pra caramba")
 Estado: pedida pelo dono (24/Dez/2026).
 
@@ -24,7 +24,7 @@ Antes, encher esticava ou amassava o desenho inteiro, com o rosto junto. Agora s
 | CA-6 | Dado o conserto, então a bateria de alinhamento continua sem falha, sem afrouxar nada | `teste/alinhamento.test.js` |
 
 ## 4. Fora do escopo
-O desenho novo: virou o jogo em 3D ao lado deste (pendência #107).
+O desenho novo: virou o jogo em 3D ao lado deste (pendência #109).
 
 ## 5. Histórico
 | Data | Versão | O que mudou | Quem pediu |
