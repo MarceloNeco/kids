@@ -2,6 +2,23 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.30",
+      "data": "24/Dez/2026",
+      "hora": "10:20:00",
+      "pt": [
+        "📚 No livro e nos números, o desenho que você já começou aparece pintado: um toque continua dali. Quer outro igual? Toque em Folha nova",
+        "🖌️ No painel de pincéis, cada um mostra o risco que faz, na cor escolhida. Os vivos já aparecem se mexendo"
+      ],
+      "en": [
+        "📚 In the book and in the numbers, a picture you already started shows what you painted: one tap goes on from there. Want a clean one? Tap New sheet",
+        "🖌️ In the brushes panel, each one shows the stroke it makes, in the color you chose. The live ones are already moving"
+      ],
+      "es": [
+        "📚 En el libro y en los números, el dibujo que ya empezaste aparece pintado: un toque y sigues desde ahí. ¿Quieres otro igual? Toca Hoja nueva",
+        "🖌️ En el panel de pinceles, cada uno muestra el trazo que hace, en el color elegido. Los vivos ya aparecen moviéndose"
+      ]
+    },
+    {
       "versao": "0.1.29",
       "data": "24/Dez/2026",
       "hora": "10:05:00",
