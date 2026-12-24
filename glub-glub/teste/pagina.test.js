@@ -343,7 +343,7 @@ test('sozinho: a tela de fim mostra só quem jogou, sem "venceu" nem total do ti
   assert.equal(await pg.$$eval('#fimPlacar .lado', l => l.length), 1);
   assert.equal(await pg.$eval('#fimPlacar .lado span', el => el.textContent), 'Juca');
   assert.equal(await pg.$eval('#fimTime', el => el.hidden), true);
-  assert.equal(await pg.$eval('#fimTitulo', el => el.textContent), 'Muito bem! 🎣');
+  assert.equal(await pg.$eval('#fimTitulo', el => el.textContent), 'Quase! Vamos de novo? 🎣');   // 0 ponto (0.2.0, RN-6)
   await pg.ctx.close();
 });
 
@@ -495,4 +495,154 @@ test('online: fim nas duas com os dois placares, "Pescar de novo" do convidado r
   assert.match(await anf.$eval('#avisoSala', el => el.hidden ? '' : el.textContent), /saiu|caiu/);
   assert.deepEqual(anf.erros, []); assert.deepEqual(conv.erros, []);
   await ctx.close();
+});
+
+// ---------- 0.2.0: a pescaria ganha peso (docs/specs/glub-glub-fisgada.md) ----------
+const PE_PEQUENO = { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true };
+// acaba a partida de quem joga com tantos pontos e espera a tela de fim
+async function acabarCom(pg, pontos) {
+  await pg.evaluate(p => { const E = GlubDebug.lago(), j = E.j.findIndex(J => !J.fora); E.bonusFeito = true; E.bonus = null; E.j[j].pontos = p; E.j[j].anzol.fase = 'balanca'; E.tempo = 0.1; }, pontos);
+  await pg.waitForFunction(() => GlubDebug.estado().fim, null, { timeout: 8000 });
+}
+const acesas = pg => pg.$$eval('#fimPlacar .estrela.acesa', l => l.length);
+
+test('0.2.0 CA-1: a vara dobra mais com a baleia que com o lambari, e saem bolhas', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinhoJuca(pg);
+  const media = async id => {
+    await pg.waitForFunction(() => GlubDebug.estado().fases[0] === 'balanca' && GlubArte.fisgada(0).forca < 0.03, null, { timeout: 8000 });
+    if (id) { await pg.evaluate(i => { GlubDebug.lago().tempo = 60; GlubDebug.lago().bonusFeito = true; GlubDebug.pescarUm(i); }, id); await pg.waitForFunction(() => GlubDebug.estado().fases[0] === 'sobe', null, { timeout: 5000 }); }
+    const r = await aCadaQuadro(pg, () => ({ y: GlubDebug.estado().vista[0].y, b: GlubArte.fisgada(0).bolhas, f: GlubDebug.estado().fases[0] }), id === 'lambari' ? 450 : 1000);
+    const u = id ? r.filter(o => o.v.f === 'sobe') : r;
+    return { y: u.reduce((x, o) => x + o.v.y, 0) / u.length, b: Math.max(...u.map(o => o.v.b)) };
+  };
+  const livre = await media(null), lambari = await media('lambari'), baleia = await media('baleia');
+  assert.ok(baleia.y - livre.y >= 14, 'com a baleia a ponta desceu só ' + (baleia.y - livre.y).toFixed(1));
+  assert.ok(baleia.y - lambari.y >= 6, 'baleia e lambari dobram quase igual: ' + (baleia.y - lambari.y).toFixed(1));
+  assert.ok(baleia.b >= 5, 'bolhas: ' + baleia.b);
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-2: vibra na fisgada, mais com a baleia; com os sons desligados não vibra', async () => {
+  const pg = await abrir(FONE);
+  await pg.evaluate(() => { window.VIBROU = []; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: v => { VIBROU.push(v); return true; } }); });
+  await jogarSozinho(pg);
+  const fisga = async id => {
+    await pg.waitForFunction(() => { const E = GlubDebug.lago(); return E.j.find(J => !J.fora).anzol.fase === 'balanca'; }, null, { timeout: 8000 });
+    await pg.evaluate(i => { VIBROU.length = 0; GlubDebug.lago().tempo = 60; GlubDebug.pescarUm(i); }, id);
+    await pg.waitForFunction(() => { const E = GlubDebug.lago(); return E.j.find(J => !J.fora).anzol.presos.length; }, null, { timeout: 5000 });
+    await pg.waitForTimeout(120);
+    return pg.evaluate(() => VIBROU.slice());
+  };
+  const l = await fisga('lambari'), b = await fisga('baleia');
+  assert.equal(l.length, 1); assert.equal(b.length, 1);
+  assert.ok(l[0] >= 15 && b[0] <= 80 && b[0] > l[0] * 2, `lambari ${l[0]} ms, baleia ${b[0]} ms`);
+  await pg.evaluate(() => document.getElementById('btEfeitos').click());
+  assert.deepEqual(await fisga('baleia'), []);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-4: no fácil a linha pontilhada mostra por onde o anzol desce; no médio não aparece', async () => {
+  const pg = await abrir(FONE);
+  await pg.click('[data-nivel-j="0"][data-nivel="facil"]');
+  await jogarSozinho(pg);
+  await pg.waitForFunction(() => GlubArte.mira(0));
+  const r = await pg.evaluate(() => {
+    const E = GlubDebug.lago(), a = E.j[0].anzol; E.bichos = []; E.repor = false; E.proxPiranha = Infinity; E.bolhas = [];
+    const ang = a.ang; GlubArte.quadro(document.getElementById('lago').getContext('2d'), E, 1);
+    const m = GlubArte.mira(0); GlubRegras.pescar(E, 0, ang);
+    let f = null; for (let i = 0; i < 400 && a.fase === 'desce'; i++) { f = { x: a.x, y: a.y }; GlubRegras.passo(E, 1 / 60); }
+    return { m, f };
+  });
+  assert.ok(Math.hypot(r.m.x - r.f.x, r.m.y - r.f.y) < 25, 'a mira aponta para ' + JSON.stringify(r));
+  await pg.evaluate(() => GlubDebug.irMenu());
+  await pg.click('[data-nivel-j="0"][data-nivel="medio"]');
+  await jogarSozinho(pg);
+  await pg.waitForTimeout(300);
+  assert.equal(await pg.evaluate(() => GlubArte.mira(0)), null);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-6 e CA-7: fim com 0 ponto sem estrela; recorde guardado, festa só quando bate', async () => {
+  const pg = await abrir(FONE);
+  await jogarSozinho(pg);
+  await acabarCom(pg, 0);
+  assert.equal(await acesas(pg), 0);
+  assert.doesNotMatch(await pg.textContent('#fimTitulo'), /Muito bem/);
+  await pg.click('#btDeNovo'); await acabarCom(pg, 150);
+  assert.equal(await acesas(pg), 2);
+  assert.match(await pg.textContent('#fimRecorde'), /150/);
+  assert.equal(await pg.$$eval('#fimFesta i', l => l.length), 0, 'o primeiro recorde não tem festa');
+  await pg.click('#btDeNovo'); await acabarCom(pg, 120);
+  assert.match(await pg.textContent('#fimRecorde'), /150/);
+  assert.equal(await pg.$$eval('#fimFesta i', l => l.length), 0);
+  await pg.click('#btDeNovo'); await acabarCom(pg, 260);
+  assert.equal(await acesas(pg), 3);
+  assert.match(await pg.textContent('#fimTitulo'), /Novo recorde/);
+  assert.ok(await pg.$$eval('#fimFesta i', l => l.length) >= 20, 'confete');
+  assert.equal(await pg.evaluate(() => JSON.parse(localStorage.getItem('bolinho:glub-glub:recordes')).facil), 260);
+  await pg.click('#btDeNovo');
+  assert.equal(await pg.$$eval('#fimFesta i', l => l.length), 0, 'o confete some na partida nova');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-8: o fim mostra o maior bicho da partida', async () => {
+  const pg = await abrir(DEITADO);
+  await jogarSozinho(pg);
+  for (const id of ['tubarao', 'lambari']) {
+    await pg.evaluate(i => { GlubDebug.lago().bonusFeito = true; GlubDebug.pescarUm(i); GlubDebug.avancar(6); }, id);
+  }
+  await acabarCom(pg, 30);
+  assert.match(await pg.textContent('#fimMaior'), /Tubarão/);
+  assert.doesNotMatch(await pg.textContent('#fimMaior'), /Lambari/);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-9: nos últimos 10 s o relógio pulsa e faz um tique por segundo', async () => {
+  const pg = await abrir(FONE);
+  await jogarSozinho(pg);
+  await pg.evaluate(() => { window.TIQUES = 0; const f = GlubSom.tique; GlubSom.tique = function () { TIQUES++; return f && f.apply(this, arguments); }; });
+  await pg.waitForTimeout(300);
+  assert.equal(await pg.evaluate(() => TIQUES), 0);
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.bonusFeito = true; E.tempo = 4.5; setInterval(() => { E.j[0].pontos++; }, 150); });   // o placar mudando não repete o tique
+  await pg.waitForTimeout(200);
+  assert.match(await pg.$eval('#relogio', el => getComputedStyle(el).animationName), /pulsa/);
+  await pg.waitForFunction(() => GlubDebug.lago().acabou, null, { timeout: 12000 });
+  const n = await pg.evaluate(() => TIQUES);
+  assert.equal(n, 5, 'tiques: ' + n);
+  await pg.ctx.close();
+});
+
+test('0.2.0 CA-10: no começo o tocador não encosta nos botões e os números dos bichos não aparecem', async () => {
+  for (const op of [FONE, PE_PEQUENO, DEITADO]) {
+    const pg = await abrir(op);
+    await pg.waitForFunction(() => !document.documentElement.classList.contains('bc-carregando'));
+    await pg.waitForTimeout(300);
+    assert.equal(await pg.evaluate(() => GlubArte.estatisticas().numeros), 0, 'números desenhados no começo');
+    const m = await caixa(pg, '.trilha');
+    for (const b of await pg.$$eval('#menu button', l => l.filter(e => e.offsetWidth).map(e => { const r = e.getBoundingClientRect(); return { id: e.id || e.textContent, x: r.x, y: r.y, w: r.width, h: r.height }; })))
+      assert.ok(!cruza(m, b), `${op.viewport.width}×${op.viewport.height}: tocador em cima de ${b.id}`);
+    const cor = await pg.$eval('.painel', el => +(getComputedStyle(el).backgroundColor.match(/[\d.]+/g)[3] || 1));
+    assert.ok(cor >= 0.8, 'painel transparente demais: ' + cor);
+    await jogarSozinho(pg); await pg.waitForTimeout(300);
+    assert.ok(await pg.evaluate(() => GlubArte.estatisticas().numeros) > 3, 'na partida os números aparecem');
+    await pg.ctx.close();
+  }
+});
+
+test('0.2.0 CA-11: fim com tudo preenchido cabe na tela pequena, em pé e deitado', async () => {
+  for (const op of [PE_PEQUENO, { viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true }]) {
+    const pg = await abrir(op);
+    await pg.evaluate(() => localStorage.setItem('bolinho:glub-glub:recordes', JSON.stringify({ facil: 5 })));
+    await pg.reload(); await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+    await jogarSozinho(pg);
+    for (const id of ['tubarao', 'lambari', 'pacu', 'bau']) await pg.evaluate(i => { GlubDebug.lago().bonusFeito = true; GlubDebug.lago().tempo = 60; GlubDebug.pescarUm(i); GlubDebug.avancar(6); }, id);
+    await acabarCom(pg, 260);
+    await pg.waitForTimeout(400);
+    const b = await caixa(pg, '#btDeNovo');
+    assert.ok(b.y >= 0 && b.y + b.h <= op.viewport.height, `botão fora da tela: ${JSON.stringify(b)}`);
+    await pg.ctx.close();
+  }
 });

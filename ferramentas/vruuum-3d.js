@@ -15,7 +15,7 @@ function page() {
   swap('<h1 class="logo pequeno">Vruuum!</h1>', '<h1 class="logo pequeno">Vruuum! 2.0</h1>'); swap('aria-label="Vruuum!">', 'aria-label="Vruuum! 2.0">');
   swap('    <g class="lg-brilhos"', '    <g class="lg-texto" font-family="Fredoka, sans-serif" font-weight="700" font-size="46" text-anchor="middle"><rect x="432" y="186" width="156" height="56" rx="28" fill="#1a1446" stroke="#2bf4ff" stroke-width="5"/><text x="510" y="230" fill="#ffffff">2.0 3D</text></g>\n    <g class="lg-brilhos"');
   swap('<canvas id="tela"', '<canvas id="mundo3d" aria-hidden="true"></canvas>\n  <canvas id="tela"'); swap('<script src="../vruuum/baixar.js"></script>\n', '');
-  swap('<script src="../vruuum/pista.js">', '<script src="config.js"></script>\n<script src="../vruuum/pista.js">'); swap('<script src="../vruuum/app.js"></script>', '<script src="../vruuum/app.js"></script>\n<script type="module" src="world3d.js"></script>');
+  swap('<script src="../vruuum/pista.js">', '<script src="config.js"></script>\n<script src="../vruuum/pista.js">'); swap('<script src="../vruuum/app.js"></script>', '<script src="extras.js"></script>\n<script src="extras-screen.js"></script>\n<script src="../vruuum/app.js"></script>\n<script type="module" src="world3d.js"></script>');
   return p;
 }
 const used = () => arquivosDe('vruuum-3d').filter(f => f.startsWith('../vruuum/'));

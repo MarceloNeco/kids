@@ -2,6 +2,95 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.4.0",
+      "data": "24/Dez/2026",
+      "hora": "00:43:00",
+      "pt": [
+        "🌦️ Cada mundo tem o seu clima: neve, folhas, garoa, brasas, pó do deserto, vaga-lumes e até pipoca",
+        "🏆 Pódio em 3D: os três primeiros giram em cima dos blocos e o piloto olha para você",
+        "✨ Com \"reduzir movimento\" ligado, nada fica caindo; em aparelho lento, cai menos"
+      ],
+      "en": [
+        "🌦️ Every world has its own weather: snow, leaves, drizzle, embers, desert dust, fireflies and even popcorn",
+        "🏆 A podium in 3D: the first three turn on top of the blocks and the driver looks at you",
+        "✨ With \"reduce motion\" on, nothing falls; on a slow device, less of it does"
+      ],
+      "es": [
+        "🌦️ Cada mundo tiene su tiempo: nieve, hojas, llovizna, brasas, polvo del desierto, luciérnagas y hasta palomitas",
+        "🏆 Podio en 3D: los tres primeros giran sobre los bloques y el piloto te mira",
+        "✨ Con \"reducir movimiento\" activado no cae nada; en un aparato lento, cae menos"
+      ]
+    },
+    {
+      "versao": "2.3.0",
+      "data": "24/Dez/2026",
+      "hora": "00:35:00",
+      "pt": [
+        "🏆 Copa: 3 corridas contra os mesmos rivais, com pontos em cada uma e um campeão no fim",
+        "📒 Álbum com 24 figurinhas: ganhe jogando e veja o que falta. Nada fica trancado",
+        "🎯 Cada corrida tem uma missão (pegar estrelas, pular, abrir caixas…) que vale 500 pontos",
+        "👀 No fim da corrida, o pódio aparece primeiro e o botão para correr de novo fica sempre à vista"
+      ],
+      "en": [
+        "🏆 Cup: 3 races against the same rivals, with points in each one and a champion at the end",
+        "📒 An album with 24 stickers: win them by playing and see what is missing. Nothing is locked",
+        "🎯 Every race has a mission (catch stars, jump, open boxes…) worth 500 points",
+        "👀 At the end of the race the podium comes first and the button to race again is always in sight"
+      ],
+      "es": [
+        "🏆 Copa: 3 carreras contra los mismos rivales, con puntos en cada una y un campeón al final",
+        "📒 Álbum con 24 cromos: gánalos jugando y mira cuáles te faltan. Nada está bloqueado",
+        "🎯 Cada carrera tiene una misión (coger estrellas, saltar, abrir cajas…) que vale 500 puntos",
+        "👀 Al final de la carrera, primero aparece el podio y el botón para volver a correr está siempre a la vista"
+      ]
+    },
+    {
+      "versao": "2.2.0",
+      "data": "24/Dez/2026",
+      "hora": "00:21:00",
+      "pt": [
+        "🚦 Largada turbo: aperte ⬆ bem no verde e saia voando",
+        "💨 Carona do vento: fique um pouquinho atrás de outro carro e ganhe um empurrão",
+        "✨ Atalhos dourados ao lado da estrada: mais rápidos, mas com cones para pular",
+        "🎥 A câmera ficou viva: abre no turbo, inclina nas curvas e balança na batida"
+      ],
+      "en": [
+        "🚦 Turbo start: press ⬆ right on green and take off flying",
+        "💨 Slipstream: stay behind another car for a moment and get a push",
+        "✨ Golden shortcuts beside the road: faster, but with cones to jump",
+        "🎥 The camera came alive: it opens in a turbo, leans in the bends and shakes in a crash"
+      ],
+      "es": [
+        "🚦 Salida turbo: pulsa ⬆ justo en verde y sal volando",
+        "💨 Rebufo: quédate un momento detrás de otro coche y consigue un empujón",
+        "✨ Atajos dorados al lado de la carretera: más rápidos, pero con conos para saltar",
+        "🎥 La cámara ha cobrado vida: se abre con el turbo, se inclina en las curvas y tiembla en los choques"
+      ]
+    },
+    {
+      "versao": "2.1.0",
+      "data": "24/Dez/2026",
+      "hora": "00:09:00",
+      "pt": [
+        "🧹 Tela mais limpa: nada mais fica em cima de nada, e o mapa redondo saiu (a barra do caminho já mostra onde cada um está)",
+        "🙂 Os rostos de quem está na frente, o seu e o de quem vem atrás ficaram maiores",
+        "👆 As dicas \"segure: virar\" e \"toque: pular\" somem depois que você aprende",
+        "📱 Com o celular deitado, a escolha de rivais aparece inteira no menu"
+      ],
+      "en": [
+        "🧹 A cleaner screen: nothing sits on top of anything else, and the round map is gone (the path bar already shows where everyone is)",
+        "🙂 The faces of who is ahead, yours and who is behind are bigger",
+        "👆 The tips \"hold: steer\" and \"tap: jump\" leave once you have learned",
+        "📱 With the phone lying down, the choice of rivals shows whole in the menu"
+      ],
+      "es": [
+        "🧹 Pantalla más limpia: ya nada queda encima de nada, y el mapa redondo se ha ido (la barra del camino ya muestra dónde está cada uno)",
+        "🙂 Las caras de quien va delante, la tuya y la de quien viene detrás son más grandes",
+        "👆 Las pistas \"mantén: girar\" y \"toca: saltar\" desaparecen cuando ya has aprendido",
+        "📱 Con el móvil tumbado, la elección de rivales se ve entera en el menú"
+      ]
+    },
+    {
       "versao": "2.0.0",
       "data": "23/Dez/2026",
       "hora": "20:08:54",

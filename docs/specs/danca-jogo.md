@@ -1,7 +1,7 @@
 # Ficha: Dança na Sala, jogabilidade (pacote 2): sequência, desafios relâmpago e estrelas
 
 App: kids (Bolinho de Chuva) · Unidade: `danca-jogo` · Versão base: Dança na Sala 1.4.0 (24/Dez/2026) · Estado: aprovada pelo dono (24/Dez/2026, "Faça ambos": aparência e jogabilidade)
-Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-jogo.test.js` (novo) · Pendência: #110
+Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-jogo.test.js` (novo) · Pendência: #113
 
 ## 1. Para que serve
 Dar mais jogo à dança sem reconhecimento novo: tudo usa só a "energia" (0 a 100) que cada celular já manda para a TV.
