@@ -117,7 +117,7 @@
     if (!x || typeof x !== 'object' || !D.base[x.base]) return null;
     var a = R.novo(x.base);
     ['id', 'nome', 'nomeFilhote', 'padrinho', 'nasceu', 'crianca'].forEach(function (k) { if (typeof x[k] === 'string') a[k] = x[k].slice(0, 40); });
-    if (D.base[x.base].corpos.indexOf(x.corpo) >= 0) a.corpo = x.corpo;
+    if (D.base[x.base].corpos.indexOf(x.corpo) >= 0 || x.corpo === 'pe') a.corpo = x.corpo;   // in the 3D game everybody stands: what was saved there is kept as it is
     if (D.pelo[x.pelo]) a.pelo = x.pelo;
     if (D.olho[x.olhos]) a.olhos = x.olhos;
     if (D.ESTILOS_OLHO.some(function (e) { return e.id === x.estiloOlho; })) a.estiloOlho = x.estiloOlho;

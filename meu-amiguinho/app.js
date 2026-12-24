@@ -653,6 +653,7 @@
   /* ---------- o amiguinho pronto ---------- */
   var vAm = null;
   function poseDe(a) { return a.base === 'preguica' && !(a.acess && (a.acess.apoio || a.acess.chao)) ? 'pendurada' : null; }
+  function onFours(a) { return A.geo(a.base, a.corpo, null, a).corpo === 'q'; }   // as it is drawn: the brachiosaurus is always on four legs here, and nobody is in the 3D game
   function pintarAmigo() {
     var a = mostrado, b = D.base[a.base];
     $('amNome').textContent = a.nome || tr(b.apelido);
@@ -660,10 +661,10 @@
     var pose = poseDe(a);
     if (!vAm) vAm = VIVO.criar($('peluciaAmigo'), a, { id: 'am', pose: pose, rotulo: a.nome });
     else vAm.trocar(a, { pose: pose });
-    $('palcoAmigo').classList.toggle('q', a.corpo === 'q');
+    $('palcoAmigo').classList.toggle('q', onFours(a));
     $('palcoAmigo').classList.toggle('pendurada', pose === 'pendurada');
     $('btApagar').hidden = !!a.exemplo;
-    $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' && !CFG.standing ? t('💡 Carinha', '💡 Face', '💡 Carita') : a.corpo === 'q' && !CFG.standing ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
+    $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' && !CFG.standing ? t('💡 Carinha', '💡 Face', '💡 Carita') : onFours(a) ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
     V.carregarProntas();
     posicionarCoracao();
   }
@@ -671,7 +672,7 @@
   function posicionarCoracao() {
     var a = mostrado, svg = $('peluciaAmigo').querySelector('svg'); if (!a || !svg) return;
     var caixa = $('palcoAmigo').getBoundingClientRect(), r = svg.getBoundingClientRect(), g = A.geo(a.base, a.corpo, poseDe(a), a);
-    var x = a.corpo === 'q' ? g.b.x - 4 : 150, y = (a.corpo === 'q' ? g.b.y - 8 : g.t.y0 + 46) - A.levantar(a);
+    var x = g.corpo === 'q' ? g.b.x - 4 : 150, y = (g.corpo === 'q' ? g.b.y - 8 : g.t.y0 + 46) - A.levantar(a);
     var s = Math.min(r.width / 300, r.height / 396), ox = r.left + (r.width - 300 * s) / 2, oy = r.top + (r.height - 396 * s) / 2;
     var b = $('btCoracao'); b.style.left = Math.round(ox + x * s - caixa.left) + 'px'; b.style.top = Math.round(oy + (y + 24) * s - caixa.top) + 'px';
   }
@@ -689,7 +690,7 @@
   });
   $('btBrincar').addEventListener('click', function () {
     if (!vAm) return; var a = mostrado, pose = poseDe(a);
-    if (pose === 'pendurada') vAm.acao('balanco'); else if (a.base === 'robo' && !CFG.standing) { vAm.tocar(); } else if (a.corpo === 'q' && !CFG.standing) vAm.acao('andar'); else vAm.acao('acenar');
+    if (pose === 'pendurada') vAm.acao('balanco'); else if (a.base === 'robo' && !CFG.standing) { vAm.tocar(); } else if (onFours(a)) vAm.acao('andar'); else vAm.acao('acenar');
     V.toque();
   });
   $('btEditar').addEventListener('click', function () {
@@ -806,7 +807,7 @@
     if (!pintarColecao.exemplos) { pintarColecao.exemplos = true; R.EXEMPLOS.forEach(function (x) { exportarPersonagem(R.validar(JSON.parse(JSON.stringify(x)))); }); }
     col.listar().forEach(function (a, i) {
       var b = el('button', 'cartao-amigo'); b.type = 'button'; b.dataset.id = a.id;
-      var pd = A.pedacos(a, { id: 'cl' + i, pose: poseDe(a) }), miolo = '<g transform="translate(150 286) scale(0.5) translate(-150 -186)">' + pd.corpo + '</g>';
+      var pd = A.pedacos(a, { id: 'cl' + i, pose: poseDe(a), small: 1 }), miolo = '<g transform="translate(150 286) scale(0.5) translate(-150 -186)">' + pd.corpo + '</g>';
       b.innerHTML = A.caixinha({ id: 'ccx' + i, miolo: miolo, cor: ['#f7a8c8', '#a9d2f5', '#b5e5cd', '#f7df8c', '#cdb6ec'][i % 5] }).replace('<defs>', '<defs>' + pd.defs) +
         '<span class="nome">' + A.util.esc(a.nome || tr(D.base[a.base].apelido)) + '</span>';
       b.setAttribute('aria-label', (a.nome || '') + ', ' + tr(D.base[a.base].esp));

@@ -24,8 +24,20 @@
   function pack(p) { return packs[p] || (packs[p] = fetch(here + 'pack-' + p + '.bin').then(function (r) { if (!r.ok) throw new Error(p); return r.arrayBuffer(); }).catch(function (e) { delete packs[p]; throw e; })); }
   function bytes(name, kind) { var at = L[name][kind]; return pack(packOf(name)).then(function (b) { return new Blob([new Uint8Array(b, at[0], at[1])], { type: 'image/webp' }); }); }
   function picture(blob) { return new Promise(function (ok, no) { var i = new Image(), u = URL.createObjectURL(blob); i.onload = function () { URL.revokeObjectURL(u); ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); no(new Error('picture')); }; i.src = u; }); }
-  var last = Promise.resolve();
-  function turn(f) { last = last.then(function () { return new Promise(function (ok) { setTimeout(ok, 0); }); }).then(f, f); return last; }   // one at a time, letting the screen breathe
+  // the last grey pictures stay open: the same body in another colour does not open them again
+  var open = {}, opened = [];
+  function grey(name, kind) {
+    var k = name + '~' + kind, i = opened.indexOf(k); if (i >= 0) opened.splice(i, 1); opened.push(k); if (opened.length > 40) delete open[opened.shift()];
+    return open[k] || (open[k] = bytes(name, kind).then(picture).catch(function (e) { delete open[k]; throw e; }));
+  }
+  // one picture at a time, letting the screen breathe; the buddy itself goes first (0), then the small pictures of the shelves (1), then the portraits nobody is waiting for (2)
+  var line = [[], [], []], busy = false;
+  function next() {
+    if (busy) return; var t = line[0].shift() || line[1].shift() || line[2].shift(); if (!t) return; busy = true;
+    setTimeout(function () { t.f().then(function (v) { busy = false; t.ok(v); next(); }, function (e) { busy = false; t.no(e); next(); }); }, 0);
+  }
+  function turn(key, rank, f) { return new Promise(function (ok, no) { line[rank].push({ key: key, f: f, ok: ok, no: no }); next(); }); }
+  function sooner(key, rank) { for (var r = rank + 1; r < 3; r++) for (var i = 0; i < line[r].length; i++) if (line[r][i].key === key) { line[rank].push(line[r].splice(i, 1)[0]); return; } }
   // what is printed on the cloth: the same prints, words and patches of the current game, bent around the body
   var LANG = root.BolinhoIdioma ? root.BolinhoIdioma.atual() : 'pt', ROUND = [[/skirt|tutu|robe|gown/, 96], [/trunk|knit|cami|tank|vest|jacket[a-z-]*\/top|quilt/, 66], [/footies|pants|shorts|bermuda/, 84]];
   var font = null;                                         // a picture cannot use the font of the page: it goes inside
@@ -51,21 +63,21 @@
     });
   }
   // key: picture~kind~small~colours (base;light;accent;mark, gradients with '-')~mask~top,height~print
-  function make(key) {
+  function make(key, rank) {
     var k = key.split('~'), name = k[0], small = k[2] === 's' ? 0.36 : 1;
     if (k[1] === 'c') return bytes(name, 'c');
     var c = k[3].split(';').map(function (v) { v = v.split('-').map(function (h) { return '#' + h; }); return v.length > 1 ? v : v[0]; }), mask = k[4] && L[k[4]].m ? k[4] : null;
-    return Promise.all([bytes(name, 's').then(picture), mask ? bytes(mask, 'm').then(picture) : null]).then(function (p) {
-      return turn(function () {
-        var s = p[0]; if (small < 1) { s = document.createElement('canvas'); s.width = Math.ceil(p[0].naturalWidth * small); s.height = Math.ceil(p[0].naturalHeight * small); var x = s.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p[0], 0, 0, s.width, s.height); }
-        var w = s.naturalWidth || s.width, h = s.naturalHeight || s.height;
-        return (k[6] ? print(k[6], typeof c[0] === 'string' ? c[0] : c[0][0], L[name].b, w, h, name) : Promise.resolve(null)).then(function (tex) { var out = T.paint(s, p[1], { base: c[0], light: c[1], accent: c[2], mark: c[3] }, k[5].split(',').map(Number), tex); return new Promise(function (ok, no) { out.toBlob(function (b) { if (b) ok(b); else no(new Error('paint')); }, 'image/webp', 0.92); }); });
+    return turn(key, rank, function () {
+      return Promise.all([grey(name, 's'), mask ? grey(mask, 'm') : null]).then(function (p) {
+        var w = Math.ceil(p[0].naturalWidth * small), h = Math.ceil(p[0].naturalHeight * small);
+        return (k[6] ? print(k[6], typeof c[0] === 'string' ? c[0] : c[0][0], L[name].b, w, h, name) : Promise.resolve(null)).then(function (tex) { var out = T.paint(p[0], p[1], { base: c[0], light: c[1], accent: c[2], mark: c[3] }, k[5].split(',').map(Number), tex, small); return new Promise(function (ok, no) { out.toBlob(function (b) { if (b) ok(b); else no(new Error('paint')); }, 'image/webp', 0.92); }); });
       });
     });
   }
-  function get(key) {
-    if (ready[key]) return Promise.resolve(ready[key]);
-    return waiting[key] || (waiting[key] = make(key).then(function (b) {
+  function get(key, rank) {
+    if (ready[key]) return Promise.resolve(ready[key]); if (rank === undefined) rank = key.split('~')[2] === 's' ? 1 : 0;
+    if (waiting[key]) { sooner(key, rank); return waiting[key]; }
+    return (waiting[key] = make(key, rank).then(function (b) {
       delete waiting[key]; ready[key] = { url: URL.createObjectURL(b), blob: b }; order.push(key);
       if (order.length > MAX) { var used = {}; document.querySelectorAll('image[data-k]').forEach(function (e) { used[e.getAttribute('data-k')] = 1; }); order = order.filter(function (o, i) { if (i > order.length - MAX * 0.7 || used[o]) return true; URL.revokeObjectURL(ready[o].url); delete ready[o]; return false; }); }
       return ready[key];
@@ -76,21 +88,26 @@
     if (ready[k]) { img.setAttribute('href', ready[k].url); return; }
     get(k).then(function (r) { document.querySelectorAll('image[data-k]:not([href])').forEach(function (e) { if (e.getAttribute('data-k') === k) e.setAttribute('href', r.url); }); }).catch(function () { setTimeout(function () { if (img.isConnected) fill(img); }, 2500); });
   }
-  function fillAll(el) { if (el.nodeType !== 1) return; if (el.tagName === 'image') fill(el); else el.querySelectorAll('image[data-k]').forEach(fill); }
+  // the small pictures of a shelf are painted when they come near the screen
+  var near = root.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (e) { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.querySelectorAll('image[data-k]').forEach(fill); }); }, { rootMargin: '120px' }) : null;
+  function fillAll(el) {
+    if (el.nodeType !== 1) return; if (el.tagName === 'image') { fill(el); return; }
+    el.querySelectorAll('image[data-k]').forEach(function (i) { var svg = i.ownerSVGElement; if (near && svg && !i.getAttribute('href') && i.getAttribute('data-k').split('~')[2] === 's') near.observe(svg); else fill(i); });
+  }
   new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(fillAll); }); }).observe(document.documentElement, { childList: true, subtree: true });
   // everything on the screen is painted (tests, and the certificate)
   A.settled = function () { var im = [].slice.call(document.querySelectorAll('image[data-k]')); return Promise.all(im.map(function (e) { return get(e.getAttribute('data-k')); })).then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }); };
   // a drawing that leaves the page (certificate, portrait for the other games) carries its pictures inside
   A.embed = function (svg) {
     var keys = {}; svg.replace(/data-k="([^"]+)"/g, function (m, k) { keys[k] = 1; });
-    return Promise.all(Object.keys(keys).map(function (k) { return get(k).then(function (r) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { keys[k] = f.result; ok(); }; f.onerror = no; f.readAsDataURL(r.blob); }); }); })).then(function () { return svg.replace(/data-k="([^"]+)"/g, function (m, k) { return 'href="' + keys[k] + '"'; }); });
+    return Promise.all(Object.keys(keys).map(function (k) { return get(k, 2).then(function (r) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { keys[k] = f.result; ok(); }; f.onerror = no; f.readAsDataURL(r.blob); }); }); })).then(function () { return svg.replace(/data-k="([^"]+)"/g, function (m, k) { return 'href="' + keys[k] + '"'; }); });
   };
 
   /* ---------- one picture of the buddy ---------- */
   function img(key, box, extra) { return '<image data-k="' + key + '" x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] + '"' + (extra || '') + ' preserveAspectRatio="none"/>'; }
   function flat(c) { return (typeof c === 'string' ? [c] : c).map(function (h) { return h.slice(1); }).join('-'); }
   function pic(name, colors, op, mask, tex) {
-    if (!has(name)) return ''; var l = L[name], out = '', r = l.r || {}, small = op && op.small ? 's' : '';
+    if (!has(name) || op && op.vista === 'cabeca' && (L[name].b || L[name].d)[1] > 246) return ''; var l = L[name], out = '', r = l.r || {}, small = op && op.small ? 's' : '';
     if (l.s) {
       var c = colors || {}, base = rule(r.b, c.base) || c.base || '#f4efe8', list = [base, c.light || rule(r.l, base) || '#ffffff', c.accent || rule(r.a, base) || '#f7a8b8', c.mark || rule(r.k, base) || '#33303a'];
       var grad = list.some(function (v) { return typeof v !== 'string'; }), m = mask && has(mask) ? mask : l.m ? name : '';

@@ -14,6 +14,15 @@ test('CA-4 everybody stands here: no choice of four legs, and a buddy made on fo
   for (const id of ['cachorro', 'braquio']) { await p.click('[data-base="' + id + '"]'); assert.equal(await p.locator('[data-corpo]').count(), 0, id); }
   assert.equal(await p.evaluate(() => { const a = AmiguinhoRegras.novo('braquio'); a.corpo = 'q'; return AmiguinhoRegras.validar(a).corpo; }), 'q'); assert.deepEqual(p.errors, []); await c.close();
 });
+test('CA-4 a buddy dressed here opens in the other game exactly as it was saved', { timeout: 180000 }, async () => {
+  const c = await browser.newContext(), p = await open(c), was = await p.evaluate(() => { const R = AmiguinhoRegras, D = AmiguinhoDados, col = R.Colecao(); [['braquio', 'jaqueta-jeans', 'calca-jeans', ['tenis', 'mochila-bicho', 'oculos-sol']], ['cachorro', 'vestido', null, ['laco', 'varinha']], ['lulu', 'moletom', 'saia-jeans', ['skate']]].forEach(([b, o, d, l], i) => { const a = R.novo(b); a.id = 'td' + i; a.nome = 'Bolota'; R.vestir(a, o); if (d) R.vestirBaixo(a, d); l.forEach(x => R.porAcess(a, x)); col.salvar(R.validar(a)); }); return localStorage.getItem(R.CHAVE); });
+  assert.equal(JSON.parse(was).length, 3); assert.ok(JSON.parse(was).every(a => a.corpo === 'pe' && a.roupa !== 'nenhuma'));
+  const q = await c.newPage(), errors = []; q.on('pageerror', e => errors.push(e.message)); await q.goto(srv.url.replace('meu-amiguinho-3d', 'meu-amiguinho') + '?teste'); await q.waitForFunction(() => window.AmiguinhoDebug); assert.equal(await q.evaluate(() => !!window.BuddyLayers), false, 'this is the other game');
+  for (let i = 0; i < 3; i++) { await q.click('#btColecao'); await q.locator('.cartao-amigo[data-id="td' + i + '"]').click(); await q.waitForFunction(i => AmiguinhoDebug.estado().tela === 'amigo' && AmiguinhoDebug.estado().mostrado === 'td' + i, i); assert.ok(await q.locator('#peluciaAmigo path').count() > 20, 'drawn: ' + i); await q.goBack(); await q.goBack(); await q.waitForFunction(() => AmiguinhoDebug.estado().tela === 'menu'); }
+  assert.equal(await q.evaluate(() => localStorage.getItem(AmiguinhoRegras.CHAVE)), was);
+  await q.evaluate(() => { const col = AmiguinhoRegras.Colecao(), a = AmiguinhoRegras.novo('urso'); a.id = 'other'; col.salvar(a); col.salvar(col.obter('td0')); col.apagar('other'); });   // saving there does not take anything off either
+  assert.deepEqual(await q.evaluate(() => AmiguinhoRegras.Colecao().listar().filter(a => /^td/.test(a.id)).sort((x, y) => x.id < y.id ? -1 : 1).map(a => [a.id, a.base, a.corpo, a.roupa, a.baixo, a.acess])), JSON.parse(was).sort((x, y) => x.id < y.id ? -1 : 1).map(a => [a.id, a.base, a.corpo, a.roupa, a.baixo, a.acess])); assert.deepEqual(errors, []); assert.deepEqual(p.errors, []); await c.close();
+});
 test('CA-5 from the first step to the certificate, on a phone and on a tablet lying down', { timeout: 180000 }, async () => {
   for (const [width, height] of [[360, 740], [1024, 600]]) {
     const c = await browser.newContext({ viewport: { width, height } }), p = await open(c); await p.click('#btCriar'); await p.click('[data-base="panda"]');
