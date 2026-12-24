@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.7.0 (game PENDENCIAS #19; spec
+- Last delivery: 23/Dez/2026, night (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.10.0 (PENDENCIAS
+  #105, slice 1): menu button "👗 Desfile novo" opens the painted character walking the runway, 12 outfits and 6 hairs
+  (`purpurina-nova/painted-rig.js`, `painted-show.js`, `painted/`; test `teste/pintada.test.js`, committed red before the
+  code). The old runway and the 80's are untouched. How the pictures were cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/`. Next: owner's word, speed on the Fire tablet, then colours (slice 2); shelf 143.
+- Before: 23/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.7.0 (game PENDENCIAS #19; spec
   `docs/specs/peluqueria-visual-novo.md`): new look with 22 characters that blink (`personagens/`), 27 items and 10 moving
   backgrounds (`fundos/`), never mixing drawings with real pictures; men's items only on men and women's only on women; "Who shows
   up?" choice on the start screen; glowing outline of the right place; `desenho.js` rewritten; distance measured against the picture

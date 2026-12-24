@@ -160,6 +160,25 @@ ul { list-style: none; }
   .acoes .medio, .mini { min-height: 40px; }
 }
 
+/* ---------- painted runway (painted-show.js) ---------- */
+.grande.painted-open { background: linear-gradient(180deg, #ffd166, #ff9f45); color: #4a2400; box-shadow: 0 6px 0 #b8661a, 0 0 24px rgba(255, 190, 90, .45); }
+#painted.ativa { height: 100vh; height: 100dvh; overflow: hidden; flex-direction: column; align-items: center; gap: 8px;
+  padding: calc(6px + var(--st)) calc(8px + var(--sr)) calc(8px + var(--sb)) calc(8px + var(--sl)); }
+.painted-stage { position: relative; flex: 1 1 0; min-height: 0; aspect-ratio: 9 / 16; max-width: 100%; border-radius: 20px; overflow: hidden; background: #2b1f3a url('fundos/passarela.webp') 50% 50% / 100% 100%; }
+.painted-stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+.painted-light { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #1b1028; pointer-events: none; }
+.painted-panel { flex: none; width: 100%; max-width: 760px; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+.painted-row { display: flex; gap: 6px; overflow-x: auto; padding: 3px; scrollbar-width: none; }
+.painted-row::-webkit-scrollbar { display: none; }
+.painted-bt { flex: none; width: 64px; height: 88px; border-radius: 14px; border: 3px solid transparent; background: #f6e9fb url('painted/buttons.webp') 0 50% / 1800% auto no-repeat; background-origin: content-box; }
+#paintedHairs .painted-bt { height: 76px; }
+.painted-bt[aria-pressed=true] { border-color: var(--ouro); box-shadow: 0 0 12px rgba(255, 209, 102, .7); }
+@media (orientation: landscape) { #painted.ativa { flex-direction: row; justify-content: center; } .painted-stage { flex: none; height: 100%; }
+  .painted-panel { width: auto; flex: 0 1 460px; max-height: 100%; overflow-y: auto; } .painted-row { flex-wrap: wrap; } }
+/* TV browsers of 2021 do not know aspect-ratio: the width comes from the height of the screen */
+@supports not (aspect-ratio: 1) { .painted-stage { width: calc((100vh - 200px) * .5625); } }
+@supports not (aspect-ratio: 1) { @media (orientation: landscape) { .painted-stage { width: calc((100vh - 14px) * .5625); margin-right: 8px; } } }
+
 /* ---------- desfile ---------- */
 #desfile.ativa { display: grid; height: 100vh; height: 100dvh; overflow: hidden; grid-template: "passarela" minmax(0, 1fr) "placar" auto / minmax(0, 1fr);
   padding: calc(4px + var(--st)) calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl)); gap: 6px; }
@@ -520,6 +539,7 @@ dialog.pp-ia::backdrop { background: rgba(61, 35, 82, .45); }
   .botoes-menu { width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 0 0 auto; }
   .linha-menu { display: contents; }
   .botoes-menu #btLivre { grid-column: 1 / -1; min-height: 52px; font-size: 1.3rem; padding: 4px 10px; }
+  .botoes-menu #btPainted { grid-column: 1 / -1; min-height: 48px; font-size: 1.15rem; padding: 4px 10px; margin-top: 4px; }
   .botoes-menu #btDesafios, .botoes-menu #btLooks, .botoes-menu #btMusica, .botoes-menu #btTV { min-height: 50px; font-size: .82rem; padding: 2px 4px; border-radius: 14px; line-height: 1.15; box-shadow: none; }
   .botoes-menu #btLooks .bolha { font-size: .72rem; }
   #menu .guardar .medio { min-height: 38px; font-size: .85rem; padding: 0 12px; }

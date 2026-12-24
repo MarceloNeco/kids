@@ -4,7 +4,7 @@
    livre", os looks favoritos e as estrelas de cada desafio. Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.9.22';
+  var APP_VERSION = '0.10.0';
   var $ = function (id) { return document.getElementById(id); };
   var P = window.PurpurinaPecas, V = window.PurpurinaVisual, B = window.PurpurinaBoneca, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -55,6 +55,8 @@
     if (balada) { balada.parar(); balada = null; }
     var placa = document.querySelector('.bal-placa'); if (placa) placa.remove();
     if (id === 'balada') baladinha();
+    if (window.PaintedShow && PaintedShow.current) PaintedShow.current.stop();
+    if (id === 'painted') paintedRunway();
     if (id === 'menu') desenharMenu();
     if (id === 'desafios') listaDesafios();
     if (id === 'looks') listaLooks();
@@ -84,7 +86,7 @@
   if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'purpurina-nova',
     noInicio: function () { return atual === 'entrada' || atual === 'menu' || atual === 'desligado' || atual === 'tv'; },
     irParaInicio: function () { Som.tocar('clique'); if (janelaAberta) fecharPeloBotao(irMenu); else irMenu(); },
-    emAndamento: function () { return atual === 'estudio' || atual === 'desfile' || atual === 'balada'; },
+    emAndamento: function () { return atual === 'estudio' || atual === 'desfile' || atual === 'balada' || atual === 'painted'; },
     esconder: function () { return TV; } });
 
   if (window.SolverRecursos && !SolverRecursos.ligado('purpurina-nova', true)) { mostrar('desligado'); traduzir(); return; }
@@ -143,6 +145,12 @@
     ] });
   });
   $('btDesafios').addEventListener('click', function () { Som.tocar('aba'); ir('desafios'); });
+  // painted runway (painted-show.js): its own screen, next to the runway of the studio
+  $('btPainted').addEventListener('click', function () { Som.tocar('aba'); ir('painted'); Som.desfile(); });
+  function paintedRunway() {
+    PaintedShow.start({ girl: $('paintedGirl'), floor: $('paintedFloor'), light: $('paintedLight'), outfits: $('paintedOutfits'), hairs: $('paintedHairs'), notice: $('paintedNotice'),
+      lang: lingua === 'en' ? 1 : lingua === 'es' ? 2 : 0, calm: CALMO, onPick: function () { Som.tocar('aba'); }, onArrive: function () { Som.tocar('aplausos'); confete(); } });
+  }
   $('btTV').addEventListener('click', function () { Som.tocar('aba'); ir('conectar'); });
   $('btMusica').addEventListener('click', function () { Som.tocar('aba'); ir('musica'); });
   $('btMusicaPalco').addEventListener('click', function () { Som.tocar('aba'); ir('musica'); });
