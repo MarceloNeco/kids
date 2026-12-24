@@ -29,6 +29,7 @@ async function open(url, init, force) {
 const ready = page => page.waitForFunction(() => window.VruuumMundo3D && VruuumMundo3D.on, null, { timeout: 30000 });
 // a race drawn by hand, without the clock of the game: worlds, style, vehicles, place on the track
 const scene = (page, o) => page.evaluate(async o => {
+  if (!window.still) { window.still = true; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = () => 0; await new Promise(ok => raf(() => raf(ok))); }   // the demo behind the menu stops: two races at once share the same cameras
   const D = VruuumDesenho, M = VruuumMotor, W = VruuumMundo3D, w = o.w || 480, h = o.h || 300;
   const players = o.vehicles.map((v, k) => ({ cor: D.CORES[k], piloto: D.PILOTOS[k], veic: v })), rivals = (o.rivals || []).map((v, k) => ({ id: 'juju', veic: v, cor: D.CORES[(k + 2) % D.CORES.length], mod: {} }));
   const e = M.novaCorrida(o.level || 'normal', o.seed || 7, players.length, rivals, o.worlds); e.fase = 'corrida'; e.t = 1;

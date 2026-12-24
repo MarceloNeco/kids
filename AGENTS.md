@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.15.0 (PENDENCIAS #105; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
+  spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to
+  add one more each time); in `vruuum-3d/world3d.js` the world pictures are unpacked off the main thread (`picture`) and sent one at a time (`alone`);
+  menu checked from 320 px wide in the three languages; test `vruuum-3d/teste/smooth.test.js` (committed red before the code); shelf 176. Measured
+  with a slowed-down processor, not on a real phone. Next: the owner says whether it still freezes on his phone.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.15.0 (PENDENCIAS #105; spec
   `docs/specs/purpurina-musicas-pop.md`): 10 new pop songs with vocals in `purpurina-nova/musicas/` (catalog license `own work`), listed in
   `NOVAS` of `som.js`; "Brilha Mais Alto" plays the first time music ever plays on the device (`purpurinaNova.abriuMusica`), then the order is
   shuffled with the new ones first and the offline favorite last. Made with a free tool on our machine, lyrics by us; picked by measuring (words

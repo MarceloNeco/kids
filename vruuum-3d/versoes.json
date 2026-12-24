@@ -2,6 +2,26 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.7.1",
+      "data": "24/Dez/2026",
+      "hora": "14:55:00",
+      "pt": [
+        "🚀 O jogo não congela mais na largada nem ao trocar de mundo",
+        "🔧 Recomeçar a corrida várias vezes não deixa mais o jogo lento",
+        "📒 No celular estreito ou com letra grande, nada fica por cima dos botões do menu"
+      ],
+      "en": [
+        "🚀 The game no longer freezes at the start nor when the world changes",
+        "🔧 Restarting the race many times no longer slows the game down",
+        "📒 On narrow phones or with big letters, nothing covers the menu buttons"
+      ],
+      "es": [
+        "🚀 El juego ya no se congela en la salida ni al cambiar de mundo",
+        "🔧 Volver a empezar la carrera muchas veces ya no hace lento el juego",
+        "📒 En móviles estrechos o con letra grande, nada tapa los botones del menú"
+      ]
+    },
+    {
       "versao": "2.7.0",
       "data": "24/Dez/2026",
       "hora": "10:57:00",

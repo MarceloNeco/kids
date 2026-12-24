@@ -2,6 +2,20 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.9",
+      "data": "24/Dez/2026",
+      "hora": "14:55:00",
+      "pt": [
+        "🔧 Recomeçar a corrida várias vezes não deixa mais o jogo lento"
+      ],
+      "en": [
+        "🔧 Restarting the race many times no longer slows the game down"
+      ],
+      "es": [
+        "🔧 Volver a empezar la carrera muchas veces ya no hace lento el juego"
+      ]
+    },
+    {
       "versao": "1.44.8",
       "data": "24/Dez/2026",
       "hora": "10:57:00",

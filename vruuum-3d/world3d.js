@@ -51,14 +51,23 @@ class Live {
 }
 
 /* ---------- worlds in memory ---------- */
+const breath = () => new Promise(ok => setTimeout(ok, 24));   // lets the game draw between one big picture and the next
+let turn = Promise.resolve();
+const alone = job => { const p = turn.then(job); turn = p.then(breath, breath); return p; };
+// the picture is unpacked away from the game, never at the moment it goes to the graphics chip (on a phone the screen froze for up to 1 s)
+function picture(url) {
+  if (!window.createImageBitmap) return S3.image(url);
+  return fetch(url).then(r => { if (!r.ok) throw new Error('scenery image missing: ' + url); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' })).catch(() => S3.image(url));
+}
 const worlds = {}, base = () => (window.VruuumEdicao ? window.VruuumEdicao.base : '') + 'scenery/';
 function load(w) {
   if (worlds[w]) return worlds[w].promise; const r = worlds[w] = { ready: false };
-  r.promise = Promise.all(['day', 'night', 'ground'].map(p => S3.image(base() + w + '-' + p + '.webp'))).then(([day, night, ground]) => {
+  r.promise = Promise.all(['day', 'night', 'ground'].map(p => picture(base() + w + '-' + p + '.webp'))).then(([day, night, ground]) => {
     if (worlds[w] !== r) return; const cut = (y, h) => { const k = document.createElement('canvas'); k.width = 512; k.height = h; k.getContext('2d').drawImage(ground, 0, y, 512, h, 0, 0, 512, h); return k; };
     const g = cut(0, 512); r.flat = S3.average(g, 0, 512); r.size = [day.width, day.height]; const T = i => setup(new THREE.Texture(i)), R = i => setup(new THREE.CanvasTexture(i), true);
     r.day = T(day); r.night = T(night); r.ground = R(g); r.brick = R(S3.bricks(w)); r.wall = S3.data[w].cliff ? R(cut(512, 256)) : null; r.all = [r.day, r.night, r.ground, r.brick, r.wall].filter(Boolean);
-    if (gl) { r.all.forEach(t => gl.initTexture(t)); track.dress(w, r); } r.ready = true;
+    let q = Promise.resolve(); if (gl) r.all.forEach(t => { q = alone(() => { if (worlds[w] === r) gl.initTexture(t); }); });
+    return q.then(() => { if (worlds[w] !== r) return; if (gl) track.dress(w, r); r.ready = true; });
   }); r.promise.catch(() => { r.failed = true; }); return r.promise;
 }
 function keep(list) {

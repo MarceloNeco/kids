@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.8'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.9'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -71,7 +71,7 @@
   /* Atrás do logo roda uma corrida de demonstração (como no fliperama): dois pilotos sorteados correndo sozinhos,
      com cortes de câmera a cada 5 s (um, o outro, e às vezes direto para um looping). O primeiro toque na tela já
      liga a música; o botão entra no menu. */
-  var demo = null;
+  var demo = null, demoLaco = 0;   // demoLaco: the only loop of the demo
   function iniciarDemo() {
     var cv = $('demo'); if (!cv || demo || !PE || !M.novaCorrida) return;
     var noChao = VE.LISTA.filter(function (v) { return !VE.voa(v.id) && !v.urso; }).map(function (v) { return v.id; });
@@ -82,7 +82,7 @@
     e.jogadores.forEach(function (j, k) { var v = VE.achar(jd[k].veic); j.mod = { vel: v.vel, curva: v.curva }; j.x = k ? 0.66 : -0.66; });
     D.preparar(e, jd, lingua, pref.visual);
     demo = { e: e, jogs: jd, cena: 0, tCena: 0, ultimo: performance.now(), faixas: [-0.66, 0.66], pensa: 0 };
-    requestAnimationFrame(passoDemo);
+    cancelAnimationFrame(demoLaco); demoLaco = requestAnimationFrame(passoDemo);
   }
   function pilotoDemo(e, j, k) {   // fica na faixa, foge de cone e lama, e às vezes troca de faixa (para ter curva e derrapagem)
     var i = Math.floor(j.z / window.VruuumPista.SEG), alvo = demo.faixas[k];
@@ -108,7 +108,7 @@
       if (e.jogadores[0].z > e.pista.zChegada - 30000) { demo = null; iniciarDemo(); return; }
     }
     D.desenhar(cv.getContext('2d'), W2, H2, e, { toque: false, jogadores: demo.jogs, margem: {}, so: demo.cena % 2, semPlacar: true });
-    requestAnimationFrame(passoDemo);
+    demoLaco = requestAnimationFrame(passoDemo);
   }
   // ?controle=ABCDEF: opened by the camera pointed at the QR code of the TV (1.44.0)
   var tvDoLink = (/[?&]controle=([A-Za-z]{6})\b/.exec(location.search) || [])[1] || null;
@@ -120,7 +120,7 @@
     if (tvDoLink) { Som.iniciar(); ctlConectar(tvDoLink); return; }   // opened from the QR code of the TV: straight to the wheel
     Som.iniciar(); Som.tocar('whoosh'); Som.musica(true);
     $('entrada').classList.add('saindo');
-    setTimeout(function () { $('entrada').classList.remove('saindo'); etapa = etapaDoHistorico(); tela('menu'); montarMenu(); focarPrimeiro(); }, 380);
+    setTimeout(function () { $('entrada').classList.remove('saindo'); if (estadoTela !== 'entrada') return; etapa = etapaDoHistorico(); tela('menu'); montarMenu(); focarPrimeiro(); }, 380);
   }
   $('btEntrar').addEventListener('click', entrar);
   if (window.Trilha && Trilha.podeTocarJa && Trilha.podeTocarJa() && estadoTela === 'entrada') { Som.iniciar(); Som.musica(true); }   // aberto pelo Bolinho, já começa com música (dono, 20/Nov/2026); senão, no primeiro toque, como antes
@@ -513,7 +513,7 @@
 
   // ---------- corrida ----------
   var cv = $('tela'), ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
-  var estado = null, jogs = [], rodando = false, pausado = false, ultimo = 0, trava = null;
+  var estado = null, jogs = [], rodando = false, pausado = false, ultimo = 0, trava = null, laco = 0;   // laco: the only loop of the race
   function redimensionar() {
     dpr = Math.min(window.devicePixelRatio || 1, TV ? 1 : 1.5);
     W = window.innerWidth; H = window.innerHeight;
@@ -588,7 +588,7 @@
     if (musicaEscolhida) musicaEscolhida = false; else Som.proxima();
     Som.musica(true);
     if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { trava = l; }).catch(function () { /* sem trava de tela: segue normal */ });
-    if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); }
+    if (!rodando) { rodando = true; ultimo = performance.now(); cancelAnimationFrame(laco); laco = requestAnimationFrame(quadro); }   // racing again: the loop of the race before still had a frame to come
   }
   // ---------- volante no ar (mãos na câmera) ----------
   var MA = window.VruuumMaos, ctrlMaos = [], maosLigadas = false;
@@ -651,7 +651,7 @@
     }
     D.desenhar(ctx, W, H, estado, { toque: TOQUE, guia: guia, jogadores: jogs, margem: bordas, botoes: $('btPausa').parentNode.offsetWidth || 0 });   // largura dos botões 🔄 🔊 ⏸ (a barra do caminho não passa por baixo)
     if (estado.fase === 'fim') { acabar(); return; }
-    requestAnimationFrame(quadro);
+    laco = requestAnimationFrame(quadro);
   }
 
   var SONS = { estrela: 1, cone: 1, batida: 1, lama: 1, turbo: 1, pulo: 1, perdeu: 1, tum: 1, bip: 1, vai: 1, mundo: 1, chegou: 1, derrapa: 1, caixa: 1, poder: 1, escudoBate: 1, splat: 1, looping: 1, loopFeito: 1, turboRival: 1, agua: 1, risada: 1, saltito: 1, ursoBate: 1, ursoEmpurra: 1, bruxaSobe: 1, bruxaDesce: 1, raio: 1, raioNada: 1, raioAviso: 1, raioPegou: 1, raioDesviou: 1 };
