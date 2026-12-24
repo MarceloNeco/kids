@@ -17,16 +17,17 @@ test('CB-1: nothing of the old doll is left', () => {
   for (const f of fs.readdirSync(game).filter(f => /\.(js|html|css)$/.test(f))) assert.doesNotMatch(read(f), /PurpurinaBoneca|PurpurinaPecas|PurpurinaVisual|PurpurinaAnim|PurpurinaFundos|boneca\.js|animador\.js|ia-foto|cofre\.js|\.pp-|\bpp-|\.rig-/, f);
 });
 
-test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and 2.4 MB in total', () => {
+test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and 3.8 MB in total', () => {
   const need = new Set(['thumbs.webp']), add = n => { need.add(n + '.webp'); if (!n.startsWith('eyes-')) need.add('mask-' + n + '.webp'); };
   for (const t of L.TOPS) add('top-' + t.id);
   for (const b of L.BOTTOMS) { add('legs-' + b.id); if (b.cloth) add('skirt-' + b.id); }
   add('eyes-boy'); for (const h of L.HAIRS) { add('head-' + h.id); if (h.who !== 'boy') add('eyes-' + h.id); if (h.back) add('back-' + h.id); }
   need.add('makeup.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
+  for (const t of L.TOPS) need.add(`behind-top-${t.id}.webp`); for (const b of L.BOTTOMS) need.add(`behind-legs-${b.id}.webp`); for (const h of L.HAIRS) need.add(`behind-head-${h.id}.webp`); for (const b of ['denim', 'gown']) need.add(`behind-skirt-${b}.webp`);
   const have = fs.readdirSync(path.join(game, 'painted')); assert.deepEqual(have.slice().sort(), [...need].sort());
   const list = kept(); let total = 0;
   for (const f of have) { assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); const n = fs.statSync(path.join(game, 'painted', f)).size; total += n; assert.ok(n <= (f === 'thumbs.webp' ? 340 : f.startsWith('acc-') ? 25 : 60) * 1024, f + ' ' + n); }
-  assert.ok(total <= 2.4 * 1024 * 1024, Math.round(total / 1024) + ' KB');
+  assert.ok(total <= 3.8 * 1024 * 1024, Math.round(total / 1024) + ' KB');
   for (const f of ['painted-look.js', 'painted-rig.js', 'painted-stage.js']) assert.ok(list.includes(f), f);
 });
 

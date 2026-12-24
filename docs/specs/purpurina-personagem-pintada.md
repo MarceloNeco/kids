@@ -1,7 +1,7 @@
 # Ficha: personagem pintada que anda, na Purpurina Nova Era
 
 App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (boneca, desfile, Baladinha, GIF) · Versão base: 0.9.22 · Pendência: #105
-Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026 ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10; fatia 3 na 0.12.0, seção 11; fatia 4 na 0.13.0, seção 12.** Fatia 5 (volta de costas): proposta.
+Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026 ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10; fatia 3 na 0.12.0, seção 11; fatia 4 na 0.13.0, seção 12; fatia 5 na 0.14.0, seção 13.**
 Arquivos da fatia 1: `painted-rig.js` (esqueleto e desenho), `painted-show.js` (roupas, cabelos, tempo do desfile e botões), `painted/` (44 imagens), tela `#painted` no `index.html`, teste `teste/pintada.test.js`.
 
 ## 1. Para que serve
@@ -44,7 +44,7 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 2. **Só o novo**: a pintada em todas as telas; blusa e parte de baixo separadas (11 × 11), 6 cabelos, cores; desafios, Baladinha, foto, GIF, TV e looks guardados com ela. Detalhe na seção 10.
 3. **Acessórios e maquiagem**.
 4. **Menino e idades** (seção 12).
-5. **De costas**: volta completa. A pintura de costas da base encaixou na mesma pose; falta uma de cada roupa.
+5. **De costas** (seção 13): volta completa.
 
 ## 5. Critérios de aceite da fatia 1
 | # | Dado | Quando | Então |
@@ -203,3 +203,35 @@ O visual ganha 2 campos: `who` (`girl`, `boy`) e `age` (`little`, `kid`, `teen`,
 **Desempenho desde o desenho:** a idade não baixa nem refaz imagem nenhuma: são números do esqueleto. O menino baixa cabeça e olhos dele (cerca de
 20 KB). Uma cópia só dos olhos fechados serve aos 6 cabelos. Limite por troca: o mesmo da seção 11.
 **Conta das pinturas:** 21 imagens na segunda etapa; 6 cabeças saíram com o rosto errado (engano da conversa) e as 6 do menino foram refeitas a pedido do dono.
+
+## 13. Fatia 5: a volta de costas (0.14.0)
+Pedido do dono, 24/Dez/2026: "Pode fazer a volta de costas também".
+
+| Regra | O que vale |
+|---|---|
+| RN-19 | No desfile ela chega, faz a pose, dá meia-volta com passinhos, mostra as costas, completa a volta e termina de frente, com tchau |
+| RN-20 | A volta tem volume: cabeça, tronco, braços, pernas e sapato giram como corpo redondo, nunca como folha de papel que afina ou carta que vira |
+| RN-21 | De costas não aparece rosto, estampa da frente, botão, laço nem cadarço: cada blusa, calça, saia (a que tem frente) e cabelo tem as suas costas, na mesma cor escolhida |
+| RN-22 | O que fica nas costas passa para a frente de tudo: asas, capa, cabelo comprido e a alça da bolsa. Óculos, pintura e pingente somem |
+| RN-23 | Nenhum botão novo: na tela de vestir, no menu e no fim do desfile, um toque nela dá tchau e o toque seguinte dá a voltinha. De perto (abas de rosto e cabelo) o toque só dá tchau |
+| RN-24 | As costas são feitas por código a partir das pinturas que o jogo já tem: nenhuma imagem nova gerada, nenhum crédito gasto |
+
+**Quem vê o quê:** igual para todos, sem login; tudo no aparelho. Dado pessoal: nenhum.
+**Fora desta versão:** andar de costas ou de lado, volta na Baladinha, girar com o dedo, acessório próprio para as costas.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CE-1 | a volta, nas 4 idades, 60 quadros por segundo | mede cada junta | sem salto, osso sempre do mesmo tamanho; o pé que apoia gira no lugar e não escorrega; sempre um pé no chão |
+| CE-2 | cada cabelo, de costas | desenha | nenhum olho nem boca; a cabeça tem a cor do cabelo |
+| CE-3 | cada blusa e cada parte de baixo, em 12 pontos da volta | desenha | uma figura só, sem buraco; a largura da cabeça e do tronco nunca cai abaixo de 55% |
+| CE-4 | dois quadros seguidos da volta | compara | a imagem muda aos poucos: nenhum estalo ao passar de frente para costas |
+| CE-5 | cor de pele, cabelo e roupa trocada | vira de costas | as costas têm a mesma cor da frente |
+| CE-6 | asas, capa, cabelo comprido, bolsa, chapéu, óculos | vira de costas | asas, capa e cabelo tampam as costas; chapéu continua; óculos somem |
+| CE-7 | um toque nela, e outro | no menu, na tela de vestir e no fim do desfile | tchau, depois a volta; de perto só tchau; no meio da volta o toque não corta o giro |
+| CE-8 | "menos movimento" ou sem WebGL | desfila e toca | fica de frente, inteira |
+| CE-9 | foto e GIF do desfile | salva | a foto sai de frente; o GIF mostra a volta |
+| CE-10 | os arquivos | mede | cada peça de costas até 40 KB; `painted/` até 3,8 MB; tudo na lista do modo sem internet |
+| CE-11 | de frente, parada e andando | compara com a versão anterior | igual |
+
+**Desempenho desde o desenho:** as costas só são baixadas para a memória quando a frente já está na tela, e só as peças vestidas; se ainda não
+chegaram, a volta espera. Na volta cada peça desenha a metade virada para quem olha. Limite: a volta não cai abaixo da velocidade do andar em mais de um terço.
