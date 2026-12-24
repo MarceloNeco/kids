@@ -160,6 +160,8 @@
     lista = raiz.JOGO_EM_ARQUIVO || !raiz.Audio ? MUSICAS.map(function (m, k) { return { s: k }; }) : GRAVADAS.map(function (g) { return { g: g }; });
     if (lista[0] && lista[0].g && raiz.Trilha && raiz.Trilha.embaralhar) {
       lista = raiz.Trilha.embaralhar(lista, 'purpurina', function (it) { return it.g.url; });
+      // switched off in the shelf library, in this game's own block (never all of them)
+      var liga = lista.filter(function (it) { return !raiz.Trilha.desligada('purpurina-nova', it.g.url); }); if (liga.length) lista = liga;
       var nova = function (it) { return NOVAS.indexOf(it.g) >= 0; }, velha = function (it) { return !nova(it); }, abre = primeiraVez() && function (it) { return it.g === NOVAS[0]; };
       lista = lista.filter(nova).concat(lista.filter(velha));
       if (abre) lista = lista.filter(abre).concat(lista.filter(function (it) { return !abre(it); }));

@@ -8,27 +8,31 @@ var ARQUIVOS = ['./', 'index.html', 'estilo.css', 'painted-look.js', 'painted-ri
   'painted/acc-head-beanieBlue.webp', 'painted/acc-head-strawBlue.webp', 'painted/eyes-boy.webp', 'painted/head-afro.webp', 'painted/head-buzz.webp', 'painted/head-curls.webp', 'painted/head-quiff.webp', 'painted/head-short.webp', 'painted/head-spiky.webp', 'painted/legs-astro.webp', 'painted/legs-cargo.webp', 'painted/legs-football.webp', 'painted/legs-hero.webp', 'painted/legs-shorts.webp', 'painted/legs-suit.webp', 'painted/mask-head-afro.webp', 'painted/mask-head-buzz.webp', 'painted/mask-head-curls.webp', 'painted/mask-head-quiff.webp', 'painted/mask-head-short.webp', 'painted/mask-head-spiky.webp', 'painted/mask-legs-astro.webp', 'painted/mask-legs-cargo.webp', 'painted/mask-legs-football.webp', 'painted/mask-legs-hero.webp', 'painted/mask-legs-shorts.webp', 'painted/mask-legs-suit.webp', 'painted/mask-top-astro.webp', 'painted/mask-top-dino.webp', 'painted/mask-top-football.webp', 'painted/mask-top-hero.webp', 'painted/mask-top-plaid.webp', 'painted/mask-top-suit.webp', 'painted/top-astro.webp', 'painted/top-dino.webp', 'painted/top-football.webp', 'painted/top-hero.webp', 'painted/top-plaid.webp', 'painted/top-suit.webp', 'painted/top-ballet.webp', 'painted/top-dungarees.webp', 'painted/top-fairy.webp', 'painted/top-glitter.webp', 'painted/top-hoodie.webp', 'painted/top-jacket.webp', 'painted/top-plain.webp', 'painted/top-ruffles.webp', 'painted/top-satin.webp', 'painted/top-stars.webp', 'painted/top-sun.webp', 'icones/acessorios.webp', 'icones/batom.webp', 'icones/blush.webp', 'icones/maquiagem.webp', 'icones/sombra.webp', 'painted/acc-back-angel.webp', 'painted/acc-back-butterfly.webp', 'painted/acc-back-cape.webp', 'painted/acc-back-fairy.webp', 'painted/acc-bag-bunny.webp', 'painted/acc-bag-heart.webp', 'painted/acc-bag-sparkle.webp', 'painted/acc-bag-strawberry.webp', 'painted/acc-ears-heart.webp', 'painted/acc-ears-hoop.webp', 'painted/acc-ears-pearl.webp', 'painted/acc-ears-star.webp', 'painted/acc-glasses-cateye.webp', 'painted/acc-glasses-heart.webp', 'painted/acc-glasses-red.webp', 'painted/acc-glasses-round.webp', 'painted/acc-glasses-star.webp', 'painted/acc-glasses-sun.webp', 'painted/acc-head-beanie.webp', 'painted/acc-head-beret.webp', 'painted/acc-head-bow.webp', 'painted/acc-head-cat.webp', 'painted/acc-head-flowers.webp', 'painted/acc-head-stars.webp', 'painted/acc-head-straw.webp', 'painted/acc-head-tiara.webp', 'painted/acc-head-unicorn.webp', 'painted/acc-neck-beads.webp', 'painted/acc-neck-heart.webp', 'painted/acc-neck-pearls.webp', 'painted/acc-neck-star.webp', 'painted/acc-paint-butterfly.webp', 'painted/acc-paint-flowers.webp', 'painted/acc-paint-gems.webp', 'painted/acc-paint-hearts.webp', 'painted/acc-paint-rainbow.webp', 'painted/acc-paint-stars.webp', 'painted/makeup.webp'];
 var CACHE_MUSICAS = 'purpurina-musicas-v1';
 var MUSICAS = ['musicas/brilha-mais-alto.mp3', 'musicas/verao-que-nao-acaba.mp3', 'musicas/paper-crown.mp3', 'musicas/noite-de-estrelas.mp3', 'musicas/confetti-sky.mp3', 'musicas/passarela-de-neon.mp3', 'musicas/moonlight-rooftop-disco.mp3', 'musicas/sem-medo-de-voar.mp3', 'musicas/electric-heartbeat.mp3', 'musicas/main-character.mp3', '../purpurina/musicas/disco-medusae.mp3', '../purpurina/musicas/glitter-blast.mp3', '../purpurina/musicas/who-likes-to-party.mp3', '../purpurina/musicas/miami-viceroy.mp3', '../purpurina/musicas/boogie-party.mp3', '../purpurina/musicas/raving-energy.mp3', '../purpurina/musicas/airport-lounge.mp3', '../purpurina/musicas/cloud-dancer.mp3', '../purpurina/musicas/got-funk.mp3', '../purpurina/musicas/newer-wave.mp3', '../purpurina/musicas/moonlight-beach.mp3', '../purpurina/musicas/your-call.mp3', '../purpurina/musicas/club-seamus.mp3', '../purpurina/musicas/celebration.mp3', '../purpurina/musicas/funky-one.mp3', '../purpurina/musicas/neon-laser-horizon.mp3', '../purpurina/musicas/beauty-flow.mp3', '../purpurina/musicas/voxel-revolution.mp3', '../purpurina/musicas/c-funk.mp3', '../purpurina/musicas/shiny-tech.mp3', '../purpurina/musicas/island-meet-and-greet.mp3', '../purpurina/musicas/paradise-found.mp3', '../purpurina/musicas/late-night-radio.mp3', '../purpurina/musicas/vibing-over-venus.mp3', '../purpurina/musicas/chill-wave.mp3', '../purpurina/musicas/ethernight-club.mp3', '../purpurina/musicas/dream-catcher.mp3', '../purpurina/musicas/miami-nights.mp3', '../purpurina/musicas/twisting.mp3', '../peluqueria/musicas/digital-lemonade.mp3', '../peluqueria/musicas/enter-the-party.mp3', '../peluqueria/musicas/disco-con-tutti.mp3', '../peluqueria/musicas/funky-chunk.mp3', '../peluqueria/musicas/stringed-disco.mp3', '../peluqueria/musicas/abertura-show-your-moves.mp3', '../rabiscolandia/musicas/street-party.mp3', '../peluqueria/musicas/electro-cabello.mp3'];
+// the songs of this game live in their own drawer: the other Purpurinas clean the shared one with their own lists
+var CACHE_NOVAS = 'purpurinanova-musicas-v1';
+function gaveta(url) { return /\/purpurina-nova\/musicas\//.test(url) ? CACHE_NOVAS : CACHE_MUSICAS; }
 // em segundo plano só as 3 primeiras (a rádio começa por elas); as outras ficam guardadas na primeira vez que tocam.
 // Música que saiu da rádio sai também do aparelho.
 function guardarMusicas() {
-  return caches.open(CACHE_MUSICAS).then(function (c) {
-    var todas = MUSICAS.map(function (m) { return new URL(m, self.registration.scope).href; });
-    c.keys().then(function (ks) { ks.forEach(function (k) { if (todas.indexOf(k.url) < 0) c.delete(k); }); });
-    return Promise.all(MUSICAS.slice(0, 3).map(function (m) {
-      var url = new URL(m, self.registration.scope).href;
-      return c.match(url).then(function (r) { return r || fetch(url).then(function (resp) { if (resp.status === 200) return c.put(url, resp); }); }).catch(function () {});
-    }));
+  var todas = MUSICAS.map(function (m) { return new URL(m, self.registration.scope).href; });
+  [CACHE_MUSICAS, CACHE_NOVAS].forEach(function (n) {
+    caches.open(n).then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (todas.indexOf(k.url) < 0) c.delete(k); }); }); });
   });
+  return Promise.all(todas.slice(0, 3).map(function (url) {
+    return caches.open(gaveta(url)).then(function (c) {
+      return c.match(url).then(function (r) { return r || fetch(url).then(function (resp) { if (resp.status === 200) return c.put(url, resp); }); });
+    }).catch(function () {});
+  }));
 }
 importScripts('../sw-comum.js');
 // música: sempre a cópia inteira (o <audio> pede pedaços, o cache não); senão a internet, e fica guardada
 function musica(e, url) {
   if (!/\.mp3$/i.test(url.pathname)) return null;
-  return caches.open(CACHE_MUSICAS).then(function (c) { return c.match(url.href); }).then(function (r) {
+  return caches.open(gaveta(url.href)).then(function (c) { return c.match(url.href); }).then(function (r) {
     return r || fetch(new Request(url.href)).then(function (resp) {
-      if (resp.status === 200) { var c2 = resp.clone(); caches.open(CACHE_MUSICAS).then(function (c) { return c.put(url.href, c2); }).catch(function () {}); }
+      if (resp.status === 200) { var c2 = resp.clone(); caches.open(gaveta(url.href)).then(function (c) { return c.put(url.href, c2); }).catch(function () {}); }
       return resp;
     });
   });
 }
-var CACHE = BolinhoSW({ prefixo: 'purpurinanova-', versao: VERSAO, arquivos: ARQUIVOS, manter: [CACHE_MUSICAS], depois: guardarMusicas, rota: musica });
+var CACHE = BolinhoSW({ prefixo: 'purpurinanova-', versao: VERSAO, arquivos: ARQUIVOS, manter: [CACHE_MUSICAS, CACHE_NOVAS], depois: guardarMusicas, rota: musica });
