@@ -17,6 +17,8 @@ jogar está num texto. Esta ficha troca cada um desses pontos por algo que se en
   "Quem aparece?" ficam na metade de cima; Jogar, TV e créditos, na de baixo. Vale com a aba larga (os primeiros 5 segundos)
   e com a pequena, em PT, EN e ES. A rodada já estava livre e o fim também, com a aba pequena (no fim de uma rodada ela já
   encolheu faz tempo); os dois passam a ser conferidos.
+  Com o celular deitado e a barra do navegador à vista (menos de 360 px de altura) não cabem o nome, os níveis e as escolhas
+  acima da aba: ali o nome do jogo sai da tela de início e fica só na de entrada.
 - RN-2. **Tela de início limpa.** Saem os itens que flutuavam (passavam por trás dos textos) e o botão ❓ com o texto de
   ajuda. As quatro escolhas de "Quem aparece?" ficam em duas colunas, com o nome ao lado das carinhas e letra de 15 px ou
   mais (13 px no celular de 320 px; era 12 px). Com o celular deitado continuam numa fileira só, com letra de 14 px. As
@@ -43,17 +45,17 @@ Tamanhos de toque: em pé 320×640, 360×640, 360×800, 390×844, 412×915 e 800
 
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| CA-1 | um aparelho de toque nos 8 tamanhos, em PT, EN e ES | aparece a tela de entrada ou a de início, com a aba larga e com a pequena | nenhum botão e nenhum texto do jogo fica embaixo da aba; o nome do jogo não encosta na barra 🏠 | `peluqueria/teste/pagina.test.js` |
-| CA-2 | os mesmos 8 tamanhos e 3 idiomas | a tela de início aparece | Jogar está inteiro à vista e a tela não rola; as quatro escolhas têm 44 px ou mais de altura, nenhum nome cortado e letra de 15 px ou mais (13 px em 320 px; 14 px deitado) | `pagina.test.js` |
+| CA-1 | um aparelho de toque nos 12 tamanhos (8 em tela cheia e 4 com o celular deitado e a barra do navegador à vista: 667×300, 568×320, 640×300, 640×280), em PT, EN e ES | aparece a tela de entrada ou a de início, com a aba larga e com a pequena | nenhum botão e nenhum texto do jogo fica embaixo da aba; o nome do jogo não encosta na barra 🏠 | `peluqueria/teste/pagina.test.js` |
+| CA-2 | os mesmos 12 tamanhos e 3 idiomas | a tela de início aparece | Jogar está inteiro à vista e a tela não rola; as quatro escolhas têm 44 px ou mais de altura, nenhum nome cortado e letra de 15 px ou mais (13 px em 320 px; 14 px deitado) | `pagina.test.js` |
 | CA-3 | a tela de início | é lida | não há imagem flutuando, botão de ajuda nem texto de ajuda; as luzes continuam | `pagina.test.js` |
 | CA-4 | a rodada e o fim, em 360×640 e 640×360 de toque | aparecem | na rodada, nenhum botão, texto, bolinha ou mãozinha fica embaixo da aba, larga ou pequena; no fim, nada fica embaixo da aba pequena | `pagina.test.js` |
-| CA-5 | a tela de início | toco em Jogar | a rodada aparece na hora, com o lugar do primeiro item brilhando e sem item; o número está desenhado e vai de 3 a 1; o botão de pausa não aparece e tocar não para nada; depois de 2,1 s o item cai e o botão de pausa volta | `pagina.test.js` |
+| CA-5 | a tela de início | toco em Jogar | a rodada aparece na hora, com o lugar do primeiro item brilhando e sem item; o número está desenhado e vai de 3 a 1; o botão de pausa não aparece e tocar não para nada; depois de 2,1 s o item cai e o botão de pausa volta; virar o celular durante a contagem refaz o desenho no tamanho da tela nova | `pagina.test.js` |
 | CA-6 | os 22 personagens, em 360×640, 390×844, 844×390 e 640×360 | o número da contagem é desenhado | fica abaixo da barra do topo, acima dos olhos e fora do lugar que brilha quando há espaço ao lado | `pagina.test.js` |
 | CA-7 | uma posição de parada e um lugar | o tempo passa | até 0,3 s o item está onde parou; de 0,3 a 0,75 s chega cada vez mais perto; de 0,75 s em diante está no lugar, com o giro do lugar; sem movimento, pula aos 0,3 s | `peluqueria/teste/jogo.test.js` |
 | CA-8 | uma queda parada cedo demais (Longe) e outra que passou direto, no celular e na TV | passa 0,8 s | no primeiro quadro o item ainda está onde parou; depois está desenhado no lugar certo; pontos, categoria e multiplicador são os do momento da parada; com "reduzir movimento" não há quadro no meio do caminho | `pagina.test.js` |
 | CA-9 | a rodada no celular | começa e avança | há 10 bolinhas no lugar do "4/10"; a da vez está marcada; cada queda feita tem a cor do seu resultado; o nome é "Queda N de 10" (EN "Drop N of 10", ES "Caída N de 10"); as bolinhas não encostam no botão de pausa, no ▶, nas palavras do resultado, na barra 🏠 nem nos olhos de nenhum personagem (360×640, 390×844 e 640×360) | `pagina.test.js` |
 | CA-10 | a regra da mãozinha | é perguntada | aparece na 1ª queda sem ter aprendido; não aparece na 1ª queda depois de aprender; aparece na queda seguinte a uma sem toque; não aparece depois de um erro com toque nem com o item parado. A mão está solta antes, apertada na hora do alvo e solta depois | `jogo.test.js` |
-| CA-11 | um aparelho que nunca jogou | joga | a mão está no canto de baixo à esquerda na 1ª queda e apertada na hora do alvo; depois de um toque que pontua o aparelho guarda que aprendeu, e a mão não volta na rodada seguinte nem depois de recarregar; depois de uma queda sem toque ela volta na queda seguinte; na TV não há mão | `pagina.test.js` |
+| CA-11 | um aparelho que nunca jogou | joga | a mão está no canto de baixo à esquerda na 1ª queda e apertada na hora do alvo; depois de um toque que pontua o aparelho guarda que aprendeu, e a mão não volta na rodada seguinte nem depois de recarregar; um primeiro toque que cai longe não conta como aprendido; depois de uma queda sem toque ela volta na queda seguinte; na TV não há mão | `pagina.test.js` |
 | CA-12 | cada par de personagem e item, em 320×640, 360×640, 390×844 e 640×360 | a mão é desenhada | cabe inteira na tela e não fica em cima dos olhos, da boca nem do centro do lugar | `pagina.test.js` |
 | CA-13 | a contagem, a queda com a mão e o deslize | passam os quadros | nenhum degradê e nenhuma sombra borrada por quadro | `pagina.test.js` |
 | CA-14 | a versão 0.9.0 | é publicada | versão igual nos três lugares; novidade da estante com a data do dia | `peluqueria/teste/arquivos.test.js`, `peluqueria/teste/sw.test.js`, `teste/novidades.test.js` |
@@ -87,10 +89,12 @@ nome das bolinhas para leitor de tela, sai em PT, EN e ES.
 Mural no fim da rodada (etapa 2) e fantasia completa, que o dono não aprovou; som novo; as telas da TV e do controle (a TV
 ficou para depois, dono em 23/Dez/2026); escolher "Quem aparece?" pela TV (Peluqueria #20). Vistos ao medir e não mexidos: a
 tela do fim rola com o celular deitado (Peluqueria #30) e, em 320 px, os pontos com multiplicador encostam no botão de pausa
-(Peluqueria #31).
+(Peluqueria #31). Vistos na revisão e não mexidos (Peluqueria #34): em 320×480 em pé a aba ainda cobre uma escolha, e em tela em pé
+com menos de 600 px de altura o nome do jogo encosta no botão Saída, como já acontecia antes.
 
 ## 9. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 24/Dez/2026 | 0.9.0 | Ficha criada e aprovada ("Sim") | Dono |
 | 24/Dez/2026 | 0.9.0 | Ao construir: o número da contagem vai para o lado quando o lugar que brilha chega até ele (RN-3, CA-6); o fim da rodada é conferido com a aba pequena (CA-4) | Construção |
+| 24/Dez/2026 | 0.9.0 | Revisão independente: CA-1 e CA-2 passam a valer também com o celular deitado e a barra do navegador à vista (4 tamanhos); ali, com menos de 360 px de altura, o nome do jogo sai da tela de início e fica só na de entrada (RN-1); CA-5 confere virar o celular na contagem e CA-11 confere o primeiro toque que cai longe | Revisão |

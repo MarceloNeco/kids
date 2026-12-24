@@ -748,7 +748,8 @@ async function comecar(pg, nivel) {
   /* ---------- the child understands alone (spec docs/specs/peluqueria-crianca-sozinha.md) ---------- */
   {
     const bloco = async (nome, fn) => { try { await fn(); } catch (e) { falhou(nome + ': ' + String(e && e.message || e).split('\n')[0]); } };
-    const TOQUE = [[320, 640], [360, 640], [360, 800], [390, 844], [412, 915], [800, 1280], [844, 390], [640, 360]];
+    // the last four: a phone lying down with the browser bar in sight, which is when the tab is really there (review of 0.9.0)
+    const TOQUE = [[320, 640], [360, 640], [360, 800], [390, 844], [412, 915], [800, 1280], [844, 390], [640, 360], [667, 300], [568, 320], [640, 300], [640, 280]];
     // a touch device where the browser refuses the full screen that Play asks for: the tab stays there for the whole round (the hardest case)
     const semTelaCheia = pgX => pgX.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('refused in the test')); });
     const toque = (w, h, op) => abrir(browser, base + '?teste', Object.assign({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, preparar: semTelaCheia }, op || {}));
@@ -791,7 +792,7 @@ async function comecar(pg, nivel) {
       };
     });
 
-    // CA-1 and CA-2: nothing under the tab, Play in sight, bigger names (8 touch sizes, PT, EN and ES)
+    // CA-1 and CA-2: nothing under the tab, Play in sight, bigger names (12 touch sizes, PT, EN and ES)
     await bloco('CA-1 e CA-2', async () => {
       const aba = [], barra = [], tela = [];
       for (const [w, h] of TOQUE) for (const cod of ['pt', 'en', 'es']) {
@@ -806,7 +807,7 @@ async function comecar(pg, nivel) {
         if (m.bts.length !== 4 || m.bts.some(b => b.alto < 44 || b.cortado || b.letra < m.minimo)) tela.push(quem + ': escolhas ' + JSON.stringify(m.bts) + ', letra mínima ' + m.minimo);
         await p.context().close();
       }
-      confere(aba.length === 0, 'criança sozinha CA-1: nada do jogo fica embaixo da aba "Tela inteira" na entrada e no início (8 tamanhos de toque, PT, EN e ES, aba larga e pequena)', aba.slice(0, 6).concat(aba.length > 6 ? ['… ' + aba.length + ' no total'] : []));
+      confere(aba.length === 0, 'criança sozinha CA-1: nada do jogo fica embaixo da aba "Tela inteira" na entrada e no início (12 tamanhos de toque, 4 deles com o celular deitado e a barra do navegador à vista; PT, EN e ES, aba larga e pequena)', aba.slice(0, 6).concat(aba.length > 6 ? ['… ' + aba.length + ' no total'] : []));
       confere(barra.length === 0, 'criança sozinha CA-1: o nome do jogo não encosta na barra do topo', barra);
       confere(tela.length === 0, 'criança sozinha CA-2: Jogar inteiro à vista sem rolar; as quatro escolhas com 44 px, nome inteiro e letra de 15 px (13 px em 320 px, 14 px deitado)', tela.slice(0, 6).concat(tela.length > 6 ? ['… ' + tela.length + ' no total'] : []));
     });
@@ -848,6 +849,21 @@ async function comecar(pg, nivel) {
       await passo(p, 600); const f = await ver();
       confere(f.numero === null && f.t > 0 && f.item !== null && f.pausa && f.feitas === 0, 'criança sozinha CA-5: depois de 2,1 s o item cai e o botão de pausa volta', f);
       confere(p.erros().length === 0, 'criança sozinha CA-5: sem erros no console', p.erros());
+      await p.context().close();
+    });
+
+    // CA-5 (review of 0.9.0): turning the phone during the countdown redraws everything at the size of the new screen
+    await bloco('CA-5 virar', async () => {
+      const p = await toque(390, 844);
+      await p.click('#btCrianca'); await p.click('#btJogar'); await passo(p, 50);
+      await p.setViewportSize({ width: 844, height: 390 });
+      await p.waitForFunction(() => innerWidth === 844 && innerHeight === 390);
+      await D(p, () => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      await passo(p, 50);
+      const v = await D(p, () => { const s = PeluqueriaDebug.cena() || {}; return { caixa: s.caixa || null, numero: s.numero || null, w: innerWidth, h: innerHeight }; });
+      const c = v.caixa, n = v.numero;
+      confere(!!c && !!n && n.texto === '3' && n.topo >= 0 && n.base <= v.h && n.esq >= 0 && n.dir <= v.w && c.x >= -1 && c.x + c.w <= v.w + 1 && c.y + c.h <= v.h + 1 && Math.abs(c.x + c.w / 2 - v.w / 2) <= 1,
+        'criança sozinha CA-5: virar o celular durante a contagem refaz o desenho no tamanho da tela nova (personagem no meio e inteiro na altura, número dentro da tela)', v);
       await p.context().close();
     });
 
@@ -1013,6 +1029,17 @@ async function comecar(pg, nivel) {
       confere(await aprendeu(p) && await mao(p) === null, 'criança sozinha CA-11: depois de recarregar, quem já aprendeu não vê a mão na 1ª queda', await mao(p));
       confere(p.erros().length === 0, 'criança sozinha CA-11: sem erros no console', p.erros());
       await p.context().close();
+      // review of 0.9.0: a first tap that lands far scores nothing, so the device has not learned yet
+      const q = await abrir(browser, base + '?teste');
+      await comecar(q, 'Crianca'); await passo(q, 100); await tocar(q); await passo(q, 100);
+      const e0 = await est(q), sabe0 = await aprendeu(q);
+      await q.reload(); await q.waitForFunction(() => window.PeluqueriaDebug && PeluqueriaDebug.pronto);
+      await q.waitForFunction(() => !document.documentElement.classList.contains('bc-carregando'), null, { timeout: 15000 });
+      if (await q.isVisible('#btEntrar')) await q.click('#btEntrar');
+      await comecar(q, 'Crianca'); await passo(q, 100);
+      const m5 = await mao(q);
+      confere(e0.res[0] === 'LONGE' && e0.pontos === 0 && !sabe0 && !!m5, 'criança sozinha CA-11: um primeiro toque que cai longe não conta como aprendido, e a mão está lá na rodada seguinte', { res: e0.res, pontos: e0.pontos, sabe0, m5 });
+      await q.context().close();
     });
 
     // CA-12: the hand never sits on the eyes, the mouth or the centre of the place, and fits the screen (every pair)
