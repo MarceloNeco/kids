@@ -7,7 +7,8 @@
   'use strict';
   var APP_VERSION = '0.3.3', APP_DATA = '24/Dez/2026';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
-  var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION, SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)
+  var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
+  var SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -283,7 +284,7 @@
       });
       p.appendChild(L.l);
       var b = D.base[amigo.base];
-      if (b.corpos.length > 1) {
+      if (b.corpos.length > 1 && !CFG.standing) {
         var C = linha(t('Como ele fica?', 'How does it stand?', '¿Cómo se queda?'));
         b.corpos.forEach(function (c) { C.r.appendChild(opc(c === 'pe' ? t('🧍 Em pé', '🧍 Standing', '🧍 De pie') : t('🐾 De 4 patas', '🐾 On 4 paws', '🐾 A 4 patas'), amigo.corpo === c, null, { corpo: c })); });
         p.appendChild(C.l);
@@ -662,7 +663,7 @@
     $('palcoAmigo').classList.toggle('q', a.corpo === 'q');
     $('palcoAmigo').classList.toggle('pendurada', pose === 'pendurada');
     $('btApagar').hidden = !!a.exemplo;
-    $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' ? t('💡 Carinha', '💡 Face', '💡 Carita') : a.corpo === 'q' ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
+    $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' && !CFG.standing ? t('💡 Carinha', '💡 Face', '💡 Carita') : a.corpo === 'q' && !CFG.standing ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
     V.carregarProntas();
     posicionarCoracao();
   }
@@ -688,7 +689,7 @@
   });
   $('btBrincar').addEventListener('click', function () {
     if (!vAm) return; var a = mostrado, pose = poseDe(a);
-    if (pose === 'pendurada') vAm.acao('balanco'); else if (a.base === 'robo') { vAm.tocar(); } else if (a.corpo === 'q') vAm.acao('andar'); else vAm.acao('acenar');
+    if (pose === 'pendurada') vAm.acao('balanco'); else if (a.base === 'robo' && !CFG.standing) { vAm.tocar(); } else if (a.corpo === 'q' && !CFG.standing) vAm.acao('andar'); else vAm.acao('acenar');
     V.toque();
   });
   $('btEditar').addEventListener('click', function () {

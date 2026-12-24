@@ -9,6 +9,11 @@ test('CA-4 the collection is shared: a buddy that is not ready in 3D stays saved
     const col = R.Colecao(), b = R.novo('urso'); b.id = 'new1'; col.salvar(b); const now = JSON.parse(localStorage.getItem(K)); col.apagar('new1'); const end = JSON.parse(localStorage.getItem(K)); return { was: JSON.stringify(was), now: JSON.stringify(now.find(x => x.id === 'old1')), end: JSON.stringify(end), listed: R.Colecao().listar().map(x => x.id), ready: !!BuddyLooks.girafa }; });
   assert.equal(r.now, r.was); assert.equal(r.end, '[' + r.was + ']'); assert.equal(r.listed.includes('old1'), r.ready); assert.deepEqual(p.errors, []); await c.close();
 });
+test('CA-4 everybody stands here: no choice of four legs, and a buddy made on four legs keeps them in the collection', async () => {
+  const c = await browser.newContext(), p = await open(c); await p.click('#btCriar'); const r = await p.evaluate(() => AmiguinhoDados.BASES.map(b => [b.id, AmiguinhoRegras.novo(b.id).corpo, b.corpos.includes('q')])); assert.equal(r.length, 26); assert.deepEqual(r.filter(x => x[1] !== 'pe'), []);
+  for (const id of ['cachorro', 'braquio']) { await p.click('[data-base="' + id + '"]'); assert.equal(await p.locator('[data-corpo]').count(), 0, id); }
+  assert.equal(await p.evaluate(() => { const a = AmiguinhoRegras.novo('braquio'); a.corpo = 'q'; return AmiguinhoRegras.validar(a).corpo; }), 'q'); assert.deepEqual(p.errors, []); await c.close();
+});
 test('CA-5 from the first step to the certificate, on a phone and on a tablet lying down', { timeout: 180000 }, async () => {
   for (const [width, height] of [[360, 740], [1024, 600]]) {
     const c = await browser.newContext({ viewport: { width, height } }), p = await open(c); await p.click('#btCriar'); await p.click('[data-base="panda"]');

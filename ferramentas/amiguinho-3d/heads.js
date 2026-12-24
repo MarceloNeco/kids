@@ -1,15 +1,16 @@
 // The heads: one per animal, on the shared skull (so hats and glasses fit everybody). Masks: red = light part, green = accent (inner ear…), blue = mark.
 import { ell, cap, su, sd, ss, both, flat, bumps, tube, THREE, hex, mixc, len, mix, cl, box } from './sdf.js';
 import { EYE, ALL, OCC, COAT, skull0, muzzle, surfOf } from './body.js';
+const inside = (d, a) => 1 - ss(-a, a, d);
 const DARK = '#33191a';
 export function head(o) {
   const M = o.muz || { y: 1.78, z: .60, w: 1, h: 1 }, C = COAT[o.coat || 'short'], L = o.len || C.l, mz = p => o.noMuzzle ? 9 : muzzle(M, p), skull = p => su(skull0(p), mz(p), .09), surf = surfOf(skull);
   const eyes = both(k => [k * EYE.x, EYE.y, surf(k * EYE.x, EYE.y) - EYE.r * .42]), dent = p => Math.min(...eyes.map(e => len(p[0] - e[0], p[1] - e[1], p[2] - e[2]) - EYE.r));
   const ear = o.ear || (() => 9), earIn = o.earIn || (() => 0), mk = o.mark || (() => 0), li = o.light || (() => 0);
   const f = p => { let d = skull(p); if (C.w && !o.bare) d -= bumps(p, C.s, C.w) * ss(.0, .16, dent(p)) * ss(-.02, .12, mz(p)) * (o.woolAt ? o.woolAt(p) : 1); d = su(d, Math.min(ear(p, 1), ear(p, -1)), o.earK || .07); if (o.more) d = o.more(p, d); return sd(d, dent(p), .04); };
-  const fur = { fur: 1, tint: 1, f, b0: [-1.15, 1.2, -.75], b1: [1.15, o.top || 2.85, 1.15], s: o.s || .023, dens: o.dens || C.d, look: p => {
+  const fur = { fur: 1, tint: 1, f, b0: [-(o.wide || 1.15), 1.1, -.75], b1: [o.wide || 1.15, o.top || 2.85, 1.3], s: o.s || .023, dens: o.dens || C.d, look: p => {
     const mu = 1 - ss(-.01, .05, mz(p)), e = earIn(p), ed = ss(0, .1, dent(p)), x = p[0], y = p[1] - 1.85, d = len(x, y) || 1, face = o.face ? o.face(p) : 0, lt = Math.max(mu * (o.lightMuzzle === undefined ? 1 : o.lightMuzzle), li(p));
-    return { m: [lt * (1 - e), e, mk(p) * (1 - mu * (o.markOver ? 0 : 1)) * (1 - e)], l: L * (1 - .66 * mu) * (1 - .6 * e) * (1 - .7 * face) * (.35 + .65 * ed), comb: [x / d * .7, y / d * .6 - .25, -.1] }; } };
+    return { m: [lt * (1 - e), e, mk(p) * (1 - mu * (o.markOver ? 0 : 1)) * (1 - e)], l: L * (1 - .78 * Math.max(mu, inside(muzzle({ ...M, w: M.w * 1.06, h: M.h * 1.22 }, p), .07) * (o.noMuzzle ? 0 : 1))) * (1 - .6 * e) * (1 - .7 * face) * (.35 + .65 * ed), comb: [x / d * .7, y / d * .6 - .25, -.1] }; } };
   const nose = hex(o.nose || DARK), thread = hex(o.thread || DARK), ny = M.y + .075 * M.h, nz = surf(0, ny) - .012, at = (x, y, e = .012) => [x, y, surf(x, y) + e], S = [];
   if (!o.noNose) S.push({ f: o.noseShape ? p => o.noseShape(p, ny, nz) : p => su(ell(p, [0, ny + .018, nz], [.098, .048, .055]), ell(p, [0, ny - .015, nz], [.05, .05, .05]), .06), b0: [-.3, ny - .2, nz - .2], b1: [.3, ny + .2, nz + .2], s: .008, gloss: .3, kind: 2, look: () => ({ c: nose }) });
   const m0 = ny - .055, m1 = M.y - .045 * M.h - .03, t = (...q) => S.push({ geo: tube(q.map(a => at(...a, .03)), .0105), gloss: .05, look: () => ({ c: thread }) });

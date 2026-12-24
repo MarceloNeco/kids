@@ -21,10 +21,10 @@ void main(){if(pass==3){gl_FragColor=vec4(vC.rgb,1.);return;}vec3 n=normalize(vN
  for(int k=0;k<8;k++){vec3 o=i+vec3(k&1,k>>1&1,k>>2&1),r=h3(o);vec3 d=o+.15+r*.7-q;d-=n*dot(d,n)*.8;float l=dot(d,d);if(l<best){best=l;rb=r;}}
  float L=(.45+.55*rb.x)*(.62+.62*cl);if(h>.02){if(h>L)discard;float w=.56*(1.-pow(h/L,1.6)*.82);if(sqrt(best)>w)discard;}
  float ao;float sh=shade(vP,n,ao);vec3 V=normalize(cameraPosition-vP);float wrap=clamp(dot(n,K)*.62+.38,0.,1.);wrap*=wrap*.35+.65;float fl=clamp(dot(n,F)*.5+.5,0.,1.);
- float root=vL<.015?1.:mix(.40,1.10,pow(clamp(h/.8,0.,1.),.75));vec3 T=normalize(vT);float a=dot(T,K),b=dot(T,V);float sp=pow(max(sqrt(max(1.-a*a,0.))*sqrt(max(1.-b*b,0.))-a*b,0.),14.);
+ float lt=tinted==1?clamp(vC.r*1.6,0.,1.):0.;float root=vL<.015?1.:mix(mix(.90,.62,smoothstep(.025,.07,vL)*(1.-lt)),1.10,pow(clamp(h/.8,0.,1.),.75));vec3 T=normalize(vT);float a=dot(T,K),b=dot(T,V);float sp=pow(max(sqrt(max(1.-a*a,0.))*sqrt(max(1.-b*b,0.))-a*b,0.),14.);
  vec3 base=tinted==1?vec3(.80)*vD:vC.rgb;vec3 c=base*(.80+.36*rb.y)*mix(.88,1.1,cl);if(tinted==0)c*=mix(vec3(1.),vec3(1.05,.98,.9),rb.z*.6);
  vec3 sat=c*c*.5+c*.5;vec3 col=sat*wrap*sh*vec3(1.72,1.58,1.44)+sat*fl*vec3(.21,.24,.31)+sat*(.28+.15*n.y)*vec3(1.,.93,.98);
- col*=root*mix(.35,1.,ao);col+=sp*.12*h*sh*(base*.6+.3);float rim=pow(1.-max(dot(n,V),0.),2.6);col+=rim*h*ao*(base*.7+.12)*vec3(.62,.58,.62)*(.45+.55*max(n.y+.3,0.));
+ col*=root*mix(mix(.52,.72,lt),1.,ao);col+=sp*.12*h*sh*(base*.6+.3);float rim=pow(1.-max(dot(n,V),0.),2.6);col+=rim*h*ao*(base*.7+.12)*vec3(.62,.58,.62)*(.45+.55*max(n.y+.3,0.));
  gl_FragColor=outp(col);}`;
 const solidVS = `attribute vec4 col;attribute vec3 dirs;varying vec3 vN,vP,vG;varying vec4 vC;void main(){vC=col;vN=normal;vP=position;vG=dirs;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 // kinds: 0 plastic/glass · 1 felt · 2 satin thread · 3 knit · 4 yarn (strands along dirs) · 5 cloth · 6 metal · 7 glitter · 8 leather

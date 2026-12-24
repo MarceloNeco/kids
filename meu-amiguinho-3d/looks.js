@@ -10,7 +10,7 @@ window.BuddyLooks = {
   coelha: { own: '#fbf6f1', light: '#ffffff', accent: '#f6a9bf' },
   gato: { own: '#aeb4c0', light: '#f7f6f4', accent: '#f4b0bd' },
   'gata-preta': { own: '#3a3540', light: '#6b6474', accent: '#d98fa6' },
-  'gato-rajado': { own: '#b9ada0', light: '#faf4ea', accent: '#f0b0ac', mark: 'c-0.45', markDark: 'c+0.3' },
+  'gato-rajado': { own: '#b9ada0', light: '#faf4ea', accent: '#f0b0ac', mark: 'c-0.45', markDark: 'c+0.2' },
   preguica: { own: '#a08d7c', light: '#f3e3cb', accent: '#e8c4a4', mark: '#6b4f3d' },
   dino: { own: '#8fd3a2', light: '#f2f7cf', accent: '#ffb35c', mark: 'c-0.3', markDark: 'c+0.3' },
   braquio: { own: '#8cc9d8', light: '#eef8f2', accent: '#f7c98f', mark: 'c-0.32', markDark: 'c+0.3' },
