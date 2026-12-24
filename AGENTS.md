@@ -211,7 +211,12 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.5.0
-  (PENDENCIAS #113; spec `danca-jogo.md`: streak multiplier in `tvEnergia`, flash challenges on a 500 ms clock (`tvDesafioTick`), song stars (`tvEstrelas`); published together with 1.4.0 (PENDENCIAS #112, look and animation). The dance watchers that use `teste/danca-util.js` own the page clock from before load); shelf 158. Not tested on the real TV.
+  (PENDENCIAS #114; spec `danca-jogo.md`: streak multiplier in `tvEnergia`, flash challenges on a 500 ms clock (`tvDesafioTick`), song stars (`tvEstrelas`); published together with 1.4.0 (PENDENCIAS #113, look and animation). The dance watchers that use `teste/danca-util.js` own the page clock from before load); shelf 159. Not tested on the real TV.
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS
+  #112; spec `docs/specs/tela-de-pintar.md`): every color in sight (`fitBar` in `app.js` measures the biggest dot that fits without
+  shrinking the drawing), named buttons off the sheet, and a brush that stays inside the lines, with a switch (`rabiscolandia/region.js`
+  finds the part and its contour; strokes are clipped to it, living ones too); tests `tela-pintar` and `inside-lines` (committed red
+  before the code); shelf 158. Not tried on a real phone. Next: hear the owner.
 - Before: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
   `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
   and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike

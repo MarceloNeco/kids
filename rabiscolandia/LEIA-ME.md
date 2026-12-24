@@ -12,18 +12,19 @@ Endereço: https://solverone.com.br/kids/rabiscolandia/ · também pelo cartão 
 ## Como brincar
 
 - **🎨 Desenhar livre**: embaixo ficam o pincel, a cor, o 🪣 balde, a 🧽 borracha, os ⭐ adesivos, o ✋ mover
-  adesivo e o 🏞️ fundo, e uma faixa que começa com a **grossura do traço** (cinco traços, do fininho ao bem grosso:
-  é só tocar no que quiser) e segue com as cores. Tocar no pincel de novo abre todos os pincéis:
+  adesivo e o 🏞️ fundo; em cima deles, a **grossura do traço** (cinco traços, do fininho ao bem grosso:
+  é só tocar no que quiser); embaixo, **todas as cores à vista**, sem arrastar. Tocar no pincel de novo abre todos os pincéis:
   canetinha, lápis, giz de cera, pincel macio, spray e os **✨ vivos**, que mexem sozinhos — 🌈 arco-íris que corre,
   💡 neon que pisca, ✨ purpurina que brilha e 🐛 minhoca que dança (com carinha!).
 - **📚 Livro de colorir**: 33 desenhos originais em 8 temas (bichinhos, casa, passeio, festa, fantasia, natureza, veículos e a
   **🧸 Turminha**: um personagem sozinho na folha, de roupinha, cabeça grande e olhos brilhantes, como as folhas que as filhas
   do dono adoram — gatinha de jardineira, ovelhinha de vestido, ursinho de capa de chuva, coelhinha bailarina, dinossaurinho
   de moletom, raposinho de boné, pandinha astronauta, porquinha confeiteira, patinho marinheiro e cachorrinha no frio); escolha um; o 🪣 balde enche a área sem passar do contorno, e todos os pincéis
-  funcionam. **👀 Colinha** mostra como pode ficar; **🎨** troca para outras cores (noite, outono, doce…) — a colinha e
-  as cores da faixa mudam juntas.
+  funcionam. **👀 Colinha** mostra como pode ficar; **🎨 Outras cores** troca para outras cores (noite, outono, doce…) — a colinha e
+  as cores da faixa mudam juntas. **Não sai da linha** (ligado de fábrica): a tinta fica só na parte onde o traço começou;
+  um toque desliga, e o jogo lembra da escolha.
 - **🔢 Pintar por números**: escolha a cor numerada embaixo e toque nas áreas com o mesmo número (a área da cor
-  escolhida fica cinza). Um dedo arrasta, dois dedos aproximam. **🪄** leva até uma área que falta. Ao terminar uma
+  escolhida fica cinza). Um dedo arrasta, dois dedos aproximam. **🪄 Dica** leva até uma área que falta. Ao terminar uma
   cor, pula para a próxima; ao terminar tudo, **fogos de artifício** e a foto.
 - **⭐ Adesivos**: animados (fogos, sorriso, estrela, coração, bolhas, borboleta, sol, chuva, neve, confete, arco-íris,
   peixe…) e emojis por tema. Escolha **como ele mexe** (parado, pula, balança, gira, pulsa, flutua) e toque na folha.
@@ -58,7 +59,7 @@ Para ver de novo: **❓** na tela de desenhar ou **🎓 Aprender a brincar** no 
 - A **folha não tem fim**. Ao girar: se o que foi desenhado cabe na tela nova do mesmo tamanho, fica igual; se não
   cabe (desenhou em cima e embaixo e deitou), o desenho inteiro continua à vista e a folha cresce para os lados — a tela
   toda vira papel, sem precisar navegar. Dá para desenhar nas partes novas.
-- **Zoom**: dois dedos (pinça); **⤢** mostra tudo; no computador e na TV também **🔍+ 🔍−** e a rodinha do mouse.
+- **Zoom**: dois dedos (pinça); **⤢ Ver tudo** mostra o desenho inteiro; no computador e na TV também **🔍+ 🔍−** e a rodinha do mouse.
 
 ## 🖐 Desenhar com a mão (câmera)
 
@@ -98,6 +99,7 @@ diminuída junto). Nada vai para a internet; não há login, cookie nem coleta.
 | `index.html` | as telas (entrada, menu, livro, meus desenhos, TV, controle, pintar, janela). CSP sem script inline. |
 | `estilo.css` | visual; barra embaixo/à direita/à esquerda (classes `barra-*` no `<html>`); respeita "reduzir movimento". |
 | `folha.js` | **puro**: mundo 8192 × 8192, vista, folha esperta ao girar, zoom, pinça e lado da barra. Testado no Node. |
+| `region.js` | **puro**: acha a parte do desenho em volta de um ponto e o contorno dela (pincel que não sai da linha). |
 | `motion.js` | ✨ Dar vida, a parte de contas (sem tela): os 9 movimentos, a separação do desenho em partes, a escolha mágica. |
 | `life.js` | ✨ Dar vida, a parte de figuras: recorta cada parte (desenho livre pelo que se encosta; livro de colorir pelas formas) e mostra cada uma se mexendo. |
 | `video.js` | 🎬 Gravar vídeo: grava um canvas com o gravador do próprio navegador (MP4; WebM quando não dá). A cena vem de `motor.film` (`pintura.js`). |
