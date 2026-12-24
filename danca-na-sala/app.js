@@ -6,7 +6,7 @@
   var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
 })(function () {
 'use strict';
-var APP_VERSION = '1.4.0', APP_UPDATED = '24/12/2026';
+var APP_VERSION = '1.5.0', APP_UPDATED = '24/12/2026';
 
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 

@@ -1,7 +1,7 @@
 # Ficha: Dança na Sala, aparência e animação (pacote 1)
 
 App: kids (Bolinho de Chuva) · Unidade: `danca-aparencia` · Versão base: Dança na Sala 1.3.14 (24/Dez/2026) · Estado: aprovada pelo dono (24/Dez/2026, "Faça ambos": aparência e jogabilidade)
-Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-aparencia.test.js` (novo) · Pendência: #108
+Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-aparencia.test.js` (novo) · Pendência: #109
 
 ## 1. Para que serve
 Deixar a tela da TV com cara de jogo: gente dançando na tela de espera, contagem antes da música, jogadora que entra
