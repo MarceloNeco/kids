@@ -87,6 +87,7 @@
 <!-- ===== Celular: jogando ===== -->
 <section id="jogo" class="tela">
   <div class="topo"><b id="jogoNome"></b> · <span id="jogoCodigo" style="color:#ffd66e;font-weight:800"></span> <span class="status" id="jogoStatus"></span></div>
+  <div id="celDesafio" aria-live="polite"></div>
   <div class="ytSolo"><div id="ytSolo"></div></div>
   <div class="painel">
     <div class="camBox"><video id="cam" autoplay muted playsinline></video><canvas id="comp" width="640" height="360"></canvas><div class="camNome" id="camNome"></div></div>
@@ -138,6 +139,7 @@
           <button class="sec fx ativo" data-fx="suave" data-t="Suave|Soft|Suave"></button>
           <button class="sec fx" data-fx="forte" data-t="Forte 🎆|Strong 🎆|Fuerte 🎆"></button>
         </div>
+        <button class="sec" id="btDesafios"></button>
         <p class="muted" data-t="⚠️ “Forte” faz a TV piscar luzes. Evite se alguém em casa tiver epilepsia ou sensibilidade a luzes.|⚠️ “Strong” flashes lights on the TV. Avoid it if anyone at home has epilepsy or light sensitivity.|⚠️ «Fuerte» hace parpadear luces en la tele. Evítalo si alguien en casa tiene epilepsia o sensibilidad a la luz."></p>
         <button class="sec" id="btComp" data-t="🎨 Transmitir já com os efeitos (mais sincronizado)|🎨 Send the video with effects baked in (more in sync)|🎨 Enviar el vídeo ya con los efectos (más sincronizado)"></button>
         <p class="muted" data-t="Ligado, o celular desenha os efeitos na própria imagem e manda o vídeo pronto. As faíscas ficam coladas no movimento, mas gasta mais bateria.|On, the phone draws the effects into its own picture and sends the finished video. Sparkles stick to the movement, but it uses more battery.|Si lo activas, el móvil dibuja los efectos en su propia imagen y envía el vídeo terminado. Las chispas van pegadas al movimiento, pero gasta más batería."></p>

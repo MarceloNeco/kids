@@ -2,6 +2,8 @@
    From back to front: background of the character's own style (covers the screen and drifts slowly), its moving
    pieces (clouds, petals, sparkles…), the character standing at the bottom of the screen, its closed-eyes cut-out
    (the blink), the glowing outline of the item on the right place, the falling item, confetti and the words.
+   Since 0.9.0 (spec docs/specs/peluqueria-crianca-sozinha.md): the number of the countdown is drawn above the head,
+   the stopped item slides to the right place, and a hand in the bottom-left corner teaches when to tap.
    The character itself never moves: the place where the item must stop stays still. Only the eyes blink.
    Everything heavy is painted once per drop on hidden canvases; a frame only copies them.
    Light mode (TV) and "reduce motion": the background stands still and has no moving pieces; the blink stays.
@@ -25,11 +27,11 @@
     var leve = !!(op && op.leve), ctx = canvas.getContext('2d');
     var still = leve || SEM_MOV;                       // background stands still, no moving pieces
     var W = 0, H = 0, dpr = 1, quadros = 0, clock = 0, light = null;   // clock: seconds of animation, moved only by pintar(dt)
-    var confetti = [], lastResult = null, sinceResult = 0, dropKey = '';
+    var confetti = [], lastResult = null, sinceResult = 0, dropKey = '', lastCount = '', sinceCount = 0, handSprite = null;
     var bgCache = { key: '', canvas: null }, charCache = { key: '', canvas: null }, itemCache = {}, outlineCache = { key: '' };
     var pieces = { key: '', list: [] };
     var eyes = { alpha: 0, target: 0, wait: 2, shut: 0, happy: 0, again: false, count: 0 };
-    var scene = { caixa: null, contorno: null, rotulo: null, uhul: null, fundo: null };
+    var scene = { caixa: null, contorno: null, rotulo: null, uhul: null, fundo: null, item: null, numero: null, mao: null, play: null };
     function newCanvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
     function redimensionar() {
@@ -257,10 +259,58 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
       ctx.lineWidth = lw; ctx.strokeStyle = '#1b1030'; ctx.strokeText(t, 0, 0);
       ctx.fillStyle = colour; ctx.fillText(t, 0, 0); ctx.restore();
-      return { topo: y - size / 2 - lw / 2, base: y + size / 2 + lw / 2 };
+      wide = Math.min(wide, W * 0.94);
+      return { topo: y - size / 2 - lw / 2, base: y + size / 2 + lw / 2, esq: x - wide / 2 - lw / 2, dir: x + wide / 2 + lw / 2 };
+    }
+    /* words and numbers pop in, except on TV and with reduced motion */
+    function popIn(since) { var p = Math.min(1, since / 0.25); return still ? 1 : 0.55 + 0.45 * (1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2)); }
+
+    /* ---------- the hand that teaches the tap ---------- */
+    function rounded(g, x, y, w, h, r) {
+      g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    /* a white glove pointing up, painted once in a box of 100 × 100 (the fingertip is at 40, 10): a frame only copies it */
+    function handBitmap(size) {
+      var n = Math.max(1, Math.round(size * dpr));
+      if (handSprite && handSprite.width === n) return handSprite;
+      var c = newCanvas(n, n), g = c.getContext('2d'), u = n / 100;
+      function glove() {
+        g.beginPath();
+        rounded(g, 31, 8, 18, 58, 9);            // the pointing finger
+        rounded(g, 49, 38, 15, 32, 7.5);         // the three folded fingers
+        rounded(g, 62, 42, 14, 30, 7);
+        rounded(g, 73, 47, 12, 28, 6);
+        rounded(g, 31, 48, 54, 38, 14);          // the palm
+        g.moveTo(34, 62); g.ellipse(24, 62, 9, 16, -0.45, 0, TAU);   // the thumb
+      }
+      g.setTransform(u, 0, 0, u, 0, 0); g.lineJoin = 'round';
+      g.lineWidth = 8; g.strokeStyle = '#1b1030'; glove(); g.stroke();
+      g.fillStyle = '#fff'; glove(); g.fill();
+      g.lineWidth = 2.2; g.strokeStyle = 'rgba(27,16,48,0.35)'; g.beginPath(); g.moveTo(49, 50); g.lineTo(49, 66); g.moveTo(63, 50); g.lineTo(63, 68); g.moveTo(74, 53); g.lineTo(74, 70); g.stroke();
+      g.lineWidth = 8; g.strokeStyle = '#1b1030'; g.fillStyle = '#ff4fa3'; g.beginPath(); rounded(g, 36, 82, 44, 14, 6); g.stroke(); g.fill();   // the cuff
+      handSprite = c;
+      return c;
+    }
+    /* In the bottom-left corner, clear of the face and of the middle of the picture. press = 0 (waiting) to 1 (down):
+       the finger rises to a ring that closes on it. Returns the box it uses, for the tests. */
+    function hand(press) {
+      press = Math.max(0, Math.min(1, press));
+      var S = Math.max(64, Math.min(120, Math.min(W, H) * 0.26)), m = Math.max(10, S * 0.12), x = m, y = H - S - m;
+      var tx = x + S * 0.42, ty = y + S * 0.24, hs = S * 0.72;
+      var bob = SEM_MOV || press > 0 ? 0 : Math.sin(clock * TAU / 1.4) * S * 0.015;
+      ctx.save();
+      ctx.globalAlpha = 0.4 + 0.6 * press; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(3, S * 0.05);
+      ctx.beginPath(); ctx.arc(tx, ty, S * (0.2 - 0.08 * press), 0, TAU); ctx.stroke();
+      if (press >= 1) { ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(tx, ty, S * 0.09, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      ctx.drawImage(handBitmap(hs), tx - hs * 0.4, ty - hs * 0.1 + (1 - press) * S * 0.09 + bob, hs, hs);
+      ctx.restore();
+      return { x: x, y: y, w: S, h: S, aperta: press };
     }
 
-    /* estado = round of the engine; extra = { pos, resultado, rotulo, uhul, pausado, dt, semContorno } */
+    /* estado = round of the engine; extra = { pos, resultado, rotulo, uhul, pausado, dt, semContorno, contagem, mao }
+       contagem: the number of the countdown ('3', '2', '1'), drawn instead of the falling item; mao: how far the hand is
+       pressed (0 to 1), or nothing for no hand */
     function pintar(estado, extra) {
       quadros++;
       if (!W) redimensionar();
@@ -273,7 +323,10 @@
       background(q.fundo);
       if (!still && q.fundo) drawPieces(q.fundo);
       character(c, cx);
-      if (r && r !== lastResult && r.categoria === 'PERFEITO') eyes.happy = 1.2;
+      var fresh = !!r && r !== lastResult;   // the first frame of a result
+      if (fresh) { lastResult = r; sinceResult = 0; }
+      if (!r) lastResult = null; else sinceResult += dt;
+      if (fresh && r.categoria === 'PERFEITO') eyes.happy = 1.2;
       blink(c, cx, dt);
 
       var iw = L.tam * (it.escala || 1) * cx.w, ih = iw * ((it.img.naturalHeight || it.img.height || 1) / (it.img.naturalWidth || it.img.width || 1));
@@ -282,35 +335,52 @@
       var seen = r ? 0.45 : estado.nivel === 'maluco' ? (estado.t < 0.7 ? 1 : Math.max(0, (1 - estado.t) / 0.3)) : 1;
       if (!r && seen > 0) seen *= SEM_MOV ? 0.9 : 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(clock * TAU / 1.1));
       scene.contorno = !extra.semContorno && seen > 0 ? outline(outlineBitmap(it, bmp, iw, ih), it, L, cx, iw, ih, seen) : null;
-      if (extra.pos) item(bmp, it, cx, iw, ih, extra.pos, r ? 1 : Math.min(1, 0.15 + estado.t / 0.2));
-
-      if (r && r !== lastResult) {
-        lastResult = r; sinceResult = 0;
-        if (r.categoria === 'PERFEITO' && !SEM_MOV) burst(cx.x + L.x * cx.w, cx.y + L.y * cx.h, c.estilo !== 'desenho');
+      /* no item during the countdown. After a stop it rests where it stopped and then slides to the right place (the
+         points were decided at the stop; with "reduce motion" it jumps) */
+      scene.item = null;
+      if (extra.pos && !extra.contagem) {
+        var at = r ? root.Peluqueria.assentar(extra.pos, L, sinceResult, SEM_MOV) : extra.pos;
+        item(bmp, it, cx, iw, ih, at, r ? 1 : Math.min(1, 0.15 + estado.t / 0.2));
+        scene.item = { x: at.x, y: at.y, rot: at.rot || 0 };
       }
-      if (!r) lastResult = null;
+
+      if (fresh && r.categoria === 'PERFEITO' && !SEM_MOV) burst(cx.x + L.x * cx.w, cx.y + L.y * cx.h, c.estilo !== 'desenho');
       moveConfetti(dt);
-      scene.rotulo = scene.uhul = null;
+      scene.rotulo = scene.uhul = scene.numero = scene.mao = scene.play = null;
+      var top = leve ? 84 : 62;   // below the score and the buttons of the page
+      if (extra.contagem) {   // 3, 2, 1 above the head, where the words of the result live: never on the face
+        if (extra.contagem !== lastCount) { lastCount = extra.contagem; sinceCount = 0; }
+        sinceCount += dt;
+        var ns = Math.min(W * 0.24, H * 0.16), nl = Math.max(4, ns / 7), ny = top + ns / 2 + nl / 2, nx = W / 2, o = scene.contorno;
+        ctx.font = '700 ' + ns + 'px Fredoka, system-ui, sans-serif';
+        var half = (ctx.measureText('3').width + nl) / 2;   // the widest of the three, so the number does not jump sideways
+        /* when the glowing place reaches the number, the number steps aside, to the left or to the right, if it fits */
+        if (o && o.y < ny + ns / 2 + nl / 2 && o.y + o.h > ny - ns / 2 - nl / 2 && o.x < nx + half && o.x + o.w > nx - half) {
+          if (o.x - 8 - 2 * half >= 6) nx = o.x - 8 - half;
+          else if (o.x + o.w + 8 + 2 * half <= W - 6) nx = o.x + o.w + 8 + half;
+        }
+        var n = word(extra.contagem, nx, ny, ns, '#ffd166', popIn(sinceCount));
+        scene.numero = { texto: extra.contagem, topo: n.topo, base: n.base, esq: nx - half, dir: nx + half };
+      } else lastCount = '';
       if (r) {
-        sinceResult += dt;
-        /* the words live above the head and below the mouth; they pop in, except on TV and with reduced motion */
-        var p = Math.min(1, sinceResult / 0.25), pop = still ? 1 : 0.55 + 0.45 * (1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2));
-        var size = Math.min(W * 0.12, H * 0.1), y = Math.max(H * 0.11, (leve ? 84 : 62) + size / 2);   // below the score and the buttons of the page
+        /* the words live above the head and below the mouth */
+        var pop = popIn(sinceResult), size = Math.min(W * 0.12, H * 0.1), y = Math.max(H * 0.11, top + size / 2);
         var a = word(extra.rotulo, W / 2, y, size, COR_CAT[r.categoria], pop);
         var b = word('+' + r.pontos + (r.mult > 1 ? '  ×' + r.mult : ''), W / 2, y + size * 0.95, size * 0.5, '#fff', pop);
-        scene.rotulo = { topo: a.topo, base: b.base };
+        scene.rotulo = { topo: a.topo, base: b.base, esq: Math.min(a.esq, b.esq), dir: Math.max(a.dir, b.dir) };
         if (extra.uhul) scene.uhul = word(extra.uhul, W / 2, H * 0.9, size * 0.9, '#ff4fa3', pop);
         if (!extra.pausado) {   // ▶ médio, como no Instagram
           var R = Math.min(W, H) * 0.06, px = W - R * 1.6, py = H - R * 1.6;
           ctx.save(); ctx.globalAlpha = 0.85; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.beginPath(); ctx.arc(px, py, R, 0, TAU); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px - R * 0.35, py - R * 0.5); ctx.lineTo(px + R * 0.55, py); ctx.lineTo(px - R * 0.35, py + R * 0.5); ctx.closePath(); ctx.fill(); ctx.restore();
+          scene.play = { x: px - R, y: py - R, w: R * 2, h: R * 2 };
         }
-      }
+      } else if (typeof extra.mao === 'number' && !extra.contagem) scene.mao = hand(extra.mao);
       scene.caixa = cx; scene.fundo = q.fundo ? q.fundo.id : null;
     }
 
     /* what the last frame drew, in screen pixels: for the tests and the ?debug box */
-    function info() { return { caixa: scene.caixa, contorno: scene.contorno, rotulo: scene.rotulo, uhul: scene.uhul, fundo: scene.fundo, piscadas: eyes.count }; }
+    function info() { return { caixa: scene.caixa, contorno: scene.contorno, rotulo: scene.rotulo, uhul: scene.uhul, fundo: scene.fundo, piscadas: eyes.count, item: scene.item, numero: scene.numero, mao: scene.mao, play: scene.play }; }
 
     return { redimensionar: redimensionar, pintar: pintar, caixaImagem: caixaImagem, info: info, quadros: function () { return quadros; }, get leve() { return leve; } };
   }

@@ -116,11 +116,11 @@
 
   var lingua = 'pt', base = null, carrosJog = [], portais = [], largada = null, chegada = null;
   var ALT_VOO = 6500;               // altura do voo acima da estrada (quem vai de avião, jato ou helicóptero)
-  var VOA = [], VEIC = [], INFO = [], RIV = [], porSegR = {};   // RIV: desenho, ficha e piloto de cada rival   // por jogador: voa?, a ficha do veículo e o piloto (bichinho ou selfie)
+  var FAN = null, VOA = [], VEIC = [], INFO = [], RIV = [], porSegR = {};   // RIV: desenho, ficha e piloto de cada rival   // por jogador: voa?, a ficha do veículo e o piloto (bichinho ou selfie)
   var Cab = function () { return raiz.VruuumCabeca; };
-  function infoPiloto(cor, piloto, foto, pers, corpo) {
+  function infoPiloto(cor, piloto, foto, pers, corpo, kit) {
     var P2 = raiz.VruuumPersonagens, p = pers && P2 ? P2.achar(pers) : null;
-    return { emoji: piloto, foto: p ? null : (foto || null), personagem: p, cor: cor, camisa: V() ? V().tom(cor, -0.4) : '#3a2f73', corpo: corpo };
+    return { emoji: piloto, foto: p ? null : (foto || null), personagem: p, cor: cor, camisa: V() ? V().tom(cor, -0.4) : '#3a2f73', corpo: corpo, kit: kit };
   }
   // o piloto vivo: de costas, e de vez em quando vira, olha e sorri
   function pilotoVivo(c, vv, x0, y0, cw, ch, info, semente, periodo, onde) { if (Cab()) Cab().desenhar(c, vv, x0, y0, cw, ch, info, Date.now() / 1000, semente, periodo, onde); }
@@ -129,7 +129,7 @@
   // veículo em 3D (modelos3d.js) ao vivo: gira de lado na curva, inclina no morro e no pulo; o piloto vai dentro, na ordem certa
   function modeloVivo(c, vv, x0, y0, cw, ch, info, fase, lado, inclina, semente, periodo, voo, orbita, barco, ri) {
     var tt = Date.now() / 1000, est = Cab() && Cab().estado ? Cab().estado(tt, semente, periodo) : { giro: 0 };
-    MOD().vivo(c, vv.modelo, x0, y0, cw, ch, info.cor, fase, lado, inclina, { t: tt, voo: voo, giroCabeca: est.giro, orbita: orbita || 0, barco: !!barco, corpo: info.corpo, ri: ri || 0,
+    MOD().vivo(c, vv.modelo, x0, y0, cw, ch, info.cor, fase, lado, inclina, { t: tt, voo: voo, giroCabeca: est.giro, orbita: orbita || 0, barco: !!barco, corpo: info.corpo, kit: info.kit, ri: ri || 0,
       cabeca: vv.semPiloto ? null : function (c2, x, y, r) { if (Cab()) Cab().desenhar(c2, vv, x0, y0, cw, ch, info, tt, semente, periodo, { x: x, y: y, r: r }); } });
   }
   // onde fica a cabeça de quem monta o cavalo (sobe e desce com o galope); nos outros veículos, a do desenho
@@ -173,11 +173,13 @@
     lingua = lang || 'pt';
     ESTILO = visual === 'colorido' || visual === 'neon' ? visual : 'misto';
     base = S.basicos();
-    carrosJog = jogadores.map(function (j) { return S.carroJogador(j.cor, null, j.veic, undefined, j.corpo); });
-    INFO = jogadores.map(function (j) { var inf = infoPiloto(j.cor, j.piloto, j.foto, j.personagem); inf.corpo = j.corpo; return inf; });
+    carrosJog = jogadores.map(function (j) { return S.carroJogador(j.cor, null, j.veic, undefined, j.corpo, j.kit); });
+    INFO = jogadores.map(function (j) { var inf = infoPiloto(j.cor, j.piloto, j.foto, j.personagem); inf.corpo = j.corpo; inf.kit = j.kit; return inf; });
     VEIC = jogadores.map(function (j) { return V() ? V().achar(j.veic) : null; });
     VOA = jogadores.map(function (j) { return !!(V() && V().voa(j.veic)); });
-    RIV = (estado.rivais || []).map(function (r) { var P3 = raiz.VruuumPersonagens; return { spr: S.carroJogador(r.cor, null, r.veic, undefined, (P3 && P3.corpoDe(r.id)) || (r.r % 2 ? 'menino' : 'menina')), veic: V() ? V().achar(r.veic) : null, voa: !!(V() && V().voa(r.veic)), info: infoPiloto(r.cor, '', null, r.id) }; });
+    RIV = (estado.rivais || []).map(function (r) { var P3 = raiz.VruuumPersonagens; return { spr: S.carroJogador(r.cor, null, r.veic, undefined, (P3 && P3.corpoDe(r.id)) || (r.r % 2 ? 'menino' : 'menina'), r.kit), veic: V() ? V().achar(r.veic) : null, voa: !!(V() && V().voa(r.veic)), info: infoPiloto(r.cor, '', null, r.id, undefined, r.kit) }; });
+    var gh = estado.fantasma;   // 2.0: the ghost of my best race (../vruuum-3d/ghost.js), drawn see-through
+    FAN = gh ? { spr: S.carroJogador(gh.cor, null, gh.veic, undefined, gh.corpo, gh.kit), veic: V().achar(gh.veic), voa: V().voa(gh.veic), info: infoPiloto(gh.cor, '👻', null, null, gh.corpo, gh.kit) } : null;
     prepararPaletas(estado.pista);
     portais = estado.pista.mundos.map(function (m) { var tm = TEMAS[m]; return S.arco(tm.emoji + ' ' + t(tm.nome[0], tm.nome[1], tm.nome[2]), tm.cor, '#ffffff', false); });
     largada = S.arco(t('🚦 VAI! 🚦', '🚦 GO! 🚦', '🚦 ¡YA! 🚦'), '#ff4fa3', '#ffffff', false);
@@ -391,7 +393,7 @@
     var jSeg = P.achar(pista, j.z), jPct = (j.z % SEG) / SEG;
     var jY = jSeg.p1.y + (jSeg.p2.y - jSeg.p1.y) * jPct;
     var voa = !!VOA[ji], bruxa = !!(VEIC[ji] && VEIC[ji].bruxa), camY = jY + ALTURA_CAM + (bruxa ? ALT_VOO * (vs.subida || 0) : voa ? ALT_VOO : 0), camX = j.x * LARG;
-    var lpV = voa ? null : loopDaCamera(pista, j.z), orb = voa || lpV ? null : orbitaAtiva(e, j, VEIC[ji]);
+    var lpV = voa ? null : loopDaCamera(pista, j.z), orb = lpV ? null : e.view ? (eh3d(VEIC[ji]) ? e.view : { th: Math.sin(e.view.th) * 0.4, zoom: e.view.zoom }) : voa ? null : orbitaAtiva(e, j, VEIC[ji]);   // e.view: the camera of the replay (2.0)
     var m3d = mundo3d();
     // the lean: this canvas turns under the score, and the 3D canvas behind it turns by its style (no work for the drawing)
     var rola = PLUS && c.canvas && c.canvas.id === 'tela' && !op.semPlacar ? (e.jogadores.length === 1 && !lpV && !orb ? -camera(ji).roll : 0) : null;
@@ -749,6 +751,10 @@
         if (rv.raio > 0) relampago(c, rX + rW * 0.3, 0, rX, rY - rH * 0.55, Math.max(2, rW * 0.05), Math.floor(e.t * 20) + k2);   // ⚡ da Bruxinha
         var luzR = s.tunel ? 1 : ntS;
         if (!rd.voa && luzR > 0.02 && rY <= clip + 2) { c.save(); c.globalCompositeOperation = 'lighter'; luz(c, rX - rW * 0.36, rY - rH * 0.4, rW * 0.25, '#ff2a2a', 0.7 * luzR); luz(c, rX + rW * 0.36, rY - rH * 0.4, rW * 0.25, '#ff2a2a', 0.7 * luzR); c.restore(); }
+      }
+      if (FAN && e.fantasma.alfa > 0.02 && idx === Math.floor(e.fantasma.z / SEG) && e.fantasma.z > j.z - JOG_Z * 0.6) {   // 2.0: my ghost
+        var gh = e.fantasma, pg = noPonto(n, gh.z), gX = pg.x + pg.esc * gh.x * LARG, gY = pg.y - pg.escY * ((FAN.voa ? 1 : gh.sky) * ALT_VOO + gh.jump);
+        c.globalAlpha = gh.alfa; sprite(c, S.quadro(FAN.spr, FAN.spr.quadros ? e.t * 1.2 % 1 : 0), pg.esc, gX, gY, FAN.voa || gh.sky || voa ? 0 : clip, w); c.globalAlpha = 1;
       }
       if (idx === oSeg && outro.z > j.z - JOG_Z * 0.6) {
         var lift = outro.pulo > 0 ? Math.sin(Math.PI * (1 - outro.pulo / (outro.puloMax || raiz.VruuumMotor.PULO))) * 1400 * (outro.puloMax || 1.1) / 1.1 : 0;
@@ -1646,6 +1652,10 @@
       var pr = Math.min(1, rv.z / pista.zChegada), rx = bx + bw * pr;
       c.beginPath(); c.arc(rx, by + bh / 2, u * 0.28, 0, Math.PI * 2); c.fillStyle = rv.cor || '#fff'; c.fill(); c.lineWidth = u * 0.05; c.strokeStyle = 'rgba(0,0,0,.6)'; c.stroke();
     });
+    if (e.fantasma) {   // 2.0: my ghost on the path, and how many seconds it is ahead (up) or behind (down)
+      c.font = Math.round(u * 0.95) + 'px ' + EMOJI; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('👻', bx + bw * Math.min(1, e.fantasma.z / pista.zChegada), by + bh / 2);
+      var sg = Math.round(Math.abs(e.fantasma.gap)), lFa = pilula(c, u * 0.5 + ml.l, yLug, '👻 ' + (sg ? (e.fantasma.gap > 0 ? '⬇ ' : '⬆ ') + Math.min(99, sg) + ' s' : '='), u * 0.95, e.fantasma.gap > 0 ? '#c6ff3d' : '#ffffff'); caixa(op, v, ji, 'ghost', u * 0.5 + ml.l, yLug, lFa, u * 1.42);
+    }
     var lLug = 0; if (e.total > 1 && j.lugar) lLug = pilula(c, u * 0.5 + ml.l, yLug, '🏁 ' + j.lugar + (lingua === 'en' ? ordinalEn(j.lugar) : 'º') + ' / ' + e.total, u * 0.95, j.lugar === 1 ? '#c6ff3d' : '#ffffff'); if (lLug) caixa(op, v, ji, 'place', u * 0.5 + ml.l, yLug, lLug, u * 1.42);
     caixa(op, v, ji, 'speed', ml.l + u * 2.1 - u * 1.62, h - ml.b - u * 2.52, u * 3.24, u * 2.52);
     velocimetro(c, ml.l + u * 2.1, h - ml.b - u * 0.9, u * 1.45, j.vel / pista.cfg.velMax, j.turbo > 0, u);
@@ -1655,7 +1665,7 @@
     semaforo(c, e, w, h, K, u, PLUS ? yMeio - u * 2.6 : topo, op, v, ji);
     var vs = VS[ji];
     // 2.0: one notice at a time: a prize, else the name of the world (it waits for the start lights to leave), else the mission of the race
-    var faixa = vs.premio || vs.faixa || (e.missao && e.fase === 'corrida' && e.t < 8.5 && !j.chegou ? { txt: e.missao.pic + ' ' + t('Missão: ', 'Mission: ', 'Misión: ') + e.missao.txt, ate: 8.5 - e.t } : null);
+    var faixa = vs.premio || vs.faixa || (e.aviso && e.fase === 'corrida' && e.t < 4.5 ? { txt: e.aviso, ate: 4.5 - e.t } : null) || (e.missao && e.fase === 'corrida' && e.t < 8.5 && !j.chegou ? { txt: e.missao.pic + ' ' + t('Missão: ', 'Mission: ', 'Misión: ') + e.missao.txt, ate: 8.5 - e.t } : null);
     if (faixa && !(PLUS && e.t < 1.1)) {
       c.globalAlpha = Math.min(1, faixa.ate * 2);
       var tF = u * 1.3, yF = h * 0.2; if (PLUS) { yF = Math.max(yF, ySlot + u * (temPoder ? 2.6 : 0.2)); tF = cabe(c, faixa.txt, tF, w - 2 * Math.max(u * (yF + u * 2 > botaoPulo(v, ml).y - v.y - u * 1.7 ? 4.7 : 3.2), reserva)); }
@@ -1750,6 +1760,14 @@
     return vv;
   }
 
+  // 2.0: one picture of the replay (../vruuum-3d/replay.js) in the frame of the podium
+  function replay(cv, f, jogadores) {
+    var c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * 0.075; VS.forEach(function (vs, k) { Object.assign(vs, f.looks[k]); vs.parts = []; vs.premio = vs.faixa = null; vs.chegouT = -1; if (VEIC[k] && VEIC[k].bruxa) VOA[k] = vs.subida > 0.5; });
+    desenhar(c, W, H, f, { semPlacar: true, so: f.who, jogadores: jogadores, margem: {}, botoes: 0 });
+    c.fillStyle = 'rgba(12,8,36,.82)'; c.fillRect(0, 0, W, u * 1.5); c.fillRect(0, H - u * 0.5, W, u * 0.5); c.fillStyle = '#ffd166'; c.fillRect(0, H - u * 0.5, W * f.part, u * 0.5);
+    c.font = '700 ' + Math.round(u * 0.95) + 'px Fredoka, ' + EMOJI; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('🎬 ' + t(f.what[0], f.what[1], f.what[2]), u * 0.6, u * 0.8);
+  }
+
   // ---------- pódio no fim da corrida (1.11.0) ----------
   /* Estádio com torcida e holofotes, os 3 primeiros nos degraus (o veículo de cada um, com o piloto virando para
      sorrir), confete e fogos, e os pontos subindo. tA: segundos desde que a tela abriu. */
@@ -1841,12 +1859,12 @@
 
   // prévia da garagem: o veículo grande, animado (hélice, rotor, fogo), na estrada ou no céu
   var cachePrevia = {};
-  function spritePrevia(cor, veic, corpo) {
+  function spritePrevia(cor, veic, corpo) {   // only for the size and the cards: without the parts of the garage
     var k = cor + '|' + veic + '|' + (corpo || '');
     if (!cachePrevia[k]) cachePrevia[k] = S.carroJogador(cor, null, veic, 360, corpo);
     return cachePrevia[k];
   }
-  function previa(cv, cor, piloto, veic, foto, pers, corpo) {
+  function previa(cv, cor, piloto, veic, foto, pers, corpo, kit) {
     var c = cv.getContext('2d'), W = cv.width, H = cv.height, vv = V() ? V().achar(veic) : null, voa = !!(V() && V().voa(veic)), tt = Date.now() / 1000;
     var spr = spritePrevia(cor, veic, corpo);
     var g = c.createLinearGradient(0, 0, 0, H), neon = ESTILO !== 'colorido';
@@ -1882,7 +1900,7 @@
     if (ladoP) c.rotate(ladoP * (cav ? 0.04 : 0.12));
     if (cav) onde = CAV().vivo(c, -cw / 2, -ch, cw, ch, cor, faseP % 1, ladoP, corpo, tt, vv.bicho);
     else if (vv && vv.dracula) morcegoDracula(c, cachePrevia, Math.sin(tt * 1.6) > 0.3, cw, ch, tt, function (id) { var v2 = Object.create(vv); v2.modelo = id; modeloVivo(c, v2, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, 0); });   // na garagem ele vira e desvira
-    else if (vv && vv.modelo && MOD()) modeloVivo(c, vv, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers, corpo), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, vv.galinha && Math.sin(tt * 1.3) > 0.7 ? 1 : 0);   // na garagem gira bem para mostrar os lados e o teto
+    else if (vv && vv.modelo && MOD()) modeloVivo(c, vv, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers, corpo, kit), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, vv.galinha && Math.sin(tt * 1.3) > 0.7 ? 1 : 0);   // na garagem gira bem para mostrar os lados e o teto
     else c.drawImage(S.quadro(spr, faseP).img, -cw / 2, -ch, cw, ch);
     if (!(vv && (vv.modelo || vv.semPiloto))) pilotoVivo(c, vv, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers), 1.2, 4.5, onde);   // na garagem vira mais vezes
     c.restore();
@@ -1901,7 +1919,7 @@
   var nucleo = { S: S, PROF: PROF, JOG_Z: JOG_Z, ALTURA_CAM: ALTURA_CAM, ALT_VOO: ALT_VOO, TEMAS: TEMAS, NEON: NEON, ITEM_NEON: ITEM_NEON, AGUA_NOITE: AGUA_NOITE, corPedaco: corPedaco, noiteEm: noiteEm, hexRgb: hexRgb, mixRgb: mixRgb, hash: hash,
     sprCeu: sprCeu, sprAgua: sprAgua, faseSkate: faseSkate, noLooping: noLooping, alturaParede: alturaParede, etiquetaNome: etiquetaNome, gosmaEm: gosmaEm, relampago: relampago, aboboraVoando: aboboraVoando, bolaGosma: bolaGosma, caixaSurpresa: caixaSurpresa };
   var vivos = { base: function () { return base; }, portais: function () { return portais; }, largada: function () { return largada; }, chegada: function () { return chegada; }, carrosJog: function () { return carrosJog; }, VEIC: function () { return VEIC; },
-    INFO: function () { return INFO; }, VOA: function () { return VOA; }, RIV: function () { return RIV; }, VS: function () { return VS; }, ESTILO: function () { return ESTILO; } };
+    INFO: function () { return INFO; }, VOA: function () { return VOA; }, RIV: function () { return RIV; }, FAN: function () { return FAN; }, VS: function () { return VS; }, ESTILO: function () { return ESTILO; } };
   Object.keys(vivos).forEach(function (k) { Object.defineProperty(nucleo, k, { get: vivos[k] }); });
-  raiz.VruuumDesenho = { camera: camera, folga: folga, nucleo: nucleo, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
+  raiz.VruuumDesenho = { camera: camera, folga: folga, nucleo: nucleo, replay: replay, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
 })(this);

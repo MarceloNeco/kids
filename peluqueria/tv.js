@@ -212,7 +212,9 @@
       ultimo: function (j) { var r = tv.partida && tv.partida.rodadas[j]; return r && r.resultados.length ? r.resultados[r.resultados.length - 1].categoria : null; },
       resultados: function (j) { var r = tv.partida && tv.partida.rodadas[j]; return r ? r.resultados.length : 0; },
       jogadores: function () { return tv.partida ? tv.partida.rodadas.length : 0; },
-      nivel: function () { return tv.nivel; }, fase: function () { return tv.fase; }, atraso: function () { return tv.ultimoAtraso; }
+      nivel: function () { return tv.nivel; }, fase: function () { return tv.fase; }, atraso: function () { return tv.ultimoAtraso; },
+      estado: function (j) { return tv.partida && tv.partida.rodadas[j]; },
+      cena: function (j) { return tv.desenhos[j].info(); }   // what the last frame of that player drew
     };
   }
   window.PeluqueriaTV = { abrir: abrir, sair: sair };

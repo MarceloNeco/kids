@@ -8,6 +8,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [video-do-desenho.md](video-do-desenho.md) | Rabiscolândia: botão 🎬 Gravar vídeo, que grava o desenho se mexendo (Rabiscolândia, pendência #21) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [peluqueria-visual-novo.md](peluqueria-visual-novo.md) | Visual novo da Peluqueria: personagens que piscam, fundo animado, lugar que brilha, modalidade de pessoas, sem misturar desenho com foto (Peluqueria #19) | aprovada pelo dono (23/Dez/2026, "Pode"); no ar na Peluqueria 0.7.0 | 23/Dez/2026 |
 | [peluqueria-natal.md](peluqueria-natal.md) | Pacote de Natal da Peluqueria: gorro, chifres e nariz de rena, barba de Papai Noel e dois fundos com neve (Peluqueria #27) | aprovada pelo dono (23/Dez/2026) |
+| [peluqueria-crianca-sozinha.md](peluqueria-crianca-sozinha.md) | A criança entende a Peluqueria sozinha: nada embaixo da aba "Tela inteira", início limpo, contagem por cima do personagem, item que escorrega para o lugar, bolinhas de andamento e mãozinha (Peluqueria #29) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-fisgada.md](glub-glub-fisgada.md) | GLUB GLUB 0.2.0: fisgada com força, linha pontilhada no fácil, estrelas, recorde e começo limpo (Pacote 1) | aprovada pelo dono (24/Dez/2026, "Pode fazer todos pacotes inteiros e publicar") | 24/Dez/2026 |
@@ -43,6 +44,8 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-direcao.md](vruuum-direcao.md) | Vruuum! 2.0: volante macio, ajuda que se adapta e batida que não desanima (pendência #118) | aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 1 e publicar") | 24/Dez/2026 |
 | [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #115) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #116) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [vruuum-fantasma-garagem.md](vruuum-fantasma-garagem.md) | Vruuum! 2.0: carro fantasma e garagem (pendência #121) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [vruuum-rastros-replay.md](vruuum-rastros-replay.md) | Vruuum! 2.0: rastros de cada mundo, chão molhado e replay (pendência #123) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.

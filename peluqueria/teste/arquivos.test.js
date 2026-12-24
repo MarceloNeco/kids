@@ -76,6 +76,16 @@ for (const pagina of ['index.html'].concat(fs.existsSync(path.join(pasta, 'marca
   });
 }
 
+// docs/specs/peluqueria-crianca-sozinha.md, CA-14
+test('Criança sozinha CA-14: da versão 0.9.0 em diante, com a nota nos três idiomas e sem os arquivos da tela antiga', () => {
+  const v = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1].split('.').map(Number);
+  assert.ok(v[0] > 0 || v[1] >= 9, 'versão ' + v.join('.'));
+  const nota = JSON.parse(ler('versoes.json')).versoes.find(x => x.versao === '0.9.0');
+  assert.ok(nota && nota.pt && nota.en && nota.es, 'versoes.json sem a nota da 0.9.0 nos três idiomas');
+  const pagina = ler('index.html');
+  for (const id of ['flutuantes', 'btAjuda', 'ajuda', 'contagem', 'numero']) assert.ok(!pagina.includes('id="' + id + '"'), 'a página ainda tem #' + id);
+});
+
 test('Peluqueria aparece na estante do Bolinho de Chuva e obedece o interruptor', () => {
   const rec = JSON.parse(fs.readFileSync(path.join(pasta, '..', 'recursos-do-app.json'), 'utf8'));
   const r = rec.recursos.find(x => x.id === 'peluqueria');

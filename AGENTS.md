@@ -210,7 +210,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
+- Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.9.0, "the child understands alone" (game
+  PENDENCIAS #29; spec `docs/specs/peluqueria-crianca-sozinha.md`): nothing under the shared full-screen tab on the entry and start
+  screens (a free band at mid-height, `.cima` and `.baixo` in `estilo.css`; on a phone lying down under 360 px tall the name leaves the
+  start screen so the choices end above the tab); no floating items and no help button; the countdown is drawn
+  over the character on the round screen and steps aside from the glowing place; after a stop the item slides to the right place
+  (`assentar` in `jogo.js`, drawing only, phone and TV); ten dots instead of "4/10"; a hand teaches the first drop until a tap scores on
+  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 173. Not tried on a
+  real phone. Next: owner and daughters play; step 2 (mural at the end of the round) needs the owner's "pode".
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.0, trails, wet road and replay (PENDENCIAS #123; spec
+  `docs/specs/vruuum-rastros-replay.md`), only in the 2.0: what the wheels throw up (`GROUND`, `trail`) and the tyre marks (`mark`, `marks`) are in
+  `vruuum-3d/world3d.js`, in the batch of the roadside (no extra drawing call; fewer on slow devices, none with reduced motion); the wet road is `uWet` in
+  `track3d.js` (temple only); `vruuum-3d/replay.js` keeps the last 6 s in memory and the best moment, and `D.replay` in `desenho.js` paints it in the frame of
+  the podium with the camera of `e.view`; tests `trails` and `replay` (committed red before the code); shelf 172. Not tried on a real phone,
+  tablet or TV. Next: hear the owner; nothing else is approved.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.6.0
+  (PENDENCIAS #122; second round: one set of scoring rules shared by the TV and phone-only mode, game sounds, phone shows multiplier and challenge, podium count-up with a house record kept on the device, reduced-motion support and a switch for challenges; spec `docs/specs/danca-jogo-2.md`, test `teste/danca-jogo-2.test.js`); shelf 171. Not tested on the real TV.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #121; spec
+  `docs/specs/vruuum-fantasma-garagem.md`), only in the 2.0: `vruuum-3d/ghost.js` records the race (8 notes per second), keeps the best one per level in
+  `vruuum.fantasma` on the device and replays it in `e.fantasma`, outside every rule of `motor.js`; `vruuum-3d/garage.js` holds wheels, stickers and
+  spoilers and where they fit (`FIT`), drawn inside `modelos3d.js`, so both drawings, the podium and the duel get them; buttons in
+  `garage-screen.js`; tests `ghost` and `garage` (committed red before the code); shelf 170. Not tried on a real phone, tablet or TV. Next: hear the
+  owner; tracks, wet road and replay (phase 3) wait for his "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
   spec `docs/specs/livro-comecado-e-amostras.md`): in the book and the numbers, a picture already started shows what was painted and one tap
   goes on; "Folha nova" opens a clean one (`showStarted` in `app.js`; nothing new is saved). The brushes panel shows the stroke of each
   brush (`sample` in `pintura.js`, which shares `ink` with the real strokes). Shelf 169. Red tests committed before the code. Not tried on

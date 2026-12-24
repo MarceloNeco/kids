@@ -81,7 +81,7 @@ function start() {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); M3.on = false; }); M3.on = true;
 }
 function prepare(e) {
-  built = e.pista; cars.forEach(v => { scene.remove(v.group); v.dispose(); }); cars.clear(); if (!small) smallSheet(); raceSheet(); live.clear(); track.prepare(e.pista); grid = e.fase === 'contagem' ? spread(e) : null;
+  built = e.pista; skids.clear(); cars.forEach(v => { scene.remove(v.group); v.dispose(); }); cars.clear(); if (!small) smallSheet(); raceSheet(); live.clear(); track.prepare(e.pista); grid = e.fase === 'contagem' ? spread(e) : null;
 }
 // at the start everybody stands close together: here the ones in the same lane get room for the whole vehicle, and in the first seconds of the race they slide to their real places
 let grid = null;
@@ -94,7 +94,7 @@ function spread(e) {
 /* ---------- vehicles ---------- */
 const CAM_HORSE = { alt: 3.25, y: 0, z: 0 };
 function run(vv, id, colour, phase, o) {   // hands the pieces of the vehicle over to a Builder
-  return g3 => { g3.setAspect = MOD.aspecto; if (vv.cavalo) { CAV.montar(0, 0, 100, 100, colour, phase, { yaw: 0 }, o.corpo, o.t, vv.bicho, g3); g3.blob(0, 0); } else MOD.montar(id, 0, 0, 100, 100, colour, phase, 0, 0, { t: o.t, voo: o.voo, giroCabeca: o.giro, barco: o.boat, corpo: o.corpo, ri: o.ri || 0, g3 }); };
+  return g3 => { g3.setAspect = MOD.aspecto; if (vv.cavalo) { CAV.montar(0, 0, 100, 100, colour, phase, { yaw: 0 }, o.corpo, o.t, vv.bicho, g3); g3.blob(0, 0); } else MOD.montar(id, 0, 0, 100, 100, colour, phase, 0, 0, { t: o.t, voo: o.voo, giroCabeca: o.giro, barco: o.boat, corpo: o.corpo, kit: o.kit, ri: o.ri || 0, g3 }); };
 }
 function vehicle(key, vv, big) {
   const id = vv.modelo || vv.id, k = key + ':' + id; let v = cars.get(k); if (!v) { v = new Vehicle(id, big); v.vv = vv; v.cam = vv.cavalo ? CAM_HORSE : { alt: MOD.MODELOS[id].alt, y: MOD.MODELOS[id].y, z: MOD.MODELOS[id].z || 0 }; v.flying = vv.grupo === 'ar'; scene.add(v.group); v.seen = -99; cars.set(k, v); } return v;
@@ -133,7 +133,7 @@ M3.view = function (c, v, e, ji, o) {
     setView(v, g, o, [1, 0, 0], up, fr); from = l.ini - 120; to = l.fim + 200; T.fill(pista, from, to, l.ini, 0, [pos[0], pos[1] + y0, pos[2] + l.ini * SEG], false);
   } else if (o.orbit) {
     const th = o.orbit.th, far = JOG * (1 + o.orbit.zoom * 1.3), i = Math.floor(j.z / SEG); V.th = th; setView(v, g, o, [Math.cos(th), 0, Math.sin(th)], [0, 1, 0], [-Math.sin(th), 0, Math.cos(th)]);
-    from = i - 170; to = i + 210; T.fill(pista, from, to, i, -(jS.curva * f1), [camX + Math.sin(th) * far, jY + EYE * (1 + o.orbit.zoom * 0.25), j.z - Math.cos(th) * far], o.flying);
+    from = i - 170; to = i + 210; T.fill(pista, from, to, i, -(jS.curva * f1), [camX + Math.sin(th) * far, jY + EYE * (1 + o.orbit.zoom * 0.25) + FLY * o.fly, j.z - Math.cos(th) * far], o.flying);
   } else {
     const camZ = Math.max(0, j.z - JOG), i = Math.floor(camZ / SEG); let ahead = reach; if (!o.flying) pista.loops.forEach(l => { if (l.fim > i && l.ini < i + ahead) ahead += Math.min(P.LOOP_N, l.fim - i); });
     setView(v, g, o, [1, 0, 0], [0, 1, 0], [0, 0, 1]); from = i - 2; to = Math.min(i + ahead, i + 500); T.fill(pista, from, to, i, -(segs[i].curva * (camZ % SEG) / SEG), [camX, jY + EYE + FLY * o.fly, camZ], o.flying);
@@ -147,7 +147,7 @@ M3.view = function (c, v, e, ji, o) {
   const lamp = o.orbit ? 0 : V.lit; u.uGlow.value.set(1, 0.94, 0.78, lamp * 0.34); u.uTrail.value.set(j.x, hw * 0.8, j.z / SEG, o.flying ? 0 : clamp(j.turbo, 0, 1) * 0.8); const cc = hex(car); u.uUnder.value.set(cc[0] / 255, cc[1] / 255, cc[2] / 255, o.flying ? 0 : lamp * (0.42 + Math.sin(now * 4) * 0.08));
   if (j.livre > 0) u.uUnder.value.set(0.35, 1, 0.55, Math.min(1, j.livre * 2) * (0.6 + Math.sin(now * 9) * 0.15));   // just after a crash nothing hits again: the light under the car says so
   const veil = mix([240, 247, 255], [14, 11, 46], night); u.uVeil.value.set(veil[0] / 255, veil[1] / 255, veil[2] / 255, 0.5 * o.fly);
-  track.show(from, to, o.flying);
+  track.material('templo').uniforms.uWet.value = M3.wet ? 1 : 0; track.show(from, to, o.flying);
   sky.start(v.w, v.h, A, B, o.shakeX, o.shakeY); front.start(v.w, v.h, A, B, o.shakeX, o.shakeY); V.over = [];
   paintSky(vs); clip(); scenery(); weather(!!jS.tunel, camX, jY + FLY * o.fly); vehicles(); sky.finish(); front.finish();
   const x = Math.round(v.x * q), y = Math.round((o.H - v.y - v.h) * q), w = Math.round(v.w * q), h = Math.round(v.h * q); gl.setViewport(x, y, w, h); gl.setScissor(x, y, w, h); gl.clear(true, true, true); gl.render(scene, dummy);
@@ -280,6 +280,41 @@ function weather(inside, camX, camY) {
 }
 M3.weather = () => air;
 
+/* ---------- trails ----------
+   What the wheels throw up is what each ground is made of. The grains are worked out from the time of the race alone (nothing is kept) and go in
+   the batch of the roadside, so they cost no drawing call. n: how many for my car; r: size; rise: how high; fall: how fast they come down. */
+const GROUND = {
+  praia: { kind: 'sand', n: 24, r: 78, a: 0.85, rise: 300, fall: 260, c: [[240, 214, 150], [225, 192, 122]] }, floresta: { kind: 'leaves', n: 14, r: 44, a: 0.95, rise: 520, fall: 330, chip: true, c: [[226, 122, 34], [150, 180, 60], [255, 190, 60]] }, doces: { kind: 'sugar', n: 20, r: 40, a: 0.9, rise: 420, fall: 330, c: [[255, 170, 214], WHITE, [150, 226, 250]] },
+  neve: { kind: 'snow', n: 26, r: 74, a: 0.75, rise: 340, fall: 250, c: [WHITE, [226, 238, 255]] }, neon: { kind: 'light', n: 16, r: 46, a: 0.9, rise: 260, fall: 140, up: 1, c: [[43, 244, 255], [255, 79, 163]] }, canion: { kind: 'dust', n: 20, r: 120, a: 0.42, rise: 300, fall: 90, c: [[222, 160, 104], [240, 196, 146]] },
+  templo: { kind: 'water', n: 26, r: 34, a: 0.7, rise: 460, fall: 420, c: [[214, 236, 255], WHITE] }, lava: { kind: 'embers', n: 16, r: 34, a: 0.95, rise: 420, fall: 160, up: 1, c: [[255, 120, 30], [255, 196, 70]] }, flutuante: { kind: 'pollen', n: 16, r: 46, a: 0.85, rise: 380, fall: 80, up: 1, c: [[170, 255, 150], [150, 240, 255]] },
+  lanche: { kind: 'crumbs', n: 16, r: 36, a: 1, rise: 480, fall: 420, chip: true, c: [[255, 226, 150], [232, 170, 84]] }, blocos: { kind: 'cubes', n: 16, r: 27, a: 0.95, rise: 460, fall: 420, chip: true, square: true, c: [[124, 200, 92], [150, 108, 74]] }
+}, WATER = { kind: 'foam', n: 24, r: 70, a: 0.75, rise: 320, fall: 260, c: [WHITE, [210, 240, 255]] }, TWO = ['moto', 'motopolicia', 'palhaco'], NO_WHEELS = ['cavalo', 'dino', 'galinha', 'urso', 'ovo', 'pulapula', 'bolha'];
+let dirt = { grains: 0, marks: 0, kind: '', colour: '', box: null };
+function trail(p, spr, own) {
+  const { e, pista, K } = V, i = Math.floor(p.z / SEG), s = pista.segs[clamp(i, 0, pista.segs.length - 1)]; if (p.pulo > 0 || s.loop || s.tunel || !(p.vel > 900) || i < V.from + 3 || i > V.to - 2 || calm && calm.matches) return;
+  const G = s.agua ? WATER : GROUND[pista.mundos[s.mundo]], fast = clamp(p.vel / pista.cfg.velMax, 0, 1.3), n = Math.round((own ? G.n : 8) * fast * (p.derrapa > 0 ? 1.5 : 1) * (V.o.two ? 0.6 : 1) * [1, 0.55, 0.3, 0][step]), half = spr.w * 0.34 / WIDE, chase = own && !V.free, long = chase ? 150 : 1100; if (own) { dirt.kind = G.kind; dirt.colour = String(G.c[0]); }
+  for (let k = 0; k < n && dirt.grains < 90; k++) {
+    const life = e.t * 2.6 + k / n + S3.hash(k * 3 + 2), age = life % 1, id = Math.floor(life) * 31 + k, a = S3.hash(id), b = S3.hash(id + 97), side = k % 2 ? 1 : -1, h = Math.max(8, 20 + (chase ? 1.9 : 1) * (G.rise * (0.4 + a) * age - G.fall * 1.1 * age * age)); track.table.point(p.z - spr.h * 0.12 - age * long * (0.55 + b * 0.45), p.x + side * (half + (chase ? 0.02 + age * (0.1 + b * 0.34) : (b - 0.25) * age * 0.16)), h, p0); toCam(p0, q0); const z = q0[2]; if (z < 240) continue;
+    const u = PROF / z * K, r = Math.min(G.r * (chase ? 1.25 : 1) * (0.6 + a * 0.5 + (G.chip ? 0 : age * 0.9)) * u, V.h * 0.06), X = sx(q0), Y = sy(q0), f = G.a * Math.min(1, age * 7) * (1 - age * age) * Math.min(1, fast + 0.2) * (1 - fog(z)), c = G.c[id % G.c.length]; if (r < 0.7 || f < 0.03 || X < -r || X > V.w + r || Y - r > V.h) continue;
+    dirt.grains++; if (own) { const B = dirt.box = dirt.box || { x0: X, x1: X, y0: Y - r, y1: Y }; B.x0 = Math.min(B.x0, X - r); B.x1 = Math.max(B.x1, X + r); B.y0 = Math.min(B.y0, Y - r); B.y1 = Math.max(B.y1, Y + r); }
+    if (G.chip) { const g = life * 5 + k, C = Math.cos(g) * r, N2 = Math.sin(g) * r, w = G.square ? 1 : 0.5, U2 = -N2 * w, W = C * w; front.quad(X - C - U2, Y - N2 - W, X + C - U2, Y + N2 - W, X + C + U2, Y + N2 + W, X - C + U2, Y - N2 + W, z, G.square ? at.white : at.disc, c, f); }
+    else front.rect(X - r, Y - r, r * 2, r * 2, z, at.glow, c, f, G.up || 0);
+  }
+}
+/* ---------- tyre marks ----------
+   Where somebody skids or changes lanes fast, dark lines stay on the road. Each vehicle keeps its last 64 points, on: joined to the one before. */
+const skids = new Map();
+function mark(key, p, spr, vv) {
+  let m = skids.get(key); if (!m) skids.set(key, m = { list: [], z: p.z, x: p.x }); const dz = p.z - m.z, dx = p.x - m.x; m.half = TWO.indexOf(vv.id) >= 0 ? 0 : spr.w * 0.34 / WIDE; if (dz < -1000) m.list = [];
+  if (dz >= 190 || dz < 0) { const s = P.achar(V.pista, p.z), on = dz > 0 && dz < 1500 && !(p.pulo > 0) && !s.loop && !s.agua && (p.derrapa > 0 || Math.abs(dx) * WIDE / dz > 0.3); if (on) { const l = m.list, last = l[l.length - 1]; l.push({ z: p.z, x: p.x, on: !!last && p.z - last.z < dz + 50 }); if (l.length > 64) l.shift(); } m.z = p.z; m.x = p.x; }
+}
+function marks() {
+  const T = track.table, a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], d = [0, 0, 0], at2 = (z, x, o) => { T.point(z, x, 7, p0); return toCam(p0, o)[2] > 90; }; skids.forEach(m => { for (let k = m.list.length - 1; k > 0 && dirt.marks < 160; k--) {
+    const q = m.list[k], r = m.list[k - 1]; if (!q.on || r.z / SEG < V.from + 1 || q.z / SEG > V.to - 2) continue; for (const l of m.half ? [-m.half, m.half] : [0]) { if (!at2(q.z, q.x + l - 0.028, a) || !at2(q.z, q.x + l + 0.028, b) || !at2(r.z, r.x + l + 0.028, c) || !at2(r.z, r.x + l - 0.028, d)) continue; const f = 0.55 * (1 - fog(a[2])); if (f < 0.04) continue; dirt.marks++; front.quad(sx(a), sy(a), sx(b), sy(b), sx(c), sy(c), sx(d), sy(d), Math.min(a[2], b[2], c[2], d[2]) * 0.985, at.white, [14, 11, 22], f); }
+  } });
+}
+M3.wet = true; M3.trails = () => dirt; M3.marks = () => { const l = []; skids.forEach(m => m.list.forEach(q => l.push({ z: q.z, x: q.x }))); return l; };
+
 /* ---------- podium ----------
    The stadium is painted by desenho.js on the canvas `c`; it comes in as the picture behind, the vehicles are drawn in front and the whole
    goes back to `c`. list: { vv, info, x, y (top of the block), r (half the room), h (height free) } in pixels. */
@@ -294,7 +329,7 @@ M3.podium = function (c, W, H, e, list) {
   list.forEach((p, k) => {
     let s = standing[k]; if (!s) { const vv = p.vv.dracula ? Object.assign(Object.create(p.vv), { modelo: 'dracula' }) : p.vv, id = vv.modelo || vv.id; s = standing[k] = { id: p.vv.id, vv, v: new Vehicle(id, true), cam: vv.cavalo ? CAM_HORSE : { alt: MOD.MODELOS[id].alt, y: MOD.MODELOS[id].y, z: MOD.MODELOS[id].z || 0 }, n: 0 }; s.v.build.boxes = true; stage.scene.add(s.v.group); }
     const { v, vv, cam } = s, turn = now * 0.7 + k * 0.5, yaw = PI + wrap(turn - 0.62 * Math.sin(turn) + PI, PI * 2) - PI, elev = 0.24;   // slower when it faces us
-    if (s.n % (step ? 4 : 2) === 0) v.pose(run(vv, v.model, p.info.cor, vv.cavalo || p.legs ? now * 0.5 % 1 : now * 0.5, { t: now, voo: 0, giro: 0, boat: false, corpo: p.info.corpo, ri: 0 }), s.n < 2); s.n++;
+    if (s.n % (step ? 4 : 2) === 0) v.pose(run(vv, v.model, p.info.cor, vv.cavalo || p.legs ? now * 0.5 % 1 : now * 0.5, { t: now, voo: 0, giro: 0, boat: false, corpo: p.info.corpo, kit: p.info.kit, ri: 0 }), s.n < 2); s.n++;
     if (!s.box) { const m = sizeOf(v.build, 1); let R = 0; v.build.heads.forEach(([q, r]) => { m.max[1] = Math.max(m.max[1], q[1] + r * 1.55); });   // the head is a picture: count it, ears too
       for (const x of [m.min[0], m.max[0]]) for (const z of [m.min[2], m.max[2]]) R = Math.max(R, Math.hypot(x, z - cam.z)); s.box = m; s.R = R; v.build.boxes = false; }
     const m = s.box, tall = (m.max[1] - Math.min(0, m.min[1])) * Math.cos(elev) + s.R * Math.sin(elev) * 1.15, u = Math.min(p.r / (s.R * 1.08), p.h / (tall * 1.06)), h = u * cam.alt; s.yaw = turn;
@@ -316,14 +351,18 @@ function light(v, z, glowing) {
   const u = v.u, d = 1 - V.lit, n = V.lit, sk = mix(mix(V.top, WHITE, 0.45), mix(V.top, [120, 130, 210], 0.5), n), gr = mix(mix(V.far, WHITE, 0.15), mix(V.far, [70, 60, 120], 0.5), n); u.uSky.value.set(sk[0] / 255, sk[1] / 255, sk[2] / 255); u.uGround.value.set(gr[0] / 255, gr[1] / 255, gr[2] / 255); u.uHaze.value.set(V.foot[0] / 255, V.foot[1] / 255, V.foot[2] / 255);
   u.uFog.value = fog(z); u.uLight.value.set(0.5 + 0.56 * d, 0.45 + 0.4 * d); const c = hex(N.NEON[V.name].borda[0]), k = 0.5 * n / 255; u.uRim.value.set(c[0] * k, c[1] * k, c[2] * k); v.shadow.visible = v.body.visible && step < 1 && !glowing;
 }
+let faint = 1;   // below 1: the ghost, only its body and its head
 function dress(v, key, vv, info, seed, period, z, near) {   // lights, smoke and the head
-  const fade = 1 - fog(z), B2 = v.build; for (const [p, r, c, f] of B2.glows) { const s = v.spot(p); glow(s[0], s[1], r * s[2] * 0.9, c, f * fade * 0.62, s[3] - 40); }
-  for (const [p, r, c, a] of B2.puffs) { const s = v.spot(p), q = r * s[2]; if (q > 0.8) front.rect(s[0] - q, s[1] - q, q * 2, q * 2, s[3] - 20, at.disc, c, a, 0, 0, fog(z)); }
-  B2.heads.forEach(([p, r], k) => { const s = v.spot(p), q = r * s[2] / 30 * 64; if (q < 2.5 || !near && q < 4) return; const t = head(key, vv, info, seed, period, V.now, near); if (!t) return; const c = Math.cos(v.at.p.roll || 0), n = Math.sin(v.at.p.roll || 0), P2 = (x, y) => [s[0] + (x * c - y * n) * q, s[1] + (x * n + y * c) * q], y = -74 / 64, a = P2(-1, y), b = P2(1, y), d = P2(1, y + 2), e = P2(-1, y + 2); front.quad(a[0], a[1], b[0], b[1], d[0], d[1], e[0], e[1], s[3] - (CLOSED.indexOf(vv.id) < 0 ? 0.4 : 0) * r * v.at.p.deep, t, WHITE, 1, 0, 0, fog(z)); });
+  const fade = 1 - fog(z), B2 = v.build; if (faint === 1) for (const [p, r, c, f] of B2.glows) { const s = v.spot(p); glow(s[0], s[1], r * s[2] * 0.9, c, f * fade * 0.62, s[3] - 40); }
+  if (faint === 1) for (const [p, r, c, a] of B2.puffs) { const s = v.spot(p), q = r * s[2]; if (q > 0.8) front.rect(s[0] - q, s[1] - q, q * 2, q * 2, s[3] - 20, at.disc, c, a, 0, 0, fog(z)); }
+  B2.heads.forEach(([p, r], k) => { const s = v.spot(p), q = r * s[2] / 30 * 64; if (q < 2.5 || !near && q < 4) return; const t = head(key, vv, info, seed, period, V.now, near); if (!t) return; const c = Math.cos(v.at.p.roll || 0), n = Math.sin(v.at.p.roll || 0), P2 = (x, y) => [s[0] + (x * c - y * n) * q, s[1] + (x * n + y * c) * q], y = -74 / 64, a = P2(-1, y), b = P2(1, y), d = P2(1, y + 2), e = P2(-1, y + 2); front.quad(a[0], a[1], b[0], b[1], d[0], d[1], e[0], e[1], s[3] - (CLOSED.indexOf(vv.id) < 0 ? 0.4 : 0) * r * v.at.p.deep, t, WHITE, faint, 0, 0, fog(z)); });
 }
 function vehicles() {
-  const { e, j, ji, o, K, now, pista } = V, segs = pista.segs; VIEW.w = V.w; VIEW.h = V.h; cars.forEach(v => { v.group.visible = false; });
+  const { e, j, ji, o, K, now, pista } = V, segs = pista.segs; VIEW.w = V.w; VIEW.h = V.h; cars.forEach(v => { v.group.visible = false; }); dirt = { grains: 0, marks: 0, kind: '', colour: '', box: null };
+  const wheels = vv => vv && vv.grupo !== 'ar' && NO_WHEELS.indexOf(vv.id) < 0, up = p => N.VOA[p.n] || p.voando; e.jogadores.forEach(p => { const vv = N.VEIC[p.n]; if (!vv || up(p)) return; if (wheels(vv)) mark('p' + p.n, p, N.carrosJog[p.n], vv); if (!o.flying) trail(p, N.carrosJog[p.n], p === j); });
+  e.rivais.forEach((p, k) => { const d = N.RIV[k]; if (!d || !d.veic || d.voa) return; if (wheels(d.veic)) mark('r' + k, p, d.spr, d.veic); if (!o.flying && Math.abs(p.z - j.z) < 7000) trail(p, d.spr, false); }); if (!o.flying) marks();
   e.rivais.forEach((rv, k) => { const rd = N.RIV[k]; if (rd && rd.veic) other(rv, 'r' + k, rd, rd.veic, rd.spr, rd.info, rd.voa, rd.spr.quadros ? N.faseSkate(rd, rv, e, rd.veic) : now * 0.5, 10 + k * 2.1, 6, 0, k); });
+  const g = e.fantasma, G = N.FAN; if (g && G && G.veic && g.alfa > 0.02) { faint = g.alfa; other({ z: g.z, x: g.x, pulo: g.jump > 0 ? 1 : 0, ri: 0 }, 'g', G, G.veic, G.spr, G.info, G.voa, G.spr.quadros ? now * 1.2 % 1 : now * 0.5, 5, 6, g.sky * FLY + g.jump, -1); faint = 1; }
   e.jogadores.forEach(p => {
     const vv = N.VEIC[p.n]; if (!vv) return; const own = p === j, vs = N.VS[p.n]; if (!own || o.orbit) {
       const lift = p.pulo > 0 ? Math.sin(PI * (1 - p.pulo / (p.puloMax || window.VruuumMotor.PULO))) * 1400 * (p.puloMax || 1.1) / 1.1 : 0, ph = N.carrosJog[p.n].quadros ? (vs.fPe == null || vs.fPe < 0 && !vv.cavalo ? (now * 0.8) % 1 : vs.fPe) : now * 0.5; other(p, 'p' + p.n, vs, vv, N.carrosJog[p.n], N.INFO[p.n], N.VOA[p.n], ph, p.n * 3.3, 7, lift, -1); return;
@@ -340,7 +379,7 @@ function mine(p, vs, vv0) {   // whose view it is: always at the same place of t
   let lift = p.pulo > 0 ? Math.sin(PI * (1 - p.pulo / (p.puloMax || window.VruuumMotor.PULO))) * K * 0.42 * (p.puloMax || 1.1) / 1.1 : 0; if (p.fora && p.vel > 100) lift += Math.random() * K * 0.012; if (fly) lift += Math.sin(now * 2.2) * K * 0.012; if (boat) lift += (0.5 + 0.5 * Math.sin(now * 5)) * K * 0.008;
   const skid = p.derrapa > 0 && !fly, bend = fly ? 0.3 : ['moto', 'motopolicia', 'palhaco', 'skate', 'patins'].indexOf(vv.id) >= 0 ? 0.22 : vv.cavalo ? 0.04 : 0.07, spin = p.rodando > 0 ? Math.cos(p.rodando * 9) : 1;
   const rise = Math.atan((sg.p2.y - sg.p1.y) / SEG) * 1.4 + (p.pulo > 0 ? Math.sin(PI * 2 * (1 - p.pulo / (p.puloMax || 1))) * 0.25 : 0); vs.incl = (vs.incl || 0) + (rise - (vs.incl || 0)) * 0.15;
-  const phase = spr.quadros ? (vs.fPe == null ? 0.8 : vs.fPe) : now * 0.5, st = headState(p.n * 3.3, 7, now); if (v.seen < 0 || frame - v.seen >= (step ? 3 : 2)) { v.pose(run(vv, v.model, info.cor, phase, { t: now, voo: p.pulo > 0 ? 1 : 0, giro: st.giro, boat, corpo: info.corpo, ri: p.ri }), v.seen < 0 || frame - v.told > 5); if (v.seen < 0 || frame - v.told > 5) v.told = frame; v.seen = frame; }
+  const phase = spr.quadros ? (vs.fPe == null ? 0.8 : vs.fPe) : now * 0.5, st = headState(p.n * 3.3, 7, now); if (v.seen < 0 || frame - v.seen >= (step ? 3 : 2)) { v.pose(run(vv, v.model, info.cor, phase, { t: now, voo: p.pulo > 0 ? 1 : 0, giro: st.giro, boat, corpo: info.corpo, kit: info.kit, ri: p.ri }), v.seen < 0 || frame - v.told > 5); if (v.seen < 0 || frame - v.told > 5) v.told = frame; v.seen = frame; }
   const elev = vv.cavalo ? 0.22 : 0.3 - (vs.incl || 0) * 0.6, yaw = clamp(vs.lado + (skid ? p.ladoDerrapa * 0.5 : 0), -1.2, 1.2) * 0.62, deep = clamp(h / K * EYE / v.cam.alt * Math.sin(Math.max(0.12, elev)) * JOG / EYE * K / V.KY, 20, 400), y = V.cy + V.KY;
   v.place({ x: V.cx + o.shakeX, y: y + o.shakeY, w, h, zt: JOG - 40, deep, yaw, elev, roll: vs.lado * bend + (skid ? p.ladoDerrapa * 0.14 : 0) + (p.rodando > 0 ? Math.sin(p.rodando * 22) * 0.25 : 0), squash: Math.max(0.25, Math.abs(spin)) * (spin < 0 ? -1 : 1), lift, view: VIEW }, v.cam); v.group.visible = true; light(v, JOG, fly || boat);
   shift(v, o); dress(v, 'p' + p.n, vv, info, p.n * 3.3, 7, JOG, true); if (vv0.dracula) puffs(vs, V.cx, y - lift, w, h, 300);
@@ -352,10 +391,11 @@ function other(p, key, obj, vv0, spr, info, flies, phase, seed, period, lift, k)
   T.way(i, w0); let up = u0.slice(), dw = dot(up, w0); up = unit([up[0] - w0[0] * dw, up[1] - w0[1] * dw, up[2] - w0[2] * dw]); const right = cross(up, w0), lx = -dot(P3, right), ly = -dot(P3, up), lz = -dot(P3, w0), hd = Math.hypot(lx, lz), e0 = Math.atan2(Math.min(EYE, Math.max(0, ly)), hd), cap = vv0.cavalo ? 0.22 : 0.3;
   let elev = clamp(Math.atan2(ly, hd) - e0 + Math.min(e0, cap), -1.3, 1.5), yaw = Math.atan2(lx, -lz); if (!V.free) yaw = clamp(yaw, -0.6, 0.6); if (k >= 0) { obj.lado = (obj.lado || 0) + (clamp((p.faixa - p.x) * 4, -1, 1) - (obj.lado || 0)) * 0.08; } yaw += clamp(obj.lado || 0, -1, 1) * 0.4 * (V.o.orbit ? 0 : 1);
   const p2 = toCam([P3[0] + up[0] * 600, P3[1] + up[1] * 600, P3[2] + up[2] * 600], q0); let roll = ringed || V.o.loop ? Math.atan2(sx(p2) - x, -(sy(p2) - y)) : 0; roll += (obj.lado || 0) * (flies ? 0.3 : 0.06);
-  const boat = !flies && !!s.agua, vv = which(vv0, obj, p.dracula), v = vehicle(key, vv, k < 0), every = (z < 2600 ? 3 : z < 7000 ? 5 : z < 16000 ? 11 : 24) + (step ? 2 : 0); if (v.seen < frame && frame - v.seen >= every || v.seen < 0) { v.pose(run(vv, v.model, info.cor, phase, { t: now, voo: p.pulo > 0 ? 1 : 0, giro: headState(seed, period, now).giro, boat, corpo: info.corpo, ri: p.ri }), z < 7000 || v.seen < 0); v.seen = frame - (k & 1); }
+  const boat = !flies && !!s.agua, vv = which(vv0, obj, p.dracula), v = vehicle(key, vv, k < 0), every = (z < 2600 ? 3 : z < 7000 ? 5 : z < 16000 ? 11 : 24) + (step ? 2 : 0); if (v.seen < frame && frame - v.seen >= every || v.seen < 0) { v.pose(run(vv, v.model, info.cor, phase, { t: now, voo: p.pulo > 0 ? 1 : 0, giro: headState(seed, period, now).giro, boat, corpo: info.corpo, kit: info.kit, ri: p.ri }), z < 7000 || v.seen < 0); v.seen = frame - (k & 1); }
   const dk = spr.h / v.cam.alt, deep = clamp(dk * Math.abs(Math.sin(elev)) * z / Math.max(300, Math.abs(ly)) * K / V.KY, dk * 0.12, dk);
-  v.place({ x: x + o.shakeX, y: y + o.shakeY, w, h, zt: z - 40 - z * 0.012, deep, yaw, elev, roll, squash: 1, lift: 0, view: VIEW }, v.cam); v.group.visible = true; light(v, z, flies || boat || high > 60); shift(v, o); dress(v, key, vv, info, seed, period, z, z < 5000 || V.o.orbit); const fade = 1 - fog(z);
+  v.place({ x: x + o.shakeX, y: y + o.shakeY, w, h, zt: z - 40 - z * 0.012, deep, yaw, elev, roll, squash: 1, lift: 0, view: VIEW }, v.cam); v.group.visible = true; light(v, z, flies || boat || high > 60); shift(v, o); dress(v, key, vv, info, seed, period, z, z < 5000 || V.o.orbit); const fade = 1 - fog(z); if (faint < 1) { v.fade(faint); return; }
   if (vv0.dracula) puffs(obj, x, y, w, h, z - 300); if (boat) { front.rect(x - w * 0.6, y - w * 0.07, w * 1.2, w * 0.16, z - 60, at.disc, WHITE, 0.7 * fade); }
+  if (M3.wet && !flies && !s.tunel && !boat && pista.mundos[s.mundo] === 'templo') [-1, 1].forEach(l => front.rect(x + l * w * 0.32 - w * 0.1, y - w * 0.03, w * 0.2, w * 0.55, z - 30, at.glow, [255, 60, 50], (0.28 + 0.35 * V.lit) * fade, 1));   // its lights in the wet road
   if (V.lit > 0.02 && !flies) [-1, 1].forEach(l => glow(x + l * w * 0.36, y - h * 0.4, w * 0.25, [255, 42, 42], 0.55 * V.lit * fade, z - 90));
   if (p.turbo > 0 && !flies) [-1, 1].forEach(l => { const t = Math.min(1, p.turbo), fl = 0.8 + 0.2 * Math.sin(now * 40 + l); glow(x + l * w * 0.3, y - h * 0.12, w * 0.24 * fl, [255, 140, 26], t, z - 120); glow(x + l * w * 0.3, y - h * 0.12, w * 0.1 * fl, [255, 246, 200], t, z - 121); });
   if (p.gosma > 0) { const t = live.get('goo' + key, p.gosmaCor || 'g', c => N.gosmaEm(c, 0, 0, 128, 128, 1, p.gosmaCor)); if (t) front.rect(x - w / 2, y - h, w, h, z - 200, t, WHITE, Math.min(1, p.gosma)); }
@@ -371,6 +411,6 @@ M3.pace = ms => {
 };
 M3.level = () => step; M3.again = () => { built = null; };   // again: the track changed (tests)
  M3.stats = () => Object.assign({}, tick); M3.load = load;
-M3.measure = (id, f) => { const vv = CARS.achar(id), v = new Vehicle(vv.modelo || id, true), al = vv.cavalo ? CAM_HORSE.alt : MOD.MODELOS[vv.modelo || id].alt; v.build.boxes = true; v.pose(run(vv, vv.modelo || id, '#ff4fa3', f == null ? 0.3 : f, { t: 0.4 + (f || 0), voo: 0, giro: 0, corpo: 'menina' }), true); const r = sizeOf(v.build, vv.h / al / 1000); r.calls = [v.body, v.glass, v.shadow].filter(m => m.visible).length; r.triangles = (v.build.solid.i + v.build.glass.i) / 3; v.dispose(); return r; };
+M3.measure = (id, f, kit) => { const vv = CARS.achar(id), v = new Vehicle(vv.modelo || id, true), al = vv.cavalo ? CAM_HORSE.alt : MOD.MODELOS[vv.modelo || id].alt; v.build.boxes = true; v.pose(run(vv, vv.modelo || id, '#ff4fa3', f == null ? 0.3 : f, { t: 0.4 + (f || 0), voo: 0, giro: 0, corpo: 'menina', kit }), true); const r = sizeOf(v.build, vv.h / al / 1000); r.calls = [v.body, v.glass, v.shadow].filter(m => m.visible).length; r.triangles = (v.build.solid.i + v.build.glass.i) / 3; v.dispose(); return r; };
 M3.path = pista => { const T = new Table(); let from = null; return { at: (i, f) => { f = f || 0; if (from !== f) { from = f; T.fill(pista, f, f + 340, f, 0, [0, 0, 0], false); } const p = [0, 0, 0], u = [0, 0, 0], t = [0, 0, 0]; T.point(i * SEG, 0, 0, p, u); T.way(i, t); return { p: p.map(v => v / 1000), t, u }; } }; };
 start();

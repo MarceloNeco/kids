@@ -2,6 +2,46 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.7.0",
+      "data": "24/Dez/2026",
+      "hora": "10:57:00",
+      "pt": [
+        "🎬 Replay: no fim da corrida você vê de novo o seu melhor momento, com a câmera dando a volta no carro",
+        "💨 As rodas levantam o chão de cada mundo: areia, neve, folhas, água, brasas, cubinhos… e as marcas de pneu ficam na pista",
+        "🌧️ No templo da garoa a pista ficou molhada, com poças que refletem o céu"
+      ],
+      "en": [
+        "🎬 Replay: after the race you see your best moment again, with the camera going round the car",
+        "💨 The wheels kick up the ground of each world: sand, snow, leaves, water, embers, little cubes… and tyre marks stay on the track",
+        "🌧️ In the drizzly temple the road is wet, with puddles that mirror the sky"
+      ],
+      "es": [
+        "🎬 Repetición: al final de la carrera vuelves a ver tu mejor momento, con la cámara dando la vuelta al coche",
+        "💨 Las ruedas levantan el suelo de cada mundo: arena, nieve, hojas, agua, brasas, cubitos… y las marcas de neumático se quedan en la pista",
+        "🌧️ En el templo de la llovizna la pista está mojada, con charcos que reflejan el cielo"
+      ]
+    },
+    {
+      "versao": "2.6.0",
+      "data": "24/Dez/2026",
+      "hora": "10:36:00",
+      "pt": [
+        "👻 Carro fantasma: corra contra a sua melhor corrida, na mesma pista, e veja por quantos segundos ganhou",
+        "🔧 Garagem: monte o seu carro com rodas, adesivos e aerofólio. Tudo liberado",
+        "🏁 No fim da corrida, um botão para correr contra você mesmo"
+      ],
+      "en": [
+        "👻 Ghost car: race against your own best race, on the same track, and see how many seconds you won by",
+        "🔧 Garage: build your car with wheels, stickers and spoilers. Everything is unlocked",
+        "🏁 At the end of a race, one button to race against yourself"
+      ],
+      "es": [
+        "👻 Coche fantasma: corre contra tu mejor carrera, en la misma pista, y mira por cuántos segundos ganas",
+        "🔧 Garaje: monta tu coche con ruedas, pegatinas y alerón. Todo desbloqueado",
+        "🏁 Al final de la carrera, un botón para correr contra ti"
+      ]
+    },
+    {
       "versao": "2.5.0",
       "data": "24/Dez/2026",
       "hora": "10:10:00",
