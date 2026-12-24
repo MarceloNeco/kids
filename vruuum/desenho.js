@@ -1747,6 +1747,12 @@
   /* Estádio com torcida e holofotes, os 3 primeiros nos degraus (o veículo de cada um, com o piloto virando para
      sorrir), confete e fogos, e os pontos subindo. tA: segundos desde que a tela abriu. */
   var podioFx = null;
+  function bloco(c, x, topo, r, alt, cor) {   // bloco redondo do pódio, com volume (só no 2.0)
+    var ry = r * 0.24, g = c.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.35, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(20,10,60,.5)');
+    [cor, g].forEach(function (f) { c.fillStyle = f; c.beginPath(); c.ellipse(x, topo, r, ry, 0, Math.PI, 0, true); c.lineTo(x + r, topo + alt); c.lineTo(x - r, topo + alt); c.closePath(); c.fill(); });
+    c.fillStyle = cor; c.beginPath(); c.ellipse(x, topo, r, ry, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill();
+    c.lineWidth = Math.max(1, r * 0.025); c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.ellipse(x, topo, r * 0.88, ry * 0.88, 0, 0, Math.PI * 2); c.stroke();
+  }
   function podio(cv, e, tA) {
     var c = cv.getContext('2d'), W = cv.width, H = cv.height, tt = Date.now() / 1000;
     if (!podioFx || tA < 0.05) podioFx = { parts: [], fogo: 0 };
@@ -1775,13 +1781,15 @@
     c.restore();
     // chão e os degraus: 2º à esquerda, 1º no meio (o mais alto), 3º à direita
     c.fillStyle = '#4caf50'; c.fillRect(0, H * 0.78, W, H * 0.22);
-    var DEG = [[0.5, 0.26, '#ffd166', 1], [0.25, 0.17, '#d9dee8', 2], [0.75, 0.11, '#e0a06a', 3]], larg = W * 0.24;
+    var DEG = [[0.5, 0.26, '#ffd166', 1], [0.25, 0.17, '#d9dee8', 2], [0.75, 0.11, '#e0a06a', 3]], larg = W * 0.24, m3d = mundo3d(), em3d = [];
     DEG.forEach(function (d) {
       var x0 = W * d[0] - larg / 2, topo = H * (0.84 - d[1]);
-      c.fillStyle = d[2]; c.fillRect(x0, topo, larg, H * 0.84 - topo + H * 0.16);
-      c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x0, topo, larg, H * 0.02);
-      c.fillStyle = '#1a1446'; c.font = '700 ' + Math.round(H * 0.08) + 'px ' + FONTE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(d[3]), W * d[0], topo + H * 0.09);
+      if (m3d) bloco(c, W * d[0], topo, larg * 0.5, H - topo, d[2]);
+      else { c.fillStyle = d[2]; c.fillRect(x0, topo, larg, H * 0.84 - topo + H * 0.16);
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x0, topo, larg, H * 0.02); }
+      c.fillStyle = '#1a1446'; c.font = '700 ' + Math.round(H * 0.08) + 'px ' + FONTE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(d[3]), W * d[0], topo + H * (m3d ? 0.1 : 0.09));
       var o = todos[d[3] - 1]; if (!o || !o.spr) return;
+      if (m3d) { em3d.push({ vv: o.vv, info: o.info, legs: !!o.spr.quadros, eu: o.eu, x: W * d[0], y: topo, r: W * 0.152, h: topo - H * (o.eu ? 0.2 : 0.13), jump: Math.max(0, Math.sin(tt * 4 + d[3])) * H * (d[3] === 1 ? 0.02 : 0.008) }); return; }   // 2.0: em 3D, logo abaixo
       // o veículo em cima do degrau (pulando de alegria de vez em quando)
       var pulo = Math.max(0, Math.sin(tt * 4 + d[3])) * H * (d[3] === 1 ? 0.03 : 0.012), esc = Math.min(larg * 0.95 / o.spr.w, H * 0.4 / o.spr.h), cw = o.spr.w * esc, ch = o.spr.h * esc;
       var x1 = W * d[0] - cw / 2, y1 = topo - ch - pulo, fr = (tt * 0.8) % 1, onde = null;
@@ -1791,6 +1799,7 @@
       pilotoVivo(c, o.vv, x1, y1, cw, ch, o.info, o.sem, 2.5, onde || ondeCabeca(o.vv, x1, y1, cw, ch, fr));
       if (o.eu) { c.font = '700 ' + Math.round(H * 0.05) + 'px ' + FONTE + ',' + EMOJI; c.fillStyle = '#ffd166'; c.fillText(t('VOCÊ', 'YOU', 'TÚ'), W * d[0], y1 - H * 0.03); }
     });
+    if (em3d.length) { m3d.podium(c, W, H, e, em3d); em3d.forEach(function (q) { if (!q.eu) return; c.font = '700 ' + Math.round(H * 0.05) + 'px ' + FONTE + ',' + EMOJI; c.fillStyle = '#ffd166'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = H * 0.012; c.lineJoin = 'round'; c.strokeStyle = '#1a1446'; var yv = Math.max(H * 0.165, q.top - H * 0.035); c.strokeText(t('VOCÊ', 'YOU', 'TÚ'), q.x, yv); c.fillText(t('VOCÊ', 'YOU', 'TÚ'), q.x, yv); }); }
     // quem joga e não ficou entre os 3: aparece embaixo, com o lugar
     todos.forEach(function (o, k) { if (!o.eu || k < 3) return; c.drawImage(retrato(o.info), W * 0.04, H * 0.8, H * 0.16, H * 0.16); c.font = '700 ' + Math.round(H * 0.06) + 'px ' + FONTE; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText((k + 1) + (lingua === 'en' ? ordinalEn(k + 1) : 'º'), W * 0.04 + H * 0.18, H * 0.88); });
     // título com louros e os pontos subindo

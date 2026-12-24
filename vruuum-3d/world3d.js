@@ -103,6 +103,7 @@ const CLOSED = ['classico', 'gt', 'super', 'policia', 'monstrao', 'furgao', 'esc
 const headState = (seed, period, t) => window.VruuumCabeca.estado(t, seed, period);
 function head(key, vv, info, seed, period, t, near) {   // the living head, from behind, that turns now and then to smile
   if (vv.semPiloto) return null; const s = headState(seed, period, t), still = !s.giro && !(info.personagem && info.personagem.rabo);
+  if (stand) { const g = Math.round(stand.face * 12) / 12, b = vv.bare || (vv.bare = Object.assign(Object.create(vv), { aberto: true })); return live.get('h' + key, g + ':' + (info.personagem && info.personagem.rabo ? Math.floor(t * 12) : 0), c => window.VruuumCabeca.desenhar(c, b, 0, 0, 128, 128, info, t, seed, period, { x: 64, y: 74, r: 30, giro: g }), CLOSED.indexOf(vv.id) >= 0); }   // podium
   const open = vv.bare || (vv.bare = Object.assign(Object.create(vv), { aberto: true })); return live.get('h' + key, still ? 'back' : Math.floor(t * (near ? 15 : 7)), c => window.VruuumCabeca.desenhar(c, open, 0, 0, 128, 128, info, t, seed, period, { x: 64, y: 74, r: 30 }), CLOSED.indexOf(vv.id) >= 0);
 }
 
@@ -147,7 +148,7 @@ M3.view = function (c, v, e, ji, o) {
   const veil = mix([240, 247, 255], [14, 11, 46], night); u.uVeil.value.set(veil[0] / 255, veil[1] / 255, veil[2] / 255, 0.5 * o.fly);
   track.show(from, to, o.flying);
   sky.start(v.w, v.h, A, B, o.shakeX, o.shakeY); front.start(v.w, v.h, A, B, o.shakeX, o.shakeY); V.over = [];
-  paintSky(vs); clip(); scenery(); vehicles(); sky.finish(); front.finish();
+  paintSky(vs); clip(); scenery(); weather(!!jS.tunel, camX, jY + FLY * o.fly); vehicles(); sky.finish(); front.finish();
   const x = Math.round(v.x * q), y = Math.round((o.H - v.y - v.h) * q), w = Math.round(v.w * q), h = Math.round(v.h * q); gl.setViewport(x, y, w, h); gl.setScissor(x, y, w, h); gl.clear(true, true, true); gl.render(scene, dummy);
   count.calls += gl.info.render.calls; count.triangles += gl.info.render.triangles; tick.calls = count.calls; tick.triangles = count.triangles;
   if (!direct) c.drawImage(gl.domElement, x, H - y - h, w, h, -o.shakeX, -o.shakeY, v.w, v.h);
@@ -252,6 +253,61 @@ function airRoad(i, s, a, b) {   // the path of light of who flies: a near row, 
   front.quad(b[0] - b[2], b[1], b[0] + b[2], b[1], a[0] + a[2], a[1], a[0] - a[2], a[1], z, at.white, c, A2);
   [-1, 1].forEach(l => { const xa = a[0] + l * a[2], xb = b[0] + l * b[2]; for (const [w, al] of [[0.05, 0.16], [0.014, 0.8]]) front.quad(xb - b[2] * w, b[1], xb + b[2] * w, b[1], xa + a[2] * w, a[1], xa - a[2] * w, a[1], z, at.white, [62, 232, 255], al * k * V.o.fly, 1); if (i % 4 === 0) glow(xa, a[1], Math.max(3, a[2] * 0.11), i % 8 ? [255, 209, 102] : [255, 79, 163], 0.95 * k * V.o.fly, z - 5); });
 }
+
+/* ---------- weather ----------
+   Each world has something in the air. The pieces stay in a box in front of the camera and pass by as it goes; they are pictures of the
+   same batch as the roadside, so they cost no drawing call. n: how many, at most; fall and side: units per second; r: size; up: only light. */
+const AIR = {
+  praia: { kind: 'spray', n: 60, fall: 60, side: 900, r: 17, a: 0.8, c: [WHITE, [205, 240, 255]] }, floresta: { kind: 'leaves', n: 60, fall: 420, side: 320, r: 46, a: 0.95, leaf: true, c: [[255, 159, 28], [226, 88, 34], [140, 190, 60], [255, 209, 102]] },
+  doces: { kind: 'sprinkles', n: 62, fall: 520, side: 60, r: 30, a: 0.95, leaf: true, thin: 0.3, c: [[255, 79, 163], [76, 201, 240], [255, 209, 102], [160, 108, 213], WHITE] }, neve: { kind: 'snow', n: 86, fall: 620, side: 220, r: 24, a: 0.9, c: [WHITE, [226, 240, 255]] },
+  neon: { kind: 'sparks', n: 56, fall: -260, side: 60, r: 42, a: 0.8, up: 1, c: [[43, 244, 255], [255, 79, 163], [216, 255, 61]] }, canion: { kind: 'dust', n: 46, fall: 20, side: 1500, r: 210, a: 0.42, soft: true, c: [[236, 190, 138], [250, 220, 175]] },
+  templo: { kind: 'rain', n: 84, fall: 5200, side: 300, r: 7, a: 0.75, long: 420, c: [[205, 228, 255]] }, lava: { kind: 'embers', n: 64, fall: -620, side: 160, r: 40, a: 0.95, up: 1, c: [[255, 120, 30], [255, 190, 60], [255, 70, 30]] },
+  flutuante: { kind: 'fireflies', n: 52, fall: 0, side: 0, r: 62, a: 0.85, up: 1, sway: 380, c: [[190, 255, 140], [120, 240, 255], [255, 240, 150]] }, lanche: { kind: 'popcorn', n: 54, fall: 560, side: 40, r: 34, a: 1, corn: true, c: [[255, 248, 225], [255, 236, 170]] },
+  blocos: { kind: 'cubes', n: 54, fall: -160, side: 90, r: 30, a: 0.85, cube: true, c: [[124, 214, 92], [240, 240, 255], [255, 209, 102], [120, 190, 255]] }
+}, calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null, wrap = (v, m) => ((v % m) + m) % m;
+let air = { kind: '', n: 0 };
+function weather(inside, camX, camY) {
+  const s = AIR[V.name]; air = { kind: s ? s.kind : '', n: 0 }; if (!s || inside || calm && calm.matches) return; const DEEP = 5200, SIDE = 7600, TALL = 3900, t = V.now % 5000, n = Math.round(s.n * 1.65 * (V.o.two ? 0.5 : 1) * [1, 0.6, 0.38, 0.3][step]);
+  for (let k = 0; k < n; k++) {
+    const h = S3.hash(k * 7 + 1), z = 320 + wrap(S3.hash(k * 3 + 11) * DEEP * 5 - V.j.z, DEEP), sw = s.sway || (s.leaf || s.up ? 130 : 40), x = wrap(S3.hash(k * 5 + 3) * SIDE + s.side * t * (0.7 + h * 0.6) + Math.sin(t * (0.8 + h) + k) * sw - camX, SIDE) - SIDE / 2, y = wrap(h * TALL * 7 - s.fall * t * (0.75 + S3.hash(k + 50) * 0.5) + Math.cos(t * 0.9 + k * 2) * sw * 0.6 - camY, TALL) - EYE * 0.96;
+    q0[0] = x; q0[1] = y; q0[2] = z; const X = sx(q0), Y = sy(q0), e = PROF / z * V.K, c = s.c[k % s.c.length], r = Math.min(Math.max(s.r * 2.1 * (0.7 + h * 0.6) * e, 0.8), V.h * (s.soft ? 0.12 : 0.026)), a = s.a * Math.min(1, (z - 320) / 500, (DEEP + 320 - z) / 1400) * V.blend; if (X < -r || X > V.w + r || Y < -r || Y > V.h + r || a < 0.02) continue; air.n++;
+    if (s.long) { const l = Math.min(s.long * e, V.h * 0.12), w = Math.max(0.6, r * 0.5); front.quad(X - w + l * 0.08, Y - l, X + w + l * 0.08, Y - l, X + w, Y, X - w, Y, z, at.white, c, a * 0.3, 0, 0, 0, c, a); }
+    else if (s.leaf || s.cube) { const g = t * (1 + h * 2) + k, C = Math.cos(g) * r, N2 = Math.sin(g) * r, w = s.cube ? 1 : (s.thin || 0.5 * Math.abs(Math.sin(t * 2.3 + k)) + 0.16), U = -N2 * w, W = C * w; front.quad(X - C - U, Y - N2 - W, X + C - U, Y + N2 - W, X + C + U, Y + N2 + W, X - C + U, Y - N2 + W, z, s.cube ? at.white : at.disc, c, a); }
+    else if (s.corn) for (let p = 0; p < 3; p++) front.rect(X - r * 0.7 + Math.cos(p * 2.1 + k) * r * 0.5, Y - r * 0.7 + Math.sin(p * 2.1 + k) * r * 0.5, r * 1.4, r * 1.4, z - p, at.disc, p ? c : [255, 214, 120], a);
+    else { const p = s.up ? 0.55 + 0.45 * Math.sin(t * 5 * (0.5 + h) + k) : 1; front.rect(X - r, Y - r, r * 2, r * 2, z, s.up || s.soft ? at.glow : at.disc, c, a * p, s.up || 0); }
+  }
+}
+M3.weather = () => air;
+
+/* ---------- podium ----------
+   The stadium is painted by desenho.js on the canvas `c`; it comes in as the picture behind, the vehicles are drawn in front and the whole
+   goes back to `c`. list: { vv, info, x, y (top of the block), r (half the room), h (height free) } in pixels. */
+let stage = null, standing = [], stoodFor = null;
+M3.podium = function (c, W, H, e, list) {
+  if (built !== e.pista) prepare(e); const now = Date.now() / 1000;
+  if (!stage) { stage = { scene: new THREE.Scene(), cv: c.canvas, tex: setup(new THREE.CanvasTexture(c.canvas)) }; stage.scene.matrixWorldAutoUpdate = false; stage.tex.generateMipmaps = false; stage.tex.minFilter = THREE.LinearFilter; stage.back = new Batch(stage.scene, 10, true); stage.front = new Batch(stage.scene, 40, true); }
+  if (stage.cv !== c.canvas || stage.w !== W || stage.h !== H) { stage.tex.dispose(); stage.tex.image = stage.cv = c.canvas; stage.w = W; stage.h = H; }
+  if (stoodFor !== e) { standing.forEach(s => { stage.scene.remove(s.v.group); s.v.dispose(); }); standing = []; stoodFor = e; live.clear(); }
+  const keep = [front, V.now, V.w, V.h, V.fog0, V.fog1, pages.uDayA.value]; front = stage.front; V.now = now; V.fog0 = V.fog1 = 1e6; V.w = VIEW.w = W; V.h = VIEW.h = H;
+  stage.tex.needsUpdate = true; pages.uDayA.value = stage.tex; stage.back.start(W, H, A, B, 0, 0); front.start(W, H, A, B, 0, 0); stage.back.rect(0, 0, W, H, 1e9, [2, 0, 0, 1, 1], WHITE, 1);
+  list.forEach((p, k) => {
+    let s = standing[k]; if (!s) { const vv = p.vv.dracula ? Object.assign(Object.create(p.vv), { modelo: 'dracula' }) : p.vv, id = vv.modelo || vv.id; s = standing[k] = { id: p.vv.id, vv, v: new Vehicle(id, true), cam: vv.cavalo ? CAM_HORSE : { alt: MOD.MODELOS[id].alt, y: MOD.MODELOS[id].y, z: MOD.MODELOS[id].z || 0 }, n: 0 }; s.v.build.boxes = true; stage.scene.add(s.v.group); }
+    const { v, vv, cam } = s, turn = now * 0.7 + k * 0.5, yaw = PI + wrap(turn - 0.62 * Math.sin(turn) + PI, PI * 2) - PI, elev = 0.24;   // slower when it faces us
+    if (s.n % (step ? 4 : 2) === 0) v.pose(run(vv, v.model, p.info.cor, vv.cavalo || p.legs ? now * 0.5 % 1 : now * 0.5, { t: now, voo: 0, giro: 0, boat: false, corpo: p.info.corpo, ri: 0 }), s.n < 2); s.n++;
+    if (!s.box) { const m = sizeOf(v.build, 1); let R = 0; v.build.heads.forEach(([q, r]) => { m.max[1] = Math.max(m.max[1], q[1] + r * 1.55); });   // the head is a picture: count it, ears too
+      for (const x of [m.min[0], m.max[0]]) for (const z of [m.min[2], m.max[2]]) R = Math.max(R, Math.hypot(x, z - cam.z)); s.box = m; s.R = R; v.build.boxes = false; }
+    const m = s.box, tall = (m.max[1] - Math.min(0, m.min[1])) * Math.cos(elev) + s.R * Math.sin(elev) * 1.15, u = Math.min(p.r / (s.R * 1.08), p.h / (tall * 1.06)), h = u * cam.alt; s.yaw = turn;
+    v.place({ x: p.x, y: p.y + h * 0.07 + Math.min(0, m.min[1]) * u, w: h, h, zt: 2000, deep: 90, yaw, elev, roll: 0, squash: 1, lift: p.jump || 0, view: VIEW }, cam);
+    const U = v.u; U.uSky.value.set(0.86, 0.84, 1); U.uGround.value.set(0.5, 0.42, 0.62); U.uHaze.value.set(0, 0, 0); U.uFog.value = 0; U.uLight.value.set(1.06, 0.9); U.uRim.value.set(0.35, 0.28, 0.6); v.shadow.visible = v.body.visible;
+    const face = yaw + clamp(PI - yaw, -1.25, 1.25);   // the driver looks at us as far as a neck goes
+    s.face = face > PI ? face - 2 * PI : face; stand = s; dress(v, 's' + k, vv, p.info, k * 2, 7, 2000, true); stand = null;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const x of [m.min[0], m.max[0]]) for (const y of [m.min[1], m.max[1]]) for (const z of [m.min[2], m.max[2]]) { const q = v.spot([x, y, z]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } Object.assign(s, { x0, x1, y0, y1 }); p.top = y0;
+  });
+  stage.back.finish(); front.finish(); if (V.W !== W || V.H !== H) { gl.setSize(W, H, false); V.W = W; V.H = H; } gl.setViewport(0, 0, W, H); gl.setScissor(0, 0, W, H); gl.clear(true, true, true); gl.render(stage.scene, dummy); c.drawImage(gl.domElement, 0, 0, W, H, 0, 0, W, H);
+  [front, V.now, V.w, V.h, V.fog0, V.fog1, pages.uDayA.value] = keep;
+};
+let stand = null;
+M3.stand = () => M3.on ? standing.map(s => ({ id: s.id, x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, yaw: s.yaw })) : [];
 
 /* ---------- vehicles in the view ---------- */
 const VIEW = { w: 0, h: 0, A, B };

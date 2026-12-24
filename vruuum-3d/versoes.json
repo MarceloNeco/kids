@@ -2,6 +2,26 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.4.0",
+      "data": "24/Dez/2026",
+      "hora": "00:43:00",
+      "pt": [
+        "🌦️ Cada mundo tem o seu clima: neve, folhas, garoa, brasas, pó do deserto, vaga-lumes e até pipoca",
+        "🏆 Pódio em 3D: os três primeiros giram em cima dos blocos e o piloto olha para você",
+        "✨ Com \"reduzir movimento\" ligado, nada fica caindo; em aparelho lento, cai menos"
+      ],
+      "en": [
+        "🌦️ Every world has its own weather: snow, leaves, drizzle, embers, desert dust, fireflies and even popcorn",
+        "🏆 A podium in 3D: the first three turn on top of the blocks and the driver looks at you",
+        "✨ With \"reduce motion\" on, nothing falls; on a slow device, less of it does"
+      ],
+      "es": [
+        "🌦️ Cada mundo tiene su tiempo: nieve, hojas, llovizna, brasas, polvo del desierto, luciérnagas y hasta palomitas",
+        "🏆 Podio en 3D: los tres primeros giran sobre los bloques y el piloto te mira",
+        "✨ Con \"reducir movimiento\" activado no cae nada; en un aparato lento, cae menos"
+      ]
+    },
+    {
       "versao": "2.3.0",
       "data": "24/Dez/2026",
       "hora": "00:35:00",

@@ -2,6 +2,20 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.5",
+      "data": "24/Dez/2026",
+      "hora": "00:43:00",
+      "pt": [
+        "🔧 Arrumações por dentro; o jogo continua igual. As novidades estão no Vruuum! 2.0"
+      ],
+      "en": [
+        "🔧 Tidying inside; the game stays the same. The news is in Vruuum! 2.0"
+      ],
+      "es": [
+        "🔧 Arreglos por dentro; el juego sigue igual. Las novedades están en Vruuum! 2.0"
+      ]
+    },
+    {
       "versao": "1.44.4",
       "data": "24/Dez/2026",
       "hora": "00:35:00",

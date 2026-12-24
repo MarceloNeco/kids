@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #108): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
+  drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test
+  `vruuum-3d/teste/show.test.js`; shelf 153. Roadside props stay pictures of 3D models on purpose (weight on phones). Not tried on a real
+  phone, tablet or TV. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
   `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #108): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
   `vruuum-3d/extras.js`, page in `vruuum-3d/extras-screen.js`, called by `vruuum/app.js` as `EX`; the album is `vruuum.album` in the
   device); test `vruuum-3d/teste/extras.test.js`; shelf 152. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
