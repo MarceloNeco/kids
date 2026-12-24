@@ -243,6 +243,8 @@ Medido em 24/Dez/2026 no navegador sem placa de vídeo: andando 29 a 31 quadros 
 pedidas de novo; costas que não cabem na memória não param a boneca. O sexto é a largura do tronco (blusas de babado, glitter e cetim ficam com 45% a
 52% de lado, dentro do limite de 40% do CE-3).
 
+**Movimento:** a volta dura 4,2 segundos; nenhuma junta acelera mais do que 4 pontos por quadro, o mesmo limite do desfile (CA-3).
+
 **Como ficou:** cada peça é uma casca redonda (a malha segue o contorno da pintura), com a pintura da frente na metade que olha para você e a de
 trás na outra; na emenda as duas vão meio caminho uma para a cor da outra. As pinturas de trás (`painted/behind-*.webp`, 49 arquivos, 595 KB) saíram
 por código das da frente (RN-24). O GIF do desfile sempre tem a volta, mesmo se alguém tocou nela antes.

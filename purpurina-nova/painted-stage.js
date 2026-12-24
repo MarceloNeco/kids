@@ -18,7 +18,7 @@
   const gesture = s => { const u = s % 24; return { hip: Math.max(pulse(u, 2.5, 8), pulse(u, 13, 17)), wave: pulse(u, 19, 21.5) }; };
   const either = (a, b) => 1 - (1 - a) * (1 - b);
   // the full turn (section 13): half a turn, the back is shown, the other half. s = seconds since it started -> half turns (0 to 2)
-  const HALF = 1.6, SHOW = 0.75, TURN = 2 * HALF + SHOW, SPIN_AT = 1.9, smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const HALF = 1.7, SHOW = 0.75, TURN = 2 * HALF + SHOW, SPIN_AT = 1.9, smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const spinAt = s => s <= 0 || s >= TURN ? 0 : smooth(s / HALF) + smooth((s - HALF - SHOW) / HALF);
   const calmArms = s => 1 - smooth((s + 0.6) / 0.6) * (1 - smooth((s - TURN) / 0.6));   // hands down while she turns
   // s = seconds on the stage; arms = extra opening; wave = 0 to 1, when somebody touched her

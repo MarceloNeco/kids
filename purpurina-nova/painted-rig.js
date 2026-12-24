@@ -48,7 +48,7 @@
     const u = (p - STANCE) / (1 - STANCE), v = -2 * STEP / STANCE * (1 - STANCE), u2 = u * u, u3 = u2 * u;   // leaves and lands at the speed of the floor
     return (2 * u3 - 3 * u2 + 1) * -STEP + (u3 - 2 * u2 + u) * v + (-2 * u3 + 3 * u2) * STEP + (u3 - u2) * v; }
 
-  const EASE = 5;
+  const EASE = 7;
   function solve(hip, ank, side, k0, ease) {   // knee of a two-bone leg, always bending to the front. ease (0 to 1): the leg never locks, so the knee does not snap
     const THIGH = REST[0] * k0, SHIN = REST[1] * k0, dx = ank[0] - hip[0], dy = ank[1] - hip[1], dz = ank[2] - hip[2], full = THIGH + SHIN - 0.5; let d = Math.hypot(dx, dy, dz);
     const near = full - EASE, c = mix(Math.min(d, full), d > near ? full - EASE * Math.exp((near - d) / EASE) : d, ease || 0), a = (THIGH * THIGH - SHIN * SHIN + c * c) / (2 * c), h = Math.sqrt(Math.max(0, THIGH * THIGH - a * a));
@@ -85,7 +85,7 @@
       const an = [0, 1, 2].map(i => mix(still[i], walk[i], w));
       const up = n0('up' + k) * B.legs; an[1] -= up; an[2] += up * 0.5;
       if (spin) {   // the foot goes where the step takes it; the knee is found with her seen from the front
-        const f = footTurn(k, spin), a = Math.PI * spin; P['foot' + k] = f.a; an[1] -= f.up * 21 * B.legs; const to = turned(an, f.a), seen = turned(to, -a);
+        const f = footTurn(k, spin), a = Math.PI * spin; P['foot' + k] = f.a; an[1] -= f.up * 18 * B.legs; const to = turned(an, f.a), seen = turned(to, -a);
         P['kn' + k] = turned(solve(P['hip' + k], seen, sd, B.legs, ease), a); P['hip' + k] = turned(P['hip' + k], a); P['an' + k] = to; P['pitch' + k] = f.up * 0.25; P['turn' + k] = sd * (k === 'R' ? 0.2 : 0.06); continue;
       }
       P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd, B.legs); P['pitch' + k] = pitch(p) * w + n0('up' + k) * 0.011; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);

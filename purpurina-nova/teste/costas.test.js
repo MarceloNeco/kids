@@ -16,7 +16,7 @@ test('CE-1: the turn: no jump, bones of one size, the foot on the floor stays in
     const body = R.body(who, id), h = 1 / 60, size = {}; let a = null, v = null, most = 0;
     for (let s = -0.3; s < S.TURN + 0.3; s += h) {
       const b = R.pose(0, 0, s, { body, spin: S.spinAt(s) }), w = {};
-      if (a) for (const k of JOINTS) { w[k] = b[k].map((q, i) => q - a[k][i]); if (v) assert.ok(dist(w[k], v[k]) <= 6, [who, id, k, s.toFixed(2), dist(w[k], v[k]).toFixed(1)].join(' ')); }
+      if (a) for (const k of JOINTS) { w[k] = b[k].map((q, i) => q - a[k][i]); if (v) assert.ok(dist(w[k], v[k]) <= 4, [who, id, k, s.toFixed(2), dist(w[k], v[k]).toFixed(1)].join(' ')); }
       for (const [p, q] of BONES) { const l = dist(b[p], b[q]), m = size[p + q] = size[p + q] || [l, l]; m[0] = Math.min(m[0], l); m[1] = Math.max(m[1], l); }
       const up = ['anL', 'anR'].map(k => (k === 'anL' ? 1088 : 1086) - b[k][1]); assert.ok(Math.min(...up) < 1, 'both feet in the air at ' + s.toFixed(2));
       if (a) ['anL', 'anR'].forEach((k, i) => { if (up[i] < 0.5) assert.ok(Math.hypot(w[k][0], w[k][2]) < 1.2, [who, id, k, 'slides', Math.hypot(w[k][0], w[k][2]).toFixed(1), s.toFixed(2)].join(' ')); });
