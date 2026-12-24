@@ -2,6 +2,26 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.27",
+      "data": "24/Dez/2026",
+      "hora": "04:30:00",
+      "pt": [
+        "🎨 Todas as cores à vista, em bolinhas maiores: não precisa mais arrastar para achar",
+        "🖍️ Pincel que não sai da linha no livro de colorir: a tinta fica só na parte onde você começou. Quer passar da linha? Desligue no botão “Não sai da linha”",
+        "🔤 Os botões do desenho ganharam nome e saíram de cima da folha: Ajuda, Colinha, Outras cores, Dica e Ver tudo"
+      ],
+      "en": [
+        "🎨 Every color in sight, in bigger dots: no more dragging to find one",
+        "🖍️ A brush that stays inside the lines in the coloring book: the paint stays in the part where you began. Want to cross the lines? Turn off “Stay inside the lines”",
+        "🔤 The drawing buttons now have names and are off the sheet: Help, Cheat sheet, Other colors, Hint and See all"
+      ],
+      "es": [
+        "🎨 Todos los colores a la vista, en bolitas más grandes: ya no hay que deslizar para encontrarlos",
+        "🖍️ Un pincel que no se sale de la línea en el libro para colorear: la pintura se queda en la parte donde empezaste. ¿Quieres salirte? Apaga el botón “Sin salirse”",
+        "🔤 Los botones del dibujo ahora tienen nombre y ya no tapan la hoja: Ayuda, Modelo, Otros colores, Pista y Ver todo"
+      ]
+    },
+    {
       "versao": "0.1.26",
       "data": "24/Dez/2026",
       "hora": "00:20:00",
