@@ -213,8 +213,12 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
   pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
   `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
-  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 152.
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 153.
   Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
+  `docs/specs/mao-na-massa-conforto.md`): the music starts as
+  a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
+  tests `comfort` and `save`. Next: deliveries 2 (touch and feedback) and 3 (family orders, rewards, album), both approved; shelf 152.
 - Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
   slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
   new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
