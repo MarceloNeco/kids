@@ -37,6 +37,10 @@ instalado). Endereço: https://solverone.com.br/kids/glub-glub/
 - **Gente viva** (v0.1.8): o Juca e a Lili respiram, balançam com o barquinho/ilha e piscam; 5 poses de cada um
   (`img/<juca|lili>-<acena|boceja|coca|comemora|dorme>.webp`) entram devagar uma sobre a outra; a linha sai da ponta da
   vara desenhada em cada pose (tabela `POSES` no `arte.js`).
+- **Molejo** (v0.1.10): o desenho entorta por uma malha WebGL (`molejo.js`, uma tela escondida para os dois): o corpo
+  dobra a partir do assento, o peito respira, a cabeça inclina e vira, e os olhos olham para o lago, para a câmera e um para o
+  outro; a troca de pose leva 0,7 s, macia (tabela `CORPO` e `moverDe` no `arte.js`; ficha `docs/specs/glub-glub-molejo.md`).
+  Sem WebGL volta ao jeito da 0.1.8.
 - **Níveis**: fácil (poucos peixinhos em cima, devagar), médio e difícil (muitos, rápidos, mudando de direção, e o anzol
   balança mais depressa).
 - **🕒 Hora do dia**: segue o relógio (dia, entardecer, noite) ou escolha ☀️ 🌅 🌙. O lugar muda a cada partida: roça,
@@ -49,6 +53,7 @@ instalado). Endereço: https://solverone.com.br/kids/glub-glub/
 | `regras.js` | Todas as regras, sem tela (roda no Node para os testes): bichos, níveis, pêndulo, mergulho, balde, poderes, bônus, robô, relógio. |
 | `arte.js` | Desenho em canvas: cenário (3 lugares × 3 horas do dia), recife vivo, raios de sol, bolhas, personagens, linha e anzol; os bichos vêm das imagens 3D de `img/` (com o desenho do código de reserva) e ondulam ao nadar. |
 | `som.js` | Efeitos sonoros feitos no WebAudio. |
+| `molejo.js` | Entorta o desenho do Juca e da Lili por uma malha (WebGL); quem diz para onde vai cada ponto é o `arte.js`. |
 | `rede.js` | Dupla online: mensagens da sala (peça comum `../sala-rede.js`), o conferidor de tudo o que chega (`validar`) e a foto do lago (`foto`/`montar`). |
 | `app.js` | Telas (começo, jogo, fim, álbum), botões, placar, baldes, faixas e o laço. `?teste` liga o `GlubDebug`; `?vitrine` põe todos os bichos no lago; `?rodada=limpa|socorro|filhotes|estrelas|gigante` escolhe a rodada especial. |
 | `img/` | 42 imagens 3D (WebP com fundo transparente, ~1,9 MB ao todo); o filhote é a tartaruga pequena; a boia, a rede e a estrela são desenhadas no código. Créditos em `CREDITOS.md`. |
