@@ -15,7 +15,7 @@ Bagunça de bolas só somavam pontos: era tocar no que aparece, sem chegar a lug
 | RN-1 | 🍉 Corta-corta: cada criança tem um liquidificador no canto de baixo. Cada fruta ou doce cortado cai nele e o nível sobe com a cor da fruta | 🟡 escolha da conversa |
 | RN-2 | Com 8, ele bate (1,4 s) e sai um copo de suco: +30. Os copos feitos ficam contados ao lado. O que for cortado enquanto bate vale para o próximo | 🟡 |
 | RN-3 | Vilão não estraga o suco e nada tira o que já entrou (o jogo não castiga; dono, 14/Nov/2026) | 🟢 |
-| RN-4 | 🎳 Bagunça de bolas: cada criança tem 6 pinos no canto de baixo. Bola que alguém tocou derruba pino: +5 cada. Bola que ninguém tocou passa sem derrubar | 🟡 |
+| RN-4 | 🎳 Bagunça de bolas: cada criança tem 6 pinos no canto de baixo. Bola que alguém tocou derruba pino: +5 cada. Cada toque vale por 0,6 s e derruba no máximo 3 pinos: é preciso mandar a bola para lá. Bola que ninguém tocou passa sem derrubar | 🟡 |
 | RN-5 | Os 6 no chão: STRIKE, +30, e em 1,6 s eles levantam. Os strikes ficam contados ao lado | 🟡 |
 | RN-6 | O bônus "✖2" vale para suco, pino e strike | 🟡 |
 | RN-7 | 🎪 Bagunça total: cada objetivo só aparece na parte do modo dele e continua de onde parou | 🟡 |

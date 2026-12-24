@@ -15,7 +15,7 @@ test('CA-1: 8 cuts make a glass of juice, +30', () => {
 });
 test('CA-2: what is cut while it blends goes into the next one', () => { const p = match(); for (let i = 0; i < 8; i++) slice(p); slice(p); slice(p); assert.equal(goal(p).n, 8); wait(p, 1500); assert.equal(goal(p).n, 2); });
 test('CA-3: a villain does not change the juice', () => { const p = match(); slice(p); slice(p, 0, 'pimentao'); assert.equal(goal(p).n, 1); });
-function roll(p, j, touched) { const g = goal(p, j), pin = g.pins.find(k => k.up); const c = p.lancar({ fig: 'bola', x: pin.x + 90, y: pin.y - 40, vx: -600, vy: 0, j: j || 0, estilo: 'quica' }, j || 0); if (touched) c.touched = true; return c; }
+function roll(p, j, touched) { const g = goal(p, j), pin = g.pins.find(k => k.up); const c = p.lancar({ fig: 'bola', x: pin.x + 90, y: pin.y - 40, vx: -600, vy: 0, j: j || 0, estilo: 'quica' }, j || 0); if (touched) { c.touched = 1; c.knocked = 0; } return c; }
 test('CA-4: only a ball somebody touched knocks a pin, +5', () => {
   const p = match({ modo: 'bolas' }), up = () => goal(p).pins.filter(k => k.up).length; assert.equal(up(), 6); const before = pts(p);
   roll(p, 0, false); wait(p, 300); assert.equal(up(), 6); roll(p, 0, true); wait(p, 300); assert.ok(up() < 6); assert.equal(pts(p) - before, (6 - up()) * 5);
