@@ -213,7 +213,12 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.17.0 (PENDENCIAS #110; spec
   `docs/specs/mao-na-massa-toque.md`): the child touches the 3D
   kitchen itself (`ZONES` in `cozinha/cozinha3d.js`), the basket swings, the place celebrates its last ingredient and the hand only comes
-  when the child stops or makes a mistake; test `touch`. Next: delivery 3 (family orders, rewards, album), approved; shelf 154.
+  when the child stops or makes a mistake; test `touch`. Next: delivery 3 (family orders, rewards, album), approved; shelf 155.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+  pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
+  `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 154.
+  Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
   `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
   drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test
