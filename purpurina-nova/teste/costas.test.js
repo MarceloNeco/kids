@@ -32,7 +32,7 @@ test('CE-1: the turn: no jump, bones of one size, the foot on the floor stays in
 
 test('CE-10: the pictures of the back: one of each piece that has a front, small, kept for no internet', () => {
   const have = new Set(fs.readdirSync(path.join(game, 'painted'))), list = fs.readFileSync(path.join(game, 'sw.js'), 'utf8'), need = [];
-  for (const t of L.TOPS) need.push('behind-top-' + t.id); for (const b of L.BOTTOMS) need.push('behind-legs-' + b.id); for (const h of L.HAIRS) need.push('behind-head-' + h.id); for (const b of ['denim', 'gown']) need.push('behind-skirt-' + b);
+  for (const t of L.TOPS) need.push('behind-top-' + t.id); for (const b of L.BOTTOMS) need.push('behind-legs-' + b.id); for (const h of L.HAIRS) need.push('behind-head-' + h.id); for (const b of ['denim', 'gown']) need.push('behind-skirt-' + b); need.push('behind-hair-loose');
   for (const n of need) { const f = n + '.webp'; assert.ok(have.has(f), f); assert.ok(fs.statSync(path.join(game, 'painted', f)).size <= 40 * 1024, f); assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); }
   for (const f of have) if (f.startsWith('behind-')) assert.ok(need.includes(f.slice(0, -5)), 'not used: ' + f);
 });
@@ -45,8 +45,8 @@ test('CE-2, CE-3 and CE-5: every hair, blouse and trousers all the way round', {
       const shot = (e, spin) => S.still(e, W, H, { alone: true, plain: true, spin });
       const mean = (d, x0, y0, x1, y1) => { const s = [0, 0, 0]; let n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (d[i + 3] < 200) continue; n++; for (let k = 0; k < 3; k++) s[k] += d[i + k]; } return s.map(v => v / Math.max(1, n)); };
       const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-      // round: 12 points of the turn, one figure, no holes, never thin
-      const round = async (e, name) => { let head = 0, trunk = 0; for (let k = 0; k < 12; k++) { const c = await shot(e, k / 6), m = MEASURE(c), d = read(c); if (m.figures !== 1 || m.gap) out.push(name + ' at ' + k + ': ' + JSON.stringify(m)); const h = wide(d, 150), t = wide(d, 330); if (!k) { head = h; trunk = t; } else { if (h < head * 0.55) out.push(name + ' thin head at ' + k + ': ' + h + ' of ' + head); if (t < trunk * 0.4) out.push(name + ' thin trunk at ' + k + ': ' + t + ' of ' + trunk); } } };
+      // round: 12 points of the turn, one figure, no holes, never thin (hair tied at both sides is not width of the head: 184 is the head of the bun)
+      const round = async (e, name) => { let head = 0, trunk = 0; for (let k = 0; k < 12; k++) { const c = await shot(e, k / 6), m = MEASURE(c), d = read(c); if (m.figures !== 1 || m.gap) out.push(name + ' at ' + k + ': ' + JSON.stringify(m)); const h = wide(d, 150), t = wide(d, 330); if (!k) { head = L.by(L.HAIRS, e.hair).tails ? Math.min(h, 184) : h; trunk = t; } else { if (h < head * 0.55) out.push(name + ' thin head at ' + k + ': ' + h + ' of ' + head); if (t < trunk * 0.4) out.push(name + ' thin trunk at ' + k + ': ' + t + ' of ' + trunk); } } };
       for (const h of L.HAIRS) {
         const who = h.who || 'girl', e = L.clean({ ...L.fresh(), who, hair: h.id, top: 'plain', bottom: 'leggings' }); await round(e, h.id);
         // the middle of the back of the head: no white of the eyes, no skin of the cheeks
@@ -105,5 +105,36 @@ test('CE-7: a tap waves, the next one turns; close to the face it only waves', {
 test('CE-8: less motion or no WebGL: she never turns', { timeout: 120000 }, async () => {
   for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open(o, async pg => {
     await ready(pg, '#menuStage'); for (let i = 0; i < 3; i++) await pg.click('#menuStage'); await pg.waitForTimeout(900); assert.equal(await pg.evaluate(() => PaintedStage.of(document.getElementById('menuStage')).spin()), 0);
+  });
+});
+
+// how different two pictures are around the head, 0 to 255
+const HEAD = (a, b) => { const g = c => c.getContext('2d').getImageData(c.width * 0.3, c.height * 0.12, c.width * 0.4, c.height * 0.22).data, p = g(a), q = g(b); let s = 0; for (let i = 0; i < p.length; i += 4) s += Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]); return s / (p.length / 4 * 3); };
+
+test('CE-9: the photo is taken from the front, the GIF has the turn, even after somebody touched her', { timeout: 240000 }, async () => {
+  await open({}, async pg => {
+    await studio(pg); await pg.click('#btDesfilar'); await pg.waitForSelector('#showResult:not([hidden])', { timeout: 60000 });
+    await pg.evaluate(src => {   // looks at each picture the game asks for
+      const st = window.st = PaintedStage.of(document.querySelector('.tela.ativa canvas')), paint = st.paint, HEAD = eval('(' + src + ')'); window.seen = [];
+      st.paint = (c, w, h, q) => { const r = paint(c, w, h, q); if (q && q.at != null) { const f = document.createElement('canvas'); f.width = w; f.height = h; paint(f.getContext('2d'), w, h, { at: q.at, clean: true, front: true }); seen.push(HEAD(c.canvas, f)); } return r; };
+    }, HEAD.toString());
+    const at = pg.evaluate(() => new Promise(done => { const look = () => st.spin() > 0.95 && st.spin() < 1.05 ? done(st.time()) : setTimeout(look, 20); look(); })), stage = '.tela.ativa canvas';
+    await pg.waitForFunction(() => st.time() > PaintedStage.ARRIVE + PaintedStage.SPIN_AT + PaintedStage.TURN + 0.5, null, { timeout: 60000 });
+    await pg.click(stage, { position: { x: 30, y: 200 } }); await pg.click(stage, { position: { x: 30, y: 200 } }); await at;
+    await pg.evaluate(() => document.getElementById('btFotoDesfile').click()); await pg.waitForFunction(() => seen.length === 1); assert.ok((await pg.evaluate(() => seen[0])) < 1, 'the photo from the front: ' + await pg.evaluate(() => seen[0]));
+    await pg.waitForSelector('#janela img', { timeout: 60000 }); await pg.keyboard.press('Escape'); await pg.evaluate(() => { seen.length = 0; }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => document.getElementById('btGifDesfile').click()); await pg.waitForFunction(() => seen.length >= 74, null, { timeout: 120000 });
+    const seen = await pg.evaluate(() => window.seen); assert.ok(Math.max(...seen) > 8, 'the GIF shows the back: ' + Math.max(...seen)); assert.ok(seen[0] < 1 && seen[73] < 1, 'it starts and ends from the front');
+  });
+});
+
+test('CE-11: from the front nothing changes when the back is there', { timeout: 120000 }, async () => {
+  await bench({}, async pg => {
+    const bad = await pg.evaluate(async () => {
+      const L = PaintedLook, S = PaintedStage, out = [], raw = c => c.getContext('2d').getImageData(0, 0, 720, 1280).data;
+      for (const [set, o] of [['princess', {}], ['fairy', {}], ['hero', { who: 'boy' }]]) { const e = L.clean({ ...L.wear({ ...L.fresh(), ...o }, L.by(L.SETS, set)), ...o }), a = raw(await S.still(e, 720, 1280, { alone: true })); await S.still(e, 720, 1280, { alone: true, spin: 1 }); const b = raw(await S.still(e, 720, 1280, { alone: true })); let n = 0; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) n++; if (n) out.push(set + ': ' + n); }
+      return out;
+    });
+    assert.deepEqual(bad, []);
   });
 });
