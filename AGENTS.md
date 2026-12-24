@@ -210,12 +210,17 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #120; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #121; spec
   `docs/specs/vruuum-fantasma-garagem.md`), only in the 2.0: `vruuum-3d/ghost.js` records the race (8 notes per second), keeps the best one per level in
   `vruuum.fantasma` on the device and replays it in `e.fantasma`, outside every rule of `motor.js`; `vruuum-3d/garage.js` holds wheels, stickers and
   spoilers and where they fit (`FIT`), drawn inside `modelos3d.js`, so both drawings, the podium and the duel get them; buttons in
-  `garage-screen.js`; tests `ghost` and `garage` (committed red before the code); shelf 169. Not tried on a real phone, tablet or TV. Next: hear the
+  `garage-screen.js`; tests `ghost` and `garage` (committed red before the code); shelf 170. Not tried on a real phone, tablet or TV. Next: hear the
   owner; tracks, wet road and replay (phase 3) wait for his "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
+  spec `docs/specs/livro-comecado-e-amostras.md`): in the book and the numbers, a picture already started shows what was painted and one tap
+  goes on; "Folha nova" opens a clean one (`showStarted` in `app.js`; nothing new is saved). The brushes panel shows the stroke of each
+  brush (`sample` in `pintura.js`, which shares `ink` with the real strokes). Shelf 169. Red tests committed before the code. Not tried on
+  a real phone or TV. Next: hear the owner.
 - Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.13.0 (PENDENCIAS #105, slice 4; spec
   section 12): tab "Quem é" with girl or boy, 4 ages and the skins; look fields `who` and `age`; the age is only numbers of the skeleton
   (`R.body` in `painted-rig.js`), the boy has his own 6 heads (one `eyes-boy` for all) and never make-up, moustache or beard; flag `boy` in

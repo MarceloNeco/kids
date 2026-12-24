@@ -4,7 +4,7 @@
    (banco "rabiscolandia"). Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.29';
+  var APP_VERSION = '0.1.30';
   var $ = function (id) { return document.getElementById(id); };
   var F = window.DesenhoFolha, P = window.DesenhoPaginas || { LISTA: [], CATEGORIAS: [] }, Pt = window.DesenhoPintura;
   var Som = window.DesenhoSom || { iniciar: function () {}, musica: function () {}, musicaLigada: function () { return false; }, efeito: function () {}, efeitos: function () {}, efeitosLigados: function () { return false; }, proxima: function () {}, nomeAtual: function () { return ''; } };
@@ -53,6 +53,7 @@
     if (saiu === 'pintar' && id !== 'pintar') saved = sairDoPintar();
     if (id === 'menu') { if (saved) saved.then(contarMeus); else contarMeus(); }
     if (id === 'meus') listaMeus();
+    if (id === 'livro') listaLivro();
     if (id === 'pintar') entrarNoPintar();
     if (window.DesenhoTV && DesenhoTV.aoMostrar) DesenhoTV.aoMostrar(id, saiu);
     setTimeout(focarPrimeiro, 30);
@@ -129,15 +130,15 @@
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) { lingua = c; traduzir(); if (atual === 'livro') listaLivro(); if (atual === 'pintar' && motor) { montarBarra(); var pg = motor.pagina(); $('tituloPintar').textContent = pg ? N(pg) : t('Desenho livre', 'Free drawing', 'Dibujo libre'); } });
   $('btAjuda').addEventListener('click', function () { var a = $('ajuda'); a.hidden = !a.hidden; this.setAttribute('aria-expanded', a.hidden ? 'false' : 'true'); });
   $('btLivre').addEventListener('click', function () { abrirLivre(); });
-  $('btLivro').addEventListener('click', function () { livroModo = 'colorir'; ir('livro'); listaLivro(); });
-  $('btNumeros').addEventListener('click', function () { livroModo = 'numeros'; ir('livro'); listaLivro(); });
+  $('btLivro').addEventListener('click', function () { livroModo = 'colorir'; ir('livro'); });
+  $('btNumeros').addEventListener('click', function () { livroModo = 'numeros'; ir('livro'); });
   $('btComMao').addEventListener('click', function () { abrirLivre(); setTimeout(function () { ligarMao(true); }, 300); });
   $('btMeus').addEventListener('click', function () { ir('meus'); });
   $('btTV').addEventListener('click', function () { ir('tvEscolha'); });
   $('btTVMao').addEventListener('click', function () { abrirLivre(); setTimeout(function () { ligarMao(true); }, 300); });
 
   // ---------- livro de colorir / pintar por números ----------
-  var livroModo = 'colorir', livroCat = 'todas';
+  var livroModo = 'colorir', livroCat = 'todas', book = null;   // book: which pictures are started, once read
   function listaLivro() {
     $('livroTitulo').textContent = livroModo === 'numeros' ? t('🔢 Pintar por números', '🔢 Paint by numbers', '🔢 Pintar por números') : t('📚 Livro de colorir', '📚 Coloring book', '📚 Libro para colorear');
     var cats = $('livroCats'); cats.innerHTML = '';
@@ -155,9 +156,29 @@
       b.appendChild(c);
       var nm = document.createElement('span'); nm.className = 'nome'; nm.textContent = N(p); b.appendChild(nm);
       if (feita) { var f = document.createElement('span'); f.className = 'feito'; f.textContent = '✓'; b.appendChild(f); }
-      b.addEventListener('click', function () { abrirPagina(p, livroModo, -1); });
+      b.dataset.page = p.id;
+      b.addEventListener('click', function () { book.then(function (started) { if (started[p.id]) abrirGuardado(started[p.id]); else abrirPagina(p, livroModo, -1); }); });
       g.appendChild(b);
     });
+    showStarted();
+  }
+  /* 📚 a picture already started shows what was painted, and goes on from there (docs/specs/livro-comecado-e-amostras.md) */
+  function showStarted() {
+    var mode = livroModo, mine = book = (again || saving || Promise.resolve()).then(todosMeus).then(function (l) {
+      var started = {}; l.forEach(function (d) { if (d.estado.modo === mode && pageOf(d) && !started[d.estado.pagina] && unfinished(d)) started[d.estado.pagina] = d; });
+      return started;
+    });
+    mine.then(function (started) {
+      if (mine !== book || atual !== 'livro') return;
+      Array.prototype.forEach.call($('livroGrade').querySelectorAll('.carta'), function (old) { var d = started[old.dataset.page]; if (d) startCard(old, d); });
+    });
+  }
+  function startCard(old, d) {
+    var p = pageOf(d), focus = document.activeElement === old, card = document.createElement('div'), img = document.createElement('img'), go = document.createElement('b'), fresh = document.createElement('button');
+    card.className = 'carta started'; old.className = 'go-on'; img.src = d.mini || ''; img.alt = ''; if (d.mini) old.replaceChild(img, old.firstChild);
+    go.textContent = t('▶ Continuar', '▶ Continue', '▶ Seguir'); old.appendChild(go);
+    fresh.type = 'button'; fresh.className = 'fresh'; fresh.textContent = t('📄 Folha nova', '📄 New sheet', '📄 Hoja nueva'); fresh.addEventListener('click', function () { abrirPagina(p, d.estado.modo, -1); });
+    old.parentNode.replaceChild(card, old); card.appendChild(old); card.appendChild(fresh); if (focus) old.focus();
   }
 
   // ---------- Meus desenhos (IndexedDB) ----------
@@ -523,7 +544,7 @@
   function escolherCor(c) {
     var f = motor.ferramenta(), muda = { cor: c };
     if (f.pincel === 'borracha' || f.pincel === 'mover' || f.pincel === 'adesivo') muda.pincel = ultimoPincel;
-    motor.ferramenta(muda); Som.efeito('cor'); montarBarra();
+    motor.ferramenta(muda); Som.efeito('cor'); montarBarra(); if (painelAberto === 'pinceis') renderPainel('pinceis');
   }
   function escolherPincel(id) { if (PINCEIS_LIVRES.indexOf(id) >= 0) ultimoPincel = id; motor.ferramenta({ pincel: id }); Som.efeito('pincel'); montarBarra(); }
 
@@ -630,13 +651,25 @@
   function titulo4(txt) { var h = document.createElement('h4'); h.textContent = txt; return h; }
   function caixaOpcoes() { var d = document.createElement('div'); d.className = 'opcoes'; return d; }
   function painelPinceis(corpo) {
-    var f = motor.ferramenta(), a = caixaOpcoes(), b = caixaOpcoes();
+    var f = motor.ferramenta(), a = caixaOpcoes(), b = caixaOpcoes(), moving = [];
+    a.className = b.className = 'samples';
     PINCEIS_LIVRES.forEach(function (id) {
-      var p = infoPincel(id);
-      (p.vivo ? b : a).appendChild(opcao(p.ico, N(p), f.pincel === id, function () { escolherPincel(id); fecharPainel(); }));
+      var p = infoPincel(id), c = document.createElement('canvas'); c.className = 'sample'; c.width = 184; c.height = 80; Pt.sample(c, id, f.cor, 1);
+      (p.vivo ? b : a).appendChild(opcao(c, p.ico + ' ' + N(p), f.pincel === id, function () { escolherPincel(id); fecharPainel(); }));
+      if (p.vivo) moving.push({ c: c, id: id });
     });
-    corpo.appendChild(titulo4(t('Pincéis', 'Brushes', 'Pinceles'))); corpo.appendChild(a);
+    if (!CALMO) moveSamples(moving, f.cor);
+    corpo.appendChild(a);
     corpo.appendChild(titulo4(t('✨ Pincéis vivos (mexem sozinhos!)', '✨ Live brushes (they move!)', '✨ Pinceles vivos (¡se mueven solos!)'))); corpo.appendChild(b);
+  }
+  /* the live brushes move in their samples while the panel shows them: at most 30 times a second */
+  function moveSamples(list, cor) {
+    var drawn = 0;
+    requestAnimationFrame(function step(ms) {
+      if ($('painel').hidden || !$('painelCorpo').contains(list[0].c)) return;
+      if (ms - drawn > 32) { drawn = ms; list.forEach(function (m) { Pt.sample(m.c, m.id, cor, ms / 1000); }); }
+      requestAnimationFrame(step);
+    });
   }
   function painelCores(corpo) {
     var f = motor.ferramenta(), p = motor.pagina();

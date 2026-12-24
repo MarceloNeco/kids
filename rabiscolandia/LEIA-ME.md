@@ -28,6 +28,9 @@ Endereço: https://solverone.com.br/kids/rabiscolandia/ · também pelo cartão 
   cor, pula para a próxima; ao terminar tudo, **fogos de artifício** e a foto.
 - **⭐ Adesivos**: animados (fogos, sorriso, estrela, coração, bolhas, borboleta, sol, chuva, neve, confete, arco-íris,
   peixe…) e emojis por tema. Escolha **como ele mexe** (parado, pula, balança, gira, pulsa, flutua) e toque na folha.
+- **📚 Livro com o que já foi começado**: o desenho pela metade aparece como ela deixou, com "▶ Continuar"; **Folha nova** abre o mesmo desenho
+  em branco, e o começado continua em Meus desenhos.
+- **🖌️ Pincéis com amostra**: no painel, cada pincel mostra o risco que faz, na cor escolhida; os vivos se mexem.
 - **🦋 Espelho** (no desenho livre): aparece uma linha rosa no meio da folha; o que se faz de um lado aparece do outro, com qualquer pincel,
   o balde, os adesivos e a borracha. A linha não sai na foto. Bom para borboletas, flores e carinhas.
 - **↩ Desfazer e ↪ Refazer**: um tira a última coisa, o outro traz de volta. Fez algo novo, o Refazer se apaga.
