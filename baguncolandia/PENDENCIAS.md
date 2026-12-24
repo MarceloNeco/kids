@@ -62,6 +62,6 @@ Situação: 🟡 aberta · 🔵 em andamento · ⏸ aguardando o dono · ✅ fei
 | 56 | 🏠 Placar fora da barra Início/Saída (`Desenho.keepClear`) e 🧍 boneco à vista desde o começo (`bagunca:bonecoDedo` só esconde com "0") | ✅ 0.8.52 |
 | 57 | 🎪 Bagunça total: piscina de bolinhas só na parte do Chuta-chuta (`setTanks`) | ✅ 0.8.52 |
 | 58 | 💗 "Ai!" no lugar de "Ai! −1 vida" e corações menores | ✅ 0.8.52 |
-| 59 | Celular em pé com a tela toda também na 🧸 Bagunça e 🧹 Arrumar (os cômodos são desenhados para tela larga: pede desenho novo) e com 2 pessoas | aguardando o dono |
+| 59 | Celular em pé com a tela toda também na 🧸 Bagunça e 🧹 Arrumar e com 2 pessoas (dono, 24/Dez/2026: "Pode fazer tudo agora"). Sem redesenhar os cômodos: a vista chega perto e acompanha o boneco; 2 pessoas, metade da tela cada (`camera.js`; teste `tela-casa`; RN-16 a RN-20). Tablet em pé com 2 pessoas continua deitado | ✅ 0.8.55 |
 | 60 | 🔄 Aviso de deitar por cima do jogo na casa e com 2 pessoas (defeito criado na 0.8.52: a regra nova do `#dicaGire` ganhava da que esconde no jogo). Teste CA-9 | ✅ 0.8.53 |
 | 61 | 🏆 Fim de jogo no aparelho: placar acima dos botões, boneco comemorando em pé, "Jogar de novo", empate com dois ouros; tela do nome no dedo com "Quem vai jogar?"; falas sem "(a)"; rodapé legível; estrelas do Espaço espalhadas | ✅ 0.8.53 |

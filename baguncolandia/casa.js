@@ -593,7 +593,7 @@
       var x = nx * W, y = ny * H, melhor = null, dm = 1e9;
       M.obs.forEach(function (o) { if (o.fora || o.segurado) return; var d = Math.hypot(o.x - x, o.y - y), alcance = Math.max(o.r, Math.min(o.w, o.h) / 2) + 28; if (d > alcance) return; var nota = d + (noLugar(o) ? 60 : 0); if (nota < dm) { dm = nota; melhor = o; } });   // prefere o que está fora do lugar
       if (!melhor) { arrumarAoTocar(j, x, y); segurando[k] = { j: j, varre: true }; return false; }
-      var o = melhor; o.segurado = 1; o.dorme = false; o.apoio = null; o.vx = o.vy = o.va = 0; o.guardado = false;
+      var o = melhor; o.segurado = 1; o.lane = j; o.dorme = false; o.apoio = null; o.vx = o.vy = o.va = 0; o.guardado = false;
       if (o.aberto) { o.aberto = false; o.w = o.w0; o.h = o.h0; o.r = o.r0; }   // pegou o livro: ele fecha
       segurando[k] = { j: j, o: o, dx: o.x - x, dy: o.y - y, ux: x, uy: y, ut: tempo, vx: 0, vy: 0 };
       M.dica = null; return true;
@@ -834,13 +834,16 @@
   }
 
   /* ================= desenho ================= */
+  var SEEN = [0, W];   // the part of the room on the screen: speech balloons stay inside it
   var fundos = {};   // o cenário parado (paredes, móveis) é pintado uma vez por lugar e reaproveitado
   function arred(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function escurecer(hex, f) { var m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; var n = parseInt(m[1], 16); return 'rgb(' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v * f); }).join(',') + ')'; }
   function fundo(M) {
-    if (fundos[M.cena]) return fundos[M.cena];
+    var sharp = M.sharp > 1 ? Math.min(2, M.sharp) : 1, key = M.cena + (sharp > 1 ? '@' + sharp.toFixed(3) : '');
+    if (fundos[key]) return fundos[key];
+    if (sharp > 1) Object.keys(fundos).filter(function (q) { return q.indexOf('@') > 0; }).slice(0, -1).forEach(function (q) { delete fundos[q]; });   // seen from close it is a big picture: keep only the last two
     if (typeof document === 'undefined') return null;
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var ctx = cv.getContext('2d');
+    var cv = document.createElement('canvas'); cv.width = Math.round(W * sharp); cv.height = Math.round(H * sharp); var ctx = cv.getContext('2d'); ctx.scale(sharp, sharp);
     if (M.parque) {
       var gq = ctx.createLinearGradient(0, 0, 0, 520); gq.addColorStop(0, '#81d4fa'); gq.addColorStop(1, '#e1f5fe'); ctx.fillStyle = gq; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#fff59d'; ctx.beginPath(); ctx.arc(1120, 90, 50, 0, PI2); ctx.fill();
@@ -930,11 +933,13 @@
       // porta (de onde a bola volta) só como enfeite na sala
       if (M.cena === 'sala') { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(1218, 300, 44, 256); }
     }
-    fundos[M.cena] = cv; return cv;
+    fundos[key] = cv; return cv;
   }
   function desenhar(ctx, M, ts, leve) {
     if (M.trocou) { M.trocouTs = ts; M.dirTroca = M.trocou; M.trocou = 0; }
-    var f = fundo(M); if (f) ctx.drawImage(f, 0, 0, W, H);
+    SEEN = M.seen || [0, W];
+    var f = fundo(M); if (f) { var T = M.sharp > 1 && ctx.getTransform ? ctx.getTransform() : null; if (T && Math.abs(T.a - f.width / W) < 0.002) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(f, Math.round(T.e), Math.round(T.f)); ctx.setTransform(T); } else ctx.drawImage(f, 0, 0, W, H);   // dot by dot when the picture is already in the size shown: no resizing on every frame
+      if (M.up) above(ctx, M, f, ts); }
     if (M.janela) janela(ctx, M, ts);
     if (M.quadro) quadro(ctx, M.quadro);
     if (M.interruptor) interruptor(ctx, M.interruptor, M.luz);
@@ -963,25 +968,39 @@
     if (M.passaros) M.passaros.forEach(function (p) { passaro(ctx, p, ts); });
     if (M.borboletas) M.borboletas.forEach(function (b) { borboleta(ctx, b, ts); });
     if (M.lustre) lustre(ctx, M, ts, leve);
-    var kt = M.trocouTs ? (ts - M.trocouTs) / 380 : 1; if (kt < 1) { ctx.save(); ctx.fillStyle = 'rgba(11,10,31,' + (1 - kt) + ')'; var lx2 = M.dirTroca > 0 ? -W * kt : W * kt; ctx.fillRect(lx2, 0, W, H); ctx.restore(); }   // passou pela porta
+    var kt = M.trocouTs ? (ts - M.trocouTs) / 380 : 1; if (kt < 1) { ctx.save(); ctx.fillStyle = 'rgba(11,10,31,' + (1 - kt) + ')'; var lx2 = M.dirTroca > 0 ? -W * kt : W * kt; ctx.fillRect(lx2, -(M.up || 0), W, H + (M.up || 0) + (M.down || 0)); ctx.restore(); }   // passou pela porta
+  }
+  /* phone upright: what is above the room (ceiling, or more sky) and a little more floor below */
+  function above(ctx, M, f, ts) {
+    var up = M.up, y0 = -up;
+    ctx.drawImage(f, 0, f.height - 2, f.width, 2, 0, H - 1, W, M.down + 2);
+    if (M.jardim) {
+      ctx.drawImage(f, 0, 0, f.width, 2, 0, y0, W, up + 1); ctx.fillStyle = 'rgba(255,255,255,.8)';
+      [[180, 0.3, 1], [620, 0.62, 0.8], [1040, 0.38, 1.1]].forEach(function (c, i) { var x = (c[0] + ts / 1000 * (4 + i * 2)) % (W + 240) - 120, y = y0 + up * c[1], k = c[2]; [[0, 0, 46, 20], [-32, 6, 30, 16], [34, 5, 34, 17], [4, -14, 28, 18]].forEach(function (e) { ctx.beginPath(); ctx.ellipse(x + e[0] * k, y + e[1] * k, e[2] * k, e[3] * k, 0, 0, PI2); ctx.fill(); }); });
+      return;
+    }
+    var g = ctx.createLinearGradient(0, y0, 0, 0); g.addColorStop(0, escurecer(M.parede, 0.74)); g.addColorStop(1, escurecer(M.parede, 0.92)); ctx.fillStyle = g; ctx.fillRect(0, y0, W, up);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; for (var i = -8; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(W / 2 + i * 105, -14); ctx.lineTo(W / 2 + i * 190, y0); ctx.stroke(); }   // boards going away
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, -16, W, 16); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(0, -3, W, 5); ctx.fillRect(0, -17, W, 2);   // crown moulding: the lamp hangs from it
   }
   /* escuro do quarto apagado (a janela e o lustre aceso ficam claros); por cima de tudo, menos do placar */
   function luz(ctx, M, ts) {
     if (M.jardim) return;
+    var y0 = -(M.up || 0), h = H + (M.up || 0) + (M.down || 0);
     var cor = CORES_LUZ[M.corLuz];
     if (!M.luz) {
-      ctx.save(); ctx.fillStyle = 'rgba(8,10,40,.62)'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.fillStyle = 'rgba(8,10,40,.62)'; ctx.fillRect(0, y0, W, h);
       if (M.estrelas) { var mb = M.aparelhos.filter(function (a) { return a.tipo === 'mobile'; })[0], gi = mb ? mb.ang * 20 : 0; ctx.fillStyle = 'rgba(255,241,118,.85)'; for (var se = 0; se < 26; se++) { var sx = ((se * 197 + gi) % W + W) % W, sy = 40 + (se * 89) % 480; ctx.beginPath(); for (var pk = 0; pk < 10; pk++) { var ag = -Math.PI / 2 + pk * Math.PI / 5, rr = pk % 2 ? 3 : 8; ctx.lineTo(sx + Math.cos(ag) * rr, sy + Math.sin(ag) * rr); } ctx.fill(); } }   // luminária do móbile: estrelas na parede no escuro
-      if (M.janela) { var J = M.janela, g = ctx.createRadialGradient(J.x + J.w / 2, J.y + J.h / 2, 20, J.x + J.w / 2, J.y + J.h, 420); g.addColorStop(0, 'rgba(180,200,255,.25)'); g.addColorStop(1, 'rgba(180,200,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+      if (M.janela) { var J = M.janela, g = ctx.createRadialGradient(J.x + J.w / 2, J.y + J.h / 2, 20, J.x + J.w / 2, J.y + J.h, 420); g.addColorStop(0, 'rgba(180,200,255,.25)'); g.addColorStop(1, 'rgba(180,200,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, h); }
       ctx.restore(); return;
     }
     // luz acesa: o lustre ilumina (e muda de cor quando leva uma bolada); o cone balança junto
     var L = M.lustre; if (!L) return;
     var lx = L.x + Math.sin(L.ang) * L.L, ly = Math.cos(L.ang) * L.L + 20;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    var gr = ctx.createRadialGradient(lx, ly, 10, lx + Math.sin(L.ang) * 200, H, 620); gr.addColorStop(0, hexA(cor, 0.16)); gr.addColorStop(1, hexA(cor, 0)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    var gr = ctx.createRadialGradient(lx, ly, 10, lx + Math.sin(L.ang) * 200, H, 620); gr.addColorStop(0, hexA(cor, 0.16)); gr.addColorStop(1, hexA(cor, 0)); ctx.fillStyle = gr; var cx = lx + Math.sin(L.ang) * 200, x1 = Math.max(SEEN[0], Math.min(lx, cx) - 620), x2 = Math.min(SEEN[1], Math.max(lx, cx) + 620), y1 = Math.max(y0, 0);   // only where the light reaches ctx.fillRect(x1, y1, x2 - x1, y0 + h - y1);
     ctx.restore();
-    if (M.corLuz) { ctx.save(); ctx.fillStyle = hexA(cor, 0.12); ctx.fillRect(0, 0, W, H); ctx.restore(); }
+    if (M.corLuz) { ctx.save(); ctx.fillStyle = hexA(cor, 0.12); ctx.fillRect(0, y0, W, h); ctx.restore(); }
   }
   function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 
@@ -1102,7 +1121,7 @@
     if (c.late > 0) balao(ctx, c.x + c.dir * 70, y - 168 + Math.sin(ts / 40) * 3, L3(['AU AU!', 'WOOF!', '¡GUAU!']));
   }
   function balao(ctx, x, y, txt) {
-    ctx.save(); ctx.font = '700 26px system-ui'; var w = ctx.measureText(txt).width + 28; x = clamp(x, w / 2 + 6, W - w / 2 - 6);
+    ctx.save(); ctx.font = '700 26px system-ui'; var w = ctx.measureText(txt).width + 28; x = clamp(x, SEEN[0] + w / 2 + 6, SEEN[1] - w / 2 - 6);
     ctx.fillStyle = '#fff'; arred(ctx, x - w / 2, y - 24, w, 44, 18); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 8, y + 18); ctx.lineTo(x, y + 32); ctx.lineTo(x + 8, y + 18); ctx.fill();
     ctx.fillStyle = '#3e2723'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y - 1); ctx.restore();
   }
@@ -1179,7 +1198,7 @@
     }
     // balão de fala
     var lista = viu ? FALAS_BRAVA : FALAS_MAE, f = lista[Math.floor(ts / 1800) % lista.length], txt = L3(f);
-    ctx.save(); ctx.font = '700 24px system-ui'; var tw = ctx.measureText(txt).width + 30, bx = Math.min(W - tw - 10, x - tw + 30), by = y - 375;   // acima da cabeça dela
+    ctx.save(); ctx.font = '700 24px system-ui'; var tw = ctx.measureText(txt).width + 30, bx = Math.min(SEEN[1] - tw - 10, x - tw + 30), by = y - 375;   // acima da cabeça dela
     ctx.fillStyle = 'rgba(255,255,255,.96)'; arred(ctx, bx, by, tw, 46, 20); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 30, by + 44); ctx.lineTo(x - 6, by + 70); ctx.lineTo(x - 2, by + 44); ctx.fill();
     ctx.fillStyle = viu ? '#c62828' : '#311b92'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 15, by + 24); ctx.restore();
   }
