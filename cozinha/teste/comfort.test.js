@@ -7,8 +7,8 @@ test.before(iniciar);
 test.after(fechar);
 
 const real = l => l.filter(e => !/GL Driver|GPU stall|WebGL/.test(e));
-async function open(w, h, flags) {
-  const r = await abrir({ width: w, height: h }, { isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
+async function open(w, h, flags, calm) {
+  const r = await abrir({ width: w, height: h }, { isMobile: true, hasTouch: true, reducedMotion: calm ? 'reduce' : 'no-preference' });
   await r.pg.goto(r.pg.url() + (flags || '')); return r;
 }
 // what the music covers among these selectors (only what can be seen)
@@ -23,12 +23,12 @@ async function toKitchen(pg) { await fill(pg); await pg.click('[data-lugar="casa
 
 for (const [w, h] of [[390, 844], [360, 640], [844, 390]]) test(`music ${w}×${h}: only the ball, over no button`, { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await open(w, h, '&vila3d');
-  await pg.click('#btEntrar'); assert.deepEqual(await covered(pg, ['#btCozinhar', '.nivel']), [], 'menu');
+  await pg.click('#btEntrar'); await pg.waitForTimeout(700); assert.deepEqual(await covered(pg, ['#btCozinhar', '.nivel']), [], 'menu');
   await pg.click('[data-nivel="medio"]'); await pg.click('#btCozinhar'); await pg.waitForSelector('#receita.ativa');
   assert.deepEqual(await covered(pg, ['#btBuscar']), [], 'recipe');
   await pg.click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); assert.deepEqual(await covered(pg, ['.cesta .item']), [], 'map');
   await pg.click('.trilha .tr-abrir'); assert.equal(await pg.locator('.trilha .tr-som').isVisible(), true, 'a tap opens it'); assert.equal(await pg.locator('.trilha .tr-nome').isVisible(), false, 'no song name on a phone');
-  await pg.goto(pg.url()); await pg.click('#btEntrar'); await pg.waitForSelector('#btContinuar'); assert.deepEqual(await covered(pg, ['#btCozinhar', '#btContinuar']), [], 'menu with a saved game');
+  await pg.goto(pg.url()); await pg.click('#btEntrar'); await pg.waitForSelector('#btContinuar'); await pg.waitForTimeout(700); assert.deepEqual(await covered(pg, ['#btCozinhar', '#btContinuar']), [], 'menu with a saved game');
   assert.deepEqual(real(erros), []); await ctx.close();
 });
 
@@ -64,7 +64,7 @@ for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) test(`ki
 });
 
 test('continue: from the village with the same basket; from the kitchen at the same step; gone when it is done', { timeout: 60000 }, async () => {
-  const { ctx, pg, erros } = await open(390, 844);
+  const { ctx, pg, erros } = await open(390, 844, '', true);   // calm: the finger waits for a still button
   await pg.click('#btEntrar'); assert.equal(await pg.locator('#btContinuar').isVisible(), false, 'nothing to continue yet');
   await pg.reload(); await comecar(pg, 'facil', 'vitamina');
   const id = await pg.evaluate(() => { const x = Cozinha.jogo().precisa[0]; document.querySelector('[data-lugar="mercado"]').click(); return x.id; });

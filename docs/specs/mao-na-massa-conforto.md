@@ -48,4 +48,4 @@ Uma chave nova no aparelho, `bolinho:cozinha:partida`, só com o estado do jogo.
 
 | Data | Mudança |
 |---|---|
-| 24/Dez/2026 | Criada |
+| 24/Dez/2026 | Criada; entregue na 0.16.0 |

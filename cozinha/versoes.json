@@ -2,6 +2,29 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.16.0",
+      "data": "24/Dez/2026",
+      "hora": "00:04:57",
+      "pt": [
+        "▶ Continuar: fechou o jogo no meio da receita? O menu volta para onde você parou",
+        "🗺️ O mapa mostra você e o lugar aonde ir, juntos na tela",
+        "👩‍🍳 A cozinha em 3D ficou grande, vista de frente, com um passo de cada vez",
+        "🎵 A música começa na bolinha e não tapa mais os botões"
+      ],
+      "en": [
+        "▶ Continue: closed the game in the middle of a recipe? The menu takes you back to where you were",
+        "🗺️ The map shows you and the place to go, together on the screen",
+        "👩‍🍳 The 3D kitchen is now big, seen from the front, one step at a time",
+        "🎵 The music starts as a little ball and no longer covers the buttons"
+      ],
+      "es": [
+        "▶ Continuar: ¿has cerrado el juego a mitad de la receta? El menú te lleva a donde lo dejaste",
+        "🗺️ El mapa te muestra a ti y el sitio al que vas, juntos en la pantalla",
+        "👩‍🍳 La cocina en 3D ahora es grande, vista de frente, con un paso cada vez",
+        "🎵 La música empieza en la bolita y ya no tapa los botones"
+      ]
+    },
+    {
       "versao": "0.15.0",
       "data": "23/Dez/2026",
       "hora": "21:11:28",
