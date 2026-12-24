@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
+- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS
+  #109; spec `docs/specs/tela-de-pintar.md`): every color in sight (`fitBar` in `app.js` measures the biggest dot that fits without
+  shrinking the drawing), named buttons off the sheet, and a brush that stays inside the lines, with a switch (`rabiscolandia/region.js`
+  finds the part and its contour; strokes are clipped to it, living ones too); tests `tela-pintar` and `inside-lines` (committed red
+  before the code); shelf 153. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
   `docs/specs/mao-na-massa-conforto.md`): the music starts as
   a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
   tests `comfort` and `save`. Next: deliveries 2 (touch and feedback) and 3 (family orders, rewards, album), both approved; shelf 152.
