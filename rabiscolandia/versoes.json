@@ -2,6 +2,23 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.28",
+      "data": "24/Dez/2026",
+      "hora": "08:36:00",
+      "pt": [
+        "▶ Continuar meu desenho: o último desenho aparece no começo do menu. Um toque e ele abre do jeito que ficou",
+        "🎉 Festa de verdade ao terminar de pintar por números: o personagem dança, com confete e fogos. Tocar na folha pula a festa"
+      ],
+      "en": [
+        "▶ Continue my drawing: your last drawing shows at the top of the menu. One tap opens it just as you left it",
+        "🎉 A real party when you finish a paint by numbers: the character dances, with confetti and fireworks. Tap the sheet to skip it"
+      ],
+      "es": [
+        "▶ Seguir mi dibujo: tu último dibujo aparece al principio del menú. Un toque y se abre tal como lo dejaste",
+        "🎉 Una fiesta de verdad al terminar de pintar por números: el personaje baila, con confeti y fuegos artificiales. Toca la hoja para saltártela"
+      ]
+    },
+    {
       "versao": "0.1.27",
       "data": "24/Dez/2026",
       "hora": "04:30:00",

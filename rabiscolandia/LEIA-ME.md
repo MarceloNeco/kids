@@ -28,6 +28,10 @@ Endereço: https://solverone.com.br/kids/rabiscolandia/ · também pelo cartão 
   cor, pula para a próxima; ao terminar tudo, **fogos de artifício** e a foto.
 - **⭐ Adesivos**: animados (fogos, sorriso, estrela, coração, bolhas, borboleta, sol, chuva, neve, confete, arco-íris,
   peixe…) e emojis por tema. Escolha **como ele mexe** (parado, pula, balança, gira, pulsa, flutua) e toque na folha.
+- **▶ Continuar meu desenho** (no começo do menu): o último desenho que ainda dá para continuar, com a figura dele. Um toque abre do
+  jeito que ficou. Pintura por números já terminada fica só em Meus desenhos.
+- **🎉 Festa ao terminar de pintar por números**: o desenho inteiro aparece e dança por uns 5 segundos, com confete e fogos; depois vem
+  a janela "Ficou lindo!". Tocar na folha pula. Nada disso muda o desenho guardado.
 - **✨ Dar vida** (no alto da folha): um toque e o desenho se mexe, durante ou depois de desenhar, sem IA e sem internet. Cada
   coisa separada na folha é uma parte; no livro de colorir, o personagem, o sol e as nuvens se mexem e o cenário fica. Toque
   numa parte, ou faça um **círculo** em volta dela (um braço, por exemplo), e escolha entre 9 movimentos, ✨ Mágica ou ⏸ Parar.

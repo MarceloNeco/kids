@@ -101,3 +101,18 @@ test('CA-5: a stroke made while the game is saving is kept too', () => open(asyn
   await pg.click('#btContinuar'); await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(500);
   assert.equal(await pg.evaluate(() => JSON.stringify(DesenhoMotor.estado().caixa)), was);
 }));
+
+test('CA-5: opening another drawing while the last one is still being saved mixes nothing', () => open(async pg => {
+  await free(pg); await stroke(pg, 0.3, '#2a9d8f'); const first = await paint(pg); await menu(pg);
+  await free(pg); await stroke(pg, 0.5); await pg.waitForTimeout(100);
+  await pg.evaluate(() => { const real = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (f, ...a) { return real.call(this, b => setTimeout(() => f(b), 500), ...a); }; });
+  await pg.waitForTimeout(2550); await stroke(pg, 0.7, '#3a86ff'); const second = await pg.evaluate(() => JSON.stringify(DesenhoMotor.estado().caixa));
+  // out, and at once into the first drawing
+  await pg.evaluate(() => document.querySelector('.bolinho-nav button').click()); await pg.waitForSelector('#menu.ativa');
+  await pg.evaluate(() => document.getElementById('btMeus').click()); await pg.waitForSelector('#meusGrade .carta');
+  await pg.evaluate(() => { const l = document.querySelectorAll('#meusGrade .carta'); (l[l.length - 1].querySelector('button:not(.apagar)') || l[l.length - 1]).click(); });
+  await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(3500); assert.equal(await paint(pg), first, 'the first drawing opened wrong');
+  await menu(pg); await pg.waitForTimeout(1500); assert.equal(await count(pg), '2');
+  const kept = await pg.evaluate(() => new Promise(ok => { const q = indexedDB.open('rabiscolandia'); q.onsuccess = () => { const g = q.result.transaction('desenhos').objectStore('desenhos').getAll(); g.onsuccess = () => ok(g.result.map(d => ({ box: JSON.stringify(d.estado.caixa), tiles: d.pintura ? d.pintura.length : 0 }))); }; }));
+  assert.ok(kept.some(k => k.box === second), 'the last stroke of the second drawing was lost'); assert.ok(kept.every(k => k.tiles > 0), 'a drawing was saved without its paint');
+}));

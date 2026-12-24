@@ -29,7 +29,7 @@ que é o momento mais esperado, tinha só fogos por alguns segundos, muitas veze
 | CA-2 | um desenho livre, um do livro e um por números pela metade | saio para o menu e toco no cartão | o cartão tem figura e nome certos e abre o mesmo desenho, sem criar outro em Meus desenhos | `teste/continue.test.js` |
 | CA-3 | a pintura por números mais recente está terminada | abro o menu | o cartão mostra o anterior; se não há outro, some; apagar em Meus desenhos também atualiza | `teste/continue.test.js` |
 | CA-4 | 360×640, 360×740, 412×780, 412×915, 768×1024, 860×412 e 1024×768, em PT, EN e ES | abro o menu com o cartão | cartão inteiro à vista, com pelo menos 84 pontos de altura; em pé, todos os botões também, sem rolar | `teste/continue.test.js` |
-| CA-5 | o jogo está guardando sozinho naquele instante | faço mais um traço e saio | o último traço também está guardado | `teste/continue.test.js` |
+| CA-5 | o jogo está guardando sozinho naquele instante | faço mais um traço, saio e abro na hora outro desenho | o último traço está guardado e nenhum desenho se mistura | `teste/continue.test.js` |
 | CA-6 | a folha ampliada, falta uma parte | pinto a última | o desenho aparece inteiro, dança, cai confete e a janela abre em seguida | `teste/party.test.js` |
 | CA-7 | a festa | acaba | o desenho está parado e o que fica guardado é igual ao de antes, sem Dar vida ligado | `teste/party.test.js` |
 | CA-8 | a festa | toco na folha | a janela abre na hora | `teste/party.test.js` |
