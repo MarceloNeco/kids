@@ -69,7 +69,7 @@
       let v = 0; if (b) { v = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / lum; v = v < 1 ? Math.pow(v, dark) : 1 + (v - 1) * light; }
       for (let k = 0; k < 3; k++) {
         const x = p[i + k]; let out = x;
-        if (a) { const t = skin[k] / BASE[k]; out = x + ((t <= 1 ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9)) - x) * a; }
+        if (a) { const t = skin[k] / BASE[k]; out = x + ((t <= 1 || x < BASE[k] ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9)) - x) * a; }   // what is darker than the skin (lashes, brows) stays dark
         if (b) out += ((v <= 1 ? cloth[k] * v : 255 - (255 - cloth[k]) * clamp(1 - (v - 1) * 0.8, 0, 1)) - x) * b;
         p[i + k] = out;
       }
@@ -82,13 +82,63 @@
     for (let y = 0; y < H - y0; y++) { const e = 284 - 78 * (y + y0 - 432) / 330 + 2; for (let x = 0; x < W; x++) if (Math.min(x, W - x) > e) p[(y * W + x) * 4 + 3] = 0; }
     g.putImageData(d, 0, y0);
   }
+  // ---------- accessories and make-up (section 11) ----------
+  const SHARP = 2;   // drawn at twice the size of the painting, she is seen from close
+  const FACE = [270, 110, 180];   // painted/makeup.webp: lips, open eyelid and closed eyelid, side by side, each one this square of the painting
+  // grey = light and shade of the painting there (128 = middle), so the colour keeps them; alpha = how much colour it takes
+  function tint(img, n, c) {
+    const s = FACE[2], k = sheet(s, s), g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(img, n * s, 0, s, s, 0, 0, s, s); const d = g.getImageData(0, 0, s, s), p = d.data;
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] / 128; for (let j = 0; j < 3; j++) p[i + j] = v <= 1 ? c[j] * v : 255 - (255 - c[j]) * clamp(1 - (v - 1) * 0.9, 0, 1); }
+    g.putImageData(d, 0, 0); return k;
+  }
+  const spot = at => [at[0] - at[2] / 2, at[1], at[2], at[2] * at[3]];   // middle, top, width, height / width -> box
+  // o = [{ box, paint(ctx) }] in the order they are drawn -> one accessory of the engine: the box that holds them all
+  function layer(key, o) {
+    const x = Math.floor(Math.min(...o.map(i => i.box[0]))) - 2, y = Math.floor(Math.min(...o.map(i => i.box[1]))) - 2, w = Math.ceil(Math.max(...o.map(i => i.box[0] + i.box[2]))) + 2 - x, h = Math.ceil(Math.max(...o.map(i => i.box[1] + i.box[3]))) + 2 - y;
+    return { key, box: [x, y, w, h], draw: () => { const c = sheet(w * SHARP, h * SHARP), g = c.getContext('2d'); g.scale(SHARP, SHARP); g.translate(-x, -y); for (const i of o) { g.save(); i.paint(g); g.restore(); } return c; } };
+  }
+  const put = (img, box, mirror) => ({ box, paint: g => { if (mirror) { g.translate(2 * box[0] + box[2], 0); g.scale(-1, 1); } g.drawImage(img, ...box); } });
+  // the strap goes from the shoulder to the bag and comes back behind her
+  function bag(img, b) {
+    const box = spot(b.at), y = box[1] + box[3] * b.rings[2], a = box[0] + box[2] * b.rings[0], c = box[0] + box[2] * b.rings[1];
+    const line = g => { g.beginPath(); g.moveTo(295, 314); g.quadraticCurveTo(335, 480, a, y); g.moveTo(434, 512); g.quadraticCurveTo(476, 556, c, y); };
+    return [{ box: [292, 312, c - 292, y - 312], paint: g => { for (const [w, k] of [[5.5, '#a8733a'], [3.4, '#e9bd6c'], [1.2, '#fbe6b0']]) { g.lineWidth = w; g.strokeStyle = k; line(g); g.stroke(); } } }, put(img, box)];
+  }
+  // the cape is tied in front: two bands coming over the shoulders and a gold button
+  const TIE = { box: [292, 284, 136, 50], paint: g => {
+    const band = d => { g.beginPath(); g.moveTo(360 + d * 41, 299); g.quadraticCurveTo(360 + d * 26, 313, 360, 318); g.lineTo(360, 327); g.quadraticCurveTo(360 + d * 34, 322, 360 + d * 52, 306); g.closePath(); g.fill(); g.stroke(); };
+    const r = g.createLinearGradient(0, 290, 0, 330), o = g.createRadialGradient(357, 319, 1, 360, 322, 8); r.addColorStop(0, '#a3121c'); r.addColorStop(1, '#d8262f'); for (const [k, c] of [[0, '#fff3c4'], [0.5, '#edb84a'], [1, '#a86a1c']]) o.addColorStop(k, c);
+    g.fillStyle = r; g.strokeStyle = '#e2ab45'; g.lineWidth = 1.4; band(-1); band(1); g.fillStyle = o; g.beginPath(); g.arc(360, 322, 7.5, 0, 7); g.fill();
+  } };
+  const blush = c => ({ box: [282, 194, 158, 42], paint: g => { for (const x of [312, 402]) { g.save(); g.translate(x, 214); g.scale(1, 0.7); const r = g.createRadialGradient(0, 0, 0, 0, 0, 29); r.addColorStop(0, `rgba(${c},.5)`); r.addColorStop(0.5, `rgba(${c},.24)`); r.addColorStop(1, `rgba(${c},0)`); g.fillStyle = r; g.fillRect(-30, -30, 60, 60); g.restore(); } } });
+  // look -> the accessories she wears, ready for the engine
+  function gear(e) {
+    const on = k => e[k] !== 'none' && L.by(L.GEAR[k], e[k]), makeup = ['lips', 'shadow', 'cheeks'].some(k => e[k] !== 'none'), acc = (k, id) => picture('painted/acc-' + k + '-' + id), need = {};
+    for (const k in L.GEAR) if (on(k)) need[k] = acc(k, e[k]); if (e.paint !== 'none') need.paint = acc('paint', e.paint); if (makeup) need.makeup = picture('painted/makeup');
+    return Promise.all(Object.values(need)).then(got => {
+      const pic = {}, out = {}, face = [], tone = k => colour(L.MAKEUP, e[k]), square = [FACE[0], FACE[1], FACE[2], FACE[2]]; Object.keys(need).forEach((k, i) => { pic[k] = got[i]; });
+      if (on('back')) { const b = on('back'); out.back = { ...layer(b.id, [put(pic.back, spot(b.at))]), flap: b.flap, swing: b.swing }; }
+      const around = []; if (e.back === 'cape') around.push(TIE); if (on('neck')) around.push(put(pic.neck, spot(on('neck').at))); if (around.length) out.neck = layer(e.neck + '/' + (e.back === 'cape'), around);
+      if (on('bag')) out.front = layer(e.bag, bag(pic.bag, on('bag')));
+      if (e.cheeks !== 'none') face.push(blush(tone('cheeks')));
+      if (e.shadow !== 'none') { face.push({ box: square, paint: g => g.drawImage(tint(pic.makeup, 1, tone('shadow')), FACE[0], FACE[1]) }); out.eyelid = c => { const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'source-atop'; g.drawImage(tint(pic.makeup, 2, tone('shadow')), FACE[0], FACE[1]); g.restore(); return c; }; }
+      if (e.lips !== 'none') face.push({ box: square, paint: g => g.drawImage(tint(pic.makeup, 0, tone('lips')), FACE[0], FACE[1]) });
+      if (e.paint !== 'none') L.by(L.PAINTS, e.paint).ats.forEach((at, i) => face.push(put(pic.paint, spot(at), i > 0)));
+      if (on('ears')) { const b = spot(on('ears').at); face.push(put(pic.ears, b), put(pic.ears, [W - b[0] - b[2], b[1], b[2], b[3]], true)); }
+      if (on('glasses')) face.push(put(pic.glasses, spot(on('glasses').at)));
+      if (on('head')) face.push(put(pic.head, spot(on('head').at)));
+      if (face.length) out.face = layer(['cheeks', 'shadow', 'lips', 'paint', 'ears', 'glasses', 'head'].map(k => e[k]).join('/'), face);
+      return out;
+    });
+  }
   // look -> { key, draw } of each piece, for the engine and for the flat picture. Resolves when every picture arrived
   function pieces(e) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor);
     const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + e.hair, skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
-    return Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^eyes/.test(name) ? picture('painted/mask-' + name) : null]))).then(got => {
+    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^eyes/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e)]).then(([got, extra]) => {
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
-      const out = { cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(head.draw(), 0, 0); return c; } } };   // the head goes over the clothes
+      const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
+      const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(head.draw(), 0, 0); return c; } } };   // the head goes over the clothes
       if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 1);
       return out;
     });
@@ -104,11 +154,12 @@
     return rig;
   }
   const redraw = () => api.stages.forEach(s => s.frame());
-  // a girl ready to be drawn: { e, parts (pieces), arms, sole, wide }
-  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), sole: b.sole, wide: b.wide || 190 })); }
+  // a girl ready to be drawn: { e, parts (pieces), arms, sole, high (top of the hair or of the hat), wide }
+  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), sole: b.sole, high: e.head === 'none' ? 54 : Math.min(54, L.by(L.GEAR.head, e.head).at[1]), wide: b.wide || 190 })); }
+  const fit = (g, s) => Math.min(s, 1206 / (g.sole - g.high + 18));   // a tall hat: she gets a little smaller, the hat is never cut
   function flat(g) {
-    const key = ['hair', 'legs', 'skirt', 'top'].map(k => g.pieces[k] ? g.pieces[k].key : '').join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
-    const c = sheet(W, H), x = c.getContext('2d'); for (const k of ['hair', 'legs', 'skirt', 'top']) if (g.pieces[k]) x.drawImage(g.pieces[k].draw(), 0, 0); flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
+    const ORDER = ['back', 'hair', 'legs', 'skirt', 'top', 'neck', 'front', 'face'], key = ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '').join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
+    const c = sheet(W, H), x = c.getContext('2d'); for (const k of ORDER) { const p = g.pieces[k]; if (p) x.drawImage(p.draw(), ...(p.box || [0, 0, W, H])); } flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
   }
 
   // ---------- one picture ----------
@@ -161,17 +212,17 @@
     const waving = t => pulse(t - waveAt, 0, 1.9);
     function girls(U, t, tt) {
       const mid = U / 2;
-      if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? 0.98 : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
+      if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
       if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE, k = FAR / (FAR + away); return [{ g: now, P: poseAt(t, now.arms, waving(t)), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
       if (mode === 'dance') return crew(U, () => danceAt(t, tt, 0)).concat({ g: now, P: danceAt(t, tt, 0), x: mid, y: 1215, s: 0.84 });
-      return [{ g: now, P: idleAt(t, now.arms, waving(t)), x: mid, y: 1218, s: 0.98 }];
+      return [{ g: now, P: idleAt(t, now.arms, waving(t)), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
       q = q || {}; if (!now) return false; const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt);
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
-      const n = ease(near), z = mix(1, Math.min(2.15, U / 400), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - 250) * 0.98] : [U / 2, 250];
+      const n = ease(near), size1 = fit(now, 0.98), z = mix(1, Math.min(2.15, U / 400, 590 / ((250 - now.high) * size1)), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - 250) * size1] : [U / 2, 250];
       return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
         behind: mode === 'dance' ? (x, u) => lights(x, u, calm ? 0 : t, taps, 1) : null, over: (x, u) => { if (mode === 'dance') lights(x, u, calm ? 0 : t, taps, 0.12); if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
@@ -219,13 +270,13 @@
   function still(e, w, h, o) {
     o = o || {}; e = L.clean(e);
     return Promise.all([girl(e), o.alone ? null : picture('fundos/' + e.scene)]).then(([g, scene]) => {
-      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms }) : R.pose(0, 0, 0.4, { arms: g.arms, hip: o.pose === 'stand' || g.arms > 8 ? 0 : 1, side: 5, dip: 2 }), s = o.plain ? 1 : 0.98, one = [{ g, P, x: H * w / h / 2, y: o.plain ? g.sole : 1218, s }];
+      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms }) : R.pose(0, 0, 0.4, { arms: g.arms, hip: o.pose === 'stand' || g.arms > 8 ? 0 : 1, side: 5, dip: 2 }), s = o.plain ? 1 : fit(g, 0.98), one = [{ g, P, x: H * w / h / 2, y: o.plain ? g.sole : 1218, s }];
       const draw = left => compose(c.getContext('2d'), w, h, { scene, girls: one, flat: o.flat, alone: o.alone }) || !left ? c : new Promise(r => setTimeout(r, 400)).then(() => draw(left - 1));
       return draw(8);
     });
   }
 
-  const api = { ARRIVE, END, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, skip, blink, start, still, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { ARRIVE, END, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, skip, blink, start, still, girl, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
