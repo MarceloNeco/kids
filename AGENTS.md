@@ -213,9 +213,30 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — the games with rooms work on the 2021 TV browser
   (Chromium 79; closes PENDENCIAS #95, spec `docs/specs/salas-tv-antiga.md`): `sala-rede.js` picks `libs/supabase-es2019.js` on old
   browsers and the new shared piece `old-browser.js` rewrites the stylesheets there (`inset`, flex `gap`, `dvh`, `:focus-visible`,
-  `aspect-ratio`, grid buttons); no game stylesheet changed. Eight games got a new version; test `teste/old-browser.test.js`; shelf 141.
+  `aspect-ratio`, grid buttons); no game stylesheet changed. Eight games got a new version; test `teste/old-browser.test.js`; shelf 144.
   Measured on a desktop Chromium 79 paired with a current browser through a local rooms server; not tried on the real TV. Vruuum! and
   Dança na Sala keep their own earlier fix. Next: the owner tries it on the LG TV.
+- Before: 23/Dez/2026, night (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.10.0 (PENDENCIAS
+  #105, slice 1): menu button "👗 Desfile novo" opens the painted character walking the runway, 12 outfits and 6 hairs
+  (`purpurina-nova/painted-rig.js`, `painted-show.js`, `painted/`; test `teste/pintada.test.js`, committed red before the
+  code). The old runway and the 80's are untouched. How the pictures were cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/`. Next: owner's word, speed on the Fire tablet, then colours (slice 2); shelf 143.
+- Before: 23/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.7.0 (game PENDENCIAS #19; spec
+  `docs/specs/peluqueria-visual-novo.md`): new look with 22 characters that blink (`personagens/`), 27 items and 10 moving
+  backgrounds (`fundos/`), never mixing drawings with real pictures; men's items only on men and women's only on women; "Who shows
+  up?" choice on the start screen; glowing outline of the right place; `desenho.js` rewritten; distance measured against the picture
+  height (same time window as before on the taller pictures); tests `encaixe`, `catalogo` and new blocks in `pagina` (committed red
+  before the code); every `.webp` of `personagens/` and `itens/` has a `.png` copy beside it for devices without WebP (kept out of the
+  `sw.js` list; redo the copy when a picture changes); shelf 142. Next: owner and daughters play; choosing who shows up from the TV (game PENDENCIAS #20) needs the
+  owner's "pode".
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — documents only: proposal for the painted
+  character that walks in the Purpurina Nova Era (PENDENCIAS #105; spec `docs/specs/purpurina-personagem-pintada.md`, 5
+  slices). A walking proof exists on the owner's private page; no game file changed. Next: owner's "pode" on slice 1, then
+  measure on the Fire tablet and prove the colour change before anything else.
+- Before: 23/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.15.0 (PENDENCIAS #104; spec
+  `docs/specs/mao-na-massa-mesa-3d.md`): the last drawn screen is now the family eating in 3D (`cozinha/family3d.js` people,
+  `cozinha/dinner3d.js` table, fork to mouth, "want more?" tap, family photo); test `cozinha/teste/mesa3d.test.js` (1 to 6 people
+  on 4 screens, 15 recipes); shelf 141. Next: owner tries the whole game on the Fire tablet.
 - Before: 23/Dec/2026 (cloud coding session, Vruuum! conversation) — **Vruuum! 2.0.0**, a new game in `vruuum-3d/` (PENDENCIAS
   #103, which closes #62 for Vruuum! and phase 3 of #93; spec `docs/specs/vruuum-3d.md`): the same race with a real 3D world (Three.js from
   `motor-pixel`), next to Vruuum! (1.44.1, unchanged for the player). Rules, menus, sounds and rooms are the files of `vruuum/`; its page

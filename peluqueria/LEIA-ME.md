@@ -1,7 +1,7 @@
 # Peluqueria — o provador maluco da família
 
 Segunda brincadeira da família **Bolinho de Chuva** (Feature Tester · SolverONE). Um item (coroa, bigode,
-peruca com óculos…) desce sobre uma imagem (foto de um cachorro, leão, girafa, coruja…). **Toque em qualquer ponto da
+peruca com óculos…) desce sobre um personagem que pisca (bicho em desenho, bicho de verdade ou pessoa em desenho), com um fundo que se mexe. **Toque em qualquer ponto da
 tela** para ele parar. Quanto mais perto do lugar certo, mais pontos.
 
 Endereço: https://solverone.com.br/kids/peluqueria/ · na TV:
@@ -12,7 +12,10 @@ Endereço: https://solverone.com.br/kids/peluqueria/ · na TV:
 - Escolha o nível e toque em **Jogar**. Depois do 3‑2‑1 vêm **10 quedas**.
 - **Perfeito** = 100 pontos, confete e "UHUL!" · **Bom** = 60 · **Quase** = 30 · **Longe** = 0.
 - Acertos seguidos (Perfeito ou Bom) multiplicam: ×1,5, ×2, ×2,5, até ×3. Quase ou Longe voltam para ×1.
-- Depois de cada toque o item fica parado 2 s, mostrando o lugar certo (tracejado). Toque de novo para pular.
+- Em **Quem aparece?** escolha bichos em desenho, bichos de verdade, pessoas ou tudo. Desenho nunca se mistura com imagem
+  de verdade; item de homem só cai em homem e item de mulher só em mulher (nos bichos cai de tudo).
+- Um contorno brilhante, no formato do item, mostra o lugar certo desde o começo (no Maluco, só no primeiro segundo).
+- Depois de cada toque o item fica parado 2 s. Toque de novo para pular.
 - ⏸ no canto pausa; ▶ grande continua. Se você sair do app, o jogo pausa sozinho.
 - No fim: estrelas (3 com 7 ou mais acertos bons), pontos e recorde do nível (fica só neste aparelho).
 
@@ -58,9 +61,10 @@ primeira abertura o jogo funciona sem internet.
 | `index.html`, `estilo.css` | a página e o visual (sem script inline) |
 | `app.js` | telas, toques, teclado, TV, `?debug`; `APP_VERSION` |
 | `jogo.js` | motor puro: queda, balanço, giro, pontos, multiplicador, estrelas, validação |
-| `desenho.js` | desenha no canvas (cenário, item, lugar certo, confete, modo leve) |
-| `cenarios.js`, `itens.js` | leem e validam `cenarios/`, `itens/` e `meus/` |
-| `cenarios/`, `itens/` | 10 fotos de bichos (JPEG, créditos no `CREDITOS.md`) e 12 desenhos (SVG), que o jogo alterna a cada queda; 16 itens em SVG; listas `.json` (`estilo`: `foto` ou `desenho`) |
+| `desenho.js` | desenha no canvas (fundo que se mexe, personagem que pisca, contorno do lugar certo, item, confete, modo leve) |
+| `cenarios.js`, `itens.js` | leem e validam `personagens/`, `itens/`, `fundos/` e `meus/` |
+| `personagens/`, `itens/`, `fundos/` | 22 personagens (8 bichos em desenho, 8 bichos de verdade, 3 homens e 3 mulheres em desenho), cada um com o recorte de olhos fechados; 27 itens; 10 fundos; listas `.json` (`estilo`: `desenho` ou `real`; item com `grupo`: homem, mulher ou todos). Origem de cada imagem no `CREDITOS.md` |
+| cópias `.png` em `personagens/` e `itens/` | a mesma imagem de cada `.webp`, em 256 cores, para aparelho que não abre WebP (iPad ou iPhone anterior ao iOS 14): o jogo só pede a cópia quando o `.webp` não abre. Ficam fora da lista do `sw.js`. Imagem nova ou trocada: refazer a cópia (abrir o `.webp`, reduzir para 256 cores com transparência e salvar como PNG com o mesmo nome); o teste `teste/catalogo.test.js` reclama se faltar ou sobrar uma |
 | `som.js`, `voz.js` | toca as músicas gravadas de `musicas/` e os efeitos; o "u-huuu!" gravado fica em `efeitos/`; fala |
 | `musicas/` | 17 músicas de Kevin MacLeod (CC BY 4.0) e a lista `musicas.json` |
 | `marcar.html`, `marcar.js` | página para marcar o lugar certo nas suas fotos |
@@ -83,5 +87,5 @@ node --test 'peluqueria/teste/*.test.js'
 node peluqueria/teste/pagina.test.js
 ```
 
-Para ver todas as fotos com os itens no lugar:
+Para ver todos os personagens com os itens no lugar:
 `node peluqueria/teste/galeria.js` (gera `/tmp/peluqueria-galeria.png`).

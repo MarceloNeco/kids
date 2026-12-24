@@ -369,7 +369,7 @@
   }
 
   // ---------- a foto do prato pronto (canvas 1080 × 1350, PNG) ----------
-  // op: titulo (nome do jogo), receita, prato (emoji), foto (endereço da foto do prato), cor, estrelas (0–3), linha (data e nível), rodape, hmm.
+  // op: cena (a mesa em 3D, data:), titulo (nome do jogo), receita, prato (emoji), foto (endereço da foto do prato), cor, estrelas (0–3), linha (data e nível), rodape, hmm.
   function carregarSvg(texto) {
     return new Promise(function (ok, erro) {
       var img = new Image(), url = URL.createObjectURL(new Blob([texto], { type: 'image/svg+xml' }));
@@ -378,15 +378,16 @@
       img.src = url;
     });
   }
+  function carregarImagem(url) { return new Promise(function (ok, erro) { var img = new Image(); img.onload = function () { ok(img); }; img.onerror = erro; img.src = url; }); }
   function foto(op) {
     var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var x = cv.getContext('2d'), F = "'Fredoka', system-ui, sans-serif";
     var fontes = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 80px Fredoka'), document.fonts.load('600 40px Fredoka')]).catch(function () {}) : Promise.resolve();
     // a foto do prato entra no desenho como data: (imagem dentro de SVG desenhado no canvas não busca arquivo de fora)
-    var dados = !op.foto ? Promise.resolve(null) : fetch(op.foto).then(function (r) { return r.ok ? r.blob() : null; }).then(function (bl) {
+    var dados = op.cena || !op.foto ? Promise.resolve(null) : fetch(op.foto).then(function (r) { return r.ok ? r.blob() : null; }).then(function (bl) {
       return bl && new Promise(function (ok) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = function () { ok(null); }; fr.readAsDataURL(bl); });
     }).catch(function () { return null; });
-    return fontes.then(function () { return dados; }).then(function (url) { return carregarSvg(menino({ cor: op.cor, prato: op.prato, foto: url, hmm: op.hmm })).catch(function () { return null; }); }).then(function (img) {
+    return fontes.then(function () { return dados; }).then(function (url) { return op.cena ? carregarImagem(op.cena) : carregarSvg(menino({ cor: op.cor, prato: op.prato, foto: url, hmm: op.hmm })).catch(function () { return null; }); }).then(function (img) {
       // fundo quentinho com confete
       var gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#fff7e6'); gr.addColorStop(1, '#ffd6a5'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
       var CONF = ['#e84a3c', '#ff8a3d', '#ffc93c', '#2bb673', '#3aa0e8', '#8e6bff', '#ff5e9c'], s = 7;
@@ -400,7 +401,8 @@
       x.save(); x.shadowColor = 'rgba(120,60,20,.25)'; x.shadowBlur = 30; x.shadowOffsetY = 12; x.fillStyle = '#fff';
       caixa(x, 80, 168, 920, 860, 36); x.fill(); x.restore();
       x.save(); x.translate(540, 598); x.rotate(-0.012); x.fillStyle = '#fff3d6'; caixa(x, -420, -400, 840, 790, 24); x.fill(); x.restore();
-      if (img) x.drawImage(img, 120, 196, 840, 808);
+      if (img && op.cena) { x.save(); caixa(x, 120, 203, 840, 790, 24); x.clip(); x.drawImage(img, 120, 203, 840, 790); x.restore(); }   // a família à mesa, em 3D (dinner3d.js)
+      else if (img) x.drawImage(img, 120, 196, 840, 808);
       else { x.font = '360px ' + F; x.textAlign = 'center'; x.fillText(op.prato || '🍰', 540, 740); x.textAlign = 'start'; }
       // receita, estrelas, data
       x.textAlign = 'center'; x.fillStyle = '#4a2c17'; x.font = '700 78px ' + F; caber(x, op.receita || '', 960, 78, '700', F); x.fillText(op.receita || '', 540, 1118);

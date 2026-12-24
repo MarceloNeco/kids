@@ -43,7 +43,7 @@ Nada muda: nenhuma chave, endereço ou dado novo; mesma CSP; a peça só lê os 
 | Data | O que mudou | Quem pediu |
 |---|---|---|
 | 23/Dez/2026 | Ficha criada | dono |
-| 23/Dez/2026 | Feita (estante 141; Bagunçolândia 0.8.54, Peluqueria 0.6.21, Rabiscolândia 0.1.25, Purpurina 80's 1.1.5, Purpurina Nova Era 0.9.23, Batalha Naval 0.4.7, Quem é? 0.6.10, GLUB GLUB 0.1.9) | dono |
+| 23/Dez/2026 | Feita (estante 144; Bagunçolândia 0.8.54, Peluqueria 0.7.1, Rabiscolândia 0.1.25, Purpurina 80's 1.1.5, Purpurina Nova Era 0.10.1, Batalha Naval 0.4.7, Quem é? 0.6.10, GLUB GLUB 0.1.9) | dono |
 
 ## 8. Medido na sessão (23/Dez/2026)
 Chromium 79 de computador como TV e navegador atual como celular, ligados por um servidor de salas local com o mesmo protocolo (o de

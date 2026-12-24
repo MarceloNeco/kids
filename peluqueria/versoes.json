@@ -2,9 +2,9 @@
   "app": "peluqueria",
   "versoes": [
     {
-      "versao": "0.6.21",
+      "versao": "0.7.1",
       "data": "23/Dez/2026",
-      "hora": "21:11:00",
+      "hora": "22:22:00",
       "pt": [
         "📺 Agora funciona nas TVs de 2021 (como as LG com webOS 6): a TV volta a conectar com o celular e a tela fica no lugar certo"
       ],
@@ -13,6 +13,35 @@
       ],
       "es": [
         "📺 Ahora funciona en las teles de 2021 (como las LG con webOS 6): la tele vuelve a conectar con el móvil y la pantalla queda en su sitio"
+      ]
+    },
+    {
+      "versao": "0.7.0",
+      "data": "23/Dez/2026",
+      "hora": "20:15:00",
+      "pt": [
+        "✨ Visual novo: 22 personagens (bichos em desenho, bichos de verdade e pessoas em desenho) que piscam os olhos, em 10 fundos que se mexem",
+        "🎯 Um contorno brilhante mostra onde o item tem de parar; no Maluco ele aparece só no primeiro segundo",
+        "🧩 Nunca mais mistura desenho com imagem de verdade: personagem, item e fundo são sempre do mesmo estilo",
+        "👔 Gravata, bigode, barba e cartola só caem em homem; laço, tiara, colar e peruca loira só em mulher; nos bichos cai de tudo",
+        "🙋 Novo: escolha quem aparece (bichos em desenho, bichos de verdade, pessoas ou tudo)",
+        "🖼️ As imagens antigas saíram do jogo"
+      ],
+      "en": [
+        "✨ New look: 22 characters (cartoon animals, real animals and cartoon people) that blink, on 10 moving backgrounds",
+        "🎯 A glowing outline shows where the item has to stop; on Crazy it only shows for the first second",
+        "🧩 Drawings and real pictures are never mixed again: character, item and background always share the same style",
+        "👔 Tie, moustache, beard and top hat only fall on men; bow, tiara, necklace and blonde wig only on women; animals get everything",
+        "🙋 New: choose who shows up (cartoon animals, real animals, people or everything)",
+        "🖼️ The old pictures left the game"
+      ],
+      "es": [
+        "✨ Nuevo aspecto: 22 personajes (animales en dibujo, animales de verdad y personas en dibujo) que parpadean, en 10 fondos que se mueven",
+        "🎯 Un contorno brillante muestra dónde tiene que parar el objeto; en Loco solo aparece el primer segundo",
+        "🧩 Ya no se mezclan dibujos con imágenes de verdad: personaje, objeto y fondo son siempre del mismo estilo",
+        "👔 Corbata, bigote, barba y chistera solo caen en hombres; lazo, tiara, collar y peluca rubia solo en mujeres; a los animales les cae de todo",
+        "🙋 Nuevo: elige quién aparece (animales en dibujo, animales de verdad, personas o todo)",
+        "🖼️ Las imágenes antiguas salieron del juego"
       ]
     },
     {

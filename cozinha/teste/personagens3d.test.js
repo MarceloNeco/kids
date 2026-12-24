@@ -8,11 +8,11 @@ const { iniciar, fechar, abrir } = require('./navegador.js');
 test.before(iniciar);
 test.after(fechar);
 
-const PEOPLE = ['cook', 'grandma', 'mercado', 'padaria', 'feira'];
+const FAMILY = ['mamae', 'papai', 'vovo-a', 'vovo-o', 'irmao', 'irma', 'bebe'], PEOPLE = ['cook', 'grandma', 'mercado', 'padaria', 'feira'].concat(FAMILY);
 
 test('personagens 3D: uma peça só, no chão, nada cortado, cabeça e corpo no eixo', { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: 500, height: 500 });
-  await pg.waitForFunction(() => window.Characters3D && window.Stage3D);
+  await pg.waitForFunction(() => window.Characters3D && window.Stage3D && window.Dinner3D);
   const names = await pg.evaluate(() => Characters3D.names);
   assert.ok(PEOPLE.every(p => names.includes(p)) && names.length >= 9, 'personagens: ' + names);
   const all = await pg.evaluate(async () => {
@@ -40,7 +40,7 @@ test('personagens 3D: uma peça só, no chão, nada cortado, cabeça e corpo no 
     assert.ok(r.edges.every(e => e > 4), who + ' cortado: ' + r.edges);
     if (r.name !== 'fish') assert.ok(Math.abs(r.floor) < 0.06, who + ' fora do chão: ' + r.floor);
     if (PEOPLE.includes(r.name)) {
-      assert.ok(r.height > 1.5 && r.height < 2.6, who + ' com altura estranha: ' + r.height);
+      assert.ok(r.height > (r.name === 'bebe' ? 1.1 : 1.5) && r.height < 2.6, who + ' com altura estranha: ' + r.height);
       if (r.side === 'frente') assert.ok(Math.abs(r.head - r.body) < 0.02, who + ': cabeça fora do eixo');
     }
   }

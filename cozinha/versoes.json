@@ -2,6 +2,26 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.15.0",
+      "data": "23/Dez/2026",
+      "hora": "21:11:28",
+      "pt": [
+        "👨‍👩‍👧 A família come em 3D: mamãe, papai, vovó, vovô, irmão, irmã e bebê sentam à mesa, cada um com a sua cara, e comem de garfo ou bebem do copo",
+        "🙋 Quem acaba levanta a mão e pede mais: toque na pessoa e sai uma porção do prato do meio até ela",
+        "📷 Guardar a foto agora guarda a família toda à mesa, de braços para cima, com o prato que você fez"
+      ],
+      "en": [
+        "👨‍👩‍👧 The family eats in 3D: mom, dad, grandma, grandpa, brother, sister and baby sit at the table, each with their own look, and eat with a fork or drink from a glass",
+        "🙋 Whoever finishes raises a hand for more: tap them and a helping flies over from the big dish",
+        "📷 Save the photo now keeps the whole family at the table, arms up, with the dish you made"
+      ],
+      "es": [
+        "👨‍👩‍👧 La familia come en 3D: mamá, papá, abuela, abuelo, hermano, hermana y bebé se sientan a la mesa, cada uno con su cara, y comen con tenedor o beben del vaso",
+        "🙋 Quien termina levanta la mano y pide más: toca a esa persona y le llega una ración desde el plato del centro",
+        "📷 Guardar la foto ahora guarda a toda la familia en la mesa, con los brazos arriba y el plato que has hecho"
+      ]
+    },
+    {
       "versao": "0.14.0",
       "data": "23/Dez/2026",
       "hora": "19:37:28",
