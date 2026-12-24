@@ -255,7 +255,12 @@
   function camera(k) { var vs = VS[k] || {}, g = (vs.golpe || 0) / CAM.dura; return { zoom: vs.zoom || 0, roll: (vs.rola || 0) + (g ? CAM.golpe * g * Math.cos((1 - g) * 14) : 0) }; }
   // how much a w × h picture has to grow so that, leaning by a, it still covers the screen
   function folga(w, h, a) { return Math.abs(Math.cos(a)) + Math.max(w / h, h / w) * Math.abs(Math.sin(a)); }
-  function texto(vs, txt, cor, tam) { vs.parts.push({ tipo: 'txt', txt: txt, cor: cor, tam: tam || 1, x: 0, y: 0, vx: 0, vy: -1.2, vida: 1.1, max: 1.1 }); }
+  function texto(vs, txt, cor, tam) {
+    if (PLUS) {   // 2.0: a new word pushes up the ones before it, so none covers another
+      var piso = 0, alto = tam || 1; for (var q = vs.parts.length - 1; q >= 0; q--) { var p = vs.parts[q]; if (p.tipo !== 'txt') continue; piso -= 0.09 * (alto + p.tam); if (p.y > piso) p.y = piso; else piso = p.y; alto = p.tam; }
+    }
+    vs.parts.push({ tipo: 'txt', txt: txt, cor: cor, tam: tam || 1, x: 0, y: 0, vx: 0, vy: -1.2, vida: 1.1, max: 1.1 });
+  }
   function confete(vs, n, lugar) {
     for (var k = 0; k < n; k++) vs.parts.push({ tipo: 'conf', cor: S.ARCO[k % 7], x: (Math.random() - 0.5) * 0.3, y: lugar === 'cima' ? -1.6 : -0.3, vx: (Math.random() - 0.5) * 2.2, vy: lugar === 'cima' ? Math.random() * 0.5 : -1.5 - Math.random() * 1.5, vida: 2 + Math.random(), max: 3, giro: Math.random() * 6 });
   }

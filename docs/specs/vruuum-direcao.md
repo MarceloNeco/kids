@@ -16,6 +16,7 @@ Deixar o carro mais gostoso de dirigir, para quem está aprendendo e para quem j
 | RN-5 | A ajuda fica guardada no aparelho, por nível, só quando corre uma pessoa (`vruuum.ajuda`). Nenhum dado pessoal | 🟢 | proposta |
 | RN-6 | Batida que não desanima: o rodopio é mais curto, o carro vai para o lado livre, sai com um empurrãozinho ("VAMOS!") e por 2 s não bate de novo (um brilho embaixo do carro mostra). Cone, lama e grama freiam menos e o carro logo recupera | 🟢 | dono |
 | RN-7 | Pontos e estrelas perdidos na batida continuam iguais | 🟢 | regra do Vruuum! |
+| RN-8 | Palavras e pontos que sobem em cima do carro nunca ficam um em cima do outro: o novo empurra os de antes para cima | 🟢 | RN-2 da ficha de jogabilidade |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então |
