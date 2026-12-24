@@ -423,12 +423,12 @@ async function comecar(pg, nivel) {
     confere((await D(pi, () => PeluqueriaSom.posicao().faixa)) === 'abertura', 'de volta ao menu, toca a abertura');
     confere(pi.erros().length === 0, 'música: sem erros', pi.erros());
   }
-  // abertura com movimento e luz: holofotes, brilhos, itens flutuando e o nome pulsando na batida
+  // abertura com movimento e luz: holofotes, brilhos e o nome pulsando na batida (os itens flutuando saíram na 0.9.0)
   {
     const pv = await abrir(browser, base + '?teste');
     const feixes = await D(pv, () => [...document.querySelectorAll('#inicio .feixe')].map(e => getComputedStyle(e).animationName));
     confere(feixes.length >= 2 && feixes.every(n => n && n !== 'none'), 'holofotes girando na abertura', feixes);
-    confere(await D(pv, () => document.querySelectorAll('#inicio .flutuantes img').length) >= 6, 'itens flutuando na abertura');
+    confere(await D(pv, () => document.querySelectorAll('#inicio .flutuantes, #inicio .flutuantes img').length) === 0, 'criança sozinha CA-3: nenhum item flutuando na abertura');
     await D(pv, () => { window.__batidas = 0; new MutationObserver(() => { if (document.querySelector('#inicio .logo').classList.contains('bate')) window.__batidas++; }).observe(document.querySelector('#inicio .logo'), { attributes: true }); });
     await pv.click('#btNormal'); await pv.waitForTimeout(2500);
     confere(await D(pv, () => window.__batidas) >= 3, 'nome do jogo pulsa na batida da música', await D(pv, () => window.__batidas));
@@ -744,6 +744,321 @@ async function comecar(pg, nivel) {
     return { achou: !!c, item: it && it.estilo, caixa: d.info().caixa, piscadas: d.info().piscadas };
   });
   confere(minha.achou && minha.item === 'real' && minha.caixa.x >= 0 && minha.caixa.x + minha.caixa.w <= 390.5 && minha.caixa.y >= 0 && minha.caixa.y + minha.caixa.h <= 844.5, 'foto do dono aparece inteira na tela e recebe item de verdade', minha);
+
+  /* ---------- the child understands alone (spec docs/specs/peluqueria-crianca-sozinha.md) ---------- */
+  {
+    const bloco = async (nome, fn) => { try { await fn(); } catch (e) { falhou(nome + ': ' + String(e && e.message || e).split('\n')[0]); } };
+    const TOQUE = [[320, 640], [360, 640], [360, 800], [390, 844], [412, 915], [800, 1280], [844, 390], [640, 360]];
+    const toque = (w, h, op) => abrir(browser, base + '?teste', Object.assign({ ctx: { viewport: { width: w, height: h }, isMobile: true, hasTouch: true } }, op || {}));
+    const idioma = cod => 'localStorage.setItem("bolinho:idioma", "' + cod + '")';
+    const APRENDEU = 'localStorage.setItem("peluqueria-pref", JSON.stringify({ aprendeu: true }))';
+    // what of the screen in sight sits under the shared "Tela inteira" tab, wide (its first 5 seconds) and small
+    const sobAba = (pgX, modos) => D(pgX, modos => {
+      const caixa = r => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+      const visivel = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+      const corta = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+      const aba = document.querySelector('.tela-inteira-bt'), tela = document.querySelector('.tela.ativa');
+      if (!aba || !tela || aba.hidden) return { aba: false, cobre: ['a aba não apareceu'], tela: tela && tela.id };
+      const letras = el => { const r = document.createRange(); r.selectNodeContents(el); return caixa(r.getBoundingClientRect()); };
+      const alvos = [...tela.querySelectorAll('button, [role="img"]')].filter(visivel).map(el => [el.id || el.className, caixa(el.getBoundingClientRect())])
+        .concat([...tela.querySelectorAll('*')].filter(el => visivel(el) && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(el => ['"' + el.textContent.trim().slice(0, 16) + '"', letras(el)]));
+      const cena = tela.id === 'rodada' && window.PeluqueriaDebug ? PeluqueriaDebug.cena() : null;
+      if (cena && cena.mao) alvos.push(['mãozinha', cena.mao]);
+      const era = aba.classList.contains('pequeno'), cobre = [], larg = {};
+      aba.style.transition = 'none';
+      for (const modo of ['larga', 'pequena']) {
+        aba.classList.toggle('pequeno', modo === 'pequena');
+        const a = caixa(aba.getBoundingClientRect()); larg[modo] = Math.round(a.w);
+        if (modos.indexOf(modo) >= 0) for (const [n, b] of alvos) if (corta(a, b)) cobre.push('aba ' + modo + ' em cima de ' + n);
+      }
+      aba.classList.toggle('pequeno', era);
+      return { aba: larg.larga > larg.pequena && larg.pequena > 0, cobre, tela: tela.id, mao: !!(cena && cena.mao), bolinhas: tela.querySelectorAll('[role="img"] i').length };
+    }, modos || ['larga', 'pequena']);
+    const inicioMede = pgX => D(pgX, () => {
+      const j = document.getElementById('btJogar').getBoundingClientRect(), nav = document.querySelector('.bolinho-nav'), logo = document.querySelector('.tela.ativa .logo');
+      const r = document.createRange(); r.selectNodeContents(logo); const lg = r.getBoundingClientRect(), nv = nav ? nav.getBoundingClientRect() : null;
+      return {
+        jogar: j.height > 0 && j.top >= 0 && j.bottom <= innerHeight && j.left >= 0 && j.right <= innerWidth,
+        rola: document.documentElement.scrollHeight > innerHeight + 1 || scrollY > 0 || document.documentElement.scrollWidth > innerWidth,
+        logoNaBarra: !!nv && Math.min(lg.right, nv.right) - Math.max(lg.left, nv.left) > 0.5 && Math.min(lg.bottom, nv.bottom) - Math.max(lg.top, nv.top) > 0.5,
+        minimo: innerWidth > innerHeight ? 14 : innerWidth < 340 ? 13 : 15,
+        bts: [...document.querySelectorAll('[data-modalidade]')].map(b => {
+          const q = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('[data-t]')); const x = t.getBoundingClientRect();
+          return { alto: Math.round(q.height), letra: Math.round(parseFloat(getComputedStyle(b).fontSize) * 10) / 10, cortado: b.scrollWidth > b.clientWidth + 1 || x.width === 0 || x.left < q.left - 0.5 || x.right > q.right + 0.5 || x.top < q.top - 0.5 || x.bottom > q.bottom + 0.5 };
+        })
+      };
+    });
+
+    // CA-1 and CA-2: nothing under the tab, Play in sight, bigger names (8 touch sizes, PT, EN and ES)
+    await bloco('CA-1 e CA-2', async () => {
+      const aba = [], barra = [], tela = [];
+      for (const [w, h] of TOQUE) for (const cod of ['pt', 'en', 'es']) {
+        const quem = w + '×' + h + ' ' + cod, p = await toque(w, h, { semEntrar: true, antes: idioma(cod) });
+        const en = await sobAba(p);
+        if (!en.aba || en.cobre.length) aba.push(quem + ' entrada: ' + en.cobre.join('; '));
+        await p.click('#btEntrar');
+        const ini = await sobAba(p), m = await inicioMede(p);
+        if (!ini.aba || ini.cobre.length) aba.push(quem + ' início: ' + ini.cobre.join('; '));
+        if (m.logoNaBarra) barra.push(quem);
+        if (!m.jogar || m.rola) tela.push(quem + ': Jogar à vista ' + m.jogar + ', rola ' + m.rola);
+        if (m.bts.length !== 4 || m.bts.some(b => b.alto < 44 || b.cortado || b.letra < m.minimo)) tela.push(quem + ': escolhas ' + JSON.stringify(m.bts) + ', letra mínima ' + m.minimo);
+        await p.context().close();
+      }
+      confere(aba.length === 0, 'criança sozinha CA-1: nada do jogo fica embaixo da aba "Tela inteira" na entrada e no início (8 tamanhos de toque, PT, EN e ES, aba larga e pequena)', aba.slice(0, 6).concat(aba.length > 6 ? ['… ' + aba.length + ' no total'] : []));
+      confere(barra.length === 0, 'criança sozinha CA-1: o nome do jogo não encosta na barra do topo', barra);
+      confere(tela.length === 0, 'criança sozinha CA-2: Jogar inteiro à vista sem rolar; as quatro escolhas com 44 px, nome inteiro e letra de 15 px (13 px em 320 px, 14 px deitado)', tela.slice(0, 6).concat(tela.length > 6 ? ['… ' + tela.length + ' no total'] : []));
+    });
+
+    // CA-3: clean start screen
+    await bloco('CA-3', async () => {
+      const p = await abrir(browser, base + '?teste');
+      const v = await D(p, () => ({ flutuando: document.querySelectorAll('.flutuantes, .flutuantes img').length, ajuda: document.querySelectorAll('#btAjuda, #ajuda, .ajuda').length, luzes: document.querySelectorAll('#inicio .feixe').length }));
+      confere(v.flutuando === 0 && v.ajuda === 0 && v.luzes >= 2, 'criança sozinha CA-3: a tela de início não tem imagem flutuando, botão de ajuda nem texto de ajuda; as luzes continuam', v);
+      await p.context().close();
+    });
+
+    // CA-4: nothing under the tab during the round and on the end screen
+    for (const [w, h] of [[360, 640], [640, 360]]) await bloco('CA-4 ' + w + '×' + h, async () => {
+      const p = await toque(w, h);
+      await comecar(p, 'Crianca'); await passo(p, 100);
+      const r = await sobAba(p);
+      confere(r.aba && r.tela === 'rodada' && r.cobre.length === 0 && r.mao && r.bolinhas === 10, 'criança sozinha CA-4: na rodada em ' + w + '×' + h + ', nenhum botão, texto, bolinha ou mãozinha embaixo da aba', r);
+      for (let n = 0; n < 12 && !(await p.isVisible('#fim')); n++) { await ateAlvo(p); await p.mouse.click(w / 2, h * 0.7); await passo(p, 2100); }
+      const f = await sobAba(p, ['pequena']);   // the tab is wide only for its first 5 seconds: at the end of a round it is always small
+      confere(f.aba && f.tela === 'fim' && f.cobre.length === 0, 'criança sozinha CA-4: no fim em ' + w + '×' + h + ', nada embaixo da aba (que ali já está pequena)', f);
+      await p.context().close();
+    });
+
+    // CA-5: the countdown is drawn over the character, with the place of the first item already glowing
+    await bloco('CA-5', async () => {
+      const p = await abrir(browser, base + '?teste');
+      const ver = () => D(p, () => {
+        const s = PeluqueriaDebug.cena() || {}, e = PeluqueriaDebug.estado(), b = document.getElementById('btPausa'), q = b.getBoundingClientRect();
+        return { rodada: document.getElementById('rodada').classList.contains('ativa'), brilho: !!s.contorno && s.contorno.alfa > 0.3, item: s.item || null, numero: s.numero ? s.numero.texto : null,
+          t: e.t, feitas: e.resultados.length, pausa: q.width > 0 && getComputedStyle(b).visibility !== 'hidden', telaAntiga: !!document.getElementById('contagem') };
+      });
+      await p.click('#btCrianca'); await p.click('#btJogar'); await passo(p, 50);
+      const a = await ver();
+      confere(a.rodada && a.brilho && a.item === null && a.numero === '3' && a.t === 0 && !a.pausa && !a.telaAntiga, 'criança sozinha CA-5: ao tocar em Jogar a rodada aparece na hora, com o lugar brilhando, sem item, o número 3 desenhado e sem botão de pausa', a);
+      await passo(p, 700); const b = await ver(); await passo(p, 700); const c = await ver();
+      await tocar(p); await passo(p, 100); const d = await ver();
+      confere(b.numero === '2' && c.numero === '1' && d.numero === '1' && d.t === 0 && d.feitas === 0 && d.item === null, 'criança sozinha CA-5: o número vai de 3 a 1 e tocar durante a contagem não para nada', [b.numero, c.numero, d]);
+      await passo(p, 600); const f = await ver();
+      confere(f.numero === null && f.t > 0 && f.item !== null && f.pausa && f.feitas === 0, 'criança sozinha CA-5: depois de 2,1 s o item cai e o botão de pausa volta', f);
+      confere(p.erros().length === 0, 'criança sozinha CA-5: sem erros no console', p.erros());
+      await p.context().close();
+    });
+
+    const pc = await abrir(browser, base + '?teste', { antes: () => {
+      window.__caro = { grad: 0, sombra: 0 };
+      const C2 = CanvasRenderingContext2D.prototype, g0 = C2.createRadialGradient, g1 = C2.createLinearGradient, d = Object.getOwnPropertyDescriptor(C2, 'shadowBlur');
+      C2.createRadialGradient = function () { window.__caro.grad++; return g0.apply(this, arguments); };
+      C2.createLinearGradient = function () { window.__caro.grad++; return g1.apply(this, arguments); };
+      Object.defineProperty(C2, 'shadowBlur', { configurable: true, get() { return d.get.call(this); }, set(v) { if (v > 0) window.__caro.sombra++; d.set.call(this, v); } });
+    } });
+
+    // CA-6: the number of the countdown never sits on the face (22 characters, phone upright and lying down)
+    await bloco('CA-6', async () => {
+      const ruins = [];
+      for (const [w, h] of [[360, 640], [390, 844], [844, 390], [640, 360]]) {
+        await palco(pc, w, h, false);
+        ruins.push(...await D(pc, ({ w, h }) => {
+          const cat = PeluqueriaApp.catalogo(), out = [];
+          for (const c of cat.cenarios) {
+            const it = cat.itens.find(i => Peluqueria.combina(c, i)), f = cat.fundos.find(x => x.estilo === c.estilo);
+            window.__quadro(window.__queda(c, it, f), 0.016, { contagem: '3', semContorno: false });
+            const s = window.__d.info(), olhos = s.caixa.y + c.olhos.y * s.caixa.h;
+            if (!s.numero) out.push(c.id + ' ' + w + '×' + h + ': sem número');
+            else if (s.numero.topo < 56 || s.numero.base > olhos) out.push(c.id + ' ' + w + '×' + h + ': número em ' + Math.round(s.numero.topo) + '–' + Math.round(s.numero.base) + ', olhos em ' + Math.round(olhos));
+            else if (s.item) out.push(c.id + ': item desenhado na contagem');
+          }
+          return out.concat(cat.cenarios.length === 22 ? [] : ['personagens: ' + cat.cenarios.length]);
+        }, { w, h }));
+      }
+      confere(ruins.length === 0, 'criança sozinha CA-6: o número da contagem fica abaixo da barra do topo e acima dos olhos (22 personagens, celular em pé e deitado)', ruins.slice(0, 6));
+    });
+
+    // CA-8: after the stop the item slides to the right place; the points stay as they were
+    await bloco('CA-8', async () => {
+      const perto = (a, L) => !!a && Math.abs(a.x - L.x) < 1e-6 && Math.abs(a.y - L.y) < 1e-6 && Math.abs(a.rot - L.rot) < 1e-6;
+      const lugar = pgX => D(pgX, () => { const e = PeluqueriaDebug.estado(), q = e.quedas[e.i], L = q.cenario.lugares[q.lugar]; return { x: L.x, y: L.y, rot: L.rot || 0 }; });
+      const item = pgX => D(pgX, () => { PeluqueriaDebug.repintar(); return PeluqueriaDebug.cena().item || null; });
+      const conta = pgX => D(pgX, () => { const e = PeluqueriaDebug.estado(), r = e.resultados[e.resultados.length - 1]; return { c: r.categoria, p: r.pontos, m: r.mult, total: e.pontos, semToque: r.distancia === Infinity }; });
+      const p = await abrir(browser, base + '?teste', { antes: APRENDEU });
+      await comecar(p, 'Crianca'); await passo(p, 200); await tocar(p);
+      const L = await lugar(p), r0 = await conta(p), i0 = await item(p);
+      await passo(p, 500); const meio = await item(p);
+      await passo(p, 300); const fim = await item(p), r1 = await conta(p);
+      confere(r0.c === 'LONGE' && !r0.semToque && !!i0 && L.y - i0.y > 0.3, 'criança sozinha CA-8: no primeiro quadro depois da parada o item ainda está onde parou', { L, i0, r0 });
+      confere(!!meio && !!i0 && meio.y > i0.y + 0.01 && meio.y < L.y - 0.001 && perto(fim, L), 'criança sozinha CA-8: o item desliza e 0,8 s depois está desenhado no lugar certo', { L, i0, meio, fim });
+      confere(JSON.stringify(r0) === JSON.stringify(r1) && r1.p === 0, 'criança sozinha CA-8: pontos, categoria e multiplicador são os do momento da parada', [r0, r1]);
+      await tocar(p);   // next drop: let it go by without a tap
+      for (let n = 0; n < 120 && (await est(p)).fase === 'caindo'; n++) await passo(p, 100);
+      const L2 = await lugar(p), s0 = await conta(p), j0 = await item(p);
+      await passo(p, 800); const j1 = await item(p);
+      confere(s0.semToque && s0.c === 'LONGE' && !!j0 && j0.y > 1 && perto(j1, L2), 'criança sozinha CA-8: o item que passou direto volta para o lugar certo', { L2, j0, j1, s0 });
+      confere(p.erros().length === 0, 'criança sozinha CA-8: sem erros no console', p.erros());
+      await p.context().close();
+      // "reduce motion": the item jumps to the place, there is no frame on the way
+      const pr = await abrir(browser, base + '?teste', { ctx: { reducedMotion: 'reduce' }, antes: APRENDEU });
+      await comecar(pr, 'Crianca'); await passo(pr, 200); await tocar(pr);
+      const Lr = await lugar(pr), a0 = await item(pr);
+      await passo(pr, 250); const a1 = await item(pr);
+      await passo(pr, 100); const a2 = await item(pr);
+      confere(!!a0 && !!a1 && Math.abs(a1.y - a0.y) < 1e-6 && perto(a2, Lr), 'criança sozinha CA-8: com "reduzir movimento" o item espera 0,3 s e pula para o lugar, sem deslizar', { Lr, a0, a1, a2 });
+      await pr.context().close();
+      // TV: the same slide, and no hand
+      const ctxTV = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'pt-BR' });
+      const tv = await ctxTV.newPage();
+      await tv.goto(base + '?tv=auto&teste'); await tv.waitForFunction(() => window.PeluqueriaTVDebug && PeluqueriaTVDebug.pronto);
+      await tv.keyboard.press('Enter'); await D(tv, () => PeluqueriaTVDebug.passo(2200));
+      const m0 = await D(tv, () => { PeluqueriaTVDebug.passo(300); return PeluqueriaTVDebug.cena(0).mao || null; });
+      await tv.keyboard.press('Enter');
+      const t0 = await D(tv, () => { PeluqueriaTVDebug.passo(1); const e = PeluqueriaTVDebug.estado(0), q = e.quedas[e.i], K = q.cenario.lugares[q.lugar]; return { L: { x: K.x, y: K.y, rot: K.rot || 0 }, item: PeluqueriaTVDebug.cena(0).item || null, c: PeluqueriaTVDebug.ultimo(0) }; });
+      const t1 = await D(tv, () => { PeluqueriaTVDebug.passo(800); return PeluqueriaTVDebug.cena(0).item || null; });
+      confere(t0.c === 'LONGE' && !!t0.item && t0.L.y - t0.item.y > 0.3 && perto(t1, t0.L), 'criança sozinha CA-8: na TV o item também desliza para o lugar certo', { t0, t1 });
+      confere(m0 === null, 'criança sozinha CA-11: na TV não há mãozinha', m0);
+      await ctxTV.close();
+    });
+
+    // CA-9: ten dots in the place of "4/10"
+    await bloco('CA-9', async () => {
+      const dots = pgX => D(pgX, () => {
+        const el = document.getElementById('queda'), bs = el ? [...el.querySelectorAll('i')] : [];
+        return { papel: el && el.getAttribute('role'), nome: el && el.getAttribute('aria-label'), texto: el ? el.textContent.trim() : null, n: bs.length,
+          agora: bs.map((b, k) => b.classList.contains('agora') ? k : -1).filter(k => k >= 0), cores: bs.map(b => getComputedStyle(b).backgroundColor), classes: bs.map(b => b.className) };
+      });
+      const COR = { PERFEITO: 'rgb(255, 209, 102)', BOM: 'rgb(198, 255, 61)', QUASE: 'rgb(62, 232, 255)', LONGE: 'rgb(255, 138, 138)' };
+      const p = await abrir(browser, base + '?teste', { antes: APRENDEU });
+      await comecar(p, 'Crianca'); await passo(p, 50);
+      const a = await dots(p);
+      confere(a.n === 10 && a.papel === 'img' && a.nome === 'Queda 1 de 10' && a.texto === '' && JSON.stringify(a.agora) === '[0]', 'criança sozinha CA-9: dez bolinhas no lugar do "1/10", com a da vez marcada e o nome "Queda 1 de 10"', a);
+      // one drop of each kind: perfect, good, almost and a miss. The distance to the place decides, so stop that much before the target
+      const antes = [0, 0.08, 0.17, 0.5], vistos = [];
+      for (let k = 0; k < 4; k++) {
+        await D(p, falta => { const e = PeluqueriaDebug.estado(), vel = Peluqueria.NIVEIS[e.nivel].vel * (1 + 0.05 * e.i); PeluqueriaDebug.passo(PeluqueriaDebug.tempoAteAlvo() - falta / vel * 1000); }, antes[k]);
+        await tocar(p); vistos.push((await est(p)).res[k]);
+        await passo(p, 500); await tocar(p); await passo(p, 50);
+      }
+      const b = await dots(p);
+      confere(JSON.stringify(vistos) === '["PERFEITO","BOM","QUASE","LONGE"]' && vistos.every((c, k) => b.cores[k] === COR[c]) && new Set(b.cores.slice(0, 4)).size === 4 && JSON.stringify(b.agora) === '[4]' && b.nome === 'Queda 5 de 10' && b.cores.slice(5).every(c => !Object.values(COR).includes(c)),
+        'criança sozinha CA-9: cada queda feita fica na cor do seu resultado (ouro, verde, azul, vermelho), a da vez anda e as que faltam ficam apagadas', { vistos, b });
+      await p.context().close();
+      for (const [cod, nome] of [['en', 'Drop 1 of 10'], ['es', 'Caída 1 de 10']]) {
+        const pi = await abrir(browser, base + '?teste', { antes: idioma(cod) });
+        await comecar(pi, 'Crianca'); await passo(pi, 50);
+        const v = await dots(pi);
+        confere(v.nome === nome && v.n === 10, 'criança sozinha CA-9: nome das bolinhas em ' + cod.toUpperCase(), v.nome);
+        await pi.context().close();
+      }
+      // where they sit: clear of the pause button, the ▶, the words of the result, the top bar and the eyes of every character
+      const ruins = [];
+      for (const [w, h] of [[360, 640], [390, 844], [640, 360]]) {
+        const pq = await toque(w, h, { antes: APRENDEU });
+        await comecar(pq, 'Crianca'); await passo(pq, 50); await ateAlvo(pq); await pq.mouse.click(w / 2, h * 0.7); await passo(pq, 300);
+        ruins.push(...await D(pq, ({ w, h }) => {
+          const caixa = r => ({ x: r.left, y: r.top, w: r.width, h: r.height }), corta = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0.5;
+          const el = document.getElementById('queda'), d = caixa(el.getBoundingClientRect()), s = PeluqueriaDebug.cena(), out = [], quem = w + '×' + h + ': ';
+          if (!(d.w > 0 && d.h > 0 && d.x >= 0 && d.y >= 0 && d.x + d.w <= innerWidth && d.y + d.h <= innerHeight)) out.push(quem + 'bolinhas fora da tela ' + JSON.stringify(d));
+          if (el.querySelectorAll('i').length !== 10 || [...el.querySelectorAll('i')].some(b => b.getBoundingClientRect().width < 8)) out.push(quem + 'bolinha menor que 8 px');
+          if (corta(d, caixa(document.getElementById('btPausa').getBoundingClientRect()))) out.push(quem + 'em cima do botão de pausa');
+          const nav = document.querySelector('.bolinho-nav'); if (nav && corta(d, caixa(nav.getBoundingClientRect()))) out.push(quem + 'em cima da barra do topo');
+          if (!s.play || !s.rotulo || s.rotulo.esq === undefined) out.push(quem + 'o desenho não diz onde estão o ▶ e as palavras');
+          else {
+            if (corta(d, s.play)) out.push(quem + 'em cima do ▶');
+            if (corta(d, { x: s.rotulo.esq, y: s.rotulo.topo, w: s.rotulo.dir - s.rotulo.esq, h: s.rotulo.base - s.rotulo.topo })) out.push(quem + 'em cima das palavras do resultado');
+          }
+          const cv = document.getElementById('palco'), ds = PeluqueriaDesenho.criar(cv, {}); ds.redimensionar();
+          for (const c of PeluqueriaApp.catalogo().cenarios) { const cx = ds.caixaImagem(c), z = c.olhos; if (corta(d, { x: cx.x + z.x * cx.w, y: cx.y + z.y * cx.h, w: z.l * cx.w, h: z.a * cx.h })) out.push(quem + 'em cima dos olhos de ' + c.id); }
+          return out;
+        }, { w, h }));
+        await pq.context().close();
+      }
+      confere(ruins.length === 0, 'criança sozinha CA-9: as bolinhas não encostam no botão de pausa, no ▶, nas palavras, na barra do topo nem nos olhos (360×640, 390×844 e 640×360)', ruins.slice(0, 6));
+    });
+
+    // CA-11: the hand teaches the first drop and goes away once a tap scores
+    await bloco('CA-11', async () => {
+      const mao = pgX => D(pgX, () => PeluqueriaDebug.cena().mao || null);
+      const aprendeu = pgX => D(pgX, () => { try { return JSON.parse(localStorage.getItem('peluqueria-pref')).aprendeu === true; } catch (e) { return false; } });
+      const p = await abrir(browser, base + '?teste');
+      await comecar(p, 'Crianca'); await passo(p, 100);
+      const m0 = await mao(p), sabia = await aprendeu(p);
+      confere(!!m0 && m0.x >= 0 && m0.x + m0.w <= 390 / 2 && m0.y >= 844 / 2 && m0.y + m0.h <= 844 && m0.w >= 40 && m0.aperta === 0 && !sabia, 'criança sozinha CA-11: na 1ª queda de quem nunca jogou a mão está no canto de baixo, à esquerda, solta', { m0, sabia });
+      await ateAlvo(p); const m1 = await mao(p);
+      confere(!!m1 && m1.aperta > 0.99, 'criança sozinha CA-11: a mão está apertada na hora em que o item chega ao lugar', m1);
+      await tocar(p); await passo(p, 100);
+      const m2 = await mao(p), e1 = await est(p);
+      confere(e1.res[0] === 'PERFEITO' && m2 === null && await aprendeu(p), 'criança sozinha CA-11: depois de um toque que pontua, a mão some e o aparelho guarda que aprendeu', { m2, res: e1.res });
+      await passo(p, 500); await tocar(p); await passo(p, 100);
+      confere((await est(p)).i === 1 && await mao(p) === null, 'criança sozinha CA-11: na queda seguinte a um acerto não há mão', await mao(p));
+      for (let n = 0; n < 120 && (await est(p)).fase === 'caindo'; n++) await passo(p, 100);   // nobody taps: the item goes by
+      await passo(p, 500); await tocar(p); await passo(p, 100);
+      const m3 = await mao(p), e3 = await est(p);
+      confere(e3.i === 2 && e3.res[1] === 'LONGE' && !!m3, 'criança sozinha CA-11: depois de uma queda sem toque a mão volta na queda seguinte', { m3, i: e3.i, res: e3.res });
+      await passo(p, 200); await tocar(p); await passo(p, 500); await tocar(p); await passo(p, 100);   // a miss with a tap
+      const m4 = await mao(p), e4 = await est(p);
+      confere(e4.i === 3 && e4.res[2] === 'LONGE' && m4 === null, 'criança sozinha CA-11: depois de um erro com toque a mão não aparece', { m4, i: e4.i, res: e4.res });
+      await p.reload(); await p.waitForFunction(() => window.PeluqueriaDebug && PeluqueriaDebug.pronto);
+      await p.waitForFunction(() => !document.documentElement.classList.contains('bc-carregando'), null, { timeout: 15000 });
+      if (await p.isVisible('#btEntrar')) await p.click('#btEntrar');
+      await comecar(p, 'Crianca'); await passo(p, 100);
+      confere(await aprendeu(p) && await mao(p) === null, 'criança sozinha CA-11: depois de recarregar, quem já aprendeu não vê a mão na 1ª queda', await mao(p));
+      confere(p.erros().length === 0, 'criança sozinha CA-11: sem erros no console', p.erros());
+      await p.context().close();
+    });
+
+    // CA-12: the hand never sits on the eyes, the mouth or the centre of the place, and fits the screen (every pair)
+    await bloco('CA-12', async () => {
+      const ruins = []; let pares = 0;
+      for (const [w, h] of [[320, 640], [360, 640], [390, 844], [640, 360]]) {
+        await palco(pc, w, h, false);
+        const r = await D(pc, ({ w, h }) => {
+          const cat = PeluqueriaApp.catalogo(), out = []; let n = 0;
+          const dentro = (m, x, y) => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h;
+          for (const c of cat.cenarios) for (const it of cat.itens) {
+            if (!Peluqueria.combina(c, it)) continue; n++;
+            const f = cat.fundos.find(x => x.estilo === c.estilo), L = c.lugares[it.lugar], quem = c.id + '+' + it.id + ' ' + w + '×' + h;
+            window.__d.pintar(window.__queda(c, it, f), { pos: { x: L.x, y: 0.05, rot: 0 }, resultado: null, rotulo: '', uhul: '', pausado: false, dt: 0.016, semContorno: false, mao: 0.5 });
+            const s = window.__d.info(), m = s.mao, cx = s.caixa, z = c.olhos;
+            if (!m) { out.push(quem + ': sem mão'); continue; }
+            if (m.x < 0 || m.y < 0 || m.x + m.w > w || m.y + m.h > h || m.w < 40) out.push(quem + ': mão fora da tela ou pequena ' + JSON.stringify(m));
+            if (Math.min(m.x + m.w, cx.x + (z.x + z.l) * cx.w) > Math.max(m.x, cx.x + z.x * cx.w) && Math.min(m.y + m.h, cx.y + (z.y + z.a) * cx.h) > Math.max(m.y, cx.y + z.y * cx.h)) out.push(quem + ': mão em cima dos olhos');
+            if (dentro(m, cx.x + c.lugares.boca.x * cx.w, cx.y + c.lugares.boca.y * cx.h)) out.push(quem + ': mão em cima da boca');
+            if (dentro(m, cx.x + L.x * cx.w, cx.y + L.y * cx.h)) out.push(quem + ': mão em cima do centro do lugar');
+          }
+          return { out, n };
+        }, { w, h });
+        ruins.push(...r.out); pares = r.n;
+      }
+      confere(ruins.length === 0 && pares > 300, 'criança sozinha CA-12: a mão cabe na tela e não fica em cima dos olhos, da boca nem do centro do lugar (' + pares + ' pares, 4 tamanhos)', ruins.slice(0, 6));
+    });
+
+    // CA-13: the countdown, the hand and the slide only copy ready-made drawings
+    await bloco('CA-13', async () => {
+      await palco(pc, 390, 844, false);
+      const r = await D(pc, () => {
+        const cat = PeluqueriaApp.catalogo(), out = {};
+        for (const cid of ['cao-real', 'gato-desenho']) {
+          const c = cat.cenarios.find(x => x.id === cid), it = cat.itens.find(i => Peluqueria.combina(c, i)), f = cat.fundos.find(x => x.estilo === c.estilo), L = c.lugares[it.lugar];
+          const casos = { contagem: () => ({ contagem: '3' }), mao: n => ({ pos: { x: 0.5, y: 0.1 + n * 0.01, rot: 0 }, mao: (n % 10) / 10 }), deslize: () => ({ pos: { x: L.x + 0.1, y: L.y - 0.3, rot: 12 }, resultado: res, rotulo: 'LONGE!' }) };
+          const res = { categoria: 'LONGE', pontos: 0, mult: 1 };
+          for (const nome of Object.keys(casos)) {
+            const estado = Object.assign(window.__queda(c, it, f), nome === 'deslize' ? { fase: 'parado' } : {});
+            for (let n = 0; n < 2; n++) window.__quadro(estado, 0.05, Object.assign({ semContorno: false }, casos[nome](n)));
+            window.__caro.grad = 0; window.__caro.sombra = 0;
+            for (let n = 2; n < 22; n++) window.__quadro(estado, 0.05, Object.assign({ semContorno: false }, casos[nome](n)));
+            const s = window.__d.info();
+            out[cid + ' ' + nome] = { grad: window.__caro.grad, sombra: window.__caro.sombra, desenhou: nome === 'contagem' ? !!s.numero : nome === 'mao' ? !!s.mao : !!s.item && Math.abs(s.item.y - L.y) < 1e-6 };
+          }
+        }
+        return out;
+      });
+      confere(Object.keys(r).length === 6 && Object.values(r).every(v => v.desenhou && v.grad === 0 && v.sombra === 0), 'criança sozinha CA-13: na contagem, na queda com a mão e no deslize, nenhum degradê e nenhuma sombra borrada por quadro', r);
+    });
+    confere(pc.erros().length === 0, 'criança sozinha: sem erros no console nos desenhos medidos', pc.erros());
+    await pc.context().close();
+  }
 
   await browser.close(); server.close();
   console.log(falhas ? falhas + ' falha(s)' : 'tudo certo');
