@@ -314,6 +314,14 @@
     });
   }
   function movedPolys(s, p, t, k) { return p.polys.map(function (l) { var r = []; for (var i = 0; i < l.length; i += 2) { var o = place(s, p, l[i], l[i + 1], t, k); r.push(o[0], o[1]); } return r; }); }
+  /* the area everything that moves passes through in so many seconds (the video must not cut anything) */
+  function reach(s, seconds, k) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    function add(p, x, y, m) { for (var t = 0; t <= seconds; t += 0.05) { var o = place(s, p, x, y, t, k); x0 = Math.min(x0, o[0] - m); y0 = Math.min(y0, o[1] - m); x1 = Math.max(x1, o[0] + m); y1 = Math.max(y1, o[1] + m); } }
+    s.parts.forEach(function (p) { var b = p.box; for (var i = 0; i < 5; i++) for (var j = 0; j < 5; j++) if (i % 4 === 0 || j % 4 === 0) add(p, b.x + b.w * i / 4, b.y + b.h * j / 4, 4); });
+    s.src.stickers.forEach(function (a, i) { add(s.parts[s.ride.stickers[i]], a.x, a.y, a.s * 0.75); });   // stickers also have a motion of their own
+    return x1 > x0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  }
   /* which part is under this point right now (they are moving) */
   function hit(s, x, y, t, k) {
     for (var i = s.order.length - 1; i >= 0; i--) { var p = s.order[i]; if (p.motion !== undefined && M.inside(movedPolys(s, p, t, k), x, y)) return p; }
@@ -324,5 +332,5 @@
     c.lineWidth = 4 * unit; c.strokeStyle = '#8338ec'; c.setLineDash([12 * unit, 8 * unit]); c.lineDashOffset = -t * 30 * unit; c.stroke(); c.restore();
   }
 
-  root.DesenhoLife = { build: build, draw: draw, hit: hit, outline: outline };
+  root.DesenhoLife = { build: build, draw: draw, reach: reach, hit: hit, outline: outline };
 })(window);
