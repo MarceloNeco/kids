@@ -213,7 +213,44 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.1 (game PENDENCIAS #28): the clown nose is
   smaller and a little higher, clear of the mouth; the fit test measures the mouth as a zone for every item (`peluqueria/teste/encaixe.test.js`,
   spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix) and a nose item stays on the nose; the game's file test checks
-  that its shelf news is not older than its newest version note; shelf 153. Next: owner and daughters play.
+  that its shelf news is not older than its newest version note; shelf 158. Next: owner and daughters play.
+- Before: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
+  `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
+  and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
+  +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 157. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.18.0 (PENDENCIAS #111; spec
+  `docs/specs/mao-na-massa-premios.md`): family orders, stars that open
+  aprons, hats, cars and house decorations (`cozinha/rewards.js`, preview `wardrobe3d.js`), album in IndexedDB (`album.js`), own car, people,
+  birds and evening light in `cidade3d.js`; the look reaches every scene through `window.CozinhaLook` + event `cozinha-look`; tests `rewards`
+  and `prizes`. Not tried on a real tablet. Next: hear the owner; shelf 156.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.17.0 (PENDENCIAS #110; spec
+  `docs/specs/mao-na-massa-toque.md`): the child touches the 3D
+  kitchen itself (`ZONES` in `cozinha/cozinha3d.js`), the basket swings, the place celebrates its last ingredient and the hand only comes
+  when the child stops or makes a mistake; test `touch`. Next: delivery 3 (family orders, rewards, album), approved; shelf 155.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+  pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
+  `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 154.
+  Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
+  drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test
+  `vruuum-3d/teste/show.test.js`; shelf 153. Roadside props stay pictures of 3D models on purpose (weight on phones). Not tried on a real
+  phone, tablet or TV. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
+  `vruuum-3d/extras.js`, page in `vruuum-3d/extras-screen.js`, called by `vruuum/app.js` as `EX`; the album is `vruuum.album` in the
+  device); test `vruuum-3d/teste/extras.test.js`; shelf 153. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.2.0, phase 2 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): turbo start, slipstream, golden shortcuts and living camera, only in the 2.0
+  (`novaCorrida(..., { plus: true })` in `vruuum/motor.js`, `atalhos()` in `vruuum/pista.js` with its own draw, so the track of a duel with
+  Vruuum! 1 stays the same; `camera()` and `folga()` in `desenho.js`; strip in `vruuum-3d/track3d.js`); tests `plus-rules.test.js` and
+  `plus.test.js`; shelf 153. Not tried on a real phone, tablet or TV. Next: phase 3 (cup, stickers, mission).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.1.0, phase 1 of 4 of
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
+  code of `vruuum/` asks `PLUS` in `desenho.js` and the class `plus` in `estilo.css`); tests in `vruuum-3d/teste/plus.test.js` measure every
+  piece of the score through `op.boxes`; shelf 153. Next: phase 2 (driving).
 - Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #108; spec
   `docs/specs/mao-na-massa-conforto.md`): the music starts as
   a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);

@@ -37,6 +37,7 @@
   function foto(E) {
     return {
       W: r1(E.W), t: r3(E.t), tp: r3(E.tempo), ac: E.acabou ? 1 : 0, en: E.encerrado ? 1 : 0, ro: E.rodada, bo: E.bonus ? E.bonus.tipo : '',
+      nv: E.j.map(function (J) { return NIVEIS.indexOf(J.nivel); }),   // desde a 0.2.0 (opcional: a 0.1 não manda)
       b: E.bichos.map(function (o) {
         var b = [o.n, o.id, r1(o.x), r1(o.y), o.dir > 0 ? 1 : -1, r3(o.fase || 0), o.v ? 1 : 0, o.preso == null ? -1 : o.preso, o.pontos || 0, (o.entregue ? 1 : 0) | (o.vencido ? 2 : 0)];
         if (o.salvo != null || o.piscou || o.acertos) b.push(o.salvo == null ? -1 : o.salvo, r3(o.piscou || 0), o.acertos || 0);
@@ -53,6 +54,7 @@
   function montar(E, f) {
     R.redimensionar(E, f.W / R.H);
     E.t = f.t; E.tempo = f.tp; E.acabou = !!f.ac; E.encerrado = !!f.en; E.rodada = f.ro; E.bonus = f.bo ? { tipo: f.bo } : null;
+    if (f.nv) E.j.forEach(function (J, j) { J.nivel = NIVEIS[f.nv[j]]; });
     var porN = {};
     E.bichos = f.b.map(function (b) {
       var d = R.POR_ID[b[1]], o = { id: b[1], tipo: d.tipo, faixa: d.faixa, peso: d.peso, tam: d.tam, alt: d.alt, raro: !!d.raro,
@@ -86,6 +88,7 @@
     if (!num(f.W, 300, 3000) || !num(f.t, 0, 1e5) || !num(f.tp, -10, 1e4) || !int(f.ac, 0, 1) || !int(f.en, 0, 1)) return false;
     if (R.RODADAS.indexOf(f.ro) < 0 || (f.bo !== '' && R.RODADAS.indexOf(f.bo) < 0)) return false;
     if (!lista(f.b, MAX_BICHOS) || !lista(f.bl, MAX_BOLHAS) || !Array.isArray(f.j) || f.j.length !== 2) return false;
+    if (f.nv !== undefined && (!Array.isArray(f.nv) || f.nv.length !== 2 || !int(f.nv[0], 0, 2) || !int(f.nv[1], 0, 2))) return false;
     var vistos = {};
     for (var i = 0; i < f.b.length; i++) {
       var b = f.b[i];

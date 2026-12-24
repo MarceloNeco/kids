@@ -5,7 +5,7 @@
    API: window.Places3D = { suportado(), abrir(area, id, op) → function that closes, estado() }.
    op = { calmo, falta(): ids still missing, dica: ms until the pointing hand (0 = never) }. */
 import { THREE, supported, box, soft, cyl, ball, cone, leaf, torus, roof, glow, group, at, bake, picture, light, frame, show, hide, dispose, stats, shadowsChanged } from './stage3d.js';
-import { cook, hen, cow, fish, grandma, shopkeeper, walk, idle, reach, waveHand } from './characters3d.js';
+import { cook, hen, cow, fish, grandma, shopkeeper, walk, idle, reach, waveHand, cheer } from './characters3d.js';
 import { crown, tree, pine, bush, flower, fence, rock, scatter, bench } from './nature3d.js';
 
 const qa = (el, s) => Array.from(el.querySelectorAll(s)), q = (el, s) => el.querySelector(s);
@@ -220,6 +220,8 @@ function update(dt, t) {
   else if (n.act > 0) { n.act = Math.max(0, n.act - dt * 2.6); reach(chef, Math.sin(n.act * Math.PI)); if (!n.act && n.toHome && c.home) { n.toHome = false; n.go(c.home[0], c.home[1]); } }
   else { idle(chef, t); if (!P.shop) { let d = -chef.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); chef.rotation.y += d * Math.min(1, dt * 1.6); } }
   P.move(t, dt);
+  // the last ingredient of the place: the cook jumps and whoever works here waves
+  if (n.party > 0) { n.party = Math.max(0, n.party - dt / 1.5); if (!calm) { if (!c.fixed && !n.walk) cheer(chef, 1 - n.party); P.still.traverse(o => { if (o !== chef && o.userData.arms && o.userData.head && !o.userData.udder) waveHand(o, t); }); } }
   if (!P.plane && n.goal) {
     n.zoomIn = Math.max(0, n.zoomIn - dt * 1.3); const e = n.zoomIn * n.zoomIn, k = calm ? 1 : Math.min(1, dt * 6), C = n.cam; C.target.lerp(n.goal.target, k); C.dist += (n.goal.dist - C.dist) * k; C.dir.copy(n.goal.dir);
     const sway = calm || P.shop ? 0 : Math.max(-0.35, Math.min(0.35, (chef.position.x) * 0.07)); n.sway = (n.sway || 0) + (sway - (n.sway || 0)) * Math.min(1, dt * 2);
@@ -245,5 +247,9 @@ function pointing(dt, t) {
   n.hand.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y + (n.op.calmo ? 0 : Math.abs(Math.sin(t * 4)) * 12)) + 'px) translateX(-40%)';
 }
 
-window.Places3D = { suportado: supported, abrir, estado: () => N && { lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
+// a mistake: the hand comes in one second instead of waiting; the last ingredient: a little party
+function help() { if (N && N.op.dica) N.quiet = Math.max(N.quiet, N.op.dica - 1000 * (N.op.ritmo || 1)); }
+function party() { if (N) N.party = 1; }
+
+window.Places3D = { suportado: supported, abrir, ajudar: help, festejar: party, estado: () => N && { festa: N.party > 0, quieto: N.op.dica ? N.quiet / N.op.dica : 0, lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
 window.addEventListener('stage3d-lost', () => { N = null; });

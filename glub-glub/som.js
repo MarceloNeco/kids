@@ -1,6 +1,6 @@
 /* GLUB GLUB — efeitos sonoros feitos na hora (WebAudio), sem arquivo nenhum. A música de fundo é a trilha comum (../trilha.js).
    GlubSom.ligar(true|false) · toque() · mergulho() · glub() · fisgou() · carretilha() · ponto(valor) · balde() · poder() ·
-   bonus() · rioLimpo() · fim() · raro() · corte() · piranhas() · boia() · salvou() · acerto() · gigante() */
+   bonus() · rioLimpo() · fim() · raro() · corte() · piranhas() · boia() · salvou() · acerto() · gigante() · tique() */
 (function (raiz) {
   'use strict';
   var ctx = null, ligado = true, ultimaCarretilha = 0;
@@ -49,6 +49,7 @@
     salvou: function () { [659, 784, 988, 1319].forEach(function (f, i) { nota(f, i * 0.08, 0.2, 'triangle', 0.12); }); },
     acerto: function () { nota(160, 0, 0.3, 'sine', 0.22, 70); chiado(0, 0.25, 0.25, 500); },
     gigante: function () { [392, 523, 659, 784, 1047, 1319].forEach(function (f, i) { nota(f, i * 0.1, 0.35, 'triangle', 0.12); }); },
+    tique: function () { nota(1250, 0, 0.045, 'square', 0.05); },   // relógio dos últimos 10 segundos
     fim: function () { [523, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { nota(f, i * 0.14, 0.24, 'triangle', 0.12); }); }
   };
   raiz.GlubSom = S;

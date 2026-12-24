@@ -19,7 +19,7 @@
   var LEVE = /Silk\/|; KF[A-Z]{2,6}\b|\bKF[A-Z]{2,6} Build/.test(nav.userAgent || '') || (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2) || (nav.deviceMemory > 0 && nav.deviceMemory <= 2) ||
     (typeof location !== 'undefined' && /[?&]leve\b/.test(location.search));
   var R = raiz.GlubRegras;
-  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca' };
+  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca', mira: [] };
   // horas do dia: as cores do céu, das serras, dos morros, da água e da luz
   var PERIODOS = {
     dia:   { ceu: ['#4bb8f2', '#9fe0ff', '#d8f6ff'], astro: '#fff6c9', brilho: [255, 245, 190], astroY: 0.28, serra: ['#a9c8e8', '#8fb8cf'], morro: ['#86c99a', '#5fb35f'],
@@ -420,15 +420,72 @@
      assento (de onde o corpo dobra), topo (onde a dobra é máxima), pescoço (em volta do qual a cabeça gira), cabeça e peito
      (centro e raios das regiões que mexem), frente (lado do lago e do outro personagem: +1 direita, -1 esquerda). */
   var CORPO = {
-    juca: { assento: [245, 505], topo: 40, pescoco: [250, 295], cabeca: [255, 170, 205, 165], peito: [265, 385, 115, 85], frente: 1 },
-    lili: { assento: [355, 495], topo: 10, pescoco: [350, 250], cabeca: [340, 135, 180, 150], peito: [350, 335, 115, 75], frente: -1 }
+    juca: { mao: [385, 350], assento: [245, 505], topo: 40, pescoco: [250, 295], cabeca: [255, 170, 205, 165], peito: [265, 385, 115, 85], frente: 1 },
+    lili: { mao: [195, 300], assento: [355, 495], topo: 10, pescoco: [350, 250], cabeca: [340, 135, 180, 150], peito: [350, 335, 115, 75], frente: -1 }
   };
+  /* fisgada (0.2.0; docs/specs/glub-glub-fisgada.md): com um bicho no anzol a vara dobra, quem pesca se inclina para trás, o
+     bicho se debate e saem bolhas. força = 0 (nada preso) a 1 (peso 5), e chega lá devagar; tranco = 1 na fisgada, some em 0,5 s. */
+  var FISGA = [null, null], BOLHAS_FISGA = [], MAX_BOLHAS = 60;
+  function fisgar(E, j, t) {
+    var F = FISGA[j], a = E.j[j].anzol, peso = a.presos.reduce(function (m, o) { return Math.max(m, o.peso); }, 0), alvo = peso ? 0.2 + 0.8 * (peso - 1) / 4 : 0;
+    if (!F || t < F.t || t - F.t > 1) F = FISGA[j] = { t: t, forca: alvo, tranco: 0, desde: -9, preso: peso > 0, prox: t };
+    var dt = t - F.t; F.t = t;
+    F.forca += (alvo - F.forca) * (1 - Math.exp(-dt * 11));
+    if (peso && !F.preso) { F.desde = t; soltarBolhas(a, 6 + Math.round(10 * alvo), t); }
+    F.preso = peso > 0;
+    F.tranco = Math.max(0, 1 - (t - F.desde) / 0.5) * alvo;
+    if (peso && a.y > E.sup + 12 && t > F.prox) { soltarBolhas(a, 1, t); F.prox = t + 0.16 - 0.1 * alvo; }
+    // o puxão de lado do bicho (e da linha), em pontos do lago
+    F.dx = (Math.sin(t * 19) * 5 + Math.sin(t * 31) * 2) * F.forca + Math.sin(t * 38) * 8 * F.tranco;
+    F.dobra = F.forca * (1 + 0.16 * Math.sin(t * 13)) + 0.35 * F.tranco * Math.sin(t * 34);
+    return F;
+  }
+  function soltarBolhas(a, n, t) {
+    if (!t) return;   // aparelho que pede menos movimento: sem bolhas
+    for (var i = 0; i < n && BOLHAS_FISGA.length < MAX_BOLHAS; i++) BOLHAS_FISGA.push({ x: a.x + sorte(-16, 16), y: a.y + sorte(-6, 26), r: sorte(2, 6), v: sorte(60, 130), f: sorte(0, 6), ini: t, dura: sorte(0.7, 1.3) });
+  }
+  function desenharBolhasFisga(c, t) {
+    c.lineWidth = 1.2;
+    for (var i = BOLHAS_FISGA.length - 1; i >= 0; i--) {
+      var b = BOLHAS_FISGA[i], d = t - b.ini, k = d / b.dura, y = b.y - b.v * d;
+      if (k >= 1 || k < 0 || y < A.sup + 4) { BOLHAS_FISGA.splice(i, 1); continue; }
+      c.globalAlpha = 1 - k * k; c.fillStyle = 'rgba(200,240,255,0.3)'; c.strokeStyle = 'rgba(235,252,255,0.9)';
+      elipse(c, b.x + Math.sin(d * 9 + b.f) * 4, y, b.r, b.r); c.fill(); c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+  // linha pontilhada de quem joga no fácil (J.mira, posta pela tela): por onde o anzol desce ou, nas boias, onde ela cai
+  function mira(c, E, j) {
+    var J = E.j[j], a = J.anzol, n, i, k, x, y;
+    A.mira[j] = null;
+    if (!J.mira || E.acabou || a.fase !== 'balanca') return;
+    var r = 2.4 / A.s;   // em pontos de tela: aparece igual em qualquer aparelho
+    function ponto(px, py, q, alfa) { c.globalAlpha = alfa; c.fillStyle = 'rgba(8,40,90,0.75)'; elipse(c, px, py, q * 1.55, q * 1.55); c.fill(); c.fillStyle = '#ffffff'; elipse(c, px, py, q, q); c.fill(); }
+    if (E.bonus && E.bonus.tipo === 'socorro') {
+      var cx = R.ondeCai(E, j, a.ang), cy = E.sup + 6;
+      for (i = 1; i < 14; i++) { k = i / 14; ponto(a.x + (cx - a.x) * k, a.y + (cy - a.y) * k - Math.sin(Math.PI * k) * 230, r, 0.9); }
+      c.globalAlpha = 1;
+      c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 3; elipse(c, cx, cy, 34, 9); c.stroke();
+      A.mira[j] = { x: cx, y: cy };
+      return;
+    }
+    var sx = Math.sin(a.ang), sy = Math.cos(a.ang), ate = (H - 15 - a.y) / sy;
+    if (sx) ate = Math.min(ate, ((sx > 0 ? E.W : 0) - a.x) / sx);
+    n = Math.floor(ate / 27);
+    for (i = 1; i <= n; i++) { k = i / n; ponto(a.x + sx * i * 27, a.y + sy * i * 27, r * (1 - 0.3 * k), 0.95 - 0.55 * k); }
+    c.globalAlpha = 1;
+    A.mira[j] = { x: a.x + sx * ate, y: a.y + sy * ate };
+  }
   // para onde cada um olha: g = lado (-1 esquerda, +1 direita), b = para baixo (lago) ou para cima
-  function alvoOlhar(id, olhando) {
-    var f = CORPO[id].frente, r = Math.random();
+  // (não repete o lado de antes: sorteando à toa, às vezes ficava 10 s virado para o mesmo lado)
+  function alvoOlhar(id, olhando, v) {
+    var f = CORPO[id].frente;
     var opcoes = olhando ? [[0, -0.2], [f, 0], [-f * 0.9, 0.1], [f * 0.7, 0.9], [0, -0.2], [-f * 0.6, -0.3]]
       : [[f * 0.8, 1], [f * 0.6, 0.8], [0, -0.2], [f, 0], [-f * 0.7, 0.1]];
-    return opcoes[Math.floor(r * opcoes.length)];
+    opcoes = opcoes.filter(function (o) { return Math.sign(o[0]) !== Math.sign(v.alvo[0]) && (!o[0] || Math.sign(o[0]) !== v.lado); });
+    var q = opcoes[Math.floor(Math.random() * opcoes.length)];
+    if (q[0]) v.lado = Math.sign(q[0]);
+    return q;
   }
   function sst(a, b, x) { var u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
   function sorte(a, b) { return a + Math.random() * (b - a); }
@@ -437,9 +494,9 @@
   function vida(id, t, olhando, livre) {
     var v = VIDA[id];
     if (!v || t < v.troca) v = VIDA[id] = { pose: 'base', antiga: 'base', troca: t - 1, ate: t + (olhando ? sorte(1.5, 3.5) : sorte(3, 6)), pisca: t + sorte(0.8, 2.5), pedido: null, reacao: false,
-      olhar: 0, baixo: 0, alvo: [0, 0], olharAte: t + sorte(0.6, 1.5), tAnt: t };
+      olhar: 0, baixo: 0, alvo: [0, 0], lado: 0, olharAte: t + sorte(0.6, 1.5), tAnt: t };
     var dt = Math.min(0.1, Math.max(0, t - v.tAnt)); v.tAnt = t;
-    if (t >= v.olharAte) { v.alvo = alvoOlhar(id, olhando); v.olharAte = t + sorte(1.2, 3.5); }
+    if (t >= v.olharAte) { v.alvo = alvoOlhar(id, olhando, v); v.olharAte = t + sorte(1.2, 3.5); }
     var segue = 1 - Math.exp(-dt * 3.2);   // vai até o olhar novo devagar, sem pulo
     v.olhar += (v.alvo[0] - v.olhar) * segue; v.baixo += (v.alvo[1] - v.baixo) * segue;
     if (v.pedido) { trocar(v, v.pedido, t, DURA[v.pedido], true); v.pedido = null; }
@@ -502,7 +559,7 @@
     return pose === 'base' ? { im: im, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: im, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
   }
   // o molejo de cada quadro: para onde vai cada ponto do desenho base (RN-1 a RN-5)
-  function moverDe(id, t, V, mE, dorme, fase) {
+  function moverDe(id, t, V, mE, dorme, fase, puxa) {
     var C = CORPO[id], f = C.frente, d = V.desde;
     var naBase = V.pose === 'base' ? (V.antiga === 'base' ? 1 : mE) : (V.antiga === 'base' ? 1 - mE : 0);   // cabeça e olhos só no desenho base
     var onda = function (w, ph) { return Math.sin(t * w + fase + ph); };
@@ -514,12 +571,19 @@
     else if (pose === 'boceja') { var sino = Math.sin(Math.PI * Math.min(1, d / DURA.boceja)); estica += 0.05 * sino * forca; dobra -= 0.025 * f * sino * forca; }
     else if (pose === 'comemora') dobra += 0.05 * Math.sin(d * 9) * Math.max(0, 1 - d / DURA.comemora) * forca;
     dobra += 0.05 * f * dorme;   // cochilando, pende para a frente
+    dobra -= 0.075 * f * puxa;   // com um bicho no anzol, faz força para trás
     var resp = (0.028 + 0.035 * dorme) * Math.sin(t * (2.0 - 0.9 * dorme) + fase);
     var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.1, 2) + 0.025 * onda(2.7, 0.5)) * naBase;
     var hx = (16 * V.olhar + 4 * onda(1.7, 1)) * naBase, hy = (7 * V.baixo + 5 * onda(0.8, 3)) * naBase;
     var ox = 5 * V.olhar * naBase, oy = 3 * V.baixo * naBase;
+    // a vara: da mão à ponta; perto da ponta a dobra é maior (só mexe o que está em cima da vara)
+    var Q = POSES[id].base.ponta, vx = Q[0] - C.mao[0], vy = Q[1] - C.mao[1], vl = Math.hypot(vx, vy); vx /= vl; vy /= vl;
     var cosI, sinI, A0 = C.assento, P0 = C.pescoco, H = C.cabeca, B = C.peito, alto = A0[1] - C.topo, olhos = OLHOS[id];
     return function (x, y, semOlho) {
+      if (puxa) {
+        var mxv = x - C.mao[0], myv = y - C.mao[1], u = (mxv * vx + myv * vy) / vl, wv = u > 0 ? 1 - sst(50, 85, Math.abs(mxv * vy - myv * vx)) : 0;
+        if (wv > 0) { u = Math.min(1.15, u); x -= f * 26 * puxa * u * u * wv; y += 112 * puxa * u * u * wv; }
+      }
       // peito respira
       var dx = (x - B[0]) / B[2], dy = (y - B[1]) / B[3], w = 1 - sst(0.2, 1, Math.sqrt(dx * dx + dy * dy));
       if (w > 0) { x = B[0] + (x - B[0]) * (1 + resp * w); y = B[1] + (y - B[1]) * (1 + resp * 0.6 * w); }
@@ -563,7 +627,7 @@
       var pula = V.pose === 'comemora' ? -Math.abs(Math.sin(V.desde * 7)) * 7 * Math.max(0, 1 - V.desde / DURA.comemora) : 0;
       M = mt(M, 0, pula);
       var mE = sst(0, 1, V.m), troca = V.antiga !== V.pose && V.m < 1;
-      var mover = moverDe(id, t, V, mE, dorme, fase);
+      var mover = moverDe(id, t, V, mE, dorme, fase, J.fora ? 0 : FISGA[j].dobra);
       var camadas = troca ? [camada(id, V.antiga, 2 * (1 - mE)), camada(id, V.pose, 2 * mE)] : [camada(id, V.pose, 1)];
       c.save(); c.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
       var W0 = im.naturalWidth, H0 = im.naturalHeight;
@@ -1084,7 +1148,7 @@
   // ondulando (colunas de 1 px deslocadas por uma onda que corre da cabeça para o rabo) e o brilho dos bichos do fundo
   // tiras guardadas: quando uma imagem chega, só as tiras daquele bicho são refeitas (antes, todas eram jogadas fora a
   // cada imagem, e o celular simples engasgava); as telas que saem são zeradas na hora (o iPhone demora a soltar a memória)
-  var feitas = 0, rascunho = [null, null];
+  var feitas = 0, numeros = 0, rascunho = [null, null];
   // orçamento por quadro (dono, 19/Nov/2026: no tablet Fire velho o jogo ficava preso no "Carregando…" por mais de um minuto):
   // montar as tiras de todos os bichos de uma vez travava o aparelho. Agora cada quadro monta pelo menos uma tira e
   // continua só enquanto sobra tempo (6 ms); o bicho sem tira aparece com a imagem parada até a tira dele ficar pronta.
@@ -1291,15 +1355,17 @@
       c.fillText('✂️', pt.x + 18, pt.y + 40 + Math.sin(t * 5) * 4);
       return;
     }
+    var F = FISGA[j], ax = a.x + F.dx;
+    function linha() { c.beginPath(); c.moveTo(pt.x, pt.y); c.quadraticCurveTo((pt.x + ax) / 2 - F.dx * 1.6, (pt.y + a.y) / 2, ax, a.y); c.stroke(); }   // esticada; com bicho, treme
     c.strokeStyle = 'rgba(10,25,45,0.55)'; c.lineWidth = 4.5 * px1;   // contorno escuro: aparece no céu claro e na água
-    c.beginPath(); c.moveTo(pt.x, pt.y); c.lineTo(a.x, a.y); c.stroke();
+    linha();
     c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 2.2 * px1;
-    c.beginPath(); c.moveTo(pt.x, pt.y); c.lineTo(a.x, a.y); c.stroke();
+    linha();
     var ang = a.fase === 'balanca' ? a.ang : a.dirAng, rod = E.bonus && E.bonus.tipo;
     if (rod === 'socorro' || a.fase === 'joga' || a.fase === 'puxa') { desenharImagem(c, 'boia', a.x, a.y + 14, 58, Math.sin(t * 4) * 0.2); return; }
     if (rod === 'limpa') { desenharImagem(c, 'rede', a.x, a.y + 4, 96 * E.esc, -ang * 0.5); return; }
     if (a.levando) desenharBicho(c, 'filhote', a.x, a.y + 26, R.POR_ID.filhote.tam * H * E.esc, 1, t * 4, -Math.PI / 2 + Math.sin(t * 9) * 0.3);
-    c.save(); c.translate(a.x, a.y); c.rotate(-ang);
+    c.save(); c.translate(ax, a.y); c.rotate(-ang);
     // minhoca
     if (!a.presos.length && !a.levando) { c.strokeStyle = '#ff7d9c'; c.lineWidth = 3.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-5, 10); c.bezierCurveTo(-11, 14 + Math.sin(t * 6) * 3, -4, 20, -8, 24 + Math.sin(t * 5) * 2); c.stroke(); }
     c.strokeStyle = '#dfe6ec'; c.lineWidth = 2.2; c.lineCap = 'round';
@@ -1347,17 +1413,23 @@
     });
     // os pontos de cada bicho, em cima dele (para quem já lê; o tamanho e o brilho contam para quem ainda não lê)
     var fs = 15 / A.s; c.font = '700 ' + fs.toFixed(1) + 'px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.lineJoin = 'round';
-    lista.forEach(function (o) {
+    numeros = 0;
+    if (!E.enfeite) lista.forEach(function (o) {
       if (o.preso != null || !o.pontos || o.entregue || o.salvo != null || o.vencido) return;
       var y = o.y - o.tam * H * E.esc * Math.max(0.3, o.alt * 0.55) - 2, txt = String(o.pontos);
       if (o.tipo === 'chefe') txt = '🎯 ' + (o.acertos || 0) + '/3 · ' + o.pontos;   // o dragão precisa de 3 acertos
       c.lineWidth = fs * 0.28; c.strokeStyle = 'rgba(40,15,0,0.85)'; c.strokeText(txt, o.x, y);
-      c.fillStyle = o.pontos >= 100 ? '#7ff0ff' : '#ffd23f'; c.fillText(txt, o.x, y);
+      c.fillStyle = o.pontos >= 100 ? '#7ff0ff' : '#ffd23f'; c.fillText(txt, o.x, y); numeros++;
     });
+    desenharBolhasFisga(c, t);
     E.bolhas.forEach(function (b) { bolhaPoder(c, b, t); });
     desenharVivosFrente(c, t);
     for (var j = 0; j < E.j.length; j++) {
-      E.j[j].anzol.presos.forEach(function (o) { desenharBicho(c, o.id, o.x, o.y, o.tam * H * E.esc, 1, t * 5 + o.fase, -Math.PI / 2 + Math.sin(t * 14 + o.fase) * 0.35); });
+      var F = fisgar(E, j, t);
+      if (!E.j[j].fora) mira(c, E, j);
+      E.j[j].anzol.presos.forEach(function (o) {   // o bicho se debate: quanto mais pesado, mais força (e o tranco da fisgada)
+        desenharBicho(c, o.id, o.x + F.dx * 1.4, o.y, o.tam * H * E.esc, 1, t * 5 + o.fase, -Math.PI / 2 + Math.sin(t * (17 - o.peso) + o.fase) * (0.3 + 0.35 * F.tranco));
+      });
       personagem(c, E, j, t);
       if (!E.j[j].fora) linhaEAnzol(c, E, j, t);
     }
@@ -1405,7 +1477,8 @@
     bicho(c, 'pacu', tam * 0.5, tam * 0.58, tam * 0.78, 1, 0.2);
   }
 
-  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
+  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, numeros: numeros, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
     reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, vista: function (j) { return A.vista && A.vista[j]; },
+    fisgada: function (j) { var F = FISGA[j]; return { forca: F ? F.forca : 0, bolhas: BOLHAS_FISGA.length }; }, mira: function (j) { return A.mira[j] || null; },
     molejo: function () { return { ativo: !!A.molejoOk, cabeca: A.cabeca || [], olhar: { juca: VIDA.juca ? VIDA.juca.olhar : 0, lili: VIDA.lili ? VIDA.lili.olhar : 0 } }; } };
 })(this);

@@ -555,6 +555,10 @@ nosso no estúdio `ferramentas/cenario-vruuum/`, iluminados e **fotografados ant
   relógio); o zíper vermelho de entrar e a válvula ficam presos na bola e rolam com ela — cada pedaço do zíper entra na
   lista com a sua profundidade, então aparece na frente ou atrás da criança conforme o lado em que está.
 
+## 1.44.2 — novidades só no Vruuum! 2.0 (dono, 24/Dez/2026)
+As quatro fases de `docs/specs/vruuum-jogabilidade.md` valem só na edição 2.0: o código daqui pergunta `PLUS` (`desenho.js`), `EDICAO.plus` (`app.js`)
+e a classe `plus` (`estilo.css`). Sem a edição, nada muda neste jogo.
+
 ## 1.44.1 — preparado para o Vruuum! 2.0 (dono, 23/Dez/2026)
 
 O Vruuum! 2.0 (`vruuum-3d/`, corrida em 3D) usa os arquivos daqui. Este jogo continua igual: não pede nada do 2.0 nem do Three.js. Depois de
