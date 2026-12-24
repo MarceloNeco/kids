@@ -7,7 +7,7 @@ certos. No fim aparece a **receita da família**, com estrelas. Sem login, e **s
 
 Endereço: https://solverone.com.br/kids/cozinha/
 
-Versão atual: **0.16.0** (24/Dez/2026) — **continuar de onde parou, mapa enquadrado e cozinha 3D grande** (ficha `docs/specs/mao-na-massa-conforto.md`); antes, **a família comendo em 3D** (ficha `docs/specs/mao-na-massa-mesa-3d.md`); passos da receita em 3D desde a 0.14.0 (ficha `docs/specs/mao-na-massa-passos-3d.md`); mapa e lugares em 3D desde a 0.13.0 (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
+Versão atual: **0.17.0** (24/Dez/2026) — **tocar na própria cozinha, resposta ao toque e ajuda na hora certa** (ficha `docs/specs/mao-na-massa-toque.md`); antes, **continuar de onde parou, mapa enquadrado e cozinha 3D grande** (ficha `docs/specs/mao-na-massa-conforto.md`); antes, **a família comendo em 3D** (ficha `docs/specs/mao-na-massa-mesa-3d.md`); passos da receita em 3D desde a 0.14.0 (ficha `docs/specs/mao-na-massa-passos-3d.md`); mapa e lugares em 3D desde a 0.13.0 (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
 
 | Arquivo | O que mora nele |
 |---|---|

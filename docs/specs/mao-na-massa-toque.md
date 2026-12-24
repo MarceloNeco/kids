@@ -43,4 +43,4 @@ Nada novo guardado, nada sai do aparelho. Nenhum áudio novo.
 
 | Data | Mudança |
 |---|---|
-| 24/Dez/2026 | Criada |
+| 24/Dez/2026 | Criada; entregue na 0.17.0 |
