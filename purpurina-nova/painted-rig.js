@@ -1,6 +1,7 @@
 /* Painted rig: one flat painting + one 3D skeleton. Every bone is posed in 3D (x right, y down, z to the viewer),
    projected by one camera, and the painting is bent over it. Any clothes painted on the same base pose move for free.
-   create(canvas) -> { model(L), clear(w, h), draw(model, P, view), lost(), stale(model) }: one engine, many girls. */
+   create(canvas) -> { model(L, turning), warm(L), clear(w, h), draw(model, P, view), lost(), stale(model) }: one engine, many girls.
+   In the full turn (section 13) each piece is a round shell: the painting of the front on the half that looks at you, the back on the other. */
 (function (root) {
   'use strict';
   const W = 720, H = 1280, CX = 360, CAM_Y = 620, CAM_D = 2300;
@@ -47,22 +48,33 @@
     const u = (p - STANCE) / (1 - STANCE), v = -2 * STEP / STANCE * (1 - STANCE), u2 = u * u, u3 = u2 * u;   // leaves and lands at the speed of the floor
     return (2 * u3 - 3 * u2 + 1) * -STEP + (u3 - 2 * u2 + u) * v + (-2 * u3 + 3 * u2) * STEP + (u3 - u2) * v; }
 
-  function solve(hip, ank, side, k0) {   // knee of a two-bone leg, always bending to the front
+  const EASE = 7;
+  function solve(hip, ank, side, k0, ease) {   // knee of a two-bone leg, always bending to the front. ease (0 to 1): the leg never locks, so the knee does not snap
     const THIGH = REST[0] * k0, SHIN = REST[1] * k0, dx = ank[0] - hip[0], dy = ank[1] - hip[1], dz = ank[2] - hip[2], full = THIGH + SHIN - 0.5; let d = Math.hypot(dx, dy, dz);
-    const c = Math.min(d, full), a = (THIGH * THIGH - SHIN * SHIN + c * c) / (2 * c), h = Math.sqrt(Math.max(0, THIGH * THIGH - a * a));
+    const near = full - EASE, c = mix(Math.min(d, full), d > near ? full - EASE * Math.exp((near - d) / EASE) : d, ease || 0), a = (THIGH * THIGH - SHIN * SHIN + c * c) / (2 * c), h = Math.sqrt(Math.max(0, THIGH * THIGH - a * a));
     const u = [dx / d, dy / d, dz / d]; let f = [side * 0.10, 0, 1]; const k = f[0] * u[0] + f[2] * u[2]; f = f.map((v, i) => v - k * u[i]); const n = Math.hypot(...f);
     return [0, 1, 2].map(i => hip[i] + u[i] * a * (d / c) + f[i] / n * h);
+  }
+  // ---------- the full turn (section 13): spin = half turns, 0 = front, 1 = back, 2 = front again ----------
+  const AXIS = [CX + 8, 10], turned = (p, a) => { const c = Math.cos(a), s = Math.sin(a), x = p[0] - AXIS[0], z = p[2] - AXIS[1]; return [AXIS[0] + x * c + z * s, p[1], AXIS[1] - x * s + z * c]; };
+  // little steps of each half turn: [from, to, angle where the foot lands]. One foot at a time, and it turns in its place on the floor
+  const STEPS = { R: [[0, 0.26, 1 / 3], [0.5, 0.75, 1]], L: [[0.25, 0.5, 2 / 3], [0.74, 1, 1]] };
+  function footTurn(k, spin) {
+    const n = Math.floor(spin), p = spin - n; let a = 0, up = 0;
+    for (const [from, to, at] of STEPS[k]) { if (p >= to) { a = at; continue; } if (p > from) { const u = (p - from) / (to - from), v = Math.min(1, Math.max(0, (u - 0.03) / 0.94)); a = mix(a, at, v * v * v * (v * (6 * v - 15) + 10)); up = Math.sin(Math.PI * u) ** 2; } break; }
+    return { a: Math.PI * (n + a), up };
   }
   // t = walking phase (0..1 = two steps); w = how much it is walking (0 standing, 1 walking); s = seconds, for breathing
   // o: arms (extra opening, degrees), hip and wave (gestures, 0 to 1); for standing and dancing: side, dip (hips, pixels), roll, yaw,
   // twist, head (degrees), lean (shoulders, pixels), upL and upR (feet off the floor, pixels), drag (skirt and hair), armL and armR
-  // (three pairs of angles each), free (how much the arms obey them, 0 to 1) and body (proportions, KID when it is missing)
+  // (three pairs of angles each), free (how much the arms obey them, 0 to 1), spin (half turns) and body (proportions, KID when it is missing)
   function pose(t, w, s, o) {
     o = o || {}; const n0 = k => o[k] || 0;
-    const B = o.body || KID, P = { body: B }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
+    const B = o.body || KID, spin = (o.spin || 0) % 2, P = { body: B, spin }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
     const sway = Math.cos(TAU * (t - 0.3));          // +1 = weight on the left-of-picture leg
     const reach = Math.cos(TAU * t);                 // +1 = left-of-picture foot in front
-    const hx = CX - sway * 20 * w - 13 * stand + n0('side'), hy = 1088 + (-448 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand + n0('dip')) * B.legs;
+    const half = spin % 1, ease = sst(0, 0.12, half) * sst(1, 0.88, half), bent = -3 * ease;   // she stands tall while she turns
+    const hx = CX - sway * 20 * w - 13 * stand + n0('side'), hy = 1088 + (-448 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand + n0('dip') + bent) * B.legs;
     const roll = (sway * 4.8 * w + 3.2 * stand + n0('roll')) * D2R, yaw = (reach * 8 * w + n0('yaw')) * D2R;
     P.hips = [hx, hy - 12, 0];
     for (const [k, sd] of [['L', -1], ['R', 1]]) {
@@ -72,6 +84,10 @@
       const still = k === 'L' ? [CX - 40 * B.hip, 1088, 0] : [CX + 62 * B.hip, 1086, 26];
       const an = [0, 1, 2].map(i => mix(still[i], walk[i], w));
       const up = n0('up' + k) * B.legs; an[1] -= up; an[2] += up * 0.5;
+      if (spin) {   // the foot goes where the step takes it; the knee is found with her seen from the front
+        const f = footTurn(k, spin), a = Math.PI * spin; P['foot' + k] = f.a; an[1] -= f.up * 18 * B.legs; const to = turned(an, f.a), seen = turned(to, -a);
+        P['kn' + k] = turned(solve(P['hip' + k], seen, sd, B.legs, ease), a); P['hip' + k] = turned(P['hip' + k], a); P['an' + k] = to; P['pitch' + k] = f.up * 0.25; P['turn' + k] = sd * (k === 'R' ? 0.2 : 0.06); continue;
+      }
       P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd, B.legs); P['pitch' + k] = pitch(p) * w + n0('up' + k) * 0.011; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
     }
     P.flap = (1 - Math.cos(s * 3.1)) / 2;   // wings: 0 = open
@@ -92,6 +108,10 @@
       if (o.free) to(o['arm' + k], o.free);
       P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER * B.arms); P['wr' + k] = add(P['el' + k], dir(...A[1]), FORE * B.arms); P['tip' + k] = add(P['wr' + k], dir(...A[2]), HAND * B.arms);
     }
+    if (spin) {   // the head looks first, the shoulders follow the hips
+      const a = Math.PI * spin, wave = Math.sin(a) ** 2; P.angle = { hips: a, chest: a - 0.09 * wave, head: a + 0.36 * wave };
+      P.hips = turned(P.hips, a); P.waist = turned(P.waist, a); for (const k of ['neck', 'shL', 'elL', 'wrL', 'tipL', 'shR', 'elR', 'wrR', 'tipR']) P[k] = turned(P[k], P.angle.chest); P.headRoll *= Math.cos(a);
+    }
     return P;
   }
   const project = p => { const s = CAM_D / (CAM_D - p[2]); return [CX + (p[0] - CX) * s, CAM_Y + (p[1] - CAM_Y) * s, s]; };
@@ -110,17 +130,71 @@
       seg('ua' + k, q('sh' + k), q('el' + k), B.limb); seg('fa' + k, q('el' + k), q('wr' + k), B.limb); seg('ha' + k, q('wr' + k), q('tip' + k), B.limb);
       seg('th' + k, q('hip' + k), q('kn' + k), B.limb); seg('si' + k, q('kn' + k), q('an' + k), B.limb);
       const a = q('an' + k), pt = P['pitch' + k], fl = FOOT * B.foot * a[2] * (pt > 0 ? 1 + 0.2 * pt : 1 + 0.32 * pt), r = P['turn' + k] - (k === 'L' ? 0 : 0);
-      const rest = (J['sol' + k][0] - J['an' + k][0]) / FOOT; put('fo' + k, a, [a[0] + (rest * 0.4 + r) * fl, a[1] + fl], a[2] * B.foot);
+      const rest = (J['sol' + k][0] - J['an' + k][0]) / FOOT; put('fo' + k, a, [a[0] + (rest * 0.4 + r) * (P.spin ? Math.cos(P['foot' + k]) : 1) * fl, a[1] + fl], a[2] * B.foot);
     }
     return out;
   }
+  // angle of each bone in the turn
+  function angles(P) { const a = P.angle, leg = k => ['th' + k, a.hips, 'si' + k, (a.hips + P['foot' + k]) / 2, 'fo' + k, P['foot' + k]], out = new Float32Array(NAMES.length * 2);
+    const all = ['pelvis', a.hips, 'chest', a.chest, 'head', a.head, ...['uaL', 'faL', 'haL', 'uaR', 'faR', 'haR'].flatMap(n => [n, a.chest]), ...leg('L'), ...leg('R')]; for (let i = 0; i < all.length; i += 2) { out[IX[all[i]] * 2] = Math.cos(all[i + 1]); out[IX[all[i]] * 2 + 1] = Math.sin(all[i + 1]); } return out; }
+  // each bone in the painting: where it starts and the direction to the right of it
+  const SIDE = NAMES.map(n => { const [a, b] = BONES[n].map(k => J[k]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[1] - a[1]) / l, y = -(b[0] - a[0]) / l, d = x < 0 ? -1 : 1; return [a[0], a[1], x * d, y * d]; });
+  // how round each piece is: depth = half of its width x ratio, never more than the limit. The head is a ball, the trunk is oval, the shoe goes to the front
+  const soft = (z, most) => most * Math.tanh(z / most);
+  function thick(name, half, y, front) {
+    if (name === 'body' || name === 'hairB') { const t = sst(312, 276, y), tall = name === 'body' ? [0.76, 70] : [0.62, 84]; return mix(soft(half * tall[0], tall[1]), soft(half * 0.92, 112), t); }
+    if (name === 'hips') return soft(half * 0.7, 66); if (name === 'skirt') return soft(half * 0.9, 240); if (name === 'hair') return soft(half * 0.62, 84); if (name === 'hat') return soft(half * 0.96, 150); if (name.startsWith('arm')) return soft(half * 0.95, 78);
+    return mix(soft(half, 62), front ? 104 : 42, sst(1096, front ? 1204 : 1180, y));
+  }
+  // the shape of a piece in the turn, from its own outline: every stretch of a row is half an ellipse, deep in the middle and closed at both ends
+  const HEAD = [45, 62, 73, 81, 86, 89, 91, 92, 91, 90, 91, 91, 88, 80, 61, 54, 40, 30, 29];   // half of the width of the head without the hair tails, every 12 lines from 64 on
+  function relief(name, cut, x0, y0, w, h, tails) {
+    const apart = (s, y) => { const i = Math.min(17.99, Math.max(0, (y - 64) / 12)), n = Math.floor(i), wide = Math.round(mix(HEAD[n], HEAD[n + 1], i - n)), cuts = [CX - wide, CX + wide].filter(x => x > s[0] + 4 && x < s[1] - 4), e = [s[0], ...cuts, s[1]]; return e.slice(1).map((x, i) => [e[i], x]); };   // hair tied at both sides: the head keeps its round outline and each tail is round by itself
+    const rows = []; for (let r = 0; r < h; r++) { const out = [], d = cut.data, k = r * w * 4 + 3; let l = -1; for (let x = 0; x <= w; x++) { const on = x < w && d[k + x * 4] > 120; if (on && l < 0) l = x; if (!on && l >= 0) { if (out.length && l + x0 - out[out.length - 1][1] < 4) out[out.length - 1][1] = x + x0; else if (x - l > 3) out.push([l + x0, x + x0]); l = -1; } } rows.push(name === 'skirt' && out.length > 1 ? [[out[0][0], out[out.length - 1][1]]] : tails && name === 'body' && r + y0 < 306 ? out.flatMap(q => apart(q, r + y0)) : out); }
+    // the colour just inside each end of every stretch: front and back meet there, and each one goes half way to the other
+    const rims = rows.map((row, r) => row.map(s => [0, 1].map(e => { const m = [0, 0, 0, 0]; for (let j = 5; j < 12; j++) { const x = e ? s[1] - j : s[0] + j, k = (r * w + x - x0) * 4; if (x < s[0] || x >= s[1] || cut.data[k + 3] < 200) continue; for (let c = 0; c < 3; c++) m[c] += cut.data[k + c]; m[3]++; } return m; })));
+    function rim(x, y, e) { const m = [0, 0, 0, 0]; for (let r = Math.max(0, y - y0 - 6); r <= Math.min(h - 1, y - y0 + 6); r++) { let best = 1e9, i = -1; rows[r].forEach((s, j) => { const d = Math.abs(s[e] - x); if (d < best) { best = d; i = j; } }); if (i >= 0 && best < 40) rims[r][i][e].forEach((v, c) => { m[c] += v; }); } return m[3] ? m.slice(0, 3).map(v => v / m[3]) : null; }
+    const at = y => rows[Math.round(y) - y0] || [], near = y => { for (let k = 0; k <= 13; k++) for (const q of [y - k, y + k]) if (at(q).length) return at(q); return []; };
+    // a hem is a ring: below the widest row the cloth stays as open as there
+    const from = name === 'skirt' ? y0 : name === 'body' ? 470 : name.startsWith('leg') ? 1150 : 1e9, ring = []; let l = 1e9, r = -1, widest = y0; for (let y = Math.max(from, y0); y < y0 + h; y++) { for (const s of at(y)) { if (s[0] < l || s[1] > r) widest = y; l = Math.min(l, s[0]); r = Math.max(r, s[1]); } ring[y] = [l, r]; }
+    const head = y => name === 'body' || name === 'hairB' ? sst(285, 262, y) : 0;   // near the ears the head closes earlier: from the side an ear is not as wide as the head
+    function depth(x, y, front) {
+      let s = ring[Math.round(y)]; if (!s || s[1] < 0) { let far = 1e9; s = null; for (const q of near(y)) { const d = Math.max(q[0] - x, x - q[1], 0); if (d < far) { far = d; s = q; } } } if (!s) return 0;
+      const oval = (l, r, part) => { const half = (r - l) / 2, u = Math.min(1, Math.abs(x - (l + r) / 2) / half); return thick(part, half, y, front) * Math.pow(1 - u * u, 0.5 + 0.22 * head(y)); };
+      let z = oval(s[0], s[1], name); if (name === 'hips' && y > 552) z = mix(z, x < CX ? oval(s[0], CX, 'leg') : oval(CX, s[1], 'leg'), sst(552, 602, y));   // the hips end as two legs
+      return front && name === 'body' ? z + 15 * Math.exp(-(((x - CX) / 13) ** 2) - ((y - 214) / 15) ** 2) : z;
+    }
+    // the net follows the outline, so front and back meet on the same line. at = where each point is in the painting; to = where it goes
+    // when she is seen from the side (a hem is closed all around); from = the painting it shows then, without the thin edge of the outline
+    function net(end, tucked) {
+      const STEP_Y = 7, list = [], last = y0 + h - 1; for (let y = y0; y <= last; y++) if (at(y).length && (!list.length || y - list[list.length - 1] >= STEP_Y || y === last || !at(y + 1).length)) list.push(y);
+      let flat = last; if (name === 'skirt') while (flat > widest && !(at(flat).length && at(flat)[0][1] - at(flat)[0][0] > 0.6 * (ring[flat][1] - ring[flat][0]))) flat--;   // the last tips of the cloth go in when she turns
+      const rest = [], to = [], from2 = [], ends = [], strips = [], low = end ? end - last : 0;
+      const q0 = q => (q[0] + q[1]) / 2, strip = (ya, a, sa, yb, b, sb) => { const n = Math.min(18, Math.max(3, Math.round(Math.max(a[1] - a[0], b[1] - b[0]) / 11))), o = rest.length / 2;
+        for (const [y, q, whole] of [[ya, a, sa], [yb, b, sb]]) for (let i = 0; i <= n; i++) {
+          const x = q[0] + (q[1] - q[0]) * (1 - Math.cos(Math.PI * i / n)) / 2, mid = (whole[0] + whole[1]) / 2, half = (whole[1] - whole[0]) / 2, u = (x - mid) / half, g = ring[y], open = g && g[1] > 0 && (name === 'skirt' || y > widest), inset = Math.min(6, half * 0.3);
+          ends.push([whole, y, u]); rest.push(x, y); to.push(open ? (g[0] + g[1]) / 2 + u * (g[1] - g[0]) / 2 : x, Math.min(flat, y) + low * sst(1150, last, y));
+          from2.push(name === 'skirt' ? mid + half * Math.sign(u) * (Math.abs(u) < 0.6 ? Math.abs(u) : 0.6 + (Math.abs(u) - 0.6) * 0.5) : Math.min(whole[1] - inset, Math.max(whole[0] + inset, x)), y);
+        }
+        const idx = []; strips.push([(q0(a) + q0(b)) / 2, idx]); for (let i = 0; i < n; i++) idx.push(o + i, o + i + 1, o + n + 1 + i, o + i + 1, o + n + 2 + i, o + n + 1 + i); };
+      const part = (s, i, all) => [i ? Math.max(s[0], (all[i - 1][1] + all[i][0]) / 2) : s[0], i < all.length - 1 ? Math.min(s[1], (all[i][1] + all[i + 1][0]) / 2) : s[1]];   // a stretch that opens in two gives a part to each one
+      for (let j = 1; j < list.length; j++) { const A = at(list[j - 1]), B = at(list[j]), where = q => !tails || Math.abs(q0(q) - CX) < 45 ? 0 : q[0] < CX ? -1 : 1, touch = (p, q) => p[0] < q[1] && q[0] < p[1] && where(p) === where(q); if (list[j] - list[j - 1] > STEP_Y + 6) continue;
+        for (const p of A) for (const q of B) if (touch(p, q)) { const bs = B.filter(k => touch(p, k)), as = A.filter(k => touch(k, q)), u = part(p, bs.indexOf(q), bs), v = part(q, as.indexOf(p), as); if (u[1] > u[0] && v[1] > v[0]) strip(list[j - 1], u, p, list[j], v, q); } }
+      const right = strips.slice().sort((a, b) => a[0] - b[0]).flatMap(s => s[1]), left = strips.sort((a, b) => b[0] - a[0]).flatMap(s => s[1]);   // what is near you is drawn last
+      const tail = tails && name === 'body' ? strips.filter(s => s[0] > CX + 70).reduce((n, s) => n + s[1].length, 0) : 0, tail2 = tail && strips.filter(s => s[0] < CX - 70).reduce((n, s) => n + s[1].length, 0);
+      return { rest, to, from: from2, ends, tail, tail2, idx: right, other: left, tilt: name === 'skirt' ? (y => Math.min(64, last - widest) * sst(y0 + 40, widest, y)) : name === 'body' && !tucked ? (y => Math.min(14, last - widest) * sst(500, widest, y)) : null, wide: (r - l) / 2 };
+    }
+    return { depth, net, rim, last: y0 + h - 1 };
+  }
+  const G = 12;   // distance between two points of the net
   // how much each point of the painting obeys each bone
   function weights(part, x, y, opt) {
     const w = {}, L = x < CX, sd = L ? 'L' : 'R', mx = L ? x : 2 * CX - x;     // the base is mirrored, so one side is described
     const add = (n, v) => { if (v > 1e-4) w[n] = (w[n] || 0) + v; };
     const arm = (v, s) => { const e = sst(-34, 34, along('el', s, x, y)), h = sst(-16, 16, along('wr', s, x, y)); add('ua' + s, v * (1 - e)); add('fa' + s, v * e * (1 - h)); add('ha' + s, v * e * h); };
     const leg = (v, s) => { const e = sst(806, 918, y), f = sst(1064, 1108, y); add('th' + s, v * (1 - e)); add('si' + s, v * e * (1 - f)); add('fo' + s, v * e * f); };
-    if (part === 'face') return { head: 1 }; if (part === 'back') return { chest: 1 }; if (part === 'neck' || part === 'front') { trunk(1); return w; }
+    if (part.endsWith('B')) part = part.slice(0, -1);
+    if (part === 'face' || part === 'eyes' || part === 'hat' || part === 'rise' || part === 'earL' || part === 'earR') return part === 'eyes' ? (trunk(1), w) : { head: 1 }; if (part === 'strap' || part === 'bag') { trunk(1); return w; } if (part === 'back') return { chest: 1 }; if (part === 'neck' || part === 'front') { trunk(1); return w; }
     if (part === 'hair') { const v = sst(280, 470, y); add('head', 1 - 0.45 * v); add('chest', 0.45 * v); return w; }
     if (part === 'skirt') { const c = opt.follow * sst(opt.waist + 40, opt.hem, y), r = sst(CX - 95, CX + 95, x); add('thL', c * (1 - r)); add('thR', c * r); trunk(1 - c); return w; }
     if (part === 'armL' || part === 'armR') { const s = part[3], m = s === 'L' ? x : 2 * CX - x, v = y > opt.armpit[s] ? 1 : sst(24, -24, m - edge(y)); arm(v, s); trunk(1 - v); return w; }
@@ -133,7 +207,7 @@
   const edge = y => y < 432 ? mix(246, 284, sst(318, 432, y)) : mix(284, 206, (y - 432) / 330);   // line between arm and trunk
   function along(j, s, x, y) { const from = j === 'el' ? 'sh' : 'el', a = J[from + s], b = J[j + s], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return ((x - b[0]) * (b[0] - a[0]) + (y - b[1]) * (b[1] - a[1])) / l; }
   const inPart = { armL: (x, y, l) => y > 318 && x < l[y], armR: (x, y, l, r) => y > 318 && 2 * CX - x < r[y], legL: (x, y) => y > 600 && x < CX + 1 && (x > edge(y) || y > 770), legR: (x, y) => y > 600 && x > CX - 1 && (2 * CX - x > edge(y) || y > 770),
-    hair: () => true, eyes: () => true, skirt: () => true, hips: (x, y) => y < 652,
+    hair: () => true, eyes: () => true, skirt: () => true, hat: () => true, hips: (x, y) => y < 652,
     body: (x, y, l, r) => y < 652 && !(y > 318 && (x < l[y] - 1 || 2 * CX - x < r[y] - 1)) };
 
   // accessories come already cut, in their own box of the painting: behind her, around the neck, across the body, on the face and head
@@ -141,16 +215,16 @@
   const AREA = { armL: [0, 316, CX, H], armR: [CX, 316, W, H], legL: [0, 598, CX + 3, H], legR: [CX - 2, 598, W, H], hips: [0, 0, W, 654], body: [0, 0, W, 654] };   // left, top, right, bottom
 
   const TRUNK = ['body', 'hips', 'skirt', 'front'];
-  const VS = 'attribute vec2 p;attribute vec2 q;uniform vec4 view;varying vec2 uv;void main(){uv=q/vec2(720.,1280.);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
-  const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;varying vec2 uv;void main(){vec4 c=texture2D(t,(uv*vec2(720.,1280.)-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(c.rgb*k,c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
+  const VS = 'attribute vec2 p;attribute vec2 q;attribute vec2 r;attribute vec3 m;uniform float k;varying vec3 tint;uniform vec4 view;varying vec2 uv;void main(){uv=mix(q,r,k)/vec2(720.,1280.);tint=mix(vec3(1.),m,k);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
+  const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;varying vec2 uv;varying vec3 tint;void main(){vec4 c=texture2D(t,(uv*vec2(720.,1280.)-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,vec3(c.a)),c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
   function create(canvas) {
     const gl = ['webgl2', 'webgl'].reduce((g, k) => g || canvas.getContext(k, { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }), null);
     const mips = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box');
-    gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aQ); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    const G = 12, KEEP = 52, store = new Map();   // pieces already in the video memory, the oldest leaves first (one girl = up to 13)
+    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), aR = gl.getAttribLocation(pr, 'r'), aT = gl.getAttribLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box');
+    gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aQ); gl.enableVertexAttribArray(aR); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    const KEEP = 72, store = new Map();   // pieces already in the video memory, the oldest leaves first (one girl = up to 13, and 12 more for her back)
     // L = { hair, legs, skirt, top (with the head on it), eyes: { key, draw() -> image }; cloth: { waist, hem, follow, swing } }
     // plus the accessories, back, neck, front and face: { key, box: [x, y, w, h], draw() -> image of the box in any size, flap, swing }
     // key = what makes that picture different from another one: the same key is never built twice
@@ -158,15 +232,41 @@
       for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (a[i] >>> 24) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y; }
       return { data: d.data, box: [Math.max(0, l - 2), Math.max(0, t - 2), Math.min(W, r + 3), Math.min(H, b + 3)] }; }
     const SOURCE = { hair: 'hair', eyes: 'eyes', legL: 'legs', legR: 'legs', hips: 'legs', skirt: 'skirt', armL: 'top', armR: 'top', body: 'top' };
-    function model(L) {
+    // what the back needs: pieces of the painting of the back (L.behind) and accessories with depth
+    const BACK = { bodyB: 'top', legLB: 'legs', legRB: 'legs', hipsB: 'legs', skirtB: 'skirt', hairB: 'hair', hat: 'hat' }, WORN = { rise: 'rise', bag: 'bag', strap: 'strap', earL: 'earL', earR: 'earR', faceS: 'face' }, ROUND = { neckS: 'neck', backS: 'back' };
+    function rear(L, parts, most) {   // builds up to 'most' of the missing ones; true = all there
+      let left = most; const waist = (L.cloth || {}).waist, take = (name, o, make) => { if (!o) return; const id = name + '|' + o.key; let p = store.get(id); if (!p) { if (left-- <= 0) return; p = make(); } store.delete(id); store.set(id, p); parts[name] = p; };
+      for (const n in BACK) { const o = L.behind[BACK[n]]; take(n, o, () => { const all = {}; build({ [BACK[n]]: o, cloth: L.cloth }, Object.keys(BACK).filter(k => BACK[k] === BACK[n]), all, parts.body.armpit); return all[n]; }); }
+      for (const n in WORN) take(n, L.behind[WORN[n]], () => { const q = L.behind[WORN[n]]; return Object.assign(extra(n === 'faceS' ? 'face' : n, q, 14), { pin: n.startsWith('ear') ? q.box[0] + q.box[2] / 2 : 0 }); }); if (left >= 0) for (const n in parts) if (parts[n].relief && n !== 'eyes') { const p = parts[n]; if (p.round && /^body/.test(n) && p.opt.waist !== waist) { loose(p); }   // the same blouse, now tucked in a skirt or out of the trousers
+        if (p.round) continue; if (left-- <= 0) break; if (/^body/.test(n)) p.opt = { ...p.opt, waist }; curl(n.replace(/B$/, ''), parts[n], parts[/B$/.test(n) ? n.slice(0, -1) : n + 'B'], /^leg.B$/.test(n) && parts[n.slice(0, 4)].relief ? parts[n.slice(0, 4)].relief.last : 0); } for (const n in ROUND) take(n, L[ROUND[n]], () => extra(ROUND[n], L[ROUND[n]], 14)); return left >= 0;
+    }
+    // the round net of a piece, front and back; the two halves overlap a little, so no line shows between them
+    function curl(name, o, mate, end) {
+      const { rest, to, from, ends, tail, tail2, idx, other, tilt, wide } = o.relief.net(end, o.opt.waist), n = rest.length / 2, get = f => Float32Array.from({ length: n }, (_, i) => f(to[2 * i], rest[2 * i + 1])), r = gl.createBuffer(), e2 = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, r); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(from), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(other), gl.STATIC_DRAW);
+      const swing = o.opt.swing || 0, c = o.opt, tint = new Float32Array(n * 3).fill(1), seen = new Map(), m = mate && mate.relief && gl.createBuffer();
+      if (m) {
+        ends.forEach(([s, y, u], i) => {
+          const e = u > 0 ? 1 : 0, w = sst(0.45, 1, Math.abs(u)), id = s[e] + '/' + y + '/' + e; if (!w) return;
+          if (!seen.has(id)) { const a = o.relief.rim(s[e], y, e), b = mate.relief.rim(s[e], y, e); seen.set(id, a && b && a.map((v, k) => Math.min(1.5, Math.max(0.6, (v + b[k] + 8) / 2 / (v + 4))))); }
+          const k = seen.get(id); if (k) for (let j = 0; j < 3; j++) tint[3 * i + j] = mix(1, k[j], w);
+        }); gl.bindBuffer(gl.ARRAY_BUFFER, m); gl.bufferData(gl.ARRAY_BUFFER, tint, gl.STATIC_DRAW);
+      }
+      o.round = { tx: o.tx, box: o.box, rest, to, r, e2, m, tail, tail2, bone: Array.from({ length: n }, (_, i) => Object.entries(weights(name, rest[2 * i], rest[2 * i + 1], o.opt)).map(([k, v]) => [IX[k], v])), front: get((x, y) => o.relief.depth(x, y, true) - 1.5), back: get((x, y) => 1.5 - o.relief.depth(x, y, false)), tilt: tilt && get((x, y) => tilt(y)), wide,
+        p2: gl.createBuffer(), drag: name === 'skirt' ? get((x, y) => swing * Math.pow(Math.min(1.1, Math.max(0, (y - c.waist) / (c.hem - c.waist))), 1.5)) : name === 'hair' ? get((x, y) => 9 * Math.pow(Math.max(0, (y - 290) / 200), 1.5)) : null, ...buffers(rest, idx) };
+    }
+    function warm(L) { return rear(L, model(L), 1); }
+    function model(L, turning) {
       const parts = {}, missing = [];
       for (const name of Object.keys(inPart)) { const k = SOURCE[name]; if (!L[k]) continue; const id = name + '|' + L[k].key, o = store.get(id); if (o) { store.delete(id); store.set(id, o); parts[name] = o; } else missing.push(name); }
       if (missing.length) build(L, missing, parts);
       for (const name of EXTRA) { if (!L[name]) continue; const id = name + '|' + L[name].key, o = store.get(id) || extra(name, L[name]); store.delete(id); store.set(id, o); parts[name] = o; }
+      if (turning) rear(L, parts, 99);
       const mine = new Set(Object.values(parts)); for (const [id, o] of store) { if (store.size <= KEEP) break; if (!mine.has(o)) { drop(o); store.delete(id); } }
       return parts;
     }
-    function drop(o) { if (!o.n) return; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); o.gone = true; }
+    function drop(o) { if (!o.n) return; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); o.gone = true; loose(o); }
+    function loose(o) { if (o.round) for (const k of ['q', 'e', 'p', 'r', 'p2', 'e2', 'm']) gl.deleteBuffer(o.round[k] || null); o.round = null; }
     function texture(img) {
       const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -176,35 +276,81 @@
       const q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rest), gl.STATIC_DRAW);
       const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW); return { q, e, n: idx.length, now: new Float32Array(rest.length), p: gl.createBuffer() };
     }
-    function extra(name, o) {   // an accessory: a plain net of points over its box
-      const [x0, y0, w, h] = o.box, nx = Math.max(1, Math.round(w / 30)), ny = Math.max(1, Math.round(h / 30)), rest = [], idx = [], bone = [], drag = [];
+    function extra(name, o, step) {   // an accessory: a plain net of points over its box
+      const [x0, y0, w, h] = o.box, nx = Math.max(1, Math.round(w / (step || 30))), ny = Math.max(1, Math.round(h / (step || 30))), rest = [], idx = [], bone = [], drag = [];
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = x0 + w * i / nx, y = y0 + h * j / ny; rest.push(x, y); bone.push(Object.entries(weights(name, x, y)).map(([n, v]) => [IX[n], v])); drag.push((o.swing || 0) * Math.pow(j / ny, 1.5)); if (i < nx && j < ny) { const a = j * (nx + 1) + i, c = a + nx + 1; idx.push(a, a + 1, c, a + 1, c + 1, c); } }
       return { tx: texture(o.draw()), box: o.box, rest, bone, drag: o.swing ? drag : null, flap: o.flap || 0, ...buffers(rest, idx) };
     }
-    function build(L, missing, parts) {
-      const data = {}; for (const name of missing) { const k = SOURCE[name]; if (!data[k]) data[k] = pixels(L[k].draw()); }
+    function build(L, missing, parts, armpits) {
+      const data = {}, from = n => SOURCE[n] || BACK[n]; for (const name of missing) { const k = from(name); if (!data[k]) { data[k] = pixels(L[k].draw()); data[k].tails = L[k].tails; data[k].up = L[k].up; } }
       // sleeve and trunk part along the empty gap of each painting, not along a fixed line
       // (a gap has the arm on its outer side: the air outside a wide sleeve is not one)
       const armpit = { L: 0, R: 0 }; const cutL = new Float32Array(H), cutR = new Float32Array(H), al = data.top && data.top.data;
-      for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396 || !al) continue;
+      for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396 || !al || armpits) continue;
         let best = 0; for (let k = 0; k < 46 && !best; k++) for (const q of [k, -k]) { const m = Math.round(e + q), x = sd > 0 ? m : 2 * CX - m; if (al[(y * W + x) * 4 + 3] < 12) { let arm = 0; for (let j = 4; j < 90 && arm < 12; j++) if (al[(y * W + x - sd * j) * 4 + 3] > 128) arm++; if (arm < 12) continue; best = m; break; } } if (best) { arr[y] = best; const s = sd > 0 ? 'L' : 'R'; if (!armpit[s]) armpit[s] = y + 4; } }
-      const opt = { ...L.cloth, armpit: { L: armpit.L || 432, R: armpit.R || 432 } };
+      const opt = { ...L.cloth, armpit: armpits || { L: armpit.L || 432, R: armpit.R || 432 } };
       for (const name of missing) {
-        const src = data[SOURCE[name]], id0 = name + '|' + L[SOURCE[name]].key, none = { n: 0 };
+        const src = data[from(name)], id0 = name + '|' + L[from(name)].key, flat = name.replace(/B$/, ''), none = { n: 0 };
         // only the box that holds the piece is read and sent to the video memory (a slow phone changes clothes more than twice as fast)
-        const [ax, ay, bx, by] = AREA[name] || [0, 0, W, H], x0 = Math.max(ax, src.box[0]), y0 = Math.max(ay, src.box[1]), w = Math.min(bx, src.box[2]) - x0, h = Math.min(by, src.box[3]) - y0; if (w <= 0 || h <= 0) { store.set(id0, none); parts[name] = none; continue; }
-        const cut = new ImageData(w, h), hit = inPart[name], used = new Set(), from = new Uint32Array(src.data.buffer), to = new Uint32Array(cut.data.buffer);
-        for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const c = from[y * W + x]; if (c >>> 24 && hit(x, y, cutL, cutR)) { to[(y - y0) * w + x - x0] = c; used.add(Math.floor(y / G) * 1000 + Math.floor(x / G)); } }
+        const [ax, ay, bx, by] = AREA[flat] || [0, 0, W, H], x0 = Math.max(ax, src.box[0]), y0 = Math.max(ay, src.box[1]), w = Math.min(bx, src.box[2]) - x0, h = Math.min(by, src.box[3]) - y0; if (w <= 0 || h <= 0) { store.set(id0, none); parts[name] = none; continue; }
+        const cut = new ImageData(w, h), hit = flat !== name && flat === 'body' ? () => true : inPart[flat], used = new Set(), pix = new Uint32Array(src.data.buffer), to = new Uint32Array(cut.data.buffer);
+        for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const c = pix[y * W + x]; if (c >>> 24 && hit(x, y, cutL, cutR)) { to[(y - y0) * w + x - x0] = c; used.add(Math.floor(y / G) * 1000 + Math.floor(x / G)); } }
         const id = new Map(), rest = [], idx = [], bone = [];
         const vert = (i, j) => { const k = j * 1000 + i; if (!id.has(k)) { id.set(k, rest.length / 2); rest.push(i * G, j * G); bone.push(Object.entries(weights(name, i * G, j * G, opt)).map(([n, v]) => [IX[n], v])); } return id.get(k); };
         for (const k of used) { const j = Math.floor(k / 1000), i = k % 1000, a = vert(i, j), b = vert(i + 1, j), c2 = vert(i, j + 1), d = vert(i + 1, j + 1); idx.push(a, b, c2, b, d, c2); }
-        parts[name] = { tx: texture(cut), box: [x0, y0, w, h], rest, bone, ...buffers(rest, idx), drag: name === 'skirt' ? rest.filter((_, i) => i % 2).map(y => L.cloth.swing * Math.pow(Math.min(1.1, Math.max(0, (y - L.cloth.waist) / (L.cloth.hem - L.cloth.waist))), 1.5)) : name === 'hair' ? rest.filter((_, i) => i % 2).map(y => 9 * Math.pow(Math.max(0, (y - 290) / 200), 1.5)) : null };
+        const top = y0 - (src.up || 0);   // a hat may go over the top of the painting: it came drawn lower
+        parts[name] = { tx: texture(cut), box: [x0, top, w, h], rest, bone, armpit: opt.armpit, relief: relief(name === 'hairB' ? name : flat, cut, x0, top, w, h, src.tails), opt, ...buffers(rest, idx), drag: flat === 'skirt' ? rest.filter((_, i) => i % 2).map(y => L.cloth.swing * Math.pow(Math.min(1.1, Math.max(0, (y - L.cloth.waist) / (L.cloth.hem - L.cloth.waist))), 1.5)) : flat === 'hair' ? rest.filter((_, i) => i % 2).map(y => 9 * Math.pow(Math.max(0, (y - 290) / 200), 1.5)) : null };
         store.set(id0, parts[name]);
       }
     }
     function clear(w, h) { if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+    // one piece on the screen
+    const place = (o, p) => { gl.bindBuffer(gl.ARRAY_BUFFER, p); gl.bufferData(gl.ARRAY_BUFFER, o.now, gl.DYNAMIC_DRAW); };
+    function send(o, p, eye, dim, k, left, part) {   // part: 0 = all but the hair tail near you, 1 = only that tail
+      if (o.m) { gl.enableVertexAttribArray(aT); gl.bindBuffer(gl.ARRAY_BUFFER, o.m); gl.vertexAttribPointer(aT, 3, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(aT); gl.vertexAttrib3f(aT, 1, 1, 1); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, p); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, o.q); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0); if (o.r) gl.bindBuffer(gl.ARRAY_BUFFER, o.r); gl.vertexAttribPointer(aR, 2, gl.FLOAT, false, 0, 0); gl.uniform1f(uK, o.r ? k || 0 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, left && o.e2 || o.e); gl.bindTexture(gl.TEXTURE_2D, o.tx);
+      gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, eye); gl.uniform1f(uL, dim); const near = (left ? o.tail2 : o.tail) || 0, far = o.n - near; if (part !== 1) gl.drawElements(gl.TRIANGLES, part === 0 ? far : o.n, gl.UNSIGNED_SHORT, 0); else if (near) gl.drawElements(gl.TRIANGLES, near, gl.UNSIGNED_SHORT, far * 2);
+    }
+    // the bones of every point in three plain lists: the turn moves thousands of points in each frame
+    function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
+    // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
+    function drawTurn(parts, P, view) {
+      const M = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
+      // each bone: how far a point moves along the direction the bone looks at (T 0 to 3) and what that is on the screen (T 4 and 5)
+      const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); }
+      const body = parts.body, over = (k, up) => (x, y, front) => body.relief.depth(x, y, front) * k + up;
+      const depth = (o, id, get) => (o.deep && o.on === body ? o.deep : (o.on = body, o.deep = {}))[id] || (o.deep[id] = Float32Array.from(o.bone, (_, i) => get(o.rest[2 * i], o.rest[2 * i + 1])));
+      // cull: 1 = the front half, -1 = the back half, 0 = both sides (thin things)
+      const one = (name, id, z, cull) => {
+        const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = name === 'eyes' ? P.blink || 0 : 1; if (!see) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt');
+        const list = o.list || (o.list = bones(o.bone)), { from, ix, v } = list, flap = o.flap ? 1 - o.flap * P.flap : 1;
+        for (let i = 0; i < o.bone.length; i++) {
+          let x = o.rest[2 * i], y = o.rest[2 * i + 1], d = deep[i], grow = flap; if (o.to) { x += (o.to[2 * i] - x) * open; y += (o.to[2 * i + 1] - y) * open; }
+          if (trunk) grow = 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)); if (skirt) { grow *= 1 + 0.0012 * o.drag[i] * P.flare; d *= grow; }
+          x = CX + (x - CX) * grow; const wx = o.pin || x; let X = 0, Y = 0;
+          for (let q = from[i]; q < from[i + 1]; q++) { const k = ix[q] * 7, m = T[k] * wx + T[k + 1] * y + T[k + 2] + T[k + 3] * d, b = ix[q] * 6; X += v[q] * (M[b] * x + M[b + 1] * y + M[b + 4] + m * T[k + 4]); Y += v[q] * (M[b + 2] * x + M[b + 3] * y + M[b + 5] + m * T[k + 5]); }
+          o.now[2 * i] = o.drag ? X + o.drag[i] * P.drag : X; o.now[2 * i + 1] = o.tilt ? Y + open * o.tilt[i] * (Math.max(-1, (d * c - (x - CX) * s) / o.wide) - 1) : Y;
+        }
+        const p = !z && id === 'back' ? o.p2 : o.p, show = (way, part) => { if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(o, p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1, open, s > 0, part); };
+        place(o, p); if (cull == null) return show; show(cull);
+      };
+      // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
+      const shell = n => { const f = parts[n]; if (!f || !f.n) return; const back = one(parts[n + 'B'] ? n + 'B' : n, 'back', null), front = one(n, 'front', null); if (!back || !front) return;
+        for (const p of f.round && f.round.tail ? [0, 1] : [undefined]) { back(1, p); front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } };
+      const far = P.shL[2] < P.shR[2] ? 'armL' : 'armR', close = far === 'armL' ? 'armR' : 'armL', wrist = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'], legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'];
+      const behindHer = () => one('backS', 'back', (x, y) => parts.backS.flap ? -60 - 0.25 * Math.abs(x - CX) : -70 + 56 * Math.min(1, ((x - CX) / 170) ** 2), 0), bag = () => one('bag', 'side', () => 0, 0), bagLast = side ? s < 0 : c > 0;
+      if (c >= 0) { behindHer(); one('hair', 'back', null, 0); } else one('rise', 'back', () => 0, 0);
+      if (side) { shell(far); one('ear' + far[3], 'side', () => 0, 0); } if (!bagLast) bag();
+      shell('hips'); legs.forEach(shell); const early = !side && c > 0 && !parts.skirt; shell('skirt'); if (early) shell(wrist[0]); shell('body');
+      one('neckS', 'front', over(1, 3), 1); one('strap', 'front', over(1, 3), 1); one('strap', 'back', (x, y) => -parts.bodyB.relief.depth(x, y, false) - 3, -1); one('eyes', 'front', over(1, 0), 1); one('faceS', 'front', over(1, 4), 1); for (const k of side ? [close[3]] : ['L', 'R']) one('ear' + k, 'side', () => 0, 0); shell('hat');
+      if (!side && c < 0) wrist.forEach(shell); one('hairB', 'back', null, -1); if (c < 0) behindHer();
+      if (bagLast) bag(); if (side) shell(close); else if (c > 0) { if (!early) shell(wrist[0]); shell(wrist[1]); }
+      gl.disable(gl.CULL_FACE);
+    }
     // view: the point (0, 0) of the painting goes to x, y; s = size; w = width of the picture when its height is 1280
     function draw(parts, P, view) {
+      if (P.spin && parts.bodyB) return drawTurn(parts, P, view);
       const M = matrices(P), fill = P.body.waist; gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       const legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'], arms = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'];
       const order = parts.skirt ? ['back', 'hair', ...legs, 'hips', 'skirt', 'body', 'neck', 'eyes', 'front', 'face', ...arms] : ['back', 'hair', ...legs, 'hips', arms[0], 'body', 'neck', 'eyes', 'front', 'face', arms[1]];
@@ -212,12 +358,10 @@
         const o = parts[name], see = name === 'eyes' ? P.blink || 0 : 1; if (!o || !o.n || !see) continue;
         const trunk = fill && TRUNK.includes(name);
         for (let i = 0; i < o.bone.length; i++) { const y = o.rest[2 * i + 1], x = CX + (o.rest[2 * i] - CX) * (o.flap ? 1 - o.flap * P.flap : trunk ? 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)) : 1); let X = 0, Y = 0; for (const [b, v] of o.bone[i]) { const k = b * 6; X += v * (M[k] * x + M[k + 1] * y + M[k + 4]); Y += v * (M[k + 2] * x + M[k + 3] * y + M[k + 5]); } if (o.drag) { X += o.drag[i] * P.drag; X += (x - CX) * 0.0012 * o.drag[i] * P.flare; } o.now[2 * i] = X; o.now[2 * i + 1] = Y; }
-        gl.bindBuffer(gl.ARRAY_BUFFER, o.p); gl.bufferData(gl.ARRAY_BUFFER, o.now, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-        gl.bindBuffer(gl.ARRAY_BUFFER, o.q); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.e); gl.bindTexture(gl.TEXTURE_2D, o.tx);
-        const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, name === 'eyes' ? (158 + 68 * see) / H : 2); gl.uniform1f(uL, 1 + Math.min(0, z) * 0.0011); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0);
+        const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; place(o, o.p); send(o, o.p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1 + Math.min(0, z) * 0.0011);
       }
     }
-    return { model, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
+    return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
   root.PaintedRig = { create, pose, project, body, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);

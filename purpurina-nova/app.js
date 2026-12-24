@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.13.0';
+  var APP_VERSION = '0.14.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -135,7 +135,7 @@
   $('btEntrar').addEventListener('click', entrar);
   $('openingStage').addEventListener('click', entrar);
   function desenharMenu() { openStage('menuStage', 'idle', free); $('qtdLooks').textContent = saved().length; }
-  $('menuStage').addEventListener('click', function () { if (stage) { stage.wave(); Som.tocar('coracao'); } });
+  $('menuStage').addEventListener('click', function () { if (stage) { stage.touch(); Som.tocar('coracao'); } });
   $('btSom').addEventListener('click', function () { Som.iniciar(); var lig = Som.alternar(); $('btSom').textContent = lig ? '🔊' : '🔇'; });
   $('btAjuda').addEventListener('click', function () { var a = $('ajuda'); a.hidden = !a.hidden; $('btAjuda').setAttribute('aria-expanded', String(!a.hidden)); });
   $('btLivre').addEventListener('click', function () { Som.tocar('aba'); begin(null); });
@@ -280,7 +280,7 @@
     c.tips.forEach(function (tip, i) { var li = document.createElement('li'); li.className = ok[i] ? 'ok' : ''; li.textContent = (ok[i] ? '⭐ ' : '☆ ') + N(tip); ul.appendChild(li); });
     if (ok.filter(Boolean).length > before) Som.tocar('dica');
   }
-  $('studioStage').addEventListener('click', function () { if (stage) { stage.wave(); Som.tocar('coracao'); } });
+  $('studioStage').addEventListener('click', function () { if (stage) { stage.touch(); Som.tocar('coracao'); } });
   $('btDesfazer').addEventListener('click', function () { if (!undo.length) return; Som.tocar('desfazer'); change(undo.pop(), true); });
   $('btSurpresa').addEventListener('click', function () { Som.tocar('surpresa'); var n = L.random(look); if (challenge) n.scene = look.scene; change(n); });
   $('btRecomecar').addEventListener('click', function () { Som.tocar('aba'); change(challenge ? L.start(challenge, look) : L.fresh(look)); });
@@ -335,7 +335,7 @@
     Som.tocar('foto'); abrirJanela({ titulo: busy, botoes: [] });
     new Promise(function (ok) {
       if (!onShow) return ok(Stage.still(look, W, H));
-      var c = document.createElement('canvas'); c.width = W; c.height = H; ok(here.paint(c.getContext('2d'), W, H, { at: Math.max(here.time(), Stage.ARRIVE + 1), clean: true }) ? c : Stage.still(look, W, H));
+      var c = document.createElement('canvas'); c.width = W; c.height = H; ok(here.paint(c.getContext('2d'), W, H, { at: Math.max(here.time(), Stage.ARRIVE + 1), clean: true, front: true }) ? c : Stage.still(look, W, H));
     }).then(function (c) { brand(c.getContext('2d'), W, H); return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(new Error('photo')); }, 'image/png'); }); }).then(function (blob) {
       if (!janelaAberta) return;   // closed while it was being made
       deliver(blob, 'purpurina-' + carimbo() + '.png', 'image/png', t('📸 Que foto linda!', '📸 What a lovely photo!', '📸 ¡Qué foto tan bonita!'), [t('💾 Salvar a foto', '💾 Save the photo', '💾 Guardar la foto'), t('A foto foi para a pasta Downloads (ou Arquivos).', 'The photo went to your Downloads (or Files).', 'La foto se ha guardado en la carpeta Descargas (o Archivos).')]);
@@ -345,7 +345,7 @@
   function gif(from, seconds, name) {
     var here = stage; if (!here || !here.ready || janelaAberta) return; Som.tocar('clique'); here.held = true;
     abrirJanela({ titulo: t('🎞️ Preparando o GIF…', '🎞️ Making the GIF…', '🎞️ Preparando el GIF…'), texto: '0%', botoes: [] });
-    PurpurinaGif.gravar(function (c, w, h, i) { if (!janelaAberta || !here.paint(c, w, h, { at: from + i / 10, clean: true })) throw new Error('stopped'); brand(c, w, h); }, { n: Math.round(seconds * 10), fps: 10, w: 360, h: 640, andamento: function (p) { if (janelaAberta) $('janelaTexto').textContent = Math.round(p * 100) + '%'; } }).then(function (blob) {
+    PurpurinaGif.gravar(function (c, w, h, i) { if (!janelaAberta || !here.paint(c, w, h, { at: from + i / 10, clean: true, film: name === 'desfile' })) throw new Error('stopped'); brand(c, w, h); }, { n: Math.round(seconds * 10), fps: 10, w: 360, h: 640, andamento: function (p) { if (janelaAberta) $('janelaTexto').textContent = Math.round(p * 100) + '%'; } }).then(function (blob) {
       here.held = false; if (!janelaAberta) return; Som.tocar('tada');
       deliver(blob, 'purpurina-' + name + '-' + carimbo() + '.gif', 'image/gif', t('🎞️ Seu GIF!', '🎞️ Your GIF!', '🎞️ ¡Tu GIF!'), [t('💾 Salvar o GIF', '💾 Save the GIF', '💾 Guardar el GIF'), t('O GIF foi para a pasta Downloads (ou Arquivos).', 'The GIF went to your Downloads (or Files).', 'El GIF se ha guardado en la carpeta Descargas (o Archivos).')]);
     }).catch(function () { here.held = false; if (janelaAberta) sorry('🎞️ GIF'); });
@@ -371,7 +371,7 @@
     if (challenge) { var k = 'purpurinaNova.estrelas.' + challenge.id, best = Number(ler(k, 0)) || 0; record = stars > best; if (record) gravar(k, stars); }
     $('showRecord').hidden = !record; $('showTitle').hidden = record; $('showResult').hidden = false; Som.tocar('aplausos'); confete();
   }
-  $('showStage').addEventListener('click', function () { if (stage) stage.wave(); });
+  $('showStage').addEventListener('click', function () { if (stage) stage.touch(); });
   $('btProximo').addEventListener('click', function () {
     Som.tocar('aba');
     if (!challenge) { $('showResult').hidden = true; pararConfete(); stage.restart(); return; }
@@ -381,7 +381,7 @@
   $('btMenuDesfile').addEventListener('click', function () { Som.tocar('clique'); irMenu(); });
   $('btFotoDesfile').addEventListener('click', foto);
   $('btGuardarDesfile').addEventListener('click', save);
-  $('btGifDesfile').addEventListener('click', function () { gif(Stage.ARRIVE - 3.6, 6.6, 'desfile'); });
+  $('btGifDesfile').addEventListener('click', function () { gif(Stage.ARRIVE - 1, 7.4, 'desfile'); });
 
   // ---------- party: she and two friends dance ----------
   function openParty() {

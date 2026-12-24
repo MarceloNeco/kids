@@ -4,7 +4,7 @@
 > versão antiga e não muda.
 >
 > **Só coisas novas (dono, 24/Dez/2026: "Coloca o Nova Era com as coisas novas só").** Desde a 0.11.0 não existe mais aqui a
-> boneca desenhada em código. Acessórios e maquiagem voltaram pintados na 0.12.0; o menino e as 4 idades, na 0.13.0.
+> boneca desenhada em código. Acessórios e maquiagem voltaram pintados na 0.12.0; o menino e as 4 idades, na 0.13.0; a volta de costas, na 0.14.0.
 > Formato de rosto continua só na 80's; o que ainda falta está na ficha `docs/specs/purpurina-personagem-pintada.md` (fatia 5).
 
 Jogo de vestir da família **Bolinho de Chuva**, para meninas de uns 10 anos. Celular em pé ou deitado, tablet, computador e

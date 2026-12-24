@@ -53,7 +53,7 @@
   // who = whose hair it is: the head is painted with it
   const HAIRS = [
     { id: 'loose', name: ['Cabelo solto', 'Loose hair', 'Pelo suelto'], back: true }, { id: 'bun', name: ['Coque', 'Bun', 'Moño'] }, { id: 'curly', name: ['Cachinhos', 'Curls', 'Rizos'] },
-    { id: 'pigtails', name: ['Maria-chiquinha', 'Pigtails', 'Coletas'] }, { id: 'bob', name: ['Chanel', 'Bob', 'Melena corta'] }, { id: 'braids', name: ['Tranças', 'Braids', 'Trenzas'] },
+    { id: 'pigtails', tails: true, name: ['Maria-chiquinha', 'Pigtails', 'Coletas'] }, { id: 'bob', name: ['Chanel', 'Bob', 'Melena corta'] }, { id: 'braids', tails: true, name: ['Tranças', 'Braids', 'Trenzas'] },
     { id: 'short', who: 'boy', name: ['Cabelo curto', 'Short hair', 'Pelo corto'] }, { id: 'curls', who: 'boy', name: ['Cachos curtos', 'Short curls', 'Rizos cortos'] }, { id: 'buzz', who: 'boy', name: ['Raspado', 'Buzz cut', 'Rapado'] },
     { id: 'spiky', who: 'boy', name: ['Espetado', 'Spiky hair', 'Pelo de punta'] }, { id: 'quiff', who: 'boy', name: ['Topete', 'Quiff', 'Tupé'] }, { id: 'afro', who: 'boy', name: ['Black power', 'Afro', 'Pelo afro'] }
   ];
