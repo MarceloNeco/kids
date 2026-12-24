@@ -6,10 +6,10 @@ const fs = require('fs');
 const path = require('path');
 const game = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(game, f), 'utf8');
 const L = require('../painted-look.js');
-const GEAR = ['head', 'glasses', 'ears', 'neck', 'back', 'bag'], MAKEUP = ['lips', 'shadow', 'cheeks'], NONE = Object.fromEntries([...GEAR, ...MAKEUP, 'paint'].map(k => [k, 'none']));
-const KEYS = ['who', 'age', 'top', 'bottom', 'hair', 'scene', 'skin', 'hairColor', 'topColor', 'bottomColor', ...Object.keys(NONE)];
+const GEAR = ['head', 'glasses', 'ears', 'neck', 'back', 'bag'], MAKEUP = ['lips', 'shadow', 'cheeks'], NONE = Object.fromEntries([...GEAR, ...MAKEUP, 'paint'].map(k => [k, 'none'])), SIZES = Object.fromEntries(GEAR.map(k => [k + 'Size', 0]));   // sizes: section 16
+const KEYS = ['who', 'age', 'top', 'bottom', 'hair', 'scene', 'skin', 'hairColor', 'topColor', 'bottomColor', ...Object.keys(NONE), ...Object.keys(SIZES)];
 const LISTS = { who: L.WHO, age: L.AGES, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS, scene: L.SCENES, skin: L.SKINS, hairColor: L.HAIR_COLORS, topColor: L.COLORS, bottomColor: L.COLORS, ...L.GEAR, lips: L.MAKEUP, shadow: L.MAKEUP, cheeks: L.MAKEUP, paint: L.PAINTS };
-const valid = e => { assert.deepEqual(Object.keys(e).sort(), KEYS.slice().sort()); for (const k of KEYS) assert.ok((k in NONE && e[k] === 'none') || LISTS[k].some(x => x.id === e[k]), k + '=' + e[k]); };
+const valid = e => { assert.deepEqual(Object.keys(e).sort(), KEYS.slice().sort()); for (const k of KEYS) assert.ok((k in NONE && e[k] === 'none') || (k in SIZES && Number.isInteger(e[k]) && Math.abs(e[k]) <= 4) || LISTS[k].some(x => x.id === e[k]), k + '=' + e[k]); };
 const kept = () => JSON.parse(read('sw.js').match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 
 test('CB-1: nothing of the old doll is left', () => {
@@ -42,7 +42,7 @@ test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 33 accessories, 6 make-
 
 test('clean: garbage never gets in, good looks stay as they are', () => {
   for (const x of [null, undefined, 5, 'a', [], {}, { top: '<b>' }, { top: 'plain', bottom: 'constructor', hair: '__proto__' }]) valid(L.clean(x));
-  const e = { who: 'girl', age: 'teen', top: 'fairy', bottom: 'jeans', hair: 'bun', scene: 'mar', skin: 's5', hairColor: 'blue', topColor: 'red', bottomColor: 'own', head: 'tiara', glasses: 'heart', ears: 'hoop', neck: 'beads', back: 'cape', bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars' };
+  const e = { who: 'girl', age: 'teen', top: 'fairy', bottom: 'jeans', hair: 'bun', scene: 'mar', skin: 's5', hairColor: 'blue', topColor: 'red', bottomColor: 'own', head: 'tiara', glasses: 'heart', ears: 'hoop', neck: 'beads', back: 'cape', bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars', ...SIZES, glassesSize: 2, bagSize: -4 };
   assert.deepEqual(L.clean({ ...e, head: 'crown', lips: '#fff', paint: null, back: 'constructor' }), { ...e, head: 'none', lips: 'none', paint: 'none', back: 'none' });
   assert.deepEqual(L.clean(e), e); assert.ok(L.same(e, L.clean(e)));
 });
@@ -50,7 +50,7 @@ test('clean: garbage never gets in, good looks stay as they are', () => {
 test('CB-8: a look of the old doll becomes the closest painted one', () => {
   const V = require('../../purpurina-80s/visual.js'), P = require('../../purpurina-80s/pecas.js'), old = o => L.clean(Object.assign(V.novo(), o));
   const e = old({ vestido: 'princesa', vestidoCor: 'azul', cabelo: 'cacheado', cabeloCor: 'loiro', pele: 'p8', cenario: 'castelo' });
-  assert.deepEqual(e, { who: 'girl', age: 'grown', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE });
+  assert.deepEqual(e, { who: 'girl', age: 'grown', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE, ...SIZES });
   assert.deepEqual((({ top, bottom, topColor, bottomColor }) => [top, bottom, topColor, bottomColor])(old({ blusa: 'moletom', blusaCor: 'vermelho', calca: 'jogger', calcaCor: 'preto' })), ['hoodie', 'joggers', 'red', 'black']);
   assert.equal(old({ blusa: 'regata', saia: 'tutu', calca: 'nenhum' }).bottom, 'tutu');
   // every option of the old game is known: none falls by accident on the default
@@ -84,14 +84,14 @@ test('CB-12: every challenge starts below 3 stars and can reach 3 with the piece
 });
 
 test('CC-5 and CC-8: a tap wears, another tap takes off; a set brings its accessories and leaves the make-up', () => {
-  const e = L.fresh(); assert.deepEqual(L.toggle(e, 'head', 'bow'), { head: 'bow' }); assert.deepEqual(L.toggle({ ...e, head: 'bow' }, 'head', 'bow'), { head: 'none' }); assert.deepEqual(L.toggle({ ...e, head: 'bow' }, 'head', 'cat'), { head: 'cat' });
+  const e = L.fresh(); assert.deepEqual(L.toggle(e, 'head', 'bow'), { head: 'bow', headSize: 0 }); assert.deepEqual(L.toggle({ ...e, head: 'bow' }, 'head', 'bow'), { head: 'none', headSize: 0 }); assert.deepEqual(L.toggle({ ...e, head: 'bow' }, 'head', 'cat'), { head: 'cat', headSize: 0 });
   const made = { ...e, bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'gems' }, set = id => L.wear(made, L.by(L.SETS, id));
   for (const s of L.SETS) { const w = L.wear(made, s); valid(w); assert.deepEqual([w.lips, w.shadow, w.cheeks, w.paint], ['red', 'blue', 'pink', 'gems']); assert.ok(L.same(w, L.wear(w, s))); for (const k of Object.keys(s.gear || {})) assert.ok(GEAR.includes(k), s.id + ' ' + k); }
   assert.equal(set('princess').head, 'tiara'); assert.equal(set('fairy').back, 'fairy'); assert.equal(set('princess').bag, 'none');
   assert.ok(L.SETS.filter(s => s.gear).length >= 8);
 });
 test('CC-7: the TV and the other phones receive the accessories and the make-up', () => {
-  const S = require('../sala.js'), e = L.clean({ head: 'unicorn', glasses: 'cateye', ears: 'star', neck: 'heart', back: 'butterfly', bag: 'strawberry', lips: 'purple', shadow: 'gold', cheeks: 'peach', paint: 'rainbow' });
+  const S = require('../sala.js'), e = L.clean({ head: 'unicorn', glasses: 'cateye', ears: 'star', neck: 'heart', back: 'butterfly', bag: 'strawberry', headSize: -4, bagSize: 3, lips: 'purple', shadow: 'gold', cheeks: 'peach', paint: 'rainbow' });
   assert.deepEqual(L.clean(S.validar({ t: 'visual', id: 'a1', e }).e), e);
 });
 test('the card on the shelf tells what the game has today: boy, accessories and make-up, in the three languages', () => {

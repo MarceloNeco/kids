@@ -119,6 +119,10 @@ test('CG-6: remote and keyboard: left and right change the size, up and down lea
   });
 });
 
+test('CG-1: only a real size gets in from another phone', () => {
+  const S = require('../sala.js'), of = v => S.validar({ t: 'visual', id: 'a1', e: { head: 'beanie', headSize: v } }).e.headSize; assert.deepEqual([3, -4, 0, 9, 1.5, NaN, {}, [2], '3', true].map(of), [3, -4, undefined, undefined, undefined, undefined, undefined, undefined, '3', undefined]);
+});
+
 test('CG-1: the TV shows the size chosen on the phone', { timeout: 60000 }, async () => {
   await open({ query: '?tv=sim&teste', enter: false, ctx: { viewport: { width: 1280, height: 720 } } }, async (tv, page) => {
     await tv.waitForSelector('#tv.ativa'); const code = await tv.textContent('#tvCodigo');
