@@ -35,7 +35,7 @@ test('CA-7: fur on the edge and volume on head, body, arms and legs', () => {
     assert.equal(parts.length, c === 'q' ? 4 : 2, b.id);
     assert.ok(vol >= 2, b.id + ': volume');
     for (const p of parts) assert.ok(/fill="url\(#z-r\d+\)"/.test(p.slice(0, p.indexOf('</g>'))), b.id + '/' + c + ': limb without volume');
-    const longest = Math.max(...(s.match(/ d="[^"]+"/g) || []).map((d) => (d.match(/[QC]/g) || []).length));
+    const longest = Math.max(...(s.match(/ d="[^"]+"/g) || []).map((d) => (d.match(/[QqC]/g) || []).length));
     assert.ok(longest >= 30, b.id + '/' + c + ': edge without fur (' + longest + ')');
   }
 });

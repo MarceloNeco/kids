@@ -3,7 +3,7 @@
 App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho/` · Versão base: 0.3.2 · Pendência: #106 · Origem: dono, 24/Dez/2026
 ("deixar mais realista, não super realista, mas tá muito WhatsApp (…) desenhos melhores, com mais precisão, o bichinho quando
 enche ele fica achatado, feio pra caramba")
-Estado: conserto do achatado pedido pelo dono; desenho novo esperando o "sim" dele no antes e depois.
+Estado: pedida pelo dono; no ar na 0.4.0 (publicar é sempre autorizado); falta ele dizer se gostou do desenho novo.
 
 ## 1. Para que serve
 Hoje, ao encher, o jogo estica ou amassa o desenho inteiro, com o rosto junto. E a pelúcia parece figurinha: contorno grosso,
@@ -36,3 +36,4 @@ cor lisa, braço e perna sem volume. O bichinho passa a encher só no corpo e a 
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 24/Dez/2026 | base 0.3.2 | Ficha criada; teste do enchimento vermelho (428 falhas) antes do código | Dono |
+| 24/Dez/2026 | 0.4.0 | Encher só no corpo; desenho de pelúcia nos 26 bichinhos e tecido nas roupas; bichinhos do começo apoiados na prateleira | Dono |

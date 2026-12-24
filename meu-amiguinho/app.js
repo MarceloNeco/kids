@@ -5,7 +5,7 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.2', APP_DATA = '09/Dez/2026';
+  var APP_VERSION = '0.4.0', APP_DATA = '24/Dez/2026';
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -98,7 +98,7 @@
     $('btContinuar').hidden = !lerJSON(CH_RASC, null);
     var est = $('estante'), mostrar3 = lista.slice(0, 3);
     if (mostrar3.length < 3) mostrar3.splice(1, 0, (function () { var x = R.novo('urso'); R.porAcess(x, 'laco'); return x; })());
-    est.innerHTML = mostrar3.map(function (x, i) { return '<div class="na-estante">' + A.svg(x, { id: 'es' + i }) + '</div>'; }).join('');
+    est.innerHTML = mostrar3.map(function (x, i) { return '<div class="na-estante">' + A.svg(x, { id: 'es' + i }).replace('<svg ', '<svg preserveAspectRatio="xMidYMax meet" ') + '</div>'; }).join('');
   }
   function comecar() {
     V.acordar();
@@ -213,7 +213,7 @@
     var b = Object.assign({}, a, { acess: {}, roupa: 'nenhuma', baixo: null, corAcess: {}, tom: a.tom && a.tom.pelo ? { pelo: a.tom.pelo } : undefined });
     b.acess[it.caixa] = id; if (cor) b.corAcess[id] = cor;
     if (b.corpo === 'q' && it.so === 'pe') b.corpo = 'pe';
-    var com = A.svg(b, { id: idSvg }), sem = A.svg(Object.assign({}, b, { acess: {} }), { id: idSvg + 's' });
+    var com = A.svg(b, { id: idSvg, leve: true }), sem = A.svg(Object.assign({}, b, { acess: {} }), { id: idSvg + 's', leve: true });
     if (!medidor) { medidor = el('div'); medidor.setAttribute('aria-hidden', 'true'); medidor.style.cssText = 'position:fixed;left:-2000px;top:0;width:300px;height:396px;visibility:hidden;pointer-events:none'; document.body.appendChild(medidor); }
     medidor.innerHTML = sem + com;
     var svgs = medidor.querySelectorAll('svg'), vSem = svgs[0], vCom = svgs[1];

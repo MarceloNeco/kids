@@ -31,6 +31,7 @@
   function ret(x, y, w, h, o) { return '<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '"' + at(o || {}) + '/>'; }
   function lin(x1, y1, x2, y2, o) { return '<line x1="' + n(x1) + '" y1="' + n(y1) + '" x2="' + n(x2) + '" y2="' + n(y2) + '"' + at(o || {}) + '/>'; }
   function gr(s, o) { return s ? '<g' + at(o || {}) + '>' + s + '</g>' : ''; }
+  function viva(h) { var c = rgb(h), m = (c[0] + c[1] + c[2]) / 3; return mistura('#' + c.map(function (v) { v = Math.round(Math.max(0, Math.min(255, (m + (v - m) * 1.9) * 0.82))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''), '#8a4a5a', 0.12); }   // the same colour, stronger
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function txt(x, y, s, o) { return '<text x="' + n(x) + '" y="' + n(y) + '"' + at(o || {}) + '>' + esc(s) + '</text>'; }
   function rad(g) { return g * Math.PI / 180; }
@@ -85,7 +86,23 @@
   };
   Ctx.prototype.faixa = function (y0, y1) { return this.corte('M-60,' + n(y0) + 'H360V' + n(y1) + 'H-60Z'); };
   // volume da pelúcia: luz no alto à esquerda, sombra embaixo à direita (um só para tudo)
-  Ctx.prototype.volume = function () { return this.radial([[0, '#ffffff', 0.42], [0.45, '#ffffff', 0], [0.78, '#3a1830', 0], [1, '#3a1830', 0.2]], 0.36, 0.3, 0.8); };
+  Ctx.prototype.volume = function () { return this.radial([[0, '#ffffff', 0.4], [0.4, '#ffffff', 0.06], [0.62, '#3a1830', 0.02], [0.86, '#3a1830', 0.16], [1, '#3a1830', 0.3]], 0.38, 0.28, 0.82); };
+  // plush volume, tinted with the coat's own dark tone: light from the top left, soft dark rim, a little light bounced from the floor
+  Ctx.prototype.plushVolume = function (dark, k) { return this.radial([[0, '#ffffff', 0.38 * k], [0.36, '#ffffff', 0.08 * k], [0.55, dark, 0], [0.82, dark, 0.26], [1, dark, 0.5]], 0.38, 0.27, 0.8); };
+  // short fur combed downwards: a tile of fine hairs, light and dark
+  Ctx.prototype.fur = function (dark, light, coat) {
+    var key = 'fur' + dark + light + coat; if (this.cache[key]) return this.cache[key];
+    var id = this.uid('fur'), r = sorteio(23), W = 48, L = { a: '', b: '' }, curl = coat === 'cacho', m = curl ? 18 : coat === 'liso' ? 34 : 60, i;   // few hairs: each one costs time on a weak tablet
+    for (i = 0; i < m; i++) {
+      var x = r() * W, y = r() * W, h = coat === 'liso' ? 2.2 : 4.5 + r() * 3.5, w = (r() - 0.5) * 3, k = i % 2 ? 'a' : 'b', d = curl ? 'q4,-5 8,-1 q1,5 -4,5 q-3,-1 -1,-3' : 'q' + n(w) + ',' + n(h * 0.5) + ' ' + n(w * 0.4) + ',' + n(h);
+      // drawn again on the other side when it crosses the edge, so the tile has no seam
+      [0, -W].forEach(function (ox) { [0, -W].forEach(function (oy) { if ((!ox || x > W - 10) && (!oy || y > W - 10)) L[k] += 'M' + n(x + ox) + ',' + n(y + oy) + d; }); });
+    }
+    var sw = curl ? 1.3 : 1, soft = coat === 'liso' ? 0.6 : 1;
+    this.defs.push('<pattern id="' + id + '" width="' + W + '" height="' + W + '" patternUnits="userSpaceOnUse">' + p(L.a, { stroke: dark, 'stroke-width': sw, 'stroke-opacity': n(0.24 * soft * 100) / 100, fill: 'none' }) +
+      p(L.b, { stroke: light, 'stroke-width': sw, 'stroke-opacity': n(0.44 * soft * 100) / 100, fill: 'none' }) + '</pattern>');
+    return (this.cache[key] = 'url(#' + id + ')');
+  };
   // pelo: fiozinhos curtos (textura de pelúcia)
   Ctx.prototype.pelo = function (cor, forte) {
     var chave = 'pelo' + cor + forte; if (this.cache[chave]) return this.cache[chave];
@@ -93,6 +110,12 @@
     for (var i = 0; i < 9; i++) { var x = r() * 16, y = r() * 16, a = r() * 6.28; s += p('M' + n(x) + ',' + n(y) + ' q' + n(Math.cos(a) * 2.5) + ',' + n(Math.sin(a) * 2.5) + ' ' + n(Math.cos(a + 0.6) * 4.5) + ',' + n(Math.sin(a + 0.6) * 4.5), { stroke: i % 3 ? cor : '#ffffff', 'stroke-opacity': i % 3 ? (forte ? 0.22 : 0.1) : (forte ? 0.3 : 0.14), 'stroke-width': 1.1, fill: 'none', 'stroke-linecap': 'round' }); }
     this.defs.push('<pattern id="' + id + '" width="16" height="16" patternUnits="userSpaceOnUse">' + s + '</pattern>');
     return (this.cache[chave] = 'url(#' + id + ')');
+  };
+  Ctx.prototype.weave = function () {   // the threads of the cloth, very light
+    if (this.cache.weave) return this.cache.weave;
+    var id = this.uid('w');
+    this.defs.push('<pattern id="' + id + '" width="3" height="3" patternUnits="userSpaceOnUse">' + p('M0,0.7 H3', { stroke: '#2a1a24', 'stroke-width': 0.5, 'stroke-opacity': 0.09 }) + p('M0.8,0 V3', { stroke: '#ffffff', 'stroke-width': 0.5, 'stroke-opacity': 0.16 }) + '</pattern>');
+    return (this.cache.weave = 'url(#' + id + ')');
   };
   // estampas de tecido (em cima da cor da roupa)
   Ctx.prototype.estampa = function (tipo, cor) {
@@ -169,6 +192,72 @@
     return (this.cache[chave] = 'url(#' + id + ')');
   };
 
+  /* ---------- plush toolkit (24/Dez/2026): every soft part is drawn by plush(): furry edge, texture, volume ---------- */
+  function ovalD(x, y, rx, ry) {
+    var k = 0.5523, a = rx * k, b = ry * k;
+    return 'M' + n(x - rx) + ',' + n(y) + ' C' + n(x - rx) + ',' + n(y - b) + ' ' + n(x - a) + ',' + n(y - ry) + ' ' + n(x) + ',' + n(y - ry) + ' C' + n(x + a) + ',' + n(y - ry) + ' ' + n(x + rx) + ',' + n(y - b) + ' ' + n(x + rx) + ',' + n(y) +
+      ' C' + n(x + rx) + ',' + n(y + b) + ' ' + n(x + a) + ',' + n(y + ry) + ' ' + n(x) + ',' + n(y + ry) + ' C' + n(x - a) + ',' + n(y + ry) + ' ' + n(x - rx) + ',' + n(y + b) + ' ' + n(x - rx) + ',' + n(y) + 'Z';
+  }
+  function limbD(x1, y1, x2, y2, r1, r2) {   // a stuffed arm or leg: round ends, r1 at the top and r2 at the paw
+    var L = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L, uy = (y2 - y1) / L, px = -uy, py = ux, k = 1.33;
+    function P(x, y, a, b) { return n(x + px * a + ux * b) + ',' + n(y + py * a + uy * b); }
+    return 'M' + P(x1, y1, r1, 0) + ' C' + P(x1, y1, r1, L * 0.35) + ' ' + P(x2, y2, r2, -L * 0.35) + ' ' + P(x2, y2, r2, 0) + ' C' + P(x2, y2, r2, r2 * k) + ' ' + P(x2, y2, -r2, r2 * k) + ' ' + P(x2, y2, -r2, 0) +
+      ' C' + P(x2, y2, -r2, -L * 0.35) + ' ' + P(x1, y1, -r1, L * 0.35) + ' ' + P(x1, y1, -r1, 0) + ' C' + P(x1, y1, -r1, -r1 * k) + ' ' + P(x1, y1, r1, -r1 * k) + ' ' + P(x1, y1, r1, 0) + 'Z';
+  }
+  // walks along a path (M L H V Q C and their lowercase forms, Z) and returns points about 'step' apart
+  function walk(d, step) {
+    var tk = d.match(/[a-zA-Z]|-?\d*\.?\d+/g), i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, raw = [];
+    function num() { return parseFloat(tk[i++]); }
+    function add(f, m) { for (var j = 1; j <= m; j++) raw.push(f(j / m)); }
+    while (i < tk.length) {
+      if (/[a-zA-Z]/.test(tk[i])) cmd = tk[i++];
+      var rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase(), ox = rel ? x : 0, oy = rel ? y : 0, x0 = x, y0 = y, a, b, c1, c2, e, f;
+      if (C === 'Z') { a = sx; b = sy; add(function (t) { return [x0 + (a - x0) * t, y0 + (b - y0) * t]; }, 8); x = sx; y = sy; if (raw.length > 8) break; continue; }
+      if (C === 'M') { x = num() + ox; y = num() + oy; sx = x; sy = y; raw.push([x, y]); cmd = rel ? 'l' : 'L'; }
+      else if (C === 'L' || C === 'H' || C === 'V') { a = C === 'V' ? x : num() + ox; b = C === 'H' ? y : num() + oy; add(function (t) { return [x0 + (a - x0) * t, y0 + (b - y0) * t]; }, 12); x = a; y = b; }
+      else if (C === 'Q') { a = num() + ox; b = num() + oy; e = num() + ox; f = num() + oy; add(function (t) { var u = 1 - t; return [u * u * x0 + 2 * u * t * a + t * t * e, u * u * y0 + 2 * u * t * b + t * t * f]; }, 16); x = e; y = f; }
+      else { a = num() + ox; b = num() + oy; c1 = num() + ox; c2 = num() + oy; e = num() + ox; f = num() + oy;
+        add(function (t) { var u = 1 - t; return [u * u * u * x0 + 3 * u * u * t * a + 3 * u * t * t * c1 + t * t * t * e, u * u * u * y0 + 3 * u * u * t * b + 3 * u * t * t * c2 + t * t * t * f]; }, 24); x = e; y = f; }
+    }
+    var len = 0, k; for (k = 1; k < raw.length; k++) len += Math.hypot(raw[k][0] - raw[k - 1][0], raw[k][1] - raw[k - 1][1]);
+    var m = Math.max(8, Math.round(len / step)), st = len / m, out = [raw[0]], need = st;
+    for (k = 1; k < raw.length && out.length < m; k++) {
+      var p0 = raw[k - 1], p1 = raw[k], L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      while (need <= L && out.length < m) { out.push([p0[0] + (p1[0] - p0[0]) * need / L, p0[1] + (p1[1] - p0[1]) * need / L]); need += st; }
+      need -= L;
+    }
+    return out;
+  }
+  // the edge of a furry part: little tufts that lean down (coat 'pelo'), nearly smooth ('liso') or curls ('cacho')
+  var furCache = {}, furCount = 0;
+  function furD(d, coat) {
+    var key = coat + d; if (furCache[key]) return furCache[key];
+    var curl = coat === 'cacho', mane = coat === 'juba', long = coat === 'longo', pts = walk(d, curl ? 13 : mane ? 19 : long ? 8 : coat === 'liso' ? 8 : 5.6), m = pts.length, area = 0, i, at, r = sorteio(m * 31 + 5), s = '';
+    for (i = 0; i < m; i++) { var q = pts[(i + 1) % m]; area += pts[i][0] * q[1] - q[0] * pts[i][1]; }
+    var side = area > 0 ? 1 : -1, jit = curl ? 0 : mane ? 0.2 : 0.42, tall = curl ? 0 : mane ? 12 : long ? 5 : coat === 'liso' ? 0.7 : 2.6;
+    var cuts = pts.map(function (q, k) { var z = pts[(k + 1) % m], u = r() * jit; return [q[0] + (z[0] - q[0]) * u, q[1] + (z[1] - q[1]) * u]; });   // uneven tufts, like real fur
+    for (i = 0; i < m; i++) {
+      var A0 = cuts[i], B0 = cuts[(i + 1) % m], tx = B0[0] - A0[0], ty = B0[1] - A0[1], L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+      var nx = ty * side, ny = -tx * side, h = tall * (0.35 + r() * 1.05), lean = (ty > 0 ? 1 : -1) * Math.min(1, Math.abs(ty) + 0.25) * L * 0.55;
+      if (!i) { at = [n(A0[0]), n(A0[1])]; s = 'M' + at; }
+      if (curl) { s += ' C' + n(A0[0] + nx * 7 - tx * 2) + ',' + n(A0[1] + ny * 7 - ty * 2) + ' ' + n(B0[0] + nx * 7 + tx * 2) + ',' + n(B0[1] + ny * 7 + ty * 2) + ' ' + n(B0[0]) + ',' + n(B0[1]); continue; }
+      if (mane) { s += ' C' + n(A0[0] + nx * h * 0.9 - tx * 3) + ',' + n(A0[1] + ny * h * 0.9 - ty * 3) + ' ' + n(A0[0] + nx * h * 1.3 + tx * (L * 0.5 + lean * 0.6)) + ',' + n(A0[1] + ny * h * 1.3 + ty * (L * 0.5 + lean * 0.6)) + ' ' + n(B0[0]) + ',' + n(B0[1]); continue; }
+      var mx = (A0[0] + B0[0]) / 2 + nx * h + tx * lean, my = (A0[1] + B0[1]) / 2 + ny * h + ty * lean;
+      var e = [n(B0[0]), n(B0[1])]; s += 'q' + n(A0[0] + nx * h * 0.7 - at[0]) + ',' + n(A0[1] + ny * h * 0.7 - at[1]) + ' ' + n(mx - at[0]) + ',' + n(my - at[1]) + 'L' + e; at = e;
+    }
+    if (++furCount > 500) { furCache = {}; furCount = 0; }
+    return (furCache[key] = s + 'Z');
+  }
+  var COATS = { lulu: 'longo', ovelha: 'cacho', 'ovelha-preta': 'cacho', poodle: 'cacho', dino: 'liso', braquio: 'liso', elefante: 'liso', porquinho: 'liso', pinguim: 'liso', robo: 'liso', girafa: 'liso' };
+  // a soft part. o: { cor (flat colour instead of the coat), coat, vol (opacity), flat (no fur texture) }
+  function plush(T, d, o) {
+    o = o || {};
+    var fill = o.cor || T.f, coat = o.coat || T.coat, edge = o.cor ? escuro(o.cor, luz(o.cor) > 0.5 ? 0.3 : 0.45) : T.ct;
+    return p(T.light && coat !== 'cacho' && coat !== 'juba' ? d : furD(d, coat), { fill: fill, stroke: edge, 'stroke-width': 1, 'stroke-opacity': 0.75, 'stroke-linejoin': 'round' }) +
+      (o.flat || T.light ? '' : p(d, { fill: T.fur, opacity: o.cor && luz(o.cor) < 0.35 ? 0.5 : null })) + p(d, { fill: T.vol, opacity: o.vol || null });
+  }
+  function softShade(T, x, y, rx, ry, k) { return elip(x, y, rx, ry, { fill: T.shade, opacity: k || 1 }); }   // contact shadow between two parts
+
   /* ---------- a turma: geometria de cada bichinho ---------- */
   // Em pé: cabeça grande, corpo de pera, braços e pernas curtinhos (pelúcia). 4 patas: cabeça de frente, corpo de lado.
   var GEO_PE = function () {
@@ -225,7 +314,7 @@
   };
 
   /* ---------- cores do pelo ---------- */
-  function tintas(c, a) {
+  function tintas(c, a, light) {
     var pe = D.pelo[a.pelo] || D.PELOS[0], T = {}, tp = tomDe(a, 'pelo');
     if (pe.grad) {
       var gd = pe.grad.map(function (h) { return comTom(h, tp); });
@@ -236,8 +325,15 @@
     T.s = escuro(T.base, luz(T.base) > 0.5 ? 0.38 : 0.5);
     T.cl = claro(T.base, 0.62);           // focinho, barriga, parte de dentro da orelha
     T.esc = escuro(T.base, 0.22);         // orelhas de cachorro, sombras
-    T.tex = c.pelo(escuro(T.base, 0.5), /preguica|ovelha|coala|poodle|lulu/.test(a.base));
-    T.vol = c.volume();
+    var dark = escuro(viva(T.base), luz(T.base) > 0.8 ? 0.3 : 0.46), night = luz(T.base) < 0.35;
+    T.coat = COATS[a.base] || 'pelo';
+    T.ct = escuro(T.base, luz(T.base) > 0.5 ? 0.27 : 0.45);   // edge line: close to the coat, so it does not look like a sticker
+    T.light = !!light;
+    T.fur = light ? 'none' : c.fur(dark, night ? claro(T.base, 0.35) : '#ffffff', T.coat);
+    T.vol = c.plushVolume(dark, night ? 0.55 : 1);
+    T.shade = c.radial([[0, dark, 0.5], [0.55, dark, 0.28], [1, dark, 0]], 0.5, 0.5, 0.5);
+    T.hollow = c.lin([[dark, 0], [dark, 0.05], [dark, 0.34]], 0, 1, 0, 0);
+    T.c = c;
     T.boca = luz(T.base) < 0.3 ? '#f4d9de' : '#5a3440';
     var cr = D.coracao[a.coracao] || D.CORACOES[1];
     T.coracao = cr.grad ? c.lin(cr.grad, 0, 0, 1, 1) : cr.cor;
@@ -270,35 +366,45 @@
       lin(x1, y1, x2, y2, Object.assign({ stroke: cor, 'stroke-width': n(r * 2), 'stroke-linecap': 'round' }, extra || {}));
   }
   function pePelucia(x, y, g, cor, T, sentado, sola) {
-    if (sentado) {   // sentadinho de frente: a sola redonda aparece, com almofadinhas
-      return circ(x, y, 19, { fill: cor, stroke: T.s, 'stroke-width': 2.3 }) + circ(x, y + 3, 11.5, { fill: sola || T.cl }) +
-        circ(x - 8, y - 9, 3.4, { fill: sola || T.cl }) + circ(x, y - 12, 3.4, { fill: sola || T.cl }) + circ(x + 8, y - 9, 3.4, { fill: sola || T.cl });
+    var pad = sola || T.cl, own = cor === T.f ? {} : { cor: cor };
+    if (!T.c) {   // little boot of a romper: plain cloth
+      return elip(x, y + 3, g.peRx, g.peRy, { fill: cor, stroke: T.s, 'stroke-width': 1.6 }) + elip(x, y + 7, g.peRx * 0.55, g.peRy * 0.42, { fill: pad, opacity: 0.85 });
     }
-    return elip(x, y + 3, g.peRx, g.peRy, { fill: cor, stroke: T.s, 'stroke-width': 2.3 }) + elip(x, y + 7, g.peRx * 0.55, g.peRy * 0.42, { fill: sola || T.cl, opacity: 0.85 });
+    if (sentado) {   // sentadinho de frente: a sola redonda aparece, com almofadinhas
+      return plush(T, ovalD(x, y, 19, 19), own) + [[0, 3.5, 11, 9.5], [-9, -8.5, 3.6, 4], [0, -11.5, 3.6, 4], [9, -8.5, 3.6, 4]].map(function (q) { return pawPad(T, x + q[0], y + q[1], q[2], q[3], pad); }).join('');
+    }
+    var s = plush(T, ovalD(x, y + 1.5, g.peRx + 0.5, g.peRy + 1.5), own);
+    // toes: two stitches
+    return s + p('M' + n(x - 6) + ',' + n(y + 6.5) + ' q-1,4 0,7.5 M' + n(x + 6) + ',' + n(y + 6.5) + ' q1,4 0,7.5', { stroke: escuro(cor === T.f ? T.base : cor.charAt(0) === '#' ? cor : T.base, 0.45), 'stroke-width': 1.7, fill: 'none', 'stroke-linecap': 'round', opacity: 0.7 });
   }
+  function pawPad(T, x, y, rx, ry, cor) { return elip(x, y, rx, ry, { fill: cor, stroke: escuro(cor, 0.2), 'stroke-width': 0.8 }) + elip(x, y, rx, ry, { fill: T.vol, opacity: 0.45 }); }
   function pernasPe(c, a, g, T) {
-    var s = '', cor = T.membro || T.f;
+    var s = '', own = T.membro ? { cor: T.membro } : {};
     for (var i = 0; i < 2; i++) {
       var q = g.qua[i], pe = g.pe[i];
-      s += capsula(q[0], q[1], pe[0], pe[1] - (g.sentado ? 0 : 6), g.rp, cor, T.s);
-      s += pePelucia(pe[0], pe[1], g, T.pe || cor, T, g.sentado, T.sola);
+      s += plush(T, limbD(q[0], q[1], pe[0], pe[1] - (g.sentado ? 0 : 6), g.rp + 1.5, g.rp + 1), own);
+      s += pePelucia(pe[0], pe[1], g, T.pe || T.membro || T.f, T, g.sentado, T.sola);
     }
     return s;
   }
   function troncoPe(c, a, g, T) {
     var d = troncoD(g, 0), t = g.t, s = '';
-    s += p(d, { fill: T.f, stroke: T.s, 'stroke-width': 2.4 });
-    s += p(d, { fill: T.tex }) + p(d, { fill: T.vol, opacity: 0.9 });
+    s += plush(T, d);
     var by = t.y0 + (t.y1 - t.y0) * 0.6, bw = t.wb * 0.6, bh = (t.y1 - t.y0) * 0.36;
     if (a.base === 'pinguim') { bw = t.wb * 0.82; bh = (t.y1 - t.y0) * 0.5; by -= 6; }
     var corB = a.base === 'pinguim' ? '#fbfaf7' : T.cl;
-    s += elip(150, by, bw, bh, { fill: corB, opacity: a.base === 'pinguim' ? 1 : 0.8 }) + elip(150, by, bw - 3, bh - 3, { fill: 'none', stroke: T.s, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.5 });
+    s += bellyPatch(T, 150, by, bw, bh, corB);
     if (a.base === 'dino') for (var k = -2; k <= 2; k++) s += p('M' + n(150 - bw * 0.8) + ',' + n(by + k * bh * 0.34) + ' Q150,' + n(by + k * bh * 0.34 + 5) + ' ' + n(150 + bw * 0.8) + ',' + n(by + k * bh * 0.34), { stroke: T.s, 'stroke-width': 1, fill: 'none', opacity: 0.35 });
     if (a.base === 'girafa') s += manchas(g, T, [[124, 220, 9], [176, 236, 11], [130, 268, 8], [172, 282, 7]]);
-    if (a.base === 'robo') s += ret(124, t.y0 + 40, 52, 40, { rx: 10, fill: '#dfe4ec', stroke: '#8a94a4', 'stroke-width': 2 }) + circ(138, t.y0 + 60, 5, { fill: '#ff8fb3' }) + circ(150, t.y0 + 60, 5, { fill: '#ffd447' }) + circ(162, t.y0 + 60, 5, { fill: '#6ff0c8' });
+    if (a.base === 'robo') s += ret(124, t.y0 + 40, 52, 40, { rx: 10, fill: '#dfe4ec', stroke: '#8a94a4', 'stroke-width': 1.6 }) + ret(124, t.y0 + 40, 52, 40, { rx: 10, fill: c.volume(), opacity: 0.7 }) + circ(138, t.y0 + 60, 5, { fill: '#ff8fb3' }) + circ(150, t.y0 + 60, 5, { fill: '#ffd447' }) + circ(162, t.y0 + 60, 5, { fill: '#6ff0c8' });
+    s += gr(softShade(T, 150, t.y0 + 4, t.wt + 18, 24, 1), { 'clip-path': c.corte(d) });   // the head's shadow on the chest
     // o coraçãozinho bordado no peito (fica por baixo da roupa)
     s += p(coracaoD(168, t.y0 + 30, 7), { fill: T.coracao, stroke: '#ffffff', 'stroke-width': 1.2, 'stroke-dasharray': '2 1.6' });
     return s;
+  }
+  function bellyPatch(T, x, y, rx, ry, cor) {   // softer, lighter fur sewn on the belly
+    return p(furD(ovalD(x, y, rx, ry), 'liso'), { fill: cor, stroke: T.ct, 'stroke-width': 0.8, 'stroke-opacity': 0.55 }) + elip(x, y, rx, ry, { fill: T.fur, opacity: 0.5 }) + elip(x, y, rx, ry, { fill: T.vol, opacity: 0.42 }) +
+      elip(x, y, rx - 3.2, ry - 3.2, { fill: 'none', stroke: T.s, 'stroke-width': 1, 'stroke-dasharray': '2.6 3.4', opacity: 0.38, 'stroke-linecap': 'round' });
   }
   function manchas(g, T, lista) {
     return lista.map(function (m) {
@@ -307,9 +413,10 @@
     }).join('');
   }
   function bracoPe(c, a, g, T, i) {
-    var s = '', cor = T.membro || T.f, o = g.omb[i], m = g.mao[i];
-    s += capsula(o[0], o[1], m[0], m[1], g.rb, cor, T.s);
-    s += circ(m[0], m[1] + (g.pendurada ? -3 : 3), g.rb * 0.55, { fill: T.palma || T.cl, opacity: 0.9 });
+    var s = '', o = g.omb[i], m = g.mao[i], up = g.pendurada ? -1 : 1;
+    s += softShade(T, (o[0] + m[0]) / 2 + (i ? -7 : 7), (o[1] + m[1]) / 2 + 8, g.rb + 9, Math.abs(m[1] - o[1]) / 2 + 16, g.pendurada ? 0.3 : 0.62);
+    s += plush(T, limbD(o[0], o[1], m[0], m[1], g.rb - 0.5, g.rb + 1), T.membro ? { cor: T.membro } : {});
+    s += pawPad(T, m[0], m[1] + up * 4, g.rb * 0.5, g.rb * 0.46, T.palma || T.cl);
     if (a.base === 'preguica' || a.base === 'coala') {   // garrinhas macias
       for (var k = -1; k <= 1; k++) s += p('M' + n(m[0] + k * 6) + ',' + n(m[1] + (g.pendurada ? -14 : 14)) + ' q' + n(k * 1.5) + ',' + n(g.pendurada ? -7 : 7) + ' ' + n(k * 3) + ',' + n(g.pendurada ? -10 : 10), { stroke: '#f3ead8', 'stroke-width': 3.4, 'stroke-linecap': 'round', fill: 'none' });
     }
@@ -319,11 +426,12 @@
   /* ---------- corpo de 4 patas ---------- */
   // uma pata de 4 patas, com a roupa e o sapato dela, num grupo com pivô no alto (para andar)
   function pataQ(c, a, g, T, i, extra) {
-    var l = g.pernas[i], top = l[0], pe = l[1], longe = i < 2, cor = T.membro || T.f, cl = escuro(T.base, 0.12), r = '';
-    var corP = longe && !T.grad ? cl : cor;
-    r += capsula(top[0], top[1], pe[0], pe[1] - 4, g.rp, corP, T.s);
-    r += elip(pe[0], pe[1] + 2, g.peRx, g.peRy, { fill: longe && !T.grad ? cl : (T.pe || cor), stroke: T.s, 'stroke-width': 2.2 });
-    r += elip(pe[0], pe[1] + 6, g.peRx * 0.55, g.peRy * 0.4, { fill: T.sola || T.cl, opacity: 0.85 });
+    var l = g.pernas[i], top = l[0], pe = l[1], longe = i < 2, cl = escuro(T.base, 0.16), r = '';
+    var own = longe && !T.grad ? cl : T.membro, foot = longe && !T.grad ? cl : (T.pe || T.membro);
+    if (!longe) r += softShade(T, top[0] + 5, top[1] + 4, g.rp + 11, 34, 0.55);
+    r += plush(T, limbD(top[0], top[1], pe[0], pe[1] - 4, g.rp + 1.5, g.rp), own ? { cor: own } : {});
+    r += plush(T, ovalD(pe[0], pe[1] + 1, g.peRx, g.peRy + 1), foot ? { cor: foot } : {});
+    r += p('M' + n(pe[0] - 6) + ',' + n(pe[1] + 5) + ' q-1,4 0,7 M' + n(pe[0] + 6) + ',' + n(pe[1] + 5) + ' q1,4 0,7', { stroke: escuro(foot || T.base, 0.45), 'stroke-width': 1.7, fill: 'none', 'stroke-linecap': 'round', opacity: 0.7 });
     r += extra || '';
     if (longe) r += lin(top[0], top[1] - 6, pe[0], pe[1] + 4, { stroke: '#2a1a24', 'stroke-width': g.rp * 2 + 6, opacity: 0.1, 'stroke-linecap': 'round' });
     return gr(r, { 'class': 'ma-pata', 'data-i': i, 'data-px': top[0], 'data-py': top[1] - 8 });
@@ -331,9 +439,8 @@
   function corpoQ(c, a, g, T, roupa, patas) {
     var s = '', b = g.b;
     s += patas[0] + patas[1];
-    var d = 'M' + n(b.x - b.rx) + ',' + n(b.y) + ' a' + b.rx + ',' + b.ry + ' 0 1 0 ' + n(b.rx * 2) + ',0 a' + b.rx + ',' + b.ry + ' 0 1 0 ' + n(-b.rx * 2) + ',0z';
-    s += p(d, { fill: T.f, stroke: T.s, 'stroke-width': 2.4 }) + p(d, { fill: T.tex }) + p(d, { fill: T.vol, opacity: 0.85 });
-    s += elip(b.x - 10, b.y + b.ry * 0.5, b.rx * 0.6, b.ry * 0.32, { fill: T.cl, opacity: 0.6 });
+    s += plush(T, ovalD(b.x, b.y, b.rx, b.ry));
+    s += gr(softShade(T, g.cab.x + 14, Math.max(b.y - b.ry + 14, g.cab.y + g.cab.ry - 8), 58, 30, g.pescocoLongo ? 0.5 : 0.95), { 'clip-path': c.corte(ovalD(b.x, b.y, b.rx, b.ry)) });   // the head's shadow on the back
     if (a.base === 'girafa' || a.base === 'braquio') s += manchas(g, T, [[b.x - 26, 235, 10], [b.x + 14, 248, 12], [b.x + 50, 232, 9], [b.x + 36, 278, 8], [b.x - 6, 280, 7]]);
     if (a.base === 'braquio') for (var k = 0; k < 5; k++) { var ex = b.x + 4 + k * 16, ey = b.y - b.ry * Math.sqrt(1 - Math.pow((ex + 7 - b.x) / b.rx, 2)) + 4;   // espinho nasce na linha das costas
       s += p('M' + n(ex) + ',' + n(ey) + ' l7,-12 l7,12z', { fill: T.m, stroke: T.s, 'stroke-width': 1.4, 'stroke-linejoin': 'round' }); }
@@ -347,18 +454,19 @@
   /* ---------- caudas ---------- */
   function cauda(c, a, g, T) {
     var b = fam(a.base), id = a.base, q = g.corpo === 'q', x = q ? g.cauda[0] : 196, y = q ? g.cauda[1] : 276, s = '';
-    if ((b === 'gato' || b === 'gata-preta') && id !== 'lulu' && id !== 'husky') s = p('M' + x + ',' + y + ' c26,-6 30,-40 18,-62 c-4,-8 8,-12 12,-2 c12,26 4,66 -26,72z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 });
-    else if (b === 'raposa') s = p('M' + x + ',' + y + ' c12,-10 30,-32 26,-68 c-1,-8 14,-6 16,6 c6,40 -14,72 -42,70z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 }) + p('M' + n(x + 26) + ',' + n(y - 68) + ' c-1,-8 14,-6 16,6 c1,10 -2,18 -6,24 c-2,-12 -6,-22 -10,-30z', { fill: '#fbf6ee' });
-    else if ((b === 'dino' || b === 'braquio') && q) s = p('M' + n(x - 10) + ',' + n(y - 10) + ' c20,4 36,14 44,40 c-18,-10 -30,-12 -44,-6z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 }) + p('M' + n(x + 6) + ',' + n(y - 4) + ' l7,-11 6,13z M' + n(x + 20) + ',' + n(y + 6) + ' l8,-9 3,12z', { fill: T.m, stroke: T.s, 'stroke-width': 1.2 });
-    else if (b === 'dino' || b === 'braquio') s = p('M' + n(x - 10) + ',' + n(y - 10) + ' c30,4 56,10 78,34 c-26,-4 -52,-6 -78,8z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 }) + p('M' + n(x + 14) + ',' + n(y - 6) + ' l6,-11 5,13z M' + n(x + 34) + ',' + n(y + 2) + ' l6,-9 5,11z', { fill: T.m, stroke: T.s, 'stroke-width': 1.2 });
+    if (q && b === 'raposa') x -= 7;   // the furry tail needs this room when the body is overfull
+    if ((b === 'gato' || b === 'gata-preta') && id !== 'lulu' && id !== 'husky') s = plush(T, 'M' + x + ',' + y + ' c26,-6 30,-40 18,-62 c-4,-8 8,-12 12,-2 c12,26 4,66 -26,72z');
+    else if (b === 'raposa') s = plush(T, 'M' + x + ',' + y + ' c12,-10 30,-32 26,-68 c-1,-8 14,-6 16,6 c6,40 -14,72 -42,70z') + p('M' + n(x + 26) + ',' + n(y - 68) + ' c-1,-8 14,-6 16,6 c1,10 -2,18 -6,24 c-2,-12 -6,-22 -10,-30z', { fill: '#fbf6ee' });
+    else if ((b === 'dino' || b === 'braquio') && q) s = plush(T, 'M' + n(x - 10) + ',' + n(y - 10) + ' c20,4 36,14 44,40 c-18,-10 -30,-12 -44,-6z') + p('M' + n(x + 6) + ',' + n(y - 4) + ' l7,-11 6,13z M' + n(x + 20) + ',' + n(y + 6) + ' l8,-9 3,12z', { fill: T.m, stroke: T.s, 'stroke-width': 1.2 });
+    else if (b === 'dino' || b === 'braquio') s = plush(T, 'M' + n(x - 10) + ',' + n(y - 10) + ' c30,4 56,10 78,34 c-26,-4 -52,-6 -78,8z') + p('M' + n(x + 14) + ',' + n(y - 6) + ' l6,-11 5,13z M' + n(x + 34) + ',' + n(y + 2) + ' l6,-9 5,11z', { fill: T.m, stroke: T.s, 'stroke-width': 1.2 });
     else if (b === 'unicornio') s = arcoCauda(c, x, y);
-    else if (b === 'leao') s = p('M' + x + ',' + y + ' c18,0 22,-26 28,-44', { stroke: T.s, 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' c18,0 22,-26 28,-44', { stroke: T.f, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }) + circ(x + 30, y - 48, 10, { fill: T.m, stroke: T.s, 'stroke-width': 1.8 });
+    else if (b === 'leao') s = p('M' + x + ',' + y + ' c18,0 22,-26 28,-44', { stroke: T.ct, 'stroke-width': 8.4, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' c18,0 22,-26 28,-44', { stroke: T.f, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }) + plush(T, ovalD(x + 30, y - 48, 10, 11), { cor: T.m, coat: 'longo' });
     else if (b === 'porquinho') s = p('M' + x + ',' + y + ' c12,-4 16,-16 8,-20 c-8,-4 -12,8 -2,10 c10,2 16,-8 18,-14', { stroke: T.s, 'stroke-width': 6.5, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' c12,-4 16,-16 8,-20 c-8,-4 -12,8 -2,10 c10,2 16,-8 18,-14', { stroke: T.f, 'stroke-width': 3.6, fill: 'none', 'stroke-linecap': 'round' });
-    else if (id === 'poodle') s = circ(x + 10, y - 16, 16, { fill: T.f, stroke: T.s, 'stroke-width': 2 }) + lin(x, y, x + 8, y - 10, { stroke: T.s, 'stroke-width': 5 });
-    else if (id === 'lulu' || id === 'husky') s = p('M' + x + ',' + y + ' c2,-30 28,-42 32,-20 c3,14 -12,22 -22,14', { stroke: T.s, 'stroke-width': 18, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' c2,-30 28,-42 32,-20 c3,14 -12,22 -22,14', { stroke: id === 'lulu' ? T.f : '#fbf8f4', 'stroke-width': 14, fill: 'none', 'stroke-linecap': 'round' });
-    else if (b === 'cachorro') s = p('M' + x + ',' + y + ' c10,-8 18,-26 30,-30 c6,-2 8,6 2,8 c-10,4 -16,18 -26,30z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 });
-    else if (b === 'girafa' || b === 'elefante' || b === 'capivara') s = p('M' + x + ',' + y + ' q14,10 12,30', { stroke: T.s, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' q14,10 12,30', { stroke: T.f, 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }) + (b === 'capivara' ? '' : elip(x + 12, y + 34, 5, 8, { fill: b === 'girafa' ? T.m : T.s }));
-    else if ((b === 'ovelha' || b === 'coelha' || b === 'urso' || b === 'panda' || b === 'coala') && q) s = circ(x, y - 4, 14, { fill: b === 'coelha' ? '#fbfaf7' : T.f, stroke: T.s, 'stroke-width': 2 });
+    else if (id === 'poodle') s = plush(T, ovalD(x + 10, y - 16, 15, 15)) + lin(x, y, x + 8, y - 10, { stroke: T.s, 'stroke-width': 5 });
+    else if (id === 'lulu' || id === 'husky') s = plush(T, ovalD(x + 11, y - 16, 19, 21), { cor: id === 'lulu' ? T.base : '#fbf8f4', coat: 'longo' }) + p('M' + n(x + 2) + ',' + n(y - 8) + ' c0,-18 22,-22 24,-8 c1,9 -12,11 -13,3', { stroke: T.ct, 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round', opacity: 0.7 });
+    else if (b === 'cachorro') s = plush(T, 'M' + x + ',' + y + ' c10,-8 18,-26 30,-30 c6,-2 8,6 2,8 c-10,4 -16,18 -26,30z');
+    else if (b === 'girafa' || b === 'elefante' || b === 'capivara') s = p('M' + x + ',' + y + ' q14,10 12,30', { stroke: T.s, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }) + p('M' + x + ',' + y + ' q14,10 12,30', { stroke: T.f, 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }) + (b === 'capivara' ? '' : plush(T, ovalD(x + 12, y + 34, 5, 8), { cor: b === 'girafa' ? T.m : escuro(T.base, 0.35), coat: 'pelo' }));
+    else if ((b === 'ovelha' || b === 'coelha' || b === 'urso' || b === 'panda' || b === 'coala') && q) s = plush(T, ovalD(x, y - 4, 14, 14), b === 'coelha' ? { cor: '#fbfaf7' } : {});
     return s;
   }
   function arcoCauda(c, x, y) {
@@ -372,65 +480,64 @@
     var c = g.cab;
     if (a.base === 'capivara') {
       var x0 = c.x - c.rx, x1 = c.x + c.rx, y0 = c.y - c.ry, y1 = c.y + c.ry;
-      return 'M' + n(x0 + 20) + ',' + n(y0 + 4) + ' Q' + c.x + ',' + n(y0 - 8) + ' ' + n(x1 - 20) + ',' + n(y0 + 4) + ' Q' + n(x1 + 2) + ',' + n(y0 + 18) + ' ' + n(x1) + ',' + n(c.y + 10) +
-        ' Q' + n(x1 - 4) + ',' + n(y1) + ' ' + c.x + ',' + n(y1 + 2) + ' Q' + n(x0 + 4) + ',' + n(y1) + ' ' + n(x0) + ',' + n(c.y + 10) + ' Q' + n(x0 - 2) + ',' + n(y0 + 18) + ' ' + n(x0 + 20) + ',' + n(y0 + 4) + 'Z';
+      return 'M' + n(x0) + ',' + n(c.y + 6) + ' C' + n(x0 - 2) + ',' + n(y0 + 14) + ' ' + n(x0 + 12) + ',' + n(y0 - 1) + ' ' + n(x0 + 40) + ',' + n(y0 - 2) + ' C' + n(x0 + 60) + ',' + n(y0 - 5) + ' ' + n(x1 - 60) + ',' + n(y0 - 5) + ' ' + n(x1 - 40) + ',' + n(y0 - 2) +
+        ' C' + n(x1 - 12) + ',' + n(y0 - 1) + ' ' + n(x1 + 2) + ',' + n(y0 + 14) + ' ' + n(x1) + ',' + n(c.y + 6) + ' C' + n(x1 - 2) + ',' + n(y1 - 8) + ' ' + n(x1 - 26) + ',' + n(y1 + 2) + ' ' + n(c.x) + ',' + n(y1 + 2) + ' C' + n(x0 + 26) + ',' + n(y1 + 2) + ' ' + n(x0 + 2) + ',' + n(y1 - 8) + ' ' + n(x0) + ',' + n(c.y + 6) + 'Z';
     }
-    return 'M' + n(c.x - c.rx) + ',' + c.y + ' a' + c.rx + ',' + c.ry + ' 0 1 0 ' + n(c.rx * 2) + ',0 a' + c.rx + ',' + c.ry + ' 0 1 0 ' + n(-c.rx * 2) + ',0z';
+    return ovalD(c.x, c.y, c.rx, c.ry);
   }
-  function orelhaRedonda(x, y, r, T, dentro) { return circ(x, y, r, { fill: T.orelha || T.f, stroke: T.s, 'stroke-width': 2.3 }) + circ(x, y, r * 0.58, { fill: dentro || T.cl, opacity: 0.9 }) + circ(x, y, r, { fill: T.vol, opacity: 0.6 }); }
+  function orelhaRedonda(x, y, r, T, dentro) { return plush(T, ovalD(x, y, r, r), T.orelha ? { cor: T.orelha } : {}) + innerEar(T, ovalD(x, y + r * 0.1, r * 0.6, r * 0.58), dentro || T.cl); }
+  function innerEar(T, d, cor) { return p(d, { fill: cor }) + p(d, { fill: T.fur, opacity: 0.35 }) + p(d, { fill: T.hollow }); }   // the lining, darker at the bottom
   function orelhas(c, a, g, T) {
     var cb = g.cab, b = fam(a.base), id = a.base, s = '';
     var ox = function (sgn, f) { return cb.x + sgn * cb.rx * f; }, oy = function (f) { return cb.y - cb.ry * f; };
     if (b === 'urso' || b === 'panda' || b === 'leao') { var cor = b === 'panda' ? { orelha: T.m } : {}; [-1, 1].forEach(function (k) { s += orelhaRedonda(ox(k, 0.7), oy(0.76), 23, Object.assign({}, T, cor), b === 'panda' ? escuro(T.m, 0.1) : null); }); }
     else if (b === 'coala') [-1, 1].forEach(function (k) {
-      var x = ox(k, 0.86), y = oy(0.5), fofo = '';
-      for (var i = 0; i < 9; i++) { var an = rad(i * 40); fofo += circ(x + Math.cos(an) * 26, y + Math.sin(an) * 26, 9, { fill: T.f, stroke: T.s, 'stroke-width': 1.8 }); }
-      s += fofo + circ(x, y, 28, { fill: T.f }) + circ(x + k * 3, y + 2, 17, { fill: '#f6f2ee' }) + circ(x + k * 3, y + 2, 17, { fill: T.tex });
+      var x = ox(k, 0.86), y = oy(0.5);
+      s += plush(T, ovalD(x, y, 30, 30), { coat: 'longo' }) + innerEar(T, ovalD(x + k * 3, y + 3, 18, 17), '#f6f2ee');
     });
-    else if (b === 'capivara') [-1, 1].forEach(function (k) { s += orelhaRedonda(ox(k, 0.62), oy(0.86), 11, T); });
+    else if (b === 'capivara') [-1, 1].forEach(function (k) { s += orelhaRedonda(ox(k, 0.6), oy(1.04), 13, T); });
     else if (b === 'coelha') [-1, 1].forEach(function (k) {
       var x = cb.x + k * 28, y = cb.y - cb.ry - 34;
-      s += '<g transform="rotate(' + (k * 9) + ' ' + x + ' ' + n(y + 40) + ')">' + elip(x, y, 17, 46, { fill: T.f, stroke: T.s, 'stroke-width': 2.3 }) + elip(x, y + 4, 9, 34, { fill: '#f8c6d6' }) + elip(x, y, 17, 46, { fill: T.vol, opacity: 0.6 }) + '</g>';
+      s += '<g transform="rotate(' + (k * 9) + ' ' + x + ' ' + n(y + 40) + ')">' + plush(T, ovalD(x, y, 17, 46)) + innerEar(T, ovalD(x, y + 4, 9, 34), '#f8c6d6') + '</g>';
     });
     else if (b === 'cachorro') [-1, 1].forEach(function (k) {
       var x0 = ox(k, 0.56), y0 = oy(0.82), corO = id === 'poodle' ? escuro(T.base, 0.08) : luz(T.base) > 0.6 ? '#8a5a3c' : escuro(T.base, 0.35);
-      if (id === 'poodle') { for (var q2 = 0; q2 < 6; q2++) s += circ(x0 + k * (14 + (q2 % 2) * 12), y0 + 12 + q2 * 12, 13, { fill: corO, stroke: escuro(corO, 0.35), 'stroke-width': 1.8 }); return; }
-      s += p('M' + n(x0) + ',' + n(y0) + ' C' + n(x0 + k * 40) + ',' + n(y0 - 6) + ' ' + n(x0 + k * 52) + ',' + n(cb.y + 30) + ' ' + n(x0 + k * 34) + ',' + n(cb.y + 44) + ' C' + n(x0 + k * 22) + ',' + n(cb.y + 52) + ' ' + n(x0 + k * 6) + ',' + n(cb.y + 20) + ' ' + n(x0 - k * 6) + ',' + n(y0 + 18) + 'Z', { fill: corO, stroke: escuro(corO, 0.35), 'stroke-width': 2.2, 'data-fica': 'frente' });
+      if (id === 'poodle') { for (var q2 = 0; q2 < 6; q2++) s += plush(T, ovalD(x0 + k * (14 + (q2 % 2) * 12), y0 + 12 + q2 * 12, 12, 12), { cor: corO }); return; }
+      s += plush(T, 'M' + n(x0) + ',' + n(y0) + ' C' + n(x0 + k * 40) + ',' + n(y0 - 6) + ' ' + n(x0 + k * 52) + ',' + n(cb.y + 30) + ' ' + n(x0 + k * 34) + ',' + n(cb.y + 44) + ' C' + n(x0 + k * 22) + ',' + n(cb.y + 52) + ' ' + n(x0 + k * 6) + ',' + n(cb.y + 20) + ' ' + n(x0 - k * 6) + ',' + n(y0 + 18) + 'Z', { cor: corO });
     });
     else if (b === 'gato' || b === 'gata-preta' || b === 'raposa') [-1, 1].forEach(function (k) {
       var bx = ox(k, 0.62), by = oy(0.68), tx = ox(k, 0.86), ty = oy(1.32);
-      s += p('M' + n(bx - 26 * k) + ',' + n(by + 4) + ' Q' + n(tx - 4 * k) + ',' + n(ty - 6) + ' ' + n(tx) + ',' + n(ty) + ' Q' + n(tx + 6 * k) + ',' + n(ty + 8) + ' ' + n(bx + 22 * k) + ',' + n(by + 22) + 'Z', { fill: T.f, stroke: T.s, 'stroke-width': 2.3, 'stroke-linejoin': 'round' });
-      s += p('M' + n(bx - 14 * k) + ',' + n(by + 4) + ' Q' + n(tx - 3 * k) + ',' + n(ty + 4) + ' ' + n(tx - 1 * k) + ',' + n(ty + 12) + ' Q' + n(tx + 2 * k) + ',' + n(ty + 18) + ' ' + n(bx + 14 * k) + ',' + n(by + 16) + 'Z', { fill: b === 'raposa' || id === 'husky' ? '#fbf3ea' : '#f6b9cc' });
-      if (id === 'raposa') s += p('M' + n(tx - 8 * k) + ',' + n(ty + 14) + ' Q' + n(tx) + ',' + n(ty - 4) + ' ' + n(tx + 6 * k) + ',' + n(ty + 12) + 'Z', { fill: '#3a2a2e' });
+      s += plush(T, 'M' + n(bx - 26 * k) + ',' + n(by + 4) + ' Q' + n(tx - 4 * k) + ',' + n(ty - 6) + ' ' + n(tx) + ',' + n(ty) + ' Q' + n(tx + 6 * k) + ',' + n(ty + 8) + ' ' + n(bx + 22 * k) + ',' + n(by + 22) + 'Z');
+      s += innerEar(T, 'M' + n(bx - 14 * k) + ',' + n(by + 4) + ' Q' + n(tx - 3 * k) + ',' + n(ty + 4) + ' ' + n(tx - 1 * k) + ',' + n(ty + 12) + ' Q' + n(tx + 2 * k) + ',' + n(ty + 18) + ' ' + n(bx + 14 * k) + ',' + n(by + 16) + 'Z', b === 'raposa' || id === 'husky' ? '#fbf3ea' : '#f6b9cc');
+      if (id === 'raposa') s += p('M' + n(tx - 8 * k) + ',' + n(ty + 14) + ' Q' + n(tx) + ',' + n(ty - 4) + ' ' + n(tx + 6 * k) + ',' + n(ty + 12) + 'Z', { fill: '#3a2a2e', opacity: 0.9 });
     });
     else if (b === 'ovelha' || b === 'girafa' || b === 'braquio' || b === 'pinguim' || b === 'preguica' || b === 'dino') {
       if (b === 'ovelha' || b === 'girafa') [-1, 1].forEach(function (k) {
         var x = cb.x + k * (cb.rx + 6), y = cb.y - cb.ry * 0.25;
-        s += '<g transform="rotate(' + (k * 28) + ' ' + n(x) + ' ' + n(y) + ')">' + elip(x, y, 24, 10, { fill: id === 'ovelha-preta' ? '#3e3842' : b === 'ovelha' ? T.cl : T.f, stroke: T.s, 'stroke-width': 2 }) + elip(x + k * 3, y, 14, 5, { fill: '#f6b9cc' }) + '</g>';
+        s += '<g transform="rotate(' + (k * 28) + ' ' + n(x) + ' ' + n(y) + ')">' + plush(T, ovalD(x, y, 24, 10.5), { coat: 'liso', cor: id === 'ovelha-preta' ? '#3e3842' : b === 'ovelha' ? T.cl : null }) + innerEar(T, ovalD(x + k * 3, y + 1, 15, 5.5), '#f6b9cc') + '</g>';
       });
       if (b === 'girafa' || b === 'braquio') {
-        if (b === 'girafa') [-1, 1].forEach(function (k) { var x = cb.x + k * 22, y = cb.y - cb.ry; s += lin(x, y + 8, x + k * 4, y - 22, { stroke: T.s, 'stroke-width': 11, 'stroke-linecap': 'round' }) + lin(x, y + 8, x + k * 4, y - 22, { stroke: T.f, 'stroke-width': 7, 'stroke-linecap': 'round' }) + circ(x + k * 4, y - 24, 8, { fill: T.m, stroke: T.s, 'stroke-width': 2 }); });
+        if (b === 'girafa') [-1, 1].forEach(function (k) { var x = cb.x + k * 22, y = cb.y - cb.ry; s += plush(T, limbD(x, y + 8, x + k * 4, y - 22, 5.5, 4.5)) + plush(T, ovalD(x + k * 4, y - 25, 8.5, 8), { cor: T.m, coat: 'pelo' }); });
       }
-      if (b === 'dino') for (var i = -1; i <= 1; i++) { var x = cb.x + i * 30, y = cb.y - cb.ry * (i === 0 ? 1.02 : 0.9); s += p('M' + n(x - 13) + ',' + n(y + 8) + ' Q' + n(x - 2) + ',' + n(y - 26) + ' ' + n(x + 2) + ',' + n(y - 24) + ' Q' + n(x + 8) + ',' + n(y - 10) + ' ' + n(x + 13) + ',' + n(y + 8) + 'Z', { fill: T.m, stroke: T.s, 'stroke-width': 2, 'stroke-linejoin': 'round' }); }
+      if (b === 'dino') for (var i = -1; i <= 1; i++) { var x = cb.x + i * 30, y = cb.y - cb.ry * (i === 0 ? 1.02 : 0.9); s += plush(T, 'M' + n(x - 13) + ',' + n(y + 8) + ' Q' + n(x - 2) + ',' + n(y - 26) + ' ' + n(x + 2) + ',' + n(y - 24) + ' Q' + n(x + 8) + ',' + n(y - 10) + ' ' + n(x + 13) + ',' + n(y + 8) + 'Z', { cor: T.m }); }
     }
     else if (b === 'elefante') [-1, 1].forEach(function (k) {
       var x = cb.x + k * (cb.rx + (g.corpo === 'q' ? 4 : 14)), y = cb.y + 6;
-      s += elip(x, y, 46, 56, { fill: T.f, stroke: T.s, 'stroke-width': 2.4 }) + elip(x + k * 6, y + 4, 30, 40, { fill: '#f3c3d0', opacity: 0.85 }) + elip(x, y, 46, 56, { fill: T.vol, opacity: 0.6 });
+      s += plush(T, ovalD(x, y, 46, 56)) + innerEar(T, ovalD(x + k * 6, y + 4, 31, 41), '#f0c0ce');
     });
     else if (b === 'unicornio') [-1, 1].forEach(function (k) {
       var x = ox(k, 0.55), y = oy(0.98);
-      s += '<g transform="rotate(' + (k * 24) + ' ' + n(x) + ' ' + n(y + 20) + ')">' + p('M' + n(x - 14) + ',' + n(y + 16) + ' Q' + n(x - 12) + ',' + n(y - 22) + ' ' + x + ',' + n(y - 30) + ' Q' + n(x + 12) + ',' + n(y - 22) + ' ' + n(x + 14) + ',' + n(y + 16) + 'Z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 }) + p('M' + n(x - 7) + ',' + n(y + 10) + ' Q' + n(x - 6) + ',' + n(y - 12) + ' ' + x + ',' + n(y - 20) + ' Q' + n(x + 6) + ',' + n(y - 12) + ' ' + n(x + 7) + ',' + n(y + 10) + 'Z', { fill: '#f8c6d6' }) + '</g>';
+      s += '<g transform="rotate(' + (k * 24) + ' ' + n(x) + ' ' + n(y + 20) + ')">' + plush(T, 'M' + n(x - 14) + ',' + n(y + 16) + ' Q' + n(x - 12) + ',' + n(y - 22) + ' ' + x + ',' + n(y - 30) + ' Q' + n(x + 12) + ',' + n(y - 22) + ' ' + n(x + 14) + ',' + n(y + 16) + 'Z') + innerEar(T, 'M' + n(x - 7) + ',' + n(y + 10) + ' Q' + n(x - 6) + ',' + n(y - 12) + ' ' + x + ',' + n(y - 20) + ' Q' + n(x + 6) + ',' + n(y - 12) + ' ' + n(x + 7) + ',' + n(y + 10) + 'Z', '#f8c6d6') + '</g>';
     });
     else if (b === 'porquinho') [-1, 1].forEach(function (k) {
       var x = ox(k, 0.6), y = oy(0.8);
-      s += p('M' + n(x - 18 * k) + ',' + n(y + 8) + ' L' + n(x + 22 * k) + ',' + n(y - 24) + ' L' + n(x + 20 * k) + ',' + n(y + 22) + 'Z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }) + p('M' + n(x - 6 * k) + ',' + n(y + 6) + ' L' + n(x + 16 * k) + ',' + n(y - 12) + ' L' + n(x + 14 * k) + ',' + n(y + 14) + 'Z', { fill: escuro(T.base, 0.12) });
+      s += plush(T, 'M' + n(x - 18 * k) + ',' + n(y + 8) + ' L' + n(x + 22 * k) + ',' + n(y - 24) + ' L' + n(x + 20 * k) + ',' + n(y + 22) + 'Z') + innerEar(T, 'M' + n(x - 6 * k) + ',' + n(y + 6) + ' L' + n(x + 16 * k) + ',' + n(y - 12) + ' L' + n(x + 14 * k) + ',' + n(y + 14) + 'Z', escuro(T.base, 0.12));
     });
     return s;
   }
   function juba(g, T) {   // leão: juba fofa em volta da cabeça
-    var cb = g.cab, s = '';
-    for (var i = 0; i < 16; i++) { var an = rad(i * 22.5); s += circ(cb.x + Math.cos(an) * (cb.rx + 6), cb.y + Math.sin(an) * (cb.ry + 6), 22, { fill: T.m, stroke: escuro(T.m, 0.35), 'stroke-width': 2 }); }
-    return s + elip(cb.x, cb.y, cb.rx + 14, cb.ry + 14, { fill: T.m });
+    var cb = g.cab;
+    return plush(T, ovalD(cb.x, cb.y, cb.rx + 24, cb.ry + 24), { cor: T.m, coat: 'juba' }) + plush(T, ovalD(cb.x, cb.y + 1, cb.rx + 12, cb.ry + 12), { cor: claro(T.m, 0.12), coat: 'juba' });
   }
   function crina(c, g, frente) {   // unicórnio: topete arco-íris
     var cb = g.cab, cores = ['#f9a8c4', '#ffd08a', '#a8e8c0', '#a8d0f8', '#cdb0f4'], s = '';
@@ -449,41 +556,43 @@
   }
   function la(g, T, cb) {   // ovelha: topete de lã cacheada
     var s = '', pts = [[-34, -0.86], [-18, -1.02], [0, -1.08], [18, -1.02], [34, -0.86], [-24, -0.82], [0, -0.88], [24, -0.82]];
-    pts.forEach(function (q) { s += circ(cb.x + q[0], cb.y + cb.ry * q[1] + 6, 15, { fill: T.f, stroke: T.s, 'stroke-width': 1.8 }); });
-    pts.forEach(function (q) { s += circ(cb.x + q[0] - 3, cb.y + cb.ry * q[1] + 2, 5, { fill: '#ffffff', opacity: 0.35 }); });
+    pts.forEach(function (q) { s += plush(T, ovalD(cb.x + q[0], cb.y + cb.ry * q[1] + 6, 14, 13), { vol: 0.75 }); });
     return s;
+  }
+  function muzzle(T, x, y, rx, ry, cor) {   // the snout stands out: shadow underneath, short fur, its own light
+    return softShade(T, x, y + ry * 0.35, rx * 1.28, ry * 1.2, 0.6) + p(furD(ovalD(x, y, rx, ry), 'liso'), { fill: cor, stroke: T.ct, 'stroke-width': 0.8, 'stroke-opacity': 0.6 }) + elip(x, y, rx, ry, { fill: T.fur, opacity: 0.4 }) + elip(x, y, rx, ry, { fill: T.vol, opacity: 0.4 });
   }
   function rosto(c, a, g, T) {
     var cb = g.cab, b = fam(a.base), id = a.base, s = '', fx = cb.x, fy = g.focinho[1];
     // máscaras e manchas do rosto
-    if (b === 'panda') [-1, 1].forEach(function (k) { s += '<g transform="rotate(' + (k * -28) + ' ' + n(fx + k * g.olhoDx) + ' ' + n(g.olhoY + 2) + ')">' + elip(fx + k * g.olhoDx, g.olhoY + 3, 21, 26, { fill: T.m }) + '</g>'; });
+    if (b === 'panda') [-1, 1].forEach(function (k) { s += '<g transform="rotate(' + (k * -28) + ' ' + n(fx + k * g.olhoDx) + ' ' + n(g.olhoY + 2) + ')">' + p(furD(ovalD(fx + k * g.olhoDx, g.olhoY + 3, 20, 25), 'pelo'), { fill: T.m }) + '</g>'; });
     if (b === 'preguica') {
-      s += elip(fx, cb.y + 10, cb.rx * 0.8, cb.ry * 0.68, { fill: T.cl });
-      [-1, 1].forEach(function (k) { s += '<g transform="rotate(' + (k * -18) + ' ' + n(fx + k * g.olhoDx) + ' ' + n(g.olhoY + 4) + ')">' + elip(fx + k * (g.olhoDx + 4), g.olhoY + 6, 26, 15, { fill: T.m }) + '</g>'; });
+      s += p(furD(ovalD(fx, cb.y + 10, cb.rx * 0.8, cb.ry * 0.68), 'pelo'), { fill: T.cl });
+      [-1, 1].forEach(function (k) { s += '<g transform="rotate(' + (k * -18) + ' ' + n(fx + k * g.olhoDx) + ' ' + n(g.olhoY + 4) + ')">' + p(furD(ovalD(fx + k * (g.olhoDx + 4), g.olhoY + 6, 25, 14), 'pelo'), { fill: T.m }) + '</g>'; });
     }
     if (b === 'raposa' || id === 'lulu') s += p('M' + n(cb.x - cb.rx + 6) + ',' + n(cb.y + 4) + ' Q' + n(cb.x - 30) + ',' + n(cb.y - 6) + ' ' + cb.x + ',' + n(cb.y + 22) + ' Q' + n(cb.x + 30) + ',' + n(cb.y - 6) + ' ' + n(cb.x + cb.rx - 6) + ',' + n(cb.y + 4) + ' Q' + n(cb.x + cb.rx - 10) + ',' + n(cb.y + cb.ry) + ' ' + cb.x + ',' + n(cb.y + cb.ry) + ' Q' + n(cb.x - cb.rx + 10) + ',' + n(cb.y + cb.ry) + ' ' + n(cb.x - cb.rx + 6) + ',' + n(cb.y + 4) + 'Z', { fill: '#fbf6ee' });
     if (b === 'pinguim') s += p('M' + cb.x + ',' + n(cb.y - 24) + ' C' + n(cb.x - 20) + ',' + n(cb.y - 50) + ' ' + n(cb.x - cb.rx + 2) + ',' + n(cb.y - 30) + ' ' + n(cb.x - cb.rx + 10) + ',' + n(cb.y + 10) + ' C' + n(cb.x - cb.rx + 18) + ',' + n(cb.y + 50) + ' ' + n(cb.x + cb.rx - 18) + ',' + n(cb.y + 50) + ' ' + n(cb.x + cb.rx - 10) + ',' + n(cb.y + 10) + ' C' + n(cb.x + cb.rx - 2) + ',' + n(cb.y - 30) + ' ' + n(cb.x + 20) + ',' + n(cb.y - 50) + ' ' + cb.x + ',' + n(cb.y - 24) + 'Z', { fill: '#fbfaf7' });
     if (id === 'husky') s += p('M' + n(cb.x - cb.rx + 8) + ',' + n(cb.y + 2) + ' Q' + n(cb.x - 40) + ',' + n(cb.y - 22) + ' ' + n(cb.x - 12) + ',' + n(cb.y - 14) + ' L' + cb.x + ',' + n(cb.y - cb.ry + 18) + ' L' + n(cb.x + 12) + ',' + n(cb.y - 14) + ' Q' + n(cb.x + 40) + ',' + n(cb.y - 22) + ' ' + n(cb.x + cb.rx - 8) + ',' + n(cb.y + 2) + ' Q' + n(cb.x + cb.rx - 6) + ',' + n(cb.y + cb.ry) + ' ' + cb.x + ',' + n(cb.y + cb.ry) + ' Q' + n(cb.x - cb.rx + 6) + ',' + n(cb.y + cb.ry) + ' ' + n(cb.x - cb.rx + 8) + ',' + n(cb.y + 2) + 'Z', { fill: '#fbf8f4' });
     if (id === 'gato-rajado') s += p('M' + n(cb.x - 30) + ',' + n(cb.y - cb.ry + 14) + ' q4,10 0,18 M' + n(cb.x + 30) + ',' + n(cb.y - cb.ry + 14) + ' q-4,10 0,18', { stroke: escuro(T.base, 0.3), 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', opacity: 0.5 });
-    if (id === 'ovelha-preta') s += elip(cb.x, cb.y + 12, cb.rx * 0.8, cb.ry * 0.72, { fill: '#3e3842' });
+    if (id === 'ovelha-preta') s += plush(T, ovalD(cb.x, cb.y + 12, cb.rx * 0.8, cb.ry * 0.72), { cor: '#3e3842', coat: 'liso', vol: 0.6 });
     if (b === 'cachorro' && id !== 'poodle') s += p('M' + n(cb.x - 9) + ',' + n(cb.y - cb.ry + 4) + ' Q' + cb.x + ',' + n(cb.y - cb.ry - 2) + ' ' + n(cb.x + 9) + ',' + n(cb.y - cb.ry + 4) + ' L' + n(cb.x + 15) + ',' + n(fy - 8) + ' L' + n(cb.x - 15) + ',' + n(fy - 8) + 'Z', { fill: '#fbf6ee' });
     if (b === 'girafa' || b === 'braquio') s += manchas(g, T, [[cb.x - 34, cb.y - 34, 8], [cb.x + 36, cb.y - 28, 7], [cb.x + 4, cb.y - 48, 6]]);
     // focinho
     if (b === 'urso' || b === 'cachorro' || b === 'panda' || b === 'leao' || b === 'coala' || b === 'ovelha' || b === 'preguica') {
       var rx = b === 'coala' ? 30 : 31, ry = b === 'preguica' ? 18 : 23;
       if (b === 'ovelha') { rx = 0; }
-      if (rx) s += elip(fx, fy, rx, ry, { fill: b === 'panda' || b === 'cachorro' ? '#fbf6ee' : T.cl, stroke: T.s, 'stroke-width': 1.2, opacity: b === 'preguica' ? 0 : 1 }) + (b === 'preguica' ? '' : elip(fx, fy, rx - 3.5, ry - 3.5, { fill: 'none', stroke: T.s, 'stroke-width': 1.1, 'stroke-dasharray': '2.6 2.6', opacity: 0.55 }));
+      if (rx) s += b === 'preguica' ? '' : muzzle(T, fx, fy, rx, ry, b === 'panda' || b === 'cachorro' ? '#fbf6ee' : T.cl);
       if (b === 'cachorro') [-1, 1].forEach(function (k) { s += circ(fx + k * 15, fy + 6, 1.8, { fill: '#8a6a5a' }) + circ(fx + k * 20, fy + 1, 1.6, { fill: '#8a6a5a' }) + circ(fx + k * 21, fy + 9, 1.6, { fill: '#8a6a5a' }); });
     } else if (b === 'coelha' || b === 'gato' || b === 'gata-preta') {
-      [-1, 1].forEach(function (k) { s += elip(fx + k * 11, fy + 4, 14, 11, { fill: b === 'gata-preta' ? escuro(T.base, -0.1) : id === 'husky' || id === 'lulu' ? '#fffaf4' : T.cl }); });
-      if (b !== 'coelha' && id !== 'lulu' && id !== 'husky') [-1, 1].forEach(function (k) { for (var w = -1; w <= 1; w++) s += lin(fx + k * 20, fy + 2 + w * 5, fx + k * 46, fy - 2 + w * 9, { stroke: b === 'gata-preta' ? '#d8d2e0' : T.s, 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.8 }); });
+      [-1, 1].forEach(function (k) { s += muzzle(T, fx + k * 11, fy + 4, 14, 11, b === 'gata-preta' ? claro(T.base, 0.14) : id === 'husky' || id === 'lulu' ? '#fffaf4' : T.cl); });
+      if (b !== 'coelha' && id !== 'lulu' && id !== 'husky') [-1, 1].forEach(function (k) { for (var w = -1; w <= 1; w++) s += lin(fx + k * 20, fy + 2 + w * 5, fx + k * 46, fy - 2 + w * 9, { stroke: b === 'gata-preta' ? '#d8d2e0' : T.s, 'stroke-width': 1, 'stroke-linecap': 'round', opacity: 0.7 }); });
     } else if (b === 'unicornio' || b === 'girafa' || b === 'braquio' || b === 'dino') {
-      s += elip(fx, fy + 4, b === 'dino' ? 38 : 34, b === 'dino' ? 24 : 25, { fill: b === 'dino' ? T.cl : (b === 'unicornio' ? '#fbe3ec' : '#f7e6c4'), stroke: T.s, 'stroke-width': 1.4 });
+      s += muzzle(T, fx, fy + 4, b === 'dino' ? 38 : 34, b === 'dino' ? 24 : 25, b === 'dino' ? T.cl : (b === 'unicornio' ? '#fbe3ec' : '#f7e6c4'));
       [-1, 1].forEach(function (k) { s += elip(fx + k * 11, fy + 2, 3.4, 4.6, { fill: escuro(T.base, 0.5), opacity: 0.7 }); });
     } else if (b === 'capivara') {
-      s += p('M' + n(fx - 38) + ',' + n(fy - 10) + ' Q' + fx + ',' + n(fy - 22) + ' ' + n(fx + 38) + ',' + n(fy - 10) + ' Q' + n(fx + 44) + ',' + n(fy + 22) + ' ' + fx + ',' + n(fy + 24) + ' Q' + n(fx - 44) + ',' + n(fy + 22) + ' ' + n(fx - 38) + ',' + n(fy - 10) + 'Z', { fill: escuro(T.base, 0.12), stroke: T.s, 'stroke-width': 1.4 });
+      s += softShade(T, fx, fy + 10, 54, 32, 0.6) + plush(T, 'M' + n(fx - 38) + ',' + n(fy - 10) + ' Q' + fx + ',' + n(fy - 22) + ' ' + n(fx + 38) + ',' + n(fy - 10) + ' Q' + n(fx + 44) + ',' + n(fy + 22) + ' ' + fx + ',' + n(fy + 24) + ' Q' + n(fx - 44) + ',' + n(fy + 22) + ' ' + n(fx - 38) + ',' + n(fy - 10) + 'Z', { cor: escuro(T.base, 0.2), vol: 0.45 });
     } else if (b === 'porquinho') {
-      s += elip(fx, fy + 2, 26, 18, { fill: escuro(T.base, 0.12), stroke: T.s, 'stroke-width': 1.8 }) + elip(fx - 8, fy + 2, 4, 6, { fill: escuro(T.base, 0.45) }) + elip(fx + 8, fy + 2, 4, 6, { fill: escuro(T.base, 0.45) });
+      s += muzzle(T, fx, fy + 2, 26, 18, escuro(T.base, 0.1)) + elip(fx - 8, fy + 2, 4, 6, { fill: escuro(T.base, 0.45) }) + elip(fx + 8, fy + 2, 4, 6, { fill: escuro(T.base, 0.45) });
     } else if (b === 'raposa') {
       s += elip(fx, fy + 4, 22, 16, { fill: '#fbf6ee' });
     }
@@ -499,11 +608,13 @@
     var cor = (D.olho[a.olhos] || D.OLHOS[0]).cor, est = a.estiloOlho || 'brilho', r = g.olhoR, s = '';
     [-1, 1].forEach(function (k) {
       var x = g.cab.x + k * g.olhoDx, y = g.olhoY;
+      if (a.base !== 'panda' && a.base !== 'ovelha-preta') s += softShade(T, x, y + 1.5, r * 1.5, r * 1.6, 0.75);   // the eye sinks a little into the fur
       if (est === 'bordado') { s += p('M' + n(x - r * 0.9) + ',' + n(y + 3) + ' Q' + x + ',' + n(y - r * 1.2) + ' ' + n(x + r * 0.9) + ',' + n(y + 3), { stroke: '#2a1e28', 'stroke-width': 4.2, fill: 'none', 'stroke-linecap': 'round' }); return; }
-      var iris = c.radial([[0, '#120c16'], [0.42, '#120c16'], [0.5, escuro(cor, 0.25)], [0.8, cor], [1, escuro(cor, 0.45)]], 0.5, 0.55, 0.55);
-      var o = elip(x, y, r, r * 1.12, { fill: '#1a1220' }) + elip(x, y + 1, r * 0.84, r * 0.94, { fill: iris }) +
-        elip(x + r * 0.32, y - r * 0.42, r * 0.36, r * 0.4, { fill: '#ffffff' }) + circ(x - r * 0.34, y + r * 0.44, r * 0.16, { fill: '#ffffff', opacity: 0.85 }) +
-        p(brilhoD(x - r * 0.42, y - r * 0.2, r * 0.18), { fill: '#ffffff', opacity: 0.7 });
+      var iris = c.radial([[0, claro(cor, 0.5)], [0.4, claro(cor, 0.12)], [0.72, escuro(cor, 0.2)], [1, escuro(cor, 0.62)]], 0.5, 0.88, 0.9);
+      var o = elip(x, y, r, r * 1.12, { fill: '#17101c' }) + elip(x, y + 0.6, r * 0.86, r * 0.97, { fill: iris }) + elip(x, y + r * 0.02, r * 0.5, r * 0.58, { fill: '#0d0811' }) +
+        elip(x, y - r * 0.3, r * 0.86, r * 0.68, { fill: c.lin([['#0d0811', 0.62], ['#0d0811', 0]], 0, 0, 0, 1) }) +   // the lid's shadow
+        p('M' + n(x - r * 0.52) + ',' + n(y + r * 0.5) + ' Q' + n(x) + ',' + n(y + r * 0.98) + ' ' + n(x + r * 0.52) + ',' + n(y + r * 0.5) + ' Q' + n(x) + ',' + n(y + r * 0.74) + ' ' + n(x - r * 0.52) + ',' + n(y + r * 0.5) + 'Z', { fill: '#ffffff', opacity: 0.38 }) +
+        elip(x + r * 0.3, y - r * 0.42, r * 0.31, r * 0.35, { fill: '#ffffff', opacity: 0.96 }) + circ(x - r * 0.36, y + r * 0.3, r * 0.13, { fill: '#ffffff', opacity: 0.8 });
       if (est === 'cilios') o += p('M' + n(x + k * r * 0.55) + ',' + n(y - r * 0.85) + ' q' + n(k * 4) + ',-4 ' + n(k * 9) + ',-3 M' + n(x + k * r * 0.85) + ',' + n(y - r * 0.55) + ' q' + n(k * 5) + ',-2 ' + n(k * 10) + ',1 M' + n(x + k * r * 1.0) + ',' + n(y - r * 0.15) + ' q' + n(k * 5) + ',0 ' + n(k * 9) + ',4', { stroke: '#1a1220', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' });
       s += gr(o, { 'class': 'ma-olho' });
     });
@@ -513,19 +624,19 @@
     var b = fam(a.base), id = a.base, s = '', ny = fy - 6, boca = T.boca;
     if (b === 'ovelha') s += p(coracaoD(fx, g.olhoY + 30, 6.5), { fill: '#f28bb0', stroke: '#d9628e', 'stroke-width': 1, 'stroke-dasharray': '1.6 1.2' });
     else if ((b === 'coelha' || b === 'gato' || b === 'gata-preta' || b === 'unicornio' || b === 'girafa' || b === 'braquio') && id !== 'lulu' && id !== 'husky') { if (b !== 'unicornio' && b !== 'girafa' && b !== 'braquio') s += p('M' + n(fx - 6) + ',' + n(ny) + ' Q' + fx + ',' + n(ny - 3) + ' ' + n(fx + 6) + ',' + n(ny) + ' Q' + n(fx + 1) + ',' + n(ny + 7) + ' ' + fx + ',' + n(ny + 7) + ' Q' + n(fx - 1) + ',' + n(ny + 7) + ' ' + n(fx - 6) + ',' + n(ny) + 'Z', { fill: '#f28bb0' }); }
-    else if (b === 'coala') s += elip(fx, ny + 2, 15, 18, { fill: '#4a4652' }) + elip(fx - 5, ny - 6, 4, 5, { fill: '#ffffff', opacity: 0.35 });
+    else if (b === 'coala') s += elip(fx, ny + 2, 14, 18, { fill: c.lin(['#77717f', '#2f2b36'], 0, 0, 0, 1) }) + elip(fx - 4.5, ny - 6, 3.4, 5.4, { fill: '#ffffff', opacity: 0.42 });
     else if (b === 'capivara') s += p('M' + n(fx - 16) + ',' + n(ny - 2) + ' Q' + fx + ',' + n(ny - 8) + ' ' + n(fx + 16) + ',' + n(ny - 2) + ' Q' + n(fx + 14) + ',' + n(ny + 10) + ' ' + fx + ',' + n(ny + 10) + ' Q' + n(fx - 14) + ',' + n(ny + 10) + ' ' + n(fx - 16) + ',' + n(ny - 2) + 'Z', { fill: '#4a3226' });
     else if (b === 'pinguim') s += p('M' + n(fx - 11) + ',' + n(ny - 2) + ' Q' + fx + ',' + n(ny - 8) + ' ' + n(fx + 11) + ',' + n(ny - 2) + ' L' + fx + ',' + n(ny + 12) + 'Z', { fill: '#ffa53a', stroke: '#d9771a', 'stroke-width': 1.4, 'stroke-linejoin': 'round' });
     else if (b === 'elefante') {
       var t0 = g.olhoY + 14;
-      s += p('M' + n(fx - 14) + ',' + n(t0) + ' C' + n(fx - 16) + ',' + n(t0 + 40) + ' ' + n(fx - 10) + ',' + n(t0 + 62) + ' ' + n(fx + 14) + ',' + n(t0 + 66) + ' C' + n(fx + 24) + ',' + n(t0 + 66) + ' ' + n(fx + 26) + ',' + n(t0 + 52) + ' ' + n(fx + 18) + ',' + n(t0 + 50) + ' C' + n(fx + 8) + ',' + n(t0 + 48) + ' ' + n(fx + 12) + ',' + n(t0 + 30) + ' ' + n(fx + 14) + ',' + n(t0) + 'Z', { fill: T.f, stroke: T.s, 'stroke-width': 2.2 });
+      s += softShade(T, fx + 6, t0 + 42, 30, 42, 0.6) + plush(T, 'M' + n(fx - 14) + ',' + n(t0) + ' C' + n(fx - 16) + ',' + n(t0 + 40) + ' ' + n(fx - 10) + ',' + n(t0 + 62) + ' ' + n(fx + 14) + ',' + n(t0 + 66) + ' C' + n(fx + 24) + ',' + n(t0 + 66) + ' ' + n(fx + 26) + ',' + n(t0 + 52) + ' ' + n(fx + 18) + ',' + n(t0 + 50) + ' C' + n(fx + 8) + ',' + n(t0 + 48) + ' ' + n(fx + 12) + ',' + n(t0 + 30) + ' ' + n(fx + 14) + ',' + n(t0) + 'Z');
       for (var i = 1; i < 5; i++) s += p('M' + n(fx - 13) + ',' + n(t0 + i * 11) + ' q' + 12 + ',4 ' + 24 + ',0', { stroke: T.s, 'stroke-width': 1.1, fill: 'none', opacity: 0.45 });
       s += p('M' + n(fx - 22) + ',' + n(g.olhoY + 30) + ' q-6,8 2,12', { stroke: boca, 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round' });
       return s;
     }
     else if (b === 'porquinho') { ny = fy + 14; }
-    else if (b === 'dino' || b === 'raposa') s += b === 'raposa' ? elip(fx, ny - 2, 9, 7, { fill: '#2e2228' }) : '';
-    else s += p('M' + n(fx - 11) + ',' + n(ny - 4) + ' Q' + fx + ',' + n(ny - 9) + ' ' + n(fx + 11) + ',' + n(ny - 4) + ' Q' + n(fx + 9) + ',' + n(ny + 6) + ' ' + fx + ',' + n(ny + 7) + ' Q' + n(fx - 9) + ',' + n(ny + 6) + ' ' + n(fx - 11) + ',' + n(ny - 4) + 'Z', { fill: b === 'urso' || b === 'leao' ? '#5a3a34' : '#2e2228' }) + elip(fx - 3, ny - 3, 3, 1.8, { fill: '#ffffff', opacity: 0.55 });
+    else if (b === 'dino' || b === 'raposa') s += b === 'raposa' ? elip(fx, ny - 2, 9, 7, { fill: c.lin(['#5b4a55', '#1f161c'], 0, 0, 0, 1) }) + elip(fx - 3, ny - 4.6, 3.2, 1.5, { fill: '#ffffff', opacity: 0.6 }) : '';
+    else s += p('M' + n(fx - 11) + ',' + n(ny - 4) + ' Q' + fx + ',' + n(ny - 9) + ' ' + n(fx + 11) + ',' + n(ny - 4) + ' Q' + n(fx + 9) + ',' + n(ny + 6) + ' ' + fx + ',' + n(ny + 7) + ' Q' + n(fx - 9) + ',' + n(ny + 6) + ' ' + n(fx - 11) + ',' + n(ny - 4) + 'Z', { fill: c.lin(b === 'urso' || b === 'leao' ? ['#7d5349', '#3f2621'] : ['#5b4a55', '#1f161c'], 0, 0, 0, 1), stroke: '#1f161c', 'stroke-width': 0.8, 'stroke-opacity': 0.6 }) + elip(fx - 3.4, ny - 3.6, 4, 1.7, { fill: '#ffffff', opacity: 0.6 });
     // boquinha
     var my = ny + (b === 'coala' ? 22 : b === 'ovelha' ? 0 : 8);
     if (b === 'ovelha') { my = g.olhoY + 38; s += p('M' + n(fx - 8) + ',' + n(my) + ' Q' + fx + ',' + n(my + 5) + ' ' + n(fx + 8) + ',' + n(my), { stroke: id === 'ovelha-preta' ? '#f4d9de' : '#7a4a52', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }); return s; }
@@ -541,8 +652,7 @@
     if (tipo === 'nenhuma') return '';
     [-1, 1].forEach(function (k) {
       var x = g.cab.x + k * dx;
-      if (tipo === 'rosa') s += elip(x, y, 12, 7.5, { fill: '#ff8fb3', opacity: 0.5 });
-      else if (tipo === 'pessego') s += elip(x, y, 12, 7.5, { fill: '#ffae7a', opacity: 0.5 });
+      if (tipo === 'rosa' || tipo === 'pessego') { var rub = tipo === 'rosa' ? '#ff7fa8' : '#ff9d62'; s += elip(x, y, 15, 10.5, { fill: T.c.radial([[0, rub, 0.62], [0.5, rub, 0.36], [1, rub, 0]], 0.5, 0.5, 0.5) }); }
       else if (tipo === 'coracao') s += p(coracaoD(x, y, 6), { fill: '#ff7aa6', opacity: 0.75 });
       else if (tipo === 'sardas') s += circ(x - 5, y - 2, 1.7, { fill: '#b0703a', opacity: 0.7 }) + circ(x + 2, y - 4, 1.5, { fill: '#b0703a', opacity: 0.7 }) + circ(x + 6, y + 2, 1.7, { fill: '#b0703a', opacity: 0.7 }) + circ(x - 1, y + 3, 1.4, { fill: '#b0703a', opacity: 0.7 });
     });
@@ -552,7 +662,7 @@
     var cb = g.cab, b = fam(a.base), id = a.base, s = '', d = cabecaForma(g, a);
     if (g.pescocoLongo) {   // girafa e pescoçudo: o pescoço liga a cabeça ao corpo
       var x0 = cb.x, y0 = cb.y + cb.ry * 0.5, x1 = g.corpo === 'q' ? g.b.x - g.b.rx * 0.6 : 150, y1 = g.corpo === 'q' ? g.b.y - 10 : g.t.y0 + 10;
-      s += lin(x0, y0, x1, y1, { stroke: T.s, 'stroke-width': 50, 'stroke-linecap': 'round' }) + lin(x0, y0, x1, y1, { stroke: T.f, 'stroke-width': 45.4, 'stroke-linecap': 'round' }) + manchas(g, T, [[n((x0 + x1) / 2 - 6), n((y0 + y1) / 2), 7], [n((x0 * 0.3 + x1 * 0.7) + 6), n(y0 * 0.3 + y1 * 0.7), 6]]);
+      s += plush(T, limbD(x0, y0, x1, y1, 22, 26)) + manchas(g, T, [[n((x0 + x1) / 2 - 6), n((y0 + y1) / 2), 7], [n((x0 * 0.3 + x1 * 0.7) + 6), n(y0 * 0.3 + y1 * 0.7), 6]]);
     }
     if (id === 'robo') return cabecaRobo(c, a, g, T, capuzAtras);
     if (b === 'leao') s += juba(g, T);
@@ -560,8 +670,8 @@
     if (b === 'unicornio') s += crina(c, g, false);
     s += capuzAtras || '';
     s += gr(orelhas(c, a, g, T), { 'class': 'ma-orelhas', 'data-px': n(cb.x), 'data-py': n(cb.y) });
-    s += p(d, { fill: T.f, stroke: T.s, 'stroke-width': 2.5 }) + p(d, { fill: T.tex }) + p(d, { fill: T.vol });
-    if (b === 'ovelha' && id !== 'ovelha-preta') s += elip(cb.x, cb.y + 12, cb.rx * 0.78, cb.ry * 0.7, { fill: T.cl, opacity: 0.85 });
+    s += plush(T, d);
+    if (b === 'ovelha' && id !== 'ovelha-preta') s += p(furD(ovalD(cb.x, cb.y + 12, cb.rx * 0.78, cb.ry * 0.7), 'pelo'), { fill: T.cl }) + elip(cb.x, cb.y + 12, cb.rx * 0.78, cb.ry * 0.7, { fill: T.vol, opacity: 0.3 });
     if (b === 'gato' || b === 'gata-preta') s += p('M' + n(cb.x - 10) + ',' + n(cb.y - cb.ry + 6) + ' l4,16 M' + cb.x + ',' + n(cb.y - cb.ry + 4) + ' l0,18 M' + n(cb.x + 10) + ',' + n(cb.y - cb.ry + 6) + ' l-4,16', { stroke: escuro(T.base, 0.3), 'stroke-width': 3.4, 'stroke-linecap': 'round', opacity: 0.5 });
     s += rosto(c, a, g, T);
     if (b === 'ovelha' || id === 'poodle') s += la(g, T, cb);
@@ -609,7 +719,7 @@
     // "orelhas": discos prateados dos lados
     s += gr([-1, 1].map(function (k) { var x = cb.x + k * (cb.rx + 2); return elip(x, cb.y + 2, 14, 24, { fill: '#c9d0dc', stroke: '#7a8494', 'stroke-width': 2 }) + elip(x, cb.y + 2, 6, 12, { fill: '#e8ecf2' }); }).join(''), { 'class': 'ma-orelhas', 'data-px': n(cb.x), 'data-py': n(cb.y) });
     var d = 'M' + n(cb.x - cb.rx) + ',' + n(cb.y - cb.ry + 34) + ' Q' + n(cb.x - cb.rx) + ',' + n(cb.y - cb.ry) + ' ' + n(cb.x - cb.rx + 34) + ',' + n(cb.y - cb.ry) + ' L' + n(cb.x + cb.rx - 34) + ',' + n(cb.y - cb.ry) + ' Q' + n(cb.x + cb.rx) + ',' + n(cb.y - cb.ry) + ' ' + n(cb.x + cb.rx) + ',' + n(cb.y - cb.ry + 34) + ' L' + n(cb.x + cb.rx) + ',' + n(cb.y + cb.ry - 30) + ' Q' + n(cb.x + cb.rx) + ',' + n(cb.y + cb.ry) + ' ' + n(cb.x + cb.rx - 34) + ',' + n(cb.y + cb.ry) + ' L' + n(cb.x - cb.rx + 34) + ',' + n(cb.y + cb.ry) + ' Q' + n(cb.x - cb.rx) + ',' + n(cb.y + cb.ry) + ' ' + n(cb.x - cb.rx) + ',' + n(cb.y + cb.ry - 30) + 'Z';
-    s += p(d, { fill: T.f, stroke: T.s, 'stroke-width': 2.5 }) + p(d, { fill: T.tex }) + p(d, { fill: T.vol });
+    s += plush(T, d);
     var w = cb.rx * 1.5, h = cb.ry * 1.06;
     s += ret(cb.x - w / 2, cb.y - h / 2 + 8, w, h, { rx: 26, fill: '#1c2232', stroke: '#c9d0dc', 'stroke-width': 4 }) + ret(cb.x - w / 2 + 6, cb.y - h / 2 + 14, w * 0.4, 8, { rx: 4, fill: '#ffffff', opacity: 0.12 });
     s += gr(A.telaLed(a.expressao || 'feliz', g, false), { 'class': 'ma-tela' });
@@ -766,15 +876,14 @@
   }
   A.especRoupa = especRoupa;
   function tecido(c, d, cor, est, extra) {   // um pedaço de pano: cor + estampa + sombra suave + contorno
-    var s = p(d, Object.assign({ fill: cor, stroke: escuro(cor, 0.35), 'stroke-width': 2, 'stroke-linejoin': 'round' }, extra || {}));
-    var e = c.estampa(est, cor); if (e) s += p(d, { fill: e, 'clip-path': extra && extra['clip-path'] });
-    s += p(d, { fill: c.volume(), opacity: 0.55, 'clip-path': extra && extra['clip-path'] });
+    var s = p(d, Object.assign({ fill: cor, stroke: escuro(cor, 0.3), 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, extra || {}));
+    var e = c.estampa(est, cor), corte = extra && extra['clip-path']; if (e) s += p(d, { fill: e, 'clip-path': corte });
+    s += p(d, { fill: c.weave(), 'clip-path': corte }) + p(d, { fill: c.volume(), opacity: 0.85, 'clip-path': corte });
     return s;
   }
   function mangaPe(c, g, k, M, comp) {   // manga sobre o braço k: comp = fração do braço
     var o = g.omb[k], m = g.mao[k], x2 = o[0] + (m[0] - o[0]) * comp, y2 = o[1] + (m[1] - o[1]) * comp;
-    var r = g.rb + 3.5, s = capsula(o[0], o[1], x2, y2, r, M.cor, escuro(M.cor, 0.35));
-    var e = c.estampa(M.est, M.cor); if (e) s += lin(o[0], o[1], x2, y2, { stroke: e, 'stroke-width': r * 2, 'stroke-linecap': 'round' });
+    var r = g.rb + 3.5, s = tecido(c, limbD(o[0], o[1], x2, y2, r, r), M.cor, M.est);
     // punho
     var dx = (m[0] - o[0]), dy = (m[1] - o[1]), L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
     if (M.barra) s += lin(x2 - uy * r, y2 + ux * r, x2 + uy * r, y2 - ux * r, { stroke: M.barra, 'stroke-width': 9, 'stroke-linecap': 'round' });
@@ -807,8 +916,7 @@
         for (var k = 0; k < 2; k++) {
           var q = g.qua[k], pe = g.pe[k], x2 = q[0] + (pe[0] - q[0]) * compP, y2 = q[1] + (pe[1] - 8 - q[1]) * compP;
           if (B.pezinho) { x2 = pe[0]; y2 = pe[1] - 6; }
-          s += capsula(q[0], q[1] - 4, x2, y2, g.rp + 4, B.cor, escuro(B.cor, 0.35));
-          var e = c.estampa(B.est, B.cor); if (e) s += lin(q[0], q[1] - 4, x2, y2, { stroke: e, 'stroke-width': (g.rp + 4) * 2, 'stroke-linecap': 'round' });
+          s += tecido(c, limbD(q[0], q[1] - 4, x2, y2, g.rp + 4, g.rp + 4), B.cor, B.est);
           if (B.pezinho) s += pePelucia(pe[0], pe[1], g, B.cor, { s: escuro(B.cor, 0.35), cl: claro(B.cor, 0.4) }, g.sentado, claro(B.cor, 0.5));
           else if (B.desfiado) for (var f = -3; f <= 3; f++) s += lin(x2 + f * 5, y2 + g.rp - 2, x2 + f * 5 + 1, y2 + g.rp + 4, { stroke: '#e8eef8', 'stroke-width': 1.4, 'stroke-linecap': 'round' });
           else if (B.dobra) s += ret(x2 - g.rp - 4, y2 + g.rp - 9, (g.rp + 4) * 2, 10, { rx: 4, fill: claro(B.cor, 0.22), stroke: escuro(B.cor, 0.3), 'stroke-width': 1.4 });
@@ -1231,7 +1339,7 @@
     var trasFrac;
     var perna = function (l, frac, cor, est, longe) {
       var t0 = l[0], pe = l[1], y2 = t0[1] + (pe[1] - t0[1]) * frac, r = g.rp + 3.5, x = t0[0];
-      var r2 = capsula(x, t0[1] - 6, x, y2, r, longe ? escuro(cor, 0.12) : cor, escuro(cor, 0.4));
+      var r2 = tecido(c, limbD(x, t0[1] - 6, x, y2, r, r), longe ? escuro(cor, 0.12) : cor, null);
       var e = c.estampa(est, cor); if (e) r2 += lin(x, t0[1] - 6, x, y2, { stroke: e, 'stroke-width': r * 2, 'stroke-linecap': 'round' });
       if (top.barra && !B.tipo) r2 += lin(x - r, y2 + 2, x + r, y2 + 2, { stroke: top.barra, 'stroke-width': 8, 'stroke-linecap': 'round' });
       if (cor === corM && frac === manga) {   // manga da pata da frente
@@ -2166,7 +2274,7 @@
   function d2(v) { return Math.round(v * 1000) / 1000; }
   // the transform of each wrapper: 'corpo' (body, clothes, limbs) and 'cabeca' (head and what sits on it)
   function enchimento(g, f) {
-    var e = A.escalaFofura(f), q = g.corpo === 'q', px = q ? g.b.x + (e.sx > 1 ? 112 : 30) : 150, py = g.pendurada ? 10 : g.chao;
+    var e = A.escalaFofura(f), q = g.corpo === 'q', px = q ? g.b.x + (e.sx > 1 ? 118 : 30) : 150, py = g.pendurada ? 10 : g.chao;
     var sx = q && e.sx > 1 ? 1 + (e.sx - 1) * 0.35 : e.sx, sy = q && e.sx > 1 ? 1 + (e.sx - 1) * 0.2 : e.sy;   // 4 legs: round without leaving the picture
     var nx = q ? g.b.x - g.b.rx * 0.55 : 150, ny = q ? g.b.y - g.b.ry * 0.3 : g.t.y0 + 10;   // the neck
     var dx = q && sx > 1 ? 0 : (nx - px) * (sx - 1), dy = (ny - py) * (sy - 1);
@@ -2195,7 +2303,7 @@
     op = op || {};
     var pose = op.pose || null;
     if (pose === 'pendurada' && (a.base !== 'preguica' || (a.acess && (a.acess.apoio || a.acess.chao)))) pose = null;
-    var g = A.geo(a.base, a.corpo, pose, a), T = tintas(c, a), e = a.acess || {}, s = '', q = g.corpo === 'q';
+    var g = A.geo(a.base, a.corpo, pose, a), T = tintas(c, a, op.leve), e = a.acess || {}, s = '', q = g.corpo === 'q';
     if (a.base === 'raposa') { T.membro = null; T.pe = '#3a2a2e'; }
     if (a.base === 'pinguim') { T.pe = '#ffa53a'; T.sola = '#ffcf8a'; }
     if (a.base === 'panda') T.membro = T.m;
@@ -2204,7 +2312,7 @@
     var corA = function (id) { return acessCor(a, id); };
     var lev = A.levantar(a), f = op.fofura != null ? op.fofura : a.fofura, en = enchimento(g, f);
     // sombra no chão
-    s += elip(q ? g.b.x - 6 : 150, g.chao + 4, q ? 110 : 76, 10, { fill: '#3a1830', opacity: 0.16 });
+    s += elip(q ? g.b.x - 6 : 150, g.chao + 4, q ? 122 : 88, 13, { fill: c.radial([[0, '#3a1830', 0.23], [0.6, '#3a1830', 0.15], [1, '#3a1830', 0]], 0.5, 0.5, 0.5) });
     if (pose === 'pendurada') s += galho();
     if (e.chao === 'skate') s += skate(g, corA('skate'));
     var corpo = '';
@@ -2226,7 +2334,7 @@
         return pataQ(c, a, g, T, i, extra);
       });
       // pescocinho de pelúcia atrás do corpo e da cabeça: liga os dois (girafa e pescoçudo têm o pescoço comprido deles)
-      if (!g.pescocoLongo) corpo += capsula(g.cab.x + 16, g.cab.y + g.cab.ry * 0.45, g.b.x - g.b.rx * 0.5, g.b.y - g.b.ry * 0.25, 30, T.f, T.s);
+      if (!g.pescocoLongo) corpo += plush(T, limbD(g.cab.x + 16, g.cab.y + g.cab.ry * 0.45, g.b.x - g.b.rx * 0.5, g.b.y - g.b.ry * 0.25, 30, 32));
       corpo += corpoQ(c, a, g, T, roupaCorpo, patas);
       if (e.asas) corpo += asasAcess(c, a, g, e.asas, corA(e.asas), true, S);
       if (e.costas) corpo += bolsaAcess(c, a, g, e.costas, corA(e.costas), 'frente');

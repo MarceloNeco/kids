@@ -1,0 +1,8 @@
+// Studio sample: plush animals modelled in 3D with real fur strands, baked to pictures (owner references, 24/Dec/2026).
+// Needs the motor-pixel copy at the repository root. Usage: node shot.mjs bear out.png 1100 1430
+import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const [,,name,out,w='600',h='780']=process.argv;const root=path.join(import.meta.dirname,'../../motor-pixel/1.0/libs');
+const sv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/'){r.setHeader('content-type','text/html');return r.end('<body style="margin:0;background:#fbeef3"></body>')}const f=u.startsWith('/three/')?root+u.slice(6):path.join(import.meta.dirname,u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type','text/javascript');r.end(fs.readFileSync(f))});
+await new Promise(r=>sv.listen(0,r));const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const pg=await b.newPage({viewport:{width:+w,height:+h}});pg.on('console',m=>console.log(m.text().slice(0,600)));pg.on('pageerror',e=>console.log('ERR',e.message));
+const t=Date.now();await pg.goto('http://localhost:'+sv.address().port+'/');const u=await pg.evaluate(async([n,w,h])=>{const {render}=await import('/plush.js');const A=await import('/animals.js');const t=performance.now(),i=render(A[n](),w,h);console.log(JSON.stringify(i),Math.round(performance.now()-t)+' ms');return document.querySelector('canvas').toDataURL()},[name,+w,+h]);
+fs.writeFileSync(out,Buffer.from(u.split(',')[1],'base64'));console.log((Date.now()-t)/1000+' s');await b.close();sv.close();
