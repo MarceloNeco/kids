@@ -116,7 +116,7 @@
       if (!refValida(fonte, ref)) return Promise.resolve(false);
       est.erro = ''; est.fonte = fonte; est.ref = ref || '';
       if (fonte === 'purpurina') {
-        pararFora(); if (Som) { Som.iniciar(); Som.musica(true); }
+        pararFora(); if (Som) { Som.iniciar(); if (ref && Som.tipo) Som.tipo(ref); Som.musica(true); }   // ref: todas, cantadas or instrumentais
         est.titulo = tituloPurpurina(); est.tocando = true; avisar(); return Promise.resolve(true);
       }
       if (Som) Som.musica(false);

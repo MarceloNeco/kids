@@ -18,7 +18,7 @@ TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solvero
   6 pinturas de rosto; para o menino, só as pinturas) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira). Bolinhas de cor em cima
   das opções trocam a cor da peça ou do cabelo. **↩** desfaz, **🎲** sorteia, **💖** guarda.
 - **✨ Desfilar!**: ela vem do fundo da passarela com a roupa que a criança montou, para, faz pose e dá tchau.
-- **🪩 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.
+- **💃 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.
 - **⭐ Desafios**: 3 dicas por tema, que ganham ✅ na hora; cada uma vale uma estrela (sempre pelo menos 1 ⭐).
 - **📸 Foto** e **🎞️ GIF**: prontos no aparelho, para salvar ou compartilhar (estúdio, desfile e Baladinha).
 - **💖 Meus looks**: até 30, só neste aparelho. Look guardado na versão antiga abre com as roupas novas mais parecidas.
@@ -46,5 +46,5 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `teste/` | `node --test purpurina-nova/teste/<arquivo>.test.js`, da raiz do repositório |
 
 A cada versão: `APP_VERSION`, `VERSAO` e a entrada nova do `versoes.json` iguais; arquivo novo entra no `ARQUIVOS` do `sw.js`.
-As músicas pop novas (0.15.0) ficam em `musicas/`; as outras são as de `../purpurina/musicas/` (sem copiar). Regras: `docs/specs/purpurina-musicas-pop.md`. A gaveta do `sw.js` começa com `purpurinanova-`.
+As músicas pop novas (0.15.0) ficam em `musicas/`; as outras são as de `../purpurina/musicas/` (sem copiar). As cantadas têm `voz: true` no `som.js`; `PurpurinaSom.tipo` guarda a escolha da tela 🎵 (todas, cantadas, instrumentais). Regras: `docs/specs/purpurina-musicas-pop.md`. A gaveta do `sw.js` começa com `purpurinanova-`.
 Como as pinturas foram cortadas: repositório `frentes`, `passagens/materiais/purpurina-pintada/`.

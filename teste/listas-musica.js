@@ -5,7 +5,7 @@ const path = require('path');
 const raiz = path.join(__dirname, '..');
 const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 const LISTAS = {
-  estante: () => [...ler('radio.js').matchAll(/a: '([a-z0-9-]+)'/g)].map(m => 'musicas/' + m[1] + '.mp3'),
+  estante: () => [...ler('radio.js').matchAll(/a: '([a-z0-9-]+)', au: \w+(, p: PN)?/g)].map(m => (m[2] ? 'purpurina-nova/' : '') + 'musicas/' + m[1] + '.mp3'),
   baguncolandia: () => { const s = ler('baguncolandia/som.js'); return [...s.slice(s.indexOf('var TRILHA'), s.indexOf('sorteou = false')).matchAll(/'([a-z0-9-]+)'/g)].map(m => 'baguncolandia/musicas/' + m[1] + '.mp3'); },
   peluqueria: () => JSON.parse(ler('peluqueria/musicas/musicas.json')).map(m => 'peluqueria/musicas/' + m.arquivo),
   vruuum: () => [...ler('vruuum/som.js').matchAll(/url: '(musicas\/[^']+\.mp3)'/g)].map(m => 'vruuum/' + m[1]),

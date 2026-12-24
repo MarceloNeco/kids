@@ -100,16 +100,16 @@
   // (passarela chique ou emocionante, mais sóbrias) tocam no desfile (desfile())
   // pop songs made for this game (24/Dez/2026): the first one opens the game the first time it ever plays on a device
   var NOVAS = [
-    { url: 'musicas/brilha-mais-alto.mp3', nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/verao-que-nao-acaba.mp3', nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/paper-crown.mp3', nome: 'Paper Crown', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/noite-de-estrelas.mp3', nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/confetti-sky.mp3', nome: 'Confetti Sky', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/passarela-de-neon.mp3', nome: 'Passarela de Neon', autor: 'Bolinho de Chuva', desfile: true },
-    { url: 'musicas/moonlight-rooftop-disco.mp3', nome: 'Moonlight Rooftop Disco', autor: 'Bolinho de Chuva', desfile: true },
-    { url: 'musicas/sem-medo-de-voar.mp3', nome: 'Sem Medo de Voar', autor: 'Bolinho de Chuva' },
-    { url: 'musicas/electric-heartbeat.mp3', nome: 'Electric Heartbeat', autor: 'Bolinho de Chuva', desfile: true },
-    { url: 'musicas/main-character.mp3', nome: 'Main Character', autor: 'Bolinho de Chuva', desfile: true }
+    { url: 'musicas/brilha-mais-alto.mp3', nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/verao-que-nao-acaba.mp3', nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/paper-crown.mp3', nome: 'Paper Crown', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/noite-de-estrelas.mp3', nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/confetti-sky.mp3', nome: 'Confetti Sky', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/passarela-de-neon.mp3', nome: 'Passarela de Neon', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/moonlight-rooftop-disco.mp3', nome: 'Moonlight Rooftop Disco', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/sem-medo-de-voar.mp3', nome: 'Sem Medo de Voar', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/electric-heartbeat.mp3', nome: 'Electric Heartbeat', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/main-character.mp3', nome: 'Main Character', autor: 'Bolinho de Chuva', voz: true, desfile: true }
   ];
   var GRAVADAS = NOVAS.concat([
     { url: '../purpurina/musicas/disco-medusae.mp3', nome: 'Disco Medusae', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
@@ -156,8 +156,22 @@
   // MP3): as feitas pelo jogo
   var ABRIU = 'purpurinaNova.abriuMusica';
   function primeiraVez() { try { return !raiz.localStorage.getItem(ABRIU); } catch (e) { return false; } }
+  // all, only the sung ones (voz: true) or only the instrumental ones; kept on the device
+  var TIPOS = ['todas', 'cantadas', 'instrumentais'], TIPO = 'todas', CH_TIPO = 'purpurinaNova.tipoMusica';
+  try { var antes = raiz.localStorage.getItem(CH_TIPO); if (TIPOS.indexOf(antes) >= 0) TIPO = antes; } catch (e) { /* ok */ }
+  function serve(g) { return TIPO === 'todas' || !!g.voz === (TIPO === 'cantadas'); }
+  function tipo(v) {
+    if (TIPOS.indexOf(v) < 0 || v === TIPO) return TIPO;
+    TIPO = v; try { raiz.localStorage.setItem(CH_TIPO, v); } catch (e) { /* ok */ }
+    if (!lista.length || !lista[0].g) return TIPO;
+    var era = lista[atual]; montarLista();
+    // the song that is playing goes on when it fits; otherwise the first one of the new list
+    if (era && serve(era.g)) { lista = [era].concat(lista.filter(function (it) { return it.g !== era.g; })); atual = 0; }
+    else { atual = -1; if (musicaLigada) tocarItem(0); }
+    return TIPO;
+  }
   function montarLista() {
-    lista = raiz.JOGO_EM_ARQUIVO || !raiz.Audio ? MUSICAS.map(function (m, k) { return { s: k }; }) : GRAVADAS.map(function (g) { return { g: g }; });
+    lista = raiz.JOGO_EM_ARQUIVO || !raiz.Audio ? MUSICAS.map(function (m, k) { return { s: k }; }) : GRAVADAS.filter(serve).map(function (g) { return { g: g }; });
     if (lista[0] && lista[0].g && raiz.Trilha && raiz.Trilha.embaralhar) {
       lista = raiz.Trilha.embaralhar(lista, 'purpurina', function (it) { return it.g.url; });
       // switched off in the shelf library, in this game's own block (never all of them)
@@ -264,5 +278,5 @@
   function tocar(nome) { if (!ac || !ligado || !efeitos[nome]) return; efeitos[nome](ac.currentTime + 0.005); }
   function alternar() { ligado = !ligado; if (mestre) mestre.gain.setTargetAtTime(ligado ? 0.8 : 0, ac.currentTime, 0.05); if (audio) audio.muted = !ligado; return ligado; }
 
-  raiz.PurpurinaSom = { iniciar: iniciar, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, anterior: anterior, faixaAtual: faixaAtual, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
+  raiz.PurpurinaSom = { iniciar: iniciar, tipo: tipo, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, anterior: anterior, faixaAtual: faixaAtual, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
 })(this);

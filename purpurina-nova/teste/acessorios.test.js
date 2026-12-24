@@ -20,7 +20,7 @@ test('CC-1: every accessory with every hair: in its place, eyes and mouth free, 
   await bench(async pg => {
     const bad = await pg.evaluate(async slots => {
       const bad = [], face = (x, y) => (y > 172 && y < 204 && (Math.abs(x - 322) < 16 || Math.abs(x - 392) < 16)) || (y > 236 && y < 250 && Math.abs(x - 360) < 20);
-      const place = { head: d => Math.abs(d.mid - 360) < 16 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 5 && d.t > 120 && d.b < 236 && d.r - d.l > 150 && d.r - d.l < 215, ears: d => Math.abs(d.mid - 360) < 5 && d.t > 195 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 282 && d.b < 420 && d.b > 340, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 420, bag: d => d.l > 270 && d.b > 640 && d.b < 780 && d.t < 330 };
+      const place = { head: d => Math.abs(d.mid - 360) < 16 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 5 && d.t > 120 && d.b < 236 && d.r - d.l > 138 && d.r - d.l < 168, ears: d => Math.abs(d.mid - 360) < 5 && d.t > 195 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 282 && d.b < 420 && d.b > 340, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 420, bag: d => d.l > 270 && d.b > 640 && d.b < 780 && d.t < 330 };
       for (const { id: hair } of PaintedLook.HAIRS.filter(h => h.who !== 'boy')) { const flat0 = await T.flat(T.base({ hair })), st0 = await T.stand(T.base({ hair }));
         for (const slot of slots) for (const { id } of PaintedLook.GEAR[slot]) {
           const e = T.base({ hair, [slot]: id }), F = await T.flat(e), d = T.diff(flat0, F), name = [hair, slot, id].join(' ');
@@ -33,6 +33,17 @@ test('CC-1: every accessory with every hair: in its place, eyes and mouth free, 
     }, SLOTS);
     assert.deepEqual(bad, []);
   });
+});
+
+// the owner, 24/Dec/2026: glasses and beanie were too big for the face. Measures of the painting: head 182 wide, from 54 (top) to 265 (chin); eyes 35 from the middle
+test('CC-11: glasses, hats and earrings have the size of her head', () => {
+  const HEAD = 182, TOP = 54, EYE = 35, LENS = { heart: 0.273, round: 0.275, star: 0.263, cateye: 0.28, sun: 0.284, red: 0.264 }, bad = [];
+  for (const { id, at: [, top, w, k] } of L.GEAR.glasses) { if (Math.abs(LENS[id] * w - EYE) > 10) bad.push(id + ' lens ' + (LENS[id] * w).toFixed(0) + ' from the middle'); if (Math.abs(top + w * k / 2 - 187) > 5) bad.push(id + ' height'); }
+  const wide = { straw: 1.75, strawBlue: 1.75, beret: 1.25 };   // brim and soft hat; everything else goes around the head
+  for (const { id, at: [, top, w] } of L.GEAR.head) { if (w > HEAD * (wide[id] || 1.12)) bad.push(id + ' width ' + w); if (TOP - top > 84) bad.push(id + ' rises ' + (TOP - top)); }
+  for (const id of ['beanie', 'beanieBlue']) if (L.by(L.GEAR.head, id).at[2] < HEAD * 1.02) bad.push(id + ' does not go around the head');
+  for (const { id, at: [, , w] } of L.GEAR.ears) if (w > 27) bad.push(id + ' earring ' + w);
+  assert.deepEqual(bad, []);
 });
 
 test('CC-2: make-up changes only its own place, and shows on the 6 skins in the 6 colours', { timeout: 120000 }, async () => {

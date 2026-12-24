@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 3D 0.1.1 (PENDENCIAS #125; spec
+- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.16.0 (PENDENCIAS #105; specs
+  `docs/specs/purpurina-musicas-pop.md`, RN-8 to RN-11, and `docs/specs/purpurina-personagem-pintada.md`, section 14): the 🎵 screen chooses all songs,
+  sung or instrumental (`voz: true` and `PurpurinaSom.tipo` in `som.js`; the TV gets it as `ref`); the 10 sung songs also play on Bolinho FM
+  (`radio.js`, 20 songs, from the game's folder); glasses, hats and earrings follow the size of the head (only `at` in `painted-look.js`; a new
+  accessory must pass CC-11); on big screens (upright from 700 px wide, lying from 1000), buttons and pictures grow (last block of `estilo.css`; test `tela-grande`, section 15); no emoji
+  newer than 2018 on buttons. Tests committed red before the code; shelf 178. Not tried on a real phone or tablet. Next: hear the owner; a size
+  slider only if he still wants it.
+- Before: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 3D 0.1.1 (PENDENCIAS #125; spec
   `docs/specs/amiguinho-3d.md`, CA-9 and CA-10): nothing blinks when a colour, shade, outfit or accessory changes. The drawing on the screen stays
   until the next one is complete (`A.swap`, `A.keep`, `A.reuse` in `meu-amiguinho-3d/art3d.js`; `vivo.js` and `app.js` of `meu-amiguinho/` call them
   only when they exist, so 0.3.4 of the current game looks the same); while a bar is dragged only the latest shade waits, painted at half size.

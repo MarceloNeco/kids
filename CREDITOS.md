@@ -3,8 +3,10 @@
 ## Músicas do rádio (`musicas/`)
 
 Rock alegre e leve, escolhido para criança: tom maior e pouca distorção, medidos em cada faixa antes de entrar.
-Todas instrumentais e de licença livre, que permite uso comercial. Única alteração: conversão para MP3 de 96 kbps
+As de rock são todas instrumentais e de licença livre, que permite uso comercial. Única alteração: conversão para MP3 de 96 kbps
 com o volume igualado entre as faixas (loudnorm). O autor aparece no próprio player.
+
+Desde 24/Dez/2026 a rádio também toca as 10 músicas cantadas da Purpurina Nova Era, feitas por nós; créditos em `purpurina-nova/CREDITOS.md`.
 
 ### HoliznaCC0 — álbum "Rock Montage" — CC0 1.0 (domínio público)
 

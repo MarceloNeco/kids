@@ -49,7 +49,7 @@
     if (!silencioso) { A.recado(t('Desconectado da TV.', 'Disconnected from the TV.', 'Desconectado de la tele.')); if (Som) Som.musica(true); }
   }
   function receberNoCelular(m) {
-    if (m.t === 'tv') { cel.tvMusica = { fonte: m.fonte, titulo: m.titulo, tocando: m.tocando }; mostrarMusica(cel.tvMusica, true); }
+    if (m.t === 'tv') { cel.tvMusica = { fonte: m.fonte, ref: m.ref, titulo: m.titulo, tocando: m.tocando }; mostrarMusica(cel.tvMusica, true); }
   }
   function atualizarSelos() {
     var c = conectado();
@@ -68,13 +68,21 @@
   function escolherFonte(f) {
     fonteEscolhida = f; $('musicaAviso').textContent = '';
     Array.prototype.forEach.call(document.querySelectorAll('[data-fonte-bt]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-fonte-bt') === f)); });
-    $('linkMusica').hidden = f === 'purpurina';
+    $('linkMusica').hidden = f === 'purpurina'; $('tiposMusica').hidden = f !== 'purpurina';
     $('ajudaYT').hidden = f !== 'youtube'; $('ajudaSP').hidden = f !== 'spotify';
     $('linkMusicaCampo').placeholder = f === 'youtube' ? t('Cole aqui o link do YouTube (vídeo ou playlist)', 'Paste the YouTube link here (video or playlist)', 'Pega aquí el enlace de YouTube (vídeo o lista)') : t('Cole aqui o link do Spotify (música, álbum ou playlist)', 'Paste the Spotify link here (song, album or playlist)', 'Pega aquí el enlace de Spotify (canción, álbum o lista)');
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-fonte-bt]'), function (b) {
     b.addEventListener('click', function () { Som.tocar('clique'); escolherFonte(b.getAttribute('data-fonte-bt')); if (b.getAttribute('data-fonte-bt') === 'purpurina') tocar('purpurina', ''); });
   });
+  // all, sung or instrumental: here or on the TV
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tipo-bt]'), function (b) {
+    b.addEventListener('click', function () { Som.tocar('clique'); tocar('purpurina', b.getAttribute('data-tipo-bt')); });
+  });
+  function mostrarTipo() {
+    var v = conectado() ? (cel.tvMusica || {}).ref || 'todas' : Som.tipo();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tipo-bt]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tipo-bt') === v)); });
+  }
   function tocar(fonte, ref) {
     if (conectado()) { mandar('musica', { fonte: fonte, ref: ref }); A.recado(t('🎵 Mandei para a TV!', '🎵 Sent to the TV!', '🎵 ¡Enviado a la tele!')); return; }
     local.tocar(fonte, ref).then(function (ok) { if (!ok) A.recado(t('Não deu para tocar. Confira o link e a internet.', "Couldn't play. Check the link and the internet.", "No se ha podido reproducir. Revisa el enlace e internet.")); });
@@ -125,7 +133,7 @@
   function mostrarMusica(e, daTV) {
     if (!e) return;
     if (daTV !== conectado()) return;
-    setTimeout(atualizarSemMusica, 0);
+    setTimeout(atualizarSemMusica, 0); mostrarTipo();
     // só o nome da música, numa linha (dono, 14/Nov/2026: dentro da Purpurina não precisa dizer "Purpurina", nem autor e
     // licença aqui; os créditos ficam em CREDITOS.md e na 🎵 Biblioteca da estante). YouTube/Spotify: o nome da fonte.
     var musica = e.titulo && e.titulo !== 'YouTube' && e.titulo !== 'Spotify' ? e.titulo.split(' — ')[0] : '';
@@ -153,7 +161,7 @@
     setTimeout(function () { try { $('btLigarSom').focus(); } catch (e) { /* ok */ } }, 200);
     desenharTV();
   }
-  function mandarTV(e) { if (tv.sala && e) tv.sala.mandar({ t: 'tv', id: 'tv', fonte: e.fonte, titulo: e.titulo || '', tocando: !!e.tocando }); }
+  function mandarTV(e) { if (tv.sala && e) tv.sala.mandar({ t: 'tv', id: 'tv', fonte: e.fonte, ref: e.fonte === 'purpurina' ? Som.tipo() : '', titulo: e.titulo || '', tocando: !!e.tocando }); }
   function mostrarTituloTV(e) { var el = $('tvTitulo'); el.hidden = !(e && e.tocando); if (e && e.tocando) el.textContent = '🎶 ' + (e.titulo || (e.fonte === 'purpurina' ? 'Purpurina' : '')); }
   function ligarSom() {
     tv.som = true; Som.iniciar(); $('btLigarSom').hidden = true;
