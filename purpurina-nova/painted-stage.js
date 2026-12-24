@@ -176,6 +176,7 @@
         behind: mode === 'dance' ? (x, u) => lights(x, u, calm ? 0 : t, taps, 1) : null, over: (x, u) => { if (mode === 'dance') lights(x, u, calm ? 0 : t, taps, 0.12); if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
     function frame() { if (alive && now) paint(ctx, canvas.width, canvas.height); }
+    const watch = root.ResizeObserver ? new ResizeObserver(() => size()) : null;   // the row of colours comes and goes and changes the box: without this she looks squashed
     function size() {
       const box = canvas.getBoundingClientRect(); if (!box.width || !box.height) return; const k = Math.min(2, root.devicePixelRatio || 1) * small, w = Math.round(clamp(box.width * k, 200, 900 * small)), h = Math.round(w * box.height / box.width);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; frame(); }
@@ -208,8 +209,8 @@
       if (broken) { if (!me.flat) { me.flat = true; frame(); } else if (change || mode === 'dance' || near !== goal) frame(); } else frame();
       if (mode === 'show' && (s >= ARRIVE || broken)) arrive();
     }
-    function stop() { alive = false; clearTimeout(retry); root.removeEventListener('resize', size); api.stages = api.stages.filter(x => x !== me); if (change && change.put) change.put(); }
-    api.stages.push(me); root.addEventListener('resize', size); size(); wear(o.look); if (!calm) root.requestAnimationFrame(run);
+    function stop() { alive = false; clearTimeout(retry); root.removeEventListener('resize', size); if (watch) watch.disconnect(); api.stages = api.stages.filter(x => x !== me); if (change && change.put) change.put(); }
+    api.stages.push(me); root.addEventListener('resize', size); if (watch) watch.observe(canvas); size(); wear(o.look); if (!calm) root.requestAnimationFrame(run);
     return me;
   }
 
