@@ -530,10 +530,96 @@ test('0.2.0 CA-3: os dois lados do balanço ainda servem (chegam aos dois lados 
   }
 });
 
-test('0.2.0 CA-5: estrelas por nível', () => {
-  const casos = { facil: [100, 200], medio: [90, 180], dificil: [75, 150] };
+test('0.2.0 CA-5: estrelas por nível (números da 0.3.0, com a sequência)', () => {
+  const casos = { facil: [120, 240], medio: [100, 200], dificil: [80, 160] };
   for (const n of Object.keys(casos)) {
     const [d, t] = casos[n];
     assert.deepEqual([0, 1, d - 1, d, t - 1, t, 5000].map(p => R.estrelas(p, n)), [0, 1, 1, 2, 2, 3, 3], n);
+  }
+});
+
+// ---------- 0.3.0: sequência, missão do dia e páginas do álbum (docs/specs/glub-glub-missoes.md) ----------
+function mergulhoCom(E, id) {   // um mergulho reto; id = o bicho posto no caminho (null = volta vazio)
+  E.bichos = []; E.bolhas = []; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; E.tempo = 60; E.bonusFeito = true;
+  const p = R.repouso(E, 0, 0); if (id) R.colocar(E, id, p.x, p.y + 130, { vel: 0 });
+  R.pescar(E, 0, 0); const ev = [];
+  for (let i = 0; i < 900; i++) { const antes = E.j[0].anzol.fase; E.bichos = E.bichos.filter(o => o.preso != null || (id && o.id === id && antes === 'desce')); ev.push(...R.passo(E, 1 / 60)); if (E.j[0].anzol.fase === 'balanca') break; }
+  return ev;
+}
+test('0.3.0 CA-4: acertos seguidos valem 0, 0, 2, 3, 5, 5 pontos extras; vazio e linha cortada zeram', () => {
+  const E = R.criar({ semente: 3, aspecto: 390 / 844, jogadores: [{ lado: 'esq', nivel: 'facil' }, { lado: 'dir', nivel: 'facil', fora: true }] });
+  const extra = id => { const a = E.j[0].pontos, ev = mergulhoCom(E, id), s = ev.find(e => e.tipo === 'sequencia'); const d = E.j[0].pontos - a - (id ? R.POR_ID[id].pontos : 0); assert.equal(s ? s.pontos : 0, d); return d; };
+  assert.deepEqual(['lambari', 'lambari', 'lambari', 'lambari', 'lambari', 'bota'].map(extra), [0, 0, 2, 3, 5, 5]);
+  assert.equal(extra(null), 0);
+  assert.deepEqual(['lambari', 'lambari', 'lambari'].map(extra), [0, 0, 2]);
+  const p = R.repouso(E, 0, 0); E.bichos = []; R.pescar(E, 0, 0); R.colocar(E, 'piranha', p.x, p.y + 120, { vel: 0 });
+  for (let i = 0; i < 120 && E.j[0].anzol.fase !== 'cortada'; i++) R.passo(E, 1 / 60);
+  assert.equal(E.j[0].anzol.fase, 'cortada'); assert.equal(E.j[0].seq, 0);
+});
+test('0.3.0 CA-5: 17 dias seguidos, 17 missões diferentes, de bichos que aparecem fora das rodadas', () => {
+  const vistas = new Set();
+  for (let d = 0; d < 17; d++) {
+    const dia = new Date(Date.UTC(2026, 11, 24 + d)).toISOString().slice(0, 10), m = R.missao(dia), b = R.POR_ID[m.id];
+    assert.deepEqual(R.missao(dia), m, 'mesmo dia, mesma missão');
+    assert.ok(b.faixa >= 1 && b.faixa <= 4 && !b.raro && ['bicho', 'premio'].includes(b.tipo), m.id);
+    assert.ok(Number.isInteger(m.n) && m.n >= 2 && m.n <= 5, m.id + ' × ' + m.n);
+    vistas.add(m.id);
+  }
+  assert.equal(vistas.size, 17);
+});
+test('0.3.0 RN-4 e RN-5: cada figurinha está numa página só, e os prêmios abrem pela página ou pelas missões', () => {
+  const todas = R.BICHOS.filter(b => ['bicho', 'premio', 'chefe'].includes(b.tipo)).map(b => b.id).sort();
+  assert.deepEqual([].concat(...R.PAGINAS.map(p => p.ids)).sort(), todas);
+  assert.deepEqual(R.premios({}, 0), []);
+  const album = {}; R.PAGINAS[0].ids.forEach(id => { album[id] = 1; });
+  assert.deepEqual(R.premios(album, 0), ['chapeu-azul']);
+  delete album[R.PAGINAS[0].ids[2]]; assert.deepEqual(R.premios(album, 2), []);
+  assert.deepEqual(R.premios({}, 3), ['vara-arcoiris']);
+  todas.forEach(id => { album[id] = 1; }); assert.equal(R.premios(album, 3).length, 6);
+});
+
+// ---------- 0.4.0: lago vivo (docs/specs/glub-glub-lago-vivo.md) ----------
+const soSozinho = (nivel, asp, s) => { const E = R.criar({ semente: s || 7, aspecto: asp || 390 / 844, jogadores: [{ lado: 'esq', nivel: nivel || 'facil' }, { lado: 'dir', nivel: nivel || 'facil', fora: true }] }); E.bonusFeito = true; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; return E; };
+
+test('0.4.0 CA-4: o peixe foge só depois que o anzol passou rente; tesouro não foge; quem mira certo pesca', () => {
+  const lance = (id, lado) => {   // bicho parado ao lado (ou no meio) do caminho do anzol
+    const E = soSozinho(); E.bichos = []; E.repor = false; E.j[0].anzol.ang = 0;
+    const p = R.repouso(E, 0, 0), o = R.colocar(E, id, p.x, p.y + 330, { vel: 0.045 }), rx = o.tam * 1000 * E.esc / 2 + 6;
+    o.x = p.x + lado * (rx + 22); o.dir = -Math.sign(lado) || 1; if (!lado) o.v = 0;
+    R.pescar(E, 0, 0);
+    let antes = 0, pico = 0, longe = 0, fim = 0, u = o.x; const normal = 0.045 * E.W * 1.2;
+    for (let i = 0; i < 180; i++) { if (lado) { const ay = E.j[0].anzol.y; if (ay < o.y - o.tam * 500 * o.alt) o.x = u = p.x + lado * (rx + 22); }
+      R.passo(E, 1 / 60); const v = (o.x - u) * 60; u = o.x; if (o.preso != null) return { pescou: true };
+      if (E.j[0].anzol.y < o.y) antes = Math.max(antes, Math.abs(v)); else { pico = Math.max(pico, v * lado); if (i > 150) fim = Math.abs(v); } longe = (o.x - p.x) * lado; }
+    return { pescou: false, antes, pico, fim, longe, normal, rx };
+  };
+  for (const lado of [1, -1]) {
+    const r = lance('pacu', lado);
+    assert.equal(r.pescou, false); assert.ok(r.antes <= r.normal * 1.7, 'antes de o anzol passar, nada normal: ' + JSON.stringify(r));
+    assert.ok(r.pico > r.normal * 1.8, 'arranca para longe: ' + JSON.stringify(r)); assert.ok(r.longe > r.rx + 22);
+    assert.ok(r.fim < r.normal * 1.7, 'volta ao passo normal: ' + JSON.stringify(r));
+  }
+  assert.equal(lance('pacu', 0).pescou, true, 'mirou certo, pescou');
+  const E = soSozinho(); E.bichos = []; E.repor = false; const p = R.repouso(E, 0, 0), b = R.colocar(E, 'garrafa', p.x + 60, p.y + 300, { vel: 0 });
+  R.pescar(E, 0, 0); for (let i = 0; i < 120; i++) R.passo(E, 1 / 60);
+  assert.ok(Math.abs(b.x - (p.x + 60)) < 1, 'tesouro fica onde está');
+});
+
+test('0.4.0 CA-5: no fundo, os bichos grandes quase não se cobrem, em qualquer tela e nível', () => {
+  for (const [tela, asp] of [['em pé', 390 / 844], ['deitado', 844 / 390], ['tablet', 4 / 3]]) for (const nivel of ['facil', 'medio', 'dificil']) {
+    let n = 0, cobre = 0, menos = Infinity;
+    for (let s = 1; s <= 30; s++) {
+      const E = soSozinho(nivel, asp, s * 7919);
+      for (let k = 0; k < 110; k++) {
+        R.passo(E, 0.5); if (k % 7 === 3) R.pescar(E, 0);
+        const todos = E.bichos.filter(o => o.faixa === 4 || o.faixa === 5), L = todos.filter(o => o.preso == null && !o.raro && o.x > 0 && o.x < E.W);
+        menos = Math.min(menos, todos.length);
+        const cx = o => { const m = o.tam * 1000 * E.esc / 2 * 0.9; return { x: o.x, y: o.y, m, h: m * o.alt }; };
+        L.forEach((o, i) => { n++; const a = cx(o); if (L.some((p, q) => { if (q === i) return false; const b = cx(p), ix = Math.min(a.x + a.m, b.x + b.m) - Math.max(a.x - a.m, b.x - b.m), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y - a.h, b.y - b.h); return ix > 0 && iy > 0 && ix * iy > 0.25 * Math.min(4 * a.m * a.h, 4 * b.m * b.h); })) cobre++; });
+      }
+    }
+    assert.ok(100 * cobre / n <= 4, tela + ' ' + nivel + ': ' + (100 * cobre / n).toFixed(1) + ' % do tempo um em cima do outro');
+    assert.ok(n > 30 * 110 * 1.2, tela + ' ' + nivel + ': bichos grandes à vista ' + (n / 3300).toFixed(1));
+    assert.ok(menos >= 3, 'a quantidade não mudou: ' + menos);
   }
 });

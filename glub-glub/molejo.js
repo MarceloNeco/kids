@@ -67,6 +67,9 @@
     return t;
   }
 
+  // a imagem não vai mais ser usada: solta a textura dela
+  function soltar(im) { if (gl && im.__molejo && im.__molejo.g === geracao) gl.deleteTexture(im.__molejo.t); im.__molejo = null; }
+
   function desenhar(c, folha, camadas, mover, destino) {
     if (!iniciar() || !gl || gl.isContextLost()) return false;
     try {
@@ -93,5 +96,5 @@
     } catch (e) { falhou = true; gl = null; return false; }
   }
 
-  raiz.GlubMolejo = { desenhar: desenhar, ativo: function () { return !!gl && !falhou; } };
+  raiz.GlubMolejo = { desenhar: desenhar, soltar: soltar, pronto: iniciar, ativo: function () { return !!gl && !falhou; } };
 })(typeof window !== 'undefined' ? window : this);

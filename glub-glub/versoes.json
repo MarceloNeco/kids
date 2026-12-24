@@ -2,6 +2,58 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.4.0",
+      "data": "24/Dez/2026",
+      "hora": "01:57:00",
+      "pt": [
+        "🐟 Cada bicho nada do seu jeito: o peixe bate o rabo, a água-viva abre e fecha, a tartaruga rema e o polvo balança os braços",
+        "💨 Errou por pouco? O peixe leva um susto e foge do anzol",
+        "🌊 O anzol faz onda quando entra na água, e o bicho pesado faz uma onda maior quando sai",
+        "🦀 Fundo do lago mais organizado: os grandes nadam em fila e quase não ficam um em cima do outro",
+        "🧽 Desenhos mais limpos, sem as manchinhas que sobravam em volta de alguns bichos"
+      ],
+      "en": [
+        "🐟 Every creature swims its own way: fish swish their tails, jellyfish open and close, the turtle paddles and the octopus waves its arms",
+        "💨 Just missed? The fish gets a fright and darts away from the hook",
+        "🌊 The hook makes ripples when it hits the water, and heavy creatures make bigger ones on the way out",
+        "🦀 A tidier lake bed: the big ones swim in line and hardly ever overlap",
+        "🧽 Cleaner drawings, without the little smudges left around some creatures"
+      ],
+      "es": [
+        "🐟 Cada animal nada a su manera: el pez mueve la cola, la medusa se abre y se cierra, la tortuga rema y el pulpo agita los brazos",
+        "💨 ¿Has fallado por poco? El pez se asusta y huye del anzuelo",
+        "🌊 El anzuelo hace ondas al entrar en el agua, y los animales pesados hacen ondas más grandes al salir",
+        "🦀 El fondo del lago, más ordenado: los grandes nadan en fila y casi no se tapan",
+        "🧽 Dibujos más limpios, sin las manchitas que quedaban alrededor de algunos animales"
+      ]
+    },
+    {
+      "versao": "0.3.0",
+      "data": "24/Dez/2026",
+      "hora": "02:30:00",
+      "pt": [
+        "👆 Primeira vez no jogo? Uma mãozinha mostra a hora de apertar 🎣 e de segurar ⬆️, e o relógio espera enquanto ela ensina",
+        "🔥 Pescou sem errar várias vezes seguidas? A partir do terceiro bicho vêm pontos extras",
+        "🎯 Todo dia tem uma missão nova, como pescar 3 tartarugas; ela aparece no começo e vai somando de uma partida para a outra",
+        "🎁 O álbum tem 6 páginas: complete uma e ganhe um chapéu ou uma vara nova para o Juca e a Lili; com 3 missões cumpridas vem a vara arco-íris",
+        "🙂 O Juca e a Lili se mexem mais: a cabeça acompanha o corpo"
+      ],
+      "en": [
+        "👆 First time here? A little hand shows when to tap 🎣 and when to hold ⬆️, and the clock waits while it teaches",
+        "🔥 Caught several in a row without missing? Extra points start at the third one",
+        "🎯 There is a new mission every day, like catching 3 turtles; it shows on the start screen and adds up from one game to the next",
+        "🎁 The album has 6 pages: complete one and win a hat or a new rod for Juca and Lili; 3 completed missions bring the rainbow rod",
+        "🙂 Juca and Lili move more: the head follows the body"
+      ],
+      "es": [
+        "👆 ¿Es tu primera vez? Una manita enseña cuándo tocar 🎣 y cuándo mantener ⬆️, y el reloj espera mientras te enseña",
+        "🔥 ¿Has pescado varios seguidos sin fallar? A partir del tercero hay puntos extra",
+        "🎯 Cada día hay una misión nueva, como pescar 3 tortugas; sale en el inicio y va sumando de una partida a otra",
+        "🎁 El álbum tiene 6 páginas: completa una y gana un sombrero o una caña nueva para Juca y Lili; con 3 misiones cumplidas llega la caña arcoíris",
+        "🙂 Juca y Lili se mueven más: la cabeza acompaña al cuerpo"
+      ]
+    },
+    {
       "versao": "0.2.0",
       "data": "24/Dez/2026",
       "hora": "01:10:00",

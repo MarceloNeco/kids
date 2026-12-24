@@ -148,6 +148,23 @@ body.jogando .trilha .tr-nome { display: none; }
 .fim-recorde { margin: 8px 0 2px; font-size: 18px; font-weight: 600; }
 .fim-maior { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0; font-size: 16px; }
 .fim-maior img { width: 72px; height: 48px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
+/* prêmio novo: o nome e a peça */
+.fim-premio { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px auto; padding: 4px 14px; border-radius: 14px; background: rgba(255, 210, 63, .25); border: 2px solid var(--amarelo); font-size: 16px; font-weight: 600; }
+.fim-premio canvas { width: 60px; height: 44px; }
+/* missão do dia: no lago, entre o céu e a caixa de escolhas (em pé); no canto direito (deitado) */
+.missao { position: absolute; display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 5px 14px 5px 8px; border-radius: 16px; background: rgba(8, 42, 104, .82); border: 2px solid rgba(255, 210, 63, .8);
+  font-size: 15px; font-weight: 600; line-height: 1.15; text-align: left; pointer-events: none !important; }
+.missao img { width: 52px; height: 38px; object-fit: contain; }
+.missao small { display: block; font-size: 12px; opacity: .9; }
+.missao.feita { border-color: #7ee081; }
+@media (orientation: portrait) { .missao { top: 30.5vh; left: 50%; transform: translateX(-50%); white-space: nowrap; } }
+@media (orientation: landscape) { .missao { right: 10px; top: 42vh; width: min(19vw, 170px); flex-direction: column; gap: 2px; padding: 5px 6px; text-align: center; } }
+/* mãozinha da primeira partida: aponta o botão da vez */
+.maozinha { position: fixed; z-index: 6; width: 64px; height: 64px; font-size: 52px; line-height: 64px; text-align: center; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); animation: toca .7s ease-in-out infinite; }
+.maozinha[data-em="subir"] { animation: segura 1.2s ease-in-out infinite; }
+@keyframes toca { 0%, 100% { transform: translateY(12px) } 50% { transform: translateY(0) scale(.9) } }
+@keyframes segura { 0%, 100% { transform: translateY(2px) scale(.9) } 50% { transform: translateY(0) scale(.86) } }
+@media (prefers-reduced-motion: reduce) { .maozinha, .maozinha[data-em="subir"] { animation: none } }
 .fim-festa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 .fim-festa i { position: absolute; top: -24px; width: 10px; height: 16px; border-radius: 3px; opacity: 0; animation: confete 3s linear 2; }   /* cai duas vezes e para: não fica na frente do texto */
 @keyframes confete { from { opacity: 1 } to { opacity: 1; transform: translate(24px, 110vh) rotate(720deg) } }
@@ -158,6 +175,26 @@ body.jogando .trilha .tr-nome { display: none; }
   padding: 10px 14px; border-radius: 22px; background: rgba(5, 30, 80, .82); border: 2px solid rgba(255, 255, 255, .5); }
 .album-caixa h2 { margin: 2px 0; text-align: center; color: var(--amarelo); }
 .album-conta { text-align: center; margin: 0 0 8px; opacity: .9; }
+.pagina { margin-top: 10px; }
+.pagina h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 18px; }
+.pagina h3 small { font-weight: 600; opacity: .85; }
+.pagina.completa h3 { color: var(--amarelo); }
+/* prêmios de vestir: quem veste à esquerda, as peças à direita */
+.premios { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 8px; border-radius: 16px; background: rgba(0, 20, 60, .3); }
+.veste { display: flex; gap: 6px; }
+.veste button { width: 84px; height: 84px; padding: 2px; border-radius: 16px; border: 2.5px solid rgba(255, 255, 255, .3); background: rgba(127, 240, 255, .25); }
+.veste button[aria-checked="true"] { border-color: var(--amarelo); background: rgba(127, 240, 255, .5); }
+.veste canvas { width: 100%; height: 100%; display: block; }
+.premios-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.premio { position: relative; min-width: 0; height: 58px; padding: 4px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .22); }
+.premio canvas { width: 100%; height: 100%; display: block; }
+.premio.trancado { border-style: dashed; background: rgba(255, 255, 255, .08); }
+.premio.trancado canvas { filter: brightness(0) opacity(.4); }
+.premio.trancado::after { content: '🔒'; position: absolute; right: 2px; bottom: 0; font-size: 16px; }
+.premio[aria-pressed="true"] { border-color: var(--amarelo); background: rgba(255, 210, 63, .35); box-shadow: 0 0 0 2px rgba(255, 210, 63, .5); }
+.premio-dica { grid-column: 1 / -1; margin: 0; min-height: 20px; font-size: 15px; text-align: center; }
+#btAlbum.tem-premio::after { content: ' 🎁'; }
+@media (max-width: 480px) { .veste { flex-direction: column; } .veste button { width: 72px; height: 72px; } }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .figurinha { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 14px; background: rgba(255, 255, 255, .1); border: 1.5px dashed rgba(255, 255, 255, .35); font-size: 13px; text-align: center; }
 .figurinha img { width: 84px; height: 62px; object-fit: contain; }

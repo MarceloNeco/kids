@@ -214,9 +214,24 @@ put photos of people or children's names in the repository (it is public).
   `meu-amiguinho-3d/` (PENDENCIAS #116; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
   modelled by our own studio (`ferramentas/amiguinho-3d/`) and baked to pictures that the game only paints, so there is no 3D on the device.
   Screens, rules and the saved collection are those of `meu-amiguinho/`; everybody stands. Read `meu-amiguinho-3d/LEIA-ME.md` first; tests in
-  `meu-amiguinho-3d/teste/`; shelf 160. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #115; spec `docs/specs/amiguinho-encher.md`): filling
+  `meu-amiguinho-3d/teste/`; shelf 163. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #115; spec `docs/specs/amiguinho-encher.md`): filling
   fattens only the body (`A.encher`, groups `.ma-enche`); test `meu-amiguinho/teste/enchimento.test.js`. Not tried on a real phone or on the
   Fire tablet. Next: hear the owner and his daughters.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.0, pack 3 of 3 (spec
+  `docs/specs/glub-glub-lago-vivo.md`): each creature swims its own way (`glub-glub/nado.js`, one motion per kind, bent by the mesh of
+  `molejo.js` and baked frame by frame inside the 6 ms budget: `tiraNado` in `arte.js`), smooth turning, flight after a near miss, lanes
+  for the big ones (`PISTAS` in `regras.js`), ripples (`superficie`), 11 drawings cleaned (a soft-drink logo removed from the can);
+  shelf 162. Tests committed red before the code. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.1 (game PENDENCIAS #28): the clown nose is
+  smaller and a little higher, clear of the mouth; the fit test measures the mouth as a zone for every item (`peluqueria/teste/encaixe.test.js`,
+  spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix) and a nose item stays on the nose; the game's file test checks
+  that its shelf news is not older than its newest version note; shelf 161. Next: owner and daughters play.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.3.0, pack 2 of 3 (spec
+  `docs/specs/glub-glub-missoes.md`): a little hand teaches the first game (`guiar` in `app.js`), points for catches in a row, daily
+  mission (`missao` in `regras.js`, `bolinho:glub-glub:missao`), album in 6 pages with hats and rods as prizes, worn by Juca and Lili:
+  `glub-glub/roupa.js` recolours the same drawing through the masks `img/roupa-*.webp` (made by `ferramentas/roupa-glub-glub.py`; run it
+  again if a drawing changes); in a room each one shows the own choice (`rp` in `rede.js`); shelf 160. Tests committed red before the
+  code. Not tried on a real phone. Next: pack 3 (living lake).
 - Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.5.0
   (PENDENCIAS #114; spec `danca-jogo.md`: streak multiplier in `tvEnergia`, flash challenges on a 500 ms clock (`tvDesafioTick`), song stars (`tvEstrelas`); published together with 1.4.0 (PENDENCIAS #113, look and animation). The dance watchers that use `teste/danca-util.js` own the page clock from before load); shelf 159. Not tested on the real TV.
 - Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS

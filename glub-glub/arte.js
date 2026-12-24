@@ -11,7 +11,7 @@
    GlubArte.icone(ctx, tam)              o ícone do jogo num quadrado de tam px */
 (function (raiz) {
   'use strict';
-  var H = 1000, QUADROS = 16;
+  var H = 1000, QUADROS = 16, QUADROS_NADO = 24;   // nado = tira feita com a malha (nado.js)
   // modo leve (dono, 20/Nov/2026: "num dos tablets Amazon Fire o GLUB GLUB ainda não carrega; no celular está normal"):
   // no tablet Fire (Silk ou modelo KF…) e em aparelho fraco (até 2 núcleos ou até 2 GB), cada bicho tem 4 quadros
   // em vez de 16, sem a ondulação do corpo coluna a coluna (o que mais pesava), e a tela fica em 1× (sem dobrar)
@@ -19,7 +19,7 @@
   var LEVE = /Silk\/|; KF[A-Z]{2,6}\b|\bKF[A-Z]{2,6} Build/.test(nav.userAgent || '') || (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2) || (nav.deviceMemory > 0 && nav.deviceMemory <= 2) ||
     (typeof location !== 'undefined' && /[?&]leve\b/.test(location.search));
   var R = raiz.GlubRegras;
-  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca', mira: [] };
+  var A = { W: 1, sup: 270, s: 1, dpr: 1, fundo: null, nuvens: [], sprites: {}, persona: {}, raios: null, per: null, cen: 'roca', mira: [], roupa: {} };
   // horas do dia: as cores do céu, das serras, dos morros, da água e da luz
   var PERIODOS = {
     dia:   { ceu: ['#4bb8f2', '#9fe0ff', '#d8f6ff'], astro: '#fff6c9', brilho: [255, 245, 190], astroY: 0.28, serra: ['#a9c8e8', '#8fb8cf'], morro: ['#86c99a', '#5fb35f'],
@@ -522,12 +522,15 @@
   function ms(m, sx, sy) { return mx(m, sx, 0, 0, sy, 0, 0); }
   function mp(m, x, y) { return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] }; }
   function imagemPose(id, pose) { return pose === 'base' ? IMG[id] : IMG[id + '-' + pose]; }
+  // a pose com os prêmios que a pessoa veste (roupa.js); sem prêmio, ou enquanto a máscara não chega, o desenho original
+  function nomePose(id, pose) { return pose === 'base' ? id : id + '-' + pose; }
+  function vestida(id, pose, roupa) { var im = imagemPose(id, pose); return (raiz.GlubRoupa && raiz.GlubRoupa.vestida(nomePose(id, pose), im, roupa || A.roupa[id])) || im; }
   function desenharPose(c, id, pose, x0, y0, k, alfa) {
     var im = imagemPose(id, pose), P = POSES[id][pose];
     if (!im || alfa <= 0) return;
     c.globalAlpha = Math.min(1, alfa);
-    if (pose === 'base') c.drawImage(im, x0, y0, im.naturalWidth * k, im.naturalHeight * k);
-    else c.drawImage(im, x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
+    if (pose === 'base') c.drawImage(vestida(id, pose), x0, y0, im.naturalWidth * k, im.naturalHeight * k);
+    else c.drawImage(vestida(id, pose), x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
     c.globalAlpha = 1;
   }
   function palpebras(c, id, x0, y0, k, fecha, mapa) {
@@ -556,14 +559,15 @@
   function camada(id, pose, alfa) {
     var im = imagemPose(id, pose), P = POSES[id][pose];
     if (!im) return { im: null, alfa: 0 };
-    return pose === 'base' ? { im: im, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: im, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
+    var ve = vestida(id, pose);
+    return pose === 'base' ? { im: ve, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: ve, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
   }
   // o molejo de cada quadro: para onde vai cada ponto do desenho base (RN-1 a RN-5)
   function moverDe(id, t, V, mE, dorme, fase, puxa) {
     var C = CORPO[id], f = C.frente, d = V.desde;
     var naBase = V.pose === 'base' ? (V.antiga === 'base' ? 1 : mE) : (V.antiga === 'base' ? 1 - mE : 0);   // cabeça e olhos só no desenho base
     var onda = function (w, ph) { return Math.sin(t * w + fase + ph); };
-    var dobra = 0.05 * onda(0.9, 0) + 0.02 * onda(2.3, 1) + 0.022 * V.olhar;
+    var dobra = 0.065 * onda(1.05, 0) + 0.02 * onda(2.3, 1) + 0.022 * V.olhar;
     var estica = -0.045 * Math.sin(Math.PI * mE) * (V.antiga !== V.pose ? 1 : 0);   // afundadinha no meio da troca
     var pose = V.pose, forca = V.antiga === V.pose ? 1 : mE;
     if (pose === 'acena') dobra += 0.045 * Math.sin(d * 4.6) * forca;
@@ -573,7 +577,7 @@
     dobra += 0.05 * f * dorme;   // cochilando, pende para a frente
     dobra -= 0.075 * f * puxa;   // com um bicho no anzol, faz força para trás
     var resp = (0.028 + 0.035 * dorme) * Math.sin(t * (2.0 - 0.9 * dorme) + fase);
-    var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.1, 2) + 0.025 * onda(2.7, 0.5)) * naBase;
+    var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.05, -0.6) + 0.025 * onda(2.7, 0.5)) * naBase;
     var hx = (16 * V.olhar + 4 * onda(1.7, 1)) * naBase, hy = (7 * V.baixo + 5 * onda(0.8, 3)) * naBase;
     var ox = 5 * V.olhar * naBase, oy = 3 * V.baixo * naBase;
     // a vara: da mão à ponta; perto da ponta a dobra é maior (só mexe o que está em cima da vara)
@@ -613,6 +617,7 @@
   function personagem(c, E, j, t) {
     var L = lugar(E, j), pt = R.ponta(E, j), id = L.dir ? 'lili' : 'juca', im = IMG[id], J = E.j[j];
     if (!A.vista) A.vista = [];
+    A.roupa[id] = J.roupa || null;
     A.vista[j] = null;
     if (im) {
       var P = PONTAS[id], base = L.dir ? E.sup - 22 : E.sup + 14, alt = (base - pt.y) / (1 - P[1]), larg = alt * im.naturalWidth / im.naturalHeight;
@@ -1163,10 +1168,35 @@
     if (c.width < w || c.height < h) { c.width = Math.max(c.width, Math.ceil(w)); c.height = Math.max(c.height, Math.ceil(h)); }
     return c;
   }
+  // a tira feita com a malha: cada bicho nada do seu jeito (nado.js). Os quadros são montados aos poucos, conforme ele precisa
+  // (sp.monta), dentro do orçamento acima; bicho gigante é montado em até NADO_MAX pontos e ampliado (a imagem dele não tem mais que isso)
+  var NADO_MAX = 380;
+  function tiraNado(id, comp0, im) {
+    var k = Math.min(1, NADO_MAX / comp0), comp = comp0 * k, prop = im.naturalHeight / im.naturalWidth, iw = comp * 1.08 / Math.max(1, prop), ih = iw * prop;
+    var w = Math.ceil(comp * 1.34), h = Math.ceil(Math.max(ih * 1.3, comp * 0.5)), r = { x: (w - iw) / 2, y: (h - ih) / 2, w: iw, h: ih };
+    if (!raiz.GlubNado || !raiz.GlubNado.mover(id, 0, r) || !raiz.GlubMolejo || !raiz.GlubMolejo.pronto()) return null;
+    var fina = tela(iw * 1.5, ih * 1.5); fina.getContext('2d').drawImage(im, 0, 0, fina.width, fina.height);   // já no tamanho certo: reduzir na malha serrilha
+    var brilho = BRILHO[id], sp = { cv: tela(w * QUADROS_NADO, h), w: w, h: h, n: QUADROS_NADO, k: k, falta: QUADROS_NADO, tem: [], ult: -1 }, c = sp.cv.getContext('2d');
+    if (brilho) { c.shadowColor = brilho; c.shadowBlur = Math.max(4, comp * 0.07); }
+    sp.monta = function (q) {
+      if (sp.tem[q]) return true;
+      c.save(); if (!brilho) { c.beginPath(); c.rect(w * q, 0, w, h); c.clip(); }
+      var ok = raiz.GlubMolejo.desenhar(c, { x: 0, y: 0, w: w, h: h }, [{ im: fina, x: r.x, y: r.y, w: iw, h: ih, alfa: 1 }], raiz.GlubNado.mover(id, q / sp.n, r), { x: w * q, y: 0, k: 1 });
+      c.restore();
+      if (!ok) return false;
+      sp.tem[q] = true; sp.ult = q;
+      if (!--sp.falta) { raiz.GlubMolejo.soltar(fina); fina.width = 0; }
+      return true;
+    };
+    return sp;
+  }
+  // a tira com todos os quadros prontos (os testes olham por aqui)
+  function tiraInteira(id, comp) { var sp = sprite(id, comp); for (var q = 0; sp.falta && q < sp.n; q++) sp.monta(q); return sp; }
   function sprite(id, comp) {
     var chave = id + ':' + Math.round(comp), sp = A.sprites[chave];
     if (sp) return sp;
     feitas++;
+    if (!LEVE && IMG[IMG_DE[id] || id]) { sp = tiraNado(id, comp, IMG[IMG_DE[id] || id]); if (sp) return (A.sprites[chave] = sp); }
     var d = R.POR_ID[id] || { alt: 0.5 }, im = IMG[IMG_DE[id] || id], prop = im ? im.naturalHeight / im.naturalWidth : 1, iw = comp * 1.08 / Math.max(1, prop), ih = iw * prop;   // em pé (cavalo-marinho, água-viva): a altura é que vale o comprimento
     var w = Math.ceil(comp * 1.6), h = Math.ceil(im ? Math.max(ih * 1.3, comp * 0.5) : comp * (ALTURA[id] || Math.max(0.95, d.alt * 1.9)));
     var NQ = LEVE ? 4 : QUADROS;
@@ -1192,17 +1222,24 @@
     return sp;
   }
   function desenharBicho(c, id, x, y, comp, dir, k, giro) {
-    var px = A.s * Math.min(A.dpr, 1.5);
-    if (!A.sprites[id + ':' + Math.round(comp * px)] && montouNoQuadro && agora() > prazo) {
+    var px = A.s * Math.min(A.dpr, 1.5), chave = id + ':' + Math.round(comp * px), sp = A.sprites[chave], q, cheio = montouNoQuadro && agora() > prazo;
+    if (!sp && !cheio) { montouNoQuadro = true; sp = sprite(id, comp * px); }
+    if (sp) {
+      q = Math.floor(((k % 1) + 1) % 1 * sp.n);
+      if (sp.falta && !sp.tem[q]) {
+        if (!(montouNoQuadro && agora() > prazo)) { montouNoQuadro = true; if (!sp.monta(q)) { sp.cv.width = 0; delete A.sprites[chave]; sp = null; } }   // a placa de vídeo falhou: volta para a tira simples
+        if (sp && !sp.tem[q]) { q = sp.ult; if (q < 0) sp = null; }   // sem tempo neste quadro: fica no último pronto
+      }
+    }
+    if (!sp) {
       var im = IMG[IMG_DE[id] || id]; if (!im) return;
       var prop = im.naturalHeight / im.naturalWidth, iw = comp * 1.08 / Math.max(1, prop), ih = iw * prop;
-      c.save(); c.translate(x, y); if (giro) c.rotate(giro); if (dir < 0) c.scale(-1, 1); c.drawImage(im, -iw / 2, -ih / 2, iw, ih); c.restore();
+      c.save(); c.translate(x, y); if (giro) c.rotate(giro); if (dir !== 1) c.scale(dir, 1); c.drawImage(im, -iw / 2, -ih / 2, iw, ih); c.restore();
       return;
     }
-    if (!A.sprites[id + ':' + Math.round(comp * px)]) montouNoQuadro = true;
-    var sp = sprite(id, comp * px), q = Math.floor(((k % 1) + 1) % 1 * sp.n);
-    c.save(); c.translate(x, y); if (giro) c.rotate(giro); if (dir < 0) c.scale(-1, 1);
-    c.drawImage(sp.cv, sp.w * q, 0, sp.w, sp.h, -sp.w / px / 2, -sp.h / px / 2, sp.w / px, sp.h / px);
+    var kx = px * (sp.k || 1);
+    c.save(); c.translate(x, y); if (giro) c.rotate(giro); if (dir !== 1) c.scale(dir, 1);   // dir entre -1 e 1: virando
+    c.drawImage(sp.cv, sp.w * q, 0, sp.w, sp.h, -sp.w / kx / 2, -sp.h / kx / 2, sp.w / kx, sp.h / kx);
     c.restore();
   }
 
@@ -1336,11 +1373,58 @@
     c.restore();
     // superfície: brilho e ondinhas
     c.fillStyle = 'rgba(220,250,255,0.6)'; c.beginPath(); c.moveTo(0, sup - 3);
-    for (var x = 0; x <= W; x += 16) c.lineTo(x, sup - 3 + Math.sin(x * 0.045 + t * 2.2) * 2.4);
-    for (var x2 = W; x2 >= 0; x2 -= 16) c.lineTo(x2, sup + 5 + Math.sin(x2 * 0.05 + t * 1.7) * 2);
+    var fino = ONDAS.length ? 8 : 16;
+    for (var x = 0; x <= W; x += fino) c.lineTo(x, sup - 3 + Math.sin(x * 0.045 + t * 2.2) * 2.4 + superficie(x));
+    for (var x2 = W; x2 >= 0; x2 -= fino) c.lineTo(x2, sup + 5 + Math.sin(x2 * 0.05 + t * 1.7) * 2 + superficie(x2) * 0.6);
     c.closePath(); c.fill();
+    aneis(c);
     c.fillStyle = 'rgba(255,255,255,0.85)';
     for (var s = 0; s < W / 70; s++) { var sx = (s * 97.3 + t * 18) % W, a = Math.max(0, Math.sin(t * 3 + s)); if (a > 0.5) { elipse(c, sx, sup - 1, 7 * a, 1.3); c.fill(); } }
+  }
+
+  /* =================================================================== virada dos bichos e ondas na superfície (0.4.0) */
+  var VIRADA = {}, VIRA = 0.3, ONDAS = [], DURA_ONDA = 1.9, ANTES = [], tAntes = 0, lagoAntes = null;
+  // cada bicho guarda para que lado está virado agora (l, de -1 a 1) e quanto o rabo adiantou fugindo do anzol (k)
+  function acompanhar(E, t) {
+    var dt = Math.max(0, Math.min(0.1, t - tAntes)); tAntes = t;
+    if (lagoAntes !== E) { lagoAntes = E; VIRADA = {}; ONDAS = []; ANTES = []; }
+    var agora2 = {};
+    E.bichos.forEach(function (o) {
+      var v = VIRADA[o.n] || { l: o.dir, k: 0 };
+      if (!t) v.l = o.dir; else v.l = o.dir > 0 ? Math.min(1, v.l + dt * 2 / VIRA) : Math.max(-1, v.l - dt * 2 / VIRA);
+      if (o.susto) v.k += dt * 2.2;
+      agora2[o.n] = v;
+    });
+    VIRADA = agora2;
+    // o anzol atravessou a superfície: onda; saindo com bicho, maior conforme o peso
+    E.j.forEach(function (J, j) {
+      var a = J.anzol, p = ANTES[j], peso = a.presos.reduce(function (m, o) { return Math.max(m, o.peso); }, 0);
+      if (t && p && !J.fora) {
+        if (p.y < E.sup && a.y >= E.sup && a.fase === 'desce') ONDAS.push({ x: a.x, t: t, f: 1 });
+        else if (p.y >= E.sup && a.y < E.sup && p.fase === 'sobe' && a.fase !== 'cortada') ONDAS.push({ x: p.x, t: t, f: 1 + 0.35 * p.peso });
+      }
+      ANTES[j] = { x: a.x, y: a.y, fase: a.fase, peso: peso };
+    });
+    ONDAS = ONDAS.filter(function (o) { return t - o.t < DURA_ONDA; });
+  }
+  function virada(o) { var v = VIRADA[o.n]; return v ? Math.sin(v.l * Math.PI / 2) : o.dir; }
+  // quanto a superfície sobe (negativo) ou desce em x, pelas ondas de agora
+  function superficie(x) {
+    var y = 0;
+    ONDAS.forEach(function (o) {
+      var i = tAntes - o.t, d = Math.abs(x - o.x), r = 34 + 170 * i;
+      y -= 7 * o.f * Math.exp(-1.6 * i) * (1 - i / DURA_ONDA) * Math.cos(d * 0.085 - i * 10) * Math.exp(-(d / r) * (d / r));
+    });
+    return y;
+  }
+  function aneis(c) {
+    ONDAS.forEach(function (o) {
+      for (var q = 0; q < 2; q++) {
+        var i = tAntes - o.t - q * 0.22; if (i <= 0) continue;
+        var rx = (12 + 95 * i) * (0.75 + 0.25 * o.f), al = (1 - i / DURA_ONDA) * (0.6 - q * 0.2); if (al <= 0) continue;
+        c.strokeStyle = 'rgba(235,252,255,' + al.toFixed(2) + ')'; c.lineWidth = 2.4 * (1 - i / DURA_ONDA) + 0.6; elipse(c, o.x, A.sup + 6, rx, rx * 0.13); c.stroke();
+      }
+    });
   }
 
   /* =================================================================== linha, anzol, bolhas de poder */
@@ -1401,6 +1485,7 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(A.fundo, 0, 0);
     c.setTransform(px, 0, 0, px, 0, 0);
+    acompanhar(E, t);
     desenharVivosAtras(c, t, E);
     var lista = E.bichos.slice().sort(function (p, q) { return (q.faixa - p.faixa) || (p.n - q.n); });
     lista.forEach(function (o) {
@@ -1408,7 +1493,7 @@
       var comp = o.tam * H * E.esc;
       if (o.tipo === 'banhista') { banhista(c, E, o, comp, t); return; }
       if (o.tipo === 'chefe' && o.piscou && t >= 0 && E.t - o.piscou < 0.5) c.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin((E.t - o.piscou) * 25));   // levou um acerto: pisca
-      desenharBicho(c, o.id, o.x, o.y, comp, o.dir, t * (o.v ? 1.1 : 0.5) + o.fase, 0);
+      var vi = virada(o); desenharBicho(c, o.id, o.x, o.y, comp, Math.abs(vi) < 0.12 ? (vi < 0 ? -0.12 : 0.12) : vi, t * (o.v ? 1.1 : 0.5) + o.fase + (VIRADA[o.n] ? VIRADA[o.n].k : 0), 0);
       c.globalAlpha = 1;
     });
     // os pontos de cada bicho, em cima dele (para quem já lê; o tamanho e o brilho contam para quem ainda não lê)
@@ -1477,8 +1562,11 @@
     bicho(c, 'pacu', tam * 0.5, tam * 0.58, tam * 0.78, 1, 0.2);
   }
 
-  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, numeros: numeros, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
-    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, vista: function (j) { return A.vista && A.vista[j]; },
+  raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, numeros: numeros, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length, ondas: ONDAS.length }; }, tira: tiraInteira, virada: virada, superficie: superficie, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
+    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, // para o álbum e os testes: a pose com aqueles prêmios; espera as 6 poses ficarem prontas para pintar; só a peça
+    pose: vestida, prontas: function (id, roupa) { var poses = ['base'].concat(NOMES_POSE); return raiz.GlubRoupa.carregar(poses.map(function (p) { return nomePose(id, p); })).then(function () { return poses.length; }); },
+    peca: function (id, roupa, qual) { return raiz.GlubRoupa.recorte(id, IMG[id], roupa, qual); },
+    vista: function (j) { return A.vista && A.vista[j]; },
     fisgada: function (j) { var F = FISGA[j]; return { forca: F ? F.forca : 0, bolhas: BOLHAS_FISGA.length }; }, mira: function (j) { return A.mira[j] || null; },
     molejo: function () { return { ativo: !!A.molejoOk, cabeca: A.cabeca || [], olhar: { juca: VIDA.juca ? VIDA.juca.olhar : 0, lili: VIDA.lili ? VIDA.lili.olhar : 0 } }; } };
 })(this);

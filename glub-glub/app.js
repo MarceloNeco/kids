@@ -6,7 +6,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.0', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.4.0', APP_DATA = '24/Dez/2026';
   var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom, G = window.GlubRede;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
@@ -39,6 +39,54 @@
   function salvarPref() { gravarJSON(CH_PREF, pref); }
   var album = lerJSON(CH_ALBUM, {}), CH_RECORDES = 'bolinho:glub-glub:recordes';
 
+  /* ---------- missão do dia e prêmios (0.3.0; docs/specs/glub-glub-missoes.md) ---------- */
+  var CH_MISSAO = 'bolinho:glub-glub:missao', QUEM = ['juca', 'lili'];
+  function hoje() { var d = new Date(), dois = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+  function missaoDeHoje() {   // { dia, n = quantos já pescou hoje, feitas = missões cumpridas até hoje }
+    var g = lerJSON(CH_MISSAO, {}), dia = hoje(), feitas = g.feitas > 0 ? Math.floor(g.feitas) : 0;
+    return { dia: dia, n: g.dia === dia && g.n > 0 ? Math.floor(g.n) : 0, feitas: feitas };
+  }
+  function premiosAbertos() { return R.premios(album, missaoDeHoje().feitas); }
+  if (!pref.roupa || typeof pref.roupa !== 'object') pref.roupa = {};
+  // o que cada um veste, [chapéu, vara]; prêmio que não está aberto neste aparelho não vale
+  function roupaDe(q) {
+    var r = pref.roupa[q], ab = premiosAbertos();
+    return [R.CHAPEUS, R.VARAS].map(function (l, k) { var i = Array.isArray(r) ? r[k] : 0; return l[i] && ab.indexOf(l[i]) >= 0 ? i : 0; });
+  }
+  function vestir(q, premio, tira) {   // tira = tocar de novo no que já veste volta ao original
+    var r = roupaDe(q), k = R.CHAPEUS.indexOf(premio) > 0 ? 0 : 1, i = (k ? R.VARAS : R.CHAPEUS).indexOf(premio);
+    r[k] = tira && r[k] === i ? 0 : i; pref.roupa[q] = r; salvarPref();
+  }
+  function nomePremio(p) {
+    return { 'chapeu-azul': t('Chapéu azul', 'Blue hat', 'Sombrero azul'), 'chapeu-roxo': t('Chapéu roxo', 'Purple hat', 'Sombrero morado'), 'chapeu-arcoiris': t('Chapéu arco-íris', 'Rainbow hat', 'Sombrero arcoíris'),
+      'vara-vermelha': t('Vara vermelha', 'Red rod', 'Caña roja'), 'vara-dourada': t('Vara dourada', 'Golden rod', 'Caña dorada'), 'vara-arcoiris': t('Vara arco-íris', 'Rainbow rod', 'Caña arcoíris') }[p];
+  }
+  function nomePagina(id) {
+    return { raso: t('🐟 Rasinho', '🐟 The shallows', '🐟 Lo menos hondo'), meio: t('🐢 Meio do lago', '🐢 Middle of the lake', '🐢 En medio del lago'), tesouros: t('🧰 Tesouros', '🧰 Treasures', '🧰 Tesoros'),
+      fundo: t('🦈 Fundo', '🦈 The deep', '🦈 El fondo'), encantado: t('🧜‍♀️ Lago encantado', '🧜‍♀️ Enchanted lake', '🧜‍♀️ Lago encantado'), raros: t('🌟 Raros', '🌟 Rare ones', '🌟 Raros') }[id];
+  }
+  function desenharPeca(cv, q, premio) {   // o ícone do prêmio: a peça do próprio desenho, já pintada
+    GlubArte.prontas(q).then(function () {
+      var k = R.CHAPEUS.indexOf(premio) > 0 ? 0 : 1, r = [0, 0]; r[k] = (k ? R.VARAS : R.CHAPEUS).indexOf(premio);
+      var p = GlubArte.peca(q, r, k ? 'vara' : 'chapeu'); if (!p) return;
+      var e = Math.min(cv.width / p.width, cv.height / p.height); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+      cv.getContext('2d').drawImage(p, (cv.width - p.width * e) / 2, (cv.height - p.height * e) / 2, p.width * e, p.height * e);
+    });
+  }
+  function pintarMissao() {
+    var g = missaoDeHoje(), m = R.missao(g.dia), feita = g.n >= m.n, d = $('missao'); d.textContent = ''; d.classList.toggle('feita', feita);
+    var im = document.createElement('img'); im.src = 'img/' + m.id + '.webp'; im.alt = ''; d.appendChild(im);
+    var s = document.createElement('span'), p = document.createElement('small'); p.textContent = feita ? t('✅ Missão cumprida!', '✅ Mission done!', '✅ ¡Misión cumplida!') : t('🎯 Missão de hoje', "🎯 Today's mission", '🎯 Misión de hoy');
+    s.appendChild(p); s.appendChild(document.createTextNode(nomeBicho(m.id) + ' ' + Math.min(g.n, m.n) + '/' + m.n)); d.appendChild(s);
+  }
+  function contarMissao(e) {
+    var g = missaoDeHoje(), m = R.missao(g.dia); if (e.bicho.id !== m.id || g.n >= m.n) return;
+    g.n++; if (g.n >= m.n) g.feitas++;
+    gravarJSON(CH_MISSAO, g);
+    var pt = R.ponta(E, e.j); efeito('pontos', pt.x, E.sup + 60, '🎯 ' + g.n + '/' + m.n, '#9dffb0');
+    if (g.n >= m.n) { Som.balde(); faixa(t('🎯 Missão do dia cumprida!', "🎯 Today's mission done!", '🎯 ¡Misión del día cumplida!'), 2200); }
+  }
+
   var IDX = { pt: 0, en: 1, es: 2 };
   function t(pt, en, es) { return lingua === 'en' ? en : lingua === 'es' ? es : pt; }
   function nomeBicho(id) { var d = R.POR_ID[id]; return d ? d.nome[lingua] || d.nome.pt : id; }
@@ -70,7 +118,7 @@
   function entrar(id) { if (!empurrado) { try { history.pushState({ glub: id }, ''); empurrado = true; } catch (e) {} } mostrar(id); }
   function irMenu() {
     sairDaSala(true);
-    fecharFim(); E = null; humano = [];
+    fecharFim(); E = null; humano = []; if (guia) { guia = null; guiar(0); }
     if (window.Trilha) Trilha.volume(null);
     mostrar('menu'); pintarMenu(); novoLagoDeEnfeite();
   }
@@ -95,6 +143,7 @@
     var bloqueia = dois && !cabemDois();
     $('avisoDeitar').hidden = !bloqueia;
     $('btJogar').disabled = bloqueia;
+    pintarMissao(); $('btAlbum').classList.toggle('tem-premio', premiosAbertos().length > (pref.premiosVistos || 0));
     $('btHora').textContent = { auto: '🕒', dia: '☀️', tarde: '🌅', noite: '🌙' }[pref.hora] || '🕒';
     $('btHora').setAttribute('aria-label', t('Hora do dia: ', 'Time of day: ', 'Momento del día: ') + ({ auto: t('a do relógio', 'the clock', 'la del reloj'), dia: t('dia', 'day', 'día'), tarde: t('entardecer', 'sunset', 'atardecer'), noite: t('noite', 'night', 'noche') }[pref.hora]));
   }
@@ -146,7 +195,7 @@
   // na tela de começo, o lago fica vivo atrás do painel, com os dois pescando sozinhos
   function novoLagoDeEnfeite() {
     enfeite = R.criar({ semente: Math.floor(Math.random() * 1e6), aspecto: aspecto(), jogadores: [{ lado: 'esq', nivel: 'medio', robo: true }, { lado: 'dir', nivel: 'medio', robo: true }] });
-    enfeite.bonusFeito = true; enfeite.tempo = 1e9; enfeite.enfeite = true;   // enfeite: sem os números dos bichos
+    enfeite.bonusFeito = true; enfeite.tempo = 1e9; enfeite.enfeite = true; enfeite.j.forEach(function (J, j) { J.roupa = roupaDe(QUEM[j]); });   // enfeite: sem os números dos bichos
     if (VITRINE) vitrine(enfeite);
   }
   function vitrine(L) {   // ?vitrine: todos os bichos parados no lago, para os prints
@@ -193,7 +242,7 @@
       if (rede !== r) { c.fechar(); return; }
       r.canal = c; r.ultimo = performance.now();
       if (papel === 'anf') statusSala(t('Esperando o outro celular digitar o código…', 'Waiting for the other phone to type the code…', 'Esperando a que el otro móvil escriba el código…'));
-      else { statusSala(t('Procurando a sala…', 'Looking for the room…', 'Buscando la sala…')); mandar({ tipo: 'oi', nv: pref.niveis[0] }); r.oiEm = performance.now(); }
+      else { statusSala(t('Procurando a sala…', 'Looking for the room…', 'Buscando la sala…')); mandar({ tipo: 'oi', nv: pref.niveis[0], rp: QUEM.map(roupaDe) }); r.oiEm = performance.now(); }
       relogioSala = setInterval(cuidarDaSala, 500);
     }, function () {
       if (rede !== r) return;
@@ -205,7 +254,7 @@
   function cuidarDaSala() {
     var r = rede; if (!r || !r.canal) return;
     var agora = performance.now(), jogando = tela === 'jogo' && E && (E.online || E.convidado) && !E.encerrado;
-    if (r.papel === 'conv' && !r.outro) { if (agora - r.oiEm > 1500) { mandar({ tipo: 'oi', nv: pref.niveis[0] }); r.oiEm = agora; } return; }
+    if (r.papel === 'conv' && !r.outro) { if (agora - r.oiEm > 1500) { mandar({ tipo: 'oi', nv: pref.niveis[0], rp: QUEM.map(roupaDe) }); r.oiEm = agora; } return; }
     if (!r.outro) return;
     if (agora - r.pulsoEm > 2000) {
       r.pulsoEm = agora;
@@ -219,7 +268,7 @@
     if (r.papel === 'anf') {
       if (m.tipo === 'oi') {
         if (!r.outro) {
-          r.outro = m.de; r.nvOutro = m.nv; r.ultimo = performance.now();
+          r.outro = m.de; r.nvOutro = m.nv; r.rpOutro = m.rp || [[0, 0], [0, 0]]; r.ultimo = performance.now();
           statusSala(t(NOMES[1 - r.quem] + ' chegou! Aperte ▶ para pescar.', NOMES[1 - r.quem] + ' is here! Press ▶ to fish.', '¡' + NOMES[1 - r.quem] + ' ha llegado! Pulsa ▶ para pescar.'));
           $('btComecarSala').disabled = false; Som.toque();
         }
@@ -332,13 +381,17 @@
     if (online) { humano = [rede.quem]; rede.p++; rede.k = 0; rede.evs = []; rede.ultimaFoto = 0; }
     E = R.criar({ semente: Math.floor(Math.random() * 1e9), aspecto: aspecto(), jogadores: jogadores, rodada: RODADA_PEDIDA });
     E.modoDois = dois || online; E.online = online;
+    E.j.forEach(function (J, j) { J.roupa = online && j !== rede.quem ? rede.rpOutro[j] : roupaDe(QUEM[j]); });
+    // aparelho novo, sozinho: a mãozinha ensina (guiar, no laço); as piranhas esperam a aula acabar
+    guia = !dois && !online && !Object.keys(album).length ? { ate: 25, pegos: 0 } : null;
+    if (guia) E.proxPiranha += guia.ate;
     comecarNaTela();
     if (online) mandarFoto();
   }
   // o que a tela faz ao começar uma partida (a mesma no anfitrião, no convidado e fora da sala)
   function comecarNaTela() {
     var umPar = !E.modoDois || E.online;
-    novasDaPartida = []; maior = null; ultimoTique = 11;
+    novasDaPartida = []; premiosAntes = premiosAbertos(); maior = null; ultimoTique = 11;
     // no fácil, a linha pontilhada mostra por onde o anzol desce (no convidado, o nível dele é o que ele escolheu)
     E.j.forEach(function (J, j) { J.mira = humano.indexOf(j) >= 0 && (E.convidado ? pref.niveis[0] : J.nivel) === 'facil'; });
     efeitos = []; ultimoT = 0; pausado = false;
@@ -471,6 +524,24 @@
     var d = R.POR_ID[e.bicho ? e.bicho.id : 'gigante'];
     if ((d.tipo === 'bicho' || d.tipo === 'chefe') && (!maior || d.tam > R.POR_ID[maior.id].tam)) maior = { id: d.id, j: e.j };
   }
+  /* ---------- mãozinha da primeira partida: mostra a hora de apertar 🎣 e de segurar ⬆️ ---------- */
+  var guia = null, premiosAntes = [];
+  function guiar(dt) {
+    var m = $('maozinha'), em = '', j = humano[0], a = E && !E.convidado && humano.length ? E.j[j].anzol : null;
+    if (guia && a) {
+      guia.ate -= dt;
+      if (guia.pegos >= 2 || guia.ate <= 0 || E.acabou) guia = null;
+      else {
+        E.tempo += dt - 1e-6;   // enquanto ela ensina, o relógio não anda
+        if (a.fase === 'sobe' && a.presos.length) em = 'subir';
+        else if (a.fase === 'balanca') { var o = R.vaiPegar(E, j); if (o && m.getAttribute('data-em') !== 'pescar' && R.vaiPegar(E, j, 0.08) !== o) o = null;   // já ia sair da mira: a mão só ia piscar
+          if (o && o.tipo !== 'piranha') { em = 'pescar'; a.tb -= dt * 0.96; } }   // bicho na mira: o anzol quase para, dá tempo de apertar
+      }
+    } else guia = null;
+    if (!em) { if (!m.hidden) { m.hidden = true; m.removeAttribute('data-em'); } return; }
+    if (m.getAttribute('data-em') !== em) { m.setAttribute('data-em', em); m.hidden = false; }
+    var b = $(em + '0').getBoundingClientRect(); m.style.left = b.left + b.width / 2 - 32 + 'px'; m.style.top = b.top + b.height / 2 - 14 + 'px';
+  }
   function meu(e) { return !E.online && !E.convidado ? true : e.j === humano[0]; }   // online: cada um cola só o que pescou
   function tratar(ev) {
     ev.forEach(function (e) {
@@ -482,6 +553,8 @@
         efeito('pontos', pt.x, E.sup - 40, '+' + e.pontos, e.j ? '#7ff0ff' : '#ffd23f');
         Som.ponto(e.pontos); medir(e);
         if (figurinha(R.POR_ID[e.bicho.id]) && meu(e)) colar(e.bicho.id);
+        if (meu(e)) contarMissao(e);
+        if (guia) guia.pegos++;
         if (e.bicho.faixa === 6) faixa(t('🌟 Pirarucu Dourado! +500', '🌟 Golden Arapaima! +500', '🌟 ¡Arapaima Dorado! +500'), 2200);
         else if (e.bicho.raro) faixa('✨ ' + nomeBicho(e.bicho.id) + '! +' + e.pontos, 2200);
       }
@@ -496,6 +569,7 @@
       else if (e.tipo === 'cortou') { Som.corte(); efeito('pontos', e.x, e.y, '✂️', '#ff8a80'); faixa(t('✂️ As piranhas cortaram a linha!', '✂️ The piranhas cut the line!', '✂️ ¡Las pirañas cortaron el sedal!'), 1600, true); }
       else if (e.tipo === 'piranhas') { Som.piranhas(); faixa(t('🐟 Cuidado: piranhas!', '🐟 Watch out: piranhas!', '🐟 ¡Cuidado: pirañas!'), 1500, true); }
       else if (e.tipo === 'raro' && e.id !== 'pirarucu') { Som.raro(); faixa(t('✨ Um gigante que brilha passou lá no fundo!', '✨ A glowing giant is down deep!', '✨ ¡Un gigante que brilla pasa por el fondo!'), 1800); }
+      else if (e.tipo === 'sequencia') { var ps = R.ponta(E, e.j); efeito('pontos', ps.x, E.sup - 95, '🔥 ' + e.n + t(' seguidos! +', ' in a row! +', ' seguidos! +') + e.pontos, '#ffb04d'); }
       else if (e.tipo === 'vazio') Som.glub();
       else if (e.tipo === 'balde') { Som.balde(); faixa(t('🪣 Balde cheio! +10 segundos', '🪣 Bucket full! +10 seconds', '🪣 ¡Cubo lleno! +10 segundos'), 1800); }
       else if (e.tipo === 'poder') { Som.poder(); faixa({ rede: t('🕸️ Rede da vovó!', "🕸️ Grandma's net!", '🕸️ ¡La red de la abuela!'), ligeiro: t('⚡ Anzol ligeiro!', '⚡ Quick hook!', '⚡ ¡Anzuelo veloz!'), minhoca: t('🪱 Minhoca dourada!', '🪱 Golden worm!', '🪱 ¡Lombriz dorada!') }[e.poder], 1500); }
@@ -540,6 +614,16 @@
       var mi = document.createElement('img'); mi.src = 'img/' + maior.id + '.webp'; mi.alt = ''; fm.appendChild(mi);
       var mt = document.createElement('span'); mt.textContent = t('O maior da partida: ', 'Biggest catch: ', 'El más grande: ') + nomeBicho(maior.id) + (sozinho ? '' : ' (' + nomes[maior.j] + ')'); fm.appendChild(mt);
     }
+    // página completa ou 3 missões: o prêmio novo já vai vestido em quem pescou
+    var novos = premiosAbertos().filter(function (p) { return premiosAntes.indexOf(p) < 0; }), fp = $('fimPremio'), donos = E.modoDois && !E.online ? [0, 1] : [humano[0]];
+    fp.textContent = ''; fp.hidden = !novos.length;
+    novos.forEach(function (p, i) {
+      donos.forEach(function (j) { vestir(QUEM[j], p); E.j[j].roupa = roupaDe(QUEM[j]); });
+      if (i > 1) return;
+      var cv = document.createElement('canvas'); cv.width = 120; cv.height = 88; fp.appendChild(cv); desenharPeca(cv, QUEM[donos[0]], p);
+      var s = document.createElement('span'); s.textContent = (i ? '' : t('🎁 Prêmio: ', '🎁 Prize: ', '🎁 Premio: ')) + nomePremio(p) + '!'; fp.appendChild(s);
+    });
+    premiosAntes = premiosAbertos(); if (novos.length) festa = true;
     var ff = $('fimFesta'); ff.textContent = '';
     if (festa) for (var c = 0; c < 36; c++) {   // confete: cai sozinho (estilo.css) e some na partida nova
       var pc = document.createElement('i'); pc.style.left = (c * 37 % 100) + '%'; pc.style.background = ['#ffd23f', '#7ff0ff', '#ff7a6b', '#7ee081', '#d9a6ff'][c % 5];
@@ -557,21 +641,62 @@
 
   /* ---------- álbum ---------- */
   function abrirAlbum() {
-    var g = $('grade'); g.textContent = '';
-    var ids = R.BICHOS.filter(figurinha).sort(function (p, q) { return p.faixa - q.faixa || p.pontos - q.pontos; });
-    var tem = 0;
-    ids.forEach(function (b) {
-      var n = album[b.id] || 0; if (n) tem++;
-      var d = document.createElement('div'); d.className = 'figurinha' + (n ? ' tem' : ''); d.setAttribute('data-figurinha', b.id);
-      var im = document.createElement('img'); im.src = 'img/' + b.id + '.webp'; im.alt = n ? nomeBicho(b.id) : '?'; d.appendChild(im);
-      var nome = document.createElement('span'); nome.textContent = n ? nomeBicho(b.id) : '?'; d.appendChild(nome);
-      var pts = document.createElement('b'); pts.textContent = b.pontos + (b.pontos === 1 ? t(' ponto', ' point', ' punto') : t(' pontos', ' points', ' puntos')); d.appendChild(pts);
-      if (n) { var q = document.createElement('small'); q.textContent = '×' + n; d.appendChild(q); }
-      g.appendChild(d);
+    var g = $('grade'), tem = 0, todas = 0; g.textContent = '';
+    R.PAGINAS.forEach(function (pg) {
+      var falta = R.faltam(pg, album).length, sec = document.createElement('section'), h = document.createElement('h3'), sm = document.createElement('small'), gr = document.createElement('div');
+      todas += pg.ids.length; tem += pg.ids.length - falta;
+      sec.className = 'pagina' + (falta ? '' : ' completa'); gr.className = 'grade';
+      h.textContent = nomePagina(pg.id) + ' '; sm.textContent = (pg.ids.length - falta) + '/' + pg.ids.length + (pg.premio ? ' · 🎁 ' + nomePremio(pg.premio) + (falta ? '' : ' ✓') : ''); h.appendChild(sm);
+      sec.appendChild(h); sec.appendChild(gr); g.appendChild(sec);
+      pg.ids.forEach(function (id) {
+        var b = R.POR_ID[id], n = album[id] || 0;
+        var d = document.createElement('div'); d.className = 'figurinha' + (n ? ' tem' : ''); d.setAttribute('data-figurinha', b.id);
+        var im = document.createElement('img'); im.src = 'img/' + b.id + '.webp'; im.alt = n ? nomeBicho(b.id) : '?'; d.appendChild(im);
+        var nome = document.createElement('span'); nome.textContent = n ? nomeBicho(b.id) : '?'; d.appendChild(nome);
+        var pts = document.createElement('b'); pts.textContent = b.pontos + (b.pontos === 1 ? t(' ponto', ' point', ' punto') : t(' pontos', ' points', ' puntos')); d.appendChild(pts);
+        if (n) { var q = document.createElement('small'); q.textContent = '×' + n; d.appendChild(q); }
+        gr.appendChild(d);
+      });
     });
-    $('albumConta').textContent = tem + t(' de ', ' of ', ' de ') + ids.length + t(' figurinhas', ' stickers', ' cromos');
+    $('albumConta').textContent = tem + t(' de ', ' of ', ' de ') + todas + t(' figurinhas', ' stickers', ' cromos');
+    pref.premiosVistos = premiosAbertos().length; salvarPref();
+    $('premioDica').textContent = premiosAbertos().length ? t('Toque num prêmio para vestir.', 'Tap a prize to wear it.', 'Toca un premio para ponértelo.') : t('Complete uma página para ganhar um prêmio.', 'Complete a page to win a prize.', 'Completa una página para ganar un premio.');
+    pintarPremios();
     entrar('album');
   }
+  var veste = 'juca';
+  function pintarPremios() {
+    var ab = premiosAbertos(), r = roupaDe(veste), l = $('premiosLista'); l.textContent = '';
+    R.CHAPEUS.concat(R.VARAS).filter(Boolean).forEach(function (p) {
+      var b = document.createElement('button'), cv = document.createElement('canvas'), aberto = ab.indexOf(p) >= 0;
+      b.type = 'button'; b.className = 'premio' + (aberto ? '' : ' trancado'); b.setAttribute('data-premio', p); b.setAttribute('aria-label', nomePremio(p) + (aberto ? '' : ' 🔒'));
+      b.setAttribute('aria-pressed', String(p === R.CHAPEUS[r[0]] || p === R.VARAS[r[1]]));
+      cv.width = 110; cv.height = 100; b.appendChild(cv); desenharPeca(cv, veste, p);
+      b.addEventListener('click', function () { tocarPremio(p); });
+      l.appendChild(b);
+    });
+    marcar('[data-veste]', 'data-veste', veste);
+    QUEM.forEach(function (q) {
+      var cv = document.querySelector('[data-veste="' + q + '"] canvas'), ro = roupaDe(q);
+      GlubArte.prontas(q).then(function () {
+        var im = GlubArte.pose(q, 'base', ro), x = cv.getContext('2d'); if (!im) return;
+        var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, e = Math.min(150 / w, 150 / h);
+        x.clearRect(0, 0, 150, 150); x.drawImage(im, (150 - w * e) / 2, (150 - h * e) / 2, w * e, h * e);
+      });
+    });
+  }
+  function tocarPremio(p) {
+    var d = $('premioDica');
+    if (premiosAbertos().indexOf(p) < 0) {   // trancado: diz o que falta
+      var pg = R.PAGINAS.filter(function (x) { return x.premio === p; })[0], n = pg ? pg.ids.length : R.MISSOES_PREMIO, tem = pg ? n - R.faltam(pg, album).length : missaoDeHoje().feitas;
+      d.textContent = '🔒 ' + nomePremio(p) + ': ' + (pg ? t('complete a página ', 'complete the page ', 'completa la página ') + nomePagina(pg.id) : t('cumpra missões do dia', 'complete daily missions', 'cumple misiones del día')) + ' (' + tem + t(' de ', ' of ', ' de ') + n + ')';
+      Som.glub(); return;
+    }
+    vestir(veste, p, true); if (enfeite) enfeite.j.forEach(function (J, j) { J.roupa = roupaDe(QUEM[j]); });
+    d.textContent = nomePremio(p) + (roupaDe(veste).some(function (i, k) { return i && (k ? R.VARAS : R.CHAPEUS)[i] === p; }) ? ' ✓' : t(': guardado', ': put away', ': guardado'));
+    Som.toque(); pintarPremios();
+  }
+  document.querySelectorAll('[data-veste]').forEach(function (b) { b.addEventListener('click', function () { veste = b.getAttribute('data-veste'); Som.toque(); pintarPremios(); }); });
 
   /* ---------- laço ---------- */
   var ultimoT = 0, pausado = false, ultimaCarretilha = 0;
@@ -592,7 +717,7 @@
       var ev = R.passo(L, dt);
       if (L === E && E.online && rede) { rede.evs = rede.evs.concat(ev); if (agora - rede.ultimaFoto >= 100) mandarFoto(); }
       if (L === E) {
-        tratar(ev); pintarHud();
+        tratar(ev); if (guia) guiar(dt); pintarHud();
         if (E.encerrado && !E.fimMostrado) { E.fimMostrado = true; mostrarFim(); }   // depois da folga de 1,5 s do último peixe
         if (E.j.some(function (J) { return J.anzol.fase === 'sobe' && J.anzol.presos.length; }) && tm - ultimaCarretilha > 0.12) { ultimaCarretilha = tm; Som.carretilha(); }
       }
@@ -625,12 +750,12 @@
     estado: function () {
       return { tela: tela, aspecto: aspecto(), album: album, fim: !$('fim').hidden,
         fases: E ? E.j.map(function (J) { return J.anzol.fase; }) : [], fora: E ? E.j.map(function (J) { return !!J.fora; }) : [],
-        vida: { juca: A.vida('juca'), lili: A.vida('lili') }, vista: E ? [A.vista(0), A.vista(1)] : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [],
+        vida: { juca: A.vida('juca'), lili: A.vida('lili') }, vista: E ? [A.vista(0), A.vista(1)] : [], niveis: E ? E.j.map(function (J) { return J.nivel; }) : [], roupa: { juca: roupaDe('juca'), lili: roupaDe('lili') }, missoes: missaoDeHoje().feitas,
         tempo: E ? E.tempo : null, pontos: E ? E.j.map(function (J) { return J.pontos; }) : [], bichos: E ? E.bichos.length : 0, bonus: E ? !!E.bonus : false,
         rodada: E ? E.rodada : null, tipos: E ? E.bichos.map(function (o) { return o.tipo; }) : [] };
     },
     pescar: function (j) { pescar(j); }, subir: function (j, s) { subir(j, s); }, irMenu: function () { irMenu(); },
-    lago: function () { return E; },
+    lago: function () { return E; }, hoje: hoje,
     // uma piranha bem no caminho do anzol de j: o anzol desce, encosta e a linha é cortada
     cortar: function (j) {
       var a = E.j[j].anzol, p = R.repouso(E, j, 0);

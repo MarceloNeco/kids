@@ -7,7 +7,7 @@
    QUEM MANDA: quem criou a sala (anfitrião). O lago roda só no aparelho dele; 10 vezes por segundo ele manda uma "foto"
    do lago (só o que a tela desenha) e os eventos desde a última (para os sons, as faixas e os pontos subindo). O
    convidado desenha a foto e manda só os toques.
-     oi      { nv }            convidado: quero entrar (repetido a cada 1,5 s até ouvir "sala"); nv = o nível dele
+     oi      { nv, rp }        convidado: quero entrar (repetido a cada 1,5 s até ouvir "sala"); nv = o nível dele; rp = os prêmios que ele veste
      sala    { para, quem }    anfitrião: você entrou; quem = o personagem do anfitrião (0 Juca, 1 Lili); a cada 2 s, fora do jogo
      cheia   { para }          anfitrião: já tem dupla
      foto    { p, k, f, ev }   anfitrião: partida p, foto k, lago f, eventos ev
@@ -26,7 +26,7 @@
   var BR = raiz.BolinhoRede || null;
   var FASES = ['balanca', 'desce', 'sobe', 'puxa', 'cortada', 'joga'];
   var NIVEIS = ['facil', 'medio', 'dificil'];
-  var EVENTOS = ['fisgou', 'pegou', 'vazio', 'balde', 'poder', 'bonus', 'bonusFim', 'fim', 'piranhas', 'cortou', 'raro', 'salvou', 'filhote', 'entregou', 'acertou', 'chefe'];
+  var EVENTOS = ['fisgou', 'pegou', 'vazio', 'balde', 'poder', 'bonus', 'bonusFim', 'fim', 'piranhas', 'cortou', 'raro', 'salvou', 'filhote', 'entregou', 'acertou', 'chefe', 'sequencia'];
   var PODERES = ['rede', 'ligeiro', 'minhoca'];
   var MAX_BICHOS = 160, MAX_BOLHAS = 20, MAX_EV = 40;
 
@@ -38,6 +38,7 @@
     return {
       W: r1(E.W), t: r3(E.t), tp: r3(E.tempo), ac: E.acabou ? 1 : 0, en: E.encerrado ? 1 : 0, ro: E.rodada, bo: E.bonus ? E.bonus.tipo : '',
       nv: E.j.map(function (J) { return NIVEIS.indexOf(J.nivel); }),   // desde a 0.2.0 (opcional: a 0.1 não manda)
+      rp: E.j.map(function (J) { return J.roupa || [0, 0]; }),   // prêmios vestidos: [chapéu, vara] do Juca e da Lili (0.3.0, opcional)
       b: E.bichos.map(function (o) {
         var b = [o.n, o.id, r1(o.x), r1(o.y), o.dir > 0 ? 1 : -1, r3(o.fase || 0), o.v ? 1 : 0, o.preso == null ? -1 : o.preso, o.pontos || 0, (o.entregue ? 1 : 0) | (o.vencido ? 2 : 0)];
         if (o.salvo != null || o.piscou || o.acertos) b.push(o.salvo == null ? -1 : o.salvo, r3(o.piscou || 0), o.acertos || 0);
@@ -54,6 +55,7 @@
   function montar(E, f) {
     R.redimensionar(E, f.W / R.H);
     E.t = f.t; E.tempo = f.tp; E.acabou = !!f.ac; E.encerrado = !!f.en; E.rodada = f.ro; E.bonus = f.bo ? { tipo: f.bo } : null;
+    if (f.rp) E.j.forEach(function (J, j) { J.roupa = f.rp[j]; });
     if (f.nv) E.j.forEach(function (J, j) { J.nivel = NIVEIS[f.nv[j]]; });
     var porN = {};
     E.bichos = f.b.map(function (b) {
@@ -82,12 +84,14 @@
   function int(v, min, max) { return num(v, min, max) && Math.floor(v) === v; }
   function existe(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(R.POR_ID, id); }
   function lista(v, max) { return Array.isArray(v) && v.length <= max; }
+  function par(v) { return Array.isArray(v) && v.length === 2 && int(v[0], 0, R.CHAPEUS.length - 1) && int(v[1], 0, R.VARAS.length - 1); }
   var XMAX = 4000, YMIN = -500, YMAX = 1600;
   function fotoBoa(f) {
     if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
     if (!num(f.W, 300, 3000) || !num(f.t, 0, 1e5) || !num(f.tp, -10, 1e4) || !int(f.ac, 0, 1) || !int(f.en, 0, 1)) return false;
     if (R.RODADAS.indexOf(f.ro) < 0 || (f.bo !== '' && R.RODADAS.indexOf(f.bo) < 0)) return false;
     if (!lista(f.b, MAX_BICHOS) || !lista(f.bl, MAX_BOLHAS) || !Array.isArray(f.j) || f.j.length !== 2) return false;
+    if (f.rp !== undefined && (!Array.isArray(f.rp) || f.rp.length !== 2 || !par(f.rp[0]) || !par(f.rp[1]))) return false;
     if (f.nv !== undefined && (!Array.isArray(f.nv) || f.nv.length !== 2 || !int(f.nv[0], 0, 2) || !int(f.nv[1], 0, 2))) return false;
     var vistos = {};
     for (var i = 0; i < f.b.length; i++) {
@@ -139,7 +143,8 @@
     var de = id8(m.de); if (!de) return null;
     var r = { tipo: m.tipo, de: de };
     switch (m.tipo) {
-      case 'oi': r.nv = NIVEIS.indexOf(m.nv) >= 0 ? m.nv : 'facil'; return r;
+      case 'oi': r.nv = NIVEIS.indexOf(m.nv) >= 0 ? m.nv : 'facil';
+        if (Array.isArray(m.rp)) r.rp = [0, 1].map(function (j) { return par(m.rp[j]) ? m.rp[j].slice() : [0, 0]; }); return r;
       case 'sala': r.para = id8(m.para); if (!r.para || (m.quem !== 0 && m.quem !== 1)) return null; r.quem = m.quem; return r;
       case 'cheia': r.para = id8(m.para); return r.para ? r : null;
       case 'pesca': if (!num(m.ang, -2, 2)) return null; r.ang = m.ang; return r;
