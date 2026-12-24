@@ -2,6 +2,32 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.4.0",
+      "data": "24/Dez/2026",
+      "hora": "01:57:00",
+      "pt": [
+        "🐟 Cada bicho nada do seu jeito: o peixe bate o rabo, a água-viva abre e fecha, a tartaruga rema e o polvo balança os braços",
+        "💨 Errou por pouco? O peixe leva um susto e foge do anzol",
+        "🌊 O anzol faz onda quando entra na água, e o bicho pesado faz uma onda maior quando sai",
+        "🦀 Fundo do lago mais organizado: os grandes nadam em fila e quase não ficam um em cima do outro",
+        "🧽 Desenhos mais limpos, sem as manchinhas que sobravam em volta de alguns bichos"
+      ],
+      "en": [
+        "🐟 Every creature swims its own way: fish swish their tails, jellyfish open and close, the turtle paddles and the octopus waves its arms",
+        "💨 Just missed? The fish gets a fright and darts away from the hook",
+        "🌊 The hook makes ripples when it hits the water, and heavy creatures make bigger ones on the way out",
+        "🦀 A tidier lake bed: the big ones swim in line and hardly ever overlap",
+        "🧽 Cleaner drawings, without the little smudges left around some creatures"
+      ],
+      "es": [
+        "🐟 Cada animal nada a su manera: el pez mueve la cola, la medusa se abre y se cierra, la tortuga rema y el pulpo agita los brazos",
+        "💨 ¿Has fallado por poco? El pez se asusta y huye del anzuelo",
+        "🌊 El anzuelo hace ondas al entrar en el agua, y los animales pesados hacen ondas más grandes al salir",
+        "🦀 El fondo del lago, más ordenado: los grandes nadan en fila y casi no se tapan",
+        "🧽 Dibujos más limpios, sin las manchitas que quedaban alrededor de algunos animales"
+      ]
+    },
+    {
       "versao": "0.3.0",
       "data": "24/Dez/2026",
       "hora": "02:30:00",

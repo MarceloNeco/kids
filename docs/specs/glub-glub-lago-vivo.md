@@ -17,7 +17,10 @@ suaves" e "Os desenhos estão bonitos". A arte continua a mesma; muda o moviment
   deitado são duas mais afastadas. Quem alcança o da frente diminui o passo. A quantidade de bichos e os pontos não mudam.
 - RN-6 **Água que responde**: o anzol entrando faz uma onda na superfície; o bicho saindo faz uma maior, conforme o peso, com gotas. A onda se espalha e some
   em até 2 s. Com "reduzir movimento" ligado no aparelho, não há onda.
-- RN-7 **Limpeza**: saem as sobras de fundo da tilápia, do caranguejo e da lanterna (risco e manchas que não são do bicho).
+- RN-7 **Limpeza**: saem as sobras de fundo de 11 desenhos (tilápia, caranguejo, lanterna, lata, baú, gigante, sereia, orca, baleia, lagosta e
+  peixe-palhaço): riscos, manchas e respingos que não são do bicho. Sai também o logotipo de um refrigerante que apareceu na latinha.
+- RN-8 **Balanço em pé**: com as pistas novas, o anzol balança até onde a linha chega a 66 % da fundura (era 60 %), para os lances na borda
+  continuarem em no máximo 12 %.
 
 ## Critérios de aceite
 
@@ -27,7 +30,7 @@ suaves" e "Os desenhos estão bonitos". A arte continua a mesma; muda o moviment
 - CA-3 Dado um bicho que troca de lado, então a virada passa por pelo menos 4 posições no meio do caminho e termina em até 0,5 s.
 - CA-4 Dado o anzol passando ao lado de um peixe sem pegar, então ele acelera para longe e volta ao passo normal; dado o anzol na direção
   certa, então o peixe é pescado como antes.
-- CA-5 Dadas 30 partidas em cada nível, em pé, deitado e no tablet, então os bichos grandes se cobrem (mais de um quarto do menor) em no máximo 4 %
+- CA-5 Dadas 30 partidas em cada nível, em pé, deitado e no tablet, então os bichos grandes se cobrem entre si (mais de um quarto do menor) em no máximo 4 %
   do tempo.
 - CA-6 Dado o anzol entrando na água, então a superfície sobe e desce perto dele e volta ao normal em até 2 s; o bicho pesado saindo faz onda maior.
 - CA-7 Dado "reduzir movimento", então não há onda e a virada é direta.
@@ -36,8 +39,11 @@ suaves" e "Os desenhos estão bonitos". A arte continua a mesma; muda o moviment
 
 ## Quem vê o quê e desempenho
 
-Site aberto, sem login; nada novo é guardado. A malha só roda ao montar a tira de cada bicho (uma vez por tamanho, no orçamento de 6 ms por quadro que já existe);
-durante o jogo continua uma cópia de imagem por bicho. O quadro ficou mais estreito para compensar os 8 a mais.
+Site aberto, sem login; nada novo é guardado. A malha só roda ao montar a tira de cada bicho, um quadro de cada vez, no orçamento de 6 ms
+por quadro que já existe; depois disso continua uma cópia de imagem por bicho. O quadro ficou mais estreito para compensar os 8 a mais, e a tira é
+montada em até 380 pontos por quadro: a do gigante pesa 26 MB, e sem o limite chegaria a 104 MB num tablet. Medido em 24/Dez/2026, sem placa de
+vídeo, já com as tiras prontas: em pé 43,1 → 43,4 ms, deitado 40,3 → 42,0 ms, tablet 74,1 → 72,2 ms por quadro; enquanto as tiras são montadas, nos
+primeiros segundos, cerca de 8 ms a mais.
 
 ## Fora desta versão
 
@@ -46,3 +52,5 @@ Bichos novos, novos lugares, som novo e mudança de pontos.
 ## Histórico
 
 - 24/Dez/2026: ficha criada.
+- 24/Dez/2026 (0.4.0): feita. RN-7 ficou maior que o combinado, RN-8 entrou. Bichos grandes um em cima do outro, em pé no fácil: de 26,7 % do
+  tempo para menos de 4 %. Os pontos por partida ficaram iguais aos da 0.3.0, então as estrelas não mudaram.
