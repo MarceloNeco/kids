@@ -23,7 +23,7 @@ Deixar o carro mais gostoso de dirigir, para quem está aprendendo e para quem j
 |---|---|---|---|
 | CA-1 | o carro reto | aperto para um lado, solto e aperto para o outro | anda já no primeiro quadro, chega à força toda em até 0,1 s, para em até 0,2 s sem voltar para trás, e troca de lado em até 0,1 s; no Vruuum! 1 é tudo como antes |
 | CA-2 | os três níveis | bato muito, ou corro limpo | a ajuda sobe ou desce dentro dos limites do nível |
-| CA-3 | alguém que demora para reagir, 8 pistas | corre com ajuda cheia e sem ajuda | com ajuda fica menos tempo fora da estrada e bate menos |
+| CA-3 | alguém que demora para reagir, 300 corridas | corre com ajuda cheia e sem ajuda | com ajuda fica menos tempo fora da estrada e bate menos |
 | CA-4 | a ajuda cheia e qualquer atalho dourado, 15 pistas por nível | viro para ele | entro no atalho, mesmo derrapando (na 2.4.0, derrapar prendia o carro na beirada em boa parte deles) |
 | CA-5 | um carro na frente | bato nele e não mexo mais | uma batida só; em até 2 s estou acima de 80% da velocidade, dentro da estrada; o empurrão vem uma vez; no Vruuum! 1 a batida é como antes |
 | CA-6 | um cone, ou a grama | passo por eles | o carro freia, e em até 1,2 s volta a 95% da velocidade |
