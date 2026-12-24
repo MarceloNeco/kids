@@ -552,8 +552,7 @@
     var d = $('dicaFofura'); if (d) d.textContent = dicaFofura();
   }
   function fofuraNaTela() {   // muda só o tamanho, sem redesenhar (60 vezes por segundo)
-    var g = A.geo(amigo.base, amigo.corpo, null, amigo), grupo = $('pelucia').querySelector('.ma-fofura');
-    if (grupo) grupo.setAttribute('transform', (A.levantar(amigo) ? 'translate(0 ' + (-A.levantar(amigo)) + ') ' : '') + A.transformaFofura(g, fofVisual()));
+    A.encher($('pelucia'), amigo, fofVisual());
     pintarMedidor();
   }
   var flocosT = 0;

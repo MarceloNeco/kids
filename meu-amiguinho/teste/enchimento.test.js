@@ -46,8 +46,7 @@ test('CA-1 to CA-3: at every stuffing level it is one piece, on the floor, whole
       for (const base of D.BASES) for (const body of base.corpos) {
         const looks = [[null, null]].concat(['urso', 'preguica', 'pinguim', 'ovelha', 'elefante'].includes(base.id) ? [['vestido-nuvens', null], ['noel', null], [null, 'cadeira'], [null, 'filhote']] : []);
         for (const [dress, acc] of looks) {
-          let eye70 = 0;
-          for (const f of [70].concat(LEVELS)) {
+          for (const f of LEVELS) {
             const a = R.novo(base.id); R.escolherCorpo(a, body);
             if (dress) R.vestir(a, dress);
             if (acc && !R.porAcess(a, acc)) break;
@@ -58,9 +57,10 @@ test('CA-1 to CA-3: at every stuffing level it is one piece, on the floor, whole
             if (m.cut) bad.push(name + ': ' + m.cut + ' px outside the picture');
             if (m.low < g.chao - 6 || m.low > g.chao + 16) bad.push(name + ': floor ' + g.chao + ', lowest ' + m.low);
             box.innerHTML = svg;
-            const face = box.querySelector('.ma-olho, .ma-tela');
-            const r = face.getBoundingClientRect(), k = r.width / r.height;
-            if (!eye70) eye70 = k; else if (Math.abs(k / eye70 - 1) > 0.06) bad.push(name + ': face distorted, ' + k.toFixed(2) + ' instead of ' + eye70.toFixed(2));
+            // the real stretch of the face on the screen (its matrix), so a leaning head does not count as distorted
+            const M = box.querySelector('.ma-cabeca .ma-olho, .ma-cabeca .ma-tela, .ma-olho, .ma-tela').getScreenCTM();
+            const k = Math.hypot(M.a, M.b) / Math.hypot(M.c, M.d), skew = Math.abs(M.a * M.c + M.b * M.d) / (Math.hypot(M.a, M.b) * Math.hypot(M.c, M.d));
+            if (Math.abs(k - 1) > 0.01 || skew > 0.01) bad.push(name + ': face distorted, ' + k.toFixed(2));
           }
         }
       }
