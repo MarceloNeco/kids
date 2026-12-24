@@ -194,6 +194,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 .fontes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .opcao-fonte { background: var(--card); border: 3px solid transparent; border-radius: 16px; padding: 0 16px; font-size: 1.1rem; font-weight: 600; }
 .opcao-fonte[aria-pressed="true"] { border-color: var(--rosa); background: var(--card2); }
+.tipos .opcao-fonte { padding: 0 12px; font-size: 1rem; border-width: 2px; }
 .link-musica { display: grid; gap: 8px; width: min(100%, 520px); }
 .musica-agora { font-size: 1.15rem; font-weight: 600; min-height: 1.4em; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .controles-musica { display: flex; gap: 10px; }

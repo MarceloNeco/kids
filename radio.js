@@ -1,11 +1,12 @@
 /*
-  Rádio do Bolinho: 10 músicas de rock alegre gravadas (Kevin MacLeod, CC BY 4.0, e HoliznaCC0, domínio público; pasta musicas/,
+  Rádio do Bolinho: 10 músicas de rock alegre gravadas (Kevin MacLeod, CC BY 4.0, e HoliznaCC0, domínio público; pasta musicas/) e
+  as 10 cantadas da Purpurina Nova Era (dono, 24/Dez/2026; pasta purpurina-nova/musicas/,
   créditos em CREDITOS.md) tocando uma depois da outra, num player fixo no pé da página.
   - Começa sozinha ao abrir a página. Celular e computador costumam bloquear som antes de a pessoa tocar na
     página: nesse caso começa no PRIMEIRO TOQUE EM QUALQUER LUGAR (menos no próprio player, que tem os botões dele).
   - Quem pausou não é surpreendido: a página lembra (bolinho:radio:pausado) e só volta a tocar sozinha depois que
     alguém tocar ▶ de novo. Com "economia de dados" ligada, não toca sozinha.
-  - ⏯ pausa e continua; ⏮ ⏭ trocam; as bolinhas mostram as 10 músicas e escolhem uma.
+  - ⏯ pausa e continua; ⏮ ⏭ trocam; as bolinhas mostram as músicas e escolhem uma.
   - 📺 Clipe (19/Nov/2026) abre o telão do clipe.js: bichinhos dançando a música que está tocando (parada, começa a tocar).
   - A telinha dos DJs não fica mais aqui (dono, 20/Nov/2026: "é dentro da página do Bolinho FM"): mora no alto da
     biblioteca (biblioteca.js), que segue também o som desta rádio por window.BolinhoRadio = { audio, musica() }.
@@ -19,7 +20,7 @@
 (function () {
   function T(pt, en, es) { return window.BolinhoIdioma ? BolinhoIdioma.t(pt, en, es) : pt; }
   // Rock alegre e leve, para criança: tom maior, pouca distorção (medido em cada faixa antes de entrar).
-  var K = 'Kevin MacLeod', H = 'HoliznaCC0';
+  var K = 'Kevin MacLeod', H = 'HoliznaCC0', B = 'Bolinho de Chuva', PN = 'purpurina-nova/';
   var MUSICAS = [
     { t: 'Classic', a: 'classic', au: H },
     { t: 'Chipper', a: 'chipper', au: K },
@@ -30,9 +31,21 @@
     { t: 'Gearhead', a: 'gearhead', au: K },
     { t: 'Feelin Good', a: 'feelin-good', au: K },
     { t: 'Delay Rock', a: 'delay-rock', au: K },
-    { t: 'RetroFuture Clean', a: 'retrofuture-clean', au: K }
+    { t: 'RetroFuture Clean', a: 'retrofuture-clean', au: K },
+    // pop com voz, feitas para a Purpurina Nova Era (dono, 24/Dez/2026): os mesmos arquivos do jogo
+    { t: 'Brilha Mais Alto', a: 'brilha-mais-alto', au: B, p: PN },
+    { t: 'Verão Que Não Acaba', a: 'verao-que-nao-acaba', au: B, p: PN },
+    { t: 'Paper Crown', a: 'paper-crown', au: B, p: PN },
+    { t: 'Noite de Estrelas', a: 'noite-de-estrelas', au: B, p: PN },
+    { t: 'Confetti Sky', a: 'confetti-sky', au: B, p: PN },
+    { t: 'Passarela de Neon', a: 'passarela-de-neon', au: B, p: PN },
+    { t: 'Moonlight Rooftop Disco', a: 'moonlight-rooftop-disco', au: B, p: PN },
+    { t: 'Sem Medo de Voar', a: 'sem-medo-de-voar', au: B, p: PN },
+    { t: 'Electric Heartbeat', a: 'electric-heartbeat', au: B, p: PN },
+    { t: 'Main Character', a: 'main-character', au: B, p: PN }
   ];
-  if (window.Trilha && window.Trilha.embaralhar) MUSICAS = window.Trilha.embaralhar(MUSICAS, 'estante', function (m) { return '/kids/musicas/' + m.a + '.mp3'; });
+  if (window.Trilha && window.Trilha.embaralhar) MUSICAS = window.Trilha.embaralhar(MUSICAS, 'estante', endereco);
+  function endereco(m) { return '/kids/' + (m.p || '') + 'musicas/' + m.a + '.mp3'; }
   var CHAVE_PAUSA = 'bolinho:radio:pausado';
   function pausouAntes() { try { return localStorage.getItem(CHAVE_PAUSA) === '1'; } catch (e) { return false; } }
   function lembrarPausa(sim) { try { if (sim) localStorage.setItem(CHAVE_PAUSA, '1'); else localStorage.removeItem(CHAVE_PAUSA); } catch (e) {} }
@@ -60,7 +73,7 @@
     '.r-titulo.troca{transform:translateX(-18px);opacity:0}' +
     '.r-autor{font-size:.78rem;color:#b3acd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.r-autor a{color:#3ee8ff}' +
-    '.r-bolinhas{display:none;margin-top:.1rem}' +
+    '.r-bolinhas{display:none;flex-wrap:wrap;max-width:240px;margin-top:.1rem}' +
     '.r-bolinhas button{width:24px;height:24px;border-radius:6px}' +
     '.r-bolinhas i{display:block;width:12px;height:5px;border-radius:3px;background:#3a2f73}' +
     '.r-bolinhas button[aria-current] i{background:#c6ff3d;width:18px}' +
@@ -110,11 +123,11 @@
   function mostrar() {
     titulo.classList.add('troca');
     setTimeout(function () {
-      titulo.textContent = comecou ? MUSICAS[atual].t : T('🎸 Rock no Bolinho', '🎸 Rainy Day Rock', '🎸 Rock de Buñuelos de Lluvia');
+      titulo.textContent = comecou ? MUSICAS[atual].t : T('📻 Bolinho FM', '📻 Rainy Day FM', '📻 Buñuelos FM');
       titulo.classList.remove('troca');
     }, 120);
     var m = MUSICAS[atual];
-    autor.innerHTML = (comecou ? (atual + 1) + '/' + MUSICAS.length + ' · ' + m.au + ' · ' + (m.au === H ? 'CC0' : 'CC BY 4.0') : '<span class="pt">Tocar</span><span class="en">Play</span><span class="es">Reproducir</span>') + ' · <a href="https://github.com/MarceloNeco/kids/blob/main/CREDITOS.md" target="_blank" rel="noopener"><span class="pt">créditos</span><span class="en">credits</span><span class="es">créditos</span></a>';
+    autor.innerHTML = (comecou ? (atual + 1) + '/' + MUSICAS.length + ' · ' + m.au + ' · ' + (m.au === H ? 'CC0' : m.au === K ? 'CC BY 4.0' : T('música nossa', 'our own song', 'canción nuestra')) : '<span class="pt">Tocar</span><span class="en">Play</span><span class="es">Reproducir</span>') + ' · <a href="https://github.com/MarceloNeco/kids/blob/main/CREDITOS.md" target="_blank" rel="noopener"><span class="pt">créditos</span><span class="en">credits</span><span class="es">créditos</span></a>';
     for (var i = 0; i < listaBolinhas.length; i++) {
       if (i === atual) listaBolinhas[i].setAttribute('aria-current', 'true'); else listaBolinhas[i].removeAttribute('aria-current');
     }
@@ -136,7 +149,7 @@
   function tocar(n) {
     atual = (n + MUSICAS.length) % MUSICAS.length;
     comecou = true; naFavorita = false; audio.loop = false;
-    audio.src = '/kids/musicas/' + MUSICAS[atual].a + '.mp3';
+    audio.src = endereco(MUSICAS[atual]);
     mostrar();
     var p = audio.play();
     if (p && p.catch) p.catch(function () { botaoPlay(); });
@@ -226,7 +239,7 @@
       });
     };
     comecou = true;
-    audio.src = '/kids/musicas/' + MUSICAS[atual].a + '.mp3';
+    audio.src = endereco(MUSICAS[atual]);
     mostrar();
     // sem internet ao abrir: a favorita já fica pronta antes do primeiro toque
     if (FAV && navigator.onLine === false) favorita().then(comecar); else comecar();

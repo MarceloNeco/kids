@@ -55,3 +55,8 @@ Ficaram de fora "Melhor Amiga" e "Every Color Loud": a letra cantada saiu embola
 programa de reconhecer fala; nas dez, de 85 % a 100 %). A nota de qualidade de som (medidor automático, 1 a 10) ficou entre 8,2 e
 8,5, igual à das gravações que já estavam no jogo (8,1 e 8,4). **Ninguém ouviu as dez antes de publicar:** a escolha foi
 por medição; o dono recebeu a de abertura para ouvir. Letras e pedidos: repositório `frentes`, `passagens/materiais/purpurina-musicas/`.
+
+## 7. Como ficou a escolha (24/Dez/2026, 0.16.0)
+Três botões na tela 🎵 Música, abaixo da fonte "Da Purpurina": Todas, Cantadas e Instrumentais. A Bolinho FM passou de 10 para 20 músicas.
+As músicas antigas foram conferidas com um programa que reconhece canto: nenhuma tem voz (até 0,05; as cantadas medidas ficaram de 0,10 a 0,29).
+Sem internet toca só a favorita guardada no aparelho, que é instrumental, em qualquer escolha (RN-10).

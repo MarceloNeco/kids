@@ -14,6 +14,7 @@ const pick = (pg, k) => pg.click('[data-tipo-bt="' + k + '"]');
 for (const [lang, size] of [['pt', [360, 640]], ['en', [390, 844]], ['es', [740, 360]]]) test('CA-12: three buttons with the right name that change the music (' + lang + ', ' + size.join('x') + ')', { timeout: 60000 }, async () => {
   await open({ lang, init, ctx: { viewport: { width: size[0], height: size[1] } } }, async pg => {
     await pg.click('#btMusica'); await pg.waitForSelector('#musica.ativa');
+    await pg.evaluate(() => Promise.all(document.querySelector('#musica').getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().iterations < 9).map(a => a.finished)));   // the size is the one of the buttons at rest
     assert.deepEqual(await pg.$$eval('[data-tipo-bt]', bs => bs.map(b => b.getAttribute('data-tipo-bt'))), KINDS); assert.equal(await pressed(pg), 'todas');
     for (const [i, k] of KINDS.entries()) {
       const b = pg.getByRole('button', { name: NAMES[lang][i], exact: false }).and(pg.locator('[data-tipo-bt="' + k + '"]')); assert.equal(await b.count(), 1, NAMES[lang][i]);

@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.16.0",
+      "data": "24/Dez/2026",
+      "hora": "19:55:00",
+      "pt": [
+        "Na tela 🎵 Música dá para escolher: todas, só as cantadas ou só as instrumentais. A escolha fica guardada e vale também na TV.",
+        "Óculos, gorros, chapéus, tiaras e brincos no tamanho certo da cabeça, em todas as idades.",
+        "As músicas cantadas também tocam na Bolinho FM, na página inicial."
+      ],
+      "en": [
+        "On the 🎵 Music screen you can choose: all songs, only the ones with singing or only instrumental. Your choice is remembered and works on the TV too.",
+        "Glasses, beanies, hats, headbands and earrings now fit the head, at every age.",
+        "The songs with singing also play on Rainy Day FM, on the home page."
+      ],
+      "es": [
+        "En la pantalla 🎵 Música se puede elegir: todas, solo las cantadas o solo las instrumentales. La elección se guarda y también vale en la tele.",
+        "Gafas, gorros, sombreros, diademas y pendientes con el tamaño justo de la cabeza, en todas las edades.",
+        "Las canciones cantadas también suenan en Buñuelos FM, en la página de inicio."
+      ]
+    },
+    {
       "versao": "0.15.0",
       "data": "24/Dez/2026",
       "hora": "14:45:00",
