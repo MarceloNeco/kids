@@ -1179,6 +1179,146 @@
       "loudnessLufs": -15.4
     },
     {
+      "id": "brilha-mais-alto",
+      "file": "purpurina-nova/musicas/brilha-mais-alto.mp3",
+      "title": "Brilha Mais Alto",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "confetti-sky",
+      "file": "purpurina-nova/musicas/confetti-sky.mp3",
+      "title": "Confetti Sky",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.3
+    },
+    {
+      "id": "electric-heartbeat",
+      "file": "purpurina-nova/musicas/electric-heartbeat.mp3",
+      "title": "Electric Heartbeat",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "main-character",
+      "file": "purpurina-nova/musicas/main-character.mp3",
+      "title": "Main Character",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.3
+    },
+    {
+      "id": "moonlight-rooftop-disco",
+      "file": "purpurina-nova/musicas/moonlight-rooftop-disco.mp3",
+      "title": "Moonlight Rooftop Disco",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.3
+    },
+    {
+      "id": "noite-de-estrelas",
+      "file": "purpurina-nova/musicas/noite-de-estrelas.mp3",
+      "title": "Noite de Estrelas",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "paper-crown",
+      "file": "purpurina-nova/musicas/paper-crown.mp3",
+      "title": "Paper Crown",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "passarela-de-neon",
+      "file": "purpurina-nova/musicas/passarela-de-neon.mp3",
+      "title": "Passarela de Neon",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "sem-medo-de-voar",
+      "file": "purpurina-nova/musicas/sem-medo-de-voar.mp3",
+      "title": "Sem Medo de Voar",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
+      "id": "verao-que-nao-acaba",
+      "file": "purpurina-nova/musicas/verao-que-nao-acaba.mp3",
+      "title": "Verão Que Não Acaba",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
       "id": "airport-lounge",
       "file": "rabiscolandia/musicas/airport-lounge.mp3",
       "title": "Airport Lounge",

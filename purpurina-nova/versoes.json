@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.15.0",
+      "data": "24/Dez/2026",
+      "hora": "14:45:00",
+      "pt": [
+        "Músicas pop novas, cantadas, em português e em inglês: animadas, com refrão para cantar junto e feitas só para este jogo.",
+        "Na primeira vez que o jogo toca música, ele abre com \"Brilha Mais Alto\". Depois, a ordem é sorteada e as novas vêm primeiro.",
+        "O desfile também ganhou músicas novas. As que já existiam continuam."
+      ],
+      "en": [
+        "New pop songs with vocals, in Portuguese and English: upbeat, with sing-along choruses, made just for this game.",
+        "The first time the game plays music, it opens with \"Brilha Mais Alto\". After that the order is shuffled, new songs first.",
+        "The runway show has new songs too. The ones you already knew are still here."
+      ],
+      "es": [
+        "Canciones pop nuevas, cantadas, en portugués y en inglés: animadas, con estribillos para cantar y hechas solo para este juego.",
+        "La primera vez que el juego pone música, empieza con «Brilha Mais Alto». Después el orden es al azar y las nuevas suenan primero.",
+        "El desfile también tiene canciones nuevas. Las de antes siguen aquí."
+      ]
+    },
+    {
       "versao": "0.14.0",
       "data": "24/Dez/2026",
       "hora": "12:10:00",

@@ -31,7 +31,7 @@ Este é o passo 1. O passo 2 (outra ficha, depois) junta os arquivos numa pasta 
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
 | CA-1 | as pastas `musicas/` | o vigia roda | cada MP3 tem uma linha, e cada linha aponta para um arquivo que existe | `teste/catalogo-musicas.test.js` |
-| CA-2 | o catálogo | o vigia roda | toda música tem nome, autor e licença conhecida (CC0, CC BY 4.0, CC BY-SA 3.0 ou 4.0) | `teste/catalogo-musicas.test.js` |
+| CA-2 | o catálogo | o vigia roda | toda música tem nome, autor e licença conhecida (CC0, CC BY 4.0, CC BY-SA 3.0 ou 4.0; `own work` = feita para o jogo) | `teste/catalogo-musicas.test.js` |
 | CA-3 | o código dos jogos (listas dos tocadores, Purpurina 80's e Nova Era, Jogoteca) | o vigia roda | `games` de cada música é exatamente quem toca | `teste/catalogo-musicas.test.js` |
 | CA-4 | a lista de jogos de uma música | o vigia roda | `use` combina com ela (0 jogos = retired; 1 = one-game ou shelf-only; 2+ = shared) | `teste/catalogo-musicas.test.js` |
 | CA-5 | as favoritas do `trilha.js` | o vigia roda | `favoriteOf` bate, e a favorita é tocada pelo próprio jogo | `teste/catalogo-musicas.test.js` |

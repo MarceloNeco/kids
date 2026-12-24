@@ -46,5 +46,5 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `teste/` | `node --test purpurina-nova/teste/<arquivo>.test.js`, da raiz do repositório |
 
 A cada versão: `APP_VERSION`, `VERSAO` e a entrada nova do `versoes.json` iguais; arquivo novo entra no `ARQUIVOS` do `sw.js`.
-As músicas são as de `../purpurina/musicas/` (sem copiar). A gaveta do `sw.js` começa com `purpurinanova-`.
+As músicas pop novas (0.15.0) ficam em `musicas/`; as outras são as de `../purpurina/musicas/` (sem copiar). Regras: `docs/specs/purpurina-musicas-pop.md`. A gaveta do `sw.js` começa com `purpurinanova-`.
 Como as pinturas foram cortadas: repositório `frentes`, `passagens/materiais/purpurina-pintada/`.

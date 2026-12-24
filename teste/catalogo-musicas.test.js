@@ -16,7 +16,7 @@ const read = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 const LISTAS = require('./listas-musica.js');
 const CAT = JSON.parse(read('musicas/catalogo.json'));
 const USES = ['one-game', 'shared', 'shelf-only', 'retired'];
-const LICENSES = ['CC0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'];
+const LICENSES = ['CC0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'own work'];   // own work = made for the game (docs/specs/purpurina-musicas-pop.md)
 
 // every MP3 in the musicas/ folders (the root one and each game's)
 function files() {
@@ -31,7 +31,7 @@ function plays() {
   const u = {};
   const add = (a, j) => { (u[a] = u[a] || new Set()).add(j); };
   for (const [j, f] of Object.entries(LISTAS)) for (const a of f()) add(a, j);
-  for (const g of ['purpurina-80s', 'purpurina-nova']) for (const m of read(g + '/som.js').matchAll(/url: '\.\.\/([^']+\.mp3)'/g)) add(m[1], g);
+  for (const g of ['purpurina-80s', 'purpurina-nova']) for (const m of read(g + '/som.js').matchAll(/url: '((?:\.\.\/[a-z-]+\/)?musicas\/[^']+\.mp3)'/g)) add(path.posix.normalize(g + '/' + m[1]), g);
   for (const f of fs.readdirSync(path.join(raiz, 'jogoteca/jogos'))) for (const m of read('jogoteca/jogos/' + f).matchAll(/'(musicas\/[a-z0-9-]+\.mp3)'/g)) add('jogoteca/' + m[1], 'jogoteca');
   return u;
 }
