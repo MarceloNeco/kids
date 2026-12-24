@@ -25,6 +25,7 @@
 
 <section id="menu" class="tela ativa" data-recurso="glub-glub">
     <h1 class="logo" aria-label="GLUB GLUB"><span>G</span><span>L</span><span>U</span><span>B</span> <span>G</span><span>L</span><span>U</span><span>B</span></h1>
+  <div id="missao" class="missao"></div>
   <div class="painel">
     <div class="grupo" role="radiogroup" aria-label="Jeito de jogar" data-rotulo="Jeito de jogar|Game mode|Modo de juego">
       <div class="seg">
@@ -103,6 +104,7 @@
     <div class="relogio" id="relogio" aria-label="Tempo" data-rotulo="Tempo|Time|Tiempo">60</div>
     <div class="placar dir" id="placar1"><span class="nome">Lili</span><b id="pontos1">0</b><div class="balde" id="balde1" aria-label="Balde" data-rotulo="Balde|Bucket|Cubo"></div></div>
   </div>
+  <div id="maozinha" class="maozinha" aria-hidden="true" hidden>👆</div>
   <p id="faixa" class="faixa" role="status" aria-live="polite" hidden></p>
   <div class="controles esq" id="controles0">
     <button id="subir0" class="bt-subir" type="button" aria-label="Puxar a linha" data-rotulo="Puxar a linha|Reel in|Recoger el sedal">⬆️</button>
@@ -118,7 +120,15 @@
   <div class="album-caixa">
     <h2 data-t="📒 Álbum de figurinhas|📒 Sticker album|📒 Álbum de cromos"></h2>
     <p id="albumConta" class="album-conta"></p>
-    <div id="grade" class="grade"></div>
+    <div id="premios" class="premios">
+      <div class="veste" role="radiogroup" aria-label="Quem veste" data-rotulo="Quem veste|Who wears it|Quién se lo pone">
+        <button type="button" role="radio" data-veste="juca" aria-checked="true" aria-label="Juca"><canvas width="150" height="150"></canvas></button>
+        <button type="button" role="radio" data-veste="lili" aria-checked="false" aria-label="Lili"><canvas width="150" height="150"></canvas></button>
+      </div>
+      <div id="premiosLista" class="premios-lista"></div>
+      <p id="premioDica" class="premio-dica" role="status"></p>
+    </div>
+    <div id="grade"></div>
   </div>
 </section>
 
@@ -130,6 +140,7 @@
     <p id="fimTime" class="fim-time"></p>
     <p id="fimRecorde" class="fim-recorde"></p>
     <div id="fimMaior" class="fim-maior" hidden></div>
+    <div id="fimPremio" class="fim-premio" hidden></div>
     <div id="fimNovas" class="fim-novas"></div>
     <div class="fim-botoes">
       <button id="btDeNovo" class="jogar" type="button" data-t="🔄 Pescar de novo|🔄 Fish again|🔄 Pescar otra vez"></button>
@@ -145,6 +156,7 @@
 <script src="../old-browser.js" data-fora-do-arquivo></script>
 <script src="regras.js"></script>
 <script src="molejo.js"></script>
+<script src="roupa.js"></script>
 <script src="arte.js"></script>
 <script src="som.js"></script>
 <script src="../sala-rede.js"></script>

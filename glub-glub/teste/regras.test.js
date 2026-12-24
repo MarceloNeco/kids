@@ -530,10 +530,50 @@ test('0.2.0 CA-3: os dois lados do balanço ainda servem (chegam aos dois lados 
   }
 });
 
-test('0.2.0 CA-5: estrelas por nível', () => {
-  const casos = { facil: [100, 200], medio: [90, 180], dificil: [75, 150] };
+test('0.2.0 CA-5: estrelas por nível (números da 0.3.0, com a sequência)', () => {
+  const casos = { facil: [120, 240], medio: [100, 200], dificil: [80, 160] };
   for (const n of Object.keys(casos)) {
     const [d, t] = casos[n];
     assert.deepEqual([0, 1, d - 1, d, t - 1, t, 5000].map(p => R.estrelas(p, n)), [0, 1, 1, 2, 2, 3, 3], n);
   }
+});
+
+// ---------- 0.3.0: sequência, missão do dia e páginas do álbum (docs/specs/glub-glub-missoes.md) ----------
+function mergulhoCom(E, id) {   // um mergulho reto; id = o bicho posto no caminho (null = volta vazio)
+  E.bichos = []; E.bolhas = []; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; E.tempo = 60; E.bonusFeito = true;
+  const p = R.repouso(E, 0, 0); if (id) R.colocar(E, id, p.x, p.y + 130, { vel: 0 });
+  R.pescar(E, 0, 0); const ev = [];
+  for (let i = 0; i < 900; i++) { const antes = E.j[0].anzol.fase; E.bichos = E.bichos.filter(o => o.preso != null || (id && o.id === id && antes === 'desce')); ev.push(...R.passo(E, 1 / 60)); if (E.j[0].anzol.fase === 'balanca') break; }
+  return ev;
+}
+test('0.3.0 CA-4: acertos seguidos valem 0, 0, 2, 3, 5, 5 pontos extras; vazio e linha cortada zeram', () => {
+  const E = R.criar({ semente: 3, aspecto: 390 / 844, jogadores: [{ lado: 'esq', nivel: 'facil' }, { lado: 'dir', nivel: 'facil', fora: true }] });
+  const extra = id => { const a = E.j[0].pontos, ev = mergulhoCom(E, id), s = ev.find(e => e.tipo === 'sequencia'); const d = E.j[0].pontos - a - (id ? R.POR_ID[id].pontos : 0); assert.equal(s ? s.pontos : 0, d); return d; };
+  assert.deepEqual(['lambari', 'lambari', 'lambari', 'lambari', 'lambari', 'bota'].map(extra), [0, 0, 2, 3, 5, 5]);
+  assert.equal(extra(null), 0);
+  assert.deepEqual(['lambari', 'lambari', 'lambari'].map(extra), [0, 0, 2]);
+  const p = R.repouso(E, 0, 0); E.bichos = []; R.pescar(E, 0, 0); R.colocar(E, 'piranha', p.x, p.y + 120, { vel: 0 });
+  for (let i = 0; i < 120 && E.j[0].anzol.fase !== 'cortada'; i++) R.passo(E, 1 / 60);
+  assert.equal(E.j[0].anzol.fase, 'cortada'); assert.equal(E.j[0].seq, 0);
+});
+test('0.3.0 CA-5: 17 dias seguidos, 17 missões diferentes, de bichos que aparecem fora das rodadas', () => {
+  const vistas = new Set();
+  for (let d = 0; d < 17; d++) {
+    const dia = new Date(Date.UTC(2026, 11, 24 + d)).toISOString().slice(0, 10), m = R.missao(dia), b = R.POR_ID[m.id];
+    assert.deepEqual(R.missao(dia), m, 'mesmo dia, mesma missão');
+    assert.ok(b.faixa >= 1 && b.faixa <= 4 && !b.raro && ['bicho', 'premio'].includes(b.tipo), m.id);
+    assert.ok(Number.isInteger(m.n) && m.n >= 2 && m.n <= 5, m.id + ' × ' + m.n);
+    vistas.add(m.id);
+  }
+  assert.equal(vistas.size, 17);
+});
+test('0.3.0 RN-4 e RN-5: cada figurinha está numa página só, e os prêmios abrem pela página ou pelas missões', () => {
+  const todas = R.BICHOS.filter(b => ['bicho', 'premio', 'chefe'].includes(b.tipo)).map(b => b.id).sort();
+  assert.deepEqual([].concat(...R.PAGINAS.map(p => p.ids)).sort(), todas);
+  assert.deepEqual(R.premios({}, 0), []);
+  const album = {}; R.PAGINAS[0].ids.forEach(id => { album[id] = 1; });
+  assert.deepEqual(R.premios(album, 0), ['chapeu-azul']);
+  delete album[R.PAGINAS[0].ids[2]]; assert.deepEqual(R.premios(album, 2), []);
+  assert.deepEqual(R.premios({}, 3), ['vara-arcoiris']);
+  todas.forEach(id => { album[id] = 1; }); assert.equal(R.premios(album, 3).length, 6);
 });

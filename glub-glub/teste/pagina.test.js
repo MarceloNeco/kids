@@ -565,7 +565,7 @@ test('0.2.0 CA-4: no fácil a linha pontilhada mostra por onde o anzol desce; no
 });
 
 test('0.2.0 CA-6 e CA-7: fim com 0 ponto sem estrela; recorde guardado, festa só quando bate', async () => {
-  const pg = await abrir(FONE);
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });   // com figurinha: a mãozinha da primeira partida não segura o relógio
   await jogarSozinho(pg);
   await acabarCom(pg, 0);
   assert.equal(await acesas(pg), 0);
@@ -601,7 +601,7 @@ test('0.2.0 CA-8: o fim mostra o maior bicho da partida', async () => {
 });
 
 test('0.2.0 CA-9: nos últimos 10 s o relógio pulsa e faz um tique por segundo', async () => {
-  const pg = await abrir(FONE);
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });   // com figurinha: a mãozinha da primeira partida não segura o relógio
   await jogarSozinho(pg);
   await pg.evaluate(() => { window.TIQUES = 0; const f = GlubSom.tique; GlubSom.tique = function () { TIQUES++; return f && f.apply(this, arguments); }; });
   await pg.waitForTimeout(300);
@@ -643,6 +643,166 @@ test('0.2.0 CA-11: fim com tudo preenchido cabe na tela pequena, em pé e deitad
     await pg.waitForTimeout(400);
     const b = await caixa(pg, '#btDeNovo');
     assert.ok(b.y >= 0 && b.y + b.h <= op.viewport.height, `botão fora da tela: ${JSON.stringify(b)}`);
+    await pg.ctx.close();
+  }
+});
+
+// ---------- 0.3.0: motivos para voltar (docs/specs/glub-glub-missoes.md) ----------
+const guardar = (pg, o) => pg.evaluate(v => { for (const k in v) localStorage.setItem('bolinho:glub-glub:' + k, JSON.stringify(v[k])); }, o);
+async function abrirCom(op, dados, busca) { const pg = await abrir(op, busca); await guardar(pg, dados); await pg.reload(); await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto); return pg; }
+const lido = (pg, k) => pg.evaluate(x => JSON.parse(localStorage.getItem('bolinho:glub-glub:' + x) || 'null'), k);
+const PAGINA1 = ['lambari', 'piaba', 'palhaco', 'agua-viva', 'cirurgiao', 'tilapia', 'baiacu'];
+
+test('0.3.0 CA-1 e CA-2: a mãozinha mostra a hora de pescar e de puxar, o relógio espera, e ela não volta', async () => {
+  const pg = await abrir(FONE);
+  await jogarSozinho(pg);
+  const lugar = async sel => { const m = await caixa(pg, '#maozinha'), b = await caixa(pg, sel); return m.vis && cruza(m, b); };
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; E.bichos = []; E.fila = []; E.repor = false; });   // só o lambari do teste: um peixe passando depressa também acende a mão
+  await pg.waitForTimeout(700);
+  assert.equal((await caixa(pg, '#maozinha')).vis, false, 'sem bicho na mira não tem mão');
+  for (let i = 0; i < 2; i++) {
+    await pg.evaluate(() => { const E = GlubDebug.lago(); E.bichos = []; const p = GlubRegras.repouso(E, 0, 0); GlubRegras.colocar(E, 'lambari', p.x, p.y + 330, { vel: 0 }); });
+    await pg.waitForFunction(() => document.getElementById('maozinha').getAttribute('data-em') === 'pescar', null, { timeout: 8000 });
+    assert.ok(await lugar('#pescar0'), 'a mão fica em cima do 🎣');
+    await pg.evaluate(() => GlubDebug.pescar(0));
+    await pg.waitForFunction(() => document.getElementById('maozinha').getAttribute('data-em') === 'subir', null, { timeout: 8000 });
+    assert.ok(await lugar('#subir0'), 'a mão fica em cima do ⬆️');
+    await pg.waitForFunction(() => GlubDebug.estado().fases[0] === 'balanca', null, { timeout: 8000 });
+  }
+  await pg.waitForFunction(() => !document.getElementById('maozinha').getAttribute('data-em'), null, { timeout: 3000 });
+  assert.ok((await est(pg)).tempo > 58.5, 'o relógio esperou: ' + (await est(pg)).tempo);
+  await pg.evaluate(() => GlubDebug.irMenu()); await jogarSozinho(pg);
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.bichos = []; const p = GlubRegras.repouso(E, 0, 0); GlubRegras.colocar(E, 'lambari', p.x, p.y + 330, { vel: 0 }); });
+  await pg.waitForTimeout(2500);
+  assert.equal((await caixa(pg, '#maozinha')).vis, false);
+  assert.ok((await est(pg)).tempo < 58.5, 'sem a mão, o relógio anda');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-2: sem ninguém tocar, o relógio volta a andar em até 26 s', async () => {
+  const pg = await abrir(FONE);
+  await jogarSozinho(pg);
+  // pelo tempo do próprio jogo (E.t): com o computador cheio ele anda mais devagar que o relógio da parede
+  const r = await pg.evaluate(() => new Promise(ok => { const E = GlubDebug.lago(), t0 = performance.now(), q = {}; (function f() {
+    if (E.t < 24 && E.tempo < 59) q.cedo = E.t; if (E.tempo < 59.9 || performance.now() - t0 > 60000) { q.t = E.t; q.tempo = E.tempo; ok(q); } else requestAnimationFrame(f); })(); }));
+  assert.ok(!r.cedo && r.t > 24 && r.t < 26 && r.tempo < 59.9, JSON.stringify(r));
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-3: quem já tem figurinha não vê a mãozinha', async () => {
+  const pg = await abrirCom(FONE, { album: { lambari: 2 } });
+  await jogarSozinho(pg);
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.bichos = []; const p = GlubRegras.repouso(E, 0, 0); GlubRegras.colocar(E, 'lambari', p.x, p.y + 330, { vel: 0 }); });
+  const r = await aCadaQuadro(pg, () => document.getElementById('maozinha').getAttribute('data-em'), 2500);
+  assert.ok(r.every(o => !o.v)); assert.ok((await est(pg)).tempo < 59);
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-6: missão do dia soma o bicho certo, guarda no aparelho e recomeça no outro dia', async () => {
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });
+  const m = await pg.evaluate(() => GlubRegras.missao(GlubDebug.hoje()));
+  assert.match(await pg.$eval('#missao', e => e.textContent), new RegExp('0/' + m.n));
+  await jogarSozinho(pg);
+  const errado = m.id === 'lambari' ? 'piaba' : 'lambari';
+  for (const id of [errado, m.id]) await pg.evaluate(i => { GlubDebug.lago().tempo = 60; GlubDebug.lago().bonusFeito = true; GlubDebug.pescarUm(i); GlubDebug.avancar(9); }, id);
+  assert.equal((await lido(pg, 'missao')).n, 1);
+  await pg.evaluate(() => GlubDebug.irMenu());
+  assert.match(await pg.$eval('#missao', e => e.textContent), new RegExp('1/' + m.n));
+  await jogarSozinho(pg);
+  for (let i = 1; i < m.n + 1; i++) await pg.evaluate(i2 => { GlubDebug.lago().tempo = 60; GlubDebug.lago().bonusFeito = true; GlubDebug.pescarUm(i2); GlubDebug.avancar(9); }, m.id);
+  const g = await lido(pg, 'missao'); assert.equal(g.n, m.n); assert.equal(g.feitas, 1, 'conta uma vez só');
+  await guardar(pg, { missao: Object.assign(g, { dia: '2026-01-01' }) }); await pg.reload(); await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+  assert.match(await pg.$eval('#missao', e => e.textContent), new RegExp('0/' + m.n));
+  assert.equal(await pg.evaluate(() => GlubDebug.estado().missoes), 1, 'as missões cumpridas continuam contadas');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-7 e CA-8: página completa dá o prêmio no fim e já veste; trancado não veste; tocar de novo tira', async () => {
+  const album = {}; PAGINA1.slice(0, 6).forEach(id => { album[id] = 1; });
+  const pg = await abrirCom(FONE, { album });
+  await pg.click('#btAlbum');
+  assert.equal(await pg.$$eval('.pagina', l => l.length), 6);
+  await pg.click('[data-premio="chapeu-azul"]');
+  assert.deepEqual(await pg.evaluate(() => GlubDebug.estado().roupa.juca), [0, 0], 'trancado não veste');
+  assert.match(await pg.$eval('#premioDica', e => e.textContent), /6 de 7|Baiacu/);
+  await pg.evaluate(() => GlubDebug.irMenu()); await pg.click('#btSozinho'); await pg.click('[data-quem="juca"]'); await jogarSozinho(pg);
+  await pg.evaluate(() => { GlubDebug.lago().bonusFeito = true; GlubDebug.pescarUm('baiacu'); GlubDebug.avancar(9); });
+  await acabarCom(pg, 30);
+  assert.equal(await pg.isVisible('#fimPremio'), true);
+  assert.match(await pg.$eval('#fimPremio', e => e.textContent), /Chapéu azul/);
+  assert.deepEqual(await pg.evaluate(() => GlubDebug.estado().roupa.juca), [1, 0]);
+  await pg.evaluate(() => GlubDebug.irMenu()); await pg.click('#btAlbum');
+  await pg.click('[data-veste="juca"]'); await pg.click('[data-premio="chapeu-azul"]');
+  assert.deepEqual(await pg.evaluate(() => GlubDebug.estado().roupa.juca), [0, 0], 'tocar de novo volta ao original');
+  await pg.click('[data-veste="lili"]'); await pg.click('[data-premio="chapeu-azul"]');
+  const r = await pg.evaluate(() => GlubDebug.estado().roupa); assert.deepEqual([r.juca, r.lili], [[0, 0], [1, 0]]);
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-9: o prêmio só muda a palha do chapéu e a vara, nas 6 poses dos dois', async () => {
+  const pg = await abrir(DEITADO);
+  await pg.waitForFunction(() => GlubArte.estatisticas().imagens >= 52, null, { timeout: 10000 });
+  const r = await pg.evaluate(async () => {
+    const saida = [], ler = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; };
+    // retângulos (fração do desenho) de rosto, corpo e pernas, longe da palha e da vara
+    const fora = { juca: [[0.40, 0.33, 0.62, 0.47], [0.36, 0.66, 0.55, 0.95]], lili: [[0.50, 0.25, 0.68, 0.40], [0.42, 0.62, 0.80, 0.95]] };
+    for (const q of ['juca', 'lili']) for (const p of ['base', 'acena', 'boceja', 'coca', 'comemora', 'dorme']) {
+      const im = GlubArte.pose(q, p, [0, 0]), w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, a = ler(im, w, h);
+      for (const roupa of [[1, 0], [0, 1], [3, 3]]) {
+        await GlubArte.prontas(q, roupa);
+        const b = ler(GlubArte.pose(q, p, roupa), w, h), o = { q, p, roupa: roupa.join(), rosto: 0, copa: [0, 0], vara: 0, n: 0 };
+        const mudou = i => Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4, u = x / w, v = y / h; if (a[i + 3] < 200) continue;
+          if (mudou(i)) o.n++;
+          if (p === 'base' && fora[q].some(z => u > z[0] && u < z[2] && v > z[1] && v < z[3]) && mudou(i)) o.rosto++;
+          if (v < 0.13) { const mx = Math.max(a[i], a[i + 1], a[i + 2]), mn = Math.min(a[i], a[i + 1], a[i + 2]), s = (mx - mn) / mx, hue = mx === a[i] ? 60 * (a[i + 1] - a[i + 2]) / (mx - mn || 1) : 99;
+            if (hue > 28 && hue < 42 && s > 0.25 && s < 0.6 && a[i] > 120 && !(q === 'juca' && u > 0.8) && !(q === 'lili' && u < 0.2)) { o.copa[1]++; if (mudou(i)) o.copa[0]++; } }
+        }
+        saida.push(o);
+      }
+    }
+    return saida;
+  });
+  for (const o of r) {
+    const nome = o.q + ' ' + o.p + ' ' + o.roupa;
+    assert.equal(o.rosto, 0, nome + ': mexeu no rosto ou na roupa');
+    if (o.roupa[0] !== '0') { assert.ok(o.copa[1] > 300, nome + ': amostra da copa ' + o.copa[1]); assert.ok(o.copa[0] / o.copa[1] >= 0.9, nome + ': só ' + (100 * o.copa[0] / o.copa[1]).toFixed(0) + ' % da copa'); }
+    else { assert.equal(o.copa[0], 0, nome + ': a vara nova mexeu no chapéu'); assert.ok(o.n > 1500, nome + ': vara com ' + o.n + ' pontos'); }
+  }
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.3.0 CA-10: na sala, cada um aparece nos dois celulares com o que escolheu no seu', async () => {
+  const tudo = {}; await (async () => { const R = require('../regras.js'); R.PAGINAS.forEach(p => p.ids.forEach(id => { tudo[id] = 1; })); })();
+  const ctx = await browser.newContext(Object.assign({ locale: 'pt-BR' }, DEITADO)), a = await ctx.newPage(), b = await ctx.newPage();
+  for (const p of [a, b]) { await p.goto(base + '?teste'); await p.waitForFunction(() => window.GlubDebug && GlubDebug.pronto); }
+  await a.evaluate(x => { localStorage.setItem('bolinho:glub-glub:album', JSON.stringify(x)); }, tudo);
+  await a.evaluate(() => localStorage.setItem('bolinho:glub-glub:pref', JSON.stringify({ quem: 'juca', roupa: { juca: [1, 2], lili: [0, 0] } }))); await a.reload();
+  await b.evaluate(() => localStorage.setItem('bolinho:glub-glub:pref', JSON.stringify({ quem: 'juca', roupa: { juca: [0, 0], lili: [2, 1] } }))); await b.reload();
+  for (const p of [a, b]) await p.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+  await a.click('#btOnline'); await a.click('#btJogar'); await a.click('#btCriarSala');
+  const codigo = await a.$eval('#salaCodigo', e => e.textContent);
+  await b.click('#btOnline'); await b.click('#btJogar'); await b.fill('#codigoSala', codigo); await b.click('#btEntrarSala');
+  await a.waitForFunction(() => !document.getElementById('btComecarSala').disabled, null, { timeout: 10000 });
+  await a.click('#btComecarSala');
+  for (const p of [a, b]) {
+    await p.waitForFunction(() => GlubDebug.estado().tela === 'jogo', null, { timeout: 10000 });
+    assert.deepEqual(await p.evaluate(() => GlubDebug.lago().j.map(J => J.roupa)), [[1, 2], [2, 1]]);
+  }
+  await ctx.close();
+});
+
+test('0.3.0 CA-11: a missão no começo não encosta em botão nem no tocador', async () => {
+  for (const [w, h] of [[360, 640], [390, 844], [667, 375], [844, 390]]) {
+    const pg = await abrir({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const m = await caixa(pg, '#missao'); assert.ok(m.vis && m.x >= 0 && m.y >= 0 && m.x + m.w <= w && m.y + m.h <= h, w + '×' + h + ' ' + JSON.stringify(m));
+    const outros = await pg.$$eval('#menu button, .trilha, .tela-inteira-bt, .bolinho-nav', l => l.map(e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, n: e.id || e.className }; }).filter(r => r.w && r.h));
+    for (const o of outros) assert.ok(!cruza(m, o), w + '×' + h + ': encosta em ' + o.n);
     await pg.ctx.close();
   }
 });

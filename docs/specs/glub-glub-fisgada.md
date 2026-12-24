@@ -21,7 +21,8 @@ proposta de três pacotes, "Pode fazer todos pacotes inteiros e publicar". Esta 
 - RN-4 **Linha pontilhada no fácil.** Com o anzol balançando, quem joga no fácil vê por onde ele vai descer; na rodada
   das boias, vê onde a boia vai cair. No médio e no difícil não aparece. No online, vale o nível de cada um.
 - RN-5 **Estrelas.** 0 ponto: nenhuma; de 1 ponto em diante: uma; duas e três conforme o nível: fácil 100 e 200, médio 90
-  e 180, difícil 75 e 150 (calibrado para que quem mira ganhe três em cerca de metade das partidas).
+  e 180, difícil 75 e 150 (calibrado para que quem mira ganhe três em cerca de metade das partidas; a 0.3.0 mudou os
+  números por causa da sequência, ver `glub-glub-missoes.md`, RN-2).
 - RN-6 **Fim.** O título segue o resultado (0 ponto não é "Muito bem!"); aparecem as estrelas de cada um, o maior bicho da
   partida e o recorde.
 - RN-7 **Recorde** guardado no aparelho (`bolinho:glub-glub:recordes`), um por nível para quem joga sozinho e um por nível

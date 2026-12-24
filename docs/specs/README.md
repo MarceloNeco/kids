@@ -11,6 +11,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-fisgada.md](glub-glub-fisgada.md) | GLUB GLUB 0.2.0: fisgada com força, linha pontilhada no fácil, estrelas, recorde e começo limpo (Pacote 1) | aprovada pelo dono (24/Dez/2026, "Pode fazer todos pacotes inteiros e publicar") | 24/Dez/2026 |
+| [glub-glub-missoes.md](glub-glub-missoes.md) | GLUB GLUB 0.3.0: primeira partida guiada, sequência, missão do dia e prêmios do álbum (Pacote 2) | aprovada pelo dono (24/Dez/2026, "Pode fazer todos pacotes inteiros e publicar") | 24/Dez/2026 |
 | [glub-glub-molejo.md](glub-glub-molejo.md) | GLUB GLUB 0.1.10: Juca e Lili se mexendo bastante e suave (malha WebGL) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
