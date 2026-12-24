@@ -7,7 +7,7 @@ certos. No fim aparece a **receita da família**, com estrelas. Sem login, e **s
 
 Endereço: https://solverone.com.br/kids/cozinha/
 
-Versão atual: **0.16.0** (24/Dez/2026) — **continuar de onde parou, mapa enquadrado e cozinha 3D grande** (ficha `docs/specs/mao-na-massa-conforto.md`); antes, **a família comendo em 3D** (ficha `docs/specs/mao-na-massa-mesa-3d.md`); passos da receita em 3D desde a 0.14.0 (ficha `docs/specs/mao-na-massa-passos-3d.md`); mapa e lugares em 3D desde a 0.13.0 (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
+Versão atual: **0.18.0** (24/Dez/2026) — **pedidos da família, prêmios, álbum e cidade viva** (ficha `docs/specs/mao-na-massa-premios.md`); antes, **tocar na própria cozinha, resposta ao toque e ajuda na hora certa** (ficha `docs/specs/mao-na-massa-toque.md`); antes, **continuar de onde parou, mapa enquadrado e cozinha 3D grande** (ficha `docs/specs/mao-na-massa-conforto.md`); antes, **a família comendo em 3D** (ficha `docs/specs/mao-na-massa-mesa-3d.md`); passos da receita em 3D desde a 0.14.0 (ficha `docs/specs/mao-na-massa-passos-3d.md`); mapa e lugares em 3D desde a 0.13.0 (ficha `docs/specs/mao-na-massa-3d.md`). Mapa dos arquivos:
 
 | Arquivo | O que mora nele |
 |---|---|
@@ -18,6 +18,9 @@ Versão atual: **0.16.0** (24/Dez/2026) — **continuar de onde parou, mapa enqu
 | `passos.js` | a **regra** de cada passo da receita (quantos cortes, quanto segurar, quando acaba), em botões comuns; avisa o 3D por `T` |
 | `steps3d.js` · `vessels3d.js` · `food3d.js` | a aparência dos passos em 3D · recipientes e líquido (sempre na horizontal, mesmo tombando) · alimentos em fatias, pedaços e pratos prontos. Nos testes só com `?teste&passo3d` |
 | `save.js` | guarda e retoma a partida (sem tela; testado em `teste/save.test.js`) |
+| `rewards.js` | Regras dos pedidos da família e dos prêmios (sem tela): total de estrelas, o que abre, o próximo pedido |
+| `album.js` | Álbum de receitas: uma foto pequena por receita, guardada só no aparelho (IndexedDB) |
+| `wardrobe3d.js` | Prévia em 3D dos prêmios: cozinheiro, carro e casa |
 | `family3d.js` · `dinner3d.js` | as pessoas da família · a mesa do fim (quem come, quem pede mais, a foto); os nomes e toques são botões do `app.js`. Nos testes só com `?teste&passo3d` |
 | `cidade3d.js` · `cozinha3d.js` · `lavar3d.js` | a cidade · a cozinha · lavar as mãos, todos no mesmo palco |
 | `app.js` | telas, mapa, missão, cesta e passos da receita |
