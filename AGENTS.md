@@ -214,8 +214,13 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/glub-glub-missoes.md`): a little hand teaches the first game (`guiar` in `app.js`), points for catches in a row, daily
   mission (`missao` in `regras.js`, `bolinho:glub-glub:missao`), album in 6 pages with hats and rods as prizes, worn by Juca and Lili:
   `glub-glub/roupa.js` recolours the same drawing through the masks `img/roupa-*.webp` (made by `ferramentas/roupa-glub-glub.py`; run it
-  again if a drawing changes); in a room each one shows the own choice (`rp` in `rede.js`); shelf 158. Tests committed red before the
+  again if a drawing changes); in a room each one shows the own choice (`rp` in `rede.js`); shelf 159. Tests committed red before the
   code. Not tried on a real phone. Next: pack 3 (living lake).
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS
+  #112; spec `docs/specs/tela-de-pintar.md`): every color in sight (`fitBar` in `app.js` measures the biggest dot that fits without
+  shrinking the drawing), named buttons off the sheet, and a brush that stays inside the lines, with a switch (`rabiscolandia/region.js`
+  finds the part and its contour; strokes are clipped to it, living ones too); tests `tela-pintar` and `inside-lines` (committed red
+  before the code); shelf 158. Not tried on a real phone. Next: hear the owner.
 - Before: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
   `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
   and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike

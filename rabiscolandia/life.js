@@ -52,7 +52,7 @@
   }
   /* live brushes and stickers go with the part they are on */
   function passengers(src, where) {
-    var lives = src.lives.map(function (v) { var votes = {}; for (var i = 0; i < v.pts.length; i += 2) { var k = where(v.pts[i], v.pts[i + 1]); votes[k] = (votes[k] || 0) + 1; } return most(votes); });
+    var lives = src.lives.map(function (v) { if (v.inside) return where(v.inside[0], v.inside[1]); var votes = {}; for (var i = 0; i < v.pts.length; i += 2) { var k = where(v.pts[i], v.pts[i + 1]); votes[k] = (votes[k] || 0) + 1; } return most(votes); });
     return { lives: lives, stickers: src.stickers.map(function (a) { return where(a.x, a.y); }) };
   }
 
@@ -293,7 +293,8 @@
     function lives(n, p) {
       src.lives.forEach(function (v, i) {
         if (s.ride.lives[i] !== n) return;
-        var u = v; if (p) { u = Object.create(v); u.pts = []; for (var q = 0; q < v.pts.length; q += 2) { var o = place(s, p, v.pts[q], v.pts[q + 1], t, k); u.pts.push(o[0], o[1]); } }
+        var u = v; if (p) { u = Object.create(v); u.pts = []; for (var q = 0; q < v.pts.length; q += 2) { var o = place(s, p, v.pts[q], v.pts[q + 1], t, k); u.pts.push(o[0], o[1]); }
+          var l = src.loopsOf(v); if (l) u.loops = l.map(function (loop) { var m = []; for (var e = 0; e < loop.length; e += 2) { var w = place(s, p, loop[e], loop[e + 1], t, k); m.push(w[0], w[1]); } return m; }); }
         c.save(); src.drawLive(c, u, clock); c.restore();
       });
     }
