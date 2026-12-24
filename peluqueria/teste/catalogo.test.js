@@ -1,5 +1,6 @@
 // Catalogues of the Peluqueria (characters, items, backgrounds): node --test peluqueria/teste/catalogo.test.js
-// Spec sheet: docs/specs/peluqueria-visual-novo.md (CA-1 to CA-4 with the real data, CA-3, CA-11).
+// Spec sheets: docs/specs/peluqueria-visual-novo.md (CA-1 to CA-4 with the real data, CA-3, CA-11) and
+// docs/specs/peluqueria-natal.md (the Christmas pack: its checks are named "Natal CA-n").
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -20,8 +21,13 @@ const ITENS = { sorvete: ['desenho', 'todos', 'boca'], pirulito: ['desenho', 'to
   'gravata-longa': ['desenho', 'homem', 'pescoco'], bigode: ['desenho', 'homem', 'bigode'], barba: ['desenho', 'homem', 'queixo'], 'peruca-loira': ['desenho', 'mulher', 'cabelo'], laco: ['desenho', 'mulher', 'enfeite'],
   tiara: ['desenho', 'mulher', 'cabeca'], colar: ['desenho', 'mulher', 'pescoco'], 'real-peruca-oculos': ['real', 'todos', 'peruca'], 'real-gravata': ['real', 'todos', 'pescoco'], 'real-sorvete': ['real', 'todos', 'boca'],
   'real-oculos-escuros': ['real', 'todos', 'olhos'], 'real-bone': ['real', 'todos', 'cabeca'], 'real-chapeu-festa': ['real', 'todos', 'cabeca'], 'real-coroa': ['real', 'todos', 'cabeca'], 'real-cartola': ['real', 'todos', 'cabeca'],
-  'real-laco': ['real', 'todos', 'enfeite'], 'real-bigode': ['real', 'todos', 'bigode'] };
-const FUNDOS = { parque: 'desenho', salao: 'desenho', praia: 'desenho', festa: 'desenho', floresta: 'desenho', circo: 'desenho', 'real-sala': 'real', 'real-jardim': 'real', 'real-estudio': 'real', 'real-praia': 'real' };
+  'real-laco': ['real', 'todos', 'enfeite'], 'real-bigode': ['real', 'todos', 'bigode'],
+  // Christmas pack (docs/specs/peluqueria-natal.md, section 5)
+  'gorro-natal': ['desenho', 'todos', 'cabeca'], 'chifres-rena': ['desenho', 'todos', 'cabeca'], 'nariz-rena': ['desenho', 'todos', 'nariz'], 'barba-noel': ['desenho', 'homem', 'bigode'],
+  'real-gorro-natal': ['real', 'todos', 'cabeca'], 'real-chifres-rena': ['real', 'todos', 'cabeca'], 'real-nariz-rena': ['real', 'todos', 'nariz'], 'real-barba-noel': ['real', 'todos', 'bigode'] };
+const NATAL = Object.keys(ITENS).filter(id => /-(natal|rena|noel)$/.test(id));
+const FUNDOS = { parque: 'desenho', salao: 'desenho', praia: 'desenho', festa: 'desenho', floresta: 'desenho', circo: 'desenho', 'real-sala': 'real', 'real-jardim': 'real', 'real-estudio': 'real', 'real-praia': 'real',
+  natal: 'desenho', 'real-natal': 'real' };
 const KB = 1024, LIMITE = { personagem: 160 * KB, pisca: 25 * KB, fundo: 100 * KB, item: 110 * KB, total: 6 * KB * KB };
 
 const personagens = () => json('personagens/personagens.json'), itens = () => json('itens/itens.json'), fundos = () => json('fundos/fundos.json');
@@ -48,7 +54,7 @@ test('CA-3: nenhuma pessoa em estilo realista', () => {
   for (const c of personagens()) if (c.tipo !== 'bicho') assert.equal(c.estilo, 'desenho', c.id);
 });
 
-test('27 itens (17 em desenho, 10 de verdade), todos válidos, com estilo, grupo e lugar', () => {
+test('35 itens (21 em desenho, 14 de verdade), todos válidos, com estilo, grupo e lugar (Natal CA-1)', () => {
   const lista = itens();
   assert.deepEqual(lista.map(i => i.id).sort(), Object.keys(ITENS).sort());
   for (const i of lista) {
@@ -59,11 +65,11 @@ test('27 itens (17 em desenho, 10 de verdade), todos válidos, com estilo, grupo
     assert.match(i.arquivo, /\.webp$/);
     assert.ok(fs.existsSync(path.join(pasta, 'itens', i.arquivo)), 'falta itens/' + i.arquivo);
   }
-  assert.equal(lista.filter(i => i.estilo === 'desenho').length, 17);
+  assert.deepEqual([lista.length, lista.filter(i => i.estilo === 'desenho').length], [35, 21]);
   assert.ok(lista.every(i => i.estilo === 'desenho' || i.grupo === 'todos'), 'item de verdade só cai em bicho: grupo todos');
 });
 
-test('10 fundos (6 em desenho, 4 de verdade), todos válidos', () => {
+test('12 fundos (7 em desenho, 5 de verdade), todos válidos (Natal CA-2)', () => {
   const lista = fundos();
   assert.deepEqual(lista.map(f => f.id).sort(), Object.keys(FUNDOS).sort());
   for (const f of lista) {
@@ -73,6 +79,48 @@ test('10 fundos (6 em desenho, 4 de verdade), todos válidos', () => {
     assert.ok(v.enfeite.length >= 1, f.id + ' sem nada que se mexe');
     assert.match(f.arquivo, /\.jpg$/);
     assert.ok(fs.existsSync(path.join(pasta, 'fundos', f.arquivo)), 'falta fundos/' + f.arquivo);
+  }
+  assert.deepEqual([lista.length, lista.filter(f => f.estilo === 'desenho').length], [12, 7]);
+});
+
+test('Natal CA-1: os 8 itens de Natal são 4 em desenho e 4 de verdade, com nome nos três idiomas', () => {
+  assert.equal(NATAL.length, 8);
+  const lista = itens().filter(i => NATAL.includes(i.id));
+  assert.deepEqual(lista.map(i => i.id).sort(), NATAL.slice().sort());
+  assert.deepEqual([lista.filter(i => i.estilo === 'desenho').length, lista.filter(i => i.estilo === 'real').length], [4, 4]);
+  for (const i of lista) for (const k of ['pt', 'en', 'es']) assert.ok(i.nome && i.nome[k] && i.nome[k].length >= 4, i.id + ' sem nome em ' + k);
+});
+
+test('Natal CA-2: os dois fundos de Natal têm neve caindo, e só eles', () => {
+  const comNeve = fundos().filter(f => (f.enfeite || []).includes('snow')).map(f => f.id).sort();
+  assert.deepEqual(comNeve, ['natal', 'real-natal']);
+  for (const f of fundos().filter(f => comNeve.includes(f.id))) assert.ok(P.validarFundo(f), f.id + ' inválido');
+});
+
+test('Natal CA-3: todo bicho de verdade tem o lugar do nariz, entre os olhos e a boca', () => {
+  const reais = personagens().filter(c => c.estilo === 'real');
+  assert.equal(reais.length, 8);
+  for (const c of reais) {
+    const L = c.lugares;
+    assert.ok(L.nariz, c.id + ' sem nariz');
+    assert.ok(L.olhos.y < L.nariz.y && L.nariz.y < L.boca.y, c.id + ': nariz fora do lugar');
+    assert.ok(Math.abs(L.nariz.x - 0.5) < 0.1 && L.nariz.tam > 0.05 && L.nariz.tam <= 0.2, c.id + ': nariz torto ou de tamanho estranho');
+    assert.ok(P.validarCenario(c).lugares.nariz, c.id + ': o motor não aceitou o nariz');
+  }
+});
+
+test('Natal CA-4: a barba de Papai Noel em desenho cai em todo homem e em todo bicho em desenho, e em nenhuma mulher', () => {
+  const pers = personagens().map(P.validarCenario), barba = P.validarItem(itens().find(i => i.id === 'barba-noel') || null);
+  assert.ok(barba, 'falta a barba-noel');
+  const cai = pers.filter(c => P.combina(c, barba)).map(c => c.id).sort();
+  const esperado = pers.filter(c => c.estilo === 'desenho' && c.tipo !== 'mulher').map(c => c.id).sort();
+  assert.equal(esperado.length, 11);
+  assert.deepEqual(cai, esperado);
+  assert.ok(pers.filter(c => c.tipo === 'mulher').length === 3 && pers.filter(c => c.tipo === 'mulher').every(c => !P.combina(c, barba)), 'barba em mulher');
+  // every Christmas item of the real kind falls on the 8 real animals; hat, antlers and nose fall on everybody of their style
+  for (const i of itens().filter(i => NATAL.includes(i.id) && i.id !== 'barba-noel').map(P.validarItem)) {
+    const n = pers.filter(c => P.combina(c, i)).length;
+    assert.equal(n, i.estilo === 'real' ? 8 : 14, i.id + ' cai em ' + n);
   }
 });
 
@@ -177,7 +225,7 @@ test('carregar lê os três catálogos, a imagem de olhos fechados e ignora meus
   delete require.cache[require.resolve('../cenarios.js')]; delete require.cache[require.resolve('../itens.js')];
   const C = require('../cenarios.js'), I = require('../itens.js');
   const c = await C.carregar(), i = await I.carregar(), f = await C.carregarFundos();
-  assert.equal(c.jogo.length, 22); assert.equal(i.jogo.length, 27); assert.equal(f.length, 10);
+  assert.equal(c.jogo.length, 22); assert.equal(i.jogo.length, 35); assert.equal(f.length, 12);
   assert.deepEqual(c.meus, []); assert.deepEqual(i.meus, []);
   assert.ok(C.avisos.length >= 1 && I.avisos.length >= 2, JSON.stringify([C.avisos, I.avisos]));
   assert.ok(c.jogo[0].img && c.jogo[0].src.startsWith('personagens/'));

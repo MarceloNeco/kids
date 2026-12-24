@@ -25,7 +25,7 @@
   var LUGARES = ['cabeca', 'olhos', 'nariz', 'boca', 'mao', 'orelha', 'ombro', 'pescoco', 'cabelo', 'peruca', 'enfeite', 'bigode', 'queixo'];
   var TIPOS = ['bicho', 'homem', 'mulher'], ESTILOS = ['desenho', 'real'], GRUPOS = ['todos', 'homem', 'mulher'];
   var MODALIDADES = ['desenho', 'real', 'pessoas', 'tudo'];                 // what the player chose to see
-  var ENFEITES = ['cloud', 'petal', 'spark', 'bubble', 'bokeh', 'dust'];    // moving pieces a background may have
+  var ENFEITES = ['cloud', 'petal', 'spark', 'bubble', 'bokeh', 'dust', 'snow'];    // moving pieces a background may have
   var LATERAIS = ['mao', 'orelha', 'ombro'];   // fora do centro (o resto fica no meio do corpo)
   /* quais quedas da rodada são de lado: Criança nenhuma, Normal metade, Maluco 8 de 10 */
   var DE_LADO = { crianca: function () { return false; }, normal: function (k) { return k % 2 === 1; }, maluco: function (k) { return k % 5 !== 0; } };

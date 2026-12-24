@@ -604,6 +604,35 @@ async function comecar(pg, nivel) {
       confere(mexe ? r.mudou > r.area * 0.02 : r.mudou === 0, 'CA-8 ' + nome + (mexe ? ': o fundo se mexe' : ': o fundo fica parado'), { area: r.area, mudou: r.mudou });
     }
 
+    // Christmas pack (docs/specs/peluqueria-natal.md, CA-6): the snow of a background shows as light flakes that go down;
+    // none in light mode (TV) or with reduced motion. Measured on a plain dark picture, so that only the flakes differ from it.
+    const neve = (pgX, w, h, leve) => palco(pgX, w, h, leve).then(() => D(pgX, () => {
+      const cat = PeluqueriaApp.catalogo(), c = cat.cenarios.find(x => x.id === 'gato-desenho'), it = cat.itens.find(x => x.id === 'gravata');
+      const liso = document.createElement('canvas'); liso.width = 72; liso.height = 128;
+      const g = liso.getContext('2d'); g.fillStyle = 'rgb(20,33,61)'; g.fillRect(0, 0, 72, 128);
+      const f = { id: 'neve', arquivo: 'neve.jpg', estilo: 'desenho', enfeite: ['snow'], img: liso, src: 'teste-neve' };
+      const cv = document.getElementById('palcoTeste'), W = cv.width, H = cv.height, estado = window.__queda(c, it, f), cx = window.__d.caixaImagem(c);
+      const topo = Math.floor(cx.y - 4);   // rows above the character: nothing but background and its pieces
+      const mascara = d => { const m = new Uint8Array(W * topo); let claro = 0, escuro = 0;
+        for (let y = 0; y < topo; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, r = d[k], gg = d[k + 1], b = d[k + 2];
+          if (r === 20 && gg === 33 && b === 61) continue;
+          if (r < 20 || gg < 33 || b < 61) escuro++; else { m[y * W + x] = 1; claro++; } }
+        return { m, claro, escuro }; };
+      const a = mascara(window.__quadro(estado, 0)); window.__quadro(estado, 0.05); const b = mascara(window.__quadro(estado, 0.05));
+      let melhor = 0, maior = -1;   // how many rows down the flakes of the first frame have to go to sit on those of the second
+      for (let s = -12; s <= 12; s++) { let n = 0;
+        for (let y = Math.max(0, s); y < Math.min(topo, topo + s); y++) for (let x = 0; x < W; x++) if (b.m[y * W + x] && a.m[(y - s) * W + x]) n++;
+        if (n > maior) { maior = n; melhor = s; } }
+      return { topo, claro: a.claro, escuro: a.escuro + b.escuro, desce: melhor, juntos: maior };
+    }));
+    const n1 = await neve(pn, 390, 844, false);
+    confere(n1.topo > 200 && n1.claro >= 60 && n1.escuro === 0, 'Natal CA-6: num fundo com neve aparecem flocos claros por cima do fundo', n1);
+    confere(n1.desce >= 2 && n1.juntos > 0, 'Natal CA-6: os flocos descem', n1);
+    for (const [nome, pgX, w, h, leve] of [['TV 1280×720 (modo leve)', pn, 1280, 720, true], ['celular com "reduzir movimento"', pr3, 390, 844, false]]) {
+      const r = await neve(pgX, w, h, leve);
+      confere(r.topo > 100 && r.claro === 0 && r.escuro === 0, 'Natal CA-6 ' + nome + ': não há floco', r);
+    }
+
     // CA-12: the words of the result never sit on the face, for every character, on the phone and on the TV
     const palavras = [];
     for (const [w, h, leve] of [[390, 844, false], [640, 720, true], [1280, 720, true]]) {
@@ -635,7 +664,7 @@ async function comecar(pg, nivel) {
     const caras = await D(velho, () => [...document.querySelectorAll('.quem-bt img')].map(i => i.complete && i.naturalWidth > 0 && /\.png$/.test(i.currentSrc || i.src)));
     confere(caras.length >= 4 && caras.every(Boolean), 'CA-15: sem WebP, as figuras dos quatro botões abrem em PNG', caras);
     const cat = await D(velho, () => { const c = PeluqueriaApp.catalogo(); return { p: c.cenarios.length, i: c.itens.length, pisca: c.cenarios.filter(x => x.imgPisca).length }; });
-    confere(cat.p === 22 && cat.i === 27 && cat.pisca === 22, 'CA-15: sem WebP, os 22 personagens (com a piscada) e os 27 itens abrem em PNG', cat);
+    confere(cat.p === 22 && cat.i === 35 && cat.pisca === 22, 'CA-15: sem WebP, os 22 personagens (com a piscada) e os 35 itens abrem em PNG', cat);
     await comecar(velho, 'Crianca');
     const ev = await D(velho, () => { const e = PeluqueriaDebug.estado(); const q = e && e.quedas && e.quedas[e.i]; return { fase: e && e.fase, imagem: !!(q && q.cenario.img.naturalWidth > 0 && q.item.img.naturalWidth > 0) }; });
     confere(ev.fase === 'caindo' && ev.imagem, 'CA-15: sem WebP, tocar em Jogar começa a rodada com as imagens abertas', ev);
@@ -658,17 +687,20 @@ async function comecar(pg, nivel) {
     await palco(p16, 390, 844, false);
     const r16 = await D(p16, () => {
       const cat = PeluqueriaApp.catalogo(), out = {};
-      for (const cid of ['cao-real', 'gato-desenho']) {
-        const c = cat.cenarios.find(x => x.id === cid), f = cat.fundos.find(x => x.estilo === c.estilo && (c.estilo !== 'real' || x.enfeite.indexOf('bokeh') >= 0)), it = cat.itens.find(i => Peluqueria.combina(c, i));
+      // the last two: the Christmas backgrounds, with falling snow (docs/specs/peluqueria-natal.md, CA-6)
+      for (const [cid, fid] of [['cao-real'], ['gato-desenho'], ['gato-desenho', 'natal'], ['cao-real', 'real-natal']]) {
+        const c = cat.cenarios.find(x => x.id === cid), it = cat.itens.find(i => Peluqueria.combina(c, i));
+        const f = fid ? cat.fundos.find(x => x.id === fid) : cat.fundos.find(x => x.estilo === c.estilo && (c.estilo !== 'real' || x.enfeite.indexOf('bokeh') >= 0));
         const estado = window.__queda(c, it, f), pos = n => ({ x: 0.5, y: 0.1 + n * 0.01, rot: 0 });
         for (let n = 0; n < 2; n++) window.__quadro(estado, 0.05, { pos: pos(n), semContorno: false });
         window.__caro.grad = 0; window.__caro.sombra = 0;
         for (let n = 2; n < 22; n++) window.__quadro(estado, 0.05, { pos: pos(n), semContorno: false });
-        out[cid] = { fundo: f && f.id, grad: window.__caro.grad, sombra: window.__caro.sombra };
+        out[cid + (fid ? ' em ' + fid : '')] = { fundo: f && f.id, neve: !!f && f.enfeite.indexOf('snow') >= 0, grad: window.__caro.grad, sombra: window.__caro.sombra };
       }
       return out;
     });
     confere(Object.values(r16).every(v => v.fundo && v.grad === 0 && v.sombra === 0), 'CA-16: depois dos primeiros quadros da queda, cada quadro só copia desenhos prontos (nenhum degradê, nenhuma sombra borrada)', r16);
+    confere(Object.values(r16).filter(v => v.neve).length === 2 && Object.values(r16).filter(v => v.neve).every(v => v.grad === 0 && v.sombra === 0), 'Natal CA-6: nos dois fundos com neve, nenhum degradê e nenhuma sombra borrada por quadro', r16);
     await p16.context().close();
   }
 
