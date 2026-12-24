@@ -211,12 +211,14 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — **Meu Pequeno Amiguinho 3D 0.1.0**, a new game in
-  `meu-amiguinho-3d/` (PENDENCIAS #114; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
+  `meu-amiguinho-3d/` (PENDENCIAS #116; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
   modelled by our own studio (`ferramentas/amiguinho-3d/`) and baked to pictures that the game only paints, so there is no 3D on the device.
   Screens, rules and the saved collection are those of `meu-amiguinho/`; everybody stands. Read `meu-amiguinho-3d/LEIA-ME.md` first; tests in
-  `meu-amiguinho-3d/teste/`; shelf 159. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #113; spec `docs/specs/amiguinho-encher.md`): filling
+  `meu-amiguinho-3d/teste/`; shelf 160. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #115; spec `docs/specs/amiguinho-encher.md`): filling
   fattens only the body (`A.encher`, groups `.ma-enche`); test `meu-amiguinho/teste/enchimento.test.js`. Not tried on a real phone or on the
   Fire tablet. Next: hear the owner and his daughters.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.5.0
+  (PENDENCIAS #114; spec `danca-jogo.md`: streak multiplier in `tvEnergia`, flash challenges on a 500 ms clock (`tvDesafioTick`), song stars (`tvEstrelas`); published together with 1.4.0 (PENDENCIAS #113, look and animation). The dance watchers that use `teste/danca-util.js` own the page clock from before load); shelf 159. Not tested on the real TV.
 - Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS
   #112; spec `docs/specs/tela-de-pintar.md`): every color in sight (`fitBar` in `app.js` measures the biggest dot that fits without
   shrinking the drawing), named buttons off the sheet, and a brush that stays inside the lines, with a switch (`rabiscolandia/region.js`
