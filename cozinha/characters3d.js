@@ -29,19 +29,44 @@ export function person(o) {
   return g;
 }
 
+// what the child chose to wear (rewards.js): { apron, hat, car, home }; the app keeps it in window.CozinhaLook
+export function look() { return window.CozinhaLook || {}; }
+const APRON = { 'apron-white': '#ffffff', 'apron-pink': '#ff8fb8', 'apron-green': '#4fc98a', 'apron-dots': '#7fc4ff', 'apron-gold': '#ffc93c' }, HAIR = '#7a4322';
+const topHair = h => { h.add(ball(0.43, HAIR, 0, 0.09, -0.06)); for (const [x, y, z, r] of [[-0.22, 0.31, 0.17, 0.17], [0.02, 0.35, 0.17, 0.18], [0.24, 0.3, 0.16, 0.17]]) h.add(ball(r, HAIR, x, y, z)); };
+const HAT = {
+  none: topHair,
+  'hat-bow'(h) { topHair(h); for (const s of [-1, 1]) { const b = ball(0.17, '#ff5e9c', s * 0.17, 0.53, 0.08); b.scale.set(1.15, 0.85, 0.6); h.add(b); } h.add(ball(0.09, '#e0387c', 0, 0.52, 0.12)); },
+  'hat-cap'(h) { topHair(h); const c = ball(0.47, '#3aa0e8', 0, 0.2, -0.04); c.scale.y = 0.78; h.add(c, soft(0.54, 0.06, 0.34, '#2678b8', 0, 0.27, 0.43, 0.02), ball(0.055, '#ffffff', 0, 0.56, -0.04)); },
+  'hat-ears'(h) { topHair(h); for (const s of [-1, 1]) { const e = cone(0.16, 0.34, HAIR, s * 0.25, 0.4, 0.02, 12), i = cone(0.09, 0.22, '#ff9fc4', s * 0.25, 0.43, 0.09, 12); e.rotation.z = i.rotation.z = -s * 0.28; h.add(e, i); } const band = torus(0.45, 0.035, Math.PI, '#ff9fc4', 0, 0.07, 0.04); h.add(band); },
+  'hat-crown'(h) { topHair(h); h.add(cyl(0.3, 0.28, 0.17, '#ffd23f', 0, 0.38, 0, 20)); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25; h.add(cone(0.08, 0.22, '#ffd23f', x, 0.52, z, 8), ball(0.045, i % 2 ? '#e84a3c' : '#3aa0e8', x, 0.75, z)); } h.add(ball(0.05, '#e84a3c', 0, 0.46, 0.3)); }
+};
+// the little open car of the cook: looks at +x, the seat is at its middle
+const CAR = { 'car-red': '#e84a3c', 'car-blue': '#3aa0e8', 'car-pink': '#ff7fb4', 'car-purple': '#8e6bff' };
+export function buggy(id) {
+  const c = CAR[id] || CAR['car-red'], g = new THREE.Group();
+  g.add(soft(2.5, 0.5, 1.3, c, 0, 0.26, 0, 0.2), soft(0.82, 0.24, 1.14, c, 0.78, 0.62, 0, 0.12), soft(0.36, 0.62, 1.14, c, -0.86, 0.6, 0, 0.12), soft(1.02, 0.1, 0.98, '#5b4636', -0.12, 0.7, 0, 0.04), soft(0.2, 0.5, 0.9, '#fff3dc', -0.6, 0.72, 0, 0.08));
+  const glass = glow(soft(0.06, 0.42, 1.02, '#c9ecfb', 0.44, 0.8, 0, 0.02)); glass.rotation.z = 0.25; g.add(glass);
+  for (const [x, z] of [[-0.78, 0.6], [0.78, 0.6], [-0.78, -0.6], [0.78, -0.6]]) { const w = cyl(0.3, 0.3, 0.2, '#2c2c34', 0, 0, 0, 16), k = cyl(0.15, 0.15, 0.22, '#ffffff', 0, 0, 0, 12); for (const m of [w, k]) { m.rotation.x = Math.PI / 2; m.position.set(x, 0.3, z); g.add(m); } }
+  for (const z of [-0.42, 0.42]) { g.add(glow(ball(0.12, '#fff3b8', 1.22, 0.56, z)), glow(ball(0.09, '#ff5a4a', -1.23, 0.56, z))); }
+  bake(g); const s = footShadow(1.5); s.scale.set(1.45, 0.85, 1); g.add(s); return g;
+}
+// sitting at the wheel
+export function drive(c, t) { const u = c.userData; u.legs.forEach(l => { l.rotation.x = -1.45; }); u.arms.forEach((a, i) => { a.rotation.x = -1.05 + Math.sin(t * 5 + i * 3) * 0.08; }); c.position.y = u.baseY + Math.abs(Math.sin(t * 9)) * 0.03; u.head.rotation.z = Math.sin(t * 3) * 0.05; u.head.rotation.x = 0; u.shadow.position.y = 0.03 - (c.position.y - u.baseY); }
+
 export function cook(opts) {
-  opts = opts || {};
+  opts = opts || {}; const L = opts.look || look(), color = APRON[L.apron] || APRON['apron-white'], bare = L.hat && L.hat !== 'hat-chef';
   const g = person({
     pants: '#3f6fb0', shirt: '#ff7a3d', shoes: '#c8432f',
     body: b => {
       const t = cyl(0.24, 0.34, 0.66, '#ff7a3d', 0, -0.02, 0, 16); b.add(t);
-      const apron = cyl(0.25, 0.36, 0.56, '#ffffff', 0, -0.01, 0.02, 16); apron.scale.set(0.8, 1, 1); b.add(apron);
-      b.add(soft(0.22, 0.16, 0.05, '#ffd34d', 0, 0.1, 0.32, 0.03)); b.add(torus(0.19, 0.045, Math.PI * 2, '#ffffff', 0, 0.62, 0).rotateX(Math.PI / 2));
+      const apron = cyl(0.25, 0.36, 0.56, color, 0, -0.01, 0.02, 16); apron.scale.set(0.8, 1, 1); b.add(apron);
+      b.add(soft(0.22, 0.16, 0.05, L.apron === 'apron-gold' ? '#ffffff' : '#ffd34d', 0, 0.1, 0.32, 0.03)); if (L.apron === 'apron-dots') for (const [x, y, z] of [[-0.17, 0.3, 0.25], [0.17, 0.3, 0.25], [-0.2, 0.05, 0.27], [0.2, 0.05, 0.27], [0, 0.36, 0.31]]) b.add(ball(0.04, '#ffffff', x, y, z)); b.add(torus(0.19, 0.045, Math.PI * 2, color, 0, 0.62, 0).rotateX(Math.PI / 2));
     },
     head: h => {
       h.add(ball(0.42, SKIN, 0, 0, 0)); face(h);
       for (const [x, y, z] of [[-0.3, 0.14, 0.2], [0.3, 0.14, 0.2], [-0.12, 0.2, 0.33], [0.12, 0.2, 0.33], [0, 0.06, -0.3], [-0.26, 0, -0.24], [0.26, 0, -0.24]]) h.add(ball(0.16, '#7a4322', x, y, z));
       h.add(ball(0.4, '#7a4322', 0, 0.03, -0.09));   // hair at the back
+      if (bare) return HAT[L.hat] ? HAT[L.hat](h) : HAT.none(h);
       h.add(cyl(0.34, 0.34, 0.2, '#ffffff', 0, 0.26, 0, 20)); h.add(ball(0.25, '#ffffff', -0.2, 0.58, 0)); h.add(ball(0.25, '#ffffff', 0.2, 0.58, 0)); h.add(ball(0.26, '#ffffff', 0, 0.6, 0.16)); h.add(ball(0.26, '#ffffff', 0, 0.62, -0.14)); h.add(ball(0.24, '#ffffff', 0, 0.72, 0));
     },
     hold: opts.hold || (opts.basket === false ? null : a => {
@@ -140,6 +165,8 @@ export function idle(c, t) {
 }
 // reaching for something, k from 0 to 1 and back
 export function reach(c, k) { const u = c.userData; u.arms.forEach(a => { a.rotation.x = -1.7 * k; }); u.head.rotation.x = 0.18 * k; c.position.y = u.baseY + Math.sin(k * Math.PI) * 0.08; }
+// a jump with both arms up, k from 0 to 1
+export function cheer(c, k) { const u = c.userData, j = Math.abs(Math.sin(k * Math.PI * 3)); c.position.y = u.baseY + j * 0.42; u.arms[0].rotation.set(0, 0, -2.6); u.arms[1].rotation.set(0, 0, 2.6); u.legs.forEach((l, i) => { l.rotation.x = (i ? 1 : -1) * j * 0.4; }); u.shadow.position.y = 0.03 - (c.position.y - u.baseY); if (k >= 1) u.arms.forEach(a => a.rotation.set(0, 0, 0)); }
 export function waveHand(c, t) { const u = c.userData; u.arms[0].rotation.x = 0; u.arms[0].rotation.z = -2.5 + Math.sin(t * 8) * 0.35; }
 
 export const BUILD = { cook, grandma, hen, cow, fish, car: () => car('#e84a3c'), mercado: () => shopkeeper('mercado'), padaria: () => shopkeeper('padaria'), feira: () => shopkeeper('feira') };
