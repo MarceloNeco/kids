@@ -4,7 +4,7 @@
 - **Versão base:** 0.16.0 · **Entrega:** 0.17.0 (2ª das 3 aprovadas em 24/Dez/2026)
 - **Estado:** aprovada pelo dono (24/Dez/2026: "Pode fazer as três entregas")
 - **Arquivos:** `cozinha/cozinha3d.js`, `places3d.js`, `characters3d.js`, `passos.js`, `app.js`, `estilo.css`
-- **Pendência:** `PENDENCIAS.md` #109; `cozinha/PENDENCIAS.md` #39
+- **Pendência:** `PENDENCIAS.md` #110; `cozinha/PENDENCIAS.md` #39
 
 ## 1. Para que serve
 
