@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
+  0.1.26 (PENDENCIAS #106; spec `docs/specs/video-do-desenho.md`): the living drawing becomes an 8-second silent video made on the
+  device (`rabiscolandia/video.js` records a canvas, MP4 then WebM; `motor.film` in `pintura.js` draws the whole drawing, nothing cut);
+  test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 147. Not tried on a real phone. Next: hear the owner.
+- Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the

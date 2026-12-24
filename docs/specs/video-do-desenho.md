@@ -27,12 +27,12 @@ Depois do ✨ Dar vida, a criança quer guardar e mandar para a família o desen
 |---|---|---|---|---|
 | CA-1 | um desenho sem vida | toco em ✨ Dar vida | o botão 🎬 aparece com nome em PT, EN e ES; com ⏸ Parar, some | `teste/video.test.js` |
 | CA-2 | telas de 360×740, 412×860, 860×412 e 1024×768 | o desenho está vivo | 🎬 e ✨ ficam inteiros dentro da tela, com pelo menos 40 px, e sem um cobrir o outro | `teste/video.test.js` |
-| CA-3 | desenho com vida | toco em 🎬 | em cerca de 8 s sai um vídeo que toca, com lados pares de até 1080 pontos, e em que os quadros mudam | `teste/video.test.js` |
+| CA-3 | desenho com vida | toco em 🎬 | em cerca de 8 s sai um vídeo que toca, com lados pares de até 720 pontos, e em que os quadros mudam | `teste/video.test.js` |
 | CA-4 | desenho com vida, parte escolhida e folha ampliada | gravo | o vídeo mostra a folha inteira e não mostra o contorno | `teste/video.test.js` |
 | CA-5 | uma coisa que pula ou passeia | gravo | nada sai cortado: a área do vídeo contém o caminho de cada parte | `teste/video.test.js` |
 | CA-6 | gravando | toco em Cancelar ou no Voltar | para na hora, não aparece vídeo e a folha volta a se mexer | `teste/video.test.js` |
 | CA-7 | gravando | saio do jogo | para, avisa e a folha volta a se mexer | `teste/video.test.js` |
-| CA-8 | vídeo pronto | toco em Salvar | baixa um arquivo com o nome do jogo e a terminação certa; nenhum pedido vai para a internet | `teste/video.test.js` |
+| CA-8 | vídeo pronto | toco em Salvar ou em Compartilhar | baixa (ou entrega ao celular) um arquivo com o nome do jogo e a terminação certa; nenhum pedido vai para a internet | `teste/video.test.js` |
 | CA-9 | o navegador recusa o primeiro formato | gravo | sai no formato seguinte; se todos falharem, aviso claro | `teste/video.test.js` |
 | CA-10 | navegador que não grava, ou TV | dou vida | o botão não aparece e nada quebra | `teste/video.test.js` |
 | CA-11 | desenho com vida | toco em 📸 | a janela da foto também oferece 🎬 | `teste/video.test.js` |
@@ -46,7 +46,8 @@ o botão existe.
 Nenhum dado novo guardado: o vídeo existe só na memória até a pessoa salvar ou fechar a janela.
 
 ## 6. Desempenho desde o desenho
-Lado maior de até 1080 pontos, 30 quadros por segundo, 8 s, 5 Mbit/s: até uns 5 MB. A folha para de ser desenhada enquanto grava, para o
+Lado maior de até 720 pontos, 30 quadros por segundo, 8 s, 5 Mbit/s: até uns 5 MB (medido: menos de 3 MB). Medido em 24/Dez/2026 num
+computador sem placa de vídeo e 6× mais lento: 12 quadros por segundo com 1080 pontos e 18 com 720; por isso 720. A folha para de ser desenhada enquanto grava, para o
 aparelho fazer uma coisa só. O tempo do movimento é o do relógio: aparelho lento perde quadros, mas não fica em câmera lenta.
 
 ## 7. Segurança e LGPD
