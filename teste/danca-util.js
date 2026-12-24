@@ -30,13 +30,13 @@ window.__state = function (s, video) { if (video) window.__yt.video = video; win
 if (window.onYouTubeIframeAPIReady) window.onYouTubeIframeAPIReady();
 `;
 // Opens the TV side (?teste: no room server), with the fake player ready and the page clock under the test's control.
-async function tvPage(run) {
+async function tvPage(run, opts) {
   const { chromium } = require('playwright');
   const srv = server();
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const b = await chromium.launch();
   try {
-    const pg = await b.newPage({ locale: 'pt-BR' });
+    const pg = await b.newPage(Object.assign({ locale: 'pt-BR' }, opts || {}));
     const errors = []; pg.on('pageerror', (e) => errors.push(e.message));
     // the test owns the page clock from before the page loads, so every timer the game starts obeys clock.runFor
     await pg.clock.install();
