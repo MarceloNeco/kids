@@ -1,7 +1,7 @@
 # Ficha: personagem pintada que anda, na Purpurina Nova Era
 
 App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (boneca, desfile, Baladinha, GIF) · Versão base: 0.9.22 · Pendência: #105
-Estado: **fatia 1 no jogo (0.10.0), com o "pode" do dono em 23/Dez/2026** ("publicar então"). Fatias 2 a 5: proposta.
+Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026** ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10. Fatias 3 a 5: proposta.
 Arquivos da fatia 1: `painted-rig.js` (esqueleto e desenho), `painted-show.js` (roupas, cabelos, tempo do desfile e botões), `painted/` (44 imagens), tela `#painted` no `index.html`, teste `teste/pintada.test.js`.
 
 ## 1. Para que serve
@@ -17,8 +17,9 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 | RN-3 | Braços, pernas e cintura em proporção normal; o pé que apoia não escorrega; nenhuma perna "fantasma" | 🟢 | dono, Nov e Dez/2026 |
 | RN-4 | Toda mudança de movimento é suave (andar, parar, pose), sem salto | 🟢 | dono, Dez/2026 |
 | RN-5 | Menos botões e mais roupas | 🟢 | dono, Dez/2026 |
-| RN-6 | A boneca de hoje só sai quando a pintada tiver roupa bastante (fatia 2) | 🟡 | recomendação |
-| RN-7 | Look guardado continua abrindo: cada peça antiga vira a pintada mais parecida | 🟡 | recomendação |
+| RN-6 | Na Nova Era só a personagem pintada, os cenários pintados e os ícones 3D: nenhuma tela mostra a boneca antiga | 🟢 | dono, 23/Dez/2026 |
+| RN-7 | Look guardado continua abrindo: cada peça antiga vira a pintada mais parecida; nada guardado é apagado | 🟢 | recomendação aceita com a fatia 2 |
+| RN-9 | O novo fica onde a criança toca: Brincar livre veste a pintada, e Desfilar! desfila com a roupa que ela montou | 🟢 | dono, 23/Dez/2026 (viu o desfile antigo e achou que nada tinha mudado) |
 | RN-8 | Com "menos movimento" ligado, ou sem WebGL, ela aparece parada, inteira e vestida | 🟡 | regra de hoje (modo calmo) |
 
 ## 3. O que acontece com o que existe hoje
@@ -26,8 +27,8 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 |---|---|
 | Menina de 6 a 10 anos | Fatia 1 |
 | Vestidos (13), blusas (14), saias (8), calças (9), sapatos (28), cabelos (42) | Entram pintados aos poucos; 12 roupas e 6 cabelos já pintados |
-| Cor da pele, do cabelo, dos olhos e da roupa | Ficam, trocadas por código sobre a pintura (**ainda não provado**; primeiro teste da fatia 2) |
-| Formato de rosto, nariz, testa, olhos, distância dos olhos e boca (38 opções) | **Saem da Nova Era** (o rosto é pintado); continuam na 80's. Decisão do dono |
+| Cor da pele, do cabelo, dos olhos e da roupa | Pele, cabelo e roupa: fatia 2, trocadas por código sobre a pintura (provado em 23/Dez/2026). Olhos: saem até a fatia 3 |
+| Formato de rosto, nariz, testa, olhos, distância dos olhos e boca (38 opções) | **Saíram da Nova Era** (o rosto é pintado); continuam na 80's. Decisão do dono |
 | Tipo de corpo (6) | Fatia 4, esticando a malha; até lá, um corpo só |
 | Maquiagem, unhas, glitter, adesivo | Fatia 3, como camada sobre o rosto |
 | Joias, óculos, laço, chapéu, bolsa, cinto, capa | Fatia 3, presos ao osso certo |
@@ -39,7 +40,7 @@ faz pose e dá tchau; toda roupa pintada na mesma pose já nasce andando, sem ge
 
 ## 4. Fatias (uma por vez, cada uma com o "pode" do dono)
 1. **Desfile pintado**: menina, as 12 roupas e os 6 cabelos já pintados, piscar. Aberto pelo botão "👗 Desfile novo" do menu; o desfile de hoje fica como está. Sem tocar em nada, ela troca de roupa sozinha a cada volta; quem escolhe uma roupa ou um cabelo fica com ele.
-2. **Estúdio pintado**: a pintada vira a boneca da Nova Era; cores de pele, cabelo e roupa; Baladinha e GIF; looks guardados convertidos.
+2. **Só o novo**: a pintada em todas as telas; blusa e parte de baixo separadas (11 × 11), 6 cabelos, cores; desafios, Baladinha, foto, GIF, TV e looks guardados com ela. Detalhe na seção 10.
 3. **Acessórios e maquiagem**.
 4. **Menino, idades e corpos**.
 5. **De costas**: volta completa. A pintura de costas da base encaixou na mesma pose; falta uma de cada roupa.
@@ -78,5 +79,46 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 23/Dez/2026 | Fatia 2 (seção 10): sai tudo o que era da boneca antiga; RN-6 trocada, RN-9 nova | Dono ("Pode tirar tudo do antigo") |
 | 23/Dez/2026 | Fatia 1 construída e publicada; as cores (CA-6) passam para a fatia 2, para as filhas do dono poderem ver já | Dono ("Você consegue publicar para eu mostrar para minhas filhas", "publicar então") |
 | 23/Dez/2026 | Ficha criada como proposta, com a prova pronta | Dono ("Pode", 23/Dez) |
+
+## 10. Fatia 2: só o novo (0.11.0)
+**Um visual** = blusa (11), parte de baixo (6 saias e 5 calças), cabelo (6), cenário (13), cor da pele (6), do cabelo (7), da blusa e
+da parte de baixo (a da pintura ou 8 cores). São 121 roupas montáveis, fora as cores. 12 conjuntos prontos.
+Arquivos: `painted-look.js` (o que existe, conversão, sorteio, desafios), `painted-rig.js` (esqueleto), `painted-stage.js` (palco: parada,
+desfile, dança, foto, quadros do GIF), `painted/` (77 imagens; `mask-*` diz onde é pele, cabelo e tecido).
+
+| Tela | O que tem |
+|---|---|
+| Abertura e menu | Ela viva (respira, pisca, muda o peso, mão na cintura, tchau). Menu sem o botão "Desfile novo": o desfile é o do estúdio |
+| Estúdio (Brincar livre) | Abre direto no último visual. 6 abas com ícone 3D: Conjuntos, Blusas, Saias e calças, Cabelo, Pele, Cenário; miniaturas e bolinhas de cor; ⋯ com desfazer, surpresa, começar de novo e música. No cabelo e na pele a câmera chega perto. Toque nela: tchau |
+| Desfile | A roupa montada, na passarela pintada; estrelas, confete e aplausos; Arrumar mais, Foto, GIF, Guardar |
+| Desafios (8) | Praia, Baile, Show, Piquenique, Pijama, Neve, Aniversário, Sereia: 3 dicas que dá para cumprir com as peças pintadas |
+| Baladinha | Ela e duas amigas dançando no palco pintado; toque troca a luz e o passo; GIF |
+| Meus looks | Só os guardados, em cartões pintados; Vestir e Apagar |
+| TV | Os jogadores pintados. No celular, a instrução manda abrir solverone.com.br/kids (o endereço curto /tv/purpurina abre a 80's) |
+
+**Sai da Nova Era (continua na 80's):** formatos de rosto, nariz, testa, olhos e boca; cor dos olhos; maquiagem, unhas e glitter; joias, óculos,
+laços, chapéus, bolsas e capas; menino, idades e corpos; estampas e mechas; sapato separado da roupa; estilos e personagens prontas; vistas de lado;
+zoom de mão; vídeo girando; foto com IA; jurados e fogos do desfile; desafios Noite das joias e Cabelo maluco.
+Joias, maquiagem e acessórios voltam pintados na fatia 3.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CB-1 | os arquivos da Nova Era | procura a boneca antiga | nenhum arquivo, chamada ou estilo dela; nenhuma imagem sem uso; tudo na lista do modo sem internet |
+| CB-2 | cada blusa com cada parte de baixo e cada cabelo | desenha | uma figura só, sem buraco, pés no chão |
+| CB-3 | uma cor de pele, cabelo, blusa ou parte de baixo | troca | muda só aquela parte |
+| CB-4 | abertura, menu, estúdio, desfile e Baladinha | observa 1 s | a pintada aparece e se mexe |
+| CB-5 | ela parada ou dançando, 60 quadros por segundo | mede cada junta | sem salto (4 pontos parada, 8 dançando) e ossos do mesmo tamanho |
+| CB-6 | uma roupa montada no estúdio | toca em Desfilar! | ela desfila com essa roupa |
+| CB-7 | cada botão, em PT, EN e ES | toca | tem o nome certo e faz o que diz |
+| CB-8 | looks e o "último visual" da versão antiga | abre | viram a pintada mais parecida; o que estava guardado não é apagado |
+| CB-9 | foto e GIF | faz | imagem com ela, o cenário e o nome do jogo; GIF que se mexe |
+| CB-10 | celular na TV, da Nova Era ou da 80's | muda a roupa | a TV mostra a pintada com a roupa mais parecida |
+| CB-11 | "menos movimento", sem WebGL, memória de vídeo perdida ou peça que não chegou | usa o jogo | ela continua inteira e vestida, os botões funcionam |
+| CB-12 | cada desafio | veste o que as dicas pedem | 3 estrelas; começa com menos de 3 |
+
+Desempenho: imagens novas 1,2 MB (limite 1,3 MB), baixadas uma vez; saem 41 ícones e a boneca (cerca de 0,5 MB). Um motor de desenho só para todas
+as telas; trocar uma peça refaz só aquela peça. Se a tela ficar lenta (média acima de 40 ms por quadro), o palco desenha menor. No tablet Fire
+ainda não foi medido. Persistência: `purpurinaNova.atual` e `.looks` no aparelho; dado pessoal: nenhum.
