@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.3.0, pack 2 of 3 (spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.1 (game PENDENCIAS #28): the clown nose is
+  smaller and a little higher, clear of the mouth; the fit test measures the mouth as a zone for every item (`peluqueria/teste/encaixe.test.js`,
+  spec `docs/specs/peluqueria-visual-novo.md`, CA-9; committed red before the fix) and a nose item stays on the nose; the game's file test checks
+  that its shelf news is not older than its newest version note; shelf 161. Next: owner and daughters play.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.3.0, pack 2 of 3 (spec
   `docs/specs/glub-glub-missoes.md`): a little hand teaches the first game (`guiar` in `app.js`), points for catches in a row, daily
   mission (`missao` in `regras.js`, `bolinho:glub-glub:missao`), album in 6 pages with hats and rods as prizes, worn by Juca and Lili:
   `glub-glub/roupa.js` recolours the same drawing through the masks `img/roupa-*.webp` (made by `ferramentas/roupa-glub-glub.py`; run it
