@@ -51,7 +51,7 @@ for (const [w, h] of [[360, 740], [412, 780], [412, 915], [768, 1024], [740, 360
         if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) bad.push(id + ' outside');
         const s = [...e.querySelectorAll('span')].find(s => s.textContent.includes(list[k]));
         if (!s) bad.push(id + ' no name element'); else { const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); if (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5 || q.top < r.top) bad.push(id + ' name out of the button ' + box + ' ' + Math.round(q.width) + '×' + Math.round(q.height)); if (parseFloat(getComputedStyle(s).fontSize) < 9.5) bad.push(id + ' tiny letters'); if (g.getClientRects().length > 1) bad.push(id + ' name broken in two'); }
-        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.2], [0.85, 0.8]]) { const o = document.elementFromPoint(r.x + r.width * fx, r.y + r.height * fy); if (!e.contains(o)) { bad.push(id + ' covered'); break; } }
+        for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.2], [0.85, 0.8]]) { const o = document.elementFromPoint(r.x + r.width * fx, r.y + r.height * fy); if (!e.contains(o)) { bad.push(id + ' covered by ' + (o && (o.id || o.className))); break; } }
         if (r.left < sheet.right - 1 && r.right > sheet.left + 1 && r.top < sheet.bottom - 1 && r.bottom > sheet.top + 1) bad.push(id + ' over the sheet');
       }
       return bad;
@@ -59,3 +59,9 @@ for (const [w, h] of [[360, 740], [412, 780], [412, 915], [768, 1024], [740, 360
     assert.deepEqual(bad, [], mode);
   }
 }, { size: { width: w, height: h }, lang }));
+
+test('CA-3: on the TV the names are bigger than on the phone and fit', () => open(async pg => {
+  await pg.evaluate(() => document.documentElement.classList.add('tv')); await free(pg);
+  const l = await pg.evaluate(() => [...document.querySelectorAll('.mini.named, #ferramentas .ferramenta')].map(e => { const s = [...e.querySelectorAll('span')].pop(), g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(), r = e.getBoundingClientRect(); return { t: s.textContent, px: parseFloat(getComputedStyle(s).fontSize), fits: q.left >= r.left && q.right <= r.right && q.bottom <= r.bottom + 0.5 }; }));
+  assert.equal(l.length, 12); assert.deepEqual(l.filter(b => !b.fits || b.px < 12.5 || b.px > 16), []);
+}, { size: { width: 1280, height: 720 } }));

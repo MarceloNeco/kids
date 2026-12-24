@@ -81,10 +81,11 @@ test('CA-8: after moving the sheet, leaving and coming back, the line is the sam
   await free(pg); await on(pg); await stroke(pg, { pincel: 'canetinha', cor: '#3a86ff', tam: 26 }, line(0.1, 0.3, 0.45, 0.6)); await pg.waitForTimeout(100);
   const axis = await pg.evaluate(() => DesenhoMotor.estado().espelho); assert.ok(axis > 0);
   await pg.evaluate(() => document.querySelector('.bolinho-nav button').click()); await pg.waitForSelector('#btContinuar:not([hidden])'); await pg.waitForTimeout(500); await pg.click('#btContinuar'); await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(500);
-  assert.equal(await pg.getAttribute('#btEspelho', 'aria-pressed'), 'false'); assert.equal(await axisAt(pg), null); await pg.evaluate(() => DesenhoMotor.zoom(1.3)); await pg.waitForTimeout(600);
+  assert.equal(await pg.getAttribute('#btEspelho', 'aria-pressed'), 'false'); assert.equal(await axisAt(pg), null); const r = await pg.locator('#tela').boundingBox(); await pg.evaluate(([x, y]) => { for (let k = 0; k < 4; k++) document.getElementById('tela').dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: x, clientY: y, cancelable: true })); }, [r.x + r.width * 0.2, r.y + 60]); await pg.waitForTimeout(100);   // the middle of the view is another one now
   await on(pg); assert.equal(await pg.evaluate(() => DesenhoMotor.estado().espelho), axis);
 }));
 test('CA-9: only in the free drawing', () => open(async pg => {
   await free(pg); await on(pg); await page(pg, 'turma-gatinha'); assert.ok(await pg.locator('#btEspelho').isHidden()); await stroke(pg, { pincel: 'canetinha', cor: '#000000', tam: 14 }, line(0.1, 0.1, 0.2, 0.1)); assert.equal(await axisAt(pg), null);
+  assert.equal(await pg.evaluate(() => DesenhoMotor.mirror(true)), false);
   await page(pg, 'turma-gatinha', 'numeros'); assert.ok(await pg.locator('#btEspelho').isHidden()); await free(pg).catch(() => pg.evaluate(() => DesenhoApp.abrirLivre && DesenhoApp.abrirLivre()));
 }));

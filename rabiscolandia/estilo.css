@@ -97,16 +97,25 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .topo { grid-area: topo; display: flex; align-items: center; gap: 6px; padding: calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl)); background: var(--bg); overflow-x: auto; scrollbar-width: none; z-index: 3; }
 .topo::-webkit-scrollbar { display: none; }
 .topo .mini { flex: 0 0 auto; }
+/* named buttons at the top (docs/specs/toque-certo-e-espelho.md): one row; upright, two rows, the first one beside 🏠 🚪 */
+.topo-linha { display: contents; }
+.mini.named { min-width: 48px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-size: .64rem; font-weight: 600; }
+.mini.named i { font-style: normal; font-size: 1.15rem; line-height: 1.15; }
+.mini.named span, .nome-f { white-space: nowrap; }
 /* 🏠 e 🚪 (../navegacao.js) no canto de cima à esquerda: as telas de rolar começam embaixo deles; na folha, o topo abre
    espaço ao lado e, em pé, o título vai para a linha de baixo */
 .bn-nav #livro, .bn-nav #meus, .bn-nav #tvEscolha, .bn-nav #controle { padding-top: var(--nav-alto); }
 .bn-nav .topo, .bn-nav.barra-esquerda .topo { padding-left: var(--nav-largo); }
-@media (orientation: portrait) { .bn-nav .topo { flex-wrap: wrap; gap: 2px; padding-left: calc(var(--nav-largo) - 4px); } .bn-nav .topo .mini { padding: 0; } .bn-nav .titulo-pintar { order: 9; flex-basis: 100%; text-align: center; } }
+@media (orientation: portrait) {
+  .bn-nav .topo { display: block; padding-left: calc(8px + var(--sl)); }
+  .topo-linha { display: flex; align-items: center; gap: 4px; } .topo-linha.principal { min-height: 48px; margin-bottom: 4px; }
+  .bn-nav .topo-linha.principal { padding-left: calc(var(--nav-largo) - 8px); } .topo-linha.principal .mini { flex: 1 1 44px; max-width: 84px; min-width: 0; }
+}
 .titulo-pintar { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 /* the bar (docs/specs/tela-de-pintar.md): named buttons, thickness, tools and colors, everything in sight. --n: named buttons
    showing; --dot, --dot-w and --per: size of the dots and how many per row (or column), measured by fitBar in app.js */
 .helpers, .thickness { display: grid; gap: 4px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.helpers { flex: 1 1 calc(var(--n, 4) * 60px - 4px); }
+.helpers { flex: 1 1 calc(var(--n, 4) * 56px - 4px); }
 .thickness { flex: 1 1 220px; }
 .help { min-width: 0; min-height: 46px; padding: 2px 1px; border-radius: 13px; border: 2px solid transparent; background: var(--card); color: inherit; font-size: .7rem; font-weight: 600; line-height: 1.05; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
 .help i { font-style: normal; font-size: 1.15rem; line-height: 1.1; }
@@ -125,6 +134,10 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .ctrl-painel .faixa-cores { display: flex; gap: 6px; padding: 2px; }   /* only the TV remote: old-browser.js turns a flex gap into margins, which would squeeze the grid below */
 .ferramentas { flex: 1 1 340px; display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .barra .ferramenta { width: auto; height: 52px; }
+.barra .ferramenta { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; min-width: 0; line-height: 1; }   /* icon and name */
+.barra .ferramenta > i { font-style: normal; font-size: 1.4rem; line-height: 1.15; }
+.barra .ferramenta .ico-borracha svg { width: 27px; height: 26px; }
+.nome-f { font-size: .64rem; font-weight: 600; line-height: 1.1; }
 .barra .faixa-cores, .paleta { flex: 1 0 100%; padding: 0; display: grid; gap: 4px; justify-content: center; grid-template-columns: repeat(var(--per, 10), var(--dot-w, 36px)); grid-auto-rows: var(--dot, 36px); }
 .barra .cor { width: auto; height: auto; min-width: 0; min-height: 0; border-radius: 999px; }
 .barra .cor[aria-pressed="true"], .barra .num[aria-pressed="true"] { transform: scale(1.06); z-index: 1; }
@@ -213,11 +226,12 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 
 /* ---------- TV: tudo um pouco maior, foco bem visível ---------- */
 .tv .mini { font-size: 1.5rem; min-height: 56px; min-width: 56px; }
+.tv .mini.named { font-size: .82rem; min-width: 74px; } .tv .mini.named i { font-size: 1.4rem; } .tv .nome-f { font-size: .82rem; }
 .tv .ctrl-painel .ferramenta { width: 64px; height: 64px; }
 .tv .help { font-size: .82rem; } .tv .help i { font-size: 1.4rem; } .tv.barra-esquerda .helpers { width: 84px; } .tv.barra-esquerda .thickness, .tv.barra-esquerda .ferramentas { width: 66px; }
 .tv button:focus { outline: 4px solid var(--ouro); outline-offset: 3px; }
 
-@media (max-height: 430px) { .topo { padding-top: calc(3px + var(--st)); padding-bottom: 3px; } .topo .mini { min-height: 40px; min-width: 40px; font-size: 1.05rem; } .ferramenta { width: 48px; height: 48px; font-size: 1.35rem; } }
+@media (max-height: 430px) { .topo { padding-top: calc(3px + var(--st)); padding-bottom: 3px; } .topo .mini { min-height: 40px; min-width: 44px; } .topo .mini.named { font-size: .62rem; } .ferramenta { width: 48px; height: 48px; font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .logo span { animation: none; } .painel, .janela-caixa, .aviso { animation: none; } }
 
 /* ---------- painel de adesivos (jeito teclado de emojis: categorias pequenas no alto, adesivos já à vista) ---------- */
@@ -285,8 +299,8 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .vida.video { background: linear-gradient(100deg, #0b7a75, #1482c4); }
 .vida.novo { animation: vida-chama 1.6s ease-in-out infinite; }
 @keyframes vida-chama { 50% { box-shadow: 0 0 0 5px rgba(255, 209, 102, .55); } }
-@media (orientation: portrait) { .bn-nav .titulo-pintar { flex: 1 1 40%; text-align: left; padding-left: 8px; } .topo .vida { order: 10; margin-bottom: 2px; } .topo .vida.video { order: 9; margin-right: auto; } .bn-nav .topo .vida.video { margin-left: calc(12px - var(--nav-largo)); position: relative; top: 4px; } .bn-nav .topo::before { content: ""; order: 8; flex-basis: 100%; height: 0; } }
-@media (orientation: portrait) and (max-width: 400px) { .bn-nav .titulo-pintar { flex-basis: calc(var(--nav-largo) + 28px); margin-left: calc(12px - var(--nav-largo)); position: relative; top: 4px; } }   /* narrow phone: the name uses the empty room under 🏠 🚪, not a line of its own */
+@media (orientation: portrait) { .topo-linha .titulo-pintar { padding-left: 4px; } .topo .vida { margin-left: auto; } }
+@media (max-width: 760px) { .topo .vida { font-size: .92rem; padding: 0 9px; } }
 .vida-faixa { flex: 1 0 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .vida-faixa button { min-width: 0; min-height: 60px; padding: 3px 1px; border-radius: 14px; border: 3px solid transparent; background: var(--card); color: inherit; font-size: .78rem; font-weight: 600; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .vida-faixa button span { font-size: 1.55rem; line-height: 1.2; }
@@ -298,4 +312,4 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 @media (max-height: 430px) { .vida { min-height: 40px; } .vida-faixa button { font-size: .72rem; } .vida-faixa button span { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .vida.novo { animation: none; } }
 /* narrow phone: the top buttons share one line (📸 used to fall alone to a line of its own) */
-@media (orientation: portrait) and (max-width: 400px) { .bn-nav .topo > .mini { flex: 1 1 32px; min-width: 0; } .barra { row-gap: 5px; padding-top: 5px; } .help { min-height: 42px; padding: 1px; } .help i { font-size: 1rem; } .barra .grossura { min-height: 35px; } .barra .grossura svg { height: 30px; } .barra .ferramenta { height: 48px; } }
+@media (orientation: portrait) and (max-width: 400px) { .topo .vida { font-size: .84rem; padding: 0 7px; } .barra { row-gap: 5px; padding-top: 5px; } .help { min-height: 42px; padding: 1px; } .help i { font-size: 1rem; } .barra .grossura { min-height: 35px; } .barra .grossura svg { height: 30px; } .barra .ferramenta { height: 48px; } }

@@ -39,7 +39,8 @@ const tiny = (pg, far) => pg.evaluate(far => {
   p.formas.forEach((f, i) => { x.clearRect(0, 0, N, N); x.save(); x.scale(N / 1000, N / 1000); x.fill(new Path2D(f.d)); x.restore(); const d = x.getImageData(0, 0, N, N).data; for (let j = 0; j < N * N; j++) if (d[j * 4 + 3] > 128) own[j] = i; });
   const labels = DesenhoPintura.rotulosDe(p), out = [];
   p.formas.forEach((f, i) => {
-    const mine = []; for (let j = 0; j < N * N; j++) if (own[j] === i) mine.push([j % N, Math.floor(j / N)]);
+    let mine = []; for (let j = 0; j < N * N; j++) if (own[j] === i) mine.push([j % N, Math.floor(j / N)]);
+    const seen = mine.filter(([x, y]) => [-1, 0, 1].every(a => [-1, 0, 1].every(b => own[(y + b) * N + x + a] === i))); if (seen.length) mine = seen;   // a sliver under the outline is not seen by anybody
     if (mine.length < 4 || labels[i].r * N / 1000 * k >= 13) return;
     let best = null; const near = (px, py) => mine.reduce((s, q) => Math.min(s, Math.hypot(q[0] - px, q[1] - py)), 1e9) * k, m0 = mine[Math.floor(mine.length / 2)];
     for (let an = 0; an < 24 && !best; an++) for (let r = 0; r < 60 / k; r += 1) { const px = Math.round(m0[0] + Math.cos(an * 0.2618) * r), py = Math.round(m0[1] + Math.sin(an * 0.2618) * r); if (px < 1 || py < 1 || px >= N - 1 || py >= N - 1) break; const d = near(px, py); if (Math.abs(d - far) < 1.5) { best = [px, py]; break; } }
@@ -50,7 +51,7 @@ const tiny = (pg, far) => pg.evaluate(far => {
 /* paints everything but part i, picks its number and taps */
 const tapNear = (pg, list) => pg.evaluate(async list => {
   const m = DesenhoMotor, p = m.pagina(), missed = [], e = m.estado();
-  for (const q of list) { e.feitos = p.formas.map((_, i) => i).filter(i => i !== q.i && i !== (q.i ? 0 : 1)); e.selNum = q.n; await m.carregar(e, null, p); m.apontar('t', q.x, q.y, true); m.apontar('t', q.x, q.y, false); if (!m.estado().feitos.includes(q.i)) missed.push(q.i); }
+  for (const q of list) { e.feitos = p.formas.map((_, i) => i).filter(i => i !== q.i && i !== p.formas.findIndex(f => f.n !== q.n)); e.selNum = q.n; await m.carregar(e, null, p); m.apontar('t', q.x, q.y, true); m.apontar('t', q.x, q.y, false); if (!m.estado().feitos.includes(q.i)) missed.push(q.i); }
   return missed;
 }, list);
 
@@ -84,4 +85,20 @@ test('CA-2: a wrong number still says so, and a big part never pulls the tap', (
     tap(at(q)); return { middle, said, edge: m.estado().feitos.includes(other.i), n: t.n };
   });
   assert.equal(r.middle, 0); assert.match(r.said, new RegExp('\\b' + r.n + '\\b')); assert.equal(r.edge, false, 'a big part pulled the tap');
+}));
+
+test('CA-2: a tiny part of another number stays out of it: the warning is about the part that was tapped', () => open(async pg => {
+  await page(pg, 'turma-gatinha', 'numeros'); const list = await tiny(pg, 14);
+  const r = await pg.evaluate(async list => {
+    const m = DesenhoMotor, p = m.pagina(), a = m.aTela(3396, 3396), k = (m.aTela(4796, 4796).x - a.x) / 1000, c = document.createElement('canvas').getContext('2d'), own = q => { for (let i = p.formas.length - 1; i >= 0; i--) if (c.isPointInPath(new Path2D(p.formas[i].d), (q.x - a.x) / k, (q.y - a.y) / k)) return i; return -1; }, bad = [], l = DesenhoPintura.rotulosDe(p); let seen = 0;
+    for (const q of list) {
+      const under = own(q); if (under < 0 || p.formas[under].n === q.n) continue; const third = p.formas.map((f, i) => i).filter(i => p.formas[i].n !== q.n && p.formas[i].n !== p.formas[under].n).sort((x, y) => l[y].r - l[x].r)[0]; seen++;   // a big one: nothing of the chosen number can pull
+     
+      const e = m.estado(); e.feitos = p.formas.map((_, i) => i).filter(i => i !== under && i !== q.i && i !== third); e.selNum = p.formas[third].n; await m.carregar(e, null, p);
+      m.apontar('t', q.x, q.y, true); m.apontar('t', q.x, q.y, false); const said = document.getElementById('aviso').textContent;
+      if (m.estado().feitos.length !== e.feitos.length || !new RegExp('\\b' + p.formas[under].n + '\\b').test(said)) bad.push([q.i, under, p.formas[under].n, said]);
+    }
+    return { seen, bad };
+  }, list);
+  assert.ok(r.seen > 0); assert.deepEqual(r.bad, []);
 }));

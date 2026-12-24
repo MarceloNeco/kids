@@ -162,6 +162,7 @@ interruptor em `recursos-do-app.json`. Antes de começar cada um, fazer uma entr
 | 115 | **Meu Pequeno Amiguinho: encher sem achatar** (dono, 24/Dez/2026: "o bichinho quando enche ele fica achatado, feio pra caramba"). Só o corpo engorda; o rosto não muda de forma. Ficha `docs/specs/amiguinho-encher.md`. | Dono, 24/Dez/2026 | ✅ v0.3.3 |
 | 116 | **Meu Pequeno Amiguinho em 3D, com cara de pelúcia de loja** (dono, 24/Dez/2026: "os personagens estão mal feitos e simples demais"; viu a amostra e respondeu "Pode seguir com o 3D, começa pelos 6 do guia e depois já emenda todo resto"). Jogo novo ao lado do atual, com os amiguinhos guardados. Primeiro urso, cachorro, unicórnio, panda, ovelha e leão; depois os outros 20, as 89 roupas e partes de baixo e os 144 acessórios. Estúdio em `ferramentas/amiguinho-3d/`; sem crédito nem serviço pago. | Dono, 24/Dez/2026 | ✅ v0.1.0 com os 26 bichinhos, todas as roupas e todos os acessórios |
 | 117 | **Rabiscolândia: continuar o último desenho pelo menu e festa ao terminar a pintura por números** (dono, 24/Dez/2026: "Pode"). Ficha `docs/specs/continuar-e-festa.md`; detalhes no item 23 de `rabiscolandia/PENDENCIAS.md`. | Dono, 24/Dez/2026 | ✅ v0.1.28 |
+| 118 | **Rabiscolândia: ímã nas partes miúdas, nome em todos os botões, Refazer e pincel espelho** (dono, 24/Dez/2026: "Sim tudo"). Ficha `docs/specs/toque-certo-e-espelho.md`; detalhes nos itens 24 e 25 de `rabiscolandia/PENDENCIAS.md`. | Dono, 24/Dez/2026 | ✅ v0.1.29 |
 
 ## Retomar aqui: conversa "(KIDS) Bolinho de Chuva" (anotado em 26/Nov/2026)
 

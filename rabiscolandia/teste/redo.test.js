@@ -75,7 +75,7 @@ test('CA-5: a new stroke forgets what was undone; another drawing starts with no
   await pg.click('#btDesfazer'); assert.ok(!await off(pg, 'btRefazer')); await page(pg, 'gato-chuva'); assert.ok(await off(pg, 'btRefazer'));
 }));
 test('CA-5: many big steps stay inside the memory limit', () => open(async pg => {
-  await free(pg); for (let k = 0; k < 14; k++) await stroke(pg, { pincel: 'canetinha', cor: k % 2 ? '#ff4f6d' : '#3a86ff', tam: 80 }, line(0.05, 0.05 + k * 0.06, 0.95, 0.9 - k * 0.06, 20));
+  await free(pg); for (let k = 0; k < 24; k++) await stroke(pg, { pincel: 'canetinha', cor: k % 2 ? '#ff4f6d' : '#3a86ff', tam: 80 }, line(0.05, 0.05 + k * 0.035, 0.95, 0.9 - k * 0.035, 20));
   const most = await pg.evaluate(() => { let most = DesenhoMotor.memoria(); while (DesenhoMotor.desfazer()) most = Math.max(most, DesenhoMotor.memoria()); while (DesenhoMotor.refazer()) most = Math.max(most, DesenhoMotor.memoria()); return most; });
   assert.ok(most <= 112 * 1048576, Math.round(most / 1048576) + ' MB');
   await pg.evaluate(() => { while (DesenhoMotor.desfazer()); }); await pg.evaluate(() => DesenhoMotor.livre()); assert.equal(await pg.evaluate(() => DesenhoMotor.memoria()), 0);
