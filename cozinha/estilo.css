@@ -1291,3 +1291,6 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
   #menu .niveis { grid-row: 3 / 5; } #menu .nivel-texto { display: none; } #menu .menu-jogar { grid-row: 5 / 7; } #menu .receitas, #menu.com-partida .receitas { grid-row: 4 / 7; margin-bottom: 22px; } #menu .versao { grid-row: 6; }
 }
 @media (orientation: landscape) and (max-height: 32rem) { #menu .receitas, #menu.com-partida .receitas { height: calc(100% - 20px); align-self: start; } }
+/* small phone: one row of recipes, with a photo that can be seen */
+@media (orientation: portrait) and (max-width: 37.4rem) and (max-height: 700px) { .receitas { grid-template-rows: minmax(0, 1fr); } #menu .t-rec { display: none; } }
+@media (max-width: 24rem) { #premios .cabeca h2, #album .cabeca h2 { font-size: .95rem; } }

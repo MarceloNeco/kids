@@ -76,10 +76,11 @@ test('album: the dish just made is there, also after closing the game; the missi
 for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) test(`${w}×${h}: menu, rewards and album fit, and the music ball covers nothing`, { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await open(w, h, '', {}, RICH); await pg.click('#btEntrar'); await pg.waitForSelector('#menu.ativa'); await pg.waitForTimeout(700);
   const look = sel => pg.evaluate(s => { const b = document.querySelector('.trilha').getBoundingClientRect(), bad = []; document.querySelectorAll(s).forEach(e => { const r = e.getBoundingClientRect(), n = s + ' ' + (e.id || e.dataset.item || ''); if (r.width < 34 || r.height < 34) bad.push(n + ' small ' + Math.round(r.width) + 'x' + Math.round(r.height)); if (r.left < -1 || r.right > innerWidth + 1 || r.top < 0 || r.bottom > innerHeight + 1) bad.push(n + ' out'); if (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) bad.push(n + ' under the ball'); if (!e.dataset.item && e.scrollWidth > e.clientWidth + 2) bad.push(n + ' text cut'); }); if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('scrolls sideways'); return bad; }, sel);
+  const cut = () => pg.evaluate(() => { const e = document.querySelector('.tela.ativa .cabeca h2'); return e.scrollWidth > e.clientWidth + 1; });
   assert.deepEqual(await look('#mural button'), []); assert.deepEqual(await look('.nivel'), []);
-  await pg.click('#btPremios'); await pg.waitForSelector('#previa canvas'); await pg.waitForTimeout(500); assert.deepEqual(await look('.pr-item'), []);
+  await pg.click('#btPremios'); await pg.waitForSelector('#previa canvas'); await pg.waitForTimeout(500); assert.deepEqual(await look('.pr-item'), []); assert.equal(await cut(), false, 'title cut');
   const p = await pg.evaluate(() => { const r = document.querySelector('#previa').getBoundingClientRect(); return [r.width, r.height]; }); assert.ok(p[0] > 200 && p[1] > 150, 'preview ' + p);
-  await pg.click('#premios .voltar'); await pg.click('#btAlbum'); await pg.waitForSelector('.figurinha'); assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await pg.click('#premios .voltar'); await pg.click('#btAlbum'); await pg.waitForSelector('.figurinha'); assert.equal(await cut(), false, 'album title cut'); assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   assert.deepEqual(real(erros), []); await ctx.close();
 });
 
