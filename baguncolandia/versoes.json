@@ -2,6 +2,29 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.8.55",
+      "data": "24/Dez/2026",
+      "hora": "00:10:00",
+      "pt": [
+        "🧸 Celular em pé: a casa agora ocupa a tela toda. O cômodo aparece de perto e a vista acompanha o boneco",
+        "🧹 Arrumar a casa em pé: pegou uma coisa, a vista vai até o lugar dela. As setas na beira dizem quantas coisas faltam de cada lado",
+        "👫 Duas crianças no mesmo celular em pé: cada uma tem metade da tela, uma em cima e a outra embaixo",
+        "👩 No fim da Bagunça, a mamãe aparece inteira para dar a bronca antes do placar"
+      ],
+      "en": [
+        "🧸 Phone upright: the house now fills the whole screen. You see the room up close and the view follows your character",
+        "🧹 Tidying up with the phone upright: pick something up and the view goes to where it belongs. The arrows at the edges say how many things are left on each side",
+        "👫 Two children on the same upright phone: each gets half of the screen, one on top and the other below",
+        "👩 When the mess time is over, you can see all of mom telling you off before the score shows"
+      ],
+      "es": [
+        "🧸 Móvil en vertical: la casa ahora ocupa toda la pantalla. La habitación se ve de cerca y la vista sigue a tu muñeco",
+        "🧹 Ordenar la casa en vertical: coges una cosa y la vista va hasta su sitio. Las flechas del borde dicen cuántas cosas faltan a cada lado",
+        "👫 Dos niños en el mismo móvil en vertical: cada uno tiene media pantalla, uno arriba y otro abajo",
+        "👩 Al acabar el desorden, mamá se ve entera echando la bronca antes del marcador"
+      ]
+    },
+    {
       "versao": "0.8.54",
       "data": "23/Dez/2026",
       "hora": "21:11:00",

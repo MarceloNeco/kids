@@ -4,7 +4,7 @@
 - **Versão base:** 0.15.0 · **Entrega:** 0.16.0 (1ª das 3 aprovadas em 24/Dez/2026)
 - **Estado:** aprovada pelo dono (24/Dez/2026: "Pode fazer as três entregas")
 - **Arquivos:** `cozinha/save.js` (novo: guardar e retomar a partida), `cidade3d.js`, `cozinha3d.js`, `app.js`, `index.html`, `estilo.css`
-- **Pendência:** `PENDENCIAS.md` #107; `cozinha/PENDENCIAS.md` #38
+- **Pendência:** `PENDENCIAS.md` #108; `cozinha/PENDENCIAS.md` #38
 
 ## 1. Para que serve
 
