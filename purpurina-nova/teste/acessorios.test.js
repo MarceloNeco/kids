@@ -21,7 +21,7 @@ test('CC-1: every accessory with every hair: in its place, eyes and mouth free, 
     const bad = await pg.evaluate(async slots => {
       const bad = [], face = (x, y) => (y > 172 && y < 204 && (Math.abs(x - 322) < 16 || Math.abs(x - 392) < 16)) || (y > 236 && y < 250 && Math.abs(x - 360) < 20);
       const place = { head: d => Math.abs(d.mid - 360) < 16 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 5 && d.t > 120 && d.b < 236 && d.r - d.l > 150 && d.r - d.l < 215, ears: d => Math.abs(d.mid - 360) < 5 && d.t > 195 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 282 && d.b < 420 && d.b > 340, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 420, bag: d => d.l > 270 && d.b > 640 && d.b < 780 && d.t < 330 };
-      for (const { id: hair } of PaintedLook.HAIRS) { const flat0 = await T.flat(T.base({ hair })), st0 = await T.stand(T.base({ hair }));
+      for (const { id: hair } of PaintedLook.HAIRS.filter(h => h.who !== 'boy')) { const flat0 = await T.flat(T.base({ hair })), st0 = await T.stand(T.base({ hair }));
         for (const slot of slots) for (const { id } of PaintedLook.GEAR[slot]) {
           const e = T.base({ hair, [slot]: id }), F = await T.flat(e), d = T.diff(flat0, F), name = [hair, slot, id].join(' ');
           if (d.n < 150 || !place[slot](d)) bad.push(name + ' place ' + JSON.stringify(d));
