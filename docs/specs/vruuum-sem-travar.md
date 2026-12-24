@@ -32,4 +32,4 @@ Medir no aparelho de verdade (só o dono consegue) e diminuir as imagens.
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada.
-- 24/Dez/2026: publicada na 2.7.1 (Vruuum! 1.44.9, estante 175). Medido depois, com o processador 4 vezes mais lento: 0,30 s na largada (era 1,15) e até 0,08 s ao trocar de mundo (era 0,35); 1 desenho por quadro depois de 3 recomeços (eram 4).
+- 24/Dez/2026: publicada na 2.7.1 (Vruuum! 1.44.9, estante 176). Medido depois, com o processador 4 vezes mais lento: 0,30 s na largada (era 1,15) e até 0,08 s ao trocar de mundo (era 0,35); 1 desenho por quadro depois de 3 recomeços (eram 4).

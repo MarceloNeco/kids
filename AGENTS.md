@@ -213,8 +213,14 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
   spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to
   add one more each time); in `vruuum-3d/world3d.js` the world pictures are unpacked off the main thread (`picture`) and sent one at a time (`alone`);
-  menu checked from 320 px wide in the three languages; test `vruuum-3d/teste/smooth.test.js` (committed red before the code); shelf 175. Measured
+  menu checked from 320 px wide in the three languages; test `vruuum-3d/teste/smooth.test.js` (committed red before the code); shelf 176. Measured
   with a slowed-down processor, not on a real phone. Next: the owner says whether it still freezes on his phone.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.15.0 (PENDENCIAS #105; spec
+  `docs/specs/purpurina-musicas-pop.md`): 10 new pop songs with vocals in `purpurina-nova/musicas/` (catalog license `own work`), listed in
+  `NOVAS` of `som.js`; "Brilha Mais Alto" plays the first time music ever plays on the device (`purpurinaNova.abriuMusica`), then the order is
+  shuffled with the new ones first and the offline favorite last. Made with a free tool on our machine, lyrics by us; picked by measuring (words
+  understood, sound quality), nobody listened to all of them. Test `purpurina-nova/teste/musicas.test.js` (committed red before the code);
+  shelf 175. Not tried on a real phone. Next: hear the owner; a song he dislikes leaves by its line in `NOVAS`, `sw.js`, catalog and credits.
 - Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.14.0 (PENDENCIAS #105, slice 5; spec
   section 13): the full turn on the runway and by tapping her (first tap waves, the next one turns). In `painted-rig.js` `spin` = half turns;
   each piece is a round shell (`relief`, `curl`, `drawTurn`), front painting on the half that looks at you and `painted/behind-*.webp` on the
@@ -222,7 +228,7 @@ put photos of people or children's names in the repository (it is public).
   loaded after the front is on the stage (`backs` in `painted-stage.js`), one piece per frame; photo from the front, GIF with the turn.
   Seen from the front the drawing is the same as 0.13.0, pixel by pixel. New hair, blouse or trousers = its `behind-` picture too (CE-10 fails
   without it). Test `purpurina-nova/teste/costas.test.js` (committed red before the code); shelf 174. Not measured on the Fire tablet nor a real
-  TV. Next: hear the owner and his daughters; 10 new pop songs (owner's request, needs a music tool).
+  TV. Next: hear the owner and his daughters.
 - Before: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.9.0, "the child understands alone" (game
   PENDENCIAS #29; spec `docs/specs/peluqueria-crianca-sozinha.md`): nothing under the shared full-screen tab on the entry and start
   screens (a free band at mid-height, `.cima` and `.baixo` in `estilo.css`; on a phone lying down under 360 px tall the name leaves the
