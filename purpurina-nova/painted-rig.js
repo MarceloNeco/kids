@@ -235,9 +235,10 @@
     // what the back needs: pieces of the painting of the back (L.behind) and accessories with depth
     const BACK = { bodyB: 'top', legLB: 'legs', legRB: 'legs', hipsB: 'legs', skirtB: 'skirt', hairB: 'hair', hat: 'hat' }, WORN = { rise: 'rise', bag: 'bag', strap: 'strap', earL: 'earL', earR: 'earR', faceS: 'face' }, ROUND = { neckS: 'neck', backS: 'back' };
     function rear(L, parts, most) {   // builds up to 'most' of the missing ones; true = all there
-      let left = most; const take = (name, o, make) => { if (!o) return; const id = name + '|' + o.key; let p = store.get(id); if (!p) { if (left-- <= 0) return; p = make(); } store.delete(id); store.set(id, p); parts[name] = p; };
+      let left = most; const waist = (L.cloth || {}).waist, take = (name, o, make) => { if (!o) return; const id = name + '|' + o.key; let p = store.get(id); if (!p) { if (left-- <= 0) return; p = make(); } store.delete(id); store.set(id, p); parts[name] = p; };
       for (const n in BACK) { const o = L.behind[BACK[n]]; take(n, o, () => { const all = {}; build({ [BACK[n]]: o, cloth: L.cloth }, Object.keys(BACK).filter(k => BACK[k] === BACK[n]), all, parts.body.armpit); return all[n]; }); }
-      for (const n in WORN) take(n, L.behind[WORN[n]], () => { const q = L.behind[WORN[n]]; return Object.assign(extra(n === 'faceS' ? 'face' : n, q, 14), { pin: n.startsWith('ear') ? q.box[0] + q.box[2] / 2 : 0 }); }); if (left >= 0) for (const n in parts) if (parts[n].relief && !parts[n].round && n !== 'eyes') { if (left-- <= 0) break; curl(n.replace(/B$/, ''), parts[n], parts[/B$/.test(n) ? n.slice(0, -1) : n + 'B'], /^leg.B$/.test(n) && parts[n.slice(0, 4)].relief ? parts[n.slice(0, 4)].relief.last : 0); } for (const n in ROUND) take(n, L[ROUND[n]], () => extra(ROUND[n], L[ROUND[n]], 14)); return left >= 0;
+      for (const n in WORN) take(n, L.behind[WORN[n]], () => { const q = L.behind[WORN[n]]; return Object.assign(extra(n === 'faceS' ? 'face' : n, q, 14), { pin: n.startsWith('ear') ? q.box[0] + q.box[2] / 2 : 0 }); }); if (left >= 0) for (const n in parts) if (parts[n].relief && n !== 'eyes') { const p = parts[n]; if (p.round && /^body/.test(n) && p.opt.waist !== waist) { loose(p); }   // the same blouse, now tucked in a skirt or out of the trousers
+        if (p.round) continue; if (left-- <= 0) break; if (/^body/.test(n)) p.opt = { ...p.opt, waist }; curl(n.replace(/B$/, ''), parts[n], parts[/B$/.test(n) ? n.slice(0, -1) : n + 'B'], /^leg.B$/.test(n) && parts[n.slice(0, 4)].relief ? parts[n.slice(0, 4)].relief.last : 0); } for (const n in ROUND) take(n, L[ROUND[n]], () => extra(ROUND[n], L[ROUND[n]], 14)); return left >= 0;
     }
     // the round net of a piece, front and back; the two halves overlap a little, so no line shows between them
     function curl(name, o, mate, end) {
@@ -264,7 +265,8 @@
       const mine = new Set(Object.values(parts)); for (const [id, o] of store) { if (store.size <= KEEP) break; if (!mine.has(o)) { drop(o); store.delete(id); } }
       return parts;
     }
-    function drop(o) { if (!o.n) return; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); o.gone = true; if (o.round) for (const k of ['q', 'e', 'p', 'r', 'p2', 'e2', 'm']) gl.deleteBuffer(o.round[k] || null); }
+    function drop(o) { if (!o.n) return; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); o.gone = true; loose(o); }
+    function loose(o) { if (o.round) for (const k of ['q', 'e', 'p', 'r', 'p2', 'e2', 'm']) gl.deleteBuffer(o.round[k] || null); o.round = null; }
     function texture(img) {
       const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -318,7 +320,7 @@
       // each bone: how far a point moves along the direction the bone looks at (T 0 to 3) and what that is on the screen (T 4 and 5)
       const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); }
       const body = parts.body, over = (k, up) => (x, y, front) => body.relief.depth(x, y, front) * k + up;
-      const depth = (o, id, get) => (o.deep = o.deep || {})[id] || (o.deep[id] = Float32Array.from(o.bone, (_, i) => get(o.rest[2 * i], o.rest[2 * i + 1])));
+      const depth = (o, id, get) => (o.deep && o.on === body ? o.deep : (o.on = body, o.deep = {}))[id] || (o.deep[id] = Float32Array.from(o.bone, (_, i) => get(o.rest[2 * i], o.rest[2 * i + 1])));
       // cull: 1 = the front half, -1 = the back half, 0 = both sides (thin things)
       const one = (name, id, z, cull) => {
         const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = name === 'eyes' ? P.blink || 0 : 1; if (!see) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt');

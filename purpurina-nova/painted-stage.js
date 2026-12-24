@@ -170,7 +170,7 @@
   }
 
   // the back is fetched only after the front is on the stage
-  const backs = g => g.waiting || (g.waiting = behind(g.e, g.pieces).then(b => { g.pieces.behind = b; }, () => { g.waiting = null; }));
+  const backs = g => g.waiting || (g.waiting = behind(g.e, g.pieces).then(b => { g.pieces.behind = b; }, () => { g.waiting = null; g.again = Date.now() + 4000; }));   // no internet for a moment: asks again a little later
 
   // ---------- the engine: one for the page, browsers allow only a few ----------
   let glass = null, rig = null, broken = false, tries = 0, waking = 0;
@@ -245,7 +245,7 @@
   function start(canvas, o) {
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
-    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0;
+    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null;
     const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, calm };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
@@ -253,7 +253,7 @@
     const since = t => turnAt != null && t >= turnAt - 1 ? t - turnAt : mode === 'show' && !missed && ready() ? t - ARRIVE - SPIN_AT : null;
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.3; };
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
-    function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
+    function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
     function girls(U, t, tt, front, film) {
       const mid = U / 2, turned = front ? null : film ? (ready() ? t - ARRIVE - SPIN_AT : null) : since(t);   // film: the GIF always has the turn of the runway, whatever was touched
       if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms, body: g.body }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
@@ -282,8 +282,9 @@
       return Promise.all([girl(w.e), picture('fundos/' + (mode === 'show' ? 'passarela' : mode === 'dance' ? 'palco' : w.e.scene))].concat(!me.ready && o.friends ? o.friends.map(girl) : [])).then(l => new Promise(done => {
         if (!alive || wanted !== w) return done('old');
         const put = () => { if (!alive || wanted !== w) return done('old'); now = l[0]; scene = l[1]; if (!calm && mode !== 'dance') backs(now); if (l.length > 2) friends = l.slice(2); me.look = w.e; wanted = null; const first = !me.ready; me.ready = true; size(); frame(); if (first) { if (o.onReady) o.onReady(); if (calm && mode === 'show') arrive(); } done('ok'); };
-        if (change) { const f = change.put; change.put = null; if (f) f(); }
-        if (!me.ready || calm || broken || onlyScene(me.look, w.e)) put(); else change = { q: 0, put };
+        const go = () => { if (!alive || wanted !== w) return done('old'); if (change) { const f = change.put; change.put = null; if (f) f(); } if (!me.ready || calm || broken || onlyScene(me.look, w.e)) put(); else change = { q: 0, put }; };
+        if (hold) { const f = hold.go; hold = null; f(); }
+        if (me.ready && !broken && l[0] !== now && busy()) { backs(l[0]); hold = { g: l[0], go }; } else go();   // she is turning: the new clothes wait for their back, or for the end of the turn
       }), () => {
         if (!alive || wanted !== w) return 'old';
         if (me.ready) wanted = null; else retry = setTimeout(() => wear(e), 2500);   // nothing on the stage yet: keeps trying by itself
@@ -294,12 +295,15 @@
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
     function tap() { taps++; if (mode === 'dance') turn = skip(turn); else me.wave(); if (calm) frame(); }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
+    // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
+    function heat(g) { if (!g.warm && !g.cold && !calm && !broken && g.pieces.behind && rig && !rig.lost()) { try { g.warm = rig.warm(g.pieces); } catch (e) { g.cold = true; } } return !!g.warm; }
     function run(at) {
       if (!alive) return; root.requestAnimationFrame(run); if (!me.ready || me.held || document.hidden) { last = 0; return; }   // held: stands still while a GIF is being made
      
       const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000); last = at; s += dt; turn += dt / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
       if (change) { change.q += dt / 0.55; if (change.q >= 0.5 && change.put) { const f = change.put; change.put = null; f(); } if (change.q >= 1) change = null; }
-      if (!calm && !broken && !now.warm && now.pieces.behind && !change && rig && !rig.lost()) now.warm = rig.warm(now.pieces);   // one piece per frame, so nothing stops
+      if (hold && (!busy() || heat(hold.g))) { const f = hold.go; hold = null; f(); }
+      if (!change) heat(now); if (!calm && !broken && mode !== 'dance' && !now.waiting && Date.now() > (now.again || 0)) backs(now);
       if (mode === 'show' && turnAt == null) { if (!missed && s > ARRIVE + SPIN_AT - 0.6 && !ready()) missed = true; if (missed && ready()) { turnAt = s + 0.6; } }
       // a slow device draws a smaller picture instead of a jumpy one
       if (gap && gap < 400) { slow += gap; if (++seen === 45) { if (slow / seen > 40 && small > 0.5) { small *= 0.75; size(); } slow = seen = 0; } }

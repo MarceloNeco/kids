@@ -238,6 +238,11 @@ Pedido do dono, 24/Dez/2026: "Pode fazer a volta de costas também".
 chegaram, a volta espera. Na volta cada peça desenha a metade virada para quem olha. Limite: a volta não cai abaixo da velocidade do andar em mais de um terço.
 Medido em 24/Dez/2026 no navegador sem placa de vídeo: andando 29 a 31 quadros por segundo, na volta 21 a 24. Não medido no tablet Fire.
 
+**Revisão independente (24/Dez/2026):** 6 achados; 5 viraram teste vermelho e conserto: roupa trocada no meio da volta espera as costas chegarem
+(antes, a pintura da frente dobrava sobre si mesma); óculos, colar e cintura não dependem mais do que ela vestiu antes; costas que não chegaram são
+pedidas de novo; costas que não cabem na memória não param a boneca. O sexto é a largura do tronco (blusas de babado, glitter e cetim ficam com 45% a
+52% de lado, dentro do limite de 40% do CE-3).
+
 **Como ficou:** cada peça é uma casca redonda (a malha segue o contorno da pintura), com a pintura da frente na metade que olha para você e a de
 trás na outra; na emenda as duas vão meio caminho uma para a cor da outra. As pinturas de trás (`painted/behind-*.webp`, 49 arquivos, 595 KB) saíram
 por código das da frente (RN-24). O GIF do desfile sempre tem a volta, mesmo se alguém tocou nela antes.
