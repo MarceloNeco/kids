@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+- Last delivery: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.3.14
+  (PENDENCIAS #106; specs `danca-podio-sem-pausa.md` and `danca-modo-leve.md`): the podium between playlist songs no
+  longer pauses YouTube (6 s overlay, hides at once when the next song is late); the automatic light mode now also turns
+  off the camera CSS filters and glow layers (class `leve` on `#tv`; measured on a desktop Chromium 79: they cost the
+  frames, the canvas does not) and stays on the second time; shelf 147. Not tested on the real TV. Next: owner tests.
+- Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
