@@ -22,6 +22,8 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | RN-12 | Fase 3, copa: 3 corridas seguidas contra os mesmos rivais; o lugar em cada uma vale pontos (10, 8, 6, 5, 4, 3); no fim, o pódio da copa. Sair para o menu acaba a copa. No duelo não há copa | 🟢 | dono |
 | RN-13 | Álbum de 24 figurinhas: 11 mundos e 13 façanhas. Ganha-se jogando, fica no aparelho, vê-se pelo 📒 do menu e do fim da corrida. A que falta mostra como ganhar. Nada fica trancado por causa dele | 🟢 | dono |
 | RN-14 | Missão da corrida: um pedido curto no começo, aviso ao cumprir (+500 pontos) e o resultado no fim. Não cumprir não tira nada | 🟢 | dono |
+| RN-15 | Fase 4, clima: cada mundo tem o seu no ar (neve, folhas, garoa, brasas, pó de deserto, luzinhas, confeitos…), só no mundo em 3D. Nada dentro do túnel, nada com "reduzir movimento"; aparelho lento desenha menos | 🟢 | dono |
+| RN-16 | Pódio em 3D: os três primeiros em cima de blocos com volume, girando devagar, com o piloto sorrindo. Sem o mundo em 3D, fica o pódio de antes | 🟢 | dono |
 | RN-7 | Ninguém perde a corrida e nada fica trancado | 🟢 | regra do Vruuum! |
 
 ## 3. Critérios de aceite
@@ -40,12 +42,14 @@ Melhorar a corrida do Vruuum! 2.0 em fases, uma publicação por fase. O **Vruuu
 | CA-11 | o álbum vazio | jogo e faço uma façanha | a figurinha aparece como nova no fim da corrida e fica no álbum depois de recarregar; nunca vem repetida |
 | CA-12 | cada missão | cumpro na corrida | o aviso vem uma vez só e soma 500; missão que a corrida não permite (sem rivais, quem voa) não é pedida |
 | CA-13 | o álbum aberto, em PT, EN e ES, no celular em pé e deitado e na TV | olho e fecho | as 24 cabem ou rolam, o ✕ e o Voltar fecham, e o Vruuum! 1 não tem álbum nem copa |
+| CA-14 | cada um dos 11 mundos | corro | o clima dele aparece (praia: brisa com respingos), de 20 a 90 pedacinhos, no mesmo desenho dos enfeites (nenhuma chamada a mais); no túnel e com "reduzir movimento" some; no aparelho lento cai para menos da metade |
+| CA-15 | o fim da corrida no mundo em 3D | olho o pódio | três veículos em 3D em cima dos blocos, que giram; todos os veículos do jogo cabem no quadro; sem 3D, o pódio de antes |
 
 ## 4. Desempenho desde o desenho
 Fase 2: a câmera inclina o quadro pronto (o navegador faz isso na placa de vídeo) e o atalho usa a malha que já existe. Fase 1 desenha menos do que antes (sai o mapa). Nada novo é baixado. O que fica guardado no aparelho é pequeno e nunca tem dado pessoal: `vruuum.aprendeu` (marca), `vruuum.album` (quais das 24 figurinhas) e `vruuum.missao` (a última missão, para não repetir). Fase 3: dois arquivos pequenos (15 KB), nada novo é desenhado durante a corrida além do aviso da missão.
 
 ## 5. Fora desta fase
-Enfeites 3D, clima, pódio e abertura 3D (fase 4).
+Enfeites da beira da estrada como objetos 3D inteiros: hoje são fotos de modelos 3D, que quase não se distinguem com o carro andando, e trocar todos pesaria no celular. A abertura já é a corrida em 3D atrás do menu.
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
