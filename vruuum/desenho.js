@@ -268,6 +268,7 @@
     if (ev.tipo === 'largadaTurbo') { texto(vs, t('LARGADA TURBO!', 'TURBO START!', '¡SALIDA TURBO!'), '#3dff6e', 1.5); brilhinhos(vs, 16, '#3dff6e'); fogos(vs, 1); return; }
     if (ev.tipo === 'premio') { vs.premio = { txt: ev.txt, ate: 2.6 }; brilhinhos(vs, 14, '#ffd166'); return; }
     if (ev.tipo === 'vacuo') { texto(vs, t('CARONA DO VENTO!', 'SLIPSTREAM!', '¡REBUFO!'), '#7cf9ff', 1.3); brilhinhos(vs, 8, '#7cf9ff'); return; }
+    if (ev.tipo === 'volta') { texto(vs, t('VAMOS!', 'GO GO GO!', '¡VAMOS!'), '#3dff6e', 1.3); brilhinhos(vs, 8, '#3dff6e'); return; }
     if (ev.tipo === 'atalho') { texto(vs, t('ATALHO!', 'SHORTCUT!', '¡ATAJO!'), '#ffd166', 1.3); return; }
     if (ev.tipo === 'lugar') { texto(vs, (ev.subiu ? '⬆ ' : '⬇ ') + ev.lugar + (lingua === 'en' ? ordinalEn(ev.lugar) : 'º'), ev.subiu ? '#c6ff3d' : '#ff9f1c', 1.2); return; }
     if (ev.tipo === 'pontos') { if (ev.motivo !== 'checkpoint' && ev.motivo !== 'chegada') texto(vs, (ev.p > 0 ? '+' : '') + ev.p, ev.p > 0 ? '#ffd93d' : '#ff6b6b', ev.p >= 200 ? 1.3 : 1); return; }
@@ -1403,6 +1404,7 @@
       });
       c.restore();
     }
+    if (j.livre > 0 && !voa) { c.save(); c.translate(g.cx, chao - lift); c.scale(1, 0.24); luz(c, 0, 0, cw * 0.85, '#5aff8c', Math.min(1, j.livre * 2) * (0.75 + Math.sin(tt * 9) * 0.15)); c.restore(); }   // 2.0: just after a crash nothing hits again
     c.save();
     c.translate(g.cx, chao - lift);
     // avião inclina bem nas curvas; moto deita um pouco; carro quase nada

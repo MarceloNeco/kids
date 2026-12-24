@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.5.0",
+      "data": "24/Dez/2026",
+      "hora": "10:10:00",
+      "pt": [
+        "🎮 Volante mais macio: o carro obedece na hora e endireita com suavidade",
+        "🤝 Ajuda que se adapta: segura mais quem bate muito e solta quem já dirige bem",
+        "💚 Bateu? O carro vai para o lado livre, ganha um empurrão e por 2 segundos não bate de novo",
+        "✨ Agora dá para entrar em todos os atalhos dourados, até derrapando"
+      ],
+      "en": [
+        "🎮 Softer steering: the car answers at once and straightens up smoothly",
+        "🤝 Help that adapts: more for those who crash a lot, less for those who drive well",
+        "💚 Crashed? The car slides to the free side, gets a push and can't crash again for 2 seconds",
+        "✨ Now you can enter every golden shortcut, even while drifting"
+      ],
+      "es": [
+        "🎮 Volante más suave: el coche responde al momento y se endereza poco a poco",
+        "🤝 Ayuda que se adapta: más para quien choca mucho, menos para quien ya conduce bien",
+        "💚 ¿Has chocado? El coche se va al lado libre, recibe un empujón y en 2 segundos no vuelve a chocar",
+        "✨ Ahora puedes entrar en todos los atajos dorados, incluso derrapando"
+      ]
+    },
+    {
       "versao": "2.4.0",
       "data": "24/Dez/2026",
       "hora": "00:43:00",

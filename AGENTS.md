@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
+  `docs/specs/vruuum-direcao.md`), only in the 2.0 (`e.plus` in `vruuum/motor.js`): soft wheel (`RODA`), help that adapts (`APOIO`, kept by level in
+  `vruuum.ajuda` on the device, one player only), gentle crashes (`SUAVE`, event `volta`, `j.livre`: 2 s when nothing hits again); drifting no
+  longer keeps the car out of the golden shortcuts (defect of 2.2.0); test `vruuum-3d/teste/drive.test.js` (committed red before the code);
+  shelf 166. Not tried on a real phone, tablet or TV. Next: hear the owner; the ghost car, the garage and the replay wait for his "pode".
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
   spec `docs/specs/continuar-e-festa.md`): the menu opens with the last unfinished drawing (one tap continues it; `showLast` in `app.js`),
   and finishing a paint by numbers shows the whole drawing dancing with confetti for about 5 s before the window (`festejar` / `endParty`
   in `pintura.js`; only shown, never saved). Saving no longer skips what is drawn while a save is running. Shelf 165. Red tests committed

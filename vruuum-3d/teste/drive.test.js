@@ -30,13 +30,13 @@ test('CA-3 with help, who reacts slowly leaves the road less and hits less', () 
   for (const [level, top] of [['crianca', 1], ['normal', 0.7]]) { const sum = help => { let off = 0, hits = 0; for (let s = 1; s <= 8; s++) { const r = child(level, s, help); off += r.off; hits += r.hits; } return { off, hits }; }; const a = sum(0), b = sum(top); assert.ok(b.off < a.off * 0.6, level + ' off the road ' + JSON.stringify([a, b])); assert.ok(b.hits < a.hits, level + ' hits ' + JSON.stringify([a, b])); }
 });
 test('CA-4 full help never closes the golden shortcut', () => {
-  for (const level of LEVELS) for (let seed = 1; seed <= 6; seed++) { const e = race(true, { level, seed, help: 1 }), j = e.jogadores[0], a = e.pista.atalhos[0]; j.z = (a.ini - 6) * SEG; j.x = a.lado * 0.7; let inside = false; while (j.z < (a.ini + 25) * SEG) { M.atualizar(e, [{ dir: a.lado }], DT); if (j.corta) inside = true; } assert.ok(inside, level + ' ' + seed); }
+  for (const level of LEVELS) for (let seed = 1; seed <= 15; seed++) for (const a of race(true, { level, seed }).pista.atalhos) { const e = race(true, { level, seed, help: 1 }), j = e.jogadores[0]; j.z = (a.ini - 6) * SEG; j.x = a.lado * 0.7; let inside = false; while (j.z < (a.ini + 25) * SEG) { M.atualizar(e, [{ dir: a.lado }], DT); if (j.corta) inside = true; } assert.ok(inside, level + ' ' + seed); }
 });
 test('CA-5 a crash: once, back on the way in 2 s with one push; Vruuum! 1 as before', () => {
   for (const lane of [-0.66, 0, 0.66]) for (const level of LEVELS) {
     const go = plus => { const e = race(plus, { level, help: 0 }), j = e.jogadores[0], max = e.pista.cfg.velMax, i = straight(e, 80), n = {}; j.z = i * SEG; j.x = lane; e.carros = [{ z: j.z + 3 * SEG, x: lane, vel: max * 0.3, tipo: 'carro1' }]; let hit = null, at = null; for (let t = 0; t < 4; t += DT) { M.atualizar(e, [{ dir: 0 }], DT); e.eventos.forEach(v => { n[v.tipo] = (n[v.tipo] || 0) + 1; if (v.tipo === 'batida' && hit == null) hit = t; }); if (hit != null && t > hit + 0.1 && at == null && j.vel > max * 0.8) at = t - hit; } return { n, at, x: j.x, j }; };
     const a = go(true), say = level + ' ' + lane + ' ' + JSON.stringify(a.n) + ' ' + a.at; assert.equal(a.n.batida, 1, say); assert.equal(a.n.volta, 1, say); assert.ok(a.at != null && a.at <= 2, say); assert.ok(Math.abs(a.x) <= 0.9, say + ' x ' + a.x); assert.equal(a.j.batidas, 1);
-    const b = go(false); assert.ok(b.n.batida > 1 && !b.n.volta, 'Vruuum! 1 ' + JSON.stringify(b.n));
+    const b = go(false); assert.ok(b.n.batida === 1 && !b.n.volta && b.at > a.at + 0.3, 'Vruuum! 1 ' + JSON.stringify(b.n) + ' ' + b.at);
   }
 });
 test('CA-6 a cone and the grass slow the car, and it soon runs again', () => {
