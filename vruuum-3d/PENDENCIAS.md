@@ -14,3 +14,4 @@
 | 10 | Dirigir melhor, ficha `docs/specs/vruuum-direcao.md` (raiz #118): volante macio, ajuda que se adapta, batida que não desanima, atalhos que abrem derrapando, 2.5.0. | ✅ 24/Dez/2026 |
 | 11 | Carro fantasma e garagem, ficha `docs/specs/vruuum-fantasma-garagem.md` (raiz #121), 2.6.0. | ✅ 24/Dez/2026 |
 | 12 | Rastros de cada mundo, marcas de pneu, chão molhado no templo e replay do melhor momento, ficha `docs/specs/vruuum-rastros-replay.md` (raiz #123), 2.7.0. | ✅ 24/Dez/2026 |
+| 13 | Travadas no celular (recomeçar somava laços de desenho; imagens dos cenários descompactadas no meio do jogo) e menu em tela estreita, ficha `docs/specs/vruuum-sem-travar.md` (raiz #124), 2.7.1. | ✅ 24/Dez/2026; falta o dono confirmar no celular |

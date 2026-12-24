@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.14.0 (PENDENCIAS #105, slice 5; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
+  spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to
+  add one more each time); in `vruuum-3d/world3d.js` the world pictures are unpacked off the main thread (`picture`) and sent one at a time (`alone`);
+  menu checked from 320 px wide in the three languages; test `vruuum-3d/teste/smooth.test.js` (committed red before the code); shelf 175. Measured
+  with a slowed-down processor, not on a real phone. Next: the owner says whether it still freezes on his phone.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.14.0 (PENDENCIAS #105, slice 5; spec
   section 13): the full turn on the runway and by tapping her (first tap waves, the next one turns). In `painted-rig.js` `spin` = half turns;
   each piece is a round shell (`relief`, `curl`, `drawTurn`), front painting on the half that looks at you and `painted/behind-*.webp` on the
   other (49 pictures made by code from the front ones; scripts in `frentes`, `passagens/materiais/purpurina-pintada/scripts/`); the back is
