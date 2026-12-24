@@ -1179,6 +1179,20 @@
       "loudnessLufs": -15.4
     },
     {
+      "id": "brilha-mais-alto",
+      "file": "purpurina-nova/musicas/brilha-mais-alto.mp3",
+      "title": "Brilha Mais Alto",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 135,
+      "loudnessLufs": -15.4
+    },
+    {
       "id": "airport-lounge",
       "file": "rabiscolandia/musicas/airport-lounge.mp3",
       "title": "Airport Lounge",

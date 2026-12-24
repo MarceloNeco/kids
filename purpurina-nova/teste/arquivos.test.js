@@ -65,14 +65,15 @@ test('instalar: botão sempre à vista, passo a passo comum offline e "já insta
   assert.match(fs.readFileSync(path.join(pasta, '..', 'instalar.js'), 'utf8'), /fullscreen\)'\)\.matches && !document\.fullscreenElement/);
 });
 
-test('músicas: as mesmas da Purpurina (sem copiar os MP3), todas existem, estão no sw.js e têm crédito lá', () => {
+test('músicas: as novas daqui e as mesmas da Purpurina (sem copiar os MP3), todas existem, estão no sw.js e têm crédito lá', () => {
   const urls = require('../som.js').PurpurinaSom.GRAVADAS.map(g => g.url);
   const doSw = JSON.parse(ler('sw.js').match(/var MUSICAS = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
   assert.ok(urls.length >= 20, 'pelo menos 20 músicas');
-  assert.equal(urls[0], '../purpurina/musicas/disco-medusae.mp3', 'a de abertura continua sendo a primeira');
+  assert.equal(urls[0], 'musicas/brilha-mais-alto.mp3', 'a de abertura é a primeira');
   assert.deepEqual(doSw, urls, 'a mesma lista no sw.js');
-  assert.ok(!fs.existsSync(path.join(pasta, 'musicas')), 'sem pasta de músicas própria (não duplica 69 MB)');
-  urls.forEach(u => {
+  const minhas = urls.filter(u => u.startsWith('musicas/'));
+  assert.deepEqual(fs.readdirSync(path.join(pasta, 'musicas')).sort(), minhas.map(u => u.slice(8)).sort(), 'na pasta daqui só as novas (não duplica 69 MB)');
+  urls.filter(u => !minhas.includes(u)).forEach(u => {
     assert.ok(u.startsWith('../'), u + ' vem da pasta de outro jogo');
     assert.ok(fs.existsSync(path.join(pasta, u)), u + ' existe');
     const outro = (f) => { const a = path.join(pasta, u.split('/musicas/')[0], f); return fs.existsSync(a) ? fs.readFileSync(a, 'utf8') : ''; };
