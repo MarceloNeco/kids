@@ -30,9 +30,9 @@ test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB
   for (const f of ['painted-look.js', 'painted-rig.js', 'painted-stage.js']) assert.ok(list.includes(f), f);
 });
 
-test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 31 accessories, 6 make-up colours, 6 face paintings; every name in three languages', () => {
+test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 33 accessories, 6 make-up colours, 6 face paintings; every name in three languages', () => {
   assert.deepEqual([L.TOPS, L.BOTTOMS, L.HAIRS, L.SCENES, L.SETS, L.CHALLENGES].map(x => x.length), [17, 17, 12, 13, 18, 9]);
-  assert.deepEqual(GEAR.map(k => L.GEAR[k].length), [9, 6, 4, 4, 4, 4]); assert.deepEqual([L.MAKEUP.length, L.PAINTS.length], [6, 6]);
+  assert.deepEqual(GEAR.map(k => L.GEAR[k].length), [11, 6, 4, 4, 4, 4]); assert.deepEqual([L.MAKEUP.length, L.PAINTS.length], [6, 6]);
   for (const list of [...Object.values(LISTS), L.SETS, L.CHALLENGES, ...L.CHALLENGES.map(c => c.tips)]) { for (const x of list) { assert.equal(x.name.length, 3, x.id); for (const n of x.name) assert.ok(n && n.length <= 60, x.id); } }
   for (const list of [L.WHO, L.AGES, L.TOPS, L.BOTTOMS, L.HAIRS, L.SCENES, L.SKINS, L.COLORS, L.SETS]) for (const k of [0, 1, 2]) assert.equal(new Set(list.map(x => x.name[k])).size, list.length, 'repeated name');
   for (const s of L.SETS) valid(L.wear(L.fresh(), s));
@@ -49,7 +49,7 @@ test('clean: garbage never gets in, good looks stay as they are', () => {
 test('CB-8: a look of the old doll becomes the closest painted one', () => {
   const V = require('../../purpurina-80s/visual.js'), P = require('../../purpurina-80s/pecas.js'), old = o => L.clean(Object.assign(V.novo(), o));
   const e = old({ vestido: 'princesa', vestidoCor: 'azul', cabelo: 'cacheado', cabeloCor: 'loiro', pele: 'p8', cenario: 'castelo' });
-  assert.deepEqual(e, { who: 'girl', age: 'kid', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE });
+  assert.deepEqual(e, { who: 'girl', age: 'grown', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE });
   assert.deepEqual((({ top, bottom, topColor, bottomColor }) => [top, bottom, topColor, bottomColor])(old({ blusa: 'moletom', blusaCor: 'vermelho', calca: 'jogger', calcaCor: 'preto' })), ['hoodie', 'joggers', 'red', 'black']);
   assert.equal(old({ blusa: 'regata', saia: 'tutu', calca: 'nenhum' }).bottom, 'tutu');
   // every option of the old game is known: none falls by accident on the default

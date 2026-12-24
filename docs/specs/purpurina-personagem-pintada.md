@@ -1,7 +1,7 @@
 # Ficha: personagem pintada que anda, na Purpurina Nova Era
 
 App: kids (Bolinho de Chuva) · Unidade: `purpurina-nova` (boneca, desfile, Baladinha, GIF) · Versão base: 0.9.22 · Pendência: #105
-Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026** ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10. Fatias 3 a 5: proposta.
+Estado: **fatia 1 no jogo (0.10.0); fatia 2 com o "pode" do dono em 23/Dez/2026 ("Pode tirar tudo do antigo. O antigo ficou no versão anos 80. Coloca o Nova Era com as coisas novas só"), seção 10; fatia 3 na 0.12.0, seção 11; fatia 4 na 0.13.0, seção 12.** Fatia 5 (volta de costas): proposta.
 Arquivos da fatia 1: `painted-rig.js` (esqueleto e desenho), `painted-show.js` (roupas, cabelos, tempo do desfile e botões), `painted/` (44 imagens), tela `#painted` no `index.html`, teste `teste/pintada.test.js`.
 
 ## 1. Para que serve
@@ -174,7 +174,7 @@ estão muito femininos". A primeira pintura do menino foi refeita: sem cílios, 
 | RN-10 | O menino tem cara de menino: sem cílios, sem maquiagem, cintura reta, ombro mais largo. **Nenhum bigode, barba ou sombra no rosto** |
 | RN-11 | Nenhum botão novo: a aba "Pele" vira **"Quem é"**: menina ou menino, 4 idades (até 5, 6 a 10, 11 a 15, 16 ou mais) e 6 peles |
 | RN-12 | Menino: 6 cabelos só dele (curto, cachinhos, raspado, espetado, topete, black power). Menina: os 6 dela. A cor vale para os dois |
-| RN-13 | 6 roupas novas, em cima e embaixo, para os dois: futebol, terno, super-herói, dinossauro com bermuda, xadrez com bermuda, astronauta |
+| RN-13 | 6 roupas novas, em cima e embaixo, para os dois: futebol, terno, super-herói, dinossauro com bermuda, xadrez com bermuda, astronauta. Gorro e chapéu de palha ganham uma cópia azul |
 | RN-14 | Para o menino, as roupas e os acessórios dele vêm primeiro; o resto continua lá, para quem quiser. Conjuntos prontos: só os dele. A maquiagem mostra só pinturas de rosto |
 | RN-15 | Quem troca para menino com roupa só de menina ganha a roupa de futebol; desfazer traz tudo de volta |
 | RN-16 | Surpresa: respeita quem é, a idade e a pele; o menino só recebe peças dele |

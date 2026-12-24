@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.12.0';
+  var APP_VERSION = '0.13.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -164,10 +164,11 @@
   function listaDesafios() {
     var caixa = $('listaDesafios'); caixa.innerHTML = '';
     L.CHALLENGES.forEach(function (d) {
+      var c = L.forWho(d, free);
       var b = document.createElement('button'), est = Number(ler('purpurinaNova.estrelas.' + d.id, 0)) || 0; b.type = 'button'; b.className = 'desafio'; b.dataset.id = d.id;
-      var ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = d.icon;
+      var ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = c.icon;
       var txt = document.createElement('span'), nome = document.createElement('span'), e = document.createElement('span');
-      nome.className = 'nome'; nome.textContent = N(d); e.className = 'est'; e.textContent = estrelasTxt(est);
+      nome.className = 'nome'; nome.textContent = N(c); e.className = 'est'; e.textContent = estrelasTxt(est);
       e.setAttribute('aria-label', est + ' ' + t('de 3 estrelas', 'of 3 stars', 'de 3 estrellas'));
       txt.appendChild(nome); txt.appendChild(e); b.appendChild(ico); b.appendChild(txt);
       b.addEventListener('click', function () { Som.tocar('aba'); begin(d); });
@@ -177,26 +178,42 @@
 
   // ---------- studio ----------
   // look = what she is wearing (or about to); challenge = the open one, or null in the free play
-  var look = free, challenge = null, undo = [], tab = 'set';
+  var look = free, challenge = null, undo = [], tab = 'set', offered = [];   // offered = what the open tab shows now
   // accessories and make-up: key = part of the look, value = what a tap puts there (another tap takes it off); a make-up product has the colours instead
-  var GEAR = []; Object.keys(L.GEAR).forEach(function (key) { L.GEAR[key].forEach(function (x) { GEAR.push({ id: key + '-' + x.id, key: key, value: x.id, name: x.name, picture: 'painted/acc-' + key + '-' + x.id }); }); });
+  var GEAR = []; Object.keys(L.GEAR).forEach(function (key) { L.GEAR[key].forEach(function (x) { GEAR.push({ id: key + '-' + x.id, key: key, value: x.id, boy: x.boy, name: x.name, picture: 'painted/acc-' + key + '-' + x.id }); }); });
   var MAKEUP = [
     { id: 'lips', key: 'lips', name: ['Batom', 'Lipstick', 'Pintalabios'], picture: 'icones/batom', last: 'red' },
     { id: 'shadow', key: 'shadow', name: ['Sombra', 'Eye shadow', 'Sombra de ojos'], picture: 'icones/sombra', last: 'purple' },
     { id: 'cheeks', key: 'cheeks', name: ['Blush', 'Blush', 'Colorete'], picture: 'icones/blush', last: 'pink' }
   ].concat(L.PAINTS.map(function (x) { return { id: 'paint-' + x.id, key: 'paint', value: x.id, name: x.name, picture: 'painted/acc-paint-' + x.id }; }));
   var product = MAKEUP[0];   // the one the colours of the make-up tab are for
-  // short = the name that fits under the icon; icon = picture in icones/; list = what the tab shows; key = part of the look it changes; colors = the dots; near = the camera goes to the face
+  var FACE = { name: ['Pintura no rosto', 'Face paint', 'Pintura de cara'], short: ['Rosto', 'Face', 'Cara'] };   // the make-up tab when a boy is on the stage
+  // short = the name that fits under the icon; icon = picture in icones/; key = part of the look it changes; colors = the dots; near = the camera goes to the face
   var TABS = [
-    { id: 'set', icon: 'vestido', emoji: '👗', name: ['Conjuntos', 'Outfits', 'Conjuntos'], short: ['Looks', 'Looks', 'Looks'], list: L.SETS },
-    { id: 'top', icon: 'blusa', emoji: '👚', name: ['Blusas', 'Tops', 'Blusas'], list: L.TOPS, key: 'top', colors: L.COLORS, color: 'topColor' },
-    { id: 'bottom', icon: 'saia', emoji: '👖', name: ['De baixo', 'Bottoms', 'Abajo'], short: ['Baixo', 'Bottoms', 'Abajo'], list: L.BOTTOMS, key: 'bottom', colors: L.COLORS, color: 'bottomColor' },
-    { id: 'hair', icon: 'cabelo', emoji: '💇', name: ['Cabelo', 'Hair', 'Pelo'], list: L.HAIRS, key: 'hair', colors: L.HAIR_COLORS, color: 'hairColor', near: true },
-    { id: 'gear', icon: 'acessorios', emoji: '👑', name: ['Acessórios', 'Accessories', 'Accesorios'], short: ['Extras', 'Extras', 'Extras'], list: GEAR, near: true },
-    { id: 'makeup', icon: 'maquiagem', emoji: '💄', name: ['Maquiagem', 'Make-up', 'Maquillaje'], short: ['Make', 'Make-up', 'Maqui'], list: MAKEUP, colors: L.MAKEUP, near: true },
-    { id: 'skin', icon: 'pele', emoji: '🙂', name: ['Pele', 'Skin', 'Piel'], list: L.SKINS, key: 'skin', near: true },
-    { id: 'scene', icon: 'cenario', emoji: '🏞️', name: ['Cenário', 'Scene', 'Escenario'], short: ['Fundo', 'Scene', 'Fondo'], list: L.SCENES, key: 'scene' }
+    { id: 'who', icon: 'pele', emoji: '🙂', name: ['Quem é', 'Who', 'Quién es'] },
+    { id: 'set', icon: 'vestido', emoji: '👗', name: ['Conjuntos', 'Outfits', 'Conjuntos'], short: ['Looks', 'Looks', 'Looks'] },
+    { id: 'top', icon: 'blusa', emoji: '👚', name: ['Blusas', 'Tops', 'Blusas'], key: 'top', colors: L.COLORS, color: 'topColor' },
+    { id: 'bottom', icon: 'saia', emoji: '👖', name: ['De baixo', 'Bottoms', 'Abajo'], short: ['Baixo', 'Bottoms', 'Abajo'], key: 'bottom', colors: L.COLORS, color: 'bottomColor' },
+    { id: 'hair', icon: 'cabelo', emoji: '💇', name: ['Cabelo', 'Hair', 'Pelo'], key: 'hair', colors: L.HAIR_COLORS, color: 'hairColor', near: true },
+    { id: 'gear', icon: 'acessorios', emoji: '👑', name: ['Acessórios', 'Accessories', 'Accesorios'], short: ['Extras', 'Extras', 'Extras'], near: true },
+    { id: 'makeup', icon: 'maquiagem', emoji: '💄', name: ['Maquiagem', 'Make-up', 'Maquillaje'], short: ['Make', 'Make-up', 'Maqui'], colors: L.MAKEUP, near: true },
+    { id: 'scene', icon: 'cenario', emoji: '🏞️', name: ['Cenário', 'Scene', 'Escenario'], short: ['Fundo', 'Scene', 'Fondo'], key: 'scene' }
   ];
+  // what a tab offers to who is on the stage; tile = its place in thumbs.webp
+  function tiles(kind, all, list) { return (list || all).map(function (x) { return { id: x.id, name: x.name, tile: L.SHEET[kind] + all.indexOf(x) }; }); }
+  function items(id) {
+    var boy = look.who === 'boy', his = function (x) { return x.boy; };
+    if (id === 'who') return tiles('who', L.WHO).concat(tiles(look.who, L.AGES), L.SKINS);
+    if (id === 'gear') return boy ? GEAR.filter(his).concat(GEAR.filter(function (x) { return !x.boy; })) : GEAR;
+    if (id === 'makeup') return boy ? MAKEUP.filter(function (x) { return x.key === 'paint'; }) : MAKEUP;
+    if (id === 'scene') return tiles(id, L.SCENES);
+    return tiles(id, { set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS }[id], L.shown(id, look));
+  }
+  // a tap on an item of a tab -> what changes in the look
+  function choice(o, x) {
+    if (o.key) { var part = {}; part[o.key] = x.id; return part; } if (o.id === 'set') return L.wear(look, L.by(L.SETS, x.id));
+    return L.by(L.WHO, x.id) ? L.turn(look, x.id) : L.by(L.AGES, x.id) ? { age: x.id } : { skin: x.id };
+  }
   function button(cls, id, name) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.id = id; b.setAttribute('aria-label', name); b.title = name; return b; }
   function begin(c) { challenge = c; undo = []; look = c ? L.start(c, free) : free; tab = 'set'; ir('estudio'); }
   function openStudio() {
@@ -207,21 +224,22 @@
   function drawTabs() {
     var box = $('tabs'); box.innerHTML = '';
     TABS.forEach(function (o) {
-      var b = button('grupo-bt', o.id, N(o)), i = document.createElement('span'), n = document.createElement('span'), img = document.createElement('img'); b.setAttribute('role', 'tab');
-      i.className = 'i'; img.alt = ''; img.onerror = function () { i.textContent = o.emoji; }; img.src = 'icones/' + o.icon + '.webp'; i.appendChild(img); n.className = 't'; n.textContent = N({ name: o.short || o.name });
+      var face = o.id === 'makeup' && look.who === 'boy', named = face ? FACE : o, b = button('grupo-bt', o.id, N(named)), i = document.createElement('span'), n = document.createElement('span'), img = document.createElement('img'); b.setAttribute('role', 'tab');
+      i.className = 'i'; img.alt = ''; img.onerror = function () { i.textContent = o.emoji; }; img.src = face ? 'painted/acc-paint-stars.webp' : 'icones/' + o.icon + '.webp'; i.appendChild(img); n.className = 't'; n.textContent = N({ name: named.short || named.name });
       b.appendChild(i); b.appendChild(n); b.addEventListener('click', function () { Som.tocar('aba'); tab = o.id; drawOptions(); chegar($('options'), $('colors')); }); box.appendChild(b);
     });
   }
   function drawOptions() {
     var o = TABS.find(function (x) { return x.id === tab; }), box = $('options'), dots = $('colors'); box.innerHTML = dots.innerHTML = ''; box.scrollLeft = 0; box.className = 'options ' + o.id;
-    (o.colors || []).forEach(function (c) { var b = button('cor-bt' + (c.color ? '' : ' own'), c.id, N(c)); if (c.color) b.style.background = c.color; b.addEventListener('click', function () { var part = {}; part[o.color || product.key] = c.id; if (!o.color) product.last = c.id; Som.tocar('pincel'); change(part); }); dots.appendChild(b); });
-    dots.hidden = !o.colors;
-    o.list.forEach(function (x, i) {
+    offered = items(tab); var hues = tab === 'makeup' && look.who === 'boy' ? null : o.colors;
+    (hues || []).forEach(function (c) { var b = button('cor-bt' + (c.color ? '' : ' own'), c.id, N(c)); if (c.color) b.style.background = c.color; b.addEventListener('click', function () { var part = {}; part[o.color || product.key] = c.id; if (!o.color) product.last = c.id; Som.tocar('pincel'); change(part); }); dots.appendChild(b); });
+    dots.hidden = !hues;
+    offered.forEach(function (x) {
       var b = button('op-bt', x.id, N(x)), p = document.createElement('span');
-      if (o.id === 'skin') { p.className = 'swatch'; p.style.background = x.color || x.dot; }
+      if (x.dot || x.color) { p.className = 'swatch'; p.style.background = x.color || x.dot; }
       else if (x.picture) { var img = document.createElement('img'); p.className = 'item'; img.alt = ''; img.onerror = function () { p.textContent = N(x); }; img.src = x.picture + '.webp'; p.appendChild(img); }
-      else { var k = L.SHEET[o.id] + i; p.className = 'thumb'; p.style.backgroundPosition = (k % 8) / 7 * 100 + '% ' + Math.floor(k / 8) / 6 * 100 + '%'; }
-      b.appendChild(p); b.addEventListener('click', function () { if (x.picture) { put(x); return; } var part = {}; if (o.key) part[o.key] = x.id; else part = L.wear(look, x); Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(part); }); box.appendChild(b);
+      else { var k = x.tile; p.className = 'thumb'; p.style.backgroundPosition = (k % 8) / 7 * 100 + '% ' + Math.floor(k / 8) / (L.SHEET.lines - 1) * 100 + '%'; }
+      b.appendChild(p); b.addEventListener('click', function () { if (x.picture) { put(x); return; } Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(choice(o, x)); }); box.appendChild(b);
     });
     if (stage) stage.zoom(!!o.near); mark();
   }
@@ -236,8 +254,8 @@
     var o = TABS.find(function (x) { return x.id === tab; });
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === tab)); });
     Array.prototype.forEach.call($('options').children, function (b, i) {
-      var x = o.list[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === product); return; }
-      b.setAttribute('aria-pressed', String(o.key ? look[o.key] === b.dataset.id : L.same(look, L.wear(look, L.by(L.SETS, b.dataset.id)))));
+      var x = offered[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === product); return; }
+      b.setAttribute('aria-pressed', String(tab === 'who' ? look.who === x.id || look.age === x.id || look.skin === x.id : L.same(look, L.clean(Object.assign({}, look, choice(o, x))))));
     });
     Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color || product.key] === b.dataset.id)); });
     $('btDesfazer').disabled = !undo.length;
@@ -251,18 +269,19 @@
       var i = undo.length - 1; while (i >= 0 && !L.same(undo[i], here.look)) i--; if (i >= 0) undo.length = i; set(here.look);
     });
   }
-  function set(e) { look = e; if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } mark(); drawTips(); ponte('visual'); }
+  function set(e) { var turned = e.who !== look.who; look = e; if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } if (turned) { drawTabs(); drawOptions(); } else mark(); drawTips(); ponte('visual'); }
   function drawTips() {
-    $('titulo').textContent = challenge ? challenge.icon + ' ' + N(challenge) : t('🎨 Brincar livre', '🎨 Free play', '🎨 Juego libre');
+    var c = challenge && L.forWho(challenge, look);
+    $('titulo').textContent = c ? c.icon + ' ' + N(c) : t('🎨 Brincar livre', '🎨 Free play', '🎨 Juego libre');
     $('tipsBox').hidden = !challenge; if (!challenge) return;
     var ul = $('tips'), ok = L.score(look, challenge), before = ul.dataset.c === challenge.id ? ul.querySelectorAll('.ok').length : 9; ul.innerHTML = ''; ul.dataset.c = challenge.id;
-    challenge.tips.forEach(function (tip, i) { var li = document.createElement('li'); li.className = ok[i] ? 'ok' : ''; li.textContent = (ok[i] ? '⭐ ' : '☆ ') + N(tip); ul.appendChild(li); });
+    c.tips.forEach(function (tip, i) { var li = document.createElement('li'); li.className = ok[i] ? 'ok' : ''; li.textContent = (ok[i] ? '⭐ ' : '☆ ') + N(tip); ul.appendChild(li); });
     if (ok.filter(Boolean).length > before) Som.tocar('dica');
   }
   $('studioStage').addEventListener('click', function () { if (stage) { stage.wave(); Som.tocar('coracao'); } });
   $('btDesfazer').addEventListener('click', function () { if (!undo.length) return; Som.tocar('desfazer'); change(undo.pop(), true); });
   $('btSurpresa').addEventListener('click', function () { Som.tocar('surpresa'); var n = L.random(look); if (challenge) n.scene = look.scene; change(n); });
-  $('btRecomecar').addEventListener('click', function () { Som.tocar('aba'); change(challenge ? L.start(challenge, free) : L.fresh()); });
+  $('btRecomecar').addEventListener('click', function () { Som.tocar('aba'); change(challenge ? L.start(challenge, look) : L.fresh(look)); });
   $('btFoto').addEventListener('click', foto);
   $('btGuardar').addEventListener('click', save);
   $('btDesfilar').addEventListener('click', function () { ir('desfile'); });
@@ -344,6 +363,7 @@
   }
   function result(stars) {
     var f = FRASES[stars], p = f[Math.floor(Math.random() * f.length)], record = false;
+    if (p[0] === 'Linda!' && look.who === 'boy') p = ['Lindo!', 'Awesome!', '¡Precioso!'];
     $('showTitle').textContent = t(p[0], p[1], p[2]); $('showStars').dataset.n = String(stars); $('showStars').textContent = challenge ? '⭐⭐⭐'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars) : '💖💖💖';
     $('showStars').setAttribute('aria-label', challenge ? stars + ' ' + t('de 3 estrelas', 'of 3 stars', 'de 3 estrellas') : '');
     if (challenge) { var k = 'purpurinaNova.estrelas.' + challenge.id, best = Number(ler(k, 0)) || 0; record = stars > best; if (record) gravar(k, stars); }
@@ -363,10 +383,13 @@
 
   // ---------- party: she and two friends dance ----------
   function openParty() {
-    // the friends wear other sets, with other skins and other hair
-    var others = L.SETS.filter(function (s) { return s.hair !== look.hair && s.top !== look.top; }), a = Math.floor(Math.random() * others.length), first = others[a], second = others.filter(function (s) { return s.hair !== first.hair && s.top !== first.top; });
-    var skins = L.SKINS.filter(function (s) { return s.id !== look.skin; }), k = Math.floor(Math.random() * skins.length), friend = function (s, i) { var skin = skins[(k + i * 2) % skins.length].id; return Object.assign(L.wear(L.fresh(), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' }); };
-    openStage('partyStage', 'dance', look, { onTrouble: trouble, friends: [friend(first, 0), friend(second[Math.floor(Math.random() * second.length)], 1)] });
+    // a girl and a boy of the same age, with other clothes, other skins and other hair
+    var skins = L.SKINS.filter(function (s) { return s.id !== look.skin; }), k = Math.floor(Math.random() * skins.length), taken = [look.top];
+    var friend = function (who, i) {
+      var sets = L.shown('set', { who: who }).filter(function (s) { return L.shown('hair', { who: who }).some(function (h) { return h.id === s.hair; }) && s.hair !== look.hair && taken.indexOf(s.top) < 0; }), s = sets[Math.floor(Math.random() * sets.length)], skin = skins[(k + i * 2) % skins.length].id;
+      taken.push(s.top); return Object.assign(L.wear(L.clean({ who: who, age: look.age }), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' });
+    };
+    openStage('partyStage', 'dance', look, { onTrouble: trouble, friends: [friend('girl', 0), friend('boy', 1)] });
   }
   function partyTap() { if (stage) { stage.tap(); Som.tocar('brilho'); } }
   $('partyStage').addEventListener('click', partyTap);
