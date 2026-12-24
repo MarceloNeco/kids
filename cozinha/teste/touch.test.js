@@ -51,27 +51,27 @@ test('the basket swings for each ingredient and the place celebrates the last on
   const { ctx, pg, erros } = await open(390, 844, '&lugar3d&devagar', 'medio', 'bolo-cenoura');
   await pg.evaluate(() => document.querySelector('[data-lugar="horta"]').click()); await pg.waitForFunction(() => window.Places3D && Places3D.estado());
   for (let i = 0; i < 3; i++) {
-    assert.equal(await pg.evaluate(() => Places3D.estado().festa), false, 'no party yet');
-    await pg.evaluate(() => Cozinha.coletar('cenoura', document.querySelector('#jogoLugar')));
+    const party = await pg.evaluate(() => { Cozinha.coletar('cenoura', document.querySelector('#jogoLugar')); return Places3D.estado().festa; });
+    assert.equal(party, i === 2, 'party only with the last one');
     await pg.waitForSelector('#cestaLugar.balanca', { timeout: 4000 });
     if (i < 2) await pg.waitForFunction(() => !document.querySelector('#cestaLugar').classList.contains('balanca'), null, { timeout: 4000 });
   }
-  assert.equal(await pg.evaluate(() => Places3D.estado().festa), true, 'party');
   assert.deepEqual(real(erros), []); await ctx.close();
 });
 
 test('the hand: not at first, comes when nothing is touched, leaves on a touch, and comes soon after a mistake', { timeout: 60000 }, async () => {
   const { ctx, pg, erros } = await open(390, 844, '&lugar3d&passo3d', 'facil', 'bolo-cenoura');
-  await pg.evaluate(() => document.querySelector('[data-lugar="horta"]').click()); await pg.waitForFunction(() => window.Places3D && Places3D.estado());
+  // the wait is short in ?teste: look at the very first moment, inside the page
+  const first = await pg.evaluate(() => new Promise(ok => { document.querySelector('[data-lugar="horta"]').click(); const look = () => { const e = window.Places3D && Places3D.estado(); if (e) ok(e.mao); else setTimeout(look, 5); }; look(); }));
   const hand = v => pg.waitForFunction(x => Places3D.estado().mao === x, v, { timeout: 5000 });
-  assert.equal(await pg.evaluate(() => Places3D.estado().mao), false); await hand(true);
-  await pg.evaluate(() => document.querySelector('#jogoLugar').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await hand(false);
+  assert.equal(first, false); await hand(true);
+  assert.equal(await pg.evaluate(() => new Promise(ok => { document.querySelector('#jogoLugar').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); requestAnimationFrame(() => requestAnimationFrame(() => ok(Places3D.estado().mao))); })), false, 'leaves on a touch');
   const soon = await pg.evaluate(() => { Places3D.ajudar(); return Places3D.estado().quieto; }); assert.ok(soon >= 0.7, 'a mistake brings the hand closer: ' + soon);
   // the recipe step: the same rule
   await pg.evaluate(() => { Cozinha.ir('mapa'); }); await pg.evaluate(() => { const j = Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); document.querySelector('[data-lugar="casa"]').click(); j.cz.feitos = ['lavar']; j.cz.fase = 'feito'; Cozinha.ir('mapa'); Cozinha.ir('cozinha'); });
-  await pg.evaluate(() => { const j = Cozinha.jogo(), u = j.passos.find(p => p.id === j.cz.atual).u; document.querySelector('[data-u="' + u + '"]').click(); }); await pg.waitForSelector('#palco.p3d');
-  assert.equal(await pg.locator('.mao-gesto').count(), 0, 'not at first'); await pg.waitForSelector('.mao-gesto', { timeout: 5000 });
-  await pg.evaluate(() => document.querySelector('#palco').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); assert.equal(await pg.locator('.mao-gesto').count(), 0, 'leaves');
+  await pg.evaluate(() => { const j = Cozinha.jogo(), u = j.passos.find(p => p.id === j.cz.atual).u; window.early = null; new MutationObserver(() => { if (window.early === null && document.querySelector('#palco.p3d')) window.early = document.querySelectorAll('.mao-gesto').length; }).observe(document.querySelector('#palco'), { childList: true, attributes: true }); document.querySelector('[data-u="' + u + '"]').click(); }); await pg.waitForSelector('#palco.p3d');
+  assert.equal(await pg.evaluate(() => window.early), 0, 'not at first'); await pg.waitForSelector('.mao-gesto', { timeout: 5000 });
+  assert.equal(await pg.evaluate(() => { document.querySelector('#palco').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return document.querySelectorAll('.mao-gesto').length; }), 0, 'leaves');
   await pg.waitForSelector('.mao-gesto', { timeout: 5000 });
   assert.deepEqual(real(erros), []); await ctx.close();
 });

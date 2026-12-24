@@ -17,7 +17,7 @@ const EST = { porta: [-1.9, 2.2, 0.35], maquinas: [-3.3, -1.5, Math.PI * 0.85], 
 const SOLID = [[-1.5, 1.5, -0.95, 0.95], [1.5, 3.7, 1.7, 4.3]], CORNER = [[-1.9, -1.3], [-1.9, 1.3], [1.75, -1.3], [1.75, 1.3], [1.2, 1.35]];
 // what can be touched: where it is (x0, x1, y0, y1, z0, z1), where the cook stands and which tools live there
 const ZONES = {
-  maquinas: { at: [-3.25, -2.15, 1.1, 2.3, -3.5, -2.3], stand: 'maquinas', tools: ['liquidificador', 'batedeira', 'espremedor'] },
+  maquinas: { at: [-3.45, -2, 0.1, 2.3, -3.5, -2.2], stand: 'maquinas', tools: ['liquidificador', 'batedeira', 'espremedor'] },
   pia: { at: [-1.95, -0.45, 0.1, 2, -3.5, -2.2], stand: 'pia', tools: ['pia'] },
   fogao: { at: [0.65, 1.95, 1.02, 2, -3.5, -2.2], stand: 'fogao', tools: ['fogao', 'frigideira', 'panela', 'espatula', 'grelha'] },
   forno: { at: [0.65, 1.95, 0, 1, -3.4, -2.2], stand: 'fogao', tools: ['forno', 'forma'] },

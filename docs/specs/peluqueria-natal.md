@@ -68,7 +68,7 @@ Nenhum dado pessoal, nenhuma chamada nova para fora, nenhuma foto de pessoa. As 
 contratado pelo dono e entram no `CREDITOS.md`. Som não muda (é do SonarONE).
 
 ## 8. Fora desta versão
-Aparecer só em dezembro; um modo "só Natal"; músicas de Natal; escolher "Quem aparece?" pela TV (Peluqueria #20, o dono mandou
+Aparecer só em dezembro (o dono decidiu em 23/Dez/2026 que os itens ficam o ano todo); um modo "só Natal"; músicas de Natal; escolher "Quem aparece?" pela TV (Peluqueria #20, o dono mandou
 deixar para depois em 23/Dez/2026); personagem que reage; mural no fim da rodada.
 
 ## 9. Histórico
@@ -76,3 +76,4 @@ deixar para depois em 23/Dez/2026); personagem que reage; mural no fim da rodada
 |---|---|---|---|
 | 23/Dez/2026 | 0.8.0 | Ficha criada e aprovada ("Pode ser") | Dono |
 | 23/Dez/2026 | 0.8.0 | CA-5 diz como a boca é medida (uma zona, não um ponto só), depois que a revisão independente mostrou o nariz de rena em cima da boca dos gatos; o nariz de rena ficou menor e um pouco mais alto | Revisão independente |
+| 23/Dez/2026 | 0.8.0 | Decidido: os itens de Natal ficam no jogo o ano todo ("Pode deixar o ano todo") | Dono |

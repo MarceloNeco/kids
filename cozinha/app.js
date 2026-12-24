@@ -872,7 +872,7 @@
       // v0.11.0: a cozinha "casinha cortada" com o cozinheirinho; ao acertar o utensílio ele anda até a estação
       var ep = VI.estacaoPos(cz.estacao || 'porta'), c3 = usaCozinha3D();
       palco.innerHTML = (c3 ? '<div class="diorama d3" aria-hidden="true"></div>' : '<div class="diorama">' + VI.cozinhaDiorama() + '<span class="chef-cz" aria-hidden="true" style="left:' + ep[0] + '%;top:' + ep[1] + '%">' + VI.boneco() + '</span></div>') +
-        '<div class="pergunta"><span class="seta" aria-hidden="true">👇</span><p>' + (c3 ? t('O que usar? Toque na cozinha ou embaixo.', 'What do we use? Tap the kitchen or below.', '¿Qué usamos? Toca la cocina o abajo.') : t('Qual utensílio usar? Escolha embaixo.', 'Which tool do we use? Pick one below.', '¿Qué utensilio usamos? Elige uno abajo.')) + '</p></div>';
+        '<div class="pergunta"><span class="seta" aria-hidden="true">👇</span><p>' + (c3 ? t('O que usar? Toque na cozinha ou na prateleira.', 'What do we use? Tap the kitchen or the shelf.', '¿Qué usamos? Toca la cocina o el estante.') : t('Qual utensílio usar? Escolha embaixo.', 'Which tool do we use? Pick one below.', '¿Qué utensilio usamos? Elige uno abajo.')) + '</p></div>';
       if (c3) Cozinha3D.anexar(qs(palco, '.diorama'), cz.estacao || 'porta', { aoTocar: tocarEstacao, alfinete: brilha && p ? p.u : null, calmo: calmo() });
       if (jogo.cfg.dica === 'metade' && !brilha) agendarCz(function () { cz.dicaTempo = true; desenharCozinha(); }, 8000 * V);
     } else if (cz.fase === 'acao') montarAcao(p);
