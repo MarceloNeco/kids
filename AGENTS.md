@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
+- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+  pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
+  `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 152.
+  Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
+- Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
   slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
   new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
   `front`, `face`) from `painted/acc-*.webp` and `makeup.webp`; sets bring accessories; skin colours no longer fade the lashes nor stain

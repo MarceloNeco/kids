@@ -606,7 +606,7 @@ test('0.2.0 CA-9: nos últimos 10 s o relógio pulsa e faz um tique por segundo'
   await pg.evaluate(() => { window.TIQUES = 0; const f = GlubSom.tique; GlubSom.tique = function () { TIQUES++; return f && f.apply(this, arguments); }; });
   await pg.waitForTimeout(300);
   assert.equal(await pg.evaluate(() => TIQUES), 0);
-  await pg.evaluate(() => { const E = GlubDebug.lago(); E.bonusFeito = true; E.tempo = 4.5; });
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.bonusFeito = true; E.tempo = 4.5; setInterval(() => { E.j[0].pontos++; }, 150); });   // o placar mudando não repete o tique
   await pg.waitForTimeout(200);
   assert.match(await pg.$eval('#relogio', el => getComputedStyle(el).animationName), /pulsa/);
   await pg.waitForFunction(() => GlubDebug.lago().acabou, null, { timeout: 12000 });

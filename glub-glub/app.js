@@ -6,7 +6,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.10', APP_DATA = '23/Dez/2026';
+  var APP_VERSION = '0.2.0', APP_DATA = '24/Dez/2026';
   var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom, G = window.GlubRede;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
@@ -37,7 +37,7 @@
   delete pref.lingua;   // o idioma não fica mais nas preferências do jogo: vem da estante (../idioma.js)
   var lingua = window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt';   // 'pt' | 'en' | 'es', escolhido na estante
   function salvarPref() { gravarJSON(CH_PREF, pref); }
-  var album = lerJSON(CH_ALBUM, {});
+  var album = lerJSON(CH_ALBUM, {}), CH_RECORDES = 'bolinho:glub-glub:recordes';
 
   var IDX = { pt: 0, en: 1, es: 2 };
   function t(pt, en, es) { return lingua === 'en' ? en : lingua === 'es' ? es : pt; }
@@ -65,7 +65,7 @@
   function mostrar(id) {
     document.querySelectorAll('.tela').forEach(function (s) { s.classList.toggle('ativa', s.id === id); });
     tela = id;
-    document.body.classList.toggle('jogando', id === 'jogo');
+    document.body.classList.toggle('jogando', id === 'jogo'); document.body.setAttribute('data-tela', id);
   }
   function entrar(id) { if (!empurrado) { try { history.pushState({ glub: id }, ''); empurrado = true; } catch (e) {} } mostrar(id); }
   function irMenu() {
@@ -146,7 +146,7 @@
   // na tela de começo, o lago fica vivo atrás do painel, com os dois pescando sozinhos
   function novoLagoDeEnfeite() {
     enfeite = R.criar({ semente: Math.floor(Math.random() * 1e6), aspecto: aspecto(), jogadores: [{ lado: 'esq', nivel: 'medio', robo: true }, { lado: 'dir', nivel: 'medio', robo: true }] });
-    enfeite.bonusFeito = true; enfeite.tempo = 1e9;
+    enfeite.bonusFeito = true; enfeite.tempo = 1e9; enfeite.enfeite = true;   // enfeite: sem os números dos bichos
     if (VITRINE) vitrine(enfeite);
   }
   function vitrine(L) {   // ?vitrine: todos os bichos parados no lago, para os prints
@@ -338,7 +338,9 @@
   // o que a tela faz ao começar uma partida (a mesma no anfitrião, no convidado e fora da sala)
   function comecarNaTela() {
     var umPar = !E.modoDois || E.online;
-    novasDaPartida = [];
+    novasDaPartida = []; maior = null; ultimoTique = 11;
+    // no fácil, a linha pontilhada mostra por onde o anzol desce (no convidado, o nível dele é o que ele escolheu)
+    E.j.forEach(function (J, j) { J.mira = humano.indexOf(j) >= 0 && (E.convidado ? pref.niveis[0] : J.nivel) === 'facil'; });
     efeitos = []; ultimoT = 0; pausado = false;
     montarTela();
     document.body.classList.toggle('sozinho', umPar);
@@ -390,7 +392,7 @@
   });
 
   /* ---------- HUD ---------- */
-  var ultimoHud = '';
+  var ultimoHud = '', ultimoTique = 11;
   function pintarHud(forcar) {
     if (!E) return;
     var seg = Math.ceil(E.tempo), chave = seg + '|' + E.j.map(function (J) { return J.pontos + ':' + J.balde.pedido.map(function (p) { return p.id + p.falta; }).join(','); }).join('|');
@@ -398,6 +400,7 @@
     ultimoHud = chave;
     $('relogio').textContent = String(seg);
     $('relogio').classList.toggle('pouco', seg <= 10 && !E.acabou);
+    if (seg > 10) ultimoTique = 11; else if (seg > 0 && seg < ultimoTique && !E.acabou && tela === 'jogo') { ultimoTique = seg; Som.tique(); }
     E.j.forEach(function (J, j) {
       $('pontos' + j).textContent = String(J.pontos);
       var b = $('balde' + j); b.textContent = '';
@@ -461,16 +464,23 @@
     if ((e.tipo === 'pegou' && e.pontos >= 3) || e.tipo === 'salvou' || e.tipo === 'entregou' || e.tipo === 'chefe' || e.tipo === 'balde') A.reagir(quem, 'comemora');
     else if (e.tipo === 'vazio' || e.tipo === 'cortou') A.reagir(quem, 'coca');
   }
+  // a fisgada treme o celular de quem pescou (sons desligados ou menos movimento no aparelho: não; iPhone não tem)
+  function vibrar(peso) { if (pref.efeitos && !calmo && navigator.vibrate) try { navigator.vibrate(10 + peso * 12); } catch (e) {} }
+  var maior = null;   // o maior bicho da partida: { id, j }
+  function medir(e) {
+    var d = R.POR_ID[e.bicho ? e.bicho.id : 'gigante'];
+    if ((d.tipo === 'bicho' || d.tipo === 'chefe') && (!maior || d.tam > R.POR_ID[maior.id].tam)) maior = { id: d.id, j: e.j };
+  }
   function meu(e) { return !E.online && !E.convidado ? true : e.j === humano[0]; }   // online: cada um cola só o que pescou
   function tratar(ev) {
     ev.forEach(function (e) {
       reagir(e);
-      if (e.tipo === 'fisgou') { if (!e.n) Som.fisgou(); if (e.bicho.faixa === 6) Som.raro(); }
+      if (e.tipo === 'fisgou') { if (!e.n) { Som.fisgou(); if (humano.indexOf(e.j) >= 0) vibrar(R.POR_ID[e.bicho.id].peso); } if (e.bicho.faixa === 6) Som.raro(); }
       else if (e.tipo === 'pegou') {
         var J = E.j[e.j], pt = R.ponta(E, e.j);
         efeito('respingo', J.anzol.x, E.sup);
         efeito('pontos', pt.x, E.sup - 40, '+' + e.pontos, e.j ? '#7ff0ff' : '#ffd23f');
-        Som.ponto(e.pontos);
+        Som.ponto(e.pontos); medir(e);
         if (figurinha(R.POR_ID[e.bicho.id]) && meu(e)) colar(e.bicho.id);
         if (e.bicho.faixa === 6) faixa(t('🌟 Pirarucu Dourado! +500', '🌟 Golden Arapaima! +500', '🌟 ¡Arapaima Dorado! +500'), 2200);
         else if (e.bicho.raro) faixa('✨ ' + nomeBicho(e.bicho.id) + '! +' + e.pontos, 2200);
@@ -480,7 +490,7 @@
         if (e.tipo === 'salvou') { Som.salvou(); efeito('respingo', e.x, E.sup); faixa(t('🛟 Salvou! Que alegria!', '🛟 Saved! Hooray!', '🛟 ¡Salvado! ¡Qué alegría!'), 1300); }
         else if (e.tipo === 'entregou') { Som.balde(); faixa(t('🐢 O filhote voltou para a mamãe!', '🐢 The baby is back with mom!', '🐢 ¡La tortuguita volvió con su mamá!'), 1500); }
         else if (e.tipo === 'acertou') { Som.acerto(); faixa(t('🎯 Acertou! Faltam ', '🎯 Hit! ', '🎯 ¡Tocado! Faltan ') + (3 - e.acertos) + t('', ' to go', ''), 1200); }
-        else { Som.gigante(); if (meu(e)) colar('gigante'); faixa(t('🐉 Você pescou o Dragão-do-mar! +', '🐉 You caught the Sea Dragon! +', '🐉 ¡Has pescado el Dragón marino! +') + e.pontos, 2400); }
+        else { Som.gigante(); medir(e); if (meu(e)) colar('gigante'); faixa(t('🐉 Você pescou o Dragão-do-mar! +', '🐉 You caught the Sea Dragon! +', '🐉 ¡Has pescado el Dragón marino! +') + e.pontos, 2400); }
       }
       else if (e.tipo === 'filhote') { Som.poder(); faixa(t('🐢 Agora leve o filhote até a mamãe, lá no fundo!', '🐢 Now take the baby down to its mom!', '🐢 ¡Ahora lleva la tortuguita hasta su mamá, al fondo!'), 1800); }
       else if (e.tipo === 'cortou') { Som.corte(); efeito('pontos', e.x, e.y, '✂️', '#ff8a80'); faixa(t('✂️ As piranhas cortaram a linha!', '✂️ The piranhas cut the line!', '✂️ ¡Las pirañas cortaron el sedal!'), 1600, true); }
@@ -497,7 +507,15 @@
   function mostrarFim() {
     var P = R.placar(E), nomes = ['Juca', 'Lili'];
     var sozinho = E.j.some(function (J) { return J.fora; });
-    $('fimTitulo').textContent = sozinho ? t('Muito bem! 🎣', 'Well done! 🎣', '¡Muy bien! 🎣')
+    var niveis = E.j.map(function (J, j) { return E.convidado && j === humano[0] ? pref.niveis[0] : J.nivel; });
+    var est = E.j.map(function (J, j) { return R.estrelas(J.pontos, niveis[j]); }), minhas = est[humano[0]];
+    // recorde do aparelho: um por nível sozinho e um por nível para a dupla (a soma dos dois)
+    var chave = sozinho ? niveis[humano[0]] : 'dupla-' + R.ORDEM[Math.min.apply(null, niveis.map(function (n) { return R.ORDEM.indexOf(n); }))];
+    var recordes = lerJSON(CH_RECORDES, {}), antes = recordes[chave] || 0, bateu = P.time > antes, festa = bateu && antes > 0;
+    if (bateu) { recordes[chave] = P.time; gravarJSON(CH_RECORDES, recordes); }
+    $('fimTitulo').textContent = festa ? t('Novo recorde! 🏆', 'New record! 🏆', '¡Nuevo récord! 🏆')
+      : sozinho ? [t('Quase! Vamos de novo? 🎣', 'So close! Try again? 🎣', '¡Casi! ¿Otra vez? 🎣'), t('Boa pescaria! 🎣', 'Nice fishing! 🎣', '¡Buena pesca! 🎣'),
+        t('Muito bem! 🎣', 'Well done! 🎣', '¡Muy bien! 🎣'), t('Uau, que pescaria! 🌟', 'Wow, what a catch! 🌟', '¡Menuda pesca! 🌟')][minhas]
       : P.vencedor < 0 ? t('Empate! 🤝', "It's a tie! 🤝", '¡Empate! 🤝') : E.modoDois ? t(nomes[P.vencedor] + ' venceu! 🏆', nomes[P.vencedor] + ' wins! 🏆', '¡' + nomes[P.vencedor] + ' gana! 🏆')
       : (humano[0] === P.vencedor ? t('Você venceu! 🏆', 'You win! 🏆', '¡Has ganado! 🏆') : t('Quase! 🎣', 'So close! 🎣', '¡Casi! 🎣'));
     var fp = $('fimPlacar'); fp.textContent = '';
@@ -506,19 +524,36 @@
       var d = document.createElement('div'); d.className = 'lado' + (P.vencedor === j && !sozinho ? ' venceu' : '');
       var n = document.createElement('span'); n.textContent = nomes[j]; d.appendChild(n);
       var b = document.createElement('b'); b.textContent = String(J.pontos); d.appendChild(b);
+      var es = document.createElement('div'); es.className = 'estrelas'; es.setAttribute('role', 'img');
+      es.setAttribute('aria-label', est[j] + t(' de 3 estrelas', ' of 3 stars', ' de 3 estrellas'));
+      for (var k = 0; k < 3; k++) { var s = document.createElement('span'); s.className = 'estrela' + (k < est[j] ? ' acesa' : ''); s.textContent = '★'; s.style.animationDelay = (0.25 + k * 0.3) + 's'; es.appendChild(s); }
+      d.appendChild(es);
       fp.appendChild(d);
     });
     $('fimTime').textContent = sozinho ? '' : t('Juntos vocês pescaram ', 'Together you scored ', '¡Juntos habéis pescado ') + P.time + t(' pontos!', ' points!', ' puntos!');
     $('fimTime').hidden = sozinho;
+    $('fimRecorde').textContent = festa ? t('Antes era ', 'It was ', 'Antes era ') + antes + t('. Agora é ', '. Now it is ', '. ¡Ahora es ') + P.time + '!'
+      : antes || bateu ? '🏆 ' + t('Seu recorde: ', 'Your best: ', 'Tu récord: ') + Math.max(antes, P.time) : '';
+    $('fimRecorde').hidden = !$('fimRecorde').textContent;
+    var fm = $('fimMaior'); fm.textContent = ''; fm.hidden = !maior;
+    if (maior) {
+      var mi = document.createElement('img'); mi.src = 'img/' + maior.id + '.webp'; mi.alt = ''; fm.appendChild(mi);
+      var mt = document.createElement('span'); mt.textContent = t('O maior da partida: ', 'Biggest catch: ', 'El más grande: ') + nomeBicho(maior.id) + (sozinho ? '' : ' (' + nomes[maior.j] + ')'); fm.appendChild(mt);
+    }
+    var ff = $('fimFesta'); ff.textContent = '';
+    if (festa) for (var c = 0; c < 36; c++) {   // confete: cai sozinho (estilo.css) e some na partida nova
+      var pc = document.createElement('i'); pc.style.left = (c * 37 % 100) + '%'; pc.style.background = ['#ffd23f', '#7ff0ff', '#ff7a6b', '#7ee081', '#d9a6ff'][c % 5];
+      pc.style.animationDelay = (c % 9) * 0.18 + 's'; pc.style.animationDuration = 2.4 + (c % 5) * 0.35 + 's'; ff.appendChild(pc);
+    }
     var nv = $('fimNovas'); nv.textContent = '';
     if (novasDaPartida.length) {
       var p = document.createElement('p'); p.textContent = t('Figurinhas novas no álbum:', 'New stickers in your album:', 'Cromos nuevos en el álbum:'); p.style.margin = '4px 0'; p.style.width = '100%'; nv.appendChild(p);
       novasDaPartida.forEach(function (id) { var im = document.createElement('img'); im.src = 'img/' + id + '.webp'; im.alt = nomeBicho(id); im.title = nomeBicho(id); nv.appendChild(im); });
     }
     $('fim').hidden = false; document.body.classList.remove('jogando');   // a música volta para o canto, longe do título
-    Som.fim();
+    if (festa) Som.gigante(); else Som.fim();
   }
-  function fecharFim() { $('fim').hidden = true; }
+  function fecharFim() { $('fim').hidden = true; $('fimFesta').textContent = ''; }
 
   /* ---------- álbum ---------- */
   function abrirAlbum() {
