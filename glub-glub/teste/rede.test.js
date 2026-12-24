@@ -102,3 +102,17 @@ test('0.2.0: o nível de cada um vai na foto (estrelas certas no convidado); sem
   assert.deepEqual(E.j.map(J => J.nivel), ['dificil', 'medio']);
   for (const nv of [[0], [0, 3], [0, 'x'], 'facil', [0, 1, 2]]) assert.equal(msg(Object.assign({}, f, { nv })), null, JSON.stringify(nv));
 });
+
+test('0.3.0 CA-10: os prêmios vestidos vão no "oi" e na foto; o que não existe não passa; a versão de antes continua valendo', () => {
+  const E = lagoAndando(); E.j[0].roupa = [1, 0]; E.j[1].roupa = [2, 3];
+  const f = JSON.parse(JSON.stringify(G.foto(E))), msg = x => G.validar({ tipo: 'foto', de: ID, p: 1, k: 1, f: x, ev: [] });
+  const C = R.criar({ semente: 1, aspecto: 4 / 3, jogadores: DOIS }); G.montar(C, msg(f).f);
+  assert.deepEqual(C.j.map(J => J.roupa), [[1, 0], [2, 3]]);
+  const velha = Object.assign({}, f); delete velha.rp; assert.ok(msg(velha));
+  for (const rp of [[[1, 0]], [[1, 0], [9, 0]], [[1, 0], [0, -1]], [[1, 0], 'x'], 5]) assert.equal(msg(Object.assign({}, f, { rp })), null, JSON.stringify(rp));
+  assert.deepEqual(G.validar({ tipo: 'oi', de: ID, nv: 'medio', rp: [[3, 1], [0, 2]] }).rp, [[3, 1], [0, 2]]);
+  assert.equal(G.validar({ tipo: 'oi', de: ID, nv: 'medio' }).rp, undefined);
+  assert.deepEqual(G.validar({ tipo: 'oi', de: ID, nv: 'medio', rp: [[99, '<b>'], 7] }).rp, [[0, 0], [0, 0]]);
+  const ev = G.validar({ tipo: 'foto', de: ID, p: 1, k: 1, f, ev: [{ tipo: 'sequencia', j: 1, n: 4, pontos: 3 }] }).ev;
+  assert.deepEqual(ev, [{ tipo: 'sequencia', j: 1, n: 4, pontos: 3 }]);
+});
