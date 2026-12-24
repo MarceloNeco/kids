@@ -37,6 +37,7 @@ test('CA-1 and CA-2: one set of rules for the TV and for phone-only', async () =
   assert.match(src, /jogoPontuar\(solo\.j,/, 'phone-only must score with the shared rule');
   assert.match(src, /jogoDesafioPasso\(solo,/, 'phone-only must run the shared challenge step');
   assert.match(src, /jogoPontuar\(j, e, agora, 1\)/, 'the TV must score with the shared rule');
+  assert.match(src, /solo\.semDesafios = !desafiosLigados\(\)/, 'phone-only must honour the saved challenge switch');
 });
 
 test('CA-3: game sounds are asked for in order: countdown, go, challenge, prize, podium', async () => {

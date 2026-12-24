@@ -166,6 +166,18 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
 @keyframes desafio{from{transform:scale(.94)}to{transform:scale(1.06)}}
 #tvRanking .estrelas{font-size:.8em}
 
+/* Segunda rodada (ficha docs/specs/danca-jogo-2.md): o celular mostra a partida, pódio caprichado, menos movimento. */
+.placar .x{font-style:normal;font-weight:900;color:#111;background:#ffd66e;border-radius:6px;padding:0 5px}
+#celDesafio{display:none;text-align:center;font-weight:900;font-size:1.5rem;padding:8px;margin:6px 0;border-radius:12px;color:#fff;background:#0b3a66}
+#celDesafio.ativa{display:block}
+#celDesafio.rapido{background:#7a0f66}
+#tvRanking .linha.campea{font-size:1.35em;text-shadow:0 0 2vh #ffd66e}
+#tvRanking .recorde{margin-top:2vh;font-size:.7em;color:#cfd3d8}
+#tvRanking .recorde.novo{color:#ffd66e;font-weight:900;animation:desafio .5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){
+  #tvDanca svg,#tvDanca .corpo,#tvDanca .bracoE,#tvDanca .bracoD,#tvDanca .pernaE,#tvDanca .pernaD,.tile,#tvRanking .linha,#tvRanking .recorde.novo,#tvConta.ativa,#tvDesafio.ativa,.tile .mult.on{animation:none}
+}
+
 /* Modo leve (a TV não está dando conta): sem filtro de cor na câmera e sem as camadas de brilho por cima dela.
    Ficha: docs/specs/danca-modo-leve.md. */
 #tv.leve .tile video{filter:none}

@@ -39,7 +39,7 @@ e some limpando os dados do site. O celular guarda `danca:desafios` (ligado ou d
 
 ## 6. Diretrizes da plataforma que valem aqui
 Definição de pronto: (1) testes; (3) novidades da versão; (8) registro; (10) privacidade (o dado novo, acima); (11) versão;
-(12) documentos. `arquitetura.json`: o dado local novo entra na lista de dados. Os outros pontos: não aplicável hoje.
+(12) documentos. `arquitetura.json`: o dado novo cabe na linha que já existe, "progresso e escolhas de cada jogo, no aparelho"; nenhum endereço, serviço ou dependência nova. Os outros pontos: não aplicável hoje.
 
 ## 7. Lacunas e perguntas
 - Não testado em TV nem em celular de verdade: som e câmera só se conferem no aparelho.
