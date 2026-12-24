@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
+- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
+  spec `docs/specs/livro-comecado-e-amostras.md`): in the book and the numbers, a picture already started shows what was painted and one tap
+  goes on; "Folha nova" opens a clean one (`showStarted` in `app.js`; nothing new is saved). The brushes panel shows the stroke of each
+  brush (`sample` in `pintura.js`, which shares `ink` with the real strokes). Shelf 168. Red tests committed before the code. Not tried on
+  a real phone or TV. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
   spec `docs/specs/toque-certo-e-espelho.md`): in paint by numbers a tap close to a tiny part of the chosen number paints it (`magnet` in
   `pintura.js`), every button of the drawing screen has its name (upright, the top has two rows: `.topo-linha`), ↪ redo (`refazer`, kept
   in the same memory limit as undo) and the 🦋 mirror in the free drawing (`mirror`; the saved drawing gains `espelho`, the place of the
