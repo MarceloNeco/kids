@@ -6,6 +6,8 @@
 (function () {
   'use strict';
   var APP_VERSION = '0.3.3', APP_DATA = '24/Dez/2026';
+  // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
+  var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -27,7 +29,7 @@
   ];
 
   /* ---------- guardado no aparelho ---------- */
-  var CH_PREF = 'bolinho:meu-amiguinho:pref', CH_RASC = 'bolinho:meu-amiguinho:rascunho';
+  var CH_PREF = 'bolinho:' + GAME + ':pref', CH_RASC = 'bolinho:' + GAME + ':rascunho';
   function lerJSON(k, pad) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : pad; } catch (e) { return pad; } }
   function gravarJSON(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var pref = { efeitos: lerJSON(CH_PREF, {}).efeitos !== false };   // (preferências antigas com "nivel" são só ignoradas)
@@ -47,11 +49,11 @@
   }
   function traduzir() {
     document.documentElement.lang = t('pt-BR', 'en-US', 'es-ES');
-    document.title = t('Meu Pequeno Amiguinho', 'My Little Buddy', 'Mi Pequeño Amiguito') + ' — ' + t('Bolinho de Chuva', 'Rainy Day Donuts', 'Buñuelos de Lluvia') + ' · SolverONE';
+    document.title = t('Meu Pequeno Amiguinho', 'My Little Buddy', 'Mi Pequeño Amiguito') + (CFG.title || '') + ' — ' + t('Bolinho de Chuva', 'Rainy Day Donuts', 'Buñuelos de Lluvia') + ' · SolverONE';
     function parte(el, at) { var p = el.getAttribute(at).split('|'); return p[li()] != null ? p[li()] : p[0]; }
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = parte(el, 'data-t'); });
     document.querySelectorAll('[data-rotulo]').forEach(function (el) { el.setAttribute('aria-label', parte(el, 'data-rotulo')); });
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + dataTexto('2026-11-22');
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + SHOWN + ' · ' + dataTexto('2026-11-22');
     pintarMenu();
     if (tela === 'oficina') pintarOficina(); else if (tela === 'amigo') pintarAmigo(); else if (tela === 'colecao') pintarColecao();
   }
@@ -87,7 +89,7 @@
     if (pilha.length) { depoisDoMenu = depois || null; history.go(-pilha.length); }
     else { abrir({ tela: 'menu' }); if (depois) depois(); }
   }
-  if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'meu-amiguinho', noInicio: function () { return tela === 'menu'; }, irParaInicio: function () { voltarMenu(); },
+  if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: GAME, noInicio: function () { return tela === 'menu'; }, irParaInicio: function () { voltarMenu(); },
     emAndamento: function () { return tela === 'oficina'; } });
 
   /* ---------- começo ---------- */
@@ -753,7 +755,7 @@
   function certidaoPng(a) {
     return carregarFonte().then(function (fonte) {
       var svg = A.certidao(a, textosCertidao(a), { id: 'png', largura: 1200, altura: 1640, fonte: fonte, pose: poseDe(a) });
-      return new Promise(function (ok, erro) {
+      return embed(svg).then(function (svg) { return new Promise(function (ok, erro) {
         var img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         img.onload = function () {
           var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1640;
@@ -762,9 +764,10 @@
         };
         img.onerror = function () { URL.revokeObjectURL(url); erro(new Error('svg')); };
         img.src = url;
-      });
+      }); });
     });
   }
+  function embed(svg) { return A.embed ? A.embed(svg) : Promise.resolve(svg); }   // pictures go inside the file (3D game)
   $('btSalvarPng').addEventListener('click', function () {
     var a = mostrado;
     certidaoPng(a).then(function (b) {
@@ -777,12 +780,12 @@
 
   /* ---------- personagens que viajam entre os jogos (../personagens.js; sem ela, nada acontece) ---------- */
   function pngDeSvg(svg, w, h) {
-    return new Promise(function (ok, erro) {
+    return embed(svg).then(function (svg) { return new Promise(function (ok, erro) {
       var img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
       img.onload = function () { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); try { ok(cv.toDataURL('image/png')); } catch (e) { erro(e); } };
       img.onerror = function () { URL.revokeObjectURL(url); erro(new Error('svg')); };
       img.src = url;
-    });
+    }); });
   }
   function exportarPersonagem(a) {
     var P = window.BolinhoPersonagens; if (!P || !P.salvar || !a) return Promise.resolve(false);
@@ -817,20 +820,20 @@
   $('btInstalar').addEventListener('click', function () { if (!pedidoInstalar) return; pedidoInstalar.prompt(); pedidoInstalar.userChoice.then(function () { pedidoInstalar = null; $('btInstalar').hidden = true; }); });
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* sem modo offline */ });
 
-  if (window.SolverRecursos && !SolverRecursos.ligado('meu-amiguinho', true)) { document.querySelectorAll('.tela').forEach(function (s) { s.classList.remove('ativa'); }); $('desligado').hidden = false; traduzir(); return; }
+  if (window.SolverRecursos && !SolverRecursos.ligado(GAME, true)) { document.querySelectorAll('.tela').forEach(function (s) { s.classList.remove('ativa'); }); $('desligado').hidden = false; traduzir(); return; }
   traduzir();
   ['fala', 'falaAmigo'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('click', function (e) { e.stopPropagation(); el.hidden = true; }); });   // um toque fecha o balão
-  if (window.Trilha && !TESTE) Trilha.iniciar({ jogo: 'meu-amiguinho', musicas: MUSICAS, creditos: 'CREDITOS.md' });
+  if (window.Trilha && !TESTE) Trilha.iniciar({ jogo: GAME, musicas: MUSICAS, creditos: 'CREDITOS.md' });
   // limpeza: vozes gravadas de amiguinhos que não existem mais (nem no rascunho)
   setTimeout(function () {
     V.chaves().then(function (ks) {
-      var vivos = {}; col.meus().forEach(function (a) { vivos[a.id] = 1; }); var r = lerJSON(CH_RASC, null); if (r && r.amigo) vivos[r.amigo.id] = 1;
+      var vivos = {}; col.meus().forEach(function (a) { vivos[a.id] = 1; }); ['meu-amiguinho', 'meu-amiguinho-3d'].forEach(function (g) { var r = lerJSON('bolinho:' + g + ':rascunho', null); if (r && r.amigo) vivos[r.amigo.id] = 1; });   // (the two games share the collection)
       (ks || []).forEach(function (k) { if (!vivos[String(k).split(':')[0]]) V.apagar(k); });
     });
   }, 4000);
 
   if (TESTE) window.AmiguinhoDebug = {
-    pronto: true, versao: APP_VERSION, MUSICAS: MUSICAS,
+    pronto: true, versao: SHOWN, MUSICAS: MUSICAS,
     estado: function () { return { tela: tela, etapa: etapa, amigo: amigo ? JSON.parse(JSON.stringify(amigo)) : null, mostrado: mostrado ? mostrado.id : null, colecao: col.listar().length, pilha: pilha.length }; },
     amigo: function () { return amigo; },
     encher: function (f) { encheuAgora = true; amigo.fofura = f; atualizarPelucia(); pintarMedidor(); },

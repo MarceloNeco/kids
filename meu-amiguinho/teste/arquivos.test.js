@@ -47,9 +47,11 @@ test('index.html: CSP sem script inline, carregando logo depois do manifest, pe�
 
 test('app.js: interruptor, navegação, trilha, personagens, ?instalar=1; ids existem', () => {
   const js = ler('app.js'), html = ler('index.html');
-  assert.match(js, /SolverRecursos\.ligado\('meu-amiguinho', true\)/);
-  assert.match(js, /BolinhoNav\.iniciar\(\{ jogo: 'meu-amiguinho', noInicio: .*irParaInicio: /);
-  assert.match(js, /if \(window\.Trilha && !TESTE\) Trilha\.iniciar\(\{ jogo: 'meu-amiguinho', musicas: MUSICAS, creditos: 'CREDITOS\.md' \}\);/);
+  assert.match(js, /CFG = window\.BuddyConfig \|\| \{\}, GAME = CFG\.id \|\| 'meu-amiguinho', SHOWN = CFG\.version \|\| APP_VERSION;/);   // no config here: the name and the version are this game's
+  assert.ok(!html.includes('config.js'));
+  assert.match(js, /SolverRecursos\.ligado\(GAME, true\)/);
+  assert.match(js, /BolinhoNav\.iniciar\(\{ jogo: GAME, noInicio: .*irParaInicio: /);
+  assert.match(js, /if \(window\.Trilha && !TESTE\) Trilha\.iniciar\(\{ jogo: GAME, musicas: MUSICAS, creditos: 'CREDITOS\.md' \}\);/);
   assert.match(js, /BolinhoPersonagens/); assert.match(js, /'amiguinho:' \+ a\.id/);
   assert.match(js, /s\.src = '\.\.\/instalar\.js'/);
   for (const m of js.matchAll(/\$\('([A-Za-z0-9]+)'\)/g)) assert.ok(html.includes('id="' + m[1] + '"') || js.includes('id="' + m[1] + '"') || js.includes("campo('" + m[1] + "'"), 'falta id ' + m[1]);
