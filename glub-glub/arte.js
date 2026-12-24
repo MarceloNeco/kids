@@ -567,7 +567,7 @@
     var C = CORPO[id], f = C.frente, d = V.desde;
     var naBase = V.pose === 'base' ? (V.antiga === 'base' ? 1 : mE) : (V.antiga === 'base' ? 1 - mE : 0);   // cabeça e olhos só no desenho base
     var onda = function (w, ph) { return Math.sin(t * w + fase + ph); };
-    var dobra = 0.05 * onda(0.9, 0) + 0.02 * onda(2.3, 1) + 0.022 * V.olhar;
+    var dobra = 0.065 * onda(1.05, 0) + 0.02 * onda(2.3, 1) + 0.022 * V.olhar;
     var estica = -0.045 * Math.sin(Math.PI * mE) * (V.antiga !== V.pose ? 1 : 0);   // afundadinha no meio da troca
     var pose = V.pose, forca = V.antiga === V.pose ? 1 : mE;
     if (pose === 'acena') dobra += 0.045 * Math.sin(d * 4.6) * forca;
@@ -577,7 +577,7 @@
     dobra += 0.05 * f * dorme;   // cochilando, pende para a frente
     dobra -= 0.075 * f * puxa;   // com um bicho no anzol, faz força para trás
     var resp = (0.028 + 0.035 * dorme) * Math.sin(t * (2.0 - 0.9 * dorme) + fase);
-    var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.1, 2) + 0.025 * onda(2.7, 0.5)) * naBase;
+    var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.05, -0.6) + 0.025 * onda(2.7, 0.5)) * naBase;
     var hx = (16 * V.olhar + 4 * onda(1.7, 1)) * naBase, hy = (7 * V.baixo + 5 * onda(0.8, 3)) * naBase;
     var ox = 5 * V.olhar * naBase, oy = 3 * V.baixo * naBase;
     // a vara: da mão à ponta; perto da ponta a dobra é maior (só mexe o que está em cima da vara)
