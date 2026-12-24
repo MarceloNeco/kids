@@ -48,6 +48,11 @@
     <p data-t="4️⃣ Na cozinha, escolha o utensílio certo e faça cada passo: esfregar e mexer em círculos, deslizar o dedo para cortar, segurar para bater, esperar o forno.|4️⃣ In the kitchen, pick the right tool and do each step: scrub and stir in circles, swipe to cut, hold to blend, wait for the oven.|4️⃣ En la cocina, elige el utensilio correcto y haz cada paso: frotar y remover en círculos, deslizar el dedo para cortar, mantener pulsado para batir, esperar el horno."></p>
     <p data-t="🧑‍🍳 Na cozinha de verdade, fogão, forno, faca e liquidificador só com um adulto junto.|🧑‍🍳 In a real kitchen, stove, oven, knife and blender only with a grown-up.|🧑‍🍳 En una cocina de verdad, el fogón, el horno, el cuchillo y la batidora, solo con un adulto."></p>
   </div>
+  <div id="mural" class="mural">
+    <button id="btPedido" class="mural-pedido" type="button"></button>
+    <button id="btPremios" class="mural-bt" type="button" aria-label="Prêmios / Rewards" data-rotulo="Prêmios|Rewards|Premios"></button>
+    <button id="btAlbum" class="mural-bt" type="button" aria-label="Álbum de receitas / Recipe album" data-rotulo="Álbum de receitas|Recipe album|Álbum de recetas"></button>
+  </div>
   <h2 class="titulo t-nivel" data-t="Escolha o nível|Pick a level|Elige el nivel"></h2>
   <div id="niveis" class="niveis" role="radiogroup"></div>
   <p id="nivelTexto" class="nivel-texto"></p>
@@ -125,12 +130,34 @@
   <h2 id="prontoTitulo" class="titulo-pronto"></h2>
   <p id="prontoEstrelas" class="estrelas"></p>
   <p id="prontoNota" class="dica"></p>
+  <button id="btNovoPremio" class="medio novo-premio" type="button" hidden></button>
   <div class="linha-botoes">
     <button id="btFoto" class="medio foto" type="button" data-t="📷 Guardar a foto|📷 Save the photo|📷 Guardar la foto"></button>
     <button id="btDeNovo" class="medio" type="button" data-t="🔁 Fazer de novo|🔁 Cook it again|🔁 Cocinarla otra vez"></button>
     <button id="btOutra" class="medio verde" type="button" data-t="📖 Outra receita|📖 Another recipe|📖 Otra receta"></button>
   </div>
   <article id="cartao" class="cartao-receita"></article>
+</section>
+
+<section id="premios" class="tela" data-recurso="cozinha">
+  <div class="cabeca">
+    <button class="voltar mini" type="button" aria-label="Voltar / Back" data-rotulo="Voltar|Back|Volver">←</button>
+    <h2 data-t="Prêmios|Rewards|Premios"></h2>
+    <div class="carteira"><span id="premiosTotal"></span></div>
+  </div>
+  <div class="pr-corpo">
+    <div id="previa" class="previa" aria-hidden="true"></div>
+    <div class="pr-lado"><p id="premiosProximo" class="dica" aria-live="polite"></p><div id="premiosLista" class="pr-lista"></div></div>
+  </div>
+</section>
+
+<section id="album" class="tela" data-recurso="cozinha">
+  <div class="cabeca">
+    <button class="voltar mini" type="button" aria-label="Voltar / Back" data-rotulo="Voltar|Back|Volver">←</button>
+    <h2 data-t="📖 Álbum|📖 Album|📖 Álbum"></h2>
+    <div class="carteira"><span id="albumTotal"></span></div>
+  </div>
+  <div id="albumLista" class="album-lista"></div>
 </section>
 
 <section id="desligado" class="tela" hidden>
@@ -143,6 +170,8 @@
 <script src="dados.js"></script>
 <script src="logica.js"></script>
 <script src="save.js"></script>
+<script src="rewards.js"></script>
+<script src="album.js"></script>
 <script src="desenhos.js"></script>
 <script src="cenas.js"></script>
 <script src="vila.js"></script>
@@ -162,5 +191,6 @@
 <script type="module" src="cozinha3d.js"></script>
 <script type="module" src="steps3d.js"></script>
 <script type="module" src="dinner3d.js"></script>
+<script type="module" src="wardrobe3d.js"></script>
 </body>
 </html>

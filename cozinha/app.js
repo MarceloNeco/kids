@@ -5,7 +5,7 @@
    ?teste no endereço: tempos de espera bem curtos e frutas já maduras (usado pelos testes automáticos). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.17.0';
+  var APP_VERSION = '0.18.0';
   var APP_UPDATED = '24/Dez/2026';
   var D = window.CozinhaDados, L = window.CozinhaLogica, ART = window.CozinhaDesenhos, C = window.CozinhaCenas;
   var RAPIDO = /[?&]teste\b/.test(location.search);
@@ -53,6 +53,13 @@
     prog.feitas = (prog.feitas || 0) + 1;
     gravar(CH_PROG, prog);
   }
+
+  // orders of the family and rewards (rewards.js): what the child chose goes to every 3D scene through window.CozinhaLook
+  var CH_PREM = 'bolinho:cozinha:premios', Rew = window.CozinhaRewards, Alb = window.CozinhaAlbum;
+  var prem = (function () { var v = null; try { v = localStorage.getItem(CH_PREM); } catch (e) { /* ok */ } return Rew.read(v, function (s) { return Rew.total(prog, s); }); })();
+  window.CozinhaLook = prem.wear;
+  function estrelasTotal() { return Rew.total(prog, prem); }
+  function guardarPremios() { gravar(CH_PREM, prem); }
 
   // the game in progress stays on the device, to continue later (save.js); in the kitchen it is saved between steps
   var CH_PART = 'bolinho:cozinha:partida', Save = window.CozinhaSave;
@@ -213,7 +220,8 @@
   function mostrar(id) {
     if (atual === 'lugar' && id !== 'lugar') limparLugar();
     if (atual === 'cozinha' && id !== 'cozinha') limparCozinha();
-    if (atual === 'pronto' && id !== 'pronto') pararMenino();
+    if (atual === 'pronto' && id !== 'pronto') { fotoDoAlbum(); pararMenino(); }
+    if (atual === 'premios' && id !== 'premios' && previa) { previa.fechar(); previa = null; }
     if (atual === 'mapa' && id !== 'mapa' && window.Cidade3D) Cidade3D.pausar();
     qsa(document, '.tela').forEach(function (s) { s.classList.toggle('ativa', s.id === id); });
     atual = id; window.scrollTo(0, 0); medirCesta();
@@ -224,6 +232,8 @@
     if (id === 'cozinha' && jogo && jogo.cz) { if (jogo.cz.fase === 'feito') proximo(); else desenharCozinha(); }
     if (id === 'mapa' || id === 'lugar') guardarPartida();
     if (id === 'menu') { desenharMenu(); mostrarEscolhida(); }
+    if (id === 'premios') abrirPremios();
+    if (id === 'album') desenharAlbum();
   }
   // a receita do ▶ Cozinhar fica à vista na fileira das receitas (no celular a fileira corre para o lado)
   function mostrarEscolhida() {
@@ -347,12 +357,80 @@
         '<span class="rec-est" aria-label="' + e + t(' estrelas', ' stars', ' estrellas') + '">' + '⭐'.repeat(e) + '<span class="apagada">' + '☆'.repeat(3 - e) + '</span></span></button>';
     }).join('');
     fila.scrollLeft = x;
+    desenharMural();
     var r = D.receita[rp];
     $('btCozinhar').innerHTML = '<span class="ic-foto" aria-hidden="true"><img src="' + ART.foto(r.id) + '" alt="" draggable="false"></span>' +
       '<span class="cz-t">' + t('▶ Cozinhar', '▶ Cook', '▶ Cocinar') + '<b>' + tx(r) + '</b></span>';
     var sv = lerPartida(), bc = $('btContinuar'); bc.hidden = !sv; $('menu').classList.toggle('com-partida', !!sv);
     if (sv) bc.innerHTML = '<span class="ic-foto" aria-hidden="true"><img src="' + ART.foto(sv.game.rec.id) + '" alt="" draggable="false"></span><span class="cz-t">' + t('▶ Continuar', '▶ Continue', '▶ Continuar') + '<b>' + tx(sv.game.rec) + '</b></span>';
   }
+  // the order of the family, the rewards and the album, in one line of the menu
+  function desenharMural() {
+    var o = Rew.order(prem, prog, D), n = estrelasTotal(), feitas = D.RECEITAS.filter(function (r) { return prog.r[r.id]; }).length;
+    $('btPedido').innerHTML = '<span class="mp-foto" aria-hidden="true"><img src="' + ART.foto(o.rec) + '" alt="" draggable="false"></span><span class="mp-t">💌 ' + Rew.sentence(o, D, lingua) + '</span><span class="mp-mais" aria-hidden="true">+⭐</span>';
+    $('btPremios').innerHTML = '<span aria-hidden="true">🎁</span><b>⭐' + n + '</b>'; $('btAlbum').innerHTML = '<span aria-hidden="true">📖</span><b>' + feitas + '/' + D.RECEITAS.length + '</b>';
+  }
+  $('btPedido').addEventListener('click', function () {
+    var o = Rew.order(prem, prog, D); Som.toca('toque'); guardarPremios();
+    if (familiaDoNivel(pref.nivel).indexOf(o.who) < 0) { pref.familia = L.alternarPessoa(familiaDoNivel(pref.nivel), o.who, pref.nivel); salvarPref(); }
+    falar(Rew.sentence(o, D, lingua)); abrirReceita(o.rec);
+  });
+  $('btPremios').addEventListener('click', function () { Som.toca('toque'); ir('premios'); });
+  $('btAlbum').addEventListener('click', function () { Som.toca('toque'); ir('album'); });
+
+  // ---------- rewards: the preview in 3D and the four rows ----------
+  var previa = null;
+  function abrirPremios() {
+    var c = $('previa'), tem = !!(window.Wardrobe3D && Wardrobe3D.suportado()); c.hidden = !tem; c.innerHTML = ''; desenharPremios();
+    if (tem && !previa) previa = Wardrobe3D.abrir(c, { calmo: calmo() });
+  }
+  function desenharPremios(aviso3) {
+    var n = estrelasTotal(), p = Rew.next(n), nomes = { apron: ['Avental', 'Apron', 'Delantal'], hat: ['Chapéu', 'Hat', 'Gorro'], car: ['Carro', 'Car', 'Coche'], home: ['Casa', 'House', 'Casa'] }, emoji = { apron: '🥼', hat: '👒', car: '🚗', home: '🏠' };
+    var sinal = { 'hat-chef': '👨‍🍳', 'hat-bow': '🎀', 'hat-cap': '🧢', 'hat-ears': '🐱', 'hat-crown': '👑', 'home-plain': '🏠', 'home-flags': '🎏', 'home-fountain': '⛲', 'home-balloons': '🎈' };
+    $('premiosTotal').textContent = '⭐ ' + n;
+    $('premiosProximo').textContent = aviso3 || (p ? t('Faltam ' + (p.stars - n) + ' ⭐ para abrir: ' + ix(p.name), (p.stars - n) + ' ⭐ to go for: ' + ix(p.name), 'Faltan ' + (p.stars - n) + ' ⭐ para abrir: ' + ix(p.name)) : t('Você abriu todos os prêmios! 🏆', 'You opened every reward! 🏆', '¡Has abierto todos los premios! 🏆'));
+    $('premiosLista').innerHTML = Rew.GROUPS.map(function (g) {
+      return '<div class="pr-grupo" role="radiogroup" aria-label="' + ix(nomes[g]) + '"><span class="pr-nome"><i aria-hidden="true">' + emoji[g] + '</i>' + ix(nomes[g]) + '</span>' + Rew.ITEMS.filter(function (i) { return i.group === g; }).map(function (i) {
+        var ok = i.stars <= n, on = prem.wear[g] === i.id;
+        return '<button type="button" class="pr-item' + (ok ? '' : ' fechado') + (i.id === 'apron-dots' ? ' bolinhas' : '') + '" role="radio" aria-checked="' + on + '" data-item="' + i.id + '" style="--c:' + i.color + '" aria-label="' + ix(i.name) + (ok ? '' : ' · ' + i.stars + t(' estrelas', ' stars', ' estrellas')) + '"><span aria-hidden="true">' + (sinal[i.id] || (g === 'car' ? '🚘' : '')) + '</span>' + (ok ? '' : '<b aria-hidden="true">⭐' + i.stars + '</b>') + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  $('premiosLista').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-item]'); if (!b) return; var i = Rew.item(b.getAttribute('data-item')), n = estrelasTotal();
+    if (!Rew.wear(prem, i.id, n)) { Som.toca('toque'); desenharPremios('🔒 ' + ix(i.name) + ': ' + t('faltam ' + (i.stars - n) + ' ⭐', (i.stars - n) + ' ⭐ to go', 'faltan ' + (i.stars - n) + ' ⭐')); return; }
+    Som.toca('pega'); guardarPremios(); window.CozinhaLook = prem.wear; window.dispatchEvent(new Event('cozinha-look')); desenharPremios('✔ ' + ix(i.name)); if (previa) previa.mudar(i.group);
+    var nb = qs($('premiosLista'), '[data-item="' + i.id + '"]'); if (nb) nb.focus();
+  });
+
+  // ---------- album: one picture for each recipe ----------
+  function dataBonita(d) { var p = String(d || '').split('-'), M = ix([['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']])[+p[1] - 1]; return !M ? '' : en() ? M + '/' + p[2] + '/' + p[0] : p[2] + '/' + M + '/' + p[0]; }
+  function desenharAlbum() {
+    Alb.all().then(function (tem) {
+      $('albumTotal').textContent = D.RECEITAS.filter(function (r) { return tem[r.id] || prog.r[r.id]; }).length + '/' + D.RECEITAS.length;
+      $('albumLista').innerHTML = D.RECEITAS.map(function (r) {
+        var d = tem[r.id], feita = d || prog.r[r.id], est = Math.max.apply(null, ['facil', 'medio', 'dificil'].map(function (n) { return estrelasDe(r.id, n); }));
+        return '<button type="button" class="figurinha' + (feita ? ' feita' : '') + '" data-fig="' + r.id + '" style="--c:' + r.cor + '"><span class="fg-foto" aria-hidden="true"><img src="' + (d && /^data:image\//.test(d.url) ? d.url : ART.foto(r.id)) + '" alt="" draggable="false">' + (feita ? '' : '<i>?</i>') + '</span><span class="fg-n">' + tx(r) + '</span><span class="fg-d">' + (feita ? '⭐'.repeat(est) + (d ? ' ' + dataBonita(d.day) : '') : t('Falta fazer', 'Not made yet', 'Falta por hacer')) + '</span></button>';
+      }).join('');
+    });
+  }
+  $('albumLista').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fig]'); if (!b) return; var id = b.getAttribute('data-fig'); Som.toca('toque');
+    Alb.all().then(function (tem) {
+      var d = tem[id]; if (!d) { abrirReceita(id); return; }
+      abrirDialogo('<div class="fg-grande"><img src="' + qs(b, 'img').src + '" alt=""></div><h3 id="dialogoTitulo">' + tx(D.receita[id]) + '</h3><p class="ing-conta ok">' + '⭐'.repeat(d.stars) + ' ' + dataBonita(d.day) + '</p><button type="button" class="grande verde" data-acao="ok">' + t('👍 Que delícia!', '👍 Yummy!', '👍 ¡Qué rico!') + '</button>');
+    });
+  });
+  // the picture of the dish just made: the table in 3D with everybody happy, or the photo of the dish
+  var paraAlbum = null;
+  function fotoDoAlbum() {
+    if (!paraAlbum) return; clearTimeout(paraAlbum.t); var p = paraAlbum; paraAlbum = null; var W = 480, H = 420, src = null; try { src = mesa ? mesa.foto(W, H) : null; } catch (e) { src = null; }
+    var im = new Image(); im.onload = function () {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), k = Math.max(W / im.width, H / im.height); x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+      var url; try { url = c.toDataURL('image/jpeg', 0.8); } catch (e) { return; } Alb.put(p.rec, { url: url, day: p.day, stars: p.stars, family: p.family });
+    }; im.src = src || ART.foto(p.rec);
+  }
+
   $('niveis').addEventListener('click', function (e) { var b = e.target.closest('[data-nivel]'); if (!b) return; pref.nivel = b.getAttribute('data-nivel'); salvarPref(); Som.toca('toque'); desenharMenu(); });
   $('receitas').addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (!b) return; Som.toca('toque'); abrirReceita(b.getAttribute('data-rec')); });
   $('btContinuar').addEventListener('click', function () {
@@ -589,6 +667,8 @@
     if (!jogo) return;
     if (atual === 'mapa') desenharMapa(); else if (atual === 'lugar' && lugarAtual) abrirLugar(lugarAtual); else if (atual === 'cozinha' && jogo.cz) desenharCozinha(); else if (atual === 'pronto') porMesa();
   });
+  // how full the basket is, 0 to 1: the light of the town follows it
+  function cheia() { var q = 0, f = 0; L.resumo(jogo.precisa, jogo.cesta).forEach(function (x) { q += x.precisa; f += Math.min(x.precisa, x.tem); }); return q ? f / q : 0; }
   function desenharMapa() {
     if (!jogo) return;
     var uteis = L.lugaresUteis(jogo.precisa, jogo.cesta), completa = L.completa(jogo.precisa, jogo.cesta), prox = jogo.cfg.brilho ? proximoLugar() : null;
@@ -610,7 +690,7 @@
         '<button type="button" class="mini" data-girar="1" aria-label="' + t('Girar a cidade', 'Turn the town', 'Girar el pueblo') + '">⟳</button></div>';
       qs(vila, '.rotulos').innerHTML = botoes;
       desenharCesta();
-      Cidade3D.montar(vila, { pos: jogo.pos || 'casa', aoTocar: function (id) { if (!jogo) return; Som.toca('toque'); irPara(id); }, instantaneo: calmo() || VA < 1, moedas: jogo.rua, estrelas: !jogo.cfg.moedas, aoPegar: pegarMoeda,
+      Cidade3D.montar(vila, { pos: jogo.pos || 'casa', aoTocar: function (id) { if (!jogo) return; Som.toca('toque'); irPara(id); }, instantaneo: calmo() || VA < 1, tarde: cheia(), moedas: jogo.rua, estrelas: !jogo.cfg.moedas, aoPegar: pegarMoeda,
         placas: { mercado: t('MERCADO', 'MARKET', 'MERCADO'), padaria: t('PADARIA', 'BAKERY', 'PANADERÍA') } });
       return;
     }
@@ -970,13 +1050,18 @@
     var r = tempoRestante(), atrasou = r != null && r <= 0;
     var est = L.estrelas({ erros: jogo.erros, atrasou: atrasou }), nv = jogo.cfg;
     clearInterval(tSol);
+    var antes = estrelasTotal();
     salvarProgresso(jogo.rec.id, jogo.nivel, est); jogo.acabou = true; apagarPartida();
+    var atendeu = Rew.serve(prem, { rec: jogo.rec.id, family: jogo.familia }), abriu = Rew.opened(antes, estrelasTotal()); guardarPremios();
+    var np = $('btNovoPremio'); np.hidden = !abriu.length; if (abriu.length) np.textContent = t('🎁 Prêmio novo: ', '🎁 New reward: ', '🎁 Premio nuevo: ') + ix(abriu[abriu.length - 1].name);
+    var dia = new Date(); paraAlbum = { rec: jogo.rec.id, stars: est, family: jogo.familia.slice(), day: dia.getFullYear() + '-' + ('0' + (dia.getMonth() + 1)).slice(-2) + '-' + ('0' + dia.getDate()).slice(-2) };
     var outros = jogo.familia.filter(function (x) { return x !== 'eu'; }).map(function (id) { return Object.assign({}, D.pessoa[id], { nome: tx(D.pessoa[id]) }); });
     foto = { rec: jogo.rec, est: est, nivel: nv.e + ' ' + tx(nv) };
     $('prontoTitulo').textContent = t('🎉 Oba! Você fez: ', '🎉 Yay! You made: ', '🎉 ¡Genial! Has hecho: ') + tx(jogo.rec) + '!';
     $('prontoEstrelas').innerHTML = '<span aria-label="' + est + t(' estrelas', ' stars', ' estrellas') + '">' + '⭐'.repeat(est) + '<span class="apagada">' + '☆'.repeat(3 - est) + '</span></span>';
     $('prontoNota').textContent = atrasou ? t('🌙 Ficou de noite, mas a comida ficou uma delícia!', '🌙 It got dark, but the food is delicious!', '🌙 Se ha hecho de noche, ¡pero la comida ha quedado riquísima!')
       : jogo.erros ? t('Você acertou quase tudo! Errinhos: ' + jogo.erros, 'You got almost everything right! Little mistakes: ' + jogo.erros, '¡Has acertado casi todo! Fallitos: ' + jogo.erros) : t('Perfeito, sem nenhum erro! 👏', 'Perfect, no mistakes at all! 👏', '¡Perfecto, sin ningún error! 👏');
+    if (atendeu) $('prontoNota').textContent = t('❤️ Pedido atendido: +1 ⭐ ', '❤️ Order served: +1 ⭐ ', '❤️ ¡Pedido servido: +1 ⭐! ') + $('prontoNota').textContent;
     if (outros.length) {
       var nomes = outros.map(function (f) { return f.nome; }), lista = nomes.length > 1 ? nomes.slice(0, -1).join(', ') + t(' e ', ' and ', ' y ') + nomes[nomes.length - 1] : nomes[0];
       $('prontoNota').textContent += t(' 👨‍👩‍👧 ' + lista + (nomes.length > 1 ? ' comeram' : ' comeu') + ' junto com você!', ' 👨‍👩‍👧 ' + lista + ' ate with you!', ' 👨‍👩‍👧 ¡' + lista + (nomes.length > 1 ? ' han comido' : ' ha comido') + ' contigo!');
@@ -993,6 +1078,7 @@
     pilha = []; try { history.pushState({ cozinha: 'pronto' }, ''); } catch (e) { /* ok */ }
     mostrar('pronto');
     porMesa();
+    if (paraAlbum) paraAlbum.t = setTimeout(function () { fotoDoAlbum(); }, 1200 * VA);
   }
   // todo mundo comendo: a mesa em 3D (dinner3d.js) ou, sem 3D no aparelho, o menininho e a família desenhados (cenas.js)
   var mesa = null;
@@ -1065,6 +1151,7 @@
   }
   $('btFoto').addEventListener('click', guardarFoto);
   $('btDeNovo').addEventListener('click', function () { var id = jogo.rec.id; novoJogo(id, jogo.nivel); pilha = ['menu']; mostrar('mapa'); });
+  $('btNovoPremio').addEventListener('click', function () { Som.toca('toque'); pilha = ['menu']; mostrar('premios'); });
   $('btOutra').addEventListener('click', function () { pilha = []; mostrar('menu'); });
 
   // ---------- música, service worker ----------
