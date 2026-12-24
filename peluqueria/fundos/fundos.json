@@ -1,0 +1,12 @@
+[
+{"id": "parque", "arquivo": "parque.jpg", "estilo": "desenho", "enfeite": ["cloud", "petal"]},
+{"id": "salao", "arquivo": "salao.jpg", "estilo": "desenho", "enfeite": ["spark", "bubble"]},
+{"id": "praia", "arquivo": "praia.jpg", "estilo": "desenho", "enfeite": ["cloud", "bubble"]},
+{"id": "festa", "arquivo": "festa.jpg", "estilo": "desenho", "enfeite": ["spark", "petal"]},
+{"id": "floresta", "arquivo": "floresta.jpg", "estilo": "desenho", "enfeite": ["petal", "dust"]},
+{"id": "circo", "arquivo": "circo.jpg", "estilo": "desenho", "enfeite": ["spark"]},
+{"id": "real-sala", "arquivo": "real-sala.jpg", "estilo": "real", "enfeite": ["bokeh", "dust"]},
+{"id": "real-jardim", "arquivo": "real-jardim.jpg", "estilo": "real", "enfeite": ["bokeh", "petal"]},
+{"id": "real-estudio", "arquivo": "real-estudio.jpg", "estilo": "real", "enfeite": ["bokeh"]},
+{"id": "real-praia", "arquivo": "real-praia.jpg", "estilo": "real", "enfeite": ["bokeh", "dust"]}
+]

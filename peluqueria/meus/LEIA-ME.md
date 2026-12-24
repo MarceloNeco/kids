@@ -1,8 +1,9 @@
 # Suas imagens na Peluqueria
 
 Aqui entram as **suas** fotos de fundo (cenários) e os **seus** itens (chapéus, perucas, óculos…). O jogo
-continua com os 12 cenários e os 12 itens dele; os seus entram junto quando você liga **Minhas imagens** na
-tela de início (o botão só aparece quando esta pasta tem alguma imagem válida).
+continua com os personagens e os itens dele; os seus entram junto quando você liga **Minhas imagens** na
+tela de início (o botão só aparece quando esta pasta tem alguma imagem válida). Desde a v0.7.0 as suas fotos recebem
+só os itens de verdade (não os de desenho) e não piscam.
 
 ## Antes de tudo: o que pode
 

@@ -3,12 +3,10 @@
 | O quê | Origem | Licença |
 |---|---|---|
 | Fonte **Fredoka** (variável, `../fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
-| Os 12 desenhos de cenário (cachorro, gato, tubarão, bebê, vovô, coruja, leão, robô, sapo, cavalo, pinguim, boneco de neve) | desenhados em SVG para a SolverONE neste repositório (gerador antigo no histórico do git, v0.5.0) | mesma licença do repositório |
-| Os 16 itens (peruca com óculos, boca de tubarão, coroa, cartola, bigode, nariz de palhaço, óculos escuros, fone, laço, boné, chapéu de pirata, capacete viking, sorvete, pirulito, microfone, gravata-borboleta) | desenhados em SVG para a SolverONE neste repositório | mesma licença do repositório |
 | Efeitos sonoros curtos (acerto, erro, contagem) | sintetizados no WebAudio pelo próprio jogo | mesma licença do repositório |
 | Ícone do jogo | SVG desenhado aqui, exportado para PNG | mesma licença do repositório |
 
-As fotos dos bichos, as músicas e o "u-huuu!" são de terceiros, com licença aberta (tabelas abaixo).
+As músicas e o "u-huuu!" são de terceiros, com licença aberta (tabelas abaixo). Os personagens, os itens e os fundos foram feitos para este jogo (tabela "Imagens do visual novo", no fim).
 
 **Regra para imagens e músicas futuras** (pastas `meus/` e `musicas/`): o repositório é público, então cada
 arquivo precisa de licença limpa (feito pelo dono, comprado com licença de publicação, ou livre) e entra
@@ -42,25 +40,6 @@ música que está tocando, com o autor e a licença.
 | “Brightly Fancy” — Kevin MacLeod (incompetech.com), CC BY 4.0 | `musicas/brightly-fancy.mp3` | rodada |
 | “Disco Medusae” — Kevin MacLeod (incompetech.com), CC BY 4.0 | `musicas/disco-medusae.mp3` | rodada |
 
-## Fotos dos bichos (desde a v0.6.0)
-
-Fotos reais do **Wikimedia Commons**, só de animais (nenhuma pessoa). Para o jogo foram **recortadas e reduzidas**
-(no máximo 1000 px, JPEG); nada mais foi mudado. Os enfeites (chapéu, óculos…) são desenhados por cima na hora do
-jogo, sem alterar o arquivo. As versões recortadas seguem a mesma licença de cada foto original (as "SA" pedem isso).
-
-| Bicho | Arquivo | Foto original e autor | Licença |
-|---|---|---|---|
-| Cachorro | `cenarios/cachorro.jpg` | “Female weimaraner Molly.jpg”, foto de **EdoCotequinho**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Female_weimaraner_Molly.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| Gato | `cenarios/gato.jpg` | “Cat face day.jpg”, foto de **Abelard**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Cat_face_day.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| Leão | `cenarios/leao.jpg` | “Male lion face.jpg”, foto de **Profberger at English Wikipedia**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Male_lion_face.jpg) | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) |
-| Coruja | `cenarios/coruja.jpg` | “Southern white-faced owl R1 6184.jpg”, foto de **Quejaytee**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Southern_white-faced_owl_R1_6184.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Cavalo | `cenarios/cavalo.jpg` | “Horse headshot 4409.jpg”, foto de **Dori**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Horse_headshot_4409.jpg) | [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/) |
-| Pinguim | `cenarios/pinguim.jpg` | “Portrait of an African penguin walking fast.jpg”, foto de **Stanislav Stelmakhovich**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Portrait_of_an_African_penguin_walking_fast.jpg) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Coelho | `cenarios/coelho.jpg` | “Portraits of rabbits in the Philippines 06.jpg”, foto de **FBenjr123**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Portraits_of_rabbits_in_the_Philippines_06.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Panda-vermelho | `cenarios/panda-vermelho.jpg` | “Face of a red panda (8087935024).jpg”, foto de **flowcomm**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Face_of_a_red_panda_(8087935024).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| Tigre | `cenarios/tigre.jpg` | “Dierenpark Emmen Portrait of a siberian tiger (9187111340).jpg”, foto de **Alias 0591 from the Netherlands**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Dierenpark_Emmen_Portrait_of_a_siberian_tiger_(9187111340).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| Girafa | `cenarios/girafa.jpg` | “Giraffe head 2 by Keven Law.jpg”, foto de **Keven Law from Los Angeles, USA**, Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Giraffe_head_2_by_Keven_Law.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
-
 ## "U-huuu!" do PERFEITO (desde a v0.6.0)
 
 Mistura de duas gravações, cortada em 3 s com volume igualado (`efeitos/uhul-1.mp3` e `efeitos/uhul-2.mp3`):
@@ -71,3 +50,102 @@ Mistura de duas gravações, cortada em 3 s com volume igualado (`efeitos/uhul-1
 | “Free Crowd Cheering Sounds” — **Gregor Quendel** | OpenGameArt.org (https://opengameart.org/content/free-crowd-cheering-sounds) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 06/Nov/2026 (0.6.10): *Laserpack* e *Pookatori and Friends* saíram da lista de rodadas (som de videogame, 8 bits); os arquivos continuam em `musicas/`. As rodadas são sorteadas com a favorita (*Funky Chunk*) por último.
+
+## Imagens do visual novo (desde a v0.7.0)
+
+81 imagens feitas especialmente para este jogo em 23/Dez/2026: 22 personagens (8 bichos em desenho, 8 bichos de
+verdade, 3 homens e 3 mulheres em desenho), 22 recortes de olhos fechados, 27 itens e 10 fundos. **Nenhuma é foto de
+pessoa de verdade**: as pessoas são desenhos inventados, e os bichos "de verdade" são imagens feitas por IA em estilo
+de foto. Uso permitido pelos termos do serviço (plano pago, com direito de uso comercial; o nome do serviço e a conta estão na
+passagem da frente Kids, no repositório `frentes`); as imagens são deste jogo, com a mesma licença do repositório. As nuvens, pétalas, brilhos e bolhas que se mexem no fundo são desenhados pelo
+próprio jogo (`desenho.js`).
+
+Cada imagem `.webp` de `personagens/` e de `itens/` tem ao lado uma cópia `.png` com o mesmo nome: é a mesma imagem (mesma
+origem e mesma licença da linha da tabela), em 256 cores, para aparelhos antigos que não abrem WebP.
+
+As imagens antigas (10 fotos do Wikimedia Commons e os desenhos em SVG de cenários e itens) saíram do jogo na v0.7.0;
+os créditos delas estão no histórico deste arquivo.
+
+| Imagem | Arquivo | Origem |
+|---|---|---|
+| Cachorro (bicho em desenho) | `personagens/cao-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Cachorro, olhos fechados | `personagens/cao-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Gato (bicho em desenho) | `personagens/gato-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Gato, olhos fechados | `personagens/gato-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Leão (bicho em desenho) | `personagens/leao-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Leão, olhos fechados | `personagens/leao-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Coelho (bicho em desenho) | `personagens/coelho-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Coelho, olhos fechados | `personagens/coelho-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Panda (bicho em desenho) | `personagens/panda-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Panda, olhos fechados | `personagens/panda-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Macaco (bicho em desenho) | `personagens/macaco-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Macaco, olhos fechados | `personagens/macaco-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Raposa (bicho em desenho) | `personagens/raposa-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Raposa, olhos fechados | `personagens/raposa-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Porquinho (bicho em desenho) | `personagens/porco-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Porquinho, olhos fechados | `personagens/porco-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Cachorro (bicho de verdade) | `personagens/cao-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Cachorro, olhos fechados | `personagens/cao-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Gato (bicho de verdade) | `personagens/gato-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Gato, olhos fechados | `personagens/gato-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Coelho (bicho de verdade) | `personagens/coelho-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Coelho, olhos fechados | `personagens/coelho-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia; no coelho de verdade o recorte foi montado à mão a partir da própria imagem |
+| Leão (bicho de verdade) | `personagens/leao-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Leão, olhos fechados | `personagens/leao-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Panda (bicho de verdade) | `personagens/panda-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Panda, olhos fechados | `personagens/panda-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Alpaca (bicho de verdade) | `personagens/alpaca-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Alpaca, olhos fechados | `personagens/alpaca-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Cavalo (bicho de verdade) | `personagens/cavalo-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Cavalo, olhos fechados | `personagens/cavalo-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Coala (bicho de verdade) | `personagens/coala-real.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Coala, olhos fechados | `personagens/coala-real-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Rapaz (homem em desenho) | `personagens/homem-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Rapaz, olhos fechados | `personagens/homem-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Moço (homem em desenho) | `personagens/homem2-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Moço, olhos fechados | `personagens/homem2-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Vovô (homem em desenho) | `personagens/homem3-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Vovô, olhos fechados | `personagens/homem3-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Moça (mulher em desenho) | `personagens/mulher-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Moça, olhos fechados | `personagens/mulher-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Mulher (mulher em desenho) | `personagens/mulher2-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Mulher, olhos fechados | `personagens/mulher2-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Amiga (mulher em desenho) | `personagens/mulher3-desenho.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, reduzida para 768 × 1024 e convertida para WebP aqui |
+| Amiga, olhos fechados | `personagens/mulher3-desenho-pisca.webp` | a mesma imagem editada no mesmo serviço só para fechar os olhos; aqui ficou só o recorte da região dos olhos, com a beirada macia |
+| Sorvete (item em desenho) | `itens/sorvete.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Pirulito (item em desenho) | `itens/pirulito.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Óculos (item em desenho) | `itens/oculos-escuros.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Boné (item em desenho) | `itens/bone.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Chapéu de festa (item em desenho) | `itens/chapeu-festa.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Coroa (item em desenho) | `itens/coroa.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Nariz de palhaço (item em desenho) | `itens/nariz-palhaco.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Peruca colorida (item em desenho) | `itens/peruca-colorida.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Cartola (item em desenho) | `itens/cartola.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Gravata-borboleta (item em desenho) | `itens/gravata.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Gravata (item em desenho) | `itens/gravata-longa.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Bigode (item em desenho) | `itens/bigode.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Barba (item em desenho) | `itens/barba.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Peruca loira (item em desenho) | `itens/peruca-loira.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Laço (item em desenho) | `itens/laco.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Tiara (item em desenho) | `itens/tiara.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Colar (item em desenho) | `itens/colar.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Peruca com óculos (item de verdade) | `itens/real-peruca-oculos.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Gravata-borboleta (item de verdade) | `itens/real-gravata.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Sorvete (item de verdade) | `itens/real-sorvete.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Óculos (item de verdade) | `itens/real-oculos-escuros.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Boné (item de verdade) | `itens/real-bone.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Chapéu de festa (item de verdade) | `itens/real-chapeu-festa.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Coroa (item de verdade) | `itens/real-coroa.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Cartola (item de verdade) | `itens/real-cartola.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Laço (item de verdade) | `itens/real-laco.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Bigode (item de verdade) | `itens/real-bigode.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Fundo parque (desenho) | `fundos/parque.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo salao (desenho) | `fundos/salao.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo praia (desenho) | `fundos/praia.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo festa (desenho) | `fundos/festa.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo floresta (desenho) | `fundos/floresta.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo circo (desenho) | `fundos/circo.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo real-sala (de verdade) | `fundos/real-sala.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo real-jardim (de verdade) | `fundos/real-jardim.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo real-estudio (de verdade) | `fundos/real-estudio.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo real-praia (de verdade) | `fundos/real-praia.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
