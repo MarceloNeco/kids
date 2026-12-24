@@ -415,17 +415,37 @@
   var NOMES_POSE = ['acena', 'boceja', 'coca', 'comemora', 'dorme'];
   // olhos do desenho base: centro, raios e a cor da pálpebra (px do desenho base)
   var OLHOS = { juca: [[255, 198, 26, 23, '#e6a378'], [330, 197, 19, 22, '#f8b98d']], lili: [[268, 153, 18, 20, '#a96b47'], [337, 163, 24, 21, '#c47540']] };
-  var DURA = { acena: 2.6, boceja: 2.4, coca: 2.6, comemora: 1.8, dorme: 9 }, TROCA = 0.35, VIDA = {};
+  var DURA = { acena: 2.6, boceja: 2.4, coca: 2.6, comemora: 1.8, dorme: 9 }, TROCA = 0.7, VIDA = {};
+  /* molejo (0.1.10; docs/specs/glub-glub-molejo.md): o desenho entorta por uma malha (molejo.js). Em pixels do desenho base:
+     assento (de onde o corpo dobra), topo (onde a dobra é máxima), pescoço (em volta do qual a cabeça gira), cabeça e peito
+     (centro e raios das regiões que mexem), frente (lado do lago e do outro personagem: +1 direita, -1 esquerda). */
+  var CORPO = {
+    juca: { assento: [245, 505], topo: 40, pescoco: [250, 295], cabeca: [255, 170, 205, 165], peito: [265, 385, 115, 85], frente: 1 },
+    lili: { assento: [355, 495], topo: 10, pescoco: [350, 250], cabeca: [340, 135, 180, 150], peito: [350, 335, 115, 75], frente: -1 }
+  };
+  // para onde cada um olha: g = lado (-1 esquerda, +1 direita), b = para baixo (lago) ou para cima
+  function alvoOlhar(id, olhando) {
+    var f = CORPO[id].frente, r = Math.random();
+    var opcoes = olhando ? [[0, -0.2], [f, 0], [-f * 0.9, 0.1], [f * 0.7, 0.9], [0, -0.2], [-f * 0.6, -0.3]]
+      : [[f * 0.8, 1], [f * 0.6, 0.8], [0, -0.2], [f, 0], [-f * 0.7, 0.1]];
+    return opcoes[Math.floor(r * opcoes.length)];
+  }
+  function sst(a, b, x) { var u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
   function sorte(a, b) { return a + Math.random() * (b - a); }
   function trocar(v, pose, t, dura, reacao) { v.antiga = v.pose; v.pose = pose; v.troca = t; v.ate = t + dura; v.reacao = !!reacao; }
   // decide a pose de cada um a cada quadro; olhando = não joga; livre = joga e o anzol está só balançando
   function vida(id, t, olhando, livre) {
     var v = VIDA[id];
-    if (!v || t < v.troca) v = VIDA[id] = { pose: 'base', antiga: 'base', troca: t - 1, ate: t + (olhando ? sorte(1.5, 3.5) : sorte(6, 10)), pisca: t + sorte(0.8, 2.5), pedido: null, reacao: false };
+    if (!v || t < v.troca) v = VIDA[id] = { pose: 'base', antiga: 'base', troca: t - 1, ate: t + (olhando ? sorte(1.5, 3.5) : sorte(3, 6)), pisca: t + sorte(0.8, 2.5), pedido: null, reacao: false,
+      olhar: 0, baixo: 0, alvo: [0, 0], olharAte: t + sorte(0.6, 1.5), tAnt: t };
+    var dt = Math.min(0.1, Math.max(0, t - v.tAnt)); v.tAnt = t;
+    if (t >= v.olharAte) { v.alvo = alvoOlhar(id, olhando); v.olharAte = t + sorte(1.2, 3.5); }
+    var segue = 1 - Math.exp(-dt * 3.2);   // vai até o olhar novo devagar, sem pulo
+    v.olhar += (v.alvo[0] - v.olhar) * segue; v.baixo += (v.alvo[1] - v.baixo) * segue;
     if (v.pedido) { trocar(v, v.pedido, t, DURA[v.pedido], true); v.pedido = null; }
     else if (!olhando && !livre && !v.reacao && v.pose !== 'base' && t - v.troca > 0.05) trocar(v, 'base', t, sorte(5, 9));   // foi pescar: larga o bocejo
     else if (t >= v.ate) {
-      if (v.pose !== 'base') trocar(v, 'base', t, olhando ? sorte(2.5, 5) : sorte(6, 11));
+      if (v.pose !== 'base') trocar(v, 'base', t, olhando ? sorte(2.5, 5) : sorte(4, 8));
       else if (olhando) { var p = ['acena', 'coca', 'boceja', 'dorme', 'acena', 'coca'][Math.floor(Math.random() * 6)]; trocar(v, p, t, p === 'dorme' ? sorte(7, 11) : DURA[p]); }
       else if (livre) trocar(v, Math.random() < 0.6 ? 'boceja' : 'coca', t, DURA.boceja);
       else v.ate = t + 1;
@@ -435,7 +455,7 @@
       if (t >= v.pisca + 0.18) v.pisca = Math.random() < 0.18 ? t + 0.12 : t + sorte(2.2, 5.5);
       if (t >= v.pisca) fecha = Math.sin(Math.PI * Math.min(1, (t - v.pisca) / 0.18));
     }
-    return { pose: v.pose, antiga: v.antiga, m: m, fecha: fecha, desde: t - v.troca };
+    return { pose: v.pose, antiga: v.antiga, m: m, fecha: fecha, desde: t - v.troca, olhar: v.olhar, baixo: v.baixo };
   }
   function reagir(id, tipo) { var v = VIDA[id]; if (v && tipo && POSES[id][tipo]) v.pedido = tipo; }
   // matriz 2D simples (a, b, c, d, e, f), para mover a imagem e saber onde a ponta da vara foi parar
@@ -453,10 +473,10 @@
     else c.drawImage(im, x0 + P.dx * k, y0 + P.dy * k, P.w * k, P.h * k);
     c.globalAlpha = 1;
   }
-  function palpebras(c, id, x0, y0, k, fecha) {
+  function palpebras(c, id, x0, y0, k, fecha, mapa) {
     if (fecha < 0.05) return;
     OLHOS[id].forEach(function (o) {
-      var cx = x0 + o[0] * k, cy = y0 + o[1] * k, rx = o[2] * k, ry = o[3] * k, yb = cy - ry + 2 * ry * fecha, curva = ry * 0.4 * fecha;
+      var q = mapa ? mapa(o[0], o[1], true) : o, cx = x0 + q[0] * k, cy = y0 + q[1] * k, rx = o[2] * k, ry = o[3] * k, yb = cy - ry + 2 * ry * fecha, curva = ry * 0.4 * fecha;
       c.save(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.clip();
       c.fillStyle = grad(c, 0, cy - ry, 0, cy + ry, [[0, o[4]], [1, rgba(o[4], 0.96)]]);
       c.beginPath(); c.moveTo(cx - rx - 1, cy - ry - 1); c.lineTo(cx + rx + 1, cy - ry - 1); c.lineTo(cx + rx + 1, yb); c.quadraticCurveTo(cx, yb + curva, cx - rx - 1, yb); c.closePath(); c.fill();
@@ -476,6 +496,56 @@
     }
     c.restore();
   }
+  function camada(id, pose, alfa) {
+    var im = imagemPose(id, pose), P = POSES[id][pose];
+    if (!im) return { im: null, alfa: 0 };
+    return pose === 'base' ? { im: im, x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, alfa: alfa } : { im: im, x: P.dx, y: P.dy, w: P.w, h: P.h, alfa: alfa };
+  }
+  // o molejo de cada quadro: para onde vai cada ponto do desenho base (RN-1 a RN-5)
+  function moverDe(id, t, V, mE, dorme, fase) {
+    var C = CORPO[id], f = C.frente, d = V.desde;
+    var naBase = V.pose === 'base' ? (V.antiga === 'base' ? 1 : mE) : (V.antiga === 'base' ? 1 - mE : 0);   // cabeça e olhos só no desenho base
+    var onda = function (w, ph) { return Math.sin(t * w + fase + ph); };
+    var dobra = 0.05 * onda(0.9, 0) + 0.02 * onda(2.3, 1) + 0.022 * V.olhar;
+    var estica = -0.045 * Math.sin(Math.PI * mE) * (V.antiga !== V.pose ? 1 : 0);   // afundadinha no meio da troca
+    var pose = V.pose, forca = V.antiga === V.pose ? 1 : mE;
+    if (pose === 'acena') dobra += 0.045 * Math.sin(d * 4.6) * forca;
+    else if (pose === 'coca') dobra += 0.012 * Math.sin(d * 15) * forca;
+    else if (pose === 'boceja') { var sino = Math.sin(Math.PI * Math.min(1, d / DURA.boceja)); estica += 0.05 * sino * forca; dobra -= 0.025 * f * sino * forca; }
+    else if (pose === 'comemora') dobra += 0.05 * Math.sin(d * 9) * Math.max(0, 1 - d / DURA.comemora) * forca;
+    dobra += 0.05 * f * dorme;   // cochilando, pende para a frente
+    var resp = (0.028 + 0.035 * dorme) * Math.sin(t * (2.0 - 0.9 * dorme) + fase);
+    var inclina = (0.055 * V.olhar * f * -0.4 + 0.065 * onda(1.1, 2) + 0.025 * onda(2.7, 0.5)) * naBase;
+    var hx = (16 * V.olhar + 4 * onda(1.7, 1)) * naBase, hy = (7 * V.baixo + 5 * onda(0.8, 3)) * naBase;
+    var ox = 5 * V.olhar * naBase, oy = 3 * V.baixo * naBase;
+    var cosI, sinI, A0 = C.assento, P0 = C.pescoco, H = C.cabeca, B = C.peito, alto = A0[1] - C.topo, olhos = OLHOS[id];
+    return function (x, y, semOlho) {
+      // peito respira
+      var dx = (x - B[0]) / B[2], dy = (y - B[1]) / B[3], w = 1 - sst(0.2, 1, Math.sqrt(dx * dx + dy * dy));
+      if (w > 0) { x = B[0] + (x - B[0]) * (1 + resp * w); y = B[1] + (y - B[1]) * (1 + resp * 0.6 * w); }
+      if (naBase > 0) {
+        // os olhos (íris) olham para o lado
+        if (!semOlho) for (var i = 0; i < olhos.length; i++) {
+          var o = olhos[i], ex = (x - o[0]) / (o[2] * 1.15), ey = (y - o[1]) / (o[3] * 1.15), we = 1 - sst(0.3, 0.95, Math.sqrt(ex * ex + ey * ey));
+          if (we > 0) { x += ox * we; y += oy * we; }
+        }
+        // a cabeça inclina, vira e balança em volta do pescoço
+        var hdx = (x - H[0]) / H[2], hdy = (y - H[1]) / H[3], wh = 1 - sst(0.55, 1, Math.sqrt(hdx * hdx + hdy * hdy));
+        if (wh > 0) {
+          var a = inclina * wh; cosI = Math.cos(a); sinI = Math.sin(a);
+          var rx = x - P0[0], ry = y - P0[1];
+          x = P0[0] + rx * cosI - ry * sinI + hx * wh; y = P0[1] + rx * sinI + ry * cosI + hy * wh;
+        }
+      }
+      // o corpo dobra a partir do assento: quanto mais alto, mais dobra (e estica ou afunda)
+      var wb = Math.min(1, Math.max(0, (A0[1] - y) / alto));
+      if (wb > 0) {
+        var ang = dobra * Math.pow(wb, 1.2), co = Math.cos(ang), si = Math.sin(ang), sx = x - A0[0], sy = (y - A0[1]) * (1 + estica * wb);
+        x = A0[0] + sx * co - sy * si; y = A0[1] + sx * si + sy * co;
+      }
+      return [x, y];
+    };
+  }
   function personagem(c, E, j, t) {
     var L = lugar(E, j), pt = R.ponta(E, j), id = L.dir ? 'lili' : 'juca', im = IMG[id], J = E.j[j];
     if (!A.vista) A.vista = [];
@@ -485,28 +555,39 @@
       var x0 = pt.x - P[0] * larg, y0 = pt.y - P[1] * alt, e = alt / 175, k = larg / im.naturalWidth;
       var bx = x0 + larg * (L.dir ? 0.62 : 0.42), fase = L.dir ? 1.7 : 0;
       if (L.dir) { c.save(); c.translate(bx, E.sup); c.scale(e, e); lili(c, t); c.restore(); }
-      var V = t ? vida(id, t, !!J.fora, J.anzol.fase === 'balanca' && !E.acabou) : { pose: 'base', antiga: 'base', m: 1, fecha: 0, desde: 0 };
-      // o barquinho balança e leva o Juca junto (as mesmas contas do barco em juca()); os dois respiram e balançam
+      var V = t ? vida(id, t, !!J.fora, J.anzol.fase === 'balanca' && !E.acabou) : { pose: 'base', antiga: 'base', m: 1, fecha: 0, desde: 0, olhar: 0, baixo: 0 };
+      // o barquinho balança e leva o Juca junto (as mesmas contas do barco em juca())
       var M = [1, 0, 0, 1, 0, 0];
       if (!L.dir) { M = mt(M, bx, E.sup); M = mr(M, Math.sin(t * 1.3) * 0.025); M = mt(M, 0, Math.sin(t * 1.6) * 2.5 * e); M = mt(M, -bx, -E.sup); }
       var dorme = V.pose === 'dorme' ? V.m : V.antiga === 'dorme' ? 1 - V.m : 0;
-      var resp = Math.sin(t * (2.1 - 0.9 * dorme) + fase) * (0.011 + 0.012 * dorme), giro = Math.sin(t * 0.8 + fase) * 0.012;
       var pula = V.pose === 'comemora' ? -Math.abs(Math.sin(V.desde * 7)) * 7 * Math.max(0, 1 - V.desde / DURA.comemora) : 0;
-      var px = x0 + larg * 0.5, py = y0 + alt;
-      M = mt(M, px, py + pula); M = mr(M, giro); M = ms(M, 1 - resp * 0.35, 1 + resp); M = mt(M, -px, -py);
+      M = mt(M, 0, pula);
+      var mE = sst(0, 1, V.m), troca = V.antiga !== V.pose && V.m < 1;
+      var mover = moverDe(id, t, V, mE, dorme, fase);
+      var camadas = troca ? [camada(id, V.antiga, 2 * (1 - mE)), camada(id, V.pose, 2 * mE)] : [camada(id, V.pose, 1)];
       c.save(); c.transform(M[0], M[1], M[2], M[3], M[4], M[5]);
-      if (V.m < 1 && V.antiga !== V.pose) {   // uma pose entrando sobre a outra
-        desenharPose(c, id, V.antiga, x0, y0, k, 2 * (1 - V.m));
-        desenharPose(c, id, V.pose, x0, y0, k, 2 * V.m);
-      } else desenharPose(c, id, V.pose, x0, y0, k, 1);
-      if (V.pose === 'base') palpebras(c, id, x0, y0, k, V.fecha);
+      var W0 = im.naturalWidth, H0 = im.naturalHeight;
+      A.molejoOk = !!(raiz.GlubMolejo && raiz.GlubMolejo.desenhar(c, { x: -120, y: -120, w: W0 + 240, h: H0 + 180 }, camadas, mover, { x: x0, y: y0, k: k }));
+      if (!A.molejoOk) {   // sem WebGL: o jeito da 0.1.8 (respira e balança a imagem inteira)
+        mover = function (x, y) { return [x, y]; };
+        var resp = Math.sin(t * (2.1 - 0.9 * dorme) + fase) * (0.011 + 0.012 * dorme), giro = Math.sin(t * 0.8 + fase) * 0.012;
+        var px = x0 + larg * 0.5, py = y0 + alt, G = mt([1, 0, 0, 1, 0, 0], px, py); G = mr(G, giro); G = ms(G, 1 - resp * 0.35, 1 + resp); G = mt(G, -px, -py);
+        c.transform(G[0], G[1], G[2], G[3], G[4], G[5]); M = mx(M, G[0], G[1], G[2], G[3], G[4], G[5]);
+        if (troca) { desenharPose(c, id, V.antiga, x0, y0, k, 2 * (1 - mE)); desenharPose(c, id, V.pose, x0, y0, k, 2 * mE); }
+        else desenharPose(c, id, V.pose, x0, y0, k, 1);
+      }
+      if (V.pose === 'base' && !troca) palpebras(c, id, x0, y0, k, V.fecha, mover);
       c.restore();
-      if (dorme > 0.5 && POSES[id].dorme.zzz) { var z = mp(M, x0 + POSES[id].dorme.zzz[0] * k, y0 + POSES[id].dorme.zzz[1] * k); zzz(c, z.x, z.y, k * 1.6, V.desde); }
-      // a ponta da vara desenhada, de onde sai a linha (mistura das duas poses durante a troca)
-      var pa = POSES[id][V.antiga].ponta, pn = POSES[id][V.pose].ponta, f = V.antiga === V.pose ? 1 : V.m;
+      if (dorme > 0.5 && POSES[id].dorme.zzz) { var zq = mover(POSES[id].dorme.zzz[0], POSES[id].dorme.zzz[1], true), z = mp(M, x0 + zq[0] * k, y0 + zq[1] * k); zzz(c, z.x, z.y, k * 1.6, V.desde); }
+      // a ponta da vara desenhada, de onde sai a linha (mistura das duas poses durante a troca), dobrada junto com o corpo
+      var pa = POSES[id][V.antiga].ponta, pn = POSES[id][V.pose].ponta, f = V.antiga === V.pose ? 1 : mE;
       if (!imagemPose(id, V.pose)) pn = POSES[id].base.ponta;
       if (!imagemPose(id, V.antiga)) pa = POSES[id].base.ponta;
-      if (!J.fora) A.vista[j] = mp(M, x0 + (pa[0] + (pn[0] - pa[0]) * f) * k, y0 + (pa[1] + (pn[1] - pa[1]) * f) * k);
+      var tq = mover(pa[0] + (pn[0] - pa[0]) * f, pa[1] + (pn[1] - pa[1]) * f, true);
+      if (!J.fora) A.vista[j] = mp(M, x0 + tq[0] * k, y0 + tq[1] * k);
+      var cq = mover(CORPO[id].cabeca[0], CORPO[id].cabeca[1], true);
+      if (!A.cabeca) A.cabeca = [];
+      A.cabeca[j] = mp(M, x0 + cq[0] * k, y0 + cq[1] * k);
       if (!L.dir) { c.save(); c.translate(bx, E.sup); c.scale(e * 1.1, e); juca(c, t); c.restore(); }
       return;
     }
@@ -1325,5 +1406,6 @@
   }
 
   raiz.GlubArte = { leve: LEVE, estatisticas: function () { return { feitas: feitas, guardadas: Object.keys(A.sprites).length, imagens: Object.keys(IMG).length }; }, PERIODOS: Object.keys(PERIODOS), CENARIOS: ['roca', 'mar', 'serra'], preparar: preparar, quadro: quadro, bicho: bicho, icone: icone, lugar: lugar,
-    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga } : null; }, vista: function (j) { return A.vista && A.vista[j]; } };
+    reagir: reagir, vida: function (id) { var v = VIDA[id]; return v ? { pose: v.pose, antiga: v.antiga, m: Math.min(1, Math.max(0, (v.tAnt - v.troca) / TROCA)) } : null; }, vista: function (j) { return A.vista && A.vista[j]; },
+    molejo: function () { return { ativo: !!A.molejoOk, cabeca: A.cabeca || [], olhar: { juca: VIDA.juca ? VIDA.juca.olhar : 0, lili: VIDA.lili ? VIDA.lili.olhar : 0 } }; } };
 })(this);
