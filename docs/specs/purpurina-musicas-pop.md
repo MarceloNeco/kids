@@ -58,5 +58,6 @@ por medição; o dono recebeu a de abertura para ouvir. Letras e pedidos: reposi
 
 ## 7. Como ficou a escolha (24/Dez/2026, 0.16.0)
 Três botões na tela 🎵 Música, abaixo da fonte "Da Purpurina": Todas, Cantadas e Instrumentais. A Bolinho FM passou de 10 para 20 músicas.
-As músicas antigas foram conferidas com um programa que reconhece canto: nenhuma tem voz (até 0,05; as cantadas medidas ficaram de 0,10 a 0,29).
+As músicas antigas foram conferidas com um programa que reconhece canto: nenhuma tem letra (até 0,06; as cantadas ficaram de 0,09 a 0,29). A exceção foi "Cloud Dancer" (0,22): um som de coro sem palavra, e o
+reconhecedor de fala não achou nenhuma; ficou nas instrumentais.
 Sem internet toca só a favorita guardada no aparelho, que é instrumental, em qualquer escolha (RN-10).
