@@ -1239,3 +1239,4 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 @media (orientation: landscape) and (max-height: 32rem) { #menu.com-partida .receitas { grid-row: 3 / 6; margin-bottom: 30px; } }
 @media (orientation: portrait) { #cozinha.escolhe3d .diorama + .pergunta { font-size: clamp(.78rem, 3.5vw, .98rem); } #cozinha.escolhe3d .pergunta p { white-space: nowrap; } }
 @media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio { font-size: .53rem; } #cozinha.escolhe3d .utensilio span { overflow-wrap: normal; overflow: visible; } }
+@media (orientation: landscape) and (max-height: 32rem) { .utensilios { grid-template-columns: repeat(4, 3.5rem); } .utensilio { width: 3.5rem; } }   /* 4 columns: three rows end above the music ball, whatever tools were drawn */
