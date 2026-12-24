@@ -145,6 +145,7 @@
   <div id="topo" class="topo">
     <button id="btDesfazer" class="mini" type="button" aria-label="Desfazer" data-rotulo="Desfazer|Undo|Deshacer" disabled>↩</button>
     <span id="tituloPintar" class="titulo-pintar"></span>
+    <button id="btVideo" class="vida video" type="button" hidden data-t="🎬 Gravar vídeo|🎬 Record video|🎬 Grabar vídeo"></button>
     <button id="btVida" class="vida" type="button" aria-pressed="false" data-t="✨ Dar vida|✨ Bring to life|✨ Dar vida"></button>
     <button id="btMao" class="mini" type="button" aria-label="Desenhar com a mão" data-rotulo="Desenhar com a mão|Draw with your hand|Dibujar con la mano" aria-pressed="false">🖐</button>
     <button id="btMusica2" class="mini" type="button" aria-label="Música" data-rotulo="Música|Music|Música">🎵</button>
@@ -196,6 +197,7 @@
     <h2 id="janelaTitulo"></h2>
     <p id="janelaTexto"></p>
     <img id="janelaImg" alt="" hidden>
+    <div id="janelaFilme" class="janela-filme" hidden></div>
     <div id="janelaBotoes" class="janela-botoes"></div>
   </div>
 </div>
@@ -210,6 +212,7 @@
 <script src="som.js"></script>
 <script src="motion.js"></script>
 <script src="life.js"></script>
+<script src="video.js"></script>
 <script src="pintura.js"></script>
 <script src="mao.js"></script>
 <script src="../recursos.js" data-app="kids" data-fora-do-arquivo></script>

@@ -2,6 +2,26 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.26",
+      "data": "24/Dez/2026",
+      "hora": "00:20:00",
+      "pt": [
+        "🎬 Gravar vídeo: depois do ✨ Dar vida, um toque faz um vídeo de 8 segundos do seu desenho se mexendo, para guardar ou mandar para a família",
+        "🔒 O vídeo é feito no próprio aparelho, sem internet, e só sai dele se você compartilhar",
+        "📱 Em celular estreito, a folha ficou um pouco maior"
+      ],
+      "en": [
+        "🎬 Record video: after ✨ Bring to life, one tap makes an 8-second video of your moving drawing, to keep or send to the family",
+        "🔒 The video is made on your device, without internet, and only leaves it if you share it",
+        "📱 On narrow phones, the sheet is a little bigger"
+      ],
+      "es": [
+        "🎬 Grabar vídeo: después de ✨ Dar vida, un toque hace un vídeo de 8 segundos de tu dibujo en movimiento, para guardarlo o enviarlo a la familia",
+        "🔒 El vídeo se hace en tu propio dispositivo, sin internet, y solo sale de él si lo compartes",
+        "📱 En móviles estrechos, la hoja es un poco más grande"
+      ]
+    },
+    {
       "versao": "0.1.25",
       "data": "23/Dez/2026",
       "hora": "21:11:00",

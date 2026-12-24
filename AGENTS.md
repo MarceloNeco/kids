@@ -215,7 +215,11 @@ put photos of people or children's names in the repository (it is public).
   The world stays 1280 × 720 and the new `baguncolandia/camera.js` (numbers only) shows it from close (`house`, follows the child) or in
   two halves (`duo`); an upright tablet with two players keeps the wide stage. The room picture is cached at the exact size shown: any
   resizing on every frame costs about 20 frames per second in software drawing. Test `baguncolandia/teste/tela-casa.test.js` (committed
-  red before the code); shelf 149. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+  red before the code); shelf 150. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
+  0.1.26 (PENDENCIAS #107; spec `docs/specs/video-do-desenho.md`): the living drawing becomes an 8-second silent video made on the
+  device (`rabiscolandia/video.js` records a canvas, MP4 then WebM; `motor.film` in `pintura.js` draws the whole drawing, nothing cut);
+  test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 149. Not tried on a real phone. Next: hear the owner.
 - Before: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
   `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
   WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
