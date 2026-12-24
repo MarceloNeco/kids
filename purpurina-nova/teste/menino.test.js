@@ -133,3 +133,16 @@ test('CD-10: without WebGL, cards, party, runway and photo: the boy and the ages
     await studio(pg); await pg.click('#btBalada'); await ready(pg, '#partyStage'); const party = await pg.evaluate(() => PaintedStage.of(document.querySelector('#partyStage')).crew()); assert.equal(party.length, 2); assert.ok(party.some(x => x.who === 'girl'), 'a girl dances with him');
   })));
 });
+
+test('CD-12: the next challenge and the list keep who is playing; the free play stays as it was; the focus stays on the button', { timeout: 120000 }, async () => {
+  const free = L.wear(L.fresh(), L.by(L.SETS, 'princess'));
+  await open({ store: { 'purpurinaNova.atual': free } }, async pg => {
+    await pg.click('#btDesafios'); await pg.waitForSelector('#desafios.ativa'); await pg.click('#listaDesafios [data-id=baile]'); await ready(pg, '#studioStage'); await pg.click('#tabs [data-id=who]');
+    await pg.focus('#options [data-id=boy]'); await pg.keyboard.press('Enter'); assert.equal(await pg.evaluate(() => document.activeElement.dataset.id), 'boy');
+    await pg.click('#options [data-id=little]'); await pg.click('#options [data-id=s5]'); const who = async () => { const e = await look(pg); return [e.who, e.age, e.skin]; };
+    await pg.click('#btDesfilar'); await pg.waitForSelector('#showResult:not([hidden])', { timeout: 40000 }); await pg.click('#btProximo'); await pg.waitForSelector('#estudio.ativa'); assert.deepEqual(await who(), ['boy', 'little', 's5']);
+    await pg.goBack(); await pg.waitForSelector('#desafios.ativa'); assert.match(await pg.textContent('#listaDesafios [data-id=joias]'), /super-her/i);
+    await pg.click('#listaDesafios [data-id=joias]'); await pg.waitForSelector('#estudio.ativa'); assert.deepEqual(await who(), ['boy', 'little', 's5']);
+    await pg.goBack(); await pg.waitForSelector('#desafios.ativa'); await pg.goBack(); await pg.waitForSelector('#menu.ativa'); await pg.click('#btLivre'); await pg.waitForSelector('#estudio.ativa'); assert.deepEqual(await look(pg), L.clean(free));
+  });
+});
