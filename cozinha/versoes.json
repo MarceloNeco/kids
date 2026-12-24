@@ -2,6 +2,29 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.17.0",
+      "data": "24/Dez/2026",
+      "hora": "00:47:41",
+      "pt": [
+        "👆 Agora dá para tocar na própria cozinha: pia, fogão, forno, geladeira, bancada, máquinas e mesa",
+        "🧺 A cesta balança quando chega um ingrediente (e o celular vibra de leve)",
+        "🎉 Pegou tudo de um lugar? O cozinheiro pula de alegria e quem atende acena",
+        "🖐️ A mãozinha de ajuda só aparece quando você fica parado ou erra"
+      ],
+      "en": [
+        "👆 Now you can tap the kitchen itself: sink, stove, oven, fridge, counter, machines and table",
+        "🧺 The basket swings when an ingredient lands in it (and the phone buzzes softly)",
+        "🎉 Got everything from a place? The cook jumps for joy and the shopkeeper waves",
+        "🖐️ The helping hand only shows up when you stop or make a mistake"
+      ],
+      "es": [
+        "👆 Ahora puedes tocar la propia cocina: fregadero, fogón, horno, nevera, encimera, máquinas y mesa",
+        "🧺 La cesta se balancea cuando llega un ingrediente (y el móvil vibra un poquito)",
+        "🎉 ¿Has cogido todo de un sitio? El cocinero salta de alegría y quien atiende saluda",
+        "🖐️ La manita de ayuda solo aparece cuando te quedas parado o te equivocas"
+      ]
+    },
+    {
       "versao": "0.16.0",
       "data": "24/Dez/2026",
       "hora": "00:04:57",

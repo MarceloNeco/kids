@@ -5,7 +5,7 @@
    Voz gravada da Dona Cida (voz/cida-*.mp3, v0.6.1): guardada na instalação e servida da cópia (funciona sem internet).
    Cache com o nome do app: só apaga caches "cozinha-" (nunca os dos outros apps da mesma origem).
    Subir VERSAO a cada release (igual a APP_VERSION em app.js e à primeira entrada de versoes.json). */
-var VERSAO = '0.16.0';
+var VERSAO = '0.17.0';
 var ARQUIVOS = ['./', 'index.html', 'estilo.css', 'dados.js', 'logica.js', 'save.js', 'desenhos.js', 'cenas.js', 'vila.js', 'lugares.js', 'passos.js', 'app.js', 'stage3d.js', 'characters3d.js', 'nature3d.js', 'cidade3d.js', 'places3d.js', 'lavar3d.js', 'cozinha3d.js', 'food3d.js', 'vessels3d.js', 'steps3d.js', 'family3d.js', 'dinner3d.js',
   'icone-192.png', 'icone-512.png', 'manifest.webmanifest', 'versoes.json', '../fontes/fredoka.woff2', '../recursos.js', '../carregando.js', '../idioma.js', '../navegacao.js', '../atualizar.js', '../telacheia.js',
   '../versao.js', '../trilha.js', 'fotos/acucar.jpg', 'fotos/alface.jpg', 'fotos/banana.jpg', 'fotos/batata.jpg', 'fotos/bolo-cenoura.jpg', 'fotos/brigadeiro.jpg', 'fotos/carne.jpg', 'fotos/cenoura.jpg', 'fotos/cheiro.jpg', 'fotos/chocolate.jpg',

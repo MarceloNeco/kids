@@ -140,6 +140,8 @@ export function idle(c, t) {
 }
 // reaching for something, k from 0 to 1 and back
 export function reach(c, k) { const u = c.userData; u.arms.forEach(a => { a.rotation.x = -1.7 * k; }); u.head.rotation.x = 0.18 * k; c.position.y = u.baseY + Math.sin(k * Math.PI) * 0.08; }
+// a jump with both arms up, k from 0 to 1
+export function cheer(c, k) { const u = c.userData, j = Math.abs(Math.sin(k * Math.PI * 3)); c.position.y = u.baseY + j * 0.42; u.arms[0].rotation.set(0, 0, -2.6); u.arms[1].rotation.set(0, 0, 2.6); u.legs.forEach((l, i) => { l.rotation.x = (i ? 1 : -1) * j * 0.4; }); u.shadow.position.y = 0.03 - (c.position.y - u.baseY); if (k >= 1) u.arms.forEach(a => a.rotation.set(0, 0, 0)); }
 export function waveHand(c, t) { const u = c.userData; u.arms[0].rotation.x = 0; u.arms[0].rotation.z = -2.5 + Math.sin(t * 8) * 0.35; }
 
 export const BUILD = { cook, grandma, hen, cow, fish, car: () => car('#e84a3c'), mercado: () => shopkeeper('mercado'), padaria: () => shopkeeper('padaria'), feira: () => shopkeeper('feira') };

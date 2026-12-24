@@ -5,7 +5,7 @@
    ?teste no endereço: tempos de espera bem curtos e frutas já maduras (usado pelos testes automáticos). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.16.0';
+  var APP_VERSION = '0.17.0';
   var APP_UPDATED = '24/Dez/2026';
   var D = window.CozinhaDados, L = window.CozinhaLogica, ART = window.CozinhaDesenhos, C = window.CozinhaCenas;
   var RAPIDO = /[?&]teste\b/.test(location.search);
@@ -468,7 +468,7 @@
       var achar = function () { return (!para && op.id && qs(alvo, '.item[data-ing="' + op.id + '"]')) || (!para && qs(alvo, '.cesta-ic')) || alvo; };
       var a = de.getBoundingClientRect(), b = achar().getBoundingClientRect();
       var ax = a.left + a.width / 2, ay = a.top + a.height / 2, bx = b.left + b.width / 2, by = b.top + b.height / 2;
-      var chegou = function () { var d = achar(); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); if (!calmo()) { var r = d.getBoundingClientRect(); C.faiscas(r.left + r.width / 2, r.top + r.height / 2, 6); } };
+      var chegou = function () { var d = achar(); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); if (!para) { vibrar(12); balancar(alvo); } if (!calmo()) { var r = d.getBoundingClientRect(); C.faiscas(r.left + r.width / 2, r.top + r.height / 2, 6); } };
       if (calmo() || !Element.prototype.animate) { chegou(); return; }
       var v = document.createElement('div'); v.className = 'voando'; v.innerHTML = html;
       v.style.left = ax + 'px'; v.style.top = ay + 'px';
@@ -483,6 +483,8 @@
       setTimeout(function () { if (v.parentNode) v.remove(); }, dur + (op.atraso || 0) + 600);
     } catch (e) { /* só enfeite */ }
   }
+  // the basket swings when something lands in it
+  function balancar(c) { if (calmo()) return; c.classList.remove('balanca'); void c.offsetWidth; c.classList.add('balanca'); clearTimeout(c._b); c._b = setTimeout(function () { c.classList.remove('balanca'); }, 620); }
   // chegou um ingrediente na cesta (já somado)
   function recebeu(id, de, op) {
     voar(icone(id), de, null, Object.assign({ id: id }, op || {})); Som.toca('pega'); festaSeguidas(de);
@@ -494,6 +496,7 @@
     else if (r.falta === 0) aviso(t('✅ Já tem ' + nome + ' que chega!', '✅ You have enough ' + nome + '!', '✅ ' + nome + ': ¡ya tienes lo que hace falta!'));
     else aviso('+1 ' + nome + ' · ' + t('falta ', 'still need ', r.falta > 1 ? 'faltan ' : 'falta ') + r.falta, 1800, true);
     ensinar(id);
+    festejarLugar();
     seguirSePronto();
   }
   // 💡 o jogo também ensina: de onde vem cada coisa ("A banana nasce em cachos na bananeira!"). Fica escrito no
@@ -524,7 +527,18 @@
     desenharCarteira(); subirTexto(jogo.cfg.moedas ? '+1 💰' : '+1 ⭐', { left: x, width: 0, top: y - 20 }, 1.1); if (!calmo()) C.faiscas(x, y, 8);
   }
   function coletar(id, de, op) { L.por(jogo.cesta, id, 1); recebeu(id, de, op); }
-  function erro() { if (jogo) jogo.erros++; Som.toca('erro'); }
+  function erro() { if (jogo) jogo.erros++; Som.toca('erro'); if (atual === 'lugar' && window.Places3D && palco3D) Places3D.ajudar(); }
+  // how long the child stays still before the hand comes to help
+  function paciencia() { return (jogo.cfg.id === 'facil' ? 4000 : 7000) * V; }
+  // a very short buzz on phones; it goes off with the sounds or with the animations
+  function vibrar(p) { try { if (pref.efeitos && !calmo() && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ok */ } }
+  // the last ingredient of this place: the cook jumps, the keeper waves and confetti falls
+  function festejarLugar() {
+    if (!lugarAtual || (L.lugaresUteis(jogo.precisa, jogo.cesta)[lugarAtual] || []).length) return;
+    vibrar([18, 50, 18]); if (palco3D && window.Places3D) Places3D.festejar();
+    if (calmo()) return; var r = $('jogoLugar').getBoundingClientRect();
+    [0.2, 0.5, 0.8].forEach(function (k, i) { agendar(function () { C.faiscas(r.left + r.width * k, r.top + r.height * 0.3, 12); }, i * 160); });
+  }
 
   // ---------- vila (v0.7.0): cidadezinha "3D" vista de cima, com ruas, e o cozinheirinho que anda até cada lugar ----------
   // Os lugares continuam botões (data-lugar) numa grade (2 colunas em pé, 4 deitado/tablet); cada um é um bloquinho
@@ -752,7 +766,7 @@
     MINI[id](area);
     var fato = document.createElement('p'); fato.className = 'fato'; fato.hidden = true; fato.setAttribute('aria-live', 'polite'); area.appendChild(fato);
     desenharCesta(); desenharPrecisa();
-    if (palco3D) fimLugar.push(Places3D.abrir(area, id, { calmo: calmo(), dica: jogo.cfg.brilho ? 2600 * V : 0, lojaEm: lojaEm[id] = {},
+    if (palco3D) fimLugar.push(Places3D.abrir(area, id, { calmo: calmo(), dica: jogo.cfg.brilho ? paciencia() : 0, ritmo: V, lojaEm: lojaEm[id] = {},
       falta: function () { return jogo ? L.faltando(jogo.precisa, jogo.cesta).map(function (r) { return r.id; }) : []; } }));
   }
   // tipos que aparecem num lugar: primeiro o que falta, depois outros do mesmo lugar
@@ -858,8 +872,8 @@
       // v0.11.0: a cozinha "casinha cortada" com o cozinheirinho; ao acertar o utensílio ele anda até a estação
       var ep = VI.estacaoPos(cz.estacao || 'porta'), c3 = usaCozinha3D();
       palco.innerHTML = (c3 ? '<div class="diorama d3" aria-hidden="true"></div>' : '<div class="diorama">' + VI.cozinhaDiorama() + '<span class="chef-cz" aria-hidden="true" style="left:' + ep[0] + '%;top:' + ep[1] + '%">' + VI.boneco() + '</span></div>') +
-        '<div class="pergunta"><span class="seta" aria-hidden="true">👇</span><p>' + t('Qual utensílio usar? Escolha embaixo.', 'Which tool do we use? Pick one below.', '¿Qué utensilio usamos? Elige uno abajo.') + '</p></div>';
-      if (c3) Cozinha3D.anexar(qs(palco, '.diorama'), cz.estacao || 'porta');
+        '<div class="pergunta"><span class="seta" aria-hidden="true">👇</span><p>' + (c3 ? t('O que usar? Toque na cozinha!', 'What do we use? Tap the kitchen!', '¿Qué usamos? ¡Toca la cocina!') : t('Qual utensílio usar? Escolha embaixo.', 'Which tool do we use? Pick one below.', '¿Qué utensilio usamos? Elige uno abajo.')) + '</p></div>';
+      if (c3) Cozinha3D.anexar(qs(palco, '.diorama'), cz.estacao || 'porta', { aoTocar: tocarEstacao, alfinete: brilha && p ? p.u : null, calmo: calmo() });
       if (jogo.cfg.dica === 'metade' && !brilha) agendarCz(function () { cz.dicaTempo = true; desenharCozinha(); }, 8000 * V);
     } else if (cz.fase === 'acao') montarAcao(p);
   }
@@ -878,7 +892,10 @@
     var cz = jogo.cz, p = passoAtual();
     if (cz.fase === 'ficha') { aviso(t('Primeiro escolha a ficha do próximo passo. 🃏', 'First pick the card for the next step. 🃏', 'Primero elige la ficha del siguiente paso. 🃏'), 2000); return; }
     if (cz.fase !== 'utensilio') return;
-    var u = b.getAttribute('data-u');
+    escolher(b.getAttribute('data-u'), b);
+  });
+  function escolher(u, b) {
+    var cz = jogo.cz, p = passoAtual();
     if (u === p.u) {
       if (cz.indo) return;
       Som.toca('toque');
@@ -892,7 +909,24 @@
       aviso(t('Hmm, ' + tx(D.utensilio[u]).toLowerCase() + ' não serve para este passo. Tente outro!', 'Hmm, the ' + tx(D.utensilio[u]).toLowerCase() + ' is not for this step. Try another one!', '¡Ups! Para este paso no se usa: ' + tx(D.utensilio[u]).toLowerCase() + '. ¡Prueba otro!'), 2200);
       if (deveBrilhar()) desenharCozinha();
     }
-  });
+  }
+  // names of the stations of the 3D kitchen, for who touches the wrong one
+  var ESTACAO = { maquinas: ['aqui ficam as máquinas', 'these are the machines', 'aquí están las máquinas'], pia: ['esta é a pia', 'this is the sink', 'este es el fregadero'], fogao: ['este é o fogão', 'this is the stove', 'este es el fogón'], forno: ['este é o forno', 'this is the oven', 'este es el horno'],
+    geladeira: ['esta é a geladeira', 'this is the fridge', 'esta es la nevera'], bancada: ['esta é a bancada', 'this is the counter', 'esta es la encimera'], mesa: ['esta é a mesa', 'this is the table', 'esta es la mesa'] };
+  // the child touched the kitchen itself: the right station picks the tool (or lights the ones that live there); the wrong one only tells
+  function tocarEstacao(id) {
+    var cz = jogo.cz, p = passoAtual(); if (!p || cz.fase !== 'utensilio' || cz.indo) return;
+    var daqui = Cozinha3D.lugares[id].tools.filter(function (u) { return cz.utens.indexOf(u) >= 0; });
+    if (Cozinha3D.lugarDe(p.u) === id) {
+      if (daqui.length === 1 || jogo.cfg.id === 'facil') { escolher(p.u, qs($('utensilios'), '[data-u="' + p.u + '"]')); return; }
+      Som.toca('toque'); chefAte(Cozinha3D.lugares[id].stand);
+      qsa($('utensilios'), '.utensilio').forEach(function (e) { e.classList.toggle('longe', daqui.indexOf(e.getAttribute('data-u')) < 0); });
+      aviso(t('Isso, é aqui! Agora escolha o utensílio.', 'Yes, it\'s here! Now pick the tool.', '¡Sí, es aquí! Ahora elige el utensilio.'), 2200); return;
+    }
+    Som.toca('toque'); cz.errosPasso++;
+    aviso(t('Hmm, ' + ESTACAO[id][0] + '. Não é para este passo!', 'Hmm, ' + ESTACAO[id][1] + '. Not for this step!', '¡Ups! ' + ESTACAO[id][2].charAt(0).toUpperCase() + ESTACAO[id][2].slice(1) + '. ¡No es para este paso!'), 2200);
+    if (deveBrilhar()) desenharCozinha();
+  }
   $('btLer').addEventListener('click', function () { var p = jogo && jogo.cz && passoAtual(); var v = pref.voz; pref.voz = true; falar(p ? texto(p) : $('passoTexto').textContent); pref.voz = v; });
 
   // estação da cozinha de cada utensílio (onde o cozinheirinho vai ficar de pé no desenho)
@@ -908,6 +942,7 @@
     var cz = jogo.cz, de = cz.estacao || 'porta', chef = qs($('palco'), '.chef-cz'), dio = qs($('palco'), '.diorama');
     cz.estacao = est;
     if (dio && dio.classList.contains('d3')) {
+      est = cz.estacao = (Cozinha3D.lugares[Cozinha3D.lugarDe((passoAtual() || {}).u)] || {}).stand || est;
       if (de === est || calmo() || VA < 1) return 0;
       Cozinha3D.ir(est);
       return 1250;
@@ -928,7 +963,7 @@
   // o passo em si (cortar, pôr, mexer, bater...) mora em passos.js (0.14.0); aqui fica só o que o app empresta para ele
   function usaPasso3D() { return !!(window.Steps3D && Steps3D.suportado() && (!RAPIDO || /[?&]passo3d\b/.test(location.search))); }
   var montarAcao = window.CozinhaPassos({ D: D, L: L, C: C, ART: ART, V: V, VA: VA, Som: Som, t: t, ix: ix, lingua: function () { return lingua; }, calmo: calmo, icone: icone, aviso: aviso, erro: erro, embaralhar: embaralhar, segurar: segurar,
-    jogo: function () { return jogo; }, usa3D: usaPasso3D, usaLavar3D: usaLavar3D, agendar: agendarCz, aoSair: function (fn) { fimCz.push(fn); }, concluir: concluir });
+    jogo: function () { return jogo; }, paciencia: paciencia, usa3D: usaPasso3D, usaLavar3D: usaLavar3D, agendar: agendarCz, aoSair: function (fn) { fimCz.push(fn); }, concluir: concluir });
 
   // ---------- receita pronta ----------
   function terminar() {
@@ -1061,7 +1096,7 @@
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) { lingua = c; traduzir(); desenharMenu(); });
 
   // para os testes e para quem quiser espiar no console
-  window.Cozinha = { versao: APP_VERSION, jogo: function () { return jogo; }, atual: function () { return atual; }, ir: ir, mostrar: mostrar, redesenhar: function () { desenharCozinha(); }, terminar: terminar };
+  window.Cozinha = { versao: APP_VERSION, jogo: function () { return jogo; }, atual: function () { return atual; }, ir: ir, mostrar: mostrar, redesenhar: function () { desenharCozinha(); }, terminar: terminar, coletar: coletar };
 })();
 
 /* Botão "📲 Instalar" do Bolinho de Chuva: o cartão abre o jogo com ?instalar=1 e só então carrega a barra

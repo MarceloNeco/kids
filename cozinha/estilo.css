@@ -1240,3 +1240,15 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 @media (orientation: portrait) { #cozinha.escolhe3d .diorama + .pergunta { font-size: clamp(.78rem, 3.5vw, .98rem); } #cozinha.escolhe3d .pergunta p { white-space: nowrap; } }
 @media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio { font-size: .53rem; } #cozinha.escolhe3d .utensilio span { overflow-wrap: normal; overflow: visible; } }
 @media (orientation: landscape) and (max-height: 32rem) { .utensilios { grid-template-columns: repeat(4, 3.5rem); } .utensilio { width: 3.5rem; } }   /* 4 columns: three rows end above the music ball, whatever tools were drawn */
+
+/* ---------- v0.17.0: touch and feedback (spec docs/specs/mao-na-massa-toque.md) ---------- */
+.cesta.balanca .cesta-ic { display: inline-block; transform-origin: 50% 10%; animation: balancaCesta .6s ease-in-out; }
+.cesta.balanca { animation: cestaRecebe .4s ease-out; }
+@keyframes balancaCesta { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-20deg) scale(1.2); } 50% { transform: rotate(15deg) scale(1.15); } 75% { transform: rotate(-8deg); } }
+@keyframes cestaRecebe { 40% { filter: brightness(1.06); transform: translateY(3px); } }
+#cozinha .palco .diorama.d3 { cursor: pointer; }
+.utensilio { transition: opacity .2s, transform .2s; } .utensilio.longe { opacity: .3; transform: scale(.88); }
+.passo-barra .feito:last-of-type, .passo-barra .atual { transition: background .3s; }
+@media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio span { -webkit-line-clamp: 3; line-height: 1.05; } #cozinha.escolhe3d .utensilio[data-u="tabua"] { font-size: .47rem; } }
+/* the question sits on the empty floor at the left, so the table can be touched too */
+#cozinha.escolhe3d .diorama + .pergunta { left: 6px; right: auto; transform: none; margin: 0; width: max-content; max-width: 64%; padding: 6px 12px; animation: none; } #cozinha.escolhe3d .diorama + .pergunta > :not(p) { display: none; }
