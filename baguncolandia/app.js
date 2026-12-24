@@ -253,7 +253,7 @@
       cheia(''); tv.podio = null;
       tv.faixa = tv.faixa ? (tv.faixa % (Som.FAIXAS - 1)) + 1 : 1;   // uma música por rodada, nunca a mesma da anterior (a ordem já vem sorteada no som.js, com a favorita por último)
       if (tv.tocando) Som.musica(false); else Som.musica(true, tv.faixa);   // tocando YouTube: ele é a música
-      tv.nomes = tv.local ? (tv.cfg.jogadores === 2 ? [tv.nome1 || T('Esquerda', 'Left', 'Izquierda'), tv.nome2 || T('Direita', 'Right', 'Derecha')] : [tv.nomes[0] || T('Você', 'You', 'Tú')]) : (tv.cfg.celulares === 1 && tv.cfg.jogadores === 2 ? [tv.jog[0].nome + ' 1', tv.jog[0].nome + ' 2'] : tv.jog.slice(0, tv.cfg.jogadores).map(function (j) { return j.nome; }));
+      tv.nomes = tv.local ? (tv.cfg.jogadores === 2 ? [tv.nome1 || (tv.toque ? T('Jogador 1', 'Player 1', 'Jugador 1') : T('Esquerda', 'Left', 'Izquierda')), tv.nome2 || (tv.toque ? T('Jogador 2', 'Player 2', 'Jugador 2') : T('Direita', 'Right', 'Derecha'))] : [tv.nomes[0] || T('Você', 'You', 'Tú')]) : (tv.cfg.celulares === 1 && tv.cfg.jogadores === 2 ? [tv.jog[0].nome + ' 1', tv.jog[0].nome + ' 2'] : tv.jog.slice(0, tv.cfg.jogadores).map(function (j) { return j.nome; }));
       if (tv.cfg.celulares === 1 && tv.cfg.jogadores === 2 && !tv.local) tv.nomes = [T('Esquerda', 'Left', 'Izquierda'), T('Direita', 'Right', 'Derecha')];
       Desenho.nomes(tv.nomes); aplicarBonecos();
       calibrar().then(function () { if (soCalibrar) { lobby(); return; } return contagem().then(rodada); });
@@ -296,14 +296,20 @@
     }
     function calRecebida(id, c) { if (tv.calib && tv.calib.cel === id && tv.calib.aoCal) tv.calib.aoCal(c); }
     /* Stage size. Phone upright, finger, 1 player and an outdoor mode: the stage fills the screen below the buttons.
-       Everything else keeps 1280 × 720 (the house rooms are drawn wide). Spec: docs/specs/baguncolandia-tela-de-jogo.md */
+       In the house and with two players the world stays 1280 × 720 and camera.js shows it from close. Spec: docs/specs/baguncolandia-tela-de-jogo.md */
     var TALL_MODES = ['corta', 'pega', 'chuta', 'pula', 'bolas', 'mistura'];
-    function canBeTall() { return !!(tv.local && tv.toque && tv.cfg.jogadores === 1 && TALL_MODES.indexOf(tv.cfg.modo) >= 0); }
+    /* how the upright screen is used: 'sky' (outdoor modes), 'house' (view that follows the child) or 'duo' (half each) */
+    function tallKind() {
+      if (!tv.local || !tv.toque) return null;
+      if (tv.cfg.jogadores === 2) return Camera.duoFits(innerWidth, innerHeight - 56) || innerWidth > innerHeight ? 'duo' : null;   // an upright tablet keeps the wide stage
+      return TALL_MODES.indexOf(tv.cfg.modo) >= 0 ? 'sky' : 'house';
+    }
+    function canBeTall() { return !!tallKind(); }
     function fitStage() {
       if (!$('tv').classList.contains('ativa')) return;
-      var tall = !!tv.tallMatch && innerHeight > innerWidth * 1.2; $('tv').classList.toggle('tall', tall);
+      var kind = tv.tallMatch && innerHeight > innerWidth * 1.2 ? tallKind() : null, tall = !!kind; $('tv').classList.toggle('tall', tall); $('tv').classList.toggle('duo', kind === 'duo');
       var box = $('tvPalco'), w = 1280, h = 720; if (tall && box.clientWidth) { w = 720; h = Math.round(720 * box.clientHeight / box.clientWidth); }
-      Desenho.stage(w, h); if (tv.partida && tv.partida.resizeStage) tv.partida.resizeStage(w, h);
+      Desenho.stage(w, h, kind); if (tv.partida && tv.partida.resizeStage) { var es = Desenho.engineSize(); tv.partida.resizeStage(es.w, es.h); }
       // the score starts to the right of the 🏠 🚪 bar when the bar is over the stage
       var nav = document.querySelector('.bolinho-nav'), n = nav && nav.getBoundingClientRect(), c = $('tvCanvas').getBoundingClientRect(), over = tv.local && n && n.width && c.width && n.bottom > c.top + 4 && n.right > c.left;
       Desenho.keepClear(over ? (n.right - c.left + 10) * w / c.width : 0);
@@ -328,7 +334,7 @@
       if (!figs.some(function (f) { return f.papel === 'fruta'; })) figs = Figuras.lista();   // sem fruta nenhuma não dá para cortar
       var nCasas = window.Casa ? Casa.CENAS.length : 3; tv.casaN = tv.casaN == null ? Math.floor(Math.random() * nCasas) : (tv.casaN + 1) % nCasas;   // 🧸 Bagunça: cada rodada num lugar (sala, quarto, jardim, cozinha, banheiro, parquinho)
       var cenaR = Desenho.ambiente(tv.cfg.ambiente, tv.cfg.cena, tv.cfg.modo === 'pega' || tv.cfg.modo === 'mistura');   // 🐰 Pega-pega: só onde bicho combina
-      tv.partida = Bagunca.criarPartida({ semBuraco: !!(cenaR && cenaR.buraco === false), modo: tv.cfg.modo, jogadores: tv.cfg.jogadores, duracao: duracaoDe(tv.cfg), dificuldade: tv.cfg.dificuldade, figuras: figs, cenaCasa: window.Casa ? Casa.CENAS[tv.casaN] : null, dicas: dicasLigadas(), vai: vaiLigado(), toque: !!tv.toque, stage: Desenho.stageSize() });
+      tv.partida = Bagunca.criarPartida({ semBuraco: !!(cenaR && cenaR.buraco === false), modo: tv.cfg.modo, jogadores: tv.cfg.jogadores, duracao: duracaoDe(tv.cfg), dificuldade: tv.cfg.dificuldade, figuras: figs, cenaCasa: window.Casa ? Casa.CENAS[tv.casaN] : null, dicas: dicasLigadas(), vai: vaiLigado(), toque: !!tv.toque, stage: Desenho.engineSize() });
       Desenho.mostrarBoneco(vaiLigado() || tv.mostrarBoneco !== false);   // 🧍 vai até lá: o boneco é quem joga, aparece sempre
       Object.keys(tv.caixas).forEach(function (j) { var c = tv.caixas[j]; if (c) { tv.partida.zonaChute(+j, Math.min(0.95, c.y + c.h * 0.6)); tv.partida.calibrar(+j, c); } });
       if (tv.toque) { tv.dedoCorpo = {}; for (var jt = 0; jt < tv.cfg.jogadores; jt++) { tv.partida.calibrar(jt, { x: 0.4, y: 0.1, w: 0.2, h: 0.8 }); tv.partida.corpo(jt, { x: 0.4, y: 0.1, w: 0.2, h: 0.8 }, performance.now()); } }
@@ -350,7 +356,7 @@
       if (TESTE && window.BaguncaTeste && window.BaguncaTeste.esqueleto && tv.partida && tv.fase === 'jogando' && ts - (tv.ultimaMedida || 0) > 66) { tv.ultimaMedida = ts; var ke = window.BaguncaTeste.esqueleto(ts); if (ke) tv.partida.esqueleto(0, ke, ts); }
       if (TESTE && window.BaguncaTeste && tv.partida && tv.fase === 'jogando') { var pts = window.BaguncaTeste.pontos && window.BaguncaTeste.pontos(ts); if (pts) tv.partida.movimento(0, pts, ts); }
       var estado = null, eventos = [];
-      if (tv.partida) { tv.partida.avancar(dt); estado = tv.partida.estado(); eventos = tv.partida.eventos(); eventos.forEach(som); }
+      if (tv.partida) { holdFingers(); tv.partida.avancar(dt); estado = tv.partida.estado(); eventos = tv.partida.eventos(); eventos.forEach(som); }
       Desenho.quadro(estado, eventos, ts);
       $('tv').classList.toggle('leve', Desenho.estaLeve());
       // a barra e o ⏸/▶ do canto obedecem só à fase real (nada fica preso de um estado anterior)
@@ -358,8 +364,8 @@
       $('tv').classList.toggle('jogando', rodando); $('tv').classList.toggle('pausa', tv.fase === 'pausa');
       if (tv.local) { var lp = $('localPausa'), txt = tv.fase === 'pausa' ? '▶' : '⏸'; if (lp.textContent !== txt) lp.textContent = txt; }
       if (tv.debug) depurar(ts);
-      if (estado && estado.fase === 'fim' && tv.fase !== 'fim') { $('tv').classList.toggle('podearrumar', !!(tv.toque && tv.partida && tv.partida.arrumar && !tv.arrumando)); tv.fase = 'fim'; $('tv').classList.remove('jogando'); resumo(); startLabel(true); tv.podio = estado; Som.tocar('fim'); dizer('Acabou! Muito bem!', 'Time’s up! Well done!', '¡Se acabó! ¡Muy bien!'); if (tv.local) Desenho.legenda(null);   /* the buttons would cover it */ if (!tv.local) setTimeout(function () { if (tv.fase === 'fim') Desenho.legenda(T('Toque em ▶ para jogar de novo', 'Tap ▶ to play again', 'Toca ▶ para jugar otra vez'), '#ffd166'); }, 2500); }
-      if (tv.fase === 'fim' && tv.podio) { var ordem = tv.podio.jogadores.map(function (j, i) { return { j: i, pontos: j.pontos }; }).sort(function (a, b) { return b.pontos - a.pontos; }); Desenho.podio(null, ordem, tv.nomes, ts); }
+      if (estado && estado.fase === 'fim' && tv.fase !== 'fim') { $('tv').classList.toggle('podearrumar', !!(tv.toque && tv.partida && tv.partida.arrumar && !tv.arrumando)); tv.fase = 'fim'; $('tv').classList.remove('jogando'); resumo(); startLabel(true); tv.podio = estado; tv.podioAt = ts + (estado.casa && estado.casa.mae && Desenho.view() ? 3500 : 0);   /* phone upright: mom speaks first */ Som.tocar('fim'); dizer('Acabou! Muito bem!', 'Time’s up! Well done!', '¡Se acabó! ¡Muy bien!'); if (tv.local) Desenho.legenda(null);   /* the buttons would cover it */ if (!tv.local) setTimeout(function () { if (tv.fase === 'fim') Desenho.legenda(T('Toque em ▶ para jogar de novo', 'Tap ▶ to play again', 'Toca ▶ para jugar otra vez'), '#ffd166'); }, 2500); }
+      if (tv.fase === 'fim' && tv.podio && ts >= tv.podioAt) { var ordem = tv.podio.jogadores.map(function (j, i) { return { j: i, pontos: j.pontos }; }).sort(function (a, b) { return b.pontos - a.pontos; }); Desenho.podio(null, ordem, tv.nomes, ts); }
     }
     /* ?debug na TV: caixa no canto com navegador, modo leve, quadros/s e os últimos erros (para o dono fotografar) */
     function depurar(ts) {
@@ -495,11 +501,18 @@
     /* ---- 🖐️ no dedo: cada dedo (ou o mouse) vira um ponto de movimento com força 100; a raia é a metade
        onde o dedo está (2 pessoas); deslizar para cima = pulo, para baixo = abaixar; o boneco anda com o dedo ---- */
     var dedos = {}, toqueLigado = false;
+    /* the view moves under a finger that stays still: tell the match which place of the world is under it now */
+    function holdFingers() {
+      var v = Desenho.view(); if (!v || !tv.toque || !tv.partida || tv.fase !== 'jogando' || !(tv.partida.dedo)) return;
+      var r = $('tvCanvas').getBoundingClientRect(); if (!r.width) return;
+      Object.keys(dedos).forEach(function (id) { var d = dedos[id], i = d.p.lane || 0; if (d.pan || d.seen === v.x[i]) return; d.seen = v.x[i];
+        var p = d.p = v.world(Math.max(0, Math.min(1, (d.cx - r.left) / r.width)), Math.max(0, Math.min(1, (d.cy - r.top) / r.height)), d.p.lane); if (tv.arrumando) tv.partida.mover(+id, p.x, p.y); else if (p.lane == null) tv.partida.dedo(0, p.x, p.y); });
+    }
     function ligarToque() {
       if (toqueLigado) return; toqueLigado = true;
       var cv = $('tvCanvas');
-      function pos(e) { var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
-      function raiaDe(p) { var dois = tv.cfg.jogadores === 2; return dois ? { j: p.x < 0.5 ? 0 : 1, x: p.x < 0.5 ? p.x * 2 : (p.x - 0.5) * 2 } : { j: 0, x: p.x }; }
+      function pos(e, lane) { var r = cv.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)), v = Desenho.view(); return v ? v.world(x, y, lane) : { x: x, y: y }; }   // always a place of the world (0 to 1)
+      function raiaDe(p) { var dois = tv.cfg.jogadores === 2; if (p.lane != null) return { j: p.lane, x: Math.max(0, Math.min(1, p.x * 2 - p.lane)) }; return dois ? { j: p.x < 0.5 ? 0 : 1, x: p.x < 0.5 ? p.x * 2 : (p.x - 0.5) * 2 } : { j: 0, x: p.x }; }
       function corpoDedo(j, x, ts) {
         var c = tv.dedoCorpo[j] || (tv.dedoCorpo[j] = { pulando: 0, abaixado: 0 }), agora = performance.now(); c.x = x;   // destino do dedo
         var pul = agora < c.pulando, ab = !pul && agora < c.abaixado;
@@ -508,15 +521,18 @@
       // 🧹 arrumação: o dedo pega, arrasta e solta (cada dedo segura uma coisa; dá para as duas arrumarem juntas)
       // 🧍 vai até lá: o dedo marca o alvo; o boneco anda (e pula) até ele. Soltar: ele termina de chegar
       function vaiDedo(fn, e, p) { if (!tv.partida || !tv.partida.alvo || !vaiLigado() || tv.fase !== 'jogando') return false; var r = raiaDe(p); if (fn === 'largar') tv.partida.alvo(r.j, null); else tv.partida.alvo(r.j, r.x, p.y); return true; }
-      function arrumaDedo(fn, e, p) { if (!tv.arrumando || !tv.partida || !tv.partida.pegar || tv.fase !== 'jogando') return false; if (fn === 'pegar') tv.partida.pegar(e.pointerId, raiaDe(p).j, p.x, p.y); else if (fn === 'mover') tv.partida.mover(e.pointerId, p.x, p.y); else tv.partida.largar(e.pointerId); return true; }
-      cv.addEventListener('pointerdown', function (e) { if (!tv.toque) return; e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); var p = pos(e); dedos[e.pointerId] = { x0: p.x, y0: p.y, t0: performance.now(), p: p }; if (arrumaDedo('pegar', e, p) || vaiDedo('pegar', e, p)) return; if (tv.fase === 'lobby' || tv.fase === 'fim') return; if (tv.partida && tv.fase === 'jogando') { var r = raiaDe(p); if (tv.partida.dedo) tv.partida.dedo(r.j, r.x, p.y); else { tv.partida.movimento(r.j, [[r.x, p.y, 100]], performance.now()); corpoDedo(r.j, r.x, performance.now()); } } });   // 🧸 na casa o dedo só mostra aonde ir: quem bagunça é o boneco
-      cv.addEventListener('pointermove', function (e) { if (!tv.toque || !dedos[e.pointerId]) return; e.preventDefault(); var p = pos(e), d = dedos[e.pointerId]; d.p = p; if (arrumaDedo('mover', e, p) || vaiDedo('mover', e, p)) return; if (tv.partida && tv.fase === 'jogando') { var r = raiaDe(p); if (tv.partida.dedo) tv.partida.dedo(r.j, r.x, p.y); else { tv.partida.movimento(r.j, [[r.x, p.y, 100]], performance.now()); corpoDedo(r.j, r.x, performance.now()); } } });   // 🧸 na casa o dedo só mostra aonde ir: quem bagunça é o boneco
+      function arrumaDedo(fn, e, p) { if (!tv.arrumando || !tv.partida || !tv.partida.pegar || tv.fase !== 'jogando') return false; if (fn === 'pegar') { if (!tv.partida.pegar(e.pointerId, raiaDe(p).j, p.x, p.y) && Desenho.view()) dedos[e.pointerId].pan = true; } else if (fn === 'mover') tv.partida.mover(e.pointerId, p.x, p.y); else tv.partida.largar(e.pointerId); return true; }
+      // 🧹 upright: dragging on an empty place walks along the room; the arrow at the edge goes to what is missing
+      function panRoom(e, d) { var v = Desenho.view(), r = cv.getBoundingClientRect(); if (v) v.pan(d.p.lane || 0, (d.cx - e.clientX) / r.width * v.wide); }
+      function tapArrow(e) { var v = Desenho.view(), r = cv.getBoundingClientRect(); if (!v || !tv.arrumando || tv.fase !== 'jogando') return false; var s = Desenho.stageSize(), x = (e.clientX - r.left) * s.w / r.width, y = (e.clientY - r.top) * s.h / r.height, a = Desenho.edgeArrows().filter(function (k) { return Math.hypot(k.x - x, k.y - y) < 60; })[0]; if (a) v.look(a.lane, a.to); return !!a; }
+      cv.addEventListener('pointerdown', function (e) { if (!tv.toque) return; e.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); var p = pos(e); dedos[e.pointerId] = { x0: p.x, y0: p.y, t0: performance.now(), p: p, cx: e.clientX, cy: e.clientY }; if (tapArrow(e)) { delete dedos[e.pointerId]; return; } if (arrumaDedo('pegar', e, p) || vaiDedo('pegar', e, p)) return; if (tv.fase === 'lobby' || tv.fase === 'fim') return; if (tv.partida && tv.fase === 'jogando') { var r = raiaDe(p); if (tv.partida.dedo) tv.partida.dedo(r.j, r.x, p.y); else { tv.partida.movimento(r.j, [[r.x, p.y, 100]], performance.now()); corpoDedo(r.j, r.x, performance.now()); } } });   // 🧸 na casa o dedo só mostra aonde ir: quem bagunça é o boneco
+      cv.addEventListener('pointermove', function (e) { if (!tv.toque || !dedos[e.pointerId]) return; e.preventDefault(); var d = dedos[e.pointerId]; if (d.pan) panRoom(e, d); d.cx = e.clientX; d.cy = e.clientY; var p = pos(e, d.p.lane); d.p = p; if (arrumaDedo('mover', e, p) || vaiDedo('mover', e, p)) return; if (tv.partida && tv.fase === 'jogando') { var r = raiaDe(p); if (tv.partida.dedo) tv.partida.dedo(r.j, r.x, p.y); else { tv.partida.movimento(r.j, [[r.x, p.y, 100]], performance.now()); corpoDedo(r.j, r.x, performance.now()); } } });   // 🧸 na casa o dedo só mostra aonde ir: quem bagunça é o boneco
       function solta(e) {
         var d = dedos[e.pointerId]; if (!d) return; delete dedos[e.pointerId];
         if (arrumaDedo('largar', e, d.p) || vaiDedo('largar', e, d.p)) return;
         if (tv.partida && tv.partida.dedo) { if (tv.fase === 'jogando') tv.partida.dedo(raiaDe(d.p).j, null); return; }   // 🧸 casa: soltou; o boneco termina de andar sozinho
         if (!tv.partida || tv.fase !== 'jogando') return;
-        var dy = d.p.y - d.y0, dt = performance.now() - d.t0, swipe = $('tv').classList.contains('tall') ? 0.06 : 0.12, r = raiaDe(d.p), c = tv.dedoCorpo[r.j] || (tv.dedoCorpo[r.j] = { pulando: 0, abaixado: 0 });
+        var dy = d.p.y - d.y0, dt = performance.now() - d.t0, swipe = $('tv').classList.contains('tall') && !Desenho.view() ? 0.06 : 0.12, r = raiaDe(d.p), c = tv.dedoCorpo[r.j] || (tv.dedoCorpo[r.j] = { pulando: 0, abaixado: 0 });
         if (dt < 600 && dy < -swipe) { c.pulando = performance.now() + 650; Som.tocar('tic'); }        // deslizou para cima: pula
         else if (dt < 600 && dy > swipe) { c.abaixado = performance.now() + 800; }                     // para baixo: abaixa
         corpoDedo(r.j, r.x, performance.now());
@@ -533,7 +549,7 @@
     function sairLocal() {
       dedos = {}; tv.dedoCorpo = {}; tv.toque = false; $('tv').classList.remove('toque');
       cancelAnimationFrame(tv.raf); tv.raf = 0; tv.partida = null; tv.fase = 'carregando'; Som.musica(false); Desenho.legenda(null);
-      tv.tallMatch = false; Desenho.stage(1280, 720); $('tv').classList.remove('ativa', 'local', 'semEspelho', 'leve', 'tall'); semZoom(false); while ($('tvFundo').firstChild) $('tvFundo').removeChild($('tvFundo').firstChild);
+      tv.tallMatch = false; Desenho.stage(1280, 720); $('tv').classList.remove('ativa', 'local', 'semEspelho', 'leve', 'tall', 'duo'); semZoom(false); while ($('tvFundo').firstChild) $('tvFundo').removeChild($('tvFundo').firstChild);
     }
     // 📱 jogo no aparelho: a página não amplia nem arrasta (o dedo sempre joga); no menu o zoom volta
     function semZoom(v) {

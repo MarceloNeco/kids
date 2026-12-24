@@ -307,3 +307,9 @@ select { font: inherit; width: 100%; padding: .7rem; border-radius: 14px; border
 
 /* phone upright, outdoor modes, 1 player: the stage fills the screen below the buttons (fitStage in app.js) */
 #tv.local.tall #tvPalco { left: 0; top: max(var(--nav-alto, 56px), calc(1.5vh + 48px)); bottom: env(safe-area-inset-bottom); width: 100%; height: auto; max-height: none; transform: none; aspect-ratio: auto; }
+/* tidying up there are three buttons in the row: one line each */
+#tv.local.tall.casa.jogando #casaNav button { white-space: nowrap; font-size: .82rem; padding: .3rem .6rem; }
+#tv.local.tall #casaDica { margin: 0 .3rem; }
+/* two players in the house: the row of buttons has its own strip, never over the lower child's toys */
+#tv.local.tall.duo.casa #tvPalco { bottom: calc(env(safe-area-inset-bottom) + 48px); }
+#tv.local.tall.duo.casa.jogando #casaNav { bottom: calc(env(safe-area-inset-bottom) + 2px); }
