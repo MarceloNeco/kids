@@ -1169,3 +1169,25 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
   .p3d .chip-ing { width: 4.9rem; min-height: 3.9rem; font-size: .68rem; } .p3d .chip-ing .ic { font-size: 1.6rem; }
   .p3d > .grande, .p3d > .bt-alt { position: absolute; right: 10px; bottom: 54px; max-width: 11rem; margin: 0 !important; }
 }
+
+/* ---------- v0.15.0: a família comendo em 3D (dinner3d.js); os nomes e os toques são botões comuns por cima da cena ---------- */
+.mesa3d { position: relative; width: 100%; max-width: 46rem; height: clamp(14rem, calc(100dvh - 22rem), 56dvh); border-radius: 24px; overflow: hidden; background: #ffe2b8; box-shadow: 0 8px 18px rgba(120, 60, 20, .18); flex: none; }
+.mesa3d[hidden] { display: none; }
+.mesa-cena { position: absolute; inset: 0; }
+.mesa-cena canvas { width: 100% !important; height: 100% !important; display: block; }
+.lugar-mesa { position: absolute; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; min-width: 0; min-height: 0; border-radius: 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lugar-mesa:focus-visible { outline: 4px solid #ff8a3d; }
+.lugar-mesa .nome { position: absolute; left: calc(50% + var(--nx, 0px)); bottom: 0; transform: translateX(-50%); padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #4a2c17; font-size: .8rem; line-height: 1.35; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 3px rgba(80, 40, 10, .25); }
+.lugar-mesa .pedido { position: absolute; right: -14px; top: -6px; width: 1.9rem; height: 1.9rem; display: none; align-items: center; justify-content: center; border-radius: 50%; background: #fff; font-size: 1.15rem; box-shadow: 0 2px 6px rgba(80, 40, 10, .35); }
+.lugar-mesa.pede .pedido { display: flex; animation: pula .8s ease-in-out infinite; }
+.mesa-dica { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); margin: 0; padding: 2px 12px; border-radius: 999px; background: rgba(255, 255, 255, .9); font-size: .82rem; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.lugar-mesa.pede ~ .mesa-dica { opacity: 1; }
+#pronto.com-mesa .linha-botoes { gap: 8px; } #pronto.com-mesa .linha-botoes .medio { padding: 8px 14px; font-size: .98rem; }
+#pronto.com-mesa > .estrelas { font-size: 1.9rem; line-height: 1.1; } #pronto.com-mesa > .titulo-pronto { font-size: clamp(1.2rem, 5.4vw, 2rem); }
+#pronto.com-mesa > .prato-final, #pronto.com-mesa > .mesa-familia { display: none; }
+@media (orientation: landscape) {
+  #pronto.com-mesa.ativa { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 18px; row-gap: 6px; align-items: start; align-content: start; justify-items: center; }
+  #pronto.com-mesa > * { grid-column: 2; }
+  #pronto.com-mesa > .festa { grid-column: 1 / -1; }
+  #pronto.com-mesa > .mesa3d { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 8px; max-width: none; height: calc(100dvh - 1.8rem); }
+}

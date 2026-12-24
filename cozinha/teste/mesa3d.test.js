@@ -16,7 +16,7 @@ async function dinner(pg, who, rec) {
 const state = pg => pg.evaluate(() => Dinner3D.estado());
 
 for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) test('de 1 a 6 pessoas cabem em ' + w + '×' + h + ', com nomes e botões livres', { timeout: 60000 }, async () => {
-  const { ctx, pg, erros } = await open3d({ width: w, height: h }, 'pizza', 'dificil');
+  const { ctx, pg, erros } = await open3d({ width: w, height: h }, 'pizza', 'medio');
   for (const who of [1, 2, 3, 4, 5, 6].map(n => ALL.slice(0, n)).concat([['eu', 'irma', 'irmao', 'bebe', 'vovo-o', 'papai']])) {
     await dinner(pg, who);
     const s = await state(pg), m = await pg.evaluate(() => {
@@ -38,7 +38,7 @@ for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1280, 800]]) test('de
 });
 
 test('o garfo chega à boca, a porção diminui, quem acaba pede mais e o toque serve de novo', { timeout: 60000 }, async () => {
-  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'omelete', 'dificil', 'no-preference');
+  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'omelete', 'medio', 'no-preference');
   await dinner(pg, ALL.slice(0, 6));
   const near = await pg.evaluate(() => Dinner3D.medirGarfo()); assert.equal(near.length, 6);
   near.forEach(n => assert.ok(n.boca < 0.12 && n.prato < 0.3, n.id + ': garfo longe ' + JSON.stringify(n)));
@@ -52,7 +52,7 @@ test('o garfo chega à boca, a porção diminui, quem acaba pede mais e o toque 
 });
 
 test('as 15 receitas à mesa: uma tela 3D só, até 90 desenhos por quadro, sem erro', { timeout: 90000 }, async () => {
-  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'pizza', 'dificil'); assert.equal(D.RECEITAS.length, 15);
+  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'pizza', 'medio'); assert.equal(D.RECEITAS.length, 15);
   for (const r of D.RECEITAS) {
     await dinner(pg, ALL.slice(0, 6), r.id);
     const m = await pg.evaluate(() => ({ calls: Stage3D.stats.calls, contexts: Stage3D.stats.contexts, canvas: document.querySelectorAll('canvas').length }));
@@ -63,7 +63,7 @@ test('as 15 receitas à mesa: uma tela 3D só, até 90 desenhos por quadro, sem 
 });
 
 test('Guardar a foto: PNG 1080×1350 com a mesa 3D', { timeout: 60000 }, async () => {
-  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'bolo-cenoura', 'dificil');
+  const { ctx, pg, erros } = await open3d({ width: 390, height: 844 }, 'bolo-cenoura', 'medio');
   await dinner(pg, ALL.slice(0, 5));
   await pg.evaluate(() => { navigator.canShare = () => true; navigator.share = async d => { const b = await createImageBitmap(d.files[0]), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d'); x.drawImage(b, 0, 0); const p = x.getImageData(140, 230, 800, 740).data, seen = new Set(); for (let i = 0; i < p.length; i += 404) seen.add((p[i] >> 4) + ',' + (p[i + 1] >> 4) + ',' + (p[i + 2] >> 4)); window.shot = { w: b.width, h: b.height, colors: seen.size }; }; });
   const before = await pg.evaluate(() => Dinner3D.estado().fotos); await pg.click('#btFoto'); await pg.waitForFunction(() => window.shot);
