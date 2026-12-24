@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.18.0 (PENDENCIAS #111; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
+  `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
+  and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
+  +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 157. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.18.0 (PENDENCIAS #111; spec
   `docs/specs/mao-na-massa-premios.md`): family orders, stars that open
   aprons, hats, cars and house decorations (`cozinha/rewards.js`, preview `wardrobe3d.js`), album in IndexedDB (`album.js`), own car, people,
   birds and evening light in `cidade3d.js`; the look reaches every scene through `window.CozinhaLook` + event `cozinha-look`; tests `rewards`
