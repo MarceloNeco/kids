@@ -24,8 +24,9 @@
 (function (raiz) {
   'use strict';
   var H = 1000, PASSO = 1 / 60, L_LINHA = 95, ACIMA = 165, FOLGA_FIM = 1.5;
-  var DURACAO = 60, BONUS_EM = 32, BONUS_DURA = 15, EXTRA_BALDE = 10, BOLHA_CADA = 12, RARO_CADA = 14, ALCANCE = 0.6;
+  var DURACAO = 60, BONUS_EM = 32, BONUS_DURA = 15, EXTRA_BALDE = 10, BOLHA_CADA = 12, RARO_CADA = 14, ALCANCE = 0.66;
   var RODADAS = ['limpa', 'socorro', 'filhotes', 'estrelas', 'gigante'];
+  var SUSTO = 0.8, ARRANCADA = 130;   // segundos fugindo do anzol e o empurrão na saída (unidades do lago por segundo)
   var CORTADA = 2, VOO = 0.9, PUXA = 0.6, ARCO = 230, ACERTOS = 3;
 
   var NIVEIS = {
@@ -96,6 +97,27 @@
   Object.keys(LENTOS).forEach(function (id) { POR_ID[id].lento = LENTOS[id]; });
   // linhas de cada faixa, em fração da profundidade da água (0 = superfície, 1 = fundo)
   var LINHAS = { 1: [0.08, 0.16, 0.24], 2: [0.34, 0.43], 3: [0.53], 4: [0.63, 0.72], 5: [0.82], 6: [0.92] };
+  // os grandes nadam em pistas (0.4.0; docs/specs/glub-glub-lago-vivo.md): na mesma linha, todos para o mesmo lado e com
+  // distância. Deitado os bichos são maiores, então são menos linhas, mais afastadas
+  var PISTAS = { emPe: { 3: [0.52], 4: [0.625, 0.75], 5: [0.89] }, deitado: { 3: [0.5], 4: [0.655], 5: [0.875] } };
+  function linhasDe(E, f) { return PISTAS[E.W < H ? 'emPe' : 'deitado'][f] || LINHAS[f]; }
+  function naPista(o) { return (o.faixa === 4 || o.faixa === 5) && o.tipo === 'bicho' && !o.raro && o.v > 0 && !o.minhoca && o.fy === o.fy0; }
+  // quem mais está na pista deste bicho
+  function vizinhos(E, o) { return E.bichos.filter(function (p) { return p !== o && p.preso == null && naPista(p) && p.fy0 === o.fy0; }); }
+  function raio(E, o) { return o.tam * H * E.esc / 2; }
+  var FOLGA_PISTA = 22;
+  // entra atrás do último da pista, fora da tela
+  function fimDaFila(E, o) {
+    var r = raio(E, o), x = o.dir > 0 ? -r : E.W + r;
+    vizinhos(E, o).forEach(function (p) { var q = p.x - o.dir * (raio(E, p) + r + FOLGA_PISTA); x = o.dir > 0 ? Math.min(x, q) : Math.max(x, q); });
+    return x;
+  }
+  // 1 = caminho livre; perto do da frente vai diminuindo até parar
+  function passoNaPista(E, o) {
+    var livre = Infinity;
+    vizinhos(E, o).forEach(function (p) { var d = (p.x - o.x) * o.dir; if (d > 0 || (d === 0 && p.n < o.n)) livre = Math.min(livre, d - raio(E, p) - raio(E, o) - FOLGA_PISTA); });
+    return Math.max(0, Math.min(1, livre / 70));
+  }
   // quem vale mais nada um pouco mais rápido (sempre na medida do nível: vel do nível × faixa)
   var VEL_FAIXA = { 1: 1, 2: 1, 3: 0, 4: 1.1, 5: 1.25, 6: 1.3 };
   var GIGANTES = ['lula-gigante', 'agua-viva-gigante', 'peixe-dragao'];
@@ -126,11 +148,13 @@
   function povoar(E) {
     var n = E.cardume, n1 = Math.ceil(n * 0.6), cont = { 1: n1, 2: n - n1, 3: 4, 4: 4, 5: 2 };
     [1, 2, 3, 4, 5].forEach(function (f) {
-      var lista = daFaixa(f, f === 3 ? 'premio' : 'bicho'), linhas = LINHAS[f];
+      var lista = daFaixa(f, f === 3 ? 'premio' : 'bicho'), linhas = linhasDe(E, f);
       for (var i = 0; i < cont[f]; i++) {
         var d = f === 3 ? lista[i % lista.length] : sortear(E, lista);
         var x = (i + 0.3 + E.rnd() * 0.4) / cont[f] * E.W, linha = linhas[i % linhas.length];
-        novoBicho(E, d.id, x, linha, (i + f) % 2 ? 1 : -1, velDe(E, f, d.id));
+        var dir = f < 4 ? ((i + f) % 2 ? 1 : -1) : (f + linhas.indexOf(linha)) % 2 ? 1 : -1;   // cada pista para um lado
+        var o = novoBicho(E, d.id, x, linha, dir, velDe(E, f, d.id));
+        if (f > 3 && vizinhos(E, o).some(function (p) { return Math.abs(p.x - o.x) < raio(E, p) + raio(E, o) + FOLGA_PISTA; })) o.x = fimDaFila(E, o);
       }
     });
   }
@@ -144,10 +168,15 @@
     var pedidos = [];
     E.j.forEach(function (j) { j.balde.pedido.forEach(function (p) { if (p.falta > 0 && POR_ID[p.id].faixa === faixa) pedidos.push(p.id); }); });
     if (pedidos.length && E.rnd() < 0.5) d = POR_ID[sortear(E, pedidos)];
-    var linhas = LINHAS[faixa], linha = linhas[Math.floor(E.rnd() * linhas.length)];
+    var linhas = linhasDe(E, faixa), linha = linhas[Math.floor(E.rnd() * linhas.length)];
     if (faixa === 3) { novoBicho(E, d.id, (0.1 + E.rnd() * 0.8) * E.W, linha, 1, 0); return; }
     var dir = E.rnd() < 0.5 ? 1 : -1, r = d.tam * H * E.esc / 2;
-    novoBicho(E, d.id, dir > 0 ? -r : E.W + r, linha, dir, velDe(E, faixa, d.id));
+    if (faixa > 3) {   // na pista mais vazia, para o lado dela
+      var gente = linhas.map(function (l) { return E.bichos.filter(function (p) { return p.preso == null && naPista(p) && p.fy0 === l; }); });
+      var k = gente.reduce(function (m, g, i) { return g.length < gente[m].length ? i : m; }, 0); linha = linhas[k]; if (gente[k].length) dir = gente[k][0].dir;
+    }
+    var o = novoBicho(E, d.id, dir > 0 ? -r : E.W + r, linha, dir, velDe(E, faixa, d.id));
+    if (faixa > 3) o.x = fimDaFila(E, o);
   }
   function moverBichos(E, h) {
     var z = E.nv.zigue;
@@ -163,9 +192,13 @@
       }
       if (o.v) {
         var ritmo = 1 + z * 0.6 * Math.sin(o.fase + E.t * o.wf * 2);
-        if (z && E.rnd() < z * 0.12 * h) o.dir = -o.dir;   // no difícil, muda de direção sem aviso
-        o.x += o.dir * o.v * E.W * ritmo * h;
+        var pista = naPista(o), viz = pista && z ? vizinhos(E, o) : [];
+        if (z && E.rnd() < z * 0.12 * h / (viz.length + 1)) { o.dir = -o.dir; viz.forEach(function (p) { p.dir = o.dir; }); }   // no difícil, muda de direção sem aviso (a pista inteira junto)
+        var anda = o.v * E.W * ritmo;
+        if (o.susto) { anda += ARRANCADA * o.susto / SUSTO; o.susto = Math.max(0, o.susto - h); }   // o anzol passou rente: foge
+        o.x += o.dir * anda * (pista ? passoNaPista(E, o) : 1) * h;
         if (o.raro) { if (o.x < -r * 2 || o.x > E.W + r * 2) { E.bichos.splice(i, 1); continue; } }
+        else if (pista) { if (o.dir > 0 ? o.x > E.W + r : o.x < -r) o.x = fimDaFila(E, o); }
         else if (o.x < -r) o.x = E.W + r; else if (o.x > E.W + r) o.x = -r;
       }
       if (o.minhoca) {   // minhoca dourada: sobe até a faixa 2 e depois volta
@@ -439,6 +472,15 @@
     a.presos = []; a.fase = 'balanca'; a.segurando = a.segurando && !J.robo ? a.segurando : false;
   }
 
+  // o anzol acabou de passar ao lado de um bicho, sem pegar: ele foge para o outro lado (os das pistas só aceleram)
+  function assustar(E, a, pt) {
+    E.bichos.forEach(function (o) {
+      if (o.tipo !== 'bicho' || o.raro || !o.v || o.susto || o.preso != null || a.y < o.y || a.y - o.y > 40) return;
+      var lado = o.x - (pt.x + Math.tan(a.dirAng) * (o.y - pt.y));
+      if (Math.abs(lado) > raio(E, o) + 60) return;
+      o.susto = SUSTO; if (!naPista(o)) o.dir = lado < 0 ? -1 : 1;
+    });
+  }
   function moverAnzol(E, j, h, ev) {
     var J = E.j[j], a = J.anzol, nv = NIVEIS[J.nivel], pt = ponta(E, j), vz = veloz(E, J);
     if (a.fase === 'cortada') {   // amarrando um anzol novo
@@ -482,7 +524,8 @@
         }
         pegos.forEach(function (o, n) { o.preso = j; o.dx = o.x - a.x; o.dy = o.y - a.y; o.minhoca = 0; a.presos.push(o); ev.push({ tipo: 'fisgou', j: j, bicho: { id: o.id, tipo: o.tipo, faixa: o.faixa }, pontos: o.pontos, n: n }); });
         a.fase = 'sobe';
-      } else if (a.y >= H - 15 || a.x <= 0 || a.x >= E.W) {
+      } else assustar(E, a, pt);
+      if (!alvo && (a.y >= H - 15 || a.x <= 0 || a.x >= E.W)) {
         a.fase = 'sobe'; ev.push({ tipo: 'vazio', j: j });
       }
       return;

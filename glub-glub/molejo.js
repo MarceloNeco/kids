@@ -96,5 +96,5 @@
     } catch (e) { falhou = true; gl = null; return false; }
   }
 
-  raiz.GlubMolejo = { desenhar: desenhar, soltar: soltar, ativo: function () { return !!gl && !falhou; } };
+  raiz.GlubMolejo = { desenhar: desenhar, soltar: soltar, pronto: iniciar, ativo: function () { return !!gl && !falhou; } };
 })(typeof window !== 'undefined' ? window : this);
