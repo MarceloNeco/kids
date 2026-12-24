@@ -393,7 +393,7 @@
     var jSeg = P.achar(pista, j.z), jPct = (j.z % SEG) / SEG;
     var jY = jSeg.p1.y + (jSeg.p2.y - jSeg.p1.y) * jPct;
     var voa = !!VOA[ji], bruxa = !!(VEIC[ji] && VEIC[ji].bruxa), camY = jY + ALTURA_CAM + (bruxa ? ALT_VOO * (vs.subida || 0) : voa ? ALT_VOO : 0), camX = j.x * LARG;
-    var lpV = voa ? null : loopDaCamera(pista, j.z), orb = voa || lpV ? null : orbitaAtiva(e, j, VEIC[ji]);
+    var lpV = voa ? null : loopDaCamera(pista, j.z), orb = lpV ? null : e.view ? (eh3d(VEIC[ji]) ? e.view : { th: Math.sin(e.view.th) * 0.4, zoom: e.view.zoom }) : voa ? null : orbitaAtiva(e, j, VEIC[ji]);   // e.view: the camera of the replay (2.0)
     var m3d = mundo3d();
     // the lean: this canvas turns under the score, and the 3D canvas behind it turns by its style (no work for the drawing)
     var rola = PLUS && c.canvas && c.canvas.id === 'tela' && !op.semPlacar ? (e.jogadores.length === 1 && !lpV && !orb ? -camera(ji).roll : 0) : null;
@@ -1760,6 +1760,14 @@
     return vv;
   }
 
+  // 2.0: one picture of the replay (../vruuum-3d/replay.js) in the frame of the podium
+  function replay(cv, f, jogadores) {
+    var c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * 0.075; VS.forEach(function (vs, k) { Object.assign(vs, f.looks[k]); vs.parts = []; vs.premio = vs.faixa = null; vs.chegouT = -1; if (VEIC[k] && VEIC[k].bruxa) VOA[k] = vs.subida > 0.5; });
+    desenhar(c, W, H, f, { semPlacar: true, so: f.who, jogadores: jogadores, margem: {}, botoes: 0 });
+    c.fillStyle = 'rgba(12,8,36,.82)'; c.fillRect(0, 0, W, u * 1.5); c.fillRect(0, H - u * 0.5, W, u * 0.5); c.fillStyle = '#ffd166'; c.fillRect(0, H - u * 0.5, W * f.part, u * 0.5);
+    c.font = '700 ' + Math.round(u * 0.95) + 'px Fredoka, ' + EMOJI; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('🎬 ' + t(f.what[0], f.what[1], f.what[2]), u * 0.6, u * 0.8);
+  }
+
   // ---------- pódio no fim da corrida (1.11.0) ----------
   /* Estádio com torcida e holofotes, os 3 primeiros nos degraus (o veículo de cada um, com o piloto virando para
      sorrir), confete e fogos, e os pontos subindo. tA: segundos desde que a tela abriu. */
@@ -1913,5 +1921,5 @@
   var vivos = { base: function () { return base; }, portais: function () { return portais; }, largada: function () { return largada; }, chegada: function () { return chegada; }, carrosJog: function () { return carrosJog; }, VEIC: function () { return VEIC; },
     INFO: function () { return INFO; }, VOA: function () { return VOA; }, RIV: function () { return RIV; }, FAN: function () { return FAN; }, VS: function () { return VS; }, ESTILO: function () { return ESTILO; } };
   Object.keys(vivos).forEach(function (k) { Object.defineProperty(nucleo, k, { get: vivos[k] }); });
-  raiz.VruuumDesenho = { camera: camera, folga: folga, nucleo: nucleo, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
+  raiz.VruuumDesenho = { camera: camera, folga: folga, nucleo: nucleo, replay: replay, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
 })(this);
