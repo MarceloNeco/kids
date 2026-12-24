@@ -160,6 +160,52 @@
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- pincéis "parados": gravam na pintura ---------- */
+  var carimboMacio = {};
+  function macio(cor) {
+    if (carimboMacio[cor]) return carimboMacio[cor];
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), rgb = hexRgb(cor).join(',');
+    var g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(0.5, 'rgba(' + rgb + ',0.6)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    return (carimboMacio[cor] = c);
+  }
+  /* one piece of a stroke; also makes the samples of the brushes panel */
+  function ink(c, f, tam, x0, y0, x1, y1, rnd) {
+    var d = Math.hypot(x1 - x0, y1 - y0), passos, i, t;
+    if (f.pincel === 'borracha') {
+      c.globalCompositeOperation = 'destination-out'; c.lineWidth = tam * 1.6; c.strokeStyle = '#000';
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
+    } else if (f.pincel === 'canetinha') {
+      c.strokeStyle = f.cor; c.lineWidth = tam; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
+    } else if (f.pincel === 'lapis') {
+      c.strokeStyle = f.cor; c.globalAlpha = 0.85; c.lineWidth = Math.max(2, tam * 0.35); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
+      c.globalAlpha = 0.35; c.lineWidth = Math.max(1, tam * 0.15); c.beginPath(); c.moveTo(x0 + tam * 0.12, y0 + tam * 0.08); c.lineTo(x1 + tam * 0.12, y1 + tam * 0.08); c.stroke();
+    } else if (f.pincel === 'giz') {
+      // giz de cera: muitos pontinhos com falhas, como cera no papel
+      c.fillStyle = f.cor; passos = Math.max(1, Math.ceil(d / (tam * 0.18)));
+      for (i = 0; i < passos; i++) {
+        t = i / passos; var cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t;
+        for (var k = 0; k < 9; k++) { var a = rnd() * 6.28, rr = Math.sqrt(rnd()) * tam / 2, s = 1 + rnd() * tam * 0.12; c.globalAlpha = 0.45 + rnd() * 0.5; c.fillRect(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, s, s); }
+      }
+    } else if (f.pincel === 'pincel') {
+      var m = macio(f.cor); c.globalAlpha = 0.22; passos = Math.max(1, Math.ceil(d / (tam * 0.12)));
+      for (i = 0; i < passos; i++) { t = i / passos; c.drawImage(m, x0 + (x1 - x0) * t - tam, y0 + (y1 - y0) * t - tam, tam * 2, tam * 2); }
+    } else if (f.pincel === 'spray') {
+      c.fillStyle = f.cor; var n = Math.round(10 + tam * 0.6);
+      for (i = 0; i < n; i++) { var a2 = rnd() * 6.28, r2 = Math.sqrt(rnd()) * tam; c.globalAlpha = 0.5 + rnd() * 0.5; c.fillRect(x1 + Math.cos(a2) * r2, y1 + Math.sin(a2) * r2, 2, 2); }
+    }
+  }
+  /* the stroke of a brush on a small canvas (docs/specs/livro-comecado-e-amostras.md); a very light color goes on a dark back */
+  function sample(canvas, id, cor, t) {
+    var c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, rgb = hexRgb(cor), tam = h * 0.24, pts = [], x;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 190 ? '#3a2f7d' : '#ffffff'; c.fillRect(0, 0, w, h);
+    for (x = w * 0.13; x <= w * 0.87; x += 4) pts.push(x, h * (0.5 - 0.2 * Math.sin((x / w - 0.13) / 0.74 * 6.28)));
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    if (PINCEIS.some(function (p) { return p.id === id && p.vivo; })) { desenharVivo(c, { p: id, cor: cor, tam: tam, pts: pts, fase: 0.3 }, t); return; }
+    for (var i = 2, rnd = aleat(7); i < pts.length; i += 2) ink(c, { pincel: id, cor: cor }, tam, pts[i - 2], pts[i - 1], pts[i], pts[i + 1], rnd);
+    c.globalAlpha = 1;
+  }
+
   /* ================================================================================================= */
   function criar(tela, opcoes) {
     var op = opcoes || {};
@@ -279,15 +325,6 @@
     }
     function tirar(lista, obj) { var i = lista.indexOf(obj); if (i >= 0) lista.splice(i, 1); }
 
-    /* ---------- pincéis "parados": gravam na pintura ---------- */
-    var carimboMacio = {};
-    function macio(cor) {
-      if (carimboMacio[cor]) return carimboMacio[cor];
-      var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), rgb = hexRgb(cor).join(',');
-      var g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(0.5, 'rgba(' + rgb + ',0.6)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
-      x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-      return (carimboMacio[cor] = c);
-    }
     /* ---------- the brush that stays inside the lines (region.js; docs/specs/tela-de-pintar.md) ---------- */
     var insideLines = true, regions = null;
     function regionAt(x, y) {                                 // world coordinates; null = nothing to respect
@@ -324,31 +361,10 @@
       var d = Math.hypot(x1 - x0, y1 - y0), semente = Math.floor(Math.random() * 1e9);
       emQuadros(Math.min(x0, x1) - r, Math.min(y0, y1) - r, Math.max(x0, x1) + r, Math.max(y0, y1) + r, function (c) {
       // o mesmo sorteio em cada quadradinho: os pontinhos do giz e do spray batem na emenda
-      var rnd = aleat(semente), passos, i, t;
+      var rnd = aleat(semente);
       if (tr.region) clipTo(c, tr.region.world);
       c.lineCap = 'round'; c.lineJoin = 'round';
-      if (f.pincel === 'borracha') {
-        c.globalCompositeOperation = 'destination-out'; c.lineWidth = tam * 1.6; c.strokeStyle = '#000';
-        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
-      } else if (f.pincel === 'canetinha') {
-        c.strokeStyle = f.cor; c.lineWidth = tam; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
-      } else if (f.pincel === 'lapis') {
-        c.strokeStyle = f.cor; c.globalAlpha = 0.85; c.lineWidth = Math.max(2, tam * 0.35); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 + 0.01, y1); c.stroke();
-        c.globalAlpha = 0.35; c.lineWidth = Math.max(1, tam * 0.15); c.beginPath(); c.moveTo(x0 + tam * 0.12, y0 + tam * 0.08); c.lineTo(x1 + tam * 0.12, y1 + tam * 0.08); c.stroke();
-      } else if (f.pincel === 'giz') {
-        // giz de cera: muitos pontinhos com falhas, como cera no papel
-        c.fillStyle = f.cor; passos = Math.max(1, Math.ceil(d / (tam * 0.18)));
-        for (i = 0; i < passos; i++) {
-          t = i / passos; var cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t;
-          for (var k = 0; k < 9; k++) { var a = rnd() * 6.28, rr = Math.sqrt(rnd()) * tam / 2, s = 1 + rnd() * tam * 0.12; c.globalAlpha = 0.45 + rnd() * 0.5; c.fillRect(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, s, s); }
-        }
-      } else if (f.pincel === 'pincel') {
-        var m = macio(f.cor); c.globalAlpha = 0.22; passos = Math.max(1, Math.ceil(d / (tam * 0.12)));
-        for (i = 0; i < passos; i++) { t = i / passos; c.drawImage(m, x0 + (x1 - x0) * t - tam, y0 + (y1 - y0) * t - tam, tam * 2, tam * 2); }
-      } else if (f.pincel === 'spray') {
-        c.fillStyle = f.cor; var n = Math.round(10 + tam * 0.6);
-        for (i = 0; i < n; i++) { var a2 = rnd() * 6.28, r2 = Math.sqrt(rnd()) * tam; c.globalAlpha = 0.5 + rnd() * 0.5; c.fillRect(x1 + Math.cos(a2) * r2, y1 + Math.sin(a2) * r2, 2, 2); }
-      }
+      ink(c, f, tam, x0, y0, x1, y1, rnd);
       });
       sujo = true;
     }
@@ -1006,5 +1022,5 @@
     };
   }
 
-  raiz.DesenhoPintura = { criar: criar, PINCEIS: PINCEIS, desenharPagina: desenharPagina, miniaturaPagina: miniaturaPagina, rotulosDe: rotulosDe };
+  raiz.DesenhoPintura = { criar: criar, PINCEIS: PINCEIS, desenharPagina: desenharPagina, miniaturaPagina: miniaturaPagina, sample: sample, rotulosDe: rotulosDe };
 })(window);

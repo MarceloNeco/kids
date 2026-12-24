@@ -28,4 +28,4 @@ Situação: 🟡 aberta · 🔵 em andamento · ⏸ aguardando o dono · ✅ fei
 | 22 | Tela de pintar arrumada (todas as cores à vista, botões com nome fora do desenho) e pincel que não sai da linha, com botão de desligar. | dono, 24/Dez/2026 ("Pode fazer a arrumação da tela e o pincel") | ✅ v0.1.27 (ficha `docs/specs/tela-de-pintar.md`) — ⏸ dono e filha testarem no Samsung |
 | 23 | "Continuar meu desenho" no menu e festa maior ao terminar a pintura por números. | dono, 24/Dez/2026 ("Pode") | ✅ v0.1.28 (ficha `docs/specs/continuar-e-festa.md`) — ⏸ dono e filha testarem no Samsung |
 | 24 | Ímã nas partes miúdas, nome em todos os botões, Refazer e pincel espelho. | dono, 24/Dez/2026 ("Sim tudo") | ✅ v0.1.29 (ficha `docs/specs/toque-certo-e-espelho.md`) — ⏸ dono e filha testarem no Samsung |
-| 25 | Livro mostrando os desenhos já começados e pincéis com amostra do traço. | dono, 24/Dez/2026 ("Sim tudo") | 🔵 próxima entrega |
+| 25 | Livro mostrando os desenhos já começados e pincéis com amostra do traço. | dono, 24/Dez/2026 ("Sim tudo") | ✅ v0.1.30 (ficha `docs/specs/livro-comecado-e-amostras.md`) — ⏸ dono e filha testarem no Samsung |

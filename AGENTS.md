@@ -211,7 +211,18 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.6.0
-  (PENDENCIAS #120; second round: one set of scoring rules shared by the TV and phone-only mode, game sounds, phone shows multiplier and challenge, podium count-up with a house record kept on the device, reduced-motion support and a switch for challenges; spec `docs/specs/danca-jogo-2.md`, test `teste/danca-jogo-2.test.js`); shelf 168. Not tested on the real TV.
+  (PENDENCIAS #121; second round: one set of scoring rules shared by the TV and phone-only mode, game sounds, phone shows multiplier and challenge, podium count-up with a house record kept on the device, reduced-motion support and a switch for challenges; spec `docs/specs/danca-jogo-2.md`, test `teste/danca-jogo-2.test.js`); shelf 170. Not tested on the real TV.
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
+  spec `docs/specs/livro-comecado-e-amostras.md`): in the book and the numbers, a picture already started shows what was painted and one tap
+  goes on; "Folha nova" opens a clean one (`showStarted` in `app.js`; nothing new is saved). The brushes panel shows the stroke of each
+  brush (`sample` in `pintura.js`, which shares `ink` with the real strokes). Shelf 169. Red tests committed before the code. Not tried on
+  a real phone or TV. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.13.0 (PENDENCIAS #105, slice 4; spec
+  section 12): tab "Quem é" with girl or boy, 4 ages and the skins; look fields `who` and `age`; the age is only numbers of the skeleton
+  (`R.body` in `painted-rig.js`), the boy has his own 6 heads (one `eyes-boy` for all) and never make-up, moustache or beard; flag `boy` in
+  `painted-look.js` marks what he sees first and what his surprises, sets and challenges use (`shown`, `turn`, `forWho`); 6 new outfits;
+  test `purpurina-nova/teste/menino.test.js` (committed red before the code); shelf 168. Not measured on the Fire tablet nor a real TV.
+  Next: hear the owner and his daughters; slice 5 (back view) needs his "pode".
 - Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
   spec `docs/specs/toque-certo-e-espelho.md`): in paint by numbers a tap close to a tiny part of the chosen number paints it (`magnet` in
   `pintura.js`), every button of the drawing screen has its name (upright, the top has two rows: `.topo-linha`), ↪ redo (`refazer`, kept

@@ -1,7 +1,7 @@
 # Ficha: Dança na Sala, segunda rodada de jogo e aparência (sons, celular, pódio, conforto)
 
 App: kids (Bolinho de Chuva) · Unidade: `danca-jogo-2` · Versão base: Dança na Sala 1.5.0 (24/Dez/2026) · Estado: aprovada pelo dono (24/Dez/2026, "Sim tudo", sobre a lista de cinco itens que não dependem da TV)
-Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-jogo-2.test.js` (novo), `teste/danca-util.js` · Pendência: #120
+Arquivos: `danca-na-sala/` (`index.html`, `app.js`, `estilo.css`), `teste/danca-jogo-2.test.js` (novo), `teste/danca-util.js` · Pendência: #121
 
 ## 1. Para que serve
 Cinco melhorias que o dono consegue ver sem a TV: as regras novas também no modo "só o celular", sons do jogo,
