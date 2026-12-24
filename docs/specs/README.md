@@ -12,6 +12,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-molejo.md](glub-glub-molejo.md) | GLUB GLUB 0.1.10: Juca e Lili se mexendo bastante e suave (malha WebGL) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
+| [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-cenarios-pintados.md](purpurina-cenarios-pintados.md) | Os 13 cenários da Purpurina Nova Era pintados (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
