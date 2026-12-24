@@ -284,6 +284,7 @@ iPad e no computador os botões e as miniaturas tinham tamanho de celular. Nas f
 | CF-2 | textos do jogo | nenhum emoji novo demais |
 | CF-3 | 14 tamanhos, de 768 a 1920 de largura, nas 3 línguas | nenhum nome de aba ou botão da tela de vestir cortado (achado da revisão: em tablet estreito deitado cortava) |
 | CB-7 | celular em pé, pequeno e deitado | continua igual |
+| CF-4 (0.17.0) | celular em pé, de 320 a 600 de largura, nas 3 línguas | nenhum nome de aba ou botão cortado ("Baladi…" e "Desfil…" apareciam assim) |
 
 Teste: `purpurina-nova/teste/tela-grande.test.js`.
 
@@ -308,7 +309,7 @@ antiga ignora o tamanho e mostra o certo. **Desempenho:** no máximo 9 posiçõe
 | Critério | Dado / Quando | Então |
 |---|---|---|
 | CG-1 | regras de tamanho | posição 0 igual a hoje; valor estranho, look antigo ou peça tirada = 0; trocar peça, conjunto, 🎲 = 0 |
-| CG-2 | cada peça no menor e no maior, menina e menino | no lugar, olhos e boca livres, óculos sobre os olhos, nada cortado, também no giro |
+| CG-2 | cada peça no menor e no maior, menina e menino | no lugar, olhos e boca livres, óculos sobre os olhos, tiara encostada no cabelo, nada cortado, também no giro |
 | CG-3 | aba Extras, nas 3 línguas | sem peça: aviso; com peça: barra com nome e valor; arrastar muda a peça na boneca, sem brilho; ↩ desfaz de uma vez; fica guardado ao recarregar |
 | CG-4 | duas peças postas | tocar na outra escolhe; tocar de novo tira |
 | CG-5 | 20 telas, de celular pequeno a computador grande, em pé e deitadas | nada tapado nem cortado; barra com 120 pontos ou mais de largura e 34 ou mais de altura; boneca do mesmo tamanho com e sem peça; pelo menos uma fileira de peças à vista |

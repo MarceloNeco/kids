@@ -36,6 +36,14 @@ for (const lang of ['pt', 'en', 'es']) test('CF-3: no name of a tab or button is
   });
 });
 
+for (const lang of ['pt', 'en', 'es']) test('CF-4: on phones upright the names are whole too (' + lang + ')', { timeout: 60000 }, async () => {
+  await open({ lang, init: () => { Element.prototype.requestFullscreen = () => Promise.resolve(); }, ctx: { viewport: { width: 390, height: 844 } } }, async pg => {
+    await studio(pg); const bad = [];
+    for (const [w, h] of [[320, 568], [360, 640], [360, 740], [390, 844], [412, 915], [600, 960]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(150); const c = await pg.evaluate(CUT); if (c.length) bad.push([w, h, ...c].join(' ')); if (await pg.evaluate(() => [...document.querySelectorAll('#estudio .acoes button')].some(b => { const r = b.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.width < 48; }))) bad.push(w + ' button'); }
+    assert.deepEqual(bad, []);
+  });
+});
+
 test('CF-2: the drawings on the buttons exist on older tablets (no emoji newer than 2018)', () => {
   const s = fs.readFileSync(path.join(game, 'index.html'), 'utf8') + ['app.js', 'tv.js', 'painted-look.js'].map(f => fs.readFileSync(path.join(game, f), 'utf8')).join('');
   assert.deepEqual([...new Set(s)].filter(c => { const p = c.codePointAt(0); return (p >= 0x1FA70 && p <= 0x1FAFF) || (p >= 0x1F6D5 && p <= 0x1F6DF) || (p >= 0x1F6FA && p <= 0x1F6FF) || (p >= 0x1F90C && p <= 0x1F90F) || [0x1F93F, 0x1F971, 0x1F972, 0x1F977, 0x1F978, 0x1F979, 0x1F97B, 0x1F9CC].includes(p); }), []);

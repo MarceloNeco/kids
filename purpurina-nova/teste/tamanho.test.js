@@ -31,6 +31,7 @@ for (const who of ['girl', 'boy']) test('CG-2: every piece at the smallest and a
       const e = L.clean({ who, top: 'plain', bottom: 'jeans', hair: who === 'boy' ? 'short' : 'bun' }), a = await flat(e), sa = await stand(e);
       for (const s of slots) for (const { id } of L.GEAR[s]) for (const n of [-N, N]) {
         const look = { ...e, [s]: id, [s + 'Size']: n }, b = await flat(look), d = diff(a, b), name = [s, id, n].join(' '); if (d.n < 90 || !place[s](d)) bad.push(name + ' place ' + JSON.stringify(d)); if (diff(a, b, s === 'glasses' ? mouth : face).n) bad.push(name + ' covers the face');
+        if (s === 'head') { let first = 0, hole = 0; for (let y = 0; y < 200; y++) if (b[(y * 720 + 360) * 4 + 3] > 90) first = first || y + 1; else if (first) hole++; if (hole > 2) bad.push(name + ' floats over the hair ' + hole); }
         const S = await stand(look); if (diff(sa, S).n < 90) bad.push(name + ' not on the moving one'); let edge = 0; for (let x = 0; x < 720; x++) if (S[x * 4 + 3] > 60) edge++; for (let y = 0; y < 1280; y++) for (const x of [0, 719]) if (S[(y * 720 + x) * 4 + 3] > 60) edge++; if (edge) bad.push(name + ' cut ' + edge);
       }
       return bad;
