@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
+- Last delivery: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.55 (game PENDENCIAS #59; spec
+  `docs/specs/baguncolandia-tela-de-jogo.md`, RN-16 to RN-20): with the phone upright, the house rooms and two players fill the screen.
+  The world stays 1280 × 720 and the new `baguncolandia/camera.js` (numbers only) shows it from close (`house`, follows the child) or in
+  two halves (`duo`); an upright tablet with two players keeps the wide stage. The room picture is cached at the exact size shown: any
+  resizing on every frame costs about 20 frames per second in software drawing. Test `baguncolandia/teste/tela-casa.test.js` (committed
+  red before the code); shelf 150. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
   0.1.26 (PENDENCIAS #107; spec `docs/specs/video-do-desenho.md`): the living drawing becomes an 8-second silent video made on the
   device (`rabiscolandia/video.js` records a canvas, MP4 then WebM; `motor.film` in `pintura.js` draws the whole drawing, nothing cut);
   test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 149. Not tried on a real phone. Next: hear the owner.
