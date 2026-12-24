@@ -41,9 +41,13 @@
     var v = { amigo: amigo, acoes: [], fim: false, falandoAgora: false }, partes = null, t0 = performance.now(), proxPisca = 2, piscaT = -1;
     var expr = 'feliz', proxExpr = 3.5, falaT = 0, eqT = 0, ultimo = 0, robo = false, geo = null, ultimaExpr = '';
     var DANCA = op.danca !== false;
-    function montar() {
-      caixa.innerHTML = A.svg(v.amigo, { id: op.id || 'viva', anim: true, pose: op.pose, rotulo: op.rotulo });
-      var svg = caixa.querySelector('svg');
+    // quick: a lighter drawing while a bar is dragged (3D game). With A.swap the drawing on the screen stays until the next one is complete
+    function montar(quick, other) {
+      var html = A.svg(v.amigo, { id: op.id || 'viva', anim: true, pose: op.pose, rotulo: op.rotulo, quick: quick });
+      if (A.swap) { A.swap(caixa, other ? null : caixa.querySelector('svg'), html, ligar); return; }
+      caixa.innerHTML = html; ligar(caixa.querySelector('svg'));
+    }
+    function ligar(svg) {
       var pega = function (sel) { return [].slice.call(svg.querySelectorAll(sel)); };
       partes = { svg: svg, corpo: pega('.ma-respira')[0], cab: pega('.ma-cabeca')[0], orelhas: pega('.ma-orelhas'), b: pega('.ma-braco'), p: pega('.ma-pata'), rabo: pega('.ma-rabo')[0], olhos: pega('.ma-olho'), tela: pega('.ma-tela')[0] };
       partes.olhosC = partes.olhos.map(function (o) { try { var b = o.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2]; } catch (e) { return [150, 130]; } });
@@ -130,7 +134,7 @@
       return n;
     };
     v.falando = function (sim) { v.falandoAgora = !!sim; if (!sim && robo) mostrarExpr('feliz', false); };
-    v.trocar = function (a, novoOp) { v.amigo = a; if (novoOp) op = Object.assign(op, novoOp); montar(); };
+    v.trocar = function (a, novoOp, quick) { var other = a.id !== v.amigo.id; v.amigo = a; if (novoOp) op = Object.assign(op, novoOp); montar(quick, other); };
     v.parar = function () { v.fim = true; };
     v.emAcao = function () { return v.acoes.length > 0; };
     montar();

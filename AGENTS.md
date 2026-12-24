@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
+- Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 3D 0.1.1 (PENDENCIAS #125; spec
+  `docs/specs/amiguinho-3d.md`, CA-9 and CA-10): nothing blinks when a colour, shade, outfit or accessory changes. The drawing on the screen stays
+  until the next one is complete (`A.swap`, `A.keep`, `A.reuse` in `meu-amiguinho-3d/art3d.js`; `vivo.js` and `app.js` of `meu-amiguinho/` call them
+  only when they exist, so 0.3.4 of the current game looks the same); while a bar is dragged only the latest shade waits, painted at half size.
+  Test `meu-amiguinho-3d/teste/flicker.test.js` films the screen on a slowed-down processor (committed red before the code); shelf 177. The owner
+  filmed the defect on his tablet; he has not tried the fix yet. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
   spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to
   add one more each time); in `vruuum-3d/world3d.js` the world pictures are unpacked off the main thread (`picture`) and sent one at a time (`alone`);
   menu checked from 320 px wide in the three languages; test `vruuum-3d/teste/smooth.test.js` (committed red before the code); shelf 176. Measured

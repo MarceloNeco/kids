@@ -2,6 +2,14 @@
   "app": "Meu Pequeno Amiguinho 3D",
   "versoes": [
     {
+      "versao": "0.1.1",
+      "data": "24/Dez/2026",
+      "hora": "20:30:00",
+      "pt": ["✨ Nada pisca mais: ao mudar a cor ou o tom, o bichinho, a roupa e os acessórios trocam na hora, sem sumir", "🎨 A barrinha de mais claro ou mais escuro acompanha o dedo"],
+      "en": ["✨ No more blinking: when you change a color or shade, your buddy, its clothes and accessories switch without disappearing", "🎨 The lighter or darker bar follows your finger"],
+      "es": ["✨ Ya nada parpadea: al cambiar el color o el tono, el amiguito, la ropa y los accesorios cambian sin desaparecer", "🎨 La barra de más claro o más oscuro sigue tu dedo"]
+    },
+    {
       "versao": "0.1.0",
       "data": "24/Dez/2026",
       "hora": "12:00:00",

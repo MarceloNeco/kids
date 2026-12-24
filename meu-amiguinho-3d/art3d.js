@@ -30,14 +30,16 @@
     var k = name + '~' + kind, i = opened.indexOf(k); if (i >= 0) opened.splice(i, 1); opened.push(k); if (opened.length > 40) delete open[opened.shift()];
     return open[k] || (open[k] = bytes(name, kind).then(picture).catch(function (e) { delete open[k]; throw e; }));
   }
+  // is a picture still on the page (or in the holder, waiting its turn)? What nobody waits for any more is not painted
+  function wanted(key) { return !!document.querySelector('image[data-k="' + key + '"]'); }
   // one picture at a time, letting the screen breathe; the buddy itself goes first (0), then the small pictures of the shelves (1), then the portraits nobody is waiting for (2)
   var line = [[], [], []], busy = false;
   function next() {
     if (busy) return; var t = line[0].shift() || line[1].shift() || line[2].shift(); if (!t) return; busy = true;
-    setTimeout(function () { t.f().then(function (v) { busy = false; t.ok(v); next(); }, function (e) { busy = false; t.no(e); next(); }); }, 0);
+    setTimeout(function () { (t.rank < 2 && !wanted(t.key) ? Promise.reject(new Error('stale')) : t.f()).then(function (v) { busy = false; t.ok(v); next(); }, function (e) { busy = false; t.no(e); next(); }); }, 0);
   }
-  function turn(key, rank, f) { return new Promise(function (ok, no) { line[rank].push({ key: key, f: f, ok: ok, no: no }); next(); }); }
-  function sooner(key, rank) { for (var r = rank + 1; r < 3; r++) for (var i = 0; i < line[r].length; i++) if (line[r][i].key === key) { line[rank].push(line[r].splice(i, 1)[0]); return; } }
+  function turn(key, rank, f) { return new Promise(function (ok, no) { line[rank].push({ key: key, rank: rank, f: f, ok: ok, no: no }); next(); }); }
+  function sooner(key, rank) { for (var r = rank + 1; r < 3; r++) for (var i = 0; i < line[r].length; i++) if (line[r][i].key === key) { var t = line[r].splice(i, 1)[0]; t.rank = rank; line[rank].push(t); return; } }
   // what is printed on the cloth: the same prints, words and patches of the current game, bent around the body
   var LANG = root.BolinhoIdioma ? root.BolinhoIdioma.atual() : 'pt', ROUND = [[/skirt|tutu|robe|gown/, 96], [/trunk|knit|cami|tank|vest|jacket[a-z-]*\/top|quilt/, 66], [/footies|pants|shorts|bermuda/, 84]];
   var font = null;                                         // a picture cannot use the font of the page: it goes inside
@@ -62,9 +64,10 @@
       }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
   }
+  // small: '' sharp, 's' for the shelves, 'q' quick, only while a finger drags a bar
   // key: picture~kind~small~colours (base;light;accent;mark, gradients with '-')~mask~top,height~print
   function make(key, rank) {
-    var k = key.split('~'), name = k[0], small = k[2] === 's' ? 0.36 : 1;
+    var k = key.split('~'), name = k[0], small = k[2] === 's' ? 0.36 : k[2] === 'q' ? 0.5 : 1;
     if (k[1] === 'c') return bytes(name, 'c');
     var c = k[3].split(';').map(function (v) { v = v.split('-').map(function (h) { return '#' + h; }); return v.length > 1 ? v : v[0]; }), mask = k[4] && L[k[4]].m ? k[4] : null;
     return turn(key, rank, function () {
@@ -85,18 +88,66 @@
   }
   function fill(img) {
     var k = img.getAttribute('data-k'); if (!k || img.getAttribute('href')) return;
+    if (!img.maSeen) { img.maSeen = 1; img.addEventListener('load', function () { img.maOk = 1; whole(img); }); }
     if (ready[k]) { img.setAttribute('href', ready[k].url); return; }
-    get(k).then(function (r) { document.querySelectorAll('image[data-k]:not([href])').forEach(function (e) { if (e.getAttribute('data-k') === k) e.setAttribute('href', r.url); }); }).catch(function () { setTimeout(function () { if (img.isConnected) fill(img); }, 2500); });
+    get(k).then(function (r) { document.querySelectorAll('image[data-k]:not([href])').forEach(function (e) { if (e.getAttribute('data-k') === k) { if (!e.maSeen) { e.maSeen = 1; e.addEventListener('load', function () { e.maOk = 1; whole(e); }); } e.setAttribute('href', r.url); } }); }).catch(function () { setTimeout(function () { if (img.isConnected) fill(img); }, 2500); });
   }
+  // a drawing only appears when all its pictures arrived (extra.css hides .ma-all without .ma-ok): never in pieces
+  function pictures(el) { return [].slice.call(el.querySelectorAll('image[data-k]')); }
+  function whole(e) { var g = e.closest('.ma-all') || e.ownerSVGElement; if (g && !g.classList.contains('ma-ok') && pictures(g).every(function (i) { return i.maOk; })) { g.classList.add('ma-ok'); var h = g.closest('.ma-wait'); if (h) h.classList.remove('ma-wait'); } }
+
+  /* ---------- changing what is on the screen without a blink ---------- */
+  // The drawing on the screen stays until the next one is complete, in a holder outside the screen; then they change places at once.
+  // While one is being painted only the latest request waits: dragging a bar shows as many shades as the device can paint, and no line builds up.
+  var holder = null;
+  function drawing(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function hold(svg) { if (!holder) { holder = document.createElement('div'); holder.id = 'maHolder'; holder.setAttribute('aria-hidden', 'true'); holder.style.cssText = 'position:fixed;left:-3000px;top:0;width:300px;height:396px;overflow:hidden;pointer-events:none'; document.body.appendChild(holder); } holder.appendChild(svg); }
+  function keysOf(el) { return pictures(el).map(function (i) { return i.getAttribute('data-k'); }); }
+  function arrive(svg, rank) {                               // all pictures painted, loaded and decoded
+    return Promise.all(pictures(svg).map(function (i) {
+      if (i.maOk) return null;
+      return get(i.getAttribute('data-k'), rank).then(function (r) { var d = new Image(); d.src = r.url; return (d.decode ? d.decode().catch(function () {}) : Promise.resolve()).then(function () { return new Promise(function (ok) { i.addEventListener('load', function () { i.maOk = 1; ok(); }); i.addEventListener('error', ok); i.setAttribute('href', r.url); }); }); });
+    }));
+  }
+  // host: the box; old: the drawing to be replaced (without one, the new drawing goes in at once and appears when complete); done(svg) after the change
+  A.swap = function (host, old, html, done) {
+    var svg = drawing(html), job = host.maJob || (host.maJob = { busy: null, next: null });
+    if (!old) { host.textContent = ''; host.classList.add('ma-wait'); host.appendChild(svg); host.maJob = null; if (done) done(svg); return; }
+    job.next = { svg: svg, done: done }; host.maFill = null; if (!job.busy) turnOver(host, job);
+  };
+  function turnOver(host, job) {
+    var n = job.next, old = host.querySelector('svg'); job.next = null; if (!n || host.maJob !== job) return;
+    // the same pictures (another step, another size): they just move to the new drawing
+    var have = {}, now = pictures(old); now.forEach(function (i) { if (i.maOk) have[i.getAttribute('data-k')] = i; });
+    if (keysOf(n.svg).every(function (k) { return have[k]; })) { pictures(n.svg).forEach(function (i) { var k = i.getAttribute('data-k'); if (have[k] && have[k] !== 1) { i.parentNode.replaceChild(have[k], i); have[k] = 1; } }); return change(host, job, old, n); }
+    job.busy = n; hold(n.svg);
+    arrive(n.svg, n.svg.innerHTML.indexOf('~t~s~') > 0 ? 1 : 0).then(function () { job.busy = null; if (host.maJob !== job) { n.svg.remove(); return; } change(host, job, host.querySelector('svg'), n); },
+      function () { job.busy = null; n.svg.remove(); if (host.maJob !== job) return; if (!job.next) job.next = n; setTimeout(function () { if (!job.busy) turnOver(host, job); }, job.next === n ? 2500 : 0); });
+  }
+  function change(host, job, old, n) {
+    var g = n.svg.querySelector('.ma-all') || n.svg; g.classList.add('ma-ok', 'ma-now');
+    host.classList.remove('ma-wait'); if (old) old.replaceWith(n.svg); else host.appendChild(n.svg);
+    if (host.maFill) A.encher(host, host.maFill[0], host.maFill[1]);
+    if (n.done) n.done(n.svg); if (job.next) turnOver(host, job);
+  }
+  // a panel that is written again keeps the small pictures it already had; one that changed stays until the new one is complete
+  var kept = null;
+  function nameOf(b) { var d = b.dataset; return ['base', 'roupa', 'baixo', 'acess'].map(function (k) { return d[k] ? k + ':' + d[k] : ''; }).join(''); }
+  function shown(p) { return [].filter.call(p.querySelectorAll('button'), function (b) { return nameOf(b) && b.querySelector('svg image[data-k]'); }); }
+  A.keep = function (p) { kept = {}; shown(p).forEach(function (b) { var s = b.querySelector('svg'); if ((s.querySelector('.ma-all') || s).classList.contains('ma-ok')) kept[nameOf(b)] = s; }); };
+  A.reuse = function (p) {
+    var k = kept; kept = null; if (!k) return;
+    shown(p).forEach(function (b) { var s = b.querySelector('svg'), o = k[nameOf(b)]; if (!o) return; s.replaceWith(o); if (keysOf(s).join() !== keysOf(o).join() || s.getAttribute('viewBox') !== o.getAttribute('viewBox')) A.swap(b, o, s.outerHTML); });
+  };
   // the small pictures of a shelf are painted when they come near the screen
   var near = root.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (e) { if (!e.isIntersecting) return; near.unobserve(e.target); e.target.querySelectorAll('image[data-k]').forEach(fill); }); }, { rootMargin: '120px' }) : null;
   function fillAll(el) {
-    if (el.nodeType !== 1) return; if (el.tagName === 'image') { fill(el); return; }
+    if (el.nodeType !== 1 || holder && holder.contains(el)) return; if (el.tagName === 'image') { fill(el); return; }
     el.querySelectorAll('image[data-k]').forEach(function (i) { var svg = i.ownerSVGElement; if (near && svg && !i.getAttribute('href') && i.getAttribute('data-k').split('~')[2] === 's') near.observe(svg); else fill(i); });
   }
   new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(fillAll); }); }).observe(document.documentElement, { childList: true, subtree: true });
   // everything on the screen is painted (tests, and the certificate)
-  A.settled = function () { var im = [].slice.call(document.querySelectorAll('image[data-k]')); return Promise.all(im.map(function (e) { return get(e.getAttribute('data-k')); })).then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }); };
+  A.settled = function () { if (holder && holder.firstChild) return new Promise(function (ok) { setTimeout(ok, 30); }).then(A.settled); var im = [].slice.call(document.querySelectorAll('image[data-k]')); return Promise.all(im.map(function (e) { return get(e.getAttribute('data-k')); })).then(function () { return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(ok); }); }); }); };
   // a drawing that leaves the page (certificate, portrait for the other games) carries its pictures inside
   A.embed = function (svg) {
     var keys = {}; svg.replace(/data-k="([^"]+)"/g, function (m, k) { keys[k] = 1; });
@@ -107,7 +158,7 @@
   function img(key, box, extra) { return '<image data-k="' + key + '" x="' + box[0] + '" y="' + box[1] + '" width="' + box[2] + '" height="' + box[3] + '"' + (extra || '') + ' preserveAspectRatio="none"/>'; }
   function flat(c) { return (typeof c === 'string' ? [c] : c).map(function (h) { return h.slice(1); }).join('-'); }
   function pic(name, colors, op, mask, tex) {
-    if (!has(name) || op && op.vista === 'cabeca' && (L[name].b || L[name].d)[1] > 246) return ''; var l = L[name], out = '', r = l.r || {}, small = op && op.small ? 's' : '';
+    if (!has(name) || op && op.vista === 'cabeca' && (L[name].b || L[name].d)[1] > 246) return ''; var l = L[name], out = '', r = l.r || {}, small = op && op.small ? 's' : op && op.quick ? 'q' : '';
     if (l.s) {
       var c = colors || {}, base = rule(r.b, c.base) || c.base || '#f4efe8', list = [base, c.light || rule(r.l, base) || '#ffffff', c.accent || rule(r.a, base) || '#f7a8b8', c.mark || rule(r.k, base) || '#33303a'];
       var grad = list.some(function (v) { return typeof v !== 'string'; }), m = mask && has(mask) ? mask : l.m ? name : '';
@@ -141,7 +192,7 @@
     var u = Math.max(0, Math.min(120, f === undefined || f === null ? 70 : f)), k = u < 70 ? (70 - u) / 70 : (u - 70) / 50, sx = u < 70 ? 1 - 0.17 * k : 1 + 0.17 * k, sy = u < 70 ? 1 - 0.075 * k : 1 + 0.022 * k;
     return { corpo: 'translate(150 ' + FLOOR + ') scale(' + n2(sx * 100) / 100 + ' ' + Math.round(sy * 1e4) / 1e4 + ') translate(-150 -' + FLOOR + ')', cabeca: 'translate(0 ' + n2((FLOOR - NECK) * (1 - sy)) + ')', rabo: 'translate(' + n2((sx - 1) * 41) + ' 0)', costas: 'translate(' + n2(150 - 150 * Math.min(1, sx)) + ' ' + n2(FLOOR * (1 - sy)) + ') scale(' + n2(Math.min(1, sx) * 100) / 100 + ' ' + Math.round(sy * 1e4) / 1e4 + ')' };   // rabo: the tail keeps its size and goes along with the back; costas: wings and backpacks do not get wider
   }
-  A.encher = function (box, a, f) { var s = stuffing(f); [].forEach.call(box.querySelectorAll('.ma-enche'), function (g) { g.setAttribute('transform', s[g.getAttribute('data-enche')]); }); };
+  A.encher = function (box, a, f) { box.maFill = [a, f]; var s = stuffing(f); [].forEach.call(box.querySelectorAll('.ma-enche'), function (g) { g.setAttribute('transform', s[g.getAttribute('data-enche')]); }); };
   // on a skateboard or skates the buddy goes up, so the wheels are on the floor
   A.levantar = function (a) { var l = 0, X = a.acess || {}, k; for (k in X) l = Math.max(l, root.BuddyExtras.lift[X[k]] || 0); if (!l) wearing(a).forEach(function (w) { ['feet', 'bottom'].forEach(function (p) { var q = L[w.n + '/' + p], b = q && (q.b || q.d); if (b) l = Math.max(l, Math.ceil(b[1] + b[3] - 367)); }); }); return l; };   // soles are thicker than bare feet
 
@@ -177,7 +228,7 @@
     if (!bare && !op.small) defs += '<radialGradient id="' + id + '-sh"><stop offset="0" stop-color="#3a1830" stop-opacity=".34"/><stop offset=".6" stop-color="#3a1830" stop-opacity=".16"/><stop offset="1" stop-color="#3a1830" stop-opacity="0"/></radialGradient>';
     function wrap(s, part) { return s ? '<g class="ma-enche" data-enche="' + part + '" transform="' + st[part] + '">' + s + '</g>' : ''; }
     var sh = (bare || op.small ? '' : '<ellipse cx="150" cy="' + (FLOOR + 8) + '" rx="104" ry="15" fill="url(#' + id + '-sh)"/>'), s = group(group(wrap(ground, 'corpo') + wrap(behind, 'costas') + wrap(tail, 'rabo') + wrap(body, 'corpo'), anim ? 'ma-corpo' : '', 150, FLOOR) + wrap(group(head, anim ? 'ma-cabeca' : '', 150, NECK), 'cabeca'), anim ? 'ma-respira' : '', 150, FLOOR), up = bare ? 0 : A.levantar(a); if (up) s = '<g transform="translate(0 -' + up + ')">' + s + '</g>';
-    return { defs: defs, body: group(sh + s, anim ? 'ma-viva' : '') };
+    return { defs: defs, body: group(sh + s, 'ma-all' + (anim ? ' ma-viva' : '')) };
   }
   function svg(d, vb, op) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (op.largura ? ' width="' + op.largura + '" height="' + op.altura + '"' : '') + ' class="ma-svg"' + (op.rotulo ? ' role="img" aria-label="' + A.util.esc(op.rotulo) + '"' : ' aria-hidden="true"') + '><defs>' + d.defs + '</defs>' + d.body + '</svg>'; }
   A.caixaVista = function (a, view) { return view === 'cabeca' ? [36, 18, 228, 228] : [0, -24, 300, 396]; };
