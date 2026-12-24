@@ -310,7 +310,7 @@ function mark(key, p, spr, vv) {
 }
 function marks() {
   const T = track.table, a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], d = [0, 0, 0], at2 = (z, x, o) => { T.point(z, x, 7, p0); return toCam(p0, o)[2] > 90; }; skids.forEach(m => { for (let k = m.list.length - 1; k > 0 && dirt.marks < 160; k--) {
-    const q = m.list[k], r = m.list[k - 1]; if (!q.on || r.z / SEG < V.from + 1 || q.z / SEG > V.to - 2) continue; for (const l of m.half ? [-m.half, m.half] : [0]) { if (!at2(q.z, q.x + l - 0.028, a) || !at2(q.z, q.x + l + 0.028, b) || !at2(r.z, r.x + l + 0.028, c) || !at2(r.z, r.x + l - 0.028, d)) continue; const f = 0.55 * (1 - fog(a[2])); if (f < 0.04) continue; dirt.marks++; front.quad(sx(a), sy(a), sx(b), sy(b), sx(c), sy(c), sx(d), sy(d), d[2] * 0.985, at.white, [14, 11, 22], f); }
+    const q = m.list[k], r = m.list[k - 1]; if (!q.on || r.z / SEG < V.from + 1 || q.z / SEG > V.to - 2) continue; for (const l of m.half ? [-m.half, m.half] : [0]) { if (!at2(q.z, q.x + l - 0.028, a) || !at2(q.z, q.x + l + 0.028, b) || !at2(r.z, r.x + l + 0.028, c) || !at2(r.z, r.x + l - 0.028, d)) continue; const f = 0.55 * (1 - fog(a[2])); if (f < 0.04) continue; dirt.marks++; front.quad(sx(a), sy(a), sx(b), sy(b), sx(c), sy(c), sx(d), sy(d), Math.min(a[2], b[2], c[2], d[2]) * 0.985, at.white, [14, 11, 22], f); }
   } });
 }
 M3.wet = true; M3.trails = () => dirt; M3.marks = () => { const l = []; skids.forEach(m => m.list.forEach(q => l.push({ z: q.z, x: q.x }))); return l; };
