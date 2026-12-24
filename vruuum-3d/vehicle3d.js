@@ -185,14 +185,15 @@ void main() {
   vec3 c = base * (mix(uGround, uSky, up) * 0.42 + uLight.x * dif * 0.62 + 0.27) + env * fr * 0.55 + vec3(sp * uLight.y) + uRim * pow(1.0 - nv, 3.0) * 0.5;
   c = mix(c, uHaze, uFog);
   if (uGlass > 0.5) { float a = t.a * vC.a, f = vF > 0.0100 ? pow(1.0 - nv, 2.2) * 0.75 + pow(max(dot(n, h), 0.0), 60.0) * 0.9 : fr * 0.5 + sp * 0.6; float k = clamp(a + f, 0.0, 1.0); if (vF > 0.0100) c = mix(c, vec3(0.93, 0.98, 1.0), 0.8); else c = t.rgb * vC.rgb * vC.a * (0.75 + 0.35 * dif) + (env * 0.5 + 0.4) * f; o = vec4(vF > 0.0100 ? c * k : c, k) * uFade; return; }
-  o = vec4(c, 1.0);
+  if (uFade < 1.0) c = mix(c, vec3(0.80, 0.93, 1.0), 0.3);
+  o = vec4(c, 1.0) * uFade;
 }`;
 const common = () => ({ uTurn: { value: new THREE.Matrix3() }, uPivot: { value: new THREE.Vector3() }, uEye: { value: new THREE.Vector3() }, uPlace: { value: new THREE.Vector4() }, uRoll: { value: new THREE.Vector4(0, 0, 1, 0) }, uDepth: { value: new THREE.Vector4() }, uView: { value: new THREE.Vector4() }, uLift: { value: 0 }, uSky: { value: new THREE.Vector3(0.8, 0.9, 1) }, uGround: { value: new THREE.Vector3(0.4, 0.4, 0.4) }, uHaze: { value: new THREE.Vector3() }, uRim: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector2(1, 0.7) }, uFog: { value: 0 }, uMap: { value: null } });
 let serial = 0;
 export class Vehicle {
   constructor(model, big) {
     this.model = model; this.atlas = new Atlas(big ? 1024 : 512, big ? 90 : 52); this.build = new Builder(this.atlas); this.u = common(); this.u.uMap.value = this.atlas.tex; this.group = new THREE.Group(); this.meshes = []; this.id = serial++; this.age = 1e9;
-    const make = (flat, glass, order) => {
+    const make = this.make = (flat, glass, order) => {
       const u = Object.assign({}, this.u, { uFlat: { value: flat }, uGlass: { value: glass }, uFade: { value: flat ? 0.34 : 1 } });
       const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: !flat && !glass, blending: THREE.CustomBlending, blendSrc: flat ? THREE.SrcAlphaFactor : THREE.OneFactor, blendDst: glass || flat ? THREE.OneMinusSrcAlphaFactor : THREE.ZeroFactor });
       if (flat) { m.stencilWrite = true; m.stencilFunc = THREE.EqualStencilFunc; m.stencilRef = 0; m.stencilZPass = THREE.IncrementStencilOp; }
@@ -217,6 +218,14 @@ export class Vehicle {
     if (this.atlas.full && this.atlas.scale > 14) { this.atlas.scale *= 0.72; this.atlas.clear(); B.start(true); run(B); }
     this.upload(this.body, B.solid); this.upload(this.glass, B.glass); this.age = 0;
   }
+  // see-through (the ghost): its depth goes first, so only the outside of the car shows; drawn after the other vehicles
+  fade(a) {
+    if (!this.first) {
+      const m = this.body.material; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.needsUpdate = true; this.body.renderOrder = 45;
+      this.first = this.make(0, 0, 44); this.first.geometry.dispose(); this.first.geometry = this.body.geometry; this.first.material.colorWrite = false;
+    }
+    this.body.material.uniforms.uFade.value = this.glass.material.uniforms.uFade.value = a; this.first.visible = this.body.visible; this.shadow.visible = false;
+  }
   // lays it on the screen. p: { x, y (foot, px), w, h (px), zt (distance), long, yaw, elev, roll, squash, lift, view }
   place(p, cam) {
     const u = this.u, ce = Math.cos(p.elev), sy = Math.sin(p.yaw), cy = Math.cos(p.yaw), D = 9, f = [-sy * ce, -Math.sin(p.elev), cy * ce], r = [cy, 0, sy], q = cross(f, r), k = p.h / cam.alt;
@@ -230,7 +239,7 @@ export class Vehicle {
     let ox = a.px + X * s - a.p.x, oy = a.py - Y * s - a.p.y; const c = Math.cos(a.p.roll || 0), n = Math.sin(a.p.roll || 0);
     return [a.p.x + ox * c - oy * n, a.p.y + ox * n + oy * c - (a.p.lift || 0), s, a.p.zt + (Z - 9) * a.p.deep];
   }
-  dispose() { this.atlas.tex.dispose(); this.body.geometry.dispose(); this.glass.geometry.dispose(); [this.body, this.glass, this.shadow].forEach(m => m.material.dispose()); }
+  dispose() { this.atlas.tex.dispose(); this.body.geometry.dispose(); this.glass.geometry.dispose(); [this.body, this.glass, this.shadow, this.first].forEach(m => m && m.material.dispose()); }
 }
 /* size and wholeness of a pose, for the tests: loose = widest gap between a piece and the rest of the body */
 export function measure(B, k) {
