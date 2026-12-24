@@ -119,3 +119,15 @@ test('CC-9: changing an accessory is quick on a slow device (processor 6 times s
     assert.ok(times.sort((a, b) => a - b)[3] <= 1000, 'ms: ' + times);
   });
 });
+
+test('CC-2: another skin never paints the hair: dark hair stays dark, both ears change (0.11.0 painted patches on the bob)', { timeout: 60000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const out = {}; for (const hair of ['bob', 'curly']) { const e = T.base({ hair }), A = await T.flat(e), B = await T.flat({ ...e, skin: 's1' }), lum = (d, i) => 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; let bad = 0; const ears = [0, 0];
+        for (let y = 60; y < 268; y++) for (let x = 230; x < 490; x++) { const i = (y * 720 + x) * 4, a = A.data, b = B.data; if (a[i + 3] < 250) continue; const eye = y > 150 && y < 206 && Math.abs(x - 357) < 80; if (!eye && lum(a, i) < 48 && lum(b, i) - lum(a, i) > 14) bad++; if (hair === 'bob' && y > 176 && y < 215 && lum(a, i) > 110 && lum(b, i) - lum(a, i) > 12) { if (x > 268 && x < 284) ears[0]++; if (x > 438 && x < 456) ears[1]++; } }
+        out[hair] = { bad, ears }; }
+      return out;
+    });
+    assert.ok(r.bob.bad < 60 && r.curly.bad < 60, JSON.stringify(r)); assert.ok(r.bob.ears[0] > 60 && r.bob.ears[1] > 60, JSON.stringify(r));
+  });
+});
