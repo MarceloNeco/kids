@@ -132,6 +132,11 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
   #jogo.solo .camBox{max-height:calc(100dvh - 110px)}
 }
 
+/* Modo leve (a TV não está dando conta): sem filtro de cor na câmera e sem as camadas de brilho por cima dela.
+   Ficha: docs/specs/danca-modo-leve.md. */
+#tv.leve .tile video{filter:none}
+#tv.leve .tile .brilho,#tv.leve .tile .disco{display:none}
+
 /* Old TV browsers (Chromium 79: no flex gap). inset arrived after flex gap, so "no inset" also means "no flex gap":
    the same spacing with margins, only there. Spec: docs/specs/danca-tv-antiga.md. */
 @supports not (inset:0){

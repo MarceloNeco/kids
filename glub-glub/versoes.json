@@ -2,6 +2,23 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.1.10",
+      "data": "23/Dez/2026",
+      "hora": "23:50:00",
+      "pt": [
+        "🤸 O Juca e a Lili se mexem muito mais, e de um jeito macio: o corpo balança, o peito respira, a cabeça inclina e vira, e os olhos olham para o lago, para a câmera e um para o outro",
+        "🌙 A troca de pose (bocejo, coçar a cabeça, acenar, comemorar, cochilar) ficou mais lenta e suave, com o corpo acompanhando"
+      ],
+      "en": [
+        "🤸 Juca and Lili move a lot more, and smoothly: their bodies sway, their chests breathe, their heads tilt and turn, and their eyes look at the lake, at the camera and at each other",
+        "🌙 Switching poses (yawning, scratching the head, waving, cheering, napping) is now slower and softer, with the body moving along"
+      ],
+      "es": [
+        "🤸 Juca y Lili se mueven mucho más, y con suavidad: el cuerpo se balancea, el pecho respira, la cabeza se inclina y gira, y los ojos miran al lago, a la cámara y el uno al otro",
+        "🌙 El cambio de postura (bostezar, rascarse la cabeza, saludar, celebrar, echar la siesta) ahora es más lento y suave, con el cuerpo acompañando"
+      ]
+    },
+    {
       "versao": "0.1.9",
       "data": "23/Dez/2026",
       "hora": "21:11:00",

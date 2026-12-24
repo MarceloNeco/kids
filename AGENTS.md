@@ -211,16 +211,27 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.1.0, phase 1 of 4 of
-  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #106): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
   code of `vruuum/` asks `PLUS` in `desenho.js` and the class `plus` in `estilo.css`); tests in `vruuum-3d/teste/plus.test.js` measure every
-  piece of the score through `op.boxes`; shelf 147. Next: phase 2 (driving).
+  piece of the score through `op.boxes`; shelf 149. Next: phase 2 (driving).
+- Before: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
+  `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
+  WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
+  bends from the seat, chest breathes, head tilts and turns, eyes look around; pose switch 0.7 s with a soft dip; without WebGL
+  it draws like 0.1.8. The AI video test the owner also asked for was blocked by the image service filter (about 580 credits
+  spent, nothing generated); not retried without the owner. Shelf 148. Next: owner's word on the motion; video only if he asks again.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.3.14
+  (PENDENCIAS #106; specs `danca-podio-sem-pausa.md` and `danca-modo-leve.md`): the podium between playlist songs no
+  longer pauses YouTube (6 s overlay, hides at once when the next song is late); the automatic light mode now also turns
+  off the camera CSS filters and glow layers (class `leve` on `#tv`; measured on a desktop Chromium 79: they cost the
+  frames, the canvas does not) and stays on the second time; shelf 147. Not tested on the real TV. Next: owner tests.
 - Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
   fit test also measures the whole eye and the mouth as a zone for the Christmas items (`peluqueria/teste/encaixe.test.js`, limit 1 %);
-  tests committed red before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 146. They stay all year (owner may ask for December
-  only). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
+  tests committed red before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 146. They stay all year (owner's decision,
+  23/Dec/2026: "Pode deixar o ano todo"). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
 - Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
   slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
   (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
