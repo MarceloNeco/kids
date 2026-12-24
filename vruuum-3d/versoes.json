@@ -2,6 +2,26 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.6.0",
+      "data": "24/Dez/2026",
+      "hora": "10:36:00",
+      "pt": [
+        "👻 Carro fantasma: corra contra a sua melhor corrida, na mesma pista, e veja por quantos segundos ganhou",
+        "🔧 Garagem: monte o seu carro com rodas, adesivos e aerofólio. Tudo liberado",
+        "🏁 No fim da corrida, um botão para correr contra você mesmo"
+      ],
+      "en": [
+        "👻 Ghost car: race against your own best race, on the same track, and see how many seconds you won by",
+        "🔧 Garage: build your car with wheels, stickers and spoilers. Everything is unlocked",
+        "🏁 At the end of a race, one button to race against yourself"
+      ],
+      "es": [
+        "👻 Coche fantasma: corre contra tu mejor carrera, en la misma pista, y mira por cuántos segundos ganas",
+        "🔧 Garaje: monta tu coche con ruedas, pegatinas y alerón. Todo desbloqueado",
+        "🏁 Al final de la carrera, un botón para correr contra ti"
+      ]
+    },
+    {
       "versao": "2.5.0",
       "data": "24/Dez/2026",
       "hora": "10:10:00",

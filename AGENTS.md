@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #119; spec
+  `docs/specs/vruuum-fantasma-garagem.md`), only in the 2.0: `vruuum-3d/ghost.js` records the race (8 notes per second), keeps the best one per level in
+  `vruuum.fantasma` on the device and replays it in `e.fantasma`, outside every rule of `motor.js`; `vruuum-3d/garage.js` holds wheels, stickers and
+  spoilers and where they fit (`FIT`), drawn inside `modelos3d.js`, so both drawings, the podium and the duel get them; buttons in
+  `garage-screen.js`; tests `ghost` and `garage` (committed red before the code); shelf 167. Not tried on a real phone, tablet or TV. Next: hear the
+  owner; tracks, wet road and replay (phase 3) wait for his "pode".
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
   `docs/specs/vruuum-direcao.md`), only in the 2.0 (`e.plus` in `vruuum/motor.js`): soft wheel (`RODA`), help that adapts (`APOIO`, kept by level in
   `vruuum.ajuda` on the device, one player only), gentle crashes (`SUAVE`, event `volta`, `j.livre`: 2 s when nothing hits again); drifting no
   longer keeps the car out of the golden shortcuts (defect of 2.2.0); test `vruuum-3d/teste/drive.test.js` (committed red before the code);

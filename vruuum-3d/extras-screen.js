@@ -16,11 +16,12 @@
   // ---------- before app.js: the buttons and the empty album ----------
   var bt = button('btAlbum', 'mini', '📒'); bt.setAttribute('aria-label', 'Álbum de figurinhas'); bt.setAttribute('data-aria', 'Álbum de figurinhas|Sticker album|Álbum de cromos'); $('btAjuda').parentNode.appendChild(bt);
   var cupBt = button('', 'opcao', ['🏆 Copa', '🏆 Cup', '🏆 Copa']); cupBt.setAttribute('data-rivais', 'copa'); var row = d.querySelector('[data-rivais="com"]').parentNode; row.appendChild(cupBt);
+  var ghostBt = button('', 'opcao', ['👻 Fantasma', '👻 Ghost', '👻 Fantasma']); ghostBt.setAttribute('data-rivais', 'fantasma'); row.appendChild(ghostBt); var again = button('btFantasma', 'medio', ''); again.hidden = true; var foot = el('div', 'fim-botoes'); $('fim').insertBefore(foot, $('btDeNovo')); foot.appendChild($('btDeNovo')); foot.appendChild(again);
   var extras = el('div', 'extras'); extras.id = 'extras'; $('fim').insertBefore(extras, $('resultado')); var end = button('btAlbumFim', 'medio', ['📒 Álbum', '📒 Album', '📒 Álbum']); $('fim').insertBefore(end, $('btMenu'));
   box = el('div', 'album'); box.id = 'album'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'albumTitulo'); d.body.appendChild(box);
-  var tip = el('p', '', ['🏆 Copa: 3 corridas contra os mesmos rivais; quem chega na frente ganha mais pontos. 🚦 Aperte ⬆ bem no verde para a LARGADA TURBO. 💨 Fique um pouco atrás de outro carro e ganhe um empurrão. ✨ A faixa dourada ao lado da estrada é um atalho. 📒 Cada façanha dá uma figurinha para o álbum.',
-    '🏆 Cup: 3 races against the same rivals; the earlier you arrive, the more points. 🚦 Press ⬆ right on green for a TURBO START. 💨 Stay a little behind another car and get a push. ✨ The golden strip beside the road is a shortcut. 📒 Every feat gives a sticker for the album.',
-    '🏆 Copa: 3 carreras contra los mismos rivales; cuanto antes llegas, más puntos. 🚦 Pulsa ⬆ justo en verde para la SALIDA TURBO. 💨 Quédate un poco detrás de otro coche y consigue un empujón. ✨ La franja dorada al lado de la carretera es un atajo. 📒 Cada hazaña da un cromo para el álbum.']); $('ajuda').insertBefore(tip, $('ajuda').firstChild);
+  var tip = el('p', '', ['👻 Fantasma: corra contra a sua melhor corrida, na mesma pista. 🔧 Na etapa do veículo, monte o carro: rodas, adesivo e aerofólio. 🏆 Copa: 3 corridas contra os mesmos rivais; quem chega na frente ganha mais pontos. 🚦 Aperte ⬆ bem no verde para a LARGADA TURBO. 💨 Fique um pouco atrás de outro carro e ganhe um empurrão. ✨ A faixa dourada ao lado da estrada é um atalho. 📒 Cada façanha dá uma figurinha para o álbum.',
+    '👻 Ghost: race against your own best race, on the same track. 🔧 In the vehicle step, build your car: wheels, sticker and spoiler. 🏆 Cup: 3 races against the same rivals; the earlier you arrive, the more points. 🚦 Press ⬆ right on green for a TURBO START. 💨 Stay a little behind another car and get a push. ✨ The golden strip beside the road is a shortcut. 📒 Every feat gives a sticker for the album.',
+    '👻 Fantasma: corre contra tu mejor carrera, en la misma pista. 🔧 En el paso del vehículo, monta el coche: ruedas, pegatina y alerón. 🏆 Copa: 3 carreras contra los mismos rivales; cuanto antes llegas, más puntos. 🚦 Pulsa ⬆ justo en verde para la SALIDA TURBO. 💨 Quédate un poco detrás de otro coche y consigue un empujón. ✨ La franja dorada al lado de la carretera es un atajo. 📒 Cada hazaña da un cromo para el álbum.']); $('ajuda').insertBefore(tip, $('ajuda').firstChild);
   var AGAIN = $('btDeNovo').getAttribute('data-t');
 
   function show(translate) {
@@ -30,10 +31,12 @@
   }
   function hide() { if (box.hidden) return false; box.hidden = true; if (back && back.focus) back.focus(); return true; }
 
-  // the end screen. o: { race, cup, table: [{ key, points }], names: { key: text }, me: [keys], won: [ids] }
+  // the end screen. o: { ghost: { own, txt } or null, race, cup, table: [{ key, points }], names: { key: text }, me: [keys], won: [ids] }
   function finish(o) {
     extras.textContent = ''; $('fim').classList.toggle('com-copa', !!o.cup); var m = o.race.mission, k = o.lang;
     var p = el('p', 'missao' + (m.done ? ' feita' : '')); p.textContent = (m.done ? '✅ ' : '🎯 ') + ['Missão: ', 'Mission: ', 'Misión: '][k] + m.txt[k] + (m.done ? ' (+500)' : ' (' + m.have + '/' + m.n + ')'); extras.appendChild(p);
+    again.hidden = !o.ghost; if (o.ghost) again.setAttribute('data-t', o.ghost.own ? '🎲 Pista nova|🎲 New track|🎲 Pista nueva' : '👻 Correr contra mim|👻 Race against me|👻 Correr contra mí');
+    if (o.ghost && o.ghost.txt) extras.insertBefore(el('p', 'missao feita', o.ghost.txt), p);
     if (o.won.length) {
       var w = el('div', 'novas'); w.appendChild(el('p', 'rotulo', o.won.length > 1 ? ['📒 Figurinhas novas!', '📒 New stickers!', '📒 ¡Cromos nuevos!'] : ['📒 Figurinha nova!', '📒 New sticker!', '📒 ¡Cromo nuevo!']));
       var l = el('div', 'fila'); o.won.forEach(function (id) { var s = X.STICKERS.filter(function (q) { return q.id === id; })[0], f = el('div', 'nova'); f.appendChild(el('span', 'pic', s.pic)); f.appendChild(el('b', '', names(s))); l.appendChild(f); }); w.appendChild(l); extras.appendChild(w);

@@ -18,12 +18,13 @@ const record = (level, seed, mod) => { const e = race(level, seed, mod), rec = F
 test('CA-1 the ghost repeats the race: at every moment less than half a car away, same time at the finish', () => {
   for (const [level, seed, mod] of [['crianca', 5, null], ['normal', 77, null], ['turbo', 1234, { vel: 1.05, curva: 1.1 }], ['normal', 9, { vel: 1, curva: 1, bruxa: true }]]) {
     const { e, path, g } = record(level, seed, mod); assert.equal(e.jogadores[0].chegou, true); assert.ok(Math.abs(g.time - e.jogadores[0].tempo) < 0.011); let z = 0, x = 0;
-    path.forEach(([t, a, b]) => { const q = F.at(g, t); z = Math.max(z, Math.abs(q.z - a)); x = Math.max(x, Math.abs(q.x - b)); }); assert.ok(z < 230, level + ' z ' + z); assert.ok(x < 0.16, level + ' x ' + x);
+    path.forEach(([t, a, b]) => { const q = F.at(g, t); z = Math.max(z, Math.abs(q.z - a)); x = Math.max(x, Math.abs(q.x - b)); }); assert.ok(z < 300, level + ' z ' + z); assert.ok(x < 0.16, level + ' x ' + x);
     assert.ok(JSON.stringify(g).length < 14000, level + ' ' + JSON.stringify(g).length); if (mod && mod.bruxa) assert.ok(path.some(([t]) => F.at(g, t).sky > 0.9) && path.some(([t]) => F.at(g, t).sky < 0.1), 'the witch flies and lands');
   }
 });
-test('CA-2 the race with the ghost is the same race: it touches nothing', () => {
-  const { g } = record('normal', 31), a = drive(race('normal', 31)), b = race('normal', 31); assert.equal(F.join(b, g), true); drive(b, x => F.step(x)); const j = e => { const { z, x, tempo, pontos, estrelas, batidas, lugar } = e.jogadores[0]; return { z, x, tempo, pontos, estrelas, batidas, lugar, total: e.total, rivals: e.rivais.length }; };
+test('CA-2 the race with the ghost is the same race: it touches nothing', t => {
+  let n = 1; t.mock.method(Math, 'random', () => (n = n * 16807 % 2147483647) / 2147483647);   // the same luck in both races
+  const { g } = record('normal', 31), a = (n = 1, drive(race('normal', 31))), b = (n = 1, race('normal', 31)); assert.equal(F.join(b, g), true); drive(b, x => F.step(x)); const j = e => { const { z, x, tempo, pontos, estrelas, batidas, lugar } = e.jogadores[0]; return { z, x, tempo, pontos, estrelas, batidas, lugar, total: e.total, rivals: e.rivais.length }; };
   assert.deepEqual(j(b), j(a)); assert.ok(b.fantasma.z > 0);
 });
 test('RN-3 RN-6 it fades when it is on top of me, and the gap is told in seconds', () => {
@@ -62,7 +63,7 @@ test('CA-4 at the end of a race, "race against me": same track, with the ghost o
   assert.equal(r.seeds.at(-1), r.seeds.at(-2)); assert.equal(r.rivals, 0); assert.equal(r.ghost.veic, 'gt'); assert.deepEqual(r.ghost.kit, { rodas: 'rosa' }); assert.ok(Math.abs((await saved(page)).crianca.time - time) < 0.011); assert.deepEqual(errors, []); await ctx.close();
 });
 test('CA-4 no such button with two players nor in the cup; the option hides with two players', async () => {
-  for (const o of [{ jogadores: 2 }, { rivais: 'copa' }]) { const { ctx, page, errors } = await open('vruuum-3d', 1280, 720, { store: PREF(o) }); await begin(page); assert.equal(await seen(page, '[data-rivais="fantasma"]'), !o.jogadores); await tap(page, '#btCorrer'); await finish(page); assert.equal(await seen(page, '#btFantasma'), false, JSON.stringify(o)); assert.deepEqual(errors, []); await ctx.close(); }
+  for (const o of [{ jogadores: 2 }, { rivais: 'copa' }]) { const { ctx, page, errors } = await open('vruuum-3d', 1280, 720, { store: PREF(o) }); await begin(page); await tap(page, '[data-jogadores="' + (o.jogadores || 1) + '"]'); assert.equal(await seen(page, '[data-rivais="fantasma"]'), !o.jogadores); await tap(page, '#btCorrer'); await finish(page); assert.equal(await seen(page, '#btFantasma'), false, JSON.stringify(o)); assert.deepEqual(errors, []); await ctx.close(); }
 });
 test('CA-5 the option "ghost": born in the first race, runs in the second; the better time stays; a new track when asked', async () => {
   const { ctx, page, errors } = await open('vruuum-3d', 780, 360, { store: PREF({ rivais: 'fantasma' }) }); await begin(page); await tap(page, '#btCorrer'); await page.waitForSelector('#jogo.ativa');

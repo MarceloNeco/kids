@@ -76,7 +76,7 @@
       tag: '▶ Correr / Race / Correr', instalar: true,
       tv: { texto: 'Corrida de carrinho: setas do controle para virar, OK para buzinar. Pegue as estrelas!', tag: '▶ Abrir na TV', param: '?tv=auto' } },
     { id: 'vruuum-3d', novo: '2026-12-23', rec: ['tv', 'cam', 'incl', 'dois'], nome: 'Vruuum! 2.0', ico: '🏁', img: '/kids/vruuum-3d/icone-192.png', cor: '#2bf4ff', url: '/kids/vruuum-3d/',
-      atualizado: { data: '2026-12-24', pt: 'Mais gostoso de dirigir: volante macio, ajuda que se adapta à criança e batida que não desanima. E copa, álbum e pódio em 3D.', en: 'Nicer to drive: softer steering, help that adapts to the child and gentle crashes. Plus a cup, an album and a 3D podium.', es: 'Más agradable de conducir: volante suave, ayuda que se adapta al niño y choques que no desaniman. Y copa, álbum y podio en 3D.' },
+      atualizado: { data: '2026-12-24', pt: 'Corra contra o seu próprio fantasma e monte o carro na garagem: rodas, adesivos e aerofólio.', en: 'Race against your own ghost and build your car in the garage: wheels, stickers and spoilers.', es: 'Corre contra tu propio fantasma y monta el coche en el garaje: ruedas, pegatinas y alerón.' },
       texto: 'A corrida do Vruuum! com o mundo em 3D de verdade: estrada, morros, túneis e looping com volume, luz do sol e sombra. Os mesmos carros, mundos, nome e recordes. 1 ou 2 jogadores.',
       en: "The Vruuum! race with a real 3D world: road, hills, tunnels and a loop with depth, sunlight and shadows. The same cars, worlds, name and records. 1 or 2 players.",
       es: "La carrera de Vruuum! con el mundo en 3D de verdad: carretera, colinas, túneles y looping con volumen, luz del sol y sombra. Los mismos coches, mundos, nombre y récords. 1 o 2 jugadores.",

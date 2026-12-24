@@ -37,7 +37,7 @@ Um motivo para correr de novo (vencer a própria corrida) e um carro com a cara 
 | CA-10 | o Vruuum! original | abro | nenhum botão, peça ou registro novo; os desenhos dos veículos são idênticos |
 
 ## 4. Desempenho desde o desenho
-- Gravação: 4 anotações por segundo (3 números), cerca de 6 KB por corrida e no máximo 3 corridas guardadas; nada é baixado.
+- Gravação: 8 anotações por segundo (3 números), cerca de 10 KB por corrida e no máximo 3 corridas guardadas; nada é baixado.
 - Fantasma no 3D: um veículo a mais (no lugar de 5 rivais, que não correm junto), com uma passada só de profundidade.
 - Garagem: caixas e folhas simples no mesmo desenho do carro, sem chamada nova; menos de 1.200 triângulos por carro.
 
@@ -46,3 +46,4 @@ Rastros e poeira, chão molhado e replay (fase 3, sem aprovação); fantasma de 
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada.
+- 24/Dez/2026: publicada na 2.6.0 (Vruuum! 1.44.7, estante 167).

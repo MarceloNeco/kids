@@ -16,7 +16,7 @@ async function open(game, w, h, o) {
   await page.goto(base + game + '/?teste'); await page.waitForFunction(() => window.VruuumDesenho && VruuumDesenho.nucleo); return { ctx, page, errors };
 }
 const tap = (page, sel) => page.evaluate(q => document.querySelector(q).click(), sel);
-async function toCar(page) { await tap(page, '#btEntrar'); await page.waitForSelector('#menu.ativa'); for (let k = 0; k < 2; k++) await tap(page, '#btProximo'); await page.waitForSelector('#menu[data-etapa="2"]'); }
+async function toCar(page) { await tap(page, '#btEntrar'); await page.waitForSelector('#menu.ativa'); for (let k = 0; k < 4 && await page.getAttribute('#menu', 'data-etapa') !== '2'; k++) await tap(page, '#btProximo'); await page.waitForSelector('#menu[data-etapa="2"]'); }
 const kits = id => { const can = G.fits(id), l = []; G.PARTS.forEach(p => { if (can.includes(p.id)) p.list.forEach(o => { if (o.id) l.push({ [p.id]: o.id }); }); }); return l; };
 
 test('RN-7 RN-8 the parts: how many, names in three languages, only what fits, only what exists', () => {
@@ -75,9 +75,10 @@ test('CA-8 the step of the vehicle: the parts that fit, their names, a touch cha
 
 test('CA-9 the parts stay: in the race, after a reload, for each player; a broken value is ignored', async () => {
   const { ctx, page, errors } = await open('vruuum-3d', 1280, 720, { pref: { jogadores: 2, nivel: 'crianca', rivais: 'sem', carros: [{ veic: 'gt', cor: 1, piloto: 0, kit: { rodas: 'rosa', asa: '<b>' } }, { veic: 'super', cor: 2, piloto: 1, kit: 'x' }] } });
-  await toCar(page); await tap(page, '[data-aba="1"]'); await tap(page, '[data-peca="asa"]'); await tap(page, '[data-opcao="duplo"]');
+  await tap(page, '[data-jogadores="2"]'); await toCar(page); await tap(page, '[data-aba="1"]');   // the game always opens with one player
+  await tap(page, '[data-peca="asa"]'); await tap(page, '[data-opcao="duplo"]');
   const cars = () => page.evaluate(() => JSON.parse(localStorage.getItem('vruuum.pref')).carros.map(c => c.kit)); assert.deepEqual(await cars(), [{ rodas: 'rosa' }, { asa: 'duplo' }]);
-  await page.reload(); await page.waitForFunction(() => window.VruuumDesenho && VruuumDesenho.nucleo); await toCar(page); await tap(page, '#btCorrer'); await page.waitForSelector('#jogo.ativa');
+  await page.reload(); await page.waitForFunction(() => window.VruuumDesenho && VruuumDesenho.nucleo); await tap(page, '[data-jogadores="2"]'); await toCar(page); await tap(page, '#btCorrer'); await page.waitForSelector('#jogo.ativa');
   assert.deepEqual(await page.evaluate(() => VruuumDesenho.nucleo.INFO.map(i => i.kit)), [{ rodas: 'rosa' }, { asa: 'duplo' }]); assert.deepEqual(errors, []); await ctx.close();
 });
 
