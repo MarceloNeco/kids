@@ -93,3 +93,7 @@ test('CC-7: the TV and the other phones receive the accessories and the make-up'
   const S = require('../sala.js'), e = L.clean({ head: 'unicorn', glasses: 'cateye', ears: 'star', neck: 'heart', back: 'butterfly', bag: 'strawberry', lips: 'purple', shadow: 'gold', cheeks: 'peach', paint: 'rainbow' });
   assert.deepEqual(L.clean(S.validar({ t: 'visual', id: 'a1', e }).e), e);
 });
+test('the card on the shelf tells what the game has today: accessories and make-up, in the three languages', () => {
+  const s = fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'), card = s.slice(s.indexOf("{ id: 'purpurina-nova'")).split("\n    { id: 'rabiscolandia'")[0], text = k => card.match(new RegExp('\\n\\s+' + k + ': ([\'"])(.*?)\\1,\\n'))[2];
+  for (const [k, words] of [['texto', ['acessórios', 'maquiagem']], ['en', ['accessories', 'make-?up']], ['es', ['accesorios', 'maquillaje']]]) { for (const w of words) assert.match(text(k), new RegExp(w), k); assert.doesNotMatch(text(k), /com maquiagem, é|with makeup, is|con maquillaje, es/, k); }
+});
