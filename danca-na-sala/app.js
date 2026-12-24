@@ -6,7 +6,7 @@
   var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
 })(function () {
 'use strict';
-var APP_VERSION = '1.5.0', APP_UPDATED = '24/12/2026';
+var APP_VERSION = '1.6.0', APP_UPDATED = '24/12/2026';
 
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -49,7 +49,7 @@ function idYouTube(s) {
 /* =====================================================================
    TV
    ===================================================================== */
-var tv = { pcs: {}, tiles: {}, pontos: {}, energia: {}, quente: {}, mov: {}, composto: {}, tocando: false, player: null, titulo: '', fimMostrado: false, videoAtual: '', lista: [], indice: -1, podioAte: 0, timerPodio: 0 };
+var tv = { pcs: {}, tiles: {}, pontos: {}, energia: {}, quente: {}, mov: {}, composto: {}, tocando: false, player: null, titulo: '', fimMostrado: false, videoAtual: '', lista: [], indice: -1, podioAte: 0, timerPodio: 0, sons: [], desafio: null, proxDesafio: 0, semDesafios: false };
 
 function iniciarTV() {
   var c = BolinhoRede.codigoNovo();
@@ -74,7 +74,7 @@ function iniciarTV() {
   carregarYouTube();
   fxIniciar();
   tv.jingle = jingle; window.DancaDebug = tv;   // só para testes automáticos (nada de segredo aqui)
-  tv.teste = { tile: tvTile, energia: tvEnergia, comando: tvComando };
+  tv.teste = { tile: tvTile, energia: tvEnergia, comando: tvComando, estado: tvEstadoMsg, mostrarEstado: mostrarEstado, jogo: { novo: jogoNovo, pontuar: jogoPontuar, passo: jogoDesafioPasso } };
   tvDancaMontar();
 }
 
@@ -120,7 +120,7 @@ function tvTile(id, nome) {
   d.querySelector('.nome span').textContent = nome || '?';
   $('tvJogadores').appendChild(d);
   tv.tiles[id] = d;
-  tv.pontos[id] = { nome: nome || '?', pontos: 0, desde: 0, baixo: 0, mult: 1, soma: 0, n: 0, bonus: 0 };
+  tv.pontos[id] = jogoNovo(nome);
   return d;
 }
 function tvRemover(id) {
@@ -129,6 +129,59 @@ function tvRemover(id) {
   if (tv.tiles[id]) { tv.tiles[id].remove(); delete tv.tiles[id]; }
   delete tv.pontos[id]; delete tv.energia[id]; delete tv.quente[id];
 }
+/* Regras do jogo, as mesmas na TV e no modo "só o celular" (ficha docs/specs/danca-jogo-2.md).
+   j = uma jogadora; fator = quanto vale cada medida (o celular mede mais vezes por segundo que a TV recebe). */
+function jogoNovo(nome) { return { nome: nome || '?', pontos: 0, desde: 0, baixo: 0, mult: 1, soma: 0, n: 0, bonus: 0 }; }
+function jogoZerar(j) { j.pontos = 0; j.desde = 0; j.baixo = 0; j.mult = 1; j.soma = 0; j.n = 0; j.bonus = 0; }
+// sequência: energia em 60+ sem parar vale x2 depois de 5 s e x3 depois de 10 s; cai com 1,5 s abaixo de 35.
+// Devolve true quando o multiplicador mudou.
+function jogoPontuar(j, e, agora, fator) {
+  if (e >= 60) { j.desde = j.desde || agora; j.baixo = 0; }
+  else if (e < 35) { j.baixo = j.baixo || agora; if (agora - j.baixo > 1500) j.desde = 0; }
+  else j.baixo = 0;
+  var mult = j.desde ? 1 + Math.min(2, Math.floor((agora - j.desde) / 5000)) : 1, mudou = mult !== j.mult;
+  j.mult = mult; j.pontos += e / 10 * mult * fator; j.soma += e; j.n++;
+  return mudou;
+}
+// desafio relâmpago: 4 s de "congela" ou "rapido"; quem cumpre (pela média de energia no período) ganha 500.
+// st guarda desafio, proxDesafio e semDesafios; devolve null, { inicio: tipo } ou { fim: tipo, ganhou: [ids] }.
+function jogoDesafioPasso(st, agora, ativo, jogs) {
+  var d = st.desafio;
+  if (!ativo) { st.desafio = null; st.proxDesafio = agora + 25000; return d ? { fim: d.tipo, ganhou: [] } : null; }
+  if (!d) {
+    if (st.semDesafios || agora < (st.proxDesafio || 0) || !Object.keys(jogs).length) return null;
+    st.desafio = { tipo: Math.random() < 0.5 ? 'congela' : 'rapido', ate: agora + 4000, soma: {} };
+    return { inicio: st.desafio.tipo };
+  }
+  if (agora < d.ate) return null;
+  var ganhou = [];
+  Object.keys(d.soma).forEach(function (id) {
+    var s = d.soma[id], j = jogs[id]; if (!j || !s[1]) return;
+    var media = s[0] / s[1];
+    if (d.tipo === 'congela' ? media < 20 : media > 60) { j.bonus += 500; j.pontos += 500; ganhou.push(id); }
+  });
+  st.desafio = null; st.proxDesafio = agora + 30000;
+  return { fim: d.tipo, ganhou: ganhou };
+}
+function desafioTexto(tipo) { return tipo === 'congela' ? T('CONGELA!', 'FREEZE!', '¡CONGELADOS!') : tipo === 'rapido' ? T('MAIS RÁPIDO!', 'FASTER!', '¡MÁS RÁPIDO!') : ''; }
+/* Sons do jogo, feitos aqui (sem arquivo): [frequência, começo em s, duração em s]. Se o aparelho não liberou
+   som, fica calado. tv.sons guarda o que foi pedido (para os testes). */
+var SONS = { conta: [[660, 0, 0.13]], vai: [[880, 0, 0.35], [1320, 0.05, 0.4]], desafio: [[523, 0, 0.12], [784, 0.12, 0.12], [1047, 0.24, 0.22]],
+  premio: [[784, 0, 0.1], [988, 0.09, 0.1], [1319, 0.18, 0.28]], podio: [[523, 0, 0.16], [659, 0.16, 0.16], [784, 0.32, 0.16], [1047, 0.48, 0.5]] };
+function som(tipo) {
+  tv.sons.push(tipo); if (tv.sons.length > 60) tv.sons.shift();
+  try {
+    if (!jingle.ac) jingleLigar();
+    var ac = jingle.ac; if (!ac) return;
+    if (ac.state === 'suspended') ac.resume();
+    var t = ac.currentTime + 0.02;
+    SONS[tipo].forEach(function (n) {
+      var o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.linearRampToValueAtTime(0.22, t + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+      o.connect(g); g.connect(ac.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.05);
+    });
+  } catch (e) {}
+}
 function tvEnergia(id, e) {
   e = Math.max(0, Math.min(100, +e || 0));
   tv.energia[id] = e;
@@ -136,13 +189,7 @@ function tvEnergia(id, e) {
   var j = tv.pontos[id], agora = Date.now(), d = tv.desafio;
   if (d) { var s = d.soma[id] || (d.soma[id] = [0, 0]); s[0] += e; s[1]++; }
   if (!tv.tocando || agora < (tv.contaAte || 0)) return;
-  // sequência: energia em 60+ sem parar vale x2 depois de 5 s e x3 depois de 10 s; cai com 1,5 s abaixo de 35
-  if (e >= 60) { j.desde = j.desde || agora; j.baixo = 0; }
-  else if (e < 35) { j.baixo = j.baixo || agora; if (agora - j.baixo > 1500) j.desde = 0; }
-  else j.baixo = 0;
-  var mult = j.desde ? 1 + Math.min(2, Math.floor((agora - j.desde) / 5000)) : 1;
-  if (mult !== j.mult) { j.mult = mult; tvSelo(id); }
-  j.pontos += e / 10 * mult; j.soma += e; j.n++;
+  if (jogoPontuar(j, e, agora, 1)) tvSelo(id);
   tv.tiles[id].querySelector('.pontos').textContent = Math.round(j.pontos);
 }
 function tvSelo(id) {
@@ -150,40 +197,25 @@ function tvSelo(id) {
   if (!m) return;
   m.textContent = x > 1 ? 'x' + x : ''; m.classList.remove('on'); if (x > 1) { void m.offsetWidth; m.classList.add('on'); }
 }
-/* Desafio relâmpago (ficha docs/specs/danca-jogo.md): com música tocando, 4 s de "CONGELA!" ou "MAIS RÁPIDO!";
-   quem cumpre (pela média de energia no período) ganha 500 pontos. Roda num relógio de meio segundo. */
+/* Relógio de meio segundo do desafio relâmpago na TV (as regras estão em jogoDesafioPasso). */
 function tvDesafioTick() {
-  var agora = Date.now(), d = tv.desafio, el = $('tvDesafio');
-  if (!tv.tocando || tv.fimMostrado || agora < (tv.contaAte || 0)) {
-    if (d) { tv.desafio = null; el.classList.remove('ativa'); }
-    if (!tv.tocando || tv.fimMostrado) tv.proxDesafio = agora + 25000;
-    return;
+  var agora = Date.now(), el = $('tvDesafio');
+  var ev = jogoDesafioPasso(tv, agora, tv.tocando && !tv.fimMostrado && agora >= (tv.contaAte || 0), tv.pontos);
+  if (!ev) return;
+  if (ev.inicio) { el.textContent = desafioTexto(ev.inicio); el.className = 'ativa ' + ev.inicio; som('desafio'); }
+  else {
+    el.classList.remove('ativa');
+    ev.ganhou.forEach(function (id) { if (tv.tiles[id]) { tv.tiles[id].querySelector('.pontos').textContent = Math.round(tv.pontos[id].pontos); fxMais(tv.tiles[id], '+500 ⭐'); } });
+    if (ev.ganhou.length) som('premio');
   }
-  if (!d) {
-    if (agora < (tv.proxDesafio || 0) || !Object.keys(tv.tiles).length) return;
-    var tipo = Math.random() < 0.5 ? 'congela' : 'rapido';
-    tv.desafio = { tipo: tipo, ate: agora + 4000, soma: {} };
-    el.textContent = tipo === 'congela' ? T('CONGELA!', 'FREEZE!', '¡CONGELADOS!') : T('MAIS RÁPIDO!', 'FASTER!', '¡MÁS RÁPIDO!');
-    el.className = 'ativa ' + tipo;
-    return;
-  }
-  if (agora < d.ate) return;
-  Object.keys(d.soma).forEach(function (id) {
-    var s = d.soma[id], j = tv.pontos[id]; if (!j || !s[1]) return;
-    var media = s[0] / s[1];
-    if (d.tipo === 'congela' ? media < 20 : media > 60) {
-      j.bonus += 500; j.pontos += 500;
-      tv.tiles[id].querySelector('.pontos').textContent = Math.round(j.pontos);
-      fxMais(tv.tiles[id], '+500 ⭐');
-    }
-  });
-  tv.desafio = null; el.classList.remove('ativa'); tv.proxDesafio = agora + 30000;
+  tvEstado();   // os celulares sabem na hora
 }
-function tvEstado() {
+function tvEstadoMsg() {
   var p = {};
-  Object.keys(tv.pontos).forEach(function (k) { p[k] = { nome: tv.pontos[k].nome, pontos: Math.round(tv.pontos[k].pontos) }; });
-  enviar({ t: 'estado', tocando: tv.tocando, titulo: tv.titulo, pontos: p, lista: tv.lista, indice: tv.indice, video: tv.videoAtual });
+  Object.keys(tv.pontos).forEach(function (k) { p[k] = { nome: tv.pontos[k].nome, pontos: Math.round(tv.pontos[k].pontos), mult: tv.pontos[k].mult }; });
+  return { t: 'estado', tocando: tv.tocando, titulo: tv.titulo, pontos: p, lista: tv.lista, indice: tv.indice, video: tv.videoAtual, desafio: tv.desafio ? tv.desafio.tipo : '' };
 }
+function tvEstado() { enviar(tvEstadoMsg()); }
 
 /* ?debug no endereço: faixa no canto da TV com os últimos eventos do YouTube e se o som foi liberado
    (estado: -1 não começou, 0 acabou, 1 tocando, 2 pausado, 3 carregando, 5 pronto). Nada de segredo. */
@@ -368,13 +400,14 @@ function jingleNota(passo, t, d) {
 }
 function tvZerar() {
   Object.keys(tv.pontos).forEach(function (k) {
-    var j = tv.pontos[k]; j.pontos = 0; j.desde = 0; j.baixo = 0; j.mult = 1; j.soma = 0; j.n = 0; j.bonus = 0;
+    jogoZerar(tv.pontos[k]);
     if (tv.tiles[k]) { tv.tiles[k].querySelector('.pontos').textContent = '0'; tvSelo(k); }
   });
   tv.desafio = null; $('tvDesafio').classList.remove('ativa'); tv.proxDesafio = Math.max(Date.now(), tv.contaAte || 0) + 25000;
 }
 function tvComando(m) {
   var p = tv.player; dbg('cmd ' + m.acao);
+  if (m.acao === 'desafios') { tv.semDesafios = !m.on; return; }
   tv.ultimoCmd = m.acao + (p && p.loadVideoById ? '' : ' (tocador ainda não pronto)');
   if (!p || !p.loadVideoById) { if (m.acao === 'carregar' || m.acao === 'playlist') tv.pendente = m; return; }   // chegou antes do tocador: toca assim que ele ficar pronto
   function comecar() { tv.contaPendente = true; tv.fimMostrado = false; tv.podioAte = 0; clearTimeout(tv.timerPodio); $('tvFim').classList.remove('ativa'); $('tvCapa').style.display = 'none'; tvZerar(); tv.preCarregado = false; cargaMostrar(T('Carregando a música…', 'Loading the song…', 'Cargando la canción…')); }
@@ -425,6 +458,7 @@ function tvContagem() {
   function passo() {
     if (i >= passos.length) { el.classList.remove('ativa'); return; }
     el.textContent = passos[i]; el.classList.remove('ativa'); void el.offsetWidth; el.classList.add('ativa');
+    som(i === passos.length - 1 ? 'vai' : 'conta');
     tv.timerConta = setTimeout(passo, i === passos.length - 1 ? 1100 : 700); i++;
   }
   passo();
@@ -435,8 +469,25 @@ function tvFim() {
   tv.fimMostrado = true;
   var lista = Object.keys(tv.pontos).map(function (k) { return tv.pontos[k]; }).sort(function (a, b) { return b.pontos - a.pontos; });
   var med = ['🥇', '🥈', '🥉'];
-  $('tvRanking').innerHTML = lista.map(function (j, i) { return '<div class="linha" style="animation-delay:' + (i * 0.25).toFixed(2) + 's">' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e">' + Math.round(j.pontos) + '</b> <span class="estrelas">' + ['', '⭐', '⭐⭐', '⭐⭐⭐'][tvEstrelas(j)] + '</span></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
+  var h = lista.map(function (j, i) { return '<div class="linha' + (i === 0 ? ' campea' : '') + '" style="animation-delay:' + (i * 0.25).toFixed(2) + 's">' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e" data-fim="' + Math.round(j.pontos) + '">0</b> <span class="estrelas">' + ['', '⭐', '⭐⭐', '⭐⭐⭐'][tvEstrelas(j)] + '</span></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
+  // recorde da casa: só neste aparelho (pontos e o nome digitado)
+  var rec = {}; try { rec = JSON.parse(localStorage.getItem('danca:recorde')) || {}; } catch (e) { rec = {}; }
+  var topo = lista[0], pts = topo ? Math.round(topo.pontos) : 0;
+  if (pts > 0 && pts > (rec.p || 0)) {
+    try { localStorage.setItem('danca:recorde', JSON.stringify({ p: pts, nome: topo.nome })); } catch (e2) {}
+    h += '<div class="recorde novo">🏅 ' + T('Novo recorde da casa!', 'New house record!', '¡Nuevo récord de la casa!') + '</div>';
+  } else if (rec.p) h += '<div class="recorde">' + T('Recorde da casa: ', 'House record: ', 'Récord de la casa: ') + rec.p + ' (' + escapar(rec.nome || '?') + ')</div>';
+  $('tvRanking').innerHTML = h;
+  // os pontos sobem contando até o valor final
+  var ini = Date.now(), bs = $('tvRanking').querySelectorAll('b[data-fim]');
+  clearInterval(tv.timerSobe);
+  tv.timerSobe = setInterval(function () {
+    var f = Math.min(1, (Date.now() - ini) / 1200);
+    for (var i = 0; i < bs.length; i++) bs[i].textContent = Math.round(+bs[i].getAttribute('data-fim') * f);
+    if (f >= 1) clearInterval(tv.timerSobe);
+  }, 50);
   $('tvFim').classList.add('ativa');
+  som('podio');
   fxConfete();
 }
 /* --- Efeitos: neon nas câmeras, fogos e clarões, tudo puxado pela energia de quem dança.
@@ -684,7 +735,7 @@ function celReceber(m) {
   if (m.to !== cel.id && m.t !== 'estado') return;
   if (m.t === 'answer' && cel.pc) { cel.pc.setRemoteDescription(m.sdp).then(function () { (cel.iceFila || []).forEach(function (c) { cel.pc.addIceCandidate(c).catch(function () {}); }); cel.iceFila = []; }).catch(function (e) { console.warn(e); }); return; }
   if (m.t === 'ice' && cel.pc) { if (!cel.pc.remoteDescription) { (cel.iceFila = cel.iceFila || []).push(m.c); return; } cel.pc.addIceCandidate(m.c).catch(function () {}); return; }
-  if (m.t === 'estado') { cel.tvViu = true; mostrarEstado(m); return; }
+  if (m.t === 'estado') { if (!cel.tvViu && !desafiosLigados()) comando({ acao: 'desafios', on: false }); cel.tvViu = true; mostrarEstado(m); return; }
 }
 
 function oferecer() {
@@ -744,7 +795,10 @@ function medirEnergia() {
   if (cel.dc && cel.dc.readyState === 'open') {
     if (agora - ultimoEnvioDC > 100) { ultimoEnvioDC = agora; try { cel.dc.send(JSON.stringify({ e: Math.round(suave), p: modo.comp ? [] : pontosMov, c: modo.comp ? 1 : 0 })); } catch (e2) {} }
   } else if (!modo.solo && agora - ultimoEnvio > 400) { ultimoEnvio = agora; enviar({ t: 'energia', id: cel.id, e: Math.round(suave), p: pontosMov.slice(0, 3), c: modo.comp ? 1 : 0 }); }
-  if (modo.solo && solo.tocando) solo.pontos += suave / 10 * 0.3;
+  if (modo.solo) {
+    if (solo.desafio) { var sd = solo.desafio.soma.eu || (solo.desafio.soma.eu = [0, 0]); sd[0] += suave; sd[1]++; }
+    if (solo.tocando) jogoPontuar(solo.j, suave, agora, 0.3);
+  }
 }
 var ultimoEnvioDC = 0;
 
@@ -788,7 +842,8 @@ function mostrarEstado(m) {
   cel.ultimoEstado = m;
   desenharLista(m);
   var p = $('placar'), ks = Object.keys(m.pontos || {}).sort(function (a, b) { return m.pontos[b].pontos - m.pontos[a].pontos; });
-  p.innerHTML = ks.map(function (k) { return '<div><span>' + (k === cel.id ? '⭐ ' : '') + escapar(m.pontos[k].nome) + '</span><b>' + m.pontos[k].pontos + '</b></div>'; }).join('');
+  p.innerHTML = ks.map(function (k) { return '<div><span>' + (k === cel.id ? '⭐ ' : '') + escapar(m.pontos[k].nome) + (m.pontos[k].mult > 1 ? ' <i class="x">x' + m.pontos[k].mult + '</i>' : '') + '</span><b>' + m.pontos[k].pontos + '</b></div>'; }).join('');
+  var cd = $('celDesafio'); cd.textContent = desafioTexto(m.desafio); cd.className = m.desafio ? 'ativa ' + m.desafio : '';
   if (m.tocando) status('🎵 ' + escapar(m.titulo || ''), 'ok');
   else if (modo.solo) status(T('Só o celular (sem música)', 'Phone only (no song)', 'Solo el móvil (sin música)'), 'ok');
   else if (cel.pc && cel.pc.connectionState === 'connected') status(T('Ao vivo na TV ✅ (sem música)', 'Live on the TV ✅ (no song)', 'En directo en la tele ✅ (sin música)'), 'ok');
@@ -807,7 +862,7 @@ function pedirWakeLock() {
 }
 
 /* --- Música --- */
-function comando(m) { if (modo.solo) soloComando(m); else enviar({ t: 'cmd', acao: m.acao, video: m.video, titulo: m.titulo, lista: m.lista, i: m.i, modo: m.modo, pos: m.pos, grande: m.grande }); }
+function comando(m) { if (modo.solo) soloComando(m); else enviar({ t: 'cmd', acao: m.acao, video: m.video, titulo: m.titulo, lista: m.lista, i: m.i, modo: m.modo, pos: m.pos, grande: m.grande, on: m.on }); }
 function tocarLink(link) {
   link = link || $('link').value;
   var pl = idPlaylist(link);
@@ -853,7 +908,7 @@ function desenharHist() {
 
 function sair() {
   if (modo.solo) {
-    clearInterval(cel.timerEnergia); clearInterval(solo.timer); ligarComp(false);
+    clearInterval(cel.timerEnergia); clearInterval(solo.timer); clearInterval(solo.timerJogo); ligarComp(false);
     try { solo.player && solo.player.stopVideo(); } catch (e) {}
     if (cel.stream) cel.stream.getTracks().forEach(function (t) { t.stop(); });
     $('jogo').classList.remove('solo'); $('codigo').style.display = ''; $('btEntrar').textContent = T('Entrar e ligar a câmera', 'Join and start the camera', 'Entrar y encender la cámara'); $('btEntrar').disabled = false;
@@ -965,14 +1020,24 @@ function compQuadro(ts) {
   // 5) no modo solo, o placar vai na própria imagem
   if (modo.solo) {
     ctx.font = '800 22px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H - 40, W, 40);
-    ctx.fillStyle = '#fff'; ctx.fillText(cel.nome, 12, H - 12); ctx.textAlign = 'right'; ctx.fillStyle = '#ffd66e'; ctx.font = '900 28px system-ui,sans-serif'; ctx.fillText(Math.round(solo.pontos), W - 12, H - 10);
+    ctx.fillStyle = '#fff'; ctx.fillText(cel.nome, 12, H - 12); ctx.textAlign = 'right'; ctx.fillStyle = '#ffd66e'; ctx.font = '900 28px system-ui,sans-serif'; ctx.fillText(Math.round(solo.j.pontos), W - 12, H - 10);
   }
 }
 
 /* ---------- Só o celular: o YouTube toca aqui mesmo ---------- */
-var solo = { player: null, tocando: false, titulo: '', lista: [], indice: -1, pontos: 0, videoAtual: '', timer: 0, pendente: null };
+var solo = { player: null, tocando: false, titulo: '', lista: [], indice: -1, j: jogoNovo(''), videoAtual: '', timer: 0, timerJogo: 0, pendente: null, desafio: null, proxDesafio: 0, semDesafios: false };
+function soloZerar() { jogoZerar(solo.j); solo.desafio = null; solo.proxDesafio = Date.now() + 25000; }
+function soloEstado() { var pts = {}; pts[cel.id] = { nome: cel.nome, pontos: Math.round(solo.j.pontos), mult: solo.j.mult }; mostrarEstado({ tocando: solo.tocando, titulo: solo.titulo, pontos: pts, lista: solo.lista, indice: solo.indice, desafio: solo.desafio ? solo.desafio.tipo : '' }); }
+/* As mesmas regras da TV, no celular: relógio de meio segundo do desafio relâmpago. */
+function soloTick() {
+  var ev = jogoDesafioPasso(solo, Date.now(), solo.tocando, { eu: solo.j });
+  if (!ev) return;
+  if (ev.inicio) { som('desafio'); comp.textos.push({ x: 320, y: 120, t: desafioTexto(ev.inicio), vida: 200, grande: true }); }
+  else if (ev.ganhou.length) { som('premio'); comp.textos.push({ x: 320, y: 200, t: '+500 ⭐', vida: 120, grande: true }); }
+  soloEstado();
+}
 function soloIniciar() {
-  solo.pontos = 0;
+  soloZerar(); solo.semDesafios = !desafiosLigados();
   apiYouTube(function () {
     if (solo.player) return;
     solo.player = new YT.Player('ytSolo', {
@@ -982,27 +1047,29 @@ function soloIniciar() {
         onStateChange: function (ev) {
           var p = solo.player; solo.tocando = (ev.data === YT.PlayerState.PLAYING);
           try { solo.lista = p.getPlaylist() || []; solo.indice = p.getPlaylistIndex(); } catch (e) { solo.lista = []; solo.indice = -1; }
-          if (ev.data === YT.PlayerState.PLAYING) { var d = p.getVideoData ? p.getVideoData() : null, id = d && d.video_id; if (id && id !== solo.videoAtual) { solo.videoAtual = id; solo.titulo = d.title || id; solo.pontos = 0; } }
-          if (ev.data === YT.PlayerState.ENDED) comp.textos.push({ x: 320, y: 200, t: '🏆 ' + Math.round(solo.pontos), vida: 240, grande: true });
+          if (ev.data === YT.PlayerState.PLAYING) { var d = p.getVideoData ? p.getVideoData() : null, id = d && d.video_id; if (id && id !== solo.videoAtual) { solo.videoAtual = id; solo.titulo = d.title || id; soloZerar(); } }
+          if (ev.data === YT.PlayerState.ENDED) comp.textos.push({ x: 320, y: 200, t: '🏆 ' + Math.round(solo.j.pontos), vida: 240, grande: true });
         },
         onError: function (ev) { status(T('Esse clipe não toca aqui. Pulando…', 'That clip cannot play here. Skipping…', 'Este vídeo no se puede ver aquí. Pasamos al siguiente…'), 'erro'); try { if ((solo.player.getPlaylist() || []).length > 1) setTimeout(function () { solo.player.nextVideo(); }, 1500); } catch (e) {} }
       }
     });
   });
   clearInterval(solo.timer);
-  solo.timer = setInterval(function () { var pts = {}; pts[cel.id] = { nome: cel.nome, pontos: Math.round(solo.pontos) }; mostrarEstado({ tocando: solo.tocando, titulo: solo.titulo, pontos: pts, lista: solo.lista, indice: solo.indice }); }, 1000);
+  solo.timer = setInterval(soloEstado, 1000);
+  clearInterval(solo.timerJogo); solo.timerJogo = setInterval(soloTick, 500);
 }
 function soloComando(m) {
   var p = solo.player;
   if (m.acao === 'efeitos') { comp.modo = m.modo; return; }
+  if (m.acao === 'desafios') { solo.semDesafios = !m.on; return; }
   if (!p || !p.loadVideoById) { if (m.acao === 'carregar' || m.acao === 'playlist') solo.pendente = m; return; }
-  if (m.acao === 'carregar' && m.video) { solo.pontos = 0; solo.titulo = m.titulo || m.video; solo.videoAtual = m.video; p.loadVideoById(m.video); p.playVideo(); }
-  else if (m.acao === 'playlist' && m.lista) { solo.pontos = 0; p.loadPlaylist({ list: m.lista, listType: 'playlist', index: 0 }); p.playVideo(); }
-  else if (m.acao === 'indice') { solo.pontos = 0; p.playVideoAt(+m.i || 0); }
-  else if (m.acao === 'proxima') { solo.pontos = 0; p.nextVideo(); }
-  else if (m.acao === 'anterior') { solo.pontos = 0; p.previousVideo(); }
+  if (m.acao === 'carregar' && m.video) { soloZerar(); solo.titulo = m.titulo || m.video; solo.videoAtual = m.video; p.loadVideoById(m.video); p.playVideo(); }
+  else if (m.acao === 'playlist' && m.lista) { soloZerar(); p.loadPlaylist({ list: m.lista, listType: 'playlist', index: 0 }); p.playVideo(); }
+  else if (m.acao === 'indice') { soloZerar(); p.playVideoAt(+m.i || 0); }
+  else if (m.acao === 'proxima') { soloZerar(); p.nextVideo(); }
+  else if (m.acao === 'anterior') { soloZerar(); p.previousVideo(); }
   else if (m.acao === 'pausa') { if (p.getPlayerState() === YT.PlayerState.PLAYING) p.pauseVideo(); else p.playVideo(); }
-  else if (m.acao === 'reiniciar') { solo.pontos = 0; p.seekTo(0, true); p.playVideo(); }
+  else if (m.acao === 'reiniciar') { soloZerar(); p.seekTo(0, true); p.playVideo(); }
 }
 
 /* ---------- Botões ---------- */
@@ -1023,6 +1090,10 @@ var posicao = { pos: 'dir', grande: false };
 function mandarPosicao() { enviar({ t: 'cmd', acao: 'posicao', pos: posicao.pos, grande: posicao.grande }); }
 document.querySelectorAll('button.pos').forEach(function (b) { b.onclick = function () { document.querySelectorAll('button.pos').forEach(function (x) { x.classList.remove('ativo'); }); b.classList.add('ativo'); posicao.pos = b.getAttribute('data-pos'); mandarPosicao(); }; });
 $('btGrande').onclick = function () { posicao.grande = !posicao.grande; $('btGrande').classList.toggle('ativo', posicao.grande); mandarPosicao(); };
+function desafiosLigados() { try { return localStorage.getItem('danca:desafios') !== '0'; } catch (e) { return true; } }
+function desafiosBotao() { $('btDesafios').textContent = '⚡ ' + (desafiosLigados() ? T('Desafios: ligados', 'Challenges: on', 'Retos: activados') : T('Desafios: desligados', 'Challenges: off', 'Retos: desactivados')); }
+$('btDesafios').onclick = function () { var on = !desafiosLigados(); try { localStorage.setItem('danca:desafios', on ? '1' : '0'); } catch (e) {} desafiosBotao(); comando({ acao: 'desafios', on: on }); };
+desafiosBotao();
 document.querySelectorAll('button.fx').forEach(function (b) { b.onclick = function () { document.querySelectorAll('button.fx').forEach(function (x) { x.classList.remove('ativo'); }); b.classList.add('ativo'); comp.modo = b.getAttribute('data-fx'); comando({ acao: 'efeitos', modo: comp.modo }); }; });
 $('btComp').onclick = function () { ligarComp(!modo.comp); };
 $('btSolo').onclick = function () { modo.solo = true; $('btCel').click(); $('codigo').style.display = 'none'; $('btEntrar').textContent = T('Começar', 'Start', 'Empezar'); };

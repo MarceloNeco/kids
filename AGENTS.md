@@ -210,12 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.0, trails, wet road and replay (PENDENCIAS #122; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.0, trails, wet road and replay (PENDENCIAS #123; spec
   `docs/specs/vruuum-rastros-replay.md`), only in the 2.0: what the wheels throw up (`GROUND`, `trail`) and the tyre marks (`mark`, `marks`) are in
   `vruuum-3d/world3d.js`, in the batch of the roadside (no extra drawing call; fewer on slow devices, none with reduced motion); the wet road is `uWet` in
   `track3d.js` (temple only); `vruuum-3d/replay.js` keeps the last 6 s in memory and the best moment, and `D.replay` in `desenho.js` paints it in the frame of
-  the podium with the camera of `e.view`; tests `trails` and `replay` (committed red before the code); shelf 171. Not tried on a real phone,
+  the podium with the camera of `e.view`; tests `trails` and `replay` (committed red before the code); shelf 172. Not tried on a real phone,
   tablet or TV. Next: hear the owner; nothing else is approved.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.6.0
+  (PENDENCIAS #122; second round: one set of scoring rules shared by the TV and phone-only mode, game sounds, phone shows multiplier and challenge, podium count-up with a house record kept on the device, reduced-motion support and a switch for challenges; spec `docs/specs/danca-jogo-2.md`, test `teste/danca-jogo-2.test.js`); shelf 171. Not tested on the real TV.
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #121; spec
   `docs/specs/vruuum-fantasma-garagem.md`), only in the 2.0: `vruuum-3d/ghost.js` records the race (8 notes per second), keeps the best one per level in
   `vruuum.fantasma` on the device and replays it in `e.fantasma`, outside every rule of `motor.js`; `vruuum-3d/garage.js` holds wheels, stickers and
