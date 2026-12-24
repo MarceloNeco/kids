@@ -145,6 +145,7 @@ M3.view = function (c, v, e, ji, o) {
   const u = track.u, car = N.INFO[j.n] && N.INFO[j.n].cor || '#2bf4ff', s255 = (t, c3, k) => t.value.set(c3[0] / 255 * k, c3[1] / 255 * k, c3[2] / 255 * k), hw = N.carrosJog[j.n].w / WIDE / 2;
   u.uFrom.value = T.from; u.uTo.value = T.to; u.uTall.value = V.tall; u.uTime.value = now % 1000; u.uFog.value.set(V.fog0, V.fog1, V.mist); s255(u.uHaze, V.foot, 1); s255(pages.uHaze, V.foot, 1); s255(u.uSky, mix(V.top, V.foot, 0.5), 1); u.uNeon.value = N.ESTILO === 'colorido' ? 0 : 1;
   const lamp = o.orbit ? 0 : V.lit; u.uGlow.value.set(1, 0.94, 0.78, lamp * 0.34); u.uTrail.value.set(j.x, hw * 0.8, j.z / SEG, o.flying ? 0 : clamp(j.turbo, 0, 1) * 0.8); const cc = hex(car); u.uUnder.value.set(cc[0] / 255, cc[1] / 255, cc[2] / 255, o.flying ? 0 : lamp * (0.42 + Math.sin(now * 4) * 0.08));
+  if (j.livre > 0) u.uUnder.value.set(0.35, 1, 0.55, Math.min(1, j.livre * 2) * (0.6 + Math.sin(now * 9) * 0.15));   // just after a crash nothing hits again: the light under the car says so
   const veil = mix([240, 247, 255], [14, 11, 46], night); u.uVeil.value.set(veil[0] / 255, veil[1] / 255, veil[2] / 255, 0.5 * o.fly);
   track.show(from, to, o.flying);
   sky.start(v.w, v.h, A, B, o.shakeX, o.shakeY); front.start(v.w, v.h, A, B, o.shakeX, o.shakeY); V.over = [];

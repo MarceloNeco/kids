@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.5'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.6'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -557,7 +557,7 @@
       var o = duelo.outro, vo = VE.achar(o.veic) || VE.LISTA[0];
       configs.push({ id: o.pers && PE && PE.achar(o.pers) ? o.pers : (PE ? PE.LISTA[0].id : 'x'), veic: vo.id, cor: o.cor, mod: { vel: vo.vel, curva: vo.curva } });
     }
-    estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos, { plus: !!EDICAO.plus });
+    estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos, { plus: !!EDICAO.plus, apoio: pref.jogadores === 1 ? [(ler('vruuum.ajuda', {}) || {})[nivel]] : null });
     if (EX) {
       if (pref.rivais !== 'copa' || duelo) taca = null; else if (!taca || taca.over || taca.rivals !== configs) { taca = EX.cup(configs); taca.quantos = pref.jogadores; }
       extra = EX.begin(nivel, { rivals: configs.length > 0, fly: jogs.some(function (j) { return VE.voa(j.veic) || (VE.achar(j.veic) || {}).bruxa; }), last: ler('vruuum.missao', '') }); gravar('vruuum.missao', extra.mission.id);
@@ -670,7 +670,7 @@
     else if (ev.tipo === 'faisca' || ev.tipo === 'miniturbo') Som.tocar(ev.tipo, ev.nivel);
     else if (ev.tipo === 'poder' && ev.poder === 'gosma') Som.tocar('gosma');
     else if (ev.tipo === 'largadaTurbo') { Som.tocar('miniturbo', 3); tremer([30, 30, 60]); }
-    else if (ev.tipo === 'vacuo') Som.tocar('miniturbo', 1);
+    else if (ev.tipo === 'vacuo' || ev.tipo === 'volta') Som.tocar('miniturbo', 1);
     else if (ev.tipo === 'atalho') Som.tocar('faisca', 2);
     else if (SONS[ev.tipo]) Som.tocar(ev.tipo);
     if (TREME[ev.tipo] && (ev.j == null || ev.j === 0 || estado.jogadores.length === 1)) tremer(TREME[ev.tipo]);
@@ -756,6 +756,7 @@
     rodando = false; Som.motor([]); Som.chiado([]); soltarTrava(); destravarTela(); pararMaos();
     var total = 0;
     estado.pista.segs.forEach(function (s) { s.coisas.forEach(function (c) { if (c.tipo === 'estrela') total++; }); });
+    if (EDICAO.plus && estado.jogadores.length === 1) { var aj = ler('vruuum.ajuda', {}); if (!aj || typeof aj !== 'object') aj = {}; aj[estado.nivel] = Math.round(estado.jogadores[0].apoio * 100) / 100; gravar('vruuum.ajuda', aj); }   // help that adapts: a number per level
     var js = estado.jogadores, melhor = Math.max.apply(null, js.map(function (j) { return j.pontos || 0; }));
     var empate = js.length === 2 && js[0].pontos === js[1].pontos;
     var caixa = $('resultado'); caixa.innerHTML = '';
