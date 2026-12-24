@@ -6,7 +6,7 @@
   var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
 })(function () {
 'use strict';
-var APP_VERSION = '1.3.14', APP_UPDATED = '24/12/2026';
+var APP_VERSION = '1.5.0', APP_UPDATED = '24/12/2026';
 
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -67,12 +67,15 @@ function iniciarTV() {
   abrirCanal(c, tvReceber).then(function () {
     enviar({ t: 'tv' });
     setInterval(tvEstado, 1500);
+    setInterval(tvDesafioTick, 500);
   }).catch(function () {
     $('tvEspera').textContent = T('Sem conexão com o servidor de pareamento. Confira a internet da TV e recarregue.', 'No connection to the pairing server. Check the TV internet and reload.', 'No hay conexión con el servidor de emparejamiento. Revisa el internet de la tele y vuelve a cargar la página.');
   });
   carregarYouTube();
   fxIniciar();
   tv.jingle = jingle; window.DancaDebug = tv;   // só para testes automáticos (nada de segredo aqui)
+  tv.teste = { tile: tvTile, energia: tvEnergia, comando: tvComando };
+  tvDancaMontar();
 }
 
 function tvReceber(m) {
@@ -113,11 +116,11 @@ function tvNovoJogador(m) {
 function tvTile(id, nome) {
   var d = document.createElement('div');
   d.className = 'tile';
-  d.innerHTML = '<video autoplay muted playsinline></video><div class="brilho"></div><div class="disco"></div><div class="barra"><i></i></div><div class="combo"></div><div class="nome"><span></span><span class="pontos">0</span></div>';
+  d.innerHTML = '<video autoplay muted playsinline></video><div class="brilho"></div><div class="disco"></div><div class="barra"><i></i></div><div class="combo"></div><div class="mult"></div><div class="nome"><span></span><span class="pontos">0</span></div>';
   d.querySelector('.nome span').textContent = nome || '?';
   $('tvJogadores').appendChild(d);
   tv.tiles[id] = d;
-  tv.pontos[id] = { nome: nome || '?', pontos: 0 };
+  tv.pontos[id] = { nome: nome || '?', pontos: 0, desde: 0, baixo: 0, mult: 1, soma: 0, n: 0, bonus: 0 };
   return d;
 }
 function tvRemover(id) {
@@ -130,7 +133,51 @@ function tvEnergia(id, e) {
   e = Math.max(0, Math.min(100, +e || 0));
   tv.energia[id] = e;
   tv.tiles[id].querySelector('.barra i').style.height = e + '%';
-  if (tv.tocando) { tv.pontos[id].pontos += e / 10; tv.tiles[id].querySelector('.pontos').textContent = Math.round(tv.pontos[id].pontos); }
+  var j = tv.pontos[id], agora = Date.now(), d = tv.desafio;
+  if (d) { var s = d.soma[id] || (d.soma[id] = [0, 0]); s[0] += e; s[1]++; }
+  if (!tv.tocando || agora < (tv.contaAte || 0)) return;
+  // sequência: energia em 60+ sem parar vale x2 depois de 5 s e x3 depois de 10 s; cai com 1,5 s abaixo de 35
+  if (e >= 60) { j.desde = j.desde || agora; j.baixo = 0; }
+  else if (e < 35) { j.baixo = j.baixo || agora; if (agora - j.baixo > 1500) j.desde = 0; }
+  else j.baixo = 0;
+  var mult = j.desde ? 1 + Math.min(2, Math.floor((agora - j.desde) / 5000)) : 1;
+  if (mult !== j.mult) { j.mult = mult; tvSelo(id); }
+  j.pontos += e / 10 * mult; j.soma += e; j.n++;
+  tv.tiles[id].querySelector('.pontos').textContent = Math.round(j.pontos);
+}
+function tvSelo(id) {
+  var m = tv.tiles[id] && tv.tiles[id].querySelector('.mult'), x = tv.pontos[id].mult;
+  if (!m) return;
+  m.textContent = x > 1 ? 'x' + x : ''; m.classList.remove('on'); if (x > 1) { void m.offsetWidth; m.classList.add('on'); }
+}
+/* Desafio relâmpago (ficha docs/specs/danca-jogo.md): com música tocando, 4 s de "CONGELA!" ou "MAIS RÁPIDO!";
+   quem cumpre (pela média de energia no período) ganha 500 pontos. Roda num relógio de meio segundo. */
+function tvDesafioTick() {
+  var agora = Date.now(), d = tv.desafio, el = $('tvDesafio');
+  if (!tv.tocando || tv.fimMostrado || agora < (tv.contaAte || 0)) {
+    if (d) { tv.desafio = null; el.classList.remove('ativa'); }
+    if (!tv.tocando || tv.fimMostrado) tv.proxDesafio = agora + 25000;
+    return;
+  }
+  if (!d) {
+    if (agora < (tv.proxDesafio || 0) || !Object.keys(tv.tiles).length) return;
+    var tipo = Math.random() < 0.5 ? 'congela' : 'rapido';
+    tv.desafio = { tipo: tipo, ate: agora + 4000, soma: {} };
+    el.textContent = tipo === 'congela' ? T('CONGELA!', 'FREEZE!', '¡CONGELADOS!') : T('MAIS RÁPIDO!', 'FASTER!', '¡MÁS RÁPIDO!');
+    el.className = 'ativa ' + tipo;
+    return;
+  }
+  if (agora < d.ate) return;
+  Object.keys(d.soma).forEach(function (id) {
+    var s = d.soma[id], j = tv.pontos[id]; if (!j || !s[1]) return;
+    var media = s[0] / s[1];
+    if (d.tipo === 'congela' ? media < 20 : media > 60) {
+      j.bonus += 500; j.pontos += 500;
+      tv.tiles[id].querySelector('.pontos').textContent = Math.round(j.pontos);
+      fxMais(tv.tiles[id], '+500 ⭐');
+    }
+  });
+  tv.desafio = null; el.classList.remove('ativa'); tv.proxDesafio = agora + 30000;
 }
 function tvEstado() {
   var p = {};
@@ -181,6 +228,7 @@ function tvYouTubeEstado(ev) {
   if (ev.data === YT.PlayerState.PLAYING) {
     tv.ultimoPlaying = Date.now(); tv.preCarregado = true;
     if (carga.ativa) cargaEsconder();
+    if (tv.contaPendente) { tv.contaPendente = false; tvContagem(); }
     var d = p.getVideoData ? p.getVideoData() : null, id = d && d.video_id;
     if (id && id !== tv.videoAtual) {
       // música nova (numa playlist o YouTube emenda sozinho): zera o placar. O pódio da música anterior
@@ -319,13 +367,17 @@ function jingleNota(passo, t, d) {
   if (compasso === 3 && p16 >= 8 && (p16 % 2 === 0 || p16 >= 12)) ruido(t, 0.12, 0.35 + (p16 - 8) * 0.04, 1500, bat, 6000);
 }
 function tvZerar() {
-  Object.keys(tv.pontos).forEach(function (k) { tv.pontos[k].pontos = 0; tv.tiles[k] && (tv.tiles[k].querySelector('.pontos').textContent = '0'); });
+  Object.keys(tv.pontos).forEach(function (k) {
+    var j = tv.pontos[k]; j.pontos = 0; j.desde = 0; j.baixo = 0; j.mult = 1; j.soma = 0; j.n = 0; j.bonus = 0;
+    if (tv.tiles[k]) { tv.tiles[k].querySelector('.pontos').textContent = '0'; tvSelo(k); }
+  });
+  tv.desafio = null; $('tvDesafio').classList.remove('ativa'); tv.proxDesafio = Math.max(Date.now(), tv.contaAte || 0) + 25000;
 }
 function tvComando(m) {
   var p = tv.player; dbg('cmd ' + m.acao);
   tv.ultimoCmd = m.acao + (p && p.loadVideoById ? '' : ' (tocador ainda não pronto)');
   if (!p || !p.loadVideoById) { if (m.acao === 'carregar' || m.acao === 'playlist') tv.pendente = m; return; }   // chegou antes do tocador: toca assim que ele ficar pronto
-  function comecar() { tv.fimMostrado = false; tv.podioAte = 0; clearTimeout(tv.timerPodio); $('tvFim').classList.remove('ativa'); $('tvCapa').style.display = 'none'; tvZerar(); tv.preCarregado = false; cargaMostrar(T('Carregando a música…', 'Loading the song…', 'Cargando la canción…')); }
+  function comecar() { tv.contaPendente = true; tv.fimMostrado = false; tv.podioAte = 0; clearTimeout(tv.timerPodio); $('tvFim').classList.remove('ativa'); $('tvCapa').style.display = 'none'; tvZerar(); tv.preCarregado = false; cargaMostrar(T('Carregando a música…', 'Loading the song…', 'Cargando la canción…')); }
   if (m.acao === 'carregar' && m.video) {
     comecar(); tv.pediuPlaylist = false; tv.titulo = m.titulo || m.video; tv.videoAtual = m.video; tv.lista = []; tv.indice = -1;
     $('tvTitulo').style.display = 'block'; $('tvTitulo').textContent = '🎵 ' + tv.titulo;
@@ -351,11 +403,39 @@ function tvComando(m) {
     comecar(); p.seekTo(0, true); p.playVideo();
   }
 }
+/* Figuras dançando ao fundo da tela de espera: silhuetas desenhadas aqui (SVG), sem rosto, sem foto e sem arquivo
+   de fora. Só giram e balançam (transform), que é leve para a TV. Ficha: docs/specs/danca-aparencia.md. */
+function tvDancaMontar() {
+  var cores = ['#ff2bd6', '#ffd60a', '#2bff88', '#2bb5ff', '#b52bff', '#ff7a2b'], h = '';
+  for (var i = 0; i < 6; i++) {
+    h += '<svg viewBox="0 0 100 200" style="color:' + cores[i] + ';animation-delay:-' + (i * 0.37).toFixed(2) + 's"><g class="corpo" style="animation-delay:-' + (i * 0.23).toFixed(2) + 's">' +
+      '<circle cx="50" cy="26" r="15"/>' +
+      '<path d="M38 46h24l6 58H32z"/>' +
+      '<path class="bracoE" d="M40 52L14 30" /><path class="bracoD" d="M60 52L86 30"/>' +
+      '<path class="pernaE" d="M42 102L32 176"/><path class="pernaD" d="M58 102L68 176"/>' +
+      '</g></svg>';
+  }
+  $('tvDanca').innerHTML = h;
+}
+/* "3, 2, 1, DANÇA!" por cima da música que o celular pediu. Não mexe no tocador: é só um texto animado.
+   Os pontos começam a contar no "DANÇA!" (tv.contaAte). */
+function tvContagem() {
+  var el = $('tvConta'), passos = ['3', '2', '1', T('DANÇA!', 'DANCE!', '¡BAILA!')], i = 0;
+  clearTimeout(tv.timerConta); tv.contaAte = Date.now() + 2100; tv.proxDesafio = tv.contaAte + 25000;
+  function passo() {
+    if (i >= passos.length) { el.classList.remove('ativa'); return; }
+    el.textContent = passos[i]; el.classList.remove('ativa'); void el.offsetWidth; el.classList.add('ativa');
+    tv.timerConta = setTimeout(passo, i === passos.length - 1 ? 1100 : 700); i++;
+  }
+  passo();
+}
+/* Estrelas da música: pela média de energia (20+ = 1, 40+ = 2, 60+ = 3). */
+function tvEstrelas(j) { var m = j.n ? j.soma / j.n : 0; return m >= 60 ? 3 : m >= 40 ? 2 : m >= 20 ? 1 : 0; }
 function tvFim() {
   tv.fimMostrado = true;
   var lista = Object.keys(tv.pontos).map(function (k) { return tv.pontos[k]; }).sort(function (a, b) { return b.pontos - a.pontos; });
   var med = ['🥇', '🥈', '🥉'];
-  $('tvRanking').innerHTML = lista.map(function (j, i) { return '<div>' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e">' + Math.round(j.pontos) + '</b></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
+  $('tvRanking').innerHTML = lista.map(function (j, i) { return '<div class="linha" style="animation-delay:' + (i * 0.25).toFixed(2) + 's">' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e">' + Math.round(j.pontos) + '</b> <span class="estrelas">' + ['', '⭐', '⭐⭐', '⭐⭐⭐'][tvEstrelas(j)] + '</span></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
   $('tvFim').classList.add('ativa');
   fxConfete();
 }
