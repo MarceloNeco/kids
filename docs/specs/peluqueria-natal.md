@@ -31,7 +31,7 @@ jogar não muda.
 | CA-2 | as listas do jogo | são lidas | há 12 fundos válidos (7 em desenho, 5 de verdade); `natal` e `real-natal` têm a peça `snow` | `peluqueria/teste/catalogo.test.js`, `peluqueria/teste/jogo.test.js` |
 | CA-3 | os 8 bichos de verdade | são lidos | cada um tem o lugar "nariz", entre os olhos e a boca, em cima do bicho | `peluqueria/teste/catalogo.test.js`, `peluqueria/teste/encaixe.test.js` |
 | CA-4 | a barba de Papai Noel em desenho | é sorteada | cai em todo homem e em todo bicho em desenho e em nenhuma mulher | `peluqueria/teste/catalogo.test.js` |
-| CA-5 | cada item novo no lugar certo de cada personagem que o recebe | é desenhado | não tampa os olhos; só a barba pode ficar em cima da boca; o lugar cai em cima do personagem | `peluqueria/teste/encaixe.test.js` (confere todos os pares) |
+| CA-5 | cada item novo no lugar certo de cada personagem que o recebe | é desenhado | não encosta nos olhos (no máximo 1 % dos pontos que mudam na piscada fica debaixo do item); só a barba pode ficar em cima da boca; o lugar cai em cima do personagem | `peluqueria/teste/encaixe.test.js` (confere todos os pares) |
 | CA-6 | um fundo com neve, fora do modo leve | passam os quadros | aparecem flocos claros por cima do fundo e eles descem; no modo leve da TV e com "reduzir movimento" não há floco; nenhum degradê e nenhuma sombra borrada por quadro | `peluqueria/teste/pagina.test.js` |
 | CA-7 | as pastas de imagens | são medidas | item novo até 110 KB, fundo novo até 100 KB, conjunto que todo aparelho guarda até 6 MB; cada `.webp` novo tem a cópia `.png`; cada imagem nova tem a origem no `CREDITOS.md` | `peluqueria/teste/catalogo.test.js` |
 | CA-8 | a versão 0.8.0 | é publicada | versão igual nos três lugares e os 10 arquivos novos na lista do `sw.js` | `peluqueria/teste/arquivos.test.js`, `peluqueria/teste/sw.test.js` |
@@ -60,7 +60,7 @@ além do que já era.
 - Volume: 10 imagens novas (8 itens até 110 KB, 2 fundos até 100 KB). O conjunto que todo aparelho guarda vai de 4,5 MB para
   5,1 MB (medido: 643 KB a mais; teto de 6 MB; o CA-7 confere). As cópias em PNG dos 8 itens (415 KB) ficam fora da lista do
   `sw.js`: só o aparelho que não abre WebP baixa.
-- A neve são 26 flocos, cada um um círculo claro desenhado por quadro, atrás do personagem, sem degradê e sem sombra (o
+- A neve são 32 flocos, cada um um círculo claro desenhado por quadro, atrás do personagem, sem degradê e sem sombra (o
   CA-6 confere). Nada novo é lido da internet durante a rodada.
 
 ## 7. Segurança, LGPD e diretrizes
