@@ -4,7 +4,7 @@
    (banco "rabiscolandia"). Nada vai para a internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.27';
+  var APP_VERSION = '0.1.28';
   var $ = function (id) { return document.getElementById(id); };
   var F = window.DesenhoFolha, P = window.DesenhoPaginas || { LISTA: [], CATEGORIAS: [] }, Pt = window.DesenhoPintura;
   var Som = window.DesenhoSom || { iniciar: function () {}, musica: function () {}, musicaLigada: function () { return false; }, efeito: function () {}, efeitos: function () {}, efeitosLigados: function () { return false; }, proxima: function () {}, nomeAtual: function () { return ''; } };
@@ -49,9 +49,9 @@
   var atual = 'entrada', pilha = [], ignorar = 0, janelaAberta = false, aposFechar = null;
   function mostrar(id) {
     Array.prototype.forEach.call(document.querySelectorAll('.tela'), function (s) { s.classList.toggle('ativa', s.id === id); });
-    var saiu = atual; atual = id; window.scrollTo(0, 0);
-    if (saiu === 'pintar' && id !== 'pintar') sairDoPintar();
-    if (id === 'menu') { contarMeus(); }
+    var saiu = atual, saved = null; atual = id; window.scrollTo(0, 0);
+    if (saiu === 'pintar' && id !== 'pintar') saved = sairDoPintar();
+    if (id === 'menu') { if (saved) saved.then(contarMeus); else contarMeus(); }
     if (id === 'meus') listaMeus();
     if (id === 'pintar') entrarNoPintar();
     if (window.DesenhoTV && DesenhoTV.aoMostrar) DesenhoTV.aoMostrar(id, saiu);
@@ -175,7 +175,17 @@
   }
   function loja(modo, fn) { return abrirBanco().then(function (db) { return new Promise(function (ok, falha) { var tx = db.transaction('desenhos', modo), st = tx.objectStore('desenhos'), r = fn(st); tx.oncomplete = function () { ok(r && r.result); }; tx.onerror = function () { falha(tx.error); }; }); }); }
   function todosMeus() { return loja('readonly', function (st) { return st.getAll(); }).then(function (l) { return (l || []).sort(function (a, b) { return b.quando - a.quando; }); }).catch(function () { return []; }); }
-  function contarMeus() { todosMeus().then(function (l) { $('qtdMeus').textContent = l.length; }); }
+  function contarMeus() { return todosMeus().then(function (l) { $('qtdMeus').textContent = l.length; showLast(l.filter(unfinished)[0] || null); }); }
+  /* ▶ the last drawing, in the menu (docs/specs/continuar-e-festa.md) */
+  var last = null;
+  function pageOf(d) { return P.LISTA.filter(function (p) { return p.id === d.estado.pagina; })[0] || null; }
+  function unfinished(d) { var p; return d.estado.modo !== 'numeros' || (!!(p = pageOf(d)) && d.estado.feitos.length < p.formas.length); }
+  function showLast(d) {
+    last = d; $('btContinuar').hidden = !d; $('btContinuar').parentNode.classList.toggle('has-last', !!d); if (!d) return;
+    var img = $('btContinuar').querySelector('img'), p = pageOf(d); img.hidden = !d.mini; if (d.mini) img.src = d.mini;
+    $('continuarNome').textContent = p ? N(p) : t('Desenho livre', 'Free drawing', 'Dibujo libre');
+  }
+  $('btContinuar').addEventListener('click', function () { (again || saving || Promise.resolve()).then(function () { if (last && atual === 'menu') abrirGuardado(last); }); });
   function listaMeus() {
     todosMeus().then(function (l) {
       var g = $('meusGrade'); g.innerHTML = ''; $('meusVazio').hidden = l.length > 0;
@@ -195,26 +205,29 @@
       });
     });
   }
-  var atualId = null, tSalvar = null, salvando = false;
+  var atualId = null, tSalvar = null, saving = null, again = null;
   function idNovo() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function agendarSalvar() { clearTimeout(tSalvar); tSalvar = setTimeout(salvarAgora, 2500); }
   function salvarAgora() {
     clearTimeout(tSalvar);
-    if (!motor || salvando || motor.vazio()) return Promise.resolve();
-    salvando = true;
+    if (saving) return again || (again = saving.then(function () { again = null; return salvarAgora(); }));   // what was done meanwhile is kept too
+    if (!motor || motor.vazio()) return Promise.resolve();
     var e = motor.estado(), pag = motor.pagina(), id = atualId || (atualId = idNovo());
     var titulo = pag ? N(pag) : t('Desenho livre', 'Free drawing', 'Dibujo libre');
     var mini; try { mini = motor.miniatura(300); } catch (x) { mini = ''; }
-    return motor.pinturaBlob().then(function (blob) {
-      return loja('readwrite', function (st) { return st.put({ id: id, quando: Date.now(), titulo: titulo, mini: mini, estado: e, pintura: blob }); });
+    var d = { id: id, quando: Date.now(), titulo: titulo, mini: mini, estado: e, pintura: null };
+    if (unfinished(d)) showLast(d);                                // already in the menu when it opens: nothing jumps under the finger
+    saving = motor.pinturaBlob().then(function (blob) {
+      d.pintura = blob; return loja('readwrite', function (st) { return st.put(d); });
     }).then(function () { return todosMeus(); }).then(function (l) {
       if (l.length > MAX_MEUS) return loja('readwrite', function (st) { l.slice(MAX_MEUS).forEach(function (d) { st.delete(d.id); }); });
-    }).catch(function () { /* sem espaço: segue sem guardar */ }).then(function () { salvando = false; });
+    }).catch(function () { /* sem espaço: segue sem guardar */ }).then(function () { saving = null; });
+    return saving;
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden && atual === 'pintar') salvarAgora(); });
   window.addEventListener('pagehide', function () { if (atual === 'pintar') salvarAgora(); });
   function abrirGuardado(d) {
-    var pag = d.estado.pagina ? P.LISTA.filter(function (p) { return p.id === d.estado.pagina; })[0] : null;
+    var pag = pageOf(d);
     preparar(function () {
       atualId = d.id;
       motor.carregar(d.estado, d.pintura, pag).then(function () { depoisDeAbrir(); });
@@ -229,7 +242,7 @@
     if (motor) return;
     motor = Pt.criar($('tela'), {
       calmo: CALMO,
-      aoMudar: function () { $('btDesfazer').disabled = !motor.podeDesfazer(); if (motor.modo() === 'numeros') atualizarPaleta(); updateLifeButton(); if (!$('vidaFaixa').hidden) renderLife(); agendarSalvar(); },
+      aoMudar: function () { cancelParty(); $('btDesfazer').disabled = !motor.podeDesfazer(); if (motor.modo() === 'numeros') atualizarPaleta(); updateLifeButton(); if (!$('vidaFaixa').hidden) renderLife(); agendarSalvar(); },
       aoNumero: function (ok, n, terminouCor) {
         if (!ok) { Som.efeito('erro'); var b = document.querySelector('.num[data-n="' + n + '"]'); if (b && !CALMO && b.animate) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 400); aviso(t('Essa área é a cor ', 'That area is color ', 'Esa parte es del color ') + n + ' 🎨', 1400); return; }
         Som.efeito('acerto');
@@ -237,16 +250,23 @@
       },
       aoTerminar: function () {
         Som.efeito('festa'); var p = motor.pagina(); if (p) { pref.feitas[p.id + ':numeros'] = 1; salvarPref(); }
-        setTimeout(function () { abrirJanela({ titulo: t('🎉 Ficou lindo!', '🎉 It looks great!', '🎉 ¡Te ha quedado precioso!'), img: motor.miniatura(600), botoes: [{ t: t('✨ Dar vida', '✨ Bring to life', '✨ Dar vida'), fn: openLife }, { t: t('📸 Salvar foto', '📸 Save photo', '📸 Guardar foto'), fn: tirarFoto }, { t: t('Continuar', 'Continue', 'Seguir') }] }); }, 2200);
+        clearTimeout(tParty); tParty = setTimeout(partyWindow, CALMO ? 900 : 5400); if (!CALMO) tPartySound = setTimeout(function () { Som.efeito('festa'); }, 2600);
       },
       aoBalde: function () { Som.efeito('balde'); }, aoAdesivo: function () { Som.efeito('adesivo'); },
       aoApagarObjeto: function () { Som.efeito('apagar'); },
-      aoTocar: function () { if (!$('painel').hidden) fecharPainel(); },
+      aoTocar: function () { if (tParty) partyWindow(); if (!$('painel').hidden) fecharPainel(); },
       onLifePick: function (some, circled) { if (some) Som.efeito(circled ? 'adesivo' : 'toque'); renderLife(); }
     });
     window.DesenhoMotor = motor;
   }
-  function preparar(fn) { criarMotor(); fecharPainel(true); closeLife(true); if (atual !== 'pintar') ir('pintar'); else entrarNoPintar(); requestAnimationFrame(function () { aplicarLado(); fn(); }); }
+  /* 🎉 the end of a paint by numbers: the drawing dances (motor.festejar), and then the window. Leaving, undoing or ✨ ends it */
+  var tParty = null, tPartySound = null;
+  function cancelParty() { if (!tParty) return; clearTimeout(tParty); clearTimeout(tPartySound); tParty = null; motor.endParty(); }
+  function partyWindow() {
+    cancelParty(); if (atual !== 'pintar' || janelaAberta || !$('painel').hidden || (window.DesenhoTour && DesenhoTour.aberto())) return;
+    abrirJanela({ titulo: t('🎉 Ficou lindo!', '🎉 It looks great!', '🎉 ¡Te ha quedado precioso!'), img: motor.miniatura(600), botoes: [{ t: t('✨ Dar vida', '✨ Bring to life', '✨ Dar vida'), fn: openLife }, { t: t('📸 Salvar foto', '📸 Save photo', '📸 Guardar foto'), fn: tirarFoto }, { t: t('Continuar', 'Continue', 'Seguir') }] });
+  }
+  function preparar(fn) { criarMotor(); cancelParty(); fecharPainel(true); closeLife(true); if (atual !== 'pintar') ir('pintar'); else entrarNoPintar(); requestAnimationFrame(function () { aplicarLado(); if (again) again.then(fn); else fn(); }); }   // a save still in line reads the sheet: only then the other drawing opens
   function abrirLivre() { preparar(function () { atualId = null; motor.livre(); depoisDeAbrir(); }); }
   function abrirPagina(p, modo, vi) {
     preparar(function () {
@@ -280,7 +300,7 @@
   $('btAprender').addEventListener('click', function () { pref.tour.livre = 0; abrirLivre(); });
   function entrarNoPintar() { if (motor) { motor.iniciar(); aplicarLado(); } }
   function sairDoPintar() {
-    if (window.DesenhoTour) { DesenhoTour.terminar(true); tourNoHistorico = false; } salvarAgora(); fecharPainel(true); closeLife(true); if (motor) motor.parar(); desligarMao(); }
+    if (window.DesenhoTour) { DesenhoTour.terminar(true); tourNoHistorico = false; } cancelParty(); var saved = salvarAgora(); fecharPainel(true); closeLife(true); if (motor) motor.parar(); desligarMao(); return saved; }
   // navegação padrão (../navegacao.js): 🏠 Início volta ao menu de qualquer tela (fecha antes o passo a passo, o painel e a
   // janela, e tira do histórico as telas de dentro); o ← do Controle continua voltando um passo; 🚪 Saída sai do jogo
   function irAoMenu() {

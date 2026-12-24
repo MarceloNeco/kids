@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.1 (spec `docs/specs/glub-glub-lago-vivo.md`, CA-10): the
+- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.28 (PENDENCIAS #117;
+  spec `docs/specs/continuar-e-festa.md`): the menu opens with the last unfinished drawing (one tap continues it; `showLast` in `app.js`),
+  and finishing a paint by numbers shows the whole drawing dancing with confetti for about 5 s before the window (`festejar` / `endParty`
+  in `pintura.js`; only shown, never saved). Saving no longer skips what is drawn while a save is running. Shelf 165. Red tests committed
+  before the code. Not tried on a real phone or TV. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.1 (spec `docs/specs/glub-glub-lago-vivo.md`, CA-10): the
   streak message (`avisoSequencia` in `app.js`) rises inside the water instead of behind the music button; shelf 164. Test committed red
   before the code. Not tried on a real phone. Next: hear the owner.
 - Before: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — **Meu Pequeno Amiguinho 3D 0.1.0**, a new game in

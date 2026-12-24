@@ -191,7 +191,7 @@
     // ✨ bring to life: what was chosen (saved with the drawing), the parts ready to draw, and the choosing mode
     var life = null, lifeScene = null, lifePictures = {}, lifeFrom = 0, lifeWait = 0, lifeEdit = false, lifeSel = null, buildMs = 0, frameMs = 0;
 
-    function avisar() { sujo = true; lifeScene = null; lifePictures = {}; lifeWait = agora() + 0.5; if (op.aoMudar) op.aoMudar(); }
+    function avisar() { sujo = true; festa = null; lifeScene = null; lifePictures = {}; lifeWait = agora() + 0.5; if (op.aoMudar) op.aoMudar(); }
 
     /* ---------- tamanho da tela e girar ---------- */
     function redimensionar() {
@@ -636,12 +636,13 @@
 
     /* ---------- ✨ bring to life (docs/specs/dar-vida.md) ---------- */
     function drawTiles(c) { Object.keys(quadros).forEach(function (k) { var n = +k; c.drawImage(quadros[k], (n % NTX) * TS, Math.floor(n / NTX) * TS); }); }
+    function living() { return life || (festa ? DANCE : null); }                  // the party moves the drawing for a while
     function lifeBuild() {
       var t0 = agora(), box = null;
       Object.keys(quadros).forEach(function (k) { box = F.unir(box, { x: (k % NTX) * TS, y: Math.floor(k / NTX) * TS, w: TS, h: TS }); });
       try {
         lifeScene = raiz.DesenhoLife.build({ page: pag, paths: pag ? pathsDe(pag) : null, origin: PAG, unit: ESC, line: CONTORNO, colors: pag && modo === 'numeros' ? pag.formas.map(function (f, i) { return feitos[i] ? cores[f.n - 1] : '#ffffff'; }) : null,
-          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, pictures: lifePictures, lives: vivos, stickers: adesivos, state: life, drawLive: drawLive, loopsOf: loopsOf,
+          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, pictures: lifePictures, lives: vivos, stickers: adesivos, state: living(), drawLive: drawLive, loopsOf: loopsOf,
           drawSticker: function (c, a, tv) { try { raiz.DesenhoAdesivos.desenhar(c, calmo ? { tipo: a.tipo, v: a.v, x: a.x, y: a.y, s: a.s, mov: 'parado', fase: a.fase } : a, tv); } catch (e) { /* unknown sticker */ } } });
       } catch (e) { lifeScene = { parts: [], order: [], moving: false }; }     // the drawing still shows, at rest
       buildMs = (agora() - t0) * 1000; frameMs = 0;
@@ -649,13 +650,13 @@
     function busy() { return Object.keys(fontes).some(function (k) { return fontes[k].tipo !== 'life' || fontes[k].long; }); }
     /* is it moving right now? (not while someone draws, nor for half a second after) */
     function lifeOn(t) {
-      if (!life || busy() || t < lifeWait) { lifeFrom = 0; return false; }
+      if (!living() || busy() || t < lifeWait) { lifeFrom = 0; return false; }
       if (!lifeScene) lifeBuild();
       if (!lifeFrom) lifeFrom = agora();
       return lifeScene.parts.length > 0;
     }
     function lifeTime() { return { t: lifeFrom ? agora() - lifeFrom : 0, k: lifeStrength() }; }
-    function lifeStrength() { var u = lifeFrom ? Math.min(1, (agora() - lifeFrom) / 0.6) : 0; return u * u * (3 - 2 * u) * (calmo ? 0.5 : 1); }
+    function lifeStrength() { var u = lifeFrom ? Math.min(1, (agora() - lifeFrom) / 0.6) : 0; if (festa && !life) u = Math.min(u, Math.max(0, (festa.t + PARTY - agora()) / 0.6)); return u * u * (3 - 2 * u) * (calmo ? 0.5 : 1); }
     function lifeChange(next) { var same = lifePictures; empilhar({ t: 'life', life: life }); lifePictures = same; life = next; lifeWait = 0; if (op.aoMudar) op.aoMudar(); }
     function lifeCopy() { return life ? JSON.parse(JSON.stringify(life)) : { all: null, parts: [] }; }
     /* a tap chooses the part under the finger; a circle makes a new part, already waving */
@@ -771,15 +772,24 @@
     }
 
     /* ---------- festa (fogos de artifício ao terminar) ---------- */
+    var PARTY = 5.2, DANCE = { all: 'magic', parts: [] };      // seconds; what moves in it: everything, as in ✨ bring to life, but only shown, never saved
     function festejar() {
-      if (calmo) return;
-      var r = aleat(Math.floor(Math.random() * 1e6)), estouros = [];
-      for (var i = 0; i < 7; i++) estouros.push({ x: 0.15 + r() * 0.7, y: 0.15 + r() * 0.45, t: i * 0.45 + r() * 0.2, h: Math.floor(r() * 360), n: 26 + Math.floor(r() * 14) });
-      festa = { t: agora(), estouros: estouros }; sujo = true;
+      if (calmo) { vista = F.prender(F.ajustar(larg, alt, conteudo()), larg, alt); animVista = null; sujo = true; return; }
+      var r = aleat(Math.floor(Math.random() * 1e6)), estouros = [], papers = [], i;
+      for (i = 0; i < 10; i++) estouros.push({ x: 0.12 + r() * 0.76, y: 0.12 + r() * 0.5, t: i * 0.38 + r() * 0.2, h: Math.floor(r() * 360), n: 26 + Math.floor(r() * 14) });
+      for (i = 0; i < 90; i++) papers.push({ x: r(), t: r() * 2.6, v: 0.34 + r() * 0.3, h: Math.floor(r() * 12) * 30, a: r() * 6.3, w: 7 + r() * 6 });
+      festa = { t: agora(), estouros: estouros, papers: papers }; animarVista(F.ajustar(larg, alt, conteudo()));
     }
+    function endParty() { if (!festa) return; festa = null; if (!life) lifeScene = null; sujo = true; }
     function festaNaTela(c, t) {
       if (!festa) return;
-      var dt = t - festa.t; if (dt > 4.5) { festa = null; return; }
+      var dt = t - festa.t; if (dt > PARTY) { endParty(); return; }
+      festa.papers.forEach(function (p) {                       // confetti: falls, sways and turns
+        var u = dt - p.t; if (u < 0) return;
+        var y = (u * p.v - 0.05) * alt; if (y > alt + 20) return;
+        c.save(); c.translate(p.x * larg + Math.sin(u * 3 + p.a) * 18, y); c.rotate(u * 3 + p.a); c.scale(1, Math.cos(u * 6 + p.a)); c.globalAlpha = Math.min(1, (PARTY - dt) / 0.5);
+        c.fillStyle = 'hsl(' + p.h + ',95%,58%)'; c.fillRect(-p.w / 2, -p.w * 0.35, p.w, p.w * 0.7); c.restore();
+      });
       festa.estouros.forEach(function (e) {
         var u = dt - e.t; if (u < 0 || u > 1.4) return;
         var cx = e.x * larg, cy = e.y * alt, R = Math.min(larg, alt) * 0.28 * Math.sqrt(u / 1.4), al = 1 - u / 1.4;
@@ -927,7 +937,7 @@
       numero: function (n) { if (n) { selNum = n; sujo = true; } return selNum; }, progresso: progresso, completo: completo, dica: dica,
       numerosVisiveis: function () { return perto; },
       fundo: function (f) { if (f) definirFundo(f); return fundo; },
-      life: lifeApi, estado: estado, pinturaBlob: pinturaBlob, carregar: carregar, foto: foto, film: film, rest: function (on) { resting = !!on; sujo = true; }, miniatura: miniatura, festejar: festejar,
+      life: lifeApi, estado: estado, pinturaBlob: pinturaBlob, carregar: carregar, foto: foto, film: film, rest: function (on) { resting = !!on; sujo = true; }, miniatura: miniatura, festejar: festejar, endParty: endParty,
       tamanhoTela: function () { return { larg: larg, alt: alt }; }, aTela: function (x, y) { return F.aTela(vista, x, y); }, calmo: function (v) { calmo = !!v; sujo = true; }
     };
   }
