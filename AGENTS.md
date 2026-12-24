@@ -210,7 +210,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
+- Last delivery: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.4.0
+  (PENDENCIAS #108; spec `danca-aparencia.md`: dancing silhouettes on the waiting screen (`tvDancaMontar`, SVG, no faces), 3-2-1 countdown overlay (`tvContagem`, never touches the player; points start at `tv.contaAte`), card entrance and staggered podium lines; test hooks in `DancaDebug.teste`; shared test helper `teste/danca-util.js`); shelf 152. Not tested on the real TV.
+- Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
   slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
   new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
   `front`, `face`) from `painted/acc-*.webp` and `makeup.webp`; sets bring accessories; skin colours no longer fade the lashes nor stain

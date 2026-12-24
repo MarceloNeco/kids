@@ -132,6 +132,30 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 8px}
   #jogo.solo .camBox{max-height:calc(100dvh - 110px)}
 }
 
+/* Aparência e animação (ficha docs/specs/danca-aparencia.md). Só transform e opacity: leve para a TV. */
+#tvCapa>*{position:relative;z-index:1}
+#tvCapa>#tvDanca{position:absolute;left:0;right:0;bottom:0;height:32vh;margin:0;z-index:0;opacity:.5;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+#tvDanca svg{height:100%;width:10vw;animation:pulinho .52s ease-in-out infinite alternate;overflow:visible}
+#tvDanca svg:nth-child(even){height:80%}
+#tvDanca svg:nth-child(3){margin-right:36vw}
+#tvDanca circle,#tvDanca path{fill:currentColor;stroke:currentColor;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+#tvDanca .corpo{transform-origin:50px 180px;animation:ginga 1.04s ease-in-out infinite alternate}
+#tvDanca .bracoE,#tvDanca .bracoD{transform-origin:50px 52px;animation:bracos .52s ease-in-out infinite alternate}
+#tvDanca .bracoD{animation-direction:alternate-reverse}
+#tvDanca .pernaE,#tvDanca .pernaD{transform-origin:50px 102px;animation:pernas .52s ease-in-out infinite alternate}
+#tvDanca .pernaD{animation-direction:alternate-reverse}
+@keyframes pulinho{from{transform:translateY(0)}to{transform:translateY(-3.5vh)}}
+@keyframes ginga{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes bracos{from{transform:rotate(-18deg)}to{transform:rotate(26deg)}}
+@keyframes pernas{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+#tvConta{position:absolute;top:0;right:0;bottom:0;left:0;z-index:7;display:none;align-items:center;justify-content:center;pointer-events:none;font-size:34vh;font-weight:900;color:#fff;text-shadow:0 0 4vh #ff2bd6,0 0 1vh #000,0 .6vh 0 #b52bff}
+#tvConta.ativa{display:flex;animation:conta .7s ease-out both}
+@keyframes conta{0%{opacity:0;transform:scale(2.4)}25%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7)}}
+.tile{animation:entra .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes entra{from{transform:scale(.4) rotate(-8deg)}to{transform:none}}
+#tvRanking .linha{animation:podio .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes podio{from{opacity:0;transform:translateY(6vh) scale(.8)}to{opacity:1;transform:none}}
+
 /* Modo leve (a TV não está dando conta): sem filtro de cor na câmera e sem as camadas de brilho por cima dela.
    Ficha: docs/specs/danca-modo-leve.md. */
 #tv.leve .tile video{filter:none}

@@ -6,7 +6,7 @@
   var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
 })(function () {
 'use strict';
-var APP_VERSION = '1.3.14', APP_UPDATED = '24/12/2026';
+var APP_VERSION = '1.4.0', APP_UPDATED = '24/12/2026';
 
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -73,6 +73,8 @@ function iniciarTV() {
   carregarYouTube();
   fxIniciar();
   tv.jingle = jingle; window.DancaDebug = tv;   // só para testes automáticos (nada de segredo aqui)
+  tv.teste = { tile: tvTile, energia: tvEnergia, comando: tvComando };
+  tvDancaMontar();
 }
 
 function tvReceber(m) {
@@ -130,7 +132,7 @@ function tvEnergia(id, e) {
   e = Math.max(0, Math.min(100, +e || 0));
   tv.energia[id] = e;
   tv.tiles[id].querySelector('.barra i').style.height = e + '%';
-  if (tv.tocando) { tv.pontos[id].pontos += e / 10; tv.tiles[id].querySelector('.pontos').textContent = Math.round(tv.pontos[id].pontos); }
+  if (tv.tocando && Date.now() >= (tv.contaAte || 0)) { tv.pontos[id].pontos += e / 10; tv.tiles[id].querySelector('.pontos').textContent = Math.round(tv.pontos[id].pontos); }
 }
 function tvEstado() {
   var p = {};
@@ -181,6 +183,7 @@ function tvYouTubeEstado(ev) {
   if (ev.data === YT.PlayerState.PLAYING) {
     tv.ultimoPlaying = Date.now(); tv.preCarregado = true;
     if (carga.ativa) cargaEsconder();
+    if (tv.contaPendente) { tv.contaPendente = false; tvContagem(); }
     var d = p.getVideoData ? p.getVideoData() : null, id = d && d.video_id;
     if (id && id !== tv.videoAtual) {
       // música nova (numa playlist o YouTube emenda sozinho): zera o placar. O pódio da música anterior
@@ -325,7 +328,7 @@ function tvComando(m) {
   var p = tv.player; dbg('cmd ' + m.acao);
   tv.ultimoCmd = m.acao + (p && p.loadVideoById ? '' : ' (tocador ainda não pronto)');
   if (!p || !p.loadVideoById) { if (m.acao === 'carregar' || m.acao === 'playlist') tv.pendente = m; return; }   // chegou antes do tocador: toca assim que ele ficar pronto
-  function comecar() { tv.fimMostrado = false; tv.podioAte = 0; clearTimeout(tv.timerPodio); $('tvFim').classList.remove('ativa'); $('tvCapa').style.display = 'none'; tvZerar(); tv.preCarregado = false; cargaMostrar(T('Carregando a música…', 'Loading the song…', 'Cargando la canción…')); }
+  function comecar() { tv.contaPendente = true; tv.fimMostrado = false; tv.podioAte = 0; clearTimeout(tv.timerPodio); $('tvFim').classList.remove('ativa'); $('tvCapa').style.display = 'none'; tvZerar(); tv.preCarregado = false; cargaMostrar(T('Carregando a música…', 'Loading the song…', 'Cargando la canción…')); }
   if (m.acao === 'carregar' && m.video) {
     comecar(); tv.pediuPlaylist = false; tv.titulo = m.titulo || m.video; tv.videoAtual = m.video; tv.lista = []; tv.indice = -1;
     $('tvTitulo').style.display = 'block'; $('tvTitulo').textContent = '🎵 ' + tv.titulo;
@@ -351,11 +354,37 @@ function tvComando(m) {
     comecar(); p.seekTo(0, true); p.playVideo();
   }
 }
+/* Figuras dançando ao fundo da tela de espera: silhuetas desenhadas aqui (SVG), sem rosto, sem foto e sem arquivo
+   de fora. Só giram e balançam (transform), que é leve para a TV. Ficha: docs/specs/danca-aparencia.md. */
+function tvDancaMontar() {
+  var cores = ['#ff2bd6', '#ffd60a', '#2bff88', '#2bb5ff', '#b52bff', '#ff7a2b'], h = '';
+  for (var i = 0; i < 6; i++) {
+    h += '<svg viewBox="0 0 100 200" style="color:' + cores[i] + ';animation-delay:-' + (i * 0.37).toFixed(2) + 's"><g class="corpo" style="animation-delay:-' + (i * 0.23).toFixed(2) + 's">' +
+      '<circle cx="50" cy="26" r="15"/>' +
+      '<path d="M38 46h24l6 58H32z"/>' +
+      '<path class="bracoE" d="M40 52L14 30" /><path class="bracoD" d="M60 52L86 30"/>' +
+      '<path class="pernaE" d="M42 102L32 176"/><path class="pernaD" d="M58 102L68 176"/>' +
+      '</g></svg>';
+  }
+  $('tvDanca').innerHTML = h;
+}
+/* "3, 2, 1, DANÇA!" por cima da música que o celular pediu. Não mexe no tocador: é só um texto animado.
+   Os pontos começam a contar no "DANÇA!" (tv.contaAte). */
+function tvContagem() {
+  var el = $('tvConta'), passos = ['3', '2', '1', T('DANÇA!', 'DANCE!', '¡BAILA!')], i = 0;
+  clearTimeout(tv.timerConta); tv.contaAte = Date.now() + 2100;
+  function passo() {
+    if (i >= passos.length) { el.classList.remove('ativa'); return; }
+    el.textContent = passos[i]; el.classList.remove('ativa'); void el.offsetWidth; el.classList.add('ativa');
+    tv.timerConta = setTimeout(passo, i === passos.length - 1 ? 1100 : 700); i++;
+  }
+  passo();
+}
 function tvFim() {
   tv.fimMostrado = true;
   var lista = Object.keys(tv.pontos).map(function (k) { return tv.pontos[k]; }).sort(function (a, b) { return b.pontos - a.pontos; });
   var med = ['🥇', '🥈', '🥉'];
-  $('tvRanking').innerHTML = lista.map(function (j, i) { return '<div>' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e">' + Math.round(j.pontos) + '</b></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
+  $('tvRanking').innerHTML = lista.map(function (j, i) { return '<div class="linha" style="animation-delay:' + (i * 0.25).toFixed(2) + 's">' + (med[i] || '🎉') + ' ' + escapar(j.nome) + ' — <b style="color:#ffd66e">' + Math.round(j.pontos) + '</b></div>'; }).join('') || '<div>' + T('Ninguém dançou?', 'Nobody danced?', '¿Nadie ha bailado?') + '</div>';
   $('tvFim').classList.add('ativa');
   fxConfete();
 }
