@@ -10,7 +10,7 @@
   'use strict';
   var SUPABASE_URL = 'https://qvdvkqydhnadhewcidia.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRJmeUwlBbOP_HoOXf0xLw_4O8v43EA';
-  var LIB = '../libs/supabase.js';
+  var LIB = ''.replaceAll ? '../libs/supabase.js' : '../libs/supabase-es2019.js';   // old browsers (2021 TV) cannot read the usual copy
   var LOCAL = /[?&](teste|local)\b/.test((raiz.location && raiz.location.search) || '');
   var sb = null, carregando = null;
 
