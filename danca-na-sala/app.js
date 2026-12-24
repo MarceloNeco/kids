@@ -6,7 +6,7 @@
   var s = document.createElement('script'); s.src = '../sala-rede.js'; s.onload = iniciar; document.head.appendChild(s);
 })(function () {
 'use strict';
-var APP_VERSION = '1.3.13', APP_UPDATED = '23/12/2026';
+var APP_VERSION = '1.3.14', APP_UPDATED = '24/12/2026';
 
 var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
@@ -183,19 +183,19 @@ function tvYouTubeEstado(ev) {
     if (carga.ativa) cargaEsconder();
     var d = p.getVideoData ? p.getVideoData() : null, id = d && d.video_id;
     if (id && id !== tv.videoAtual) {
-      // música nova (numa playlist o YouTube emenda sozinho): zera o placar e, se o pódio
-      // acabou de aparecer, segura 8 s para todo mundo ver antes de continuar
+      // música nova (numa playlist o YouTube emenda sozinho): zera o placar. O pódio da música anterior
+      // fica por cima até fechar o tempo dele e some sozinho; a música nunca é pausada pelo jogo
+      // (pausar e tocar por código é o que o navegador da TV trata mal)
       tv.videoAtual = id; tv.titulo = (d.title || id); tv.retomadas = 0;
       $('tvTitulo').style.display = 'block'; $('tvTitulo').textContent = '🎵 ' + tv.titulo;
       tvZerar();
-      if (Date.now() < tv.podioAte) {
-        p.pauseVideo(); $('tvFim').classList.add('ativa');
+      if (tv.fimMostrado) {
         clearTimeout(tv.timerPodio);
-        tv.timerPodio = setTimeout(function () { $('tvFim').classList.remove('ativa'); tv.fimMostrado = false; p.playVideo(); }, tv.podioAte - Date.now());
+        tv.timerPodio = setTimeout(function () { $('tvFim').classList.remove('ativa'); tv.fimMostrado = false; }, Math.max(0, tv.podioAte - Date.now()));
       }
     }
   }
-  if (ev.data === YT.PlayerState.ENDED && !tv.fimMostrado) { tvFim(); tv.podioAte = Date.now() + 8000; }
+  if (ev.data === YT.PlayerState.ENDED && !tv.fimMostrado) { tvFim(); tv.podioAte = Date.now() + 6000; }
 }
 /* Erros do tocador: 2 = link inválido; 5 = problema no tocador; 100 = vídeo não existe/privado;
    101 e 150 = o dono não deixa tocar fora do YouTube. Numa playlist, pula para a próxima. */
@@ -362,7 +362,7 @@ function tvFim() {
 /* --- Efeitos: neon nas câmeras, fogos e clarões, tudo puxado pela energia de quem dança.
    Canvas em 960x540 esticado para a tela (leve para o navegador da TV). Modos: off | suave | forte.
    "forte" pisca a tela inteira (no máximo ~3 vezes por segundo): aviso de fotossensibilidade no celular. --- */
-var fx = { modo: 'suave', parts: [], ctx: null, hue: 0, ultimoFlash: 0, ultimoQuadro: 0, frases: null, rect: null, esc: 0.5, leve: false, lento: 0, rapido: 0 };
+var fx = { modo: 'suave', parts: [], ctx: null, hue: 0, ultimoFlash: 0, ultimoQuadro: 0, frases: null, rect: null, esc: 0.5, leve: false, quedas: 0, lento: 0, rapido: 0 };
 /* O canvas de efeitos cobre só a zona das câmeras (não o vídeo do YouTube), em meia resolução: leve para a TV. */
 function fxMedir() { var c = $('tvFx'), r = c.getBoundingClientRect(); fx.rect = r; c.width = Math.max(2, Math.round(r.width * fx.esc)); c.height = Math.max(2, Math.round(r.height * fx.esc)); }
 function fxXY(x, y) { return [(x - fx.rect.left) * fx.esc, (y - fx.rect.top) * fx.esc]; }   // da tela para o canvas
@@ -381,10 +381,12 @@ function fxModo(m) {
 }
 function fxQuadro(ts) {
   requestAnimationFrame(fxQuadro);
-  var bruto = ts - fx.ultimoQuadro, dt = Math.min(50, bruto) / 16.7; fx.ultimoQuadro = ts;   // em "quadros de 60 fps"
-  // modo leve automático: se a TV não dá conta (quadros > 45 ms por 2 s), reduz; volta quando folga por 8 s
-  if (bruto > 45) { fx.lento += bruto; fx.rapido = 0; if (fx.lento > 2000 && !fx.leve) { fx.leve = true; fx.parts.length = Math.min(fx.parts.length, 200); } }
-  else { fx.rapido += bruto; fx.lento = 0; if (fx.rapido > 8000 && fx.leve) fx.leve = false; }
+  var bruto = fx.ultimoQuadro ? ts - fx.ultimoQuadro : 16.7, dt = Math.min(50, bruto) / 16.7; fx.ultimoQuadro = ts;   // em "quadros de 60 fps"
+  // modo leve automático: se a TV não dá conta (quadros > 45 ms por 2 s), reduz os fogos e desliga os filtros e
+  // brilhos da câmera (classe "leve" no #tv: é o que pesa no navegador antigo). Volta quando folga por 8 s; na
+  // segunda vez fica até a página abrir de novo, para a cor da câmera não ficar ligando e desligando.
+  if (bruto > 45) { fx.lento += Math.min(bruto, 250); fx.rapido = 0; if (fx.lento > 2000 && !fx.leve) { fx.leve = true; fx.quedas++; $('tv').classList.add('leve'); fx.parts.length = Math.min(fx.parts.length, 200); } }
+  else { fx.rapido += bruto; fx.lento = 0; if (fx.rapido > 8000 && fx.leve && fx.quedas < 2) { fx.leve = false; $('tv').classList.remove('leve'); } }
   var ids = Object.keys(tv.tiles), ctx = fx.ctx, W = ctx.canvas.width, H = ctx.canvas.height, leve = fx.leve ? 0.45 : 1, teto = fx.leve ? 350 : 1200;
   if (!fx.rect) fxMedir();
   var soma = 0; ids.forEach(function (k) { soma += tv.energia[k] || 0; });

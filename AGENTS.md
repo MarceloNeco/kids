@@ -210,17 +210,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #106; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.16.0 (PENDENCIAS #107; spec
   `docs/specs/mao-na-massa-conforto.md`): the music starts as
   a ball, the map frames the child and the next place, the 3D kitchen fills the space, and a game can be continued (`cozinha/save.js`);
-  tests `comfort` and `save`. Next: deliveries 2 (touch and feedback) and 3 (family orders, rewards, album), both approved; shelf 147.
+  tests `comfort` and `save`. Next: deliveries 2 (touch and feedback) and 3 (family orders, rewards, album), both approved; shelf 148.
+- Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.3.14
+  (PENDENCIAS #106; specs `danca-podio-sem-pausa.md` and `danca-modo-leve.md`): the podium between playlist songs no
+  longer pauses YouTube (6 s overlay, hides at once when the next song is late); the automatic light mode now also turns
+  off the camera CSS filters and glow layers (class `leve` on `#tv`; measured on a desktop Chromium 79: they cost the
+  frames, the canvas does not) and stays on the second time; shelf 147. Not tested on the real TV. Next: owner tests.
 - Before: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
   PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
   and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
   drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
   fit test also measures the whole eye and the mouth as a zone for the Christmas items (`peluqueria/teste/encaixe.test.js`, limit 1 %);
-  tests committed red before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 146. They stay all year (owner may ask for December
-  only). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
+  tests committed red before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 146. They stay all year (owner's decision,
+  23/Dec/2026: "Pode deixar o ano todo"). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
 - Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.11.0 (PENDENCIAS #105,
   slice 2; spec `docs/specs/purpurina-personagem-pintada.md`, section 10): only the painted girl, on every screen
   (`painted-look.js` rules, `painted-rig.js` skeleton, `painted-stage.js` stage, one hidden WebGL engine for all); the vector doll, its 41
