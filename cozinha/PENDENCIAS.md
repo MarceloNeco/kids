@@ -42,3 +42,5 @@ Situação: 🟡 aberta · 🔵 em andamento · ⏸ aguardando o dono · ✅ fei
 | 36 | Passos da receita na cozinha (cortar, bater, despejar, forno) também em 3D: hoje só a cozinha em volta e a pia são 3D. | v0.14.0 | ✅ 23/Dez/2026 (ficha `docs/specs/mao-na-massa-passos-3d.md`) |
 | 37 | A tela final (família comendo) em 3D, com "quero mais" e a foto da família. | dono, 23/Dez/2026 | ✅ v0.15.0 (ficha `docs/specs/mao-na-massa-mesa-3d.md`) |
 | 38 | Conforto: música na bolinha, mapa enquadrado, cozinha 3D grande com um passo por vez, continuar de onde parou (ficha `docs/specs/mao-na-massa-conforto.md`). | dono, 24/Dez/2026 | ✅ v0.16.0 |
+| 39 | Tocar na própria cozinha, cesta que balança, festa quando completa um lugar e mãozinha só na hora certa (ficha `docs/specs/mao-na-massa-toque.md`). | dono, 24/Dez/2026 | ✅ v0.17.0 |
+| 40 | Pedidos da família, prêmios por estrelas, álbum de receitas e cidade viva (ficha `docs/specs/mao-na-massa-premios.md`). | dono, 24/Dez/2026 | ✅ v0.18.0 |

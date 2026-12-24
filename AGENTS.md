@@ -211,12 +211,36 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — **Meu Pequeno Amiguinho 3D 0.1.0**, a new game in
-  `meu-amiguinho-3d/` (PENDENCIAS #111; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
+  `meu-amiguinho-3d/` (PENDENCIAS #114; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
   modelled by our own studio (`ferramentas/amiguinho-3d/`) and baked to pictures that the game only paints, so there is no 3D on the device.
   Screens, rules and the saved collection are those of `meu-amiguinho/`; everybody stands. Read `meu-amiguinho-3d/LEIA-ME.md` first; tests in
-  `meu-amiguinho-3d/teste/`; shelf 154. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #110; spec `docs/specs/amiguinho-encher.md`): filling
+  `meu-amiguinho-3d/teste/`; shelf 159. With it, Meu Pequeno Amiguinho 0.3.3 (PENDENCIAS #113; spec `docs/specs/amiguinho-encher.md`): filling
   fattens only the body (`A.encher`, groups `.ma-enche`); test `meu-amiguinho/teste/enchimento.test.js`. Not tried on a real phone or on the
   Fire tablet. Next: hear the owner and his daughters.
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.27 (PENDENCIAS
+  #112; spec `docs/specs/tela-de-pintar.md`): every color in sight (`fitBar` in `app.js` measures the biggest dot that fits without
+  shrinking the drawing), named buttons off the sheet, and a brush that stays inside the lines, with a switch (`rabiscolandia/region.js`
+  finds the part and its contour; strokes are clipped to it, living ones too); tests `tela-pintar` and `inside-lines` (committed red
+  before the code); shelf 158. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
+  `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
+  and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
+  +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 157. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.18.0 (PENDENCIAS #111; spec
+  `docs/specs/mao-na-massa-premios.md`): family orders, stars that open
+  aprons, hats, cars and house decorations (`cozinha/rewards.js`, preview `wardrobe3d.js`), album in IndexedDB (`album.js`), own car, people,
+  birds and evening light in `cidade3d.js`; the look reaches every scene through `window.CozinhaLook` + event `cozinha-look`; tests `rewards`
+  and `prizes`. Not tried on a real tablet. Next: hear the owner; shelf 156.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.17.0 (PENDENCIAS #110; spec
+  `docs/specs/mao-na-massa-toque.md`): the child touches the 3D
+  kitchen itself (`ZONES` in `cozinha/cozinha3d.js`), the basket swings, the place celebrates its last ingredient and the hand only comes
+  when the child stops or makes a mistake; test `touch`. Next: delivery 3 (family orders, rewards, album), approved; shelf 155.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+  pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
+  `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 154.
+  Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
   `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
   drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test

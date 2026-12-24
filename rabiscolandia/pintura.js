@@ -211,7 +211,7 @@
     }
     function conteudo() {
       var c = pag ? { x: PAG.x, y: PAG.y, w: PAG.w, h: PAG.h } : null;
-      vivos.forEach(function (v) { c = F.unir(c, F.caixaDePontos(v.pts, v.tam)); });
+      vivos.forEach(function (v) { var b = F.caixaDePontos(v.pts, v.tam), r = v.inside && regionAt(v.inside[0], v.inside[1]); c = F.unir(c, b && r && !r.open ? common(b, r.area) : b); });
       adesivos.forEach(function (a) { c = F.unir(c, { x: a.x - a.s / 2, y: a.y - a.s / 2, w: a.s, h: a.s }); });
       if (caixaTinta) c = F.unir(c, caixaTinta);
       return F.dentroDoMundo(c);
@@ -267,6 +267,35 @@
       x.fillStyle = g; x.fillRect(0, 0, 64, 64);
       return (carimboMacio[cor] = c);
     }
+    /* ---------- the brush that stays inside the lines (region.js; docs/specs/tela-de-pintar.md) ---------- */
+    var insideLines = true, regions = null;
+    function regionAt(x, y) {                                 // world coordinates; null = nothing to respect
+      if (!pag || !raiz.DesenhoRegion) return null;
+      if (!regions || regions.id !== pag.id) regions = { id: pag.id, map: raiz.DesenhoRegion.create(mascaraContorno(), PAG.w) };
+      var sheet = [0, 0, W, 0, W, H, 0, H], page = [PAG.x, PAG.y, PAG.x + PAG.w, PAG.y, PAG.x + PAG.w, PAG.y + PAG.h, PAG.x, PAG.y + PAG.h];
+      var r = regions.map.at(Math.floor(x - PAG.x), Math.floor(y - PAG.y));
+      if (!(r && r.open) && (x < PAG.x || y < PAG.y || x >= PAG.x + PAG.w || y >= PAG.y + PAG.h)) {      // around a page with a frame: never into it
+        return regions.around || (regions.around = { open: true, world: [sheet, page], inside: [x, y], has: function (px, py) { return px < 0 || py < 0 || px >= PAG.w || py >= PAG.h; } });
+      }
+      if (r && !r.world) {
+        r.world = r.loops.map(function (l) { return l.map(function (v, i) { return v + (i % 2 ? PAG.y : PAG.x); }); });
+        r.inside = [PAG.x + r.seed[0], PAG.y + r.seed[1]];
+        r.area = { x: PAG.x + r.box.x, y: PAG.y + r.box.y, w: r.box.w, h: r.box.h };
+        // it reaches the edge of the page: the sheet around the page belongs to it
+        if (r.open) r.world.push(sheet, page);
+      }
+      return r;
+    }
+    function clipTo(c, loops) {
+      c.beginPath();
+      loops.forEach(function (l) { c.moveTo(l[0], l[1]); for (var i = 2; i < l.length; i += 2) c.lineTo(l[i], l[i + 1]); c.closePath(); });
+      c.clip('evenodd');
+    }
+    /* where a living stroke may show: null = everywhere */
+    function loopsOf(v) { var r = v.inside && regionAt(v.inside[0], v.inside[1]); return r ? r.world : null; }
+    function drawLive(c, v, t) { var l = v.loops || loopsOf(v); if (l) clipTo(c, l); desenharVivo(c, v, t); }
+    function shows(v, x, y) { var r = v.inside && regionAt(v.inside[0], v.inside[1]); return !r || r.has(Math.floor(x - PAG.x), Math.floor(y - PAG.y)); }
+
     function segmento(tr, x0, y0, x1, y1, pressao) {
       var f = tr.f, tam = f.tam * (pressao ? 0.45 + pressao * 1.1 : 1), r = tam * (f.pincel === 'spray' ? 1.1 : f.pincel === 'borracha' ? 0.8 : 0.6) + 4;
       guardarQuadros(tr.o, Math.min(x0, x1) - r, Math.min(y0, y1) - r, Math.max(x0, x1) + r, Math.max(y0, y1) + r);
@@ -275,6 +304,7 @@
       emQuadros(Math.min(x0, x1) - r, Math.min(y0, y1) - r, Math.max(x0, x1) + r, Math.max(y0, y1) + r, function (c) {
       // o mesmo sorteio em cada quadradinho: os pontinhos do giz e do spray batem na emenda
       var rnd = aleat(semente), passos, i, t;
+      if (tr.region) clipTo(c, tr.region.world);
       c.lineCap = 'round'; c.lineJoin = 'round';
       if (f.pincel === 'borracha') {
         c.globalCompositeOperation = 'destination-out'; c.lineWidth = tam * 1.6; c.strokeStyle = '#000';
@@ -306,7 +336,7 @@
       var r = tr.f.tam * 0.8 + 6, apagou = false;
       for (var i = vivos.length - 1; i >= 0; i--) {
         var p = vivos[i].pts, toca = false;
-        for (var k = 0; k < p.length; k += 2) if (Math.hypot(p[k] - x, p[k + 1] - y) < r + vivos[i].tam / 2) { toca = true; break; }
+        for (var k = 0; k < p.length; k += 2) if (Math.hypot(p[k] - x, p[k + 1] - y) < r + vivos[i].tam / 2 && shows(vivos[i], p[k], p[k + 1])) { toca = true; break; }
         if (toca) { tr.o.vivos = tr.o.vivos || []; tr.o.vivos.unshift({ i: i, obj: vivos[i] }); vivos.splice(i, 1); apagou = true; }
       }
       for (var j = adesivos.length - 1; j >= 0; j--) {
@@ -460,7 +490,8 @@
         else tr.tipo = 'nada';
         return tr;
       }
-      if (VIVO[f.pincel]) { tr.tipo = 'vivo'; tr.obj = { p: f.pincel, cor: f.cor, tam: f.tam, pts: [x, y], fase: Math.random() }; vivos.push(tr.obj); sujo = true; return tr; }
+      if (insideLines && f.pincel !== 'borracha') tr.region = regionAt(x, y);
+      if (VIVO[f.pincel]) { tr.tipo = 'vivo'; tr.obj = { p: f.pincel, cor: f.cor, tam: f.tam, pts: [x, y], fase: Math.random() }; if (tr.region) tr.obj.inside = tr.region.inside; vivos.push(tr.obj); sujo = true; return tr; }
       tr.tipo = 'parado'; tr.o = { t: 'traco', q: {}, b: 0 }; tr.caixa = null;
       if (f.pincel === 'borracha') borrachaObjetos(tr, x, y);
       segmento(tr, x, y, x, y, pressao);
@@ -475,8 +506,9 @@
       else if (tr.tipo === 'life') { tr.loop.push(Math.round(x), Math.round(y)); if (Math.hypot(x - tr.loop[0], y - tr.loop[1]) * vista.s > 14) tr.long = true; sujo = true; }
       tr.x = x; tr.y = y;
     }
+    function common(a, b) { var x = Math.max(a.x, b.x), y = Math.max(a.y, b.y); return { x: x, y: y, w: Math.max(0, Math.min(a.x + a.w, b.x + b.w) - x), h: Math.max(0, Math.min(a.y + a.h, b.y + b.h) - y) }; }
     function terminar(tr) {
-      if (tr.tipo === 'parado') { tr.o.caixa = caixaTinta; if (tr.f.pincel !== 'borracha') caixaTinta = F.unir(caixaTinta, tr.caixa); empilhar(tr.o); }
+      if (tr.tipo === 'parado') { tr.o.caixa = caixaTinta; if (tr.f.pincel !== 'borracha') caixaTinta = F.unir(caixaTinta, tr.region && !tr.region.open ? common(tr.caixa, tr.region.area) : tr.caixa); empilhar(tr.o); }
       else if (tr.tipo === 'vivo') empilhar({ t: 'vivo', obj: tr.obj });
       else if (tr.tipo === 'mover' && (tr.obj.x !== tr.de.x || tr.obj.y !== tr.de.y)) empilhar({ t: 'mover', obj: tr.obj, de: tr.de });
       else if (tr.tipo === 'numero') tocarNumero(tr.x, tr.y);
@@ -609,7 +641,7 @@
       Object.keys(quadros).forEach(function (k) { box = F.unir(box, { x: (k % NTX) * TS, y: Math.floor(k / NTX) * TS, w: TS, h: TS }); });
       try {
         lifeScene = raiz.DesenhoLife.build({ page: pag, paths: pag ? pathsDe(pag) : null, origin: PAG, unit: ESC, line: CONTORNO, colors: pag && modo === 'numeros' ? pag.formas.map(function (f, i) { return feitos[i] ? cores[f.n - 1] : '#ffffff'; }) : null,
-          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, pictures: lifePictures, lives: vivos, stickers: adesivos, state: life, drawLive: desenharVivo,
+          paper: fundo.tipo === 'papel' ? '#ffffff' : fundo.tipo === 'cor' ? fundo.v : null, tiles: drawTiles, tilesBox: box, pictures: lifePictures, lives: vivos, stickers: adesivos, state: life, drawLive: drawLive, loopsOf: loopsOf,
           drawSticker: function (c, a, tv) { try { raiz.DesenhoAdesivos.desenhar(c, calmo ? { tipo: a.tipo, v: a.v, x: a.x, y: a.y, s: a.s, mov: 'parado', fase: a.fase } : a, tv); } catch (e) { /* unknown sticker */ } } });
       } catch (e) { lifeScene = { parts: [], order: [], moving: false }; }     // the drawing still shows, at rest
       buildMs = (agora() - t0) * 1000; frameMs = 0;
@@ -694,7 +726,7 @@
       }
       drawTiles(c);
       var tv = calmo ? 0 : t;
-      vivos.forEach(function (v) { c.save(); desenharVivo(c, v, tv); c.restore(); });
+      vivos.forEach(function (v) { c.save(); drawLive(c, v, tv); c.restore(); });
       if (p) camadaContorno(c);
       if (raiz.DesenhoAdesivos) adesivos.forEach(function (a) { try { raiz.DesenhoAdesivos.desenhar(c, calmo ? { tipo: a.tipo, v: a.v, x: a.x, y: a.y, s: a.s, mov: 'parado', fase: a.fase } : a, tv); } catch (e) { /* adesivo desconhecido */ } });
     }
@@ -799,6 +831,8 @@
       selNum = 1; if (p && modo === 'numeros') { fundo = { tipo: 'papel', v: '#ffffff' }; rotulosDe(p); }
       vista = null; redimensionar(); avisar();
     }
+    /* the whole drawing on the sheet, now that the bar has its final size */
+    function fit() { vista = animVista = null; redimensionar(); if (modo === 'colorir') setTimeout(function () { regionAt(PAG.x, PAG.y); }, 60); }   // gets the lines ready: the first stroke does not wait
     function livre() { abrirPagina(null, 'livre'); fundo = { tipo: 'papel', v: '#ffffff' }; fundoCache = null; }
     function trocarVariacao(vi) {
       if (!pag) return;
@@ -849,7 +883,7 @@
     /* ---------- guardar e abrir de novo (Meus desenhos) ---------- */
     function estado() {
       return { v: 1, modo: modo, pagina: pag ? pag.id : null, varIdx: varIdx, fundo: fundo, feitos: Object.keys(feitos).map(Number), selNum: selNum,
-        vivos: vivos.map(function (v) { return { p: v.p, cor: v.cor, tam: v.tam, fase: v.fase, pts: v.pts.map(function (n) { return Math.round(n * 10) / 10; }) }; }),
+        vivos: vivos.map(function (v) { return { p: v.p, cor: v.cor, tam: v.tam, fase: v.fase, inside: v.inside, pts: v.pts.map(function (n) { return Math.round(n * 10) / 10; }) }; }),
         adesivos: adesivos.map(function (a) { return { tipo: a.tipo, v: a.v, mov: a.mov, x: Math.round(a.x), y: Math.round(a.y), s: Math.round(a.s), fase: a.fase }; }),
         caixa: caixaTinta, temPintura: temPintura(), life: life };
     }
@@ -879,7 +913,7 @@
     if (raiz.ResizeObserver) { try { new ResizeObserver(function () { conferirTamanho(); }).observe(tela); } catch (e) { /* segue com a conferência do quadro */ } }
     redimensionar(); iniciar();
     return {
-      redimensionar: redimensionar, iniciar: iniciar, parar: parar,
+      redimensionar: redimensionar, fit: fit, insideLines: function (on) { if (on !== undefined) insideLines = !!on; return insideLines; }, iniciar: iniciar, parar: parar,
       apontar: apontar, cancelarFonte: cancelarFonte,
       cursor: function (fonte, u) { if (u) cursores[fonte] = u; else delete cursores[fonte]; sujo = true; },
       ferramenta: function (f) { if (f) { Object.keys(f).forEach(function (k) { ferr[k] = f[k]; }); } return ferr; },

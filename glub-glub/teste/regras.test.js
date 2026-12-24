@@ -486,3 +486,54 @@ test('sozinho: quem fica de fora não tem balde nem pedido', () => {
   assert.equal(E.j[0].balde.pedido.length, 0, 'quem está de fora não tem pedido');
   assert.ok(E.j[1].balde.pedido.length > 0, 'quem joga tem pedido');
 });
+
+// ---------- 0.2.0 (docs/specs/glub-glub-fisgada.md) ----------
+test('0.2.0 CA-3: em pé, pescando no acaso, no máximo 12 % dos lances saem pela borda', () => {
+  for (const nivel of ['facil', 'medio', 'dificil']) for (const lado of ['esq', 'dir']) {
+    let lances = 0, borda = 0; const j = lado === 'esq' ? 0 : 1;
+    for (let s = 1; s <= 60; s++) {
+      const E = R.criar({ semente: s * 7919, aspecto: 390 / 844, jogadores: SO(lado, nivel) });
+      let prox = 1, g = 0;
+      while (!E.encerrado && g++ < 20000) {
+        const a = E.j[j].anzol;
+        if (a.fase === 'balanca' && E.t >= prox && !E.acabou && R.pescar(E, j)) lances++;
+        for (const e of R.passo(E, 1 / 60)) if (e.tipo === 'vazio' && (a.x <= 0 || a.x >= E.W)) borda++;
+        if (a.fase !== 'balanca') prox = E.t + 0.4 + ((s * 31 + g) % 10) / 10;
+      }
+    }
+    assert.ok(borda / lances <= 0.12, `${nivel} ${lado}: ${(100 * borda / lances).toFixed(0)} % pela borda`);
+  }
+});
+
+test('0.2.0 CA-3: o ângulo do anzol nunca pula, nem na volta, nem na rodada das boias', () => {
+  for (const aspecto of [390 / 844, 844 / 390]) for (const rodada of ['limpa', 'socorro']) {
+    const E = R.criar({ semente: 11, aspecto, jogadores: SO('esq', 'dificil'), rodada });
+    E.proxPiranha = Infinity;
+    let antes = null, prox = 1.3, maior = 0, voltas = 0, fora = false;
+    while (!E.encerrado) {
+      const a = E.j[0].anzol;
+      if (a.fase === 'balanca' && E.t >= prox && R.pescar(E, 0)) prox = E.t + 2.3;
+      R.passo(E, 1 / 60);
+      if (a.fase === 'balanca') { if (antes != null) { maior = Math.max(maior, Math.abs(a.ang - antes)); if (fora) voltas++; } antes = a.ang; fora = false; } else fora = true;
+    }
+    assert.ok(voltas > 5, 'o anzol voltou várias vezes: ' + voltas);
+    assert.ok(maior < 0.08, `aspecto ${aspecto.toFixed(2)}, ${rodada}: pulo de ${maior.toFixed(3)}`);
+  }
+});
+
+test('0.2.0 CA-3: os dois lados do balanço ainda servem (chegam aos dois lados do lago)', () => {
+  for (const aspecto of [390 / 844, 844 / 390]) for (const j of [0, 1]) {
+    const E = R.criar({ semente: 3, aspecto, jogadores: SO(j ? 'dir' : 'esq', 'medio') });
+    let min = 9, max = -9;
+    for (let t = 0; t < 6; t += 1 / 60) { R.passo(E, 1 / 60); min = Math.min(min, E.j[j].anzol.ang); max = Math.max(max, E.j[j].anzol.ang); }
+    assert.ok(min < -0.2 && max > 0.2, `balanço de ${min.toFixed(2)} a ${max.toFixed(2)}`);
+  }
+});
+
+test('0.2.0 CA-5: estrelas por nível', () => {
+  const casos = { facil: [100, 200], medio: [90, 180], dificil: [75, 150] };
+  for (const n of Object.keys(casos)) {
+    const [d, t] = casos[n];
+    assert.deepEqual([0, 1, d - 1, d, t - 1, t, 5000].map(p => R.estrelas(p, n)), [0, 1, 1, 2, 2, 3, 3], n);
+  }
+});

@@ -89,3 +89,16 @@ test('eventos da foto: só os conhecidos, com os campos que a tela usa', () => {
   assert.deepEqual(m.ev.map(e => e.tipo), ['pegou', 'poder', 'bonus', 'cortou']);
   assert.deepEqual(m.ev[0], { tipo: 'pegou', j: 1, pontos: 12, bicho: { id: 'polvo', tipo: 'bicho', faixa: 4, raro: false } });
 });
+
+test('0.2.0: o nível de cada um vai na foto (estrelas certas no convidado); sem ele vale o de antes; nível errado não passa', () => {
+  const novo = (a, b) => R.criar({ semente: 4, aspecto: 390 / 844, jogadores: [{ lado: 'esq', nivel: a }, { lado: 'dir', nivel: b }] });
+  const msg = f => G.validar({ tipo: 'foto', de: 'abcd1234', p: 1, k: 1, f, ev: [] });
+  const f = JSON.parse(JSON.stringify(G.foto(novo('dificil', 'medio'))));
+  const E = novo('facil', 'facil');
+  G.montar(E, msg(f).f);
+  assert.deepEqual(E.j.map(J => J.nivel), ['dificil', 'medio']);
+  const velha = Object.assign({}, f); delete velha.nv;   // o outro celular ainda está na versão de antes
+  assert.ok(msg(velha)); G.montar(E, msg(velha).f);
+  assert.deepEqual(E.j.map(J => J.nivel), ['dificil', 'medio']);
+  for (const nv of [[0], [0, 3], [0, 'x'], 'facil', [0, 1, 2]]) assert.equal(msg(Object.assign({}, f, { nv })), null, JSON.stringify(nv));
+});

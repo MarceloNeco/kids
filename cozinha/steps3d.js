@@ -330,4 +330,5 @@ function medirDespejo(de, para) {
   return out;
 }
 const pedacosDe = list => list.slice(list.mexido || 0).filter(id => C().jeito(id) === 'pedaco').length;
+window.addEventListener('cozinha-look', () => { kitchen = null; });   // new clothes
 window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), medirDespejo, pedacosDe };

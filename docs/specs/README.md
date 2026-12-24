@@ -10,8 +10,10 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [peluqueria-natal.md](peluqueria-natal.md) | Pacote de Natal da Peluqueria: gorro, chifres e nariz de rena, barba de Papai Noel e dois fundos com neve (Peluqueria #27) | aprovada pelo dono (23/Dez/2026) |
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [glub-glub-fisgada.md](glub-glub-fisgada.md) | GLUB GLUB 0.2.0: fisgada com força, linha pontilhada no fácil, estrelas, recorde e começo limpo (Pacote 1) | aprovada pelo dono (24/Dez/2026, "Pode fazer todos pacotes inteiros e publicar") | 24/Dez/2026 |
 | [glub-glub-molejo.md](glub-glub-molejo.md) | GLUB GLUB 0.1.10: Juca e Lili se mexendo bastante e suave (malha WebGL) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
+| [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-cenarios-pintados.md](purpurina-cenarios-pintados.md) | Os 13 cenários da Purpurina Nova Era pintados (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
@@ -22,6 +24,8 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [catalogo-musicas.md](catalogo-musicas.md) | Catálogo único das músicas (`musicas/catalogo.json`), conferido por vigia (pendência #84) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [three-motor-pixel.md](three-motor-pixel.md) | O 3D (Three.js) dos jogos vem do motor-pixel, uma cópia só no aparelho (pendência #83) | aprovada pelo dono (09/Dez/2026) | 09/Dez/2026 |
 | [mao-na-massa-conforto.md](mao-na-massa-conforto.md) | Mão na Massa: música, mapa, cozinha grande e continuar | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [mao-na-massa-toque.md](mao-na-massa-toque.md) | Mão na Massa: tocar nas coisas, resposta ao toque e ajuda na hora certa | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [mao-na-massa-premios.md](mao-na-massa-premios.md) | Mão na Massa: pedidos da família, prêmios, álbum e cidade viva | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [mao-na-massa-mesa-3d.md](mao-na-massa-mesa-3d.md) | Mão na Massa: a família comendo à mesa, em 3D, e a foto dela | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-passos-3d.md](mao-na-massa-passos-3d.md) | Mão na Massa: os passos da receita em 3D (cortar, bater, despejar, assar, servir) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [mao-na-massa-3d.md](mao-na-massa-3d.md) | Mão na Massa: mapa e lugares em 3D, leve, com um palco só | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
@@ -31,8 +35,8 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
 | [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
 | [vruuum-jogabilidade.md](vruuum-jogabilidade.md) | Vruuum! 2.0: tela limpa, emoção ao dirigir e motivo para voltar | aprovada pelo dono (24/Dez/2026, "Pode tudo") | 24/Dez/2026 |
-| [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #110) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
-| [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #111) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #113) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #114) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.

@@ -164,7 +164,7 @@
     D.who = ev.j; var cor = CORES.j[ev.j] || CORES.ouro, fig = ev.fig && root.Figuras.porId(ev.fig);
     // o boneco reage: acertou = festa (pula, braços para cima e, no dedo, salta até onde acertou); coisa ruim = dor
     var jr = ev.j || 0, atual = D.reac[jr];
-    if ((/^(corte|pegou|chutou|gol|tocou|desviou)$/.test(ev.t) || (ev.t === 'casa' && ev.festa)) && !(atual && atual.tipo === 'dor' && D.ultimo < atual.ate)) D.reac[jr] = { tipo: 'festa', desde: D.ultimo, ate: D.ultimo + 800, x: ev.x, y: ev.y };
+    if ((/^(corte|pegou|chutou|gol|tocou|desviou|juice|strike)$/.test(ev.t) || (ev.t === 'casa' && ev.festa)) && !(atual && atual.tipo === 'dor' && D.ultimo < atual.ate)) D.reac[jr] = { tipo: 'festa', desde: D.ultimo, ate: D.ultimo + 800, x: ev.x, y: ev.y };
     else if (ev.t === 'vilao' || ev.t === 'bateu') D.reac[jr] = { tipo: 'dor', desde: D.ultimo, ate: D.ultimo + 1300 };
     if (ev.t === 'corte') {
       var coisa = estado.coisas.filter(function (c) { return c.id === ev.id; })[0], raio = coisa ? coisa.raio : 44, suco = (fig && fig.suco) || '#fff';
@@ -184,6 +184,8 @@
     else if (ev.t === 'poder') { if (ev.poder) texto({ x2: '✖2!', lento: T('🐌 Lento!', '🐌 Slow!', '🐌 ¡Lento!'), chuva: T('🌧 Chuva de frutas!', '🌧 Fruit rain!', '🌧 ¡Lluvia de frutas!') }[ev.poder] || '', ev.x || W / 2, (ev.y || 200) - 60, CORES.ciano, 44, true); estrelas(ev.x || W / 2, ev.y || 200, CORES.ciano, 24); }
     else if (ev.t === 'troca') { D.modoAviso = { modo: ev.modo, ate: D.ultimo + 2200 }; }
     else if (ev.t === 'tocou') { estrelas(ev.x, ev.y, cor, 8); texto('+' + ev.pontos, ev.x, ev.y - 40, cor, 28); pop(ev.j); }
+    else if (ev.t === 'pin') { estrelas(ev.x, ev.y, '#fff', 5); texto('+' + ev.pontos, ev.x, ev.y - 20, cor, 26); pop(ev.j); }
+    else if (ev.t === 'strike' || ev.t === 'juice') { estrelas(ev.x, ev.y, CORES.ouro, 36); texto((ev.t === 'juice' ? '🥤 +' : '🎳 +') + ev.pontos, ev.x, ev.y - 60, CORES.ouro, 48, true); pop(ev.j); }
     else if (ev.t === 'desviou') { texto('+' + ev.pontos + (ev.tipo === 'baixo' ? ' 🦘' : ' 🙇'), ev.x, ev.y - 60, cor, 34); estrelas(ev.x, ev.y, cor, 10); pop(ev.j); }
     else if (ev.t === 'bateu') { fumaca(ev.x, ev.y); D.flash = 0.3; texto(T('Ai!', 'Ouch!', '¡Ay!'), ev.x, ev.y - 60, '#ff5252', 36); }
     else if (ev.t === 'aviso') { D.aviso = { tipo: ev.tipo, j: ev.j, ate: D.ultimo + 1000 }; }
@@ -265,6 +267,8 @@
       jogs.forEach(function (jg) { var r = jg.raia, y = r.y + r.h * jg.zonaChute; var zg = ctx.createLinearGradient(0, y, 0, r.y + r.h); zg.addColorStop(0, 'rgba(62,232,255,.0)'); zg.addColorStop(1, 'rgba(62,232,255,.28)'); ctx.fillStyle = zg; ctx.fillRect(r.x, y, r.w, r.h - (y - r.y)); ctx.setLineDash([14, 10]); ctx.strokeStyle = 'rgba(62,232,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke(); ctx.setLineDash([]); });
       trave(ctx, estado.trave, ts);
     }
+    var goalLook = estado.goals && { ts: ts, time: estado.tempo, font: D.fonte, calm: D.menos, lane: function (j) { return jogs[j].raia; }, color: function (id) { var f = root.Figuras.porId(id); return (f && f.suco) || '#ffd166'; } };
+    if (goalLook) seguro('objetivos', function () { root.Goals.draw(ctx, estado.goals, goalLook); });
     if (estado.tanques) seguro('tanques', function () { tanques(ctx, estado.tanques, ts); });
     (estado.parentes || []).forEach(function (P) { seguro('parente', function () { parenteCampo(ctx, P, jogs, ts, dt); }); });
     // rastro de luz onde a pessoa se mexe
@@ -306,6 +310,7 @@
       ctx.restore();
     } });
     seguro('particulas', function () { particulas(ctx, dt, dtMs); });
+    if (goalLook && estado.fase !== 'fim') seguro('dica', function () { root.Goals.hints(ctx, estado.goals, goalLook); });   // above everybody
     // clarão
     if (D.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, D.flash) + ')'; if (near) ctx.fillRect(near.x[0], -near.top / near.k, near.wide, H / near.k); else ctx.fillRect(0, 0, W, H); D.flash -= dt * 1.5; }
     // chuva do Chuvisco: a tela molha

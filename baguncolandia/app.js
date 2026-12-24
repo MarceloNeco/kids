@@ -3,7 +3,7 @@
    Partes: comum · TVApp (também o modo "só o celular") · CelApp · botões. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.8.55', APP_UPDATED = '24/12/2026';
+  var APP_VERSION = '0.8.56', APP_UPDATED = '24/12/2026';
   // o idioma vem da estante (../idioma.js): pt, en ou es; o jogo não tem botão de idioma próprio
   function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
   function T(pt, en, es) { var l = lingua(); return l === 'en' ? en : l === 'es' ? (es != null ? es : pt) : pt; }
@@ -208,7 +208,7 @@
       var n = { crianca: T('Criança', 'Kids', 'Niños'), normal: 'Normal', maluco: T('Maluco', 'Crazy', 'Loco') }[c.dificuldade];
       var amb = c.ambiente === 'paisagem' ? T('🏞️ paisagem', '🏞️ landscape', '🏞️ paisaje') : T('📷 câmera', '📷 camera', '📷 cámara');
       var pc = tv.toque && window.matchMedia && matchMedia('(pointer: fine)').matches, teclado = (c.modo === 'bagunca' || vaiLigado()) ? (c.modo === 'bagunca' ? T('⌨️ No computador: ← → andam, ↑ ou Espaço pulam (ou use o mouse). Enter pausa.', '⌨️ On a computer: ← → walk, ↑ or Space jump (or use the mouse). Enter pauses.', '⌨️ En el ordenador: ← → caminan, ↑ o Espacio saltan (o usa el ratón). Enter pausa.') : T('⌨️ No computador: ← → andam, ↑ ou Espaço pulam, ↓ abaixa (ou use o mouse). Enter pausa.', '⌨️ On a computer: ← → walk, ↑ or Space jump, ↓ ducks (or use the mouse). Enter pauses.', '⌨️ En el ordenador: ← → caminan, ↑ o Espacio saltan, ↓ se agacha (o usa el ratón). Enter pausa.')) : T('🖱️ No computador, o mouse é o dedo: clique e arraste. Para jogar com as setas, escolha 💪 Difícil.', '🖱️ On a computer the mouse is your finger: click and drag. To play with the arrow keys, choose 💪 Hard.', '🖱️ En el ordenador, el ratón es tu dedo: haz clic y arrastra. Para jugar con las flechas, elige 💪 Difícil.');
-      $('lobbyDica').textContent = c.jogadores !== 2 ? (pc && c.modo !== 'arrumar' && c.modo !== 'pula' ? teclado : '') : tv.toque ? T('👥 Duas pessoas: cada uma joga numa metade da tela, uma na esquerda e outra na direita.', '👥 Two people: each plays on one half of the screen, one left and one right.', '👥 Dos personas: cada una juega en una mitad de la pantalla, una a la izquierda y otra a la derecha.') : (tv.local || c.celulares === 1) ? T('👥 Duas pessoas: fiquem lado a lado na frente da câmera, uma na esquerda e outra na direita.', '👥 Two people: stand side by side in front of the camera, one left and one right.', '👥 Dos personas: pónganse lado a lado frente a la cámara, una a la izquierda y otra a la derecha.') : T('👥 Duas pessoas: cada uma com o seu celular filmando.', '👥 Two people: each with their own phone filming.', '👥 Dos personas: cada una con su móvil grabando.');
+      $('lobbyDica').textContent = c.jogadores !== 2 ? (pc && c.modo !== 'arrumar' && c.modo !== 'pula' ? teclado : '') : tv.toque && canBeTall() && innerHeight > innerWidth * 1.2 ? T('👥 Duas pessoas: cada uma joga numa metade da tela, uma em cima e outra embaixo.', '👥 Two people: each plays on one half of the screen, one on top and one below.', '👥 Dos personas: cada una juega en una mitad de la pantalla, una arriba y otra abajo.') : tv.toque ? T('👥 Duas pessoas: cada uma joga numa metade da tela, uma na esquerda e outra na direita.', '👥 Two people: each plays on one half of the screen, one left and one right.', '👥 Dos personas: cada una juega en una mitad de la pantalla, una a la izquierda y otra a la derecha.') : (tv.local || c.celulares === 1) ? T('👥 Duas pessoas: fiquem lado a lado na frente da câmera, uma na esquerda e outra na direita.', '👥 Two people: stand side by side in front of the camera, one left and one right.', '👥 Dos personas: pónganse lado a lado frente a la cámara, una a la izquierda y otra a la derecha.') : T('👥 Duas pessoas: cada uma com o seu celular filmando.', '👥 Two people: each with their own phone filming.', '👥 Dos personas: cada una con su móvil grabando.');
       $('lobbyResumo').textContent = m + ' · ' + amb + ' · ' + c.jogadores + (c.jogadores > 1 ? T(' pessoas', ' people', ' personas') : T(' pessoa', ' person', ' persona')) + (tv.local ? '' : ' · ' + c.celulares + (c.celulares > 1 ? T(' celulares', ' phones', ' móviles') : T(' celular', ' phone', ' móvil'))) + ' · ' + d + ' · ' + n + (vaiLigado() ? T(' · 💪 difícil: o boneco vai até lá', ' · 💪 hard: the avatar goes there', ' · 💪 difícil: el muñeco va hasta allí') : tv.toque && JEITO_MODOS.indexOf(c.modo) >= 0 ? T(' · 😊 fácil: o dedo pega na hora', ' · 😊 easy: your finger catches right away', ' · 😊 fácil: tu dedo coge al instante') : '');
       if (tv.toque) botaoJeito();
       $('tv').classList.toggle('noTilt', canBeTall() || tv.fase === 'fim');   // "Fica melhor deitado" only when it is true
@@ -384,6 +384,10 @@
       else if (ev.t === 'pegou') Som.tocar(ev.mascote ? 'mascote' : 'pegou');
       else if (ev.t === 'chutou') Som.tocar('chute');
       else if (ev.t === 'gol') Som.tocar('gol');
+      else if (ev.t === 'blend') Som.tocar('liquidificador');
+      else if (ev.t === 'juice') { Som.tocar('gol'); dizer('Suco pronto!', 'Juice is ready!', '¡Zumo listo!'); }
+      else if (ev.t === 'pin') Som.tocar('bloco');
+      else if (ev.t === 'strike') { Som.tocar('gol'); dizer('Strike!', 'Strike!', '¡Pleno!'); }
       else if (ev.t === 'parente') Som.tocar('boing');   // 👨👩 o papai bateu na bola / a mamãe pegou um bicho
       else if (ev.t === 'tanque') { Som.tocar('agua'); Som.tocar('gol'); dizer(ev.quem === 'pai' ? 'Tchibum! O papai caiu!' : 'Tchibum! A mamãe caiu!', ev.quem === 'pai' ? 'Splash! Dad fell in!' : 'Splash! Mom fell in!', ev.quem === 'pai' ? '¡Chapuzón! ¡Papá se cayó!' : '¡Chapuzón! ¡Mamá se cayó!'); }
       else if (ev.t === 'vilao') Som.tocar(ev.fig === 'bombeta' ? 'bomba' : 'vilao');

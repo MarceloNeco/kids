@@ -2,6 +2,29 @@
   "app": "glub-glub",
   "versoes": [
     {
+      "versao": "0.2.0",
+      "data": "24/Dez/2026",
+      "hora": "01:10:00",
+      "pt": [
+        "🎣 A fisgada ficou emocionante: a vara dobra, quem pesca faz força para trás, o bicho se debate, saem bolhas e o celular treme um pouquinho; quanto maior o bicho, mais forte (no iPhone não treme)",
+        "👀 No fácil, uma linha pontilhada mostra por onde o anzol vai descer; e o anzol só balança para onde ainda tem lago, então quase nenhum lance se perde na borda",
+        "⭐ O fim da partida ganhou estrelas, o maior bicho pescado e o recorde do aparelho, com festa quando você bate o seu",
+        "⏱ Nos últimos 10 segundos o relógio pulsa e faz tique-taque; e o começo ficou mais limpo, com a música longe dos botões"
+      ],
+      "en": [
+        "🎣 Hooking a creature is exciting now: the rod bends, the angler leans back, the creature struggles, bubbles come out and the phone buzzes a little; the bigger the creature, the stronger it feels (no buzz on iPhone)",
+        "👀 On easy, a dotted line shows where the hook will go; and the hook only swings where there is still lake, so almost no cast is wasted at the edge",
+        "⭐ The end of the game now has stars, your biggest catch and this device's record, with a party when you beat it",
+        "⏱ In the last 10 seconds the clock pulses and ticks; and the start screen is cleaner, with the music player away from the buttons"
+      ],
+      "es": [
+        "🎣 Pescar emociona más: la caña se dobla, quien pesca tira hacia atrás, el animal se resiste, salen burbujas y el móvil vibra un poquito; cuanto más grande, más fuerte (en el iPhone no vibra)",
+        "👀 En fácil, una línea de puntos enseña por dónde bajará el anzuelo; y el anzuelo solo se balancea donde aún hay lago, así que casi ningún lanzamiento se pierde en el borde",
+        "⭐ El final de la partida tiene estrellas, la pieza más grande y el récord de este aparato, con fiesta cuando lo superas",
+        "⏱ En los últimos 10 segundos el reloj late y hace tictac; y el inicio está más despejado, con la música lejos de los botones"
+      ]
+    },
+    {
       "versao": "0.1.10",
       "data": "23/Dez/2026",
       "hora": "23:50:00",

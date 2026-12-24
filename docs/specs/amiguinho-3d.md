@@ -1,6 +1,6 @@
 # Ficha: Meu Pequeno Amiguinho 3D
 
-App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho-3d/` · Pendência: #111 · Origem: dono, 24/Dez/2026
+App: kids (Bolinho de Chuva) · Unidade: `meu-amiguinho-3d/` · Pendência: #114 · Origem: dono, 24/Dez/2026
 ("os personagens estão mal feitos e simples demais"; viu a amostra: "Pode seguir com o 3D, começa pelos 6 do guia e depois já emenda todo resto")
 Estado: pronta na 0.1.0 (24/Dez/2026); falta o dono testar no tablet.
 
