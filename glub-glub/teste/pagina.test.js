@@ -806,3 +806,77 @@ test('0.3.0 CA-11: a missão no começo não encosta em botão nem no tocador', 
     await pg.ctx.close();
   }
 });
+
+// ---------- 0.4.0: lago vivo (docs/specs/glub-glub-lago-vivo.md) ----------
+const PEIXES = ['lambari', 'piaba', 'palhaco', 'cirurgiao', 'tilapia', 'baiacu', 'traira', 'pacu', 'bagre', 'tubarao', 'martelo', 'tubarao-baleia', 'abissal', 'lanterna', 'pirarucu', 'piranha'];
+const OUTROS = ['agua-viva', 'cavalo-marinho', 'tartaruga', 'polvo', 'lagosta', 'caranguejo', 'morsa', 'orca', 'baleia', 'sereia', 'lula-gigante', 'agua-viva-gigante', 'peixe-dragao', 'gigante'];
+
+test('0.4.0 CA-1 e CA-2: cada bicho nada do seu jeito, macio, sem cortar nada', async () => {
+  const pg = await abrir(DEITADO);
+  await pg.waitForFunction(() => GlubArte.estatisticas().imagens >= 52, null, { timeout: 10000 });
+  const r = await pg.evaluate(ids => ids.map(id => {
+    const comp = 200, t = GlubArte.tira(id, comp), x = t.cv.getContext('2d'), fr = [];
+    for (let q = 0; q < t.n; q++) {   // para cada quadro: até onde o desenho vai, em 12 fatias deitadas (esquerda e direita) e 12 em pé (cima e baixo)
+      const d = x.getImageData(t.w * q, 0, t.w, t.h).data, L = 200, esq = Array(12).fill(null), dir = Array(12).fill(null), cima = Array(12).fill(null), baixo = Array(12).fill(null); let borda = 0;
+      for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) { if (d[(j * t.w + i) * 4 + 3] < L) continue;
+        if (!i || !j || i === t.w - 1 || j === t.h - 1) borda++;
+        const f = Math.floor(j * 12 / t.h), g = Math.floor(i * 12 / t.w);
+        if (esq[f] === null || i < esq[f]) esq[f] = i; if (dir[f] === null || i > dir[f]) dir[f] = i; if (cima[g] === null || j < cima[g]) cima[g] = j; if (baixo[g] === null || j > baixo[g]) baixo[g] = j; }
+      const mn = l => Math.min(...l.filter(v => v !== null)), mm = l => Math.max(...l.filter(v => v !== null));
+      fr.push({ borda, rabo: mn(esq), boca: mm(dir), topo: mn(cima), pe: mm(baixo) });
+    }
+    const serie = k => { const v = fr.map(o => o[k]), total = Math.max(...v) - Math.min(...v); let passo = 0; v.forEach((a, i) => { passo = Math.max(passo, Math.abs(a - v[(i + 1) % v.length])); }); return { total: 100 * total / comp, px: total, passo }; };
+    return { id, n: t.n, borda: fr.reduce((s, o) => s + o.borda, 0), rabo: serie('rabo'), boca: serie('boca'), topo: serie('topo'), pe: serie('pe') };
+  }), PEIXES.concat(OUTROS));
+  for (const o of r) {
+    const tx = o.id + ' ' + JSON.stringify(o);
+    assert.equal(o.n, 24, tx); assert.equal(o.borda, 0, 'cortado: ' + tx);
+    if (PEIXES.includes(o.id)) { assert.ok(o.rabo.total >= 5, 'rabo parado: ' + tx); assert.ok(o.boca.total <= 2.5, 'cabeça mexe demais: ' + tx); }
+    assert.ok(Math.max(o.rabo.total, o.boca.total, o.topo.total, o.pe.total) >= 2.5, 'parado: ' + tx);
+    for (const k of ['rabo', 'boca', 'topo', 'pe']) assert.ok(o[k].passo <= o[k].px * 0.2 + 1.01, 'pulo em ' + k + ': ' + tx);
+  }
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+const MARCAR = id => { const E = GlubDebug.lago(); E.bichos = []; E.fila = []; E.repor = false; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; const o = GlubRegras.colocar(E, id, E.W * 0.5, 600, { vel: 0.02 }); window.MEU = o; return o.dir; };
+test('0.4.0 CA-3: o bicho vira aos poucos', async () => {
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });
+  await jogarSozinho(pg); await pg.evaluate(MARCAR, 'pacu'); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { MEU.dir = -MEU.dir; });
+  const r = await aCadaQuadro(pg, () => GlubArte.virada(MEU), 700), meio = r.filter(o => Math.abs(o.v) < 0.97);
+  assert.ok(Math.abs(r[0].v) > 0.5 || meio.length, 'começa de lado');
+  assert.ok(new Set(meio.map(o => o.v.toFixed(2))).size >= 4, 'posições no meio: ' + meio.length);
+  assert.ok(Math.abs(r[r.length - 1].v) === 1 && Math.sign(r[r.length - 1].v) === await pg.evaluate(() => MEU.dir), 'terminou virado');
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.4.0 CA-6: o anzol entrando faz onda, o bicho pesado saindo faz uma maior, e ela some', async () => {
+  const pg = await abrirCom(FONE, { album: { lambari: 1 } });
+  await jogarSozinho(pg);
+  const onda = async (id, espera) => {
+    await pg.evaluate(MARCAR, id);
+    await pg.waitForFunction(() => GlubDebug.estado().fases[0] === 'balanca' && !GlubArte.estatisticas().ondas, null, { timeout: 8000 });
+    await pg.evaluate(() => { const E = GlubDebug.lago(), p = GlubRegras.ponta(E, 0), a = E.j[0].anzol; MEU.y = 600; a.tb = 0; GlubDebug.pescar(0); const f = (600 - p.y) / Math.cos(a.dirAng); MEU.x = p.x + Math.sin(a.dirAng) * f; MEU.v = 0; window.AUGE = { entra: 0, sai: 0 }; });
+    await pg.evaluate(() => new Promise(ok => { const t0 = performance.now(); (function f() { const E = GlubDebug.lago(), a = E.j[0].anzol, p = GlubRegras.ponta(E, 0); let m = 0; for (let x = p.x - 200; x < p.x + 200; x += 8) m = Math.max(m, Math.abs(GlubArte.superficie(x)));
+      if (a.fase === 'desce') AUGE.entra = Math.max(AUGE.entra, m); else if (a.fase === 'balanca') { AUGE.sai = Math.max(AUGE.sai, m); AUGE.fim = AUGE.fim || performance.now(); }
+      if ((AUGE.fim && performance.now() - AUGE.fim > 2000) || performance.now() - t0 > 12000) { AUGE.resto = GlubArte.estatisticas().ondas; ok(); } else requestAnimationFrame(f); })(); }));
+    return pg.evaluate(() => AUGE);
+  };
+  const leve = await onda('lambari'), pesado = await onda('baleia');
+  assert.ok(leve.entra > 1.5, JSON.stringify(leve)); assert.ok(leve.sai > 1.5, JSON.stringify(leve));
+  assert.ok(pesado.sai > leve.sai * 1.4, JSON.stringify([leve, pesado]));
+  assert.equal(leve.resto, 0, 'a onda sumiu'); assert.equal(pesado.resto, 0);
+  assert.deepEqual(pg.erros, []);
+  await pg.ctx.close();
+});
+
+test('0.4.0 CA-7: com "reduzir movimento", sem onda e virada direta', async () => {
+  const pg = await abrir(Object.assign({ reducedMotion: 'reduce' }, FONE)); await guardar(pg, { album: { lambari: 1 } }); await pg.reload(); await pg.waitForFunction(() => window.GlubDebug && GlubDebug.pronto);
+  await jogarSozinho(pg); await pg.evaluate(MARCAR, 'pacu'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => { MEU.dir = -MEU.dir; GlubDebug.pescar(0); });
+  const r = await aCadaQuadro(pg, () => ({ v: GlubArte.virada(MEU), o: GlubArte.estatisticas().ondas }), 900);
+  assert.ok(r.slice(1).every(q => Math.abs(q.v.v) === 1)); assert.ok(r.every(q => q.v.o === 0));
+  await pg.ctx.close();
+});
