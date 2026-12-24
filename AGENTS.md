@@ -214,7 +214,8 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/purpurina-musicas-pop.md`, RN-8 to RN-11, and `docs/specs/purpurina-personagem-pintada.md`, section 14): the 🎵 screen chooses all songs,
   sung or instrumental (`voz: true` and `PurpurinaSom.tipo` in `som.js`; the TV gets it as `ref`); the 10 sung songs also play on Bolinho FM
   (`radio.js`, 20 songs, from the game's folder); glasses, hats and earrings follow the size of the head (only `at` in `painted-look.js`; a new
-  accessory must pass CC-11). Tests committed red before the code; shelf 177. Not tried on a real phone or tablet. Next: hear the owner; a size
+  accessory must pass CC-11); from 700 × 600 px up, buttons and pictures grow (last block of `estilo.css`; test `tela-grande`, section 15); no emoji
+  newer than 2018 on buttons. Tests committed red before the code; shelf 177. Not tried on a real phone or tablet. Next: hear the owner; a size
   slider only if he still wants it.
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.1 and 1.44.9, no freezing on phones (PENDENCIAS #124;
   spec `docs/specs/vruuum-sem-travar.md`): one loop only for the race and one for the demo (`laco`, `demoLaco` in `vruuum/app.js`; racing again used to

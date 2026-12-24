@@ -18,7 +18,7 @@ TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solvero
   6 pinturas de rosto; para o menino, só as pinturas) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira). Bolinhas de cor em cima
   das opções trocam a cor da peça ou do cabelo. **↩** desfaz, **🎲** sorteia, **💖** guarda.
 - **✨ Desfilar!**: ela vem do fundo da passarela com a roupa que a criança montou, para, faz pose e dá tchau.
-- **🪩 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.
+- **💃 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.
 - **⭐ Desafios**: 3 dicas por tema, que ganham ✅ na hora; cada uma vale uma estrela (sempre pelo menos 1 ⭐).
 - **📸 Foto** e **🎞️ GIF**: prontos no aparelho, para salvar ou compartilhar (estúdio, desfile e Baladinha).
 - **💖 Meus looks**: até 30, só neste aparelho. Look guardado na versão antiga abre com as roupas novas mais parecidas.

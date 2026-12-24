@@ -230,3 +230,17 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 .chega { animation: chegar .3s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes chegar { from { opacity: 0; transform: translateY(14px) scale(.82); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .chega, .brilhos, .result { animation: none; } }
+
+/* iPad and computer: everything grows with the screen (phones, upright or lying, stay as they are) */
+@media (min-width: 700px) and (min-height: 600px) {
+  .mini { min-width: 54px; min-height: 54px; font-size: 1.45rem; } .sub { font-size: 1.3rem; } .dica { font-size: 1.15rem; max-width: 680px; } .titulo { font-size: 1.35rem; }
+  .logo.pequeno { font-size: 3.4rem; } .grande { font-size: 1.5rem; min-height: 66px; }
+  .botoes-menu { max-width: 700px; gap: 10px; } .botoes-menu .grande, .botoes-menu .medio { min-height: 66px; font-size: 1.12rem; border-radius: 18px; } .botoes-menu #btLivre { min-height: 78px; font-size: 1.8rem; } .guardar .medio { min-height: 52px; font-size: 1.1rem; padding: 0 20px; }
+  #musica { gap: 20px; } .opcao-fonte { min-height: 60px; padding: 0 24px; font-size: 1.35rem; } .tipos .opcao-fonte { min-height: 54px; padding: 0 20px; font-size: 1.2rem; } .musica-agora { font-size: 1.5rem; } .controles-musica .mini { min-width: 72px; min-height: 66px; font-size: 1.7rem; }
+  .acoes .medio { min-height: 54px; font-size: 1.12rem; border-radius: 16px; } #btFerramentas { min-width: 54px; min-height: 50px; height: 50px; } .ferramentas { grid-template-columns: repeat(3, 58px); } .ferramentas .mini { height: 56px; }
+  .grupo-bt { font-size: .95rem; } .grupo-bt .i img { width: 46px; height: 46px; } .cor-bt { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } .options { grid-auto-columns: 112px; } .op-bt .swatch { width: 66px; height: 66px; } .dicas li { font-size: 1.05rem; padding: 5px 14px; }
+  .stage-buttons { max-width: 760px; gap: 8px; } .stage-buttons .grande { min-height: 66px; font-size: 1.5rem; } .stage-buttons .medio { min-height: 58px; font-size: 1.08rem; }
+  .desafio .nome { font-size: 1.3rem; } .desafio .est { font-size: 1.3rem; } .lista-looks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .janela-caixa { max-width: 640px; }
+}
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) { .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 580px; } }
+@media (orientation: landscape) and (min-width: 1600px) and (min-height: 800px) { .painel .options { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .logo.pequeno { font-size: 4.4rem; } .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 680px; } }
