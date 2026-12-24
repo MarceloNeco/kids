@@ -24,7 +24,7 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 
 /* ---------- começo ---------- */
 .painel { width: min(440px, 94vw); max-height: 70vh; overflow: auto; box-sizing: border-box; padding: 10px 12px 6px; border-radius: 24px;
-  background: rgba(5, 30, 80, .58); border: 2px solid rgba(255, 255, 255, .45); box-shadow: 0 8px 26px rgba(0, 20, 60, .35); text-align: center; }
+  background: rgba(8, 42, 104, .88); border: 2px solid rgba(255, 255, 255, .55); box-shadow: 0 8px 26px rgba(0, 20, 60, .35); text-align: center; }
 .logo { margin: 0; font-size: clamp(40px, 12vw, 64px); line-height: 1; letter-spacing: 1px; font-weight: 700; }
 .logo span { display: inline-block; color: var(--amarelo); text-shadow: 0 3px 0 #c46a00, 0 6px 12px rgba(0, 0, 0, .35); animation: boia 2.4s ease-in-out infinite; }
 .logo span:nth-child(even) { color: #7ff0ff; text-shadow: 0 3px 0 #1a6fa0, 0 6px 12px rgba(0, 0, 0, .35); }
@@ -69,6 +69,10 @@ button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
 #jogo { pointer-events: none; }
 #jogo .hud, #jogo .controles, #jogo .controles button { pointer-events: auto; }
 .hud { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--st) + 6px); display: flex; gap: 8px; justify-content: center; align-items: flex-start; pointer-events: none !important; }
+/* começo: o tocador fica longe dos botões: em pé, à direita, acima do painel; deitado, no canto de baixo, sem o nome */
+body[data-tela="menu"] .trilha { z-index: 5; }
+@media (orientation: portrait) { body[data-tela="menu"] .trilha { bottom: auto; top: 22.5vh; } #menu .painel { max-height: 67vh; } }
+@media (orientation: landscape) { body[data-tela="menu"] .trilha .tr-nome { display: none; } }
 /* o tocador de música vai para baixo do relógio durante a partida (no canto ele cobriria os botões da Lili) */
 body.jogando .trilha { right: auto; left: 50%; transform: translateX(-50%); bottom: auto; top: calc(var(--st) + 62px); }
 /* durante a partida, só os botões (sem o nome da música): assim não tapa a linha da água, onde ficam os banhistas */
@@ -88,8 +92,9 @@ body.jogando .trilha .tr-nome { display: none; }
 .balde .item.ok i { background: #2e9e57; }
 .balde::before { content: '🪣'; font-size: 18px; }
 .relogio { min-width: 64px; padding: 4px 12px; border-radius: 999px; background: rgba(5, 30, 80, .65); border: 2px solid rgba(255, 255, 255, .6); font-size: 26px; font-weight: 700; text-align: center; }
-.relogio.pouco { color: #ff7a6b; animation: pisca .6s steps(2) infinite; }
-@keyframes pisca { 50% { opacity: .5 } }
+.relogio.pouco { color: #fff; background: #d63a2a; animation: pulsa 1s ease-in-out infinite; }   /* últimos 10 segundos: pulsa a cada segundo, com o tique */
+@keyframes pulsa { 0% { transform: scale(1.22) } 45%, 100% { transform: scale(1) } }
+@media (prefers-reduced-motion: reduce) { .relogio.pouco { animation: none } }
 .faixa { position: absolute; left: 50%; top: 32%; transform: translateX(-50%); margin: 0; padding: 10px 22px; border-radius: 20px; font-size: clamp(22px, 5vw, 36px); font-weight: 700; color: #fff;
   background: linear-gradient(180deg, rgba(46, 158, 87, .92), rgba(20, 100, 60, .92)); border: 2px solid #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); max-width: 88vw; box-sizing: border-box; text-align: center; pointer-events: none; }
 .faixa.aviso-ruim { background: linear-gradient(180deg, rgba(120, 90, 40, .92), rgba(80, 60, 20, .92)); }
@@ -123,7 +128,30 @@ body.jogando .trilha .tr-nome { display: none; }
 .fim-novas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .fim-novas img { width: 52px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
 .fim-botoes { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-@media (orientation: landscape) and (max-height: 500px) { .fim-caixa h2 { font-size: 24px; margin: 0 0 4px; } .fim-placar .lado b { font-size: 26px; } .fim-time { font-size: 17px; margin: 6px 0 4px; } }
+@media (orientation: landscape) and (max-height: 500px) { .fim-caixa h2 { font-size: 24px; margin: 0 0 4px; } .fim-placar .lado b { font-size: 26px; } .fim-time { font-size: 17px; margin: 6px 0 4px; }
+  /* deitado, o fim em duas colunas: placar de um lado; recorde e maior da partida do outro */
+  .fim-caixa { width: min(640px, 80vw); padding: 8px 16px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items: center; }
+  .fim-caixa h2, .fim-novas, .fim-botoes { grid-column: 1 / -1; }
+  .fim-placar { grid-column: 1; grid-row: 2 / span 3; }
+  .fim-caixa .fim-time, .fim-caixa .fim-recorde, .fim-caixa .fim-maior { grid-column: 2; margin: 2px 0; font-size: 15px; }
+  .fim-placar .lado:only-child .estrelas { font-size: 32px; }
+  .fim-novas img { width: 44px; height: 32px; }
+  .fim-botoes { margin-top: 4px; }
+}
+
+/* estrelas: acendem uma por uma; recorde, maior da partida e confete (0.2.0) */
+.estrelas { display: flex; justify-content: center; gap: 2px; font-size: 26px; line-height: 1; margin-top: 2px; }
+.estrela { color: rgba(0, 20, 60, .45); }
+.estrela.acesa { color: var(--amarelo); text-shadow: 0 2px 0 #c46a00; animation: acende .45s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes acende { from { transform: scale(0) rotate(-60deg) } to { transform: scale(1) } }
+.fim-placar .lado:only-child .estrelas { font-size: 40px; gap: 8px; }
+.fim-recorde { margin: 8px 0 2px; font-size: 18px; font-weight: 600; }
+.fim-maior { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0; font-size: 16px; }
+.fim-maior img { width: 72px; height: 48px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
+.fim-festa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.fim-festa i { position: absolute; top: -24px; width: 10px; height: 16px; border-radius: 3px; opacity: 0; animation: confete 3s linear 2; }   /* cai duas vezes e para: não fica na frente do texto */
+@keyframes confete { from { opacity: 1 } to { opacity: 1; transform: translate(24px, 110vh) rotate(720deg) } }
+@media (prefers-reduced-motion: reduce) { .estrela.acesa, .fim-festa i { animation: none } .fim-festa { display: none } }
 
 /* ---------- álbum ---------- */
 .album-caixa { width: min(900px, 96vw); max-height: calc(100vh - var(--nav-alto, 60px) - 12px); margin-top: calc(var(--nav-alto, 60px) - 20px); overflow: auto; box-sizing: border-box;
