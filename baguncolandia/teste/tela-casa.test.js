@@ -25,6 +25,8 @@ let bad=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) bad++;};
   const st=(pg)=>ev(pg,()=>{const e=window.BaguncaDebug.partida.estado(); return {f:e.fase,p:e.jogadores.map(j=>j.pontos),r:e.restante,x:e.jogadores.map(j=>j.vai?j.vai.x:j.raia.x+j.corpo.x*j.raia.w)};});
   const covered=pg=>ev(pg,()=>{const c=document.getElementById('tvCanvas').getBoundingClientRect(), s=Desenho.stageSize(), box=Desenho.scoreBoxes().map(k=>({l:c.left+k.l*c.width/s.w,r:c.left+k.r*c.width/s.w,t:c.top+k.t*c.height/s.h,b:c.top+k.b*c.height/s.h}));
     return {n:box.length, hit:[...document.querySelectorAll('.bolinho-nav,#tvSom button,#localPausa,#localBoneco,#casaNav button')].filter(e=>e.offsetWidth).filter(e=>{const q=e.getBoundingClientRect(); return box.some(k=>q.left<k.r-1&&k.l<q.right-1&&q.top<k.b-1&&k.t<q.bottom-1);}).length, box};});
+  // the podium is drawn in stage units over the whole canvas
+  const podium=pg=>ev(pg,()=>{const c=document.getElementById('tvCanvas'), t=c.getContext('2d').getTransform(), k=c.width/Desenho.stageSize().w; return Math.abs(t.a-k)<0.01&&!t.e&&!t.f&&Desenho.podiumShown();});
   const jobs=[];
   const job=f=>jobs.push(f);
 
@@ -60,6 +62,8 @@ let bad=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) bad++;};
     await ev(pg,()=>{ const p=window.BaguncaDebug.partida; window.calls=[]; ['movimento','dedo','pegar'].forEach(k=>{ const f=p[k]; if(f) p[k]=function(){ window.calls.push(k==='pegar'?[k,arguments[1]]:[k,arguments[0],arguments[1]]); return f.apply(p,arguments); }; }); });
     await finger(pg,'pointerdown',1,r.l+r.w/2,r.t+r.h*0.3); const top=await ev(pg,()=>window.calls.splice(0)); await finger(pg,'pointerdown',2,r.l+r.w/2,r.t+r.h*0.8); const low=await ev(pg,()=>window.calls.splice(0)); await finger(pg,'pointermove',1,r.l+r.w/2,r.t+r.h*0.7); const cross=await ev(pg,()=>window.calls.splice(0)); await finger(pg,'pointerup',1,r.l+r.w/2,r.t+r.h*0.7); await finger(pg,'pointerup',2,r.l+r.w/2,r.t+r.h*0.8);
     conf(top.length&&top.every(k=>k[1]===0) && low.length&&low.every(k=>k[1]===1) && cross.every(k=>k[1]===0), 'CA-18 '+m+': cada metade mexe só com a sua criança '+JSON.stringify([top,low,cross]).slice(0,160));
+    if(m==='bagunca'||m==='arrumar'){ const over=await ev(pg,()=>{const c=document.getElementById('tvCanvas').getBoundingClientRect(); return [...document.querySelectorAll('#casaNav button')].filter(e=>e.offsetWidth).filter(e=>{const q=e.getBoundingClientRect(); return q.top<c.bottom-1;}).length;}); conf(!over,'CA-18 '+m+': setas do cômodo fora da metade de baixo ('+over+' por cima)'); }
+    if(m==='corta'){ const n=await ev(pg,()=>window.BaguncaApp.TVApp.tv.nomes[1]); conf(n==='Jogador 2','CA-18: a 2ª criança sem nome não é chamada de Direita ('+n+')'); await ev(pg,()=>window.BaguncaDebug.partida.terminar()); await pg.waitForTimeout(900); conf(await podium(pg),'CA-22 2 pessoas: o pódio ocupa a tela toda'); }
     await pg.context().close(); });
 
   for (const [two,m] of [[false,'bagunca'],[true,'bagunca'],[true,'corta']]) job(async()=>{ const pg=await open(360,740,two,m); await ev(pg,([m])=>{ const p=window.BaguncaDebug.partida; if(p.dedo){ p.dedo(0,0.5,0.9); } else for(let i=0;i<2;i++){ const c=p.lancar({fig:'melancia',x:300,y:400,j:0},0); p.movimento(0,[[c.x/640,c.y/720,100]],performance.now()); } },[m]); await pg.waitForTimeout(1500); const a=await st(pg);
@@ -67,7 +71,8 @@ let bad=0; const conf=(c,m)=>{console.log((c?'✓ ':'✗ ')+m); if(!c) bad++;};
     conf(w===1280 && Math.abs(r1.w/r1.h-16/9)<0.02 && r2.pct>=85 && c.p[0]>=a.p[0] && a.r-c.r<=3 && c.f==='jogando','CA-19 '+m+(two?' (2 pessoas)':'')+': girar e voltar mantém pontos e tempo '+JSON.stringify([a,c])); await pg.context().close(); });
 
   job(async()=>{ const pg=await open(360,740,false,'bagunca','quarto'), r=await rect(pg); await ev(pg,()=>{const p=window.BaguncaDebug.partida; p.dedo(0,0.08,0.9); p.dedo(0,null);}); await pg.waitForTimeout(2200); await ev(pg,()=>{ const p=window.BaguncaDebug.partida, M=p.estado().casa; M.mae={desde:0,k:1}; p.terminar(); }); await pg.waitForTimeout(2200);
-    const q=await seen(pg,1080,500); conf(q.x>r.l&&q.x<r.l+r.w,'CA-20: a mamãe à vista no fim ('+Math.round(q.x)+' px)'); await pg.context().close(); });
+    const q=await seen(pg,1080,355), f=await seen(pg,1080,560), top=await ev(pg,()=>document.getElementById('localModos').getBoundingClientRect().top); conf(q.x>r.l&&q.x<r.l+r.w&&q.y>r.t&&f.y<=top,'CA-20: a mamãe à vista no fim, acima dos botões '+JSON.stringify([q,f,top].map(k=>k.y?Math.round(k.y):Math.round(k))));
+    await pg.waitForTimeout(2500); conf(await podium(pg),'CA-22 casa: depois da mamãe, o pódio ocupa a tela toda'); await pg.context().close(); });
 
   const left=jobs.slice(); await Promise.all([0,1,2].map(async()=>{ while(left.length) await left.shift()().catch(e=>conf(false,'erro: '+String(e.message).split('\n')[0])); }));
   // frame rate: one page at a time, nothing else running

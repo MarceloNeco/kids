@@ -55,6 +55,7 @@ E o jogo ainda dizia "−1 vida", embora ninguém morra desde a 0.8.42.
 | CA-18 | celular em pé, 2 pessoas, cada um dos 8 modos | começa | duas metades cheias, nome e pontos de cada criança na sua metade; tocar em cima mexe só com a 1ª e embaixo só com a 2ª, também com os dois dedos juntos | idem |
 | CA-19 | casa ou 2 pessoas em pé | gira o celular e volta | pontos e tempo continuam | idem |
 | CA-20 | 🧸 em pé, boneco na ponta esquerda | acaba o tempo | a mamãe está à vista | idem |
+| CA-22 | casa ou 2 pessoas em pé | acaba a partida | o pódio ocupa a tela toda; na 🧸 Bagunça ele entra depois da bronca da mamãe | idem |
 | CA-21 | casa e 2 pessoas em pé | joga | não liga o modo leve sozinho e mantém 50 quadros por segundo ou mais no navegador de teste | idem |
 
 ## 4. Telas e fluxo
