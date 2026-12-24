@@ -121,7 +121,9 @@
 
   // ---------- entrada e menu ----------
   // free = look of the free play. A look saved by the old doll becomes the closest painted one (painted-look.js)
-  var free = L.clean(ler('purpurinaNova.atual', null));
+  var free = L.clean(ler('purpurinaNova.atual', null)), last = free;
+  // who is playing (girl or boy, age and skin of the last look) goes from one challenge to the next; the clothes of the free play stay as they were
+  function player() { return L.clean(Object.assign({}, free, { who: last.who, age: last.age, skin: last.skin })); }
   function entrar() {
     if (atual !== 'entrada') return;
     Som.iniciar(); if (!semMusica()) Som.musica(true); Som.tocar('brilho');
@@ -164,7 +166,7 @@
   function listaDesafios() {
     var caixa = $('listaDesafios'); caixa.innerHTML = '';
     L.CHALLENGES.forEach(function (d) {
-      var c = L.forWho(d, free);
+      var c = L.forWho(d, player());
       var b = document.createElement('button'), est = Number(ler('purpurinaNova.estrelas.' + d.id, 0)) || 0; b.type = 'button'; b.className = 'desafio'; b.dataset.id = d.id;
       var ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = c.icon;
       var txt = document.createElement('span'), nome = document.createElement('span'), e = document.createElement('span');
@@ -215,7 +217,7 @@
     return L.by(L.WHO, x.id) ? L.turn(look, x.id) : L.by(L.AGES, x.id) ? { age: x.id } : { skin: x.id };
   }
   function button(cls, id, name) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.id = id; b.setAttribute('aria-label', name); b.title = name; return b; }
-  function begin(c) { challenge = c; undo = []; look = c ? L.start(c, free) : free; tab = 'set'; ir('estudio'); }
+  function begin(c) { challenge = c; undo = []; look = c ? L.start(c, player()) : free; last = look; tab = 'set'; ir('estudio'); }
   function openStudio() {
     openStage('studioStage', 'idle', look, { onTrouble: trouble });
     drawTabs(); drawOptions(); drawTips(); ferramentas(false); ponte('visual');
@@ -269,7 +271,7 @@
       var i = undo.length - 1; while (i >= 0 && !L.same(undo[i], here.look)) i--; if (i >= 0) undo.length = i; set(here.look);
     });
   }
-  function set(e) { var turned = e.who !== look.who; look = e; if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } if (turned) { drawTabs(); drawOptions(); } else mark(); drawTips(); ponte('visual'); }
+  function set(e) { var turned = e.who !== look.who; look = last = e; if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } if (turned) { var on = document.activeElement, at = $('options').contains(on) && on.dataset.id; drawTabs(); drawOptions(); on = at && $('options').querySelector('[data-id="' + at + '"]'); if (on) on.focus(); } else mark(); drawTips(); ponte('visual'); }
   function drawTips() {
     var c = challenge && L.forWho(challenge, look);
     $('titulo').textContent = c ? c.icon + ' ' + N(c) : t('🎨 Brincar livre', '🎨 Free play', '🎨 Juego libre');
@@ -373,7 +375,7 @@
   $('btProximo').addEventListener('click', function () {
     Som.tocar('aba');
     if (!challenge) { $('showResult').hidden = true; pararConfete(); stage.restart(); return; }
-    challenge = L.CHALLENGES[(L.CHALLENGES.indexOf(challenge) + 1) % L.CHALLENGES.length]; undo = []; look = L.start(challenge, free); tab = 'set'; voltar();
+    challenge = L.CHALLENGES[(L.CHALLENGES.indexOf(challenge) + 1) % L.CHALLENGES.length]; undo = []; look = L.start(challenge, player()); tab = 'set'; voltar();
   });
   $('btMaisUm').addEventListener('click', function () { Som.tocar('aba'); voltar(); });
   $('btMenuDesfile').addEventListener('click', function () { Som.tocar('clique'); irMenu(); });

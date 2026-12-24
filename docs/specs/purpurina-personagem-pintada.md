@@ -198,6 +198,7 @@ O visual ganha 2 campos: `who` (`girl`, `boy`) e `age` (`little`, `kid`, `teen`,
 | CD-9 | acessórios no menino | veste | chapéu na cabeça, óculos nos olhos, brinco na orelha; olho e boca livres |
 | CD-10 | sem WebGL, foto, cartões, TV, Baladinha, desfile | usa o menino e as idades | aparecem iguais |
 | CD-11 | os arquivos | mede | peça até 60 KB; miniaturas até 340 KB; `painted/` até 2,4 MB; tudo na lista do modo sem internet |
+| CD-12 | menino escolhido dentro de um desafio | vai para o próximo desafio, para a lista e para o Brincar livre | os desafios seguem com ele (idade e pele também); o Brincar livre fica como estava; o controle da TV não perde o lugar |
 
 **Desempenho desde o desenho:** a idade não baixa nem refaz imagem nenhuma: são números do esqueleto. O menino baixa cabeça e olhos dele (cerca de
 20 KB). Uma cópia só dos olhos fechados serve aos 6 cabelos. Limite por troca: o mesmo da seção 11.
