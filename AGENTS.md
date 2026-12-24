@@ -214,7 +214,12 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
   and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
   +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
-  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 154. Not tried on a real phone. Next: hear the owner.
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 155. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.2.0, pack 1 of 3 (owner: "Pode fazer todos
+  pacotes inteiros e publicar"; spec `docs/specs/glub-glub-fisgada.md`): hooked creatures bend the rod and struggle (`fisgar` in
+  `arte.js`, only drawing), short vibration, swing limited to where there is still lake (`limites` in `regras.js`), dotted aim line
+  on easy, stars, record on the device (`bolinho:glub-glub:recordes`), biggest catch, last 10 seconds, clean start screen; shelf 154.
+  Tests committed red before the code. Not tried on a real phone. Next: packs 2 (guided start, combo, mission, prizes) and 3 (living lake).
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.4.0, phase 4 of 4 of
   `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #109): weather of each world (`AIR` and `weather()` in `vruuum-3d/world3d.js`, no extra
   drawing call) and the podium in 3D (`M3.podium`, the stadium of `desenho.js` comes in as the picture behind); test

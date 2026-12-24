@@ -27,7 +27,12 @@ instalado). Endereço: https://solverone.com.br/kids/glub-glub/
   - **🐢 Leva os Filhotes**: pesque um filhote de tartaruga e, no próximo mergulho, leve até a mamãe, lá no fundo (15).
   - **⭐ Chuva de Estrelas**: estrelas-do-mar douradas caem do céu e afundam devagar (5 cada).
   - **🐉 O Gigante**: o Dragão-do-mar atravessa o fundo; cada acerto do anzol vale 10, e no **terceiro** ele é pescado (100).
-- **Partida**: 60 segundos. No fim, os pontos de cada um, festa para quem ganhou e o total dos dois juntos.
+- **Partida**: 60 segundos (nos últimos 10 o relógio pulsa e faz tique). No fim, os pontos e as estrelas de cada um (duas e três
+  conforme o nível: `estrelas` em `NIVEIS`), o maior bicho e o **recorde** do aparelho, um por nível (e um para a dupla), com festa
+  quando é batido (v0.2.0).
+- **Fisgada** (v0.2.0): com um bicho no anzol a vara dobra, quem pesca se inclina para trás, o bicho se debate, saem bolhas e o
+  celular vibra (desligou os sons 🔈, não vibra). **Linha pontilhada**: só no fácil, mostra por onde o anzol desce. O anzol só
+  balança até onde ainda há lago (`limites` em `regras.js`). Ficha `docs/specs/glub-glub-fisgada.md`.
 - **📒 Álbum**: cada bicho pescado vira figurinha (fica no aparelho).
 - **Jeitos de jogar**: sozinho (desde a v0.1.8 o outro personagem não pesca nem concorre: fica olhando, acenando e
   cochilando), **em dois no mesmo aparelho** (tablet ou celular deitado, cada um com o seu nível; o lago segue o nível

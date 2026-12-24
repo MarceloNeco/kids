@@ -18,22 +18,23 @@
    GlubRegras.subir(E, j, segurando)
    GlubRegras.redimensionar(E, aspecto)   tela girou: tudo fica no mesmo lugar, proporcionalmente
    GlubRegras.placar(E)                   → { pontos: [a, b], time, vencedor: 0 | 1 | -1 } (sozinho: quem joga)
+   GlubRegras.estrelas(pontos, nivel)     → 0 a 3 (tela de fim)
    GlubRegras.ponta(E, j), repouso(E, j, ang)   onde ficam a ponta da vara e o anzol parado
    GlubRegras.colocar(E, id, x, y, {vel}), colocarBolha(E, id, x, y)   para os testes e a vitrine */
 (function (raiz) {
   'use strict';
   var H = 1000, PASSO = 1 / 60, L_LINHA = 95, ACIMA = 165, FOLGA_FIM = 1.5;
-  var DURACAO = 60, BONUS_EM = 32, BONUS_DURA = 15, EXTRA_BALDE = 10, BOLHA_CADA = 12, RARO_CADA = 14;
+  var DURACAO = 60, BONUS_EM = 32, BONUS_DURA = 15, EXTRA_BALDE = 10, BOLHA_CADA = 12, RARO_CADA = 14, ALCANCE = 0.6;
   var RODADAS = ['limpa', 'socorro', 'filhotes', 'estrelas', 'gigante'];
   var CORTADA = 2, VOO = 0.9, PUXA = 0.6, ARCO = 230, ACERTOS = 3;
 
   var NIVEIS = {
     facil:   { id: 'facil',   cardume: 6,  vel: 0.045, zigue: 0,   balanco: 0.25, angMax: 0.75, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.3,  espera: [1.6, 3.2] }, pedido: { tipos: 2, total: 3 }, piranha: { n: 4, cada: 26 } },
+               robo: { erro: 0.3,  espera: [1.6, 3.2] }, estrelas: [100, 200], pedido: { tipos: 2, total: 3 }, piranha: { n: 4, cada: 26 } },
     medio:   { id: 'medio',   cardume: 10, vel: 0.075, zigue: 0.5, balanco: 0.35, angMax: 0.85, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.14, espera: [1.0, 2.2] }, pedido: { tipos: 3, total: 5 }, piranha: { n: 6, cada: 18 } },
+               robo: { erro: 0.14, espera: [1.0, 2.2] }, estrelas: [90, 180], pedido: { tipos: 3, total: 5 }, piranha: { n: 6, cada: 18 } },
     dificil: { id: 'dificil', cardume: 14, vel: 0.11,  zigue: 1,   balanco: 0.5,  angMax: 0.95, mergulho: 0.6, subida: 0.6,
-               robo: { erro: 0.04, espera: [0.4, 1.0] }, pedido: { tipos: 3, total: 7 }, piranha: { n: 8, cada: 12 } }
+               robo: { erro: 0.04, espera: [0.4, 1.0] }, estrelas: [75, 150], pedido: { tipos: 3, total: 7 }, piranha: { n: 8, cada: 12 } }
   };
   var ORDEM = ['facil', 'medio', 'dificil'];
 
@@ -310,6 +311,19 @@
     return { x: E.W * (lado ? 1 - m : m), y: E.sup - (empe ? 110 : ACIMA) };
   }
   function repouso(E, j, ang) { var p = ponta(E, j); return { x: p.x + Math.sin(ang) * L_LINHA, y: p.y + Math.cos(ang) * L_LINHA }; }
+  // até onde o anzol balança de cada lado (0.2.0): a linha ainda chega a ALCANCE da fundura antes da borda do lago, e nunca
+  // passa do ângulo do nível. O balanço é uma onda só, em volta do meio dos dois limites (contínua, sem pulo).
+  function limites(E, j) {
+    var p = ponta(E, j), m = NIVEIS[E.j[j].nivel].angMax, desce = fundoY(E, ALCANCE) - p.y;
+    return { esq: -Math.min(m, Math.atan(p.x / desce)), dir: Math.min(m, Math.atan((E.W - p.x) / desce)) };
+  }
+  function anguloEm(E, j, tb) { var l = limites(E, j); return (l.dir + l.esq) / 2 + (l.dir - l.esq) / 2 * Math.sin(2 * Math.PI * NIVEIS[E.j[j].nivel].balanco * tb); }
+  function tempoDo(E, j, ang) {   // o contrário de anguloEm: de onde o balanço continua quando o anzol volta
+    var l = limites(E, j), s = (ang - (l.dir + l.esq) / 2) / ((l.dir - l.esq) / 2);
+    return Math.asin(Math.max(-1, Math.min(1, s))) / (2 * Math.PI * NIVEIS[E.j[j].nivel].balanco);
+  }
+  // estrelas do fim da partida: 0 ponto, nenhuma; pescou alguma coisa, uma; duas e três conforme o nível
+  function estrelas(pontos, nivel) { var e = NIVEIS[nivel].estrelas; return pontos >= e[1] ? 3 : pontos >= e[0] ? 2 : pontos > 0 ? 1 : 0; }
   function novoPedido(E, j) {
     var J = E.j[j], nv = NIVEIS[J.nivel], faixas = J.nivel === 'facil' ? [1, 2] : J.nivel === 'medio' ? [1, 2, 4] : [1, 2, 4];
     var cand = [];
@@ -366,7 +380,7 @@
     if (segurando && a.fase === 'desce') { a.fase = 'sobe'; E.pend.push({ tipo: 'vazio', j: j }); }
   }
   function ondeCai(E, j, ang) {
-    var pt = ponta(E, j), K = E.W * 0.78 / Math.sin(NIVEIS[E.j[j].nivel].angMax);
+    var pt = ponta(E, j), l = limites(E, j), K = E.W * 0.78 / Math.sin(ang < 0 ? -l.esq : l.dir);
     return Math.max(E.W * 0.03, Math.min(E.W * 0.97, pt.x + Math.sin(ang) * K));
   }
   // o que o anzol pode pegar agora (com um filhote no anzol, só a mamãe tartaruga)
@@ -424,7 +438,7 @@
       return;
     }
     if (a.fase === 'balanca') {
-      a.tb += h; a.ang = nv.angMax * Math.sin(2 * Math.PI * nv.balanco * a.tb);
+      a.tb += h; a.ang = anguloEm(E, j, a.tb);
       a.x = pt.x + Math.sin(a.ang) * L_LINHA; a.y = pt.y + Math.cos(a.ang) * L_LINHA;
       return;
     }
@@ -468,7 +482,7 @@
     var peso = a.presos.reduce(function (m, o) { return Math.max(m, o.peso); }, 0);
     var v = nv.subida * H * vz / (peso ? 0.7 + 0.3 * peso : 0.7) * (a.segurando ? 2.5 : 1);
     a.dist -= v * h;
-    if (a.dist <= 0) { a.dist = 0; a.x = pt.x + sx * L_LINHA; a.y = pt.y + sy * L_LINHA; chegou(E, j, ev); a.tb = Math.asin(Math.max(-1, Math.min(1, a.ang / nv.angMax))) / (2 * Math.PI * nv.balanco); return; }
+    if (a.dist <= 0) { a.dist = 0; a.x = pt.x + sx * L_LINHA; a.y = pt.y + sy * L_LINHA; chegou(E, j, ev); a.tb = tempoDo(E, j, a.ang); return; }
     a.x = pt.x + sx * (L_LINHA + a.dist); a.y = pt.y + sy * (L_LINHA + a.dist);
     a.presos.forEach(function (o) { o.x = a.x; o.y = a.y + o.tam * H * E.esc * 0.42; o.fy = (o.y - E.sup) / (H - E.sup); });
   }
@@ -491,7 +505,7 @@
   }
   // 🛟 a boia voa em arco até a água; caiu perto de um banhista, ele fica boiando, sorri e vai para a margem
   function boia(E, j, h, ev) {
-    var J = E.j[j], a = J.anzol, nv = NIVEIS[J.nivel];
+    var J = E.j[j], a = J.anzol;
     a.jt += h;
     if (a.fase === 'joga') {
       var k = Math.min(1, a.jt / VOO);
@@ -511,7 +525,7 @@
     }
     var p = repouso(E, j, a.ang), q = Math.min(1, a.jt / PUXA);
     a.x = a.de.x + (p.x - a.de.x) * q; a.y = a.de.y + (p.y - a.de.y) * q;
-    if (q >= 1) { a.fase = 'balanca'; a.tb = Math.asin(Math.max(-1, Math.min(1, a.ang / nv.angMax))) / (2 * Math.PI * nv.balanco); }
+    if (q >= 1) { a.fase = 'balanca'; a.tb = tempoDo(E, j, a.ang); }
   }
 
   /* ---------- robô (o outro personagem no modo sozinho) ---------- */
@@ -590,7 +604,7 @@
   }
 
   var GlubRegras = { NIVEIS: NIVEIS, ORDEM: ORDEM, BICHOS: BICHOS, POR_ID: POR_ID, LINHAS: LINHAS, H: H, L_LINHA: L_LINHA,
-    RODADAS: RODADAS, GIGANTES: GIGANTES, ondeCai: ondeCai,
+    RODADAS: RODADAS, GIGANTES: GIGANTES, ondeCai: ondeCai, estrelas: estrelas,
     criar: criar, passo: passo, pescar: pescar, subir: subir, redimensionar: redimensionar, placar: placar,
     ponta: ponta, repouso: repouso, colocar: colocar, colocarBolha: colocarBolha };
   if (typeof module !== 'undefined' && module.exports) module.exports = GlubRegras;

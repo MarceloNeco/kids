@@ -20,7 +20,7 @@
   Nada de script inline: a CSP acima não permite. Mapa: LEIA-ME.md. Versão: APP_VERSION em app.js, VERSAO em sw.js e versoes.json.
 -->
 </head>
-<body>
+<body data-tela="menu">
 <canvas id="lago" aria-label="Lago do GLUB GLUB" data-rotulo="Lago do GLUB GLUB|GLUB GLUB lake|Lago de GLUB GLUB"></canvas>
 
 <section id="menu" class="tela ativa" data-recurso="glub-glub">
@@ -123,10 +123,13 @@
 </section>
 
 <div id="fim" class="fim" hidden role="dialog" aria-modal="true" aria-labelledby="fimTitulo">
+  <div id="fimFesta" class="fim-festa" aria-hidden="true"></div>
   <div class="fim-caixa">
     <h2 id="fimTitulo"></h2>
     <div id="fimPlacar" class="fim-placar"></div>
     <p id="fimTime" class="fim-time"></p>
+    <p id="fimRecorde" class="fim-recorde"></p>
+    <div id="fimMaior" class="fim-maior" hidden></div>
     <div id="fimNovas" class="fim-novas"></div>
     <div class="fim-botoes">
       <button id="btDeNovo" class="jogar" type="button" data-t="🔄 Pescar de novo|🔄 Fish again|🔄 Pescar otra vez"></button>
