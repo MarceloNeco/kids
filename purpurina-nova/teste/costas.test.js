@@ -138,3 +138,33 @@ test('CE-11: from the front nothing changes when the back is there', { timeout: 
     assert.deepEqual(bad, []);
   });
 });
+
+// found by the independent review (24/Dez/2026)
+const STAGE = '#studioStage', AT = { position: { x: 20, y: 60 } }, spinning = pg => pg.waitForFunction(b => { const s = PaintedStage.of(document.querySelector(b)).spin(); return s > 0.3 && s < 0.9; }, STAGE, { timeout: 60000 });
+test('RN-20: new clothes in the middle of the turn wait for their back: never the front painting folded over itself', { timeout: 120000 }, async () => {
+  let slow = false; const held = [];
+  await open({ route: pg => pg.route(/painted\/behind-/, r => { if (slow) held.push(r); else r.continue(); }) }, async pg => {
+    await studio(pg); await pg.waitForFunction(b => { const s = PaintedStage.of(document.querySelector(b)); s.touch(); return s.spin() > 0; }, STAGE, { timeout: 60000, polling: 300 }); await spinning(pg); slow = true;
+    const r = await pg.evaluate(b => new Promise(done => { const s = PaintedStage.of(document.querySelector(b)), was = s.look, out = { early: 0, frames: 0 }; let ended = null; s.wear(PaintedLook.wear(was, PaintedLook.by(PaintedLook.SETS, 'princess'))).then(k => { ended = k; });
+      const look = () => { if (s.spin() > 0) { out.frames++; if (s.look !== was) out.early++; requestAnimationFrame(look); } else setTimeout(() => done({ ...out, ended, top: s.look.top }), 2500); }; look(); }), STAGE);
+    assert.ok(r.frames > 5, JSON.stringify(r)); assert.equal(r.early, 0, 'changed without the back: ' + JSON.stringify(r)); assert.equal(r.ended, 'ok'); assert.equal(r.top, L.by(L.SETS, 'princess').top);
+    for (const h of held) await h.continue().catch(() => {});
+  });
+});
+
+test('CE-3: the turn is the same whatever she wore before', { timeout: 120000 }, async () => {
+  const B = [{ hair: 'afro', glasses: 'round', neck: 'pearls', who: 'boy' }, { hair: 'bun', top: 'plain', bottom: 'leggings' }], A = [{ hair: 'buzz', glasses: 'round', neck: 'pearls', who: 'boy' }, { hair: 'bun', top: 'plain', bottom: 'pleats' }];
+  const run = first => new Promise((ok, no) => bench({}, async pg => ok(await pg.evaluate(async ([A, B]) => { const L = PaintedLook, S = PaintedStage, out = []; for (let i = 0; i < B.length; i++) for (const spin of [0.3, 0.6]) { const s = o => S.still(L.clean({ ...L.fresh(), ...o }), 360, 640, { alone: true, spin }); if (A) await s(A[i]); out.push(Array.from((await s(B[i])).getContext('2d').getImageData(0, 0, 360, 640).data)); } return out; }, [first, B]))).catch(no));
+  const [a, b] = await Promise.all([run(null), run(A)]); a.forEach((x, i) => { let n = 0; for (let k = 0; k < x.length; k++) if (Math.abs(x[k] - b[i][k]) > 24) n++; assert.equal(n, 0, 'picture ' + i + ': ' + n); });
+});
+
+test('RN-19: a back that did not arrive is asked for again; a back that cannot be built never stops her', { timeout: 120000 }, async () => {
+  let fail = true; await Promise.all([
+    open({ route: pg => pg.route(/painted\/behind-/, r => fail ? r.abort() : r.continue()) }, async pg => {
+      await studio(pg); await pg.waitForTimeout(1500); fail = false;
+      await pg.waitForFunction(b => { const s = PaintedStage.of(document.querySelector(b)); s.touch(); return s.spin() > 0; }, STAGE, { timeout: 25000, polling: 400 });
+    }),
+    open({ init: () => { let v; Object.defineProperty(window, 'PaintedRig', { configurable: true, get: () => v, set: R => { v = { ...R, create: c => ({ ...R.create(c), warm: () => { throw new Error('no memory'); } }) }; } }); window.addEventListener('error', e => { if (/no memory/.test(e.message)) window.lost = 1; }); } }, async pg => {
+      await studio(pg); await pg.waitForTimeout(2500); const see = () => pg.evaluate(b => document.querySelector(b).toDataURL(), STAGE), seen = new Set(); for (let i = 0; i < 5; i++) { seen.add(await see()); await pg.waitForTimeout(250); } assert.ok(seen.size > 2, 'she froze'); assert.equal(await pg.evaluate(() => window.lost), undefined);
+    })]);
+});
