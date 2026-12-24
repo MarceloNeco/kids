@@ -19,6 +19,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [continuar-e-festa.md](continuar-e-festa.md) | Rabiscolândia: continuar o último desenho pelo menu e festa ao terminar a pintura por números (Rabiscolândia, pendência #23) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [toque-certo-e-espelho.md](toque-certo-e-espelho.md) | Rabiscolândia: ímã nas partes miúdas, botões com nome, refazer e pincel espelho (Rabiscolândia, pendência #24) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [livro-comecado-e-amostras.md](livro-comecado-e-amostras.md) | Rabiscolândia: livro com os desenhos já começados e pincéis com amostra do traço (Rabiscolândia, pendência #25) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [dar-vida.md](dar-vida.md) | Rabiscolândia: botão ✨ Dar vida, que põe o desenho para mexer (Rabiscolândia, pendência #20) | pedida pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-icones-3d.md](purpurina-icones-3d.md) | Ícones 3D nas abas e partes do estúdio da Purpurina Nova Era (pendência #96) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [purpurina-cenarios-pintados.md](purpurina-cenarios-pintados.md) | Os 13 cenários da Purpurina Nova Era pintados (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |

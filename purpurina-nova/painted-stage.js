@@ -1,7 +1,7 @@
-/* Purpurina Nova Era: the stage of the painted girl (spec: docs/specs/purpurina-personagem-pintada.md, section 10).
+/* Purpurina Nova Era: the stage of the painted girl or boy (spec: docs/specs/purpurina-personagem-pintada.md, sections 10 to 12).
    One drawing engine for the whole game (painted-rig.js) and one plain canvas per stage: scene, shadows, girl, lights.
    PaintedStage.start(canvas, { look, mode: 'idle' | 'show' | 'dance', calm, friends, onReady, onArrive, onTrouble }) -> stage with
-   wear(look), wave(), tap(), zoom(on), restart(), paint(...), held, stop(). PaintedStage.still(look, w, h) -> a picture.
+   wear(look), wave(), tap(), crew() (looks of the friends), zoom(on), restart(), paint(...), held, stop(). PaintedStage.still(look, w, h) -> a picture.
    Without WebGL, or with less motion asked, the same stage shows her standing: every screen works the same. */
 (function (root) {
   'use strict';
@@ -18,13 +18,13 @@
   const gesture = s => { const u = s % 24; return { hip: Math.max(pulse(u, 2.5, 8), pulse(u, 13, 17)), wave: pulse(u, 19, 21.5) }; };
   const either = (a, b) => 1 - (1 - a) * (1 - b);
   // s = seconds on the stage; arms = extra opening; wave = 0 to 1, when somebody touched her
-  function idleAt(s, arms, wave) { const g = gesture(s); return R.pose(0, 0, s, { arms: arms || 0, hip: g.hip, wave: either(g.wave, wave || 0), ...sway(s, 1) }); }
+  function idleAt(s, arms, wave, body) { const g = gesture(s); return R.pose(0, 0, s, { body, arms: arms || 0, hip: g.hip, wave: either(g.wave, wave || 0), ...sway(s, 1) }); }
   // the runway: walks from the back at constant speed, slows down into the pose, hand on the hip, waves, and stays there alive
   const CYCLE = 1.22, LAPS = 7.32, BRAKE = 1.3, STRAIGHT = LAPS - BRAKE / 2, STRIDE = 2 * R.STEP / R.STANCE, ARRIVE = (STRAIGHT + BRAKE) * CYCLE, END = ARRIVE + 6.4;
   const phase = s => { const c = s / CYCLE; if (c < STRAIGHT) return c; const u = Math.min(1, (c - STRAIGHT) / BRAKE); return STRAIGHT + BRAKE * (u - u * u / 2); };
-  function poseAt(s, arms, wave) {
+  function poseAt(s, arms, wave, body) {
     const g = s > END ? gesture(s - END) : { hip: 0, wave: 0 };
-    return R.pose(phase(s), 1 - ease((s - (ARRIVE - 1.15)) / 1.15), s, { arms: arms || 0, hip: Math.max(g.hip, pulse(s, ARRIVE - 0.2, ARRIVE + 4.6)), wave: either(Math.max(g.wave, pulse(s, ARRIVE + 1.5, ARRIVE + 3.9)), wave || 0), ...sway(s, ease((s - ARRIVE) / 2)) });
+    return R.pose(phase(s), 1 - ease((s - (ARRIVE - 1.15)) / 1.15), s, { body, arms: arms || 0, hip: Math.max(g.hip, pulse(s, ARRIVE - 0.2, ARRIVE + 4.6)), wave: either(Math.max(g.wave, pulse(s, ARRIVE + 1.5, ARRIVE + 3.9)), wave || 0), ...sway(s, ease((s - ARRIVE) / 2)) });
   }
   // dancing: each move is a set of numbers that follow the beat (b = beats); between two moves the numbers glide
   const BEAT = 0.52, HOLD = 7, CHANGE = 1.1 / HOLD;
@@ -45,14 +45,14 @@
   const MOVES = DANCE.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
   // turn = number of the move, plus how far it is to the next one. skip = straight to the change
   const skip = turn => { const n = Math.floor(turn); return Math.max(turn, n + 1 - CHANGE); };
-  function danceAt(s, turn, arms) {
+  function danceAt(s, turn, arms, body) {
     const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE), a = DANCE[n % MOVES](b), o = t ? blend(a, DANCE[(n + 1) % MOVES](b), t) : a;
-    return R.pose(0, 0, s, { ...o, arms: arms || 0, free: 1 });
+    return R.pose(0, 0, s, { ...o, body, arms: arms || 0, free: 1 });
   }
 
   // ---------- pictures: loaded once, painted in the colours asked ----------
   // mean brightness of the cloth (or hair) and mean colour of the skin in each painting: the new colour keeps its light and shade
-  const REF = {'top-plain':[224.3,[221.6,152.4,114.7]],'top-ruffles':[223.0,[218.7,146.9,109.2]],'top-sun':[189.6,[219.0,150.5,113.1]],'top-ballet':[218.0,[223.4,152.0,113.6]],'top-hoodie':[154.5,[219.2,141.4,106.0]],'top-jacket':[152.3,[216.7,145.4,110.8]],'top-stars':[196.4,[222.6,148.9,113.5]],'top-glitter':[154.9,[220.6,150.3,113.4]],'top-fairy':[178.1,[220.7,151.9,114.7]],'top-satin':[190.6,[222.5,151.9,113.6]],'top-dungarees':[78.7,[211.4,139.8,100.4]],'legs-jeans':[159.6,null],'legs-leggings':[174.3,null],'legs-joggers':[177.4,null],'legs-stars':[193.8,null],'legs-dark':[94.6,null],'legs-pleats':[0.0,null],'legs-denim':[0.0,[202.8,133.8,99.8]],'legs-tutu':[0.0,null],'legs-tulle':[0.0,null],'legs-petals':[0.0,null],'legs-gown':[0.0,[209.5,136.1,100.6]],'skirt-pleats':[209.8,null],'skirt-denim':[85.0,null],'skirt-tutu':[212.0,null],'skirt-tulle':[160.6,null],'skirt-petals':[180.4,null],'skirt-gown':[194.5,null],'head-loose':[94.8,[192.9,126.5,96.3]],'head-bun':[96.4,[205.6,137.5,104.9]],'head-curly':[35.8,[187.7,122.4,91.9]],'head-pigtails':[94.7,[207.3,139.3,107.5]],'head-bob':[42.1,[178.9,117.2,90.2]],'head-braids':[102.9,[205.6,137.7,105.6]],'eyes-loose':[0.0,[203.1,132.5,102.9]],'eyes-bun':[0.0,[203.3,132.5,102.8]],'eyes-curly':[0.0,[207.2,135.8,106.1]],'eyes-pigtails':[0.0,[203.3,132.5,102.8]],'eyes-bob':[0.0,[209.2,137.3,107.3]],'eyes-braids':[0.0,[201.3,131.1,101.7]],'back-loose':[72.4,null]};
+  const REF = {'eyes-boy':[0.0,[210.3,144.6,107.1]],'head-short':[62.1,[201.5,136.9,102.8]],'head-curls':[39.4,[201.2,136.8,103.3]],'head-buzz':[33.2,[203.2,141.9,109.5]],'head-spiky':[132.7,[203.2,136.2,101.3]],'head-quiff':[51.4,[205.5,142.5,108.6]],'head-afro':[24.3,[199.1,134.6,103.0]],'top-football':[190.5,[211.2,141.1,106.4]],'legs-football':[56.4,[195.8,126.0,96.1]],'top-suit':[42.8,[209.8,138.7,105.3]],'legs-suit':[39.0,null],'top-hero':[75.3,[214.8,138.0,98.4]],'legs-hero':[51.7,null],'top-dino':[99.1,[212.5,139.7,104.1]],'legs-cargo':[161.2,[208.3,138.7,103.4]],'top-plaid':[47.5,[214.4,142.8,106.7]],'legs-shorts':[60.8,[211.1,142.2,107.3]],'top-astro':[219.6,[213.1,136.9,100.6]],'legs-astro':[216.6,null],'top-plain':[224.3,[221.6,152.4,114.7]],'top-ruffles':[223.0,[218.7,146.9,109.2]],'top-sun':[189.6,[219.0,150.5,113.1]],'top-ballet':[218.0,[223.4,152.0,113.6]],'top-hoodie':[154.5,[219.2,141.4,106.0]],'top-jacket':[152.3,[216.7,145.4,110.8]],'top-stars':[196.4,[222.6,148.9,113.5]],'top-glitter':[154.9,[220.6,150.3,113.4]],'top-fairy':[178.1,[220.7,151.9,114.7]],'top-satin':[190.6,[222.5,151.9,113.6]],'top-dungarees':[78.7,[211.4,139.8,100.4]],'legs-jeans':[159.6,null],'legs-leggings':[174.3,null],'legs-joggers':[177.4,null],'legs-stars':[193.8,null],'legs-dark':[94.6,null],'legs-pleats':[0.0,null],'legs-denim':[0.0,[202.8,133.8,99.8]],'legs-tutu':[0.0,null],'legs-tulle':[0.0,null],'legs-petals':[0.0,null],'legs-gown':[0.0,[209.5,136.1,100.6]],'skirt-pleats':[209.8,null],'skirt-denim':[85.0,null],'skirt-tutu':[212.0,null],'skirt-tulle':[160.6,null],'skirt-petals':[180.4,null],'skirt-gown':[194.5,null],'head-loose':[94.8,[192.9,126.5,96.3]],'head-bun':[96.4,[205.6,137.5,104.9]],'head-curly':[35.8,[187.7,122.4,91.9]],'head-pigtails':[94.7,[207.3,139.3,107.5]],'head-bob':[42.1,[178.9,117.2,90.2]],'head-braids':[102.9,[205.6,137.7,105.6]],'eyes-loose':[0.0,[203.1,132.5,102.9]],'eyes-bun':[0.0,[203.3,132.5,102.8]],'eyes-curly':[0.0,[207.2,135.8,106.1]],'eyes-pigtails':[0.0,[203.3,132.5,102.8]],'eyes-bob':[0.0,[209.2,137.3,107.3]],'eyes-braids':[0.0,[201.3,131.1,101.7]],'back-loose':[72.4,null]};
   const cache = {};
   function picture(name) { return cache[name] || (cache[name] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete cache[name]; no(new Error(name)); }; i.src = name + '.webp'; })); }
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -134,7 +134,7 @@
   // look -> { key, draw } of each piece, for the engine and for the flat picture. Resolves when every picture arrived
   function pieces(e) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor);
-    const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + e.hair, skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
+    const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + (h.who || e.hair), skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
     return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^eyes/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e)]).then(([got, extra]) => {
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
       const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
@@ -154,12 +154,22 @@
     return rig;
   }
   const redraw = () => api.stages.forEach(s => s.frame());
-  // a girl ready to be drawn: { e, parts (pieces), arms, sole, high (top of the hair or of the hat), wide }
-  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), sole: b.sole, high: e.head === 'none' ? 54 : Math.min(54, L.by(L.GEAR.head, e.head).at[1]), wide: b.wide || 190 })); }
-  const fit = (g, s) => Math.min(s, 1206 / (g.sole - g.high + 18));   // a tall hat: she gets a little smaller, the hat is never cut
-  function flat(g) {
-    const ORDER = ['back', 'hair', 'legs', 'skirt', 'top', 'neck', 'front', 'face'], key = ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '').join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
-    const c = sheet(W, H), x = c.getContext('2d'); for (const k of ORDER) { const p = g.pieces[k]; if (p) x.drawImage(p.draw(), ...(p.box || [0, 0, W, H])); } flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
+  // a girl (or a boy) ready to be drawn: { e, pieces, arms, body, sole, high (top of the hair or of the hat), chin (the zoom looks at it), wide }
+  function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom), body = R.body(e.who, e.age); return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), body, sole: R.soleY(body, b.sole), high: R.headY(body, Math.min(e.who === 'boy' ? 46 : 54, e.head === 'none' ? 54 : L.by(L.GEAR.head, e.head).at[1])), chin: R.headY(body, 250), wide: (b.wide || 190) * body.hip })); }
+  const fit = (g, s) => Math.min(s * g.body.size, 1206 / (g.sole - g.high + 18));   // a tall hat: she gets a little smaller, the hat is never cut
+  // without the engine there is no skeleton: the painting is drawn line by line, each height with the size of its part of the body
+  function reshape(c, b) {
+    const o = sheet(W, H), x = o.getContext('2d'), top = R.headY(b, 306), hip = 1088 - 448 * b.legs, end = R.soleY(b, H), near = (y, a, z) => clamp((y - a) / (z - a), 0, 1);
+    for (let y = Math.max(0, Math.floor(R.headY(b, 0))); y < end; y += 2) {
+      const from = y < top ? 306 + (y - top) / b.head : y < hip ? 306 + (y - top) / (hip - top) * 334 : y < 1088 ? 640 + (y - hip) / b.legs : 1088 + (y - 1088) / b.foot;
+      const wide = mix(mix(mix(b.head, b.chest, near(from, 270, 330)), b.hip, near(from, 470, 600)), b.foot, near(from, 1040, 1110)), step = y < top ? 2 / b.head : y < hip ? 668 / (hip - top) : y < 1088 ? 2 / b.legs : 2 / b.foot;
+      if (from < H) x.drawImage(c, 0, from, W, Math.min(step, H - from), 360 - 360 * wide, y, W * wide, 2);
+    }
+    return o;
+  }
+  function flat(g, plain) {
+    const ORDER = ['back', 'hair', 'legs', 'skirt', 'top', 'neck', 'front', 'face'], key = [plain ? '' : g.e.who + g.e.age].concat(ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '')).join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
+    let c = sheet(W, H); const x = c.getContext('2d'); for (const k of ORDER) { const p = g.pieces[k]; if (p) x.drawImage(p.draw(), ...(p.box || [0, 0, W, H])); } if (!plain) c = reshape(c, g.body); flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
   }
 
   // ---------- one picture ----------
@@ -168,7 +178,7 @@
   const HORIZON = 634, FLOOR = 1192, FAR = 2300, SIZE = 0.86;
   // o = { scene: image, girls: [{ g, P, x, y, s }] from the back to the front, cam: { z, x, y }, lines, behind and over(ctx, U) }. False = not now (video memory lost)
   function compose(ctx, w, h, o) {
-    const U = H * w / h, cam = o.cam || { z: 1, x: 0, y: 0 }, at = v => ({ x: cam.x + v.x * cam.z, y: cam.y + v.y * cam.z, s: v.s * cam.z, w: U }), view = q => ({ x: q.x - 360 * q.s, y: q.y - q.g.sole * q.s, s: q.s });
+    const U = H * w / h, cam = o.cam || { z: 1, x: 0, y: 0 }, at = v => ({ x: cam.x + v.x * cam.z, y: cam.y + v.y * cam.z, s: v.s * cam.z, w: U }), view = q => ({ x: q.x - 360 * q.s, y: q.y - (o.plain ? L.by(L.BOTTOMS, q.g.e.bottom).sole : q.g.sole) * q.s, s: q.s });
     let gl = !o.flat && o.girls.length ? engine() : null; if (!gl && o.girls.length && waking && !o.flat) return false;
     if (gl) {
       try { gl.clear(w, h); for (const q of o.girls) gl.draw(gl.model(q.g.pieces), q.P, at(view(q))); } catch (e) { if (!gl.lost()) { broken = true; rig = null; } gl = null; }
@@ -184,7 +194,7 @@
       shade(gl ? q.P.hips[0] : 360, -10, q.g.wide, 62, 0.34);
       if (gl) for (const f of ['L', 'R']) { const up = Math.max(0, 1088 - q.P['an' + f][1]); shade(q.P['an' + f][0], q.P['an' + f][2], 62 + up * 0.3, 19, 0.6 * Math.max(0.15, 1 - up / 75)); }
     }
-    if (gl) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glass, 0, 0, w, h); } else for (const q of o.girls) { const v = view(q); ctx.drawImage(flat(q.g), v.x, v.y, W * v.s, H * v.s); }
+    if (gl) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(glass, 0, 0, w, h); } else for (const q of o.girls) { const v = view(q); ctx.drawImage(flat(q.g, o.plain), v.x, v.y, W * v.s, H * v.s); }
     ctx.setTransform(k, 0, 0, k, 0, 0); if (o.over) o.over(ctx, U); ctx.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
@@ -208,21 +218,21 @@
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
     let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0;
-    const me = { canvas, look: null, ready: false, wear, wave: () => { waveAt = s; }, tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, calm };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, calm };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     function girls(U, t, tt) {
       const mid = U / 2;
-      if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
-      if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE, k = FAR / (FAR + away); return [{ g: now, P: poseAt(t, now.arms, waving(t)), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
-      if (mode === 'dance') return crew(U, () => danceAt(t, tt, 0)).concat({ g: now, P: danceAt(t, tt, 0), x: mid, y: 1215, s: 0.84 });
-      return [{ g: now, P: idleAt(t, now.arms, waving(t)), x: mid, y: 1218, s: fit(now, 0.98) }];
+      if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms, body: g.body }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
+      if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: poseAt(t, now.arms, waving(t), now.body), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
+      if (mode === 'dance') return crew(U, g => danceAt(t, tt, 0, g.body)).concat({ g: now, P: danceAt(t, tt, 0, now.body), x: mid, y: 1215, s: 0.84 });
+      return [{ g: now, P: idleAt(t, now.arms, waving(t), now.body), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
       q = q || {}; if (!now) return false; const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt);
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
-      const n = ease(near), size1 = fit(now, 0.98), z = mix(1, Math.min(2.15, U / 400, 590 / ((250 - now.high) * size1)), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - 250) * size1] : [U / 2, 250];
+      const n = ease(near), size1 = fit(now, 0.98), z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1)), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
       return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
         behind: mode === 'dance' ? (x, u) => lights(x, u, calm ? 0 : t, taps, 1) : null, over: (x, u) => { if (mode === 'dance') lights(x, u, calm ? 0 : t, taps, 0.12); if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
@@ -270,8 +280,8 @@
   function still(e, w, h, o) {
     o = o || {}; e = L.clean(e);
     return Promise.all([girl(e), o.alone ? null : picture('fundos/' + e.scene)]).then(([g, scene]) => {
-      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms }) : R.pose(0, 0, 0.4, { arms: g.arms, hip: o.pose === 'stand' || g.arms > 8 ? 0 : 1, side: 5, dip: 2 }), s = o.plain ? 1 : fit(g, 0.98), one = [{ g, P, x: H * w / h / 2, y: o.plain ? g.sole : 1218, s }];
-      const draw = left => compose(c.getContext('2d'), w, h, { scene, girls: one, flat: o.flat, alone: o.alone }) || !left ? c : new Promise(r => setTimeout(r, 400)).then(() => draw(left - 1));
+      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms, body: g.body }) : R.pose(0, 0, 0.4, { arms: g.arms, body: g.body, hip: o.pose === 'stand' || g.arms > 8 ? 0 : 1, side: 5, dip: 2 }), s = o.plain ? 1 : fit(g, 0.98), one = [{ g, P, x: H * w / h / 2, y: o.plain ? L.by(L.BOTTOMS, e.bottom).sole : 1218, s }];
+      const draw = left => compose(c.getContext('2d'), w, h, { scene, girls: one, flat: o.flat, plain: o.plain, alone: o.alone }) || !left ? c : new Promise(r => setTimeout(r, 400)).then(() => draw(left - 1));
       return draw(8);
     });
   }
