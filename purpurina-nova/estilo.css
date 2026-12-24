@@ -26,9 +26,9 @@ ul { list-style: none; }
 .faixa { position: absolute; top: calc(8px + var(--st)); right: calc(8px + var(--sr)); display: flex; gap: 6px; z-index: 2; }
 .mini { background: rgba(255, 255, 255, .92); color: var(--text); box-shadow: 0 2px 8px rgba(61, 35, 82, .12); border-radius: 14px; font-size: 1.2rem; padding: 0 10px; border: 2px solid transparent; }
 .mini:disabled { opacity: .4; cursor: default; }
-.logo { font: italic 700 clamp(2.6rem, 13vw, 5rem)/1.05 Georgia, 'Times New Roman', serif; color: var(--rosa); text-shadow: 0 2px 0 #fff, 0 6px 18px rgba(229, 87, 154, .25); }
+.logo { font: 700 clamp(3rem, 16vw, 5.4rem)/.95 var(--fonte); letter-spacing: -.02em; color: var(--rosa); }
 .logo.pequeno { font-size: clamp(1.9rem, 9vw, 2.8rem); }
-.logo .nova-era { display: block; font: 700 .42em var(--fonte); letter-spacing: 4px; text-transform: uppercase; color: var(--ouro); }
+.logo .nova-era { display: block; font: 600 .36em/1.3 var(--fonte); margin-top: .35em; letter-spacing: .32em; padding-left: .32em; text-transform: uppercase; color: var(--ouro); }
 .sub { color: var(--muted); font-size: 1.1rem; }
 .dica { color: var(--muted); font-size: .98rem; max-width: 560px; line-height: 1.4; }
 .brilhos { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background-size: 260px 260px; animation: piscar 2.4s ease-in-out infinite alternate;
@@ -50,7 +50,16 @@ ul { list-style: none; }
 #entrada.ativa, #menu.ativa { height: 100vh; height: 100dvh; min-height: 0; }
 .stage { display: block; cursor: pointer; border-radius: 22px; }
 #openingStage, #menuStage { flex: 1 1 0; min-height: 0; width: 100%; max-width: calc(100vh - 230px); box-shadow: 0 6px 24px rgba(61, 35, 82, .16); }
-#entrada { padding-bottom: calc(30px + var(--sb)); } #entrada .logo { position: relative; } #entrada .grande { flex: none; }
+/* cover: the runway goes from edge to edge and melts into the pink where the name is */
+#entrada { padding: 0 0 calc(30px + var(--sb)); gap: 10px; color: #fff; background: linear-gradient(180deg, #ff9fcb 0%, #ec5fa3 72%, #c93a86 100%); overflow: hidden; }
+#entrada #openingStage { max-width: none; border-radius: 0; box-shadow: none; }
+@media (orientation: portrait) { #openingStage { -webkit-mask-image: linear-gradient(#000 calc(100% - 130px), transparent); mask-image: linear-gradient(#000 calc(100% - 130px), transparent); } }
+#entrada .logo { position: relative; color: #fff; text-shadow: 0 3px 16px rgba(130, 20, 84, .35); padding-top: 4px; }
+#entrada .nova-era { color: #ffe9a8; } #entrada .sub, #entrada .dica, #entrada .rodape { position: relative; color: #fff; }
+#entrada .grande { flex: none; background: #fff; color: #c22d7a; box-shadow: 0 8px 24px rgba(130, 20, 84, .35); border-radius: 999px; min-height: 58px; }
+/* loading screen of this game (the shared piece ../carregando.js paints it dark, with the square icon) */
+html.bc-carregando::before { background: url('loading.webp') no-repeat 50% calc(50% - 76px), linear-gradient(180deg, #ff9fcb 0%, #ec5fa3 72%, #c93a86 100%) !important; background-size: 196px 196px, 100% 100% !important; }
+html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !important; font-size: 22px !important; }
 #menu { gap: 8px; padding-bottom: calc(6px + var(--sb)); }
 #menu.ativa { overflow-y: auto; }
 #menu > * { flex-shrink: 0; }
@@ -143,6 +152,7 @@ ul { list-style: none; }
   #openingStage, #menuStage { grid-column: 1; grid-row: 1 / -1; width: 100%; height: calc(100vh - 28px - var(--st) - var(--sb)); max-width: 100vh; }
   #entrada > :not(.stage):not(.brilhos), #menu > :not(.stage):not(.faixa) { grid-column: 2; }
   #entrada > .logo, #menu > .logo { grid-row: 2; margin-top: 0; } #entrada > .sub, #menu > .ajuda { grid-row: 3; } #entrada > .grande, #menu > .botoes-menu { grid-row: 4; } #entrada > .dica, #menu > .guardar { grid-row: 5; } #menu > .rodape { grid-row: 6; }
+  #openingStage { height: 100vh; }
   #menu.ativa { padding-top: calc(14px + var(--st)); }
   .botoes-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; }
   .botoes-menu .grande, .botoes-menu .medio { font-size: 1rem; }

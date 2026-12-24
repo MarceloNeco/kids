@@ -118,6 +118,7 @@ Joias, maquiagem e acessórios voltam pintados na fatia 3.
 | CB-10 | celular na TV, da Nova Era ou da 80's | muda a roupa | a TV mostra a pintada com a roupa mais parecida |
 | CB-11 | "menos movimento", sem WebGL, memória de vídeo perdida ou peça que não chegou | usa o jogo | ela continua inteira e vestida, os botões funcionam |
 | CB-12 | cada desafio | veste o que as dicas pedem | 3 estrelas; começa com menos de 3 |
+| CB-13 | a capa e a tela "Carregando" (dono, 24/Dez/2026: "deixar a capa mais moderna, aquele ícone quando está carregando") | abre o jogo | capa de ponta a ponta com ela de roupa de festa; carregando rosa com o retrato dela; o ícone é ela |
 
 Desempenho: imagens novas 1,2 MB (limite 1,3 MB), baixadas uma vez; saem 41 ícones e a boneca (cerca de 0,5 MB). Um motor de desenho só para todas
 as telas; trocar uma peça refaz só aquela peça. Se a tela ficar lenta (média acima de 40 ms por quadro), o palco desenha menor. No tablet Fire

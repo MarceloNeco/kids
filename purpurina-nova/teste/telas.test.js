@@ -108,3 +108,13 @@ test('CB-10: the TV shows the painted girl of each phone, also for a phone with 
     await ph.evaluate(([c, e]) => new BroadcastChannel('purpurina-' + c).postMessage({ t: 'oi', id: 'old1', nome: 'Bia', e, ang: 0 }), [code, e]); await tv.waitForFunction(() => document.querySelectorAll('.tv-palco').length === 2); await wearing(tv, '#tvp-old1 canvas', { top: 'satin', bottom: 'gown' });
   });
 });
+
+test('CB-13: the cover goes from edge to edge and the loading screen shows her, not the dark square', { timeout: 60000 }, async () => {
+  await open({ enter: false }, async pg => {
+    await ready(pg, '#openingStage');
+    const c = await pg.evaluate(() => { const r = document.querySelector('#openingStage').getBoundingClientRect(); return [r.left, r.top, Math.round(r.right - innerWidth), r.height / innerHeight > 0.6]; });
+    assert.deepEqual(c, [0, 0, 0, true]);
+    const l = await pg.evaluate(() => { document.documentElement.classList.add('bc-carregando'); const s = getComputedStyle(document.documentElement, '::before'); return s.backgroundImage + s.backgroundColor; });
+    assert.match(l, /loading\.webp/); assert.doesNotMatch(l, /icone-192|rgb\(11, 10, 31\)/);
+  });
+});

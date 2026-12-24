@@ -53,7 +53,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tela'), function (s) { s.classList.toggle('ativa', s.id === id); });
     atual = id; window.scrollTo(0, 0); pararConfete();
     Stage.stages.slice().forEach(function (s) { s.stop(); }); stage = null;
-    if (id === 'entrada') openStage('openingStage', 'show', free);
+    if (id === 'entrada') openStage('openingStage', 'show', COVER);
     if (id === 'menu') desenharMenu();
     if (id === 'desafios') listaDesafios();
     if (id === 'looks') listaLooks();
@@ -65,6 +65,7 @@
     if (tela) chegar.apply(null, Array.prototype.slice.call(tela.querySelectorAll('.botoes-menu, .linha-menu, #listaDesafios, #listaLooks, .fontes, .controles-musica, #options, #colors')));
     setTimeout(focarPrimeiro, 30);
   }
+  var COVER = L.clean({ top: 'glitter', bottom: 'tulle', hair: 'loose', skin: 's3', scene: 'passarela' });   // party clothes on the cover, the same as the icon
   function openStage(id, mode, look, more) { stage = Stage.start($(id), Object.assign({ look: look, mode: mode, calm: CALMO }, more || {})); return stage; }
   function ir(id) { if (id === atual) return; pilha.push(atual); try { history.pushState({ purpurina: pilha.length }, ''); } catch (e) { /* sem histórico: segue */ } mostrar(id); }
   function voltar() { if (pilha.length) history.back(); }
@@ -485,7 +486,7 @@
   $('ver').textContent = 'v' + APP_VERSION;
   $('btSom').textContent = Som.ligado() ? '🔊' : '🔇';
   traduzir();
-  openStage('openingStage', 'show', free);
+  openStage('openingStage', 'show', COVER);
   // trocaram o idioma na estante aberta noutra aba: os textos da tela trocam na hora
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) {
     lingua = c; traduzir();

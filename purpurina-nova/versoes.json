@@ -1,7 +1,32 @@
 {
   "app": "purpurina-nova",
   "versoes": [
-    {"versao": "0.11.0", "data": "24/Dez/2026", "hora": "00h10", "pt": ["Tudo novo: agora só tem a personagem pintada, viva em todas as telas (abertura, menu, estúdio, desafios, desfile e Baladinha). O desenho antigo saiu daqui e continua na Purpurina 80's.", "No estúdio: 12 conjuntos prontos, 11 blusas, 11 saias e calças, 6 cabelos, 6 tons de pele, cores para roupas e cabelos e os 13 cenários pintados. Toque e ela veste na hora.", "O ✨ Desfilar! leva a sua roupa para a passarela, e na 🪩 Baladinha ela dança com duas amigas. Foto e GIF também mostram a personagem nova.", "Os looks que você já tinha guardado continuam em 💖 Meus looks, com as roupas novas mais parecidas."], "en": ["All new: now there is only the painted character, alive on every screen (opening, menu, studio, challenges, runway and dance party). The old drawing left this game and lives on in Purpurina 80's.", "In the studio: 12 ready-made outfits, 11 tops, 11 skirts and pants, 6 hairstyles, 6 skin tones, colors for clothes and hair, and the 13 painted scenes. Tap and she puts it on right away.", "✨ Runway! takes your outfit to the catwalk, and at the 🪩 Dance party she dances with two friends. Photos and GIFs show the new character too.", "The looks you had saved are still in 💖 My looks, with the closest new clothes."], "es": ["Todo nuevo: ahora solo está el personaje pintado, vivo en todas las pantallas (inicio, menú, estudio, desafíos, desfile y minidisco). El dibujo antiguo ha salido de aquí y sigue en Purpurina 80's.", "En el estudio: 12 conjuntos listos, 11 blusas, 11 faldas y pantalones, 6 peinados, 6 tonos de piel, colores para la ropa y el pelo, y los 13 escenarios pintados. Toca y se lo pone al momento.", "✨ ¡Desfila! lleva tu ropa a la pasarela, y en la 🪩 Minidisco baila con dos amigas. Las fotos y los GIF también muestran al personaje nuevo.", "Los looks que ya habías guardado siguen en 💖 Mis looks, con la ropa nueva más parecida."]},
+    {
+      "versao": "0.11.0",
+      "data": "24/Dez/2026",
+      "hora": "00:10:00",
+      "pt": [
+        "Tudo novo: agora só tem a personagem pintada, viva em todas as telas (abertura, menu, estúdio, desafios, desfile e Baladinha). O desenho antigo saiu daqui e continua na Purpurina 80's.",
+        "Capa nova: a passarela ocupa a tela inteira, ela entra de roupa de festa, e o ícone e a tela Carregando mostram a personagem nova.",
+        "No estúdio: 12 conjuntos prontos, 11 blusas, 11 saias e calças, 6 cabelos, 6 tons de pele, cores para roupas e cabelos e os 13 cenários pintados. Toque e ela veste na hora.",
+        "O ✨ Desfilar! leva a sua roupa para a passarela, e na 🪩 Baladinha ela dança com duas amigas. Foto e GIF também mostram a personagem nova.",
+        "Os looks que você já tinha guardado continuam em 💖 Meus looks, com as roupas novas mais parecidas."
+      ],
+      "en": [
+        "All new: now there is only the painted character, alive on every screen (opening, menu, studio, challenges, runway and dance party). The old drawing left this game and lives on in Purpurina 80's.",
+        "New cover: the runway fills the whole screen, she walks in wearing party clothes, and the icon and the loading screen show the new character.",
+        "In the studio: 12 ready-made outfits, 11 tops, 11 skirts and pants, 6 hairstyles, 6 skin tones, colors for clothes and hair, and the 13 painted scenes. Tap and she puts it on right away.",
+        "✨ Runway! takes your outfit to the catwalk, and at the 🪩 Dance party she dances with two friends. Photos and GIFs show the new character too.",
+        "The looks you had saved are still in 💖 My looks, with the closest new clothes."
+      ],
+      "es": [
+        "Todo nuevo: ahora solo está el personaje pintado, vivo en todas las pantallas (inicio, menú, estudio, desafíos, desfile y minidisco). El dibujo antiguo ha salido de aquí y sigue en Purpurina 80's.",
+        "Portada nueva: la pasarela ocupa toda la pantalla, ella entra con ropa de fiesta, y el icono y la pantalla de carga muestran al personaje nuevo.",
+        "En el estudio: 12 conjuntos listos, 11 blusas, 11 faldas y pantalones, 6 peinados, 6 tonos de piel, colores para la ropa y el pelo, y los 13 escenarios pintados. Toca y se lo pone al momento.",
+        "✨ ¡Desfila! lleva tu ropa a la pasarela, y en la 🪩 Minidisco baila con dos amigas. Las fotos y los GIF también muestran al personaje nuevo.",
+        "Los looks que ya habías guardado siguen en 💖 Mis looks, con la ropa nueva más parecida."
+      ]
+    },
     {
       "versao": "0.10.0",
       "data": "23/Dez/2026",

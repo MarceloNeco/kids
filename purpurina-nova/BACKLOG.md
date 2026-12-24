@@ -1,5 +1,8 @@
 # Backlog da Purpurina Nova Era (veio do backlog da Purpurina, 15/Nov/2026)
 
+> **24/Dez/2026: este backlog é da boneca desenhada em código, que saiu da Nova Era na 0.11.0** (continua na Purpurina 80's).
+> Fica como registro. O que vem agora está em `docs/specs/purpurina-personagem-pintada.md`.
+
 > Andamento: v0.1.0 (19/Nov) rosto natural pela idade e sem "barba" ✅ · v0.2.0 (19/Nov) combinações prontas no estúdio e
 > setinha de "tem mais para o lado" ✅ · v0.3.0 (19/Nov) desenho de ilustração (olhos, sobrancelhas, nariz, lábios, fios no
 > cabelo) e, no lugar do giro de 360° (dono escolheu "Ilustração, sem giro 360°"), vistas de três-quartos e de lado ✅ ·

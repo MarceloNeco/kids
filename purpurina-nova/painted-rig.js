@@ -148,9 +148,10 @@
     function build(L, missing, parts) {
       const data = {}; for (const name of missing) { const k = SOURCE[name]; if (!data[k]) data[k] = pixels(L[k].draw()); }
       // sleeve and trunk part along the empty gap of each painting, not along a fixed line
+      // (a gap has the arm on its outer side: the air outside a wide sleeve is not one)
       const armpit = { L: 0, R: 0 }; const cutL = new Float32Array(H), cutR = new Float32Array(H), al = data.top && data.top.data;
       for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396 || !al) continue;
-        let best = 0; for (let k = 0; k < 46 && !best; k++) for (const q of [k, -k]) { const m = Math.round(e + q), x = sd > 0 ? m : 2 * CX - m; if (al[(y * W + x) * 4 + 3] < 12) { best = m; break; } } if (best) { arr[y] = best; const s = sd > 0 ? 'L' : 'R'; if (!armpit[s]) armpit[s] = y + 4; } }
+        let best = 0; for (let k = 0; k < 46 && !best; k++) for (const q of [k, -k]) { const m = Math.round(e + q), x = sd > 0 ? m : 2 * CX - m; if (al[(y * W + x) * 4 + 3] < 12) { let arm = 0; for (let j = 4; j < 90 && arm < 12; j++) if (al[(y * W + x - sd * j) * 4 + 3] > 128) arm++; if (arm < 12) continue; best = m; break; } } if (best) { arr[y] = best; const s = sd > 0 ? 'L' : 'R'; if (!armpit[s]) armpit[s] = y + 4; } }
       const opt = { ...L.cloth, armpit: { L: armpit.L || 432, R: armpit.R || 432 } };
       for (const name of missing) {
         const src = data[SOURCE[name]], id0 = name + '|' + L[SOURCE[name]].key, none = { n: 0 };

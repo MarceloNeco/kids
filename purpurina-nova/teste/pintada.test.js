@@ -43,6 +43,20 @@ test('CB-3: a colour changes only its own part', { timeout: 120000 }, async () =
 const shot = (pg, box) => pg.evaluate(b => document.querySelector(b).toDataURL(), box);
 const girlSeen = (pg, box) => pg.evaluate(b => { const s = PaintedStage.of(document.querySelector(b)), w = 120, h = Math.round(120 * s.canvas.height / s.canvas.width), px = c => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); g.drawImage(c, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; }; const A = px(s.canvas); const e = document.createElement('canvas'); e.width = s.canvas.width; e.height = s.canvas.height; s.paint(e.getContext('2d'), e.width, e.height, { empty: true }); const B = px(e); let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) n++; return n / (w * h); }, box);
 
+test('CB-2: no sleeve has a thin slit where the arm leaves the trunk', { timeout: 60000 }, async () => {
+  await open({ enter: false }, async pg => {
+    const bad = await pg.evaluate(async tops => {
+      const bad = [];
+      for (const top of tops) { const c = await PaintedStage.still(PaintedLook.clean({ top, bottom: 'jeans', hair: 'bun' }), 720, 1280, { alone: true, pose: 'stand' }), d = c.getContext('2d').getImageData(0, 0, 720, 1280).data, a = (x, y) => d[(y * 720 + x) * 4 + 3];
+        let n = 0, most = 0;   // most = columns side by side with a slit: the notches of a frill are narrow, a cut goes across
+        for (let x = 180; x < 540; x++) { let slit = false; for (let y = 380, run = 0, on = false; y < 520; y++) { if (a(x, y) < 128) run++; else { if (on && run > 0 && run <= 10) slit = true; on = true; run = 0; } } n = slit ? n + 1 : 0; most = Math.max(most, n); }
+        if (most > 14) bad.push(top + ' ' + most); }
+      return bad;
+    }, L.TOPS.map(t => t.id));
+    assert.deepEqual(bad, []);
+  });
+});
+
 test('CB-11: less motion, or no WebGL: she stands there, dressed, and the game works', { timeout: 120000 }, async () => {
   for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open(o, async pg => {
     await studio(pg); await pg.waitForTimeout(o.noGL ? 1500 : 0);   // without WebGL it tries for a second before the plain drawing
