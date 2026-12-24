@@ -5,8 +5,10 @@
 {"id": "festa", "arquivo": "festa.jpg", "estilo": "desenho", "enfeite": ["spark", "petal"]},
 {"id": "floresta", "arquivo": "floresta.jpg", "estilo": "desenho", "enfeite": ["petal", "dust"]},
 {"id": "circo", "arquivo": "circo.jpg", "estilo": "desenho", "enfeite": ["spark"]},
+{"id": "natal", "arquivo": "natal.jpg", "estilo": "desenho", "enfeite": ["snow", "spark"]},
 {"id": "real-sala", "arquivo": "real-sala.jpg", "estilo": "real", "enfeite": ["bokeh", "dust"]},
 {"id": "real-jardim", "arquivo": "real-jardim.jpg", "estilo": "real", "enfeite": ["bokeh", "petal"]},
 {"id": "real-estudio", "arquivo": "real-estudio.jpg", "estilo": "real", "enfeite": ["bokeh"]},
-{"id": "real-praia", "arquivo": "real-praia.jpg", "estilo": "real", "enfeite": ["bokeh", "dust"]}
+{"id": "real-praia", "arquivo": "real-praia.jpg", "estilo": "real", "enfeite": ["bokeh", "dust"]},
+{"id": "real-natal", "arquivo": "real-natal.jpg", "estilo": "real", "enfeite": ["bokeh", "snow"]}
 ]

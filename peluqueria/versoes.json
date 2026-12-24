@@ -2,6 +2,29 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.8.0",
+      "data": "23/Dez/2026",
+      "hora": "23:30:00",
+      "pt": [
+        "🎄 Pacote de Natal: gorro de Papai Noel, chifres de rena, nariz vermelho de rena e barba de Papai Noel, em desenho e de verdade",
+        "❄️ Dois fundos novos com neve caindo: a vila de Natal em desenho e o parque nevado de verdade",
+        "🎅 A barba de Papai Noel só cai em homem e nos bichos, nunca em mulher",
+        "👃 Os bichos de verdade agora também recebem nariz"
+      ],
+      "en": [
+        "🎄 Christmas pack: Santa hat, reindeer antlers, red reindeer nose and Santa beard, as drawings and as real pictures",
+        "❄️ Two new backgrounds with falling snow: the cartoon Christmas village and the real snowy park",
+        "🎅 The Santa beard only falls on men and on animals, never on women",
+        "👃 Real animals now get a nose too"
+      ],
+      "es": [
+        "🎄 Paquete de Navidad: gorro de Papá Noel, cuernos de reno, nariz roja de reno y barba de Papá Noel, en dibujo y de verdad",
+        "❄️ Dos fondos nuevos con nieve cayendo: el pueblo navideño en dibujo y el parque nevado de verdad",
+        "🎅 La barba de Papá Noel solo cae en hombres y en animales, nunca en mujeres",
+        "👃 Los animales de verdad ahora también reciben nariz"
+      ]
+    },
+    {
       "versao": "0.7.1",
       "data": "23/Dez/2026",
       "hora": "22:22:00",
