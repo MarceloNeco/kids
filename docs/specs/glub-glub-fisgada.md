@@ -16,7 +16,7 @@ proposta de três pacotes, "Pode fazer todos pacotes inteiros e publicar". Esta 
   As regras do jogo não mudam: é desenho.
 - RN-2 **Vibração.** O celular de quem pescou vibra uma vez na fisgada, de 22 ms (peso 1) a 70 ms (peso 5). Desligou os
   sons (🔈) ou pediu menos movimento no aparelho: não vibra. Aparelho sem vibração (iPhone): nada acontece.
-- RN-3 **Balanço dentro do lago.** De cada lado, o anzol só balança até o ângulo em que a linha ainda chega a 60 % da
+- RN-3 **Balanço dentro do lago.** De cada lado, o anzol só balança até o ângulo em que a linha ainda chega a 66 % da
   fundura antes da borda (e nunca além do ângulo do nível). O movimento continua contínuo, sem pulo na volta.
 - RN-4 **Linha pontilhada no fácil.** Com o anzol balançando, quem joga no fácil vê por onde ele vai descer; na rodada
   das boias, vê onde a boia vai cair. No médio e no difícil não aparece. No online, vale o nível de cada um.

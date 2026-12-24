@@ -577,3 +577,49 @@ test('0.3.0 RN-4 e RN-5: cada figurinha está numa página só, e os prêmios ab
   assert.deepEqual(R.premios({}, 3), ['vara-arcoiris']);
   todas.forEach(id => { album[id] = 1; }); assert.equal(R.premios(album, 3).length, 6);
 });
+
+// ---------- 0.4.0: lago vivo (docs/specs/glub-glub-lago-vivo.md) ----------
+const soSozinho = (nivel, asp, s) => { const E = R.criar({ semente: s || 7, aspecto: asp || 390 / 844, jogadores: [{ lado: 'esq', nivel: nivel || 'facil' }, { lado: 'dir', nivel: nivel || 'facil', fora: true }] }); E.bonusFeito = true; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; return E; };
+
+test('0.4.0 CA-4: o peixe foge só depois que o anzol passou rente; tesouro não foge; quem mira certo pesca', () => {
+  const lance = (id, lado) => {   // bicho parado ao lado (ou no meio) do caminho do anzol
+    const E = soSozinho(); E.bichos = []; E.repor = false; E.j[0].anzol.ang = 0;
+    const p = R.repouso(E, 0, 0), o = R.colocar(E, id, p.x, p.y + 330, { vel: 0.045 }), rx = o.tam * 1000 * E.esc / 2 + 6;
+    o.x = p.x + lado * (rx + 22); o.dir = -Math.sign(lado) || 1; if (!lado) o.v = 0;
+    R.pescar(E, 0, 0);
+    let antes = 0, pico = 0, longe = 0, fim = 0, u = o.x; const normal = 0.045 * E.W * 1.2;
+    for (let i = 0; i < 180; i++) { if (lado) { const ay = E.j[0].anzol.y; if (ay < o.y - o.tam * 500 * o.alt) o.x = u = p.x + lado * (rx + 22); }
+      R.passo(E, 1 / 60); const v = (o.x - u) * 60; u = o.x; if (o.preso != null) return { pescou: true };
+      if (E.j[0].anzol.y < o.y) antes = Math.max(antes, Math.abs(v)); else { pico = Math.max(pico, v * lado); if (i > 150) fim = Math.abs(v); } longe = (o.x - p.x) * lado; }
+    return { pescou: false, antes, pico, fim, longe, normal, rx };
+  };
+  for (const lado of [1, -1]) {
+    const r = lance('pacu', lado);
+    assert.equal(r.pescou, false); assert.ok(r.antes <= r.normal * 1.7, 'antes de o anzol passar, nada normal: ' + JSON.stringify(r));
+    assert.ok(r.pico > r.normal * 1.8, 'arranca para longe: ' + JSON.stringify(r)); assert.ok(r.longe > r.rx + 22);
+    assert.ok(r.fim < r.normal * 1.7, 'volta ao passo normal: ' + JSON.stringify(r));
+  }
+  assert.equal(lance('pacu', 0).pescou, true, 'mirou certo, pescou');
+  const E = soSozinho(); E.bichos = []; E.repor = false; const p = R.repouso(E, 0, 0), b = R.colocar(E, 'garrafa', p.x + 60, p.y + 300, { vel: 0 });
+  R.pescar(E, 0, 0); for (let i = 0; i < 120; i++) R.passo(E, 1 / 60);
+  assert.ok(Math.abs(b.x - (p.x + 60)) < 1, 'tesouro fica onde está');
+});
+
+test('0.4.0 CA-5: no fundo, os bichos grandes quase não se cobrem, em qualquer tela e nível', () => {
+  for (const [tela, asp] of [['em pé', 390 / 844], ['deitado', 844 / 390], ['tablet', 4 / 3]]) for (const nivel of ['facil', 'medio', 'dificil']) {
+    let n = 0, cobre = 0, menos = Infinity;
+    for (let s = 1; s <= 30; s++) {
+      const E = soSozinho(nivel, asp, s * 7919);
+      for (let k = 0; k < 110; k++) {
+        R.passo(E, 0.5); if (k % 7 === 3) R.pescar(E, 0);
+        const todos = E.bichos.filter(o => o.faixa === 4 || o.faixa === 5), L = todos.filter(o => o.preso == null && !o.raro && o.x > 0 && o.x < E.W);
+        menos = Math.min(menos, todos.length);
+        const cx = o => { const m = o.tam * 1000 * E.esc / 2 * 0.9; return { x: o.x, y: o.y, m, h: m * o.alt }; };
+        L.forEach((o, i) => { n++; const a = cx(o); if (L.some((p, q) => { if (q === i) return false; const b = cx(p), ix = Math.min(a.x + a.m, b.x + b.m) - Math.max(a.x - a.m, b.x - b.m), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y - a.h, b.y - b.h); return ix > 0 && iy > 0 && ix * iy > 0.25 * Math.min(4 * a.m * a.h, 4 * b.m * b.h); })) cobre++; });
+      }
+    }
+    assert.ok(100 * cobre / n <= 4, tela + ' ' + nivel + ': ' + (100 * cobre / n).toFixed(1) + ' % do tempo um em cima do outro');
+    assert.ok(n > 30 * 110 * 1.2, tela + ' ' + nivel + ': bichos grandes à vista ' + (n / 3300).toFixed(1));
+    assert.ok(menos >= 3, 'a quantidade não mudou: ' + menos);
+  }
+});
