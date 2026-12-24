@@ -49,6 +49,6 @@ Enfeites 3D, clima, pódio e abertura 3D (fase 4).
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
-- 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 149).
-- 24/Dez/2026: fase 2 publicada (2.2.0, Vruuum! 1.44.3, estante 150).
-- 24/Dez/2026: fase 3 publicada (2.3.0, Vruuum! 1.44.4, estante 151).
+- 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 152).
+- 24/Dez/2026: fase 2 publicada (2.2.0, Vruuum! 1.44.3, estante 152).
+- 24/Dez/2026: fase 3 publicada (2.3.0, Vruuum! 1.44.4, estante 152).

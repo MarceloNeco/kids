@@ -2,6 +2,32 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.12.0",
+      "data": "24/Dez/2026",
+      "hora": "01:30:00",
+      "pt": [
+        "Aba nova 👑 Extras: 31 acessórios pintados. Laço, tiara, chapéu, gorro, orelhas de gatinho, unicórnio, óculos, brincos, colares, bolsas, capa e asas que batem. Toque para pôr, toque de novo para tirar.",
+        "Aba nova 💄 Make: batom, sombra e blush em 6 cores, e 6 pinturas de rosto (borboleta, arco-íris, flores, estrelas, corações e pedrinhas). A sombra aparece até quando ela pisca.",
+        "Os conjuntos prontos já vêm com os acessórios que combinam: a princesa com a tiara, a fada com as asas.",
+        "Voltou o desafio 💎 Noite das joias.",
+        "Corrigido: nas peles mais claras os cílios ficavam apagados e o cabelo curto ganhava manchas."
+      ],
+      "en": [
+        "New tab 👑 Extras: 31 painted accessories. Bow, tiara, hat, beanie, cat ears, unicorn, glasses, earrings, necklaces, bags, a cape and wings that flap. Tap to put on, tap again to take off.",
+        "New tab 💄 Make-up: lipstick, eye shadow and blush in 6 colors, and 6 face paintings (butterfly, rainbow, flowers, stars, hearts and gems). The eye shadow shows even when she blinks.",
+        "The ready-made outfits come with matching accessories: the princess with her tiara, the fairy with her wings.",
+        "The 💎 Jewelry night challenge is back.",
+        "Fixed: on lighter skins the eyelashes looked faded and the short hair got patches."
+      ],
+      "es": [
+        "Pestaña nueva 👑 Extras: 31 accesorios pintados. Lazo, tiara, sombrero, gorro, orejas de gatito, unicornio, gafas, pendientes, collares, bolsos, capa y alas que se mueven. Toca para ponerlo y toca otra vez para quitarlo.",
+        "Pestaña nueva 💄 Maqui: pintalabios, sombra y colorete en 6 colores, y 6 pinturas de cara (mariposa, arcoíris, flores, estrellas, corazones y brillantes). La sombra se ve hasta cuando parpadea.",
+        "Los conjuntos listos ya traen los accesorios que combinan: la princesa con su tiara y el hada con sus alas.",
+        "Vuelve el desafío 💎 Noche de joyas.",
+        "Corregido: en las pieles más claras las pestañas se veían apagadas y al pelo corto le salían manchas."
+      ]
+    },
+    {
       "versao": "0.11.0",
       "data": "24/Dez/2026",
       "hora": "00:10:00",

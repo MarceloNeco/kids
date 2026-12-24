@@ -211,18 +211,34 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.3.0, phase 3 of 4 of
-  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #108): cup of 3 races, album of 24 stickers and a mission per race, only in the 2.0 (rules in
   `vruuum-3d/extras.js`, page in `vruuum-3d/extras-screen.js`, called by `vruuum/app.js` as `EX`; the album is `vruuum.album` in the
-  device); test `vruuum-3d/teste/extras.test.js`; shelf 151. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
+  device); test `vruuum-3d/teste/extras.test.js`; shelf 152. Not tried on a real phone, tablet or TV. Next: phase 4 (3D props, weather, podium).
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.2.0, phase 2 of 4 of
-  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): turbo start, slipstream, golden shortcuts and living camera, only in the 2.0
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #108): turbo start, slipstream, golden shortcuts and living camera, only in the 2.0
   (`novaCorrida(..., { plus: true })` in `vruuum/motor.js`, `atalhos()` in `vruuum/pista.js` with its own draw, so the track of a duel with
   Vruuum! 1 stays the same; `camera()` and `folga()` in `desenho.js`; strip in `vruuum-3d/track3d.js`); tests `plus-rules.test.js` and
-  `plus.test.js`; shelf 150. Not tried on a real phone, tablet or TV. Next: phase 3 (cup, stickers, mission).
+  `plus.test.js`; shelf 152. Not tried on a real phone, tablet or TV. Next: phase 3 (cup, stickers, mission).
 - Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.1.0, phase 1 of 4 of
-  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #107): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
+  `docs/specs/vruuum-jogabilidade.md` (PENDENCIAS #108): a clean screen, only in the 2.0 (`VruuumEdicao.plus` in `vruuum-3d/config.js`; the shared
   code of `vruuum/` asks `PLUS` in `desenho.js` and the class `plus` in `estilo.css`); tests in `vruuum-3d/teste/plus.test.js` measure every
-  piece of the score through `op.boxes`; shelf 149. Next: phase 2 (driving).
+  piece of the score through `op.boxes`; shelf 152. Next: phase 2 (driving).
+- Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
+  slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
+  new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
+  `front`, `face`) from `painted/acc-*.webp` and `makeup.webp`; sets bring accessories; skin colours no longer fade the lashes nor stain
+  the bob; test `teste/acessorios.test.js` (committed red before the code); shelf 151. Next: hear the owner and his daughters; slices 4 (boy, ages)
+  and 5 (back view) need his "pode"; measure on the Fire tablet.
+- Before: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.55 (game PENDENCIAS #59; spec
+  `docs/specs/baguncolandia-tela-de-jogo.md`, RN-16 to RN-20): with the phone upright, the house rooms and two players fill the screen.
+  The world stays 1280 × 720 and the new `baguncolandia/camera.js` (numbers only) shows it from close (`house`, follows the child) or in
+  two halves (`duo`); an upright tablet with two players keeps the wide stage. The room picture is cached at the exact size shown: any
+  resizing on every frame costs about 20 frames per second in software drawing. Test `baguncolandia/teste/tela-casa.test.js` (committed
+  red before the code); shelf 150. Not tried on a real phone. Next: modes more different from each other (game PENDENCIAS #25).
+- Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
+  0.1.26 (PENDENCIAS #107; spec `docs/specs/video-do-desenho.md`): the living drawing becomes an 8-second silent video made on the
+  device (`rabiscolandia/video.js` records a canvas, MP4 then WebM; `motor.film` in `pintura.js` draws the whole drawing, nothing cut);
+  test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 149. Not tried on a real phone. Next: hear the owner.
 - Before: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
   `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
   WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
