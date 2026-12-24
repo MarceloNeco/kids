@@ -6,6 +6,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | Ficha | Unidade | Estado | Data |
 |---|---|---|---|
 | [peluqueria-visual-novo.md](peluqueria-visual-novo.md) | Visual novo da Peluqueria: personagens que piscam, fundo animado, lugar que brilha, modalidade de pessoas, sem misturar desenho com foto (Peluqueria #19) | aprovada pelo dono (23/Dez/2026, "Pode"); no ar na Peluqueria 0.7.0 | 23/Dez/2026 |
+| [peluqueria-natal.md](peluqueria-natal.md) | Pacote de Natal da Peluqueria: gorro, chifres e nariz de rena, barba de Papai Noel e dois fundos com neve (Peluqueria #27) | aprovada pelo dono (23/Dez/2026) |
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |

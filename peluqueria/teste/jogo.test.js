@@ -360,4 +360,8 @@ test('validação do fundo', () => {
   for (const r of [{ arquivo: '../x.jpg' }, { arquivo: 'x.exe' }, { id: 'A B' }, { estilo: 'foto' }, { estilo: undefined }, { enfeite: 'cloud' }, { enfeite: ['fogo'] }, { enfeite: ['cloud', 'petal', 'spark', 'bubble', 'dust'] }])
     assert.equal(P.validarFundo(Object.assign({}, FUNDOS[0], r)), null, JSON.stringify(r));
   assert.equal(P.validarFundo(null), null);
+  // Christmas pack (docs/specs/peluqueria-natal.md, CA-2): falling snow is a piece the engine knows
+  const neve = { id: 'natal', arquivo: 'natal.jpg', estilo: 'desenho', enfeite: ['snow', 'spark'] };
+  assert.deepEqual(P.validarFundo(neve), neve);
+  assert.deepEqual(P.validarFundo({ id: 'real-natal', arquivo: 'real-natal.jpg', estilo: 'real', enfeite: ['bokeh', 'snow'] }).enfeite, ['bokeh', 'snow']);
 });
