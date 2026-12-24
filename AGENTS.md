@@ -213,7 +213,13 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — "🎬 Gravar vídeo" in Rabiscolândia
   0.1.26 (PENDENCIAS #107; spec `docs/specs/video-do-desenho.md`): the living drawing becomes an 8-second silent video made on the
   device (`rabiscolandia/video.js` records a canvas, MP4 then WebM; `motor.film` in `pintura.js` draws the whole drawing, nothing cut);
-  test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 148. Not tried on a real phone. Next: hear the owner.
+  test `rabiscolandia/teste/video.test.js` (committed red before the code); shelf 149. Not tried on a real phone. Next: hear the owner.
+- Before: 23/Dez/2026, night (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.1.10 (spec
+  `docs/specs/glub-glub-molejo.md`; owner: "they move little and the movements are NOT smooth"): Juca and Lili are bent by a
+  WebGL mesh (`glub-glub/molejo.js`, one hidden canvas for both; the motion lives in `CORPO` and `moverDe` in `arte.js`): body
+  bends from the seat, chest breathes, head tilts and turns, eyes look around; pose switch 0.7 s with a soft dip; without WebGL
+  it draws like 0.1.8. The AI video test the owner also asked for was blocked by the image service filter (about 580 credits
+  spent, nothing generated); not retried without the owner. Shelf 148. Next: owner's word on the motion; video only if he asks again.
 - Before: 24/Dec/2026 (cloud coding session, Brazino account, Dança na Sala conversation) — Dança na Sala 1.3.14
   (PENDENCIAS #106; specs `danca-podio-sem-pausa.md` and `danca-modo-leve.md`): the podium between playlist songs no
   longer pauses YouTube (6 s overlay, hides at once when the next song is late); the automatic light mode now also turns
