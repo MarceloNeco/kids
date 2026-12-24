@@ -72,6 +72,10 @@ test('CA-5 the option "ghost": born in the first race, runs in the second; the b
   await tap(page, '#btDeNovo'); await finish(page, 9); assert.deepEqual((await saved(page)).crianca, second, 'the old one stays'); assert.match(await page.textContent('#extras'), /Faltaram.*\d,\d s/);
   assert.match(await page.textContent('#btFantasma'), /Pista nova/); await tap(page, '#btFantasma'); await page.waitForSelector('#jogo.ativa'); assert.equal(await page.evaluate(() => race.fantasma || null), null); assert.notEqual(await page.evaluate(() => seeds.at(-1)), first.seed); assert.deepEqual(errors, []); await ctx.close();
 });
+test('CA-4 the ghost chosen before, now two players: the menu shows "with rivals", and one player gets the ghost back', async () => {
+  const { ctx, page, errors } = await open('vruuum-3d', 390, 844, { store: PREF({ rivais: 'fantasma' }) }); await begin(page); const on = () => page.evaluate(() => [...document.querySelectorAll('[data-rivais][aria-pressed="true"]')].map(b => b.getAttribute('data-rivais')));
+  assert.deepEqual(await on(), ['fantasma']); await tap(page, '[data-jogadores="2"]'); assert.deepEqual(await on(), ['com']); await tap(page, '[data-jogadores="1"]'); assert.deepEqual(await on(), ['fantasma']); assert.deepEqual(errors, []); await ctx.close();
+});
 test('CA-3 a broken record on the device does not stop the game', async () => {
   for (const bad of ['{{', 'null', '[]', { crianca: { seed: 5, way: [1] } }]) { const { ctx, page, errors } = await open('vruuum-3d', 640, 360, { store: { ...PREF({ rivais: 'fantasma' }), 'vruuum.fantasma': bad } }); await begin(page); await tap(page, '#btCorrer'); await page.waitForSelector('#jogo.ativa'); assert.equal(await page.evaluate(() => race.fantasma || null), null); assert.deepEqual(errors, []); await ctx.close(); }
 });
