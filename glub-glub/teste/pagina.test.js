@@ -880,3 +880,24 @@ test('0.4.0 CA-7: com "reduzir movimento", sem onda e virada direta', async () =
   assert.ok(r.slice(1).every(q => Math.abs(q.v.v) === 1)); assert.ok(r.every(q => q.v.o === 0));
   await pg.ctx.close();
 });
+
+test('0.4.1 CA-10: o aviso da sequência aparece inteiro na água, sem passar atrás do botão de música nem em cima de ninguém', async () => {
+  for (const tela of [FONE, DEITADO]) for (const quem of ['juca', 'lili']) {
+    const pg = await abrirCom(tela, { album: { lambari: 1 }, pref: { modo: 'sozinho', quem } });
+    await jogarSozinho(pg);
+    const r = await pg.evaluate(j => {
+      const E = GlubDebug.lago(); E.j[j].seq = 6; E.fila = []; E.repor = false; E.proxPiranha = E.proxRaro = E.proxBolha = Infinity;
+      GlubDebug.pescarUm('lambari');
+      for (let k = 0; k < 80 && !GlubDebug.efeitos().some(e => (e.texto || '').length > 4); k++) GlubDebug.avancar(0.1);
+      const e = GlubDebug.efeitos().find(e => (e.texto || '').length > 4), b = document.querySelector('.trilha').getBoundingClientRect(), s = innerHeight / 1000;
+      return { e, sup: E.sup, W: E.W, botao: { esq: b.left / s, dir: b.right / s, cima: b.top / s, baixo: b.bottom / s } };
+    }, quem === 'juca' ? 0 : 1);
+    const tx = tela.width + ' ' + quem + ' ' + JSON.stringify(r);
+    assert.ok(r.e, 'sem aviso: ' + tx);
+    assert.ok(r.e.x - r.e.larg / 2 >= 0 && r.e.x + r.e.larg / 2 <= r.W, 'cortado do lado: ' + tx);
+    assert.ok(r.e.y - r.e.sobe - r.e.alt >= r.sup - 5, 'fora da água: ' + tx);
+    assert.ok(r.e.y - r.e.sobe - r.e.alt >= r.botao.baixo || r.e.x + r.e.larg / 2 < r.botao.esq || r.e.x - r.e.larg / 2 > r.botao.dir, 'atrás do botão: ' + tx);
+    assert.deepEqual(pg.erros, []);
+    await pg.ctx.close();
+  }
+});

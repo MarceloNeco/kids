@@ -35,6 +35,8 @@ suaves" e "Os desenhos estão bonitos". A arte continua a mesma; muda o moviment
 - CA-6 Dado o anzol entrando na água, então a superfície sobe e desce perto dele e volta ao normal em até 2 s; o bicho pesado saindo faz onda maior.
 - CA-7 Dado "reduzir movimento", então não há onda e a virada é direta.
 - CA-8 Dada a tela cheia de bichos, então o desenho de um quadro não fica mais que 15 % mais lento que na 0.3.0, medido no mesmo computador.
+- CA-10 (0.4.1) Dada uma sequência de acertos, então o aviso "🔥 7 seguidos! +5" aparece inteiro dentro da água, sem passar atrás do botão de
+  música nem em cima do Juca e da Lili, em pé e deitado.
 - CA-9 A dupla online continua igual: nenhum campo novo na foto do lago.
 
 ## Quem vê o quê e desempenho
