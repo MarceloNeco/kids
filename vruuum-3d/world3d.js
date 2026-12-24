@@ -268,7 +268,7 @@ const AIR = {
 let air = { kind: '', n: 0 };
 function weather(inside, camX, camY) {
   const s = AIR[V.name]; air = { kind: s ? s.kind : '', n: 0 }; if (!s || inside || calm && calm.matches) return; const DEEP = 5200, SIDE = 7600, TALL = 3900, t = V.now % 5000, n = Math.round(s.n * 1.65 * (V.o.two ? 0.5 : 1) * [1, 0.6, 0.38, 0.3][step]);
-  for (let k = 0; k < n; k++) {
+  for (let k = 0; k < n && air.n < 90; k++) {
     const h = S3.hash(k * 7 + 1), z = 320 + wrap(S3.hash(k * 3 + 11) * DEEP * 5 - V.j.z, DEEP), sw = s.sway || (s.leaf || s.up ? 130 : 40), x = wrap(S3.hash(k * 5 + 3) * SIDE + s.side * t * (0.7 + h * 0.6) + Math.sin(t * (0.8 + h) + k) * sw - camX, SIDE) - SIDE / 2, y = wrap(h * TALL * 7 - s.fall * t * (0.75 + S3.hash(k + 50) * 0.5) + Math.cos(t * 0.9 + k * 2) * sw * 0.6 - camY, TALL) - EYE * 0.96;
     q0[0] = x; q0[1] = y; q0[2] = z; const X = sx(q0), Y = sy(q0), e = PROF / z * V.K, c = s.c[k % s.c.length], r = Math.min(Math.max(s.r * 2.1 * (0.7 + h * 0.6) * e, 0.8), V.h * (s.soft ? 0.12 : 0.026)), a = s.a * Math.min(1, (z - 320) / 500, (DEEP + 320 - z) / 1400) * V.blend; if (X < -r || X > V.w + r || Y < -r || Y > V.h + r || a < 0.02) continue; air.n++;
     if (s.long) { const l = Math.min(s.long * e, V.h * 0.12), w = Math.max(0.6, r * 0.5); front.quad(X - w + l * 0.08, Y - l, X + w + l * 0.08, Y - l, X + w, Y, X - w, Y, z, at.white, c, a * 0.3, 0, 0, 0, c, a); }
