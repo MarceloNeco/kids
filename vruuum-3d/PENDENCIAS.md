@@ -15,3 +15,4 @@
 | 11 | Carro fantasma e garagem, ficha `docs/specs/vruuum-fantasma-garagem.md` (raiz #121), 2.6.0. | ✅ 24/Dez/2026 |
 | 12 | Rastros de cada mundo, marcas de pneu, chão molhado no templo e replay do melhor momento, ficha `docs/specs/vruuum-rastros-replay.md` (raiz #123), 2.7.0. | ✅ 24/Dez/2026 |
 | 13 | Travadas no celular (recomeçar somava laços de desenho; imagens dos cenários descompactadas no meio do jogo) e menu em tela estreita, ficha `docs/specs/vruuum-sem-travar.md` (raiz #124), 2.7.1. | ✅ 24/Dez/2026; falta o dono confirmar no celular |
+| 14 | Carro fantasma: no instante de uma batida ele pode ficar até 0,6 carro fora do lugar (a ficha pede 0,5), em 8% das corridas (3.816 medidas). Só aparência; por isso `ghost.test.js` CA-1 falha às vezes. | 🟡 aberto |
