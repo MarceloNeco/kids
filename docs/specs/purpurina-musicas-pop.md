@@ -15,6 +15,10 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | RN-5 | Letra própria, sem nome de artista nem de marca, nada impróprio para criança | 🟢 | segurança do Bolinho |
 | RN-6 | Feitas com programa de licença livre (MIT) rodando na nossa máquina; o crédito diz que foram feitas com IA | 🟢 | custo zero e transparência |
 | RN-7 | Cada MP3 pesa até 2,5 MB; só as 3 primeiras são guardadas em segundo plano, como antes | 🟢 | regra da música |
+| RN-8 | Na tela 🎵 Música, a pessoa escolhe **Todas**, **Cantadas** ou **Instrumentais** (sem voz); vale para o jogo, a baladinha e o desfile, fica guardado no aparelho, e começa em Todas | 🟢 | dono, 24/Dez/2026: "uns settings dentro do Purpurina com músicas cantadas ou só músicas instrumentais" |
+| RN-9 | Com a TV ligada, a escolha feita no celular vale para a TV, e o celular mostra a escolha da TV | 🟢 | regra da tela de música |
+| RN-10 | Sem internet continua tocando só a favorita guardada no aparelho (instrumental), em qualquer escolha | 🟢 | regra da música |
+| RN-11 | A rádio Bolinho FM da estante toca também as 10 cantadas, misturadas com os rocks; a favorita sem internet continua por último | 🟢 | dono, 24/Dez/2026: "coloca essas músicas cantadas na bolinha FM também" |
 
 ## 2. Critérios de aceite (`purpurina-nova/teste/musicas.test.js`)
 | # | Dado | Quando | Então |
@@ -27,15 +31,22 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-6 | um aparelho que não deixa gravar nada | a música liga | toca do mesmo jeito, sem erro |
 | CA-7 | as músicas novas guardadas no aparelho | a Purpurina 80's se atualiza | elas continuam guardadas (gaveta própria) |
 | CA-8 | a 🎵 Biblioteca da estante | é aberta | mostra as músicas da Nova Era, e a que for desligada lá não toca no jogo (`teste/biblioteca-musicas.test.js` confere a lista) |
+| CA-9 | a escolha "Cantadas" ou "Instrumentais" | dá a volta inteira | só tocam músicas daquele tipo, cada uma uma vez |
+| CA-10 | uma música tocando | a escolha muda | se ela não é do tipo escolhido, troca na hora; se é, continua sem recomeçar |
+| CA-11 | uma escolha feita | o jogo abre de novo, ou começa um desfile | a escolha continua valendo |
+| CA-12 | a tela 🎵 Música em PT, EN e ES, num celular em pé e deitado | é aberta | os 3 botões têm o nome certo, cabem na tela, tocar num deles muda a música; com YouTube ou Spotify eles somem |
+| CA-13 | o celular ligado à TV | escolhe "Instrumentais" | a TV passa a tocar só instrumentais, e o celular marca essa escolha |
+| CA-14 | a estante, de 360 a 1280 px | é aberta | a Bolinho FM tem os 10 rocks e as 10 cantadas, toca as cantadas, e nada passa da borda do tocador (`teste/regra-musica.test.js`) |
 
 ## 3. Quem vê o quê, dados e segurança
-Todo mundo vê igual. No aparelho fica só um sinal, `purpurinaNova.abriuMusica`. Nenhum dado pessoal.
+Todo mundo vê igual. No aparelho ficam só dois sinais, `purpurinaNova.abriuMusica` e `purpurinaNova.tipoMusica`. Nenhum dado pessoal.
 
 ## 4. Desempenho desde o desenho
 10 a 12 arquivos de cerca de 2 MB, baixados só quando tocam (menos os 3 primeiros). Nenhuma consulta nova.
 
 ## 5. Fora desta versão
-Escolher a música numa lista; letra na tela; as mesmas músicas na 80's ou nos outros jogos.
+Escolher a música numa lista; letra na tela; as mesmas músicas na 80's ou nos outros jogos;
+escolher cantadas ou instrumentais na Bolinho FM (lá dá para desligar uma por uma na 🎵 Biblioteca).
 
 ## 6. Como ficou (24/Dez/2026, 0.15.0)
 Doze feitas, dez no jogo: Brilha Mais Alto (a de abertura), Verão Que Não Acaba, Paper Crown, Noite de Estrelas, Confetti Sky,

@@ -280,9 +280,38 @@ test('no navegador: Campo Minado e Labirinto dão a volta com a favorita no fim;
     }
     await pg.goto(base); await pg.waitForSelector('.radio');
     const bol = await pg.$$eval('.r-bolinhas button', bs => bs.map(x => x.getAttribute('aria-label')));
-    assert.strictEqual(bol.length, 10);
-    assert.match(bol[9], /Cool Rock/, 'a favorita da rádio por último: ' + bol.join(' | '));
+    assert.strictEqual(bol.length, 20);
+    assert.match(bol[19], /Cool Rock/, 'a favorita da rádio por último: ' + bol.join(' | '));
     assert.doesNotMatch(bol[0], /Cool Rock/);
     assert.deepStrictEqual(erros, []);
+  } finally { await b.close(); srv.close(); }
+});
+
+// dono, 24/Dez/2026: as 10 cantadas da Purpurina Nova Era também na rádio (docs/specs/purpurina-musicas-pop.md, CA-14)
+test('Bolinho FM: os rocks e as 10 cantadas, e nada passa da borda do tocador', { timeout: 60000 }, async () => {
+  const { chromium } = require('playwright'), radio = require('./listas-musica.js').estante();
+  const cantadas = require('../purpurina-nova/som.js').PurpurinaSom.GRAVADAS.filter((g) => /^musicas\//.test(g.url)).map((g) => 'purpurina-nova/' + g.url);
+  assert.strictEqual(radio.length, 20); assert.deepStrictEqual(radio.filter((a) => /^purpurina-nova/.test(a)).sort(), cantadas.sort());
+  for (const a of radio) assert.ok(fs.existsSync(path.join(raiz, a)), a);
+  const srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/kids/, ''); if (p.endsWith('/')) p += 'index.html'; const f = path.join(raiz, p);
+    if (/\.mp3$/.test(p) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const b = await chromium.launch();
+  try {
+    for (const [i, larg] of [360, 600, 768, 1280].entries()) {
+      const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: larg, height: 720 } });
+      await ctx.addInitScript((l) => { localStorage.setItem('bolinho:idioma', l); localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); window.__t = []; HTMLMediaElement.prototype.play = function () { __t.push(new URL(this.src).pathname); return Promise.resolve(); }; }, ['pt', 'en', 'es', 'pt'][i]);
+      const pg = await ctx.newPage(); await pg.goto('http://127.0.0.1:' + srv.address().port + '/kids/'); await pg.waitForSelector('.radio');
+      const vistas = {};
+      for (let k = 0; k < 20; k++) {
+        await pg.click('.r-prox'); const t = await pg.evaluate(() => __t[__t.length - 1]); vistas[t] = 1;
+        await pg.waitForTimeout(130); const autor = await pg.textContent('.r-autor'); if (/purpurina-nova/.test(t)) assert.ok(/Bolinho de Chuva/.test(autor) && !/CC/.test(autor), autor);
+        else assert.match(autor, /CC/);
+      }
+      assert.deepStrictEqual(Object.keys(vistas).sort(), radio.map((a) => '/kids/' + a).sort(), 'uma volta toca as 20');
+      const fora = await pg.evaluate(() => { const r = document.querySelector('.radio').getBoundingClientRect(), i = document.querySelector('.r-info').getBoundingClientRect(); return [...document.querySelectorAll('.radio button')].filter((x) => x.offsetParent).filter((x) => { const c = x.getBoundingClientRect(), dono = x.closest('.r-info') ? i : r; return c.left < dono.left - 1 || c.right > dono.right + 1 || c.top < r.top - 1 || c.bottom > r.bottom + 1 || c.width < 24 || c.height < 24; }).length; });
+      assert.strictEqual(fora, 0, larg + ' px: botões para fora do tocador ou pequenos demais'); await ctx.close();
+    }
   } finally { await b.close(); srv.close(); }
 });

@@ -65,3 +65,27 @@ test('CA-8: a song switched off in the shelf library stays out of the game', asy
   const store = device(); store.setItem('bolinho:musicas-desligadas', JSON.stringify({ 'purpurina-nova': ['https://solverone.com.br/kids/purpurina-nova/' + HIT, 'http://x/kids/purpurina-nova/' + HIT] }));
   const { S, srcs } = await open(store, 4); for (let i = 1; i < S.GRAVADAS.length - 1; i++) S.proxima(); assert.ok(srcs.length > 20 && !srcs.some(u => u.endsWith(HIT)), 'it still plays');
 });
+// 0.16.0: all, only sung or only instrumental
+const SUNG = () => new Set(require('../som.js').PurpurinaSom.GRAVADAS.filter(g => g.voz).map(g => new URL(g.url, 'http://x/kids/purpurina-nova/').href));
+const right = { cantadas: u => SUNG().has(u), instrumentais: u => !SUNG().has(u) };
+const tick = () => new Promise(setImmediate);
+test('CA-9: only sung or only instrumental, a whole round, each song once', async () => {
+  assert.equal(SUNG().size, 10);
+  for (const [kind, ok] of Object.entries(right)) for (let s = 1; s <= 6; s++) {
+    const store = device(); store.setItem('purpurinaNova.tipoMusica', kind);
+    const { S, srcs, fav } = await open(store, s), n = S.GRAVADAS.filter(g => !!g.voz === (kind === 'cantadas')).length; assert.equal(S.tipo(), kind);
+    for (let i = 1; i < n; i++) S.proxima();
+    assert.equal(new Set(srcs).size, n); assert.ok(srcs.every(ok), kind + ': ' + srcs.find(u => !ok(u))); if (kind === 'instrumentais') assert.equal(srcs[n - 1], fav);
+  }
+});
+test('CA-10: changing the choice changes a song of the other kind at once and keeps one that fits', async () => {
+  const { S, srcs } = await open(device(), 1); assert.equal(S.tipo(), 'todas'); assert.equal(srcs.length, 1);
+  S.tipo('cantadas'); await tick(); assert.equal(srcs.length, 1, 'the hit is sung: it must go on'); S.proxima(); assert.ok(right.cantadas(srcs[1])); assert.notEqual(srcs[1], srcs[0]);
+  S.tipo('instrumentais'); await tick(); assert.equal(srcs.length, 3); assert.ok(right.instrumentais(srcs[2]));
+  S.tipo('todas'); await tick(); assert.equal(srcs.length, 3); S.tipo('nonsense'); assert.equal(S.tipo(), 'todas');
+  S.musica(false); S.tipo('cantadas'); await tick(); assert.equal(srcs.length, 3, 'music off stays off'); S.musica(true); await tick(); assert.ok(right.cantadas(srcs[3]));
+});
+test('CA-11: the choice stays for the next opening and on the runway', async () => {
+  for (const [kind, ok] of Object.entries(right)) { const store = device(); (await open(store, 1)).S.tipo(kind); for (let s = 2; s < 12; s++) { const { S, srcs } = await open(store, s); S.desfile(); S.desfile(); assert.ok(srcs.length === 3 && srcs.every(ok), kind); } }
+  const no = () => { throw new Error('blocked'); }, { S, srcs } = await open({ getItem: no, setItem: no, removeItem: no }, 3); S.tipo('instrumentais'); assert.ok(right.instrumentais(srcs[srcs.length - 1]));
+});
