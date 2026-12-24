@@ -98,7 +98,7 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .topo::-webkit-scrollbar { display: none; }
 .topo .mini { flex: 0 0 auto; }
 /* named buttons at the top (docs/specs/toque-certo-e-espelho.md): one row; upright, two rows, the first one beside 🏠 🚪 */
-.topo-linha { display: contents; }
+.topo-linha { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; } .topo-linha.principal { flex: 0 0 auto; }
 .mini.named { min-width: 48px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; font-size: .64rem; font-weight: 600; }
 .mini.named i { font-style: normal; font-size: 1.15rem; line-height: 1.15; }
 .mini.named span, .nome-f { white-space: nowrap; }
@@ -107,8 +107,8 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .bn-nav #livro, .bn-nav #meus, .bn-nav #tvEscolha, .bn-nav #controle { padding-top: var(--nav-alto); }
 .bn-nav .topo, .bn-nav.barra-esquerda .topo { padding-left: var(--nav-largo); }
 @media (orientation: portrait) {
-  .bn-nav .topo { display: block; padding-left: calc(8px + var(--sl)); }
-  .topo-linha { display: flex; align-items: center; gap: 4px; } .topo-linha.principal { min-height: 48px; margin-bottom: 4px; }
+  .bn-nav .topo { flex-direction: column; align-items: stretch; gap: 4px; padding-left: calc(8px + var(--sl)); }
+  .topo-linha { gap: 4px; } .topo-linha.principal { min-height: 48px; }
   .bn-nav .topo-linha.principal { padding-left: calc(var(--nav-largo) - 8px); } .topo-linha.principal .mini { flex: 1 1 44px; max-width: 84px; min-width: 0; }
 }
 .titulo-pintar { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
