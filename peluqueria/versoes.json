@@ -2,6 +2,32 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.9.0",
+      "data": "24/Dez/2026",
+      "hora": "10:30:00",
+      "pt": [
+        "👆 Na primeira queda, uma mãozinha mostra a hora de tocar",
+        "3️⃣ A contagem aparece por cima do personagem, com o lugar do item já brilhando",
+        "🎯 Depois de um erro, o item escorrega para o lugar certo, para a criança ver onde era. Os pontos não mudam",
+        "🔵 Bolinhas coloridas mostram o andamento da rodada, no lugar do 4/10",
+        "🧹 Tela de início mais limpa, com as escolhas em letra maior e nada embaixo da aba Tela inteira"
+      ],
+      "en": [
+        "👆 On the first drop, a little hand shows when to tap",
+        "3️⃣ The countdown shows over the character, with the item's place already glowing",
+        "🎯 After a miss, the item slides to the right place, so the child sees where it belonged. The points stay the same",
+        "🔵 Coloured dots show how the round is going, in place of 4/10",
+        "🧹 Cleaner start screen, with bigger letters on the choices and nothing under the Full screen tab"
+      ],
+      "es": [
+        "👆 En la primera caída, una manita enseña cuándo tocar",
+        "3️⃣ La cuenta atrás aparece sobre el personaje, con el lugar del objeto ya brillando",
+        "🎯 Después de un fallo, el objeto se desliza hasta el lugar correcto, para que el niño vea dónde era. Los puntos no cambian",
+        "🔵 Unas bolitas de colores muestran cómo va la ronda, en lugar del 4/10",
+        "🧹 Pantalla de inicio más limpia, con las opciones en letra más grande y nada debajo de la pestaña Pantalla completa"
+      ]
+    },
+    {
       "versao": "0.8.1",
       "data": "24/Dez/2026",
       "hora": "00:10:00",

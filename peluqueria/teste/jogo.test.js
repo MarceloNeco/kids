@@ -365,3 +365,58 @@ test('validação do fundo', () => {
   assert.deepEqual(P.validarFundo(neve), neve);
   assert.deepEqual(P.validarFundo({ id: 'real-natal', arquivo: 'real-natal.jpg', estilo: 'real', enfeite: ['bokeh', 'snow'] }).enfeite, ['bokeh', 'snow']);
 });
+
+/* ---------- the child understands alone (docs/specs/peluqueria-crianca-sozinha.md) ---------- */
+const perto = (a, b) => Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9 && Math.abs(a.rot - b.rot) < 1e-9;
+
+test('CA-7: depois da parada o item espera 0,3 s e desliza até o lugar certo em 0,45 s', () => {
+  const pos = { x: 0.62, y: 0.9, rot: 20 }, L = { x: 0.5, y: 0.22, tam: 0.4, rot: -6 }, lugar = { x: 0.5, y: 0.22, rot: -6 };
+  for (const s of [0, 0.1, 0.3]) assert.ok(perto(P.assentar(pos, L, s), pos), 'parado onde estava em ' + s + ' s');
+  let antes = Math.hypot(pos.x - L.x, pos.y - L.y);
+  for (const s of [0.35, 0.45, 0.6, 0.7]) {
+    const p = P.assentar(pos, L, s), d = Math.hypot(p.x - L.x, p.y - L.y);
+    assert.ok(d < antes && d > 0, 'mais perto do lugar em ' + s + ' s (' + d + ')');
+    antes = d;
+  }
+  for (const s of [0.75, 1, 5]) assert.ok(perto(P.assentar(pos, L, s), lugar), 'no lugar em ' + s + ' s');
+  assert.equal(P.assentar(pos, { x: 0.5, y: 0.22, tam: 0.4 }, 2).rot, 0, 'lugar sem giro: o item termina em pé');
+  assert.ok(perto(P.assentar({ x: 0.5, y: 1.3, rot: 0 }, L, 1), lugar), 'o item que passou direto volta para o lugar');
+  // "reduce motion": the item jumps, there is no frame on the way
+  assert.ok(perto(P.assentar(pos, L, 0.29, true), pos));
+  for (const s of [0.3, 0.31, 0.5]) assert.ok(perto(P.assentar(pos, L, s, true), lugar), 'sem movimento, no lugar em ' + s + ' s');
+  assert.deepEqual(pos, { x: 0.62, y: 0.9, rot: 20 }, 'a posição recebida não é alterada');
+});
+
+test('CA-10: a mãozinha aparece para quem ainda não aprendeu e na queda seguinte a uma sem toque', () => {
+  const e = rodada('crianca');
+  assert.equal(P.mostrarMao(e, false), true, '1ª queda, ainda não aprendeu');
+  assert.equal(P.mostrarMao(e, true), false, '1ª queda, já aprendeu');
+  longe(e);                                             // the item went by: nobody tapped
+  assert.equal(e.resultados[0].distancia, Infinity);
+  assert.equal(P.mostrarMao(e, false), false, 'item parado: sem mão');
+  P.proxima(e);
+  assert.equal(P.mostrarMao(e, true), true, 'queda seguinte a uma sem toque');
+  assert.equal(P.mostrarMao(e, false), true);
+  P.avancar(e, 0.2);
+  assert.equal(P.parar(e).categoria, 'LONGE');          // tapped far too early: a miss with a tap
+  P.proxima(e);
+  assert.equal(P.mostrarMao(e, true), false, 'depois de um erro com toque');
+  assert.equal(P.mostrarMao(e, false), false, 'quem ainda não aprendeu só vê a mão na 1ª queda e depois de uma queda sem toque');
+  while (e.fase !== 'fim') { longe(e); P.proxima(e); }
+  assert.equal(P.mostrarMao(e, false), false, 'rodada terminada: sem mão');
+});
+
+test('CA-10: a mão está solta antes, apertada na hora do alvo e solta depois', () => {
+  const e = rodada('normal'), q = e.quedas[0], L = q.cenario.lugares[q.lugar], tA = ateAlvo(e);
+  assert.equal(P.maoAperta(q, 'normal', 0, 0), 0);
+  assert.equal(P.maoAperta(q, 'normal', 0, tA - 0.31), 0);
+  const descendo = P.maoAperta(q, 'normal', 0, tA - 0.15);
+  assert.ok(descendo > 0 && descendo < 1, 'descendo: ' + descendo);
+  assert.ok(Math.abs(P.maoAperta(q, 'normal', 0, tA) - 1) < 1e-9, 'apertada na hora do alvo');
+  assert.equal(P.maoAperta(q, 'normal', 0, tA + 0.2), 1, 'segura um instante');
+  assert.equal(P.maoAperta(q, 'normal', 0, tA + 0.5), 0, 'solta depois');
+  // a later drop falls faster: the hand follows the time of that drop
+  const tA5 = (L.y - P.TOPO) / (P.NIVEIS.normal.vel * 1.25);
+  assert.ok(Math.abs(P.maoAperta(q, 'normal', 5, tA5) - 1) < 1e-9);
+  assert.equal(P.maoAperta(q, 'normal', 5, tA5 - 0.31), 0);
+});

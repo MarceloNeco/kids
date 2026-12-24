@@ -9,13 +9,20 @@ Endereço: https://solverone.com.br/kids/peluqueria/ · na TV:
 
 ## Como jogar
 
-- Escolha o nível e toque em **Jogar**. Depois do 3‑2‑1 vêm **10 quedas**.
+- Escolha o nível e toque em **Jogar**. O 3‑2‑1 aparece por cima do personagem, com o lugar do primeiro item já brilhando.
+  Depois vêm **10 quedas**.
+- **Toque em qualquer ponto da tela** para o item parar. Quanto mais perto do lugar certo, mais pontos.
+- Na primeira queda, uma **mãozinha** no canto de baixo mostra a hora de tocar: ela aperta quando o item chega ao lugar.
+  Depois do primeiro toque que pontua, ela não volta mais neste aparelho, a não ser na queda seguinte a uma em que ninguém tocou.
 - **Perfeito** = 100 pontos, confete e "UHUL!" · **Bom** = 60 · **Quase** = 30 · **Longe** = 0.
 - Acertos seguidos (Perfeito ou Bom) multiplicam: ×1,5, ×2, ×2,5, até ×3. Quase ou Longe voltam para ×1.
 - Em **Quem aparece?** escolha bichos em desenho, bichos de verdade, pessoas ou tudo. Desenho nunca se mistura com imagem
   de verdade; item de homem só cai em homem e item de mulher só em mulher (nos bichos cai de tudo).
 - Um contorno brilhante, no formato do item, mostra o lugar certo desde o começo (no Maluco, só no primeiro segundo).
-- Depois de cada toque o item fica parado 2 s. Toque de novo para pular.
+- Depois de cada toque o item fica parado 2 s. Toque de novo para pular. Se parou fora do lugar, ele escorrega sozinho para
+  o lugar certo, para a criança ver onde era. Os pontos são os do momento do toque.
+- **Dez bolinhas** na borda direita mostram o andamento: a da vez é branca e maior; as feitas ficam na cor do resultado
+  (ouro perfeito, verde bom, azul quase, vermelho longe).
 - ⏸ no canto pausa; ▶ grande continua. Se você sair do app, o jogo pausa sozinho.
 - No fim: estrelas (3 com 7 ou mais acertos bons), pontos e recorde do nível (fica só neste aparelho).
 

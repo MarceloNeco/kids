@@ -3,7 +3,7 @@
    (PeluqueriaDebug.passo). Nada de innerHTML com dado de fora; textos por textContent. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.8.1', APP_UPDATED = '24/12/2026';
+  var APP_VERSION = '0.9.0', APP_UPDATED = '24/12/2026';
   var $ = function (id) { return document.getElementById(id); };
   var P = window.Peluqueria;
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -89,8 +89,6 @@
   });
   function marcarSom() { $('btSom').textContent = pref.som ? '🔊' : '🔇'; if (som) som.mudo(!pref.som); }
   $('btSom').addEventListener('click', function () { pref.som = !pref.som; gravar(CHAVE_PREF, pref); marcarSom(); });
-  $('btAjuda').addEventListener('click', function () { $('ajuda').hidden = !$('ajuda').hidden; });
-  $('ajuda').addEventListener('click', function () { $('ajuda').hidden = true; });
   function marcarMinhas() { $('btMinhas').setAttribute('aria-pressed', String(!!pref.minhas)); }
   $('btMinhas').addEventListener('click', function () { pref.minhas = !pref.minhas; gravar(CHAVE_PREF, pref); marcarMinhas(); });
   $('btJogar').addEventListener('click', jogar);
@@ -131,8 +129,10 @@
     $('semImagens').hidden = app.rodada.fase !== 'fim';   // no picture opened on this device: say so instead of doing nothing
     if (app.rodada.fase === 'fim') return;
     if (!(history.state && history.state.peluqueria)) { try { history.pushState({ peluqueria: 1 }, ''); } catch (e) {} }
-    app.modo = 'contagem'; app.resto = 3 * CONTAGEM; app.pausado = false; app.resultado = null;
-    $('numero').textContent = '3'; tela('contagem');
+    /* the countdown is drawn over the character, on the round screen itself, with the place of the first item already
+       glowing: the child sees where the item goes before it falls (spec docs/specs/peluqueria-crianca-sozinha.md, RN-3) */
+    app.modo = 'contagem'; app.resto = 3 * CONTAGEM; app.conta = 3; app.pausado = false; app.resultado = null;
+    $('rodada').classList.add('contando'); tela('rodada'); desenho.redimensionar(); placar();
     falar('Três, dois, um, já!', 'Three, two, one, go!', '¡Tres, dos, uno, ya!');
     efeito('conta');
     if (som) som.rodada(pref.nivel);   // cada rodada, uma música diferente
@@ -143,13 +143,19 @@
     var r = app.rodada;
     $('pontos').textContent = String(r.pontos);
     $('mult').hidden = r.mult <= 1; $('mult').textContent = '×' + r.mult;
-    $('queda').textContent = Math.min(r.i + 1, r.quedas.length) + '/' + r.quedas.length;
+    /* one dot per drop, in the colour of its result; the one of this drop is bigger (RN-5) */
+    var el = $('queda'), n = r.quedas.length, agora = Math.min(r.i, n - 1), k;
+    if (el.children.length !== n) { el.textContent = ''; for (k = 0; k < n; k++) el.appendChild(document.createElement('i')); }
+    for (k = 0; k < n; k++) el.children[k].className = (r.resultados[k] ? 'feita ' + r.resultados[k].categoria.toLowerCase() : '') + (k === agora ? ' agora' : '');
+    el.setAttribute('aria-label', T('Queda ' + (agora + 1) + ' de ' + n, 'Drop ' + (agora + 1) + ' of ' + n, 'Caída ' + (agora + 1) + ' de ' + n));
   }
   function comecarRodada() {
-    app.modo = 'jogo'; tela('rodada'); desenho.redimensionar(); placar(); manterAcesa(true);
+    app.modo = 'jogo'; $('rodada').classList.remove('contando'); placar(); manterAcesa(true);
   }
   function aoResultado(res) {
     app.resultado = res; app.espera = 0;
+    /* a tap that scores: this device has learned, the hand no longer shows on the first drop (RN-6) */
+    if (!pref.aprendeu && res.distancia !== Infinity && res.categoria !== 'LONGE') { pref.aprendeu = true; gravar(CHAVE_PREF, pref); }
     var rot = ROTULO[res.categoria];
     $('aviso').textContent = T(rot[0], rot[1], rot[2]) + ' +' + res.pontos;
     efeito(res.categoria);
@@ -236,7 +242,7 @@
     if (app.modo === 'contagem') {
       app.resto -= dt;
       var n = Math.ceil(app.resto / CONTAGEM);
-      if (n >= 1 && $('numero').textContent !== String(n)) { $('numero').textContent = String(n); efeito('conta'); }
+      if (n >= 1 && app.conta !== n) { app.conta = n; efeito('conta'); }
       if (app.resto <= 0) comecarRodada();
       return;
     }
@@ -251,11 +257,13 @@
     }
   }
   function pintar(dt) {
-    if (app.modo !== 'jogo' || !app.rodada || app.rodada.fase === 'fim') return;
+    var conta = app.modo === 'contagem';
+    if ((app.modo !== 'jogo' && !conta) || !app.rodada || app.rodada.fase === 'fim') return;
     var r = app.rodada, q = r.quedas[r.i];
-    var pos = r.fase === 'caindo' || r.fase === 'parado' ? P.posicao(q, r.nivel, r.i, r.t) : null;
+    var pos = !conta && (r.fase === 'caindo' || r.fase === 'parado') ? P.posicao(q, r.nivel, r.i, r.t) : null;
     var res = r.fase === 'parado' ? app.resultado : null, rot = res ? ROTULO[res.categoria] : null;
-    desenho.pintar(r, { pos: pos, resultado: res, rotulo: rot ? T(rot[0], rot[1], rot[2]) : '', uhul: res && res.categoria === 'PERFEITO' ? T('UHUL!', 'WOOHOO!', '¡YUJU!') : '', pausado: app.pausado, dt: app.pausado ? 0 : dt, semContorno: semContorno });
+    desenho.pintar(r, { pos: pos, resultado: res, rotulo: rot ? T(rot[0], rot[1], rot[2]) : '', uhul: res && res.categoria === 'PERFEITO' ? T('UHUL!', 'WOOHOO!', '¡YUJU!') : '', pausado: app.pausado, dt: app.pausado ? 0 : dt, semContorno: semContorno,
+      contagem: conta ? String(Math.max(1, app.conta)) : '', mao: !conta && P.mostrarMao(r, pref.aprendeu) ? P.maoAperta(q, r.nivel, r.i, r.t) : null });
   }
   var ultimo = 0, errosQuadro = [];
   function quadro(ts) {
@@ -265,7 +273,7 @@
     try { pintar(dt); } catch (e) { errosQuadro.push('desenho: ' + e.message); }
     if (errosQuadro.length > 5) errosQuadro.splice(0, errosQuadro.length - 5);
   }
-  function redimensionar() { if (app.modo === 'jogo') { desenho.redimensionar(); pintar(0); } }
+  function redimensionar() { if (app.modo === 'jogo' || app.modo === 'contagem') { desenho.redimensionar(); pintar(0); } }
   window.addEventListener('resize', redimensionar);
   window.addEventListener('orientationchange', redimensionar);
 
@@ -277,19 +285,7 @@
     } catch (e) {}
   }
 
-  /* ---------- abertura com movimento: itens flutuando e o nome pulsando na batida ---------- */
-  function flutuantes(itens) {
-    var caixa = $('flutuantes'); if (!caixa || caixa.childElementCount) return;
-    itens.slice(0, 10).forEach(function (it, k) {
-      var im = document.createElement('img'); im.src = it.src; im.alt = '';
-      im.style.setProperty('--x', (4 + (k * 37) % 88) + '%');
-      im.style.setProperty('--w', (54 + (k * 13) % 40) + 'px');
-      im.style.setProperty('--d', (9 + (k * 7) % 8) + 's');
-      im.style.setProperty('--atraso', (-(k * 1.7)) + 's');
-      im.style.setProperty('--giro', ((k % 2 ? -1 : 1) * (180 + (k * 50) % 180)) + 'deg');
-      caixa.appendChild(im);
-    });
-  }
+  /* ---------- abertura com movimento: o nome pulsa na batida ---------- */
   /* crédito da música que está tocando (a licença CC BY pede o nome do autor) */
   if (som && som.aoTrocar) som.aoTrocar(function (m) {
     if (!m) return;
@@ -312,7 +308,6 @@
   Promise.all([PeluqueriaCenarios.carregar(), PeluqueriaItens.carregar(), PeluqueriaCenarios.carregarFundos()]).then(function (v) {
     catalogo.cenarios = v[0]; catalogo.itens = v[1]; catalogo.fundos = v[2];
     $('btMinhas').hidden = !temMinhas();
-    flutuantes(catalogo.itens.jogo);
     $('btJogar').disabled = false;
     if (app.modo === 'inicio') ($('entrada').classList.contains('ativa') ? $('btEntrar') : $('btJogar')).focus();
     $('btTV').disabled = false; $('btControle').disabled = false;

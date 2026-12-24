@@ -139,6 +139,36 @@
 
   function atual(e) { return posicao(e.quedas[e.i], e.nivel, e.i, e.t); }
 
+  /* After a stop the item rests where it stopped and then slides to the right place, so the child sees where it
+     should have stopped (spec docs/specs/peluqueria-crianca-sozinha.md, RN-4). This is only what is drawn: the points
+     were decided at the stop. s = seconds since the stop; still = "reduce motion" (the item jumps, no frame on the way). */
+  var ASSENTA = { ESPERA: 0.3, DESLIZE: 0.45 };
+  function assentar(pos, lugar, s, still) {
+    var k = still ? (s >= ASSENTA.ESPERA ? 1 : 0) : Math.max(0, Math.min(1, (s - ASSENTA.ESPERA) / ASSENTA.DESLIZE));
+    k = 1 - Math.pow(1 - k, 3);
+    var de = pos.rot || 0, ate = lugar.rot || 0;
+    if (k >= 1 - 1e-9) return { x: lugar.x, y: lugar.y, rot: ate };
+    return { x: pos.x + (lugar.x - pos.x) * k, y: pos.y + (lugar.y - pos.y) * k, rot: de + (ate - de) * k };
+  }
+
+  /* The hand that teaches when to tap (RN-6). It shows on the first drop of a round while the device has not seen a
+     tap that scores, and on the drop right after one that went by without a tap. */
+  var MAO = { DESCE: 0.3, SEGURA: 0.25, SOBE: 0.15 };
+  function mostrarMao(e, aprendeu) {
+    if (!e || e.fase !== 'caindo') return false;
+    if (e.i === 0) return !aprendeu;
+    var antes = e.resultados[e.i - 1];
+    return !!antes && antes.distancia === Infinity;
+  }
+  /* how far the hand is pressed, 0 to 1: it goes down just before the item reaches the place, holds and lets go */
+  function maoAperta(queda, nivel, i, t) {
+    var L = queda.cenario.lugares[queda.lugar], d = t - (L.y - TOPO) / (NIVEIS[nivel].vel * (1 + ACELERA * i));
+    if (d < -MAO.DESCE) return 0;
+    if (d < -1e-9) return 1 + d / MAO.DESCE;
+    if (d <= MAO.SEGURA) return 1;
+    return Math.max(0, 1 - (d - MAO.SEGURA) / MAO.SOBE);
+  }
+
   function avancar(e, dt) {
     if (e.fase !== 'caindo') return;
     e.t += dt;
@@ -277,6 +307,7 @@
     NIVEIS: NIVEIS, GIRO: GIRO, LIMITES: LIMITES, BASE: BASE, MULTS: MULTS, QUEDAS: QUEDAS, TOPO: TOPO, FUNDO: FUNDO, LUGARES: LUGARES, LATERAIS: LATERAIS, MODALIDADES: MODALIDADES,
     aleatorio: aleatorio, sortear: sortear, posicao: posicao, distancia: distancia, pontuar: pontuar,
     criarRodada: criarRodada, avancar: avancar, parar: parar, proxima: proxima, estrelas: estrelas,
+    ASSENTA: ASSENTA, assentar: assentar, MAO: MAO, mostrarMao: mostrarMao, maoAperta: maoAperta,
     validarCenario: validarCenario, validarItem: validarItem, validarFundo: validarFundo, combina: combina, modalidadeDe: modalidadeDe
   };
 });
