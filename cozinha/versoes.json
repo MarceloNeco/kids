@@ -2,6 +2,29 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.18.0",
+      "data": "24/Dez/2026",
+      "hora": "00:57:32",
+      "pt": [
+        "💌 A família faz pedidos: \"A vovó quer gelatina com frutas!\" Quem atende ganha uma estrela a mais",
+        "🎁 As estrelas abrem prêmios: aventais, chapéus, carros e enfeites para a casa, com prévia em 3D",
+        "📖 Álbum de receitas: cada prato pronto vira uma figurinha com foto, estrelas e data",
+        "🚗 Na cidade, o cozinheiro anda no próprio carro, tem gente na calçada, passarinhos, e a tarde cai conforme a cesta enche"
+      ],
+      "en": [
+        "💌 The family places orders: \"Grandma wants fruit jelly!\" Serve it and get one more star",
+        "🎁 Stars open rewards: aprons, hats, cars and decorations for the house, with a 3D preview",
+        "📖 Recipe album: every finished dish becomes a sticker with a photo, stars and the date",
+        "🚗 In town the cook drives a car, people walk on the sidewalks, birds fly by, and evening falls as the basket fills"
+      ],
+      "es": [
+        "💌 La familia hace pedidos: \"¡La abuela quiere gelatina con frutas!\" Si la preparas, ganas una estrella más",
+        "🎁 Las estrellas abren premios: delantales, gorros, coches y adornos para la casa, con vista previa en 3D",
+        "📖 Álbum de recetas: cada plato terminado se convierte en un cromo con foto, estrellas y fecha",
+        "🚗 En la ciudad el cocinero va en su coche, hay gente en la acera, pajaritos, y atardece según se llena la cesta"
+      ]
+    },
+    {
       "versao": "0.17.0",
       "data": "24/Dez/2026",
       "hora": "00:47:41",

@@ -121,5 +121,6 @@ function quadro(dt, t) {
 }
 function soltar() { if (R && isShown(R.vista)) hide(R.vista); }
 window.addEventListener('stage3d-lost', () => { R = null; });
+window.addEventListener('cozinha-look', () => { soltar(); R = null; });   // new clothes: the kitchen is built again next time
 
 window.Cozinha3D = { suportado: supported, anexar, ir, soltar, bate: (a, b) => { const w = around(EST[a], EST[b]); return w.some((p, i) => i && blocked(w[i - 1], p)); }, lugares: ZONES, lugarDe: zoneOf, naTela: onScreen, lugarEm: zoneAt, estado: () => R && { pos: R.pos, andando: !!R.anda, alfinete: R.pinAt } };

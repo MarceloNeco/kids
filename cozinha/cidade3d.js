@@ -8,9 +8,28 @@
    continuar(), girar(step), zoom(f), vista('perto' | 'tudo'), estado().
    op = { pos, aoTocar(id), placas: { mercado, padaria }, instantaneo, moedas: [true/false taken], aoPegar(i), estrelas }. */
 import { THREE, supported, box, soft, cyl, ball, cone, leaf, capsule, torus, roof, glow, group, at, bake, sign, light, frame, show, hide, wake, isShown, dispose, stats, canvas } from './stage3d.js';
-import { cook, hen, cow, fish, car, grandma, shopkeeper, walk, idle } from './characters3d.js';
+import { cook, hen, cow, fish, car, grandma, shopkeeper, walk, idle, waveHand, look, buggy, drive } from './characters3d.js';
+import { relative } from './family3d.js';
 import { tree, pine, bush, flower, fence, lamp, bench, rock, rnd } from './nature3d.js';
 
+// what the child chose for the house (rewards.js), on the lot of the house or in the preview: { g, move(t) }
+export function homeDecor(id) {
+  const g = new THREE.Group(), colors = ['#e84a3c', '#ffc93c', '#2bb673', '#3aa0e8', '#ff5e9c', '#8e6bff'];
+  if (id === 'home-flags') {
+    for (const x of [-4, 4]) g.add(cyl(0.07, 0.07, 3.3, '#f7ead2', x, 0, 3.6, 7), ball(0.14, '#ffc93c', x, 3.36, 3.6));
+    for (let i = 0; i < 13; i++) { const f = i / 12, k = cone(0.26, 0.5, colors[i % 6], -4 + 8 * f, 2.75 - Math.sin(f * Math.PI) * 0.6, 3.6, 3); k.rotation.x = Math.PI; g.add(k); } bake(g); return { g };
+  }
+  if (id === 'home-fountain') {
+    const water = bake(group(cone(0.34, 1.1, '#bfeaff', 0, 0, 0, 14), ball(0.2, '#e6f8ff', 0, 1.02, 0), ...[0, 1, 2, 3, 4].map(i => ball(0.13, '#d6f3ff', Math.cos(i * 1.257) * 0.5, 0.5, Math.sin(i * 1.257) * 0.5)))); water.position.y = 0.55;
+    g.add(cyl(1.15, 1.25, 0.42, '#d9dfe8', 0, 0, 0, 24), cyl(1, 1, 0.06, '#4fc0ee', 0, 0.4, 0, 24), cyl(0.2, 0.28, 0.7, '#c3ccd8', 0, 0.3, 0, 12)); bake(g); g.add(water); g.position.set(2.2, 0, 3);
+    return { g, move: t => { water.scale.set(1 + Math.sin(t * 6) * 0.06, 0.95 + Math.sin(t * 5) * 0.14, 1 + Math.cos(t * 6) * 0.06); water.rotation.y = t * 1.5; } };
+  }
+  if (id === 'home-balloons') {
+    const b = new THREE.Group(); [[-0.5, 2.6, 0], [0.45, 2.9, 0.1], [0, 3.4, -0.1], [-0.2, 2.2, 0.35], [0.7, 2.3, -0.2]].forEach(([x, y, z], i) => { const m = ball(0.4, colors[i], x, y, z), s = cyl(0.018, 0.018, y - 0.3, '#ffffff', x / 2, 0.15, z / 2, 5); m.scale.y = 1.18; s.rotation.z = -x / y; b.add(m, s); }); bake(b);
+    b.position.set(2, 0, 2.6); g.add(b); return { g, move: t => { b.rotation.z = Math.sin(t * 1.3) * 0.07; b.rotation.x = Math.cos(t * 1.1) * 0.05; } };
+  }
+  return { g };
+}
 const STEP = 12, LOT = 9;
 const UPRIGHT = [['rio', 'pomar'], ['horta', 'galinheiro'], ['vaca', 'mercado'], ['padaria', 'feira'], ['vizinha', 'casa']];
 const WIDE = [['rio', 'pomar', 'horta', 'galinheiro', 'vaca'], ['mercado', 'padaria', 'feira', 'vizinha', 'casa']];
@@ -27,7 +46,7 @@ function doorAt(x, z, color, h) { h = h || 1.7; return at(group(soft(1.16, h + 0
 function house(w, h, d, wall, top) { return group(soft(w + 0.24, 0.3, d + 0.24, '#d9cbb8', 0, 0, 0, 0.08), soft(w, h, d, wall, 0, 0.1, 0, 0.16), roof(w + 0.9, w * 0.4, d + 0.9, top, 0, h, 0)); }
 
 // ---------- each place: { g, keep: moving parts, move(t) } ----------
-const PLACE = {
+export const PLACE = {
   casa() {
     const g = group(at(house(4.8, 2.7, 4, '#8fd0f5', '#ff8242'), 0, 0, -0.8), doorAt(-1, 1.24, '#c8562f'), windowAt(1.1, 1.6, 1.22, 1.1, 0.9), windowAt(2.42, 1.6, -0.8, 1.1, 0.9, Math.PI / 2), at(soft(0.6, 1.5, 0.6, '#c86a4a', 0, 0, 0, 0.06), 1.3, 3.9, -1.8));
     g.add(at(bush(0.42), 2.3, 0, 1.7), at(bush(0.36), 0.4, 0, 1.75), box(1.2, 0.04, 2.2, '#e6d8bf', -1, 0, 2.7), at(tree('#6cc653', 1.3, 0.85), 3.4, 0, 2.9));
@@ -119,32 +138,39 @@ function montar(el, op) {
   zs.forEach(z => { for (let x = -W / 2 + 2.6; x < W / 2 - 1.6; x += 1.9) if (Math.abs(((x + W / 2) % STEP) - STEP / 2) < 3.7) still.add(box(0.9, 0.02, 0.14, '#ffffff', x, 0.025, z)); });
   xs.forEach(x => { for (let z = -D / 2 + 2.6; z < D / 2 - 1.6; z += 1.9) if (Math.abs(((z + D / 2) % STEP) - STEP / 2) < 3.7) still.add(box(0.14, 0.02, 0.9, '#ffffff', x, 0.025, z)); });
   xs.forEach((x, i) => zs.forEach((z, k) => { if (i && i < xs.length - 1) for (let n = -2; n <= 2; n++) still.add(box(0.34, 0.02, 1.1, '#ffffff', x + n * 0.58, 0.026, z + (k < rows ? 2.2 : -2.2))); }));
+  const bulbs = new THREE.Group();   // the street lamps, lit at the end of the afternoon
   grid.forEach((row, r) => row.forEach((id, c) => {
     const x = -W / 2 + c * STEP + STEP / 2, z = -D / 2 + r * STEP + STEP / 2, P = PLACE[id](op);
     still.add(soft(LOT + 0.5, 0.26, LOT + 0.5, '#f4ecdc', x, -0.04, z, 0.1), soft(LOT, 0.3, LOT, '#9be078', x, -0.02, z, 0.1));
     P.g.position.set(x, 0.28, z); (P.keep || []).forEach(k => keep.push(k)); if (P.move) movers.push({ x, z, move: P.move }); still.add(P.g);
     lots[id] = { x, z, door: new THREE.Vector3(x + 2.1, 0.03, z + STEP / 2), smoke: P.smoke && [x + P.smoke[0], P.smoke[1], z + P.smoke[2]] };
-    still.add(at(lamp(), x - LOT / 2 - 0.55, 0, z + LOT / 2 + 0.55)); if ((r + c) % 2) still.add(at(bush(0.34), x + LOT / 2 + 0.4, 0, z - LOT / 2 - 0.3));
+    still.add(at(lamp(), x - LOT / 2 - 0.55, 0, z + LOT / 2 + 0.55)); bulbs.add(glow(ball(0.36, '#ffe27a', x - LOT / 2 - 0.55, 2.68, z + LOT / 2 + 0.55))); if ((r + c) % 2) still.add(at(bush(0.34), x + LOT / 2 + 0.4, 0, z - LOT / 2 - 0.3));
   }));
   const r = rnd(7), greens = ['#5cbf4a', '#4fae45', '#6cc653', '#7ccf5a'];
   for (let i = 0; i < 90; i++) { const a = r() * Math.PI * 2, k = 5 + r() * 24, x = Math.max(-W / 2 - k, Math.min(W / 2 + k, Math.cos(a) * (W + D))), z = Math.max(-D / 2 - k, Math.min(D / 2 + k, Math.sin(a) * (W + D))), t = r() < 0.3 ? pine(2.6 + r() * 1.4) : tree(greens[Math.floor(r() * 4)], 1 + r() * 0.8, 0.9 + r() * 0.5); still.add(at(t, x, -0.06, z, r() * 6)); }
   for (const [x, z, s] of [[-W / 2 - 34, -D / 2 - 30, 15], [W / 2 + 20, -D / 2 - 38, 19], [0, -D / 2 - 46, 22]]) { const h = ball(s, '#76c257', x, -s * 0.55, z); h.scale.y = 0.9; still.add(h); }
-  bake(still, { keep }); scene.add(still);
+  bake(still, { keep }); scene.add(still); bake(bulbs); bulbs.visible = false; scene.add(bulbs);
+  const decor = homeDecor(look().home); decor.g.position.add(new THREE.Vector3(lots.casa.x, 0.28, lots.casa.z)); scene.add(decor.g); if (decor.move) movers.push({ x: lots.casa.x, z: lots.casa.z, move: decor.move });
   const smoke = []; Object.values(lots).forEach(L => { if (L.smoke) for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true })); b.userData = { from: L.smoke, f: i / 3 }; smoke.push(b); scene.add(b); } });
   const mid = zs[Math.floor(rows / 2)], outside = [[xs[0], zs[0]], [xs[cols], zs[0]], [xs[cols], zs[rows]], [xs[0], zs[rows]]], inside = [[xs[0], mid], [xs[cols], mid], [xs[cols], zs[rows]], [xs[0], zs[rows]]];
   const cars = [['#e84a3c', outside, 0, 5], ['#3aa0e8', outside, 0.5, 5], ['#ffc93c', inside, 0.25, 4.2]].map(([c, loop, f, v]) => { const m = car(c); scene.add(m); return { m, loop, d: f * length(loop), v }; });
-  const chef = cook(); chef.userData.baseY = 0.03; chef.scale.setScalar(1.12); scene.add(chef);
+  const chef = cook(); chef.userData.baseY = 0.03; chef.scale.setScalar(1.12); scene.add(chef); const own = buggy(look().car); scene.add(own);
+  // people on the sidewalks, each one around a block, and a few birds (one mesh for the flock)
+  const walkers = [['mamae', 0, rows - 2, 0.1, 1.25], ['vovo-o', cols - 1, Math.floor(rows / 2), 0.55, 0.9], ['irma', Math.min(1, cols - 1), rows - 1, 0.3, 1.5]].map(([who, c, r, f, v]) => {
+    const m = relative(who), k = 2.15, x0 = xs[c] + k, x1 = xs[c + 1] - k, z0 = zs[r] + k, z1 = zs[r + 1] - k, loop = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; m.userData.baseY = 0.05; m.scale.setScalar(1.05); scene.add(m); return { m, loop, d: f * length(loop), v };
+  });
+  const flock = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide })); flock.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5 * 18), 3)); flock.frustumCulled = false; scene.add(flock);
   // the pin that jumps over the next place, and the ring where the finger touched the street
   const tip = cone(0.5, 1, '#ff5e3a', 0, 0, 0, 16); tip.rotation.x = Math.PI; const pin = bake(group(tip, ball(0.56, '#ff5e3a', 0, 1.15, 0), ball(0.24, '#ffffff', 0, 1.18, 0.42), ball(0.24, '#ffffff', 0, 1.18, -0.42)), { cast: false }); scene.add(pin);
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
-  light(scene, Math.max(W, D) * 0.72);
+  const sun = light(scene, Math.max(W, D) * 0.72), sky = scene.children.find(o => o.isHemisphereLight);
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
-  S = { el, host, op, upright, scene, camera, lots, xs, zs, W, D, movers, smoke, cars, chef, pin, ring, coins: [], labels: {}, walking: null, az: 0.05, azGoal: 0.05, mode: 'perto', wide: null, dist: 40, distGoal: 40, close: upright ? 36 : 30, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), free: false, touching: false, shadows: 'static', update, resize, after: names, busy: () => !!(S.walking || S.touching || Math.abs(S.dist - S.distGoal) > 0.1 || S.azGoal !== S.az || S.eye.distanceToSquared(S.eyeGoal) > 0.01), hidden: () => { S.touching = false; } };
+  S = { el, host, op, upright, scene, camera, lots, xs, zs, W, D, movers, smoke, cars, walkers, flock, bulbs, sun, sky, late: op.tarde || 0, own, ride: 0, chef, pin, ring, coins: [], labels: {}, walking: null, az: 0.05, azGoal: 0.05, mode: 'perto', wide: null, dist: 40, distGoal: 40, close: upright ? 36 : 30, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), free: false, touching: false, shadows: 'static', update, resize, after: names, busy: () => !!(S.walking || S.touching || Math.abs(S.dist - S.distGoal) > 0.1 || S.azGoal !== S.az || S.eye.distanceToSquared(S.eyeGoal) > 0.01), hidden: () => { S.touching = false; } };
   place(op.pos || 'casa'); labels(el); coins(); listen(host); show(S); follow(true);
 }
 function length(loop) { return loop.reduce((s, a, i) => { const b = loop[(i + 1) % loop.length]; return s + Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); }, 0); }
-function along(loop, d) {   // cars keep to their side of the street
-  for (let i = 0; i < loop.length; i++) { const a = loop[i], b = loop[(i + 1) % loop.length], l = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); if (d <= l) { const f = d / l, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; return { x: a[0] + (b[0] - a[0]) * f - dz * 0.78, z: a[1] + (b[1] - a[1]) * f + dx * 0.78, ry: Math.atan2(-dz, dx) }; } d -= l; }
+function along(loop, d, lane) {   const off = lane == null ? 0.78 : lane;   // cars keep to their side of the street
+  for (let i = 0; i < loop.length; i++) { const a = loop[i], b = loop[(i + 1) % loop.length], l = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); if (d <= l) { const f = d / l, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; return { x: a[0] + (b[0] - a[0]) * f - dz * off, z: a[1] + (b[1] - a[1]) * f + dx * off, ry: Math.atan2(-dz, dx) }; } d -= l; }
   return { x: loop[0][0], z: loop[0][1], ry: 0 };
 }
 function labels(el) { S.labels = {}; el.querySelectorAll('[data-lugar]').forEach(b => { S.labels[b.getAttribute('data-lugar')] = b; b.style.transform = ''; }); }
@@ -162,7 +188,7 @@ function coins() {
 }
 
 // ---------- walking ----------
-function place(id) { const L = S && S.lots[id]; if (!L) return; S.walking = null; S.chef.position.copy(L.door); S.chef.rotation.y = 0; S.pos = id; S.free = false; }
+function place(id) { const L = S && S.lots[id]; if (!L) return; S.walking = null; S.ride = 0; S.chef.position.copy(L.door); S.chef.rotation.y = 0; S.pos = id; S.free = false; }
 function route(a, b) {   // along the streets: x = one of xs or z = one of zs
   const on = (v, list) => list.find(k => Math.abs(k - v) < 0.2), az = on(a.z, S.zs), bz = on(b.z, S.zs), ax = on(a.x, S.xs), bx = on(b.x, S.xs), P = (x, z) => new THREE.Vector3(x, a.y, z), out = [a.clone()];
   const best = (list, p, q) => list.slice().sort((m, n) => Math.abs(p - m) + Math.abs(q - m) - Math.abs(p - n) - Math.abs(q - n))[0];
@@ -245,24 +271,47 @@ function tap(e) { const g = ground(e); if (g.id) { if (S.op.aoTocar) S.op.aoToca
 // ---------- every frame ----------
 function update(dt, t) {
   const calm = S.op.instantaneo, chef = S.chef;
+  // in the car while going; standing beside it when stopped
+  S.ride = calm ? 0 : Math.max(0, Math.min(1, S.ride + (S.walking ? dt : -dt) * 4)); const aboard = S.ride > 0.5; chef.userData.baseY = 0.03 + 0.3 * S.ride;
   if (S.walking) {
     const A = S.walking; A.d = Math.min(A.total, A.d + dt * A.v); let s = A.d, i = 0; while (i < A.seg.length - 1 && s > A.seg[i]) { s -= A.seg[i]; i++; }
-    chef.position.lerpVectors(A.points[i], A.points[i + 1], Math.min(1, s / A.seg[i])); const want = Math.atan2(A.points[i + 1].x - A.points[i].x, A.points[i + 1].z - A.points[i].z); let d = want - chef.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); chef.rotation.y += d * Math.min(1, dt * 14); walk(chef, t);
+    chef.position.lerpVectors(A.points[i], A.points[i + 1], Math.min(1, s / A.seg[i])); const want = Math.atan2(A.points[i + 1].x - A.points[i].x, A.points[i + 1].z - A.points[i].z); let d = want - chef.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); chef.rotation.y += d * Math.min(1, dt * 14); if (aboard) drive(chef, t); else walk(chef, t);
     S.coins.slice().forEach(c => { if (!c.got && Math.hypot(c.m.position.x - chef.position.x, c.m.position.z - chef.position.z) < 1.1) { c.got = 0.001; if (S.op.aoPegar) { const v = c.m.position.clone().project(S.camera), b = S.host.getBoundingClientRect(); S.op.aoPegar(c.i, b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height); } } });
     if (A.d >= A.total) { S.walking = null; chef.rotation.y = A.done ? Math.PI : chef.rotation.y; if (A.done) setTimeout(A.done, 180); }
-  } else idle(chef, t);
+  } else if (aboard) drive(chef, t); else idle(chef, t);
+  { const e = S.ride * S.ride * (3 - 2 * S.ride), side = chef.position.x + 2.3 > S.W / 2 + 1.4 ? -2.3 : 2.3; S.own.position.set(chef.position.x + side * (1 - e), 0.03, chef.position.z + 0.15 * (1 - e)); const go = chef.rotation.y - Math.PI / 2, d = Math.atan2(Math.sin(go), Math.cos(go)); S.own.rotation.y = S.walking ? d : S.own.rotation.y * Math.max(0, 1 - dt * 6); if (calm) S.own.rotation.y = 0; }
   S.coins.forEach(c => { c.m.rotation.y = t * 2.4; if (c.got) { c.got += dt * 2.6; c.m.position.y = 0.75 + c.got * 2.2; c.m.scale.setScalar(Math.max(0.01, 1 - c.got)); } else c.m.position.y = 0.75 + Math.sin(t * 3 + c.i) * 0.1; });
   S.coins = S.coins.filter(c => { if (c.got > 1) { c.m.removeFromParent(); return false; } return true; });
   if (S.ring.visible) { S.ring.userData.t += dt; const k = S.ring.userData.t / 0.7; S.ring.scale.setScalar(0.6 + k); S.ring.material.opacity = Math.max(0, 1 - k); if (k > 1) S.ring.visible = false; }
-  S.cars.forEach(c => { const p = along(c.loop, c.d); const near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3; if (!near && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry; });   // cars wait for the cook
+  S.cars.forEach(c => { let p = along(c.loop, c.d); const near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3.6; c.off = (c.off || 0) + ((near ? 1.35 : 0) - (c.off || 0)) * Math.min(1, dt * 7); if (c.off > 0.02) p = along(c.loop, c.d, 0.78 + c.off); if (!near && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry; });   // cars pull over and wait for the cook
+  S.walkers.forEach(w => {
+    const p = along(w.loop, w.d, 0), near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 4.2; w.m.position.x = p.x; w.m.position.z = p.z;
+    if (near && !S.walking) { idle(w.m, t); waveHand(w.m, t); w.m.rotation.y = Math.atan2(chef.position.x - p.x, chef.position.z - p.z); } else { w.m.rotation.y = p.ry + Math.PI / 2; if (calm) idle(w.m, 0); else { w.d = (w.d + dt * w.v) % length(w.loop); walk(w.m, t * 0.55 * w.v + w.v); } }
+  });
+  evening(dt, calm);
   if (!calm) {
-    const reachOf = S.dist * 0.9; S.movers.forEach(m => { if (Math.hypot(m.x - S.eye.x, m.z - S.eye.z) < reachOf) m.move(t); });
+    birds(t); const reachOf = S.dist * 0.9; S.movers.forEach(m => { if (Math.hypot(m.x - S.eye.x, m.z - S.eye.z) < reachOf) m.move(t); });
     S.smoke.forEach(b => { const f = (b.userData.f + t * 0.22) % 1, o = b.userData.from; b.position.set(o[0] + f * 0.8, o[1] + f * 2.2, o[2]); b.scale.setScalar(0.6 + f * 1.3); b.material.opacity = 0.75 * (1 - f); });
   } else if (!S.moved) { S.moved = true; S.movers.forEach(m => m.move(1)); }
   const next = nextId(), N = next && S.lots[next]; S.next = next;
   S.pin.visible = !!N && S.mode !== 'tudo'; if (N) { S.pin.position.set(N.door.x, 2.9 + (calm ? 0 : Math.abs(Math.sin(t * 3)) * 0.5), N.door.z - 1.2); S.pin.rotation.y = t * 1.5; }
   if (S.az !== S.azGoal) { const d = S.azGoal - S.az; S.az = Math.abs(d) < 0.004 ? S.azGoal : S.az + d * Math.min(1, dt * 6); }
   follow(calm); if (!calm) { const k = Math.min(1, dt * 3.6); S.dist += (S.distGoal - S.dist) * k; S.eye.lerp(S.eyeGoal, S.touching ? 1 : k * 1.2); } aim();
+}
+
+// the light goes from morning to the end of the afternoon as the basket fills (op.tarde, 0 to 1)
+const NOON = ['#bfe9fb', '#fff0d0', '#eaf6ff'].map(c => new THREE.Color(c)), LATE = ['#ffcfa0', '#ffb36b', '#ffd9c4'].map(c => new THREE.Color(c));
+function evening(dt, now) {
+  const goal = S.op.tarde || 0; if (S.lit === goal) return; S.late = now || Math.abs(goal - S.late) < 0.004 ? goal : S.late + (goal - S.late) * Math.min(1, dt * 1.2); if (S.late === goal) S.lit = goal; const k = S.late;
+  S.scene.background.lerpColors(NOON[0], LATE[0], k); S.scene.fog.color.copy(S.scene.background); S.sun.color.lerpColors(NOON[1], LATE[1], k); S.sun.intensity = 2.5 - 0.5 * k; S.sky.color.lerpColors(NOON[2], LATE[2], k); S.sky.intensity = 1.75 - 0.35 * k; S.bulbs.visible = k > 0.6;
+}
+function birds(t) {
+  const a = S.flock.geometry.attributes.position, r = S.W * 0.5 + 3; let n = 0;
+  for (let i = 0; i < 5; i++) {
+    const w = t * 0.22 - i * 0.075, x = Math.cos(w) * r + (i % 2) * 0.9, z = Math.sin(w) * S.D * 0.42 + (i % 3) * 0.8, y = 6.6 + Math.sin(t * 0.7 + i) * 0.4, fx = -Math.sin(w), fz = Math.cos(w), up = Math.sin(t * 9 + i * 1.7) * 0.55;
+    for (const s of [-1, 1]) { a.setXYZ(n++, x + fx * 0.3, y, z + fz * 0.3); a.setXYZ(n++, x - fx * 0.16, y, z - fz * 0.16); a.setXYZ(n++, x - fz * s * 0.62 - fx * 0.12, y + up * 0.6, z + fx * s * 0.62 - fz * 0.12); }
+  }
+  a.needsUpdate = true;
 }
 
 // the names over the buildings; when two would touch, the more important stays
@@ -292,7 +341,8 @@ function measure() {
 
 window.Cidade3D = {
   suportado: supported, montar, andar, porNaPorta: (id, now) => { place(id); if (S && now) follow(true); }, medir: measure, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
-  estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
+  estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, carro: { x: S.own.position.x, z: S.own.position.z, dentro: S.ride > 0.5 }, gente: S.walkers.map(w => [w.m.position.x, w.m.position.z]), passaro: S.flock.geometry.attributes.position.getX(0), luz: S.late, postes: S.bulbs.visible, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
 };
 window.addEventListener('stage3d-lost', () => { S = null; });
+window.addEventListener('cozinha-look', () => { if (S) { if (isShown(S)) hide(S); dispose(S.scene); S = null; } });   // new clothes, car or house: built again next time
 window.dispatchEvent(new Event('cidade3d-pronta'));

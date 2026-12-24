@@ -155,6 +155,7 @@ interruptor em `recursos-do-app.json`. Antes de começar cada um, fazer uma entr
 | 108 | **Mão na Massa: conforto** (dono: "Pode fazer as três entregas", 1ª de 3). Música só na bolinha, mapa com a criança e o destino juntos, cozinha em 3D na tela toda e ▶ Continuar. Ficha `docs/specs/mao-na-massa-conforto.md`. | Dono, 24/Dez/2026 | ✅ v0.16.0 |
 | 109 | **Vruuum! 2.0: tela limpa, emoção ao dirigir, motivo para voltar e visual** (dono, 24/Dez/2026: "Pode tudo"). Quatro fases, uma publicação cada, só no 2.0 (ficha `docs/specs/vruuum-jogabilidade.md`). | ✅ as 4 fases publicadas em 24/Dez/2026: tela limpa, emoção ao dirigir, copa/figurinhas/missão, clima e pódio em 3D; versão 2.4.0, estante 153. Falta experimentar em celular, tablet e TV de verdade |
 | 110 | **Mão na Massa: tocar nas coisas** (dono: "Pode fazer as três entregas", 2ª de 3). Tocar na própria cozinha em 3D, resposta a cada toque e mãozinha só na hora certa. Ficha `docs/specs/mao-na-massa-toque.md`. | Dono, 24/Dez/2026 | ✅ v0.17.0 |
+| 111 | **Mão na Massa: pedidos, prêmios, álbum e cidade viva** (dono: "Pode fazer as três entregas", 3ª de 3). Tudo fica só no aparelho. Ficha `docs/specs/mao-na-massa-premios.md`. | Dono, 24/Dez/2026 | ✅ v0.18.0 |
 
 ## Retomar aqui: conversa "(KIDS) Bolinho de Chuva" (anotado em 26/Nov/2026)
 
