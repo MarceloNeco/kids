@@ -33,3 +33,4 @@ Câmera viva, largada turbo, vácuo e atalhos (fase 2); copa, figurinhas e miss�
 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada, fase 1.
+- 24/Dez/2026: fase 1 publicada (2.1.0, Vruuum! 1.44.2, estante 147).

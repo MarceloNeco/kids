@@ -390,3 +390,11 @@ a { color: var(--ciano); }
   .etapa.colunas > * + * { margin-top: 0; margin-left: 28px; }
   .tv-qr { margin: 0 auto; }
 }
+/* 2.0 (docs/specs/vruuum-jogabilidade.md): phone lying down, the question stands beside its buttons, so the first step fits whole */
+@media (orientation: landscape) and (max-height: 560px) {
+  .plus .etapa[data-etapas="0"] .coluna:first-child .grupo { display: flex; flex-direction: row; align-items: center; justify-content: center; }
+  .plus .etapa[data-etapas="0"] .coluna:first-child .rotulo { flex: 0 0 84px; margin: 0 8px 0 0; text-align: right; line-height: 1.1; font-size: .95rem; }
+  .plus .etapa[data-etapas="0"] .coluna:first-child .opcoes { flex: 1 1 0; min-width: 0; width: auto; }
+  .plus .etapa[data-etapas="0"], .plus .etapa[data-etapas="0"] .coluna:first-child { gap: 5px; }
+  .plus .etapa[data-etapas="0"] .recorde-menu { order: 3; font-size: .85rem; line-height: 1.1; }
+}

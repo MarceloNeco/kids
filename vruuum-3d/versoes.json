@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.1.0",
+      "data": "24/Dez/2026",
+      "hora": "00:09:00",
+      "pt": [
+        "🧹 Tela mais limpa: nada mais fica em cima de nada, e o mapa redondo saiu (a barra do caminho já mostra onde cada um está)",
+        "🙂 Os rostos de quem está na frente, o seu e o de quem vem atrás ficaram maiores",
+        "👆 As dicas \"segure: virar\" e \"toque: pular\" somem depois que você aprende",
+        "📱 Com o celular deitado, a escolha de rivais aparece inteira no menu"
+      ],
+      "en": [
+        "🧹 A cleaner screen: nothing sits on top of anything else, and the round map is gone (the path bar already shows where everyone is)",
+        "🙂 The faces of who is ahead, yours and who is behind are bigger",
+        "👆 The tips \"hold: steer\" and \"tap: jump\" leave once you have learned",
+        "📱 With the phone lying down, the choice of rivals shows whole in the menu"
+      ],
+      "es": [
+        "🧹 Pantalla más limpia: ya nada queda encima de nada, y el mapa redondo se ha ido (la barra del camino ya muestra dónde está cada uno)",
+        "🙂 Las caras de quien va delante, la tuya y la de quien viene detrás son más grandes",
+        "👆 Las pistas \"mantén: girar\" y \"toca: saltar\" desaparecen cuando ya has aprendido",
+        "📱 Con el móvil tumbado, la elección de rivales se ve entera en el menú"
+      ]
+    },
+    {
       "versao": "2.0.0",
       "data": "23/Dez/2026",
       "hora": "20:08:54",

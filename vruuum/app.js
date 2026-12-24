@@ -3,8 +3,9 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.1'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.2'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
+  if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
      versão com o código de outra (a garagem perdia botões e o corpo escolhido não valia). Se acontecer, recarrega
      uma vez para pegar tudo da mesma versão. */
@@ -562,6 +563,7 @@
     }
     estado.jogadores.forEach(function (j, k) { var v = VE.achar(jogs[k].veic); j.mod = { vel: v.vel, curva: v.curva, voa: VE.voa(v.id), urso: !!v.urso, bruxa: !!v.bruxa }; });
     D.preparar(estado, jogs, lingua, pref.visual);
+    guia = !(EDICAO.plus && ler('vruuum.aprendeu', 0));
     tela('jogo'); redimensionar();
     $('pausa').hidden = true; pausado = false; ponteiros = {}; pularPend = [false, false]; raioPend = [false, false];
     lerBordas(); telaCheia(true);
@@ -606,13 +608,21 @@
 
   function soltarTrava() { if (trava) { trava.release().catch(function () {}); trava = null; } }
 
+  // 2.0: the tips on the screen leave once the child has steered and jumped (kept on the device)
+  var guia = true, aprendendo = {};
+  function aprender(ent) {
+    if (!EDICAO.plus || aprendendo.fim || estado.fase !== 'corrida') return;
+    ent.forEach(function (x) { if (x.dir) aprendendo.virou = true; if (x.pular) aprendendo.pulou = true; });
+    if (aprendendo.virou && aprendendo.pulou) { aprendendo.fim = true; gravar('vruuum.aprendeu', 1); }
+  }
   function quadro(agora) {
     if (!rodando) return;
     var dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
     if (!pausado) {
       var ent = lerEntradas();
       if (duelo && duelo.outro) dueloPasso(agora);
-      M.atualizar(estado, ent, dt);
+      if (EDICAO.plus && estado.fase === 'contagem') lerBordas();   // the 🏠 of the bar arrives a moment after the race opens
+      aprender(ent); M.atualizar(estado, ent, dt);
       for (var i = 0; i < estado.eventos.length; i++) tratar(estado.eventos[i]);
       D.passo(dt, estado, ent);
       var max = estado.pista.cfg.velMax;
@@ -623,7 +633,7 @@
       });
       Som.chiado(estado.jogadores.map(function (j) { return j.derrapa > 0 ? Math.min(1, 0.5 + j.derrapa * 0.3) : 0; }));
     }
-    D.desenhar(ctx, W, H, estado, { toque: TOQUE, jogadores: jogs, margem: bordas, botoes: $('btPausa').parentNode.offsetWidth || 0 });   // largura dos botões 🔄 🔊 ⏸ (a barra do caminho não passa por baixo)
+    D.desenhar(ctx, W, H, estado, { toque: TOQUE, guia: guia, jogadores: jogs, margem: bordas, botoes: $('btPausa').parentNode.offsetWidth || 0 });   // largura dos botões 🔄 🔊 ⏸ (a barra do caminho não passa por baixo)
     if (estado.fase === 'fim') { acabar(); return; }
     requestAnimationFrame(quadro);
   }
@@ -713,6 +723,10 @@
   function lerBordas() {
     var s = getComputedStyle($('sondaBorda'));
     bordas = { t: parseFloat(s.paddingTop) || 0, r: parseFloat(s.paddingRight) || 0, b: parseFloat(s.paddingBottom) || 0, l: parseFloat(s.paddingLeft) || 0 };
+    if (EDICAO.plus) {   // 2.0: where the 🏠 🚪 bar is, to use the space beside it (desenho.js, desenharPlacar)
+      var bn = document.querySelector('.bolinho-nav'), rn = bn && bn.getBoundingClientRect();
+      bordas.t0 = rn && rn.height ? Math.max(0, rn.top - 6) : bordas.t; bordas.nav = rn && rn.height ? { r: rn.right, y: rn.top, h: rn.height } : null;
+    }
   }
   window.addEventListener('resize', lerBordas);
   window.addEventListener('orientationchange', function () { setTimeout(function () { lerBordas(); if (rodando) { redimensionar(); mov.calibrar(); } }, 300); });   // girou (pelo botão 🔄): o "reto" do volante é o novo jeito de segurar

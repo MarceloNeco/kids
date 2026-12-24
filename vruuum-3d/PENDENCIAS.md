@@ -7,3 +7,4 @@
 | 3 | Enfeites da beira da estrada como modelos 3D (hoje são fotos dos modelos, sempre de frente para a câmera). | ⬜ |
 | 4 | Pódio e apresentação de abertura também em 3D (hoje são os do Vruuum!). | ⬜ |
 | 5 | Botão "baixar em arquivo único" (o do Vruuum! guarda só o desenho antigo; aqui ele não aparece). | ⬜ |
+| 6 | Fase 1 da ficha `docs/specs/vruuum-jogabilidade.md`: tela limpa (sem mapa redondo, frase da largada em partes, rostos maiores, dicas que somem, rivais inteiros no menu), 2.1.0. | ✅ 24/Dez/2026 |

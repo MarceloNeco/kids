@@ -1438,6 +1438,12 @@
     return lw;
   }
 
+  // the 2.0 edition (../vruuum-3d/config.js) turns on what docs/specs/vruuum-jogabilidade.md describes; Vruuum! 1 stays as it was
+  var PLUS = !!(raiz.VruuumEdicao && raiz.VruuumEdicao.plus);
+  // tells the tests where each piece of the score is, in pixels of the whole screen (op.boxes is only given by them)
+  function caixa(op, v, ji, n, x, y, w, h) { if (op.boxes) op.boxes.push({ n: n, v: ji, x: v.x + x, y: v.y + y, w: w, h: h }); }
+  // text size that fits a width: never larger than tam
+  function cabe(c, txt, tam, larg) { c.font = '700 ' + Math.round(tam) + 'px ' + FONTE + ',' + EMOJI; var l = c.measureText(txt).width + tam * 0.9; return l > larg ? tam * larg / l : tam; }
   // ---------- placar de fliperama (1.11.0) ----------
   // velocímetro de ponteiro: arco colorido, ponteiro e o número no meio
   function velocimetro(c, x, y, r, pct, turbo, u) {
@@ -1469,19 +1475,23 @@
     retratos[k] = cv; return cv;
   }
   // a lista de posições, como no fliperama: rostinho de cada um, na ordem da corrida, com o número
-  function listaPosicoes(c, e, ji, op, x, y, u, yMax) {
+  function listaPosicoes(c, e, ji, op, x, y, u, yMax, v) {
     var todos = e.jogadores.map(function (o) { return { z: o.z, fim: o.chegou ? o.tempo : Infinity, info: INFO[o.n], eu: o.n === ji, outro: o.n !== ji }; })
       .concat(e.rivais.map(function (r, k) { return { z: r.z, fim: r.chegou ? r.tempo : Infinity, info: RIV[k] && RIV[k].info }; }));
     todos.sort(function (a, b) { return a.fim !== b.fim ? a.fim - b.fim : b.z - a.z; });
-    var tam = Math.min(u * 1.25, (yMax - y) / Math.max(1, todos.length) - u * 0.15);
+    todos.forEach(function (o, k) { o.pos = k + 1; });
+    var vao = u * 0.15, maior = u * 1.25;
+    if (PLUS) { var meu = todos.findIndex(function (o) { return o.eu; }), de = Math.max(0, Math.min(todos.length - 3, meu - 1)); todos = todos.slice(de, de + 3); vao = u * 0.4; maior = u * 1.9; }   // 2.0: who is ahead, me and who is behind, large
+    var tam = Math.min(maior, (yMax - y) / Math.max(1, todos.length) - vao);
     if (tam < u * 0.6) return;
     todos.forEach(function (o, k) {
       if (!o.info) return;
-      var yy = y + k * (tam + u * 0.15), cx0 = x + tam / 2;
+      var yy = y + k * (tam + vao), cx0 = x + tam / 2;
+      caixa(op, v, ji, 'faces', x, yy, tam, tam);
       if (o.eu) { c.fillStyle = 'rgba(255,209,102,.95)'; c.beginPath(); c.arc(cx0, yy + tam / 2, tam * 0.62, 0, Math.PI * 2); c.fill(); }
       c.drawImage(retrato(o.info), x, yy, tam, tam);
       c.font = '700 ' + Math.round(tam * 0.5) + 'px ' + FONTE; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = tam * 0.14; c.strokeStyle = '#1a1446'; c.strokeText(String(k + 1), x + tam * 0.1, yy + tam * 0.82); c.fillStyle = o.eu ? '#ffd166' : '#ffffff'; c.fillText(String(k + 1), x + tam * 0.1, yy + tam * 0.82);
+      c.lineWidth = tam * 0.14; c.strokeStyle = '#1a1446'; c.strokeText(String(o.pos), x + tam * 0.1, yy + tam * 0.82); c.fillStyle = o.eu ? '#ffd166' : '#ffffff'; c.fillText(String(o.pos), x + tam * 0.1, yy + tam * 0.82);
     });
   }
   // o poder da caixa surpresa: a roleta girando e depois o poder que saiu (com o tempo que falta)
@@ -1502,12 +1512,12 @@
     c.restore();
   }
   // largada: semáforo com 3 luzes (vermelha, amarela, verde) e a frase grande chegando aos pedaços
-  function semaforo(c, e, w, h, K, u, topo) {
+  function semaforo(c, e, w, h, K, u, topo, op, v, ji) {
     var contando = e.fase === 'contagem', vai = !contando && e.t < 1.1;
     if (!contando && !vai) return;
     var n = contando ? Math.ceil(e.contagem) : 0, acesas = contando ? 4 - n : 3, tt = Date.now() / 1000;
     var L = Math.min(u * 2.3, w * 0.09), bx = w / 2 - L * 1.75, by = topo + u * 2.6;
-    c.save();
+    c.save(); caixa(op, v, ji, 'lights', bx, by, L * 3.5, L * 1.25);
     c.fillStyle = '#1b1830'; c.strokeStyle = '#3a3360'; c.lineWidth = u * 0.15;
     c.beginPath(); if (c.roundRect) c.roundRect(bx, by, L * 3.5, L * 1.25, L * 0.3); else c.rect(bx, by, L * 3.5, L * 1.25); c.fill(); c.stroke();
     ['#ff3b3b', '#ffd166', '#3dff6e'].forEach(function (cor, k) {
@@ -1518,11 +1528,16 @@
     });
     // a frase: chega uma parte a cada segundo, crescendo; no VAI! some e entra o VAI! enorme
     var partes = [t('PRONTO', 'READY', '¿LISTOS'), t('PRA SENTIR', 'TO FEEL', 'PARA SENTIR'), t('A VELOCIDADE?', 'THE SPEED?', 'LA VELOCIDAD?')], qtas = contando ? 4 - n : 3;
-    var txt = vai ? t('VAI!', 'GO!', '¡YA!') : partes.slice(0, qtas).join(' '), fr = contando ? 1 - (e.contagem % 1 || 1) : e.t / 1.1;
+    var txt = vai ? t('VAI!', 'GO!', '¡YA!') : PLUS ? partes[qtas - 1] : partes.slice(0, qtas).join(' '), fr = contando ? 1 - (e.contagem % 1 || 1) : e.t / 1.1;
     var tam = vai ? K * (0.42 + 0.25 * (1 - fr)) : Math.min(K * 0.2, w * 0.95 / Math.max(6, txt.length * 0.62));
     if (!vai && fr < 0.2) tam *= 1 + (0.2 - fr) * 2;
     c.font = 'italic 700 ' + Math.round(tam) + 'px ' + FONTE; c.textAlign = 'center'; c.textBaseline = 'middle';
     var ty = h * (vai ? 0.42 : 0.47);
+    if (PLUS) {   // 2.0: one piece at a time, between the lights and the tips, never as wide as the buttons
+      var livre = w - u * 9.6, lt = c.measureText(txt).width + tam * 0.24; if (lt > livre) tam *= livre / lt;
+      tam = Math.min(tam, u * 2.6); ty = Math.max(by + L * 1.25 + tam * 0.75, h * 0.42); c.font = 'italic 700 ' + Math.round(tam) + 'px ' + FONTE;
+    }
+    if (op.boxes) { lt = c.measureText(txt).width + tam * 0.22; caixa(op, v, ji, 'phrase', w / 2 - lt / 2, ty - tam * 0.6, lt, tam * 1.2); }
     c.lineJoin = 'round'; c.lineWidth = tam * 0.22; c.strokeStyle = '#7b2cbf'; c.strokeText(txt, w / 2, ty);
     c.lineWidth = tam * 0.1; c.strokeStyle = '#2bf4ff'; c.strokeText(txt, w / 2, ty);
     c.fillStyle = vai ? '#3dff6e' : '#d8ff3d'; c.fillText(txt, w / 2, ty);
@@ -1562,11 +1577,22 @@
   }
   function desenharPlacar(c, e, j, ji, w, h, K, op, v) {
     var u = tamU(v), pista = e.pista, piloto = op.jogadores[ji].piloto, ml = margemLocal(v, op.W, op.H, op.margem);
-    var topo = u * 0.5 + ml.t;
-    // barra do caminho até a chegada, com os carrinhos
-    var fimPilula = u * 0.5 + ml.l + pilula(c, u * 0.5 + ml.l, topo, (e.jogadores.length === 2 ? piloto + ' ' : '') + '⭐ ' + j.estrelas + '  ' + milhar(j.pontos || 0) + ' pts', u * 1.0, '#ffd93d');
+    var topo = u * 0.5 + ml.t, xPts = u * 0.5 + ml.l, yLug = topo + u * 1.9, txPts = (e.jogadores.length === 2 ? piloto + ' ' : '') + '⭐ ' + j.estrelas + '  ' + milhar(j.pontos || 0) + ' pts';
     var reserva = v.y <= 0 && v.x + v.w >= op.W - 1 ? Math.max(u * 2.6, (op.botoes || 0) + u * 0.6) : 0;   // na vista do canto de cima à direita ficam os botões
+    if (PLUS) {   // 2.0: the points stand beside the 🏠 🚪 bar when they fit there, so the faces have room
+      var nav = v.x <= 0 && v.y <= 0 && op.margem && op.margem.nav, m0 = v.y <= 0 && op.margem ? op.margem.t0 || 0 : 0;
+      topo = u * 0.5 + m0; yLug = topo + u * 1.9;
+      if (nav) {
+        c.font = '700 ' + Math.round(u) + 'px ' + FONTE + ',' + EMOJI; yLug = nav.y + nav.h + u * 0.35;
+        if (nav.r + u * 0.4 + c.measureText(txPts).width + u * 0.9 < w - reserva - ml.r) { xPts = nav.r + u * 0.4; topo = Math.max(m0 + u * 0.15, nav.y + nav.h / 2 - u * 0.75); yLug = Math.max(yLug, topo + u * 1.85); } else { topo = yLug; yLug = topo + u * 1.9; }
+      }
+    }
+    // barra do caminho até a chegada, com os carrinhos
+    var lPts = pilula(c, xPts, topo, txPts, u * 1.0, '#ffd93d'), fimPilula = xPts + lPts; caixa(op, v, ji, 'points', xPts, topo, lPts, u * 1.5);
     var bx = Math.max(w * 0.3, fimPilula + u * 1.2), bw = Math.min(w * 0.4, w - ml.r - bx - u * 1.6 - reserva), by = topo + u * 0.55, bh = u * 0.45;
+    if (PLUS && bw < u * 6) { bx = u * 7 + ml.l; bw = w - ml.r - bx - u * 1.6 - reserva; by = yLug + u * 0.45; }   // narrow view: the path goes to the line of the place, beside it
+    caixa(op, v, ji, 'path', bx - u * 0.55, by + bh / 2 - u * 0.55, bw + u * 1.6, u * 1.1);
+    var yMeio = PLUS ? Math.max(by + bh / 2 + u * 0.9, topo + u * 1.9) : topo + u * 1.5;   // what comes down the middle: lights, power, name of the world
     c.fillStyle = 'rgba(26,20,70,.6)'; c.fillRect(bx, by, bw, bh);
     for (var mm = 0; mm < 4; mm++) { c.fillStyle = TEMAS[pista.mundos[mm]].cor; c.fillRect(bx + bw * mm / 4, by, bw / 4 - 1, bh); }
     c.font = Math.round(u * 0.9) + 'px ' + EMOJI; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🏁', bx + bw + u * 0.6, by + bh / 2);
@@ -1579,16 +1605,18 @@
       var pr = Math.min(1, rv.z / pista.zChegada), rx = bx + bw * pr;
       c.beginPath(); c.arc(rx, by + bh / 2, u * 0.28, 0, Math.PI * 2); c.fillStyle = rv.cor || '#fff'; c.fill(); c.lineWidth = u * 0.05; c.strokeStyle = 'rgba(0,0,0,.6)'; c.stroke();
     });
-    if (e.total > 1 && j.lugar) pilula(c, u * 0.5 + ml.l, topo + u * 1.9, '🏁 ' + j.lugar + (lingua === 'en' ? ordinalEn(j.lugar) : 'º') + ' / ' + e.total, u * 0.95, j.lugar === 1 ? '#c6ff3d' : '#ffffff');
+    var lLug = 0; if (e.total > 1 && j.lugar) lLug = pilula(c, u * 0.5 + ml.l, yLug, '🏁 ' + j.lugar + (lingua === 'en' ? ordinalEn(j.lugar) : 'º') + ' / ' + e.total, u * 0.95, j.lugar === 1 ? '#c6ff3d' : '#ffffff'); if (lLug) caixa(op, v, ji, 'place', u * 0.5 + ml.l, yLug, lLug, u * 1.42);
+    caixa(op, v, ji, 'speed', ml.l + u * 2.1 - u * 1.62, h - ml.b - u * 2.52, u * 3.24, u * 2.52);
     velocimetro(c, ml.l + u * 2.1, h - ml.b - u * 0.9, u * 1.45, j.vel / pista.cfg.velMax, j.turbo > 0, u);
-    if (e.total > 1 && j.lugar) listaPosicoes(c, e, ji, op, u * 0.5 + ml.l, topo + u * 3.6, u, h - ml.b - u * (op.toque ? 5.4 : 3.2));
-    slotPoder(c, j, w / 2, topo + u * 1.5, u);
-    var rMapa = u * 2.3; miniMapa(c, e, ji, op, w - ml.r - reserva - rMapa - u * 0.4, topo + u * 2.3 + rMapa, rMapa, u);
-    semaforo(c, e, w, h, K, u, topo);
+    if (e.total > 1 && j.lugar) listaPosicoes(c, e, ji, op, u * 0.5 + ml.l, yLug + u * (PLUS ? 1.9 : 1.7), u, h - ml.b - u * (op.toque ? (PLUS ? 6.8 : 5.4) : 3.2), v);
+    var ySlot = yMeio; slotPoder(c, j, w / 2, ySlot, u); var temPoder = j.escudo > 0 || j.foguete > 0 || j.roleta > 0 || (j.poder && j.poderT > 0); if (temPoder) caixa(op, v, ji, 'power', w / 2 - u * 1.27, ySlot - u * 0.22, u * 2.54, u * 2.54);
+    var rMapa = u * 2.3; if (!PLUS) { caixa(op, v, ji, 'map', w - ml.r - reserva - rMapa * 2 - u * 0.4, topo + u * 2.3, rMapa * 2, rMapa * 2); miniMapa(c, e, ji, op, w - ml.r - reserva - rMapa - u * 0.4, topo + u * 2.3 + rMapa, rMapa, u); }
+    semaforo(c, e, w, h, K, u, PLUS ? yMeio - u * 2.6 : topo, op, v, ji);
     var vs = VS[ji];
-    if (vs.faixa) {
+    if (vs.faixa && !(PLUS && e.t < 1.1)) {   // 2.0: the name of the world waits for the start lights to leave
       c.globalAlpha = Math.min(1, vs.faixa.ate * 2);
-      pilula(c, w / 2, h * 0.2, vs.faixa.txt, u * 1.3, '#ffffff', 'meio');
+      var tF = u * 1.3, yF = h * 0.2; if (PLUS) { yF = Math.max(yF, ySlot + u * (temPoder ? 2.6 : 0.2)); tF = cabe(c, vs.faixa.txt, tF, w - 2 * Math.max(u * (yF + u * 2 > botaoPulo(v, ml).y - v.y - u * 1.7 ? 4.7 : 3.2), reserva)); }
+      var lF = pilula(c, w / 2, yF, vs.faixa.txt, tF, '#ffffff', 'meio'); caixa(op, v, ji, 'band', w / 2 - lF / 2, yF, lF, tF * 1.5);
       c.globalAlpha = 1;
     }
     if (vs.chegouT >= 0) {
@@ -1602,28 +1630,38 @@
       // no começo (3-2-1 e primeiros segundos) as setas e o botão de pular acendem, com a explicação
       var guia = e.fase === 'contagem' || (e.fase === 'corrida' && e.t < 4), dois = e.jogadores.length > 1, pis = 0.6 + 0.4 * Math.sin(Date.now() / 180);
       c.globalAlpha = guia ? 0.55 + 0.4 * pis : (dois ? 0.42 : 0.28); c.fillStyle = '#ffffff';
-      var ay = h - ml.b - u * 3.4, as = u * 1.3, xl = ml.l + u * 1.2, xr = w - ml.r - u * 1.2;
+      var ay = h - ml.b - u * (PLUS ? 4.25 : 3.4), as = u * 1.3, xl = ml.l + u * 1.2, xr = w - ml.r - u * 1.2;
       poligono(c, xl, ay, xl + as, ay - as, xl + as, ay + as, xl, ay, '#fff');
       poligono(c, xr, ay, xr - as, ay - as, xr - as, ay + as, xr, ay, '#fff');
-      c.globalAlpha = 1;
+      c.globalAlpha = 1; caixa(op, v, ji, 'left', xl, ay - as, as, as * 2); caixa(op, v, ji, 'right', xr - as, ay - as, as, as * 2);
       if (guia) {
         var fs = Math.round(u * 0.62), bpg = botaoPulo(v, ml);
         c.font = '700 ' + fs + 'px ' + FONTE + ',' + EMOJI; c.textBaseline = 'middle'; c.lineWidth = fs * 0.22; c.strokeStyle = '#1a1446'; c.fillStyle = '#ffffff';
-        c.textAlign = 'left'; c.strokeText(t('segure: virar', 'hold: steer', 'mantén: girar'), xl, ay - as - fs * 0.7); c.fillText(t('segure: virar', 'hold: steer', 'mantén: girar'), xl, ay - as - fs * 0.7);
-        c.textAlign = 'right'; c.strokeText(t('segure: virar', 'hold: steer', 'mantén: girar'), xr, ay - as - fs * 0.7); c.fillText(t('segure: virar', 'hold: steer', 'mantén: girar'), xr, ay - as - fs * 0.7);
-        var dica = VEIC[ji] && VEIC[ji].bruxa ? t('toque: voar / descer', 'tap: fly / land', 'toca: volar / bajar') : t('toque: pular', 'tap: jump', 'toca: saltar');
-        if (VEIC[ji] && VEIC[ji].bruxa) {   // a bruxa tem dois botões, um em cima do outro: as dicas vão do lado
-          var bRg = botaoRaio(v, ml), dR = t('toque: raio ⚡', 'tap: zap ⚡', 'toca: rayo ⚡');
-          c.textAlign = 'right'; c.strokeText(dica, bpg.x - v.x - bpg.r - fs * 0.4, bpg.y - v.y); c.fillText(dica, bpg.x - v.x - bpg.r - fs * 0.4, bpg.y - v.y);
-          c.strokeText(dR, bRg.x - v.x - bRg.r - fs * 0.4, bRg.y - v.y); c.fillText(dR, bRg.x - v.x - bRg.r - fs * 0.4, bRg.y - v.y);
-        } else { c.textAlign = 'center'; c.strokeText(dica, bpg.x - v.x, bpg.y - v.y - bpg.r - fs * 0.8); c.fillText(dica, bpg.x - v.x, bpg.y - v.y - bpg.r - fs * 0.8); }
+        if (PLUS) {   // 2.0: each tip in a free place, and only for who has not learned yet (op.guia, app.js)
+          if (op.guia !== false) {
+            var bRp = botaoRaio(v, ml), tV = t('segure: virar', 'hold: steer', 'mantén: girar'), bx0 = bpg.x - v.x - bpg.r - fs * 0.6;
+            var dicas = [[tV, xl, ay - as - fs * 0.7, 'left'], [tV, xr, ay + as + fs * 0.7, 'right'], [VEIC[ji] && VEIC[ji].bruxa ? t('toque: voar / descer', 'tap: fly / land', 'toca: volar / bajar') : t('toque: pular', 'tap: jump', 'toca: saltar'), bx0, bpg.y - v.y, 'right']];
+            if (VEIC[ji] && VEIC[ji].bruxa) dicas.push([t('toque: raio ⚡', 'tap: zap ⚡', 'toca: rayo ⚡'), bx0, bRp.y - v.y, 'right']);
+            dicas.forEach(function (d) { c.textAlign = d[3]; c.strokeText(d[0], d[1], d[2]); c.fillText(d[0], d[1], d[2]); var l = c.measureText(d[0]).width; caixa(op, v, ji, 'tip', d[3] === 'left' ? d[1] : d[1] - l, d[2] - fs * 0.6, l, fs * 1.2); });
+          }
+        } else {
+          c.textAlign = 'left'; c.strokeText(t('segure: virar', 'hold: steer', 'mantén: girar'), xl, ay - as - fs * 0.7); c.fillText(t('segure: virar', 'hold: steer', 'mantén: girar'), xl, ay - as - fs * 0.7);
+          c.textAlign = 'right'; c.strokeText(t('segure: virar', 'hold: steer', 'mantén: girar'), xr, ay - as - fs * 0.7); c.fillText(t('segure: virar', 'hold: steer', 'mantén: girar'), xr, ay - as - fs * 0.7);
+          var dica = VEIC[ji] && VEIC[ji].bruxa ? t('toque: voar / descer', 'tap: fly / land', 'toca: volar / bajar') : t('toque: pular', 'tap: jump', 'toca: saltar');
+          if (VEIC[ji] && VEIC[ji].bruxa) {   // a bruxa tem dois botões, um em cima do outro: as dicas vão do lado
+            var bRg = botaoRaio(v, ml), dR = t('toque: raio ⚡', 'tap: zap ⚡', 'toca: rayo ⚡');
+            c.textAlign = 'right'; c.strokeText(dica, bpg.x - v.x - bpg.r - fs * 0.4, bpg.y - v.y); c.fillText(dica, bpg.x - v.x - bpg.r - fs * 0.4, bpg.y - v.y);
+            c.strokeText(dR, bRg.x - v.x - bRg.r - fs * 0.4, bRg.y - v.y); c.fillText(dR, bRg.x - v.x - bRg.r - fs * 0.4, bRg.y - v.y);
+          } else { c.textAlign = 'center'; c.strokeText(dica, bpg.x - v.x, bpg.y - v.y - bpg.r - fs * 0.8); c.fillText(dica, bpg.x - v.x, bpg.y - v.y - bpg.r - fs * 0.8); }
+        }
         if (dois) {   // de quem é cada metade da tela
-          var tj = (op.jogadores && op.jogadores[ji] ? (op.jogadores[ji].piloto || '') + ' ' : '') + t('Jogador ', 'Player ', 'Jugador ') + (ji + 1), fj = Math.round(Math.min(u * 0.95, w / 11));
+          var tj = (op.jogadores && op.jogadores[ji] ? (op.jogadores[ji].piloto || '') + ' ' : '') + t('Jogador ', 'Player ', 'Jugador ') + (ji + 1), fj = Math.round(Math.min(u * 0.95, w / 11)), yD = h * (PLUS ? 0.69 : 0.6);
           c.font = '700 ' + fj + 'px ' + FONTE + ',' + EMOJI; c.lineWidth = fj * 0.22;
-          c.strokeText(tj, w / 2, h * 0.6); c.fillStyle = ji ? '#7cf9ff' : '#ffd166'; c.fillText(tj, w / 2, h * 0.6);
+          c.strokeText(tj, w / 2, yD); c.fillStyle = ji ? '#7cf9ff' : '#ffd166'; c.fillText(tj, w / 2, yD);
           var t2 = t('esta metade da tela é sua', 'this half of the screen is yours', 'esta mitad de la pantalla es tuya'), f2 = Math.round(fj * 0.6);
           c.font = '700 ' + f2 + 'px ' + FONTE; c.lineWidth = f2 * 0.22; c.fillStyle = '#ffffff';
-          c.strokeText(t2, w / 2, h * 0.6 + fj * 0.95); c.fillText(t2, w / 2, h * 0.6 + fj * 0.95);
+          c.strokeText(t2, w / 2, yD + fj * 0.95); c.fillText(t2, w / 2, yD + fj * 0.95);
+          if (op.boxes) { var l2 = c.measureText(t2).width; c.font = '700 ' + fj + 'px ' + FONTE + ',' + EMOJI; l2 = Math.max(l2, c.measureText(tj).width); caixa(op, v, ji, 'who', w / 2 - l2 / 2, yD - fj * 0.6, l2, fj * 1.6 + f2 * 0.6); }
         }
       }
       if (VEIC[ji] && VEIC[ji].bruxa) {   // ⚡ RAIO (1.36.0): acima do VOAR; o anel mostra a recarga
@@ -1637,7 +1675,7 @@
         c.font = '700 ' + Math.round(u * 0.55) + 'px ' + FONTE; c.fillText(t('RAIO', 'ZAP', 'RAYO'), rx2, ry2 + u * 0.8);
         c.globalAlpha = 1;
       }
-      var bp = botaoPulo(v, ml), bx2 = bp.x - v.x, by2 = bp.y - v.y, pronto = j.recarga <= 0 && j.pulo <= 0;
+      var bp = botaoPulo(v, ml), bx2 = bp.x - v.x, by2 = bp.y - v.y, pronto = j.recarga <= 0 && j.pulo <= 0; caixa(op, v, ji, 'jump', bx2 - bp.r, by2 - bp.r, bp.r * 2, bp.r * 2);
       c.globalAlpha = pronto ? 0.85 : 0.45;
       c.fillStyle = 'rgba(26,20,70,.55)'; c.beginPath(); c.arc(bx2, by2, bp.r, 0, Math.PI * 2); c.fill();
       c.lineWidth = u * 0.22; c.strokeStyle = 'rgba(255,255,255,.35)'; c.stroke();
