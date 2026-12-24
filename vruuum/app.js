@@ -555,7 +555,7 @@
       var o = duelo.outro, vo = VE.achar(o.veic) || VE.LISTA[0];
       configs.push({ id: o.pers && PE && PE.achar(o.pers) ? o.pers : (PE ? PE.LISTA[0].id : 'x'), veic: vo.id, cor: o.cor, mod: { vel: vo.vel, curva: vo.curva } });
     }
-    estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos);
+    estado = M.novaCorrida(nivel, semente, pref.jogadores, configs, mundos, { plus: !!EDICAO.plus });
     if (duelo && duelo.outro) {
       estado.rivais.forEach(function (r) { if (!duelo.host) r.remoto = true; });   // quem entrou: os rivais do computador vêm de quem criou
       var hum = estado.rivais[estado.rivais.length - 1]; hum.remoto = true; hum.nome = duelo.outro.nome || t('Amigo', 'Friend', 'Amigo');
@@ -654,6 +654,9 @@
     if (ev.tipo === 'estrela' && ev.ar) Som.tocar('estrelaAr');
     else if (ev.tipo === 'faisca' || ev.tipo === 'miniturbo') Som.tocar(ev.tipo, ev.nivel);
     else if (ev.tipo === 'poder' && ev.poder === 'gosma') Som.tocar('gosma');
+    else if (ev.tipo === 'largadaTurbo') { Som.tocar('miniturbo', 3); tremer([30, 30, 60]); }
+    else if (ev.tipo === 'vacuo') Som.tocar('miniturbo', 1);
+    else if (ev.tipo === 'atalho') Som.tocar('faisca', 2);
     else if (SONS[ev.tipo]) Som.tocar(ev.tipo);
     if (TREME[ev.tipo] && (ev.j == null || ev.j === 0 || estado.jogadores.length === 1)) tremer(TREME[ev.tipo]);
     D.evento(ev, estado);

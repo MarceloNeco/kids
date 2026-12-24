@@ -239,11 +239,22 @@
   // ---------- efeitos ----------
   // horizonte a ~30% da altura e o veículo com a base a 90%: a tela fica cheia, em pé ou deitado.
   // K: escala de tamanho e largura; KY: escala da altura (em pé, a estrada se estica para cima, como uma câmera mais alta)
-  function geom(v) {
+  function geom(v, zoom) {
     var empe = v.h > v.w, cy = v.h * (empe ? 0.28 : 0.3), KY = v.h * 0.9 - cy;
-    var K = Math.min(empe ? v.w * 0.62 : v.w * 0.5, KY * 1.1);
+    var K = Math.min(empe ? v.w * 0.62 : v.w * 0.5, KY * 1.1) * (PLUS ? 0.92 - 0.1 * (zoom || 0) : 1);   // 2.0: a slightly smaller car, and the view opens in a turbo
     return { K: K, KY: KY, cx: v.w / 2, cy: cy };
   }
+  // living camera of the 2.0 (docs/specs/vruuum-jogabilidade.md, RN-11): opens in a turbo, leans in the bends, jolts in a crash
+  var calma = raiz.matchMedia ? raiz.matchMedia('(prefers-reduced-motion: reduce)') : null, CAM = { rola: 0.03, golpe: 0.026, dura: 0.5 };
+  function moverCamera(vs, j, curva, pct, dt) {
+    if (!PLUS || (calma && calma.matches)) { vs.zoom = vs.rola = vs.golpe = 0; return; }
+    vs.zoom = (vs.zoom || 0) + ((j.turbo > 0 ? 1 : 0) - (vs.zoom || 0)) * Math.min(1, dt * 4);
+    var alvo = Math.max(-CAM.rola, Math.min(CAM.rola, curva * pct * 0.006 + vs.lado * 0.012)); vs.rola = (vs.rola || 0) + (alvo - (vs.rola || 0)) * Math.min(1, dt * 4);
+    if (vs.golpe > 0) vs.golpe = Math.max(0, vs.golpe - dt);
+  }
+  function camera(k) { var vs = VS[k] || {}, g = (vs.golpe || 0) / CAM.dura; return { zoom: vs.zoom || 0, roll: (vs.rola || 0) + (g ? CAM.golpe * g * Math.cos((1 - g) * 14) : 0) }; }
+  // how much a w × h picture has to grow so that, leaning by a, it still covers the screen
+  function folga(w, h, a) { return Math.abs(Math.cos(a)) + Math.max(w / h, h / w) * Math.abs(Math.sin(a)); }
   function texto(vs, txt, cor, tam) { vs.parts.push({ tipo: 'txt', txt: txt, cor: cor, tam: tam || 1, x: 0, y: 0, vx: 0, vy: -1.2, vida: 1.1, max: 1.1 }); }
   function confete(vs, n, lugar) {
     for (var k = 0; k < n; k++) vs.parts.push({ tipo: 'conf', cor: S.ARCO[k % 7], x: (Math.random() - 0.5) * 0.3, y: lugar === 'cima' ? -1.6 : -0.3, vx: (Math.random() - 0.5) * 2.2, vy: lugar === 'cima' ? Math.random() * 0.5 : -1.5 - Math.random() * 1.5, vida: 2 + Math.random(), max: 3, giro: Math.random() * 6 });
@@ -253,6 +264,10 @@
     if (ev.tipo === 'vai') { var tm0 = TEMAS[estado.pista.mundos[0]]; VS.forEach(function (v) { v.faixa = { txt: tm0.emoji + ' ' + t(tm0.nome[0], tm0.nome[1], tm0.nome[2]), ate: 2.6, cor: tm0.cor }; }); return; }
     if (ev.tipo === 'mundo') { VS.forEach(function (v, k) { if (k === ev.j && !(v.faixa && v.faixaCheck > 0)) { var tm = TEMAS[ev.nome]; v.faixa = { txt: tm.emoji + ' ' + t(tm.nome[0], tm.nome[1], tm.nome[2]) + '!', ate: 2.6, cor: tm.cor }; } }); return; }
     if (!vs) return;
+    if (ev.tipo === 'batida' || ev.tipo === 'cone') vs.golpe = CAM.dura;
+    if (ev.tipo === 'largadaTurbo') { texto(vs, t('LARGADA TURBO!', 'TURBO START!', '¡SALIDA TURBO!'), '#3dff6e', 1.5); brilhinhos(vs, 16, '#3dff6e'); fogos(vs, 1); return; }
+    if (ev.tipo === 'vacuo') { texto(vs, t('CARONA DO VENTO!', 'SLIPSTREAM!', '¡REBUFO!'), '#7cf9ff', 1.3); brilhinhos(vs, 8, '#7cf9ff'); return; }
+    if (ev.tipo === 'atalho') { texto(vs, t('ATALHO!', 'SHORTCUT!', '¡ATAJO!'), '#ffd166', 1.3); return; }
     if (ev.tipo === 'lugar') { texto(vs, (ev.subiu ? '⬆ ' : '⬇ ') + ev.lugar + (lingua === 'en' ? ordinalEn(ev.lugar) : 'º'), ev.subiu ? '#c6ff3d' : '#ff9f1c', 1.2); return; }
     if (ev.tipo === 'pontos') { if (ev.motivo !== 'checkpoint' && ev.motivo !== 'chegada') texto(vs, (ev.p > 0 ? '+' : '') + ev.p, ev.p > 0 ? '#ffd93d' : '#ff6b6b', ev.p >= 200 ? 1.3 : 1); return; }
     if (ev.tipo === 'checkpoint') { var tmC = TEMAS[estado.pista.mundos[ev.numero]]; vs.faixa = { txt: 'CHECKPOINT +' + milhar(500 + ev.bonus) + ' · ' + tmC.emoji + ' ' + t(tmC.nome[0], tmC.nome[1], tmC.nome[2]), ate: 2.8, cor: '#c6ff3d' }; confete(vs, 30, 'cima'); fogos(vs, 3); vs.faixaCheck = 2.6; return; }
@@ -307,7 +322,7 @@
       vs.fundoX = (vs.fundoX + seg.curva * pct * dt * 0.015 + 10) % 1; vs.giro += seg.curva * pct * dt * 0.015;   // giro: igual, sem dar a volta (fundo em 3 camadas)
       vs.nuvemX = (vs.nuvemX + seg.curva * pct * dt * 0.007 + dt * 0.004 + 10) % 1;
       var alvo = (entradas && entradas[k] && entradas[k].dir) || 0;
-      vs.lado += (alvo - vs.lado) * Math.min(1, dt * 8);
+      vs.lado += (alvo - vs.lado) * Math.min(1, dt * 8); moverCamera(vs, j, seg.curva, pct, dt);
       if (VEIC[k] && VEIC[k].bruxa) {   // a bruxa sobe para o céu ou desce para a estrada aos poucos; no meio, a vista troca
         var alvoS = j.voando ? 1 : 0, M3 = raiz.VruuumMotor;
         vs.subida = vs.subida == null ? alvoS : alvoS > vs.subida ? Math.min(1, vs.subida + dt / M3.BRUXA.troca) : Math.max(0, vs.subida - dt / M3.BRUXA.troca);
@@ -358,7 +373,7 @@
 
   function desenharVista(c, v, e, ji, op) {
     var j = e.jogadores[ji], pista = e.pista, segs = pista.segs, vs = VS[ji];
-    var w = v.w, h = v.h, g = geom(v), K = g.K, KY = g.KY, cx = g.cx, cy = g.cy;
+    var w = v.w, h = v.h, g = geom(v, vs.zoom), K = g.K, KY = g.KY, cx = g.cx, cy = g.cy;
     c.save(); c.beginPath(); c.rect(v.x, v.y, w, h); c.clip(); c.translate(v.x, v.y);
     var treme = j.tremor > 0 || j.rodando > 0 ? 0.025 : j.turbo > 0 ? 0.008 : 0, tX = (Math.random() - 0.5) * K * treme, tY = (Math.random() - 0.5) * K * treme;   // turbo: tremidinha
     if (treme) c.translate(tX, tY);
@@ -370,6 +385,13 @@
     var voa = !!VOA[ji], bruxa = !!(VEIC[ji] && VEIC[ji].bruxa), camY = jY + ALTURA_CAM + (bruxa ? ALT_VOO * (vs.subida || 0) : voa ? ALT_VOO : 0), camX = j.x * LARG;
     var lpV = voa ? null : loopDaCamera(pista, j.z), orb = voa || lpV ? null : orbitaAtiva(e, j, VEIC[ji]);
     var m3d = mundo3d();
+    // the lean: this canvas turns under the score, and the 3D canvas behind it turns by its style (no work for the drawing)
+    var rola = PLUS && c.canvas && c.canvas.id === 'tela' && !op.semPlacar ? (e.jogadores.length === 1 && !lpV && !orb ? -camera(ji).roll : 0) : null;
+    if (rola !== null) {
+      var f3 = document.getElementById('mundo3d'), sR = folga(w, h, rola), tR = Math.abs(rola) < 0.0005 ? '' : 'rotate(' + rola.toFixed(4) + 'rad) scale(' + sR.toFixed(4) + ')';
+      if (f3 && f3.style.transform !== tR) f3.style.transform = tR;
+      c.save(); if (tR) { c.translate(w / 2, h / 2); c.rotate(rola); c.scale(sR, sR); c.translate(-w / 2, -h / 2); }
+    }
     if (m3d) m3d.view(c, v, e, ji, { g: g, loop: lpV, orbit: orb, fly: bruxa ? vs.subida || 0 : voa ? 1 : 0, flying: voa, shakeX: tX, shakeY: tY, W: op.W, H: op.H, two: e.jogadores.length > 1 && op.so == null });   // Vruuum! 2.0
     else if (lpV) vistaLoop(c, e, ji, lpV, g, w, h, vs);   // dentro do looping: a câmera gira junto (cena toda em 3D)
     else if (orb) vistaOrbita(c, e, ji, g, w, h, vs, orb);   // volta de 360° na largada e na chegada
@@ -494,6 +516,10 @@
         poligono(c, X1 - W1 - r1, Y1, X1 - W1, Y1, X2 - W2, Y2, X2 - W2 - r2, Y2, pc.borda[s.listra]);
         poligono(c, X1 + W1 + r1, Y1, X1 + W1, Y1, X2 + W2, Y2, X2 + W2 + r2, Y2, pc.borda[s.listra]);
         c.globalAlpha = 1;
+      }
+      if (s.atalho) {   // 2.0: the golden shortcut beside the road
+        var l1 = s.atalho * W1, l2 = s.atalho * W2;
+        poligono(c, X1 + l1 * 1.03, Y1, X1 + l1 * 1.48, Y1, X2 + l2 * 1.48, Y2, X2 + l2 * 1.03, Y2, (Math.floor(s.i / 2) + Math.floor(e.t * 8)) % 4 ? '#ffb829' : '#ffe08a');
       }
       var lp = 1 + 0.06 * nt;
       poligono(c, X1 - W1 * lp, Y1, X1 + W1 * lp, Y1, X2 + W2 * lp, Y2, X2 - W2 * lp, Y2, pc.pista[par]);
@@ -738,8 +764,9 @@
         c.save(); c.globalAlpha = Math.min(0.45, j.raio); c.fillStyle = '#efe0ff'; c.fillRect(0, 0, w, h); c.restore();
       }
     }
-    linhasVelocidade(c, g, w, h, Math.min(1, j.turbo * 0.9) * (voa ? 0.6 : 1));
+    linhasVelocidade(c, g, w, h, Math.max(Math.min(1, j.turbo * 0.9) * (voa ? 0.6 : 1), 0.45 * (j.vacuo || 0)));   // 2.0: the wind shows while the slipstream fills
     if (bruxa && vs.subida > 0 && vs.subida < 1) atravessarNuvens(c, w, h, vs.subida);
+    if (rola !== null) c.restore();
     desenharEfeitos(c, vs, g, w, h);
     if (!op.semPlacar) desenharPlacar(c, e, j, ji, w, h, K, op, v);
     c.restore();
@@ -1538,6 +1565,11 @@
       tam = Math.min(tam, u * 2.6); ty = Math.max(by + L * 1.25 + tam * 0.75, h * 0.42); c.font = 'italic 700 ' + Math.round(tam) + 'px ' + FONTE;
     }
     if (op.boxes) { lt = c.measureText(txt).width + tam * 0.22; caixa(op, v, ji, 'phrase', w / 2 - lt / 2, ty - tam * 0.6, lt, tam * 1.2); }
+    if (e.plus && contando) {   // how to leave with a turbo
+      var aviso = t('aperte ⬆ no verde: TURBO!', 'press ⬆ on green: TURBO!', 'pulsa ⬆ en verde: ¡TURBO!'), tA = cabe(c, aviso, u * 0.8, w - u * (h > w ? 9.6 : 12)), yA = ty + tam * 0.6 + tA * 0.8;
+      c.font = '700 ' + Math.round(tA) + 'px ' + FONTE + ',' + EMOJI; c.lineWidth = tA * 0.24; c.strokeStyle = '#1a1446'; c.strokeText(aviso, w / 2, yA); c.fillStyle = '#ffffff'; c.fillText(aviso, w / 2, yA);
+      var lA = c.measureText(aviso).width; caixa(op, v, ji, 'start', w / 2 - lA / 2, yA - tA * 0.6, lA, tA * 1.2); c.font = 'italic 700 ' + Math.round(tam) + 'px ' + FONTE;
+    }
     c.lineJoin = 'round'; c.lineWidth = tam * 0.22; c.strokeStyle = '#7b2cbf'; c.strokeText(txt, w / 2, ty);
     c.lineWidth = tam * 0.1; c.strokeStyle = '#2bf4ff'; c.strokeText(txt, w / 2, ty);
     c.fillStyle = vai ? '#3dff6e' : '#d8ff3d'; c.fillText(txt, w / 2, ty);
@@ -1618,6 +1650,13 @@
       var tF = u * 1.3, yF = h * 0.2; if (PLUS) { yF = Math.max(yF, ySlot + u * (temPoder ? 2.6 : 0.2)); tF = cabe(c, vs.faixa.txt, tF, w - 2 * Math.max(u * (yF + u * 2 > botaoPulo(v, ml).y - v.y - u * 1.7 ? 4.7 : 3.2), reserva)); }
       var lF = pilula(c, w / 2, yF, vs.faixa.txt, tF, '#ffffff', 'meio'); caixa(op, v, ji, 'band', w / 2 - lF / 2, yF, lF, tF * 1.5);
       c.globalAlpha = 1;
+    }
+    if (e.plus && !VOA[ji] && !j.chegou) {   // 2.0: a shortcut is coming, and on which side
+      var iC = j.z / SEG, vem = (pista.atalhos || []).filter(function (o) { return o.ini - iC < 70 && o.ini - iC > -12; })[0];
+      if (vem && !j.corta) {
+        var tC = vem.lado > 0 ? t('atalho', 'shortcut', 'atajo') + ' ➡' : '⬅ ' + t('atalho', 'shortcut', 'atajo'), sC = u * (0.95 + 0.08 * Math.sin(Date.now() / 120)), lC = cabe(c, tC, u * 1.03, 1e9) && c.measureText(tC).width * 1.03 + u * 1.2, yC = h * 0.56;
+        var xC = vem.lado > 0 ? Math.min(w * 0.72, w - u * 4.9 - lC / 2) : Math.max(w * 0.28, u * 3.2 + lC / 2); caixa(op, v, ji, 'cut', xC - lC / 2, yC, lC, u * 1.6); pilula(c, xC, yC, tC, sC, '#ffd166', 'meio');
+      }
     }
     if (vs.chegouT >= 0) {
       var tc = K * 0.2 * Math.min(1, vs.chegouT * 3);
@@ -1844,5 +1883,5 @@
   var vivos = { base: function () { return base; }, portais: function () { return portais; }, largada: function () { return largada; }, chegada: function () { return chegada; }, carrosJog: function () { return carrosJog; }, VEIC: function () { return VEIC; },
     INFO: function () { return INFO; }, VOA: function () { return VOA; }, RIV: function () { return RIV; }, VS: function () { return VS; }, ESTILO: function () { return ESTILO; } };
   Object.keys(vivos).forEach(function (k) { Object.defineProperty(nucleo, k, { get: vivos[k] }); });
-  raiz.VruuumDesenho = { nucleo: nucleo, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
+  raiz.VruuumDesenho = { camera: camera, folga: folga, nucleo: nucleo, podio: podio, definirEstilo: definirEstilo, preparar: preparar, desenhar: desenhar, passo: passo, evento: evento, vistas: vistas, margemLocal: margemLocal, botaoPulo: botaoPulo, botaoRaio: botaoRaio, previa: previa, miniatura: miniatura, milhar: milhar, ALT_VOO: ALT_VOO, TEMAS: TEMAS, CORES: CORES, PILOTOS: PILOTOS };
 })(this);

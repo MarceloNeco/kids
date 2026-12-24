@@ -26,8 +26,8 @@ async function open(game, w, h, real) {
 // the race shown behind the menu stops first: it uses the same drawing
 const boxes = async (page, o) => { await page.evaluate(() => { window.requestAnimationFrame = () => 0; return new Promise(ok => setTimeout(ok, 60)); }); return page.evaluate(o => {
   const D = VruuumDesenho, M = VruuumMotor, players = ['classico', 'moto'].slice(0, o.two ? 2 : 1).map((v, k) => ({ cor: D.CORES[k], piloto: D.PILOTOS[k], veic: v }));
-  const rivals = ['moto', 'gt', 'escolar', 'ovo', 'urso'].map((v, k) => ({ id: 'juju', veic: v, cor: ['#4cc9f0', '#80ed99', '#ffd166', '#c77dff', '#ff9f1c'][k] })), e = M.novaCorrida('crianca', 7, players.length, rivals); D.preparar(e, players, 'pt', 'colorido');
-  if (o.count) e.contagem = o.count; else { e.fase = 'corrida'; e.t = o.t || 2; e.jogadores.forEach((j, k) => { j.z = 9000; j.vel = 6000; if (o.power) { j.escudo = 3; D.evento({ tipo: 'checkpoint', j: k, numero: 1, bonus: 480 }, e); } j.lugar = 3 + k; j.pontos = 12350; j.estrelas = 24; }); e.total = 5 + players.length; }
+  const rivals = ['moto', 'gt', 'escolar', 'ovo', 'urso'].map((v, k) => ({ id: 'juju', veic: v, cor: ['#4cc9f0', '#80ed99', '#ffd166', '#c77dff', '#ff9f1c'][k] })), e = M.novaCorrida('crianca', 7, players.length, rivals, null, { plus: !!(window.VruuumEdicao && VruuumEdicao.plus) }); D.preparar(e, players, 'pt', 'colorido');
+  if (o.count) e.contagem = o.count; else { e.fase = 'corrida'; e.t = o.t || 2; e.jogadores.forEach((j, k) => { j.z = 9000; j.vel = 6000; if (o.power) { j.z = (e.pista.atalhos || [{ ini: 60 }])[0].ini * 200 - 6000; j.escudo = 3; D.evento({ tipo: 'checkpoint', j: k, numero: 1, bonus: 480 }, e); } j.lugar = 3 + k; j.pontos = 12350; j.estrelas = 24; }); e.total = 5 + players.length; }
   const cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight; const out = [];
   D.desenhar(cv.getContext('2d'), innerWidth, innerHeight, e, { toque: true, guia: true, jogadores: players, margem: o.nav ? { t: 52, r: 0, b: 0, l: 0, t0: 0, nav: { r: 146, y: 6, h: 48 } } : {}, botoes: 56, boxes: out });
   out.push({ n: 'buttons', v: players.length > 1 && innerWidth > innerHeight ? 1 : 0, x: innerWidth - 60, y: 8, w: 50, h: 162 }); if (o.nav) out.push({ n: 'nav', v: 0, x: 6, y: 6, w: 140, h: 48 }); return out;   // the column of buttons of the page: pause, sound, turn the screen
@@ -41,7 +41,7 @@ test('CA-1 nothing on the score touches anything else, on five screens, with 1 a
     const { ctx, page, errors } = await open('vruuum-3d', w, h);
     for (const nav of [true, false]) for (const two of [false, true]) for (const when of [{ count: 2.5 }, { count: 1.5 }, { count: 0.5 }, { t: 2 }, { t: 9, power: true }]) {
       const list = await boxes(page, { ...when, two, nav }), at = w + '×' + h + (two ? ' two ' : ' one ') + (nav ? 'bar ' : '') + JSON.stringify(when), names = list.map(b => b.n);
-      for (const n of ['points', 'path', 'speed', 'left', 'right', 'jump'].concat(when.count ? ['phrase', 'lights'] : ['faces', 'place'].concat(when.power ? ['power', 'band'] : ['tip']))) assert.ok(names.includes(n), at + ': no ' + n);
+      for (const n of ['points', 'path', 'speed', 'left', 'right', 'jump'].concat(when.count ? ['phrase', 'lights', 'start'] : ['faces', 'place'].concat(when.power ? ['power', 'band', 'cut'] : ['tip']))) assert.ok(names.includes(n), at + ': no ' + n);
       assert.ok(!names.includes('map'), at + ': the round map is still there'); hits(list).forEach(x => bad.push(at + ' ' + x));
       for (const b of list) if (b.x < -1 || b.y < -1 || b.x + b.w > w + 1 || b.y + b.h > h + 1) bad.push(at + ' ' + b.n + ' leaves the screen');
       const f = list.filter(b => b.n === 'faces'); f.forEach(b => { if (b.w < Math.min(w, h) / 18) bad.push(at + ' small faces ' + b.w); });
@@ -96,11 +96,13 @@ test('CA-9 the golden strip shows on its side, in 3D and in the simple drawing',
     const r = await page.evaluate(async real => {
       window.requestAnimationFrame = () => 0; await new Promise(ok => setTimeout(ok, 60)); const D = VruuumDesenho, M = VruuumMotor, e = M.novaCorrida('normal', 7, 1, [], ['praia', 'floresta', 'doces', 'neve'], { plus: true }), j = e.jogadores[0]; e.fase = 'corrida'; e.t = 9; D.definirEstilo('colorido'); D.preparar(e, [{ cor: D.CORES[0], piloto: D.PILOTOS[0], veic: 'classico' }], 'pt', 'colorido'); const out = [];
       if (real) await VruuumMundo3D.load(e.pista.mundos[0]);
-      for (const a of e.pista.atalhos.slice(0, 3)) { j.z = (a.ini + 6) * 200; const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300; if (real) VruuumMundo3D.capture = true; D.desenhar(cv.getContext('2d'), 480, 300, e, { toque: false, jogadores: [{ cor: '#e63946', piloto: '🐱', veic: 'classico' }], margem: {}, semPlacar: true }); if (real) VruuumMundo3D.capture = false;
-        const px = cv.getContext('2d').getImageData(0, 0, 480, 300).data; let left = 0, right = 0; for (let y = 180; y < 298; y++) for (let x = 0; x < 480; x++) { const i = (y * 480 + x) * 4; if (px[i] > 200 && px[i + 1] > 130 && px[i + 1] < 215 && px[i + 2] < 95) { if (x < 240) left++; else right++; } } out.push([a.lado, left, right]); }
+      const gold = side => { e.pista.segs.forEach(s => { s.atalho = side[s.i]; }); D.preparar(e, [{ cor: D.CORES[0], piloto: D.PILOTOS[0], veic: 'classico' }], 'pt', 'colorido'); if (real) VruuumMundo3D.again();
+        return e.pista.atalhos.slice(0, 3).map(a => { j.z = (a.ini + 6) * 200; j.x = a.lado * 0.8; const cv = document.createElement('canvas'); cv.width = 480; cv.height = 300; if (real) VruuumMundo3D.capture = true; D.desenhar(cv.getContext('2d'), 480, 300, e, { toque: false, jogadores: [{ cor: '#e63946', piloto: '🐱', veic: 'classico' }], margem: {}, semPlacar: true }); if (real) VruuumMundo3D.capture = false;
+          const px = cv.getContext('2d').getImageData(0, 0, 480, 300).data; let left = 0, right = 0; for (let y = 120; y < 298; y++) for (let x = 0; x < 480; x++) { const i = (y * 480 + x) * 4; if (px[i] > 190 && px[i + 1] > 130 && px[i + 1] < 220 && px[i + 2] < 100) { if (x < 240) left++; else right++; } } return [left, right]; }); };
+      const real2 = e.pista.segs.map(s => s.atalho), on = gold(real2), off = gold(real2.map(() => undefined)); e.pista.atalhos.slice(0, 3).forEach((a, k) => out.push([a.lado, on[k][0] - off[k][0], on[k][1] - off[k][1]]));
       return out;
     }, real);
-    for (const [side, left, right] of r) { const on = side < 0 ? left : right, off = side < 0 ? right : left; assert.ok(on > 500 && on > off * 3, (real ? '3D ' : 'simple ') + JSON.stringify(r)); }
+    for (const [side, left, right] of r) { const on = side < 0 ? left : right, off = side < 0 ? right : left; assert.ok(on > 500 && on > Math.abs(off) * 3, (real ? '3D ' : 'simple ') + JSON.stringify(r)); }
     assert.deepEqual(errors, []); await ctx.close();
   }
 });
