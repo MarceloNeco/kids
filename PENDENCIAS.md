@@ -148,6 +148,7 @@ interruptor em `recursos-do-app.json`. Antes de começar cada um, fazer uma entr
 | 101 | **Vruuum!: cenários em 3D** (dono, 23/Dez/2026: "os cenários também estão bem limitados, muito quadradão (...) desde que não deixe o jogo pesado em celular"). Modelos 3D fotografados antes (`ferramentas/cenario-vruuum/`), 11 mundos, dia e noite; ficha `docs/specs/vruuum-cenarios.md`. Os mesmos modelos servem para o Vruuum! 2.0 (#62, #68). | Dono, 23/Dez/2026 | ✅ v1.43.0 |
 | 102 | **Mão na Massa: os passos da receita em 3D** (dono, 23/Dez/2026: "Pode fazer"). Cortar, bater, mexer, despejar, fogão, forno, geladeira, virar, modelar e servir em 3D, com a regra separada da aparência; ficha `docs/specs/mao-na-massa-passos-3d.md`. | Dono, 23/Dez/2026 | ✅ v0.14.0 |
 | 103 | **Vruuum! 2.0, a corrida em 3D de verdade** (dono, 16 e 19/Nov/2026, itens 62 e 68; 23/Dez/2026: "Pode fazer todas as fases possíveis"). Jogo novo em `vruuum-3d/`, ao lado do Vruuum!, que continua igual. Usa os arquivos do Vruuum! e o Three.js do motor-pixel. Ficha `docs/specs/vruuum-3d.md`; o que falta está em `vruuum-3d/PENDENCIAS.md`. **Falta o dono testar num celular e na TV.** | Dono, 23/Dez/2026 | ✅ 2.0.0, estante 140 |
+| 104 | **Mão na Massa: a família comendo, em 3D** (dono, 23/Dez/2026: "Pode"). A última tela desenhada virou uma mesa em 3D com quem a criança chamou; quem acaba pede mais e ela serve; a foto guarda a família. Ficha `docs/specs/mao-na-massa-mesa-3d.md`. | Dono, 23/Dez/2026 | ✅ v0.15.0 |
 
 ## Retomar aqui: conversa "(KIDS) Bolinho de Chuva" (anotado em 26/Nov/2026)
 

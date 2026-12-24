@@ -53,7 +53,7 @@ Nada novo guardado. Sem rede, chave ou dado pessoal novo. Three.js só do motor-
 ## 6. Lacunas
 
 - Os alimentos são feitos por código (formas simples). Modelos prontos dependem do gerador de imagens, que não está ligado.
-- A tela final (família comendo) continua desenhada.
+- ~~A tela final (família comendo) continua desenhada~~: feita em 3D na 0.15.0 (ficha `mao-na-massa-mesa-3d.md`).
 
 ## 7. Histórico
 

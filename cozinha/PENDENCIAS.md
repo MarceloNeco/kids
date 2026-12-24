@@ -40,3 +40,4 @@ Situação: 🟡 aberta · 🔵 em andamento · ⏸ aguardando o dono · ✅ fei
 | 34 | "Está muito ruim": arquitetura, desempenho, jogabilidade e mapa, tudo em 3D. v0.13.0: um palco 3D só, cidade de 963 para menos de 60 desenhos por quadro, câmera que acompanha, os 9 lugares em 3D, moedas na rua, x2!, mercado em corredor e mãozinha. Ficha `docs/specs/mao-na-massa-3d.md`. | dono, 23/Dez/2026 | ✅ v0.13.0 |
 | 35 | Ver no tablet Fire e no celular do dono se o 3D ficou liso e se a pescaria e o pomar estão fáceis de tocar. | v0.13.0 | ⏸ dono testar |
 | 36 | Passos da receita na cozinha (cortar, bater, despejar, forno) também em 3D: hoje só a cozinha em volta e a pia são 3D. | v0.14.0 | ✅ 23/Dez/2026 (ficha `docs/specs/mao-na-massa-passos-3d.md`) |
+| 37 | A tela final (família comendo) em 3D, com "quero mais" e a foto da família. | dono, 23/Dez/2026 | ✅ v0.15.0 (ficha `docs/specs/mao-na-massa-mesa-3d.md`) |

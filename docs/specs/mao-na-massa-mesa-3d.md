@@ -53,4 +53,4 @@ Nada novo guardado. Sem rede, chave ou dado pessoal novo. As pessoas são boneco
 
 | Data | Mudança |
 |---|---|
-| 23/Dez/2026 | Criada |
+| 23/Dez/2026 | Criada; entregue na 0.15.0 |
