@@ -75,9 +75,11 @@
   // ---------- aviso rápido e janela ----------
   var tAviso = null;
   function aviso(txt, ms) { var a = $('aviso'); a.textContent = txt; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(function () { a.hidden = true; }, ms || 2200); }
+  var onWindowClose = null;
   function abrirJanela(o) {
     $('janelaTitulo').textContent = o.titulo || ''; $('janelaTexto').textContent = o.texto || ''; $('janelaTexto').hidden = !o.texto;
     var img = $('janelaImg'); img.hidden = !o.img; if (o.img) { img.src = o.img; img.alt = o.alt || ''; }
+    var film = $('janelaFilme'); film.innerHTML = ''; film.hidden = !o.film; if (o.film) o.film.forEach(function (el) { film.appendChild(el); }); onWindowClose = o.onClose || null;
     var caixa = $('janelaBotoes'); caixa.innerHTML = '';
     o.botoes.forEach(function (b) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = b.classe || 'medio'; bt.textContent = b.t;
@@ -88,7 +90,7 @@
     if (!janelaAberta) { janelaAberta = true; try { history.pushState({ janela: 1 }, ''); } catch (e) { /* ok */ } }
     setTimeout(function () { var p = caixa.querySelector('button'); if (p) p.focus(); }, 30);
   }
-  function fecharJanela() { $('janela').hidden = true; janelaAberta = false; var img = $('janelaImg'); if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src); img.removeAttribute('src'); }
+  function fecharJanela() { $('janela').hidden = true; janelaAberta = false; var img = $('janelaImg'); if (img.src && img.src.indexOf('blob:') === 0) URL.revokeObjectURL(img.src); img.removeAttribute('src'); $('janelaFilme').innerHTML = ''; var fn = onWindowClose; onWindowClose = null; if (fn) fn(); }
   function fecharPeloBotao(fn) { if (!janelaAberta) { if (fn) fn(); return; } fecharJanela(); ignorar++; aposFechar = fn || null; history.back(); }
 
   // ---------- som ----------
@@ -311,14 +313,42 @@
     Som.efeito('foto');
     motor.foto(2048).then(function (blob) {
       if (!blob) return;
-      var url = URL.createObjectURL(blob), nome = 'rabiscolandia-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.png';
-      var botoes = [{ t: t('💾 Salvar no aparelho', '💾 Save to device', '💾 Guardar en el dispositivo'), ficar: true, fn: function () { var a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); aviso(t('Salvo! Veja em Downloads.', 'Saved! Check Downloads.', '¡Guardado! Míralo en Descargas.')); } }];
-      var arq = null; try { arq = new File([blob], nome, { type: 'image/png' }); } catch (e) { /* navegador velho */ }
-      if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) botoes.push({ t: t('📤 Compartilhar', '📤 Share', '📤 Compartir'), ficar: true, fn: function () { navigator.share({ files: [arq], title: 'Rabiscolândia' }).catch(function () {}); } });
+      var url = URL.createObjectURL(blob), botoes = fileButtons(blob, url, 'png');
+      if (canRecord()) botoes.push({ t: t('🎬 Gravar vídeo', '🎬 Record video', '🎬 Grabar vídeo'), fn: recordVideo });
       botoes.push({ t: t('Fechar', 'Close', 'Cerrar') });
       abrirJanela({ titulo: t('📸 Seu desenho', '📸 Your drawing', '📸 Tu dibujo'), img: url, alt: t('Seu desenho', 'Your drawing', 'Tu dibujo'), botoes: botoes });
     });
   }
+  // save and share, the same for the photo and the video
+  function fileButtons(blob, url, ext) {
+    var nome = 'rabiscolandia-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.' + ext;
+    var botoes = [{ t: t('💾 Salvar no aparelho', '💾 Save to device', '💾 Guardar en el dispositivo'), ficar: true, fn: function () { var a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); aviso(t('Salvo! Veja em Downloads.', 'Saved! Check Downloads.', '¡Guardado! Míralo en Descargas.')); } }];
+    var arq = null; try { arq = new File([blob], nome, { type: blob.type }); } catch (e) { /* navegador velho */ }
+    if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) botoes.push({ t: t('📤 Compartilhar', '📤 Share', '📤 Compartir'), ficar: true, fn: function () { navigator.share({ files: [arq], title: 'Rabiscolândia' }).catch(function () {}); } });
+    return botoes;
+  }
+
+  // ---------- 🎬 video of the living drawing (video.js + motor.film; docs/specs/video-do-desenho.md) ----------
+  function canRecord() { return !TV && !!window.DesenhoVideo && DesenhoVideo.supported() && motor.life.moves(); }
+  function recordVideo() {
+    var film = motor.film(720);
+    if (!film) { aviso(t('Desenhe alguma coisa primeiro, e ela vai se mexer! ✏️', 'Draw something first, and it will move! ✏️', '¡Dibuja algo primero y se moverá! ✏️'), 2800); return; }
+    var bar = document.createElement('progress'), job = null; bar.max = 1; bar.value = 0; bar.setAttribute('aria-label', t('Quanto já gravou', 'Recorded so far', 'Cuánto se ha grabado'));
+    function stop() { if (job) job.cancel(); document.removeEventListener('visibilitychange', away); motor.rest(false); }
+    function away() { if (document.hidden) { fecharPeloBotao(); aviso(t('O vídeo parou porque o jogo saiu da tela. Toque em 🎬 para gravar de novo.', 'The video stopped because the game left the screen. Tap 🎬 to record again.', 'El vídeo se paró porque el juego salió de la pantalla. Toca 🎬 para grabar otra vez.'), 5000); } }
+    motor.rest(true); document.addEventListener('visibilitychange', away);
+    abrirJanela({ titulo: t('🎬 Gravando…', '🎬 Recording…', '🎬 Grabando…'), texto: t('Seu desenho está virando um vídeo!', 'Your drawing is turning into a video!', '¡Tu dibujo se está convirtiendo en un vídeo!'),
+      film: [film.canvas, bar], onClose: stop, botoes: [{ t: t('Cancelar', 'Cancel', 'Cancelar') }] });
+    job = DesenhoVideo.record(film.canvas, film.draw, function (u) { bar.value = u; }, function (video) { stop(); Som.efeito('festa'); showVideo(video); },
+      function () { fecharPeloBotao(); aviso(t('Este aparelho não conseguiu fazer o vídeo. A 📸 foto funciona!', 'This device could not make the video. The 📸 photo works!', 'Este dispositivo no ha podido hacer el vídeo. ¡La 📸 foto sí funciona!'), 4500); });
+  }
+  function showVideo(video) {
+    var url = URL.createObjectURL(video.blob), el = document.createElement('video'), buttons = fileButtons(video.blob, url, video.ext).reverse();   // share first: that is what the video is for
+    el.muted = el.loop = el.autoplay = el.playsInline = el.controls = true; el.src = url; el.setAttribute('aria-label', t('Seu vídeo', 'Your video', 'Tu vídeo'));
+    buttons.push({ t: t('🎬 Gravar de novo', '🎬 Record again', '🎬 Grabar otra vez'), fn: recordVideo }, { t: t('Fechar', 'Close', 'Cerrar') });
+    abrirJanela({ titulo: t('🎬 Seu vídeo', '🎬 Your video', '🎬 Tu vídeo'), film: [el], onClose: function () { URL.revokeObjectURL(url); }, botoes: buttons });
+  }
+  $('btVideo').addEventListener('click', recordVideo);
 
   // ---------- colinha e variações ----------
   function colinha(ligar) {
@@ -431,6 +461,7 @@
   function updateLifeButton() {
     var b = $('btVida'); if (!motor) return;
     b.hidden = motor.modo() === 'numeros' && !motor.completo();
+    var video = canRecord(); $('btVideo').hidden = !video; $('tituloPintar').hidden = video;
     b.setAttribute('aria-pressed', motor.estado().life ? 'true' : 'false'); b.classList.toggle('novo', !pref.vida);
   }
   function openLife() {

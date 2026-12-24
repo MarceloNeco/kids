@@ -46,6 +46,8 @@ const moves = (pg, x, y, w, h) => pg.evaluate(async ([x, y, w, h]) => {
   return most;
 }, [x, y, w, h]);
 
+const tapSheet = async (pg, fx, fy) => { const r = await pg.locator('#tela').boundingBox(); await pg.touchscreen.tap(r.x + fx * r.width, r.y + fy * r.height); };
+const settle = pg => pg.waitForTimeout(900);
 const alive = async (pg, x = 0.4, y = 0.5) => { await blob(pg, x, y); await pg.click('#btVida'); await pg.waitForTimeout(300); };
 const short = pg => pg.evaluate(() => { DesenhoVideo.SECONDS = 2; });
 const ready = pg => pg.waitForSelector('#janelaFilme video', { timeout: 25000 });
@@ -80,7 +82,7 @@ test('CA-3 and CA-8: 8 seconds, plays, moves, is saved with the right name, and 
   const out = []; pg.on('request', r => { if (!/^(blob:|data:|http:\/\/localhost)/.test(r.url())) out.push(r.url()); });
   await free(pg); await alive(pg); await pg.click('#vidaPronto'); const saved = await pg.evaluate(() => JSON.stringify(DesenhoMotor.estado()));
   await pg.click('#btVideo'); await pg.waitForSelector('#janelaFilme canvas'); assert.ok(await pg.locator('#janelaFilme progress').isVisible()); await ready(pg);
-  const v = await watch(pg); assert.ok(v.duration > 7 && v.duration < 9.5, 'length ' + v.duration); assert.ok(v.w % 2 === 0 && v.h % 2 === 0 && Math.max(v.w, v.h) <= 1080 && Math.max(v.w, v.h) >= 600, v.w + '×' + v.h);
+  const v = await watch(pg); assert.ok(v.duration > 7 && v.duration < 9.5, 'length ' + v.duration); assert.ok(v.w % 2 === 0 && v.h % 2 === 0 && Math.max(v.w, v.h) <= 720 && Math.max(v.w, v.h) >= 600, v.w + '×' + v.h);
   assert.ok(v.most > 60, 'the video stands still: ' + v.most); assert.ok(v.red > 100, 'the drawing is not in the video'); assert.equal(v.blank, 0, 'black in the video');
   const [file] = await Promise.all([pg.waitForEvent('download'), pg.locator('#janelaBotoes button', { hasText: 'Salvar' }).click()]);
   assert.match(file.suggestedFilename(), /^rabiscolandia-[\d-]+\.(mp4|webm)$/); const head = fs.readFileSync(await file.path()).subarray(0, 12);
@@ -99,7 +101,7 @@ test('CA-5: whatever jumps, walks or flies stays inside the picture', () => open
   await free(pg); await alive(pg);
   for (const id of ['jump', 'dance', 'wave', 'spin', 'pulse', 'fly', 'swim', 'walk', 'jelly']) {
     await pg.click('#vidaFaixa [data-m="' + id + '"]'); await pg.waitForTimeout(700);
-    const bad = await pg.evaluate(() => { const f = DesenhoMotor.film(1080), c = f.canvas, g = c.getContext('2d'); let bad = 0;
+    const bad = await pg.evaluate(() => { const f = DesenhoMotor.film(720), c = f.canvas, g = c.getContext('2d'); let bad = 0;
       for (let t = 0; t < 8; t += 0.1) { f.draw(t); const d = g.getImageData(0, 0, c.width, c.height).data, ink = (x, y) => { const i = (y * c.width + x) * 4; return d[i + 1] < 160; };
         for (let x = 0; x < c.width; x++) if (ink(x, 0) || ink(x, c.height - 1)) bad++; for (let y = 0; y < c.height; y++) if (ink(0, y) || ink(c.width - 1, y)) bad++; } return bad; });
     assert.equal(bad, 0, id + ' touches the edge of the video');
@@ -133,6 +135,27 @@ test('CA-9: when a format fails the next one is used; when all fail there is a c
 test('CA-10: a browser that cannot record, or a TV, does not show the button', async () => {
   await open(async pg => { await free(pg); await alive(pg); assert.equal((await info(pg)).active, true); assert.ok(await pg.locator('#btVideo').isHidden()); }, { init: () => { delete window.MediaRecorder; } });
 });
+
+test('CA-10: on the TV the button stays away even with life', () => open(async pg => {
+  await pg.goto(base + '&tv=auto'); await pg.waitForFunction(() => window.DesenhoApp); await pg.evaluate(() => DesenhoApp.abrirPagina(DesenhoPaginas.LISTA[0], 'colorir', -1)); await pg.waitForSelector('#pintar.ativa'); await pg.waitForTimeout(400);
+  await pg.evaluate(() => document.getElementById('btVida').click()); await pg.waitForTimeout(300); assert.equal((await info(pg)).active, true); assert.ok(await pg.locator('#btVideo').isHidden());
+}));
+
+test('CA-4: in the 33 coloring pages, the page is in the middle of the video and not too small', () => open(async pg => {
+  await page(pg, 'gato-chuva');
+  const bad = await pg.evaluate(async () => { const bad = [], P = DesenhoFolha.PAGINA; let seen = 0;
+    for (const p of DesenhoPaginas.LISTA) { DesenhoMotor.abrirPagina(p, 'colorir', -1); if (!DesenhoMotor.life.start()) continue; const f = DesenhoMotor.film(720); if (!f) { bad.push(p.id + ' no film'); continue; } seen++;
+      const a = f.area, dx = a.x + a.w / 2 - P.x - P.w / 2, dy = a.y + a.h / 2 - P.y - P.h / 2; if (Math.abs(dx) > 2 || Math.abs(dy) > 2 || P.w / a.w < 0.6 || a.x > P.x || a.y > P.y) bad.push([p.id, Math.round(dx), Math.round(dy), (P.w / a.w).toFixed(2)].join(' ')); await new Promise(r => setTimeout(r)); }
+    return seen < 33 ? bad.concat('only ' + seen) : bad; });
+  assert.deepEqual(bad, []);
+}));
+
+test('CA-8: Share hands the video file to the phone, only when tapped', () => open(async pg => {
+  await free(pg); await short(pg); await alive(pg); await pg.evaluate(() => { window.shared = []; navigator.canShare = d => !!d.files; navigator.share = d => { window.shared.push([d.files[0].name, d.files[0].type, d.files[0].size]); return Promise.resolve(); }; });
+  await pg.click('#btVideo'); await ready(pg); assert.deepEqual(await pg.evaluate(() => shared), []);
+  const first = pg.locator('#janelaBotoes button').first(); assert.match(await first.innerText(), /Compartilhar/); await first.click();
+  const [[name, type, size]] = await pg.evaluate(() => shared); assert.match(name, /\.(mp4|webm)$/); assert.equal(type, 'video/' + name.split('.').pop()); assert.ok(size > 5000);
+}));
 
 test('CA-11: the photo window also offers the video, only with life', () => open(async pg => {
   await free(pg); await blob(pg, 0.4, 0.5); await short(pg); await pg.click('#btFoto'); await pg.waitForSelector('#janela:not([hidden])'); const b = pg.locator('#janelaBotoes button', { hasText: 'Gravar vídeo' }); assert.equal(await b.count(), 0);

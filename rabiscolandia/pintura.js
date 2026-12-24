@@ -657,6 +657,8 @@
         }
         var was = lifeSel; lifeChange(next); lifeSel = was && was.e === undefined ? { e: next.parts.length - 1 } : was;
       },
+      /* does anything move? (even while it waits for a stroke to end) */
+      moves: function () { return !!life && ((life.all && life.all !== 'still') || life.parts.some(function (p) { return p.motion !== 'still'; })); },
       edit: function (on) { lifeEdit = !!on; lifeSel = null; sujo = true; },
       /* the motion shown as chosen: of the selected part or of everything */
       current: function () { var p = lifeSelected(); return p ? p.motion : lifeSel ? '' : life ? life.all : 'still'; },
@@ -763,6 +765,7 @@
     function quadro() {
       if (!rodando) return;
       raiz.requestAnimationFrame(quadro);
+      if (resting) return;
       conferirTamanho();
       var t = agora();
       if (animVista) {
@@ -782,6 +785,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       lifeLoopNaTela(ctx); numerosNaTela(ctx); festaNaTela(ctx, t); cursoresNaTela(ctx, t);
     }
+    var resting = false;                                      // the sheet rests while the video is made: one drawing at a time
     function iniciar() { if (!rodando) { rodando = true; raiz.requestAnimationFrame(quadro); } }
     function parar() { rodando = false; }
 
@@ -822,6 +826,24 @@
       return c;
     }
     function foto(maxPx) { var c = renderizar(maxPx || 2048); return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }
+    /* ---------- 🎬 video of the living drawing (docs/specs/video-do-desenho.md): the whole drawing on a canvas of its own.
+       draw(s) shows second s; null = nothing here moves ---------- */
+    function film(maxPx) {
+      if (!life) return null;
+      if (!lifeScene) lifeBuild();
+      if (!lifeScene.moving) return null;
+      var strength = calmo ? 0.5 : 1, rest = areaFoto(), a = F.unir(rest, raiz.DesenhoLife.reach(lifeScene, raiz.DesenhoVideo.SECONDS, strength)), w, h, cx = a.x + a.w / 2, cy = a.y + a.h / 2;
+      if (pag) {                                                              // coloring page: square, with the page in the middle
+        cx = rest.x + rest.w / 2; cy = rest.y + rest.h / 2; w = h = 2 * Math.max(cx - a.x, a.x + a.w - cx, cy - a.y, a.y + a.h - cy);
+      } else { var m = Math.max(a.w, a.h) * 0.06, side = Math.max(a.w, a.h) + m; w = Math.max(a.w + m, side / 2); h = Math.max(a.h + m, side / 2); }   // free drawing: never a thin strip
+      a = F.dentroDoMundo({ x: cx - w / 2, y: cy - h / 2, w: w, h: h });
+      var k = Math.min(maxPx / Math.max(a.w, a.h), 3), c = document.createElement('canvas'), x = c.getContext('2d'), scene = lifeScene, from = agora();
+      c.width = Math.max(2, Math.floor(a.w * k / 2) * 2); c.height = Math.max(2, Math.floor(a.h * k / 2) * 2);          // video needs even sides
+      return { canvas: c, area: a, draw: function (s) {
+        var u = Math.min(1, s / 0.6); x.setTransform(c.width / a.w, 0, 0, c.height / a.h, -a.x * c.width / a.w, -a.y * c.height / a.h);
+        desenharFundo(x, from + s, a); raiz.DesenhoLife.draw(x, scene, s, u * u * (3 - 2 * u) * strength, calmo ? 0 : from + s);
+      } };
+    }
     function miniatura(px) { return renderizar(px || 320).toDataURL('image/jpeg', 0.82); }
 
     /* ---------- guardar e abrir de novo (Meus desenhos) ---------- */
@@ -871,7 +893,7 @@
       numero: function (n) { if (n) { selNum = n; sujo = true; } return selNum; }, progresso: progresso, completo: completo, dica: dica,
       numerosVisiveis: function () { return perto; },
       fundo: function (f) { if (f) definirFundo(f); return fundo; },
-      life: lifeApi, estado: estado, pinturaBlob: pinturaBlob, carregar: carregar, foto: foto, miniatura: miniatura, festejar: festejar,
+      life: lifeApi, estado: estado, pinturaBlob: pinturaBlob, carregar: carregar, foto: foto, film: film, rest: function (on) { resting = !!on; sujo = true; }, miniatura: miniatura, festejar: festejar,
       tamanhoTela: function () { return { larg: larg, alt: alt }; }, aTela: function (x, y) { return F.aTela(vista, x, y); }, calmo: function (v) { calmo = !!v; sujo = true; }
     };
   }
