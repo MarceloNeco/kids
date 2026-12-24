@@ -10,6 +10,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [peluqueria-natal.md](peluqueria-natal.md) | Pacote de Natal da Peluqueria: gorro, chifres e nariz de rena, barba de Papai Noel e dois fundos com neve (Peluqueria #27) | aprovada pelo dono (23/Dez/2026) |
 | [vruuum-volante-tv.md](vruuum-volante-tv.md) | Vruuum!: o celular vira o volante da TV (pendência #59) | aprovada pelo dono (17/Nov e 23/Dez/2026) | 23/Dez/2026 |
 | [vruuum-cenarios.md](vruuum-cenarios.md) | Vruuum!: cenários em 3D fotografado, chão com textura, fundo em 3 camadas (pendência #99) | aprovada pelo dono (23/Dez/2026) | 23/Dez/2026 |
+| [glub-glub-fisgada.md](glub-glub-fisgada.md) | GLUB GLUB 0.2.0: fisgada com força, linha pontilhada no fácil, estrelas, recorde e começo limpo (Pacote 1) | aprovada pelo dono (24/Dez/2026, "Pode fazer todos pacotes inteiros e publicar") | 24/Dez/2026 |
 | [glub-glub-molejo.md](glub-glub-molejo.md) | GLUB GLUB 0.1.10: Juca e Lili se mexendo bastante e suave (malha WebGL) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [glub-glub-dupla-online.md](glub-glub-dupla-online.md) | GLUB GLUB 0.1.8: Juca e Lili vivos, sozinho sem concorrente e dupla cada um no seu celular (pendências #4 e #7 do jogo) | pedido do dono (23/Dez/2026) | 23/Dez/2026 |
 | [tela-de-pintar.md](tela-de-pintar.md) | Rabiscolândia: todas as cores à vista, botões com nome e pincel que não sai da linha (Rabiscolândia, pendência #22) | aprovada pelo dono (24/Dez/2026) | 24/Dez/2026 |
@@ -31,6 +32,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [baguncolandia-tela-de-jogo.md](baguncolandia-tela-de-jogo.md) | Bagunçolândia: a tela durante a partida (celular em pé com a tela toda, placar, boneco, piscina) | aprovada pelo dono (23/Dez/2026, "Pode sim, o máximo de itens possíveis") | 23/Dez/2026 |
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
 | [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
+| [vruuum-jogabilidade.md](vruuum-jogabilidade.md) | Vruuum! 2.0: tela limpa, emoção ao dirigir e motivo para voltar | aprovada pelo dono (24/Dez/2026, "Pode tudo") | 24/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.

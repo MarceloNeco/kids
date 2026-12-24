@@ -212,7 +212,7 @@
     g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(0.8, 'rgba(0,0,0,.06)'); g.addColorStop(1, 'rgba(0,0,0,.32)');
     s.fillStyle = g; s.beginPath(); s.arc(o, o, r * 1.01, 0, Math.PI * 2); s.fill();
     s.globalCompositeOperation = 'source-over';
-    var f = giro / GIRO_MAX;   // a cabeça vai um pouco para o lado do ombro e desce, como quem olha para trás
+    var f = Math.abs(giro) > GIRO_MAX + 0.01 ? 0 : giro / GIRO_MAX;   // a cabeça vai um pouco para o lado do ombro e desce, como quem olha para trás
     c.save(); c.translate(cx + f * r * ombro, cy + Math.abs(f) * r * 0.06); c.rotate(f * 0.1 + (inclina || 0));
     // rabo de cavalo (personagens.js): nasce na nuca; com a nuca virada para longe, fica atrás da cabeça
     var nucaLonge = cg < -0.05;
@@ -229,7 +229,7 @@
      Veículo "aberto" (skate): a cabeça fica no alto do corpo, sem janela, sem ombros, sem vidro. */
   function desenhar(c, v, x0, y0, W, H, info, t, semente, periodo, onde) {   // onde: {x, y, r} da cabeça, quando ela se mexe (cavalo)
     if (!v || !v.cab || !v.janela || v.semPiloto || W < 6 || !raiz.document) return;   // o Ovo é ele mesmo o piloto
-    var e = estado(t, semente || 0, periodo || 7), cx = onde ? onde.x : x0 + v.cab[0] * W, cy = onde ? onde.y : y0 + v.cab[1] * H, r = onde ? onde.r : v.cab[2] * H / 2;
+    var e = onde && onde.giro != null ? { giro: onde.giro, sorriso: 0 } : estado(t, semente || 0, periodo || 7), cx = onde ? onde.x : x0 + v.cab[0] * W, cy = onde ? onde.y : y0 + v.cab[1] * H, r = onde ? onde.r : v.cab[2] * H / 2;
     var capCor = null, rabo = info.personagem && info.personagem.rabo;
     if (v.capacete) { capCor = info.cor || '#ff7b00'; if (!onde) { var je = v.janela.elipse; cx = x0 + je[0] * W; cy = y0 + je[1] * H; r = je[2] * W; } }
     if (v.capacete && !e.giro && !onde) { if (rabo) rabo(c, cx, cy, r, 0, t + (semente || 0)); return; }   // de costas, o capacete do desenho já é a nuca

@@ -103,7 +103,7 @@ button:focus-visible, input:focus-visible, .carta:focus-visible { outline: 3px s
 .barra-direita .barra, .barra-esquerda .barra { flex-wrap: nowrap; padding: 6px 6px calc(6px + var(--sb)); overflow: hidden; }
 .barra-direita .barra { padding-right: calc(6px + var(--sr)); }
 .barra-esquerda .barra { padding-left: calc(6px + var(--sl)); }
-.faixa-cores { display: flex; gap: 6px; padding: 2px; }
+.ctrl-painel .faixa-cores { display: flex; gap: 6px; padding: 2px; }   /* only the TV remote: old-browser.js turns a flex gap into margins, which would squeeze the grid below */
 .ferramentas { flex: 1 1 340px; display: grid; gap: 6px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .barra .ferramenta { width: auto; height: 52px; }
 .barra .faixa-cores, .paleta { flex: 1 0 100%; padding: 0; display: grid; gap: 4px; justify-content: center; grid-template-columns: repeat(var(--per, 10), var(--dot-w, 36px)); grid-auto-rows: var(--dot, 36px); }
