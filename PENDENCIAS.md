@@ -154,6 +154,7 @@ interruptor em `recursos-do-app.json`. Antes de começar cada um, fazer uma entr
 | 107 | **🎬 Gravar o desenho em vídeo, na Rabiscolândia** (dono, 24/Dez/2026: "Pode fazer o botão de gravar o desenho em vídeo"). Ficha `docs/specs/video-do-desenho.md`; detalhes no item 21 de `rabiscolandia/PENDENCIAS.md`. | Dono, 24/Dez/2026 | ✅ Rabiscolândia 0.1.26; estante 149 |
 | 108 | **Mão na Massa: conforto** (dono: "Pode fazer as três entregas", 1ª de 3). Música só na bolinha, mapa com a criança e o destino juntos, cozinha em 3D na tela toda e ▶ Continuar. Ficha `docs/specs/mao-na-massa-conforto.md`. | Dono, 24/Dez/2026 | ✅ v0.16.0 |
 | 109 | **Mão na Massa: tocar nas coisas** (dono: "Pode fazer as três entregas", 2ª de 3). Tocar na própria cozinha em 3D, resposta a cada toque e mãozinha só na hora certa. Ficha `docs/specs/mao-na-massa-toque.md`. | Dono, 24/Dez/2026 | ✅ v0.17.0 |
+| 110 | **Mão na Massa: pedidos, prêmios, álbum e cidade viva** (dono: "Pode fazer as três entregas", 3ª de 3). Tudo fica só no aparelho. Ficha `docs/specs/mao-na-massa-premios.md`. | Dono, 24/Dez/2026 | ✅ v0.18.0 |
 
 ## Retomar aqui: conversa "(KIDS) Bolinho de Chuva" (anotado em 26/Nov/2026)
 

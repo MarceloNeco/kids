@@ -47,4 +47,4 @@ Tudo fica só no aparelho: escolhas e pedido em `localStorage` (`bolinho:cozinha
 
 | Data | Mudança |
 |---|---|
-| 24/Dez/2026 | Criada |
+| 24/Dez/2026 | Criada; entregue na 0.18.0 |

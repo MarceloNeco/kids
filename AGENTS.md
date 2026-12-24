@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.17.0 (PENDENCIAS #109; spec
+- Last delivery: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.18.0 (PENDENCIAS #110; spec
+  `docs/specs/mao-na-massa-premios.md`): family orders, stars that open
+  aprons, hats, cars and house decorations (`cozinha/rewards.js`, preview `wardrobe3d.js`), album in IndexedDB (`album.js`), own car, people,
+  birds and evening light in `cidade3d.js`; the look reaches every scene through `window.CozinhaLook` + event `cozinha-look`; tests `rewards`
+  and `prizes`. Not tried on a real tablet. Next: hear the owner; shelf 154.
+- Before: 24/Dec/2026 (cloud coding session, Mão na Massa conversation) — Mão na Massa 0.17.0 (PENDENCIAS #109; spec
   `docs/specs/mao-na-massa-toque.md`): the child touches the 3D
   kitchen itself (`ZONES` in `cozinha/cozinha3d.js`), the basket swings, the place celebrates its last ingredient and the hand only comes
   when the child stops or makes a mistake; test `touch`. Next: delivery 3 (family orders, rewards, album), approved; shelf 153.
