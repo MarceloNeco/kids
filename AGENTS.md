@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
+- Last delivery: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.29 (PENDENCIAS #119;
+  spec `docs/specs/toque-certo-e-espelho.md`): in paint by numbers a tap close to a tiny part of the chosen number paints it (`magnet` in
+  `pintura.js`), every button of the drawing screen has its name (upright, the top has two rows: `.topo-linha`), ↪ redo (`refazer`, kept
+  in the same memory limit as undo) and the 🦋 mirror in the free drawing (`mirror`; the saved drawing gains `espelho`, the place of the
+  line). Shelf 167. Red tests committed before the code. Not tried on a real phone or TV. Next: item 25 of the game (the book shows
+  pictures already started; brushes with a sample of the stroke).
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.5.0, driving feel (PENDENCIAS #118; spec
   `docs/specs/vruuum-direcao.md`), only in the 2.0 (`e.plus` in `vruuum/motor.js`): soft wheel (`RODA`), help that adapts (`APOIO`, kept by level in
   `vruuum.ajuda` on the device, one player only), gentle crashes (`SUAVE`, event `volta`, `j.livre`: 2 s when nothing hits again); drifting no
   longer keeps the car out of the golden shortcuts (defect of 2.2.0); test `vruuum-3d/teste/drive.test.js` (committed red before the code);
