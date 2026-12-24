@@ -823,7 +823,7 @@
   if (window.SolverRecursos && !SolverRecursos.ligado(GAME, true)) { document.querySelectorAll('.tela').forEach(function (s) { s.classList.remove('ativa'); }); $('desligado').hidden = false; traduzir(); return; }
   traduzir();
   ['fala', 'falaAmigo'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('click', function (e) { e.stopPropagation(); el.hidden = true; }); });   // um toque fecha o balão
-  if (window.Trilha && !TESTE) Trilha.iniciar({ jogo: GAME, musicas: MUSICAS, creditos: 'CREDITOS.md' });
+  if (window.Trilha && !TESTE) Trilha.iniciar({ jogo: 'meu-amiguinho', musicas: MUSICAS, creditos: 'CREDITOS.md' });
   // limpeza: vozes gravadas de amiguinhos que não existem mais (nem no rascunho)
   setTimeout(function () {
     V.chaves().then(function (ks) {

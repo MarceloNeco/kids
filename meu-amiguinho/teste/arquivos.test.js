@@ -51,7 +51,7 @@ test('app.js: interruptor, navegação, trilha, personagens, ?instalar=1; ids ex
   assert.ok(!html.includes('config.js'));
   assert.match(js, /SolverRecursos\.ligado\(GAME, true\)/);
   assert.match(js, /BolinhoNav\.iniciar\(\{ jogo: GAME, noInicio: .*irParaInicio: /);
-  assert.match(js, /if \(window\.Trilha && !TESTE\) Trilha\.iniciar\(\{ jogo: GAME, musicas: MUSICAS, creditos: 'CREDITOS\.md' \}\);/);
+  assert.match(js, /if \(window\.Trilha && !TESTE\) Trilha\.iniciar\(\{ jogo: 'meu-amiguinho', musicas: MUSICAS, creditos: 'CREDITOS\.md' \}\);/);
   assert.match(js, /BolinhoPersonagens/); assert.match(js, /'amiguinho:' \+ a\.id/);
   assert.match(js, /s\.src = '\.\.\/instalar\.js'/);
   for (const m of js.matchAll(/\$\('([A-Za-z0-9]+)'\)/g)) assert.ok(html.includes('id="' + m[1] + '"') || js.includes('id="' + m[1] + '"') || js.includes("campo('" + m[1] + "'"), 'falta id ' + m[1]);
