@@ -552,8 +552,8 @@
     return null;
   }
   // se apertar 🎣 agora, que bicho vem? (conta o nado dele enquanto o anzol desce: para a mãozinha da primeira partida)
-  function vaiPegar(E, j) {
-    var J = E.j[j], a = J.anzol, pt = ponta(E, j), sx = Math.sin(a.ang), sy = Math.cos(a.ang), v = NIVEIS[J.nivel].mergulho * H;
+  function vaiPegar(E, j, adiante) {   // adiante: olha a mira de daqui a pouco (segundos de balanço)
+    var J = E.j[j], a = J.anzol, pt = ponta(E, j), ang = adiante ? anguloEm(E, j, a.tb + adiante) : a.ang, sx = Math.sin(ang), sy = Math.cos(ang), v = NIVEIS[J.nivel].mergulho * H;
     for (var d = L_LINHA; d < 1400; d += 14) {
       var x = pt.x + sx * d, y = pt.y + sy * d, tp = (d - L_LINHA) / v;
       if (y >= H - 15 || x <= 0 || x >= E.W) return null;

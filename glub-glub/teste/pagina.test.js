@@ -657,7 +657,7 @@ test('0.3.0 CA-1 e CA-2: a mãozinha mostra a hora de pescar e de puxar, o reló
   const pg = await abrir(FONE);
   await jogarSozinho(pg);
   const lugar = async sel => { const m = await caixa(pg, '#maozinha'), b = await caixa(pg, sel); return m.vis && cruza(m, b); };
-  await pg.evaluate(() => { const E = GlubDebug.lago(); E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; E.bichos = []; });
+  await pg.evaluate(() => { const E = GlubDebug.lago(); E.proxPiranha = E.proxRaro = E.proxBolha = Infinity; E.bichos = []; E.fila = []; E.repor = false; });   // só o lambari do teste: um peixe passando depressa também acende a mão
   await pg.waitForTimeout(700);
   assert.equal((await caixa(pg, '#maozinha')).vis, false, 'sem bicho na mira não tem mão');
   for (let i = 0; i < 2; i++) {

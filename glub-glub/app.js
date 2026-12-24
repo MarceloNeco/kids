@@ -534,7 +534,8 @@
       else {
         E.tempo += dt - 1e-6;   // enquanto ela ensina, o relógio não anda
         if (a.fase === 'sobe' && a.presos.length) em = 'subir';
-        else if (a.fase === 'balanca') { var o = R.vaiPegar(E, j); if (o && o.tipo !== 'piranha') { em = 'pescar'; a.tb -= dt * 0.96; } }   // bicho na mira: o anzol quase para, dá tempo de apertar
+        else if (a.fase === 'balanca') { var o = R.vaiPegar(E, j); if (o && m.getAttribute('data-em') !== 'pescar' && R.vaiPegar(E, j, 0.08) !== o) o = null;   // já ia sair da mira: a mão só ia piscar
+          if (o && o.tipo !== 'piranha') { em = 'pescar'; a.tb -= dt * 0.96; } }   // bicho na mira: o anzol quase para, dá tempo de apertar
       }
     } else guia = null;
     if (!em) { if (!m.hidden) { m.hidden = true; m.removeAttribute('data-em'); } return; }
