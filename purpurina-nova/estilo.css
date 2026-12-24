@@ -232,7 +232,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 @media (prefers-reduced-motion: reduce) { .chega, .brilhos, .result { animation: none; } }
 
 /* iPad and computer: everything grows with the screen (phones, upright or lying, stay as they are) */
-@media (min-width: 700px) and (min-height: 600px) {
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 600px), (min-width: 1000px) and (min-height: 600px) {
   .mini { min-width: 54px; min-height: 54px; font-size: 1.45rem; } .sub { font-size: 1.3rem; } .dica { font-size: 1.15rem; max-width: 680px; } .titulo { font-size: 1.35rem; }
   .logo.pequeno { font-size: 3.4rem; } .grande { font-size: 1.5rem; min-height: 66px; }
   .botoes-menu { max-width: 700px; gap: 10px; } .botoes-menu .grande, .botoes-menu .medio { min-height: 66px; font-size: 1.12rem; border-radius: 18px; } .botoes-menu #btLivre { min-height: 78px; font-size: 1.8rem; } .guardar .medio { min-height: 52px; font-size: 1.1rem; padding: 0 20px; }
@@ -242,5 +242,8 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   .stage-buttons { max-width: 760px; gap: 8px; } .stage-buttons .grande { min-height: 66px; font-size: 1.5rem; } .stage-buttons .medio { min-height: 58px; font-size: 1.08rem; }
   .desafio .nome { font-size: 1.3rem; } .desafio .est { font-size: 1.3rem; } .lista-looks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .janela-caixa { max-width: 640px; }
 }
-@media (orientation: landscape) and (min-width: 700px) and (min-height: 600px) { .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 580px; } }
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) { .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 580px; } }
 @media (orientation: landscape) and (min-width: 1600px) and (min-height: 800px) { .painel .options { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .logo.pequeno { font-size: 4.4rem; } .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 680px; } }
+/* narrow tablet lying down: the names of the tabs and buttons fit whole */
+@media (orientation: landscape) and (max-width: 1100px) and (min-height: 600px) { .acoes .medio { font-size: 1.07rem; padding: 0; } }
+@media (orientation: landscape) and (max-width: 999px) and (min-height: 501px) { .acoes .medio { font-size: .86rem; } .grupo-bt { font-size: .7rem; padding: 3px 0; } }
