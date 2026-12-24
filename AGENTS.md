@@ -210,7 +210,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — **Meu Pequeno Amiguinho 3D 0.1.0**, a new game in
+- Last delivery: 24/Dez/2026 (cloud coding session, GLUB GLUB conversation) — GLUB GLUB 0.4.1 (spec `docs/specs/glub-glub-lago-vivo.md`, CA-10): the
+  streak message (`avisoSequencia` in `app.js`) rises inside the water instead of behind the music button; shelf 164. Test committed red
+  before the code. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — **Meu Pequeno Amiguinho 3D 0.1.0**, a new game in
   `meu-amiguinho-3d/` (PENDENCIAS #116; spec `docs/specs/amiguinho-3d.md`), next to the current one: 26 animals, every outfit and accessory
   modelled by our own studio (`ferramentas/amiguinho-3d/`) and baked to pictures that the game only paints, so there is no 3D on the device.
   Screens, rules and the saved collection are those of `meu-amiguinho/`; everybody stands. Read `meu-amiguinho-3d/LEIA-ME.md` first; tests in

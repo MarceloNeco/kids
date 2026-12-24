@@ -35,6 +35,8 @@ suaves" e "Os desenhos estão bonitos". A arte continua a mesma; muda o moviment
 - CA-6 Dado o anzol entrando na água, então a superfície sobe e desce perto dele e volta ao normal em até 2 s; o bicho pesado saindo faz onda maior.
 - CA-7 Dado "reduzir movimento", então não há onda e a virada é direta.
 - CA-8 Dada a tela cheia de bichos, então o desenho de um quadro não fica mais que 15 % mais lento que na 0.3.0, medido no mesmo computador.
+- CA-10 (0.4.1) Dada uma sequência de acertos, então o aviso "🔥 7 seguidos! +5" aparece inteiro dentro da água, sem passar atrás do botão de
+  música nem em cima do Juca e da Lili, em pé e deitado.
 - CA-9 A dupla online continua igual: nenhum campo novo na foto do lago.
 
 ## Quem vê o quê e desempenho
@@ -54,3 +56,4 @@ Bichos novos, novos lugares, som novo e mudança de pontos.
 - 24/Dez/2026: ficha criada.
 - 24/Dez/2026 (0.4.0): feita. RN-7 ficou maior que o combinado, RN-8 entrou. Bichos grandes um em cima do outro, em pé no fácil: de 26,7 % do
   tempo para menos de 4 %. Os pontos por partida ficaram iguais aos da 0.3.0, então as estrelas não mudaram.
+- 24/Dez/2026 (0.4.1): CA-10, o aviso da sequência saía por trás do botão de música em pé e por cima do chapéu do Juca (visto no vídeo da entrega).
