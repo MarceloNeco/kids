@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 23/Dez/2026, night (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.10.0 (PENDENCIAS
+- Last delivery: 23/Dec/2026, late night (cloud coding session, Peluqueria conversation) — Peluqueria 0.8.0, Christmas pack (game
+  PENDENCIAS #27; spec `docs/specs/peluqueria-natal.md`): 8 new items (Santa hat, reindeer antlers, reindeer nose, Santa beard; drawn
+  and real) and 2 backgrounds with falling snow (`natal`, `real-natal`; new moving piece `snow` in `jogo.js` and `desenho.js`); the
+  drawn beard is a men's item (men and animals, never women); the 8 real animals got the `nariz` place; 35 items, 12 backgrounds; the
+  fit test also measures the whole eye for the Christmas items (`peluqueria/teste/encaixe.test.js`, limit 1 %); tests committed red
+  before the code; the set every device keeps went from 4.5 to 5.1 MB; shelf 144. They stay all year (owner may ask for December
+  only). Next: owner and daughters play; TV choice of who shows up (game PENDENCIAS #20) was left for later by the owner.
+- Before: 23/Dez/2026, night (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.10.0 (PENDENCIAS
   #105, slice 1): menu button "👗 Desfile novo" opens the painted character walking the runway, 12 outfits and 6 hairs
   (`purpurina-nova/painted-rig.js`, `painted-show.js`, `painted/`; test `teste/pintada.test.js`, committed red before the
   code). The old runway and the 80's are untouched. How the pictures were cut: `frentes`,

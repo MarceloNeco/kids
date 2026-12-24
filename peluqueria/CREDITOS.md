@@ -149,3 +149,23 @@ os créditos delas estão no histórico deste arquivo.
 | Fundo real-jardim (de verdade) | `fundos/real-jardim.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
 | Fundo real-estudio (de verdade) | `fundos/real-estudio.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
 | Fundo real-praia (de verdade) | `fundos/real-praia.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+
+## Pacote de Natal (desde a v0.8.0)
+
+10 imagens feitas especialmente para este jogo em 23/Dez/2026: 8 itens (gorro de Papai Noel, chifres de rena, nariz de
+rena e barba de Papai Noel, cada um em desenho e de verdade) e 2 fundos. **Nenhuma é foto de pessoa de verdade.** Mesmo
+serviço, mesmos termos e mesma licença das imagens da seção acima. Cada item tem a cópia `.png` ao lado, como os outros.
+A neve que cai nos dois fundos é desenhada pelo próprio jogo (`desenho.js`).
+
+| Imagem | Arquivo | Origem |
+|---|---|---|
+| Gorro de Papai Noel (item em desenho) | `itens/gorro-natal.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Chifres de rena (item em desenho) | `itens/chifres-rena.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui; as pontas da tiara, que ficariam em cima do rosto, foram apagadas aos poucos |
+| Nariz de rena (item em desenho) | `itens/nariz-rena.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui; a bola vermelha foi aumentada por cima dos raios de brilho e a imagem girada 15 graus, para nenhum raio ficar em cima da boca |
+| Barba de Papai Noel (item em desenho) | `itens/barba-noel.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Gorro de Papai Noel (item de verdade) | `itens/real-gorro-natal.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Chifres de rena (item de verdade) | `itens/real-chifres-rena.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui; as pontas da tiara, que ficariam em cima do rosto, foram apagadas aos poucos |
+| Nariz de rena (item de verdade) | `itens/real-nariz-rena.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Barba de Papai Noel (item de verdade) | `itens/real-barba-noel.webp` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; fundo transparente, recortada rente e convertida para WebP aqui |
+| Fundo natal (desenho) | `fundos/natal.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
+| Fundo real-natal (de verdade) | `fundos/real-natal.jpg` | feita em 23/Dez/2026 com IA, no serviço de imagens contratado pelo dono; reduzida para 720 × 1280 e convertida para JPEG aqui |
