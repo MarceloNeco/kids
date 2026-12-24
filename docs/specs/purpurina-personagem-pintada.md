@@ -248,3 +248,22 @@ pedidas de novo; costas que não cabem na memória não param a boneca. O sexto 
 **Como ficou:** cada peça é uma casca redonda (a malha segue o contorno da pintura), com a pintura da frente na metade que olha para você e a de
 trás na outra; na emenda as duas vão meio caminho uma para a cor da outra. As pinturas de trás (`painted/behind-*.webp`, 49 arquivos, 595 KB) saíram
 por código das da frente (RN-24). O GIF do desfile sempre tem a volta, mesmo se alguém tocou nela antes.
+
+## 14. Tamanho das peças da cabeça (0.16.0)
+
+Dono, 24/Dez/2026, com fotos do tablet: os óculos e o gorro estão grandes demais ("o gorro da criança tá gigante"); é "só uma questão de ajuste
+de tamanho", sem quebrar outra coisa. Causa: as peças foram encaixadas pela largura do cabelo, não pela do rosto, e as lentes ficaram com o meio a
+52 pontos do centro, quando os olhos estão a 35.
+
+| Regra | |
+|---|---|
+| RN-25 | Peça da cabeça já sai no tamanho certo no primeiro toque, nas 4 idades, na menina e no menino: ela segue a cabeça, que já muda com a idade |
+| RN-26 | Muda só o tamanho e o lugar das peças (`at`, em `painted-look.js`); boneca, cabelo, roupa, colar, asas e bolsa ficam iguais |
+
+| Critério | Dado / Quando | Então |
+|---|---|---|
+| CC-11 | cada óculos, peça de cabeça e brinco | meio da lente a até 10 pontos do olho; gorro de 1,02 a 1,12 vez a largura da cabeça, subindo no máximo 84 pontos acima dela; aba até 1,75 vez; brinco até 27 pontos |
+| CC-1 e CD-9 | cada peça com cada cabelo | continuam: no lugar, olhos e boca livres, nada cortado (largura dos óculos agora de 138 a 168) |
+
+**Fora desta versão:** controle de tamanho (slider). O dono perguntou; recomendação: primeiro o tamanho certo de saída, e o controle só se ainda fizer
+falta, porque é mais um botão na tela.
