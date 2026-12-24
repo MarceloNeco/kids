@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
+- Last delivery: 24/Dec/2026 (cloud coding session, Bagunçolândia conversation) — Bagunçolândia 0.8.56 (game PENDENCIAS #25; spec
+  `docs/specs/baguncolandia-objetivos.md`): the two modes without a goal of their own got one, in the new `baguncolandia/goals.js` (rules
+  and drawing): in Slice what is cut fills a blender (8 = a glass of juice, +30); in Ball mayhem there are 6 bowling pins (+5 each, strike
+  +30; each touch of the ball counts for 0.6 s and knocks at most 3 pins, tuned by simulation in the test). Tests
+  `goals.test.js` and `tela-goals.test.js` (committed red before the code); shelf 152. Not tried on a real phone. Next: hear the owner.
+- Before: 24/Dez/2026, dawn (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.12.0 (PENDENCIAS #105,
   slice 3; spec section 11): tabs Extras (31 accessories) and Make (lipstick, eye shadow, blush in 6 colours, 6 face paintings);
   new look fields `head glasses ears neck back bag lips shadow cheeks paint`; the engine draws them as extra layers (`back`, `neck`,
   `front`, `face`) from `painted/acc-*.webp` and `makeup.webp`; sets bring accessories; skin colours no longer fade the lashes nor stain
