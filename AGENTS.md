@@ -216,8 +216,14 @@ put photos of people or children's names in the repository (it is public).
   start screen so the choices end above the tab); no floating items and no help button; the countdown is drawn
   over the character on the round screen and steps aside from the glowing place; after a stop the item slides to the right place
   (`assentar` in `jogo.js`, drawing only, phone and TV); ten dots instead of "4/10"; a hand teaches the first drop until a tap scores on
-  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 170. Not tried on a
+  the device (`mostrarMao`, `maoAperta`, `aprendeu` in `peluqueria-pref`). Tests committed red before the code; shelf 171. Not tried on a
   real phone. Next: owner and daughters play; step 2 (mural at the end of the round) needs the owner's "pode".
+- Before: 24/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.6.0, ghost car and garage (PENDENCIAS #121; spec
+  `docs/specs/vruuum-fantasma-garagem.md`), only in the 2.0: `vruuum-3d/ghost.js` records the race (8 notes per second), keeps the best one per level in
+  `vruuum.fantasma` on the device and replays it in `e.fantasma`, outside every rule of `motor.js`; `vruuum-3d/garage.js` holds wheels, stickers and
+  spoilers and where they fit (`FIT`), drawn inside `modelos3d.js`, so both drawings, the podium and the duel get them; buttons in
+  `garage-screen.js`; tests `ghost` and `garage` (committed red before the code); shelf 170. Not tried on a real phone, tablet or TV. Next: hear the
+  owner; tracks, wet road and replay (phase 3) wait for his "pode".
 - Before: 24/Dez/2026 (cloud coding session, conversation "Desenho Meu / Rabiscolândia") — Rabiscolândia 0.1.30 (PENDENCIAS #120;
   spec `docs/specs/livro-comecado-e-amostras.md`): in the book and the numbers, a picture already started shows what was painted and one tap
   goes on; "Folha nova" opens a clean one (`showStarted` in `app.js`; nothing new is saved). The brushes panel shows the stroke of each

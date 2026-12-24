@@ -195,8 +195,9 @@
   function chapa(cam, L, pts, cor, op) {
     op = op || {};
     var centro = mul(pts.reduce(function (a, b) { return add(a, b); }, [0, 0, 0]), 1 / pts.length);
-    var nr = norm(cross(sub(pts[1], pts[0]), sub(pts[pts.length - 1], pts[0]))), frente = cam.ve(centro, nr);
+    var nr = op.n || norm(cross(sub(pts[1], pts[0]), sub(pts[pts.length - 1], pts[0]))), frente = cam.ve(centro, nr);
     if (cam.g3) { cam.g3.sheet(pts, nr, cor, op.verso || cor, op.alfa); return; }
+    if (op.n && !frente) return;   // op.n: glued to the bodywork, seen only from outside
     if (!frente) nr = mul(nr, -1);
     var q = pts.map(cam.pt), dm = 0; q.forEach(function (p) { dm += p.d; }); dm /= q.length;
     var c3 = luzDe(!frente && op.verso ? op.verso : cor, nr);
@@ -240,9 +241,10 @@
   function luzHex(cor, n) { var k = 0.62 + 0.42 * Math.max(0, dot(n, LUZ)), c = hexRgb(cor); return '#' + c.map(function (v) { return ('0' + Math.min(255, Math.round(v * k)).toString(16)).slice(-2); }).join(''); }
   // roda: cilindro de 12 lados deitado no eixo x (pneu escuro e calota clara virada para fora)
   var emBarco = false;   // no rio (1.18.0) as rodas recolhem e entram as boias (montar)
+  var capDoKit = null;   // 2.0: colour of the hubs chosen in the garage (../vruuum-3d/garage.js)
   var rodasDe = null;   // teste/lados.test.js: collects where each wheel's inner face lands (op.rodas)
   function roda(cam, L, cen, r, larg, calota, dosDois) {   // dosDois: veículo aberto (carrinho de bebê) mostra a calota do lado de dentro também
-    if (emBarco) return;
+    if (emBarco) return; calota = capDoKit || calota;
     if (cam.g3) { cam.g3.wheel(cen, r, larg, calota || '#c9ced6', dosDois, relogio); return; }
     var N = 12, lado = cen[0] >= 0 ? 1 : -1, fora = [], dentro = [];
     // 1.42.0: a wheel in the middle of the vehicle (motorbikes) has two outer faces; seen from the left it had none
@@ -1544,7 +1546,9 @@
     var o = { cabeca: op.cabeca, giro: op.giroCabeca, aqui: op.aqui, voo: op.voo, t: op.t, corpo: op.corpo, ri: op.ri };
     relogio = op.t || 0; rodasDe = op.rodas || null;
     emBarco = !!op.barco && m.larg > 0;
-    m.montar(cam, L, cor || '#ff4fa3', ((fase || 0) % 1 + 1) % 1, o);
+    var G = op.kit && raiz.VruuumGaragem; capDoKit = G && G.fits(id).length ? G.cap(op.kit, relogio) : null;
+    m.montar(cam, L, cor || '#ff4fa3', ((fase || 0) % 1 + 1) % 1, o); capDoKit = null;
+    if (G) G.dress(id, op.kit, cor || '#ff4fa3', { cam: cam, L: L, box: caixa, sheet: chapa, shade: tom });
     if (emBarco) boias(cam, L, m);
     emBarco = false;
     L.sort(function (a, b) { return b.d - a.d; });
@@ -1556,7 +1560,7 @@
     for (var k = 0; k < L.length; k++) L[k].f(c);
   }
   // quadro parado de costas (rivais e miniatura da garagem)
-  function desenhar(id) { return function (c, W, H, cor, emoji, fase, corpo) { vivo(c, id, 0, 0, W, H, cor, fase, 0, 0, { corpo: corpo }); }; }
+  function desenhar(id) { return function (c, W, H, cor, emoji, fase, corpo, kit) { vivo(c, id, 0, 0, W, H, cor, fase, 0, 0, { corpo: corpo, kit: kit }); }; }
 
   // onde fica a cabeça do piloto (para os quadros parados dos rivais e da garagem)
   function cabeca(id, x0, y0, W, H, fase, lado, inclina) { var onde = null; montar(id, x0, y0, W, H, '#ff4fa3', fase, lado, inclina, { aqui: function (o) { onde = o; } }); return onde; }

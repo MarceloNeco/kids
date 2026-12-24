@@ -44,6 +44,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-direcao.md](vruuum-direcao.md) | Vruuum! 2.0: volante macio, ajuda que se adapta e batida que não desanima (pendência #118) | aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 1 e publicar") | 24/Dez/2026 |
 | [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #115) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #116) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
+| [vruuum-fantasma-garagem.md](vruuum-fantasma-garagem.md) | Vruuum! 2.0: carro fantasma e garagem (pendência #121) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.

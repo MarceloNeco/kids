@@ -38,6 +38,7 @@
     var id = id8(m.id); if (!id) return null;
     if (m.t === 'oi') {
       var o = { t: 'oi', id: id, nome: nome(m.nome), veic: palavra(m.veic), cor: cor(m.cor), pers: palavra(m.pers), h: m.h === 1 ? 1 : 0 };
+      if (typeof m.kit === 'string' && /^[a-z]{0,8}-[a-z]{0,8}-[a-z]{0,8}$/.test(m.kit)) o.kit = m.kit;   // 2.0: the parts of the garage
       return o.veic && o.cor ? o : null;
     }
     if (m.t === 'largar') {
