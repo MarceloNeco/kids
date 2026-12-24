@@ -31,7 +31,7 @@ jogar não muda.
 | CA-2 | as listas do jogo | são lidas | há 12 fundos válidos (7 em desenho, 5 de verdade); `natal` e `real-natal` têm a peça `snow` | `peluqueria/teste/catalogo.test.js`, `peluqueria/teste/jogo.test.js` |
 | CA-3 | os 8 bichos de verdade | são lidos | cada um tem o lugar "nariz", entre os olhos e a boca, em cima do bicho | `peluqueria/teste/catalogo.test.js`, `peluqueria/teste/encaixe.test.js` |
 | CA-4 | a barba de Papai Noel em desenho | é sorteada | cai em todo homem e em todo bicho em desenho e em nenhuma mulher | `peluqueria/teste/catalogo.test.js` |
-| CA-5 | cada item novo no lugar certo de cada personagem que o recebe | é desenhado | não encosta nos olhos (no máximo 1 % dos pontos que mudam na piscada fica debaixo do item); só a barba pode ficar em cima da boca; o lugar cai em cima do personagem | `peluqueria/teste/encaixe.test.js` (confere todos os pares) |
+| CA-5 | cada item novo no lugar certo de cada personagem que o recebe | é desenhado | não encosta nos olhos (no máximo 1 % dos pontos que mudam na piscada fica debaixo do item); só a barba pode ficar em cima da boca (a boca é medida como uma zona em volta do lugar dela, 10 % da largura por 2,4 % da altura do personagem; dos outros itens de Natal, no máximo 1 % dessa zona fica debaixo); o lugar cai em cima do personagem | `peluqueria/teste/encaixe.test.js` (confere todos os pares) |
 | CA-6 | um fundo com neve, fora do modo leve | passam os quadros | aparecem flocos claros por cima do fundo e eles descem; no modo leve da TV e com "reduzir movimento" não há floco; nenhum degradê e nenhuma sombra borrada por quadro | `peluqueria/teste/pagina.test.js` |
 | CA-7 | as pastas de imagens | são medidas | item novo até 110 KB, fundo novo até 100 KB, conjunto que todo aparelho guarda até 6 MB; cada `.webp` novo tem a cópia `.png`; cada imagem nova tem a origem no `CREDITOS.md` | `peluqueria/teste/catalogo.test.js` |
 | CA-8 | a versão 0.8.0 | é publicada | versão igual nos três lugares e os 10 arquivos novos na lista do `sw.js` | `peluqueria/teste/arquivos.test.js`, `peluqueria/teste/sw.test.js` |
@@ -75,3 +75,4 @@ deixar para depois em 23/Dez/2026); personagem que reage; mural no fim da rodada
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 23/Dez/2026 | 0.8.0 | Ficha criada e aprovada ("Pode ser") | Dono |
+| 23/Dez/2026 | 0.8.0 | CA-5 diz como a boca é medida (uma zona, não um ponto só), depois que a revisão independente mostrou o nariz de rena em cima da boca dos gatos; o nariz de rena ficou menor e um pouco mais alto | Revisão independente |

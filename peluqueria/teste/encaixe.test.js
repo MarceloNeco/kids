@@ -2,7 +2,7 @@
 //   node --test peluqueria/teste/encaixe.test.js   (from the root of the kids repository)
 // Spec sheet docs/specs/peluqueria-visual-novo.md: CA-9 (the item in the right place does not hide the face and
 // every place lies on the character) and CA-10 (the closed-eyes picture is only the cut-out of the eyes).
-// Spec sheet docs/specs/peluqueria-natal.md: CA-5 (no Christmas item touches the eyes; the beard may lie on the mouth).
+// Spec sheet docs/specs/peluqueria-natal.md: CA-5 (no Christmas item touches the eyes; only the beard may lie on the mouth).
 // The item is placed with the rule of the game: width = place.tam × item.escala × character width; height by the
 // picture's own shape; the item's anchor (encaixe) lands on the place; turned by place.rot around the anchor.
 const test = require('node:test');
@@ -73,7 +73,10 @@ test.before(async () => {
       };
       const olhos = olhosDe(c).map(([x, y]) => cobre(x, y)), boca = cobre(c.lugares.boca.x, c.lugares.boca.y);
       const olho = P_[cid].olho, olhoTampado = olho.length ? olho.filter(([x, y]) => cobre(x, y) >= 128).length / olho.length : -1;   // share of the eye under the item
-      saida.pares.push({ c: cid, i: iid, lugar: i.lugar, olhos, boca, olhoTampado });
+      // the mouth as a zone around its place (10 % of the character's width by 2.4 % of its height): share of it under the item
+      const B = c.lugares.boca; let naBoca = 0, pontosBoca = 0;
+      for (let kx = -10; kx <= 10; kx++) for (let ky = -6; ky <= 6; ky++) { pontosBoca++; if (cobre(B.x + 0.05 * kx / 10, B.y + 0.012 * ky / 6) >= 128) naBoca++; }
+      saida.pares.push({ c: cid, i: iid, lugar: i.lugar, olhos, boca, olhoTampado, bocaTampada: naBoca / pontosBoca });
     }
     return saida;
   }, { pers, its, pares });
@@ -113,6 +116,16 @@ test('Natal CA-5: nenhum item de Natal encosta nos olhos (no máximo 1 % dos pon
   assert.deepEqual(['gorro-natal', 'chifres-rena', 'nariz-rena', 'barba-noel', 'real-gorro-natal', 'real-chifres-rena', 'real-nariz-rena', 'real-barba-noel'].map(conta), [14, 14, 14, 11, 8, 8, 8, 8]);
   assert.ok(natal.every(p => p.olhoTampado >= 0), 'personagem sem olho medido');
   const ruins = natal.filter(p => p.olhoTampado > OLHO_LIVRE).map(p => p.i + ' em ' + p.c + ': ' + (p.olhoTampado * 100).toFixed(1) + ' % do olho');
+  assert.deepEqual(ruins, []);
+});
+
+// Found by the independent review of the Christmas pack: one point at the centre of the mouth does not see an item that lies
+// on the top of the mouth (the reindeer nose on the cats). For the Christmas items the mouth is the zone measured above.
+const BOCA_LIVRE = 0.01;
+test('Natal CA-5: só a barba de Natal fica em cima da boca (dos outros itens de Natal, no máximo 1 % da zona da boca fica debaixo)', () => {
+  const natal = medidas.pares.filter(p => /-(natal|rena|noel)$/.test(p.i) && p.lugar !== 'bigode');
+  assert.equal(natal.length, 14 * 3 + 8 * 3);
+  const ruins = natal.filter(p => p.bocaTampada > BOCA_LIVRE).map(p => p.i + ' em ' + p.c + ': ' + (p.bocaTampada * 100).toFixed(1) + ' % da boca');
   assert.deepEqual(ruins, []);
 });
 
