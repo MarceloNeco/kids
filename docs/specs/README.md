@@ -38,6 +38,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-3d.md](vruuum-3d.md) | Vruuum! 2.0: a corrida em 3D de verdade, jogo novo ao lado do Vruuum! | pedida pelo dono (16 e 19/Nov/2026; 23/Dez/2026, "Pode fazer todas as fases possíveis") | 23/Dez/2026 |
 | [salas-tv-antiga.md](salas-tv-antiga.md) | Os jogos com sala na TV de 2021 (navegador antigo) | aprovada pelo dono (23/Dez/2026, "Pode") | 23/Dez/2026 |
 | [vruuum-jogabilidade.md](vruuum-jogabilidade.md) | Vruuum! 2.0: tela limpa, emoção ao dirigir e motivo para voltar | aprovada pelo dono (24/Dez/2026, "Pode tudo") | 24/Dez/2026 |
+| [vruuum-direcao.md](vruuum-direcao.md) | Vruuum! 2.0: volante macio, ajuda que se adapta e batida que não desanima (pendência #118) | aprovada pelo dono (24/Dez/2026, "Pode fazer a fase 1 e publicar") | 24/Dez/2026 |
 | [amiguinho-encher.md](amiguinho-encher.md) | Meu Pequeno Amiguinho: encher sem achatar (pendência #115) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [amiguinho-3d.md](amiguinho-3d.md) | Meu Pequeno Amiguinho 3D: os bichinhos como pelúcia de loja, jogo novo ao lado do atual (pendência #116) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 

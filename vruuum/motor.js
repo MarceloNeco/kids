@@ -20,6 +20,34 @@
   var MINI_TURBO = [0, 0.7, 1.1, 1.6];    // segundos de turbo ao soltar, por nível
   // only in the 2.0 (e.plus; docs/specs/vruuum-jogabilidade.md): turbo start, the push of who follows (slipstream) and the golden shortcuts
   var LARGADA = { antes: 0.2, depois: 0.4, calma: 0.5, turbo: 1.6 }, VACUO = { de: 2, ate: 14, lado: 0.3, espera: 1, turbo: 0.9, descanso: 3 }, ATALHO = { vel: 1.3, borda: 1, fora: 1.42, volta: 14 };
+  /* Driving feel, only in the 2.0 (docs/specs/vruuum-direcao.md). RODA: the wheel starts at `ja`, is full after `vai` s and straight again after `volta` s.
+     APOIO: help from 0 to 1 per player, [least, first time, most] of each level; mistakes raise it, clean driving lowers it a little every second.
+     SUAVE: how much a cone, mud and the grass slow the car, the short spin, and the free time after it when nothing hits again. */
+  var RODA = { ja: 0.35, vai: 0.09, volta: 0.15 };
+  var APOIO = { crianca: [0.25, 0.5, 1], normal: [0, 0.1, 0.7], turbo: [0, 0, 0.4] }, SOBE = { cone: 0.12, batida: 0.15, lama: 0.06, fora: 0.1 }, DESCE = 0.006;
+  var SUAVE = { cone: 0.72, lama: 0.75, grama: 0.9, gramaMin: 0.5, rodando: 0.5, livre: 2, turbo: 0.5, lado: 0.66, desvio: 1.6 };
+  function apoioDe(nivel, v) { var l = APOIO[nivel] || APOIO.normal; return typeof v === 'number' && isFinite(v) ? Math.max(l[0], Math.min(l[2], v)) : l[1]; }
+  function apoiar(e, j, q) { if (e.plus && !j.chegou) j.apoio = apoioDe(e.nivel, j.apoio + q); }
+  function volante(j, dir, dt) {
+    var v = j.volante || 0;
+    if (dir) { if (v * dir < 0) v = 0; if (Math.abs(v) <= Math.abs(dir)) v = (dir > 0 ? 1 : -1) * Math.min(Math.abs(dir), Math.max(RODA.ja, Math.abs(v) + dt * (1 - RODA.ja) / RODA.vai)); else v = dir; }
+    else v = (v > 0 ? 1 : -1) * Math.max(0, Math.abs(v) - dt / RODA.volta) || 0;
+    return (j.volante = v);
+  }
+  // is there a golden strip on that side, here or just ahead? Then nothing holds the car on the road
+  function atalhoPerto(pista, z, lado) { for (var k = 0; k <= 10; k += 2) if (P.achar(pista, z + k * SEG).atalho === lado) return true; return false; }
+  // after a crash: the side of the car in front with fewer things ahead
+  function ladoLivre(e, j, car) {
+    var i = Math.floor(j.z / SEG), melhor = null;
+    [car.x - SUAVE.lado, car.x + SUAVE.lado].forEach(function (x) {
+      if (Math.abs(x) > 0.85) return;
+      var n = Math.abs(x - j.x) * 0.1;
+      e.carros.forEach(function (c) { if (c !== car && c.z > j.z && c.z < j.z + 30 * SEG && Math.abs(c.x - x) < 0.42) n += 2; });
+      for (var q = i; q < i + 30; q++) (e.pista.segs[q] ? e.pista.segs[q].coisas : []).forEach(function (c) { if ((c.tipo === 'cone' || c.tipo === 'lama') && Math.abs(c.x - x) < 0.3) n++; });
+      if (!melhor || n < melhor.n) melhor = { n: n, x: x };
+    });
+    return melhor ? melhor.x : 0;
+  }
   function nivelDerrapa(t) { return t >= DERRAPA[2] ? 3 : t >= DERRAPA[1] ? 2 : t >= DERRAPA[0] ? 1 : 0; }
   // caixa surpresa: a roleta gira um pouquinho e o poder já vale sozinho (criança não precisa de botão)
   var ROLETA = 1.1, ESCUDO = 6, FOGUETE = 3;
@@ -46,8 +74,9 @@
     for (var k = 0; k < n; k++) {
       jogadores.push({ n: k, x: n === 2 ? (k ? 0.4 : -0.4) : 0, z: 1000, vel: 0, estrelas: 0, pontos: 0, tCheck: 0, turbo: 0, pulo: 0, puloMax: 0, recarga: 0, rodando: 0, tremor: 0, chegou: false, tempo: 0, batidas: 0, mundo: 0, fora: false, empurrao: 0, derrapa: 0, ladoDerrapa: 0, roleta: 0, poder: null, escudo: 0, foguete: 0, loop: null, loopings: 0 });
     }
+    if (plus) jogadores.forEach(function (j) { j.apoio = apoioDe(nivel, op.apoio && op.apoio[j.n]); j.volante = 0; j.livre = 0; });
     return {
-      plus: plus, pista: pista, jogadores: jogadores,
+      plus: plus, nivel: nivel, pista: pista, jogadores: jogadores,
       carros: pista.carros.map(function (c) { return { z: c.z, x: c.x, vel: c.vel, tipo: c.tipo }; }),
       fase: 'contagem', contagem: CONTAGEM, t: 0, depoisDoFim: 0, eventos: [], tiros: [],
       rivais: (configs || []).map(function (cf, k) {
@@ -99,7 +128,14 @@
     var seg = P.achar(pista, j.z), pct = j.vel / max, corta = !mod.voa && seg.atalho && j.x * seg.atalho > ATALHO.borda ? seg.atalho : 0;   // corta: on the golden strip, and on which side
     if (corta && j.corta !== corta) e.eventos.push({ tipo: 'atalho', j: j.n }); j.corta = corta;
     var dir = Math.max(-1, Math.min(1, (ent && ent.dir) || 0));
-    if (j.rodando > 0) { j.rodando = Math.max(0, j.rodando - dt); dir = 0; }
+    if (j.rodando > 0) {
+      j.rodando = Math.max(0, j.rodando - dt); dir = 0;
+      if (e.plus) {   // spinning, the car already slides to the free side; at the end, a push
+        j.x += Math.max(-SUAVE.desvio * dt, Math.min(SUAVE.desvio * dt, j.desvio - j.x));
+        if (!j.rodando) { j.livre = SUAVE.livre; j.turbo = Math.max(j.turbo, SUAVE.turbo); j.vel = Math.max(j.vel, max * 0.6); e.eventos.push({ tipo: 'volta', j: j.n }); }
+      }
+    } else if (j.livre > 0) j.livre = Math.max(0, j.livre - dt);
+    if (e.plus) dir = volante(j, dir, dt);
     // looping (só no chão): o volante fica parado, a velocidade não cai e no fim ganha pontos
     var lp = mod.voa ? null : P.noLoop(pista, j.z);
     if (lp && j.loop !== lp) { j.loop = lp; j.pulo = 0; e.eventos.push({ tipo: 'looping', j: j.n }); }
@@ -149,6 +185,7 @@
     // chegava a 1,5x o volante no Normal e 2,5x no Turbo, e o carro ia para o acostamento mesmo segurando)
     var dx = dt * 2 * Math.max(pct, 0.35) * (mod.curva || 1);
     var fora = Math.max(-FORA_MAX, Math.min(FORA_MAX, seg.curva * cfg.centrifuga)); if (corta) fora *= 0.3;
+    var apoio = e.plus ? j.apoio : 0; fora *= 1 - 0.6 * apoio;
     // derrapagem: numa curva forte, rápido, segurando para dentro. Derrapando, a curva puxa menos para fora
     var derrapando = !mod.voa && !lp && j.pulo <= 0 && j.rodando <= 0 && !j.chegou && Math.abs(seg.curva) > 1.2 && dir * seg.curva > 0 && Math.abs(dir) > 0.5 && pct > 0.55;
     if (derrapando) {
@@ -163,14 +200,19 @@
     }
     if (j.derrapa > 0) {   // derrapando, o carro desliza de lado e segura na beirada de dentro da curva (não sai da pista)
       var xd = j.x + dx * dir * 0.6;
-      j.x = dir > 0 ? Math.min(xd, Math.max(j.x, 0.85)) : Math.max(xd, Math.min(j.x, -0.85));
-    } else j.x += dx * dir;
+      if (e.plus && atalhoPerto(pista, j.z, dir > 0 ? 1 : -1)) j.x = xd;   // the golden strip is on this side: let it in
+      else j.x = dir > 0 ? Math.min(xd, Math.max(j.x, 0.85)) : Math.max(xd, Math.min(j.x, -0.85));
+    } else {
+      // help: near the edge, steering out of the road weighs less (never where a golden strip is)
+      var borda = apoio && !corta && dir * j.x > 0 ? Math.max(0, Math.min(1, (Math.abs(j.x) - 0.6) / 0.4)) : 0;
+      j.x += dx * dir * (borda && !atalhoPerto(pista, j.z, dir > 0 ? 1 : -1) ? 1 - 0.9 * apoio * borda : 1);
+    }
     j.x -= dx * pct * fora;
     // nível Criança: sem mexer no volante, o carro volta sozinho para a estrada
     if (corta) {   // the strip has a side, and at its end the car comes back to the road by itself
       j.x = corta * Math.min(ATALHO.fora, j.x * corta); if (!(P.achar(pista, j.z + ATALHO.volta * SEG).atalho)) j.x -= corta * dt * 1.4;
     }
-    if (cfg.ajuda && !dir && !corta && Math.abs(j.x) > 0.8) j.x -= (j.x > 0 ? 1 : -1) * dt * 0.8;
+    if ((e.plus ? apoio : cfg.ajuda) && !dir && !corta && Math.abs(j.x) > 0.8) j.x -= (j.x > 0 ? 1 : -1) * dt * (e.plus ? 1.6 * apoio : 0.8);
     j.x = Math.max(-cfg.limiteX, Math.min(cfg.limiteX, j.x));
     if (seg.tunel) j.x = Math.max(-1.1, Math.min(1.1, j.x));   // dentro do túnel as paredes seguram o carro na pista
 
@@ -190,7 +232,8 @@
     }
     // fora da estrada: grama, areia ou neve seguram o carro
     j.fora = Math.abs(j.x) > 1.05 && j.pulo <= 0 && !corta;
-    if (j.fora && j.vel > max * 0.4) { j.vel -= max * 1.3 * dt; j.tremor = 0.15; }
+    if (j.fora) apoiar(e, j, SOBE.fora * dt); else if (e.plus) apoiar(e, j, -DESCE * dt);
+    if (j.fora && j.vel > max * (e.plus ? SUAVE.gramaMin : 0.4)) { j.vel -= max * (e.plus ? SUAVE.grama : 1.3) * dt; j.tremor = 0.15; }
     j.vel = Math.max(0, Math.min(max * 1.5, j.vel));
     if (j.tremor > 0) j.tremor = Math.max(0, j.tremor - dt);
     if (j.pulo > 0) j.pulo = Math.max(0, j.pulo - dt);
@@ -229,7 +272,7 @@
       if (zc <= zAntes || zc > j.z) continue;
       for (var k = 0; k < s.coisas.length; k++) {
         var c = s.coisas[k];
-        if (c.pego[j.n] || Math.abs(j.x - c.x) > TOQUE[c.tipo]) continue;
+        if (c.pego[j.n] || Math.abs(j.x - c.x) > TOQUE[c.tipo] * (c.tipo === 'cone' || c.tipo === 'lama' ? 1 - 0.3 * apoio : c.tipo === 'estrela' || c.tipo === 'caixa' ? 1 + 0.35 * apoio : 1)) continue;
         var noAr = j.pulo > 0;
         if (c.tipo === 'estrela') {
           if ((c.alt > P.ALT_CHAO) !== noAr) continue;   // estrela do ar só para quem pulou
@@ -243,15 +286,16 @@
           continue;
         }
         if (noAr) continue;                               // no ar passa por cima de tudo
+        if (j.livre > 0 && (c.tipo === 'cone' || c.tipo === 'lama')) continue;   // just after a crash nothing hits again
         c.pego[j.n] = true;
         if (mod.urso && (c.tipo === 'cone' || c.tipo === 'lama')) { rir(e, j); continue; }   // o urso nem sente
         if (j.escudo > 0 && (c.tipo === 'cone' || c.tipo === 'lama')) { e.eventos.push({ tipo: 'escudoBate', j: j.n }); continue; }   // a bolha protege
         if (c.tipo === 'cone') {
           if (j.rodando > 0) continue;
-          j.vel *= 0.5; j.batidas++; j.tremor = 0.4;
+          j.vel *= e.plus ? SUAVE.cone : 0.5; j.batidas++; j.tremor = 0.4; apoiar(e, j, SOBE.cone);
           e.eventos.push({ tipo: 'cone', j: j.n }); perder(e, j, cfg.perdeCone); somar(e, j, PONTOS.cone, 'cone');
         } else if (c.tipo === 'lama') {
-          if (j.vel > max * 0.3) j.vel *= 0.6;
+          if (j.vel > max * 0.3) j.vel *= e.plus ? SUAVE.lama : 0.6; apoiar(e, j, SOBE.lama);
           j.tremor = 0.7; e.eventos.push({ tipo: 'lama', j: j.n });
         } else if (c.tipo === 'turbo') {
           j.turbo = TURBO; e.eventos.push({ tipo: 'turbo', j: j.n }); somar(e, j, PONTOS.turbo, 'turbo');
@@ -262,16 +306,17 @@
     }
 
     // trânsito: bater por trás deixa lento, rodopia e derruba estrelas
-    if ((j.pulo <= 0 || mod.urso) && j.rodando <= 0 && !lp) {
+    if ((j.pulo <= 0 || mod.urso) && j.rodando <= 0 && !lp && !(j.livre > 0 && !mod.urso)) {
       for (k = 0; k < e.carros.length; k++) {
         var car = e.carros[k];
-        if (Math.abs(car.x - j.x) < (mod.urso ? URSO.largura : 0.42) && j.z > car.z - SEG * 0.8 && j.z < car.z + SEG * 0.4 && j.vel > car.vel) {
+        if (Math.abs(car.x - j.x) < (mod.urso ? URSO.largura : 0.42 * (1 - 0.25 * apoio)) && j.z > car.z - SEG * 0.8 && j.z < car.z + SEG * 0.4 && j.vel > car.vel) {
           if (mod.urso) { if (!car.pulou) { car.pulou = 1; car.x += (car.x >= j.x ? 1 : -1) * 0.7; rir(e, j); } continue; }   // o urso joga o carrinho para o lado
           if (j.escudo > 0) {   // com a bolha: o carrinho é jogado para o lado e ninguém perde nada
             if (!car.pulou) { car.pulou = 1; car.x += (car.x >= j.x ? 1 : -1) * 0.5; e.eventos.push({ tipo: 'escudoBate', j: j.n }); }
             continue;
           }
-          j.vel = car.vel * 0.6; j.z = car.z - SEG * 0.9; j.rodando = RODANDO; j.batidas++;
+          j.vel = car.vel * 0.6; j.z = car.z - SEG * 0.9; j.rodando = e.plus ? SUAVE.rodando : RODANDO; j.batidas++;
+          if (e.plus) { j.desvio = ladoLivre(e, j, car); apoiar(e, j, SOBE.batida); }
           e.eventos.push({ tipo: 'batida', j: j.n }); perder(e, j, cfg.perdeCarro); somar(e, j, PONTOS.batida, 'batida');
           break;
         }
