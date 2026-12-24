@@ -1191,3 +1191,52 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
   #pronto.com-mesa > .festa { grid-column: 1 / -1; }
   #pronto.com-mesa > .mesa3d { grid-column: 1; grid-row: 1 / span 6; position: sticky; top: 8px; max-width: none; height: calc(100dvh - 1.8rem); }
 }
+
+/* ---------- v0.16.0: comfort (spec docs/specs/mao-na-massa-conforto.md) ---------- */
+/* on a phone the opened music shows only its buttons; the credits are at the foot of the menu */
+@media (max-width: 46rem), (max-height: 32rem) { .trilha .tr-nome { display: none; } .trilha { padding-right: .25rem; } }
+.menu-jogar { flex-wrap: wrap; gap: 8px; }
+#btContinuar { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-width: min(17rem, 100%); padding: 6px 22px 6px 8px; text-align: left; animation: chamaVerde 1.6s ease-out 1s infinite; }
+#btContinuar[hidden] { display: none; }
+#btContinuar .ic-foto { font-size: 2.1rem; }
+#btContinuar .cz-t { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+#btContinuar .cz-t b { font-size: .78em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.com-partida #btCozinhar { background: #fff; color: var(--tinta); box-shadow: 0 5px 0 var(--borda); border: 3px solid var(--borda); animation: none; }
+@media (orientation: portrait) and (max-width: 37.4rem) { #btContinuar { width: min(100%, 21rem); } .com-partida .nivel-texto { display: none; } .com-partida .menu-jogar .ic-foto { font-size: 1.7rem; } }
+@media (orientation: landscape) and (max-height: 32rem) { #btContinuar { width: 100%; min-width: 0; font-size: 1.05rem; padding: 3px 12px 3px 6px; } #btContinuar .ic-foto, .com-partida #btCozinhar .ic-foto { font-size: 1.5rem; } .com-partida #btCozinhar { font-size: 1rem; padding: 2px 12px 2px 6px; } .com-partida .nivel-texto { display: none; } .com-partida .menu-jogar { gap: 5px; } #menu.com-partida .nivel { min-height: 36px; } }
+/* one dot per step instead of the long list */
+.passo-barra { display: none; gap: 4px; justify-content: center; width: min(100%, 26rem); }
+.passo-barra span { flex: 1 1 0; max-width: 26px; height: 8px; border-radius: 9px; background: #ecd9bd; }
+.passo-barra .feito { background: var(--verde); } .passo-barra .atual { background: #ffb21a; }
+#cozinha.escolhe3d .passo-barra { display: flex; }
+/* choosing the tool: the 3D kitchen takes all the space between the step and the shelf */
+#cozinha.escolhe3d { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: calc(6px + var(--sb)); display: flex; flex-direction: column; }
+#cozinha.escolhe3d .ficha { display: none; }
+#cozinha.escolhe3d .cz-corpo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; max-width: none; }
+#cozinha.escolhe3d .bancada { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 8px; gap: 5px; overflow: hidden; }
+#cozinha.escolhe3d .passo-num { font-size: .82rem; line-height: 1; }
+#cozinha.escolhe3d .palco { position: relative; flex: 1 1 0; min-height: 0; padding: 0; overflow: hidden auto; }
+#cozinha.escolhe3d .palco .diorama.d3 { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 18px; }
+#cozinha.escolhe3d .diorama + .pergunta { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 16px); padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(90, 45, 10, .25); font-size: .98rem; display: flex; align-items: center; gap: 8px; }
+#cozinha.escolhe3d .pergunta .seta { font-size: 1.3rem; }
+#cozinha.escolhe3d .utensilios { position: relative; flex: none; margin: 0 -8px -6px; width: calc(100% + 16px); }
+@media (orientation: landscape) and (max-height: 32rem) {
+  #cozinha.escolhe3d .bancada { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); gap: 2px 8px; }
+  #cozinha.escolhe3d .passo-num, #cozinha.escolhe3d .dica-adulto { display: none; }
+  #cozinha.escolhe3d .passo-texto { grid-column: 1; grid-row: 1; font-size: .98rem; } #cozinha.escolhe3d .passo-barra { grid-column: 1; grid-row: 2; justify-self: center; }
+  #cozinha.escolhe3d .palco { grid-column: 1; grid-row: 3; align-self: stretch; }
+  #cozinha.escolhe3d .utensilios { grid-column: 2; grid-row: 1 / -1; width: auto; margin: 0; }
+}
+/* every tool at sight, without dragging, and away from the music ball */
+@media (max-width: 40rem) and (orientation: portrait) {
+  #cozinha.escolhe3d .utensilios { padding-left: 8px; padding-right: 56px; }
+  #cozinha.escolhe3d .bandeja { grid-auto-columns: minmax(44px, 1fr); justify-content: stretch; gap: 10px 5px; overflow: visible; }
+  #cozinha.escolhe3d .utensilio { width: auto; min-width: 0; min-height: 4.1rem; padding: 2px 1px; font-size: .58rem; line-height: 1.05; }
+  #cozinha.escolhe3d .utensilio span { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+}
+@media (orientation: landscape) and (max-height: 32rem) { #cozinha.escolhe3d .utensilios { grid-template-columns: repeat(4, 3.5rem); gap: 11px 5px; padding-bottom: 46px; overflow: hidden; } #cozinha.escolhe3d .utensilio { width: 3.5rem; min-height: 3.5rem; } }
+@media (orientation: portrait) and (max-width: 37.4rem) { #menu .versao { min-height: 60px; } }   /* the buttons end above the music ball */
+@media (orientation: landscape) and (max-height: 32rem) { #menu.com-partida .receitas { grid-row: 3 / 6; margin-bottom: 30px; } }
+@media (orientation: portrait) { #cozinha.escolhe3d .diorama + .pergunta { font-size: clamp(.78rem, 3.5vw, .98rem); } #cozinha.escolhe3d .pergunta p { white-space: nowrap; } }
+@media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio { font-size: .53rem; } #cozinha.escolhe3d .utensilio span { overflow-wrap: normal; overflow: visible; } }
+@media (orientation: landscape) and (max-height: 32rem) { .utensilios { grid-template-columns: repeat(4, 3.5rem); } .utensilio { width: 3.5rem; } }   /* 4 columns: three rows end above the music ball, whatever tools were drawn */

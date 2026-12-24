@@ -194,9 +194,19 @@ function resize() {
 }
 const tilt = k => 0.78 + 0.3 * k;   // close: more from the side; whole town: more from above
 function whole() { if (S.wideAz !== S.az) { S.wide.f = frame(S.camera, S.wide.pts, S.az, tilt(1), { left: 0.02, right: 0.02, top: 0.05, bottom: 0.02 }); S.wideAz = S.az; } return S.wide.f; }
+// the next place of the mission (or the one the cook is walking to), and the view that shows it together with the cook
+function nextId() { return Object.keys(S.labels).find(id => S.labels[id].classList.contains('proximo') || S.labels[id].classList.contains('pronta')); }
+function goalLot() { return S.lots[S.walking && S.walking.done ? S.pos : nextId()]; }
+function together(L) {
+  const c = S.chef.position, key = [c.x.toFixed(1), c.z.toFixed(1), L.x, L.z, S.az.toFixed(2), S.close, S.w, S.h].join(); if (S.pair && S.pair.key === key) return S.pair;
+  const p = [], far = whole().dist; for (const dx of [-1.2, 1.2]) for (const y of [0, 2.8]) p.push(new THREE.Vector3(c.x + dx, y, c.z)); for (const dx of [-LOT * 0.42, LOT * 0.42]) for (const [y, dz] of [[0, LOT / 2 + 1], [3.6, -1]]) p.push(new THREE.Vector3(L.x + dx, y, L.z + dz));
+  let k = 0, f; for (let i = 0; i < 3; i++) { f = frame(S.camera, p, S.az, tilt(k), { left: 0.06, right: 0.06, top: 0.07, bottom: 0.06 }); k = Math.max(0, Math.min(1, (f.dist - S.close) / Math.max(1, far - S.close))); }
+  return S.pair = { key, dist: Math.max(S.close, Math.min(far * 1.1, f.dist)), target: f.target };
+}
 function follow(now) {
   if (!S.wide) return; if (S.op.instantaneo && !S.free) S.mode = 'tudo';
   if (S.mode === 'tudo') { const f = whole(); S.distGoal = f.dist; S.eyeGoal.copy(f.target); }
+  else if (!S.free && goalLot()) { const f = together(goalLot()); S.distGoal = f.dist; S.eyeGoal.copy(f.target); }
   else { S.distGoal = S.close; if (!S.free) S.eyeGoal.set(S.chef.position.x, 1, S.chef.position.z - (S.upright ? 3.4 : 1.8)); }
   if (now) { S.dist = S.distGoal; S.eye.copy(S.eyeGoal); S.az = S.azGoal; aim(); }
 }
@@ -249,7 +259,7 @@ function update(dt, t) {
     const reachOf = S.dist * 0.9; S.movers.forEach(m => { if (Math.hypot(m.x - S.eye.x, m.z - S.eye.z) < reachOf) m.move(t); });
     S.smoke.forEach(b => { const f = (b.userData.f + t * 0.22) % 1, o = b.userData.from; b.position.set(o[0] + f * 0.8, o[1] + f * 2.2, o[2]); b.scale.setScalar(0.6 + f * 1.3); b.material.opacity = 0.75 * (1 - f); });
   } else if (!S.moved) { S.moved = true; S.movers.forEach(m => m.move(1)); }
-  const next = Object.keys(S.labels).find(id => S.labels[id].classList.contains('proximo') || S.labels[id].classList.contains('pronta')), N = next && S.lots[next]; S.next = next;
+  const next = nextId(), N = next && S.lots[next]; S.next = next;
   S.pin.visible = !!N && S.mode !== 'tudo'; if (N) { S.pin.position.set(N.door.x, 2.9 + (calm ? 0 : Math.abs(Math.sin(t * 3)) * 0.5), N.door.z - 1.2); S.pin.rotation.y = t * 1.5; }
   if (S.az !== S.azGoal) { const d = S.azGoal - S.az; S.az = Math.abs(d) < 0.004 ? S.azGoal : S.az + d * Math.min(1, dt * 6); }
   follow(calm); if (!calm) { const k = Math.min(1, dt * 3.6); S.dist += (S.distGoal - S.dist) * k; S.eye.lerp(S.eyeGoal, S.touching ? 1 : k * 1.2); } aim();
@@ -273,8 +283,15 @@ function names() {
 // where a point of the street is on the screen (tests tap there)
 function naTela(x, z) { V.set(x, 0, z).project(S.camera); const b = S.host.getBoundingClientRect(); return { x: b.left + (V.x + 1) / 2 * b.width, y: b.top + (1 - V.y) / 2 * b.height }; }
 
+// how the view is doing (tests): where the cook and the goal are, from 0 to 1, and how much of the picture is grass around the town
+function measure() {
+  const at01 = p => { V.set(p.x, 0, p.z).project(S.camera); return [(V.x + 1) / 2, (1 - V.y) / 2]; }, ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), q = new THREE.Vector3(), L = goalLot(); let out = 0;
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { ray.setFromCamera(new THREE.Vector2((i + 0.5) / 6 - 1, (j + 0.5) / 6 - 1), S.camera); const hit = ray.ray.intersectPlane(floor, q); if (!hit || Math.abs(q.x) > S.W / 2 + 1 || Math.abs(q.z) > S.D / 2 + 1) out++; }
+  return { chef: at01(S.chef.position), goal: L ? at01(L.door) : null, empty: out / 144 };
+}
+
 window.Cidade3D = {
-  suportado: supported, montar, andar, porNaPorta: place, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
+  suportado: supported, montar, andar, porNaPorta: (id, now) => { place(id); if (S && now) follow(true); }, medir: measure, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
   estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
 };
 window.addEventListener('stage3d-lost', () => { S = null; });
