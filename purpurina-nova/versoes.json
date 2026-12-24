@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.14.0",
+      "data": "24/Dez/2026",
+      "hora": "11:52:00",
+      "pt": [
+        "Agora ela dá a volta completa no desfile: chega, faz a pose, gira com passinhos, mostra a roupa de costas e volta de frente. O menino também.",
+        "Toque nela no menu, na tela de vestir ou no fim do desfile: o primeiro toque é um tchau, o seguinte é uma voltinha.",
+        "Todos os cabelos, blusas, calças e saias ganharam o lado de trás: coque, tranças, bolsos, capuz, mochila de astronauta, número 10 na camisa. Asas, capa e chapéu também aparecem de costas.",
+        "O GIF do desfile agora mostra a volta. A foto continua de frente."
+      ],
+      "en": [
+        "Now she makes a full turn on the runway: she arrives, strikes a pose, turns with little steps, shows the back of the outfit and faces you again. The boy does it too.",
+        "Tap her on the menu, on the dressing screen or at the end of the show: the first tap is a wave, the next one is a twirl.",
+        "Every hairstyle, top, pants and skirt now has a back: bun, braids, pockets, hood, astronaut backpack, number 10 on the jersey. Wings, cape and hat show from behind too.",
+        "The runway GIF now shows the turn. The photo is still taken from the front."
+      ],
+      "es": [
+        "Ahora da la vuelta completa en el desfile: llega, posa, gira con pasitos, enseña la ropa por detrás y vuelve a mirarte. El niño también.",
+        "Tócala en el menú, en la pantalla de vestir o al final del desfile: el primer toque es un saludo y el siguiente, una vueltecita.",
+        "Todos los peinados, camisetas, pantalones y faldas tienen ya su parte de atrás: moño, trenzas, bolsillos, capucha, mochila de astronauta, número 10 en la camiseta. Las alas, la capa y el sombrero también se ven por detrás.",
+        "El GIF del desfile ahora enseña la vuelta. La foto sigue siendo de frente."
+      ]
+    },
+    {
       "versao": "0.13.0",
       "data": "24/Dez/2026",
       "hora": "10:04:00",

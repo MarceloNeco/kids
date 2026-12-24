@@ -210,7 +210,15 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.9.0, "the child understands alone" (game
+- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.14.0 (PENDENCIAS #105, slice 5; spec
+  section 13): the full turn on the runway and by tapping her (first tap waves, the next one turns). In `painted-rig.js` `spin` = half turns;
+  each piece is a round shell (`relief`, `curl`, `drawTurn`), front painting on the half that looks at you and `painted/behind-*.webp` on the
+  other (49 pictures made by code from the front ones; scripts in `frentes`, `passagens/materiais/purpurina-pintada/scripts/`); the back is
+  loaded after the front is on the stage (`backs` in `painted-stage.js`), one piece per frame; photo from the front, GIF with the turn.
+  Seen from the front the drawing is the same as 0.13.0, pixel by pixel. New hair, blouse or trousers = its `behind-` picture too (CE-10 fails
+  without it). Test `purpurina-nova/teste/costas.test.js` (committed red before the code); shelf 174. Not measured on the Fire tablet nor a real
+  TV. Next: hear the owner and his daughters; 10 new pop songs (owner's request, needs a music tool).
+- Before: 24/Dec/2026 (cloud coding session, Peluqueria conversation) — Peluqueria 0.9.0, "the child understands alone" (game
   PENDENCIAS #29; spec `docs/specs/peluqueria-crianca-sozinha.md`): nothing under the shared full-screen tab on the entry and start
   screens (a free band at mid-height, `.cima` and `.baixo` in `estilo.css`; on a phone lying down under 360 px tall the name leaves the
   start screen so the choices end above the tab); no floating items and no help button; the countdown is drawn

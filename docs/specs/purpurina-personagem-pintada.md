@@ -223,7 +223,7 @@ Pedido do dono, 24/Dez/2026: "Pode fazer a volta de costas também".
 |---|---|---|---|
 | CE-1 | a volta, nas 4 idades, 60 quadros por segundo | mede cada junta | sem salto, osso sempre do mesmo tamanho; o pé que apoia gira no lugar e não escorrega; sempre um pé no chão |
 | CE-2 | cada cabelo, de costas | desenha | nenhum olho nem boca; a cabeça tem a cor do cabelo |
-| CE-3 | cada blusa e cada parte de baixo, em 12 pontos da volta | desenha | uma figura só, sem buraco; a largura da cabeça e do tronco nunca cai abaixo de 55% |
+| CE-3 | cada blusa e cada parte de baixo, em 12 pontos da volta | desenha | uma figura só, sem buraco; de lado a cabeça nunca fica com menos de 55% da largura da frente (sem contar maria-chiquinha) e o tronco com menos de 40% (de frente entram ombro e manga) |
 | CE-4 | dois quadros seguidos da volta | compara | a imagem muda aos poucos: nenhum estalo ao passar de frente para costas |
 | CE-5 | cor de pele, cabelo e roupa trocada | vira de costas | as costas têm a mesma cor da frente |
 | CE-6 | asas, capa, cabelo comprido, bolsa, chapéu, óculos | vira de costas | asas, capa e cabelo tampam as costas; chapéu continua; óculos somem |
@@ -235,3 +235,8 @@ Pedido do dono, 24/Dez/2026: "Pode fazer a volta de costas também".
 
 **Desempenho desde o desenho:** as costas só são baixadas para a memória quando a frente já está na tela, e só as peças vestidas; se ainda não
 chegaram, a volta espera. Na volta cada peça desenha a metade virada para quem olha. Limite: a volta não cai abaixo da velocidade do andar em mais de um terço.
+Medido em 24/Dez/2026 no navegador sem placa de vídeo: andando 29 a 31 quadros por segundo, na volta 21 a 24. Não medido no tablet Fire.
+
+**Como ficou:** cada peça é uma casca redonda (a malha segue o contorno da pintura), com a pintura da frente na metade que olha para você e a de
+trás na outra; na emenda as duas vão meio caminho uma para a cor da outra. As pinturas de trás (`painted/behind-*.webp`, 49 arquivos, 595 KB) saíram
+por código das da frente (RN-24). O GIF do desfile sempre tem a volta, mesmo se alguém tocou nela antes.
