@@ -1239,3 +1239,12 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 @media (orientation: landscape) and (max-height: 32rem) { #menu.com-partida .receitas { grid-row: 3 / 6; margin-bottom: 30px; } }
 @media (orientation: portrait) { #cozinha.escolhe3d .diorama + .pergunta { font-size: clamp(.78rem, 3.5vw, .98rem); } #cozinha.escolhe3d .pergunta p { white-space: nowrap; } }
 @media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio { font-size: .53rem; } #cozinha.escolhe3d .utensilio span { overflow-wrap: normal; overflow: visible; } }
+
+/* ---------- v0.17.0: touch and feedback (spec docs/specs/mao-na-massa-toque.md) ---------- */
+.cesta.balanca .cesta-ic { display: inline-block; transform-origin: 50% 10%; animation: balancaCesta .6s ease-in-out; }
+.cesta.balanca { animation: cestaRecebe .4s ease-out; }
+@keyframes balancaCesta { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-20deg) scale(1.2); } 50% { transform: rotate(15deg) scale(1.15); } 75% { transform: rotate(-8deg); } }
+@keyframes cestaRecebe { 40% { filter: brightness(1.06); transform: translateY(3px); } }
+#cozinha .palco .diorama.d3 { cursor: pointer; }
+.utensilio { transition: opacity .2s, transform .2s; } .utensilio.longe { opacity: .3; transform: scale(.88); }
+.passo-barra .feito:last-of-type, .passo-barra .atual { transition: background .3s; }
