@@ -144,14 +144,19 @@
 
 <section id="pintar" class="tela" data-recurso="rabiscolandia">
   <div id="topo" class="topo">
-    <button id="btDesfazer" class="mini" type="button" aria-label="Desfazer" data-rotulo="Desfazer|Undo|Deshacer" disabled>↩</button>
+    <div class="topo-linha principal">
+    <button id="btDesfazer" class="mini named" type="button" disabled><i aria-hidden="true">↩</i><span data-t="Desfazer|Undo|Deshacer">Desfazer</span></button>
+    <button id="btRefazer" class="mini named" type="button" disabled><i aria-hidden="true">↪</i><span data-t="Refazer|Redo|Rehacer">Refazer</span></button>
+    <button id="btLimpar" class="mini named" type="button"><i aria-hidden="true">🗑️</i><span data-t="Limpar|Clear|Limpiar">Limpar</span></button>
+    <button id="btFoto" class="mini named" type="button"><i aria-hidden="true">📸</i><span data-t="Foto|Photo|Foto">Foto</span></button>
+    </div>
+    <div class="topo-linha">
+    <button id="btMao" class="mini named" type="button" aria-label="Mão: desenhar com a mão" data-rotulo="Mão: desenhar com a mão|Hand: draw with your hand|Mano: dibujar con la mano" aria-pressed="false"><i aria-hidden="true">🖐</i><span data-t="Mão|Hand|Mano">Mão</span></button>
+    <button id="btMusica2" class="mini named" type="button"><i aria-hidden="true">🎵</i><span data-t="Música|Music|Música">Música</span></button>
     <span id="tituloPintar" class="titulo-pintar"></span>
     <button id="btVideo" class="vida video" type="button" hidden data-t="🎬 Gravar vídeo|🎬 Record video|🎬 Grabar vídeo"></button>
     <button id="btVida" class="vida" type="button" aria-pressed="false" data-t="✨ Dar vida|✨ Bring to life|✨ Dar vida"></button>
-    <button id="btMao" class="mini" type="button" aria-label="Desenhar com a mão" data-rotulo="Desenhar com a mão|Draw with your hand|Dibujar con la mano" aria-pressed="false">🖐</button>
-    <button id="btMusica2" class="mini" type="button" aria-label="Música" data-rotulo="Música|Music|Música">🎵</button>
-    <button id="btLimpar" class="mini" type="button" aria-label="Começar de novo" data-rotulo="Começar de novo|Start over|Empezar de nuevo">🗑️</button>
-    <button id="btFoto" class="mini" type="button" aria-label="Foto" data-rotulo="Foto|Photo|Foto">📸</button>
+    </div>
   </div>
   <div class="area-tela">
     <canvas id="tela" aria-label="Folha de desenho" data-rotulo="Folha de desenho|Drawing sheet|Hoja de dibujo"></canvas>
@@ -174,6 +179,7 @@
       <button id="btZoomMais" class="help so-sem-toque" type="button" aria-label="Aumentar" data-rotulo="Aumentar|Zoom in|Acercar"><i aria-hidden="true">🔍+</i><span data-t="Aumentar|Zoom in|Acercar">Aumentar</span></button>
       <button id="btZoomMenos" class="help so-sem-toque" type="button" aria-label="Diminuir" data-rotulo="Diminuir|Zoom out|Alejar"><i aria-hidden="true">🔍−</i><span data-t="Diminuir|Zoom out|Alejar">Diminuir</span></button>
       <button id="btAjustar" class="help" type="button" aria-label="Ver tudo" data-rotulo="Ver tudo|See all|Ver todo"><i aria-hidden="true">⤢</i><span data-t="Ver tudo|See all|Ver todo">Ver tudo</span></button>
+      <button id="btEspelho" class="help" type="button" hidden aria-pressed="false"><i aria-hidden="true">🦋</i><span data-t="Espelho|Mirror|Espejo">Espelho</span></button>
       <button id="btLinha" class="help" type="button" hidden aria-label="Não sai da linha" data-rotulo="Não sai da linha|Stay inside the lines|Sin salirse" aria-pressed="true"><i aria-hidden="true"><b></b></i><span data-t="Não sai da linha|Stay inside the lines|Sin salirse">Não sai da linha</span></button>
     </div>
     <div id="grossuras" class="thickness"></div>
