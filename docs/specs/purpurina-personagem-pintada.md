@@ -267,3 +267,21 @@ de tamanho", sem quebrar outra coisa. Causa: as peças foram encaixadas pela lar
 
 **Fora desta versão:** controle de tamanho (slider). O dono perguntou; recomendação: primeiro o tamanho certo de saída, e o controle só se ainda fizer
 falta, porque é mais um botão na tela.
+
+## 15. Celular, iPad e computador (0.16.0)
+
+Dono, 24/Dez/2026: "Não esquece de otimizar para desktop, para celular e para iPad". Olhadas as telas em 7 tamanhos: nada saía do lugar, mas no
+iPad e no computador os botões e as miniaturas tinham tamanho de celular. Nas fotos do tablet dele o 🪩 da Baladinha era um quadrado vazio.
+
+| Regra | |
+|---|---|
+| RN-27 | Em tela grande (a partir de 700 de largura e 600 de altura) botões, letras e miniaturas crescem. No celular, em pé ou deitado, nada muda |
+| RN-28 | Nenhum desenho de botão usa emoji criado depois de 2018 |
+
+| Critério | Dado / Quando | Então |
+|---|---|---|
+| CF-1 | iPad em pé e deitado, computador normal e grande; menu, música, vestir, desfile e Baladinha | botões de 50 pontos de altura ou mais, letra de 17 ou mais, miniaturas de 100 ou mais; nada cortado, sobreposto ou fora da tela; a boneca continua grande |
+| CF-2 | textos do jogo | nenhum emoji novo demais |
+| CB-7 | celular em pé, pequeno e deitado | continua igual |
+
+Teste: `purpurina-nova/teste/tela-grande.test.js`.
