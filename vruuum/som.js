@@ -25,12 +25,13 @@
     fogos: 'fogos.mp3', explosao: 'explosao.mp3', escudo: 'escudo.mp3', caixa: 'caixa.mp3', aparece: 'aparece.mp3', plop: 'plop.mp3', buzina: 'buzina.mp3',
     ronco: 'ronco.mp3', galo: 'galo.mp3', galinha1: 'galinha1.mp3', galinha2: 'galinha2.mp3', asas: 'asas.mp3', cavalo: 'cavalo.mp3', dino: 'dino.mp3',
     arara: 'arara.mp3', morcego: 'morcego.mp3', dracula: 'dracula.mp3', risada: 'risada.mp3', pipoca: 'pipoca.mp3', motor: 'motor.wav', derrapa: 'derrapa.wav' };
+  var BASE = raiz.VruuumEdicao ? raiz.VruuumEdicao.base : '';   // a edição 2.0 toca os mesmos sons e músicas
   var buf = {}, carregando = false;
   function carregarSons() {
     if (carregando || !ac || !raiz.fetch) return;
     carregando = true;
     Object.keys(ARQ).forEach(function (k) {
-      raiz.fetch('sons/' + ARQ[k]).then(function (r) { if (!r.ok) throw new Error('sem ' + k); return r.arrayBuffer(); })
+      raiz.fetch(BASE + 'sons/' + ARQ[k]).then(function (r) { if (!r.ok) throw new Error('sem ' + k); return r.arrayBuffer(); })
         .then(function (dados) { ac.decodeAudioData(dados, function (b) { buf[k] = b; }, function () { /* formato que o aparelho não lê: fica o som feito na hora */ }); })
         .catch(function () { /* sem internet e sem cópia guardada: fica o som feito na hora */ });
     });
@@ -164,7 +165,7 @@
       audio.addEventListener('ended', avancar);   // se o arquivo não carregar, o play() falha e pula (abaixo)
     }
     if (offline) { audio.volume = 0.8; audio.muted = !ligado; semInternet(it); return; }
-    audio.src = it.g.url; audio.volume = 0.8; audio.muted = !ligado;
+    audio.src = BASE + it.g.url; audio.volume = 0.8; audio.muted = !ligado;
     var p = audio.play(), OFF = raiz.Trilha && raiz.Trilha.offline;
     function pular() { if (musicaLigada && lista[atual] === it && ++falhas < lista.length) avancar(); }
     if (p && p.catch) p.then(function () {

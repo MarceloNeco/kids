@@ -13,7 +13,7 @@
 .card[data-jogo="baguncolandia"]::before{background-image:url(cartoes/baguncolandia.svg)}
 .card[data-jogo="peluqueria"]::before{background-image:url(cartoes/peluqueria.svg)}
 .card[data-jogo="danca-na-sala"]::before{background-image:url(cartoes/danca-na-sala.svg)}
-.card[data-jogo="vruuum"]::before{background-image:url(cartoes/vruuum.svg)}
+.card[data-jogo="vruuum"]::before,.card[data-jogo="vruuum-3d"]::before{background-image:url(cartoes/vruuum.svg)}
 .card[data-jogo="purpurina"]::before{background-image:url(cartoes/purpurina.svg)}
 .card[data-jogo="rabiscolandia"]::before{background-image:url(cartoes/rabiscolandia.svg)}
 /* celular: ainda mais clarinho, para não poluir a tela pequena */

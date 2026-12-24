@@ -60,7 +60,7 @@
   function load(w) {
     if (worlds[w]) return worlds[w].promise;
     var r = worlds[w] = { ready: false };
-    r.promise = Promise.all(['day', 'night', 'ground'].map(function (p) { return image('scenery/' + w + '-' + p + '.webp').then(function (i) { r[p] = i; }); })).then(function () { return build(w, r); });
+    r.promise = Promise.all(['day', 'night', 'ground'].map(function (p) { return image((root.VruuumEdicao ? root.VruuumEdicao.base : '') + 'scenery/' + w + '-' + p + '.webp').then(function (i) { r[p] = i; }); })).then(function () { return build(w, r); });
     r.promise.catch(function () { r.failed = true; });
     return r.promise;
   }
@@ -176,5 +176,5 @@
     sun = canvas(256, 256); var c = sun.getContext('2d'), g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
     [[0, 'rgba(255,255,255,1)'], [0.17, 'rgba(255,255,240,1)'], [0.21, 'rgba(255,240,180,.75)'], [0.4, 'rgba(255,232,160,.28)'], [1, 'rgba(255,225,150,0)']].forEach(function (s) { g.addColorStop(s[0], s[1]); }); c.fillStyle = g; c.fillRect(0, 0, 256, 256); return sun;
   }
-  root.VruuumScenery = { data: DATA, load: load, ready: ready, get: get, loaded: loaded, keep: keep, sprite: sprite, ground: ground, flat: flat, road: road, plane: plane, backdrop: backdrop, cliff: cliff, wallFlat: wallFlat, tunnelFlat: tunnelFlat, clouds: cloudStrip, sun: sunGlow, hash: hash, pace: pace, level: level };
+  root.VruuumScenery = { data: DATA, load: load, ready: ready, get: get, loaded: loaded, keep: keep, sprite: sprite, ground: ground, flat: flat, road: road, plane: plane, backdrop: backdrop, cliff: cliff, wallFlat: wallFlat, tunnelFlat: tunnelFlat, clouds: cloudStrip, sun: sunGlow, hash: hash, pace: pace, level: level, NIGHT: NIGHT, SPEED: SPEED, bricks: bricks, average: average, image: image };
 })(this);

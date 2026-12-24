@@ -1,0 +1,26 @@
+{
+  "name": "Vruuum! 2.0 — Bolinho de Chuva",
+  "short_name": "Vruuum! 2.0",
+  "description": "A corrida do Vruuum! com o mundo em 3D de verdade. / The Vruuum! race with the world in real 3D.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0a1f",
+  "theme_color": "#0b0a1f",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

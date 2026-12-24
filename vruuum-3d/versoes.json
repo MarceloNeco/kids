@@ -1,0 +1,31 @@
+{
+  "app": "vruuum-3d",
+  "versoes": [
+    {
+      "versao": "2.0.0",
+      "data": "23/Dez/2026",
+      "hora": "20:08:54",
+      "pt": [
+        "🌍 A corrida agora é em 3D de verdade: estrada, morros, curvas, túneis e o looping têm volume",
+        "🚗 Os 37 veículos têm luz do sol, brilho e sombra, e giram de verdade nas curvas",
+        "🌙 Os 11 mundos, de dia e de noite, com faróis e luzes acesas",
+        "👨‍👧 Mesmo nome, mesma foto, mesmo carro e mesmos recordes do Vruuum!; dá para correr junto com quem está no Vruuum! de antes",
+        "🐢 Aparelho mais lento desliga sozinho as sombras e os detalhes para a corrida não travar; aparelho sem 3D corre com o desenho de antes"
+      ],
+      "en": [
+        "🌍 The race is now in real 3D: road, hills, bends, tunnels and the loop all have depth",
+        "🚗 All 37 vehicles have sunlight, shine and shadow, and really turn in the bends",
+        "🌙 All 11 worlds, by day and by night, with headlights and glowing lights",
+        "👨‍👧 Same name, photo, car and records as Vruuum!; you can race with someone who is on the earlier Vruuum!",
+        "🐢 A slower device turns off shadows and details by itself so the race keeps flowing; a device without 3D races with the earlier drawing"
+      ],
+      "es": [
+        "🌍 La carrera ahora es en 3D de verdad: carretera, colinas, curvas, túneles y el looping tienen volumen",
+        "🚗 Los 37 vehículos tienen luz del sol, brillo y sombra, y giran de verdad en las curvas",
+        "🌙 Los 11 mundos, de día y de noche, con faros y luces encendidas",
+        "👨‍👧 El mismo nombre, foto, coche y récords que en Vruuum!; puedes correr con quien esté en el Vruuum! de antes",
+        "🐢 Un aparato más lento apaga solo las sombras y los detalles para que la carrera no se atasque; uno sin 3D corre con el dibujo de antes"
+      ]
+    }
+  ]
+}
