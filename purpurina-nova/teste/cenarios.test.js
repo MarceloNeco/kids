@@ -36,10 +36,11 @@ test('CA-4, CA-5 and CA-6: every scene is the painting, in the studio and in the
       // the four corners of the stage and of the photo have the colours of that painting (far from the girl)
       const d = await pg.evaluate(async id => {
         const i = new Image(); i.src = 'fundos/' + id + '.webp'; await i.decode();
-        const mean = (src, w, h) => { const c = document.createElement('canvas'); c.width = 9; c.height = 16; const g = c.getContext('2d'), k = Math.max(w / i.naturalWidth, h / i.naturalHeight); if (src) g.drawImage(src, 0, 0, 9, 16); else g.drawImage(i, (i.naturalWidth - w / k) / 2, i.naturalHeight - h / k, w / k, h / k, 0, 0, 9, 16); return g.getImageData(0, 0, 9, 16).data; };
+        const cut = (w, h) => { const c = document.createElement('canvas'), k = Math.max(w / i.naturalWidth, h / i.naturalHeight); c.width = w; c.height = h; c.getContext('2d').drawImage(i, (i.naturalWidth - w / k) / 2, (i.naturalHeight - h / k) * PaintedStage.CROP, w / k, h / k, 0, 0, w, h); return c; };
+        const mean = src => { const c = document.createElement('canvas'); c.width = 9; c.height = 16; const g = c.getContext('2d'); g.drawImage(src, 0, 0, 9, 16); return g.getImageData(0, 0, 9, 16).data; };   // both made smaller the same way
         const far = (A, B) => { let m = 0; for (const [x, y] of [[0, 1], [8, 1], [0, 6], [8, 6], [0, 12], [8, 12]]) for (let k = 0; k < 3; k++) m = Math.max(m, Math.abs(A[(y * 9 + x) * 4 + k] - B[(y * 9 + x) * 4 + k])); return m; };
         const s = document.querySelector('#studioStage'), p = await PaintedStage.still(PurpurinaApp.estado(), 720, 1280, {});
-        return [far(mean(s), mean(null, s.width, s.height)), far(mean(p), mean(null, 720, 1280))];
+        return [far(mean(s), mean(cut(s.width, s.height))), far(mean(p), mean(cut(720, 1280)))];
       }, id);
       assert.ok(d[0] < 30 && d[1] < 30, id + ' ' + d);
     }

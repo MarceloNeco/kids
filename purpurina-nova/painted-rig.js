@@ -1,5 +1,6 @@
 /* Painted rig: one flat painting + one 3D skeleton. Every bone is posed in 3D (x right, y down, z to the viewer),
-   projected by one camera, and the painting is bent over it. Any outfit painted on the same base pose walks for free. */
+   projected by one camera, and the painting is bent over it. Any clothes painted on the same base pose move for free.
+   create(canvas) -> { model(L), clear(w, h), draw(model, P, view), lost(), stale(model) }: one engine, many girls. */
 (function (root) {
   'use strict';
   const W = 720, H = 1280, CX = 360, CAM_Y = 620, CAM_D = 2300;
@@ -38,13 +39,16 @@
     return [0, 1, 2].map(i => hip[i] + u[i] * a * (d / c) + f[i] / n * h);
   }
   // t = walking phase (0..1 = two steps); w = how much it is walking (0 standing, 1 walking); s = seconds, for breathing
+  // o: arms (extra opening, degrees), hip and wave (gestures, 0 to 1); for standing and dancing: side, dip (hips, pixels), roll, yaw,
+  // twist, head (degrees), lean (shoulders, pixels), upL and upR (feet off the floor, pixels), drag (skirt and hair), armL and armR
+  // (three pairs of angles each) and free (how much the arms obey them, 0 to 1)
   function pose(t, w, s, o) {
-    o = o || {};
+    o = o || {}; const n0 = k => o[k] || 0;
     const P = {}, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
     const sway = Math.cos(TAU * (t - 0.3));          // +1 = weight on the left-of-picture leg
     const reach = Math.cos(TAU * t);                 // +1 = left-of-picture foot in front
-    const hx = CX - sway * 20 * w - 13 * stand, hy = 640 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand;
-    const roll = (sway * 4.8 * w + 3.2 * stand) * D2R, yaw = reach * 8 * w * D2R;
+    const hx = CX - sway * 20 * w - 13 * stand + n0('side'), hy = 640 + (6 * Math.cos(2 * TAU * (t - 0.04)) + 7) * w + 3 * stand + n0('dip');
+    const roll = (sway * 4.8 * w + 3.2 * stand + n0('roll')) * D2R, yaw = (reach * 8 * w + n0('yaw')) * D2R;
     P.hips = [hx, hy - 12, 0];
     for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const p = k === 'L' ? t : t + 0.5, q = p - Math.floor(p), u = q < STANCE ? 0 : (q - STANCE) / (1 - STANCE);
@@ -52,12 +56,13 @@
       const walk = [CX + sd * (24 + 30 * Math.sin(Math.PI * u) ** 2), 1088 - lift(p), footZ(p)];
       const still = k === 'L' ? [CX - 40, 1088, 0] : [CX + 62, 1086, 26];
       const an = [0, 1, 2].map(i => mix(still[i], walk[i], w));
-      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd); P['pitch' + k] = pitch(p) * w; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
+      const up = n0('up' + k); an[1] -= up; an[2] += up * 0.5;
+      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd); P['pitch' + k] = pitch(p) * w + up * 0.011; P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
     }
-    P.drag = -Math.cos(TAU * (t - 0.42)) * w + Math.sin(s * 1.1) * 0.08; P.flare = Math.cos(2 * TAU * (t - 0.12)) * w;
-    const lean = (sway * 13 * w + 7 * stand), sroll = (-sway * 2.8 * w - 2.4 * stand) * D2R, syaw = -reach * 7 * w * D2R;
+    P.drag = -Math.cos(TAU * (t - 0.42)) * w + Math.sin(s * 1.1) * 0.08 + n0('drag'); P.flare = Math.cos(2 * TAU * (t - 0.12)) * w;
+    const lean = (sway * 13 * w + 7 * stand) + n0('lean'), sroll = (-sway * 2.8 * w - 2.4 * stand - n0('roll') * 0.6) * D2R, syaw = (-reach * 7 * w + n0('twist')) * D2R;
     P.waist = [hx + lean * 0.35, hy - 162, 4]; P.neck = [hx + lean, hy - 326 - breath * 1.6, 6];
-    P.headRoll = (sway * 1.6 * w + 2.2 * stand + Math.sin(s * 0.7) * 0.7) * D2R; P.headNod = Math.cos(2 * TAU * (t - 0.1)) * 1.6 * w;
+    P.headRoll = (sway * 1.6 * w + 2.2 * stand + Math.sin(s * 0.7) * 0.7 + n0('head')) * D2R; P.headNod = Math.cos(2 * TAU * (t - 0.1)) * 1.6 * w;
     for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const hw = 87, f = -sd * -reach * w;            // +1 = this arm in front (opposite to the leg of its side)
       const sh = [P.neck[0] + sd * hw * Math.cos(syaw), P.neck[1] + 40 + sd * hw * Math.sin(sroll) - breath * 1.2, -sd * hw * Math.sin(syaw)];
@@ -68,6 +73,7 @@
       let A = [[a, ab], [a + bend, ab - inw], [a + bend * 0.7, ab - inw * 1.6]]; const to = (B, v) => { A = A.map((q, i) => [mix(q[0], B[i][0] * D2R, v), mix(q[1], B[i][1] * D2R, v)]); };
       if (k === 'R' && o.hip) to([[-12, 44], [16, -38], [10, -20]], o.hip);
       if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to([[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
+      if (o.free) to(o['arm' + k], o.free);
       P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER); P['wr' + k] = add(P['el' + k], dir(...A[1]), FORE); P['tip' + k] = add(P['wr' + k], dir(...A[2]), HAND);
     }
     return P;
@@ -115,7 +121,7 @@
 
   const AREA = { armL: [0, 316, CX, H], armR: [CX, 316, W, H], legL: [0, 598, CX + 3, H], legR: [CX - 2, 598, W, H], hips: [0, 0, W, 654], body: [0, 0, W, 654] };   // left, top, right, bottom
 
-  const VS = 'attribute vec2 p;attribute vec2 q;uniform vec4 view;varying vec2 uv;void main(){uv=q/vec2(720.,1280.);vec2 s=p*view.z+view.xy;gl_Position=vec4(s.x/360.-1.,1.-s.y/640.,0.,1.);}';
+  const VS = 'attribute vec2 p;attribute vec2 q;uniform vec4 view;varying vec2 uv;void main(){uv=q/vec2(720.,1280.);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
   const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;varying vec2 uv;void main(){vec4 c=texture2D(t,(uv*vec2(720.,1280.)-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(c.rgb*k,c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
   function create(canvas) {
     const gl = ['webgl2', 'webgl'].reduce((g, k) => g || canvas.getContext(k, { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }), null);
@@ -124,24 +130,32 @@
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
     const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box');
     gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aQ); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    const G = 12; let parts = {};
-    // L = { hair, legs, top: images; skirt: image; cloth: { waist, hem, follow, swing } }
+    const G = 12, KEEP = 40, store = new Map();   // pieces already in the video memory, the oldest leaves first (one girl = up to 9)
+    // L = { hair, legs, skirt, top (with the head on it), eyes: { key, draw() -> image }; cloth: { waist, hem, follow, swing } }
+    // key = what makes that picture different from another one: the same key is never built twice
     function pixels(img) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H), a = new Uint32Array(d.data.buffer); let l = W, t = H, r = 0, b = 0;
       for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (a[i] >>> 24) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y; }
       return { data: d.data, box: [Math.max(0, l - 2), Math.max(0, t - 2), Math.min(W, r + 3), Math.min(H, b + 3)] }; }
     const SOURCE = { hair: 'hair', eyes: 'eyes', legL: 'legs', legR: 'legs', hips: 'legs', skirt: 'skirt', armL: 'top', armR: 'top', body: 'top' };
-    function load(L) {
-      const data = {}; for (const k of ['hair', 'legs', 'skirt', 'top', 'eyes']) if (L[k]) data[k] = pixels(L[k]);
+    function model(L) {
+      const parts = {}, missing = [];
+      for (const name of Object.keys(inPart)) { const k = SOURCE[name]; if (!L[k]) continue; const id = name + '|' + L[k].key, o = store.get(id); if (o) { store.delete(id); store.set(id, o); parts[name] = o; } else missing.push(name); }
+      if (missing.length) build(L, missing, parts);
+      const mine = new Set(Object.values(parts)); for (const [id, o] of store) { if (store.size <= KEEP) break; if (!mine.has(o)) { drop(o); store.delete(id); } }
+      return parts;
+    }
+    function drop(o) { if (!o.n) return; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); o.gone = true; }
+    function build(L, missing, parts) {
+      const data = {}; for (const name of missing) { const k = SOURCE[name]; if (!data[k]) data[k] = pixels(L[k].draw()); }
       // sleeve and trunk part along the empty gap of each painting, not along a fixed line
-      const armpit = { L: 0, R: 0 }; const cutL = new Float32Array(H), cutR = new Float32Array(H), al = data.top.data;
-      for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396) continue;
+      const armpit = { L: 0, R: 0 }; const cutL = new Float32Array(H), cutR = new Float32Array(H), al = data.top && data.top.data;
+      for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396 || !al) continue;
         let best = 0; for (let k = 0; k < 46 && !best; k++) for (const q of [k, -k]) { const m = Math.round(e + q), x = sd > 0 ? m : 2 * CX - m; if (al[(y * W + x) * 4 + 3] < 12) { best = m; break; } } if (best) { arr[y] = best; const s = sd > 0 ? 'L' : 'R'; if (!armpit[s]) armpit[s] = y + 4; } }
       const opt = { ...L.cloth, armpit: { L: armpit.L || 432, R: armpit.R || 432 } };
-      const next = {};
-      for (const name of Object.keys(inPart)) {
-        const src = data[SOURCE[name]]; if (!src) continue;
+      for (const name of missing) {
+        const src = data[SOURCE[name]], id0 = name + '|' + L[SOURCE[name]].key, none = { n: 0 };
         // only the box that holds the piece is read and sent to the video memory (a slow phone changes clothes more than twice as fast)
-        const [ax, ay, bx, by] = AREA[name] || [0, 0, W, H], x0 = Math.max(ax, src.box[0]), y0 = Math.max(ay, src.box[1]), w = Math.min(bx, src.box[2]) - x0, h = Math.min(by, src.box[3]) - y0; if (w <= 0 || h <= 0) continue;
+        const [ax, ay, bx, by] = AREA[name] || [0, 0, W, H], x0 = Math.max(ax, src.box[0]), y0 = Math.max(ay, src.box[1]), w = Math.min(bx, src.box[2]) - x0, h = Math.min(by, src.box[3]) - y0; if (w <= 0 || h <= 0) { store.set(id0, none); parts[name] = none; continue; }
         const cut = new ImageData(w, h), hit = inPart[name], used = new Set(), from = new Uint32Array(src.data.buffer), to = new Uint32Array(cut.data.buffer);
         for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const c = from[y * W + x]; if (c >>> 24 && hit(x, y, cutL, cutR)) { to[(y - y0) * w + x - x0] = c; used.add(Math.floor(y / G) * 1000 + Math.floor(x / G)); } }
         const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cut);
@@ -152,13 +166,14 @@
         for (const k of used) { const j = Math.floor(k / 1000), i = k % 1000, a = vert(i, j), b = vert(i + 1, j), c2 = vert(i, j + 1), d = vert(i + 1, j + 1); idx.push(a, b, c2, b, d, c2); }
         const q = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rest), gl.STATIC_DRAW);
         const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
-        next[name] = { tx, box: [x0, y0, w, h], q, e, n: idx.length, rest, bone, now: new Float32Array(rest.length), p: gl.createBuffer(), drag: name === 'skirt' ? rest.filter((_, i) => i % 2).map(y => L.cloth.swing * Math.pow(Math.min(1.1, Math.max(0, (y - L.cloth.waist) / (L.cloth.hem - L.cloth.waist))), 1.5)) : name === 'hair' ? rest.filter((_, i) => i % 2).map(y => 9 * Math.pow(Math.max(0, (y - 290) / 200), 1.5)) : null };
+        parts[name] = { tx, box: [x0, y0, w, h], q, e, n: idx.length, rest, bone, now: new Float32Array(rest.length), p: gl.createBuffer(), drag: name === 'skirt' ? rest.filter((_, i) => i % 2).map(y => L.cloth.swing * Math.pow(Math.min(1.1, Math.max(0, (y - L.cloth.waist) / (L.cloth.hem - L.cloth.waist))), 1.5)) : name === 'hair' ? rest.filter((_, i) => i % 2).map(y => 9 * Math.pow(Math.max(0, (y - 290) / 200), 1.5)) : null };
+        store.set(id0, parts[name]);
       }
-      for (const k in parts) { const o = parts[k]; gl.deleteTexture(o.tx); gl.deleteBuffer(o.q); gl.deleteBuffer(o.e); gl.deleteBuffer(o.p); }
-      parts = next;
     }
-    function draw(P, view) {
-      const M = matrices(P); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(uV, view.x, view.y, view.s, 0);
+    function clear(w, h) { if (canvas.width !== w) canvas.width = w; if (canvas.height !== h) canvas.height = h; gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+    // view: the point (0, 0) of the painting goes to x, y; s = size; w = width of the picture when its height is 1280
+    function draw(parts, P, view) {
+      const M = matrices(P); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       const legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'], arms = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'];
       const order = parts.skirt ? ['hair', ...legs, 'hips', 'skirt', 'body', 'eyes', ...arms] : ['hair', ...legs, 'hips', arms[0], 'body', 'eyes', arms[1]];
       for (const name of order) {
@@ -169,7 +184,7 @@
         const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, name === 'eyes' ? (158 + 68 * see) / H : 2); gl.uniform1f(uL, 1 + Math.min(0, z) * 0.0011); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0);
       }
     }
-    return { load, draw, lost: () => gl.isContextLost() };
+    return { model, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
   root.PaintedRig = { create, pose, project, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);

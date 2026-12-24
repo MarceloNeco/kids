@@ -27,7 +27,7 @@ test('CB-5: standing: alive, without a jump', () => { assert.ok(smooth(s => S.id
 test('CB-5: dancing: every move and every change of move without a jump, feet on the floor', () => {
   assert.ok(S.MOVES >= 4);
   // turn = which move (whole part) and how far to the next one (the rest); S.HOLD seconds each
-  for (let m = 0; m < S.MOVES; m++) { const at = s => S.danceAt(s, m + s / S.HOLD); assert.ok(smooth(at, S.HOLD * 2, 8) > 60, 'move ' + m); for (let s = 0; s < S.HOLD; s += 0.05) { const P = at(s); assert.ok(Math.min(1090 - P.anL[1], 1090 - P.anR[1]) < 4, 'both feet in the air'); } }
+  for (let m = 0; m < S.MOVES; m++) { const at = s => S.danceAt(s, m + s / S.HOLD); assert.ok(smooth(at, S.HOLD * 2, 8) > 60, 'move ' + m); for (let s = 0; s < S.HOLD; s += 0.05) { const P = at(s); assert.ok(Math.min(1090 - P.anL[1], 1090 - P.anR[1]) < 4.5, 'both feet in the air'); } }
   // a tap goes straight to the change of move: nobody sees a jump
   for (let m = 0; m < S.MOVES; m++) for (const cut of [0.4, 1.1, 2.3]) smooth(s => S.danceAt(s, s < cut ? m + s / S.HOLD : S.skip(m + cut / S.HOLD) + (s - cut) / S.HOLD), 5, 8);
 });

@@ -45,7 +45,8 @@ const girlSeen = (pg, box) => pg.evaluate(b => { const s = PaintedStage.of(docum
 
 test('CB-11: less motion, or no WebGL: she stands there, dressed, and the game works', { timeout: 120000 }, async () => {
   for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open(o, async pg => {
-    await studio(pg); const a = await shot(pg, '#studioStage'); assert.ok(await girlSeen(pg, '#studioStage') > 0.04); await pg.waitForTimeout(400); assert.equal(await shot(pg, '#studioStage'), a, 'moved');
+    await studio(pg); await pg.waitForTimeout(o.noGL ? 1500 : 0);   // without WebGL it tries for a second before the plain drawing
+    const a = await shot(pg, '#studioStage'); assert.ok(await girlSeen(pg, '#studioStage') > 0.04); await pg.waitForTimeout(400); assert.equal(await shot(pg, '#studioStage'), a, 'moved');
     await pg.click('#tabs [data-id=top]'); await pg.click('#options [data-id=hoodie]'); await pg.waitForFunction(b => document.querySelector('#studioStage').toDataURL() !== b, a, { timeout: 15000 });
     await pg.click('#btDesfilar'); await ready(pg, '#showStage'); await pg.waitForSelector('#showResult:not([hidden])', { timeout: 15000 }); assert.ok(await girlSeen(pg, '#showStage') > 0.04);
     await pg.click('#btMaisUm'); await pg.click('#btBalada'); await ready(pg, '#partyStage'); assert.ok(await girlSeen(pg, '#partyStage') > 0.06);

@@ -1,31 +1,25 @@
 /* Purpurina — TV e celular-controle, e a tela 🎵 Música.
-   TV (?tv=auto, o cartão do Kids ou solverone.com.br/tv/purpurina): mostra um código de 4 letras; cada celular que
+   TV (?tv=auto, o cartão da estante aberta na TV): mostra um código de 4 letras; cada celular que
    conecta vira uma personagem grande na TV (até 4, lado a lado). Tudo o que a criança faz no celular aparece na
-   hora na TV (maquiagem, roupa, giro, desfile), e a música (da Purpurina, do YouTube ou do Spotify) toca na TV,
+   hora na TV (roupa, cabelo, cenário, desfile), e a música (da Purpurina, do YouTube ou do Spotify) toca na TV,
    comandada pelo celular. Sem celular, dá para brincar na TV com o controle remoto.
    Celular: 📺 Conectar na TV (código + nome). Conectado, a música do celular fica muda e quem toca é a TV.
    Mensagens pequenas pela sala (sala.js); nada de vídeo nem dado pessoal (só o nome que a criança digitar). */
 (function () {
   'use strict';
-  var A = window.PurpurinaApp, S = window.PurpurinaSala, M = window.PurpurinaMusica, B = window.PurpurinaBoneca, V = window.PurpurinaVisual, Som = window.PurpurinaSom;
+  var A = window.PurpurinaApp, S = window.PurpurinaSala, M = window.PurpurinaMusica, L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   if (!A || !S || !M) return;
   var $ = function (id) { return document.getElementById(id); };
   var t = A.t;
 
   // ===================================================================== celular
-  var cel = { sala: null, codigo: '', id: S.idNovo(), nome: '', ultimoGiro: 0, tvMusica: null, vivo: 0 };
+  var cel = { sala: null, codigo: '', id: S.idNovo(), nome: '', tvMusica: null, vivo: 0 };
   var local = M.tocador($('miniTocador'), function (e) { mostrarMusica(e, false); });
   function conectado() { return !!cel.sala; }
   function mandar(tipo, extra) {
     if (!cel.sala) return;
     var m = { t: tipo, id: cel.id, nome: cel.nome };
-    if (tipo === 'visual' || tipo === 'oi') { m.e = A.estado(); m.ang = A.angulo(); }
-    if (tipo === 'giro') {
-      // no máximo ~11 por segundo; o último ângulo sempre chega (senão a TV ficaria virada)
-      var agora = Date.now(); clearTimeout(cel.giroDepois);
-      if (agora - cel.ultimoGiro < 90) { cel.giroDepois = setTimeout(function () { mandar('giro'); }, 100); return; }
-      cel.ultimoGiro = agora; m.ang = A.angulo();
-    }
+    if (tipo === 'visual' || tipo === 'oi') { m.e = A.estado(); }
     if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; });
     cel.sala.mandar(m);
   }
@@ -151,7 +145,7 @@
     tv.codigo = S.codigoNovo();
     A.mostrar('tv');
     $('tvCodigo').textContent = tv.codigo; $('tvCodigoCanto').textContent = t('Código: ', 'Code: ', 'Código: ') + tv.codigo;
-    // endereço curto para digitar no celular (lá, o cartão 💄 Purpurina leva ao jogo)
+    // endereço curto para digitar no celular (lá, o cartão 💅 Purpurina Nova Era leva ao jogo)
     $('tvEndereco').textContent = /solverone\.com\.br$/.test(location.host) ? 'solverone.com.br/kids' : location.host + location.pathname.replace(/index\.html$/, '');
     tv.tocador = M.tocador($('tvMusica'), function (e) { mandarTV(e); mostrarTituloTV(e); });
     S.abrir(tv.codigo, receberNaTV).then(function (sala) { tv.sala = sala; setInterval(function () { mandarTV(tv.tocador.estado()); limparSumidos(); }, 3000); })
@@ -178,20 +172,14 @@
     if (m.t === 'tchau') { delete tv.jog[m.id]; desenharTV(); return; }
     if (m.t === 'oi' || m.t === 'visual') {
       var novo = !j;
-      j = tv.jog[m.id] = j || { id: m.id, nome: m.nome || '?', e: V.novo(), ang: 0 };
+      j = tv.jog[m.id] = j || { id: m.id, nome: m.nome || '?', e: L.fresh() };
       if (Object.keys(tv.jog).length > 4 && novo) { delete tv.jog[m.id]; return; }
-      j.nome = m.nome || j.nome; if (m.e) j.e = V.limpar(m.e); if (typeof m.ang === 'number') j.ang = m.ang; j.visto = Date.now();
-      if (novo) { desenharTV(); if (tv.som) Som.tocar('tada'); } else desenharJogador(j);
+      j.nome = m.nome || j.nome; if (m.e) j.e = L.clean(m.e); j.visto = Date.now();
+      if (novo) { desenharTV(); if (tv.som) Som.tocar('tada'); } else if (j.stage) j.stage.wear(j.e);
       return;
     }
     if (!j) return;
     j.visto = Date.now();
-    if (m.t === 'giro') {
-      j.ang = m.ang || 0; desenharJogador(j, null, true);
-      clearTimeout(j.parou); j.parou = setTimeout(function () { desenharJogador(j); }, 400);   // parou de girar: volta o realce
-      return;
-    }
-    if (m.t === 'volta') { volta(j); return; }
     if (m.t === 'desfile') { desfileTV(j, m.d, m.est); return; }
     if (m.t === 'musica' && m.fonte) { if (!tv.som) ligarSom(); tv.tocador.tocar(m.fonte, m.ref || ''); return; }
     if (m.t === 'som') {
@@ -203,39 +191,29 @@
   function desenharTV() {
     var ids = Object.keys(tv.jog), caixa = $('tvPalcos');
     $('tvEspera').hidden = ids.length > 0; $('tvCanto').hidden = ids.length === 0;
+    if (A.telaAtual() !== 'tv') return;   // somebody is playing right here, with the remote control
+    Stage.stages.slice().forEach(function (s) { s.stop(); });
     caixa.innerHTML = ''; caixa.setAttribute('data-n', String(ids.length));
     ids.forEach(function (k) {
-      var j = tv.jog[k], d = document.createElement('div'); d.className = 'tv-palco'; d.id = 'tvp-' + k;
-      var b = document.createElement('div'); b.className = 'tv-boneca'; var nome = document.createElement('p'); nome.className = 'tv-nome'; nome.textContent = j.nome;
-      d.appendChild(b); d.appendChild(nome); caixa.appendChild(d); desenharJogador(j);
+      var j = tv.jog[k], d = document.createElement('div'), nome = document.createElement('p'); d.className = 'tv-palco'; d.id = 'tvp-' + k;
+      j.canvas = document.createElement('canvas'); nome.className = 'tv-nome'; nome.textContent = j.nome;
+      d.appendChild(j.canvas); d.appendChild(nome); caixa.appendChild(d); palco(j, 'idle');
     });
   }
-  function desenharJogador(j, ang, girando) {
-    var el = document.querySelector('#tvp-' + j.id + ' .tv-boneca'); if (!el) return;
-    var a = ang != null ? ang : j.ang;
-    el.innerHTML = B.svg(j.e, { id: 'tv' + j.id, angulo: a, anim: !a, realce: !girando });
-  }
-  // Nova Era: sem volta inteira — vira de três-quartos para um lado e para o outro e volta de frente
-  function volta(j) {
-    var ini = performance.now(), dur = 1700;
-    if (tv.som) Som.tocar('surpresa');
-    (function passo(agora) {
-      var k = Math.min(1, (agora - ini) / dur);
-      desenharJogador(j, k >= 1 ? j.ang : Math.round(40 * Math.sin(k * 2 * Math.PI)), k < 1);
-      if (k < 1) requestAnimationFrame(passo);
-    })(ini);
-  }
-  var JURADOS = ['🐱', '🦄', '🐰'];
+  // the girl of one phone, standing in her scene or walking on the runway
+  function palco(j, mode, onArrive) { j.stage = Stage.start(j.canvas, { look: j.e, mode: mode, calm: A.CALMO, onArrive: onArrive }); }
+  // she walks; when she arrives: name, stars and a party. Then she goes back to her scene
   function desfileTV(j, d, est) {
-    var des = d ? V.desafio(d) : null, box = $('tvDesfile');
-    $('tvDesfileTxt').textContent = '✨ ' + j.nome + (des ? ' · ' + des.ico + ' ' + A.N(des) : t(' no desfile!', ' on the runway!', ' en el desfile'));
-    $('tvDesfileEst').textContent = des ? '⭐'.repeat(Math.max(1, est || 1)) + '☆'.repeat(3 - Math.max(1, est || 1)) : '💖💖💖';
-    $('tvJurados').textContent = JURADOS.join('  ');
-    box.hidden = false;
-    var palco = document.getElementById('tvp-' + j.id); if (palco) palco.classList.add('holofote');
-    if (tv.som) { Som.tocar('tada'); setTimeout(function () { Som.tocar('aplausos'); }, 500); }
-    A.confete(); volta(j);
-    clearTimeout(desfileTV.t); desfileTV.t = setTimeout(function () { box.hidden = true; if (palco) palco.classList.remove('holofote'); }, 6000);
+    var des = d ? L.by(L.CHALLENGES, d) : null, box = $('tvDesfile'), el = document.getElementById('tvp-' + j.id), n = Math.min(3, Math.max(1, est || 1));
+    if (!j.stage || A.telaAtual() !== 'tv') return;
+    if (tv.som) Som.tocar('tada');
+    clearTimeout(j.volta); if (el) el.classList.add('holofote');
+    palco(j, 'show', function () {
+      $('tvDesfileTxt').textContent = '✨ ' + j.nome + (des ? ' · ' + des.icon + ' ' + A.N(des) : t(' no desfile!', ' on the runway!', ' en el desfile'));
+      $('tvDesfileEst').textContent = des ? '⭐'.repeat(n) + '☆'.repeat(3 - n) : '💖💖💖';
+      box.hidden = false; if (tv.som) Som.tocar('aplausos'); A.confete();
+      j.volta = setTimeout(function () { box.hidden = true; if (el) el.classList.remove('holofote'); if (tv.jog[j.id] === j && A.telaAtual() === 'tv') palco(j, 'idle'); }, 7000);
+    });
   }
 
   // ===================================================================== ligações com o app
