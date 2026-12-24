@@ -310,18 +310,25 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, o.q); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0); if (o.r) gl.bindBuffer(gl.ARRAY_BUFFER, o.r); gl.vertexAttribPointer(aR, 2, gl.FLOAT, false, 0, 0); gl.uniform1f(uK, o.r ? k || 0 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, left && o.e2 || o.e); gl.bindTexture(gl.TEXTURE_2D, o.tx);
       gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, eye); gl.uniform1f(uL, dim); const near = (left ? o.tail2 : o.tail) || 0, far = o.n - near; if (part !== 1) gl.drawElements(gl.TRIANGLES, part === 0 ? far : o.n, gl.UNSIGNED_SHORT, 0); else if (near) gl.drawElements(gl.TRIANGLES, near, gl.UNSIGNED_SHORT, far * 2);
     }
+    // the bones of every point in three plain lists: the turn moves thousands of points in each frame
+    function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
     function drawTurn(parts, P, view) {
       const M = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
+      // each bone: how far a point moves along the direction the bone looks at (T 0 to 3) and what that is on the screen (T 4 and 5)
+      const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); }
       const body = parts.body, over = (k, up) => (x, y, front) => body.relief.depth(x, y, front) * k + up;
       const depth = (o, id, get) => (o.deep = o.deep || {})[id] || (o.deep[id] = Float32Array.from(o.bone, (_, i) => get(o.rest[2 * i], o.rest[2 * i + 1])));
       // cull: 1 = the front half, -1 = the back half, 0 = both sides (thin things)
       const one = (name, id, z, cull) => {
         const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = name === 'eyes' ? P.blink || 0 : 1; if (!see) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt');
+        const list = o.list || (o.list = bones(o.bone)), { from, ix, v } = list, flap = o.flap ? 1 - o.flap * P.flap : 1;
         for (let i = 0; i < o.bone.length; i++) {
-          const y = o.to ? mix(o.rest[2 * i + 1], o.to[2 * i + 1], open) : o.rest[2 * i + 1], grow = (o.flap ? 1 - o.flap * P.flap : trunk ? 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)) : 1) * (skirt ? 1 + 0.0012 * o.drag[i] * P.flare : 1), x = CX + ((o.to ? mix(o.rest[2 * i], o.to[2 * i], open) : o.rest[2 * i]) - CX) * grow, wx = o.pin || x, d = deep[i] * (skirt ? grow : 1), sink = o.tilt ? open * o.tilt[i] * (Math.max(-1, (d * c - (x - CX) * s) / o.wide) - 1) : 0; let X = 0, Y = 0;
-          for (const [b, v] of o.bone[i]) { const k = b * 6, [ax, ay, nx, ny] = SIDE[b], m = (A[2 * b] - 1) * ((wx - ax) * nx + (y - ay) * ny) + A[2 * b + 1] * d, px = x + nx * m, py = y + ny * m; X += v * (M[k] * px + M[k + 1] * py + M[k + 4]); Y += v * (M[k + 2] * px + M[k + 3] * py + M[k + 5]); }
-          o.now[2 * i] = o.drag ? X + o.drag[i] * P.drag : X; o.now[2 * i + 1] = Y + sink;
+          let x = o.rest[2 * i], y = o.rest[2 * i + 1], d = deep[i], grow = flap; if (o.to) { x += (o.to[2 * i] - x) * open; y += (o.to[2 * i + 1] - y) * open; }
+          if (trunk) grow = 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)); if (skirt) { grow *= 1 + 0.0012 * o.drag[i] * P.flare; d *= grow; }
+          x = CX + (x - CX) * grow; const wx = o.pin || x; let X = 0, Y = 0;
+          for (let q = from[i]; q < from[i + 1]; q++) { const k = ix[q] * 7, m = T[k] * wx + T[k + 1] * y + T[k + 2] + T[k + 3] * d, b = ix[q] * 6; X += v[q] * (M[b] * x + M[b + 1] * y + M[b + 4] + m * T[k + 4]); Y += v[q] * (M[b + 2] * x + M[b + 3] * y + M[b + 5] + m * T[k + 5]); }
+          o.now[2 * i] = o.drag ? X + o.drag[i] * P.drag : X; o.now[2 * i + 1] = o.tilt ? Y + open * o.tilt[i] * (Math.max(-1, (d * c - (x - CX) * s) / o.wide) - 1) : Y;
         }
         const p = !z && id === 'back' ? o.p2 : o.p, show = (way, part) => { if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(o, p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1, open, s > 0, part); };
         place(o, p); if (cull == null) return show; show(cull);
