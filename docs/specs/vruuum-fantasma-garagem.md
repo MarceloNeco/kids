@@ -47,3 +47,4 @@ Rastros e poeira, chão molhado e replay (fase 3, sem aprovação); fantasma de 
 ## 6. Histórico
 - 24/Dez/2026: ficha criada.
 - 24/Dez/2026: publicada na 2.6.0 (Vruuum! 1.44.7, estante 170).
+- 25/Dez/2026: no instante de uma batida (menos de 0,1 s) o fantasma pode ficar até 360 unidades fora, pouco mais de meio carro; medido em 40 corridas sorteadas. Ninguém vê na tela. O teste passou a usar sempre o mesmo sorteio.
