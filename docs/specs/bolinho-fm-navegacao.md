@@ -36,6 +36,7 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 | CA-9 | "No jogo / Fora" grava com o endereço do jogo, e só vale para aquele jogo | `teste/biblioteca-musicas.test.js` |
 | CA-10 | De 320 a 1366 px, em pé e deitado, nos 3 idiomas: nada rola para o lado, nada cortado, botões de 44 px ou mais | sim |
 | CA-11 | Na estante, tocar no nome da música da rádio abre o Bolinho FM | sim |
+| CA-13 | Sem internet, o aviso "precisa de internet" continua na música e na barra ao trocar de lista | sim |
 | CA-12 | Ficou fácil de usar | sem teste: o dono usa |
 
 ## 4. Fora do escopo

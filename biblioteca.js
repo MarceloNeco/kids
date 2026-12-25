@@ -274,8 +274,9 @@
     var m = window.BolinhoRadio && BolinhoRadio.musica(), x = m && TODAS.filter(function (y) { return y.t === m.t; })[0];
     return x ? { id: x.id, t: x.t, sub: T('Rádio do Bolinho', 'Rainy Day Donuts radio', 'Radio de Buñuelos de Lluvia'), toca: !somDaRadio().paused } : null;
   }
-  function marcar(erro) {
-    var g = agora(), lis = painel.querySelectorAll('li'), falta = T('precisa de internet', 'needs the internet', 'necesita internet');
+  function marcar() {
+    var erro = quem === 'pagina' && !!semCopia, g = agora(),   // semCopia: sem internet e sem cópia no aparelho
+      lis = painel.querySelectorAll('li'), falta = T('precisa de internet', 'needs the internet', 'necesita internet');
     for (var i = 0; i < lis.length; i++) {
       var li = lis[i], meu = !!g && li.getAttribute('data-id') === g.id, ativo = meu && g.toca, b = li.querySelector('.tocar');
       li.classList.toggle('toca', ativo); li.classList.toggle('vez', meu);
@@ -308,15 +309,15 @@
   function daGuardada(url) {
     var O = window.Trilha && Trilha.offline, abs;
     try { abs = new URL(url, location.href).href; } catch (e) { abs = url; }
-    if (!O || !O.tocar) { semCopia = url; marcar(true); return; }
+    if (!O || !O.tocar) { semCopia = url; marcar(); return; }
     if (procurando[url]) return;
     procurando[url] = 1;
     O.tocar(audio, abs, true).then(function (ok) {
       delete procurando[url];
       if (tocandoUrl !== url) return;
-      if (!ok) { semCopia = url; return marcar(true); }
+      if (!ok) { semCopia = url; return marcar(); }
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { semCopia = url; marcar(true); });
+      if (p && p.catch) p.catch(function () { semCopia = url; marcar(); });
     });
   }
   function tocar(m) {

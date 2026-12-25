@@ -106,6 +106,12 @@ test('CA-8 with the shelf radio on, the bar shows its song, and tapping that son
   await pg.click('.bib-agora [data-faz="prox"]'); await pg.waitForFunction((n) => { const b = document.querySelector('.bib-agora b').textContent; return b !== n && b === BolinhoRadio.musica().t; }, name);
   await pg.done();
 });
+test('CA-13 without internet, the warning stays when the list changes', async () => {
+  const pg = await shelf(); await open(pg); await pg.context().setOffline(true); await pg.click('.bib li .tocar');
+  const warned = () => pg.waitForFunction(() => /precisa de internet/.test(document.querySelector('.bib-agora').textContent) && /precisa de internet/.test(document.querySelector('.bib li.vez').textContent), null, { timeout: 5000 });
+  await warned(); await tab(pg, 'todas'); await tab(pg, 'cantadas'); await warned();
+  await pg.done();
+});
 for (const lang of ['pt', 'en', 'es']) test('CA-10 ' + lang + ': fits from 320 to 1366 px, upright and lying down', async () => {
   for (const [w, h] of [[320, 568], [390, 844], [844, 390], [800, 1280], [1366, 768]]) {
     const pg = await shelf({ lang, w, h }); await open(pg);
