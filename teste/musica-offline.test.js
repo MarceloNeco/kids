@@ -89,14 +89,17 @@ test('Guardar todos guarda as 19 favoritas; sem internet a rádio, a Bagunçolâ
     // (1) ⬇ Guardar todos → as 19 favoritas no cache "bolinho-musicas"
     await pg.click('#todos button.forte');
     await pg.waitForFunction(() => /músicas favoritas guardadas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 300000 });
-    const guardadas = await pg.evaluate(() => caches.open('bolinho-musicas').then(c => c.keys()).then(k => k.map(r => r.url)));
-    const esperadas = IDS.map(id => base + arquivo(FAV[id]));
-    assert.deepStrictEqual(guardadas.slice().sort(), [...new Set(esperadas)].sort(), 'cache bolinho-musicas');
+    // (25/Dez/2026) o Vruuum! guarda as músicas dele na mesma gaveta: espera as 35 e confere que lá só há as favoritas e elas,
+    // uma cópia de cada. As favoritas já estão todas quando a estante avisa
+    const guardadas = () => pg.evaluate(() => caches.open('bolinho-musicas').then(c => c.keys()).then(k => k.map(r => r.url)));
+    const esperadas = IDS.map(id => base + arquivo(FAV[id])), doVruuum = [...new Set(ler('vruuum/sw.js').match(/musicas\/[a-z0-9-]+\.mp3/g))].map(m => base + 'vruuum/' + m);
+    const jaTem = await guardadas(); for (const u of esperadas) assert.ok(jaTem.includes(u), 'favorita guardada: ' + u);
     assert.match(await pg.textContent('#todos .st'), /19 de 19 músicas favoritas/);
-
-    // o Vruuum! guarda todas as músicas dele no próprio cache; tira esse cache para testar só a favorita
-    await pg.waitForFunction(() => caches.open('vruuum-musicas-v1').then(c => c.keys()).then(k => k.length >= 36), null, { timeout: 120000 }).catch(() => {});
-    await pg.evaluate(() => caches.delete('vruuum-musicas-v1'));
+    assert.strictEqual(doVruuum.length, 35);
+    const todas = [...new Set([...esperadas, ...doVruuum])].sort();
+    for (let i = 0; i < 240 && (await guardadas()).length < todas.length; i++) await pg.waitForTimeout(500);
+    assert.deepStrictEqual((await guardadas()).sort(), todas, 'cache bolinho-musicas');
+    assert.ok(!(await pg.evaluate(() => caches.has('vruuum-musicas-v1'))), 'a gaveta antiga do Vruuum! não existe mais');
 
     // (2) sem internet, a estante de novo: a rádio toca a favorita (blob:) depois de um toque
     await ctx.setOffline(true);
@@ -114,6 +117,7 @@ test('Guardar todos guarda as 19 favoritas; sem internet a rádio, a Bagunçolâ
     await pg.goto(base + 'vruuum/');
     await pg.click('#btEntrar'); await pg.waitForTimeout(3000);
     assert.strictEqual(await tocandoBlob(pg), 'blob:', 'Vruuum! sem internet');
+    assert.match(await pg.textContent('#tocando'), /Kart Grand Prix/, 'só a favorita, mesmo com as outras guardadas');
 
     await pg.goto(base + 'campo-minado/');
     await pg.mouse.click(200, 300); await pg.waitForTimeout(1500);

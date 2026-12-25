@@ -158,8 +158,8 @@ A "rádio" do jogo (`som.js`) toca dois tipos de rock, sem parar:
 
 A rádio sorteia a ordem das gravadas a cada vez que o jogo abre e põe uma feita pelo jogo a cada 8 gravadas, sem parar (menu, corrida, pausa e fim); cada corrida começa a próxima. Só silenciam com o app escondido
 ou no 🔊. Sem internet: as gravadas ficam guardadas no aparelho depois da primeira abertura, uma por vez, em segundo plano
-(no 4G ou com economia de dados, só 6; as outras na primeira vez que tocam; cache próprio `vruuum-musicas-v1`, que
-não baixa de novo a cada versão); se uma não estiver guardada, a rádio pula para a próxima.
+(no 4G ou com economia de dados, só 6; as outras na primeira vez que tocam; na gaveta comum do Bolinho,
+`bolinho-musicas`, uma cópia só para todos os jogos, que não baixa de novo a cada versão); se uma não estiver guardada, a rádio pula para a próxima.
 No arquivo baixado (📲 Guardar no celular) tocam só as feitas pelo jogo, para o arquivo continuar pequeno.
 
 ## Instalar, baixar e jogar sem internet
