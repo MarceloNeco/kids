@@ -55,3 +55,6 @@ Todos veem o mesmo jogo, sem conta e sem dado pessoal. Fora: diminuir os arquivo
 ## 6. Histórico
 - 25/Dez/2026: ficha criada (memória).
 - 25/Dez/2026: ao correr corridas inteiras para conferir a memória, uma congelou; achada a causa principal (RN-0, CA-10).
+- 25/Dez/2026: publicada na 2.7.3 (Vruuum! 1.44.11, estante 185). Medido depois, com o processador 4 vezes mais lento: menu do 2.0 de 350 para 52 MB,
+  corrida de 524 para 167 MB (desenhos + chip gráfico), abrir o menu de 1,5 s para 0,14 s parado, trocar de cor de 1,3 s para 0,14 s. Corridas inteiras
+  até o pódio com carro, Bolha, Ursão e Bruxinha, sem erro. Não medido num celular de verdade.

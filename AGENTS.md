@@ -210,7 +210,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.2 and 1.44.10, songs in the common drawer (PENDENCIAS #131;
+- Last delivery: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.3 and 1.44.11, the freezing (PENDENCIAS #132; spec
+  `docs/specs/vruuum-memoria.md`): in 2.0, on the way down a looping by day the horizon goes above the screen, the clouds got a negative height and `strip` in
+  `vruuum-3d/world3d.js` repeated for ever, in the race and in the demo behind the menu. Also: a drawing is only made when it is looked at (`fazer` in
+  `sprites.js`; read `s.w`, `s.ph`, not `s.img.height`, and call `s.free()`), the cards are painted 3 per turn (`pintarCartoes`), what is in the graphics chip leaves the
+  memory (`once`), the 3D comes back after the phone takes it away (`M3.flat` = given up), loops ask for the next frame first, and on phones the demo behind the menu
+  stands still. Test `vruuum-3d/teste/memory.test.js` (committed red before the code; CA-10 walks every looping of every world: any new drawing that
+  repeats must pass it); shelf 185. Not tried on a real phone. Next: 1 or 2 players, then where (asked by the owner on 25/Dec/2026).
+- Before: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.2 and 1.44.10, songs in the common drawer (PENDENCIAS #131;
   spec `docs/specs/vruuum-gaveta-musicas.md`): both games keep their 35 songs in `bolinho-musicas`; `mudarGaveta` in each `sw.js` moves the old
   `vruuum-musicas-v1` one song at a time (copy, then delete) when the version enters and at every opening until it is empty, so nothing downloads again;
   `guardada` looks in both drawers. Test `vruuum/teste/gaveta-musicas.test.js` (committed red before the code); shelf 184. Not tried on a real phone.
