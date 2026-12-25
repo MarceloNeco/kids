@@ -8,11 +8,15 @@
   var FONTE = 'Fredoka, system-ui, sans-serif';
 
   // w e h: tamanho no mundo (a estrada tem 4000 de largura)
+  // the picture (img) is only made when somebody looks at it, and free() lets it go: what is not on the screen takes no memory
+  // (docs/specs/vruuum-memoria.md). If the phone takes the picture back, it is made again
   function fazer(w, h, desenha, px) {
-    var pw = px || 200, ph = Math.max(2, Math.round(pw * h / w));
-    var cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
-    desenha(cv.getContext('2d'), pw, ph);
-    return { w: w, h: h, img: cv };
+    var cv = null, s = { w: w, h: h, pw: px || 200, free: function () { cv = null; } }; s.ph = Math.max(2, Math.round(s.pw * h / w));
+    Object.defineProperty(s, 'img', { enumerable: true, get: function () {
+      if (!cv) { cv = document.createElement('canvas'); cv.width = s.pw; cv.height = s.ph; cv.addEventListener('contextlost', s.free); desenha(cv.getContext('2d'), s.pw, s.ph); }
+      return cv;
+    } });
+    return s;
   }
   function circ(c, x, y, r, cor) { c.fillStyle = cor; c.beginPath(); c.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2); c.fill(); }
   function oval(c, x, y, rx, ry, cor) { c.fillStyle = cor; c.beginPath(); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.arc(0, 0, rx, 0, Math.PI * 2); c.restore(); c.fill(); }
@@ -766,7 +770,7 @@
     b.boia = fazer(500, 900, boia, 110); b.redemoinho = fazer(1300, 360, redemoinho, 200); b.setas = fazer(1300, 700, setasAgua, 220);
     ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#8ac926'].forEach(function (cor, k) { b['lancha' + k] = fazer(900, 700, function (c, W, H) { lancha(c, W, H, cor); }, 180); });
     ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#8ac926'].forEach(function (cor, k) { b['aviaoTrafego' + k] = fazer(1300, 650, function (c, W, H) { aviaoTrafego(c, W, H, cor); }, 200); });
-    b.fundos = {}; Object.keys(FUNDOS).forEach(function (k) { var cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; FUNDOS[k](cv.getContext('2d'), 1024, 256); b.fundos[k] = cv; });
+    b.fundos = {}; Object.keys(FUNDOS).forEach(function (k) { var f = fazer(1024, 256, FUNDOS[k], 1024); Object.defineProperty(b.fundos, k, { enumerable: true, get: function () { return f.img; } }); });
     var n = document.createElement('canvas'); n.width = 1024; n.height = 200; nuvens(n.getContext('2d'), 1024, 200); b.nuvens = n;
     var e = document.createElement('canvas'); e.width = 1024; e.height = 300; estrelas(e.getContext('2d'), 1024, 300); b.estrelasCeu = e;
     EMOJIS_BALAO.forEach(function (emo, k) { b['emoji' + k] = fazer(1100, 2400, balaoEmoji(emo), 160); });
@@ -780,12 +784,20 @@
     if (!v.quadros) return fazer(v.w, v.h, function (c, W, H) { v.desenhar(c, W, H, cor, emoji, undefined, undefined, kit); }, px || 256);
     var qs = [];   // animado (skate): um desenho para cada momento do movimento
     for (var k = 0; k < v.quadros; k++) qs.push(fazer(v.w, v.h, (function (f) { return function (c, W, H) { v.desenhar(c, W, H, cor, emoji, f, corpo); }; })(k / v.quadros), px || 256));
-    return { w: v.w, h: v.h, img: qs[0].img, quadros: qs };
+    return { w: v.w, h: v.h, get img() { return qs[0].img; }, quadros: qs };
+  }
+  // one moment of a vehicle, W by H points, on a canvas that serves them all (the cards of the garage)
+  var rascunho = null;
+  function momento(cor, tipo, corpo, fase, W, H) {
+    var V = raiz.VruuumVeiculos, v = V && V.achar(tipo); if (!rascunho) rascunho = document.createElement('canvas');
+    rascunho.width = Math.max(2, Math.round(W)); rascunho.height = Math.max(2, Math.round(H)); var c = rascunho.getContext('2d');
+    if (!v) carroTras(c, rascunho.width, rascunho.height, cor, null, true); else v.desenhar(c, rascunho.width, rascunho.height, cor, null, v.quadros ? Math.floor(fase * v.quadros) / v.quadros : undefined, v.quadros ? corpo : undefined);
+    return rascunho;
   }
   // o quadro certo de um desenho animado (fase de 0 a 1); os parados voltam eles mesmos
   function quadro(spr, fase) { return spr.quadros ? spr.quadros[Math.floor((((fase || 0) % 1 + 1) % 1) * spr.quadros.length) % spr.quadros.length] : spr; }
   function arco(texto, cor1, cor2, xadrez) { return fazer(5600, 3400, function (c, W, H) { faixa(c, W, H, texto, cor1, cor2, xadrez); }, 640); }
 
-  raiz.VruuumSprites = { basicos: basicos, carroJogador: carroJogador, quadro: quadro, arco: arco, fazer: fazer, escurecido: escurecido, carroTras: carroTras, ARCO: ARCO, EMOJI: EMOJI, FONTE: FONTE,
+  raiz.VruuumSprites = { basicos: basicos, carroJogador: carroJogador, momento: momento, quadro: quadro, arco: arco, fazer: fazer, escurecido: escurecido, carroTras: carroTras, ARCO: ARCO, EMOJI: EMOJI, FONTE: FONTE,
     util: { circ: circ, oval: oval, caixa: caixa, poli: poli, linha: linha, sombra: sombra, brilho: brilho } };
 })(this);

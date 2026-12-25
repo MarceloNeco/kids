@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.7.3",
+      "data": "25/Dez/2026",
+      "hora": "16:33:00",
+      "pt": [
+        "🛠️ O jogo não congela mais: era um defeito na descida do looping, que também parava o menu",
+        "⚡ Muito mais leve no celular: usa cerca de um terço da memória de antes, e trocar de cor responde na hora",
+        "🏁 Se o celular desligar o 3D por falta de memória, a corrida continua e o 3D volta sozinho",
+        "🚗 Na tela do veículo, os cartões não cobrem mais as barras de velocidade e curvas"
+      ],
+      "en": [
+        "🛠️ The game no longer freezes: it was a fault on the way down the loop, which also stopped the menu",
+        "⚡ Much lighter on phones: it uses about a third of the memory it did, and changing colour answers right away",
+        "🏁 If the phone turns the 3D off for lack of memory, the race goes on and the 3D comes back by itself",
+        "🚗 On the vehicle screen, the cards no longer cover the speed and handling bars"
+      ],
+      "es": [
+        "🛠️ El juego ya no se bloquea: era un fallo en la bajada del looping, que también paraba el menú",
+        "⚡ Mucho más ligero en el móvil: usa cerca de un tercio de la memoria de antes, y cambiar de color responde al momento",
+        "🏁 Si el móvil apaga el 3D por falta de memoria, la carrera sigue y el 3D vuelve solo",
+        "🚗 En la pantalla del vehículo, las tarjetas ya no tapan las barras de velocidad y curvas"
+      ]
+    },
+    {
       "versao": "2.7.2",
       "data": "25/Dez/2026",
       "hora": "15:20:00",

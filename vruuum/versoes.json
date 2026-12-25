@@ -2,6 +2,26 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.11",
+      "data": "25/Dez/2026",
+      "hora": "16:33:00",
+      "pt": [
+        "🛠️ Muito mais leve no celular: o jogo parou de guardar na memória desenhos que não usa",
+        "🎨 Trocar de cor e de veículo agora responde na hora",
+        "🚗 Na tela do veículo, os cartões não cobrem mais as barras de velocidade e curvas"
+      ],
+      "en": [
+        "🛠️ Much lighter on phones: the game no longer keeps drawings it does not use in memory",
+        "🎨 Changing colour and vehicle now answers right away",
+        "🚗 On the vehicle screen, the cards no longer cover the speed and handling bars"
+      ],
+      "es": [
+        "🛠️ Mucho más ligero en el móvil: el juego ya no guarda en la memoria dibujos que no usa",
+        "🎨 Cambiar de color y de vehículo ahora responde al momento",
+        "🚗 En la pantalla del vehículo, las tarjetas ya no tapan las barras de velocidad y curvas"
+      ]
+    },
+    {
       "versao": "1.44.10",
       "data": "25/Dez/2026",
       "hora": "15:20:00",

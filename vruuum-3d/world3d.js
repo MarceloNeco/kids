@@ -14,10 +14,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = N.mixRgb, rgb = N.
 const unit = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, soft = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const NEAR = 60, FAR = 90000, A = (FAR + NEAR) / (FAR - NEAR), B = -2 * FAR * NEAR / (FAR - NEAR), hexCache = {}, hex = h => hexCache[h] || (hexCache[h] = rgb(h));
 
-const M3 = window.VruuumMundo3D = { on: false, capture: false };
+const M3 = window.VruuumMundo3D = { on: false, flat: false, capture: false };   // flat: no 3D for good, the drawing of Vruuum! takes over
 let gl = null, scene, dummy, track, sky, front, small, race, live, at = {}, built = null, cars = new Map(), frame = 0, tick = { frames: 0, calls: 0, triangles: 0 }, count = { calls: 0, triangles: 0 }, step = 0, slow = 0;
 
 /* ---------- pictures ---------- */
+// what is already in the graphics chip does not stay in the memory of the phone too (docs/specs/vruuum-memoria.md)
+const once = t => { t.onUpdate = () => { t.onUpdate = null; const i = t.image; if (i && i.close) i.close(); else if (i && i.getContext) i.width = i.height = 1; }; return t; };
 function grain() {   // asphalt: dark and light grit and the marks of the wheels
   const k = document.createElement('canvas'); k.width = 512; k.height = 256; const c = k.getContext('2d');
   for (let i = 0; i < 5200; i++) { const a = S3.hash(i), b = S3.hash(i * 3 + 7), z = 0.6 + S3.hash(i * 5 + 1) * 1.7; c.fillStyle = i % 5 < 2 ? 'rgba(255,255,255,' + (0.05 + b * 0.09) + ')' : 'rgba(8,8,20,' + (0.08 + b * 0.14) + ')'; for (const o of [0, 256]) c.fillRect(a * 512, (S3.hash(i * 7 + 2) * 256 + o) % 256, z, z * 1.8); }
@@ -26,11 +28,11 @@ function grain() {   // asphalt: dark and light grit and the marks of the wheels
 }
 function smallSheet() {   // the little drawings that are always the same: stars, cones, traffic
   small = new Sheet(2048, 2048); const o = N.base; pages.uBase.value = small.tex; at.base = {};
-  Object.keys(o).filter(k => o[k] && o[k].img).sort((a, b) => o[b].img.height - o[a].img.height).forEach(k => { const s = o[k], q = /^(estrela|cone|turbo|rampa|onibus|carro|lancha|aviao|seta|boia|lama|oleo|redemoinho|passaro|nuvem|anel|corrente|balao)/.test(k) ? 1 : 0.62; at.base[k] = { t: small.put(0, s.img.width * q, s.img.height * q, (c, w, h) => c.drawImage(s.img, 0, 0, w, h)), w: s.w, h: s.h, foot: s.foot || 0 }; });
+  Object.keys(o).filter(k => o[k] && o[k].free).sort((a, b) => o[b].ph - o[a].ph).forEach(k => { const s = o[k], q = /^(estrela|cone|turbo|rampa|onibus|carro|lancha|aviao|seta|boia|lama|oleo|redemoinho|passaro|nuvem|anel|corrente|balao)/.test(k) ? 1 : 0.62; at.base[k] = { t: small.put(0, s.img.width * q, s.img.height * q, (c, w, h) => c.drawImage(s.img, 0, 0, w, h)), w: s.w, h: s.h, foot: s.foot || 0 }; s.free(); }); once(small.tex);
 }
 function raceSheet() {   // the ones of this race: arches with the names, lights, clouds
   if (!race) { race = new Sheet(2048, 2048); pages.uRace.value = race.tex; } race.clear(); const pic = (i, w, h) => race.put(1, w || i.width, h || i.height, (c, x, y) => c.drawImage(i, 0, 0, x, y));
-  at.arch = s => at.arches.get(s); at.arches = new Map(); [N.largada, N.chegada].concat(N.portais).forEach(s => { if (s) at.arches.set(s, { t: pic(s.img), w: s.w, h: s.h, foot: s.foot || 0 }); });
+  at.arch = s => at.arches.get(s); at.arches = new Map(); [N.largada, N.chegada].concat(N.portais).forEach(s => { if (s) { at.arches.set(s, { t: pic(s.img), w: s.w, h: s.h, foot: s.foot || 0 }); s.free(); } });
   at.stars = pic(N.base.estrelasCeu, 1024, 300); at.clouds = pic(S3.clouds(), 1024, Math.round(1024 * S3.clouds().height / S3.clouds().width)); at.cloudRatio = S3.clouds().width / S3.clouds().height; at.sun = pic(S3.sun());
   at.glow = race.put(1, 128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 63); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
   at.disc = race.put(1, 128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 63); g.addColorStop(0, '#fff'); g.addColorStop(0.72, 'rgba(255,255,255,.92)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
@@ -55,18 +57,19 @@ const breath = () => new Promise(ok => setTimeout(ok, 24));   // lets the game d
 let turn = Promise.resolve();
 const alone = job => { const p = turn.then(job); turn = p.then(breath, breath); return p; };
 // the picture is unpacked away from the game, never at the moment it goes to the graphics chip (on a phone the screen froze for up to 1 s)
+let thin = false;   // the phone already took the 3D back once: pictures half as wide, a quarter of the memory
 function picture(url) {
   if (!window.createImageBitmap) return S3.image(url);
-  return fetch(url).then(r => { if (!r.ok) throw new Error('scenery image missing: ' + url); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' })).catch(() => S3.image(url));
+  return fetch(url).then(r => { if (!r.ok) throw new Error('scenery image missing: ' + url); return r.blob(); }).then(b => createImageBitmap(b, Object.assign({ premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }, thin && !/-ground/.test(url) ? { resizeWidth: 1024, resizeQuality: 'high' } : {}))).catch(() => S3.image(url));
 }
 const worlds = {}, base = () => (window.VruuumEdicao ? window.VruuumEdicao.base : '') + 'scenery/';
 function load(w) {
   if (worlds[w]) return worlds[w].promise; const r = worlds[w] = { ready: false };
   r.promise = Promise.all(['day', 'night', 'ground'].map(p => picture(base() + w + '-' + p + '.webp'))).then(([day, night, ground]) => {
     if (worlds[w] !== r) return; const cut = (y, h) => { const k = document.createElement('canvas'); k.width = 512; k.height = h; k.getContext('2d').drawImage(ground, 0, y, 512, h, 0, 0, 512, h); return k; };
-    const g = cut(0, 512); r.flat = S3.average(g, 0, 512); r.size = [day.width, day.height]; const T = i => setup(new THREE.Texture(i)), R = i => setup(new THREE.CanvasTexture(i), true);
+    const g = cut(0, 512); r.flat = S3.average(g, 0, 512); r.size = [day.width, day.height].map(v => v * 2048 / day.width); const T = i => setup(new THREE.Texture(i)), R = i => setup(new THREE.CanvasTexture(i), true);
     r.day = T(day); r.night = T(night); r.ground = R(g); r.brick = R(S3.bricks(w)); r.wall = S3.data[w].cliff ? R(cut(512, 256)) : null; r.all = [r.day, r.night, r.ground, r.brick, r.wall].filter(Boolean);
-    let q = Promise.resolve(); if (gl) r.all.forEach(t => { q = alone(() => { if (worlds[w] === r) gl.initTexture(t); }); });
+    let q = Promise.resolve(); if (gl) r.all.forEach(t => { once(t); q = alone(() => { if (worlds[w] === r) gl.initTexture(t); }); });
     return q.then(() => { if (worlds[w] !== r) return; if (gl) track.dress(w, r); r.ready = true; });
   }); r.promise.catch(() => { r.failed = true; }); return r.promise;
 }
@@ -74,7 +77,7 @@ function keep(list) {
   Object.keys(worlds).forEach(w => { if (list.indexOf(w) < 0 && worlds[w].ready) { worlds[w].all.forEach(t => t.dispose()); track.dress(w, null); delete worlds[w]; } });
   list.forEach(w => { load(w).catch(() => {}); });
 }
-const got = w => worlds[w] && worlds[w].ready ? worlds[w] : null;
+const got = w => worlds[w] && worlds[w].ready ? worlds[w] : null; M3.ready = w => !!got(w);
 
 /* ---------- start ---------- */
 function start() {
@@ -87,7 +90,12 @@ function start() {
   try { gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; return; }
   gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.autoClear = false; gl.setPixelRatio(1); gl.setScissorTest(true);
   scene = new THREE.Scene(); scene.matrixWorldAutoUpdate = false; dummy = new THREE.Camera(); track = new Track(scene, core); track.u.uGrain.value = grain(); sky = new Batch(scene, 10, true); front = new Batch(scene, 40, true); live = new Live();
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); M3.on = false; }); M3.on = true;
+  // a phone short of memory takes the 3D away: the race goes on with the simple drawing and, when it is given back, everything is made
+  // again, lighter. Not back in 6 s, or taken 3 times: the drawing of Vruuum! for good
+  let lost = 0, wait = 0; const giveUp = () => { if (!M3.on) M3.flat = true; };
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (M3.on) lost++; M3.on = false; clearTimeout(wait); if (lost > 2) giveUp(); else wait = setTimeout(giveUp, 6000); });
+  cv.addEventListener('webglcontextrestored', () => { clearTimeout(wait); if (M3.flat) return; thin = true; Object.keys(worlds).forEach(w => { track.dress(w, null); delete worlds[w]; }); small = race = built = null; gl.setScissorTest(true); M3.on = true; });
+  M3.on = true;
 }
 function prepare(e) {
   built = e.pista; skids.clear(); cars.forEach(v => { scene.remove(v.group); v.dispose(); }); cars.clear(); if (!small) smallSheet(); raceSheet(); live.clear(); track.prepare(e.pista); grid = e.fase === 'contagem' ? spread(e) : null;
@@ -174,14 +182,15 @@ function paintSky(vs) {
   const foot = V.foot, top = V.top, Z = 1e9, far = V.far, near = mix(far, foot, 0.35);
   if (up) { const y0 = Math.min(0, yh - h * 0.3); sky.rect(-20, y0 - 20, w + 40, yh - y0 + 21, Z, at.white, top, 1, 0, 0, 0, foot); if (yh < h) { sky.rect(-20, yh, w + 40, h * 0.35, Z, at.white, o.orbit ? mix(far, foot, 0.5) : foot, 1, 0, 0, 0, near); sky.rect(-20, yh + h * 0.35, w + 40, h * 1.6, Z, at.white, near, 1, 0, 0, 0, far); } }
   else { sky.rect(-20, yh, w + 40, Math.max(h, h - yh) + 20, Z, at.white, foot, 1, 0, 0, 0, top); sky.rect(-20, Math.min(yh, 0) - 40, w + 40, Math.max(0, yh) + 40, Z, at.white, far, 1, 0, 0, 0, near); }
-  if (!show) return; const strip = (t, ratio, y, tall, off, a, c) => { const tw = tall * ratio; for (let x = -((off % 1 + 1) % 1) * tw; x < w; x += tw) sky.rect(x, y - tall, tw + 0.5, tall, Z, t, c || WHITE, a); }, turn = V.th / (PI * 2);
+  // going down a looping the horizon is above the screen: no sky to paint. A strip of no height never advances, and the page froze for good
+  if (!show || yh < 2) return; const strip = (t, ratio, y, tall, off, a, c) => { const tw = tall * ratio; if (!(tw > 1)) return; for (let x = -((off % 1 + 1) % 1) * tw; x < w; x += tw) sky.rect(x, y - tall, tw + 0.5, tall, Z, t, c || WHITE, a); }, turn = V.th / (PI * 2);
   if (dark > 0) strip(at.stars, 1024 / 300, yh, Math.max(yh, 40), vs.nuvemX * 0.5 + turn * 2, dark * show);
   if (o.orbit == null && !o.loop) {
     if (N.TEMAS[V.name].sol && dark < 1) sky.rect(w * 0.78 - K * 0.42, yh * 0.35 - K * 0.42, K * 0.84, K * 0.84, Z, at.sun, WHITE, 1 - dark);
     if (night > 0) { sky.rect(w * 0.8 - K * 0.32, yh * 0.3 - K * 0.32, K * 0.64, K * 0.64, Z, at.glow, [191, 212, 255], 0.4 * night, 1); sky.rect(w * 0.8 - K * 0.06, yh * 0.3 - K * 0.06, K * 0.12, K * 0.12, Z, at.disc, [238, 243, 255], night); }
   }
   if (dark < 1) strip(at.clouds, at.cloudRatio, yh * 0.86, yh * 0.62, vs.nuvemX * 0.6 + turn, 0.75 * (1 - dark) * show);
-  const back = (nm, a) => { const s = got(nm); if (!s) return; const L = S3.data[nm].layers, un = Math.min(K * 0.15, V.cy / 7.2), pg = pageOf(nm); ['far', 'mid', 'near'].forEach(n => { const b = L[n], k = un * 40 / b[2], tw = b[2] * k, th = b[3] * k, x0 = -((((vs.giro + V.th * 0.6) * S3.SPEED[n] * un * 10 + tw * 0.13) % tw + tw) % tw); for (let x = x0; x < w; x += tw) sky.rect(x, yh + 2 - th, tw + 0.5, th, Z, [pg, (b[0] + 0.5) / s.size[0], (b[1] + 0.5) / s.size[1], (b[0] + b[2] - 0.5) / s.size[0], (b[1] + b[3] - 0.5) / s.size[1]], WHITE, a, 0, night); }); };
+  const back = (nm, a) => { const s = got(nm); if (!s) return; const L = S3.data[nm].layers, un = Math.min(K * 0.15, V.cy / 7.2), pg = pageOf(nm); ['far', 'mid', 'near'].forEach(n => { const b = L[n], k = un * 40 / b[2], tw = b[2] * k, th = b[3] * k, x0 = -((((vs.giro + V.th * 0.6) * S3.SPEED[n] * un * 10 + tw * 0.13) % tw + tw) % tw); if (!(tw > 1)) return; for (let x = x0; x < w; x += tw) sky.rect(x, yh + 2 - th, tw + 0.5, th, Z, [pg, (b[0] + 0.5) / s.size[0], (b[1] + 0.5) / s.size[1], (b[0] + b[2] - 0.5) / s.size[0], (b[1] + b[3] - 0.5) / s.size[1]], WHITE, a, 0, night); }); };
   if (V.blend < 1) back(V.old, show); back(V.name, V.blend * show);
 }
 // highest point of the road drawn so far, per stretch: what is below it is behind a hill (only for what is painted on the other canvas)
@@ -416,10 +425,10 @@ function other(p, key, obj, vv0, spr, info, flies, phase, seed, period, lift, k)
 M3.pace = ms => {
   if (!ms || ms > 1500) return; ms = Math.min(ms, 250);   // longer: the game was hidden
   slow = ms > (step < 3 ? 38 : 60) ? slow + ms : Math.max(0, slow - ms * 2);
-  if (step < 3) { if (slow > 2600) { step++; slow = 0; } } else if (slow > 4000 && !window.VruuumForce3D) M3.on = false;   // 1: no shadows, 2: less sharp, 3: shorter view; never back. Still too slow: the drawing of Vruuum!
+  if (step < 3) { if (slow > 2600) { step++; slow = 0; } } else if (slow > 4000 && !window.VruuumForce3D) { M3.on = false; M3.flat = true; }   // 1: no shadows, 2: less sharp, 3: shorter view; never back. Still too slow: the drawing of Vruuum!
 };
 M3.level = () => step; M3.again = () => { built = null; };   // again: the track changed (tests)
  M3.stats = () => Object.assign({}, tick); M3.load = load;
 M3.measure = (id, f, kit) => { const vv = CARS.achar(id), v = new Vehicle(vv.modelo || id, true), al = vv.cavalo ? CAM_HORSE.alt : MOD.MODELOS[vv.modelo || id].alt; v.build.boxes = true; v.pose(run(vv, vv.modelo || id, '#ff4fa3', f == null ? 0.3 : f, { t: 0.4 + (f || 0), voo: 0, giro: 0, corpo: 'menina', kit }), true); const r = sizeOf(v.build, vv.h / al / 1000); r.calls = [v.body, v.glass, v.shadow].filter(m => m.visible).length; r.triangles = (v.build.solid.i + v.build.glass.i) / 3; v.dispose(); return r; };
 M3.path = pista => { const T = new Table(); let from = null; return { at: (i, f) => { f = f || 0; if (from !== f) { from = f; T.fill(pista, f, f + 340, f, 0, [0, 0, 0], false); } const p = [0, 0, 0], u = [0, 0, 0], t = [0, 0, 0]; T.point(i * SEG, 0, 0, p, u); T.way(i, t); return { p: p.map(v => v / 1000), t, u }; } }; };
-start();
+start(); if (!M3.on) M3.flat = true;

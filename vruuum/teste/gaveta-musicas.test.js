@@ -23,7 +23,9 @@ async function device(filled, before) {   // a device with these songs in these 
   await page.evaluate(async filled => { for (const [name, list] of Object.entries(filled)) { const c = await caches.open(name); for (const u of list) await c.put(new URL(u, location.href).href, new Response('from ' + name + ' ' + u, { headers: { 'Content-Type': 'audio/mpeg' } })); } }, filled); return { ctx, page };
 }
 const install = (page, game) => page.evaluate(async game => { const r = await navigator.serviceWorker.register('/kids/' + game + '/sw.js', { scope: '/kids/' + game + '/' }); for (let i = 0; i < 1200 && !(r.active && r.active.state === 'activated'); i++) await new Promise(ok => setTimeout(ok, 50)); if (!r.active) throw new Error('not installed'); }, game);
-const drawers = page => page.evaluate(async ([a, b]) => { const out = {}; for (const n of [a, b]) out[n] = await caches.has(n) ? (await (await caches.open(n)).keys()).map(k => new URL(k.url).pathname).sort() : null; return out; }, [NEW, OLD]);
+// caches.open would make the old drawer again when the game deletes it at that very moment: the old one is only asked about, song by song
+const drawers = page => page.evaluate(async ([a, b, songs]) => { const out = {}; out[a] = await caches.has(a) ? (await (await caches.open(a)).keys()).map(k => new URL(k.url).pathname).sort() : null; out[b] = null;
+  if (await caches.has(b)) { out[b] = []; for (const u of songs) if (await caches.match(new URL(u, location.href).href, { cacheName: b })) out[b].push(u); out[b].sort(); } return out; }, [NEW, OLD, [...SONGS, OTHER]]);
 const until = async (page, ok, what) => { let d; for (let i = 0; i < 150; i++) { d = await drawers(page); if (ok(d)) return d; await page.waitForTimeout(100); } assert.fail(what + ': ' + JSON.stringify({ common: d[NEW] && d[NEW].length, old: d[OLD] && d[OLD].length })); };
 const sorted = l => [...new Set(l)].sort();
 

@@ -34,7 +34,9 @@ test('CA-3: nobody points to a font inside another game folder or to an old copy
       const rel = dir ? dir + '/' + e.name : e.name;
       if (e.isDirectory()) { if (!['.git', 'node_modules', 'motor-pixel', 'docs'].includes(e.name)) walk(rel); continue; }
       if (!/\.(js|css|html)$/.test(e.name) || rel === 'teste/fonte-comum.test.js') continue;
-      const s = read(rel).replace(/\.\.\/fontes\/fredoka\.woff2/g, '');
+      let s = read(rel).replace(/\.\.\/fontes\/fredoka\.woff2/g, '');
+      if (rel === 'letra.js') s = s.replace("url('/kids/fontes/fredoka.woff2')", '');   // the shelf, one level up, uses the same single copy
+      if (rel === 'sw.js') s = s.replace("'fontes/fredoka.woff2'", '');
       if (/fredoka\.woff2/.test(s)) bad.push(rel);
     }
   })('');
