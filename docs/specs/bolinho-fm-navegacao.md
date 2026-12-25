@@ -48,4 +48,4 @@ Tela do DJ e telão; juntar os arquivos repetidos numa pasta só (passo 2 do cat
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 25/Dez/2026 | estante 181 | Cantadas, Todas e Por jogo, busca, sem repetidas, barra do que está tocando | Dono |
-| 25/Dez/2026 | estante 182 | O nome da música na barra da rádio virava "…" no celular com letras grandes (defeito da 181): nome em até duas linhas, setinha na linha de baixo (CA-15) | Print do dono |
+| 25/Dez/2026 | estante 182 | O nome da música na barra da rádio virava "…" no celular com letras grandes (defeito da 181): nome em duas linhas (três no celular menor), setinha na linha de baixo (CA-15) | Print do dono |
