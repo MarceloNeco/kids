@@ -207,6 +207,7 @@ a { color: var(--ciano); }
 /* 1.26.0/1.27.0: duelo e celular como controle da TV */
 .grupo-duelo { width: min(560px, calc(100vw - 32px)); }
 .duelo-abrir { width: 100%; }
+.duelo, #naTv { width: 100%; }
 .duelo { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 16px; background: rgba(20,16,56,.9); }
 .duelo[hidden] { display: none; }
 .duelo-nome { display: flex; align-items: center; gap: 8px; justify-content: center; color: var(--muted); }
@@ -340,7 +341,10 @@ a { color: var(--ciano); }
   .etapa .opcao { padding-top: 4px; padding-bottom: 4px; font-size: 1rem; }
   .veiculos .cartoes { grid-template-rows: auto; }
   .bichos { grid-template-rows: repeat(2, 46px); }
-  .menu-baixo #btCorrer { font-size: 1.4rem; padding: 8px 20px; }
+  .menu-baixo { grid-template-columns: 1fr auto 1fr; grid-template-areas: "voltar correr proximo"; align-items: center; }   /* one line: there is little height */
+  .menu-baixo #btCorrer { width: auto; min-width: 220px; font-size: 1.4rem; padding: 8px 20px; }
+  .menu-baixo.sem-voltar .proximo { grid-area: proximo; } .menu-baixo.sem-proximo .voltar { grid-area: voltar; }
+  .etapa .opcoes [data-onde] { font-size: .95rem; }
 }
 /* computador: pilotos em lista inteira, sem arrastar (os veículos ficam no carrossel, 1.35.0) */
 @media (min-width: 1000px) and (min-height: 600px) {
@@ -392,11 +396,23 @@ a { color: var(--ciano); }
 }
 /* 2.0 (docs/specs/vruuum-jogabilidade.md): phone lying down, the question stands beside its buttons, so the first step fits whole */
 @media (orientation: landscape) and (max-height: 560px) {
-  .plus .etapa[data-etapas="0"] .coluna:first-child .grupo { display: flex; flex-direction: row; align-items: center; justify-content: center; }
+  .plus .etapa[data-etapas="0"] .coluna:first-child .grupo { display: flex; flex-flow: row wrap; align-items: center; justify-content: center; max-width: none; }
+  .plus .etapa[data-etapas="0"] #duelo, .plus .etapa[data-etapas="0"] #naTv { flex: 1 0 100%; }   /* the panel goes below the places */
   .plus .etapa[data-etapas="0"] .coluna:first-child .rotulo { flex: 0 0 84px; margin: 0 8px 0 0; text-align: right; line-height: 1.1; font-size: .95rem; }
   .plus .etapa[data-etapas="0"] .coluna:first-child .opcoes { flex: 1 1 0; min-width: 0; width: auto; }
   .plus .etapa[data-etapas="0"], .plus .etapa[data-etapas="0"] .coluna:first-child { gap: 5px; }
   .plus .etapa[data-etapas="0"] .recorde-menu { order: 3; font-size: .85rem; line-height: 1.1; }
+  .plus .etapa[data-etapas="0"] #naTv .opcoes { width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 700px) {   /* two columns: more room for the places and their panel */
+  .plus .etapa[data-etapas="0"] { gap: 16px; } .plus .etapa[data-etapas="0"] .coluna:first-child { flex: 1.4 1 0; max-width: 620px; }
+  .plus .etapa[data-etapas="0"] #naTv .opcao { font-size: .95rem; } .plus .etapa[data-etapas="0"] .duelo { margin-top: 5px; padding: 6px; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 699px) {   /* one column only: the second half goes the same way */
+  .plus .etapa[data-etapas="0"] .coluna + .coluna { gap: 5px; margin: 0; }
+  .plus .etapa[data-etapas="0"] .coluna + .coluna .grupo { display: flex; flex-direction: row; align-items: center; justify-content: center; width: 100%; }
+  .plus .etapa[data-etapas="0"] .coluna + .coluna .rotulo { flex: 0 0 84px; margin: 0 8px 0 0; text-align: right; line-height: 1.1; font-size: .95rem; }
+  .plus .etapa[data-etapas="0"] .coluna + .coluna .opcoes { flex: 1 1 0; min-width: 0; width: auto; max-width: none; }
 }
 /* 2.0, phase 3: album of stickers, mission and cup (../vruuum-3d/extras-screen.js) */
 .album { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; display: flex; flex-direction: column; background: linear-gradient(180deg, #2c1f66, var(--bg)); padding: max(var(--nav-alto, 0px), calc(12px + env(safe-area-inset-top))) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }

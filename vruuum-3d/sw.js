@@ -2,7 +2,7 @@
    from the drawer of the image engine. The songs live in the common drawer of Bolinho (one copy for every game). The prefix cannot start with "vruuum-":
    the service worker of Vruuum! throws away the old drawers with that start. */
 var VERSAO = '2.8.0';
-var PIECES = '3f3062becb';   // fingerprint of the files of ../vruuum (node ferramentas/vruuum-3d.js): when one changes, this file changes and the device gets the new one
+var PIECES = 'ac540692f3';   // fingerprint of the files of ../vruuum (node ferramentas/vruuum-3d.js): when one changes, this file changes and the device gets the new one
 function of(list) { return list.map(function (f) { return '../vruuum/' + f; }); }
 var ARQUIVOS = ['./', 'index.html', 'config.js', 'world3d.js', 'vehicle3d.js', 'batch3d.js', 'track3d.js', 'extras.js', 'extras-screen.js', 'garage.js', 'garage-screen.js', 'ghost.js', 'replay.js', 'icone-192.png', 'icone-512.png', 'manifest.webmanifest', 'versoes.json', '../sala-rede.js', '../fontes/fredoka.woff2', '../recursos.js', '../carregando.js', '../idioma.js', '../personagens.js', '../navegacao.js', '../atualizar.js', '../telacheia.js', '../versao.js', '../trilha.js']
   .concat(of(['estilo.css', 'pista.js', 'motor.js', 'sprites.js', 'modelos3d.js', 'cavalo.js', 'veiculos.js', 'personagens.js', 'cabeca.js', 'scenery-data.js', 'scenery.js', 'desenho.js', 'rock.js', 'som.js', 'movimento.js', 'maos.js', 'selfie.js', 'amigos.js', 'app.js', 'duelo.js', 'rosto.tflite']),
