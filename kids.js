@@ -21,7 +21,8 @@
   // depois do último cartão, o 📺 Clipe da rádio (radio.js monta o botão depois deste arquivo)
   function todos() {   // só os jogos que o filtro da estante deixou à vista (catalogo.js), e o 📺 da rádio no fim
     var v = cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); }), b = document.querySelector('.radio .r-clipe');
-    return b ? v.concat([b]) : v;
+    if (b) v = v.concat([b]);
+    return v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); }
 

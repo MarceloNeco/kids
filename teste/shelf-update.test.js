@@ -7,9 +7,9 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const root = path.join(__dirname, '..'), SHOTS = process.env.SHOTS;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const NOW = +/var VERSAO = (\d+);/.exec(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'))[1];
-let browser;
+let browser; const servers = [];
 before(async () => { browser = await require('playwright').chromium.launch(); });
-after(async () => { await browser.close(); });
+after(async () => { await browser.close(); servers.forEach((s) => { s.closeAllConnections(); s.close(); }); });
 
 async function shelf(o) {
   o = Object.assign({ w: 390, h: 844, lang: 'pt', url: '', site: NOW }, o);
@@ -23,7 +23,7 @@ async function shelf(o) {
     if (p === 'index.html') body = String(body).replace(/data-versao="\d+"/, 'data-versao="' + site.version + '"');
     r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); r.end(body);
   });
-  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  servers.push(srv); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const ctx = await browser.newContext({ viewport: { width: o.w, height: o.h }, hasTouch: o.w < 1000 });
   await ctx.addInitScript((l) => { localStorage.setItem('bolinho:idioma', l); localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); localStorage.setItem('bolinho:radio:pausado', '1'); }, o.lang);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
@@ -32,7 +32,7 @@ async function shelf(o) {
   await pg.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
   pg.publish = (v) => { site.version = v; };
   pg.comeBack = () => pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  pg.done = async () => { await ctx.close(); srv.closeAllConnections(); srv.close(); assert.deepStrictEqual(errors, []); };
+  pg.done = async () => { await ctx.close(); assert.deepStrictEqual(errors, []); };
   return pg;
 }
 const NOTICE = '.bc-nova';
