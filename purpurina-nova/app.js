@@ -264,7 +264,7 @@
   $('sizeBar').addEventListener('input', function () {
     var x = worn(), part = {}; if (!x) return; piece = x; part[x.key + 'Size'] = +this.value; if (!dragging) Som.tocar('aba'); change(part, dragging); dragging = true;   // the whole drag is one step of the undo
   });
-  $('sizeBar').addEventListener('change', function () { dragging = false; });
+  $('sizeBar').addEventListener('change', function () { dragging = false; if (undo.length && L.same(undo[undo.length - 1], look)) { undo.pop(); mark(); } });   // came back to where it was: nothing to undo
   // shows what is chosen in the open tab and in the tabs themselves
   function mark() {
     var o = TABS.find(function (x) { return x.id === tab; }), now = tab === 'gear' ? worn() : product;
