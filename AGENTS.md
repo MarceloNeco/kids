@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.3 and 1.44.11, the freezing (PENDENCIAS #133; spec
+- Last delivery: 25/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.18.0 (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 17; owner: "Roupa de homem em homem, roupa de mulher em mulher"): each piece of `painted-look.js`
+  is hers, his (`boy: 1, who: 'boy'`) or for both (`boy: 1`); `L.suits` decides, `L.shown` offers only what suits, `L.clean` changes clothes of the
+  other one (saved looks, other phones). A new piece must say whose it is. At the party the friend is never the superhero; the cape is narrow. Test
+  `roupa-certa` (committed red before the code); shelf 187. Not tried on a real phone or tablet. Next: hear the owner.
+- Before: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.3 and 1.44.11, the freezing (PENDENCIAS #133; spec
   `docs/specs/vruuum-memoria.md`): in 2.0, on the way down a looping by day the horizon goes above the screen, the clouds got a negative height and `strip` in
   `vruuum-3d/world3d.js` repeated for ever, in the race and in the demo behind the menu. Also: a drawing is only made when it is looked at (`fazer` in
   `sprites.js`; read `s.w`, `s.ph`, not `s.img.height`, and call `s.free()`), the cards are painted 3 per turn (`pintarCartoes`), what is in the graphics chip leaves the

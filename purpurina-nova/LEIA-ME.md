@@ -13,12 +13,12 @@ TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solvero
 ## Como brincar
 
 - **Capa**: ela anda na passarela; toque em **✨ Toque para brilhar!** (o navegador só deixa tocar som depois de um toque).
-- **🎨 Brincar livre**: o estúdio. Oito abas: **Quem é** (menina ou menino, 4 idades e 6 tons de pele), **Conjuntos** (18 prontos; para o menino, os 6 dele), **Blusas** (17),
+- **🎨 Brincar livre**: o estúdio. Oito abas: **Quem é** (menina ou menino, 4 idades e 6 tons de pele), **Conjuntos** (12 dela e 6 dele), **Blusas** (17 ao todo; cada um vê as suas),
   **De baixo** (17 saias, calças e bermudas), **Cabelo** (6 dela e 6 dele), **Acessórios** (33: cabeça, óculos, brincos, colar, costas e bolsa), **Maquiagem** (batom, sombra e blush em 6 cores e
   6 pinturas de rosto; para o menino, só as pinturas) e **Cenário** (13 lugares pintados). Tocou, ela veste na hora (acessório e maquiagem: tocar de novo tira; com várias peças postas, o primeiro toque escolhe). Em Acessórios, a barra muda o tamanho da peça escolhida. Bolinhas de cor em cima
   das opções trocam a cor da peça ou do cabelo. **↩** desfaz, **🎲** sorteia, **💖** guarda.
 - **✨ Desfilar!**: ela vem do fundo da passarela com a roupa que a criança montou, para, faz pose e dá tchau.
-- **💃 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade; tocar faz um passo.
+- **💃 Baladinha**: quem está no palco dança com uma menina e um menino da mesma idade, cada um com roupa sua (o menino nunca de super-herói); tocar faz um passo.
 - **⭐ Desafios**: 3 dicas por tema, que ganham ✅ na hora; cada uma vale uma estrela (sempre pelo menos 1 ⭐).
 - **📸 Foto** e **🎞️ GIF**: prontos no aparelho, para salvar ou compartilhar (estúdio, desfile e Baladinha).
 - **💖 Meus looks**: até 30, só neste aparelho. Look guardado na versão antiga abre com as roupas novas mais parecidas.
