@@ -46,6 +46,7 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | CA-15 | Na página inicial o botão está sempre à vista, de 320 a 1366 px e nos 3 idiomas, com 44 px ou mais, sem cobrir a barra; numa cantada diz Letra e abre a letra; numa instrumental diz Músicas com letra e abre as cantadas | sim |
 | CA-16 | Letra aberta pela página inicial: mesmo som e mesmo segundo; próxima, anterior e fim da música só passam por cantadas; Voltar e Esc voltam à página inicial com a música tocando | sim |
 | CA-17 | Nomes das 10 cantadas inteiros na barra do Bolinho FM em 320, 360 e 390 px, com letra normal e grande | sim |
+| CA-18 | Letra aberta pela página inicial: próxima e anterior da tela de bloqueio só passam por cantadas; se entra uma música sem letra (a favorita, sem internet), a letra se fecha e a página inicial volta ao normal | sim |
 
 ## 4. Como os tempos foram medidos
 As letras são nossas (`frentes`, `passagens/materiais/purpurina-musicas/`). Um reconhecedor de fala livre leu cada música duas vezes inteira e duas

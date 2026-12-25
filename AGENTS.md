@@ -214,7 +214,7 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/letra-cantadas.md`, RN-13 to RN-15): a button always over the radio bar (`.r-letra` in `radio.js`, a piece of its own because every button of
   the bar must fit inside it) opens the lyrics with the sound of the radio itself, or the sung songs in Bolinho FM when the song has no lyrics; the name on the
   bar of Bolinho FM is whole on phones. `letra.js` now has two users (`biblioteca.js`, `radio.js`), each with its own screen in the page: in tests look for
-  `.let:not([hidden])`. Tests CA-15 to CA-17 (committed red before the code). Not tried on a real phone. Next: the button on the big clip screen belongs to
+  `.let:not([hidden])`. Tests CA-15 to CA-18 (committed red before the code). Not tried on a real phone. Next: the button on the big clip screen belongs to
   PIXEL (#135, asked in `frentes/recados`); a "new version" notice on the shelf (#136) needs the owner's word.
 - Before: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.3 and 1.44.11, the freezing (PENDENCIAS #133; spec
   `docs/specs/vruuum-memoria.md`): in 2.0, on the way down a looping by day the horizon goes above the screen, the clouds got a negative height and `strip` in

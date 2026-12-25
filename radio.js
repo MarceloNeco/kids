@@ -134,7 +134,7 @@
   bLetra.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><b></b>';
   document.body.appendChild(bLetra);
   function lugarDaLetra() { bLetra.style.bottom = Math.round(window.innerHeight - barra.getBoundingClientRect().top + 7) + 'px'; }   // the bar grows with long names
-  window.addEventListener('resize', lugarDaLetra);
+  window.addEventListener('resize', lugarDaLetra); window.addEventListener('load', lugarDaLetra);
 
   var bPlay = barra.querySelector('.r-play');
   var titulo = barra.querySelector('.r-titulo');
@@ -180,6 +180,7 @@
   }
   // with the lyrics open, the radio walks only through the sung songs
   function andarCantadas(n) { var i = 0; while (i < fila.length && fila[i] !== MUSICAS[atual].a) i++; irPara(fila[(i + n + fila.length) % fila.length]); }
+  function passo(n) { if (letra && letra.aberta()) andarCantadas(n); else tocar(atual + n); }
   function irPara(a) { for (var i = 0; i < MUSICAS.length; i++) if (MUSICAS[i].a === a) return tocar(i); }
   function misturar(sim) {
     misturado = sim; fila = MUSICAS.filter(cantada).map(function (m) { return m.a; });
@@ -242,7 +243,7 @@
     falhas = 0;
     if (OFF && !guardou && !naFavorita && navigator.onLine !== false) { guardou = true; OFF.guardar(['estante']); }   // guarda a favorita
   });
-  audio.addEventListener('ended', function () { if (letra && letra.aberta()) andarCantadas(1); else tocar(atual + 1); });
+  audio.addEventListener('ended', function () { passo(1); });
   // Sem internet: a favorita guardada no aparelho, em laço (blob: do arquivo inteiro).
   function favorita() {
     if (!FAV) return Promise.resolve(false);
@@ -257,7 +258,7 @@
   }
   function pular() {
     falhas++;
-    if (falhas < MUSICAS.length) tocar(atual + 1);
+    if (falhas < MUSICAS.length) passo(1);
     else { autor.innerHTML = '<span class="pt">Sem internet para tocar agora.</span><span class="en">No internet to play right now.</span><span class="es">Sin internet para sonar ahora.</span>'; botaoPlay(); }
   }
   // Música que não abriu (sem internet, arquivo faltando): a favorita guardada; sem ela, pula para a próxima, sem ficar em laço.
@@ -274,8 +275,8 @@
     try {
       navigator.mediaSession.setActionHandler('play', function () { lembrarPausa(false); if (!comecou) tocar(atual); else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } });
       navigator.mediaSession.setActionHandler('pause', function () { lembrarPausa(true); audio.pause(); });
-      navigator.mediaSession.setActionHandler('previoustrack', function () { tocar(atual - 1); });
-      navigator.mediaSession.setActionHandler('nexttrack', function () { tocar(atual + 1); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { passo(-1); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { passo(1); });
     } catch (e) {}
   }
 
