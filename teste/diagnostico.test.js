@@ -32,6 +32,9 @@ test('lists the device and the saved games; "Fix" removes only that game copy an
     await pg.goto(base + 'campo-minado/');
     await pg.evaluate(async () => {
       await navigator.serviceWorker.register('sw.js');
+      // while it becomes active it deletes the older caches of the game: only after that, make the one of the test
+      const w = (await navigator.serviceWorker.ready).active;
+      if (w.state !== 'activated') await new Promise((ok) => w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); }));
       await (await caches.open('campo-minado-teste')).put('/kids/campo-minado/x', new Response('x'));
       await (await caches.open('outro-jogo-teste')).put('/kids/outro/x', new Response('x'));
       localStorage.setItem('campo-minado.recorde', '42');
