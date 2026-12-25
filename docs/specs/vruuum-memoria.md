@@ -1,7 +1,7 @@
 # Vruuum!: não travar mais no celular (o looping sem fim e a memória dos desenhos)
 
 Pedido do dono (25/Dez/2026), depois de testar a 2.7.2 no celular: travou no "Próximo" da tela do veículo e, outra vez, no meio da
-corrida. "Tem que reproduzir tudo"; "dá uma olhada em como é a lógica de desenvolvimento, de execução". Pendência #132. Vale para o
+corrida. "Tem que reproduzir tudo"; "dá uma olhada em como é a lógica de desenvolvimento, de execução". Pendência #133. Vale para o
 Vruuum! e o Vruuum! 2.0.
 
 ## 1. O que foi medido (tela 360×692, processador 4 vezes mais lento)
@@ -55,6 +55,6 @@ Todos veem o mesmo jogo, sem conta e sem dado pessoal. Fora: diminuir os arquivo
 ## 6. Histórico
 - 25/Dez/2026: ficha criada (memória).
 - 25/Dez/2026: ao correr corridas inteiras para conferir a memória, uma congelou; achada a causa principal (RN-0, CA-10).
-- 25/Dez/2026: publicada na 2.7.3 (Vruuum! 1.44.11, estante 185). Medido depois, com o processador 4 vezes mais lento: menu do 2.0 de 350 para 52 MB,
+- 25/Dez/2026: publicada na 2.7.3 (Vruuum! 1.44.11, estante 186). Medido depois, com o processador 4 vezes mais lento: menu do 2.0 de 350 para 52 MB,
   corrida de 524 para 167 MB (desenhos + chip gráfico), abrir o menu de 1,5 s para 0,14 s parado, trocar de cor de 1,3 s para 0,14 s. Corridas inteiras
   até o pódio com carro, Bolha, Ursão e Bruxinha, sem erro. Não medido num celular de verdade.

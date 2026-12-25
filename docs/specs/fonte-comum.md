@@ -45,3 +45,4 @@ Idiomas: a nota de versão de cada jogo nasce em PT, EN e ES. Os outros pontos: 
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 09/Dez/2026 | estante 125; 20 jogos com versão nova (H-rraaa 0.5.7, Aqua 0.4.3, Bagunçolândia 0.8.51, Batalha Naval 0.4.5, Campo Minado 0.2.7, Mão na Massa 0.12.8, Enigmas 0.3.6, Fruta Podre 0.1.1, Glub-Glub 0.1.7, Jogoteca 0.4.4, Labirinto 0.4.1, Meu Pequeno Amiguinho 0.3.2, Peluqueria 0.6.20, Purpurina 0.25.3, Purpurina 80's 1.1.4, Nova Era 0.9.20, Quem é? 0.6.8, Rabiscolândia 0.1.23, Tijolaço 0.1.2, Vruuum! 1.41.4) | Ficha criada; fonte numa pasta só | Dono (08 e 09/Dez/2026) |
+| 25/Dez/2026 | estante 185 | A tela da letra do Bolinho FM (`letra.js`) também usa a cópia única, em `/kids/fontes/`; o CA-3 aceita só esses dois lugares da estante (`letra.js` e `sw.js`) | Dono (letra das cantadas, #132) |

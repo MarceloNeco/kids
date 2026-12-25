@@ -1,0 +1,178 @@
+// The lyrics screen of the sung songs (spec docs/specs/letra-cantadas.md, CA-1 to CA-13).
+// From the repository root: node --test teste/letra.test.js
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const CAT = JSON.parse(read('musicas/catalogo.json')).songs;
+const SUNG = CAT.filter((s) => s.license === 'own work' && s.games.includes('purpurina-nova'));
+const LYRICS = fs.existsSync(path.join(root, 'letras.js')) ? new Function('window', read('letras.js') + ';return window.BolinhoLetras')({}) : {};
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+const SHOTS = process.env.SHOTS;   // folder for pictures, only when somebody wants to look
+let srv, base, browser;
+test.before(async () => {
+  srv = http.createServer((q, r) => {   // with byte ranges, like the site: without them a song cannot jump
+    let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/kids\//, ''); if (!p || p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    const size = fs.statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''), a = m ? +m[1] : 0, b = m && m[2] ? +m[2] : size - 1, h = { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1 };
+    if (m) h['Content-Range'] = 'bytes ' + a + '-' + b + '/' + size;
+    r.writeHead(m ? 206 : 200, h); fs.createReadStream(f, { start: a, end: b }).pipe(r);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
+  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+
+async function shelf(o) {
+  o = Object.assign({ w: 390, h: 844, lang: 'pt', radio: false }, o);
+  const ctx = await browser.newContext({ viewport: { width: o.w, height: o.h }, hasTouch: o.w < 1000, serviceWorkers: 'block' });
+  await ctx.addInitScript((o) => {
+    localStorage.setItem('bolinho:idioma', o.lang); localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); if (!o.radio) localStorage.setItem('bolinho:radio:pausado', '1');
+    window.__sounds = []; const A = window.Audio; window.Audio = function () { const a = new A(...arguments); a.muted = true; window.__sounds.push(a); return a; };
+    window.__locks = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: () => { window.__locks++; let on = true; return Promise.resolve({ addEventListener() {}, release: () => { if (on) { on = false; window.__locks--; } return Promise.resolve(); } }); } } });
+  }, o);
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  const pg = await ctx.newPage(); pg.errors = []; pg.on('pageerror', (e) => pg.errors.push(e.message)); pg.done = async () => { assert.deepStrictEqual(pg.errors, []); await ctx.close(); };
+  await pg.goto(base); await pg.waitForSelector('.radio');
+  return pg;
+}
+const library = async (pg) => { await pg.click('#btBiblioteca'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas'); };
+const isOn = (pg) => pg.waitForFunction(() => window.__sounds.some((a) => !a.paused && a.currentTime > 0), null, { timeout: 10000 });
+const play = async (pg, id) => { await pg.click('.bib li[data-id="' + id + '"] .tocar'); await isOn(pg); };
+const lyrics = async (pg, id) => { await library(pg); await play(pg, id); await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 }); await pg.waitForSelector('.let:not([hidden])', { timeout: 3000 }); };
+const act = (pg, what) => pg.click('.let [data-let="' + what + '"]');
+const title = (pg) => pg.textContent('.let-nome b');
+const titleIsNot = (pg, t) => pg.waitForFunction((t) => document.querySelector('.let-nome b').textContent !== t, t, { timeout: 8000 });
+// stops the song at an exact second and waits for the screen to follow
+const at = async (pg, t) => { await pg.evaluate((t) => new Promise((ok) => { const a = window.__sounds.find((x) => x.currentSrc && /purpurina-nova|blob:/.test(x.currentSrc)); a.pause(); a.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(ok)), { once: true }); a.currentTime = t; }), t); };
+const state = (pg) => pg.evaluate(() => { const v = document.querySelector('.let-corpo .vez'), lit = (e) => [...e.querySelectorAll('.ja')].map((x) => x.textContent.trim()).join(' '); return { top: document.querySelector('.let-verso').textContent.trim(), topLit: lit(document.querySelector('.let-verso')), line: v && v.textContent.trim(), lit: v && lit(v), i: v && +v.getAttribute('data-i') }; });
+const nowPlaying = (pg) => pg.evaluate(() => window.__sounds.filter((a) => !a.paused).length);
+
+test('CA-1 the ten sung songs have lyrics, in order and inside the song', () => {
+  assert.strictEqual(SUNG.length, 10); assert.deepStrictEqual(Object.keys(LYRICS).sort(), SUNG.map((s) => s.id).sort());
+  let all = 0, words = 0;
+  for (const s of SUNG) {
+    const l = LYRICS[s.id].lines; assert.ok(l.length >= 18, s.id); assert.ok(fs.existsSync(path.join(root, 'purpurina-nova/fundos', LYRICS[s.id].scene + '.webp')), s.id); assert.match(LYRICS[s.id].lang, /^(pt|en)$/);
+    l.forEach(([t, w, text], i) => {
+      assert.ok(t >= 0 && t < s.durationS && (!i || t > l[i - 1][0]), s.id + ' ' + t); all++;
+      if (!w) return; words++;
+      assert.strictEqual(w.length, text.split(' ').length, text); assert.strictEqual(w[0], 0); w.forEach((x, k) => assert.ok(!k || x >= w[k - 1], text));
+      assert.ok(t + w[w.length - 1] < (l[i + 1] ? l[i + 1][0] : s.durationS) + 0.01, s.id + ': ' + text);
+    });
+  }
+  assert.ok(words / all >= 0.8, words + ' of ' + all);
+});
+test('CA-2 the button is there for a sung song, from the page or by the name, and not for an instrumental one', async () => {
+  const pg = await shelf(); await lyrics(pg, 'paper-crown'); assert.strictEqual(await title(pg), 'Paper Crown');
+  await act(pg, 'fechar'); assert.ok(await pg.isHidden('.let')); await pg.click('.bib-agora b'); assert.ok(await pg.isVisible('.let'), 'the name opens it too'); await act(pg, 'fechar');
+  await pg.click('.bib-abas [data-vista="todas"]'); await play(pg, 'lava'); assert.ok(await pg.isHidden('.bib-agora [data-faz="letra"]')); await pg.click('.bib-agora b'); assert.ok(await pg.isHidden('.let'));
+  await pg.done();
+});
+for (const half of [0, 1]) test('CA-3 the right line and the right words at five moments of each song, part ' + (half + 1), async () => {
+  const pg = await shelf(); await library(pg);
+  for (const s of SUNG.filter((_, i) => i % 2 === half)) {
+    await play(pg, s.id); await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 });
+    const l = LYRICS[s.id].lines, some = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * (l.length - 1)));
+    for (const i of some) {
+      const [t, w, text] = l[i], k = w ? Math.floor(w.length / 2) : 0, when = t + (w ? w[k] + 0.05 : 0.3);
+      await at(pg, when); const r = await state(pg), lit = w ? text.split(' ').filter((_, j) => w[j] <= w[k] + 0.2).join(' ') : text;
+      assert.strictEqual(r.i, i, s.id + ' ' + when + ' ' + JSON.stringify(r)); assert.strictEqual(r.line, text); assert.strictEqual(r.top, text);
+      assert.ok(r.lit === lit || (w && text.startsWith(r.lit) && r.lit.split(' ').length > k), s.id + ' ' + when + ': "' + r.lit + '" x "' + lit + '"'); assert.strictEqual(r.topLit, r.lit);
+      await pg.waitForFunction(() => { const v = document.querySelector('.let-corpo .vez').getBoundingClientRect(), c = document.querySelector('.let-corpo').getBoundingClientRect(); return v.top >= c.top - 1 && v.bottom <= c.bottom + 1; }, null, { timeout: 3000 });
+    }
+    await act(pg, 'fechar'); await pg.waitForFunction(() => !(history.state && history.state.bolinhoLetra));
+  }
+  await pg.done();
+});
+test('CA-4 a stretch with no singing shows a note, and no line stays lit', async () => {
+  const pg = await shelf(); await lyrics(pg, 'confetti-sky');
+  for (const t of [2, 100, 120]) { await at(pg, t); const r = await state(pg); assert.match(r.top, /♪/, t + ' ' + JSON.stringify(r)); assert.strictEqual(r.line, null, String(t)); }
+  await at(pg, 7.6); assert.match((await state(pg)).top, /^Saturday/); await pg.done();
+});
+test('CA-5 a tap on a line goes to it, and so does the bar', async () => {
+  const pg = await shelf(); await lyrics(pg, 'brilha-mais-alto'); await at(pg, 5); const l = LYRICS['brilha-mais-alto'].lines;
+  await pg.click('.let-corpo [data-i="3"]'); await pg.waitForFunction((t) => window.__sounds.some((a) => !a.paused && Math.abs(a.currentTime - t) < 1.5), l[3][0], { timeout: 5000 });
+  assert.strictEqual((await state(pg)).i, 3);
+  const b = await (await pg.$('.let-barra')).boundingBox(); await pg.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await pg.waitForFunction(() => window.__sounds.some((a) => Math.abs(a.currentTime - a.duration / 2) < 4), null, { timeout: 5000 });
+  assert.match(await pg.textContent('.let-tempo'), /^1:0\d2:15$/); await pg.done();
+});
+test('CA-6 scrolling with the finger holds the lyrics, then they come back by themselves', async () => {
+  // 640 px tall: the test browser drops what is simulated below its own window
+  const pg = await shelf({ h: 640 }); await lyrics(pg, 'verao-que-nao-acaba'); await pg.waitForTimeout(400); const top = () => pg.$eval('.let-corpo', (e) => e.scrollTop), behind = await pg.$eval('.bib', (e) => e.scrollTop);
+  const b = await (await pg.$('.let-corpo')).boundingBox(), c = await pg.context().newCDPSession(pg), touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 190, y: Math.round(y) }] : [] });
+  await touch('touchStart', b.y + 180); for (let k = 1; k <= 10; k++) { await touch('touchMove', b.y + 180 - 16 * k); await pg.waitForTimeout(16); } await touch('touchEnd');
+  await pg.waitForTimeout(500); const far = await top(); assert.ok(far > 100, String(far)); await pg.waitForTimeout(1500); assert.ok(await top() > 100, 'still where the finger left it');
+  await pg.waitForFunction(() => document.querySelector('.let-corpo').scrollTop < 5, null, { timeout: 7000 }); assert.strictEqual(await pg.$eval('.bib', (e) => e.scrollTop), behind, 'the page behind stays still'); await pg.done();
+});
+test('CA-7 next, previous and shuffle stay among the sung songs; repeat plays the same one again', async () => {
+  const pg = await shelf(); await library(pg); await pg.click('.bib-abas [data-vista="todas"]'); await pg.fill('.bib-busca', 'nova era'); await play(pg, 'electric-heartbeat'); await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 });
+  const names = SUNG.map((s) => s.title), seen = [await title(pg)];
+  for (let i = 0; i < 9; i++) { const t = await title(pg); await act(pg, 'prox'); await titleIsNot(pg, t); seen.push(await title(pg)); }
+  assert.deepStrictEqual(seen.slice().sort(), names.slice().sort()); await act(pg, 'ant'); await titleIsNot(pg, seen[9]); assert.strictEqual(await title(pg), seen[8]);
+  await act(pg, 'misturar'); assert.strictEqual(await pg.getAttribute('.let [data-let="misturar"]', 'aria-pressed'), 'true'); const mixed = [await title(pg)];
+  for (let i = 0; i < 9; i++) { const t = await title(pg); await act(pg, 'prox'); await titleIsNot(pg, t); mixed.push(await title(pg)); }
+  assert.deepStrictEqual(mixed.slice().sort(), names.slice().sort(), 'all of them, once each');
+  await act(pg, 'repetir'); assert.strictEqual(await pg.getAttribute('.let [data-let="repetir"]', 'aria-pressed'), 'true'); await isOn(pg); const same = await title(pg);
+  await pg.evaluate(() => { const a = window.__sounds.find((x) => !x.paused); a.currentTime = a.duration - 0.4; }); await pg.waitForFunction(() => window.__sounds.some((a) => !a.paused && a.currentTime > 0 && a.currentTime < 5), null, { timeout: 8000 });
+  assert.strictEqual(await title(pg), same); const t = await title(pg); await act(pg, 'prox'); await titleIsNot(pg, t); assert.strictEqual(await pg.getAttribute('.let [data-let="repetir"]', 'aria-pressed'), 'false', 'repeat belongs to that song');
+  await pg.done();
+});
+test('CA-8 from the radio: same song, same second, one sound only, and the radio is not marked as paused', async () => {
+  const pg = await shelf({ radio: true }); await pg.waitForFunction(() => window.BolinhoRadio && !BolinhoRadio.audio.paused, null, { timeout: 8000 });
+  for (let i = 0; i < 21 && !(await pg.evaluate((n) => n.includes(BolinhoRadio.musica().t), SUNG.map((s) => s.title))); i++) await pg.evaluate(() => document.querySelector('.radio .r-prox').click());
+  const name = await pg.evaluate(() => BolinhoRadio.musica().t); await library(pg); await pg.waitForFunction(() => BolinhoRadio.audio.duration > 0, null, { timeout: 8000 });
+  await pg.evaluate(() => { BolinhoRadio.audio.currentTime = 40; }); await pg.waitForFunction(() => BolinhoRadio.audio.currentTime >= 40 && !BolinhoRadio.audio.seeking);
+  await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 }); assert.strictEqual(await title(pg), name);
+  await pg.waitForFunction(() => window.__sounds.some((a) => a !== BolinhoRadio.audio && !a.paused && a.currentTime > 39.5 && a.currentTime < 48), null, { timeout: 8000 });
+  assert.strictEqual(await nowPlaying(pg), 1); assert.strictEqual(await pg.evaluate(() => localStorage.getItem('bolinho:radio:pausado')), null); await pg.done();
+});
+test('CA-9 Back and Esc close only the lyrics, the song goes on, and the clip on top goes back to the lyrics', async () => {
+  const pg = await shelf(); await lyrics(pg, 'noite-de-estrelas');
+  await act(pg, 'clipe'); await pg.waitForSelector('.clp.aberto'); await pg.goBack(); await pg.waitForFunction(() => !document.querySelector('.clp.aberto')); assert.ok(await pg.isVisible('.let'), 'the clip closes to the lyrics');
+  await act(pg, 'clipe'); await pg.waitForSelector('.clp.aberto'); await pg.keyboard.press('Escape'); await pg.waitForFunction(() => !document.querySelector('.clp.aberto')); await pg.waitForTimeout(200); assert.ok(await pg.isVisible('.let'), 'Esc too');
+  await pg.goBack(); await pg.waitForFunction(() => document.querySelector('.let').hidden); assert.ok(await pg.isVisible('.bib-abas')); assert.strictEqual(await nowPlaying(pg), 1);
+  await pg.click('.bib-agora [data-faz="letra"]'); await pg.keyboard.press('Escape'); assert.ok(await pg.isHidden('.let')); await pg.waitForTimeout(300); assert.ok(await pg.isVisible('.bib-abas')); assert.strictEqual(await nowPlaying(pg), 1);
+  await pg.keyboard.press('Escape'); assert.ok(await pg.isHidden('.bib')); await pg.waitForTimeout(200); assert.strictEqual(await pg.evaluate(() => !!(history.state && history.state.bolinhoBiblioteca)), false); await pg.done();
+});
+test('CA-10 without internet: the lyrics follow, the next song plays, the painting a game kept shows up', async () => {
+  const pg = await shelf(); await library(pg);
+  await pg.evaluate(async (l) => { const put = async (n, u) => { u = new URL(u, location.href).href; await (await caches.open(n)).put(u, await fetch(u)); }; for (const u of l) await put('purpurinanova-musicas-v1', u); await put('a-game', '/kids/purpurina-nova/fundos/castelo.webp'); }, SUNG.map((s) => '/kids/' + s.file));
+  await pg.context().setOffline(true); await play(pg, 'paper-crown'); await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 });
+  await at(pg, 5.2); assert.match((await state(pg)).top, /^Painted the windows/); await pg.waitForFunction(() => { const i = document.querySelector('.let-fundo img'); return i.naturalWidth > 0 && i.src.startsWith('blob:'); }, null, { timeout: 5000 });
+  const t = await title(pg); await act(pg, 'prox'); await titleIsNot(pg, t); await isOn(pg); assert.ok(!/precisa de internet/.test(await pg.textContent('.let'))); await pg.done();
+});
+for (const lang of ['pt', 'en', 'es']) test('CA-11 ' + lang + ': fits from 320 to 1366 px, upright and lying down, small and big', async () => {
+  for (const [w, h] of [[320, 568], [360, 740], [390, 844], [568, 320], [844, 390], [800, 1280], [1366, 768]]) {
+    const pg = await shelf({ lang, w, h }); await lyrics(pg, 'moonlight-rooftop-disco');
+    for (const big of [false, true]) {
+      if (big) await act(pg, 'grande');
+      for (const t of [9.5, 67.6, 30, 2]) {   // two long lines, a short one and a note
+        await at(pg, t); await pg.waitForTimeout(350);
+        const bad = await pg.evaluate(() => {
+          const L = document.querySelector('.let'), out = [], box = (e) => e.getBoundingClientRect(), seen = (e) => { const r = box(e); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; };
+          if (L.scrollWidth > L.clientWidth + 1 || L.scrollHeight > L.clientHeight + 1) out.push('the screen scrolls');
+          const parts = [...L.querySelectorAll('[data-let],.let-verso,.let-nome,.let-barra,.let-corpo')].filter(seen);
+          for (const e of parts) { const r = box(e); if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('off the screen ' + (e.dataset.let || e.className)); }
+          for (const e of L.querySelectorAll('[data-let],.let-barra,.let-corpo [data-i]')) { if (!seen(e)) continue; const r = box(e); if (r.height < 43.5 || r.width < 43.5) out.push('small ' + (e.dataset.let || e.className || e.textContent) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+          parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { if (a.contains(b) || b.contains(a)) return; const p = box(a), q = box(b), x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (x > 1 && y > 1) out.push('on top: ' + (a.dataset.let || a.className) + ' x ' + (b.dataset.let || b.className)); }));
+          for (const e of L.querySelectorAll('.let-verso,.let-nome b,[data-let] span')) if (seen(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2) && getComputedStyle(e).display !== 'inline') out.push('cut ' + e.className + ' ' + e.textContent);
+          const c = box(L.querySelector('.let-corpo')); if (c.height < 110) out.push('little room for the lyrics: ' + Math.round(c.height));
+          return [...new Set(out)];
+        });
+        if (SHOTS && (lang === 'pt' || w === 390)) await pg.screenshot({ path: path.join(SHOTS, [lang, w, h, big ? 'big' : 'small', t].join('-') + '.png') });
+        assert.deepStrictEqual(bad, [], [w, h, big ? 'big' : 'small', t].join(' '));
+      }
+    }
+    await pg.done();
+  }
+});
+test('CA-12 the screen stays on while it plays, and may rest when paused or closed', async () => {
+  const pg = await shelf(); const locks = (n) => pg.waitForFunction((n) => window.__locks === n, n, { timeout: 3000 });
+  await lyrics(pg, 'main-character'); await locks(1); await act(pg, 'toca'); await locks(0); await act(pg, 'toca'); await locks(1); await act(pg, 'fechar'); await locks(0); await pg.done();
+});
+test('CA-13 the shelf keeps the lyrics on the device', () => {
+  for (const f of ['letra.js', 'letras.js']) { assert.ok(fs.existsSync(path.join(root, f)), f); assert.ok(read('sw.js').includes("'" + f + "'"), f); }
+  assert.match(read('sw.js'), /'fontes\/fredoka/);
+  assert.match(read('index.html'), /letras\.js[\s\S]*letra\.js[\s\S]*biblioteca\.js/);
+  for (const m of read('letra.js').matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() without Spanish: ' + m[0]);
+});
