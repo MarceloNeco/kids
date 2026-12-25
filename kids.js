@@ -33,7 +33,7 @@
   window.addEventListener('load', function () { foco(i, true); });
   function tecla(e) {
     log(e);
-    if (document.body.classList.contains('bc-modal') || document.body.classList.contains('clipe-aberto')) return;   // o telão do clipe cuida das teclas dele
+    if (document.body.classList.contains('bc-modal') || document.body.classList.contains('clipe-aberto') || document.body.classList.contains('bib-aberta')) return;   // o telão do clipe cuida das teclas dele; no Bolinho FM, o teclado é da página (busca e botões)
     var k = e.key || '', c = e.keyCode || e.which || 0, agora = Date.now();
     var dir = (k === 'ArrowRight' || k === 'Right' || c === 39) ? 1 : (k === 'ArrowDown' || k === 'Down' || c === 40) ? 1 : (k === 'ArrowLeft' || k === 'Left' || c === 37) ? -1 : (k === 'ArrowUp' || k === 'Up' || c === 38) ? -1 : 0;
     var ok = k === 'Enter' || k === 'OK' || k === ' ' || c === 13 || c === 32;

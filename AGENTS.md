@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 0.3.5 and 3D 0.1.2 (PENDENCIAS #126; spec
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 181 (PENDENCIAS #127; spec `docs/specs/bolinho-fm-navegacao.md`): the music page
+  opens on the sung songs and has three buttons that stay in sight (sung, all with a search, by game); each song shows once (same `id` in the catalog; the files
+  stay where they are); the next song follows by itself and a bar at the bottom shows what is playing, from the page or the radio; the song's name on the
+  shelf radio opens the page. The sung ones come from `voz: true` in `purpurina-nova/som.js` (read by the generator). "In game" / "Off" keeps the address each
+  game uses. The DJ screen was not changed. Test `teste/bolinho-fm.test.js` (committed red before the code). Not tried on a real phone. Next: hear the owner.
+- Before: 25/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 0.3.5 and 3D 0.1.2 (PENDENCIAS #126; spec
   `docs/specs/amiguinho-vozes.md`): the 6 ready phrases are recordings (`meu-amiguinho/vozes/`, one pack per language and way, one copy for both
   games; open and pack with `ferramentas/amiguinho-vozes.js`; 9 files on purpose: with 108, or with 3 big ones, a new version did not arrive on slow internet, `teste/versao-nova.test.js`), chosen by girl or boy and way of speaking (`V.pronta`, `V.tocarPronta` in `voz.js`); a missing one is
   spoken by the device voice; typed phrases stay with it, pitch closer to natural. Recorded here by the owner's exception (audio belongs to SonarONE). A girl never
