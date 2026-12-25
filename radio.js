@@ -57,9 +57,10 @@
   audio.preload = 'none';
   audio.volume = 0.8;
   var OFF = window.Trilha && window.Trilha.offline, FAV = OFF && OFF.FAVORITAS.estante, naFavorita = false, guardou = false;
+  var letra = null, fila = [], misturado = false;
 
   var css = '' +
-    'body{padding-bottom:7.5rem!important}' +
+    'body{padding-bottom:10.5rem!important}' +
     '.radio{position:fixed;left:50%;bottom:.8rem;transform:translateX(-50%);z-index:15;width:calc(100% - 1.6rem);max-width:36rem;display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem .55rem .55rem;border-radius:999px;background:rgba(26,20,70,.92);border:1px solid #3a2f73;box-shadow:0 10px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3f0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
     '.radio button{flex:none;border:0;cursor:pointer;color:inherit;background:transparent;border-radius:50%;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font:inherit}' +
     '.radio button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}' +
@@ -96,6 +97,10 @@
     // até 48rem, o botão fica compacto (📺 em cima, o nome embaixo) para as bolinhas das músicas continuarem cabendo
     '@media (max-width:47.99rem){.radio .r-clipe{flex-direction:column;gap:1px;padding:0 .25rem;min-width:54px;max-width:62px;font-size:.62rem;line-height:1.05;white-space:normal;text-align:center}.r-clipe .r-tv{width:20px;height:20px}}' +
     '@media (min-width:48rem){.radio{max-width:42rem}}' +
+    // the lyrics are always within reach, over the bar (owner, 25/Dec/2026; spec letra-cantadas.md, RN-13)
+    '.r-letra{position:fixed;left:1.4rem;z-index:15;display:inline-flex;align-items:center;cursor:pointer;color:#f3f0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:44px;padding:0 1.1rem 0 .8rem;gap:.4rem;border-radius:999px;font-weight:800;font-size:.95rem;white-space:nowrap;background:#1a1446;border:1.5px solid #5a4db0;box-shadow:0 6px 18px rgba(0,0,0,.45)}' +
+    '.r-letra[hidden]{display:none}.r-letra svg{width:22px;height:22px;fill:currentColor}.r-letra:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (min-width:36rem){.r-letra{left:calc(50% - 16.9rem)}}@media (min-width:48rem){.r-letra{left:calc(50% - 19.9rem)}}' +
+    '.r-letra.tem{background:#c6ff3d;border-color:#c6ff3d;color:#1a1446}.r-letra b{font-weight:800}' +
     '@media (prefers-reduced-motion:reduce){.radio.tocando .r-disco{animation:none}.r-titulo{transition:none}}';
   var estilo = document.createElement('style');
   estilo.textContent = css;
@@ -124,6 +129,12 @@
     '<button type="button" class="r-clipe" aria-label="' + T('Clipe: os bichinhos dançam a música', 'Music video: the critters dance to the song', 'Videoclip: los bichitos bailan la canción') + '">' +
     '<svg class="r-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg><span><span class="pt">Clipe</span><span class="en">Music video</span><span class="es">Videoclip</span></span></button>';
   document.body.appendChild(barra);
+  var bLetra = document.createElement('button');
+  bLetra.type = 'button'; bLetra.className = 'r-letra'; bLetra.hidden = true;
+  bLetra.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><b></b>';
+  document.body.appendChild(bLetra);
+  function lugarDaLetra() { bLetra.style.bottom = Math.round(window.innerHeight - barra.getBoundingClientRect().top + 7) + 'px'; }   // the bar grows with long names
+  window.addEventListener('resize', lugarDaLetra);
 
   var bPlay = barra.querySelector('.r-play');
   var titulo = barra.querySelector('.r-titulo');
@@ -135,10 +146,11 @@
     titulo.classList.add('troca');
     setTimeout(function () {
       titulo.textContent = comecou ? MUSICAS[atual].t : T('📻 Bolinho FM', '📻 Rainy Day FM', '📻 Buñuelos FM');
-      titulo.classList.remove('troca');
+      titulo.classList.remove('troca'); lugarDaLetra();
     }, 120);
     var m = MUSICAS[atual];
     autor.innerHTML = (comecou ? (atual + 1) + '/' + MUSICAS.length + ' · ' + m.au + ' · ' + (m.au === H ? 'CC0' : m.au === K ? 'CC BY 4.0' : T('música nossa', 'our own song', 'canción nuestra')) : '<span class="pt">Tocar</span><span class="en">Play</span><span class="es">Reproducir</span>') + ' · <a href="https://github.com/MarceloNeco/kids/blob/main/CREDITOS.md" target="_blank" rel="noopener"><span class="pt">créditos</span><span class="en">credits</span><span class="es">créditos</span></a>';
+    botaoLetra();
     for (var i = 0; i < listaBolinhas.length; i++) {
       if (i === atual) listaBolinhas[i].setAttribute('aria-current', 'true'); else listaBolinhas[i].removeAttribute('aria-current');
     }
@@ -155,6 +167,38 @@
     bPlay.innerHTML = tocando ? ICONE.pausa : ICONE.play;
     bPlay.setAttribute('aria-label', tocando ? T('Pausar', 'Pause', 'Pausar') : T('Tocar', 'Play', 'Reproducir'));
     barra.classList.toggle('tocando', tocando);
+    if (letra) letra.atualizar();
+  }
+
+  // ---------- the lyrics (letra.js) with the sound of this radio ----------
+  function cantada(m) { return !!(window.BolinhoLetras && window.BolinhoLetras[m.a]); }
+  function botaoLetra() {
+    var sim = comecou && cantada(MUSICAS[atual]);
+    bLetra.hidden = !window.BolinhoLetra; bLetra.classList.toggle('tem', sim);
+    bLetra.querySelector('b').textContent = sim ? T('Letra', 'Lyrics', 'Letra') : T('Músicas com letra', 'Songs with lyrics', 'Canciones con letra');
+    if (letra) letra.atualizar();
+  }
+  // with the lyrics open, the radio walks only through the sung songs
+  function andarCantadas(n) { var i = 0; while (i < fila.length && fila[i] !== MUSICAS[atual].a) i++; irPara(fila[(i + n + fila.length) % fila.length]); }
+  function irPara(a) { for (var i = 0; i < MUSICAS.length; i++) if (MUSICAS[i].a === a) return tocar(i); }
+  function misturar(sim) {
+    misturado = sim; fila = MUSICAS.filter(cantada).map(function (m) { return m.a; });
+    if (!sim) return;
+    for (var i = fila.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = fila[i]; fila[i] = fila[j]; fila[j] = x; }
+  }
+  function abrirLetra() {
+    if (!letra) letra = window.BolinhoLetra.criar({
+      pai: document.body, estado: { bolinhoLetra: 1 }, som: function () { return audio; }, tocar: function () { bPlay.click(); },
+      andar: function (n) { lembrarPausa(false); andarCantadas(n); }, misturar: misturar, misturado: function () { return misturado; },
+      agora: function () { var m = MUSICAS[atual]; return comecou ? { id: m.a, t: m.t, quem: T('Música nossa', 'Our own song', 'Canción nuestra'), toca: !audio.paused } : null; },
+      clipe: function () { window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual }); },
+      aoAbrir: function (sim) {   // the page behind stays still, and the keyboard belongs to the lyrics (kids.js)
+        var h = document.documentElement, n = Math.max(0, (+h.getAttribute('data-travas') || 0) + (sim ? 1 : -1));
+        h.setAttribute('data-travas', n); h.classList.toggle('trava-fundo', n > 0); document.body.classList.toggle('bib-aberta', sim);
+      }
+    });
+    if (audio.paused) bPlay.click();
+    misturar(false); letra.abrir();
   }
 
   function tocar(n) {
@@ -180,6 +224,11 @@
     if (audio.paused) bPlay.click();
     if (window.BolinhoClipe) window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual });
   });
+  bLetra.addEventListener('click', function () {
+    if (bLetra.classList.contains('tem')) abrirLetra(); else document.getElementById('btBiblioteca').click();   // opens on the sung songs
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && letra && letra.aberta() && !document.body.classList.contains('clipe-aberto')) letra.fechar(); });
+  window.addEventListener('popstate', function () { if (letra && letra.aberta() && !(history.state && history.state.bolinhoLetra)) letra.fechar(true); });
   barra.querySelector('.r-lista').addEventListener('click', function () { var b = document.getElementById('btBiblioteca'); if (b) b.click(); });
   barra.querySelector('.r-ant').addEventListener('click', function () { lembrarPausa(false); tocar(atual - 1); });
   barra.querySelector('.r-prox').addEventListener('click', function () { lembrarPausa(false); tocar(atual + 1); });
@@ -193,7 +242,7 @@
     falhas = 0;
     if (OFF && !guardou && !naFavorita && navigator.onLine !== false) { guardou = true; OFF.guardar(['estante']); }   // guarda a favorita
   });
-  audio.addEventListener('ended', function () { tocar(atual + 1); });
+  audio.addEventListener('ended', function () { if (letra && letra.aberta()) andarCantadas(1); else tocar(atual + 1); });
   // Sem internet: a favorita guardada no aparelho, em laço (blob: do arquivo inteiro).
   function favorita() {
     if (!FAV) return Promise.resolve(false);
@@ -232,13 +281,14 @@
 
   mostrar();
   botaoPlay();
+  if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function () { botaoLetra(); if (letra) letra.idioma(); });
 
   // Tocar sozinho ao abrir. Se o navegador bloquear, espera o primeiro toque em qualquer lugar da página.
   var con = navigator.connection;
   if (!pausouAntes() && !(con && con.saveData)) {
     var esperando = false;
     var noPrimeiroToque = function (e) {
-      if (e.target && e.target.closest && e.target.closest('.radio')) return;   // o player cuida dos botões dele
+      if (e.target && e.target.closest && e.target.closest('.radio,.r-letra')) return;   // o player cuida dos botões dele
       ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.removeEventListener(t, noPrimeiroToque, true); });
       if (audio.paused && !pausouAntes()) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
     };
