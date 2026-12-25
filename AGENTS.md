@@ -211,8 +211,8 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 25/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 0.3.5 and 3D 0.1.2 (PENDENCIAS #126; spec
-  `docs/specs/amiguinho-vozes.md`): the 6 ready phrases are recordings (`meu-amiguinho/vozes/`, one pack per language, one copy for both
-  games; open and pack with `ferramentas/amiguinho-vozes.js`; 108 separate files made a new version too slow to arrive, `teste/versao-nova.test.js`), chosen by girl or boy and way of speaking (`V.pronta`, `V.tocarPronta` in `voz.js`); a missing one is
+  `docs/specs/amiguinho-vozes.md`): the 6 ready phrases are recordings (`meu-amiguinho/vozes/`, one pack per language and way, one copy for both
+  games; open and pack with `ferramentas/amiguinho-vozes.js`; 9 files on purpose: with 108, or with 3 big ones, a new version did not arrive on slow internet, `teste/versao-nova.test.js`), chosen by girl or boy and way of speaking (`V.pronta`, `V.tocarPronta` in `voz.js`); a missing one is
   spoken by the device voice; typed phrases stay with it, pitch closer to natural. Recorded here by the owner's exception (audio belongs to SonarONE). A girl never
   gets a man's voice, not even as a bear. A new ready phrase needs its 18 recordings (CA-1 fails without them). The owner chose the voices from samples in
   Portuguese only; nobody listened to English and Spanish (words checked by a speech recognizer). Shelf 180. Next: hear the owner.

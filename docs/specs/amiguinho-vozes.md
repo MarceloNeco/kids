@@ -15,13 +15,13 @@ A fala era a voz de adulto do tablet com o tom forçado para cima. Agora as fras
 | RN-3 | A gravação não diz o nome da criança: ele aparece só no balão | 🟢 | combinado com o dono, 25/Dez/2026 |
 | RN-4 | Frase escrita pela pessoa usa a voz do aparelho, com o tom mais perto do natural | 🟢 | combinado com o dono, 25/Dez/2026 |
 | RN-5 | As gravações ficam no aparelho e tocam sem internet; faltou uma, a voz do aparelho fala no lugar | 🟢 | regra "jogo inteiro no aparelho" |
-| RN-6 | Uma cópia só no repositório: o jogo em 3D usa a pasta `meu-amiguinho/vozes/`. São 3 arquivos, um por idioma (`ferramentas/amiguinho-vozes.js`): com 108 separados, a versão nova demorava a chegar em internet lenta | 🟢 | regra da casa |
+| RN-6 | Uma cópia só no repositório: o jogo em 3D usa a pasta `meu-amiguinho/vozes/`. São 9 arquivos, um por idioma e jeito de falar (`ferramentas/amiguinho-vozes.js`): com 108 separados, ou com 3 grandes, a versão nova não chegava em internet lenta | 🟢 | regra da casa |
 | RN-7 | As gravações foram feitas nesta conversa, exceção do dono à regra "áudio é do SonarONE" ("Pode gravar as amostras aqui mesmo") | 🟢 | dono, 25/Dez/2026 |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste |
 |---|---|---|
-| CA-1 | Dada a lista `vozes/lista.json`, então ela tem exatamente as 108 combinações, uma depois da outra no arquivo do idioma, sem sobra; cada uma é MP3 mono de 44,1 kHz e dura de 0,6 a 3 s | `meu-amiguinho/teste/arquivos.test.js` |
+| CA-1 | Dada a lista `vozes/lista.json`, então ela tem exatamente as 108 combinações, uma depois da outra no arquivo do idioma e do jeito de falar, sem sobra; cada uma é MP3 mono de 44,1 kHz e dura de 0,6 a 3 s | `meu-amiguinho/teste/arquivos.test.js` |
 | CA-2 | Dada cada gravação, então o som começa e termina sem silêncio comprido e o volume é parecido entre todos | `meu-amiguinho/teste/voz.test.js` |
 | CA-3 | Dada uma frase pronta, quando a pessoa troca o gênero ou o jeito de falar, então toca a gravação certa, e a voz do aparelho fica quieta, nos dois jogos e nos 3 idiomas | `voz.test.js` dos dois jogos |
 | CA-4 | Dada uma gravação que não chega, então a voz do aparelho fala a frase, no mesmo gênero | `voz.test.js` (servidor sem as gravações) |

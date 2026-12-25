@@ -23,5 +23,5 @@ test('the animals of the owner\'s guide are ready, each with its colours; simple
   for (const f of fs.readdirSync(path.join(ROOT, 'ferramentas/amiguinho-3d'))) assert.ok(!/criamigos|build-a-bear|superman/i.test(fs.readFileSync(path.join(ROOT, 'ferramentas/amiguinho-3d', f), 'utf8')), f);
 });
 test('CA-6 of docs/specs/amiguinho-vozes.md: the recorded voices of ../meu-amiguinho stay on the device', () => {
-  const kept = arquivosDe('meu-amiguinho-3d'); for (const f of ['lista.json', 'pt.bin', 'en.bin', 'es.bin']) assert.ok(kept.includes('../meu-amiguinho/vozes/' + f), f);
+  const kept = arquivosDe('meu-amiguinho-3d'); for (const f of ['lista.json'].concat(require('../../ferramentas/amiguinho-vozes.js').PACKS.map(p => p + '.bin'))) assert.ok(kept.includes('../meu-amiguinho/vozes/' + f), f);
 });

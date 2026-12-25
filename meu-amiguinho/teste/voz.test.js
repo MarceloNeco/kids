@@ -56,8 +56,9 @@ async function abrir(lang, vozes, recorded) {
 
     window.__which = async (lang) => {   // o nome da última gravação tocada: compara o som com o de cada uma
       const last = window.__started[window.__started.length - 1].buffer, sum = (b) => { let s = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 7) s += Math.abs(d[i]); return b.length + ':' + s.toFixed(3); };
-      const c = new OfflineAudioContext(1, 1, last.sampleRate), list = (await (await fetch('vozes/' + 'lista.json')).json()).arquivos, pack = await (await fetch('vozes/' + lang + '.bin')).arrayBuffer(), found = [];
-      for (const n in list) if (n.startsWith(lang + '/')) if (sum(await c.decodeAudioData(pack.slice(list[n][0], list[n][0] + list[n][1]))) === sum(last)) found.push(n);
+      const c = new OfflineAudioContext(1, 1, last.sampleRate), list = (await (await fetch('vozes/' + 'lista.json')).json()).arquivos, packs = {}, found = [];
+      for (const w of ['fina', 'grossa', 'devagar']) packs[w] = await (await fetch('vozes/' + lang + '-' + w + '.bin')).arrayBuffer();
+      for (const n in list) if (n.startsWith(lang + '/')) if (sum(await c.decodeAudioData(packs[n.slice(5).split('-')[0]].slice(list[n][0], list[n][0] + list[n][1]))) === sum(last)) found.push(n);
       return found.join();
     };
   });
@@ -187,9 +188,9 @@ test('CA-2 gravações: sem silêncio comprido nas pontas e com volume parecido'
   try {
     const r = await pg.evaluate(async () => {
       const c = new OfflineAudioContext(1, 1, 44100), list = (await (await fetch('vozes/lista.json')).json()).arquivos, packs = {};
-      for (const l of ['pt', 'en', 'es']) packs[l] = await (await fetch('vozes/' + l + '.bin')).arrayBuffer();
+      for (const l of ['pt', 'en', 'es']) for (const w of ['fina', 'grossa', 'devagar']) packs[l + w] = await (await fetch('vozes/' + l + '-' + w + '.bin')).arrayBuffer();
       return Promise.all(Object.keys(list).map(async (f) => {
-        const d = (await c.decodeAudioData(packs[f.slice(0, 2)].slice(list[f][0], list[f][0] + list[f][1]))).getChannelData(0), h = 441, e = [];
+        const d = (await c.decodeAudioData(packs[f.slice(0, 2) + f.slice(5).split('-')[0]].slice(list[f][0], list[f][0] + list[f][1]))).getChannelData(0), h = 441, e = [];
         for (let i = 0; i + h <= d.length; i += h) { let s = 0; for (let k = i; k < i + h; k++) s += d[k] * d[k]; e.push(Math.sqrt(s / h)); }
         const loud = e.filter((x) => x > 0.02), on = e.findIndex((x) => x > 0.01), off = e.length - 1 - e.slice().reverse().findIndex((x) => x > 0.01);
         let peak = 0; for (const x of d) peak = Math.max(peak, Math.abs(x));

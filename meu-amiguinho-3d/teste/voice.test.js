@@ -5,8 +5,9 @@ let srv, browser; before(async () => { srv = await start(); browser = await chro
 const spy = () => { window.__started = []; const P = AudioBufferSourceNode.prototype, play = P.start; P.start = function () { window.__started.push(this); return play.apply(this, arguments); }; window.__spoken = 0; if (window.speechSynthesis) speechSynthesis.speak = function () { window.__spoken++; };
   window.__which = async (lang) => {   // the name of the last recording played: compares the sound with each one
     const last = window.__started[window.__started.length - 1].buffer, sum = (b) => { let s = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 7) s += Math.abs(d[i]); return b.length + ':' + s.toFixed(3); };
-    const c = new OfflineAudioContext(1, 1, last.sampleRate), list = (await (await fetch('../meu-amiguinho/vozes/' + 'lista.json')).json()).arquivos, pack = await (await fetch('../meu-amiguinho/vozes/' + lang + '.bin')).arrayBuffer(), found = [];
-    for (const n in list) if (n.startsWith(lang + '/')) if (sum(await c.decodeAudioData(pack.slice(list[n][0], list[n][0] + list[n][1]))) === sum(last)) found.push(n);
+    const c = new OfflineAudioContext(1, 1, last.sampleRate), list = (await (await fetch('../meu-amiguinho/vozes/' + 'lista.json')).json()).arquivos, packs = {}, found = [];
+    for (const w of ['fina', 'grossa', 'devagar']) packs[w] = await (await fetch('../meu-amiguinho/vozes/' + lang + '-' + w + '.bin')).arrayBuffer();
+    for (const n in list) if (n.startsWith(lang + '/')) if (sum(await c.decodeAudioData(packs[n.slice(5).split('-')[0]].slice(list[n][0], list[n][0] + list[n][1]))) === sum(last)) found.push(n);
     return found.join();
   };
 };

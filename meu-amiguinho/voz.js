@@ -1,5 +1,5 @@
 /* Meu Pequeno Amiguinho — sons e vozes.
-   - Frases prontas: vozes gravadas (um arquivo por idioma, vozes/pt.bin, en.bin e es.bin; vozes/lista.json diz onde está
+   - Frases prontas: vozes gravadas (um arquivo por idioma e jeito de falar, vozes/pt-fina.bin e os outros; vozes/lista.json diz onde está
      cada uma; feitos por ferramentas/amiguinho-vozes.js); o que faltar é falado pela voz do aparelho (docs/specs/amiguinho-vozes.md).
    - falar(texto, estilo, aoAcabar, genero), para as frases escritas: a voz do aparelho no idioma escolhido, de MENININHA ('f') ou de MENININHO
      ('m') (dono, 22/Nov/2026: o ursinho menina falava com voz de homem). Voz infantil não vem pronta nos navegadores:
@@ -106,15 +106,15 @@
   if (typeof fetch !== 'undefined') fetch(FOLDER + 'lista.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) prontas = j.arquivos; }).catch(function () {});
   // a gravação dessa frase, nesse gênero e nesse jeito de falar; null = não tem
   V.pronta = function (fraseId, lang, genero, estilo) {
-    var l = lang || 'pt', p = prontas[l + '/' + generoDe(genero) + '/' + (ESTILOS[estilo] ? estilo : 'fina') + '-' + fraseId];
-    return p ? { lang: l, at: p[0], size: p[1] } : null;
+    var l = lang || 'pt', e = ESTILOS[estilo] ? estilo : 'fina', p = prontas[l + '/' + generoDe(genero) + '/' + e + '-' + fraseId];
+    return p ? { pack: l + '-' + e, at: p[0], size: p[1] } : null;
   };
   // Toca a gravação. Não deu (arquivo que não chegou, som que não abre): aoFalhar. Outra fala começou antes: não chama nada.
   V.tocarPronta = function (p, aoAcabar, aoFalhar) {
     var c = ac(), mine = ++turn;
     if (!c) { aoFalhar(); return; }
-    if (!packs[p.lang]) packs[p.lang] = fetch(FOLDER + p.lang + '.bin').then(function (r) { if (!r.ok) throw new Error(r.url); return r.arrayBuffer(); }).catch(function (e) { delete packs[p.lang]; throw e; });
-    packs[p.lang].then(function (b) { return new Promise(function (ok, erro) { c.decodeAudioData(b.slice(p.at, p.at + p.size), ok, erro); }); }).then(function (sound) {
+    if (!packs[p.pack]) packs[p.pack] = fetch(FOLDER + p.pack + '.bin').then(function (r) { if (!r.ok) throw new Error(r.url); return r.arrayBuffer(); }).catch(function (e) { delete packs[p.pack]; throw e; });
+    packs[p.pack].then(function (b) { return new Promise(function (ok, erro) { c.decodeAudioData(b.slice(p.at, p.at + p.size), ok, erro); }); }).then(function (sound) {
       if (mine !== turn) return;
       var s = c.createBufferSource(); s.buffer = sound; s.connect(c.destination);
       s.onended = function () { if (mine === turn) { playing = null; aoAcabar(); } };
