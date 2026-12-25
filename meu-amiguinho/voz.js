@@ -1,13 +1,13 @@
 /* Meu Pequeno Amiguinho — sons e vozes.
-   - falar(texto, estilo, aoAcabar, genero): a voz do aparelho no idioma escolhido, de MENININHA ('f') ou de MENININHO
+   - Frases prontas: vozes gravadas (um arquivo por idioma e jeito de falar, vozes/pt-fina.bin e os outros; vozes/lista.json diz onde está
+     cada uma; feitos por ferramentas/amiguinho-vozes.js); o que faltar é falado pela voz do aparelho (docs/specs/amiguinho-vozes.md).
+   - falar(texto, estilo, aoAcabar, genero), para as frases escritas: a voz do aparelho no idioma escolhido, de MENININHA ('f') ou de MENININHO
      ('m') (dono, 22/Nov/2026: o ursinho menina falava com voz de homem). Voz infantil não vem pronta nos navegadores:
-     escolhemos pelo nome a voz feminina (menininha) ou masculina (menininho) do idioma e subimos o tom para soar criança;
-     se o aparelho só tiver uma voz, o tom diferencia (menininha bem mais aguda).
+     escolhemos pelo nome a voz feminina (menininha) ou masculina (menininho) do idioma e subimos só um pouco o tom (muito
+     forçado fica feio: dono, 25/Dez/2026); se o aparelho só tiver uma voz, o tom diferencia.
    - Frases gravadas com o microfone: ficam SÓ neste aparelho (IndexedDB "meu-amiguinho", gaveta "vozes"); nunca são
      enviadas. O microfone só é pedido quando a pessoa toca em "Gravar". Efeito "voz de bichinho": tocar mais agudo
      (playbackRate 1.4 sem preservar o tom).
-   - Vozes prontas gravadas (para depois): vozes/lista.json diz quais arquivos existem em vozes/<idioma>/<f|m>/<frase>.mp3;
-     hoje a lista está vazia e a fala do aparelho é usada.
    - Efeitos (WebAudio, feitos aqui): toque, pop, vento da máquina de fofura, beijinho com brilho, festa, e os sons fofos
      (cantarolar, apitinho, ronronar, risadinha, beijinhos). */
 (function (raiz) {
@@ -62,12 +62,12 @@
   };
 
   /* ---------- fala do aparelho, o mais fofa possível ---------- */
-  // tom (pitch) e ritmo de cada jeito de falar, para menininha (f) e menininho (m): os dois com tom de criança;
+  // tom (pitch) e ritmo de cada jeito de falar, para menininha (f) e menininho (m), perto do natural da voz;
   // a "fala de urso" continua grossa, mas no gênero escolhido
   var ESTILOS = {
-    fina: { f: { tom: 1.9, ritmo: 0.92 }, m: { tom: 1.45, ritmo: 0.95 } },
-    grossa: { f: { tom: 0.8, ritmo: 0.85 }, m: { tom: 0.5, ritmo: 0.85 } },
-    devagar: { f: { tom: 1.7, ritmo: 0.6 }, m: { tom: 1.3, ritmo: 0.6 } }
+    fina: { f: { tom: 1.4, ritmo: 0.95 }, m: { tom: 1.05, ritmo: 0.98 } },
+    grossa: { f: { tom: 0.9, ritmo: 0.85 }, m: { tom: 0.7, ritmo: 0.85 } },
+    devagar: { f: { tom: 1.3, ritmo: 0.65 }, m: { tom: 1, ritmo: 0.65 } }
   };
   function lingua() { return raiz.BolinhoIdioma ? BolinhoIdioma.voz() : 'pt-BR'; }
   var FEMININAS = /female|feminin|mujer|mulher|girl|menina|niña|luciana|francisca|vit[oó]ria|maria|camila|thalita|fernanda|leticia|helena|joana|samantha|victoria|karen|allison|\bava\b|susan|zira|jenny|\baria\b|m[oó]nica|paulina|lucia|elvira|laura|marisol|esperanza/i;
@@ -97,16 +97,30 @@
       return true;
     } catch (err) { if (aoAcabar) aoAcabar(); return false; }
   };
-  V.calar = function () { try { if (raiz.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} if (tocador) try { tocador.pause(); } catch (e) {} };
+  V.calar = function () { try { if (raiz.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} if (tocador) try { tocador.pause(); } catch (e) {} turn++; if (playing) try { playing.stop(); } catch (e) {} playing = null; };
 
-  /* ---------- vozes prontas gravadas (pasta vozes/; hoje vazia) ---------- */
-  var prontas = null;
-  V.carregarProntas = function () {
-    if (prontas || typeof fetch === 'undefined') return;
-    prontas = {};
-    fetch('vozes/lista.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.arquivos) j.arquivos.forEach(function (f) { prontas[f] = true; }); }).catch(function () {});
+  /* ---------- vozes prontas gravadas (pasta vozes/, ao lado deste arquivo: o jogo em 3D usa a mesma) ---------- */
+  var prontas = {}, playing = null, turn = 0, packs = {};
+  var FOLDER = (raiz.document && document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, '') : '') + 'vozes/';
+  // a lista é lida já na abertura do jogo: a primeira fala, na oficina, já é a gravada
+  if (typeof fetch !== 'undefined') fetch(FOLDER + 'lista.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) prontas = j.arquivos; }).catch(function () {});
+  // a gravação dessa frase, nesse gênero e nesse jeito de falar; null = não tem
+  V.pronta = function (fraseId, lang, genero, estilo) {
+    var l = lang || 'pt', e = ESTILOS[estilo] ? estilo : 'fina', p = prontas[l + '/' + generoDe(genero) + '/' + e + '-' + fraseId];
+    return p ? { pack: l + '-' + e, at: p[0], size: p[1] } : null;
   };
-  V.temPronta = function (fraseId, lang, genero) { return !!(prontas && prontas[(lang || 'pt') + '/' + generoDe(genero) + '/' + fraseId + '.mp3']); };
+  // Toca a gravação. Não deu (arquivo que não chegou, som que não abre): aoFalhar. Outra fala começou antes: não chama nada.
+  V.tocarPronta = function (p, aoAcabar, aoFalhar) {
+    var c = ac(), mine = ++turn;
+    if (!c) { aoFalhar(); return; }
+    if (!packs[p.pack]) packs[p.pack] = fetch(FOLDER + p.pack + '.bin').then(function (r) { if (!r.ok) throw new Error(r.url); return r.arrayBuffer(); }).catch(function (e) { delete packs[p.pack]; throw e; });
+    packs[p.pack].then(function (b) { return new Promise(function (ok, erro) { c.decodeAudioData(b.slice(p.at, p.at + p.size), ok, erro); }); }).then(function (sound) {
+      if (mine !== turn) return;
+      var s = c.createBufferSource(); s.buffer = sound; s.connect(c.destination);
+      s.onended = function () { if (mine === turn) { playing = null; aoAcabar(); } };
+      playing = s; s.start();
+    }).catch(function () { if (mine === turn) aoFalhar(); });
+  };
 
   /* ---------- gravações no aparelho (IndexedDB) ---------- */
   var BANCO = 'meu-amiguinho', GAVETA = 'vozes';
@@ -154,11 +168,6 @@
     tocador.onended = function () { if (aoAcabar) aoAcabar(); };
     var p = tocador.play(); if (p && p.catch) p.catch(function () { if (aoAcabar) aoAcabar(); });
     return true;
-  };
-  V.tocarArquivo = function (url, aoAcabar) {
-    if (!tocador) tocador = new Audio();
-    tocador.src = url; tocador.playbackRate = 1; tocador.onended = function () { if (aoAcabar) aoAcabar(); };
-    var p = tocador.play(); if (p && p.catch) p.catch(function () { if (aoAcabar) aoAcabar(); });
   };
 
   raiz.AmiguinhoVoz = V;

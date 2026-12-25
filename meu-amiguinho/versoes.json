@@ -2,6 +2,14 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.5",
+      "data": "25/Dez/2026",
+      "hora": "10:30:00",
+      "pt": ["🗣️ Vozes novas: as frases prontas agora são gravações de personagem, de menininha, de menininho e de urso", "🦥 A fala devagarinho também ganhou gravação", "✍️ Nas frases que você escreve, a voz do aparelho ficou mais natural"],
+      "en": ["🗣️ New voices: the ready phrases are now recorded by character voices: little girl, little boy and bear", "🦥 The slow and sleepy way of talking has its own recording too", "✍️ For phrases you write, the device voice sounds more natural"],
+      "es": ["🗣️ Voces nuevas: las frases listas ahora son grabaciones de personaje, de niña, de niño y de oso", "🦥 La voz despacito también tiene su grabación", "✍️ En las frases que escribes, la voz del aparato suena más natural"]
+    },
+    {
       "versao": "0.3.4",
       "data": "24/Dez/2026",
       "hora": "20:30:00",

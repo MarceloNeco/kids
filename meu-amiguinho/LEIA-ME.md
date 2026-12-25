@@ -45,9 +45,9 @@ fica sempre à vista (o resto já vem escolhido). O Voltar do celular volta uma 
 6. **Me dá uma voz!** — uma ou duas frases: prontas (com o nome de quem cuida), escritas (até 60 letras) ou **gravadas**
    (5 s, efeito "voz de bichinho" = mais agudo). A gravação fica **só no aparelho** (IndexedDB), nunca é enviada; o
    microfone só é pedido no toque em Gravar. **Voz de menininha (♀) ou de menininho (♂)** (`amigo.genero`; sem escolha,
-   vem do bichinho, o `g` da turma; amiguinho antigo sem o campo também): a fala do aparelho escolhe pelo nome uma voz
-   feminina ou masculina do idioma, com tom de criança (menininha mais aguda; com uma voz só no aparelho, o tom
-   diferencia). Jeito de falar (fininha, de urso, devagarinho, sempre no gênero escolhido) e sons fofos.
+   vem do bichinho, o `g` da turma; amiguinho antigo sem o campo também): as frases prontas são gravações (`vozes/`), uma por gênero e jeito
+   de falar; as escritas usam a voz do aparelho, feminina ou masculina, com o tom perto do natural (com uma voz só no
+   aparelho, o tom diferencia). Jeito de falar (fininha, de urso, devagarinho, sempre no gênero escolhido) e sons fofos.
 7. **Me dá um nome!** — nome (🎲 sorteia), nome do filhotinho, quem vai cuidar, padrinho/madrinha e a data de hoje.
 
 **Pronto!** → caixinha-casinha balança, o telhado abre e o amiguinho pula com confete → tela do amiguinho: ele respira,
@@ -79,7 +79,7 @@ corpo 384×512) e aparece no Vruuum! e na Purpurina; apagar tira de lá.
 | `dados.js` | Etapas, cores, pelos, olhos, turma (bases), roupas (com o grupo: inteira ou de cima), partes de baixo (`BAIXOS`) e os grupos do guarda-roupa, estampas, patches, caixinhas e acessórios, conflitos, vozes, frases prontas, níveis. |
 | `arte.js` | Todo o desenho em SVG: geometria e **pontos de ancoragem** por base (`AmiguinhoArte.geo`), camadas, roupas em pé e de 4 patas, acessórios, robozinho e LED, máquina, caixinha, cabide, certidão, vitrine. |
 | `regras.js` | Montar (base, corpo, roupa, parte de baixo, acessórios com conflitos), tom, fofura, frases, gênero da voz (`R.genero`), validar dado lido (peça que mudou de caixinha vai para a caixinha atual), coleção no `localStorage` (`bolinho:meu-amiguinho:colecao`) com os exemplos. |
-| `voz.js` | Efeitos WebAudio, fala do aparelho (voz de menininha ou de menininho), gravação e IndexedDB (`meu-amiguinho`/`vozes`), vozes prontas (`vozes/lista.json`, hoje vazia; `vozes/<idioma>/<f\|m>/<frase>.mp3`). |
+| `voz.js` | Efeitos WebAudio, fala do aparelho (voz de menininha ou de menininho), gravação e IndexedDB (`meu-amiguinho`/`vozes`), vozes prontas (`vozes/lista.json`; um arquivo por idioma e jeito de falar, feitos por `ferramentas/amiguinho-vozes.js`). |
 | `vivo.js` | A pelúcia viva: partes com pivô animadas com curvas suaves; ~30 qps no aparelho fraco; "reduzir movimento" = só pisca. |
 | `app.js` | Telas, histórico (uma entrada por etapa), painéis, máquina, Pronto, certidão PNG, coleção, personagens. `?teste` → `window.AmiguinhoDebug`. |
 | `teste/` | `regras.test.js` (montagem, encaixe de cada peça em cada base, coleção), `arquivos.test.js`, `pagina.test.js`, `textos.test.js` (nenhum texto fora da caixinha, em pé e deitado × 3 idiomas × todas as opções), `paisagem.test.js` (aproveitamento da tela deitada), `voz.test.js` (menininha/menininho), `alinhamento.test.js` (no Chromium), `enchimento.test.js` (de murcho a cheio demais: uma peça só, no chão, rosto sem deformar). |

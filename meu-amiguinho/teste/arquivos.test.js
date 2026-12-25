@@ -96,5 +96,23 @@ test('privacidade: nenhum segredo, nenhum envio da voz, nenhuma foto no reposit�
   assert.match(voz, /indexedDB\.open\(BANCO/);
   const proibidas = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? proibidas(path.join(d, e.name)) : /\.(jpe?g|mp4|mov|heic|webp)$/i.test(e.name) ? [e.name] : []);
   assert.deepEqual(proibidas(pasta), []);
-  assert.deepEqual(JSON.parse(ler('vozes/lista.json')).arquivos, []);
+});
+
+// vozes gravadas (docs/specs/amiguinho-vozes.md)
+const voices = require('../../ferramentas/amiguinho-vozes.js');
+const { arquivosDe } = require('../../ferramentas/pecas-comuns.js');
+test('CA-1 vozes: a lista tem as 108 gravações, uma depois da outra, sem sobra; MP3 mono, 44,1 kHz, de 0,6 a 3 s', () => {
+  const list = voices.list(), names = voices.PACKS.flatMap(voices.names);
+  assert.equal(names.length, 108); assert.deepEqual(Object.keys(list).sort(), names.slice().sort());
+  assert.deepEqual(fs.readdirSync(path.join(pasta, 'vozes')).sort(), voices.PACKS.map((p) => p + '.bin').concat('lista.json').sort());
+  for (const l of voices.PACKS) { let at = 0; for (const n of voices.names(l)) { assert.equal(list[n][0], at, n); at += list[n][1]; } assert.equal(at, fs.statSync(path.join(pasta, 'vozes', l + '.bin')).size, l); }
+  for (const n of names) {
+    const b = voices.read(n), at = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+    assert.equal(b[at], 0xff, n); assert.equal(b[at + 1] & 0xfe, 0xfa, n + ': MPEG 1, camada 3');
+    assert.equal((b[at + 2] >> 2) & 3, 0, n + ': 44,1 kHz'); assert.equal(b[at + 3] >> 6, 3, n + ': mono'); assert.equal(b[at + 2] >> 4, 5, n + ': 64 kbps');
+    const secs = (b.length - at) * 8 / 64000; assert.ok(secs >= 0.6 && secs <= 3, n + ': ' + secs.toFixed(2) + ' s');
+  }
+});
+test('CA-6 vozes: o aparelho guarda as gravações', () => {
+  const kept = arquivosDe('meu-amiguinho'); for (const l of voices.PACKS) assert.ok(kept.includes('vozes/' + l + '.bin'), l);
 });

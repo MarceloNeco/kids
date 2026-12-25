@@ -5,7 +5,7 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.4', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.3.5', APP_DATA = '25/Dez/2026';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
   var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
   var SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)
@@ -599,9 +599,9 @@
     if (viva) viva.falando(true);
     if (balao) { balao.textContent = fr.gravada ? '🎙️ ♪' : '“' + txt + '”'; balao.hidden = false; }
     if (fr.gravada) { V.ler(a.id + ':' + i).then(function (blob) { if (!V.tocarBlob(blob, fr.efeito !== false, acabou)) acabou(); }, acabou); return; }
-    var gen = R.genero(a);
-    if (fr.pronta && V.temPronta(fr.pronta, lingua, gen)) { V.tocarArquivo('vozes/' + lingua + '/' + gen + '/' + fr.pronta + '.mp3', acabou); return; }
-    if (!V.falar(txt, a.voz, acabou, gen)) setTimeout(acabou, 1400);
+    var gen = R.genero(a), gravada = fr.pronta && V.pronta(fr.pronta, lingua, gen, a.voz);
+    var doAparelho = function () { if (!V.falar(txt, a.voz, acabou, gen)) setTimeout(acabou, 1400); };
+    if (gravada) V.tocarPronta(gravada, acabou, doAparelho); else doAparelho();
   }
   function gravarFrase() {
     var i = amigo.frase || 0, bt = $('btGravar'), barra = $('barraGrav');
@@ -667,7 +667,6 @@
     $('palcoAmigo').classList.toggle('pendurada', pose === 'pendurada');
     $('btApagar').hidden = !!a.exemplo;
     $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' && !CFG.standing ? t('💡 Carinha', '💡 Face', '💡 Carita') : onFours(a) ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
-    V.carregarProntas();
     posicionarCoracao();
   }
   // o botãozinho de coração fica no peito da pelúcia (o desenho encolhe/cresce com a tela)

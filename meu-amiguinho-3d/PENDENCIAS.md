@@ -8,3 +8,4 @@
 | 5 | Coleção grande abrir mais rápido na primeira vez em tablet fraco (8 a 10 s com 12 bichinhos, aparecendo aos poucos) | Medida de 24/Dez/2026 | ⚪ |
 | 6 | O bichinho, a roupa e os acessórios piscavam ao mudar a cor (2 vídeos do dono no tablet dele) | Dono, 24/Dez/2026 | ✅ v0.1.1 |
 | 4 | Robozinho: a telinha trocar de carinha, como no jogo atual | Percebido ao fazer | ⚪ |
+| 7 | Vozes gravadas nas frases prontas (as de `../meu-amiguinho/vozes/`) | Dono, 25/Dez/2026 | ✅ v0.1.2 |
