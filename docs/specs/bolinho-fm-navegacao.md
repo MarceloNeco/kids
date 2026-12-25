@@ -38,6 +38,7 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 | CA-11 | Na estante, tocar no nome da música da rádio abre o Bolinho FM | sim |
 | CA-13 | Sem internet, o aviso "precisa de internet" continua na música e na barra ao trocar de lista | sim |
 | CA-14 | No computador, com teclado: a busca aceita espaço, as setas andam no texto e o Enter aciona os botões da página (o controle da TV, `kids.js`, não pega as teclas); fechada a página, as setas voltam a ser da estante | sim |
+| CA-15 | Na barra da rádio da estante, em celular de 320, 360 e 390 px (letras grandes contam como tela menor), nos três idiomas, o nome aparece inteiro: "Bolinho FM" com a rádio parada e o nome de cada música da rádio; os botões continuam com 44 px e a barra não passa de 90 px de altura | sim |
 | CA-12 | Ficou fácil de usar | sem teste: o dono usa |
 
 ## 4. Fora do escopo
@@ -47,3 +48,4 @@ Tela do DJ e telão; juntar os arquivos repetidos numa pasta só (passo 2 do cat
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 25/Dez/2026 | estante 181 | Cantadas, Todas e Por jogo, busca, sem repetidas, barra do que está tocando | Dono |
+| 25/Dez/2026 | estante 182 | O nome da música na barra da rádio virava "…" no celular com letras grandes (defeito da 181): nome em até duas linhas, setinha na linha de baixo (CA-15) | Print do dono |
