@@ -5,7 +5,7 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.4', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.3.5', APP_DATA = '25/Dez/2026';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
   var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
   var SHOWN_DATE = CFG.date || '2026-12-24';   // shown on the start screen (APP_DATA in numbers)

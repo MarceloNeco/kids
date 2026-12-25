@@ -2,7 +2,7 @@
 
 | # | O quê | Situação |
 |---|---|---|
-| 1 | **Vozes infantis gravadas** para as frases prontas, de menininha e de menininho (`vozes/<idioma>/<f\|m>/<frase>.mp3`, listadas em `vozes/lista.json`): o jogo já usa quando existirem. Depende de gerar as vozes (ex.: IA de áudio) **com aprovação do dono** (custo e licença) | dono |
+| 1 | **Vozes infantis gravadas** para as frases prontas, de menininha, de menininho e de urso, em 3 idiomas | feito (25/Dez/2026, v0.3.5; `docs/specs/amiguinho-vozes.md`) |
 | 2 | Ovelhinha **Coraçãozinho**: conferir com as fotos novas do dono (hoje: 4 patas, lã creme, olhos castanho-esverdeados, nariz de coração, casaco de Papai Noel) | dono |
 | 3 | Arte: capivara mais "capivara" (cabeça mais quadrada), porquinho com orelhas dobradas, mais poses de 4 patas (sentar, deitar), passear puxado pela guia pela tela | a fazer |
 | 4 | Vitrine de Natal como tema escolhível (hoje é o fundo da coleção o ano todo); outros temas (primavera, praia) | a fazer |

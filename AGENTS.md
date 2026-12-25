@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.17.0 (PENDENCIAS #105; spec
+- Last delivery: 25/Dec/2026 (cloud coding session, Meu Pequeno Amiguinho) — Meu Pequeno Amiguinho 0.3.5 and 3D 0.1.2 (PENDENCIAS #126; spec
+  `docs/specs/amiguinho-vozes.md`): the 6 ready phrases are recordings (`meu-amiguinho/vozes/<lang>/<f|m>/<way>-<phrase>.mp3`, list in `lista.json`, one copy
+  for both games, kept on the device by both `sw.js`), chosen by girl or boy and way of speaking (`V.pronta`, `V.tocarPronta` in `voz.js`); a missing one is
+  spoken by the device voice; typed phrases stay with it, pitch closer to natural. Recorded here by the owner's exception (audio belongs to SonarONE). A girl never
+  gets a man's voice, not even as a bear. A new ready phrase needs its 18 recordings (CA-1 fails without them). The owner chose the voices from samples in
+  Portuguese only; nobody listened to English and Spanish (words checked by a speech recognizer). Shelf 180. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.17.0 (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 16): a size bar in the Extras tab, in the strip that is the colours in other tabs. New look
   fields `headSize`, `glassesSize`, `earsSize`, `neckSize`, `backSize`, `bagSize` (-4 to 4, 0 = the right size); limits in `SIZE` and place in
   `place()` of `painted-look.js` (a piece may have its own `most` and `rest`); `sala.js` lets only those numbers through. With several pieces on, the

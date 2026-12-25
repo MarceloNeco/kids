@@ -7,7 +7,8 @@
 | Ícone (`icone.svg`, `icone-192.png`, `icone-512.png`) | o ursinho Biscoito com laço, gerado do próprio `arte.js`; os PNG saíram do SVG | mesma licença do repositório |
 | Fonte Fredoka (`../fontes/fredoka.woff2`, pasta comum da raiz) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
 | Efeitos sonoros (toque, pop, beijinho com brilho, vento da máquina, estrelinhas, festa, apertão) e os sons fofos (cantarolar, apitinho, ronronar, risadinha, beijinhos) | sintetizados no WebAudio pelo próprio jogo (`voz.js`) | mesma licença do repositório |
-| Fala das frases | a voz do próprio aparelho (`speechSynthesis`), no idioma escolhido na estante | — |
+| Frases prontas (`vozes/`, 108 arquivos) | gravadas para este jogo com vozes sintéticas de personagem, feitas no serviço de voz da conta do dono (25/Dez/2026): menininha, "Graziella"; menininho, "Jonas"; urso, "Noel Natal" | conforme os termos do serviço de voz para a conta do dono; não reaproveitar fora dos jogos da plataforma |
+| Fala das frases escritas pela pessoa | a voz do próprio aparelho (`speechSynthesis`), no idioma escolhido na estante | — |
 
 ## A ideia é livre; nada foi copiado
 
