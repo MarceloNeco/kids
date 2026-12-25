@@ -85,8 +85,12 @@
     '.bib-agora p{flex:1;min-width:0;margin:0 0 0 .4rem;line-height:1.3}' +
     '.bib-agora b,.bib-agora span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bib-agora span{color:#b3acd6;font-size:.8rem}' +
     // the lyrics button, like the clip button of the radio bar
-    '.bib-agora .l{width:auto;min-width:52px;padding:0 .8rem 0 .6rem;border-radius:999px;border:1.5px solid #c6ff3d;color:#c6ff3d;font:inherit;font-size:.9rem;font-weight:800}.bib-agora .l[hidden]{display:none}.bib-agora .l svg{width:20px;height:20px;margin-right:.25rem}' +
-    '@media (max-width:30rem){.bib-agora{padding-right:.6rem}.bib-agora .l{flex-direction:column;padding:0 .3rem;font-size:.68rem;line-height:1.1}.bib-agora .l svg{margin:0}}' +
+    '.bib-agora .l{width:auto;min-width:52px;padding:0 .8rem 0 .6rem;border-radius:999px;border:1.5px solid #c6ff3d;color:#c6ff3d;font:inherit;font-size:.9rem;font-weight:800}.bib-agora .l[hidden]{display:none}.bib-agora .l span{color:inherit;font-size:inherit}.bib-agora .l svg{width:20px;height:20px;margin-right:.25rem}' +
+    '@media (max-width:30rem){.bib-agora{padding-right:.6rem}.bib-agora .l{flex-direction:column;min-width:56px;padding:0 .3rem;font-size:.68rem;line-height:1.1}.bib-agora .l svg{margin:0}' +
+    // the name is whole on phones: two lines, three on the smaller ones or with large letters (owner, 25/Dec/2026: it became "…")
+    '.bib-agora{gap:.1rem}.bib-agora p{margin-right:.3rem}.bib-agora b{white-space:normal;font-size:.92rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow-wrap:break-word}}' +
+    '@media (max-width:23.5rem){.bib-agora{width:calc(100% - .8rem)}.bib-agora b{font-size:.82rem}.bib-agora p span{font-size:.7rem}}' +
+    '@media (max-width:21rem){.bib-agora b{font-size:min(.82rem,13.5px)}}' +
     // tela do DJ: TV 16:9 com moldura roxa e brilho lima; o brilho e a luzinha de baixo acendem com música
     '.bib-dj{position:relative;width:100%;max-width:30rem;margin:.35rem auto 1.1rem;padding:7px 7px 19px;border-radius:22px;box-sizing:border-box;' +
     'background:linear-gradient(160deg,#33287f,#15103d 70%);border:1.5px solid #4a3d8f;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 18px rgba(198,255,61,.12);transition:box-shadow .5s,border-color .5s}' +
@@ -382,7 +386,7 @@
     for (var i = fila.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = fila[i]; fila[i] = fila[j]; fila[j] = x; }
     fila = agoraMesmo.concat(fila);
   }
-  var letra = window.BolinhoLetra ? BolinhoLetra.criar({ pai: painel, som: function () { return audio; }, agora: agora, tocar: daVez, andar: andar, misturar: misturar, misturado: function () { return misturado; },
+  var letra = window.BolinhoLetra ? BolinhoLetra.criar({ pai: painel, estado: { bolinhoBiblioteca: 1, bolinhoLetra: 1 }, som: function () { return audio; }, agora: agora, tocar: daVez, andar: andar, misturar: misturar, misturado: function () { return misturado; },
     clipe: function () { BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaDaPagina }); } }) : null;
 
   ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, function () { marcar(); }); });

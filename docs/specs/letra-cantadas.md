@@ -1,6 +1,6 @@
 # Ficha: letra das músicas cantadas
 
-App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 185 · Pendência: #132 · Origem: dono, 25/Dez/2026, com
+App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 188 · Pendências: #132 e #134 · Origem: dono, 25/Dez/2026, com
 um print de um tocador de música ("um módulo para as músicas cantadas com esse mesmo modal (...) para aparecer a letra e ver a letra evoluindo")
 Estado: pedida pelo dono (25/Dez/2026).
 
@@ -22,6 +22,9 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | RN-10 | A letra mostra o que é cantado de verdade, também os versos repetidos que não estavam escritos. Trecho que não deu para entender não ganha verso inventado: mostra ♪ | 🟢 | honestidade |
 | RN-11 | A tela do celular não apaga enquanto a música toca com a letra aberta | 🟡 | proposta |
 | RN-12 | "Ver clipe" abre o telão que já existe, sem mudar nada nele | 🟢 | combinado com a PIXEL |
+| RN-13 | Na página inicial, em cima da barra da rádio, há sempre um botão: **Letra** quando toca uma cantada; **Músicas com letra** nas outras, que abre o Bolinho FM nas cantadas | 🟢 | dono ("de qualquer lugar acessar") |
+| RN-14 | A letra aberta pela página inicial usa o som da própria rádio: nada para nem recomeça; Voltar leva à página inicial com a música tocando. Com a rádio parada, ela começa a tocar, como no Clipe. Enquanto a letra está aberta, a rádio só passa por cantadas | 🟢 | dono; igual ao Clipe |
+| RN-15 | O nome da música na barra do Bolinho FM aparece inteiro, também em celular com letra grande | 🟢 | dono (print) |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste (`teste/letra.test.js`) |
@@ -40,6 +43,10 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | CA-12 | A tela fica acesa tocando e pode apagar com a música parada ou a letra fechada | sim |
 | CA-13 | Os arquivos da letra estão na lista que a estante guarda no aparelho | sim |
 | CA-14 | A letra está na hora certa para quem ouve | sem teste: medido por programa (seção 4); o dono ouve |
+| CA-15 | Na página inicial o botão está sempre à vista, de 320 a 1366 px e nos 3 idiomas, com 44 px ou mais, sem cobrir a barra; numa cantada diz Letra e abre a letra; numa instrumental diz Músicas com letra e abre as cantadas | sim |
+| CA-16 | Letra aberta pela página inicial: mesmo som e mesmo segundo; próxima, anterior e fim da música só passam por cantadas; Voltar e Esc voltam à página inicial com a música tocando | sim |
+| CA-17 | Nomes das 10 cantadas inteiros na barra do Bolinho FM em 320, 360 e 390 px, com letra normal e grande | sim |
+| CA-18 | Letra aberta pela página inicial: próxima e anterior da tela de bloqueio só passam por cantadas; se entra uma música sem letra (a favorita, sem internet), a letra se fecha e a página inicial volta ao normal | sim |
 
 ## 4. Como os tempos foram medidos
 As letras são nossas (`frentes`, `passagens/materiais/purpurina-musicas/`). Um reconhecedor de fala livre leu cada música duas vezes inteira e duas
@@ -52,9 +59,10 @@ por palavra: os "oh oh oh" e os finais de Paper Crown e Electric Heartbeat, que 
 Todo mundo vê igual. Nada é gravado e nada sai do aparelho.
 
 ## 6. Fora do escopo
-Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e telão, que não mudam.
+Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e telão, que não mudam (botão Letra no telão: #135, pedido à PIXEL).
 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 25/Dez/2026 | estante 185 | Primeira versão | Dono |
+| 25/Dez/2026 | estante 188 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |

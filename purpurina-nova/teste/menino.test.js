@@ -15,8 +15,8 @@ test('CD-4 and CD-6: who and age are part of the look; each one has the right li
   for (const k of ['top', 'bottom']) for (const id of NEW[k]) assert.ok(his(k === 'top' ? L.TOPS : L.BOTTOMS, id), id);
   const g = L.fresh(), b = boy();
   assert.deepEqual(L.shown('hair', b).map(x => x.id), HIS); assert.deepEqual(L.shown('hair', g).map(x => x.id), ['loose', 'bun', 'curly', 'pigtails', 'bob', 'braids']);
-  assert.ok(L.shown('set', b).length >= 6 && L.shown('set', b).every(s => s.boy)); assert.equal(L.shown('set', g).length, L.SETS.length, 'she can wear every set');
-  for (const k of ['top', 'bottom', 'head', 'glasses']) { const all = L.shown(k, b), n = all.findIndex(x => !x.boy); assert.ok(n > 0, k); assert.ok(all.slice(n).every(x => !x.boy), k + ': his first'); assert.equal(new Set(all).size, L.shown(k, g).length, k + ': nothing hidden'); }
+  assert.ok(L.shown('set', b).length >= 6 && L.shown('set', b).every(s => s.boy)); assert.ok(L.shown('set', g).every(s => s.who !== 'boy'), 'section 17: his sets are not hers');
+  for (const k of ['top', 'bottom', 'head', 'glasses']) { assert.ok(L.shown(k, b).length && L.shown(k, b).every(x => x.boy), k + ': only his'); assert.ok(L.shown(k, g).every(x => x.who !== 'boy'), k + ': only hers'); }
   for (const id of ['gown', 'tutu', 'tulle', 'petals', 'denim', 'pleats']) assert.ok(!his(L.BOTTOMS, id), id); for (const id of ['satin', 'fairy', 'ballet', 'ruffles', 'glitter']) assert.ok(!his(L.TOPS, id), id);
   // hair of one never goes to the other; he has no make-up
   assert.equal(L.clean({ ...b, hair: 'bun' }).hair, 'short'); assert.equal(L.clean({ ...g, hair: 'quiff' }).hair, 'loose'); assert.equal(L.clean({ ...b, lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars' }).lips, 'none'); assert.equal(boy({ paint: 'stars' }).paint, 'stars');
@@ -32,9 +32,9 @@ test('CD-5: princess to boy: his clothes and his hair, no make-up; clothes that 
   const p = { ...L.wear(L.fresh(), L.by(L.SETS, 'princess')), lips: 'red', skin: 's5', age: 'teen' }, b = L.clean(L.turn(p, 'boy'));
   assert.deepEqual([b.who, b.top, b.bottom, b.hair, b.lips, b.head, b.ears, b.neck, b.skin, b.age], ['boy', 'football', 'football', 'short', 'none', 'none', 'none', 'none', 's5', 'teen']);
   const k = L.clean(L.turn({ ...L.fresh(), top: 'dungarees', bottom: 'joggers', topColor: 'blue', head: 'beanieBlue' }, 'boy')); assert.deepEqual([k.top, k.bottom, k.topColor, k.head], ['dungarees', 'joggers', 'blue', 'beanieBlue']);   // (the hoodie is coral with a heart: it is not one of his)
-  const g = L.clean(L.turn(b, 'girl')); assert.deepEqual([g.who, g.hair, g.top], ['girl', 'loose', 'football']);
+  const g = L.clean(L.turn(b, 'girl')); assert.deepEqual([g.who, g.hair, g.top], ['girl', 'loose', 'ruffles']);
   const again = L.fresh(b); assert.deepEqual([again.who, again.age, again.hair], ['boy', 'teen', 'short']); assert.ok(his(L.TOPS, again.top) && his(L.BOTTOMS, again.bottom));
-  for (const s of L.SETS.filter(s => s.boy)) { const w = L.clean(L.wear(b, s)); assert.ok(HIS.includes(w.hair), s.id); assert.ok(his(L.TOPS, w.top) && his(L.BOTTOMS, w.bottom), s.id); const f = L.clean(L.wear(L.fresh(), s)); assert.ok(!HIS.includes(f.hair), s.id); }
+  for (const s of L.SETS.filter(s => s.boy)) { const w = L.clean(L.wear(b, s)); assert.ok(HIS.includes(w.hair), s.id); assert.ok(his(L.TOPS, w.top) && his(L.BOTTOMS, w.bottom), s.id); const f = L.clean(L.wear(L.fresh(), s)); assert.ok(!HIS.includes(f.hair) && f.top === 'ruffles', s.id); }
 });
 
 test('CD-7: surprise and challenges of the boy: only what is his, and three stars within reach', () => {
@@ -51,7 +51,7 @@ test('CD-7: surprise and challenges of the boy: only what is his, and three star
 
 test('CD-8: boy and age of the old doll', () => {
   const V = require('../../purpurina-80s/visual.js'), P = require('../../purpurina-80s/pecas.js'), old = o => L.clean(Object.assign(V.novo(), o));
-  const e = old({ personagem: 'menino', idade: 'pequena', cabelo: 'topete', blusa: 'moletom', calca: 'jogger' }); assert.deepEqual([e.who, e.age, e.hair, e.top, e.bottom], ['boy', 'little', 'quiff', 'hoodie', 'joggers']);
+  const e = old({ personagem: 'menino', idade: 'pequena', cabelo: 'topete', blusa: 'moletom', calca: 'jogger' }); assert.deepEqual([e.who, e.age, e.hair, e.top, e.bottom], ['boy', 'little', 'quiff', 'football', 'joggers']);
   assert.deepEqual(['pequena', 'crianca', 'adolescente', 'adulta'].map(idade => old({ idade }).age), AGES); assert.equal(old({ personagem: 'menina' }).who, 'girl');
   for (const o of P.categoria('cabelo').opcoes) if (o.id !== 'nenhum') assert.ok(HIS.includes(old({ personagem: 'menino', cabelo: o.id }).hair), o.id);
   const S = require('../sala.js'), b = boy({ age: 'grown', hair: 'afro' }); assert.deepEqual(L.clean(S.validar({ t: 'visual', id: 'a1', e: b }).e), b);
@@ -91,15 +91,15 @@ test('CD-2 and CD-3: natural proportions in each age; bones keep their length, n
     } }
 });
 
-test('CD-9: accessories on the boy: hat on the head, glasses on the eyes, earrings on the ears; eyes and mouth free', { timeout: 240000 }, async () => {
+test('CD-9: accessories on the boy: hat on the head, glasses on the eyes, cape on his back; eyes and mouth free', { timeout: 240000 }, async () => {
   await bench(async pg => {
     const bad = await pg.evaluate(async () => {
       const L = PaintedLook, bad = [], bits = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 720, 1280).data, flat = async e => bits(await PaintedStage.still(L.clean(e), 720, 1280, { alone: true, flat: true, plain: true }));
       const diff = (a, b, inside) => { let n = 0, l = 1e9, r = -1, t = 1e9, u = -1; for (let y = 0; y < 1280; y++) for (let x = 0; x < 720; x++) { if (inside && !inside(x, y)) continue; const i = (y * 720 + x) * 4; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) < 40) continue; n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); u = Math.max(u, y); } return { n, l, r, t, b: u, mid: (l + r) / 2 }; };
       const face = (x, y) => (y > 176 && y < 200 && (Math.abs(x - 327) < 12 || Math.abs(x - 393) < 12)) || (y > 236 && y < 246 && Math.abs(x - 360) < 20);
-      const place = { head: d => Math.abs(d.mid - 360) < 18 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 6 && d.t > 120 && d.b < 236 && d.r - d.l > 138 && d.r - d.l < 168, ears: d => Math.abs(d.mid - 360) < 6 && d.t > 190 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 276 && d.b < 420, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 380 };
+      const place = { head: d => Math.abs(d.mid - 360) < 18 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 6 && d.t > 120 && d.b < 236 && d.r - d.l > 138 && d.r - d.l < 168, ears: d => Math.abs(d.mid - 360) < 6 && d.t > 190 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 276 && d.b < 420, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 230 };
       for (const { id: hair } of L.shown('hair', { who: 'boy' })) { const e = { ...L.fresh(), who: 'boy', hair, top: 'plain', bottom: 'dark' }, a = await flat(e);
-        for (const slot of ['head', 'glasses', 'ears', 'neck', 'back']) for (const { id } of L.GEAR[slot]) { const b = await flat({ ...e, [slot]: id }), d = diff(a, b), name = [hair, slot, id].join(' '); if (d.n < 150 || !place[slot](d)) bad.push(name + ' place ' + JSON.stringify(d)); if (slot !== 'glasses' && diff(a, b, face).n) bad.push(name + ' covers the face'); } }
+        for (const slot of ['head', 'glasses', 'ears', 'neck', 'back']) for (const { id } of L.shown(slot, e)) { const b = await flat({ ...e, [slot]: id }), d = diff(a, b), name = [hair, slot, id].join(' '); if (d.n < 150 || !place[slot](d)) bad.push(name + ' place ' + JSON.stringify(d)); if (slot !== 'glasses' && diff(a, b, face).n) bad.push(name + ' covers the face'); } }
       return bad;
     });
     assert.deepEqual(bad, []);
@@ -117,7 +117,7 @@ test('CD-4 to CD-6: the "who" tab in three languages: each button has its name, 
     for (const age of ['little', 'grown', 'teen']) { const was = await look(pg); await pg.click(`#options [data-id=${age}]`); assert.deepEqual(await look(pg), { ...was, age }); assert.deepEqual(await on(), ['boy', age, 's3']); }
     await pg.waitForFunction(() => PaintedStage.of(document.querySelector('#studioStage')).look.age === 'teen');
     await tab('hair'); assert.deepEqual(await ids(), HIS); await tab('set'); assert.deepEqual(await ids(), L.SETS.filter(s => s.boy).map(s => s.id)); await tab('makeup'); assert.deepEqual(await ids(), L.PAINTS.map(p => 'paint-' + p.id)); assert.ok(await pg.isHidden('#colors'));
-    await tab('top'); assert.ok((await ids()).slice(0, 6).every(id => his(L.TOPS, id))); assert.equal((await ids()).length, L.TOPS.length);
+    await tab('top'); assert.deepEqual(await ids(), L.TOPS.filter(x => x.boy).map(x => x.id));
     for (const id of NEW.top) { await pg.click(`#options [data-id=${id}]`); assert.equal((await look(pg)).top, id); }
     await tab('makeup'); await pg.click('#options [data-id=paint-stars]'); assert.equal((await look(pg)).paint, 'stars');
   })));

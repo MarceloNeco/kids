@@ -1,6 +1,6 @@
 # Vruuum! e Vruuum! 2.0: 1 ou 2 jogadores, e depois onde
 
-Pendência #134 · pedida pelo dono em 25/Dez/2026: "tem que ter uma etapa aí. Se for um jogador ou dois, aí sim, com dois tem que ter uma
+Pendência #136 · pedida pelo dono em 25/Dez/2026: "tem que ter uma etapa aí. Se for um jogador ou dois, aí sim, com dois tem que ter uma
 etapa que é na televisão, dividir na tela, ou cada um no seu celular. E um jogador, se é para jogar no celular com controle e a televisão só
 mostrar". As peças já existiam (duelo de 16/Nov/2026 e celular de controle da TV); estavam soltas no fim da tela e a tela dividida aparecia no celular.
 
@@ -45,4 +45,4 @@ Mudar o duelo ou o controle por dentro; mais de dois jogadores; lembrar a escolh
 
 ## Histórico
 
-- 25/Dez/2026: ficha criada e publicada na 2.8.0 (Vruuum! 1.45.0, estante 187). Não testado em celular ou TV de verdade.
+- 25/Dez/2026: ficha criada e publicada na 2.8.0 (Vruuum! 1.45.0, estante 189). Não testado em celular ou TV de verdade.

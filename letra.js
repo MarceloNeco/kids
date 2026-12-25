@@ -1,8 +1,10 @@
-/* 🎤 The lyrics screen of the sung songs (owner, 25/Dec/2026; spec docs/specs/letra-cantadas.md). Opens from the bar of Bolinho FM.
+/* 🎤 The lyrics screen of the sung songs (owner, 25/Dec/2026; spec docs/specs/letra-cantadas.md). Opens from the bar of Bolinho FM and
+   from the button over the radio of the first page.
    - The words and their times are in letras.js (window.BolinhoLetras), found by the id of the song in the catalog, never by the address of
      the file: without internet the address is a blob:.
-   - biblioteca.js owns the sound and the queue; this file only draws and asks. BolinhoLetra.criar(api) gives { tem(id), aberta(), abrir(),
-     fechar(), atualizar() }; api = { pai, som(), agora(), tocar(), andar(n), misturar(on), misturado(), clipe() }.
+   - Whoever opens it owns the sound and the queue (biblioteca.js or radio.js); this file only draws and asks. BolinhoLetra.criar(api) gives { tem(id), aberta(), abrir(),
+     fechar(), atualizar() }; api = { pai, som(), agora(), tocar(), andar(n), misturar(on), misturado(), clipe(),
+     estado (history entry of the page behind), aoAbrir(open) }.
    - Only draws again when the line, the word or the second changes (light on the old Fire tablet). */
 (function () {
   'use strict';
@@ -25,7 +27,7 @@
     // five rows on a phone held upright: top, the line being sung over the painting, name, time and buttons, lyrics card
     '.let{position:fixed;top:0;left:0;right:0;bottom:0;z-index:6;box-sizing:border-box;overflow:hidden;background:var(--cor);color:#fff;display:grid;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(10.5rem,43%);' +
     'padding:env(safe-area-inset-top,0px) 1.25rem calc(env(safe-area-inset-bottom,0px) + 1rem)}' +
-    '.let[hidden]{display:none}.bib.com-letra{overflow:hidden}' +   // the page behind stays still
+    'body>.let{z-index:30}.let[hidden]{display:none}.bib.com-letra{overflow:hidden}' +   // the page behind stays still
    
     '.let button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '.let button:focus-visible,.let-barra:focus-visible{outline:3px solid #ffd166;outline-offset:2px}' +
@@ -69,8 +71,9 @@
     '@media (min-width:48rem) and (min-height:44rem){.let{padding-left:2.5rem;padding-right:2.5rem;padding-bottom:2rem}.let-verso{font-size:3rem}.let-nome b{font-size:1.7rem}.let-faz{width:100%;max-width:30rem;margin:.6rem auto 1.5rem}.let .let-corpo button{font-size:2rem}.let.grande .let-corpo button{font-size:2.6rem}}' +
     '@media (prefers-reduced-motion:reduce){.let-verso .nota{animation:none}.let i,.let .let-corpo button,.let-fundo img{transition:none}}';
 
+  var style = null;
   function criar(api) {
-    var style = d.createElement('style'); style.textContent = css; d.head.appendChild(style);
+    if (!style) { style = d.createElement('style'); style.textContent = css; d.head.appendChild(style); }
     var el = d.createElement('div'); el.className = 'let'; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     api.pai.appendChild(el);
@@ -195,13 +198,13 @@
     }
     function abrir() {
       var g = api.agora(); if (!el.hidden || !g || !ALL[g.id]) return;
-      big = false; opener = d.activeElement; build(); el.hidden = false; api.pai.classList.add('com-letra'); atualizar();
+      big = false; opener = d.activeElement; build(); el.hidden = false; api.pai.classList.add('com-letra'); if (api.aoAbrir) api.aoAbrir(true); atualizar();
       q('[data-let="fechar"]').focus();
-      try { history.pushState({ bolinhoBiblioteca: 1, bolinhoLetra: 1 }, ''); inHistory = true; } catch (e) { inHistory = false; }
+      try { history.pushState(api.estado || { bolinhoLetra: 1 }, ''); inHistory = true; } catch (e) { inHistory = false; }
     }
     function fechar(byHistory) {
       if (el.hidden) return;
-      el.hidden = true; api.pai.classList.remove('com-letra'); stayOn(false); data = null; song = null;
+      el.hidden = true; api.pai.classList.remove('com-letra'); if (api.aoAbrir) api.aoAbrir(false); stayOn(false); data = null; song = null;
       if (inHistory && !byHistory) history.back();
       inHistory = false;
       if (opener && opener.focus) opener.focus();

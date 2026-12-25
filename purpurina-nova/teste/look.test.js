@@ -42,7 +42,7 @@ test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 33 accessories, 6 make-
 
 test('clean: garbage never gets in, good looks stay as they are', () => {
   for (const x of [null, undefined, 5, 'a', [], {}, { top: '<b>' }, { top: 'plain', bottom: 'constructor', hair: '__proto__' }]) valid(L.clean(x));
-  const e = { who: 'girl', age: 'teen', top: 'fairy', bottom: 'jeans', hair: 'bun', scene: 'mar', skin: 's5', hairColor: 'blue', topColor: 'red', bottomColor: 'own', head: 'tiara', glasses: 'heart', ears: 'hoop', neck: 'beads', back: 'cape', bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars', ...SIZES, glassesSize: 2, bagSize: -4 };
+  const e = { who: 'girl', age: 'teen', top: 'fairy', bottom: 'jeans', hair: 'bun', scene: 'mar', skin: 's5', hairColor: 'blue', topColor: 'red', bottomColor: 'own', head: 'tiara', glasses: 'heart', ears: 'hoop', neck: 'beads', back: 'angel', bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars', ...SIZES, glassesSize: 2, bagSize: -4 };
   assert.deepEqual(L.clean({ ...e, head: 'crown', lips: '#fff', paint: null, back: 'constructor' }), { ...e, head: 'none', lips: 'none', paint: 'none', back: 'none' });
   assert.deepEqual(L.clean(e), e); assert.ok(L.same(e, L.clean(e)));
 });
@@ -77,8 +77,8 @@ test('CB-12: every challenge starts below 3 stars and can reach 3 with the piece
   for (const c of L.CHALLENGES) {
     assert.equal(c.tips.length, 3); const start = L.start(c, L.fresh()); valid(start); assert.equal(start.scene, c.scene); assert.deepEqual(Object.fromEntries(Object.keys(NONE).map(k => [k, start[k]])), NONE);
     assert.ok(L.score(start, c).filter(Boolean).length < 3, c.id);
-    let best = 0; if (c.id === 'joias') for (const h of L.GEAR.head) for (const a of L.GEAR.ears) for (const n of L.GEAR.neck) best = Math.max(best, L.score({ ...start, head: h.id, ears: a.id, neck: n.id }, c).filter(Boolean).length);
-    else for (const t of L.TOPS) for (const b of L.BOTTOMS) for (const h of L.shown('hair', start)) for (const hc of L.HAIR_COLORS) best = Math.max(best, L.score({ ...start, top: t.id, bottom: b.id, hair: h.id, hairColor: hc.id }, c).filter(Boolean).length);
+    let best = 0; if (c.id === 'joias') for (const h of L.shown('head', start)) for (const a of L.GEAR.ears) for (const n of L.GEAR.neck) best = Math.max(best, L.score({ ...start, head: h.id, ears: a.id, neck: n.id }, c).filter(Boolean).length);
+    else for (const t of L.shown('top', start)) for (const b of L.shown('bottom', start)) for (const h of L.shown('hair', start)) for (const hc of L.HAIR_COLORS) best = Math.max(best, L.score({ ...start, top: t.id, bottom: b.id, hair: h.id, hairColor: hc.id }, c).filter(Boolean).length);
     assert.equal(best, 3, c.id);
   }
 });
