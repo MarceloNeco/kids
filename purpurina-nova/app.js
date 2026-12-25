@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.16.0';
+  var APP_VERSION = '0.17.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -189,6 +189,7 @@
     { id: 'cheeks', key: 'cheeks', name: ['Blush', 'Blush', 'Colorete'], picture: 'icones/blush', last: 'pink' }
   ].concat(L.PAINTS.map(function (x) { return { id: 'paint-' + x.id, key: 'paint', value: x.id, name: x.name, picture: 'painted/acc-paint-' + x.id }; }));
   var product = MAKEUP[0];   // the one the colours of the make-up tab are for
+  var piece = null;   // the accessory the size bar is for: the last one touched
   var FACE = { name: ['Pintura no rosto', 'Face paint', 'Pintura de cara'], short: ['Rosto', 'Face', 'Cara'] };   // the make-up tab when a boy is on the stage
   // short = the name that fits under the icon; icon = picture in icones/; key = part of the look it changes; colors = the dots; near = the camera goes to the face
   var TABS = [
@@ -235,7 +236,7 @@
     var o = TABS.find(function (x) { return x.id === tab; }), box = $('options'), dots = $('colors'); box.innerHTML = dots.innerHTML = ''; box.scrollLeft = 0; box.className = 'options ' + o.id;
     offered = items(tab); var hues = tab === 'makeup' && look.who === 'boy' ? null : o.colors;
     (hues || []).forEach(function (c) { var b = button('cor-bt' + (c.color ? '' : ' own'), c.id, N(c)); if (c.color) b.style.background = c.color; b.addEventListener('click', function () { var part = {}; part[o.color || product.key] = c.id; if (!o.color) product.last = c.id; Som.tocar('pincel'); change(part); }); dots.appendChild(b); });
-    dots.hidden = !hues;
+    dots.hidden = !hues; $('sizeRow').hidden = tab !== 'gear';
     offered.forEach(function (x) {
       var b = button('op-bt', x.id, N(x)), p = document.createElement('span');
       if (x.dot || x.color) { p.className = 'swatch'; p.style.background = x.color || x.dot; }
@@ -247,20 +248,33 @@
   }
   function put(x) {
     if (stage) stage.zoom(x.key !== 'back' && x.key !== 'bag');   // wings and bags are seen from further away
+    if (x.key in L.GEAR) { var chosen = worn() === x; piece = x; dragging = false; if (look[x.key] === x.value && !chosen) { Som.tocar('aba'); mark(); return; } }   // already on: the first tap chooses it, the next one takes it off
     if (x.value) { Som.tocar('roupa'); change(L.toggle(look, x.key, x.value)); return; }
     var other = product !== x; product = x; Som.tocar('pincel');
     if (other && look[x.key] !== 'none') mark(); else { if (look[x.key] !== 'none') x.last = look[x.key]; change(L.toggle(look, x.key, x.last)); }
   }
+  // ---------- the size of a piece ----------
+  var dragging = false;
+  function worn() { var on = function (x) { return look[x.key] === x.value; }; return piece && on(piece) ? piece : GEAR.filter(on)[0] || null; }
+  function sizes() {
+    var x = worn(), bar = $('sizeBar'), n = x ? look[x.key + 'Size'] : 0; $('sizeHint').hidden = !!x; bar.hidden = $('sizeSmall').hidden = $('sizeBig').hidden = !x; if (!x) return;
+    if ($('sizeBig').dataset.id !== x.id) { $('sizeBig').dataset.id = x.id; $('sizeSmall').src = $('sizeBig').src = x.picture + '.webp'; }
+    bar.value = n; bar.setAttribute('aria-label', t('Tamanho: ', 'Size: ', 'Tamaño: ') + N(x)); bar.setAttribute('aria-valuetext', n ? (n > 0 ? t('Maior', 'Bigger', 'Más grande') : t('Menor', 'Smaller', 'Más pequeño')) + ' ' + Math.abs(n) : t('Tamanho certo', 'Right size', 'Tamaño justo'));
+  }
+  $('sizeBar').addEventListener('input', function () {
+    var x = worn(), part = {}; if (!x) return; piece = x; part[x.key + 'Size'] = +this.value; if (!dragging) Som.tocar('aba'); change(part, dragging); dragging = true;   // the whole drag is one step of the undo
+  });
+  $('sizeBar').addEventListener('change', function () { dragging = false; if (undo.length && L.same(undo[undo.length - 1], look)) { undo.pop(); mark(); } });   // came back to where it was: nothing to undo
   // shows what is chosen in the open tab and in the tabs themselves
   function mark() {
-    var o = TABS.find(function (x) { return x.id === tab; });
+    var o = TABS.find(function (x) { return x.id === tab; }), now = tab === 'gear' ? worn() : product;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === tab)); });
     Array.prototype.forEach.call($('options').children, function (b, i) {
-      var x = offered[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === product); return; }
+      var x = offered[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === now); return; }
       b.setAttribute('aria-pressed', String(tab === 'who' ? look.who === x.id || look.age === x.id || look.skin === x.id : L.same(look, L.clean(Object.assign({}, look, choice(o, x))))));
     });
     Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color || product.key] === b.dataset.id)); });
-    $('btDesfazer').disabled = !undo.length;
+    if (tab === 'gear') sizes(); $('btDesfazer').disabled = !undo.length;
   }
   function change(part, back) {
     var next = L.clean(Object.assign({}, look, part)); if (L.same(next, look)) { if (stage) stage.wave(); return; }
@@ -281,7 +295,7 @@
     if (ok.filter(Boolean).length > before) Som.tocar('dica');
   }
   $('studioStage').addEventListener('click', function () { if (stage) { stage.touch(); Som.tocar('coracao'); } });
-  $('btDesfazer').addEventListener('click', function () { if (!undo.length) return; Som.tocar('desfazer'); change(undo.pop(), true); });
+  $('btDesfazer').addEventListener('click', function () { if (!undo.length) return; dragging = false; Som.tocar('desfazer'); change(undo.pop(), true); });
   $('btSurpresa').addEventListener('click', function () { Som.tocar('surpresa'); var n = L.random(look); if (challenge) n.scene = look.scene; change(n); });
   $('btRecomecar').addEventListener('click', function () { Som.tocar('aba'); change(challenge ? L.start(challenge, look) : L.fresh(look)); });
   $('btFoto').addEventListener('click', foto);
@@ -425,7 +439,7 @@
   // ---------- teclado e controle da TV: setas andam entre os botões ----------
   function focaveis() {
     var raiz = janelaAberta ? $('janela') : $(atual); if (!raiz) return [];
-    return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href]'), function (b) { return b.offsetParent !== null && !b.disabled; });
+    return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href], input[type=range]'), function (b) { return b.offsetParent !== null && !b.disabled; });
   }
   function focarPrimeiro() {
     if (!TV) return;
@@ -440,7 +454,7 @@
     l.forEach(function (b) {
       if (b === at) return;
       var r = b.getBoundingClientRect(), x = r.left + r.width / 2 - ax, y = r.top + r.height / 2 - ay;
-      var principal = dx ? x * dx : y * dy, lado = dx ? Math.abs(y) : Math.abs(x);
+      var principal = dx ? x * dx : y * dy, lado = dx ? Math.abs(y) : b.type === 'range' && r.left <= ax && r.right >= ax ? 0 : Math.abs(x);
       if (principal <= 2) return;
       var v = principal + lado * 2.2; if (v < nota) { nota = v; melhor = b; }
     });
@@ -449,6 +463,8 @@
   document.addEventListener('keydown', function (e) {
     var k = e.key || '', c = e.keyCode || 0;
     if (atual === 'entrada' && (k === 'Enter' || k === ' ' || c === 13)) { e.preventDefault(); entrar(); return; }
+    var bar = document.activeElement, step = bar && bar.type === 'range' ? (k === 'ArrowLeft' || c === 37 ? -1 : k === 'ArrowRight' || c === 39 ? 1 : 0) : 0;
+    if (step) { e.preventDefault(); bar.value = +bar.value + step; ['input', 'change'].forEach(function (n) { bar.dispatchEvent(new Event(n, { bubbles: true })); }); return; }
     if (k === 'ArrowLeft' || c === 37) { e.preventDefault(); moverFoco(-1, 0); }
     else if (k === 'ArrowRight' || c === 39) { e.preventDefault(); moverFoco(1, 0); }
     else if (k === 'ArrowUp' || c === 38) { e.preventDefault(); moverFoco(0, -1); }

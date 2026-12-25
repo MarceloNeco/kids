@@ -81,7 +81,7 @@
   const GEAR = {
     head: [
       { id: 'bow', name: ['Laço', 'Hair bow', 'Lazo'], at: [360, 23.3, 112, 0.792] }, { id: 'tiara', name: ['Tiara de princesa', 'Princess tiara', 'Tiara de princesa'], at: [360, 26.3, 144, 0.637] }, { id: 'flowers', name: ['Coroa de flores', 'Flower crown', 'Corona de flores'], at: [360, 38.8, 186, 0.544] },
-      { id: 'cat', name: ['Orelhas de gatinho', 'Cat ears', 'Orejas de gatito'], at: [360, 21.5, 182, 0.618] }, { id: 'straw', name: ['Chapéu de palha', 'Straw hat', 'Sombrero de paja'], at: [360, -7.6, 306, 0.515] }, { id: 'beret', name: ['Boina', 'Beret', 'Boina'], at: [354, 12.6, 216, 0.636] },
+      { id: 'cat', name: ['Orelhas de gatinho', 'Cat ears', 'Orejas de gatito'], at: [360, 21.5, 182, 0.618], most: 1.12, rest: 0.45 }, { id: 'straw', name: ['Chapéu de palha', 'Straw hat', 'Sombrero de paja'], at: [360, -7.6, 306, 0.515] }, { id: 'beret', name: ['Boina', 'Beret', 'Boina'], at: [354, 12.6, 216, 0.636] },
       { id: 'beanie', name: ['Gorro', 'Beanie', 'Gorro'], at: [360, -24.1, 196, 0.97] }, { id: 'unicorn', name: ['Tiara de unicórnio', 'Unicorn headband', 'Diadema de unicornio'], at: [360, -11.9, 186, 0.795] }, { id: 'stars', name: ['Tiara de estrelas', 'Star headband', 'Diadema de estrellas'], at: [360, -5.2, 188, 0.719] },
       { id: 'beanieBlue', boy: 1, name: ['Gorro azul', 'Blue beanie', 'Gorro azul'], at: [360, -24.1, 196, 0.97] }, { id: 'strawBlue', boy: 1, name: ['Chapéu com fita azul', 'Hat with a blue ribbon', 'Sombrero con cinta azul'], at: [360, -7.6, 306, 0.515] }],
     glasses: [
@@ -102,6 +102,14 @@
       { id: 'bunny', name: ['Bolsa de coelho', 'Bunny bag', 'Bolso de conejo'], at: [452, 600, 118, 1.165], rings: [0.1, 0.91, 0.36] }, { id: 'heart', name: ['Bolsa de coração', 'Heart bag', 'Bolso de corazón'], at: [452, 622, 118, 0.898], rings: [0.09, 0.92, 0.06] },
       { id: 'strawberry', name: ['Bolsa de morango', 'Strawberry bag', 'Bolso de fresa'], at: [452, 606, 112, 1.0625], rings: [0.12, 0.9, 0.17] }, { id: 'sparkle', name: ['Bolsa de brilho', 'Sparkly bag', 'Bolso de brillo'], at: [452, 622, 124, 0.819], rings: [0.09, 0.9, 0.065] }]
   };
+  // the size bar (section 16): smallest, biggest and what stays in place (0 = top of the piece, 1 = bottom). The position goes from -4 to 4; 0 = the right size.
+  // A piece may have its own (most, rest): the cat ears would float over the hair
+  const SIZE = { head: [0.9, 1.25, 1], glasses: [0.88, 1.15, 0.5], ears: [0.7, 1.5, 0], neck: [0.85, 1.15, 0], back: [0.75, 1.08, 0.3], bag: [0.75, 1.25, 0] }, STEPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(id => ({ id }));
+  // where a piece goes in the size chosen
+  function place(kind, e) {
+    const x = by(GEAR[kind], e[kind]), at = x.at, n = e[kind + 'Size'] || 0; if (!n) return at;
+    const least = SIZE[kind][0], most = x.most || SIZE[kind][1], rest = x.rest || SIZE[kind][2], f = 1 + (n < 0 ? 1 - least : most - 1) * n / 4; return [at[0], at[1] + at[2] * at[3] * (1 - f) * rest, at[2] * f, at[3]];
+  }
   // the same colours for lipstick, eye shadow and blush
   const MAKEUP = [
     { id: 'pink', color: '#ee6fa5', name: ['Rosa', 'Pink', 'Rosa'] }, { id: 'red', color: '#d8324a', name: ['Vermelho', 'Red', 'Rojo'] }, { id: 'peach', color: '#f57f45', name: ['Pêssego', 'Peach', 'Melocotón'] },
@@ -253,8 +261,8 @@
     return e;
   }
 
-  const LISTS = { who: WHO, age: AGES, top: TOPS, bottom: BOTTOMS, hair: HAIRS, scene: SCENES, skin: SKINS, hairColor: HAIR_COLORS, topColor: COLORS, bottomColor: COLORS, ...GEAR, lips: MAKEUP, shadow: MAKEUP, cheeks: MAKEUP, paint: PAINTS }, KEYS = Object.keys(LISTS);
-  const none = keys => Object.fromEntries(keys.map(k => [k, 'none'])), BARE = none(Object.keys(GEAR)), CLEAN = none(['lips', 'shadow', 'cheeks', 'paint']);   // without accessories; without make-up
+  const LISTS = { who: WHO, age: AGES, top: TOPS, bottom: BOTTOMS, hair: HAIRS, scene: SCENES, skin: SKINS, hairColor: HAIR_COLORS, topColor: COLORS, bottomColor: COLORS, ...GEAR, ...Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', STEPS])), lips: MAKEUP, shadow: MAKEUP, cheeks: MAKEUP, paint: PAINTS }, KEYS = Object.keys(LISTS);
+  const none = keys => Object.fromEntries(keys.map(k => [k, 'none'])), RIGHT = Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', 0])), BARE = { ...none(Object.keys(GEAR)), ...RIGHT }, CLEAN = none(['lips', 'shadow', 'cheeks', 'paint']);   // every piece in the right size; without accessories; without make-up
   const PLAIN = { girl: { top: 'ruffles', bottom: 'jeans', hair: 'loose' }, boy: { top: 'plaid', bottom: 'shorts', hair: 'short' } };
   // starting over keeps who it is and the age
   const fresh = e => ({ who: e && e.who || 'girl', age: e && e.age || 'kid', ...PLAIN[e && e.who || 'girl'], scene: 'camarim', skin: 's3', hairColor: 'own', topColor: 'own', bottomColor: 'own', ...BARE, ...CLEAN });
@@ -264,7 +272,7 @@
     const from = e.top === undefined && (e.cabelo !== undefined || e.vestido !== undefined || e.blusa !== undefined) ? convert(e) : e;
     const n = fresh({ who: from.who === 'boy' ? 'boy' : 'girl' }), hair = n.hair; for (const k of KEYS) if (by(LISTS[k], from[k])) n[k] = from[k];
     if (!shown('hair', n).some(h => h.id === n.hair)) n.hair = hair; if (n.who === 'boy') Object.assign(n, { lips: 'none', shadow: 'none', cheeks: 'none' });   // each one the own hair; no make-up on him, only face paint
-    return n;
+    for (const k in GEAR) if (n[k] === 'none') n[k + 'Size'] = 0; return n;
   }
   const same = (a, b) => KEYS.every(k => a[k] === b[k]);
   // a set brings its own accessories; the make-up is hers, and so is the hair when the set was combed for the other one
@@ -273,18 +281,18 @@
   function turn(e, who) {
     const n = { ...e, who }; if (who !== 'boy') return n;
     if (!by(TOPS, n.top).boy || !by(BOTTOMS, n.bottom).boy) Object.assign(n, { top: 'football', bottom: 'football', topColor: 'own', bottomColor: 'own' });
-    for (const k in GEAR) if (n[k] !== 'none' && !by(GEAR[k], n[k]).boy) n[k] = 'none'; return n;
+    for (const k in GEAR) if (n[k] !== 'none' && !by(GEAR[k], n[k]).boy) { n[k] = 'none'; n[k + 'Size'] = 0; } return n;
   }
-  const toggle = (e, key, id) => ({ [key]: e[key] === id ? 'none' : id });
+  const toggle = (e, key, id) => ({ [key]: e[key] === id ? 'none' : id, ...(GEAR[key] ? { [key + 'Size']: 0 } : {}) });
   // 🎲 new clothes and hair in another place; who it is, the age and the skin stay. Now and then a new colour, an accessory or make-up
   function random(e, rnd) {
     const r = rnd || Math.random, boy = e.who === 'boy', one = (l, not) => { const c = l.filter(x => x.id !== not); return c[Math.floor(r() * c.length) % c.length].id; };
     const often = { head: 0.4, glasses: 0.2, ears: 0.3, neck: 0.3, back: 0.2, bag: 0.25, lips: 0.3, shadow: 0.2, cheeks: 0.3, paint: 0.15 }, extra = {}; for (const k in often) { const l = GEAR[k] ? GEAR[k].filter(x => mine(x, e)) : boy && k !== 'paint' ? [] : LISTS[k]; extra[k] = l.length && r() < often[k] ? one(l) : 'none'; }
     const hues = l => boy ? l.filter(x => x.id !== 'pink' && x.id !== 'purple') : l, his = l => l.filter(x => mine(x, e));
-    return { ...e, ...extra, top: one(his(TOPS), e.top), bottom: one(his(BOTTOMS), e.bottom), hair: one(shown('hair', e)), scene: one(SCENES, e.scene), hairColor: r() < 0.35 ? one(hues(HAIR_COLORS)) : 'own', topColor: r() < 0.35 ? one(hues(COLORS)) : 'own', bottomColor: r() < 0.35 ? one(hues(COLORS)) : 'own' };
+    return { ...e, ...RIGHT, ...extra, top: one(his(TOPS), e.top), bottom: one(his(BOTTOMS), e.bottom), hair: one(shown('hair', e)), scene: one(SCENES, e.scene), hairColor: r() < 0.35 ? one(hues(HAIR_COLORS)) : 'own', topColor: r() < 0.35 ? one(hues(COLORS)) : 'own', bottomColor: r() < 0.35 ? one(hues(COLORS)) : 'own' };
   }
   const SHEET = { set: 0, top: 18, bottom: 35, hair: 52, scene: 64, who: 77, girl: 79, boy: 83, lines: 11 };   // place of each kind in thumbs.webp (8 per line); girl and boy = their four ages
-  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, shown, fresh, clean, same, wear, turn, toggle, random, start, forWho, score };
+  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, shown, fresh, clean, same, wear, turn, toggle, random, place, start, forWho, score };
   root.PaintedLook = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
