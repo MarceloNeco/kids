@@ -5,8 +5,8 @@
   - Painel "Todos os jogos" (#todos):
       ⬇ Guardar todos neste aparelho → registra o service worker de cada jogo, com andamento na tela; cada jogo
         guarda o próprio código e passa a abrir sem internet (músicas e partes pesadas seguem a regra de cada jogo,
-        em geral só no Wi-Fi). Depois guarda UMA música favorita de cada jogo e da rádio (Trilha.offline, trilha.js),
-        que toca mesmo sem internet. Ao abrir de novo, a página mostra se já está tudo guardado.
+        em geral só no Wi-Fi). Depois guarda UMA música favorita de cada jogo e da rádio (Trilha.offline, trilha.js)
+        e as cantadas da Purpurina Nova Era, que tocam mesmo sem internet. Ao abrir de novo, a página mostra se já está tudo guardado.
       📲 Instalar um por um → navegador nenhum instala vários ícones de uma vez (cada app só se instala a partir da
         própria página). Então abre o primeiro jogo com ?instalar=1&fila=1; depois de instalar (ou pular), a barra
         leva ao próximo; no fim, volta para cá (?fila=fim). A fila fica em localStorage "bolinho:fila".
@@ -100,12 +100,46 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
     var trilhas = []; for (var k = 0; k < Math.min(JUNTOS, instalaveis.length); k++) trilhas.push(fila());
     return Promise.all(trilhas).then(function () { return feitos; });
   }
-  // uma música favorita por jogo (e a da rádio), inteira no cache "bolinho-musicas": toca sem internet
-  function guardarMusicas(aoAndar) {
+  // uma música favorita por jogo (e a da rádio), inteira no cache "bolinho-musicas": toca sem internet. Depois, as cantadas
+  // (dono, 25/Dez/2026: "Pode guardar as 10 cantadas também"). sozinho = atualização automática, sem o toque no botão
+  function guardarMusicas(aoAndar, sozinho) {
     var O = window.Trilha && window.Trilha.offline;
-    if (!O) return Promise.resolve({ feitas: 0, total: 0 });
-    var ids = Object.keys(O.FAVORITAS);
-    return O.guardar(ids, aoAndar).then(function (n) { return { feitas: n, total: ids.length }; });
+    if (!O) return Promise.resolve({ feitas: 0, total: 0, sung: 0, sungTotal: 0 });
+    var ids = Object.keys(O.FAVORITAS), sung = sungSongs(), all = ids.length + sung.length;
+    return O.guardar(ids, function (i) { if (aoAndar) aoAndar(i, all); }).then(function (n) {
+      return saveSung(sung, function (i) { if (aoAndar) aoAndar(ids.length + i, all); }, sozinho).then(function (k) { return { feitas: n, total: ids.length, sung: k, sungTotal: sung.length }; });
+    });
+  }
+  // the sung songs live in the drawer of Purpurina Nova Era (CACHE_NOVAS in its sw.js): one copy for the game and for Bolinho FM
+  var SUNG_DRAWER = 'purpurinanova-musicas-v1';
+  function sungSongs() {
+    var out = [];
+    ((window.BolinhoBiblioteca || {}).jogos || []).forEach(function (j) { j.musicas.forEach(function (m) { var u = new URL(m.a, location.href).href; if (m.voz && out.indexOf(u) < 0) out.push(u); }); });
+    return out;
+  }
+  function saveSung(urls, onStep, alone) {
+    if (!window.caches || !urls.length) return Promise.resolve(0);
+    var con = navigator.connection, may = navigator.onLine !== false && !(con && (con.saveData || (alone && con.type === 'cellular'))), done = 0;
+    return caches.open(SUNG_DRAWER).then(function (c) {
+      return urls.reduce(function (line, u, i) {
+        return line.then(function () {
+          onStep(i);
+          return c.match(u).then(function (r) { return !!r || (may && fetch(u).then(function (resp) { return resp.status === 200 && c.put(u, resp).then(function () { return true; }); })); });
+        }).then(function (ok) { if (ok) done++; }, function () { /* this one stays for the next time */ });
+      }, Promise.resolve());
+    }).then(function () { return done; }, function () { return done; });
+  }
+  // how many different songs of Bolinho FM are on the device (favorites, sung ones and the ones the games keep)
+  function songsOnDevice() {
+    if (!window.caches) return Promise.resolve(0);
+    return caches.keys().then(function (names) {
+      return Promise.all(names.filter(function (n) { return /musicas/.test(n); }).map(function (n) { return caches.open(n).then(function (c) { return c.keys(); }); }));
+    }).then(function (lists) {
+      var here = {}, ids = {};
+      lists.forEach(function (l) { l.forEach(function (r) { here[r.url] = 1; }); });
+      ((window.BolinhoBiblioteca || {}).jogos || []).forEach(function (j) { j.musicas.forEach(function (m) { if (here[new URL(m.a, location.href).href]) ids[m.id] = 1; }); });
+      return Object.keys(ids).length;
+    }).catch(function () { return 0; });
   }
   function marcar(card) {
     card.setAttribute('data-guardado', '');
@@ -143,15 +177,15 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
           '⬇ Guardando y actualizando: ' + prontos + ' de ' + total + ' listos' + (lista ? ' · ahora: ' + lista : '') + '…');
       }).then(function (n) {
         return guardarMusicas(function (i, total) {
-          tri(st, '🎵 Guardando as músicas favoritas: ' + (i + 1) + ' de ' + total + '…', '🎵 Saving the favorite songs: ' + (i + 1) + ' of ' + total + '…', '🎵 Guardando las canciones favoritas: ' + (i + 1) + ' de ' + total + '…');
+          tri(st, '🎵 Guardando as músicas: ' + (i + 1) + ' de ' + total + '…', '🎵 Saving the songs: ' + (i + 1) + ' of ' + total + '…', '🎵 Guardando las canciones: ' + (i + 1) + ' de ' + total + '…');
         }).then(function (m) { return { n: n, m: m }; });
       }).then(function (r) {
         var n = r.n, m = r.m;
-        var musicas = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' músicas favoritas guardadas: tocam até sem internet.' : '';
-        var musicasEn = m.total ? ' 🎵 ' + m.feitas + ' of ' + m.total + ' favorite songs saved: they play even without the internet.' : '';
-        var musicasEs = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' canciones favoritas guardadas: suenan incluso sin internet.' : '';
+        var musicas = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' músicas favoritas guardadas e ' + m.sung + ' de ' + m.sungTotal + ' cantadas: tocam até sem internet.' : '';
+        var musicasEn = m.total ? ' 🎵 ' + m.feitas + ' of ' + m.total + ' favorite songs saved, and ' + m.sung + ' of ' + m.sungTotal + ' sung songs: they play even without the internet.' : '';
+        var musicasEs = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' canciones favoritas guardadas y ' + m.sung + ' de ' + m.sungTotal + ' cantadas: suenan incluso sin internet.' : '';
         bGuardar.disabled = false;
-        if (n === instalaveis.length && m.feitas === m.total) {
+        if (n === instalaveis.length && m.feitas === m.total && m.sung === m.sungTotal) {
           st.className = 'st ok';
           tri(st, '✓ Pronto: os ' + n + ' jogos estão na última versão e funcionam sem internet neste aparelho. As músicas e as partes pesadas terminam de baixar sozinhas no Wi-Fi.' + musicas,
             '✓ All done: the ' + n + ' games are on the latest version and work without the internet on this device. The music and the bigger files finish downloading on their own over Wi-Fi.' + musicasEn,
@@ -191,13 +225,19 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
       var jaSempre = false; try { jaSempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (e) {}
       if (!jaSempre && n >= instalaveis.length - 3 && n > 0) {
         try { localStorage.setItem(CH_SEMPRE, '1'); } catch (e) {}
-        if (navigator.onLine !== false && !comoApp) setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(); }); }, 1500);
+        if (navigator.onLine !== false && !comoApp) setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); }, 1500);
       }
       if (n === instalaveis.length) {
         tri(bGuardar, '✓ Todos guardados', '✓ All saved', '✓ Todos guardados');
         if (fimFila) return;   // a mensagem do fim do "Instalar um por um" fica
         st.className = 'st ok';
-        tri(st, '✓ Os ' + n + ' jogos já funcionam sem internet neste aparelho.', '✓ All ' + n + ' games already work without the internet on this device.', '✓ Los ' + n + ' juegos ya funcionan sin internet en este dispositivo.');
+        var show = function (k) {
+          tri(st, '✓ Os ' + n + ' jogos já funcionam sem internet neste aparelho.' + (k ? ' 🎵 No Bolinho FM, ' + k + ' músicas também tocam sem internet.' : ''),
+            '✓ All ' + n + ' games already work without the internet on this device.' + (k ? ' 🎵 On Rainy Day FM, ' + k + ' songs play offline too.' : ''),
+            '✓ Los ' + n + ' juegos ya funcionan sin internet en este dispositivo.' + (k ? ' 🎵 En Buñuelos FM, ' + k + ' canciones también suenan sin internet.' : ''));
+        }, count = function () { songsOnDevice().then(function (k) { if (k && !bGuardar.disabled && st.className === 'st ok') show(k); }); };
+        show(0);
+        if (document.readyState === 'complete') count(); else window.addEventListener('load', count);
       }
     }).catch(function () {});
 
@@ -215,7 +255,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
   var comoApp = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
   var sempre = false; try { sempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (e) {}
   if ((comoApp || sempre) && navigator.onLine !== false) window.addEventListener('load', function () {
-    setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(); }); }, 1500);   // depois de a estante aparecer
+    setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); }, 1500);   // depois de a estante aparecer
   });
-  window.addEventListener('appinstalled', function () { guardarTodos().then(function () { return guardarMusicas(); }); });
+  window.addEventListener('appinstalled', function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); });
 })();

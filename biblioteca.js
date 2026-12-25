@@ -8,7 +8,7 @@
    - Barra no pé: a música que está tocando (desta página ou da rádio), com anterior, pausar e próxima.
    - Fecha no ✕, no Esc e no Voltar do celular (entrada no histórico ao abrir).
    - Textos em PT/EN/ES pelo idioma.js; os nomes das músicas ficam como o autor publicou.
-   - Sem internet, toca a cópia guardada no aparelho (as favoritas, Trilha.offline); a que não estiver guardada avisa
+   - Sem internet, toca a cópia guardada no aparelho (favoritas, cantadas e as que os jogos guardam); a que não estiver guardada avisa
      "precisa de internet".
    - "No jogo" / "Fora" (dono, 14/Nov/2026), na lista de um jogo: tira a música do repertório daquele jogo neste aparelho
      (Trilha.desligar do trilha.js, com o endereço do arquivo que aquele jogo usa; todas fora = o jogo toca todas).
@@ -305,17 +305,24 @@
   // Sem internet (ou se a internet falhar), toca a cópia guardada no aparelho, se houver: as favoritas de cada jogo e da
   // rádio ficam no cache "bolinho-musicas" (Trilha.offline, ../trilha.js). Sem cópia: "precisa de internet".
   // (dono, 14/Nov/2026: o Bolinho FM não tocava nada sem internet, nem as músicas já guardadas)
-  var semCopia = null, procurando = {};
+  // Desde 25/Dez/2026 procura em todas as gavetas de música do aparelho (as cantadas e as que os jogos guardam também tocam)
+  var semCopia = null, procurando = {}, copy = '', copyOf = '';
+  // the whole file of the song, from any drawer of the device and any of its addresses; null = not on the device
+  function findCopy(urls) {
+    return urls.reduce(function (line, u) {
+      return line.then(function (r) { return r || caches.match(new URL(u, location.href).href); });
+    }, Promise.resolve(null)).then(function (r) { return r ? r.blob() : null; }).catch(function () { return null; });
+  }
   function daGuardada(url) {
-    var O = window.Trilha && Trilha.offline, abs;
-    try { abs = new URL(url, location.href).href; } catch (e) { abs = url; }
-    if (!O || !O.tocar) { semCopia = url; marcar(); return; }
     if (procurando[url]) return;
+    if (!window.caches || (copyOf === url && audio.src === copy && audio.error)) { semCopia = url; marcar(); return; }   // no copies, or the copy itself failed
     procurando[url] = 1;
-    O.tocar(audio, abs, true).then(function (ok) {
+    findCopy(tocando.as || [url]).then(function (blob) {
       delete procurando[url];
       if (tocandoUrl !== url) return;
-      if (!ok) { semCopia = url; return marcar(); }
+      if (!blob) { semCopia = url; return marcar(); }
+      if (copy) URL.revokeObjectURL(copy);
+      copy = audio.src = URL.createObjectURL(blob); copyOf = url;
       var p = audio.play();
       if (p && p.catch) p.catch(function () { semCopia = url; marcar(); });
     });
