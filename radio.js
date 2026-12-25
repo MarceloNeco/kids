@@ -71,7 +71,7 @@
     '@keyframes r-gira{to{transform:rotate(360deg)}}' +
     '.r-info{position:relative;flex:1;min-width:0;overflow:hidden}' +
     // o nome é o botão do Bolinho FM; a área de toque dele cobre o bloco todo, menos os créditos e as bolinhas
-    '.radio .r-lista{display:flex;align-items:center;justify-content:flex-start;gap:.3rem;width:auto;max-width:100%;height:auto;border-radius:6px;text-align:left}' +
+    '.radio .r-lista{display:flex;align-items:center;justify-content:flex-start;gap:.3rem;width:auto;max-width:100%;height:auto;min-height:24px;padding:0;border-radius:6px;text-align:left}' +
     '.radio .r-lista::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0}' +
     '.radio .r-lista svg{flex:none;width:16px;height:16px;color:#c6ff3d}' +
     '.r-autor a,.r-bolinhas{position:relative;z-index:1}' +
