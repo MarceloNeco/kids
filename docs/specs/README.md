@@ -49,6 +49,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-rastros-replay.md](vruuum-rastros-replay.md) | Vruuum! 2.0: rastros de cada mundo, chão molhado e replay (pendência #123) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [vruuum-sem-travar.md](vruuum-sem-travar.md) | Vruuum!: sem travar no celular e menu sem nada por cima (pendência #124) | pedida pelo dono (24/Dez/2026) | 24/Dez/2026 |
 | [vruuum-gaveta-musicas.md](vruuum-gaveta-musicas.md) | Vruuum!: as músicas na gaveta comum do Bolinho (pendência #131) | pedida pelo dono (25/Dez/2026) | 25/Dez/2026 |
+| [vruuum-memoria.md](vruuum-memoria.md) | Vruuum!: não travar mais no celular, memória dos desenhos (pendência #132) | pedida pelo dono (25/Dez/2026) | 25/Dez/2026 |
 | [bolinho-fm-navegacao.md](bolinho-fm-navegacao.md) | Bolinho FM: achar e escolher as músicas (pendência #127) | pedida pelo dono (25/Dez/2026) | 25/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
