@@ -134,7 +134,8 @@
   bLetra.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><b></b>';
   document.body.appendChild(bLetra);
   function lugarDaLetra() { bLetra.style.bottom = Math.round(window.innerHeight - barra.getBoundingClientRect().top + 7) + 'px'; }   // the bar grows with long names
-  window.addEventListener('resize', lugarDaLetra); window.addEventListener('load', lugarDaLetra);
+  window.addEventListener('resize', lugarDaLetra);
+  if (window.ResizeObserver) new ResizeObserver(lugarDaLetra).observe(barra); else window.addEventListener('load', lugarDaLetra);   // large letters or a late font change the bar too
 
   var bPlay = barra.querySelector('.r-play');
   var titulo = barra.querySelector('.r-titulo');

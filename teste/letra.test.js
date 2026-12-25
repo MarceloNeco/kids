@@ -222,7 +222,8 @@ test('CA-17 the name on the bar of Bolinho FM is whole on phones, also with larg
 });
 test('CA-15 the button is in its place also with the radio stopped', async () => {
   for (const [w, h] of [[320, 568], [390, 844]]) for (const size of [16, 19]) {
-    const pg = await shelf({ w, h }); await pg.evaluate(() => localStorage.setItem('bolinho:radio:pausado', '1')); await pg.reload(); await pg.waitForSelector('.r-letra'); await pg.addStyleTag({ content: 'html{font-size:' + size + 'px}' });
+    const pg = await shelf({ w, h }); await pg.evaluate(() => localStorage.setItem('bolinho:radio:pausado', '1')); await pg.reload(); await pg.waitForSelector('.r-letra'); await pg.waitForTimeout(400);   // the bar grows after everything is in place (large letters, a late font)
+    await pg.addStyleTag({ content: 'html{font-size:' + size + 'px}' });
     await pg.waitForFunction(() => { const b = document.querySelector('.r-letra').getBoundingClientRect(), r = document.querySelector('.radio').getBoundingClientRect(); return b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= r.top + 1 && r.top - b.bottom < 20; }, null, { timeout: 3000 });
     assert.ok(await pg.evaluate(() => BolinhoRadio.audio.paused && BolinhoRadio.musica() === null), 'never played'); await pg.done();
   }
