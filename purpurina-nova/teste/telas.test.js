@@ -23,8 +23,9 @@ test('CB-4: she is there and alive on every screen; no old doll anywhere', { tim
 });
 
 test('CB-6 and CB-7: the studio: names in the three languages and what each button does', { timeout: 180000 }, async () => {
-  const GEAR = Object.entries(L.GEAR).flatMap(([k, l]) => l), MAKE = [{ name: ['Batom', 'Lipstick', 'Pintalabios'] }, { name: ['Sombra', 'Eye shadow', 'Sombra de ojos'] }, { name: ['Blush', 'Blush', 'Colorete'] }].concat(L.PAINTS);
-  const TABS = ['who', 'set', 'top', 'bottom', 'hair', 'gear', 'makeup', 'scene'], LISTS = { gear: GEAR, makeup: MAKE, set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS.filter(h => h.who !== 'boy'), who: [...L.WHO, ...L.AGES, ...L.SKINS], scene: L.SCENES }, DOTS = { makeup: L.MAKEUP, top: L.COLORS, bottom: L.COLORS, hair: L.HAIR_COLORS };
+  const hers = x => x.who !== 'boy';   // his clothes are not in her lists (section 17)
+  const GEAR = Object.entries(L.GEAR).flatMap(([k, l]) => l.filter(hers)), MAKE = [{ name: ['Batom', 'Lipstick', 'Pintalabios'] }, { name: ['Sombra', 'Eye shadow', 'Sombra de ojos'] }, { name: ['Blush', 'Blush', 'Colorete'] }].concat(L.PAINTS);
+  const TABS = ['who', 'set', 'top', 'bottom', 'hair', 'gear', 'makeup', 'scene'], LISTS = { gear: GEAR, makeup: MAKE, set: L.SETS.filter(hers), top: L.TOPS.filter(hers), bottom: L.BOTTOMS.filter(hers), hair: L.HAIRS.filter(hers), who: [...L.WHO, ...L.AGES, ...L.SKINS], scene: L.SCENES }, DOTS = { makeup: L.MAKEUP, top: L.COLORS, bottom: L.COLORS, hair: L.HAIR_COLORS };
   for (const lang of Object.keys(LANG)) await open({ lang }, async pg => {
     await studio(pg); assert.deepEqual(await pg.$$eval('#tabs button', l => l.map(b => b.dataset.id)), TABS);
     for (const b of await pg.$$eval('#estudio button, #tabs button', l => l.map(b => b.getAttribute('aria-label') || b.textContent.trim()))) assert.ok(b, 'button without a name');

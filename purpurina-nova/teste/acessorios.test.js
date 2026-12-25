@@ -102,7 +102,7 @@ test('CC-5: the two new tabs: a tap wears, another takes off; the colours of the
     await pg.click('#options [data-id=head-bow]'); await has('head-bow', false); assert.equal((await look(pg)).head, 'none');
     await pg.waitForFunction(() => { const s = PaintedStage.of(document.querySelector('#studioStage')); return s.look.head === 'none' && s.look.bag === 'bunny'; });
     // every picture of the tab arrives
-    await pg.waitForFunction(() => [...document.querySelectorAll('#options img')].length === 33 && [...document.querySelectorAll('#options img')].every(i => i.complete && i.naturalWidth > 20));
+    await pg.waitForFunction(() => [...document.querySelectorAll('#options img')].length === 30 && [...document.querySelectorAll('#options img')].every(i => i.complete && i.naturalWidth > 20));
     await pg.click('#tabs [data-id=makeup]'); assert.equal(await pg.isVisible('#colors'), true);
     await pg.click('#options [data-id=lips]'); await has('lips', true); const first = (await look(pg)).lips; assert.notEqual(first, 'none');
     await pg.click('#colors [data-id=purple]'); assert.equal((await look(pg)).lips, 'purple'); assert.equal(await pg.getAttribute('#colors [data-id=purple]', 'aria-pressed'), 'true');
