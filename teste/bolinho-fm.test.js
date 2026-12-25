@@ -55,8 +55,9 @@ test('CA-2 Purpurina Nova Era in two taps, with a sung song in sight', async () 
   assert.ok(r[0] >= 0 && r[1] <= r[2], 'the game is in sight without scrolling: ' + r);
   await pg.click('.bib-jogos [data-ver="purpurina-nova"]');
   const first = (await songs(pg))[0]; assert.ok(SUNG.includes(ID[first]), first); assert.ok((await inSight(pg)).includes(first));
-  assert.match(await pg.textContent('.bib-abas [data-vista="jogo"]'), /Purpurina Nova Era/);
-  await tab(pg, 'jogo'); assert.ok(await pg.isVisible('.bib-jogos'), 'tapping the name goes back to the games');
+  assert.match(await pg.textContent('.bib-cab b'), /Purpurina Nova Era/);
+  await pg.click('.bib-cab button'); assert.ok(await pg.isVisible('.bib-jogos'), 'Outro jogo goes back to the games');
+  await pg.click('.bib-jogos [data-ver="vruuum"]'); await tab(pg, 'jogo'); assert.ok(await pg.isVisible('.bib-jogos'), 'and so does Por jogo');
   await pg.done();
 });
 test('CA-3 and CA-4 no song twice in any list, nothing left out, and short lists', async () => {
@@ -106,22 +107,21 @@ test('CA-8 with the shelf radio on, the bar shows its song, and tapping that son
   await pg.done();
 });
 for (const lang of ['pt', 'en', 'es']) test('CA-10 ' + lang + ': fits from 320 to 1366 px, upright and lying down', async () => {
-  const pg = await shelf({ lang }); await open(pg);
   for (const [w, h] of [[320, 568], [390, 844], [844, 390], [800, 1280], [1366, 768]]) {
-    await pg.setViewportSize({ width: w, height: h });
+    const pg = await shelf({ lang, w, h }); await open(pg);
     for (const v of ['cantadas', 'todas', 'jogo', 'peluqueria', 'purpurina-nova']) {
       if (v === 'peluqueria' || v === 'purpurina-nova') await game(pg, v); else { await tab(pg, v); if (v === 'jogo' && !(await pg.$('.bib-jogos'))) await tab(pg, v); }
       if (v === 'cantadas') await pg.evaluate(() => { const b = document.querySelector('.bib-agora'); if (b.hidden) document.querySelector('.bib li .tocar').click(); });
       const bad = await pg.evaluate(() => {
         const b = document.querySelector('.bib'), out = []; if (b.scrollWidth > b.clientWidth) out.push('scrolls sideways');
         for (const e of b.querySelectorAll('button,input')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('.bib-dj')) continue; if (r.height < 43.5 || r.width < 43.5) out.push('small ' + e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); if (r.left < -1 || r.right > innerWidth + 1) out.push('cut ' + e.className); }
-        for (const e of b.querySelectorAll('.bib-abas button span,.bib-jogos button span,.liga')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') out.push('text cut ' + e.textContent);
+        for (const e of b.querySelectorAll('.bib-abas button span,.bib-jogos button span,.bib-cab b,.bib-cab button,.liga')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push('text cut ' + e.textContent);
         return [...new Set(out)];
       });
       assert.deepStrictEqual(bad, [], w + 'x' + h + ' ' + v);
     }
+    await pg.done();
   }
-  await pg.done();
 });
 test('CA-11 on the shelf, the name of the song opens Bolinho FM', async () => {
   const pg = await shelf(); await pg.click('.radio .r-lista'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas');

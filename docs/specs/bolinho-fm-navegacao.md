@@ -13,7 +13,7 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 |---|---|---|---|
 | RN-1 | Três botões sempre à vista, presos no alto ao rolar: **Cantadas**, **Todas** e **Por jogo**. A página abre em Cantadas | 🟢 | dono, 25/Dez/2026 |
 | RN-2 | Nenhuma música aparece duas vezes na mesma lista. Mesma música = mesmo código (`id`) no catálogo; as cópias dos arquivos ficam onde estão | 🟢 | dono; ficha `catalogo-musicas.md`, RN-8 |
-| RN-3 | "Por jogo" mostra os jogos com o ícone; um toque abre só as músicas dele, com as cantadas primeiro. O botão passa a mostrar o nome do jogo, e tocar nele volta aos jogos | 🟢 | dono |
+| RN-3 | "Por jogo" mostra os jogos com o ícone; um toque abre só as músicas dele, com as cantadas primeiro. No alto da lista, o ícone, o nome e o botão **Outro jogo**, que volta aos jogos (tocar em Por jogo também volta) | 🟢 | dono |
 | RN-4 | "Todas" vem em ordem alfabética, com busca por música, autor ou jogo, sem ligar para acento | 🟡 | proposta |
 | RN-5 | Tocar em qualquer ponto da linha toca a música. Quando ela acaba, toca a próxima da lista aberta | 🟡 | proposta |
 | RN-6 | A música que está tocando fica numa barra no pé da página (anterior, pausar, próxima), mesmo trocando de lista. Vale também para a rádio da estante | 🟡 | proposta |

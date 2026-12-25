@@ -10,6 +10,7 @@
   - 📺 Clipe (19/Nov/2026) abre o telão do clipe.js: bichinhos dançando a música que está tocando (parada, começa a tocar).
   - A telinha dos DJs não fica mais aqui (dono, 20/Nov/2026: "é dentro da página do Bolinho FM"): mora no alto da
     biblioteca (biblioteca.js), que segue também o som desta rádio por window.BolinhoRadio = { audio, musica() }.
+  - Tocar no nome da música abre o Bolinho FM (biblioteca.js), com todas as músicas (dono, 25/Dez/2026).
   - Cada música baixa só quando vai tocar (preload="none").
   - Ordem sorteada a cada vez que abre, com a favorita (Cool Rock) sempre por último (Trilha.embaralhar; regra do
     dono, 06/Nov/2026: com internet, todas as gravadas; a favorita, que é a de sem internet, nunca é a primeira).
@@ -68,8 +69,13 @@
     '.r-disco{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#ffd166 0 14%,#1a1446 15% 22%,#2a1f6b 23% 60%,#14103a 61%);border:2px solid #3a2f73;display:none}' +
     '.radio.tocando .r-disco{animation:r-gira 2.4s linear infinite}' +
     '@keyframes r-gira{to{transform:rotate(360deg)}}' +
-    '.r-info{flex:1;min-width:0;overflow:hidden}' +
-    '.r-titulo{font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .25s ease-out,opacity .25s ease-out}' +
+    '.r-info{position:relative;flex:1;min-width:0;overflow:hidden}' +
+    // o nome é o botão do Bolinho FM; a área de toque dele cobre o bloco todo, menos os créditos e as bolinhas
+    '.radio .r-lista{display:flex;align-items:center;justify-content:flex-start;gap:.3rem;width:auto;max-width:100%;height:auto;border-radius:6px;text-align:left}' +
+    '.radio .r-lista::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0}' +
+    '.radio .r-lista svg{flex:none;width:16px;height:16px;color:#c6ff3d}' +
+    '.r-autor a,.r-bolinhas{position:relative;z-index:1}' +
+    '.r-titulo{display:block;min-width:0;font-weight:800;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .25s ease-out,opacity .25s ease-out}' +
     '.r-titulo.troca{transform:translateX(-18px);opacity:0}' +
     '.r-autor{font-size:.78rem;color:#b3acd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.r-autor a{color:#3ee8ff}' +
@@ -78,7 +84,7 @@
     '.r-bolinhas i{display:block;width:12px;height:5px;border-radius:3px;background:#3a2f73}' +
     '.r-bolinhas button[aria-current] i{background:#c6ff3d;width:18px}' +
     /* as bolinhas só aparecem onde cabem com alvo de toque de 24 px; no celular, ⏮ ⏭ trocam */
-    '@media (min-width:36rem){.r-disco{display:block}.r-bolinhas{display:flex}}' +
+    '@media (max-width:35.99rem){.radio{gap:.3rem}}@media (min-width:36rem){.r-disco{display:block}.r-bolinhas{display:flex}}' +
     // 📺 Clipe (dono, 19/Nov/2026): abre o telão com os bichinhos dançando a música que está tocando (clipe.js)
     '.radio .r-clipe{width:auto;min-width:44px;height:44px;border-radius:999px;padding:0 .9rem 0 .75rem;gap:.35rem;font-weight:800;font-size:.92rem;' +
     'background:linear-gradient(135deg,rgba(62,232,255,.24),rgba(198,255,61,.14));border:1.5px solid #3ee8ff;box-shadow:0 0 12px rgba(62,232,255,.28);white-space:nowrap}' +
@@ -108,7 +114,8 @@
     '<button type="button" class="r-ant" aria-label="' + T('Música anterior', 'Previous song', 'Canción anterior') + '">' + ICONE.ant + '</button>' +
     '<button type="button" class="r-play" aria-label="' + T('Tocar', 'Play', 'Reproducir') + '">' + ICONE.play + '</button>' +
     '<button type="button" class="r-prox" aria-label="' + T('Próxima música', 'Next song', 'Siguiente canción') + '">' + ICONE.prox + '</button>' +
-    '<div class="r-info"><div class="r-titulo" aria-live="polite"></div>' +
+    '<div class="r-info"><button type="button" class="r-lista" title="' + T('Ver todas as músicas', 'See all songs', 'Ver todas las canciones') + '"><span class="r-titulo" aria-live="polite"></span>' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15.5L12 10l5.5 5.5L19 14l-7-7-7 7z"/></svg></button>' +
     '<div class="r-autor"></div><div class="r-bolinhas">' + bolinhas + '</div></div>' +
     '<button type="button" class="r-clipe" aria-label="' + T('Clipe: os bichinhos dançam a música', 'Music video: the critters dance to the song', 'Videoclip: los bichitos bailan la canción') + '">' +
     '<svg class="r-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg><span><span class="pt">Clipe</span><span class="en">Music video</span><span class="es">Videoclip</span></span></button>';
@@ -169,6 +176,7 @@
     if (audio.paused) bPlay.click();
     if (window.BolinhoClipe) window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual });
   });
+  barra.querySelector('.r-lista').addEventListener('click', function () { var b = document.getElementById('btBiblioteca'); if (b) b.click(); });
   barra.querySelector('.r-ant').addEventListener('click', function () { lembrarPausa(false); tocar(atual - 1); });
   barra.querySelector('.r-prox').addEventListener('click', function () { lembrarPausa(false); tocar(atual + 1); });
   for (var j = 0; j < listaBolinhas.length; j++) {
