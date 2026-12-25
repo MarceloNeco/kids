@@ -1,4 +1,4 @@
-// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-11).
+// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-14).
 // From the repository root: node --test teste/bolinho-fm.test.js
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -104,6 +104,16 @@ test('CA-8 with the shelf radio on, the bar shows its song, and tapping that son
   await pg.click('.bib li.toca .tocar'); await pg.waitForFunction(() => window.__sounds.every((x) => x.paused));
   await pg.click('.bib-agora [data-faz="toca"]'); await pg.waitForFunction(() => !BolinhoRadio.audio.paused);
   await pg.click('.bib-agora [data-faz="prox"]'); await pg.waitForFunction((n) => { const b = document.querySelector('.bib-agora b').textContent; return b !== n && b === BolinhoRadio.musica().t; }, name);
+  await pg.done();
+});
+test('CA-14 on a computer, the search takes spaces and the keyboard works the buttons', async () => {
+  const pg = await shelf({ w: 1366, h: 768 }); await open(pg); await tab(pg, 'todas'); const url = pg.url();
+  await pg.click('.bib-busca'); await pg.keyboard.type('nova era', { delay: 30 }); await pg.waitForTimeout(400);
+  assert.strictEqual(pg.url(), url, 'still on the shelf'); assert.strictEqual(await pg.inputValue('.bib-busca'), 'nova era');
+  assert.ok((await pg.$$eval('.bib li b', (l) => l.map((x) => x.textContent))).includes('Paper Crown'));
+  await pg.keyboard.press('ArrowLeft'); await pg.keyboard.type('x'); assert.strictEqual(await pg.inputValue('.bib-busca'), 'nova erxa', 'the arrows move the cursor');
+  await pg.focus('.bib-abas [data-vista="jogo"]'); await pg.keyboard.press('Enter'); await pg.waitForSelector('.bib-jogos', { timeout: 3000 });
+  await pg.click('.bib-x'); await pg.keyboard.press('ArrowDown'); assert.ok(await pg.evaluate(() => document.activeElement.classList.contains('c-jogar')), 'closed: the arrows are the shelf\'s again');
   await pg.done();
 });
 test('CA-13 without internet, the warning stays when the list changes', async () => {

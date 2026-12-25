@@ -37,6 +37,7 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 | CA-10 | De 320 a 1366 px, em pé e deitado, nos 3 idiomas: nada rola para o lado, nada cortado, botões de 44 px ou mais | sim |
 | CA-11 | Na estante, tocar no nome da música da rádio abre o Bolinho FM | sim |
 | CA-13 | Sem internet, o aviso "precisa de internet" continua na música e na barra ao trocar de lista | sim |
+| CA-14 | No computador, com teclado: a busca aceita espaço, as setas andam no texto e o Enter aciona os botões da página (o controle da TV, `kids.js`, não pega as teclas); fechada a página, as setas voltam a ser da estante | sim |
 | CA-12 | Ficou fácil de usar | sem teste: o dono usa |
 
 ## 4. Fora do escopo
