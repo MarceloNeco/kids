@@ -329,7 +329,7 @@ vestido. E o estúdio ainda deixava o menino vestir saia, vestido e brinco (a RN
 |---|---|
 | RN-36 | Cada peça é de menina, de menino ou dos dois (`boy` e `who` em `painted-look.js`; `L.suits`). O estúdio, os conjuntos, a 🎲, os desafios e os amigos da dança só usam o que é de quem está no palco |
 | RN-37 | Só do menino: futebol, terno, super-herói, dinossauro, xadrez, astronauta, bermudas, gorro azul, chapéu de fita azul e capa. Dos dois: camiseta branca, de sol, pijama, jardineira, moletom de baixo, jeans escuro, óculos redondos, de estrela e vermelhos, pintura de rosto. O resto é só da menina |
-| RN-38 | Look guardado, ou vindo de outro celular, com roupa do outro: vira a roupa de futebol (menino) ou a blusa de babado com jeans (menina); acessório do outro sai. Quem é, idade, pele, cabelo e fundo ficam |
+| RN-38 | Look guardado, ou vindo de outro celular, com roupa do outro: só a peça errada muda, para a de futebol (menino) ou para a blusa de babado e o jeans claro (menina); acessório do outro sai. Quem é, idade, pele, cabelo e fundo ficam |
 | RN-39 | A capa cai estreita nas costas, como capa: nunca mais larga que os braços abertos nem com jeito de saia |
 | RN-40 | O amigo da dança nunca vem de super-herói |
 

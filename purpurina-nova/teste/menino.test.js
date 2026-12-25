@@ -51,7 +51,7 @@ test('CD-7: surprise and challenges of the boy: only what is his, and three star
 
 test('CD-8: boy and age of the old doll', () => {
   const V = require('../../purpurina-80s/visual.js'), P = require('../../purpurina-80s/pecas.js'), old = o => L.clean(Object.assign(V.novo(), o));
-  const e = old({ personagem: 'menino', idade: 'pequena', cabelo: 'topete', blusa: 'moletom', calca: 'jogger' }); assert.deepEqual([e.who, e.age, e.hair, e.top, e.bottom], ['boy', 'little', 'quiff', 'football', 'football']);
+  const e = old({ personagem: 'menino', idade: 'pequena', cabelo: 'topete', blusa: 'moletom', calca: 'jogger' }); assert.deepEqual([e.who, e.age, e.hair, e.top, e.bottom], ['boy', 'little', 'quiff', 'football', 'joggers']);
   assert.deepEqual(['pequena', 'crianca', 'adolescente', 'adulta'].map(idade => old({ idade }).age), AGES); assert.equal(old({ personagem: 'menina' }).who, 'girl');
   for (const o of P.categoria('cabelo').opcoes) if (o.id !== 'nenhum') assert.ok(HIS.includes(old({ personagem: 'menino', cabelo: o.id }).hair), o.id);
   const S = require('../sala.js'), b = boy({ age: 'grown', hair: 'afro' }); assert.deepEqual(L.clean(S.validar({ t: 'visual', id: 'a1', e: b }).e), b);

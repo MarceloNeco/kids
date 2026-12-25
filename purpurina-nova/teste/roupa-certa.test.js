@@ -21,6 +21,10 @@ test('CH-2: a saved look, or one from another phone, with clothes of the other o
   for (const k of SLOTS) for (const [make, ids, who] of [[boy, HERS[k], 'boy'], [girl, HIS[k], 'girl']]) for (const id of ids || []) { const e = L.clean(make({ ...keep, [k]: id })); right(e, id); assert.equal(e.who, who); for (const x in keep) assert.equal(e[x], keep[x]); }
   const b = L.clean(boy({ hair: 'afro', top: 'satin', bottom: 'gown', topColor: 'pink', head: 'tiara', headSize: 3, paint: 'stars' })); assert.deepEqual([b.top, b.bottom, b.topColor, b.head, b.headSize, b.hair, b.paint], ['football', 'football', 'own', 'none', 0, 'afro', 'stars']);
   const g = L.clean(girl({ hair: 'bun', top: 'suit', bottom: 'suit', back: 'cape', head: 'bow' })); assert.deepEqual([g.top, g.bottom, g.back, g.hair, g.head], ['ruffles', 'jeans', 'none', 'bun', 'bow']);
+  // only the wrong piece changes: what suits both stays, with its colour (found by the review)
+  const mixed = o => { const e = L.clean(o); return [e.top, e.topColor, e.bottom, e.bottomColor]; };
+  assert.deepEqual(mixed(boy({ top: 'plain', topColor: 'green', bottom: 'gown', bottomColor: 'pink' })), ['plain', 'green', 'football', 'own']); assert.deepEqual(mixed(boy({ top: 'satin', topColor: 'pink', bottom: 'dark', bottomColor: 'blue' })), ['football', 'own', 'dark', 'blue']);
+  assert.deepEqual(mixed(girl({ top: 'plain', topColor: 'green', bottom: 'shorts', bottomColor: 'red' })), ['plain', 'green', 'jeans', 'own']); assert.deepEqual(mixed(girl({ top: 'hero', topColor: 'red', bottom: 'dark', bottomColor: 'blue' })), ['ruffles', 'own', 'dark', 'blue']);
   for (const k of ['top', 'bottom', 'glasses']) for (const id of BOTH[k]) for (const make of [boy, girl]) assert.equal(L.clean(make({ [k]: id }))[k], id, id + ' suits both');
 });
 
