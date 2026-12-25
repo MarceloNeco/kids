@@ -288,7 +288,7 @@ iPad e no computador os botões e as miniaturas tinham tamanho de celular. Nas f
 
 Teste: `purpurina-nova/teste/tela-grande.test.js`.
 
-## 16. Tamanho da peça (0.17.0, pronta e sem publicar até o dono mandar)
+## 16. Tamanho da peça (0.17.0; publicação liberada pelo dono em 24/Dez/2026)
 
 Dono, 24/Dez/2026: "Já desenvolve o slider, só não publica ainda, para já antecipar. Toma cuidado com os layouts de celular, tablet e desktop, para não
 tampar nada". A peça continua entrando no tamanho certo; o controle é só para quem quer maior ou menor.

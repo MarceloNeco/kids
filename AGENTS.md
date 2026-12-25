@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.16.0 (PENDENCIAS #105; specs
+- Last delivery: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.17.0 (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 16): a size bar in the Extras tab, in the strip that is the colours in other tabs. New look
+  fields `headSize`, `glassesSize`, `earsSize`, `neckSize`, `backSize`, `bagSize` (-4 to 4, 0 = the right size); limits in `SIZE` and place in
+  `place()` of `painted-look.js` (a piece may have its own `most` and `rest`); `sala.js` lets only those numbers through. With several pieces on, the
+  first tap chooses and the next one takes off, like the make-up. On phones the names of the buttons are whole. Test `tamanho` (committed red before
+  the code); shelf 179. Not tried on a real phone or tablet. Next: hear the owner.
+- Before: 24/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.16.0 (PENDENCIAS #105; specs
   `docs/specs/purpurina-musicas-pop.md`, RN-8 to RN-11, and `docs/specs/purpurina-personagem-pintada.md`, section 14): the 🎵 screen chooses all songs,
   sung or instrumental (`voz: true` and `PurpurinaSom.tipo` in `som.js`; the TV gets it as `ref`); the 10 sung songs also play on Bolinho FM
   (`radio.js`, 20 songs, from the game's folder); glasses, hats and earrings follow the size of the head (only `at` in `painted-look.js`; a new
