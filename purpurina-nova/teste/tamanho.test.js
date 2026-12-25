@@ -78,6 +78,17 @@ test('CG-3: the size changes at once, without the glow of new clothes', { timeou
   });
 });
 
+// found by the review: a drag that ended where it began left an undo that did nothing
+test('CG-3: a drag back to where it began leaves nothing to undo; the size goes to the runway and the party', { timeout: 90000 }, async () => {
+  await open({}, async pg => {
+    await studio(pg); await pg.click('#tabs [data-id=gear]'); await put(pg, 'head-beanie'); const end = () => pg.evaluate(() => document.querySelector('#sizeBar').dispatchEvent(new Event('change', { bubbles: true })));
+    await slide(pg, 3); await end(); await slide(pg, 1); await slide(pg, 3); await end(); if (!await pg.isVisible('#btDesfazer')) await pg.click('#btFerramentas');
+    await pg.click('#btDesfazer'); assert.equal((await look(pg)).headSize, 0); await pg.click('#btDesfazer'); assert.equal((await look(pg)).head, 'none'); await put(pg, 'head-beanie'); await slide(pg, 2); await end(); await staged(pg, 'headSize', 2);
+    await pg.click('#btDesfilar'); await ready(pg, '#showStage'); const on = q => pg.evaluate(q => PaintedStage.of(document.querySelector(q)).look.headSize, q); assert.equal(await on('#showStage'), 2);
+    await pg.waitForSelector('#showResult:not([hidden])', { timeout: 30000 }); await pg.click('#btMaisUm'); await pg.waitForSelector('#estudio.ativa'); await pg.click('#btBalada'); await ready(pg, '#partyStage'); assert.equal(await on('#partyStage'), 2);
+  });
+});
+
 test('CG-4: with two pieces on, a tap on the other one chooses it and the next tap takes it off', { timeout: 60000 }, async () => {
   await open({}, async pg => {
     await studio(pg); await pg.click('#tabs [data-id=gear]'); const now = () => pg.$$eval('#options .now', b => b.map(x => x.dataset.id));
