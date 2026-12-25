@@ -21,6 +21,7 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 | RN-8 | Na estante, tocar no nome da música da barra da rádio abre o Bolinho FM | 🟡 | proposta: a barra está sempre à vista, o botão do alto não |
 | RN-9 | A tela do DJ não muda: mesmo lugar, mesmo tamanho | 🟢 | dono (mudança nela passa antes pela PIXEL) |
 | RN-10 | Quais músicas são cantadas vem do código do jogo (`voz: true` no `som.js` da Nova Era); o contrato do catálogo não muda | 🟢 | organização |
+| RN-11 | Sem internet: "Guardar todos" guarda também as cantadas (uma cópia só, na gaveta `purpurinanova-musicas-v1` da própria Nova Era), e o Bolinho FM toca qualquer música que já esteja no aparelho, guardada por ele ou por um jogo. Sozinho (sem o toque no botão), não baixa as cantadas pelo 4G nem com economia de dados | 🟢 | dono, 25/Dez/2026: "Pode guardar as 10 cantadas também" |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste (`teste/bolinho-fm.test.js`) |
@@ -39,6 +40,9 @@ A página era uma lista só: 341 linhas para 118 músicas, 29 telas de rolagem n
 | CA-13 | Sem internet, o aviso "precisa de internet" continua na música e na barra ao trocar de lista | sim |
 | CA-14 | No computador, com teclado: a busca aceita espaço, as setas andam no texto e o Enter aciona os botões da página (o controle da TV, `kids.js`, não pega as teclas); fechada a página, as setas voltam a ser da estante | sim |
 | CA-15 | Na barra da rádio da estante, em celular de 320, 360 e 390 px (letras grandes contam como tela menor), nos três idiomas, o nome aparece inteiro: "Bolinho FM" com a rádio parada e o nome de cada música da rádio; os botões continuam com 44 px e a barra não passa de 90 px de altura | sim |
+| CA-16 | "Guardar todos" deixa no aparelho as 19 favoritas e as 10 cantadas, estas na gaveta da Nova Era (o jogo não baixa de novo), e diz isso no texto; ao abrir de novo, o painel diz quantas músicas tocam sem internet | sim |
+| CA-17 | Atualização automática pelo 4G: as cantadas não baixam sozinhas | sim |
+| CA-18 | Sem internet, no Bolinho FM: a cantada guardada toca, a próxima da lista toca em seguida, e uma música guardada só por um jogo também toca | sim |
 | CA-12 | Ficou fácil de usar | sem teste: o dono usa |
 
 ## 4. Fora do escopo
@@ -49,3 +53,4 @@ Tela do DJ e telão; juntar os arquivos repetidos numa pasta só (passo 2 do cat
 |---|---|---|---|
 | 25/Dez/2026 | estante 181 | Cantadas, Todas e Por jogo, busca, sem repetidas, barra do que está tocando | Dono |
 | 25/Dez/2026 | estante 182 | O nome da música na barra da rádio virava "…" no celular com letras grandes (defeito da 181): nome em duas linhas (três no celular menor), setinha na linha de baixo (CA-15) | Print do dono |
+| 25/Dez/2026 | estante 183 | "Guardar todos" guarda também as 10 cantadas; sem internet, o Bolinho FM toca tudo o que já está no aparelho (RN-11, CA-16 a CA-18) | Dono |
