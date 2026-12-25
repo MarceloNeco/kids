@@ -220,3 +220,21 @@ test('CA-17 the name on the bar of Bolinho FM is whole on phones, also with larg
   }
   assert.deepStrictEqual(bad, []);
 });
+test('CA-15 the button is in its place also with the radio stopped', async () => {
+  for (const [w, h] of [[320, 568], [390, 844]]) for (const size of [16, 19]) {
+    const pg = await shelf({ w, h }); await pg.evaluate(() => localStorage.setItem('bolinho:radio:pausado', '1')); await pg.reload(); await pg.waitForSelector('.r-letra'); await pg.addStyleTag({ content: 'html{font-size:' + size + 'px}' });
+    await pg.waitForFunction(() => { const b = document.querySelector('.r-letra').getBoundingClientRect(), r = document.querySelector('.radio').getBoundingClientRect(); return b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= r.top + 1 && r.top - b.bottom < 20; }, null, { timeout: 3000 });
+    assert.ok(await pg.evaluate(() => BolinhoRadio.audio.paused && BolinhoRadio.musica() === null), 'never played'); await pg.done();
+  }
+});
+test('CA-18 a song without lyrics never stays under the open lyrics', async () => {
+  const names = SUNG.map((s) => s.title), pg = await shelf({ radio: true });
+  await pg.addInitScript(() => { window.__keys = {}; navigator.mediaSession.setActionHandler = (k, f) => { if (!window.__keys[k]) window.__keys[k] = f; }; }); await pg.reload(); await pg.waitForSelector('.radio');
+  await radioOn(pg, true); await radioPlays(pg); await pg.click('.r-letra'); await pg.waitForSelector('.let:not([hidden])');
+  for (const k of ['nexttrack', 'nexttrack', 'previoustrack']) { const t = await title(pg); await pg.evaluate((k) => __keys[k](), k); await titleIsNot(pg, t); assert.ok(names.includes(await title(pg)), k); }
+  // no internet: the radio falls back to its favorite, which has no lyrics, so the lyrics close and the first page is there
+  await pg.evaluate(() => { Trilha.offline.tocar = (a, u) => { a.src = u; return Promise.resolve(true); }; BolinhoRadio.audio.dispatchEvent(new Event('error')); });
+  await pg.waitForFunction(() => !document.querySelector('.let:not([hidden])'), null, { timeout: 4000 });
+  assert.ok(!names.includes(await pg.evaluate(() => BolinhoRadio.musica().t))); assert.ok(await pg.isVisible('.radio'));
+  assert.strictEqual(await pg.evaluate(() => document.documentElement.classList.contains('trava-fundo') || document.body.classList.contains('bib-aberta')), false); await pg.done();
+});
