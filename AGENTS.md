@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 183 (PENDENCIAS #130; spec `docs/specs/bolinho-fm-navegacao.md`, RN-11): "Guardar
+- Last delivery: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.2 and 1.44.10, songs in the common drawer (PENDENCIAS #131;
+  spec `docs/specs/vruuum-gaveta-musicas.md`): both games keep their 35 songs in `bolinho-musicas`; `mudarGaveta` in each `sw.js` moves the old
+  `vruuum-musicas-v1` one song at a time (copy, then delete) when the version enters and at every opening until it is empty, so nothing downloads again;
+  `guardada` looks in both drawers. Test `vruuum/teste/gaveta-musicas.test.js` (committed red before the code); shelf 184. Not tried on a real phone.
+  Next: hear the owner; the drawers of Purpurina and of the sung songs stay as they are.
+- Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 183 (PENDENCIAS #130; spec `docs/specs/bolinho-fm-navegacao.md`, RN-11): "Guardar
   todos" keeps the 10 sung songs too (`saveSung` in `jogos.js`), in the drawer of Purpurina Nova Era (`purpurinanova-musicas-v1`, one copy); offline, Bolinho FM
   plays any song found in any drawer of the device (`findCopy` in `biblioteca.js`); on mobile data they never download by themselves. Tests CA-16 to CA-18,
   committed red before the code. Next: Vruuum! moves its songs to the shared drawer (#131, asked to that conversation).

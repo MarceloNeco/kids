@@ -33,3 +33,4 @@ As gavetas de música dos outros jogos (Purpurina e as cantadas da Nova Era).
 
 ## 7. Histórico
 - 25/Dez/2026: ficha criada.
+- 25/Dez/2026: publicada na 2.7.2 (Vruuum! 1.44.10, estante 184).

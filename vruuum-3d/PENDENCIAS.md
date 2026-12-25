@@ -16,3 +16,4 @@
 | 12 | Rastros de cada mundo, marcas de pneu, chão molhado no templo e replay do melhor momento, ficha `docs/specs/vruuum-rastros-replay.md` (raiz #123), 2.7.0. | ✅ 24/Dez/2026 |
 | 13 | Travadas no celular (recomeçar somava laços de desenho; imagens dos cenários descompactadas no meio do jogo) e menu em tela estreita, ficha `docs/specs/vruuum-sem-travar.md` (raiz #124), 2.7.1. | ✅ 24/Dez/2026; falta o dono confirmar no celular |
 | 14 | Carro fantasma: no instante de uma batida ele pode ficar até 0,6 carro fora do lugar (a ficha pede 0,5), em 8% das corridas (3.816 medidas). Só aparência; por isso `ghost.test.js` CA-1 falha às vezes. | 🟡 aberto |
+| 15 | Músicas na gaveta comum do Bolinho, sem baixar de novo, ficha `docs/specs/vruuum-gaveta-musicas.md` (raiz #131), 2.7.2. | ✅ 25/Dez/2026 |
