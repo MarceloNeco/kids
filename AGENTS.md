@@ -210,7 +210,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.18.0 (PENDENCIAS #105; spec
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 188, lyrics within reach on the first page (PENDENCIAS #134; spec
+  `docs/specs/letra-cantadas.md`, RN-13 to RN-15): a button always over the radio bar (`.r-letra` in `radio.js`, a piece of its own because every button of
+  the bar must fit inside it) opens the lyrics with the sound of the radio itself, or the sung songs in Bolinho FM when the song has no lyrics; the name on the
+  bar of Bolinho FM is whole on phones. `letra.js` now has two users (`biblioteca.js`, `radio.js`), each with its own screen in the page: in tests look for
+  `.let:not([hidden])`. Tests CA-15 to CA-18 (committed red before the code). Not tried on a real phone. Next: the button on the big clip screen belongs to
+  PIXEL (#135, asked in `frentes/recados`); a "new version" notice on the shelf (#136) needs the owner's word.
+- Before: 25/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.18.0 (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 17; owner: "Roupa de homem em homem, roupa de mulher em mulher"): each piece of `painted-look.js`
   is hers, his (`boy: 1, who: 'boy'`) or for both (`boy: 1`); `L.suits` decides, `L.shown` offers only what suits, `L.clean` changes clothes of the
   other one (saved looks, other phones). A new piece must say whose it is. At the party the friend is never the superhero; the cape is narrow. Test

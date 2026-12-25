@@ -176,3 +176,66 @@ test('CA-13 the shelf keeps the lyrics on the device', () => {
   assert.match(read('index.html'), /letras\.js[\s\S]*letra\.js[\s\S]*biblioteca\.js/);
   for (const m of read('letra.js').matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() without Spanish: ' + m[0]);
 });
+// the radio on a song of the kind asked, chosen with its own ⏭
+const radioOn = async (pg, sung) => { await pg.waitForFunction(() => window.BolinhoRadio && !BolinhoRadio.audio.paused, null, { timeout: 8000 }); for (let i = 0; i < 21; i++) { const t = await pg.evaluate(() => BolinhoRadio.musica().t); if (SUNG.some((s) => s.title === t) === sung) return t; await pg.click('.radio .r-prox'); } };
+const radioPlays = (pg) => pg.waitForFunction(() => !BolinhoRadio.audio.paused && BolinhoRadio.audio.currentTime > 0, null, { timeout: 8000 });
+for (const lang of ['pt', 'en', 'es']) test('CA-15 ' + lang + ': on the first page the button is always there, clear of the bar', async () => {
+  const says = { pt: ['Letra', 'Músicas com letra'], en: ['Lyrics', 'Songs with lyrics'], es: ['Letra', 'Canciones con letra'] }[lang];
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1366, 768]]) {
+    const pg = await shelf({ lang, w, h, radio: true });
+    for (const sung of [false, true]) {
+      await radioOn(pg, sung); await pg.waitForFunction((t) => document.querySelector('.r-letra').innerText.trim() === t, says[sung ? 0 : 1], { timeout: 3000 });
+      const bad = await pg.evaluate(() => { const b = document.querySelector('.r-letra').getBoundingClientRect(), r = document.querySelector('.radio').getBoundingClientRect(), out = []; if (b.height < 44 || b.width < 44) out.push('small'); if (b.left < 0 || b.top < 0 || b.right > innerWidth) out.push('off the screen'); if (b.bottom > r.top + 1) out.push('on top of the bar'); const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (!e.closest('.r-letra')) out.push('covered'); return out; });
+      assert.deepStrictEqual(bad, [], w + 'x' + h + ' ' + sung);
+      if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, ['home', lang, w, h, sung ? 'sung' : 'other'].join('-') + '.png') });
+    }
+    await pg.done();
+  }
+});
+test('CA-15 the button opens the sung songs when the song has no lyrics', async () => {
+  const pg = await shelf({ radio: true }); await radioOn(pg, false); await pg.click('.r-letra'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas');
+  assert.strictEqual((await pg.$$('.bib li[data-a]')).length, 10); await pg.done();
+});
+test('CA-16 from the first page: the radio goes on by itself, only through sung songs, and Back returns there', async () => {
+  const pg = await shelf({ radio: true }), names = SUNG.map((s) => s.title), name = await radioOn(pg, true); await radioPlays(pg);
+  await pg.evaluate(() => { window.__starts = 0; BolinhoRadio.audio.addEventListener('loadstart', () => window.__starts++); }); await pg.click('.r-letra'); await pg.waitForSelector('.let:not([hidden])');
+  assert.strictEqual(await title(pg), name); assert.ok(await pg.isHidden('.bib')); assert.strictEqual(await nowPlaying(pg), 1); assert.strictEqual(await pg.evaluate(() => window.__starts), 0, 'not started again');
+  for (const go of ['prox', 'prox', 'ant', 'misturar', 'prox']) { const t = await title(pg); await act(pg, go); if (go !== 'misturar') await titleIsNot(pg, t); assert.ok(names.includes(await title(pg))); }
+  for (let i = 0; i < 4; i++) { const t = await title(pg); await pg.evaluate(() => BolinhoRadio.audio.dispatchEvent(new Event('ended'))); await titleIsNot(pg, t); assert.ok(names.includes(await title(pg))); }
+  await act(pg, 'clipe'); await pg.waitForSelector('.clp.aberto'); await pg.goBack(); await pg.waitForFunction(() => !document.querySelector('.clp.aberto')); assert.ok(await pg.isVisible('.let:not([hidden])'), 'the clip closes to the lyrics');
+  await radioPlays(pg); const url = pg.url(); await pg.goBack(); await pg.waitForFunction(() => document.querySelector('.let:not([hidden])') === null); assert.strictEqual(pg.url(), url); assert.strictEqual(await nowPlaying(pg), 1); assert.ok(await pg.isVisible('.radio'));
+  await pg.click('.r-letra'); await pg.keyboard.press('Escape'); await pg.waitForFunction(() => document.querySelector('.let:not([hidden])') === null); assert.strictEqual(await pg.evaluate(() => document.body.className.includes('bib-aberta') || document.documentElement.classList.contains('trava-fundo')), false, 'the page scrolls again');
+  await pg.waitForTimeout(200); await pg.click('.radio .r-play'); await pg.waitForFunction(() => BolinhoRadio.audio.paused); await pg.click('.r-letra'); await radioPlays(pg); await pg.done();
+});
+test('CA-17 the name on the bar of Bolinho FM is whole on phones, also with large letters', async () => {
+  const bad = [];
+  for (const w of [320, 360, 390]) for (const size of [16, 19]) {
+    const pg = await shelf({ w, h: 760 }); await pg.addStyleTag({ content: 'html{font-size:' + size + 'px}' }); await library(pg); await play(pg, 'paper-crown');
+    for (const n of SUNG.map((s) => s.title)) {
+      const r = await pg.evaluate((n) => { const b = document.querySelector('.bib-agora b'), bar = document.querySelector('.bib-agora'); b.textContent = n; const c = bar.getBoundingClientRect(); return { cut: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 2, h: c.height, out: [...bar.querySelectorAll('button')].some((x) => { const q = x.getBoundingClientRect(); return q.width < 43.5 || q.right > c.right || q.left < c.left; }) }; }, n);
+      if (r.cut || r.h > 104 || r.out) bad.push(w + ' ' + size + ' ' + n + ' ' + JSON.stringify(r));
+    }
+    if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, 'bar-' + w + '-' + size + '.png') });
+    await pg.done();
+  }
+  assert.deepStrictEqual(bad, []);
+});
+test('CA-15 the button is in its place also with the radio stopped', async () => {
+  for (const [w, h] of [[320, 568], [390, 844]]) for (const size of [16, 19]) {
+    const pg = await shelf({ w, h }); await pg.evaluate(() => localStorage.setItem('bolinho:radio:pausado', '1')); await pg.reload(); await pg.waitForSelector('.r-letra'); await pg.waitForTimeout(400);   // the bar grows after everything is in place (large letters, a late font)
+    await pg.addStyleTag({ content: 'html{font-size:' + size + 'px}' });
+    await pg.waitForFunction(() => { const b = document.querySelector('.r-letra').getBoundingClientRect(), r = document.querySelector('.radio').getBoundingClientRect(); return b.height >= 44 && b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= r.top + 1 && r.top - b.bottom < 20; }, null, { timeout: 3000 });
+    assert.ok(await pg.evaluate(() => BolinhoRadio.audio.paused && BolinhoRadio.musica() === null), 'never played'); await pg.done();
+  }
+});
+test('CA-18 a song without lyrics never stays under the open lyrics', async () => {
+  const names = SUNG.map((s) => s.title), pg = await shelf({ radio: true });
+  await pg.addInitScript(() => { window.__keys = {}; navigator.mediaSession.setActionHandler = (k, f) => { if (!window.__keys[k]) window.__keys[k] = f; }; }); await pg.reload(); await pg.waitForSelector('.radio');
+  await radioOn(pg, true); await radioPlays(pg); await pg.click('.r-letra'); await pg.waitForSelector('.let:not([hidden])');
+  for (const k of ['nexttrack', 'nexttrack', 'previoustrack']) { const t = await title(pg); await pg.evaluate((k) => __keys[k](), k); await titleIsNot(pg, t); assert.ok(names.includes(await title(pg)), k); }
+  // no internet: the radio falls back to its favorite, which has no lyrics, so the lyrics close and the first page is there
+  await pg.evaluate(() => { Trilha.offline.tocar = (a, u) => { a.src = u; return Promise.resolve(true); }; BolinhoRadio.audio.dispatchEvent(new Event('error')); });
+  await pg.waitForFunction(() => !document.querySelector('.let:not([hidden])'), null, { timeout: 4000 });
+  assert.ok(!names.includes(await pg.evaluate(() => BolinhoRadio.musica().t))); assert.ok(await pg.isVisible('.radio'));
+  assert.strictEqual(await pg.evaluate(() => document.documentElement.classList.contains('trava-fundo') || document.body.classList.contains('bib-aberta')), false); await pg.done();
+});
