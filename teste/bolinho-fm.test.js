@@ -1,4 +1,4 @@
-// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-15).
+// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-18).
 // From the repository root: node --test teste/bolinho-fm.test.js
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -153,4 +153,45 @@ for (const lang of ['pt', 'en', 'es']) test('CA-15 ' + lang + ': the name on the
     for (const n of names) { await pg.evaluate((n) => { document.querySelector('.r-titulo').textContent = n; }, n); await cut(n); }
     assert.deepStrictEqual(bad, [], w + ' px'); await pg.done();
   }
+});
+// ---------- songs kept on the device ----------
+const DRAWER = 'purpurinanova-musicas-v1';
+const kept = (pg, drawer) => pg.evaluate((n) => caches.open(n).then((c) => c.keys()).then((l) => l.map((r) => new URL(r.url).pathname)), drawer);
+const keptAll = async (pg, drawer, n) => { for (let i = 0; i < 120; i++) { if ((await kept(pg, drawer)).length === n) return; await pg.waitForTimeout(500); } assert.fail(drawer + ': ' + (await kept(pg, drawer)).length + ' of ' + n); };
+const sungFiles = CAT.filter((s) => SUNG.includes(s.id) && /^purpurina-nova\//.test(s.file)).map((s) => '/kids/' + s.file).sort();
+test('CA-16 "Guardar todos" keeps the sung songs too, in the drawer the game already uses', async () => {
+  assert.ok(fs.readFileSync(path.join(root, 'purpurina-nova/sw.js'), 'utf8').includes("CACHE_NOVAS = '" + DRAWER + "'"), 'same drawer as the game');
+  const pg = await shelf(); await pg.click('#todos button.forte');
+  await pg.waitForFunction(() => /10 de 10 cantadas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 90000 });
+  assert.match(await pg.textContent('#todos .st'), /19 de 19 músicas favoritas guardadas/);
+  assert.deepStrictEqual((await kept(pg, DRAWER)).sort(), sungFiles); assert.strictEqual(sungFiles.length, 10);
+  assert.strictEqual((await kept(pg, 'bolinho-musicas')).length, 19, 'no second copy of the sung ones');
+  // opening again: the panel says how many songs play without internet (the games are made to look saved)
+  await pg.addInitScript(() => { navigator.serviceWorker.getRegistrations = () => Promise.resolve([...document.querySelectorAll('.card[data-sw]')].map((c) => ({ scope: new URL(c.getAttribute('data-sw').replace(/[^\/]*$/, ''), location.href).href }))); });
+  await pg.reload(); await pg.waitForFunction(() => /29 músicas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 10000 });
+  await pg.done();
+});
+test('CA-17 on mobile data the sung songs do not download by themselves', async () => {
+  for (const type of ['cellular', 'wifi']) {
+    const pg = await shelf(); await pg.addInitScript((type) => { localStorage.setItem('bolinho:guardar-todos', '1'); Object.defineProperty(navigator, 'connection', { value: { type, saveData: false } }); }, type);
+    await pg.reload(); await keptAll(pg, 'bolinho-musicas', 19);
+    if (type === 'wifi') await keptAll(pg, DRAWER, 10);
+    else { await pg.waitForTimeout(3000); assert.deepStrictEqual(await kept(pg, DRAWER), []); }
+    await pg.done();
+  }
+});
+test('CA-18 without internet, plays what is on the device: the sung ones, one after the other, and a song kept by a game', async () => {
+  const pg = await shelf(); await open(pg);
+  const race = CAT.find((s) => s.file === 'vruuum/musicas/lava.mp3');
+  await pg.evaluate(async ([drawer, sung, race]) => {
+    const put = async (n, u) => { u = new URL(u, location.href).href; await (await caches.open(n)).put(u, await fetch(u)); };
+    for (const u of sung) await put(drawer, u); await put('vruuum-musicas-v1', race);
+  }, [DRAWER, sungFiles, '/kids/' + race.file]);
+  await pg.context().setOffline(true);
+  const sounds = () => pg.waitForFunction(() => window.__sounds.some((a) => !a.paused && a.currentTime > 0 && a.src.startsWith('blob:')) && !/precisa de internet/.test(document.querySelector('.bib-agora').textContent), null, { timeout: 8000 });
+  await pg.click('.bib li .tocar'); await sounds(); const one = await playing(pg);
+  await pg.evaluate(() => { const a = window.__sounds.find((a) => !a.paused); a.currentTime = a.duration - 0.3; });
+  await pg.waitForFunction((n) => document.querySelector('.bib-agora b').textContent !== n, one, { timeout: 8000 }); await sounds();
+  await tab(pg, 'todas'); await pg.fill('.bib-busca', race.title); await pg.click('.bib li .tocar'); await sounds(); assert.strictEqual(await playing(pg), race.title);
+  await pg.done();
 });

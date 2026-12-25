@@ -188,7 +188,7 @@ put photos of people or children's names in the repository (it is public).
   scenes, sounds and repeated music are downloaded once into a shared drawer (Cache Storage) and used by all games, online
   and offline. Measure the weight before and after and tell the owner.
 - **Music** (owner, 06, 14 and 20/Nov/2026): online, all of a game's recorded songs (real instruments) play in shuffled
-  order, the game's favorite last (`Trilha.embaralhar`); offline only the favorite stored on the device; code-made 8-bit
+  order, the game's favorite last (`Trilha.embaralhar`); offline only the favorite stored on the device (inside the games; Bolinho FM on the shelf plays every song that is on the device, owner, 25/Dez/2026); code-made 8-bit
   music never plays online; chiptune recordings are left out of the list; at least 10 songs per game; opened from the
   shelf the music already starts (`Trilha.podeTocarJa()`). **Single music catalog** (owner, 09/Dez/2026):
   `musicas/catalogo.json` has one entry per MP3 (id: fixed song code, title, author, license, games, favoriteOf, use:
@@ -210,7 +210,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 182 (PENDENCIAS #129; spec `docs/specs/bolinho-fm-navegacao.md`, CA-15): on phones
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 183 (PENDENCIAS #130; spec `docs/specs/bolinho-fm-navegacao.md`, RN-11): "Guardar
+  todos" keeps the 10 sung songs too (`saveSung` in `jogos.js`), in the drawer of Purpurina Nova Era (`purpurinanova-musicas-v1`, one copy); offline, Bolinho FM
+  plays any song found in any drawer of the device (`findCopy` in `biblioteca.js`); on mobile data they never download by themselves. Tests CA-16 to CA-18,
+  committed red before the code. Next: Vruuum! moves its songs to the shared drawer (#131, asked to that conversation).
+- Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 182 (PENDENCIAS #129; spec `docs/specs/bolinho-fm-navegacao.md`, CA-15): on phones
   the name on the radio bar is whole, in two lines, with the arrow on the line below (it became "…" on a phone with large letters, defect of 181). Test
   committed red before the fix. Next: the owner's word on keeping the sung songs on the device (#130).
 - Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 181 (PENDENCIAS #127; spec `docs/specs/bolinho-fm-navegacao.md`): the music page
