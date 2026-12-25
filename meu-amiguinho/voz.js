@@ -1,6 +1,6 @@
 /* Meu Pequeno Amiguinho — sons e vozes.
-   - Frases prontas: vozes gravadas (vozes/<idioma>/<f|m>/<jeito>-<frase>.mp3, na lista vozes/lista.json); o que faltar é
-     falado pela voz do aparelho (docs/specs/amiguinho-vozes.md).
+   - Frases prontas: vozes gravadas (um arquivo por idioma, vozes/pt.bin, en.bin e es.bin; vozes/lista.json diz onde está
+     cada uma; feitos por ferramentas/amiguinho-vozes.js); o que faltar é falado pela voz do aparelho (docs/specs/amiguinho-vozes.md).
    - falar(texto, estilo, aoAcabar, genero), para as frases escritas: a voz do aparelho no idioma escolhido, de MENININHA ('f') ou de MENININHO
      ('m') (dono, 22/Nov/2026: o ursinho menina falava com voz de homem). Voz infantil não vem pronta nos navegadores:
      escolhemos pelo nome a voz feminina (menininha) ou masculina (menininho) do idioma e subimos só um pouco o tom (muito
@@ -100,26 +100,26 @@
   V.calar = function () { try { if (raiz.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} if (tocador) try { tocador.pause(); } catch (e) {} turn++; if (playing) try { playing.stop(); } catch (e) {} playing = null; };
 
   /* ---------- vozes prontas gravadas (pasta vozes/, ao lado deste arquivo: o jogo em 3D usa a mesma) ---------- */
-  var prontas = {}, playing = null, turn = 0, sounds = {};
+  var prontas = {}, playing = null, turn = 0, packs = {};
   var FOLDER = (raiz.document && document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, '') : '') + 'vozes/';
   // a lista é lida já na abertura do jogo: a primeira fala, na oficina, já é a gravada
-  if (typeof fetch !== 'undefined') fetch(FOLDER + 'lista.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.arquivos) j.arquivos.forEach(function (f) { prontas[f] = true; }); }).catch(function () {});
-  // endereço da gravação dessa frase, nesse gênero e nesse jeito de falar; null = não tem
+  if (typeof fetch !== 'undefined') fetch(FOLDER + 'lista.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) prontas = j.arquivos; }).catch(function () {});
+  // a gravação dessa frase, nesse gênero e nesse jeito de falar; null = não tem
   V.pronta = function (fraseId, lang, genero, estilo) {
-    var f = (lang || 'pt') + '/' + generoDe(genero) + '/' + (ESTILOS[estilo] ? estilo : 'fina') + '-' + fraseId + '.mp3';
-    return prontas[f] ? FOLDER + f : null;
+    var l = lang || 'pt', p = prontas[l + '/' + generoDe(genero) + '/' + (ESTILOS[estilo] ? estilo : 'fina') + '-' + fraseId];
+    return p ? { lang: l, at: p[0], size: p[1] } : null;
   };
-  // Toca a gravação. Não deu (sem internet na primeira vez, som que não abre): aoFalhar. Outra fala começou antes: não chama nada.
-  V.tocarPronta = function (url, aoAcabar, aoFalhar) {
+  // Toca a gravação. Não deu (arquivo que não chegou, som que não abre): aoFalhar. Outra fala começou antes: não chama nada.
+  V.tocarPronta = function (p, aoAcabar, aoFalhar) {
     var c = ac(), mine = ++turn;
-    if (!c || typeof fetch === 'undefined') { aoFalhar(); return; }
-    if (!sounds[url]) sounds[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, erro) { c.decodeAudioData(b, ok, erro); }); });
-    sounds[url].then(function (sound) {
+    if (!c) { aoFalhar(); return; }
+    if (!packs[p.lang]) packs[p.lang] = fetch(FOLDER + p.lang + '.bin').then(function (r) { if (!r.ok) throw new Error(r.url); return r.arrayBuffer(); }).catch(function (e) { delete packs[p.lang]; throw e; });
+    packs[p.lang].then(function (b) { return new Promise(function (ok, erro) { c.decodeAudioData(b.slice(p.at, p.at + p.size), ok, erro); }); }).then(function (sound) {
       if (mine !== turn) return;
       var s = c.createBufferSource(); s.buffer = sound; s.connect(c.destination);
       s.onended = function () { if (mine === turn) { playing = null; aoAcabar(); } };
       playing = s; s.start();
-    }).catch(function () { delete sounds[url]; if (mine === turn) aoFalhar(); });
+    }).catch(function () { if (mine === turn) aoFalhar(); });
   };
 
   /* ---------- gravações no aparelho (IndexedDB) ---------- */

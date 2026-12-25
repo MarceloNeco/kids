@@ -16,12 +16,12 @@ const D = require('../dados.js');
 const R = require('../regras.js');
 
 const raiz = path.resolve(__dirname, '..', '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]); const recorded = p.startsWith('/com-vozes/'); if (recorded) p = p.slice(10); if (!p.startsWith('/kids/')) { res.writeHead(404); res.end(); return; }
   p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
   const f = path.join(raiz, p);
-  if (!f.startsWith(raiz) || (/\.mp3$/.test(f) && !(recorded && /\/vozes\//.test(p))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  if (!f.startsWith(raiz) || /\.mp3$/.test(f) || (/\.bin$/.test(f) && !recorded) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
 let browser, base;
@@ -53,6 +53,13 @@ async function abrir(lang, vozes, recorded) {
   await ctx.addInitScript(() => {   // toda gravação que começa e que para
     window.__started = []; const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop;
     P.start = function () { window.__started.push(this); return start.apply(this, arguments); }; P.stop = function () { this.stopped = true; return stop.apply(this, arguments); };
+
+    window.__which = async (lang) => {   // o nome da última gravação tocada: compara o som com o de cada uma
+      const last = window.__started[window.__started.length - 1].buffer, sum = (b) => { let s = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i += 7) s += Math.abs(d[i]); return b.length + ':' + s.toFixed(3); };
+      const c = new OfflineAudioContext(1, 1, last.sampleRate), list = (await (await fetch('vozes/' + 'lista.json')).json()).arquivos, pack = await (await fetch('vozes/' + lang + '.bin')).arrayBuffer(), found = [];
+      for (const n in list) if (n.startsWith(lang + '/')) if (sum(await c.decodeAudioData(pack.slice(list[n][0], list[n][0] + list[n][1]))) === sum(last)) found.push(n);
+      return found.join();
+    };
   });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const pg = await ctx.newPage(), erros = [];
@@ -147,15 +154,15 @@ test('aparelho com uma voz só: o tom diferencia (menininha mais aguda)', async 
 
 /* ---------- gravações (docs/specs/amiguinho-vozes.md) ---------- */
 for (const lang of ['pt', 'en', 'es']) test('CA-3 gravações ' + lang + ': cada gênero e cada jeito de falar toca o arquivo certo, e a voz do aparelho fica quieta; CA-7 frase escrita usa a do aparelho', async () => {
-  const pg = await abrir(lang, DUAS, true), asked = []; pg.on('request', (r) => { const m = r.url().match(/\/meu-amiguinho\/vozes\/(.+\.mp3)$/); if (m) asked.push(m[1]); });
-  const plays = async (sel, file) => { const n = await pg.evaluate(() => window.__started.length); await pg.click(sel); await pg.waitForFunction((k) => window.__started.length > k, n, { timeout: 5000 }); assert.equal(asked.pop(), lang + '/' + file); };
+  const pg = await abrir(lang, DUAS, true);
+  const plays = async (sel, file) => { const n = await pg.evaluate(() => window.__started.length); await pg.click(sel); await pg.waitForFunction((k) => window.__started.length > k, n, { timeout: 5000 }); assert.equal(await pg.evaluate((l) => window.__which(l), lang), lang + '/' + file); };
   try {
     await etapaVoz(pg);
-    await plays('#painel [data-pronta="abraco"]', 'm/fina-abraco.mp3');
-    await plays('#painel [data-voz="grossa"]', 'm/grossa-abraco.mp3');
-    await plays('#painel [data-genero="f"]', 'f/grossa-abraco.mp3');
-    await plays('#painel [data-voz="devagar"]', 'f/devagar-abraco.mp3');
-    await plays('#painel [data-pronta="noite"]', 'f/devagar-noite.mp3');
+    await plays('#painel [data-pronta="abraco"]', 'm/fina-abraco');
+    await plays('#painel [data-voz="grossa"]', 'm/grossa-abraco');
+    await plays('#painel [data-genero="f"]', 'f/grossa-abraco');
+    await plays('#painel [data-voz="devagar"]', 'f/devagar-abraco');
+    await plays('#painel [data-pronta="noite"]', 'f/devagar-noite');
     assert.equal(await pg.evaluate(() => window.__falas.length), 0, 'a voz do aparelho ficou quieta');
     await pg.waitForFunction(() => document.getElementById('fala').hidden, null, { timeout: 8000 });   // acabou de falar: o balão some
     await pg.fill('#txtFrase', 'Oi, tudo bem?'); await toca(pg, '#painel [data-ouvir]');
@@ -179,9 +186,10 @@ test('CA-2 gravações: sem silêncio comprido nas pontas e com volume parecido'
   const pg = await abrir('pt', DUAS, true);
   try {
     const r = await pg.evaluate(async () => {
-      const c = new OfflineAudioContext(1, 1, 44100), list = (await (await fetch('vozes/lista.json')).json()).arquivos;
-      return Promise.all(list.map(async (f) => {
-        const d = (await c.decodeAudioData(await (await fetch('vozes/' + f)).arrayBuffer())).getChannelData(0), h = 441, e = [];
+      const c = new OfflineAudioContext(1, 1, 44100), list = (await (await fetch('vozes/lista.json')).json()).arquivos, packs = {};
+      for (const l of ['pt', 'en', 'es']) packs[l] = await (await fetch('vozes/' + l + '.bin')).arrayBuffer();
+      return Promise.all(Object.keys(list).map(async (f) => {
+        const d = (await c.decodeAudioData(packs[f.slice(0, 2)].slice(list[f][0], list[f][0] + list[f][1]))).getChannelData(0), h = 441, e = [];
         for (let i = 0; i + h <= d.length; i += h) { let s = 0; for (let k = i; k < i + h; k++) s += d[k] * d[k]; e.push(Math.sqrt(s / h)); }
         const loud = e.filter((x) => x > 0.02), on = e.findIndex((x) => x > 0.01), off = e.length - 1 - e.slice().reverse().findIndex((x) => x > 0.01);
         let peak = 0; for (const x of d) peak = Math.max(peak, Math.abs(x));

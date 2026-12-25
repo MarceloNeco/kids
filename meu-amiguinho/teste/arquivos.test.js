@@ -99,24 +99,20 @@ test('privacidade: nenhum segredo, nenhum envio da voz, nenhuma foto no reposit�
 });
 
 // vozes gravadas (docs/specs/amiguinho-vozes.md)
-const D = require('../dados.js');
+const voices = require('../../ferramentas/amiguinho-vozes.js');
 const { arquivosDe } = require('../../ferramentas/pecas-comuns.js');
-const recordings = () => ['pt', 'en', 'es'].flatMap((l) => ['f', 'm'].flatMap((g) => D.VOZES.filter((v) => v.tipo === 'fala').flatMap((v) => D.FRASES.map((f) => l + '/' + g + '/' + v.id + '-' + f.id + '.mp3')))).sort();
-test('CA-1 vozes: a lista tem as 108 gravações, todas existem, nenhuma sobra; MP3 mono, 44,1 kHz, de 0,6 a 3 s', () => {
-  assert.equal(recordings().length, 108);
-  assert.deepEqual(JSON.parse(ler('vozes/lista.json')).arquivos.slice().sort(), recordings());
-  const onDisk = fs.readdirSync(path.join(pasta, 'vozes'), { recursive: true }).map(String).filter((f) => /\.mp3$/.test(f)).map((f) => f.split(path.sep).join('/')).sort();
-  assert.deepEqual(onDisk, recordings());
-  for (const f of recordings()) {
-    const b = fs.readFileSync(path.join(pasta, 'vozes', f)), at = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
-    assert.equal(b[at], 0xff, f); assert.equal(b[at + 1] & 0xfe, 0xfa, f + ': MPEG 1, camada 3');
-    assert.equal((b[at + 2] >> 2) & 3, 0, f + ': 44,1 kHz'); assert.equal(b[at + 3] >> 6, 3, f + ': mono'); assert.equal(b[at + 2] >> 4, 5, f + ': 64 kbps');
-    const secs = (b.length - at) * 8 / 64000; assert.ok(secs >= 0.6 && secs <= 3, f + ': ' + secs.toFixed(2) + ' s');
+test('CA-1 vozes: a lista tem as 108 gravações, uma depois da outra, sem sobra; MP3 mono, 44,1 kHz, de 0,6 a 3 s', () => {
+  const list = voices.list(), names = voices.LANGS.flatMap(voices.names);
+  assert.equal(names.length, 108); assert.deepEqual(Object.keys(list).sort(), names.slice().sort());
+  assert.deepEqual(fs.readdirSync(path.join(pasta, 'vozes')).sort(), ['en.bin', 'es.bin', 'lista.json', 'pt.bin']);
+  for (const l of voices.LANGS) { let at = 0; for (const n of voices.names(l)) { assert.equal(list[n][0], at, n); at += list[n][1]; } assert.equal(at, fs.statSync(path.join(pasta, 'vozes', l + '.bin')).size, l); }
+  for (const n of names) {
+    const b = voices.read(n), at = b.toString('latin1', 0, 3) === 'ID3' ? 10 + ((b[6] << 21) | (b[7] << 14) | (b[8] << 7) | b[9]) : 0;
+    assert.equal(b[at], 0xff, n); assert.equal(b[at + 1] & 0xfe, 0xfa, n + ': MPEG 1, camada 3');
+    assert.equal((b[at + 2] >> 2) & 3, 0, n + ': 44,1 kHz'); assert.equal(b[at + 3] >> 6, 3, n + ': mono'); assert.equal(b[at + 2] >> 4, 5, n + ': 64 kbps');
+    const secs = (b.length - at) * 8 / 64000; assert.ok(secs >= 0.6 && secs <= 3, n + ': ' + secs.toFixed(2) + ' s');
   }
 });
-test('CA-6 vozes: o aparelho guarda as gravações; as músicas continuam fora', () => {
-  const kept = arquivosDe('meu-amiguinho'); for (const f of recordings()) assert.ok(kept.includes('vozes/' + f), f);
-  const skip = new Function('return ' + ler('sw.js').match(/pular: (function \(url\) \{.*?\}) \}\)/)[1])();
-  assert.equal(skip(new URL('https://x/kids/meu-amiguinho/vozes/pt/f/fina-teamo.mp3')), false);
-  assert.equal(skip(new URL('https://x/kids/baguncolandia/musicas/funshine.mp3')), true);
+test('CA-6 vozes: o aparelho guarda as gravações', () => {
+  const kept = arquivosDe('meu-amiguinho'); for (const l of voices.LANGS) assert.ok(kept.includes('vozes/' + l + '.bin'), l);
 });
