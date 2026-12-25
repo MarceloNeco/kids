@@ -8,7 +8,7 @@
   // who and how old (section 12): the same clothes for both; each one has the own hair. The age is only the proportions of the body
   const WHO = [{ id: 'girl', name: ['Menina', 'Girl', 'Niña'] }, { id: 'boy', name: ['Menino', 'Boy', 'Niño'] }];
   const AGES = [{ id: 'little', name: ['Até 5 anos', 'Up to 5 years', 'Hasta 5 años'] }, { id: 'kid', name: ['6 a 10 anos', '6 to 10 years', 'De 6 a 10 años'] }, { id: 'teen', name: ['11 a 15 anos', '11 to 15 years', 'De 11 a 15 años'] }, { id: 'grown', name: ['16 anos ou mais', '16 years or more', '16 años o más'] }];
-  // boy = the pieces a boy sees first; his surprises, sets and challenges use only these. Everything is there for everybody
+  // boy = he may wear it; who: 'boy' = only he does; without boy, only she does (section 17: his clothes on him, her clothes on her)
   // arms = extra opening of the arms in degrees (wide sleeves and skirts); tone = colour of the painting itself, for the challenges
   const TOPS = [
     { id: 'plain', boy: 1, name: ['Camiseta branca', 'White T-shirt', 'Camiseta blanca'], arms: 0, tone: 'white' },
@@ -22,12 +22,12 @@
     { id: 'fairy', name: ['Blusa de fada', 'Fairy top', 'Blusa de hada'], arms: 3, tone: 'blue' },
     { id: 'satin', name: ['Blusa de princesa', 'Princess top', 'Blusa de princesa'], arms: 2, tone: 'pink' },
     { id: 'dungarees', boy: 1, name: ['Jardineira', 'Dungarees', 'Peto vaquero'], arms: 1, tone: 'blue' },
-    { id: 'football', boy: 1, name: ['Camisa de futebol', 'Soccer jersey', 'Camiseta de fútbol'], arms: 1, tone: 'yellow' },
-    { id: 'suit', boy: 1, name: ['Paletó com gravata-borboleta', 'Suit jacket with bow tie', 'Chaqueta de traje con pajarita'], arms: 2, tone: 'blue' },
-    { id: 'hero', boy: 1, name: ['Roupa de super-herói', 'Superhero top', 'Traje de superhéroe'], arms: 1, tone: 'red' },
-    { id: 'dino', boy: 1, name: ['Blusa de dinossauro', 'Dinosaur sweatshirt', 'Sudadera de dinosaurio'], arms: 2, tone: 'green' },
-    { id: 'plaid', boy: 1, name: ['Camisa xadrez', 'Plaid shirt', 'Camisa de cuadros'], arms: 2, tone: 'red' },
-    { id: 'astro', boy: 1, name: ['Jaqueta de astronauta', 'Astronaut jacket', 'Chaqueta de astronauta'], arms: 3, tone: 'white' }
+    { id: 'football', boy: 1, who: 'boy', name: ['Camisa de futebol', 'Soccer jersey', 'Camiseta de fútbol'], arms: 1, tone: 'yellow' },
+    { id: 'suit', boy: 1, who: 'boy', name: ['Paletó com gravata-borboleta', 'Suit jacket with bow tie', 'Chaqueta de traje con pajarita'], arms: 2, tone: 'blue' },
+    { id: 'hero', boy: 1, who: 'boy', name: ['Roupa de super-herói', 'Superhero top', 'Traje de superhéroe'], arms: 1, tone: 'red' },
+    { id: 'dino', boy: 1, who: 'boy', name: ['Blusa de dinossauro', 'Dinosaur sweatshirt', 'Sudadera de dinosaurio'], arms: 2, tone: 'green' },
+    { id: 'plaid', boy: 1, who: 'boy', name: ['Camisa xadrez', 'Plaid shirt', 'Camisa de cuadros'], arms: 2, tone: 'red' },
+    { id: 'astro', boy: 1, who: 'boy', name: ['Jaqueta de astronauta', 'Astronaut jacket', 'Chaqueta de astronauta'], arms: 3, tone: 'white' }
   ];
   // sole = where the shoe touches the floor; cloth = skirt (start, end, how much it follows the legs, how much it swings);
   // wide = its shadow; cut = where the blouse goes inside the skirt
@@ -43,12 +43,12 @@
     { id: 'tulle', name: ['Saia de festa', 'Party skirt', 'Falda de fiesta'], arms: 9, sole: 1194, tone: 'purple', wide: 240, cut: 462, cloth: { waist: 470, hem: 835, follow: 0.4, swing: 17 } },
     { id: 'petals', name: ['Saia de pétalas', 'Petal skirt', 'Falda de pétalos'], arms: 10, sole: 1215, tone: 'blue', wide: 240, cut: 482, cloth: { waist: 490, hem: 835, follow: 0.4, swing: 17 } },
     { id: 'gown', name: ['Saia de princesa', 'Princess skirt', 'Falda de princesa'], arms: 15, sole: 1191, tone: 'pink', wide: 330, cut: 487, cloth: { waist: 486, hem: 1040, follow: 0.3, swing: 26 } },
-    { id: 'football', boy: 1, name: ['Calção e chuteira', 'Soccer shorts and boots', 'Pantalón corto y botas de fútbol'], arms: 2, sole: 1211, tone: 'blue' },
-    { id: 'suit', boy: 1, name: ['Calça social', 'Suit pants', 'Pantalón de traje'], arms: 0, sole: 1206, tone: 'blue' },
-    { id: 'hero', boy: 1, name: ['Calça e botas de super-herói', 'Superhero pants and boots', 'Pantalón y botas de superhéroe'], arms: 0, sole: 1190, tone: 'blue' },
-    { id: 'cargo', boy: 1, name: ['Bermuda cargo', 'Cargo shorts', 'Bermudas cargo'], arms: 1, sole: 1188, tone: 'yellow' },
-    { id: 'shorts', boy: 1, name: ['Bermuda jeans', 'Denim shorts', 'Bermudas vaqueras'], arms: 1, sole: 1199, tone: 'blue' },
-    { id: 'astro', boy: 1, name: ['Calça de astronauta', 'Astronaut pants', 'Pantalón de astronauta'], arms: 1, sole: 1182, tone: 'white' }
+    { id: 'football', boy: 1, who: 'boy', name: ['Calção e chuteira', 'Soccer shorts and boots', 'Pantalón corto y botas de fútbol'], arms: 2, sole: 1211, tone: 'blue' },
+    { id: 'suit', boy: 1, who: 'boy', name: ['Calça social', 'Suit pants', 'Pantalón de traje'], arms: 0, sole: 1206, tone: 'blue' },
+    { id: 'hero', boy: 1, who: 'boy', name: ['Calça e botas de super-herói', 'Superhero pants and boots', 'Pantalón y botas de superhéroe'], arms: 0, sole: 1190, tone: 'blue' },
+    { id: 'cargo', boy: 1, who: 'boy', name: ['Bermuda cargo', 'Cargo shorts', 'Bermudas cargo'], arms: 1, sole: 1188, tone: 'yellow' },
+    { id: 'shorts', boy: 1, who: 'boy', name: ['Bermuda jeans', 'Denim shorts', 'Bermudas vaqueras'], arms: 1, sole: 1199, tone: 'blue' },
+    { id: 'astro', boy: 1, who: 'boy', name: ['Calça de astronauta', 'Astronaut pants', 'Pantalón de astronauta'], arms: 1, sole: 1182, tone: 'white' }
   ];
   // who = whose hair it is: the head is painted with it
   const HAIRS = [
@@ -83,7 +83,7 @@
       { id: 'bow', name: ['Laço', 'Hair bow', 'Lazo'], at: [360, 23.3, 112, 0.792] }, { id: 'tiara', name: ['Tiara de princesa', 'Princess tiara', 'Tiara de princesa'], at: [360, 26.3, 144, 0.637] }, { id: 'flowers', name: ['Coroa de flores', 'Flower crown', 'Corona de flores'], at: [360, 38.8, 186, 0.544] },
       { id: 'cat', name: ['Orelhas de gatinho', 'Cat ears', 'Orejas de gatito'], at: [360, 21.5, 182, 0.618], most: 1.12, rest: 0.45 }, { id: 'straw', name: ['Chapéu de palha', 'Straw hat', 'Sombrero de paja'], at: [360, -7.6, 306, 0.515] }, { id: 'beret', name: ['Boina', 'Beret', 'Boina'], at: [354, 12.6, 216, 0.636] },
       { id: 'beanie', name: ['Gorro', 'Beanie', 'Gorro'], at: [360, -24.1, 196, 0.97] }, { id: 'unicorn', name: ['Tiara de unicórnio', 'Unicorn headband', 'Diadema de unicornio'], at: [360, -11.9, 186, 0.795] }, { id: 'stars', name: ['Tiara de estrelas', 'Star headband', 'Diadema de estrellas'], at: [360, -5.2, 188, 0.719] },
-      { id: 'beanieBlue', boy: 1, name: ['Gorro azul', 'Blue beanie', 'Gorro azul'], at: [360, -24.1, 196, 0.97] }, { id: 'strawBlue', boy: 1, name: ['Chapéu com fita azul', 'Hat with a blue ribbon', 'Sombrero con cinta azul'], at: [360, -7.6, 306, 0.515] }],
+      { id: 'beanieBlue', boy: 1, who: 'boy', name: ['Gorro azul', 'Blue beanie', 'Gorro azul'], at: [360, -24.1, 196, 0.97] }, { id: 'strawBlue', boy: 1, who: 'boy', name: ['Chapéu com fita azul', 'Hat with a blue ribbon', 'Sombrero con cinta azul'], at: [360, -7.6, 306, 0.515] }],
     glasses: [
       { id: 'heart', name: ['Óculos de coração', 'Heart glasses', 'Gafas de corazón'], at: [359, 157.2, 152, 0.409] }, { id: 'round', boy: 1, name: ['Óculos redondos', 'Round glasses', 'Gafas redondas'], at: [359, 158.3, 152, 0.417] }, { id: 'star', boy: 1, name: ['Óculos de estrela', 'Star glasses', 'Gafas de estrella'], at: [359, 146.2, 162, 0.4825] },
       { id: 'cateye', name: ['Óculos gatinho', 'Cat-eye glasses', 'Gafas de gato'], at: [359, 153.7, 158, 0.374] }, { id: 'sun', name: ['Óculos de sol', 'Sunglasses', 'Gafas de sol'], at: [359, 155.5, 152, 0.445] }, { id: 'red', boy: 1, name: ['Óculos vermelhos', 'Red glasses', 'Gafas rojas'], at: [359, 157.1, 152, 0.376] }],
@@ -96,7 +96,7 @@
     // flap = the wings open and close; swing = the cloth goes with the walk
     back: [
       { id: 'butterfly', name: ['Asas de borboleta', 'Butterfly wings', 'Alas de mariposa'], at: [360, 236, 560, 0.878], flap: 0.16 }, { id: 'angel', name: ['Asas de anjo', 'Angel wings', 'Alas de ángel'], at: [360, 250, 600, 0.854], flap: 0.12 },
-      { id: 'fairy', name: ['Asas de fada', 'Fairy wings', 'Alas de hada'], at: [360, 226, 560, 0.953], flap: 0.16 }, { id: 'cape', boy: 1, name: ['Capa vermelha', 'Red cape', 'Capa roja'], at: [360, 318, 600, 0.901], swing: 16 }],
+      { id: 'fairy', name: ['Asas de fada', 'Fairy wings', 'Alas de hada'], at: [360, 226, 560, 0.953], flap: 0.16 }, { id: 'cape', boy: 1, who: 'boy', name: ['Capa vermelha', 'Red cape', 'Capa roja'], at: [360, 316, 330, 1.45], swing: 16 }],
     // rings = where the strap is tied: left, right and height, as parts of the picture
     bag: [
       { id: 'bunny', name: ['Bolsa de coelho', 'Bunny bag', 'Bolso de conejo'], at: [452, 600, 118, 1.165], rings: [0.1, 0.91, 0.36] }, { id: 'heart', name: ['Bolsa de coração', 'Heart bag', 'Bolso de corazón'], at: [452, 622, 118, 0.898], rings: [0.09, 0.92, 0.06] },
@@ -128,16 +128,15 @@
     { id: 'city', name: ['Passeio', 'City walk', 'Paseo'], top: 'jacket', bottom: 'leggings', hair: 'curly', gear: { head: 'beret', bag: 'heart' } }, { id: 'romantic', name: ['Romântica', 'Romantic', 'Romántica'], top: 'ruffles', bottom: 'jeans', hair: 'loose', gear: { neck: 'heart', ears: 'heart' } },
     { id: 'cozy', name: ['Quentinha', 'Cozy', 'Calentita'], top: 'hoodie', bottom: 'joggers', hair: 'bun', gear: { head: 'beanie' } }, { id: 'farm', name: ['Jardineira jeans', 'Denim dungarees', 'Peto vaquero'], top: 'dungarees', bottom: 'dark', hair: 'pigtails', gear: { neck: 'beads' } },
     { id: 'sleep', name: ['Pijama', 'Pajamas', 'Pijama'], top: 'stars', bottom: 'stars', hair: 'braids' }, { id: 'sparkle', name: ['Brilho e jeans', 'Sparkle and jeans', 'Brillo y vaqueros'], top: 'glitter', bottom: 'jeans', hair: 'bob', gear: { head: 'stars', glasses: 'star' } },
-    { id: 'football', boy: 1, name: ['Futebol', 'Soccer', 'Fútbol'], top: 'football', bottom: 'football', hair: 'curls' }, { id: 'suit', boy: 1, name: ['Festa elegante', 'Dressed up', 'Fiesta elegante'], top: 'suit', bottom: 'suit', hair: 'quiff' },
-    { id: 'hero', boy: 1, name: ['Super-herói', 'Superhero', 'Superhéroe'], top: 'hero', bottom: 'hero', hair: 'short', gear: { back: 'cape' } }, { id: 'dino', boy: 1, name: ['Dinossauro', 'Dinosaur', 'Dinosaurio'], top: 'dino', bottom: 'cargo', hair: 'spiky' },
-    { id: 'weekend', boy: 1, name: ['Fim de semana', 'Weekend', 'Fin de semana'], top: 'plaid', bottom: 'shorts', hair: 'afro' }, { id: 'astro', boy: 1, name: ['Astronauta', 'Astronaut', 'Astronauta'], top: 'astro', bottom: 'astro', hair: 'buzz' }
+    { id: 'football', boy: 1, who: 'boy', name: ['Futebol', 'Soccer', 'Fútbol'], top: 'football', bottom: 'football', hair: 'curls' }, { id: 'suit', boy: 1, who: 'boy', name: ['Festa elegante', 'Dressed up', 'Fiesta elegante'], top: 'suit', bottom: 'suit', hair: 'quiff' },
+    { id: 'hero', boy: 1, who: 'boy', name: ['Super-herói', 'Superhero', 'Superhéroe'], top: 'hero', bottom: 'hero', hair: 'short', gear: { back: 'cape' } }, { id: 'dino', boy: 1, who: 'boy', name: ['Dinossauro', 'Dinosaur', 'Dinosaurio'], top: 'dino', bottom: 'cargo', hair: 'spiky' },
+    { id: 'weekend', boy: 1, who: 'boy', name: ['Fim de semana', 'Weekend', 'Fin de semana'], top: 'plaid', bottom: 'shorts', hair: 'afro' }, { id: 'astro', boy: 1, who: 'boy', name: ['Astronauta', 'Astronaut', 'Astronauta'], top: 'astro', bottom: 'astro', hair: 'buzz' }
   ];
   const by = (list, id) => list.find(x => x.id === id);
-  // what the studio offers of one kind (top, bottom, hair, set, head, glasses...) to who is on the stage: his pieces come first
-  const mine = (x, e) => e.who === 'boy' ? !!x.boy : true;
+  const suits = (x, e) => e.who === 'boy' ? !!x.boy : x.who !== 'boy';
+  // what the studio offers of one kind (top, bottom, hair, set, head, glasses...) to who is on the stage
   function shown(kind, e) {
-    if (kind === 'hair') return HAIRS.filter(h => (h.who || 'girl') === e.who); if (kind === 'set') return SETS.filter(x => mine(x, e));
-    const l = LISTS[kind]; return e.who === 'boy' ? l.filter(x => x.boy).concat(l.filter(x => !x.boy)) : l;
+    if (kind === 'hair') return HAIRS.filter(h => (h.who || 'girl') === e.who); return (kind === 'set' ? SETS : LISTS[kind]).filter(x => suits(x, e));
   }
 
   // ---------- challenges: each tip is a rule about the look ----------
@@ -264,6 +263,7 @@
   const LISTS = { who: WHO, age: AGES, top: TOPS, bottom: BOTTOMS, hair: HAIRS, scene: SCENES, skin: SKINS, hairColor: HAIR_COLORS, topColor: COLORS, bottomColor: COLORS, ...GEAR, ...Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', STEPS])), lips: MAKEUP, shadow: MAKEUP, cheeks: MAKEUP, paint: PAINTS }, KEYS = Object.keys(LISTS);
   const none = keys => Object.fromEntries(keys.map(k => [k, 'none'])), RIGHT = Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', 0])), BARE = { ...none(Object.keys(GEAR)), ...RIGHT }, CLEAN = none(['lips', 'shadow', 'cheeks', 'paint']);   // every piece in the right size; without accessories; without make-up
   const PLAIN = { girl: { top: 'ruffles', bottom: 'jeans', hair: 'loose' }, boy: { top: 'plaid', bottom: 'shorts', hair: 'short' } };
+  const OWN = { girl: { top: 'ruffles', bottom: 'jeans' }, boy: { top: 'football', bottom: 'football' } };   // instead of clothes of the other one
   // starting over keeps who it is and the age
   const fresh = e => ({ who: e && e.who || 'girl', age: e && e.age || 'kid', ...PLAIN[e && e.who || 'girl'], scene: 'camarim', skin: 's3', hairColor: 'own', topColor: 'own', bottomColor: 'own', ...BARE, ...CLEAN });
   // anything that comes from the device or from another phone goes through here
@@ -272,27 +272,24 @@
     const from = e.top === undefined && (e.cabelo !== undefined || e.vestido !== undefined || e.blusa !== undefined) ? convert(e) : e;
     const n = fresh({ who: from.who === 'boy' ? 'boy' : 'girl' }), hair = n.hair; for (const k of KEYS) if (by(LISTS[k], from[k])) n[k] = from[k];
     if (!shown('hair', n).some(h => h.id === n.hair)) n.hair = hair; if (n.who === 'boy') Object.assign(n, { lips: 'none', shadow: 'none', cheeks: 'none' });   // each one the own hair; no make-up on him, only face paint
-    for (const k in GEAR) if (n[k] === 'none') n[k + 'Size'] = 0; return n;
+    for (const k of ['top', 'bottom']) if (!suits(by(LISTS[k], n[k]), n)) { n[k] = OWN[n.who][k]; n[k + 'Color'] = 'own'; }
+    for (const k in GEAR) { if (n[k] !== 'none' && !suits(by(GEAR[k], n[k]), n)) n[k] = 'none'; if (n[k] === 'none') n[k + 'Size'] = 0; } return n;
   }
   const same = (a, b) => KEYS.every(k => a[k] === b[k]);
   // a set brings its own accessories; the make-up is hers, and so is the hair when the set was combed for the other one
   const wear = (e, set) => ({ ...e, top: set.top, bottom: set.bottom, hair: (by(HAIRS, set.hair).who || 'girl') === (e.who || 'girl') ? set.hair : e.hair, topColor: 'own', bottomColor: 'own', ...BARE, ...set.gear });
-  // girl or boy: a boy in a dress with bows gets the football clothes; what suits him stays
-  function turn(e, who) {
-    const n = { ...e, who }; if (who !== 'boy') return n;
-    if (!by(TOPS, n.top).boy || !by(BOTTOMS, n.bottom).boy) Object.assign(n, { top: 'football', bottom: 'football', topColor: 'own', bottomColor: 'own' });
-    for (const k in GEAR) if (n[k] !== 'none' && !by(GEAR[k], n[k]).boy) { n[k] = 'none'; n[k + 'Size'] = 0; } return n;
-  }
+  // girl or boy: clothes that suit both stay
+  const turn = (e, who) => clean({ ...e, who });
   const toggle = (e, key, id) => ({ [key]: e[key] === id ? 'none' : id, ...(GEAR[key] ? { [key + 'Size']: 0 } : {}) });
   // 🎲 new clothes and hair in another place; who it is, the age and the skin stay. Now and then a new colour, an accessory or make-up
   function random(e, rnd) {
     const r = rnd || Math.random, boy = e.who === 'boy', one = (l, not) => { const c = l.filter(x => x.id !== not); return c[Math.floor(r() * c.length) % c.length].id; };
-    const often = { head: 0.4, glasses: 0.2, ears: 0.3, neck: 0.3, back: 0.2, bag: 0.25, lips: 0.3, shadow: 0.2, cheeks: 0.3, paint: 0.15 }, extra = {}; for (const k in often) { const l = GEAR[k] ? GEAR[k].filter(x => mine(x, e)) : boy && k !== 'paint' ? [] : LISTS[k]; extra[k] = l.length && r() < often[k] ? one(l) : 'none'; }
-    const hues = l => boy ? l.filter(x => x.id !== 'pink' && x.id !== 'purple') : l, his = l => l.filter(x => mine(x, e));
+    const often = { head: 0.4, glasses: 0.2, ears: 0.3, neck: 0.3, back: 0.2, bag: 0.25, lips: 0.3, shadow: 0.2, cheeks: 0.3, paint: 0.15 }, extra = {}; for (const k in often) { const l = GEAR[k] ? GEAR[k].filter(x => suits(x, e)) : boy && k !== 'paint' ? [] : LISTS[k]; extra[k] = l.length && r() < often[k] ? one(l) : 'none'; }
+    const hues = l => boy ? l.filter(x => x.id !== 'pink' && x.id !== 'purple') : l, his = l => l.filter(x => suits(x, e));
     return { ...e, ...RIGHT, ...extra, top: one(his(TOPS), e.top), bottom: one(his(BOTTOMS), e.bottom), hair: one(shown('hair', e)), scene: one(SCENES, e.scene), hairColor: r() < 0.35 ? one(hues(HAIR_COLORS)) : 'own', topColor: r() < 0.35 ? one(hues(COLORS)) : 'own', bottomColor: r() < 0.35 ? one(hues(COLORS)) : 'own' };
   }
   const SHEET = { set: 0, top: 18, bottom: 35, hair: 52, scene: 64, who: 77, girl: 79, boy: 83, lines: 11 };   // place of each kind in thumbs.webp (8 per line); girl and boy = their four ages
-  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, shown, fresh, clean, same, wear, turn, toggle, random, place, start, forWho, score };
+  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, suits, shown, fresh, clean, same, wear, turn, toggle, random, place, start, forWho, score };
   root.PaintedLook = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
