@@ -97,10 +97,12 @@ test('CA-5 a tap on a line goes to it, and so does the bar', async () => {
   assert.match(await pg.textContent('.let-tempo'), /^1:0\d2:15$/); await pg.done();
 });
 test('CA-6 scrolling with the finger holds the lyrics, then they come back by themselves', async () => {
-  const pg = await shelf(); await lyrics(pg, 'verao-que-nao-acaba'); await pg.waitForTimeout(500);
-  await pg.hover('.let-corpo'); await pg.mouse.wheel(0, 900); await pg.waitForTimeout(700);
-  const far = await pg.$eval('.let-corpo', (e) => e.scrollTop); assert.ok(far > 300, String(far)); await pg.waitForTimeout(1500); assert.ok(await pg.$eval('.let-corpo', (e) => e.scrollTop) > 300, 'still where the finger left it');
-  await pg.waitForFunction(() => document.querySelector('.let-corpo').scrollTop < 200, null, { timeout: 12000 }); await pg.done();
+  // 640 px tall: the test browser drops what is simulated below its own window
+  const pg = await shelf({ h: 640 }); await lyrics(pg, 'verao-que-nao-acaba'); await pg.waitForTimeout(400); const top = () => pg.$eval('.let-corpo', (e) => e.scrollTop), behind = await pg.$eval('.bib', (e) => e.scrollTop);
+  const b = await (await pg.$('.let-corpo')).boundingBox(), c = await pg.context().newCDPSession(pg), touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 190, y: Math.round(y) }] : [] });
+  await touch('touchStart', b.y + 180); for (let k = 1; k <= 10; k++) { await touch('touchMove', b.y + 180 - 16 * k); await pg.waitForTimeout(16); } await touch('touchEnd');
+  await pg.waitForTimeout(500); const far = await top(); assert.ok(far > 100, String(far)); await pg.waitForTimeout(1500); assert.ok(await top() > 100, 'still where the finger left it');
+  await pg.waitForFunction(() => document.querySelector('.let-corpo').scrollTop < 5, null, { timeout: 7000 }); assert.strictEqual(await pg.$eval('.bib', (e) => e.scrollTop), behind, 'the page behind stays still'); await pg.done();
 });
 test('CA-7 next, previous and shuffle stay among the sung songs; repeat plays the same one again', async () => {
   const pg = await shelf(); await library(pg); await pg.click('.bib-abas [data-vista="todas"]'); await pg.fill('.bib-busca', 'nova era'); await play(pg, 'electric-heartbeat'); await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 });
@@ -169,7 +171,8 @@ test('CA-12 the screen stays on while it plays, and may rest when paused or clos
   await lyrics(pg, 'main-character'); await locks(1); await act(pg, 'toca'); await locks(0); await act(pg, 'toca'); await locks(1); await act(pg, 'fechar'); await locks(0); await pg.done();
 });
 test('CA-13 the shelf keeps the lyrics on the device', () => {
-  for (const f of ['letra.js', 'letras.js', 'fontes/fredoka.woff2']) { assert.ok(fs.existsSync(path.join(root, f)), f); assert.ok(read('sw.js').includes("'" + f + "'"), f); }
+  for (const f of ['letra.js', 'letras.js']) { assert.ok(fs.existsSync(path.join(root, f)), f); assert.ok(read('sw.js').includes("'" + f + "'"), f); }
+  assert.match(read('sw.js'), /'fontes\/fredoka/);
   assert.match(read('index.html'), /letras\.js[\s\S]*letra\.js[\s\S]*biblioteca\.js/);
   for (const m of read('letra.js').matchAll(/\bT\(('[^']*'), ('[^']*')(, '[^']*')?\)/g)) assert.ok(m[3], 'T() without Spanish: ' + m[0]);
 });

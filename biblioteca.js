@@ -6,6 +6,7 @@
      as músicas dele, as cantadas primeiro). Nenhuma música aparece duas vezes na mesma lista: mesma música = mesmo id.
    - Toca uma música por vez; ao tocar, pausa a rádio da estante. Acabou uma, toca a próxima da lista em que foi escolhida.
    - Barra no pé: a música que está tocando (desta página ou da rádio), com anterior, pausar e próxima.
+   - Nas cantadas, o botão Letra da barra (e o nome da música) abre a tela da letra (letra.js; dono, 25/Dez/2026; ficha letra-cantadas.md).
    - Fecha no ✕, no Esc e no Voltar do celular (entrada no histórico ao abrir).
    - Textos em PT/EN/ES pelo idioma.js; os nomes das músicas ficam como o autor publicou.
    - Sem internet, toca a cópia guardada no aparelho (favoritas, cantadas e as que os jogos guardam); a que não estiver guardada avisa
@@ -83,6 +84,9 @@
     '.bib-agora .p{width:52px;height:52px;background:linear-gradient(135deg,#ff4fa3,#ff9f1c);color:#1a1446}.bib-agora .p svg{width:26px;height:26px}' +
     '.bib-agora p{flex:1;min-width:0;margin:0 0 0 .4rem;line-height:1.3}' +
     '.bib-agora b,.bib-agora span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bib-agora span{color:#b3acd6;font-size:.8rem}' +
+    // the lyrics button, like the clip button of the radio bar
+    '.bib-agora .l{width:auto;min-width:52px;padding:0 .8rem 0 .6rem;border-radius:999px;border:1.5px solid #c6ff3d;color:#c6ff3d;font:inherit;font-size:.9rem;font-weight:800}.bib-agora .l[hidden]{display:none}.bib-agora .l svg{width:20px;height:20px;margin-right:.25rem}' +
+    '@media (max-width:30rem){.bib-agora{padding-right:.6rem}.bib-agora .l{flex-direction:column;padding:0 .3rem;font-size:.68rem;line-height:1.1}.bib-agora .l svg{margin:0}}' +
     // tela do DJ: TV 16:9 com moldura roxa e brilho lima; o brilho e a luzinha de baixo acendem com música
     '.bib-dj{position:relative;width:100%;max-width:30rem;margin:.35rem auto 1.1rem;padding:7px 7px 19px;border-radius:22px;box-sizing:border-box;' +
     'background:linear-gradient(160deg,#33287f,#15103d 70%);border:1.5px solid #4a3d8f;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 18px rgba(198,255,61,.12);transition:box-shadow .5s,border-color .5s}' +
@@ -120,6 +124,7 @@
   var tocando = null;       // a música escolhida nesta página
   var fila = [];            // a lista em que ela foi escolhida: anterior e próxima andam nela
   var quem = 'radio';       // quem tocou por último: 'pagina' ou 'radio'
+  var misturado = false;    // sung songs shuffled, asked on the lyrics screen
   var vista = 'cantadas', jogo = null, busca = '', lista = [];   // o que está na tela
 
   // 📺 Tela do DJ (só fora da TV: ?tv= ou navegador de TV, o mesmo teste do kids.js)
@@ -270,9 +275,9 @@
 
   // o que está tocando agora (ou parou por último): desta página ou da rádio
   function agora() {
-    if (quem === 'pagina' && tocando) return { id: tocando.id, t: tocando.t, sub: quemFez(tocando), toca: !audio.paused };
+    if (quem === 'pagina' && tocando) return { id: tocando.id, t: tocando.t, sub: quemFez(tocando), quem: quemFez(tocando), falta: !!semCopia, toca: !audio.paused };
     var m = window.BolinhoRadio && BolinhoRadio.musica(), x = m && TODAS.filter(function (y) { return y.t === m.t; })[0];
-    return x ? { id: x.id, t: x.t, sub: T('Rádio do Bolinho', 'Rainy Day Donuts radio', 'Radio de Buñuelos de Lluvia'), toca: !somDaRadio().paused } : null;
+    return x ? { id: x.id, t: x.t, sub: T('Rádio do Bolinho', 'Rainy Day Donuts radio', 'Radio de Buñuelos de Lluvia'), quem: quemFez(x), toca: !somDaRadio().paused } : null;
   }
   function marcar() {
     var erro = quem === 'pagina' && !!semCopia, g = agora(),   // semCopia: sem internet e sem cópia no aparelho
@@ -288,14 +293,16 @@
     }
     barra.hidden = !g;
     if (!g) return;
-    if (!barra.firstChild) barra.innerHTML = '<button type="button" data-faz="ant">' + ANT + '</button><button type="button" class="p" data-faz="toca"></button><button type="button" data-faz="prox">' + PROX + '</button><p aria-live="polite"><b></b><span></span></p>';
+    if (!barra.firstChild) barra.innerHTML = '<button type="button" data-faz="ant">' + ANT + '</button><button type="button" class="p" data-faz="toca"></button><button type="button" data-faz="prox">' + PROX + '</button><p aria-live="polite"><b></b><span></span></p><button type="button" class="l" data-faz="letra">' + MIC + '<span></span></button>';
     var bs = barra.querySelectorAll('button');
     bs[0].setAttribute('aria-label', T('Música anterior', 'Previous song', 'Canción anterior'));
     bs[1].setAttribute('aria-label', g.toca ? T('Pausar', 'Pause', 'Pausar') : T('Tocar', 'Play', 'Reproducir')); bs[1].innerHTML = g.toca ? PAUSA : PLAY;
     bs[2].setAttribute('aria-label', T('Próxima música', 'Next song', 'Siguiente canción'));
-    var nome = barra.querySelector('b'), sub = barra.querySelector('span'), s = erro ? falta : g.sub;
+    var nome = barra.querySelector('b'), sub = barra.querySelector('p span'), s = erro ? falta : g.sub;
     if (nome.textContent !== g.t) nome.textContent = g.t;
     if (sub.textContent !== s) sub.textContent = s;
+    bs[3].hidden = !(letra && letra.tem(g.id)); bs[3].lastChild.textContent = T('Letra', 'Lyrics', 'Letra');
+    if (letra) letra.atualizar();
   }
   function daRadio(botao) { var r = d.querySelector('.radio .' + botao); if (r) r.click(); }
   function pausarRadio() {
@@ -332,11 +339,12 @@
     if (quem === 'radio' && g && g.toca && g.id === m.id) return daRadio('r-play');   // é a que a rádio está tocando: pausa
     if (tocando && tocando.id === m.id && !audio.paused) { audio.pause(); return; }
     pausarRadio();
-    quem = 'pagina'; fila = lista.slice();
+    quem = 'pagina'; fila = lista.slice(); misturado = false;
     comecar(m, url);
   }
   function comecar(m, url) {
     if (!tocando || tocando.id !== m.id || semCopia) {
+      if (!tocando || tocando.id !== m.id) audio.loop = false;   // repeat belongs to the song where it was asked
       tocando = m; tocandoUrl = url; semCopia = null;
       if (navigator.onLine === false) { audio.pause(); marcar(); return daGuardada(url); }
       audio.src = url;
@@ -350,6 +358,33 @@
     if (quem === 'radio') return daRadio(n < 0 ? 'r-ant' : 'r-prox');
     for (var i = 0; i < fila.length; i++) if (fila[i].id === tocando.id) { var m = fila[(i + n + fila.length) % fila.length]; return comecar(m, m.a); }
   }
+  // ---------- the lyrics screen (letra.js) ----------
+  function daVez() { if (quem === 'radio') return daRadio('r-play'); if (audio.paused) comecar(tocando, tocandoUrl); else audio.pause(); }
+  function posicao(id) { for (var i = 0; i < fila.length; i++) if (fila[i].id === id) return i; return -1; }
+  // the lyrics screen always follows the sound of this page and walks only through sung songs
+  function abrirLetra() {
+    var g = agora(); if (!letra || !g || !letra.tem(g.id)) return;
+    if (quem === 'radio') {   // the radio hands over the song at the same second, without counting as paused by the person
+      var r = somDaRadio(), t = r.currentTime, m = TODAS.filter(function (x) { return x.id === g.id; })[0], tocava = !r.paused;
+      r.pause(); quem = 'pagina'; fila = soCantadas(); misturado = false; tocando = null; comecar(m, m.a);
+      if (!tocava) audio.pause();
+      var volta = function () { audio.removeEventListener('loadedmetadata', volta); if (tocando === m) audio.currentTime = t; };
+      audio.addEventListener('loadedmetadata', volta);
+    }
+    fila = fila.filter(function (x) { return letra.tem(x.id); });
+    if (fila.length < 2) fila = soCantadas();
+    letra.abrir();
+  }
+  function misturar(sim) {
+    misturado = sim; fila = soCantadas();
+    if (!sim) return;
+    var agoraMesmo = fila.splice(posicao(tocando.id), 1);   // the song on now stays first, the others are drawn
+    for (var i = fila.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = fila[i]; fila[i] = fila[j]; fila[j] = x; }
+    fila = agoraMesmo.concat(fila);
+  }
+  var letra = window.BolinhoLetra ? BolinhoLetra.criar({ pai: painel, som: function () { return audio; }, agora: agora, tocar: daVez, andar: andar, misturar: misturar, misturado: function () { return misturado; },
+    clipe: function () { BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaDaPagina }); } }) : null;
+
   ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, function () { marcar(); }); });
   audio.addEventListener('ended', function () { andar(1); });
   audio.addEventListener('error', function () { if (tocandoUrl) daGuardada(tocandoUrl); });
@@ -374,6 +409,7 @@
   }
   function fechar(pelaHistoria) {
     if (painel.hidden) return;
+    if (letra) letra.fechar(true);
     painel.hidden = true;
     d.body.classList.remove('bib-aberta'); travarFundo(false);
     audio.pause(); djLigar();
@@ -384,18 +420,17 @@
   bt.addEventListener('click', abrir);
   painel.addEventListener('click', function (e) {
     if (e.target.closest('.bib-x')) return fechar();
+    if (e.target.closest('.let')) return;   // letra.js takes care of its own buttons
     var b = e.target.closest('button'), li = e.target.closest('li');
+    if (!b && e.target.closest('.bib-agora p')) return abrirLetra();
     if (!b || b === djTela) return;
     if (b.hasAttribute('data-vista')) return ver(b.getAttribute('data-vista'));
     if (b.hasAttribute('data-ver')) return ver('jogo', b.getAttribute('data-ver'));
     var faz = b.getAttribute('data-faz');
     if (faz === 'ant') return andar(-1);
     if (faz === 'prox') return andar(1);
-    if (faz === 'toca') {
-      if (quem === 'radio') return daRadio('r-play');
-      if (audio.paused) comecar(tocando, tocandoUrl); else audio.pause();
-      return;
-    }
+    if (faz === 'toca') return daVez();
+    if (faz === 'letra') return abrirLetra();
     if (!li) return;
     var m = lista.filter(function (x) { return x.id === li.getAttribute('data-id'); })[0];
     if (b.className === 'tocar') return tocar(m);
@@ -409,8 +444,9 @@
   painel.addEventListener('input', function (e) { if (e.target.className === 'bib-busca') { busca = e.target.value; achar(); } });
   // com o teclado do celular aberto, a busca sobe para os resultados caberem
   painel.addEventListener('focusin', function (e) { if (e.target.className === 'bib-busca') painel.scrollTop = Math.max(painel.scrollTop, corpo.querySelector('.bib-lista').offsetTop - corpo.querySelector('.bib-abas').offsetHeight - corpo.querySelector('.bib-topo').offsetHeight); });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !painel.hidden) fechar(); });
+  d.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || painel.hidden || d.body.classList.contains('clipe-aberto')) return; if (letra && letra.aberta()) letra.fechar(); else fechar(); });
   // o Voltar que só fecha o telão do Clipe (aberto pela tela do DJ) cai de novo na entrada desta página: ela continua aberta
+  window.addEventListener('popstate', function () { if (letra && letra.aberta() && !(history.state && history.state.bolinhoLetra)) letra.fechar(true); });
   window.addEventListener('popstate', function () { if (!painel.hidden && !(history.state && history.state.bolinhoBiblioteca)) fechar(true); });
-  if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function () { if (!painel.hidden) montar(); });
+  if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function () { if (!painel.hidden) montar(); if (letra) letra.idioma(); });
 })();
