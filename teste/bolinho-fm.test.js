@@ -1,4 +1,4 @@
-// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-14).
+// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-15).
 // From the repository root: node --test teste/bolinho-fm.test.js
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -142,4 +142,15 @@ for (const lang of ['pt', 'en', 'es']) test('CA-10 ' + lang + ': fits from 320 t
 test('CA-11 on the shelf, the name of the song opens Bolinho FM', async () => {
   const pg = await shelf(); await pg.click('.radio .r-lista'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas');
   await pg.goBack(); assert.ok(await pg.isHidden('.bib')); await pg.done();
+});
+for (const lang of ['pt', 'en', 'es']) test('CA-15 ' + lang + ': the name on the radio bar is whole on phones', async () => {
+  for (const w of [320, 360, 390]) {
+    const pg = await shelf({ lang, w, h: 700 }), bad = [];
+    const cut = async (what) => { const r = await pg.evaluate(() => { const t = document.querySelector('.r-titulo'), b = document.querySelector('.radio'); return { t: t.textContent, cut: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, h: b.offsetHeight, small: [...b.querySelectorAll('.r-ant,.r-play,.r-prox,.r-clipe')].filter((x) => x.offsetWidth < 44 || x.offsetHeight < 44).length }; });
+      if (r.cut || r.h > 90 || r.small) bad.push(what + ' ' + JSON.stringify(r)); };
+    await pg.waitForFunction(() => /FM/.test(document.querySelector('.r-titulo').textContent)); await pg.waitForTimeout(300); await cut('stopped');
+    const names = await pg.$$eval('.r-bolinhas button', (l) => l.map((x) => x.getAttribute('aria-label').replace(/^\d+: /, ''))); assert.strictEqual(names.length, 20);
+    for (const n of names) { await pg.evaluate((n) => { document.querySelector('.r-titulo').textContent = n; }, n); await cut(n); }
+    assert.deepStrictEqual(bad, [], w + ' px'); await pg.done();
+  }
 });

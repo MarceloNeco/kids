@@ -84,7 +84,11 @@
     '.r-bolinhas i{display:block;width:12px;height:5px;border-radius:3px;background:#3a2f73}' +
     '.r-bolinhas button[aria-current] i{background:#c6ff3d;width:18px}' +
     /* as bolinhas só aparecem onde cabem com alvo de toque de 24 px; no celular, ⏮ ⏭ trocam */
-    '@media (max-width:35.99rem){.radio{gap:.3rem}}@media (min-width:36rem){.r-disco{display:block}.r-bolinhas{display:flex}}' +
+    // no celular o nome aparece inteiro, em duas linhas (três no menor), e a setinha vai para a linha de baixo (dono, 25/Dez/2026: virava "…")
+    '@media (max-width:35.99rem){.radio{gap:.3rem}.r-titulo{white-space:normal;font-size:.92rem;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}' +
+    '.radio .r-lista svg{position:absolute;right:0;bottom:0}.r-autor{padding-right:18px}}' +
+    '@media (max-width:24rem){.radio{gap:0;width:calc(100% - .8rem);padding-left:.35rem;padding-right:.45rem}.r-titulo{font-size:.82rem;-webkit-line-clamp:3}.r-info{margin-right:.3rem}}' +
+    '@media (min-width:36rem){.r-disco{display:block}.r-bolinhas{display:flex}}' +
     // 📺 Clipe (dono, 19/Nov/2026): abre o telão com os bichinhos dançando a música que está tocando (clipe.js)
     '.radio .r-clipe{width:auto;min-width:44px;height:44px;border-radius:999px;padding:0 .9rem 0 .75rem;gap:.35rem;font-weight:800;font-size:.92rem;' +
     'background:linear-gradient(135deg,rgba(62,232,255,.24),rgba(198,255,61,.14));border:1.5px solid #3ee8ff;box-shadow:0 0 12px rgba(62,232,255,.28);white-space:nowrap}' +

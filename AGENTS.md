@@ -210,7 +210,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 181 (PENDENCIAS #127; spec `docs/specs/bolinho-fm-navegacao.md`): the music page
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 182 (PENDENCIAS #129; spec `docs/specs/bolinho-fm-navegacao.md`, CA-15): on phones
+  the name on the radio bar is whole, in two lines, with the arrow on the line below (it became "…" on a phone with large letters, defect of 181). Test
+  committed red before the fix. Next: the owner's word on keeping the sung songs on the device (#130).
+- Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 181 (PENDENCIAS #127; spec `docs/specs/bolinho-fm-navegacao.md`): the music page
   opens on the sung songs and has three buttons that stay in sight (sung, all with a search, by game); each song shows once (same `id` in the catalog; the files
   stay where they are); the next song follows by itself and a bar at the bottom shows what is playing, from the page or the radio; the song's name on the
   shelf radio opens the page. The sung ones come from `voz: true` in `purpurina-nova/som.js` (read by the generator). "In game" / "Off" keeps the address each
