@@ -6,7 +6,7 @@ const spy = () => { window.__started = 0; const P = AudioBufferSourceNode.protot
 const voiceStep = async p => { await p.waitForFunction(() => window.AmiguinhoDebug && AmiguinhoDebug.pronto, null, { timeout: 30000 }); await p.click('#btCriar'); for (let i = 0; i < 5; i++) await p.click('#btProximo'); };
 const plays = async (p, sel) => { const n = await p.evaluate(() => window.__started); await p.click(sel); await p.waitForFunction(k => window.__started > k, n, { timeout: 5000 }); assert.equal(await p.evaluate(() => window.__spoken), 0); };
 test('CA-3 the 3D game plays the recording of the chosen girl or boy and way of speaking', { timeout: 120000 }, async () => {
-  const c = await browser.newContext({ serviceWorkers: 'block' }), p = await c.newPage(), asked = []; await c.addInitScript(spy); p.on('request', r => { if (/\.mp3$/.test(r.url()) && /vozes/.test(r.url())) asked.push(r.url().split('/kids/')[1]); });
+  const c = await browser.newContext({ serviceWorkers: 'block', locale: 'pt-BR' }), p = await c.newPage(), asked = []; await c.addInitScript(spy); p.on('request', r => { if (/\.mp3$/.test(r.url()) && /vozes/.test(r.url())) asked.push(r.url().split('/kids/')[1]); });
   await p.goto(srv.url + '?teste'); await voiceStep(p); await plays(p, '#painel [data-pronta="beijo"]'); await plays(p, '#painel [data-genero="f"]'); await plays(p, '#painel [data-voz="grossa"]');
   assert.deepEqual(asked, ['m/fina', 'f/fina', 'f/grossa'].map(x => 'meu-amiguinho/vozes/pt/' + x + '-beijo.mp3')); await c.close();
 });
