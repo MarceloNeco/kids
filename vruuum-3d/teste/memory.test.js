@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..', '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p.replace(/^\/kids/, '')); if (!f.startsWith(ROOT) || /\.(mp3|wav)$/.test(p) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
-let browser, base;
+let browser, base, stuck = false;
 before(async () => { await new Promise(ok => server.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + server.address().port + '/kids/'; browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--expose-gc'] }); });
-after(async () => { if (browser) await browser.close(); server.close(); });
+after(async () => { if (browser) await browser.close(); server.close(); if (stuck) setTimeout(() => process.exit(1), 500); });
 async function open(game, o) {
   o = o || {}; const ctx = await browser.newContext(Object.assign({ viewport: { width: 360, height: 692 }, deviceScaleFactor: 2.5, hasTouch: !o.desk, isMobile: !o.desk, serviceWorkers: 'block' }));
   await ctx.addInitScript(o => {
@@ -35,7 +35,7 @@ const GAMES = ['vruuum-3d', 'vruuum'];
 for (const game of GAMES) test('CA-1 and CA-2: ' + game + ', the drawings of the menu are few and do not grow', { timeout: 90000 }, async () => {
   const { ctx, page, errors } = await open(game); await menu(page, 2); await rest(page); const one = await page.evaluate(() => memory()), top = game === 'vruuum' ? 130 : 90;
   assert.ok(one.drawings <= top, 'menu: ' + one.drawings + ' MB, at most ' + top);
-  for (const q of ['[data-cor="1"]', '[data-cor="2"]', '[data-cor="3"]', '[data-corpo="menino"]', '[data-cor="4"]', '[data-cor="5"]', '[data-corpo="menina"]', '[data-cor="6"]', '[data-veic="skate"]', '[data-veic="dino"]', '[data-veic="cavalo"]', '[data-veic="urso"]', '[data-veic="patins"]', '[data-veic="bolha"]']) { await page.evaluate(q => { const b = document.querySelector(q); if (!b) throw new Error('not found: ' + q); b.click(); }, q); await page.waitForTimeout(350); }
+  for (const q of ['[data-cor="1"]', '[data-cor="2"]', '[data-cor="3"]', '[data-corpo="menino"]', '[data-cor="4"]', '[data-cor="5"]', '[data-corpo="menina"]', '[data-cor="0"]', '[data-veic="skate"]', '[data-veic="dino"]', '[data-veic="cavalo"]', '[data-veic="urso"]', '[data-veic="patins"]', '[data-veic="bolha"]']) { await page.evaluate(q => { const b = document.querySelector(q); if (!b) throw new Error('not found: ' + q); b.click(); }, q); await page.waitForTimeout(350); }
   await rest(page); const two = await page.evaluate(() => memory()); assert.ok(two.drawings - one.drawings <= 10, 'after 14 changes: from ' + one.drawings + ' to ' + two.drawings + ' MB'); assert.deepEqual(errors, []); await ctx.close();
 });
 
@@ -68,7 +68,7 @@ for (const game of GAMES) test('CA-6: ' + game + ', an error in one frame does n
 });
 
 for (const desk of [false, true]) test('CA-7: the race behind the menu, ' + (desk ? 'computer: goes on' : 'phone: stands still'), { timeout: 60000 }, async () => {
-  const { ctx, page } = await open('vruuum-3d', { desk }); await menu(page, 0); await page.waitForTimeout(500); const n = await page.evaluate(async () => { const D = VruuumDesenho, f = D.desenhar; let n = 0; D.desenhar = function () { n++; return f.apply(this, arguments); }; await new Promise(ok => setTimeout(ok, 1200)); D.desenhar = f; return n; });
+  const { ctx, page } = await open('vruuum-3d', { desk }); await menu(page, 0); await page.waitForFunction(() => { const w = VruuumMundo3D; return !w.ready || ['praia', 'floresta', 'doces', 'neve', 'neon', 'canion', 'templo', 'lava', 'lanche', 'blocos', 'flutuante'].some(k => w.ready(k)); }); await page.waitForTimeout(1500); const n = await page.evaluate(async () => { const D = VruuumDesenho, f = D.desenhar; let n = 0; D.desenhar = function () { n++; return f.apply(this, arguments); }; await new Promise(ok => setTimeout(ok, 1200)); D.desenhar = f; return n; });
   if (desk) assert.ok(n > 3, 'drawings: ' + n); else assert.equal(n, 0, 'drawings behind the menu'); assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('demo')).display), 'block'); await ctx.close();
 });
 
@@ -83,4 +83,17 @@ for (const lang of ['pt', 'en', 'es']) test('CA-9: nothing over the bars of the 
   for (const [w, h, size] of [[360, 692, 100], [360, 692, 125], [320, 617, 100], [412, 780, 125]]) { await page.setViewportSize({ width: w, height: h }); await page.evaluate(s => { document.documentElement.style.fontSize = s + '%'; }, size); await page.waitForTimeout(200);   // 125: phones with large letters, where the page scrolls
     for (const down of [0, 1]) assert.deepEqual(await page.evaluate(down => { document.getElementById('etapas').scrollTop = down * 9999; const out = [], cards = document.getElementById('veiculos').getBoundingClientRect(); ['barraVel', 'barraCurva'].forEach(id => { const r = document.getElementById(id).parentNode.parentNode.getBoundingClientRect(); if (!r.height) out.push(id + ' is not on the screen'); if (r.bottom > cards.top + 0.5 && r.top < cards.bottom) out.push(id + ' ends at ' + Math.round(r.bottom) + ', the cards start at ' + Math.round(cards.top)); }); const n = document.getElementById('nomeVeic').getBoundingClientRect(); if (n.bottom > cards.top + 0.5) out.push('name under the cards'); return out; }, down), [], w + '×' + h + ' ' + size + '% ' + (down ? 'at the bottom' : 'at the top')); }
   await ctx.close();
+});
+
+for (const game of GAMES) for (const look of ['colorido', 'misto', 'neon']) test('CA-10: ' + game + ', every looping of every world is drawn to the end, ' + look, { timeout: 90000 }, async () => {
+  const { ctx, page, errors } = await open(game); await page.evaluate(look => { window.requestAnimationFrame = () => 0;   // the demo stands still: here only one race draws
+    window.walk = world => {   // the whole looping, from before it to after it, half a stretch at a time, seen by a car, the teddy and the witch
+      const M = VruuumMotor, D = VruuumDesenho, SEG = VruuumPista.SEG, cv = document.createElement('canvas'); cv.width = 360; cv.height = 692; let seen = 0;
+      ['classico', 'urso', 'bruxa'].forEach((veic, k) => { const e = M.novaCorrida('turbo', 7 + k, 1, [], [world]), l = e.pista.loops[0]; if (!l) return; D.preparar(e, [{ cor: '#ff4fa3', piloto: '🐱', veic, foto: null, personagem: null, corpo: 'menina' }], 'pt', look); e.fase = 'corrida';
+        for (let i = l.ini - 6; i <= l.fim + 6; i += k ? 1.5 : 0.5) { window.where = [world, veic, i - l.ini]; e.jogadores[0].z = i * SEG; D.desenhar(cv.getContext('2d'), 360, 692, e, { toque: true, jogadores: [], margem: {}, so: 0, semPlacar: true }); seen++; } }); return seen;
+    };
+  }, look);
+  for (const world of ['praia', 'floresta', 'doces', 'neve', 'neon', 'canion', 'templo', 'lava', 'lanche', 'blocos', 'flutuante']) {
+    const seen = await Promise.race([page.evaluate(w => walk(w), world), new Promise(ok => setTimeout(() => ok('stuck'), 9000).unref())]); if (seen === 'stuck') { stuck = true; assert.fail('the page froze in the looping of ' + world); } assert.ok(seen > 60, world + ': ' + seen + ' drawings');
+  } assert.deepEqual(errors, []); await ctx.close();
 });

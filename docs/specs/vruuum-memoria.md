@@ -1,4 +1,4 @@
-# Vruuum!: não travar mais no celular (memória dos desenhos)
+# Vruuum!: não travar mais no celular (o looping sem fim e a memória dos desenhos)
 
 Pedido do dono (25/Dez/2026), depois de testar a 2.7.2 no celular: travou no "Próximo" da tela do veículo e, outra vez, no meio da
 corrida. "Tem que reproduzir tudo"; "dá uma olhada em como é a lógica de desenvolvimento, de execução". Pendência #132. Vale para o
@@ -7,6 +7,8 @@ Vruuum! e o Vruuum! 2.0.
 ## 1. O que foi medido (tela 360×692, processador 4 vezes mais lento)
 | Onde | Medida na 2.7.2 | Por quê |
 |---|---|---|
+| **Descida do looping no 2.0, de dia** | **a página inteira congela para sempre** (o depurador parou sempre na mesma linha, `strip` em `world3d.js`) | com a câmera apontada para baixo, o horizonte fica acima da tela; a altura das nuvens ficava negativa e a repetição que as desenha andava para trás, sem nunca acabar |
+| Menu do 2.0 | o mesmo congelamento, em qualquer botão | a corrida de demonstração atrás do menu vai direto para um looping a cada 15 segundos |
 | Abrir o menu | 2 paradas de 1,3 a 1,6 s; 216 desenhos novos, 155 MB | cada fotinho de veículo criava **todos** os quadros da animação, em tamanho grande, para usar um só |
 | Cada toque numa cor | parada de 1,3 s, resposta em 2,7 s e **mais 160 MB, nunca devolvidos** | as 37 fotinhos eram refeitas de uma vez, e as antigas ficavam guardadas |
 | Largada no 2.0 | 351 MB de desenhos + 173 MB no chip gráfico | os desenhos do menu continuavam guardados na corrida; o cenário 2D também era feito, com o 3D ligado |
@@ -14,10 +16,11 @@ Vruuum! e o Vruuum! 2.0.
 | Um erro num único quadro | a corrida, a demonstração ou a prévia param para sempre | o próximo quadro só era pedido no fim |
 | 3.461 corridas simuladas só com as regras (15 milhões de passos) | nenhum erro, nenhuma corrida sem fim | as regras não são a causa |
 
-**Causa, em uma frase:** o jogo pedia ao celular muito mais memória de desenho do que usava, e não sabia se recuperar quando ela faltava;
-por isso travava em lugar aleatório.
+**Causa, em uma frase:** no 2.0, desenhar as nuvens na descida de um looping de dia era uma repetição sem fim, que congelava a página na
+corrida e também no menu. À parte, os dois jogos pediam ao celular muito mais memória do que usavam e não se recuperavam quando ela faltava.
 
 ## 2. Regras
+- RN-0: nenhum desenho repete sem fim: faixa de céu com altura zero ou negativa não é desenhada (nos dois jogos).
 - RN-1: um desenho só é feito quando vai aparecer, no tamanho em que aparece. Quadro de animação que ninguém viu não existe.
 - RN-2: fotinhos dos veículos: no máximo 3 por quadro de tela, as visíveis primeiro, e só quando muda o que aparece nelas.
 - RN-3: trocar de cor, corpo, piloto ou veículo não aumenta a memória.
@@ -41,6 +44,7 @@ por isso travava em lugar aleatório.
 | CA-7 | celular | abro o menu | a demonstração para; em computador ou TV, continua |
 | CA-8 | tela de 120 quadros por segundo | corro | cerca de 60 desenhos por segundo; numa de 60 ou 90, todos |
 | CA-9 | 320 a 412 de largura, letra normal e grande, "Bolha Gigante", 3 línguas | abro a tela do veículo e rolo até o fim | nada cobre as barras |
+| CA-10 | os 11 mundos, os 3 visuais, carro, Ursão e Bruxinha, nos dois jogos | passo pelo looping inteiro, pedaço por pedaço | todo quadro termina de ser desenhado |
 
 ## 4. Desempenho desde o desenho
 Volume: 37 veículos, até 12 quadros cada; 2 cenários na memória por vez. Limites: os de CA-1 a CA-4, conferidos pelo teste.
@@ -49,4 +53,5 @@ Volume: 37 veículos, até 12 quadros cada; 2 cenários na memória por vez. Lim
 Todos veem o mesmo jogo, sem conta e sem dado pessoal. Fora: diminuir os arquivos das imagens; medir num celular de verdade (só o dono consegue).
 
 ## 6. Histórico
-- 25/Dez/2026: ficha criada.
+- 25/Dez/2026: ficha criada (memória).
+- 25/Dez/2026: ao correr corridas inteiras para conferir a memória, uma congelou; achada a causa principal (RN-0, CA-10).
