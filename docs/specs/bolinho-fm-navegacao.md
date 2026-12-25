@@ -54,3 +54,4 @@ Tela do DJ e telão; juntar os arquivos repetidos numa pasta só (passo 2 do cat
 | 25/Dez/2026 | estante 181 | Cantadas, Todas e Por jogo, busca, sem repetidas, barra do que está tocando | Dono |
 | 25/Dez/2026 | estante 182 | O nome da música na barra da rádio virava "…" no celular com letras grandes (defeito da 181): nome em duas linhas (três no celular menor), setinha na linha de baixo (CA-15) | Print do dono |
 | 25/Dez/2026 | estante 183 | "Guardar todos" guarda também as 10 cantadas; sem internet, o Bolinho FM toca tudo o que já está no aparelho (RN-11, CA-16 a CA-18) | Dono |
+| 25/Dez/2026 | estante 185 | Nas cantadas, a barra ganhou o botão Letra, e o nome da música abre a letra (ficha `letra-cantadas.md`) | Dono |
