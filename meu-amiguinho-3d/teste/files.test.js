@@ -22,3 +22,7 @@ test('the animals of the owner\'s guide are ready, each with its colours; simple
   for (const f of ['art3d.js', 'tint.js', 'ready.js', 'looks.js', 'config.js']) assert.ok(!/=>|\blet\b|\bconst\b|`/.test(read(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')), f);
   for (const f of fs.readdirSync(path.join(ROOT, 'ferramentas/amiguinho-3d'))) assert.ok(!/criamigos|build-a-bear|superman/i.test(fs.readFileSync(path.join(ROOT, 'ferramentas/amiguinho-3d', f), 'utf8')), f);
 });
+test('CA-6 of docs/specs/amiguinho-vozes.md: the recorded voices of ../meu-amiguinho stay on the device; the songs do not', () => {
+  const kept = arquivosDe('meu-amiguinho-3d'), list = JSON.parse(fs.readFileSync(path.join(ROOT, 'meu-amiguinho/vozes/lista.json'), 'utf8')).arquivos; assert.equal(list.length, 108); for (const f of list) assert.ok(kept.includes('../meu-amiguinho/vozes/' + f), f);
+  const skip = new Function('return ' + read('sw.js').match(/pular: (function \(url\) \{.*?\}) \}\)/)[1])(); assert.equal(skip(new URL('https://x/kids/meu-amiguinho/vozes/pt/f/fina-teamo.mp3')), false); assert.equal(skip(new URL('https://x/kids/baguncolandia/musicas/funshine.mp3')), true);
+});

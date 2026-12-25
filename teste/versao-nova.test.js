@@ -19,7 +19,7 @@ function servidor(st) {
   const V = () => st.v + '.0.0';
   function corpo(p) {
     const b = fs.readFileSync(path.join(raiz, p));
-    if (!p.startsWith(JOGO)) return b;
+    if (!p.startsWith(JOGO) || /\.mp3$/.test(p)) return b;
     const s = b.toString();
     if (p === JOGO + 'sw.js') return Buffer.from(s.replace(/var VERSAO = '[^']+'/, "var VERSAO = '" + V() + "'"));
     if (p === JOGO + 'app.js') return Buffer.from(s.replace(/var APP_VERSION = '[^']+'/, "var APP_VERSION = '" + V() + "'"));
@@ -35,7 +35,7 @@ function servidor(st) {
     p = p.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     // só o Meu Pequeno Amiguinho é guardado neste teste (os outros jogos ficam de fora para ser rápido); músicas também
     if (/\/sw\.js$/.test(p) && p !== JOGO + 'sw.js') { r.writeHead(404); return r.end(); }
-    if (/\.mp3$/.test(p)) { r.writeHead(404); return r.end(); }
+    if (/\.mp3$/.test(p) && !p.startsWith(JOGO + 'vozes/')) { r.writeHead(404); return r.end(); }
     if (st.falhar && p === st.falhar) { r.writeHead(500); return r.end(); }
     const f = path.join(raiz, p);
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
