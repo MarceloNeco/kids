@@ -1,0 +1,129 @@
+// Bolinho FM: finding and choosing songs (spec docs/specs/bolinho-fm-navegacao.md, CA-1 to CA-11).
+// From the repository root: node --test teste/bolinho-fm.test.js
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), http = require('http');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..');
+const CAT = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'), 'utf8')).songs;
+const LISTS = require('./listas-musica.js');
+const ID = {}; for (const s of CAT) ID['/kids/' + s.file] = s.id;
+const ALL = new Set(Object.values(LISTS).flatMap((f) => f()).map((f) => ID['/kids/' + f]));
+const SUNG = CAT.filter((s) => s.license === 'own work' && s.games.includes('purpurina-nova')).map((s) => s.id);
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+let srv, base, browser;
+test.before(async () => {
+  srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/kids\//, ''); if (!p || p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
+  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+
+async function shelf(o) {
+  o = Object.assign({ w: 390, h: 844, lang: 'pt', radio: false }, o);
+  const ctx = await browser.newContext({ viewport: { width: o.w, height: o.h }, hasTouch: o.w < 1000, serviceWorkers: 'block' });
+  await ctx.addInitScript((o) => {
+    localStorage.setItem('bolinho:idioma', o.lang); localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); if (!o.radio) localStorage.setItem('bolinho:radio:pausado', '1');
+    window.__sounds = []; const A = window.Audio; window.Audio = function () { const a = new A(...arguments); window.__sounds.push(a); return a; };
+  }, o);
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  const pg = await ctx.newPage(); pg.errors = []; pg.on('pageerror', (e) => pg.errors.push(e.message)); pg.done = async () => { assert.deepStrictEqual(pg.errors, []); await ctx.close(); };
+  await pg.goto(base); await pg.waitForSelector('.radio');
+  return pg;
+}
+const open = async (pg) => { await pg.click('#btBiblioteca'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas'); };
+const tab = (pg, v) => pg.click('.bib-abas [data-vista="' + v + '"]');
+const songs = (pg) => pg.$$eval('.bib li[data-a]', (l) => l.map((x) => x.getAttribute('data-a')));
+const game = async (pg, id) => { if (!(await pg.$('.bib-jogos'))) await tab(pg, 'jogo'); await pg.click('.bib-jogos [data-ver="' + id + '"]'); };
+// how many songs are whole on the screen, between the buttons at the top and the bar at the bottom
+const inSight = (pg) => pg.evaluate(() => { const top = document.querySelector('.bib-abas').getBoundingClientRect().bottom, bar = document.querySelector('.bib-agora'), low = bar && !bar.hidden ? bar.getBoundingClientRect().top : innerHeight; return [...document.querySelectorAll('.bib li[data-a]')].filter((l) => { const r = l.getBoundingClientRect(); return r.top >= top - 1 && r.bottom <= low + 1; }).map((l) => l.getAttribute('data-a')); });
+const screens = (pg) => pg.evaluate(() => { const b = document.querySelector('.bib'); return b.scrollHeight / b.clientHeight; });
+const playing = (pg) => pg.$eval('.bib-agora b', (b) => b.textContent);
+
+test('CA-1 opens on the sung songs, at least 4 of them in sight', async () => {
+  const pg = await shelf(); await open(pg);
+  assert.strictEqual(await pg.getAttribute('.bib-abas [data-vista="cantadas"]', 'aria-pressed'), 'true');
+  assert.deepStrictEqual((await songs(pg)).map((a) => ID[a]).sort(), SUNG.slice().sort()); assert.strictEqual(SUNG.length, 10);
+  assert.ok((await inSight(pg)).length >= 4, 'in sight: ' + (await inSight(pg)).length);
+  await pg.done();
+});
+test('CA-2 Purpurina Nova Era in two taps, with a sung song in sight', async () => {
+  const pg = await shelf(); await open(pg); await tab(pg, 'jogo');
+  const r = await pg.$eval('.bib-jogos [data-ver="purpurina-nova"]', (e) => { const c = e.getBoundingClientRect(); return [c.top, c.bottom, innerHeight]; });
+  assert.ok(r[0] >= 0 && r[1] <= r[2], 'the game is in sight without scrolling: ' + r);
+  await pg.click('.bib-jogos [data-ver="purpurina-nova"]');
+  const first = (await songs(pg))[0]; assert.ok(SUNG.includes(ID[first]), first); assert.ok((await inSight(pg)).includes(first));
+  assert.match(await pg.textContent('.bib-abas [data-vista="jogo"]'), /Purpurina Nova Era/);
+  await tab(pg, 'jogo'); assert.ok(await pg.isVisible('.bib-jogos'), 'tapping the name goes back to the games');
+  await pg.done();
+});
+test('CA-3 and CA-4 no song twice in any list, nothing left out, and short lists', async () => {
+  const pg = await shelf(); await open(pg); const sizes = {};
+  const check = async (name, max) => { const l = (await songs(pg)).map((a) => ID[a]); assert.strictEqual(new Set(l).size, l.length, name + ': repeated song'); sizes[name] = +(await screens(pg)).toFixed(1); assert.ok(sizes[name] <= max, name + ': ' + sizes[name] + ' screens'); return l; };
+  await check('sung', 2); await tab(pg, 'todas');
+  assert.deepStrictEqual((await check('all', 10)).sort(), [...ALL].sort());
+  for (const g of Object.keys(LISTS)) { await game(pg, g); const l = await check(g, 6); assert.deepStrictEqual(l.sort(), [...new Set(LISTS[g]().map((f) => ID['/kids/' + f]))].sort(), g); }
+  assert.ok(!/purpurina\b/.test(await pg.evaluate(() => { document.querySelector('.bib-abas [data-vista="jogo"]').click(); return document.querySelector('.bib-jogos').textContent; })), 'every game has its real name');
+  console.log('screens', JSON.stringify(sizes)); await pg.done();
+});
+test('CA-5 the three buttons stay in sight, and a new list starts from its beginning', async () => {
+  const pg = await shelf(); await open(pg); await tab(pg, 'todas');
+  await pg.evaluate(() => { document.querySelector('.bib').scrollTop = 4000; }); await pg.waitForTimeout(100);
+  const c = await pg.evaluate(() => { const a = document.querySelector('.bib-abas').getBoundingClientRect(), t = document.querySelector('.bib-topo').getBoundingClientRect(); return [t.top, t.bottom, a.top, a.bottom]; });
+  assert.ok(Math.abs(c[2] - c[1]) <= 2 && c[3] < 200, 'stuck under the title: ' + c);
+  await tab(pg, 'cantadas'); const first = (await songs(pg))[0]; assert.ok((await inSight(pg)).includes(first));
+  await pg.done();
+});
+test('CA-6 the search ignores accents and finds by song, author and game', async () => {
+  const pg = await shelf(); await open(pg); await tab(pg, 'todas'); const find = async (q) => { await pg.fill('.bib-busca', q); return pg.$$eval('.bib li[data-a] b', (l) => l.map((x) => x.textContent)); };
+  assert.deepStrictEqual(await find('verao que'), ['Verão Que Não Acaba']);
+  assert.ok((await find('holizna')).length >= 3); const era = await find('nova era'); assert.ok(era.includes('Paper Crown') && era.length < 60);
+  assert.deepStrictEqual(await find('zzzz'), []); assert.match(await pg.textContent('.bib-lista'), /Nenhuma música com/);
+  await pg.fill('.bib-busca', ''); assert.strictEqual((await songs(pg)).length, ALL.size); assert.ok(await pg.$eval('.bib-busca', (e) => document.activeElement === e), 'keeps the keyboard');
+  await pg.done();
+});
+test('CA-7 the next song follows, and the bar at the bottom shows, pauses and changes', async () => {
+  const pg = await shelf(); await open(pg); const names = await pg.$$eval('.bib li[data-a] b', (l) => l.map((x) => x.textContent));
+  assert.ok(await pg.isHidden('.bib-agora'), 'nothing played yet: no bar');
+  await pg.click('.bib li >> nth=1 >> .nm'); await pg.waitForSelector('.bib li.toca'); assert.strictEqual(await playing(pg), names[1]);
+  const end = () => pg.evaluate(() => { const a = window.__sounds.find((x) => !x.paused); a.dispatchEvent(new Event('ended')); });
+  await end(); await pg.waitForFunction((n) => document.querySelector('.bib-agora b').textContent === n, names[2]); await pg.waitForFunction(() => document.querySelectorAll('.bib li')[2].classList.contains('toca'));
+  await tab(pg, 'todas'); assert.strictEqual(await playing(pg), names[2]); assert.ok(await pg.evaluate(() => window.__sounds.some((x) => !x.paused)), 'still playing');
+  await pg.click('.bib-agora [data-faz="prox"]'); await pg.waitForFunction((n) => document.querySelector('.bib-agora b').textContent === n, names[3]);   // the list where it was chosen, not the one on the screen
+  await pg.click('.bib-agora [data-faz="ant"]'); await pg.waitForFunction((n) => document.querySelector('.bib-agora b').textContent === n, names[2]);
+  await pg.waitForFunction(() => window.__sounds.some((x) => !x.paused)); await pg.click('.bib-agora [data-faz="toca"]'); await pg.waitForFunction(() => window.__sounds.every((x) => x.paused));
+  await pg.done();
+});
+test('CA-8 with the shelf radio on, the bar shows its song, and tapping that song pauses it', async () => {
+  const pg = await shelf({ radio: true }); await pg.waitForFunction(() => BolinhoRadio.audio && !BolinhoRadio.audio.paused, null, { timeout: 8000 }); await open(pg);
+  const name = await pg.evaluate(() => BolinhoRadio.musica().t); assert.strictEqual(await playing(pg), name);
+  await tab(pg, 'todas'); await pg.fill('.bib-busca', name); assert.ok(await pg.$('.bib li.toca'), 'marked in the list');
+  await pg.click('.bib li.toca .tocar'); await pg.waitForFunction(() => window.__sounds.every((x) => x.paused));
+  await pg.click('.bib-agora [data-faz="toca"]'); await pg.waitForFunction(() => !BolinhoRadio.audio.paused);
+  await pg.click('.bib-agora [data-faz="prox"]'); await pg.waitForFunction((n) => { const b = document.querySelector('.bib-agora b').textContent; return b !== n && b === BolinhoRadio.musica().t; }, name);
+  await pg.done();
+});
+for (const lang of ['pt', 'en', 'es']) test('CA-10 ' + lang + ': fits from 320 to 1366 px, upright and lying down', async () => {
+  const pg = await shelf({ lang }); await open(pg);
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390], [800, 1280], [1366, 768]]) {
+    await pg.setViewportSize({ width: w, height: h });
+    for (const v of ['cantadas', 'todas', 'jogo', 'peluqueria', 'purpurina-nova']) {
+      if (v === 'peluqueria' || v === 'purpurina-nova') await game(pg, v); else { await tab(pg, v); if (v === 'jogo' && !(await pg.$('.bib-jogos'))) await tab(pg, v); }
+      if (v === 'cantadas') await pg.evaluate(() => { const b = document.querySelector('.bib-agora'); if (b.hidden) document.querySelector('.bib li .tocar').click(); });
+      const bad = await pg.evaluate(() => {
+        const b = document.querySelector('.bib'), out = []; if (b.scrollWidth > b.clientWidth) out.push('scrolls sideways');
+        for (const e of b.querySelectorAll('button,input')) { const r = e.getBoundingClientRect(); if (!r.width || e.closest('.bib-dj')) continue; if (r.height < 43.5 || r.width < 43.5) out.push('small ' + e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); if (r.left < -1 || r.right > innerWidth + 1) out.push('cut ' + e.className); }
+        for (const e of b.querySelectorAll('.bib-abas button span,.bib-jogos button span,.liga')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') out.push('text cut ' + e.textContent);
+        return [...new Set(out)];
+      });
+      assert.deepStrictEqual(bad, [], w + 'x' + h + ' ' + v);
+    }
+  }
+  await pg.done();
+});
+test('CA-11 on the shelf, the name of the song opens Bolinho FM', async () => {
+  const pg = await shelf(); await pg.click('.radio .r-lista'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas');
+  await pg.goBack(); assert.ok(await pg.isHidden('.bib')); await pg.done();
+});

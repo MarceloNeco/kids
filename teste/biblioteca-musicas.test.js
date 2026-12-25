@@ -2,7 +2,8 @@
 // autor e licença, para ouvir uma por uma.
 // - biblioteca-musicas.js está em dia com o que cada jogo toca (senão: node ferramentas/biblioteca-musicas.js);
 // - toda música tem nome, autor e licença, e o arquivo existe;
-// - na estante, o botão 🎵 abre a lista por jogo, o ▶ toca, e o ✕ e o Voltar do celular fecham sem sair da estante.
+// - na estante, o botão 🎵 abre a página, o ▶ toca, e o ✕ e o Voltar do celular fecham sem sair da estante.
+// Achar e escolher as músicas (Cantadas, Todas, Por jogo, busca, barra): teste/bolinho-fm.test.js.
 // Rodar da raiz do repositório: node --test teste/biblioteca-musicas.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -69,8 +70,9 @@ test('estante: 🎵 abre a biblioteca, ▶ toca, Voltar fecha sem sair da estant
       await pg.click('#btBiblioteca');
       await pg.waitForSelector('.bib:not([hidden])');
       assert.match(await pg.textContent('#bibTitulo'), titulo, cod + ': título');
-      assert.strictEqual(await pg.$$eval('.bib h3', (h) => h.length), Object.keys(LISTAS).length, cod + ': um bloco por jogo');
-      assert.ok(await pg.$$eval('.bib li', (l) => l.length) >= 150, cod + ': as músicas de todos os jogos');
+      await pg.click('.bib-abas [data-vista="jogo"]');
+      assert.strictEqual(await pg.$$eval('.bib-jogos button', (h) => h.length), Object.keys(LISTAS).length, cod + ': um botão por jogo e a rádio');
+      await pg.click('.bib-abas [data-vista="todas"]');
       const larg = await pg.evaluate(() => document.querySelector('.bib').scrollWidth <= innerWidth + 1);
       assert.ok(larg, cod + ': a lista rola para o lado em 390 px');
       if (cod === 'pt') {
@@ -81,6 +83,7 @@ test('estante: 🎵 abre a biblioteca, ▶ toca, Voltar fecha sem sair da estant
       }
       if (cod === 'pt') {
         // "✓ No jogo" → "🚫 Fora": tira a música do repertório daquele jogo e fica guardado
+        await pg.click('.bib-abas [data-vista="jogo"]'); await pg.click('.bib-jogos [data-ver="campo-minado"]');
         const li = '.bib li[data-jogo="campo-minado"] >> nth=0';
         assert.match(await pg.textContent(li + ' >> .liga'), /No jogo/);
         await pg.click(li + ' >> .liga');
@@ -128,6 +131,7 @@ test('Bolinho FM sem internet: a música guardada no aparelho toca; a que não e
     assert.strictEqual(await pg.evaluate(() => Trilha.offline.guardar(['estante'])), 1, 'guardou a favorita da rádio');
     await ctx.setOffline(true);
     await pg.click('#btBiblioteca'); await pg.waitForSelector('.bib:not([hidden])');
+    await pg.click('.bib-abas [data-vista="jogo"]'); await pg.click('.bib-jogos [data-ver="estante"]');
     const fav = '.bib li[data-jogo="estante"][data-a="/kids/musicas/cool-rock.mp3"]';
     await pg.click(fav + ' >> .tocar');
     await pg.waitForFunction((s) => document.querySelector(s).classList.contains('toca'), fav, { timeout: 5000 });
