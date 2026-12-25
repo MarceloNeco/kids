@@ -315,7 +315,7 @@
   }
   function daGuardada(url) {
     if (procurando[url]) return;
-    if (!window.caches || (copyOf === url && audio.src === copy)) { semCopia = url; marcar(); return; }   // no copies, or the copy itself failed
+    if (!window.caches || (copyOf === url && audio.src === copy && audio.error)) { semCopia = url; marcar(); return; }   // no copies, or the copy itself failed
     procurando[url] = 1;
     findCopy(tocando.as || [url]).then(function (blob) {
       delete procurando[url];
