@@ -358,7 +358,7 @@ a { color: var(--ciano); }
 .seta-veic { flex: none; width: 46px; height: 64px; border-radius: 16px; background: rgba(34,27,77,.85); border: 2px solid var(--borda); color: var(--ouro); font-size: 1.4rem; }
 .seta-veic:active { transform: scale(.92); }
 #menu[data-etapa="4"] .seta-veic { display: none; }
-#menu[data-etapa="2"] .etapa-garagem .vitrine { position: sticky; top: 0; z-index: 3; }
+@media (orientation: landscape) { #menu[data-etapa="2"] .etapa-garagem .vitrine { position: sticky; top: 0; z-index: 3; } }   /* upright it goes along with the rest: stuck to the top, the cards went over the bars (large letters) */
 .veiculos { scroll-snap-type: x mandatory; padding: 0 calc(50% - 36px) 2px; }
 .grupo-veic { scroll-snap-align: none; }
 .grupo-veic h3 { white-space: nowrap; }

@@ -156,6 +156,8 @@
   }
   function sprCeu(tipo) { if (NO_CEU[tipo]) return NO_CEU[tipo]; if (tipo.indexOf('carro') === 0) return 'aviaoTrafego' + tipo.slice(5); return tipo; }
   function hash(i) { return ((i * 9301 + 49297) % 233280) / 233280; }
+  // 2.0: the flat world is only put together when the 3D has given up (world3d.js says so) or never arrived
+  function plano() { if (!raiz.VruuumEdicao) return true; var m = raiz.VruuumMundo3D; return m ? !!m.flat : performance.now() > 8000; }
   function mundo3d() { var m = raiz.VruuumMundo3D; return m && m.on ? m : null; }   // Vruuum! 2.0: quem desenha o mundo em 3D (vruuum-3d/world3d.js); no Vruuum! não existe
   var VS = [];   // estado de cada vista (fundo andando, inclinação, partículas, faixas de texto)
   var porSeg = {};
@@ -318,8 +320,8 @@
   var quadroAntes = 0;
   function passo(dt, estado, entradas) {
     var m3d = mundo3d(), agora = performance.now(), durou = quadroAntes ? agora - quadroAntes : 0; quadroAntes = agora;
-    if (m3d) m3d.pace(durou);
-    else if (SC()) {
+    if (m3d) { m3d.pace(durou); if (SC() && SC().loaded().length) SC().keep([]); }
+    else if (SC() && plano()) {
       if (durou) SC().pace(durou);   // na memória: o mundo de quem joga e o vizinho (o de antes, enquanto o fundo ainda mistura; depois o próximo)
       var quais = [], ms = estado.pista.mundos;
       estado.jogadores.forEach(function (j) { var sg = P.achar(estado.pista, j.z), m = sg.mundo, viz = m > 0 && sg.i - Math.round(estado.pista.chegada / 4 * m) < 95 ? ms[m - 1] : ms[m + 1]; [ms[m], viz].forEach(function (q) { if (q && quais.indexOf(q) < 0) quais.push(q); }); });
@@ -373,7 +375,7 @@
     c.drawImage(spr.img, 0, 0, spr.img.width, ih, dx, dy, dw, dh - corte);
   }
   function camada(c, img, w, yBase, alt, desloc, alfa) {
-    var lw = img.width * alt / img.height, x0 = -((desloc % 1 + 1) % 1) * lw;
+    var lw = img.width * alt / img.height, x0 = -((desloc % 1 + 1) % 1) * lw; if (!(lw > 1)) return;   // no height: it would repeat for ever
     c.globalAlpha = alfa;
     for (var x = x0; x < w; x += lw) c.drawImage(img, x, yBase - alt, lw + 1, alt);
     c.globalAlpha = 1;
@@ -1858,11 +1860,11 @@
   }
 
   // prévia da garagem: o veículo grande, animado (hélice, rotor, fogo), na estrada ou no céu
-  var cachePrevia = {};
-  function spritePrevia(cor, veic, corpo) {   // only for the size and the cards: without the parts of the garage
+  var naPrevia = { k: '' }, morfPrevia = {};
+  function spritePrevia(cor, veic, corpo) {   // only the one on the stage is kept; without the parts of the garage
     var k = cor + '|' + veic + '|' + (corpo || '');
-    if (!cachePrevia[k]) cachePrevia[k] = S.carroJogador(cor, null, veic, 360, corpo);
-    return cachePrevia[k];
+    if (naPrevia.k !== k) naPrevia = { k: k, spr: S.carroJogador(cor, null, veic, 360, corpo) };
+    return naPrevia.spr;
   }
   function previa(cv, cor, piloto, veic, foto, pers, corpo, kit) {
     var c = cv.getContext('2d'), W = cv.width, H = cv.height, vv = V() ? V().achar(veic) : null, voa = !!(V() && V().voa(veic)), tt = Date.now() / 1000;
@@ -1899,7 +1901,7 @@
     if (vv && vv.modelo) ladoP = 0;   // o 3D gira sozinho (o canvas não inclina)   // na garagem o skatista e o cavalo fazem curvas para os dois lados
     if (ladoP) c.rotate(ladoP * (cav ? 0.04 : 0.12));
     if (cav) onde = CAV().vivo(c, -cw / 2, -ch, cw, ch, cor, faseP % 1, ladoP, corpo, tt, vv.bicho);
-    else if (vv && vv.dracula) morcegoDracula(c, cachePrevia, Math.sin(tt * 1.6) > 0.3, cw, ch, tt, function (id) { var v2 = Object.create(vv); v2.modelo = id; modeloVivo(c, v2, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, 0); });   // na garagem ele vira e desvira
+    else if (vv && vv.dracula) morcegoDracula(c, morfPrevia, Math.sin(tt * 1.6) > 0.3, cw, ch, tt, function (id) { var v2 = Object.create(vv); v2.modelo = id; modeloVivo(c, v2, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, 0); });   // na garagem ele vira e desvira
     else if (vv && vv.modelo && MOD()) modeloVivo(c, vv, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers, corpo, kit), faseP % 1, Math.sin(tt * 0.7) * 1.4, Math.sin(tt * 0.5) * 0.25, 1.2, 4.5, vv.galinha && Math.sin(tt * 1.3) > 0.7 ? 1 : 0);   // na garagem gira bem para mostrar os lados e o teto
     else c.drawImage(S.quadro(spr, faseP).img, -cw / 2, -ch, cw, ch);
     if (!(vv && (vv.modelo || vv.semPiloto))) pilotoVivo(c, vv, -cw / 2, -ch, cw, ch, infoPiloto(cor, piloto, foto, pers), 1.2, 4.5, onde);   // na garagem vira mais vezes
@@ -1907,10 +1909,10 @@
   }
   // miniatura parada (cartões da garagem)
   function miniatura(cv, cor, piloto, veic, foto, pers, corpo) {
-    var c = cv.getContext('2d'), spr = spritePrevia(cor, veic, corpo), W = cv.width, H = cv.height;
+    var c = cv.getContext('2d'), vm = V() && V().achar(veic), spr = vm || { w: 800, h: 640 }, W = cv.width, H = cv.height;
     c.clearRect(0, 0, W, H);
     var esc = Math.min(W * 0.9 / spr.w, H * 0.9 / spr.h), cw = spr.w * esc, ch = spr.h * esc;
-    c.drawImage(S.quadro(spr, 0.3).img, (W - cw) / 2, H * 0.95 - ch, cw, ch);   // o skate aparece empurrando
+    c.drawImage(S.momento(cor, veic, corpo, 0.3, cw, ch), (W - cw) / 2, H * 0.95 - ch, cw, ch);   // o skate aparece empurrando
     if (Cab()) Cab().desenhar(c, V().achar(veic), (W - cw) / 2, H * 0.95 - ch, cw, ch, infoPiloto(cor, piloto, foto, pers), 50, 0, 1000);   // parado, de costas
   }
 

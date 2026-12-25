@@ -1,6 +1,6 @@
 # Ficha: letra das músicas cantadas
 
-App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 186 · Pendências: #132 e #133 · Origem: dono, 25/Dez/2026, com
+App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 187 · Pendências: #132 e #134 · Origem: dono, 25/Dez/2026, com
 um print de um tocador de música ("um módulo para as músicas cantadas com esse mesmo modal (...) para aparecer a letra e ver a letra evoluindo")
 Estado: pedida pelo dono (25/Dez/2026).
 
@@ -58,10 +58,10 @@ por palavra: os "oh oh oh" e os finais de Paper Crown e Electric Heartbeat, que 
 Todo mundo vê igual. Nada é gravado e nada sai do aparelho.
 
 ## 6. Fora do escopo
-Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e telão, que não mudam (botão Letra no telão: #134, pedido à PIXEL).
+Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e telão, que não mudam (botão Letra no telão: #135, pedido à PIXEL).
 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 25/Dez/2026 | estante 185 | Primeira versão | Dono |
-| 25/Dez/2026 | estante 186 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |
+| 25/Dez/2026 | estante 187 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |

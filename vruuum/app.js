@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.10'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.44.11'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -94,6 +94,12 @@
   function passoDemo(agora) {
     if (!demo) return;
     if (estadoTela !== 'entrada' && estadoTela !== 'menu') { demo = null; return; }
+    demoLaco = requestAnimationFrame(passoDemo);   // asked first: an error in one drawing never stops the demo
+    // on a phone the race behind the menu stands still (the picture stays): it cost as much as racing. It moves on only until the scenery arrives, or the size changes
+    if (TOQUE && estadoTela === 'menu') {
+      var m3 = window.VruuumMundo3D, md = demo.e.pista.mundos[0], cena = [window.innerWidth, window.innerHeight, !!(m3 && m3.on), m3 && m3.on ? m3.ready(md) : !!(window.VruuumScenery && VruuumScenery.ready(md))].join();
+      if (demo.parada !== cena) { demo.parada = cena; demo.faltam = 12; } if (demo.faltam-- <= 0) { demo.faltam = 0; demo.ultimo = agora; return; }
+    }
     var cv = $('demo'), W2 = cv.clientWidth, H2 = cv.clientHeight, e = demo.e, dt = Math.min(0.05, Math.max(0, (agora - demo.ultimo) / 1000)); demo.ultimo = agora;
     if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
     var ent = e.jogadores.map(function (j, k) { return pilotoDemo(e, j, k); });
@@ -108,7 +114,6 @@
       if (e.jogadores[0].z > e.pista.zChegada - 30000) { demo = null; iniciarDemo(); return; }
     }
     D.desenhar(cv.getContext('2d'), W2, H2, e, { toque: false, jogadores: demo.jogs, margem: {}, so: demo.cena % 2, semPlacar: true });
-    demoLaco = requestAnimationFrame(passoDemo);
   }
   // ?controle=ABCDEF: opened by the camera pointed at the QR code of the TV (1.44.0)
   var tvDoLink = (/[?&]controle=([A-Za-z]{6})\b/.exec(location.search) || [])[1] || null;
@@ -355,11 +360,12 @@
   // a prévia fica sempre animada enquanto o menu está aberto (hélice, rotor, fogo, estrada andando)
   function animarPrevia() {
     if (animPrevia) return;
-    var passo = function () {
+    var antes = 0, passo = function (agora) {
       if (estadoTela !== 'menu') { animPrevia = 0; return; }
+      animPrevia = requestAnimationFrame(passo);   // asked first: an error in one drawing never stops the menu
+      if (agora - antes < 30) return; antes = agora; pintarCartoes();
       var c = pref.carros[editando];
       if ($('previa').offsetParent !== null) D.previa($('previa'), D.CORES[c.cor], D.PILOTOS[c.piloto], c.veic, fotoDe(editando), c.personagem, c.corpo, GA ? c.kit : undefined);
-      animPrevia = requestAnimationFrame(passo);
     };
     animPrevia = requestAnimationFrame(passo);
   }
@@ -437,6 +443,17 @@
     if (c.amigo && AM && AM.existe(c.amigo)) return AM.nome(c.amigo) || '🧸';
     return p ? tn(p.nome) : (c.foto && fotoDe(k) ? '📸' : D.PILOTOS[c.piloto]);
   }
+  // little pictures of the vehicles: up to 3 per turn, the ones next to the chosen one first, and only when what they show has changed
+  var pintados = [], olhar = null;
+  function pintarCartoes() {
+    var c = pref.carros[editando], f = fotoDe(editando), o = [c.cor, c.piloto, c.personagem, c.corpo, !!(f && f.img && f.img.complete)].join('|');
+    if (!olhar || olhar.o !== o || olhar.f !== f) olhar = { o: o, f: f };
+    var l = document.querySelectorAll('[data-veic]'), meio = 0, falta = [];
+    Array.prototype.forEach.call(l, function (b, k) { if (b.getAttribute('data-veic') === c.veic) meio = k; if (pintados[k] !== olhar) falta.push(k); });
+    falta.sort(function (a, b) { return Math.abs(a - meio) - Math.abs(b - meio); }).slice(0, 3).forEach(function (k) {
+      pintados[k] = olhar; D.miniatura(l[k].querySelector('canvas'), D.CORES[c.cor], D.PILOTOS[c.piloto], l[k].getAttribute('data-veic'), f, c.personagem, c.corpo);
+    });
+  }
   function barra(v) { return Math.max(25, Math.min(100, 30 + (v - 0.92) / 0.2 * 70)) + '%'; }
   function marcar() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-jogadores]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-jogadores') === pref.jogadores)); });
@@ -462,7 +479,6 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-veic]'), function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-veic') === c.veic));
-      D.miniatura(b.querySelector('canvas'), D.CORES[c.cor], D.PILOTOS[c.piloto], b.getAttribute('data-veic'), fotoDe(editando), c.personagem, c.corpo);
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-cor]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-cor') === c.cor)); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-corpo]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-corpo') === c.corpo)); });
@@ -521,6 +537,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', function () { if (rodando) redimensionar(); });
+  cv.addEventListener('contextrestored', function () { redimensionar(); pintados = []; });   // the phone had taken the drawings back: right size again, and new little pictures
 
   function iniciarCorrida(dl) {   // dl: a largada que veio de quem criou o duelo (só para quem entrou)
     if (duelo && !dl) {   // no duelo, só quem criou dá a largada
@@ -631,8 +648,11 @@
     ent.forEach(function (x) { if (x.dir) aprendendo.virou = true; if (x.pular) aprendendo.pulou = true; });
     if (aprendendo.virou && aprendendo.pulou) { aprendendo.fim = true; gravar('vruuum.aprendeu', 1); }
   }
+  var tortos = 0;   // frames in a row that could not be drawn
   function quadro(agora) {
     if (!rodando) return;
+    laco = requestAnimationFrame(quadro);   // asked first: an error in one frame never stops the race
+    if (agora - ultimo < 9.5) return;   // screens of 120 frames a second: 60 are enough, and the phone does not heat up
     var dt = Math.min(0.05, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
     if (!pausado) {
       var ent = lerEntradas();
@@ -649,9 +669,9 @@
       });
       Som.chiado(estado.jogadores.map(function (j) { return j.derrapa > 0 ? Math.min(1, 0.5 + j.derrapa * 0.3) : 0; }));
     }
-    D.desenhar(ctx, W, H, estado, { toque: TOQUE, guia: guia, jogadores: jogs, margem: bordas, botoes: $('btPausa').parentNode.offsetWidth || 0 });   // largura dos botões 🔄 🔊 ⏸ (a barra do caminho não passa por baixo)
-    if (estado.fase === 'fim') { acabar(); return; }
-    laco = requestAnimationFrame(quadro);
+    try { D.desenhar(ctx, W, H, estado, { toque: TOQUE, guia: guia, jogadores: jogs, margem: bordas, botoes: $('btPausa').parentNode.offsetWidth || 0 }); tortos = 0; }   // largura dos botões 🔄 🔊 ⏸ (a barra do caminho não passa por baixo)
+    catch (e) { var m3 = window.VruuumMundo3D; redimensionar(); if (++tortos > 9 && m3 && m3.on) { m3.on = false; m3.flat = true; } throw e; }   // a clean canvas for the next frame; 10 in a row: without the 3D
+    if (estado.fase === 'fim') acabar();
   }
 
   var SONS = { estrela: 1, cone: 1, batida: 1, lama: 1, turbo: 1, pulo: 1, perdeu: 1, tum: 1, bip: 1, vai: 1, mundo: 1, chegou: 1, derrapa: 1, caixa: 1, poder: 1, escudoBate: 1, splat: 1, looping: 1, loopFeito: 1, turboRival: 1, agua: 1, risada: 1, saltito: 1, ursoBate: 1, ursoEmpurra: 1, bruxaSobe: 1, bruxaDesce: 1, raio: 1, raioNada: 1, raioAviso: 1, raioPegou: 1, raioDesviou: 1 };
