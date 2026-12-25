@@ -193,7 +193,7 @@
       pai: document.body, estado: { bolinhoLetra: 1 }, som: function () { return audio; }, tocar: function () { bPlay.click(); },
       andar: function (n) { lembrarPausa(false); andarCantadas(n); }, misturar: misturar, misturado: function () { return misturado; },
       agora: function () { var m = MUSICAS[atual]; return comecou ? { id: m.a, t: m.t, quem: T('Música nossa', 'Our own song', 'Canción nuestra'), toca: !audio.paused } : null; },
-      clipe: function () { window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual }); },
+      clipe: abrirClipe,
       aoAbrir: function (sim) {   // the page behind stays still, and the keyboard belongs to the lyrics (kids.js)
         var h = document.documentElement, n = Math.max(0, (+h.getAttribute('data-travas') || 0) + (sim ? 1 : -1));
         h.setAttribute('data-travas', n); h.classList.toggle('trava-fundo', n > 0); document.body.classList.toggle('bib-aberta', sim);
@@ -201,6 +201,12 @@
     });
     if (audio.paused) bPlay.click();
     misturar(false); letra.abrir();
+  }
+
+  function abrirClipe() {   // with the Lyrics button when the song has them (letra.js)
+    if (!window.BolinhoLetra) return window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual });
+    window.BolinhoLetra.clip({ audio: audio, musica: musicaAtual, id: function () { return comecou ? MUSICAS[atual].a : null; },
+      letra: function () { if (!letra || !letra.aberta()) abrirLetra(); } });
   }
 
   function tocar(n) {
@@ -224,7 +230,7 @@
   // 📺 Clipe: com a rádio parada, começa a tocar; o telão (clipe.js) dança a música atual e mostra o nome dela
   barra.querySelector('.r-clipe').addEventListener('click', function () {
     if (audio.paused) bPlay.click();
-    if (window.BolinhoClipe) window.BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaAtual });
+    if (window.BolinhoClipe) abrirClipe();
   });
   bLetra.addEventListener('click', function () {
     if (bLetra.classList.contains('tem')) abrirLetra(); else document.getElementById('btBiblioteca').click();   // opens on the sung songs

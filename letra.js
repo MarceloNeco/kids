@@ -19,7 +19,7 @@
   function clock(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function fill(p) { return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + p + '"/></svg>'; }
   function line(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>'; }
-  var PLAY = fill('M8 5v14l11-7z'), PAUSE = fill('M6 5h4v14H6zM14 5h4v14h-4z'), PREV = fill('M6 6h2v12H6zM9.5 12L18 18V6z'), NEXT = fill('M16 6h2v12h-2zM6 18l8.5-6L6 6z'),
+  var MIC = fill('M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V22h-2v-4.1A7 7 0 0 1 5 11z'), PLAY = fill('M8 5v14l11-7z'), PAUSE = fill('M6 5h4v14H6zM14 5h4v14h-4z'), PREV = fill('M6 6h2v12H6zM9.5 12L18 18V6z'), NEXT = fill('M16 6h2v12h-2zM6 18l8.5-6L6 6z'),
     DOWN = line('M5 9l7 7 7-7'), SHUFFLE = line('M3 7h3.5l9 10H21M18 14l3 3-3 3M3 17h3.5l2.4-2.7M12.9 9.8L15.5 7H21M18 4l3 3-3 3'), REPEAT = line('M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.5A3.5 3.5 0 0 1 16.5 18H4M7 21l-3-3 3-3'),
     GROW = line('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'), SHRINK = line('M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6'), TV = line('M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM8 21h8M10.5 8.5v5l4-2.5z');
 
@@ -69,11 +69,16 @@
     '.let.grande{grid-template-columns:minmax(15.5rem,1fr) minmax(0,2fr)}.let.grande .let-nome{grid-row:3}.let.grande .let-linha{grid-row:4}.let.grande .let-faz{grid-row:5;margin-bottom:.5rem}}' +
     '@media (orientation:landscape) and (max-height:26rem){.let{padding-bottom:.4rem}.let-verso{font-size:1.25rem}.let-nome{margin-top:.3rem}.let-nome span{display:none}.let-faz,.let.grande .let-faz{margin-bottom:0}.let-faz button{width:46px;height:46px}.let .let-play{width:54px;height:54px}.let-quadro,.let.grande .let-quadro{margin-top:.5rem}}' +
     '@media (min-width:48rem) and (min-height:44rem){.let{padding-left:2.5rem;padding-right:2.5rem;padding-bottom:2rem}.let-verso{font-size:3rem}.let-nome b{font-size:1.7rem}.let-faz{width:100%;max-width:30rem;margin:.6rem auto 1.5rem}.let .let-corpo button{font-size:2rem}.let.grande .let-corpo button{font-size:2.6rem}}' +
+    // the button on the big clip screen: a free place (over the name of the song; lying down, in the middle of the top), so nothing there moves
+    '.let-no-clipe{position:absolute;left:50%;bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 3.4rem);-webkit-transform:translateX(-50%);transform:translateX(-50%);display:inline-flex;align-items:center;height:48px;padding:0 1.2rem 0 .9rem;border:2px solid #0b0a1f;border-radius:999px;background:#c6ff3d;color:#1a1446;font:800 1rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}' +
+    '.let-no-clipe[hidden]{display:none}.let-no-clipe svg{width:22px;height:22px;margin-right:.4rem;fill:currentColor}.let-no-clipe:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '@media (orientation:landscape){.let-no-clipe{bottom:auto;top:max(.6rem,env(safe-area-inset-top))}}' +
     '@media (prefers-reduced-motion:reduce){.let-verso .nota{animation:none}.let i,.let .let-corpo button,.let-fundo img{transition:none}}';
 
   var style = null;
+  function dress() { if (!style) { style = d.createElement('style'); style.textContent = css; d.head.appendChild(style); } }
   function criar(api) {
-    if (!style) { style = d.createElement('style'); style.textContent = css; d.head.appendChild(style); }
+    dress();
     var el = d.createElement('div'); el.className = 'let'; el.hidden = true;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     api.pai.appendChild(el);
@@ -228,5 +233,48 @@
     return { tem: function (id) { return !!ALL[id]; }, aberta: function () { return !el.hidden; }, abrir: abrir, fechar: fechar, atualizar: atualizar,
       idioma: function () { if (!el.hidden) { build(); atualizar(); } } };
   }
-  window.BolinhoLetra = { criar: criar };
+  // ---------- the Lyrics button on the big clip screen (spec RN-16 to RN-18) ----------
+  // o: { audio, musica() for the name on the clip, id() of the song on now, letra() opens the lyrics }
+  // clipe.js stays as it is: it belongs to the claw game too, and a change there makes every game download again
+  var onTV = /[?&]tv=/.test(location.search) || /AFT|SMART-?TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|Android TV|GoogleTV|CrKey|HbbTV|AppleTV|Roku|Viera|Philips|Hisense|VIDAA/i.test(navigator.userAgent || '');
+  var bClip = null, onClip = null, watch = 0, okDown = false;
+  function clip(o) {
+    if (BolinhoClipe.aberto()) return;
+    BolinhoClipe.abrir({ cenas: 'radio', audio: o.audio, musica: o.musica });
+    var box = d.querySelector('.clp'); if (onTV || !box) return;
+    if (!bClip) {
+      dress();
+      bClip = d.createElement('button'); bClip.type = 'button'; bClip.className = 'let-no-clipe'; box.appendChild(bClip);
+      bClip.addEventListener('click', leaveClip);
+      ['keydown', 'keyup'].forEach(function (ev) { window.addEventListener(ev, clipKeys, true); });
+    }
+    bClip.innerHTML = MIC + '<span>' + T('Letra', 'Lyrics', 'Letra') + '</span>';
+    onClip = o; okDown = false; clearInterval(watch); watch = setInterval(clipSong, 300); clipSong();
+  }
+  function clipSong() {
+    if (!BolinhoClipe.aberto()) { clearInterval(watch); onClip = null; bClip.hidden = true; return; }
+    var no = !ALL[onClip.id()];
+    if (no && d.activeElement === bClip) d.querySelector('.clp-x').focus();
+    bClip.hidden = no;
+  }
+  function leaveClip() {
+    var open = onClip && onClip.letra; if (!open) return;
+    // the clip leaves the history first; only then the lyrics enter it
+    if (history.state && history.state.bolinhoClipe) window.addEventListener('popstate', function gone() { window.removeEventListener('popstate', gone); setTimeout(open, 0); });
+    else setTimeout(open, 0);
+    BolinhoClipe.fechar(); clipSong();
+  }
+  // Tab and the arrows also stop at this button; everything else stays with clipe.js
+  function clipKeys(e) {
+    if (!onClip || bClip.hidden || !BolinhoClipe.aberto()) return;
+    // OK works when the key goes up: with the clip already closed, that key would press a game of the page behind (kids.js)
+    if ((e.key === 'Enter' || e.key === ' ') && d.activeElement === bClip) { e.preventDefault(); if (e.type === 'keyup' && okDown) leaveClip(); okDown = e.type === 'keydown'; return; }
+    if (e.type === 'keyup') return;
+    var step = e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (!step) return;
+    e.preventDefault(); e.stopPropagation();
+    var l = [bClip, d.querySelector('.clp-cheia'), d.querySelector('.clp-x')].filter(function (b) { return !b.hidden; }), i = l.indexOf(d.activeElement);
+    l[i < 0 ? l.length - 1 : (i + step + l.length) % l.length].focus();
+  }
+
+  window.BolinhoLetra = { criar: criar, clip: clip };
 })();
