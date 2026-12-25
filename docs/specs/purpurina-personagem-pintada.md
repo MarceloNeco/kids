@@ -175,9 +175,9 @@ estão muito femininos". A primeira pintura do menino foi refeita: sem cílios, 
 | RN-10 | O menino tem cara de menino: sem cílios, sem maquiagem, cintura reta, ombro mais largo. **Nenhum bigode, barba ou sombra no rosto** |
 | RN-11 | Nenhum botão novo: a aba "Pele" vira **"Quem é"**: menina ou menino, 4 idades (até 5, 6 a 10, 11 a 15, 16 ou mais) e 6 peles |
 | RN-12 | Menino: 6 cabelos só dele (curto, cachinhos, raspado, espetado, topete, black power). Menina: os 6 dela. A cor vale para os dois |
-| RN-13 | 6 roupas novas, em cima e embaixo, para os dois: futebol, terno, super-herói, dinossauro com bermuda, xadrez com bermuda, astronauta. Gorro e chapéu de palha ganham uma cópia azul |
-| RN-14 | Para o menino, as roupas e os acessórios dele vêm primeiro; o resto continua lá, para quem quiser. Conjuntos prontos: só os dele. A maquiagem mostra só pinturas de rosto |
-| RN-15 | Quem troca para menino com roupa só de menina ganha a roupa de futebol; desfazer traz tudo de volta |
+| RN-13 | 6 roupas novas, em cima e embaixo, só para o menino (RN-36): futebol, terno, super-herói, dinossauro com bermuda, xadrez com bermuda, astronauta. Gorro e chapéu de palha ganham uma cópia azul |
+| RN-14 | Para o menino, só as roupas, os acessórios e os conjuntos dele (mudou na 0.18.0, RN-36). A maquiagem mostra só pinturas de rosto |
+| RN-15 | Quem troca para menino com roupa só de menina ganha a roupa de futebol; quem troca para menina com roupa só de menino ganha a blusa de babado e o jeans; desfazer traz tudo de volta |
 | RN-16 | Surpresa: respeita quem é, a idade e a pele; o menino só recebe peças dele |
 | RN-17 | Desafios: os mesmos 9 lugares; para o menino, as dicas (e às vezes o nome) mudam para peças dele |
 | RN-18 | Idade é proporção (cabeça, tronco, pernas, braços, pés) no esqueleto; a pintura é a mesma. Pequena: cerca de 4 cabeças de altura; 6 a 10: 5,3; 11 a 15: 6; adulta: 6,6 |
@@ -318,3 +318,31 @@ antiga ignora o tamanho e mostra o certo. **Desempenho:** no máximo 9 posiçõe
 **Fora desta versão:** girar ou arrastar a peça pela boneca; tamanho da pintura do rosto.
 
 Teste: `purpurina-nova/teste/tamanho.test.js`.
+
+## 17. Roupa de menino em menino, roupa de menina em menina (0.18.0)
+
+Dono, 25/Dez/2026, com foto da Baladinha: "colocar vestido de mulher no menino aqui na dança é sacanagem. Roupa de homem em homem, roupa de mulher em
+mulher, ok?". Causa: o amigo da foto estava de super-herói; a capa vermelha, larga e aberta dos lados, com calça justa e bota alta, parecia a saia de um
+vestido. E o estúdio ainda deixava o menino vestir saia, vestido e brinco (a RN-14 antiga).
+
+| Regra | |
+|---|---|
+| RN-36 | Cada peça é de menina, de menino ou dos dois (`boy` e `who` em `painted-look.js`; `L.suits`). O estúdio, os conjuntos, a 🎲, os desafios e os amigos da dança só usam o que é de quem está no palco |
+| RN-37 | Só do menino: futebol, terno, super-herói, dinossauro, xadrez, astronauta, bermudas, gorro azul, chapéu de fita azul e capa. Dos dois: camiseta branca, de sol, pijama, jardineira, moletom de baixo, jeans escuro, óculos redondos, de estrela e vermelhos, pintura de rosto. O resto é só da menina |
+| RN-38 | Look guardado, ou vindo de outro celular, com roupa do outro: vira a roupa de futebol (menino) ou a blusa de babado com jeans (menina); acessório do outro sai. Quem é, idade, pele, cabelo e fundo ficam |
+| RN-39 | A capa cai estreita nas costas, como capa: nunca mais larga que os braços abertos nem com jeito de saia |
+| RN-40 | O amigo da dança nunca vem de super-herói |
+
+**Quem vê o quê:** igual para todos. **Desempenho:** nada novo é baixado; são só listas menores.
+
+| Critério | Dado / Quando | Então |
+|---|---|---|
+| CH-1 | todas as listas | menino: nenhuma saia, vestido, brinco, colar, bolsa, asa; menina: nenhuma peça só dele; as peças dos dois nas duas |
+| CH-2 | look guardado ou recebido com peça do outro | vira roupa de quem é; o resto fica |
+| CH-3 | estúdio, nas abas, nas 3 línguas | só aparecem as peças de quem está no palco |
+| CH-4 | 12 Baladinhas com menina e 12 com menino, passando por todos os sorteios | o amigo só de roupa dele e nunca de super-herói; a amiga só de roupa dela |
+| CH-5 | menino de capa, parado | a capa não passa de 1,7 vez a largura dos ombros e acaba antes do joelho |
+
+**Fora desta versão:** roupas novas.
+
+Teste: `purpurina-nova/teste/roupa-certa.test.js`.
