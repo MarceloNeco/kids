@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.17.0';
+  var APP_VERSION = '0.18.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -182,7 +182,7 @@
   // look = what she is wearing (or about to); challenge = the open one, or null in the free play
   var look = free, challenge = null, undo = [], tab = 'set', offered = [];   // offered = what the open tab shows now
   // accessories and make-up: key = part of the look, value = what a tap puts there (another tap takes it off); a make-up product has the colours instead
-  var GEAR = []; Object.keys(L.GEAR).forEach(function (key) { L.GEAR[key].forEach(function (x) { GEAR.push({ id: key + '-' + x.id, key: key, value: x.id, boy: x.boy, name: x.name, picture: 'painted/acc-' + key + '-' + x.id }); }); });
+  var GEAR = []; Object.keys(L.GEAR).forEach(function (key) { L.GEAR[key].forEach(function (x) { GEAR.push({ id: key + '-' + x.id, key: key, value: x.id, boy: x.boy, who: x.who, name: x.name, picture: 'painted/acc-' + key + '-' + x.id }); }); });
   var MAKEUP = [
     { id: 'lips', key: 'lips', name: ['Batom', 'Lipstick', 'Pintalabios'], picture: 'icones/batom', last: 'red' },
     { id: 'shadow', key: 'shadow', name: ['Sombra', 'Eye shadow', 'Sombra de ojos'], picture: 'icones/sombra', last: 'purple' },
@@ -205,9 +205,9 @@
   // what a tab offers to who is on the stage; tile = its place in thumbs.webp
   function tiles(kind, all, list) { return (list || all).map(function (x) { return { id: x.id, name: x.name, tile: L.SHEET[kind] + all.indexOf(x) }; }); }
   function items(id) {
-    var boy = look.who === 'boy', his = function (x) { return x.boy; };
+    var boy = look.who === 'boy';
     if (id === 'who') return tiles('who', L.WHO).concat(tiles(look.who, L.AGES), L.SKINS);
-    if (id === 'gear') return boy ? GEAR.filter(his).concat(GEAR.filter(function (x) { return !x.boy; })) : GEAR;
+    if (id === 'gear') return GEAR.filter(function (x) { return L.suits(x, look); });
     if (id === 'makeup') return boy ? MAKEUP.filter(function (x) { return x.key === 'paint'; }) : MAKEUP;
     if (id === 'scene') return tiles(id, L.SCENES);
     return tiles(id, { set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS }[id], L.shown(id, look));
@@ -399,10 +399,10 @@
 
   // ---------- party: she and two friends dance ----------
   function openParty() {
-    // a girl and a boy of the same age, with other clothes, other skins and other hair
+    // a girl and a boy of the same age, with other clothes, other skins and other hair (no superhero: the owner's request, section 17)
     var skins = L.SKINS.filter(function (s) { return s.id !== look.skin; }), k = Math.floor(Math.random() * skins.length), taken = [look.top];
     var friend = function (who, i) {
-      var sets = L.shown('set', { who: who }).filter(function (s) { return L.shown('hair', { who: who }).some(function (h) { return h.id === s.hair; }) && s.hair !== look.hair && taken.indexOf(s.top) < 0; }), s = sets[Math.floor(Math.random() * sets.length)], skin = skins[(k + i * 2) % skins.length].id;
+      var sets = L.shown('set', { who: who }).filter(function (s) { return s.id !== 'hero' && L.shown('hair', { who: who }).some(function (h) { return h.id === s.hair; }) && s.hair !== look.hair && taken.indexOf(s.top) < 0; }), s = sets[Math.floor(Math.random() * sets.length)], skin = skins[(k + i * 2) % skins.length].id;
       taken.push(s.top); return Object.assign(L.wear(L.clean({ who: who, age: look.age }), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' });
     };
     openStage('partyStage', 'dance', look, { onTrouble: trouble, friends: [friend('girl', 0), friend('boy', 1)] });

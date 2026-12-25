@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.2 and 1.44.10, songs in the common drawer (PENDENCIAS #131;
+- Last delivery: 25/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.18.0 (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 17; owner: "Roupa de homem em homem, roupa de mulher em mulher"): each piece of `painted-look.js`
+  is hers, his (`boy: 1, who: 'boy'`) or for both (`boy: 1`); `L.suits` decides, `L.shown` offers only what suits, `L.clean` changes clothes of the
+  other one (saved looks, other phones). A new piece must say whose it is. At the party the friend is never the superhero; the cape is narrow. Test
+  `roupa-certa` (committed red before the code); shelf 185. Not tried on a real phone or tablet. Next: hear the owner.
+- Before: 25/Dec/2026 (cloud coding session, Vruuum! conversation) — Vruuum! 2.7.2 and 1.44.10, songs in the common drawer (PENDENCIAS #131;
   spec `docs/specs/vruuum-gaveta-musicas.md`): both games keep their 35 songs in `bolinho-musicas`; `mudarGaveta` in each `sw.js` moves the old
   `vruuum-musicas-v1` one song at a time (copy, then delete) when the version enters and at every opening until it is empty, so nothing downloads again;
   `guardada` looks in both drawers. Test `vruuum/teste/gaveta-musicas.test.js` (committed red before the code); shelf 184. Not tried on a real phone.

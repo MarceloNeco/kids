@@ -22,7 +22,7 @@ test('CC-1: every accessory with every hair: in its place, eyes and mouth free, 
       const bad = [], face = (x, y) => (y > 172 && y < 204 && (Math.abs(x - 322) < 16 || Math.abs(x - 392) < 16)) || (y > 236 && y < 250 && Math.abs(x - 360) < 20);
       const place = { head: d => Math.abs(d.mid - 360) < 16 && d.b < 172 && d.t < 60, glasses: d => Math.abs(d.mid - 360) < 5 && d.t > 120 && d.b < 236 && d.r - d.l > 138 && d.r - d.l < 168, ears: d => Math.abs(d.mid - 360) < 5 && d.t > 195 && d.b < 285, neck: d => Math.abs(d.mid - 360) < 6 && d.t > 282 && d.b < 420 && d.b > 340, back: d => Math.abs(d.mid - 360) < 12 && d.r - d.l > 420, bag: d => d.l > 270 && d.b > 640 && d.b < 780 && d.t < 330 };
       for (const { id: hair } of PaintedLook.HAIRS.filter(h => h.who !== 'boy')) { const flat0 = await T.flat(T.base({ hair })), st0 = await T.stand(T.base({ hair }));
-        for (const slot of slots) for (const { id } of PaintedLook.GEAR[slot]) {
+        for (const slot of slots) for (const { id } of PaintedLook.shown(slot, T.base({}))) {
           const e = T.base({ hair, [slot]: id }), F = await T.flat(e), d = T.diff(flat0, F), name = [hair, slot, id].join(' ');
           if (d.n < 150 || !place[slot](d)) bad.push(name + ' place ' + JSON.stringify(d));
           if (slot !== 'glasses' && T.diff(flat0, F, face).n) bad.push(name + ' covers the face');
@@ -74,13 +74,13 @@ test('CC-3: she blinks with eye shadow and face paint on: the closed eyelid has 
 test('CC-4: walking, standing and dancing: the hat goes with the head, no jump, the wings flap and the cape swings', { timeout: 240000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
-      const c = document.createElement('canvas'), E = PaintedRig.create(c), e = T.base({}), girl = o => PaintedStage.girl(PaintedLook.clean({ ...e, ...o })), g0 = await girl({}), dyed = await girl({ hairColor: 'pink' }), hat = await girl({ head: 'tiara', bag: 'heart' }), wings = await girl({ back: 'angel' }), cape = await girl({ back: 'cape' });
+      const c = document.createElement('canvas'), E = PaintedRig.create(c), e = T.base({}), girl = o => PaintedStage.girl(PaintedLook.clean({ ...e, ...o })), g0 = await girl({}), dyed = await girl({ hairColor: 'pink' }), hat = await girl({ head: 'tiara', bag: 'heart' }), wings = await girl({ back: 'angel' }), cape = await girl({ who: 'boy', hair: 'short', top: 'plain', bottom: 'dark', back: 'cape' }), bare = await girl({ who: 'boy', hair: 'short', top: 'plain', bottom: 'dark' });
       const shot = (g, P) => { E.clear(480, 960); E.draw(E.model(g.pieces), P, { x: 60, y: 140, s: 1 * 0.95, w: 640 }); return T.bits(c); }, out = {};
       for (const [name, pose, from, step, n] of [['walk', s => PaintedStage.poseAt(s, 0, 0), 1, 0.05, 44], ['idle', s => PaintedStage.idleAt(s, 0, 0), 0, 0.1, 40], ['dance', s => PaintedStage.danceAt(s, s / 7, 0), 5, 0.05, 50]]) {
         let last = null, jump = 0; const off = [], wide = [], hem = [];
         for (let i = 0; i < n; i++) { const P = pose(from + i * step), A = shot(g0, P), k = 960 / 1280, d = T.diff(A, shot(hat, P), (x, y) => y < 400 * k), h = T.diff(A, shot(dyed, P)), q = [h.cx, h.cy];
           off.push([d.cx - q[0], d.cy - q[1]]); if (last) jump = Math.max(jump, Math.hypot(d.cx - last[0], d.cy - last[1])); last = [d.cx, d.cy];
-          wide.push(P.flap); const v = T.diff(A, shot(cape, P)); hem.push((v.l + v.r) / 2 - q[0]); }
+          wide.push(P.flap); const v = T.diff(shot(bare, P), shot(cape, P)); hem.push((v.l + v.r) / 2 - q[0]); }
         const range = l => Math.max(...l) - Math.min(...l); out[name] = { x: range(off.map(o => o[0])), y: range(off.map(o => o[1])), jump, flap: range(wide), swing: range(hem) };
       }
       // the same pose, wings open and closed: the wings get narrower, the rest stays
@@ -119,7 +119,7 @@ test('CC-5: the two new tabs: a tap wears, another takes off; the colours of the
 test('CC-7: without WebGL the accessories and the make-up are there too', { timeout: 60000 }, async () => {
   await open({ noGL: true }, async pg => {
     await studio(pg); await pg.evaluate(TOOLS); await pg.waitForTimeout(1500);
-    const n = await pg.evaluate(async () => { const st = PaintedStage.of(document.querySelector('#studioStage')), out = [], one = () => T.bits(st.canvas, 180, Math.round(180 * st.canvas.height / st.canvas.width)); await st.wear(T.base({})); const A = one(); for (const p of [{ head: 'beanie' }, { back: 'cape' }, { bag: 'sparkle' }, { neck: 'beads' }, { glasses: 'sun' }, { lips: 'red', shadow: 'blue', paint: 'hearts' }]) { await st.wear(T.base(p)); out.push(T.diff(A, one()).n); } return out; });
+    const n = await pg.evaluate(async () => { const st = PaintedStage.of(document.querySelector('#studioStage')), out = [], one = () => T.bits(st.canvas, 180, Math.round(180 * st.canvas.height / st.canvas.width)); await st.wear(T.base({})); const A = one(); for (const p of [{ head: 'beanie' }, { back: 'fairy' }, { bag: 'sparkle' }, { neck: 'beads' }, { glasses: 'sun' }, { lips: 'red', shadow: 'blue', paint: 'hearts' }]) { await st.wear(T.base(p)); out.push(T.diff(A, one()).n); } return out; });
     assert.ok(n.every(x => x >= 8), String(n));
   });
 });
