@@ -54,7 +54,7 @@ Vale para todo jogo e para a rádio da estante:
   no `trilha.js`, usada pelo `Trilha.iniciar`, pelo `radio.js` e pelos `som.js` da Bagunçolândia, Peluqueria (nas
   rodadas; a abertura do menu continua sendo a primeira), Vruuum!, Purpurina e Rabiscolândia.
 - **Sem internet**: só a favorita guardada (`Trilha.offline`, cache `bolinho-musicas`), mesmo que o cache do próprio jogo
-  tenha outras (Vruuum!, Purpurina e Peluqueria guardam as delas). Sem a favorita: a música feita no código
+  tenha outras (Purpurina e Peluqueria guardam as delas; o Vruuum! e o 2.0 guardam as suas nessa mesma gaveta, 25/Dez/2026). Sem a favorita: a música feita no código
   (Bagunçolândia, Vruuum! com o `rock.js`, Purpurina e Rabiscolândia) ou silêncio (Peluqueria e os jogos da trilha comum).
 - Música feita no código ("Atari") nunca toca com internet, nem intercalada (antes a Rabiscolândia e o Vruuum! misturavam).
 - Gravações com som de videogame / 8 bits saíram das listas em 06/Nov/2026 (arquivos continuam nas pastas): Bit Bit Loop,

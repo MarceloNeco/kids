@@ -2,6 +2,20 @@
   "app": "vruuum",
   "versoes": [
     {
+      "versao": "1.44.10",
+      "data": "25/Dez/2026",
+      "hora": "15:20:00",
+      "pt": [
+        "🎵 As músicas agora ficam numa gaveta só, junto com as dos outros jogos: nada repetido no aparelho, e nada baixa de novo"
+      ],
+      "en": [
+        "🎵 The songs now live in one place with the ones of the other games: nothing repeated on the device, and nothing downloads again"
+      ],
+      "es": [
+        "🎵 Las canciones ahora están en un solo sitio, junto con las de los otros juegos: nada repetido en el dispositivo y nada se descarga de nuevo"
+      ]
+    },
+    {
       "versao": "1.44.9",
       "data": "24/Dez/2026",
       "hora": "14:55:00",
