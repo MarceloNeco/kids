@@ -2,6 +2,29 @@
   "app": "vruuum-3d",
   "versoes": [
     {
+      "versao": "2.8.0",
+      "data": "25/Dez/2026",
+      "hora": "16:45:00",
+      "pt": [
+        "👥 Agora o menu pergunta primeiro quantos vão correr e depois onde",
+        "👤 1 jogador: neste aparelho, ou na TV com o celular de controle",
+        "👥 2 jogadores: na TV com a tela dividida, ou cada um no seu celular",
+        "💬 Se faltar conectar alguma coisa, o jogo avisa o que falta em vez de começar sozinho"
+      ],
+      "en": [
+        "👥 The menu now asks first how many will race and then where",
+        "👤 1 player: on this device, or on the TV with the phone as the controller",
+        "👥 2 players: on the TV with a split screen, or each on their own phone",
+        "💬 If something is not connected yet, the game says what is missing instead of starting alone"
+      ],
+      "es": [
+        "👥 Ahora el menú pregunta primero cuántos van a correr y después dónde",
+        "👤 1 jugador: en este aparato, o en la tele con el móvil de mando",
+        "👥 2 jugadores: en la tele con la pantalla dividida, o cada uno en su móvil",
+        "💬 Si falta conectar algo, el juego dice qué falta en vez de empezar solo"
+      ]
+    },
+    {
       "versao": "2.7.3",
       "data": "25/Dez/2026",
       "hora": "16:33:00",

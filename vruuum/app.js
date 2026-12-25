@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var EDICAO = window.VruuumEdicao || { base: '', nome: 'Vruuum!' };   // a edição 2.0 (../vruuum-3d/config.js) usa este mesmo código, com outra página
-  var APP_VERSION = '1.44.11'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
+  var APP_VERSION = '1.45.0'; if (EDICAO.versao) APP_VERSION = EDICAO.versao;
   var $ = function (id) { return document.getElementById(id); };
   if (EDICAO.plus) document.documentElement.classList.add('plus');   // looks that only the 2.0 has (estilo.css)
   /* Página e código têm de ser da mesma versão. Com internet lenta, o aparelho pode juntar a página guardada de uma
@@ -347,7 +347,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'), function (b) {
         b.addEventListener('click', function () { editando = +b.getAttribute('data-aba'); Som.tocar('clique'); marcar(); if (etapa === 2) centrarEscolhido('.cartao-veic[aria-pressed="true"]', 'veiculos'); });
       });
-      if ($('tirarJ2')) $('tirarJ2').addEventListener('click', function () { pref.jogadores = 1; editando = 0; salvar(); Som.tocar('clique'); marcar(); });
+      if ($('tirarJ2')) $('tirarJ2').addEventListener('click', function () { editando = 0; Som.tocar('clique'); escolher(1, modo.onde); });
       Array.prototype.forEach.call(document.querySelectorAll('[data-corpo]'), function (b) {
         b.addEventListener('click', function () { pref.carros[editando].corpo = b.getAttribute('data-corpo'); salvar(); Som.tocar('clique'); marcar(); });
       });
@@ -455,10 +455,24 @@
     });
   }
   function barra(v) { return Math.max(25, Math.min(100, 30 + (v - 0.92) / 0.2 * 70)) + '%'; }
+  // how many race and where (docs/specs/vruuum-quantos-e-onde.md): here, on the TV (this device is the screen or a controller) or each on their own phone
+  var modo = { quantos: 1, onde: 'aqui', telona: !TOQUE };
+  function escolher(quantos, onde, telona) {
+    modo.quantos = quantos; modo.onde = onde; if (telona !== undefined) modo.telona = telona;
+    pref.jogadores = quantos === 2 && onde === 'tv' && modo.telona ? 2 : 1;   // only the TV splits the screen
+    if (onde !== 'cel') dueloSair();
+    if (onde === 'tv' && modo.telona) tvAbrir(); else tvFechar();
+    salvar(); marcar();
+  }
+  // Race was tapped but something is missing: back to the first step, with the message in sight
+  function falta(id, txt) { if (estadoTela !== 'menu') irMenu(); irEtapa(0); $(id).textContent = txt; setTimeout(function () { $(id).scrollIntoView({ block: 'nearest' }); }, 200); }   // after the browser has gone back in the history
   function marcar() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-jogadores]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-jogadores') === pref.jogadores)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-jogadores]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-jogadores') === modo.quantos)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-onde]'), function (b) { b.hidden = +b.getAttribute('data-para') !== modo.quantos; b.setAttribute('aria-pressed', String(b.getAttribute('data-onde') === modo.onde)); });
+    $('duelo').hidden = modo.onde !== 'cel'; $('naTv').hidden = modo.onde !== 'tv'; $('tvControles').hidden = !modo.telona; $('serControle').hidden = modo.telona;
+    $('btTvControles').setAttribute('aria-pressed', String(modo.telona)); $('btSerControle').setAttribute('aria-pressed', String(!modo.telona));
     Array.prototype.forEach.call(document.querySelectorAll('[data-nivel]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-nivel') === pref.nivel)); });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-rivais]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rivais') === (pref.rivais === 'fantasma' && pref.jogadores === 2 ? 'com' : pref.rivais))); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rivais]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rivais') === (pref.rivais === 'fantasma' && modo.quantos === 2 ? 'com' : pref.rivais))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-controle]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-controle') === pref.controle)); });
     $('dicaMaos').hidden = pref.controle !== 'maos';
     Array.prototype.forEach.call(document.querySelectorAll('[data-visual]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-visual') === pref.visual)); });
@@ -468,7 +482,7 @@
       if (o) o.textContent = k >= 0 && pref.mundos.length > 1 ? String(k + 1) : '';   // a ordem dos escolhidos na corrida
     });
     if (editando >= pref.jogadores) editando = 0;
-    if (FA) { var bg = document.querySelector('[data-rivais="fantasma"]'); bg.hidden = pref.jogadores === 2; }   // the ghost is for who races alone
+    if (FA) { var bg = document.querySelector('[data-rivais="fantasma"]'); bg.hidden = modo.quantos === 2; }   // the ghost is for who races alone
     if (GA) GA.show(pref.carros[editando], function () { salvar(); Som.tocar('clique'); marcar(); });
     var c = pref.carros[editando], v = VE.achar(c.veic);
     if (AM) { pref.carros.forEach(function (cc) { if (cc.amigo && !AM.existe(cc.amigo)) { cc.amigo = null; salvar(); } }); AM.marcar(c.amigo); }   // o amigo foi apagado no outro jogo
@@ -503,7 +517,8 @@
       b.addEventListener('click', function () { fn(b.getAttribute(atributo)); salvar(); Som.tocar('clique'); marcar(); });
     });
   }
-  opcao('data-jogadores', function (v) { pref.jogadores = +v; });
+  opcao('data-jogadores', function (v) { if (+v !== modo.quantos) escolher(+v, modo.onde === 'tv' ? 'tv' : +v === 1 ? 'aqui' : TOQUE ? 'cel' : 'tv'); });
+  opcao('data-onde', function (v) { escolher(modo.quantos, v); });
   opcao('data-nivel', function (v) { pref.nivel = v; });
   opcao('data-controle', function (v) { pref.controle = v; });
   opcao('data-rivais', function (v) { pref.rivais = v; });
@@ -540,9 +555,11 @@
   cv.addEventListener('contextrestored', function () { redimensionar(); pintados = []; });   // the phone had taken the drawings back: right size again, and new little pictures
 
   function iniciarCorrida(dl) {   // dl: a largada que veio de quem criou o duelo (só para quem entrou)
+    if (modo.onde === 'cel' && !duelo) { falta('dueloStatus', t('Toque em Criar duelo ou digite o código de quem criou.', 'Tap Create duel or type the code of whoever created it.', 'Pulsa Crear duelo o escribe el código de quien lo creó.')); return; }
+    if (modo.onde === 'tv' && !modo.telona) { falta('controleStatus', t('Digite o código que aparece na TV e toque em Conectar.', 'Type the code shown on the TV and tap Connect.', 'Escribe el código que sale en la tele y pulsa Conectar.')); return; }
     if (duelo && !dl) {   // no duelo, só quem criou dá a largada
-      if (!duelo.host) { dueloAviso(t('Espere ', 'Wait for ', 'Espera a ') + (duelo.outro ? duelo.outro.nome : '') + t(' tocar em Correr.', ' to tap Race.', ' a que pulse A correr.')); return; }
-      if (!duelo.outro) { dueloAviso(t('Espere alguém entrar no duelo (código ', 'Wait for someone to join the duel (code ', 'Espera a que alguien entre en el duelo (código ') + duelo.cod + ').'); return; }
+      if (!duelo.host) { falta('dueloStatus', t('Espere ', 'Wait for ', 'Espera a ') + (duelo.outro ? duelo.outro.nome : '') + t(' tocar em Correr.', ' to tap Race.', ' a que pulse A correr.')); return; }
+      if (!duelo.outro) { falta('dueloStatus', t('Espere alguém entrar no duelo (código ', 'Wait for someone to join the duel (code ', 'Espera a que alguien entre en el duelo (código ') + duelo.cod + ').'); return; }
     }
     if (duelo) pref.jogadores = 1;   // no duelo cada um joga no seu aparelho
     Som.iniciar();
@@ -1145,7 +1162,6 @@
     clearInterval(duelo.pulso); duelo = null; dueloTela(); dueloAviso('');
   }
   $('dueloNome').value = pref.nomeDuelo || '';
-  $('btDuelo').addEventListener('click', function () { var d = $('duelo'); d.hidden = !d.hidden; $('btDuelo').setAttribute('aria-expanded', String(!d.hidden)); Som.tocar('clique'); });
   $('btDueloCriar').addEventListener('click', function () { Som.iniciar(); dueloConectar(DU.codigoNovo(), true); });
   $('btDueloEntrar').addEventListener('click', function () {
     var cod = DU.codigo($('dueloCodigo').value);
@@ -1162,7 +1178,7 @@
   window.addEventListener('pagehide', function () { if (duelo && duelo.canal) duelo.canal.mandar({ t: 'tchau', id: duelo.meuId }); });
   (function () {   // abriu pelo convite (?duelo=ABCDEF): já deixa o código pronto e o painel aberto
     var m = /[?&]duelo=([A-Za-z]{6})\b/.exec(location.search); if (!m || !DU) return;
-    $('dueloCodigo').value = m[1].toUpperCase(); $('duelo').hidden = false; $('btDuelo').setAttribute('aria-expanded', 'true');
+    $('dueloCodigo').value = m[1].toUpperCase(); modo.quantos = 2; modo.onde = 'cel';
   })();
 
   // ---------- TV com os celulares como controle (1.27.0; canal "tv-<código>" do duelo.js) ----------
@@ -1180,13 +1196,15 @@
       if (k < 0) { tvc.canal.mandar({ t: 'vaga', id: dueloId, alvo: m.id, j: -1 }); return; }
       tvc.ctl[k] = { id: m.id, d: 0, v: 0, p: m.p, pAnt: m.p, g: m.g, gAnt: m.g, r: m.r || 0, rAnt: m.r || 0, visto: agora };
       tvc.canal.mandar({ t: 'vaga', id: dueloId, alvo: m.id, j: k }); Som.tocar('mundo');
-      if (tvc.ctl[0] && tvc.ctl[1] && estadoTela === 'menu' && pref.jogadores !== 2) { pref.jogadores = 2; salvar(); marcar(); }
+      if (tvc.ctl[0] && tvc.ctl[1]) { tvc.dupla = true; if (estadoTela === 'menu') escolher(2, 'tv'); }
       tvStatus();
     }
     var s = tvc.ctl[k]; s.d = m.d; s.p = m.p; s.g = m.g; s.r = m.r || 0; s.visto = agora;
     if (s.g > s.gAnt) {   // tocou em Começar no celular
       s.gAnt = s.g;
-      if (estadoTela === 'menu' || estadoTela === 'fim') { pref.jogadores = tvc.ctl[0] && tvc.ctl[1] ? 2 : 1; salvar(); marcar(); iniciarCorrida(); }
+      var dois = !!(tvc.ctl[0] && tvc.ctl[1]);
+      if (estadoTela === 'menu' && modo.quantos === 2 && !dois) { $('tvStatus').textContent = tvc.ctl[0] ? t('Falta o Jogador 2: conecte o outro celular ou toque em 1 jogador.', 'Player 2 is missing: connect the other phone or tap 1 player.', 'Falta el Jugador 2: conecta el otro móvil o pulsa 1 jugador.') : t('Falta o Jogador 1: conecte o outro celular ou toque em 1 jogador.', 'Player 1 is missing: connect the other phone or tap 1 player.', 'Falta el Jugador 1: conecta el otro móvil o pulsa 1 jugador.'); return; }
+      if (estadoTela === 'menu' || estadoTela === 'fim') { escolher(dois ? 2 : 1, 'tv'); iniciarCorrida(); }
     }
   }
   function ehBruxa(k) { return estadoTela === 'jogo' && estado && estado.jogadores[k] && estado.jogadores[k].mod.bruxa ? 1 : 0; }
@@ -1207,21 +1225,18 @@
     if (tvc || !DU) return;
     var cod = DU.codigoNovo(), este = tvc = { cod: cod, canal: null, ctl: [null, null] };
     $('tvCod').textContent = t('Código da TV: ', 'TV code: ', 'Código de la tele: ') + cod; tvStatus(); tvQr(cod);
-    DU.abrir(cod, tvReceber, function () { if (tvc === este) $('tvStatus').textContent = t('A internet caiu. Feche e abra de novo o 📺.', 'The internet dropped. Close and open 📺 again.', 'Se ha caído internet. Cierra y abre otra vez el 📺.'); }, true)
+    DU.abrir(cod, tvReceber, function () { if (tvc === este) { este.caiu = true; $('tvStatus').textContent = t('A internet caiu. Toque de novo em 📺 Esta é a TV.', 'The internet dropped. Tap 📺 This is the TV again.', 'Se ha caído internet. Pulsa otra vez 📺 Esta es la tele.'); } }, true)
       .then(function (canal) {
         if (tvc !== este) { canal.fechar(); return; }
         este.canal = canal; tvStatus();
         este.pulso = setInterval(function () {   // a cada 2 s: lembra cada celular de quem ele é; quem sumiu libera a vaga
           var agora = performance.now();
-          [0, 1].forEach(function (k) { var s = este.ctl[k]; if (!s) return; if (agora - s.visto > 6000) { este.ctl[k] = null; tvStatus(); } else canal.mandar({ t: 'vaga', id: dueloId, alvo: s.id, j: k, b: ehBruxa(k) }); });
+          [0, 1].forEach(function (k) { var s = este.ctl[k]; if (!s) return; if (agora - s.visto > 6000) { este.ctl[k] = null; tvStatus(); if (este.dupla && estadoTela === 'menu') { este.dupla = false; escolher(1, 'tv'); } } else canal.mandar({ t: 'vaga', id: dueloId, alvo: s.id, j: k, b: ehBruxa(k) }); });
         }, 2000);
       }, function () { if (tvc === este) { tvc = null; $('tvStatus').textContent = t('Não deu para conectar. Veja se tem internet e tente de novo.', "Couldn't connect. Check the internet and try again.", 'No se ha podido conectar. Mira si hay internet y prueba otra vez.'); } });
   }
   function tvFechar() { if (!tvc) return; clearInterval(tvc.pulso); if (tvc.canal) tvc.canal.fechar(); tvc = null; $('tvCod').textContent = ''; $('tvStatus').textContent = ''; }
-  $('btTvControles').addEventListener('click', function () {
-    var p = $('tvControles'), abrir = p.hidden; p.hidden = !abrir; $('btTvControles').setAttribute('aria-expanded', String(abrir)); Som.tocar('clique');
-    if (abrir) tvAbrir(); else tvFechar();
-  });
+  $('btTvControles').addEventListener('click', function () { Som.tocar('clique'); if (tvc && tvc.caiu) tvFechar(); escolher(modo.quantos, 'tv', true); });
   // ----- o celular que vira controle (1.44.0: volante; ficha docs/specs/vruuum-volante-tv.md) -----
   function ctlEnviar() { if (!ctlc || !ctlc.canal) return; ctlc.canal.mandar({ t: 'ctl', id: dueloId, d: ctlc.d, p: ctlc.p, g: ctlc.g, r: ctlc.r }); ctlc.mandou = performance.now(); ctlc.dMandado = ctlc.d; }
   // 20 times a second: reads the lean, turns the wheel and sends only what changed (or a sign of life every 0.4 s)
@@ -1273,7 +1288,7 @@
     clearInterval(ctlc.pulso); if (ctlc.canal) ctlc.canal.fechar(); if (ctlc.trava) try { ctlc.trava.release(); } catch (e) { /* ok */ }
     ctlc = null; tvDoLink = null; telaCheia(false); Som.musica(true); tela('menu'); montarMenu();
   }
-  $('btSerControle').addEventListener('click', function () { var p = $('serControle'), abrir = p.hidden; p.hidden = !abrir; $('btSerControle').setAttribute('aria-expanded', String(abrir)); Som.tocar('clique'); });
+  $('btSerControle').addEventListener('click', function () { Som.tocar('clique'); escolher(modo.quantos, 'tv', false); });
   $('btControleEntrar').addEventListener('click', ctlConectar);
   $('ctlSair').addEventListener('click', ctlSair);
   $('ctlModo').addEventListener('click', function () { if (!ctlc) return; ctlc.escolheu = true; ctlModo(ctlc.modo === 'volante' ? 'botoes' : 'volante'); ctlEnviar(); });
