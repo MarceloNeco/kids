@@ -86,7 +86,8 @@ for (const lang of ['pt', 'en', 'es']) test('CA-9: nothing over the bars of the 
 });
 
 for (const game of GAMES) for (const look of ['colorido', 'misto', 'neon']) test('CA-10: ' + game + ', every looping of every world is drawn to the end, ' + look, { timeout: 90000 }, async () => {
-  const { ctx, page, errors } = await open(game); await page.evaluate(look => { window.requestAnimationFrame = () => 0;   // the demo stands still: here only one race draws
+  const { ctx, page, errors } = await open(game); await page.evaluate(() => { const next = requestAnimationFrame.bind(window); window.requestAnimationFrame = () => 0; return new Promise(ok => next(() => next(ok))); });   // the demo stops, after the frame it had already asked for: here only one race draws
+  await page.evaluate(look => {
     window.walk = world => {   // the whole looping, from before it to after it, half a stretch at a time, seen by a car, the teddy and the witch
       const M = VruuumMotor, D = VruuumDesenho, SEG = VruuumPista.SEG, cv = document.createElement('canvas'); cv.width = 360; cv.height = 692; let seen = 0;
       ['classico', 'urso', 'bruxa'].forEach((veic, k) => { const e = M.novaCorrida('turbo', 7 + k, 1, [], [world]), l = e.pista.loops[0]; if (!l) return; D.preparar(e, [{ cor: '#ff4fa3', piloto: '🐱', veic, foto: null, personagem: null, corpo: 'menina' }], 'pt', look); e.fase = 'corrida';
