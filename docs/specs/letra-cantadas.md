@@ -1,6 +1,6 @@
 # Ficha: letra das músicas cantadas
 
-App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 188 · Pendências: #132 e #134 · Origem: dono, 25/Dez/2026, com
+App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 191 · Pendências: #132, #134 e #135 · Origem: dono, 25/Dez/2026, com
 um print de um tocador de música ("um módulo para as músicas cantadas com esse mesmo modal (...) para aparecer a letra e ver a letra evoluindo")
 Estado: pedida pelo dono (25/Dez/2026).
 
@@ -25,6 +25,9 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | RN-13 | Na página inicial, em cima da barra da rádio, há sempre um botão: **Letra** quando toca uma cantada; **Músicas com letra** nas outras, que abre o Bolinho FM nas cantadas | 🟢 | dono ("de qualquer lugar acessar") |
 | RN-14 | A letra aberta pela página inicial usa o som da própria rádio: nada para nem recomeça; Voltar leva à página inicial com a música tocando. Com a rádio parada, ela começa a tocar, como no Clipe. Enquanto a letra está aberta, a rádio só passa por cantadas | 🟢 | dono; igual ao Clipe |
 | RN-15 | O nome da música na barra do Bolinho FM aparece inteiro, também em celular com letra grande | 🟢 | dono (print) |
+| RN-16 | No telão do Clipe, com uma cantada tocando, aparece o botão **Letra**. Ele fecha o telão e mostra a letra no mesmo segundo da música; se o telão foi aberto pela letra ("Ver clipe"), volta para ela. Nas instrumentais não aparece, também quando a música troca com o telão aberto | 🟢 | dono |
+| RN-17 | Fora esse botão, o telão fica como está: `clipe.js` não muda (é também do H-rraaa, e mudar faria todos os jogos baixarem de novo). O botão é de `letra.js` (`BolinhoLetra.clip`), entra num lugar livre e não empurra nem cobre nada | 🟢 | dono ("desde que continue funcionando como está hoje no cel") |
+| RN-18 | Na TV o botão não aparece: a tela da letra ainda não obedece às setas do controle | 🟡 | proposta |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste (`teste/letra.test.js`) |
@@ -47,6 +50,10 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | CA-16 | Letra aberta pela página inicial: mesmo som e mesmo segundo; próxima, anterior e fim da música só passam por cantadas; Voltar e Esc voltam à página inicial com a música tocando | sim |
 | CA-17 | Nomes das 10 cantadas inteiros na barra do Bolinho FM em 320, 360 e 390 px, com letra normal e grande | sim |
 | CA-18 | Letra aberta pela página inicial: próxima e anterior da tela de bloqueio só passam por cantadas; se entra uma música sem letra (a favorita, sem internet), a letra se fecha e a página inicial volta ao normal | sim |
+| CA-19 | De 320 a 1366 px, em pé e deitado, nos 3 idiomas: numa cantada o botão está à vista, inteiro, com 44 px ou mais, sem cobrir nada; as peças do telão ficam exatamente no mesmo lugar e tamanho de um telão sem o botão | sim |
+| CA-20 | Na página inicial: tocar em Letra no telão abre a letra com o mesmo som, sem recomeçar; Voltar leva à página inicial | sim |
+| CA-21 | No Bolinho FM, pela tela do DJ (música da página e da rádio): Letra abre a letra; Voltar leva ao Bolinho FM. Vindo de "Ver clipe", volta à letra | sim |
+| CA-22 | Numa instrumental não há botão; ele aparece e some quando a música troca com o telão aberto; ✕, Esc e Voltar fecham como antes; no H-rraaa e na TV não aparece; no computador o teclado chega até ele | sim |
 
 ## 4. Como os tempos foram medidos
 As letras são nossas (`frentes`, `passagens/materiais/purpurina-musicas/`). Um reconhecedor de fala livre leu cada música duas vezes inteira e duas
@@ -59,10 +66,11 @@ por palavra: os "oh oh oh" e os finais de Paper Crown e Electric Heartbeat, que 
 Todo mundo vê igual. Nada é gravado e nada sai do aparelho.
 
 ## 6. Fora do escopo
-Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e telão, que não mudam (botão Letra no telão: #135, pedido à PIXEL).
+Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e o arquivo do telão, que não mudam.
 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 25/Dez/2026 | estante 185 | Primeira versão | Dono |
 | 25/Dez/2026 | estante 188 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |
+| 25/Dez/2026 | estante 191 | Botão Letra no telão do Clipe, sem mudar o telão | Dono |

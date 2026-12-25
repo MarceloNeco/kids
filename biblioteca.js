@@ -170,7 +170,7 @@
         tocar(lista[0]);
         return;
       }
-      if (window.BolinhoClipe) BolinhoClipe.abrir({ cenas: 'radio', audio: a, musica: a === audio ? musicaDaPagina : BolinhoRadio.musica });
+      if (window.BolinhoClipe) abrirClipe(a, a === audio ? musicaDaPagina : BolinhoRadio.musica);
     });
     ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, djAtualizar); if (somDaRadio()) somDaRadio().addEventListener(ev, djAtualizar); });
   }
@@ -379,6 +379,10 @@
     if (fila.length < 2) fila = soCantadas();
     letra.abrir();
   }
+  function abrirClipe(som, musica) {   // with the Lyrics button when the song has them (letra.js)
+    if (!window.BolinhoLetra) return BolinhoClipe.abrir({ cenas: 'radio', audio: som, musica: musica });
+    BolinhoLetra.clip({ audio: som, musica: musica, id: function () { var g = agora(); return g && g.id; }, letra: function () { if (!letra.aberta()) abrirLetra(); } });
+  }
   function misturar(sim) {
     misturado = sim; fila = soCantadas();
     if (!sim) return;
@@ -387,7 +391,7 @@
     fila = agoraMesmo.concat(fila);
   }
   var letra = window.BolinhoLetra ? BolinhoLetra.criar({ pai: painel, estado: { bolinhoBiblioteca: 1, bolinhoLetra: 1 }, som: function () { return audio; }, agora: agora, tocar: daVez, andar: andar, misturar: misturar, misturado: function () { return misturado; },
-    clipe: function () { BolinhoClipe.abrir({ cenas: 'radio', audio: audio, musica: musicaDaPagina }); } }) : null;
+    clipe: function () { abrirClipe(audio, musicaDaPagina); } }) : null;
 
   ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, function () { marcar(); }); });
   audio.addEventListener('ended', function () { andar(1); });

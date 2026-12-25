@@ -210,7 +210,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 190, notice of a new version on the shelf (PENDENCIAS #136, the shelf one: that number was
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 191, Lyrics button on the big clip screen (PENDENCIAS #135; spec
+  `docs/specs/letra-cantadas.md`, RN-16 to RN-18): `BolinhoLetra.clip` in `letra.js` opens the clip and puts the button over it for the sung songs; `radio.js` and
+  `biblioteca.js` open the clip through it. `clipe.js` was not touched on purpose: a shared piece that changes makes every game download again. The lyrics
+  only open after the clip has left the history (`leaveClip`). Not on the TV. Tests CA-19 to CA-22 (committed red before the code). Not tried on a real
+  phone. Next: #137 (Enter on the ✕ of the clip presses a game behind; older than this).
+- Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 190, notice of a new version on the shelf (PENDENCIAS #136, the shelf one: that number was
   used twice; spec `docs/specs/aviso-versao-estante.md`): `shelf-update.js` compares `data-versao` of the page with `VERSAO` of the site's `sw.js` (after 5 s, on coming
   back, when the internet returns, every 30 min) and offers Update / Later; it never reloads by itself and waits behind Bolinho FM, the lyrics and the clip
   screen; on the TV `kids.js` reaches it after the clip button. The games keep `atualizar.js`, untouched. Test `teste/shelf-update.test.js` (committed red before the
