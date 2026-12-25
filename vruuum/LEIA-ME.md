@@ -11,7 +11,7 @@ Endereço: https://solverone.com.br/kids/vruuum/ · também pelos cartões em
 ## Como jogar
 
 - Toque em **🔑 Toque para ligar o motor!** (o navegador só deixa tocar som depois de um toque).
-- Escolha **1 ou 2 jogadores** (o jogo sempre abre com 1; com 2, a tela divide e a garagem tem "✕ Só 1 jogador"), o **nível**, a **cor do carro** e o **bichinho piloto**, e toque em **🏁 Correr!**.
+- Escolha **1 ou 2 jogadores** (o jogo sempre abre com 1) e **onde**: 1 jogador, neste aparelho ou na TV com o celular de controle; 2 jogadores, na TV com a tela dividida ou cada um no seu celular (`docs/specs/vruuum-quantos-e-onde.md`). Depois, o **nível**, a **cor do carro** e o **bichinho piloto**, e toque em **🏁 Correr!**.
 - Depois do 3‑2‑1‑VAI!, a corrida dura uns 2 minutos e passa por **4 mundos** (2 fantásticos — Cânion do Deserto, Templo na Selva, Vulcão de Lava, Ilhas Flutuantes — e 2 entre Praia, Floresta,
   Terra dos Doces, Montanha de Neve e Cidade Neon), com um portal na entrada de cada um.
 - ⭐ **Estrela** = 1 ponto · 🌈 **Arco-íris** = TURBO por 2,5 s · rampa amarela = **pulão** (no ar dá para pegar as
@@ -462,7 +462,7 @@ Na raiz do repositório: `python3 -m http.server 8000` e abra http://localhost:8
 
 - Mesmo canal do duelo, com "tv-" na frente do código (`VruuumDuelo.abrir(cod, ..., true)`). Mensagens `ctl` (do
   celular: direção, contagem de pulos e de "Começar") e `vaga` (da TV: qual jogador aquele celular é).
-- TV (`tvc` no `app.js`): 📺 Celulares como controle mostra o código; o 1º celular é o Jogador 1, o 2º o Jogador 2 (com
+- TV (`tvc` no `app.js`): 📺 Na TV → 📺 Esta é a TV mostra o código (no celular, 🎮 Este é o controle); o 1º celular é o Jogador 1, o 2º o Jogador 2 (com
   dois, a tela dividida liga sozinha); celular sumido por 6 s libera a vaga. `lerEntradas()` soma a direção e o pulo.
 - Celular (`ctlc`, tela `#controle`): ◀ ▶ (segurar), ⬆ PULAR, 🏁 Começar a corrida, tela sempre acesa (Wake Lock).
 

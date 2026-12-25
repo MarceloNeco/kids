@@ -40,3 +40,7 @@ Quem vê o quê: igual para todos. Desempenho: nenhum desenho, busca ou tabela n
 ## Fora desta versão
 
 Mudar o duelo ou o controle por dentro; mais de dois jogadores; lembrar a escolha para a próxima vez.
+
+## Histórico
+
+- 25/Dez/2026: ficha criada e publicada na 2.8.0 (Vruuum! 1.45.0, estante 187). Não testado em celular ou TV de verdade.
