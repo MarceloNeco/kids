@@ -53,6 +53,7 @@ Dado/Quando/Então ligados a teste, histórico). Cada mudança de comportamento 
 | [vruuum-quantos-e-onde.md](vruuum-quantos-e-onde.md) | Vruuum!: 1 ou 2 jogadores e, depois, onde (pendência #136) | pedida pelo dono (25/Dez/2026) | 25/Dez/2026 |
 | [bolinho-fm-navegacao.md](bolinho-fm-navegacao.md) | Bolinho FM: achar e escolher as músicas (pendência #127) | pedida pelo dono (25/Dez/2026) | 25/Dez/2026 |
 | [aviso-versao-estante.md](aviso-versao-estante.md) | Página inicial: aviso de versão nova (pendência #136, estante) | aprovada pelo dono (25/Dez/2026, "Sim, pode colocar") | 25/Dez/2026 |
+| [tecla-da-estante.md](tecla-da-estante.md) | Página inicial: a tecla que fecha uma janela não abre um jogo (pendência #137) | aprovada pelo dono (25/Dez/2026, "Pode") | 25/Dez/2026 |
 
 Fichas dos outros jogos ainda não existem (débito visível; revisão de 08/Dez, seção 6). A primeira mudança grande num jogo
 começa escrevendo a ficha dele.

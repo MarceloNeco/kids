@@ -159,6 +159,7 @@ put photos of people or children's names in the repository (it is public).
   passes `motor: MOTOR_PIXEL_3D` to `BolinhoSW`, which keeps those files once in the `motor-pixel-<version>` drawer;
   spec `docs/specs/three-motor-pixel.md`). 3D work follows the `threejs` skill: Three.js only from the engine, no CDN, WebGL by
   default (the kids' Amazon Fire tablet has no WebGPU).
+- **Song lyrics belong to this repository** (owner, 25/Dec/2026): they are only text that scrolls, neither 3D nor vector; do not ask PIXEL about them.
 - **Languages** (owner, 14/Nov/2026): PT-BR, EN-US and ES-ES everywhere, humanized. The language is chosen **only on the
   shelf** (one button with SVG flag + code that asks to keep or change); no game has its own language button. Shared piece
   `idioma.js` (right after `recursos.js`): `BolinhoIdioma.atual()`, `BolinhoIdioma.t(pt, en, es)`, `BolinhoIdioma.voz()`;
@@ -210,7 +211,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 191, Lyrics button on the big clip screen (PENDENCIAS #135; spec
+- Last delivery: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 192, the key that closes a window no longer opens a game (PENDENCIAS #137; spec
+  `docs/specs/tecla-da-estante.md`): `alheia` in `kids.js` marks a key that went down with the clip, Bolinho FM, the lyrics or a notice open, and the shelf
+  ignores it until it goes up. Test `teste/shelf-keys.test.js` (committed red before the fix). Not tried on a real TV. Next: hear the owner.
+- Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 191, Lyrics button on the big clip screen (PENDENCIAS #135; spec
   `docs/specs/letra-cantadas.md`, RN-16 to RN-18): `BolinhoLetra.clip` in `letra.js` opens the clip and puts the button over it for the sung songs; `radio.js` and
   `biblioteca.js` open the clip through it. `clipe.js` was not touched on purpose: a shared piece that changes makes every game download again. The lyrics
   only open after the clip has left the history (`leaveClip`). Not on the TV. Tests CA-19 to CA-22 (committed red before the code). Not tried on a real
