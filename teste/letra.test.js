@@ -239,3 +239,63 @@ test('CA-18 a song without lyrics never stays under the open lyrics', async () =
   assert.ok(!names.includes(await pg.evaluate(() => BolinhoRadio.musica().t))); assert.ok(await pg.isVisible('.radio'));
   assert.strictEqual(await pg.evaluate(() => document.documentElement.classList.contains('trava-fundo') || document.body.classList.contains('bib-aberta')), false); await pg.done();
 });
+
+// ---------- the Lyrics button on the big clip screen (RN-16 to RN-18) ----------
+const onClip = '.clp.aberto .let-no-clipe';
+const clipOpen = (pg) => pg.waitForSelector('.clp.aberto'), clipShut = (pg) => pg.waitForFunction(() => !document.querySelector('.clp.aberto'));
+const letOpen = (pg) => pg.waitForSelector('.let:not([hidden])', { timeout: 4000 });
+// changes the song with the clip on top of the bar
+const radioBehind = async (pg, sung) => { await pg.waitForFunction(() => window.BolinhoRadio && !BolinhoRadio.audio.paused, null, { timeout: 8000 }); for (let i = 0; i < 21; i++) { const t = await pg.evaluate(() => BolinhoRadio.musica().t); if (SUNG.some((x) => x.title === t) === sung) return t; await pg.evaluate(() => document.querySelector('.radio .r-prox').click()); } };
+const pieces = (pg) => pg.evaluate(() => ['.clp', '.clp canvas', '.clp-topo', '.clp-cena', '.clp-cheia', '.clp-x', '.clp-letreiro', '.clp-musica'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return s + ' ' + [r.left, r.top, r.width, r.height].map((n) => n.toFixed(1)).join(' '); }));
+for (const lang of ['pt', 'en', 'es']) test('CA-19 ' + lang + ': the button on the clip is in a free place and nothing of the clip moves', async () => {
+  const bad = [];
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [568, 320], [667, 375], [844, 390], [768, 1024], [1366, 768]]) {
+    const pg = await shelf({ w, h, lang, radio: true }); await radioOn(pg, true); await radioPlays(pg);
+    // the clip exactly as it is without the button
+    await pg.evaluate(() => BolinhoClipe.abrir({ cenas: 'radio', audio: BolinhoRadio.audio, musica: BolinhoRadio.musica })); await clipOpen(pg); await pg.evaluate(() => BolinhoClipe.cena(0));
+    assert.strictEqual(await pg.locator(onClip + ':visible').count(), 0); const before = await pieces(pg); await pg.click('.clp-x'); await clipShut(pg); await pg.waitForTimeout(150);
+    await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.evaluate(() => BolinhoClipe.cena(0)); await pg.waitForSelector(onClip, { timeout: 2000 });
+    assert.deepStrictEqual(await pieces(pg), before, w + 'x' + h);
+    const r = await pg.evaluate((sel) => { const b = document.querySelector(sel), q = b.getBoundingClientRect(); const hit = ['.clp-cena', '.clp-cheia', '.clp-x', '.clp-letreiro'].filter((s) => { const o = document.querySelector(s).getBoundingClientRect(); return o.width && q.left < o.right && q.right > o.left && q.top < o.bottom && q.bottom > o.top; });
+      return { text: b.textContent.trim(), hit, small: q.height < 44 || q.width < 44, out: q.left < 0 || q.top < 0 || q.right > innerWidth || q.bottom > innerHeight, cut: b.scrollWidth > b.clientWidth + 1 }; }, onClip);
+    if (r.hit.length || r.small || r.out || r.cut || r.text !== (lang === 'en' ? 'Lyrics' : 'Letra')) bad.push(w + 'x' + h + ' ' + JSON.stringify(r));
+    if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, 'clip-' + lang + '-' + w + '.png') });
+    await pg.done();
+  }
+  assert.deepStrictEqual(bad, []);
+});
+test('CA-20 from the first page: Lyrics on the clip, same sound, not started again, and Back goes to the first page', async () => {
+  const pg = await shelf({ radio: true }), name = await radioOn(pg, true); await radioPlays(pg); const url = pg.url();
+  await pg.evaluate(() => { window.__starts = 0; BolinhoRadio.audio.addEventListener('loadstart', () => window.__starts++); });
+  await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.click(onClip, { timeout: 3000 }); await letOpen(pg); await pg.waitForTimeout(400);
+  assert.ok(await pg.isVisible('.let:not([hidden])'), 'the lyrics stay open'); assert.ok(await pg.isHidden('.clp')); assert.strictEqual(await title(pg), name);
+  assert.strictEqual(await pg.evaluate(() => window.__starts), 0); assert.strictEqual(await nowPlaying(pg), 1);
+  await pg.goBack(); await pg.waitForFunction(() => !document.querySelector('.let:not([hidden])')); assert.strictEqual(pg.url(), url); assert.ok(await pg.isVisible('.radio')); assert.strictEqual(await nowPlaying(pg), 1);
+  assert.strictEqual(await pg.evaluate(() => document.documentElement.classList.contains('trava-fundo') || /bib-aberta|clipe-aberto/.test(document.body.className)), false, 'the page scrolls again'); await pg.done();
+});
+test('CA-21 from Bolinho FM: the DJ screen with the page or the radio, and back to the lyrics that opened the clip', async () => {
+  let pg = await shelf(); await library(pg); await play(pg, 'paper-crown'); await pg.click('.bib-dj button'); await clipOpen(pg); await pg.click(onClip, { timeout: 3000 }); await letOpen(pg); await pg.waitForTimeout(300);
+  assert.strictEqual(await title(pg), 'Paper Crown'); assert.strictEqual(await nowPlaying(pg), 1);
+  // the clip opened from the lyrics: the button only goes back to them
+  await act(pg, 'clipe'); await clipOpen(pg); await pg.click(onClip); await clipShut(pg); await pg.waitForTimeout(300); assert.ok(await pg.isVisible('.let:not([hidden])')); assert.strictEqual(await title(pg), 'Paper Crown');
+  await pg.goBack(); await pg.waitForFunction(() => !document.querySelector('.let:not([hidden])')); assert.ok(await pg.isVisible('.bib-abas')); await pg.done();
+  pg = await shelf({ radio: true }); const name = await radioOn(pg, true); await radioPlays(pg); await library(pg); await pg.click('.bib-dj button'); await clipOpen(pg); await pg.click(onClip, { timeout: 3000 }); await letOpen(pg); await isOn(pg);
+  assert.strictEqual(await title(pg), name); assert.strictEqual(await nowPlaying(pg), 1); await pg.done();
+});
+test('CA-22 only for sung songs, and the clip closes as before', async () => {
+  const pg = await shelf({ radio: true, w: 1366, h: 768 }); await radioBehind(pg, false); await radioPlays(pg);
+  await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.waitForTimeout(700); assert.strictEqual(await pg.locator(onClip + ':visible').count(), 0, 'instrumental');
+  await radioBehind(pg, true); await pg.waitForSelector(onClip, { timeout: 2000 });
+  // the keyboard reaches it, both ways, and the three close it the same way
+  const seen = []; for (const k of ['Tab', 'Tab', 'Tab', 'ArrowRight', 'ArrowRight', 'ArrowRight']) { await pg.keyboard.press(k); seen.push(await pg.evaluate(() => document.activeElement.className)); }
+  for (const part of [seen.slice(0, 3), seen.slice(3)]) assert.deepStrictEqual(part.slice().sort(), ['clp-cheia', 'clp-x', 'let-no-clipe'], seen.join());
+  await pg.focus(onClip); await radioBehind(pg, false); await pg.waitForSelector(onClip, { state: 'hidden', timeout: 2000 }); assert.strictEqual(await pg.evaluate(() => document.activeElement.className), 'clp-x', 'the focus is not lost');
+  for (const shut of [() => pg.click('.clp-x'), () => pg.keyboard.press('Escape'), () => pg.goBack()]) {
+    await radioBehind(pg, true); if (!await pg.isVisible('.clp.aberto')) await pg.click('.radio .r-clipe'); await pg.waitForSelector(onClip, { timeout: 3000 });
+    await shut(); await clipShut(pg); await pg.waitForTimeout(250); assert.strictEqual(await pg.locator('.let:not([hidden])').count(), 0); assert.ok(await pg.isVisible('.radio'));
+  }
+  await pg.click('.radio .r-clipe'); await pg.waitForSelector(onClip); await pg.focus(onClip); await pg.keyboard.press('Enter'); await letOpen(pg); await pg.done();
+  assert.ok(!/BolinhoLetra/.test(read('clipe.js') + read('a-garra/app.js')), 'the shared clip screen and the claw game know nothing about it');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0' }), tv = await ctx.newPage(); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await tv.goto(base); await tv.waitForSelector('.radio'); await radioBehind(tv, true); await tv.evaluate(() => document.querySelector('.radio .r-clipe').click()); await clipOpen(tv); await tv.waitForTimeout(700); assert.strictEqual(await tv.locator(onClip + ':visible').count(), 0, 'not on the TV'); await ctx.close();
+});
