@@ -36,6 +36,8 @@ Quem vê o quê: igual para todos. Desempenho: nenhum desenho, busca ou tabela n
   recado do que falta fica à vista.
 - **CA-6** Dado o convite `?duelo=CODIGO`, quando abro, então está em 2 jogadores, cada um no seu celular, com o código escrito.
 - **CA-7** Dado o duelo aberto, quando escolho 1 jogador, então saio do duelo e Correr começa a corrida sozinho.
+- **CA-8** Dado um celular deitado (640 × 360 e 568 × 320), quando escolho 1 ou 2 jogadores, então as opções de "Onde?" ficam inteiras, lado a lado,
+  e o quadro abre embaixo delas, com a mesma largura.
 
 ## Fora desta versão
 

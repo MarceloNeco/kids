@@ -102,6 +102,19 @@ for (const game of ['vruuum', 'vruuum-3d']) {
     assert.deepEqual(page.errors, []); await ctx.close();
   });
 
+  test(game + ' CA-8 on a phone lying down the places stay whole, side by side, and the panel opens below them', async () => {
+    for (const [width, height] of [[640, 360], [568, 320]]) {
+      const ctx = await context('pt', { viewport: { width, height } }), page = await menu(ctx, game);
+      for (const n of [ONE, TWO]) {
+        await tap(page, n); const r = await page.evaluate(() => { const box = e => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height, cut: e.scrollWidth > e.clientWidth + 1 }; };
+          return { where: [...document.querySelectorAll('[data-onde]')].filter(b => b.offsetParent).map(box), duel: document.getElementById('duelo').hidden ? null : box(document.getElementById('duelo')), foot: document.getElementById('menuBaixo').getBoundingClientRect().top }; });
+        const what = width + ' ' + n + ' ' + JSON.stringify(r); assert.equal(r.where.length, 2); assert.ok(r.where.every(b => b.w > 150 && b.h >= 44 && b.h <= 64 && !b.cut && b.b <= r.foot && Math.abs(b.t - r.where[0].t) < 1), what);
+        if (n === TWO) assert.ok(r.duel && r.duel.t >= r.where[0].b && r.duel.w > 400, what);
+      }
+      assert.deepEqual(page.errors, []); await ctx.close();
+    }
+  });
+
   test(game + ' CA-6, CA-7 the invite opens ready; one player leaves the duel and races alone', async () => {
     const ctx = await context(), page = await menu(ctx, game, '&duelo=ABCDEF');
     assert.deepEqual(await state(page), { players: '2', where: 'cel', panels: 'duelo' }); assert.equal(await page.inputValue('#dueloCodigo'), 'ABCDEF');
