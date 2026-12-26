@@ -1299,6 +1299,20 @@
       "loudnessLufs": -15.4
     },
     {
+      "id": "pe-de-neon",
+      "file": "purpurina-nova/musicas/pe-de-neon.mp3",
+      "title": "Pé de Neon",
+      "author": "Bolinho de Chuva",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "purpurina-nova"
+      ],
+      "favoriteOf": [],
+      "durationS": 107.6,
+      "loudnessLufs": -15.3
+    },
+    {
       "id": "sem-medo-de-voar",
       "file": "purpurina-nova/musicas/sem-medo-de-voar.mp3",
       "title": "Sem Medo de Voar",

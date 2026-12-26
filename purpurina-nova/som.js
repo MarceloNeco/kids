@@ -100,56 +100,57 @@
   // (passarela chique ou emocionante, mais sóbrias) tocam no desfile (desfile())
   // pop songs made for this game (24/Dez/2026): the first one opens the game the first time it ever plays on a device
   var NOVAS = [
-    { url: 'musicas/brilha-mais-alto.mp3', nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/verao-que-nao-acaba.mp3', nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/paper-crown.mp3', nome: 'Paper Crown', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/noite-de-estrelas.mp3', nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/confetti-sky.mp3', nome: 'Confetti Sky', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/passarela-de-neon.mp3', nome: 'Passarela de Neon', autor: 'Bolinho de Chuva', voz: true, desfile: true },
-    { url: 'musicas/moonlight-rooftop-disco.mp3', nome: 'Moonlight Rooftop Disco', autor: 'Bolinho de Chuva', voz: true, desfile: true },
-    { url: 'musicas/sem-medo-de-voar.mp3', nome: 'Sem Medo de Voar', autor: 'Bolinho de Chuva', voz: true },
-    { url: 'musicas/electric-heartbeat.mp3', nome: 'Electric Heartbeat', autor: 'Bolinho de Chuva', voz: true, desfile: true },
-    { url: 'musicas/main-character.mp3', nome: 'Main Character', autor: 'Bolinho de Chuva', voz: true, desfile: true }
+    { url: 'musicas/brilha-mais-alto.mp3', bpm: 126, nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/verao-que-nao-acaba.mp3', bpm: 118, nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/paper-crown.mp3', bpm: 100, nome: 'Paper Crown', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/noite-de-estrelas.mp3', bpm: 128, nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/confetti-sky.mp3', bpm: 128, nome: 'Confetti Sky', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/passarela-de-neon.mp3', bpm: 122, nome: 'Passarela de Neon', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/moonlight-rooftop-disco.mp3', bpm: 120, nome: 'Moonlight Rooftop Disco', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/sem-medo-de-voar.mp3', bpm: 104, nome: 'Sem Medo de Voar', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/electric-heartbeat.mp3', bpm: 125, nome: 'Electric Heartbeat', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/main-character.mp3', bpm: 131, nome: 'Main Character', autor: 'Bolinho de Chuva', voz: true, desfile: true },
+    { url: 'musicas/pe-de-neon.mp3', bpm: 132, nome: 'Pé de Neon', autor: 'Bolinho de Chuva' }
   ];
   var GRAVADAS = NOVAS.concat([
-    { url: '../purpurina/musicas/disco-medusae.mp3', nome: 'Disco Medusae', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/glitter-blast.mp3', nome: 'Glitter Blast', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/who-likes-to-party.mp3', nome: 'Who Likes to Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/miami-viceroy.mp3', nome: 'Miami Viceroy', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/boogie-party.mp3', nome: 'Boogie Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/raving-energy.mp3', nome: 'Raving Energy', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/airport-lounge.mp3', nome: 'Airport Lounge', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/cloud-dancer.mp3', nome: 'Cloud Dancer', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/got-funk.mp3', nome: 'Got Funk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/newer-wave.mp3', desfile: true, nome: 'Newer Wave', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/moonlight-beach.mp3', nome: 'Moonlight Beach', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/your-call.mp3', nome: 'Your Call', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/club-seamus.mp3', desfile: true, nome: 'Club Seamus', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/celebration.mp3', nome: 'Celebration', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/funky-one.mp3', nome: 'Funky One', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/neon-laser-horizon.mp3', desfile: true, nome: 'Neon Laser Horizon', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/beauty-flow.mp3', nome: 'Beauty Flow', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/voxel-revolution.mp3', nome: 'Voxel Revolution', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/c-funk.mp3', nome: 'C-Funk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/shiny-tech.mp3', nome: 'Shiny Tech', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/disco-medusae.mp3', bpm: 115, nome: 'Disco Medusae', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/glitter-blast.mp3', bpm: 100, nome: 'Glitter Blast', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/who-likes-to-party.mp3', bpm: 117, nome: 'Who Likes to Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/miami-viceroy.mp3', bpm: 124, nome: 'Miami Viceroy', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/boogie-party.mp3', bpm: 119, nome: 'Boogie Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/raving-energy.mp3', bpm: 122, nome: 'Raving Energy', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/airport-lounge.mp3', bpm: 98, nome: 'Airport Lounge', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/cloud-dancer.mp3', bpm: 107, nome: 'Cloud Dancer', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/got-funk.mp3', bpm: 98, nome: 'Got Funk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/newer-wave.mp3', bpm: 110, desfile: true, nome: 'Newer Wave', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/moonlight-beach.mp3', bpm: 118, nome: 'Moonlight Beach', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/your-call.mp3', bpm: 120, nome: 'Your Call', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/club-seamus.mp3', bpm: 112, desfile: true, nome: 'Club Seamus', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/celebration.mp3', bpm: 115, nome: 'Celebration', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/funky-one.mp3', bpm: 120, nome: 'Funky One', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/neon-laser-horizon.mp3', bpm: 107, desfile: true, nome: 'Neon Laser Horizon', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/beauty-flow.mp3', bpm: 108, nome: 'Beauty Flow', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/voxel-revolution.mp3', bpm: 122, nome: 'Voxel Revolution', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/c-funk.mp3', bpm: 117, nome: 'C-Funk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/shiny-tech.mp3', bpm: 138, nome: 'Shiny Tech', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
     // 14/Nov/2026 (0.21.0): +17 (9 novas e 8 dos outros jogos do Bolinho, sem baixar de novo); desfile: true = passarela
-    { url: '../purpurina/musicas/island-meet-and-greet.mp3', nome: 'Island Meet and Greet', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/paradise-found.mp3', nome: 'Paradise Found', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/late-night-radio.mp3', nome: 'Late Night Radio', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/vibing-over-venus.mp3', nome: 'Vibing Over Venus', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../purpurina/musicas/chill-wave.mp3', nome: 'Chill Wave', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
-    { url: '../purpurina/musicas/ethernight-club.mp3', nome: 'Ethernight Club', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
-    { url: '../purpurina/musicas/dream-catcher.mp3', nome: 'Dream Catcher', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
-    { url: '../purpurina/musicas/miami-nights.mp3', nome: 'Miami Nights', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
-    { url: '../purpurina/musicas/twisting.mp3', nome: 'Twisting', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
-    { url: '../peluqueria/musicas/digital-lemonade.mp3', nome: 'Digital Lemonade', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/enter-the-party.mp3', nome: 'Enter the Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/disco-con-tutti.mp3', nome: 'Disco con Tutti', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/funky-chunk.mp3', nome: 'Funky Chunk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/stringed-disco.mp3', nome: 'Stringed Disco', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/abertura-show-your-moves.mp3', nome: 'Show Your Moves', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../rabiscolandia/musicas/street-party.mp3', nome: 'Street Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
-    { url: '../peluqueria/musicas/electro-cabello.mp3', nome: 'Electro Cabello', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true }
+    { url: '../purpurina/musicas/island-meet-and-greet.mp3', bpm: 100, nome: 'Island Meet and Greet', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/paradise-found.mp3', bpm: 105, nome: 'Paradise Found', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/late-night-radio.mp3', bpm: 96, nome: 'Late Night Radio', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/vibing-over-venus.mp3', bpm: 94, nome: 'Vibing Over Venus', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../purpurina/musicas/chill-wave.mp3', bpm: 100, nome: 'Chill Wave', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
+    { url: '../purpurina/musicas/ethernight-club.mp3', bpm: 117, nome: 'Ethernight Club', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
+    { url: '../purpurina/musicas/dream-catcher.mp3', bpm: 93, nome: 'Dream Catcher', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
+    { url: '../purpurina/musicas/miami-nights.mp3', bpm: 105, nome: 'Miami Nights', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
+    { url: '../purpurina/musicas/twisting.mp3', bpm: 108, nome: 'Twisting', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true },
+    { url: '../peluqueria/musicas/digital-lemonade.mp3', bpm: 120, nome: 'Digital Lemonade', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/enter-the-party.mp3', bpm: 120, nome: 'Enter the Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/disco-con-tutti.mp3', bpm: 115, nome: 'Disco con Tutti', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/funky-chunk.mp3', bpm: 115, nome: 'Funky Chunk', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/stringed-disco.mp3', bpm: 118, nome: 'Stringed Disco', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/abertura-show-your-moves.mp3', bpm: 136, nome: 'Show Your Moves', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../rabiscolandia/musicas/street-party.mp3', bpm: 114, nome: 'Street Party', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0' },
+    { url: '../peluqueria/musicas/electro-cabello.mp3', bpm: 117, nome: 'Electro Cabello', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true }
   ]);
   var lista = [], atual = -1, audio = null, aoTrocar = null, falhas = 0, guardouFavorita = false, sintN = 0;
   // só as gravadas, em ordem sorteada: as novas, as outras e a favorita por último; no arquivo baixado ou sem <audio> (não dá para tocar
@@ -247,10 +248,18 @@
   }
   // desafio novo ou desfile: a próxima música, do começo
   function faixaAtual() { if (!lista.length) montarLista(); return nomeDe(lista[Math.max(0, atual)]); }
+  // how fast the song that is playing is, in beats per minute (measured in each file): the party dances with it
+  function bpm() { var it = lista[Math.max(0, atual)]; return !musicaLigada ? 0 : timer ? MUSICAS[faixa].bpm : it && it.g ? it.g.bpm : 0; }
   function anterior() { tocarItem(atual - 1); }
   function proxima() { tocarItem(atual + 1); }
   // desfile: uma das músicas de passarela, sorteada (sem repetir a que está tocando)
   function desfile() { if (!lista.length) montarLista(); var ks = []; lista.forEach(function (it, k) { if (it.g && it.g.desfile && k !== atual) ks.push(k); }); tocarItem(ks.length ? ks[Math.floor(Math.random() * ks.length)] : atual + 1); }
+  // the party opens with a fast song (the shuffle needs one). A fast one that is already playing goes on
+  var first = true;   // the song made for the shuffle comes first, once each time the game opens
+  function balada() {
+    if (!lista.length) montarLista(); var quick = function (it) { return it && it.g && it.g.bpm >= 124; }, ks = []; if (quick(lista[atual])) return;
+    lista.forEach(function (it, k) { if (quick(it)) ks.push(k); }); var own = ks.filter(function (k) { return first && /pe-de-neon/.test(lista[k].g.url); }); first = false; if (own.length) ks = own; if (ks.length) tocarItem(ks[Math.floor(Math.random() * ks.length)]);
+  }
   // app escondido (outra aba, tela apagada): silencia; ao voltar, continua
   function dormir(sim) {
     if (!ac) return;
@@ -278,5 +287,5 @@
   function tocar(nome) { if (!ac || !ligado || !efeitos[nome]) return; efeitos[nome](ac.currentTime + 0.005); }
   function alternar() { ligado = !ligado; if (mestre) mestre.gain.setTargetAtTime(ligado ? 0.8 : 0, ac.currentTime, 0.05); if (audio) audio.muted = !ligado; return ligado; }
 
-  raiz.PurpurinaSom = { iniciar: iniciar, tipo: tipo, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, anterior: anterior, faixaAtual: faixaAtual, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
+  raiz.PurpurinaSom = { iniciar: iniciar, tipo: tipo, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, balada: balada, anterior: anterior, faixaAtual: faixaAtual, bpm: bpm, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
 })(this);
