@@ -55,7 +55,7 @@ test('CB-7: the thumb is on the inner side, the wrist has no gap and the elbow i
       } }
     return out; }); });
   if (process.env.SHOW) for (const o of all) console.log(o.n, 'gap', o.gap, 'thin', o.thin.toFixed(2), 'thumb', o.thumb.toFixed(2), 'corner', o.corner.toFixed(0));
-  for (const o of all) { assert.equal(o.gap, 0, o.n + ': hole at the wrist'); assert.ok(o.thin > 0.16, o.n + ': thin wrist ' + o.thin.toFixed(2)); if (/palm/.test(o.n)) assert.ok(o.thumb > 0.8, o.n + ': thumb outside ' + o.thumb.toFixed(2)); assert.ok(o.corner < 55, o.n + ': pointed elbow ' + o.corner.toFixed(0)); }
+  for (const o of all) { assert.equal(o.gap, 0, o.n + ': hole at the wrist'); assert.ok(o.thin > 0.16, o.n + ': thin wrist ' + o.thin.toFixed(2)); if (/palm/.test(o.n)) assert.ok(o.thumb > 1.05, o.n + ': thumb outside ' + o.thumb.toFixed(2)); assert.ok(o.corner < 55, o.n + ': pointed elbow ' + o.corner.toFixed(0)); }
 });
 
 test('CB-8: the hand closes little by little, picture by picture', { timeout: 60000 }, async () => {
@@ -78,4 +78,12 @@ test('CB-9: a real clap: slow open, fast close, palm against palm', { timeout: 6
       const d = g2.getImageData(0, 0, 960, 1280).data, p = n => PaintedRig.project(P[n]), [a, b, t] = [p('wrL'), p('wrR'), p('tipL')]; let rows = 0, shut = 0; for (let y = Math.round(t[1]) + 6; y < a[1]; y++) { let first = null, end = 0, on = 0; for (let X = Math.round(a[0]) - 30; X <= b[0] + 30; X++) if (d[(y * 960 + X + 120) * 4 + 3] > 128) { on++; if (first == null) first = X; end = X; } if (!on) continue; rows++; if (end - first + 1 - on < 2) shut++; }   // no light between the two hands
       out.push([age, who, shut / rows]); } return out; });
     if (process.env.SHOW) console.log(JSON.stringify(l)); for (const [age, who, v] of l) assert.ok(v >= 0.75, age + ' ' + who + ': the hands touch only in ' + (100 * v).toFixed(0) + '%'); });
+});
+
+test('CB-10: in the captured dances, and from any move to the next, the hand never blinks', () => {
+  people((b, name) => { const one = h => HAND.includes(h.kind), plans = [['slow', S.order('slow'), 22], ['fast', S.order(true), 42], ...Array.from({ length: S.MOVES - 14 }, (_, i) => ['move ' + (15 + i), () => 14 + i, 3])];
+    for (const [n, order, turns] of plans) { const plan = S.planOf(order), was = {}, since = {}; for (let s = 0; s < S.HOLD * turns; s += 1.2 / 60) { const P = S.danceAt(s, s / S.HOLD, 0, b, plan); for (const k of ['L', 'R']) { const h = P['hand' + k], w = was[k], at = [name, n, k, 'turn', (s / S.HOLD).toFixed(2)].join(' '); if (w) {
+      assert.ok(Math.abs(h.wide - w.wide) < 0.2, at + ' wide ' + w.wide.toFixed(2) + ' ' + h.wide.toFixed(2)); if (one(h) && one(w)) assert.ok(Math.abs(h.grip - w.grip) <= 2 / 9 + 0.01, at + ' grip ' + w.grip.toFixed(2) + ' ' + h.grip.toFixed(2));
+      if (one(h) !== one(w) || !one(h) && h.kind !== w.kind) { assert.ok(Math.max(h.wide, w.wide) < 0.62, at + ' changed while wide'); assert.ok(since[k] == null || s - since[k] > 0.2, at + ' blinks: the hand before stayed only ' + (s - since[k]).toFixed(2)); since[k] = s; } }
+      if (P['wr' + k][1] < P['el' + k][1] - 20) assert.ok(h.kind, at + ': a raised arm with the hanging hand'); was[k] = h; } } } });
 });
