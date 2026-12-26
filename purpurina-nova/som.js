@@ -169,6 +169,7 @@
     // the song that is playing goes on when it fits; otherwise the first one of the new list
     if (era && serve(era.g)) { lista = [era].concat(lista.filter(function (it) { return it.g !== era.g; })); atual = 0; }
     else { atual = -1; if (musicaLigada) tocarItem(0); }
+    if (dancing) partyList();
     return TIPO;
   }
   function montarLista() {
@@ -233,7 +234,7 @@
       });
     });
   }
-  function avancar() { tocarItem(atual + 1); }
+  function avancar() { step(1); }
   function musica(liga) {
     if (!ac) return;
     if (liga && !musicaLigada) {
@@ -251,17 +252,26 @@
   function faixaAtual() { if (!lista.length) montarLista(); return nomeDe(lista[Math.max(0, atual)]); }
   // how fast the song that is playing is, in beats per minute (measured in each file): the party dances with it
   function bpm() { var it = lista[Math.max(0, atual)]; return !musicaLigada ? 0 : timer ? MUSICAS[faixa].bpm : saved ? saved.bpm : it && it.g ? it.g.bpm : 0; }
-  function anterior() { tocarItem(atual - 1); }
-  function proxima() { tocarItem(atual + 1); }
+  function anterior() { step(-1); }
+  function proxima() { step(1); }
   // desfile: uma das músicas de passarela, sorteada (sem repetir a que está tocando)
-  function desfile() { if (!lista.length) montarLista(); var ks = []; lista.forEach(function (it, k) { if (it.g && it.g.desfile && k !== atual) ks.push(k); }); tocarItem(ks.length ? ks[Math.floor(Math.random() * ks.length)] : atual + 1); }
-  // the party opens with a fast song (the shuffle needs one). A fast one that is already playing goes on
-  var first = true;   // the song made for the shuffle comes first, once each time the game opens
-  function balada() {
-    if (!musicaLigada || saved || raiz.navigator && raiz.navigator.onLine === false) return;   // no music, or no internet: nothing to choose
-    if (!lista.length) montarLista(); var quick = function (it) { return it && it.g && it.g.bpm >= 124; }, ks = [];
-    lista.forEach(function (it, k) { if (quick(it)) ks.push(k); }); var own = ks.filter(function (k) { return first && /pe-de-neon/.test(lista[k].g.url); }); if (own.length) { first = false; tocarItem(own[0]); return; }
-    if (!quick(lista[atual]) && ks.length) tocarItem(ks[Math.floor(Math.random() * ks.length)]);
+  function desfile() { dancing = false; if (!lista.length) montarLista(); var ks = []; lista.forEach(function (it, k) { if (it.g && it.g.desfile && k !== atual) ks.push(k); }); tocarItem(ks.length ? ks[Math.floor(Math.random() * ks.length)] : atual + 1); }
+  // the list of the party (spec purpurina-musicas-pop.md, RN-13 and RN-14): electronic, with a straight strong beat. In order of strength:
+  // the first one that fits opens the first party; the last one is only the alternative and closes each round
+  var PARTY = ['raving-energy', 'confetti-sky', 'shiny-tech', 'noite-de-estrelas', 'abertura-show-your-moves', 'electric-heartbeat', 'voxel-revolution', 'pe-de-neon'], QUICK = 122;
+  var dancing = false, opened = false, party = [];
+  function place(it) { return it && it.g ? PARTY.indexOf(it.g.url.replace(/^.*\/|\.mp3$/g, '')) : -1; }
+  function partyList() {
+    var fit = lista.filter(function (it) { return place(it) >= 0; }), last = PARTY.length - 1; if (!fit.length) fit = lista.filter(function (it) { return it.g && it.g.bpm >= QUICK; });
+    party = fit.map(function (it) { return { it: it, k: place(it) === last ? 2 : Math.random() }; }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.it; });
+  }
+  // the next song or the one before: at the party, inside its list
+  function step(d) { var n = party.length; if (!dancing || !n) { tocarItem(atual + d); return; } var i = party.indexOf(lista[atual]); tocarItem(lista.indexOf(party[i < 0 ? 0 : (i + d + n) % n])); }
+  function balada(on) {
+    dancing = on !== false; if (!dancing || !musicaLigada || saved || raiz.navigator && raiz.navigator.onLine === false) return;   // no music, or no internet: nothing to choose
+    if (!lista.length) montarLista(); partyList(); if (!party.length) return;
+    if (!opened) { opened = true; var best = party.slice().sort(function (a, b) { return place(a) - place(b); })[0]; party = [best].concat(party.filter(function (it) { return it !== best; })); tocarItem(lista.indexOf(best)); return; }
+    var now = party.indexOf(lista[atual]); if (now < 0 || place(lista[atual]) === PARTY.length - 1) tocarItem(lista.indexOf(party[0]));
   }
   // app escondido (outra aba, tela apagada): silencia; ao voltar, continua
   function dormir(sim) {

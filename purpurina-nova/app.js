@@ -59,7 +59,7 @@
     if (id === 'looks') listaLooks();
     if (id === 'estudio') openStudio();
     if (id === 'desfile') openShow();
-    if (id === 'balada') openParty();
+    if (id === 'balada') openParty(); else Som.balada(false);
     if (window.PurpurinaTV && PurpurinaTV.aoMostrar) PurpurinaTV.aoMostrar(id);
     var tela = $(id);
     if (tela) chegar.apply(null, Array.prototype.slice.call(tela.querySelectorAll('.botoes-menu, .linha-menu, #listaDesafios, #listaLooks, .fontes, .controles-musica, #options, #colors')));
