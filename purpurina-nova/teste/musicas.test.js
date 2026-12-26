@@ -47,6 +47,12 @@ test('CA-4: ten or more new songs, whole, light and as loud as the others', () =
     assert.ok(read('purpurina-nova/CREDITOS.md').includes(g.nome), g.nome + ' has no credit');
   }
 });
+test('CA-15: the opening song is called Purpurina everywhere', () => {
+  assert.equal(require('../som.js').PurpurinaSom.GRAVADAS[0].nome, 'Purpurina');
+  assert.equal(JSON.parse(read('musicas/catalogo.json')).songs.find(s => s.file === 'purpurina-nova/' + HIT).title, 'Purpurina');
+  assert.match(read('radio.js'), /t: 'Purpurina', a: 'brilha-mais-alto'/); assert.match(read('biblioteca-musicas.js'), /"id": "brilha-mais-alto", "t": "Purpurina"/);
+  for (const f of ['radio.js', 'biblioteca-musicas.js', 'letras.js', 'musicas/catalogo.json', 'purpurina-nova/som.js', 'purpurina-nova/CREDITOS.md']) assert.ok(!read(f).includes('Brilha Mais Alto'), f + ' has the old name');
+});
 test('CA-5: some of the new ones are for the runway', () => { assert.ok(require('../som.js').PurpurinaSom.GRAVADAS.filter(g => g.desfile && /^musicas\//.test(g.url)).length >= 3); });
 test('CA-6: a device that keeps nothing still plays', async () => { const no = () => { throw new Error('blocked'); }; assert.ok(isNew((await open({ getItem: no, setItem: no, removeItem: no }, 3)).srcs[0])); });
 // runs a sw.js with pretend drawers and returns the ones it opened for each song
