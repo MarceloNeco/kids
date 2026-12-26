@@ -123,10 +123,10 @@ test('CI-10: from any dance to any other one without a jump', () => {
 
 // a tap goes to the next move from the pose where they are: the dance never jumps ahead, and the main shuffle (two turns long) is skipped at once
 test('CI-11: a tap in the middle of any dance', () => {
-  const b = R.body('girl', 'grown'), change = 1.1 / S.HOLD; for (let n = 0; n < 36; n++) for (const u of [0.1, 0.43, 0.7]) { const plan = S.planOf(S.order(true)), s = 40 + n, was = S.danceAt(s, n + u, 0, b, plan), go = S.tapTo(n + u, plan), now = S.danceAt(s, go, 0, b, plan), t = 'turn ' + n + ' + ' + u + ' move ' + S.order(true)(n);
+  const b = R.body('girl', 'grown'), change = 1.1 / S.HOLD; for (let n = 0; n < 36; n++) for (const u of [0.1, 0.43, 0.7]) { const plan = S.planOf(S.order(true)), old = S.planOf(S.order(true)), s = 40 + n, was = S.danceAt(s, n + u, 0, b, plan), go = S.tapTo(n + u, plan), now = S.danceAt(s, go, 0, b, plan), t = 'turn ' + n + ' + ' + u + ' move ' + S.order(true)(n);
     for (const k of ['hips', 'neck', 'knL', 'knR', 'anL', 'anR', 'elL', 'elR', 'wrL', 'wrR']) assert.ok(len(sub(was[k], now[k])) < 0.01, t + ' ' + k + ' ' + len(sub(was[k], now[k])).toFixed(0)); assert.ok(Math.abs(go - Math.round(go) + change) < 1e-9 && S.order(true)(Math.round(go)) !== S.order(true)(n), t + ': another move begins');
     // and it goes on from there without a jolt
-    let a = null, v = null; for (let i = -6; i < 100; i++) { const dt = i / 60, P = S.danceAt(s + dt, i < 0 ? n + u + dt / S.HOLD : go + dt / S.HOLD, 0, b, plan), p = [P.anL[0], P.anL[1] - P.jump, P.anL[2]]; if (a) { const w = sub(p, a); if (v) assert.ok(len(sub(w, v)) < 34, t + ' after the tap ' + i + ' ' + len(sub(w, v)).toFixed(0)); v = w; } a = p; } }
+    let a = null, v = null; for (let i = -6; i < 100; i++) { const dt = i / 60, P = S.danceAt(s + dt, i < 0 ? n + u + dt / S.HOLD : go + dt / S.HOLD, 0, b, i < 0 ? old : plan), p = [P.anL[0], P.anL[1] - P.jump, P.anL[2]]; if (a) { const w = sub(p, a); if (v) assert.ok(len(sub(w, v)) < 34, t + ' after the tap ' + i + ' ' + len(sub(w, v)).toFixed(0)); v = w; } a = p; } }
 });
 
 test('CI-12: the polly pocket has only polly pocket and the back tap only back taps, for as long as they last', () => {

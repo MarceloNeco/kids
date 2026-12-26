@@ -110,17 +110,21 @@
     b => routine(b)
   ];
   // the dances of the tables (dances.js): name and beat where each one starts. The new shuffle, the free step, the running man, the two of the videos, the polly pocket and the back tap
-  const TABLES = [['main', 0], ['free', 0], ['real', 12], ['real', 0], ['real', 24], ['polly', 0], ['polly', 8]];
+  const TABLES = [['main', 0], ['free', 0], ['real', 12], ['real', 0], ['real', 24], ['polly', 0], ['tap', 0]];
   // the shuffles are only for fast songs, with light under the shoes: the main one, a plain move, two others, a plain move, and again with the next two
   const PLAIN = 11, LONG = 13, MAIN = DANCE.length, FAST = 124, OTHERS = [[19, 20], [15, 15], [LONG, LONG], [16, 17], [11, 12], [18, 19]];
   const order = fast => n => { const c = Math.floor(n / 6), r = n % 6; return !fast ? n % PLAIN : r % 3 > 1 ? Math.floor(n / 3) % PLAIN : r < 2 ? MAIN : OTHERS[c % OTHERS.length][r - 3]; };
   const MOVES = MAIN + TABLES.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
   // turn = number of the move, plus how far it is to the next one. skip = straight to the change
   const skip = turn => { const n = Math.floor(turn); return Math.max(turn, n + 1 - CHANGE); };
+  // which move comes in each turn. cut = beats the taps jumped in each turn: the clock of the turns goes ahead, the dance does not
+  const planOf = f => Object.assign(n => f(n), { cut: [] });
+  // a tap: straight to the change to another move (a dance of two turns is skipped at once)
+  function tapTo(turn, plan) { const n = Math.floor(turn); let m = n; while (m < n + 3 && plan(m + 1) === plan(m)) m++; const to = m > n ? m + 1 - CHANGE : skip(turn); plan.cut[n] = (plan.cut[n] || 0) + (to - turn) * HOLD / BEAT; return to; }
   function danceAt(s, turn, arms, body, plan) {
     const at = plan || (n => n % MOVES);
     const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE);
-    const beat = i => plan && at(i) >= LONG ? (turn - (i > 0 && at(i - 1) === at(i) ? i - 1 : i)) * HOLD / BEAT : b;   // the shuffles always start at their first step
+    const lost = i => plan.cut && plan.cut[i] || 0, beat = i => { if (!plan || at(i) < LONG) return b; const from = i > 0 && at(i - 1) === at(i) ? i - 1 : i; return (turn - from) * HOLD / BEAT - lost(from) - (i > from ? lost(i) : 0); };   // the shuffles always start at their first step
     const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = on(n) || next, set = i => DANCE[at(i)](beat(i));
     const pose = o => { const P = R.pose(0, 0, s, { ...o, face: side ? o.face : null, body, arms: arms || 0, free: 1 }); P.jump = o.jump; return P; };
     const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from), P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
@@ -348,7 +352,7 @@
     let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null;
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. The shuffle waits for the pictures of the three backs (they turn to the side)
-    const moves = []; let from = null; const sided = () => song() >= FAST && !!now && [now, ...friends].every(g => g.warm), plan = n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = go ? order(true)(n - from) : order(false)(n); } return moves[n]; };
+    const moves = []; let from = null; const sided = () => song() >= FAST && !!now && [now, ...friends].every(g => g.warm), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = go ? order(true)(n - from) : order(false)(n); } return moves[n]; });
     const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
@@ -396,7 +400,7 @@
     }
     const instant = (a, b) => { const n = { ...a, scene: b.scene }; for (const k in L.GEAR) n[k + 'Size'] = b[k + 'Size']; return L.same(n, b); };   // another scene or size: no glow
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
-    function tap() { taps++; if (mode === 'dance') turn = skip(turn); else me.wave(); if (calm) frame(); }
+    function tap() { taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
     // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
     function heat(g) { if (!g.warm && !g.cold && !calm && !broken && g.pieces.behind && rig && !rig.lost()) { try { g.warm = rig.warm(g.pieces); } catch (e) { g.cold = true; } } return !!g.warm; }
@@ -431,7 +435,7 @@
     });
   }
 
-  const api = { order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, room, skip, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

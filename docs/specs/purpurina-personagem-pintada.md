@@ -419,7 +419,7 @@ música deles entra no repositório ou no jogo.
 | RN-53 | No shuffle e nas variações o palco escurece e o tênis de cada um acende em neon, com rastro. A luz passa de um para o outro a cada 4 batidas e depois fica em todos |
 | RN-54 | Fora do pulo há sempre um pé no chão, nenhum pé entra no chão, nenhum osso muda de tamanho e nada dá tranco, nem na troca de um passo para outro, nas 4 idades, menina e menino. O próximo passo é escolhido uma vez só: trocar de música não faz ninguém pular de pose |
 | RN-55 | Com "menos movimento" ligado no aparelho: parada, sem neon, como hoje |
-| RN-56 | Música nova, feita por nós, instrumental e rápida, já na parte animada: "Pé de Neon". Abre a primeira Baladinha depois de abrir o jogo |
+| RN-56 | Música nova, feita por nós, instrumental e rápida, já na parte animada: "Pé de Neon". Abre a primeira Baladinha depois de abrir o jogo, mesmo que já toque outra rápida |
 | RN-57 | Para virar de lado é preciso a pintura das costas dos três: só a música rápida pede, uma peça por quadro. Enquanto não chega, dançam os outros passos; quando chega, o shuffle entra na hora |
 
 **De onde vieram os passos:** GIFs e fotos do dono, quadros parados dos vídeos que ele mandou (o vídeo inteiro o programa não consegue ver) e o passo a passo escrito em sqardance.com (Polly

@@ -188,8 +188,8 @@
     (OFF ? OFF.tocar(audio, OFF.FAVORITAS.purpurina) : Promise.resolve(false)).then(function (ok) {
       if (!musicaLigada || lista[atual] !== it) return;
       if (ok) {
-        var fav = GRAVADAS.filter(function (g) { return OFF.FAVORITAS.purpurina.indexOf('/' + g.url) > 0; })[0];
-        if (fav && aoTrocar) try { aoTrocar(nomeDe({ g: fav })); } catch (e) { /* ok */ }
+        var fav = GRAVADAS.filter(function (g) { return OFF.FAVORITAS.purpurina.indexOf('/' + g.url.replace('../', '')) > 0; })[0];
+        saved = fav || null; if (fav && aoTrocar) try { aoTrocar(nomeDe({ g: fav })); } catch (e) { /* ok */ }
         var p = audio.play(); if (p && p.catch) p.catch(function () {});
         return;
       }
@@ -199,12 +199,13 @@
     });
   }
   function nomeDe(it) { return it.g ? it.g.nome + ' — ' + it.g.autor + (it.g.licenca ? ' (' + it.g.licenca + ')' : '') : MUSICAS[it.s].nome; }
+  var saved = null;   // no internet: the favorite of the device that plays instead of the song of the list
   function pararTudo() { sintParar(); if (audio) audio.pause(); }
   function tocarItem(k) {
     if (!lista.length) montarLista();
     atual = ((k % lista.length) + lista.length) % lista.length;
     var it = lista[atual];
-    pararTudo();
+    pararTudo(); saved = null;
     var offline = it.g && raiz.navigator && raiz.navigator.onLine === false;
     if (aoTrocar && !offline) try { aoTrocar(nomeDe(it)); } catch (e) { /* ok */ }
     if (!musicaLigada || !ac) return;
@@ -226,8 +227,8 @@
       OFF.tocar(audio, OFF.FAVORITAS.purpurina).then(function (ok) {
         if (!musicaLigada || lista[atual] !== it) return;
         if (!ok) { pular(); return; }
-        var fav = GRAVADAS.filter(function (g) { return OFF.FAVORITAS.purpurina.indexOf('/' + g.url) > 0; })[0];
-        if (fav && aoTrocar) try { aoTrocar(nomeDe({ g: fav })); } catch (e) { /* ok */ }
+        var fav = GRAVADAS.filter(function (g) { return OFF.FAVORITAS.purpurina.indexOf('/' + g.url.replace('../', '')) > 0; })[0];
+        saved = fav || null; if (fav && aoTrocar) try { aoTrocar(nomeDe({ g: fav })); } catch (e) { /* ok */ }
         var p2 = audio.play(); if (p2 && p2.then) p2.then(function () { falhas = 0; }, pular);
       });
     });
@@ -249,7 +250,7 @@
   // desafio novo ou desfile: a próxima música, do começo
   function faixaAtual() { if (!lista.length) montarLista(); return nomeDe(lista[Math.max(0, atual)]); }
   // how fast the song that is playing is, in beats per minute (measured in each file): the party dances with it
-  function bpm() { var it = lista[Math.max(0, atual)]; return !musicaLigada ? 0 : timer ? MUSICAS[faixa].bpm : it && it.g ? it.g.bpm : 0; }
+  function bpm() { var it = lista[Math.max(0, atual)]; return !musicaLigada ? 0 : timer ? MUSICAS[faixa].bpm : saved ? saved.bpm : it && it.g ? it.g.bpm : 0; }
   function anterior() { tocarItem(atual - 1); }
   function proxima() { tocarItem(atual + 1); }
   // desfile: uma das músicas de passarela, sorteada (sem repetir a que está tocando)
@@ -257,8 +258,10 @@
   // the party opens with a fast song (the shuffle needs one). A fast one that is already playing goes on
   var first = true;   // the song made for the shuffle comes first, once each time the game opens
   function balada() {
-    if (!lista.length) montarLista(); var quick = function (it) { return it && it.g && it.g.bpm >= 124; }, ks = []; if (quick(lista[atual])) return;
-    lista.forEach(function (it, k) { if (quick(it)) ks.push(k); }); var own = ks.filter(function (k) { return first && /pe-de-neon/.test(lista[k].g.url); }); first = false; if (own.length) ks = own; if (ks.length) tocarItem(ks[Math.floor(Math.random() * ks.length)]);
+    if (!musicaLigada || saved || raiz.navigator && raiz.navigator.onLine === false) return;   // no music, or no internet: nothing to choose
+    if (!lista.length) montarLista(); var quick = function (it) { return it && it.g && it.g.bpm >= 124; }, ks = [];
+    lista.forEach(function (it, k) { if (quick(it)) ks.push(k); }); var own = ks.filter(function (k) { return first && /pe-de-neon/.test(lista[k].g.url); }); if (own.length) { first = false; tocarItem(own[0]); return; }
+    if (!quick(lista[atual]) && ks.length) tocarItem(ks[Math.floor(Math.random() * ks.length)]);
   }
   // app escondido (outra aba, tela apagada): silencia; ao voltar, continua
   function dormir(sim) {
