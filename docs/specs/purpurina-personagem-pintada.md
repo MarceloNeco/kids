@@ -457,7 +457,7 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | CI-11 | um toque no meio de qualquer dança | o passo seguinte começa da pose em que ela está, sem pulo; o shuffle principal (dois turnos) é passado de uma vez |
 | CI-12 | Polly Pocket e Back Tap do começo ao fim | um não mistura com o outro |
 | CI-13 | Polly Pocket das dançarinas, 16 cruzadas, 8 corpos | o quadril vira o mesmo que o delas em cada cruzada (diferença menor que 14 graus), pernas cruzadas, calcanhar na frente, joelho sobe no meio, quadril torcido em relação ao peito, braços com gingado |
-| CI-14 | sequência do Astronomia, 14 batidas, 8 corpos | cada osso da perna aponta como o do dançarino nos instantes medidos (diferença menor que 16 graus); calcanhar e perna esticada nas 4 vezes; joelho alto; 3 cruzadas de frente; o braço contrário sobe; tronco balança; abre a rodada com música rápida e nunca toca com música lenta |
+| CI-14 | sequência do Astronomia, 14 batidas, 8 corpos | cada osso da perna aponta como o do dançarino nos instantes medidos (diferença menor que 16 graus; onde o joelho dele dobra mais de 125 graus, só a coxa: o da boneca para em 130); calcanhar e perna esticada nas 4 vezes; joelho alto; 3 cruzadas de frente; o braço contrário sobe; tronco balança; abre a rodada com música rápida e nunca toca com música lenta |
 
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
