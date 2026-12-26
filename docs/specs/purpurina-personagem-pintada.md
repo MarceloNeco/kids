@@ -367,7 +367,7 @@ todos membros do corpo durante desfile e balada?". Mandou também 9 desenhos de 
 | RN-42 | No cabelo comprido, a frente fecha embaixo do queixo e as mechas vão para trás encontrar o cabelo das costas; de lado e de costas ele cai por cima do ombro |
 | RN-43 | Quando ela está de frente, a nuca tem o contorno do pescoço da frente |
 | RN-44 | Parada ou andando, o braço fica de 5° a 16° aberto, em qualquer roupa, e a mão volta para perto do corpo; saia rodada: a mão encosta nela |
-| RN-45 | Mão na cintura é na cintura. Na Baladinha, o cotovelo dobra, o antebraço aparece inteiro e as mãos passam na frente do corpo |
+| RN-45 | Mão na cintura é na cintura. Na foto, vale com qualquer roupa, também nas saias largas. Na Baladinha, o cotovelo dobra, o antebraço aparece inteiro e as mãos passam na frente do corpo |
 | RN-46 | A mão muda com o braço: caída (a da pintura), aberta com os dedos afastados (braço levantado, palma para você, dedão para o lado da cabeça), fechada, de lado (palma) e de costas (na cintura). Na dança a mão fecha numa batida e abre na outra (dono: "Fechada tb é mais natural, e variando com totalmente aberta inclusive os dedos afastados"). A troca acontece com o punho virando, quando a mão está fina |
 | RN-47 | Mão, pé e braço têm o tamanho da idade: criança pequena tem mão e pé pequenos. A mão mede de 68 % a 80 % do antebraço, nunca mais larga que comprida; o pé nunca é maior, para a perna, do que na pintura |
 | RN-48 | Cotovelo dobrado é redondo, da grossura do braço, sem ponta |

@@ -334,7 +334,7 @@
   function still(e, w, h, o) {
     o = o || {}; e = L.clean(e);
     return Promise.all([girl(e).then(g => o.spin ? backs(g).then(() => g) : g), o.alone ? null : picture('fundos/' + e.scene)]).then(([g, scene]) => {
-      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms, body: g.body }) : R.pose(0, 0, 0.4, { arms: g.arms, body: g.body, hip: o.pose === 'stand' || g.arms > 8 ? 0 : 1, side: 5, dip: 2, spin: o.spin || 0 }), s = o.plain ? 1 : fit(g, 0.98), one = [{ g, P, x: H * w / h / 2, y: o.plain ? L.by(L.BOTTOMS, e.bottom).sole : 1218, s }];
+      const c = sheet(w, h), P = o.pose === 'walk' ? R.pose(0.13, 1, 0, { arms: g.arms, body: g.body }) : R.pose(0, 0, 0.4, { arms: g.arms, body: g.body, hip: o.pose === 'stand' ? 0 : 1, side: 5, dip: 2, spin: o.spin || 0 }), s = o.plain ? 1 : fit(g, 0.98), one = [{ g, P, x: H * w / h / 2, y: o.plain ? L.by(L.BOTTOMS, e.bottom).sole : 1218, s }];
       const draw = left => compose(c.getContext('2d'), w, h, { scene, girls: one, flat: o.flat, plain: o.plain, alone: o.alone }) || !left ? c : new Promise(r => setTimeout(r, 400)).then(() => draw(left - 1));
       return draw(8);
     });
