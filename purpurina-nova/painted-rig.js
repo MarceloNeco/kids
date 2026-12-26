@@ -141,7 +141,7 @@
       P['foot' + k] = m['foot' + k] * D2R; P['turn' + k] = sd * 0.06; low.push(an[1] - LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])));
     }
     const gap = Math.abs(low[0] - low[1]), drop = 1088 - Math.max(...low) - (gap < 16 * B.legs ? (16 * B.legs - gap) ** 2 / (64 * B.legs) : 0); for (const k of ['L', 'R']) for (const j of ['hip', 'kn', 'an']) P[j + k][1] += drop;   // the lowest foot is on the floor
-    for (const k of ['L', 'R']) { const sole = 1088 + LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])), up = (sole - P['an' + k][1]) / B.legs; P['pitch' + k] = m['toe' + k] * sst(4, 60, up); }
+    for (const k of ['L', 'R']) { const sole = 1088 + LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])), up = (sole - P['an' + k][1]) / B.legs; P['pitch' + k] = m['toe' + k] * (m['toe' + k] < 0 ? 1 : sst(4, 60, up)); }
     const down = [0, 1, 2].map(i => (m.thL[i] + m.thR[i]) / 2 + (i === 1 ? 0.3 : 0)); P.cloth = {}; for (const k of ['L', 'R']) { const v = [0, 1, 2].map(i => mix(down[i], m['th' + k][i], 0.45)), l = Math.hypot(...v); P.cloth['kn' + k] = go(P['hip' + k], v, REST[0] * B.legs / l); }
     const up = [Math.sin(tilt), -Math.cos(tilt), 0], half = [Math.sin(tilt * 0.55), -Math.cos(tilt * 0.55), 0]; P.hips = [hx, drop - 12, 0]; P.waist = go([hx, drop, 4], half, 162 * B.trunk); P.neck = go(P.waist, go(up.map(v => v * 326), half, -162), B.trunk); P.neck[2] = 6;
     const sh = go(P.neck, up, -40 * B.trunk); for (const [k, sd] of [['L', -1], ['R', 1]]) {
