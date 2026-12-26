@@ -11,8 +11,8 @@ const kind = (P, k) => (P['hand' + k] || {}).kind;
 test('CB-5: each pose has its hand, and it only changes while it is thin', () => {
   people((b, name) => {
     const is = (P, l, r, what) => { assert.equal(kind(P, 'L'), l, name + ' ' + what + ' L'); assert.equal(kind(P, 'R'), r, name + ' ' + what + ' R'); };
-    for (let s = 0; s < 1.7; s += 0.1) is(S.idleAt(s, 0, 0, b), '', '', 'standing'); is(S.idleAt(5.5, 0, 0, b), '', 'hip', 'hand on the hip');
-    for (const [k, l, r] of [[2, 'clap', 'clap'], [3, 'palm', 'hip']]) for (let s = 0; s < 2.2; s += 0.05) is(S.danceAt(s, k, 0, b), l, r, 'move ' + (k + 1));
+    for (let s = 0; s < 1.7; s += 0.1) is(S.idleAt(s, 0, 0, b), '', '', 'standing'); is(S.idleAt(5.5, 0, 0, b), b.boy ? 'hip' : '', 'hip', b.boy ? 'arms crossed' : 'hand on the hip');
+    for (const [k, l, r] of b.boy ? [[2, 'clap', 'clap']] : [[2, 'clap', 'clap'], [3, 'palm', 'hip']]) for (let s = 0; s < 2.2; s += 0.05) is(S.danceAt(s, k, 0, b), l, r, 'move ' + (k + 1));
     for (const k of [0, 1, 4]) { const n = { fist: 0, palm: 0 }; for (let s = 0; s < 2.08; s += 0.02) { const P = S.danceAt(s, k, 0, b), h = P.handL; is(P, h.kind, h.kind, 'both hands alike, move ' + (k + 1)); assert.ok(h.kind in n, name + ' move ' + (k + 1) + ': ' + h.kind); if (h.wide > 0.99 && (h.grip < 0.05 || h.grip > 0.95)) n[h.kind]++; }
       assert.ok(n.fist > 25 && n.palm > 25, name + ' move ' + (k + 1) + ': closed and open take turns ' + JSON.stringify(n)); }
     let waved = 0;
@@ -39,7 +39,7 @@ test('CB-7: the thumb is on the inner side, the wrist has no gap and the elbow i
     const L = PaintedLook, S = PaintedStage, cv = document.createElement('canvas'), rig = PaintedRig.create(cv), c = document.createElement('canvas'), g2 = c.getContext('2d', { willReadFrequently: true }), out = []; c.width = 960; c.height = 1280;
     for (const { id: age } of L.AGES) for (const who of ['girl', 'boy']) for (const top of who === 'girl' ? ['plain', 'hoodie', 'stars'] : ['football', 'suit', 'dino', 'hero']) {
       const g = await S.girl(L.clean({ ...L.fresh({ who, age }), top, hair: who === 'girl' ? 'bun' : 'short' })), m = rig.model(g.pieces, false), b = g.body, only = { armL: m.armL, armR: m.armR }; for (const k of PaintedRig.HANDS || []) for (const d of 'LR') only[k + d] = m[k + d];
-      for (const [what, P, k] of [['palm', S.danceAt(0.45, 1, 0, b), 'L'], ['palm', S.danceAt(0.45, 1, 0, b), 'R'], ['palm', S.danceAt(0.97, 0, 0, b), 'R'], ['fist', S.danceAt(0.42, 0, 0, b), 'L'], ['clap', S.danceAt(0.3, 2, 0, b), 'L'], ['hip', S.idleAt(5.5, 0, 0, b), 'R']]) {
+      for (const [what, P, k] of [['palm', S.danceAt(0.45, 1, 0, b), 'L'], ['palm', S.danceAt(0.45, 1, 0, b), 'R'], ['palm', S.danceAt(0.97, 0, 0, b), 'R'], ['fist', S.danceAt(0.42, 0, 0, b), 'L'], ['clap', S.danceAt(0.3, 2, 0, b), 'L'], ['hip', S.idleAt(b.boy ? 16 : 5.5, 0, 0, b), 'R']]) {
         const one = {}; for (const n in only) if (n.endsWith(k)) one[n] = only[n]; rig.clear(960, 1280); rig.draw(one, P, { x: 120, y: 0, s: 1, w: 960 }); g2.clearRect(0, 0, 960, 1280); g2.drawImage(cv, 0, 0);
         const d = g2.getImageData(0, 0, 960, 1280).data, on = (x, y) => d[(Math.round(y) * 960 + Math.round(x + 120)) * 4 + 3] > 128, q = n => PaintedRig.project(P[n + k]);
         // widths across the limb, to each side. in = towards the body

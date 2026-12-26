@@ -211,7 +211,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.21.0, move 22, hands and clap (PENDENCIAS #105; spec
+- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.22.0, living feet and the poses of the boy (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 20): `feet(steps, ...)` in `painted-stage.js` walks lists of little steps (`FEET`, `BOY_FEET`, `SHOW_FEET`, `BOY_SHOW`; a step =
+  [when, which foot, aside, forward, toes out]); a foot only moves off the floor. The boy never has one hand on the hip, on any screen (owner): arms crossed (`FOLD` in `painted-rig.js`,
+  the elbow opens as much as each body needs) or both hands on the waist. Test `stance.test.js` (committed red before the code); shelf 197. Not tried on a real phone. Next: hear the owner.
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.21.0, move 22, hands and clap (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50c, RN-51, RN-58, RN-59): moves are only added, never removed or replaced (owner). `order(way)` in `painted-stage.js`:
   true (fast song or none), 'slow' (the real dancers and plain moves), false (no picture of the back); every case shows new moves in the first 3 turns. A hand carries `grip`
   (0 open, 1 closed), drawn with 10 pictures (`HANDS`, `GRIPS`; made by `maos/morph.py` in `frentes`); open to closed never swaps pictures at once. `clap()` gives the rhythm and `o.shut` in

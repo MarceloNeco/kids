@@ -114,9 +114,9 @@ const HEAD = (a, b) => { const g = c => c.getContext('2d').getImageData(c.width 
 test('CE-9: the photo is taken from the front, the GIF has the turn, even after somebody touched her', { timeout: 240000 }, async () => {
   await open({}, async pg => {
     await studio(pg); await pg.click('#btDesfilar'); await pg.waitForSelector('#showResult:not([hidden])', { timeout: 60000 });
-    await pg.evaluate(src => {   // looks at each picture the game asks for
+    await pg.evaluate(src => {   // looks at each picture the game asks for, beside the same one from the front (the photo has a pose of its own: section 20, CJ-7)
       const st = window.st = PaintedStage.of(document.querySelector('.tela.ativa canvas')), paint = st.paint, HEAD = eval('(' + src + ')'); window.seen = [];
-      st.paint = (c, w, h, q) => { const r = paint(c, w, h, q); if (q && q.at != null) { const f = document.createElement('canvas'); f.width = w; f.height = h; paint(f.getContext('2d'), w, h, { at: q.at, clean: true, front: true }); seen.push(HEAD(c.canvas, f)); } return r; };
+      st.paint = (c, w, h, q) => { const r = paint(c, w, h, q); if (q && q.at != null) { const f = document.createElement('canvas'); f.width = w; f.height = h; paint(f.getContext('2d'), w, h, { at: q.at, clean: true, front: true, posed: q.posed }); seen.push(HEAD(c.canvas, f)); } return r; };
     }, HEAD.toString());
     const at = pg.evaluate(() => new Promise(done => { const look = () => st.spin() > 0.95 && st.spin() < 1.05 ? done(st.time()) : setTimeout(look, 20); look(); })), stage = '.tela.ativa canvas';
     await pg.waitForFunction(() => st.time() > PaintedStage.ARRIVE + PaintedStage.SPIN_AT + PaintedStage.TURN + 0.5, null, { timeout: 60000 });
