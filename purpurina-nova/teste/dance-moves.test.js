@@ -79,9 +79,13 @@ test('CI-5 and CI-6: shuffle, light and speed follow the song', { timeout: 12000
 
 test('CI-7: every song has its speed, and there are fast ones', async () => {
   await open({ enter: false }, async pg => { const l = await pg.evaluate(() => PurpurinaSom.GRAVADAS.map(g => [g.nome, g.bpm])); for (const [n, b] of l) assert.ok(b >= 85 && b <= 145, n + ' ' + b); assert.ok(l.filter(x => x[1] >= 124).length >= 6); assert.equal(await pg.evaluate(() => PurpurinaSom.bpm()), 0, 'nothing playing');
+    const still = await pg.evaluate(() => { const S = PurpurinaSom, was = S.faixaAtual(); S.iniciar(); S.musica(false); S.balada(); return was === S.faixaAtual() && S.bpm() === 0; }); assert.ok(still, 'music off: the party changes no song'); await pg.evaluate(() => PurpurinaSom.musica(true));
     const at = await pg.evaluate(() => { const S = PurpurinaSom, of = () => (S.GRAVADAS.find(g => S.faixaAtual().startsWith(g.nome + ' — ')) || {}), o = []; for (const t of ['todas', 'cantadas', 'instrumentais']) { S.tipo(t); for (let i = 0; i < 6; i++) { S.desfile(); S.balada(); const a = of(); S.balada(); o.push([t, a.bpm, !!a.voz, of().nome === a.nome]); } } return o; });
     for (const [t, b, sung, same] of at) { assert.ok(b >= 124, t + ': the party opens with a fast song ' + b); assert.ok(t === 'todas' || sung === (t === 'cantadas'), t); assert.ok(same, 'a fast song goes on'); } assert.ok(l.some(x => x[0] === 'Pé de Neon')); });
-  await open({ enter: false }, async pg => { assert.match(await pg.evaluate(() => { PurpurinaSom.balada(); return PurpurinaSom.faixaAtual(); }), /^Pé de Neon/, 'the song made for the shuffle opens the first party'); });
+  await open({ enter: false }, async pg => { assert.match(await pg.evaluate(() => { PurpurinaSom.iniciar(); PurpurinaSom.musica(true); PurpurinaSom.balada(); return PurpurinaSom.faixaAtual(); }), /^Pé de Neon/, 'the song made for the shuffle opens the first party'); });
+  // no internet: the song that plays is the favorite kept on the device, not the one of the list
+  await open({ enter: false }, async pg => { const r = await pg.evaluate(async () => { const S = PurpurinaSom, O = Trilha.offline, fav = S.GRAVADAS.find(g => O.FAVORITAS.purpurina.includes('/' + g.url)) || S.GRAVADAS.find(g => O.FAVORITAS.purpurina.indexOf(g.url.replace('../', '')) >= 0), wait = t => new Promise(f => setTimeout(f, t)); let plays = 0;
+    Object.defineProperty(navigator, 'onLine', { get: () => false }); O.tocar = () => { plays++; return Promise.resolve(true); }; S.iniciar(); S.musica(true); await wait(50); const one = plays; S.balada(); await wait(50); return { bpm: S.bpm(), fav: fav && fav.bpm, again: plays - one }; }); assert.deepEqual([r.bpm, r.again], [r.fav, 0], 'no internet: the dance follows the song that plays, and it does not start again ' + JSON.stringify(r)); });
 });
 
 // the picture of the back is what lets them turn to the side: only a fast song asks for it, and the shuffle waits for it
@@ -115,4 +119,16 @@ test('CI-10: from any dance to any other one without a jump', () => {
   const bones = [['hipL', 'knL'], ['knL', 'anL'], ['hipR', 'knR'], ['knR', 'anR'], ['shL', 'elL'], ['elL', 'wrL'], ['shR', 'elR'], ['elR', 'wrR']], change = 1.1 / S.HOLD;
   people((b, name) => { for (const [m, n] of [[HEAD, MAIN], [MAIN, LOW], [MAIN, FREE], [FREE, CROSS], [CROSS, MAN], [MAN, NAVY], [YELLOW, POLLY], [POLLY, TAP], [TAP, 0], [2, YELLOW]]) for (let i = 0; i <= 40; i++) { const P = S.danceAt(9 + i * 0.03, 1 - change + change * i / 41, 0, b, q => q < 1 ? m : n), O = S.danceAt(9, 0, 0, b, () => m), t = [name, m, n, i].join(' ');
     for (const [p, q] of bones) { const l = len(sub(P[p], P[q])), r = len(sub(O[p], O[q])); assert.ok(Math.abs(l / r - 1) < 0.02, t + ' ' + p + ' ' + (l / r).toFixed(3)); } const low = Math.min(up(P, 'L'), up(P, 'R')); assert.ok(low < 5 && low > -3, t + ' floor ' + low.toFixed(1)); } });
+});
+
+// a tap goes to the next move from the pose where they are: the dance never jumps ahead, and the main shuffle (two turns long) is skipped at once
+test('CI-11: a tap in the middle of any dance', () => {
+  const b = R.body('girl', 'grown'), change = 1.1 / S.HOLD; for (let n = 0; n < 36; n++) for (const u of [0.1, 0.43, 0.7]) { const plan = S.planOf(S.order(true)), s = 40 + n, was = S.danceAt(s, n + u, 0, b, plan), go = S.tapTo(n + u, plan), now = S.danceAt(s, go, 0, b, plan), t = 'turn ' + n + ' + ' + u + ' move ' + S.order(true)(n);
+    for (const k of ['hips', 'neck', 'knL', 'knR', 'anL', 'anR', 'elL', 'elR', 'wrL', 'wrR']) assert.ok(len(sub(was[k], now[k])) < 0.01, t + ' ' + k + ' ' + len(sub(was[k], now[k])).toFixed(0)); assert.ok(Math.abs(go - Math.round(go) + change) < 1e-9 && S.order(true)(Math.round(go)) !== S.order(true)(n), t + ': another move begins');
+    // and it goes on from there without a jolt
+    let a = null, v = null; for (let i = -6; i < 100; i++) { const dt = i / 60, P = S.danceAt(s + dt, i < 0 ? n + u + dt / S.HOLD : go + dt / S.HOLD, 0, b, plan), p = [P.anL[0], P.anL[1] - P.jump, P.anL[2]]; if (a) { const w = sub(p, a); if (v) assert.ok(len(sub(w, v)) < 34, t + ' after the tap ' + i + ' ' + len(sub(w, v)).toFixed(0)); v = w; } a = p; } }
+});
+
+test('CI-12: the polly pocket has only polly pocket and the back tap only back taps, for as long as they last', () => {
+  const b = R.body('girl', 'kid'); for (let q = 0; q < 13; q++) { const p = S.danceAt(q * S.BEAT, POLLY, 0, b), t = S.danceAt(q * S.BEAT, TAP, 0, b), d = P => Math.abs(P.angle.hips * DEG); assert.ok(Math.min(p.pitchL, p.pitchR) < -0.5 && d(p) < 28, 'polly pocket, beat ' + q); assert.ok(Math.min(t.pitchL, t.pitchR) > -0.1 && Math.max(t.pitchL, t.pitchR) > 0.2 && d(t) > 28, 'back tap, beat ' + q); }
 });

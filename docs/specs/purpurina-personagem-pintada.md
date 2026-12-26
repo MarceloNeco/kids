@@ -441,10 +441,12 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | CI-4 | Baladinha em celular em pé e deitado, tablet e computador | a pessoa do meio nunca é cortada (exceção: celular em pé, a ponta da mão por um instante enquanto o braço abre ou sobe para a cabeça) |
 | CI-5 | música de 110, de 128 e desligada; troca no meio | shuffle só com a de 128; a pose não pula na troca; a dança anda mais depressa com a mais rápida |
 | CI-6 | shuffle e outro passo | no shuffle o palco escurece e o tênis acende; com "menos movimento" não |
-| CI-7 | todas as músicas | todas com `bpm` entre 85 e 145, 6 ou mais rápidas; a primeira Baladinha abre com "Pé de Neon" |
+| CI-7 | todas as músicas | todas com `bpm` entre 85 e 145, 6 ou mais rápidas; a primeira Baladinha abre com "Pé de Neon"; música desligada não troca de faixa; sem internet a dança segue a favorita que está tocando |
 | CI-8 | música rápida, música lenta, pintura das costas que não chega | os três viram de lado; a lenta não baixa nada; sem a pintura, dançam os outros passos |
 | CI-9 | os 7 passos das tabelas, 8 corpos | cada um faz o que o nome diz: perna esticada cruzada no calcanhar, joelho dobrado, balanço do corpo, ponta do pé batendo atrás |
 | CI-10 | troca entre um passo e outro | nenhum osso muda de tamanho, um pé no chão |
+| CI-11 | um toque no meio de qualquer dança | o passo seguinte começa da pose em que ela está, sem pulo; o shuffle principal (dois turnos) é passado de uma vez |
+| CI-12 | Polly Pocket e Back Tap do começo ao fim | um não mistura com o outro |
 
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
