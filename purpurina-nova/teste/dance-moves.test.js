@@ -157,3 +157,14 @@ test('CI-14: the sequence of the Astronomia moves like the dancer, in every body
   if (process.env.SHOW) console.log('farthest from the dancer', most.toFixed(1));
   for (const w of [false, 'slow']) for (let n = 0; n < 60; n++) assert.notEqual(S.order(w)(n), ASTRO, 'never with a slow song'); assert.equal(S.order(true)(0), ASTRO, 'it opens the party');
 });
+
+// the drawing order changes when the hips pass 20 degrees: the picture may not
+test('CI-15: nothing blinks while they turn: bag, earrings, braids, arms', { timeout: 120000 }, async () => {
+  await open({ enter: false }, async pg => { const r = await pg.evaluate(async () => {
+    const L = PaintedLook, S = PaintedStage, D = PurpurinaDances, cv = document.createElement('canvas'), rig = PaintedRig.create(cv), c = document.createElement('canvas'), out = []; c.width = 180; c.height = 320; const x = c.getContext('2d', { willReadFrequently: true });
+    const none = { bag: 'none', ears: 'none', back: 'none', neck: 'none', head: 'none' }, girl = o => ({ ...L.wear(L.fresh({ who: 'girl', age: 'kid' }), L.by(L.SETS, 'party')), ...none, hair: 'loose', ...o }), looks = { bag: girl({ bag: 'bunny' }), 'big bag': girl({ bag: 'bunny', bagSize: 4 }), earrings: girl({ hair: 'bun', ears: 'hoop' }), braids: girl({ hair: 'braids' }), boy: L.wear(L.fresh({ who: 'boy', age: 'kid' }), L.shown('set', { who: 'boy' })[0]) };
+    for (const n in looks) { const g = await S.girl(looks[n]); await S.backs(g); const model = rig.model(g.pieces, true), see = m => { rig.clear(720, 1280); rig.draw(model, PaintedRig.follow(m, 0, g.body), { x: 0, y: 0, s: 1, w: 720 }); x.clearRect(0, 0, 180, 320); x.drawImage(cv, 0, 0, 720, 1280, 0, 0, 180, 320); return x.getImageData(0, 0, 180, 320).data; };
+      const apart = (a, b) => { let k = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > 120) k++; return k; };
+      for (const d of ['astro', 'dancers', 'main', 'polly']) for (const side of [-1, 1]) { let at = null; for (let b = 0; b < 14 && at == null; b += 0.02) if ((D.sample(d, b).hips * side - 20.5) * (D.sample(d, b + 0.02).hips * side - 20.5) <= 0) at = b; if (at == null) continue; const turn = v => see({ ...D.sample(d, at), hips: v * side }); out.push([[n, d, side].join(' '), apart(turn(20.3), turn(20.7))]); } } return out; });
+    if (process.env.SHOW) console.log(JSON.stringify(r)); assert.ok(r.length > 25); for (const [n, v] of r) assert.ok(v < 160, n + ': ' + v + ' points change at once'); });
+});

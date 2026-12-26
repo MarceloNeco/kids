@@ -458,6 +458,7 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | CI-12 | Polly Pocket e Back Tap do começo ao fim | um não mistura com o outro |
 | CI-13 | Polly Pocket das dançarinas, 16 cruzadas, 8 corpos | o quadril vira o mesmo que o delas em cada cruzada (diferença menor que 14 graus), pernas cruzadas, calcanhar na frente, joelho sobe no meio, quadril torcido em relação ao peito, braços com gingado |
 | CI-14 | sequência do Astronomia, 14 batidas, 8 corpos | cada osso da perna aponta como o do dançarino nos instantes medidos (diferença menor que 16 graus; onde o joelho dele dobra mais de 125 graus, só a coxa: o da boneca para em 130); calcanhar e perna esticada nas 4 vezes; joelho alto; 3 cruzadas de frente; o braço contrário sobe; tronco balança; abre a rodada com música rápida e nunca toca com música lenta |
+| CI-15 | bolsa, brincos, tranças e braços enquanto o quadril vira numa dança | nada some nem aparece de repente (dono: nada piscando); a bolsa sumia quando o quadril passava de 20 graus, em todos os passos que viram, desde a 0.20.0 |
 
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
