@@ -151,6 +151,20 @@
     }
     return P;
   }
+  // how high the ankle is over the place where it stands (a shoe seen from the side is not as tall as the painted one)
+  const above = (P, k) => 1088 + (P.dance ? LOW * FOOT * P.body.foot * Math.abs(Math.sin(P['foot' + k])) : 0) - P['an' + k][1];
+  // from one dance to another one: the bones turn, so none changes its size, and the lowest foot stays on the floor. Both poses with an angle (P.dance)
+  const CHAIN = ['L', 'R'].flatMap(k => [['hip', 'kn'], ['kn', 'an'], ['sh', 'el'], ['el', 'wr'], ['wr', 'tip']].map(([a, b]) => [a + k, b + k]));
+  function blend(A, B, t) {
+    const v = (a, b) => a.map((c, i) => mix(c, b[i], t)), P = { ...A, angle: {} }, h = Math.min(above(A, 'L'), above(A, 'R')), g = Math.min(above(B, 'L'), above(B, 'R'));
+    for (const k of ['drag', 'flare', 'headNod', 'headRoll', 'flap', 'footL', 'footR', 'turnL', 'turnR', 'pitchL', 'pitchR']) P[k] = mix(A[k], B[k], t); for (const k in A.angle) P.angle[k] = mix(A.angle[k], B.angle[k], t);
+    for (const k of ['hips', 'waist', 'neck', 'hipL', 'hipR', 'shL', 'shR']) P[k] = v(A[k], B[k]);
+    for (const [a, b] of CHAIN) { const p = A[b].map((c, i) => c - A[a][i]), q = B[b].map((c, i) => c - B[a][i]), l = Math.hypot(...p), m = Math.hypot(...q), u = p.map((c, i) => mix(c / l, q[i] / m, t)), far = (1 - (p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) / l / m) / 2; u[2] += 4 * t * (1 - t) * far; P[b] = go(P[a], u, mix(l, m, t) / Math.hypot(...u)); }   // almost opposite: it goes round in front of the body
+    const lift = Math.min(above(P, 'L'), above(P, 'R')) - mix(h, g, t); for (const k of [...new Set(CHAIN.flat()), 'hips', 'waist', 'neck']) P[k][1] += lift;
+    const cloth = (Q, k) => (Q.cloth && Q.cloth['kn' + k] || Q['kn' + k]).map((c, i) => c - Q['hip' + k][i]); P.cloth = {}; for (const k of ['L', 'R']) P.cloth['kn' + k] = go(P['hip' + k], v(cloth(A, k), cloth(B, k)), 1);
+    for (const k of ['L', 'R']) { const a = A['hand' + k], b = B['hand' + k]; if (a.kind === b.kind) P['hand' + k] = { kind: a.kind, wide: mix(a.wide, b.wide, t), long: mix(a.long, b.long, t) }; else { const n = t < 0.5 ? a : b, u = Math.abs(2 * t - 1); P['hand' + k] = { kind: n.kind, wide: mix(0.42, n.wide, u), long: n.long }; } }   // the hand turns, and changes when it is narrow
+    return P;
+  }
   const project = p => { const s = CAM_D / (CAM_D - p[2]); return [CX + (p[0] - CX) * s, CAM_Y + (p[1] - CAM_Y) * s, s]; };
   // 2D affine of each bone: rest segment -> projected segment (length may shrink with depth, width follows the camera)
   function matrices(P) {
@@ -448,5 +462,5 @@
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, HANDS, WRIST: SPIN, pose, follow, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, HANDS, WRIST: SPIN, pose, follow, blend, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
