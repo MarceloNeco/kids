@@ -37,12 +37,12 @@
     { id: 'joggers', boy: 1, name: ['Calça de moletom', 'Joggers', 'Pantalón de chándal'], arms: 0, sole: 1197, tone: 'green' },
     { id: 'stars', boy: 1, name: ['Calça de pijama', 'Pajama pants', 'Pantalón de pijama'], arms: 0, sole: 1200, tone: 'blue' },
     { id: 'dark', boy: 1, name: ['Jeans escuro', 'Dark jeans', 'Vaqueros oscuros'], arms: 0, sole: 1225, tone: 'blue' },
-    { id: 'pleats', name: ['Saia de pregas', 'Pleated skirt', 'Falda plisada'], arms: 3, sole: 1199, tone: 'yellow', cloth: { waist: 580, hem: 756, follow: 0.55, swing: 9 } },
-    { id: 'denim', name: ['Saia jeans', 'Denim skirt', 'Falda vaquera'], arms: 5, sole: 1195, tone: 'blue', cut: 493, cloth: { waist: 490, hem: 800, follow: 0.55, swing: 8 } },
-    { id: 'tutu', name: ['Tutu de balé', 'Ballet tutu', 'Tutú de ballet'], arms: 10, sole: 1182, tone: 'pink', cut: 494, cloth: { waist: 510, hem: 705, follow: 0.3, swing: 9 } },
-    { id: 'tulle', name: ['Saia de festa', 'Party skirt', 'Falda de fiesta'], arms: 9, sole: 1194, tone: 'purple', wide: 240, cut: 462, cloth: { waist: 470, hem: 835, follow: 0.4, swing: 17 } },
-    { id: 'petals', name: ['Saia de pétalas', 'Petal skirt', 'Falda de pétalos'], arms: 10, sole: 1215, tone: 'blue', wide: 240, cut: 482, cloth: { waist: 490, hem: 835, follow: 0.4, swing: 17 } },
-    { id: 'gown', name: ['Saia de princesa', 'Princess skirt', 'Falda de princesa'], arms: 15, sole: 1191, tone: 'pink', wide: 330, cut: 487, cloth: { waist: 486, hem: 1040, follow: 0.3, swing: 26 } },
+    { id: 'pleats', name: ['Saia de pregas', 'Pleated skirt', 'Falda plisada'], arms: 1, sole: 1199, tone: 'yellow', cloth: { waist: 580, hem: 756, follow: 0.55, swing: 9 } },
+    { id: 'denim', name: ['Saia jeans', 'Denim skirt', 'Falda vaquera'], arms: 2, sole: 1195, tone: 'blue', cut: 493, cloth: { waist: 490, hem: 800, follow: 0.55, swing: 8 } },
+    { id: 'tutu', name: ['Tutu de balé', 'Ballet tutu', 'Tutú de ballet'], arms: 4, sole: 1182, tone: 'pink', cut: 494, cloth: { waist: 510, hem: 705, follow: 0.3, swing: 9 } },
+    { id: 'tulle', name: ['Saia de festa', 'Party skirt', 'Falda de fiesta'], arms: 3, sole: 1194, tone: 'purple', wide: 240, cut: 462, cloth: { waist: 470, hem: 835, follow: 0.4, swing: 17 } },
+    { id: 'petals', name: ['Saia de pétalas', 'Petal skirt', 'Falda de pétalos'], arms: 3, sole: 1215, tone: 'blue', wide: 240, cut: 482, cloth: { waist: 490, hem: 835, follow: 0.4, swing: 17 } },
+    { id: 'gown', name: ['Saia de princesa', 'Princess skirt', 'Falda de princesa'], arms: 5, sole: 1191, tone: 'pink', wide: 330, cut: 487, cloth: { waist: 486, hem: 1040, follow: 0.3, swing: 26 } },
     { id: 'football', boy: 1, who: 'boy', name: ['Calção e chuteira', 'Soccer shorts and boots', 'Pantalón corto y botas de fútbol'], arms: 2, sole: 1211, tone: 'blue' },
     { id: 'suit', boy: 1, who: 'boy', name: ['Calça social', 'Suit pants', 'Pantalón de traje'], arms: 0, sole: 1206, tone: 'blue' },
     { id: 'hero', boy: 1, who: 'boy', name: ['Calça e botas de super-herói', 'Superhero pants and boots', 'Pantalón y botas de superhéroe'], arms: 0, sole: 1190, tone: 'blue' },
@@ -53,7 +53,7 @@
   // who = whose hair it is: the head is painted with it
   const HAIRS = [
     { id: 'loose', name: ['Cabelo solto', 'Loose hair', 'Pelo suelto'], back: true }, { id: 'bun', name: ['Coque', 'Bun', 'Moño'] }, { id: 'curly', name: ['Cachinhos', 'Curls', 'Rizos'] },
-    { id: 'pigtails', tails: true, name: ['Maria-chiquinha', 'Pigtails', 'Coletas'] }, { id: 'bob', name: ['Chanel', 'Bob', 'Melena corta'] }, { id: 'braids', tails: true, name: ['Tranças', 'Braids', 'Trenzas'] },
+    { id: 'pigtails', tails: true, name: ['Maria-chiquinha', 'Pigtails', 'Coletas'] }, { id: 'bob', name: ['Chanel', 'Bob', 'Melena corta'] }, { id: 'braids', loops: true, name: ['Tranças', 'Braids', 'Trenzas'] },
     { id: 'short', who: 'boy', name: ['Cabelo curto', 'Short hair', 'Pelo corto'] }, { id: 'curls', who: 'boy', name: ['Cachos curtos', 'Short curls', 'Rizos cortos'] }, { id: 'buzz', who: 'boy', name: ['Raspado', 'Buzz cut', 'Rapado'] },
     { id: 'spiky', who: 'boy', name: ['Espetado', 'Spiky hair', 'Pelo de punta'] }, { id: 'quiff', who: 'boy', name: ['Topete', 'Quiff', 'Tupé'] }, { id: 'afro', who: 'boy', name: ['Black power', 'Afro', 'Pelo afro'] }
   ];
