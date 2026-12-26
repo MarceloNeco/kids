@@ -492,3 +492,5 @@ cintura de um lado, o outro pezinho se afasta e entorta um pouquinho para fora, 
 **Desempenho:** só contas por quadro (menos de 40 multiplicações a mais), nenhum arquivo novo. **Fora desta versão:** pose escolhida pela pessoa, pé na parede, mão no bolso.
 
 Teste: `purpurina-nova/teste/stance.test.js`. A CB-2 passa a valer para a menina.
+
+**Revisão independente (26/Dez):** 4 achados, todos reproduzidos, viraram teste antes do conserto: o menino tocado de braços cruzados não dava tchau (agora solta os braços); a foto tirada no desfile saía de braços cruzados (agora tem a pose da foto; o GIF continua o movimento); a ponta do pé da menina pulava antes de alguns passos; dois toques muito rápidos no fim da volta faziam os pés pular.
