@@ -402,7 +402,7 @@ levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o br
 
 Testes: `purpurina-nova/teste/limbs.test.js`, `purpurina-nova/teste/hands.test.js` e `purpurina-nova/teste/turn-hair.test.js`.
 
-## 19. Vinte e um passos, shuffle de neon e dança no ritmo da música (0.20.0)
+## 19. Vinte e dois passos, shuffle de neon e dança no ritmo da música (0.20.0; o 22º na 0.21.0)
 
 Dono, 26/Dez/2026, com vídeos curtos, fotos e links: "Mais referência de psssinhos pra baladinha", "Esse do astronomia é o mais legal (mas tem q ser com música com ritmo mais
 rápido)", "Efeito de perna cruzada para quem tá olhando de frente (...) E o balanço do corpo e o gingado dos braços", "uma das pernas fica esticada", "coloca já publica esse agora e a
@@ -414,7 +414,8 @@ música deles entra no repositório ou no jogo.
 | RN-49 | 6 passos novos, depois dos 5 de antes: corridinha, chutinho para os lados, balanço de pernas abertas, agachadinha, braços abertos que fecham no peito, mão na cabeça trocando de lado |
 | RN-50 | **O shuffle principal** (16 batidas): 8 tesouras, uma para cada lado (o corpo vira, a perna da frente cruza esticada no calcanhar, ponta para cima, a de trás dobra na ponta do pé, o joelho passa no meio, o braço levanta), 4 cruzadas em X e joelho com chute para cada lado. O quadril puxa, o peito vem atrasado e torcido, os braços e a cabeça chegam por último. Abre sempre no primeiro calcanhar |
 | RN-50b | **Variações**, nunca no lugar dele: Polly Pocket (joelho no centro, cai cruzado na diagonal: calcanhar na frente, ponta atrás, peso atrás), Back Tap (a ponta do pé bate lá atrás, duas de cada lado), Free Step, Running Man, os dois passos medidos nos GIFs do dono e os três feitos antes (corridinha de lado, chute para o lado, coreografia de 24 batidas que termina no pulo) |
-| RN-51 | O shuffle e as variações só entram com música rápida (124 batidas por minuto ou mais): o principal, um passo comum, duas variações, outro passo comum, e recomeça com as variações seguintes. Música lenta ou desligada: só os 11 comuns. A Baladinha abre com uma música rápida sorteada (se já toca uma rápida, ela segue; quem escolheu só cantadas ou só instrumentais continua nelas) |
+| RN-50c | **Polly Pocket das dançarinas** (0.21.0), somado aos 21, sem tirar nenhum (dono, 26/Dez/2026: "Não é para tirar nada do ar que já está no ar, é para agregar"): medido quadro a quadro, com os braços, de duas dançarinas de verdade, 8 batidas de cada uma, uma cruzada por batida. O quadril vira até 50 graus e o peito quase não vira, o tronco balança e os braços sobem trocando de lado. Aprovado pelo dono ("Ficou bom") |
+| RN-51 | O shuffle e as variações só entram com música rápida (124 batidas por minuto ou mais): o Polly Pocket das dançarinas, o shuffle principal, um passo comum, duas variações, outro passo comum, e recomeça com as variações seguintes. Música lenta ou desligada: só os 11 comuns. A Baladinha abre com uma música rápida sorteada (se já toca uma rápida, ela segue; quem escolheu só cantadas ou só instrumentais continua nelas) |
 | RN-52 | A dança anda na velocidade da música que está tocando (medida em cada arquivo, campo `bpm` de `som.js`); sem música, na de sempre |
 | RN-53 | No shuffle e nas variações o palco escurece e o tênis de cada um acende em neon, com rastro. A luz passa de um para o outro a cada 4 batidas e depois fica em todos |
 | RN-54 | Fora do pulo há sempre um pé no chão, nenhum pé entra no chão, nenhum osso muda de tamanho e nada dá tranco, nem na troca de um passo para outro, nas 4 idades, menina e menino. O próximo passo é escolhido uma vez só: trocar de música não faz ninguém pular de pose |
@@ -436,7 +437,7 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | Critério | Dado / Quando | Então |
 |---|---|---|
 | CI-1 | cada passo novo, 8 corpos | faz o que o nome diz, para os dois lados |
-| CI-2 | os 21 passos | um pé no chão fora do pulo, nenhum abaixo dele; tronco, cabeça, joelhos e punhos na faixa natural |
+| CI-2 | os 22 passos | um pé no chão fora do pulo, nenhum abaixo dele; tronco, cabeça, joelhos e punhos na faixa natural |
 | CI-3 | a sequência com música lenta e com música rápida, 60 quadros por segundo | sem tranco |
 | CI-4 | Baladinha em celular em pé e deitado, tablet e computador | a pessoa do meio nunca é cortada (exceção: celular em pé, a ponta da mão por um instante enquanto o braço abre ou sobe para a cabeça) |
 | CI-5 | música de 110, de 128 e desligada; troca no meio | shuffle só com a de 128; a pose não pula na troca; a dança anda mais depressa com a mais rápida |
@@ -447,6 +448,7 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | CI-10 | troca entre um passo e outro | nenhum osso muda de tamanho, um pé no chão |
 | CI-11 | um toque no meio de qualquer dança | o passo seguinte começa da pose em que ela está, sem pulo; o shuffle principal (dois turnos) é passado de uma vez |
 | CI-12 | Polly Pocket e Back Tap do começo ao fim | um não mistura com o outro |
+| CI-13 | Polly Pocket das dançarinas, 16 cruzadas, 8 corpos | o quadril vira o mesmo que o delas em cada cruzada (diferença menor que 14 graus), pernas cruzadas, calcanhar na frente, joelho sobe no meio, quadril torcido em relação ao peito, braços com gingado |
 
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
