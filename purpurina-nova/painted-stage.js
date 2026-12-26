@@ -138,7 +138,7 @@
     const at = plan || (n => n % MOVES);
     const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE);
     const lost = i => plan.cut && plan.cut[i] || 0, beat = i => { if (!plan || at(i) < LONG) return b; const from = i > 0 && at(i - 1) === at(i) ? i - 1 : i; return (turn - from) * HOLD / BEAT - lost(from) - (i > from ? lost(i) : 0); };   // the shuffles always start at their first step
-    const goes = at(n) === at(n + 1) && Math.abs(beat(n) - beat(n + 1)) < 1e-6;   // the same dance goes on: nothing changes
+    const goes = t > 0 && at(n) === at(n + 1) && Math.abs(beat(n) - beat(n + 1)) < 1e-6;   // the same dance goes on: nothing changes. The next move is only asked for when the change begins: it may still depend on a picture or a song on its way
     const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = on(n) || next, set = i => DANCE[at(i)](beat(i));
     const pose = o => { const P = R.pose(0, 0, s, { ...o, face: side ? o.face : null, body, arms: arms || 0, free: 1 }); P.jump = o.jump; return P; };
     const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from); const u = turn - n, still = goes ? 0 : i > n ? 1 - u : Math.min(0, 1 - CHANGE - u); for (const k of ['L', 'R']) m['fist' + k] = fist(name, k, beat(i) + from + still * HOLD / BEAT);   // while one dance becomes another, each one keeps the hand it had, or will have
