@@ -1,6 +1,6 @@
 # Ficha: direitos autorais no fim da página inicial
 
-App: kids (Bolinho de Chuva) · Unidade: rodapé de `index.html` e `LICENSE` · Versão: estante 196 · Pendência: #141 · Origem: dono, 26/Dez/2026
+App: kids (Bolinho de Chuva) · Unidade: rodapé de `index.html` e `LICENSE` · Versão: estante 197 · Pendência: #141 · Origem: dono, 26/Dez/2026
 ("gostaria de um disclaimer no final da página (...) direitos autorais, propriedade intelectual, alguma coisa assim")
 Estado: aprovada pelo dono (26/Dez/2026).
 
@@ -30,4 +30,4 @@ Registro da marca e do programa no INPI (pago, decisão do dono). `LICENSE` nos 
 ## 5. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
-| 26/Dez/2026 | estante 196 | Primeira versão | Dono |
+| 26/Dez/2026 | estante 197 | Primeira versão | Dono |

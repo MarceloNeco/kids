@@ -34,7 +34,7 @@
     { t: 'Delay Rock', a: 'delay-rock', au: K },
     { t: 'RetroFuture Clean', a: 'retrofuture-clean', au: K },
     // pop com voz, feitas para a Purpurina Nova Era (dono, 24/Dez/2026): os mesmos arquivos do jogo
-    { t: 'Brilha Mais Alto', a: 'brilha-mais-alto', au: B, p: PN },
+    { t: 'Purpurina', a: 'brilha-mais-alto', au: B, p: PN },
     { t: 'Verão Que Não Acaba', a: 'verao-que-nao-acaba', au: B, p: PN },
     { t: 'Paper Crown', a: 'paper-crown', au: B, p: PN },
     { t: 'Noite de Estrelas', a: 'noite-de-estrelas', au: B, p: PN },

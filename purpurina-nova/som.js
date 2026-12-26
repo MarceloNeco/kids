@@ -100,7 +100,7 @@
   // (passarela chique ou emocionante, mais sóbrias) tocam no desfile (desfile())
   // pop songs made for this game (24/Dez/2026): the first one opens the game the first time it ever plays on a device
   var NOVAS = [
-    { url: 'musicas/brilha-mais-alto.mp3', bpm: 126, nome: 'Brilha Mais Alto', autor: 'Bolinho de Chuva', voz: true },
+    { url: 'musicas/brilha-mais-alto.mp3', bpm: 126, nome: 'Purpurina', autor: 'Bolinho de Chuva', voz: true },
     { url: 'musicas/verao-que-nao-acaba.mp3', bpm: 118, nome: 'Verão Que Não Acaba', autor: 'Bolinho de Chuva', voz: true },
     { url: 'musicas/paper-crown.mp3', bpm: 100, nome: 'Paper Crown', autor: 'Bolinho de Chuva', voz: true },
     { url: 'musicas/noite-de-estrelas.mp3', bpm: 128, nome: 'Noite de Estrelas', autor: 'Bolinho de Chuva', voz: true },
