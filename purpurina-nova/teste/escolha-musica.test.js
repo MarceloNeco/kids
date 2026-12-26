@@ -2,7 +2,7 @@
 // Run from the repository root: node --test purpurina-nova/teste/escolha-musica.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { open } = require('./apoio/pagina.js');
+const { open, studio } = require('./apoio/pagina.js');
 const NAMES = { pt: ['Todas', 'Cantadas', 'Instrumentais'], en: ['All', 'With singing', 'Instrumental'], es: ['Todas', 'Cantadas', 'Instrumentales'] };
 const KINDS = ['todas', 'cantadas', 'instrumentais'];
 // no MP3 here: notes the address of each song that was asked to play
@@ -39,5 +39,13 @@ test('CA-13: with the TV on, the choice made on the phone is the one of the TV',
       await ph.waitForFunction(x => document.querySelector('[data-tipo-bt="' + x + '"]').getAttribute('aria-pressed') === 'true', k, { timeout: 8000 }); assert.equal(await pressed(ph), k);
     }
     assert.equal((await last(ph)).n, before, 'the phone must stay quiet');
+  });
+});
+test('CA-19: the party button turns the electronic list on, leaving turns it off', { timeout: 60000 }, async () => {
+  await open({ init }, async pg => {
+    const name = () => pg.evaluate(() => __played[__played.length - 1].split('/').pop()), PARTY = /raving-energy|shiny-tech|show-your-moves|voxel-revolution|confetti-sky|noite-de-estrelas|electric-heartbeat|pe-de-neon/;
+    await pg.evaluate(() => { PurpurinaSom.iniciar(); PurpurinaSom.musica(true); }); await studio(pg); await pg.click('#btBalada'); await pg.waitForSelector('#balada.ativa'); assert.match(await name(), /raving-energy/);
+    for (let i = 0; i < 9; i++) { await pg.evaluate(() => PurpurinaSom.proxima()); assert.match(await name(), PARTY); }
+    await pg.click('#btBaladaVoltar'); await pg.waitForSelector('#estudio.ativa'); const l = []; for (let i = 0; i < 20; i++) { await pg.evaluate(() => PurpurinaSom.proxima()); l.push(await name()); } assert.ok(l.filter(u => !PARTY.test(u)).length > 8, 'out of the party the usual list is back');
   });
 });

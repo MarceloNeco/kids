@@ -11,13 +11,13 @@ const nothing = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undef
 class Ctx { constructor() { this.currentTime = 0; this.sampleRate = 44100; this.state = 'running'; this.destination = nothing; return new Proxy(this, { get: (t, k) => (k in t ? t[k] : () => nothing) }); } resume() { return Promise.resolve(); } createBuffer(c, n) { const d = new Float32Array(n); return { getChannelData: () => d }; } }
 const rand = seed => { let s = (seed * 48271 + 12345) % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 // opens the game once; store = what the device keeps between openings
-async function open(store, seed) {
+async function open(store, seed, off) {
   const srcs = [], root = 'http://x/kids/purpurina-nova/';
   class Audio { constructor() { this.s = ''; } get src() { return this.s; } set src(v) { this.s = String(v); srcs.push(new URL(v, root).href); } play() { return Promise.resolve(); } pause() {} addEventListener() {} setAttribute() {} getAttribute() { return null; } removeAttribute() {} }
   const w = { console, URL, Promise, Float32Array, JSON, location: { href: root, search: '' }, navigator: { onLine: true }, document: { addEventListener() {}, removeEventListener() {}, hidden: false },
     Audio, AudioContext: Ctx, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, fetch: () => Promise.reject(new Error('no')), localStorage: store };
   w.self = w; w.window = w; vm.createContext(w); w.R = rand(seed); vm.runInContext('Math.random = R', w);
-  vm.runInContext(read('trilha.js'), w); w.Trilha.offline.guardar = () => Promise.resolve(0); vm.runInContext(read('purpurina-nova/som.js'), w);
+  vm.runInContext(read('trilha.js'), w); w.Trilha.offline.guardar = () => Promise.resolve(0); if (off) w.Trilha.desligada = (game, url) => off(url); vm.runInContext(read('purpurina-nova/som.js'), w);
   w.PurpurinaSom.iniciar(); w.PurpurinaSom.musica(true); await new Promise(setImmediate);
   return { S: w.PurpurinaSom, srcs, fav: w.Trilha.offline.FAVORITAS.purpurina };
 }
@@ -94,4 +94,26 @@ test('CA-10: changing the choice changes a song of the other kind at once and ke
 test('CA-11: the choice stays for the next opening and on the runway', async () => {
   for (const [kind, ok] of Object.entries(right)) { const store = device(); (await open(store, 1)).S.tipo(kind); for (let s = 2; s < 12; s++) { const { S, srcs } = await open(store, s); S.desfile(); S.desfile(); assert.ok(srcs.length === 3 && srcs.every(ok), kind); } }
   const no = () => { throw new Error('blocked'); }, { S, srcs } = await open({ getItem: no, setItem: no, removeItem: no }, 3); S.tipo('instrumentais'); assert.ok(right.instrumentais(srcs[srcs.length - 1]));
+});
+
+// ---------- the list of the party (RN-13, RN-14) ----------
+const PARTY = { instrumentais: ['raving-energy', 'shiny-tech', 'abertura-show-your-moves', 'voxel-revolution', 'pe-de-neon'], cantadas: ['confetti-sky', 'noite-de-estrelas', 'electric-heartbeat'] }; PARTY.todas = [...PARTY.instrumentais, ...PARTY.cantadas];
+const id = u => u.split('/').pop().replace('.mp3', ''), sorted = l => [...l].sort();
+test('CA-16: the party plays only its electronic list, one of each, again and again', async () => {
+  for (const kind of Object.keys(PARTY)) { const orders = new Set(); for (let s = 1; s <= 12; s++) {
+    const store = device(); store.setItem('purpurinaNova.tipoMusica', kind); const { S, srcs } = await open(store, s), n = PARTY[kind].length; srcs.length = 0; S.balada(); for (let i = 1; i < 2 * n; i++) S.proxima(); const l = srcs.map(id);
+    assert.equal(l[0], kind === 'cantadas' ? 'confetti-sky' : 'raving-energy', kind); for (const round of [l.slice(0, n), l.slice(n)]) { assert.deepEqual(sorted(round), sorted(PARTY[kind]), kind); if (kind !== 'cantadas') assert.equal(round[n - 1], 'pe-de-neon', 'the alternative comes last'); } orders.add(l.join());
+    S.anterior(); assert.ok(PARTY[kind].includes(id(srcs[srcs.length - 1])), 'back too'); } assert.ok(orders.size > 1, kind + ': the order changes'); }
+  for (const g of require('../som.js').PurpurinaSom.GRAVADAS) if (PARTY.todas.includes(id(g.url))) assert.ok(g.bpm >= 122, g.nome);
+});
+test('CA-17: out of the party the usual list is back; in again, a song of the list goes on', async () => {
+  const { S, srcs } = await open(device(), 4), last = () => id(srcs[srcs.length - 1]); S.balada(); S.proxima(); const a = last(), n = srcs.length; S.balada(false); assert.equal(srcs.length, n, 'leaving changes no song'); S.balada(); assert.equal(srcs.length, n, a + ' goes on');
+  S.balada(false); const seen = new Set(); for (let i = 0; i < 20; i++) { S.proxima(); seen.add(last()); } assert.ok(seen.size > 15, 'the usual list'); while (PARTY.todas.includes(last())) S.proxima(); S.balada(); assert.ok(PARTY.todas.includes(last()) && last() !== 'pe-de-neon', 'a song of another kind gives way: ' + last());
+  while (last() !== 'pe-de-neon') S.proxima(); S.balada(false); S.balada(); assert.notEqual(last(), 'pe-de-neon', 'the alternative never opens the party');
+  S.tipo('cantadas'); assert.ok(PARTY.cantadas.includes(last()) || right.cantadas(srcs[srcs.length - 1])); for (let i = 0; i < 6; i++) { S.proxima(); assert.ok(PARTY.cantadas.includes(last()), 'the choice changed in the party: ' + last()); }
+  S.desfile(); S.proxima(); S.proxima(); S.proxima(); S.proxima(); assert.ok(srcs.slice(-4).map(id).some(x => !PARTY.cantadas.includes(x)), 'the runway leaves the party');
+});
+test('CA-18: a song switched off in the shelf library stays out of the party', async () => {
+  const { S, srcs } = await open(device(), 5, off => PARTY.instrumentais.slice(0, 2).includes(id(off))); srcs.length = 0; S.balada(); for (let i = 0; i < 9; i++) S.proxima(); assert.ok(!srcs.map(id).some(x => x === 'raving-energy' || x === 'shiny-tech')); assert.equal(id(srcs[0]), 'confetti-sky');
+  const all = await open(device(), 6, off => PARTY.todas.includes(id(off))); all.S.balada(); assert.ok(all.S.bpm() >= 122, 'another fast one ' + all.S.faixaAtual());
 });
