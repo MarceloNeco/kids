@@ -20,6 +20,7 @@
     const m = { x: v(0), hips: v(1), chest: v(2), tilt: v(3), head: v(4), turn: v(5), hipRoll: v(6), shoulderRoll: v(7), footL: v(8), footR: v(9), toeL: v(10), toeR: v(11), jump: Math.max(0, v(36)) };
     BONES.forEach((k, j) => { const u = [v(12 + 3 * j), v(13 + 3 * j), v(14 + 3 * j)], l = Math.hypot(...u) || 1; m[k] = u.map(c => c / l); }); return m;
   }
-  root.PurpurinaDances = { sample };
+  const beats = name => (tables[name] || (tables[name] = open(name))).length / N / RATE;   // how long a dance is
+  root.PurpurinaDances = { sample, beats };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PurpurinaDances;
 })(typeof window === 'undefined' ? globalThis : window);

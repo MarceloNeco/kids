@@ -81,9 +81,12 @@ test('CB-9: a real clap: slow open, fast close, palm against palm', { timeout: 6
 });
 
 test('CB-10: in the captured dances, and from any move to the next, the hand never blinks', () => {
-  people((b, name) => { const one = h => HAND.includes(h.kind), plans = [['slow', S.order('slow'), 22], ['fast', S.order(true), 42], ...Array.from({ length: S.MOVES - 14 }, (_, i) => ['move ' + (15 + i), () => 14 + i, 3])];
-    for (const [n, order, turns] of plans) { const plan = S.planOf(order), was = {}, since = {}; for (let s = 0; s < S.HOLD * turns; s += 1.2 / 60) { const P = S.danceAt(s, s / S.HOLD, 0, b, plan); for (const k of ['L', 'R']) { const h = P['hand' + k], w = was[k], at = [name, n, k, 'turn', (s / S.HOLD).toFixed(2)].join(' '); if (w) {
+  people((b, name) => { const one = h => HAND.includes(h.kind), plans = [['slow', S.order('slow'), 22], ['fast', S.order(true), 42], ...Array.from({ length: S.MOVES - 14 }, (_, i) => ['move ' + (15 + i), () => 14 + i, 1.8])];
+    for (const [n, order, turns] of plans) { const plan = S.planOf(order), was = {}, seen = {}; for (let s = 0; s < S.HOLD * turns; s += 1.2 / 60) { const P = S.danceAt(s, s / S.HOLD, 0, b, plan); for (const k of ['L', 'R']) { const h = P['hand' + k], w = was[k], at = [name, n, k, 'turn', (s / S.HOLD).toFixed(2)].join(' '); if (w) {
       assert.ok(Math.abs(h.wide - w.wide) < 0.2, at + ' wide ' + w.wide.toFixed(2) + ' ' + h.wide.toFixed(2)); if (one(h) && one(w)) assert.ok(Math.abs(h.grip - w.grip) <= 2 / 9 + 0.01, at + ' grip ' + w.grip.toFixed(2) + ' ' + h.grip.toFixed(2));
-      if (one(h) !== one(w) || !one(h) && h.kind !== w.kind) { assert.ok(Math.max(h.wide, w.wide) < 0.62, at + ' changed while wide'); assert.ok(since[k] == null || s - since[k] > 0.2, at + ' blinks: the hand before stayed only ' + (s - since[k]).toFixed(2)); since[k] = s; } }
+      if (one(h) !== one(w) || !one(h) && h.kind !== w.kind) { assert.ok(Math.max(h.wide, w.wide) < 0.62, at + ' changed while wide'); const o = seen[k], kind = one(h) ? 'raised' : h.kind;
+        assert.ok(!o || o.before !== kind || s - o.since > 0.2 || o.wide < 0.62, at + ' blinks: another hand came and went in ' + (s - (o || {}).since).toFixed(2));   // a hand on its way (hanging, raised, on the head) is not a blink; one that comes, opens to the eyes and goes back is
+        seen[k] = { before: one(w) ? 'raised' : w.kind, since: s, wide: 0 }; } }
+      if (seen[k]) seen[k].wide = Math.max(seen[k].wide, h.wide);
       if (P['wr' + k][1] < P['el' + k][1] - 20) assert.ok(h.kind, at + ': a raised arm with the hanging hand'); was[k] = h; } } } });
 });

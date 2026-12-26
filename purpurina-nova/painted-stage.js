@@ -124,14 +124,26 @@
   const planOf = f => Object.assign(n => f(n), { cut: [] });
   // a tap: straight to the change to another move (a dance of two turns is skipped at once)
   function tapTo(turn, plan) { const n = Math.floor(turn); let m = n; while (m < n + 3 && plan(m + 1) === plan(m)) m++; const to = m > n ? m + 1 - CHANGE : skip(turn); plan.cut[n] = (plan.cut[n] || 0) + (to - turn) * HOLD / BEAT; return to; }
+  // in the captured dances the arms go up and down fast. The hand closes before the arm goes up and stays closed for 5 rows (8 rows = a beat) or more, so it never blinks. 1 = closed
+  const fists = {}, fist = (name, k, b) => {
+    const D = root.PurpurinaDances, n = D.beats(name) * 8, id = name + k, at = (l, i) => l[((i % n) + n) % n];
+    if (!fists[id]) {
+      let l = Array.from({ length: n }, (_, i) => R.high(D.sample(name, i / 8), k) > 50 ? 1 : 0); l = l.map((_, i) => Math.max(at(l, i - 1), at(l, i), at(l, i + 1)));
+      const runs = v => { const o = []; for (let i = 0; i < n; i++) if (at(l, i) === v && at(l, i - 1) !== v) { let c = 0; while (c < n && at(l, i + c) === v) c++; o.push([i, c]); } return o; }, set = (i, c) => { for (let q = 0; q < c; q++) l[(i + q) % n] = 1; };
+      for (const [i, c] of runs(1)) if (c < 5) set(i, 5); for (const [i, c] of runs(0)) if (c < 5) set(i, c); fists[id] = l;
+    }
+    let u = 0; for (let q = -1.375; q < 1.5; q += 0.25) u += at(fists[id], Math.round(b * 8 + q)) / 12; return u;
+  };
   function danceAt(s, turn, arms, body, plan) {
     const at = plan || (n => n % MOVES);
     const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE);
     const lost = i => plan.cut && plan.cut[i] || 0, beat = i => { if (!plan || at(i) < LONG) return b; const from = i > 0 && at(i - 1) === at(i) ? i - 1 : i; return (turn - from) * HOLD / BEAT - lost(from) - (i > from ? lost(i) : 0); };   // the shuffles always start at their first step
+    const goes = at(n) === at(n + 1) && Math.abs(beat(n) - beat(n + 1)) < 1e-6;   // the same dance goes on: nothing changes
     const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = on(n) || next, set = i => DANCE[at(i)](beat(i));
     const pose = o => { const P = R.pose(0, 0, s, { ...o, face: side ? o.face : null, body, arms: arms || 0, free: 1 }); P.jump = o.jump; return P; };
-    const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from), P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
-    let P; if (at(n) >= MAIN || t && at(n + 1) >= MAIN) { P = whole(n); if (t) { const Q = whole(n + 1), jump = mix(P.jump, Q.jump, t); P = R.blend(P, Q, t); P.jump = jump; } } else {
+    const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from); const u = turn - n, still = goes ? 0 : i > n ? 1 - u : Math.min(0, 1 - CHANGE - u); for (const k of ['L', 'R']) m['fist' + k] = fist(name, k, beat(i) + from + still * HOLD / BEAT);   // while one dance becomes another, each one keeps the hand it had, or will have
+      const P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
+    let P; if (at(n) >= MAIN || t && at(n + 1) >= MAIN) { P = whole(n); if (t && !goes) { const Q = whole(n + 1), jump = mix(P.jump, Q.jump, t); P = R.blend(P, Q, t); P.jump = jump; } } else {
       const a = set(n), o = t ? blend(a, set(n + 1), t) : a; if (t) { const both = Math.min(o.upL, o.upR) * (1 - Math.min(1, o.jump / 10)); o.upL -= both; o.upR -= both; } P = pose(o); }   // between two moves one foot stays on the floor
     P.neon = mix(on(n), next, t); return P;
   }
