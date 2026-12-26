@@ -211,11 +211,17 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 193, translation under each English line and the line being sung on the clip
+- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 194, translation under each English line and the line being sung on the clip
   (PENDENCIAS #138, #139; spec `docs/specs/letra-cantadas.md`, RN-19 to RN-22): `tr` in `letras.js` comes from `traducoes.txt` beside the generator in `frentes`
   (a new English song needs it; CA-23 fails without); `verse` in `letra.js` draws the words (`<i>`, they light) and the translation (`<small>`, it does not).
   On the clip a round switch beside Lyrics (`.let-frase`, off at first, kept in `bolinho:clipe-frase`) shows `.let-legenda`; lying down it takes the place of
   the song's name while somebody sings. `clipe.js` untouched. Tests CA-23 to CA-27 (committed red before the code). Not tried on a real phone. Next: hear the owner.
+- Before: 26/Dez/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.19.0 (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 18): hair whole in the turn (tails and braids are pieces of their own in `painted-rig.js`), arms that hang
+  naturally, 4 new hands in `painted/hands.webp` (`HANDS`; `pose()` gives `handL`/`handR` = `{ kind, wide, long }`; a dance move says `fist`, `clap`, `onHip`), round
+  elbow (`elbow()`), sizes `hand`, `foot`, `arms`, `thin` of each age in `AGE`. A new move or gesture must pass `limbs` and `hands` in the 4 ages, girl and boy.
+  Tests `limbs`, `hands`, `turn-hair` (committed red before the code); shelf 193. How the hands were cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/`. Not tried on a real phone or tablet. Next: hear the owner.
 - Before: 25/Dec/2026 (cloud coding session, Bolinho FM) — shelf 192, the key that closes a window no longer opens a game (PENDENCIAS #137; spec
   `docs/specs/tecla-da-estante.md`): `alheia` in `kids.js` marks a key that went down with the clip, Bolinho FM, the lyrics or a notice open, and the shelf
   ignores it until it goes up. Test `teste/shelf-keys.test.js` (committed red before the fix). Not tried on a real TV. Next: hear the owner.

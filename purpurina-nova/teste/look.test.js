@@ -22,7 +22,7 @@ test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB
   for (const t of L.TOPS) add('top-' + t.id);
   for (const b of L.BOTTOMS) { add('legs-' + b.id); if (b.cloth) add('skirt-' + b.id); }
   add('eyes-boy'); for (const h of L.HAIRS) { add('head-' + h.id); if (h.who !== 'boy') add('eyes-' + h.id); if (h.back) add('back-' + h.id); }
-  need.add('makeup.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
+  need.add('makeup.webp'); need.add('hands.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
   for (const t of L.TOPS) need.add(`behind-top-${t.id}.webp`); for (const b of L.BOTTOMS) need.add(`behind-legs-${b.id}.webp`); for (const h of L.HAIRS) need.add(`behind-head-${h.id}.webp`); for (const b of ['denim', 'gown']) need.add(`behind-skirt-${b}.webp`); need.add('behind-hair-loose.webp');
   const have = fs.readdirSync(path.join(game, 'painted')); assert.deepEqual(have.slice().sort(), [...need].sort());
   const list = kept(); let total = 0;

@@ -1,6 +1,6 @@
 # Ficha: letra das músicas cantadas
 
-App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 193 · Pendências: #132, #134, #135, #138 e #139 · Origem: dono, 25/Dez/2026, com
+App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 194 · Pendências: #132, #134, #135, #138 e #139 · Origem: dono, 25/Dez/2026, com
 um print de um tocador de música ("um módulo para as músicas cantadas com esse mesmo modal (...) para aparecer a letra e ver a letra evoluindo")
 Estado: pedida pelo dono (25/Dez/2026).
 
@@ -83,4 +83,4 @@ Letra dentro da Purpurina Nova Era e na TV; tradução das cantadas em portuguê
 | 25/Dez/2026 | estante 185 | Primeira versão | Dono |
 | 25/Dez/2026 | estante 188 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |
 | 25/Dez/2026 | estante 191 | Botão Letra no telão do Clipe, sem mudar o telão | Dono |
-| 26/Dez/2026 | estante 193 | Tradução embaixo de cada verso em inglês e frase do momento no telão do Clipe, com botão de ligar e desligar | Dono |
+| 26/Dez/2026 | estante 194 | Tradução embaixo de cada verso em inglês e frase do momento no telão do Clipe, com botão de ligar e desligar | Dono |

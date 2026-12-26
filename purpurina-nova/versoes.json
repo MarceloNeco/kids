@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.19.0",
+      "data": "26/Dez/2026",
+      "hora": "10:24:00",
+      "pt": [
+        "Mãos novas: o tchau mostra a palma, a mão da cintura fica na cintura e, na Baladinha, as mãos fecham e abrem com os dedos bem afastados.",
+        "Braços mais naturais no desfile e na dança, com o cotovelo redondo.",
+        "Mãos, pés e braços do tamanho de cada idade.",
+        "O cabelo não pisca nem corta mais quando ela gira."
+      ],
+      "en": [
+        "New hands: the wave shows the palm, the hand on the hip is on the hip and, at the party, the hands close and open with the fingers wide apart.",
+        "More natural arms on the runway and in the dance, with a round elbow.",
+        "Hands, feet and arms in the size of each age.",
+        "The hair no longer flickers or gets cut when she turns."
+      ],
+      "es": [
+        "Manos nuevas: al saludar se ve la palma, la mano de la cintura está en la cintura y, en la minidisco, las manos se cierran y se abren con los dedos bien separados.",
+        "Brazos más naturales en el desfile y en el baile, con el codo redondo.",
+        "Manos, pies y brazos del tamaño de cada edad.",
+        "El pelo ya no parpadea ni se corta cuando gira."
+      ]
+    },
+    {
       "versao": "0.18.0",
       "data": "25/Dez/2026",
       "hora": "16:40:00",
