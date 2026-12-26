@@ -37,6 +37,7 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `painted-look.js` | **só regras**: listas de roupas, cabelos, peles, cores, cenários e desafios; confere um look, traduz o look antigo, conta estrelas, pinta as cores nas peças |
 | `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |
+| `dances.js` | só números: o movimento do shuffle e das variações da Baladinha (gerado no repositório `frentes`, nunca à mão) |
 | `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`), os acessórios e as pinturas de rosto (`acc-`), as máscaras de cor (`mask-`, `makeup.webp`) e `thumbs.webp` |
 | `app.js` | telas, botões, desfazer, looks, foto, GIF, instalar. `APP_VERSION` aqui |
 | `gif.js` · `viajar.js` | gera o GIF · leva a personagem para os outros jogos |

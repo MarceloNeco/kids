@@ -211,7 +211,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 194, translation under each English line and the line being sung on the clip
+- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 19): `dances.js` = tables of bone directions (made by `pack.js` in `frentes`,
+  `passagens/materiais/purpurina-pintada/danca/`, never by hand); `R.follow` makes the pose, `R.blend` goes from one dance to another without changing a bone;
+  `order` in `painted-stage.js` decides the turn (shuffles only at 124 bpm or more: field `bpm` of every song in `som.js`, a new song needs it). A new move must pass CI-2,
+  CI-3 and CI-10. Shelf 195. Tests committed red before the code. Not tried on a real phone. Next: the owner still finds the shuffle little natural (#105); #140 waits for him.
+- Before: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 194, translation under each English line and the line being sung on the clip
   (PENDENCIAS #138, #139; spec `docs/specs/letra-cantadas.md`, RN-19 to RN-22): `tr` in `letras.js` comes from `traducoes.txt` beside the generator in `frentes`
   (a new English song needs it; CA-23 fails without); `verse` in `letra.js` draws the words (`<i>`, they light) and the translation (`<small>`, it does not).
   On the clip a round switch beside Lyrics (`.let-frase`, off at first, kept in `bolinho:clipe-frase`) shows `.let-legenda`; lying down it takes the place of
