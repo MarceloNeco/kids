@@ -82,6 +82,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 |---|---|---|
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
+| 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
 | 24/Dez/2026 | Capa, ícone e tela "Carregando" novos (CB-13); sala da TV com 6 letras (CB-10) | Dono ("deixar a capa mais moderna, aquele ícone quando está carregando") e revisão independente |
 | 23/Dez/2026 | Fatia 2 (seção 10): sai tudo o que era da boneca antiga; RN-6 trocada, RN-9 nova | Dono ("Pode tirar tudo do antigo") |
 | 23/Dez/2026 | Fatia 1 construída e publicada; as cores (CA-6) passam para a fatia 2, para as filhas do dono poderem ver já | Dono ("Você consegue publicar para eu mostrar para minhas filhas", "publicar então") |

@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.22.0",
+      "data": "26/Dez/2026",
+      "hora": "16:51:00",
+      "pt": [
+        "Pés vivos: quem está parado muda o peso de perna, dá um passinho e pousa a ponta do pé um pouco para fora.",
+        "Mão na cintura de um lado, pezinho aberto do outro, no menu, no desfile e na foto.",
+        "O menino cruza os braços, põe as duas mãos na cintura e fica de pés afastados."
+      ],
+      "en": [
+        "Living feet: anyone standing shifts their weight, takes a little step and lands with the toes slightly out.",
+        "A hand on the hip on one side and an open foot on the other, in the menu, on the runway and in the photo.",
+        "The boy crosses his arms, puts both hands on his waist and stands with his feet apart."
+      ],
+      "es": [
+        "Pies vivos: quien está de pie cambia el peso de pierna, da un pasito y apoya la punta un poco hacia fuera.",
+        "Una mano en la cintura y el pie abierto al otro lado, en el menú, en el desfile y en la foto.",
+        "El niño cruza los brazos, pone las dos manos en la cintura y se queda con los pies separados."
+      ]
+    },
+    {
       "versao": "0.21.0",
       "data": "26/Dez/2026",
       "hora": "16:30:00",
