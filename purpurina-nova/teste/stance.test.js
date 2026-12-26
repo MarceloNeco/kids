@@ -6,11 +6,11 @@ require('../painted-rig.js'); require('../painted-look.js'); require('../dances.
 const R = globalThis.PaintedRig, L = globalThis.PaintedLook, S = require('../painted-stage.js'), DEG = 180 / Math.PI, FEET = ['L', 'R'], sgn = k => k === 'L' ? -1 : 1;
 const people = (fn, only) => { for (const who of only ? [only] : ['girl', 'boy']) for (const { id } of L.AGES) fn(R.body(who, id), who + ' ' + id, who); };
 const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
-const off = (P, k) => 1088 - P['an' + k][1];                                          // how far from the floor
+const off = (P, k) => 1088 - P['an' + k][1];                                          // how far from the floor. While she turns around (P.spin) the feet turn with her: section 13
 const away = (P, k, rest) => Math.hypot(P['an' + k][0] - rest['an' + k][0], P['an' + k][2] - rest['an' + k][2]);
 const mine = (P, k, b) => { const out = sgn(k) * (P['wr' + k][0] - P.neck[0]) / (87 * b.chest), y = (P['wr' + k][1] - P.waist[1]) / (P.hips[1] - P.waist[1]), elbow = sgn(k) * (P['el' + k][0] - P['sh' + k][0]) / dist(P['el' + k], P['sh' + k]); return out > 0.4 && y > -0.6 && y < 0.8 && elbow > 0.5; };   // this hand is on its own side of the waist, elbow out
 const floor = (at, end, name, limit) => { let a = null, v = null; for (let s = 0; s < end; s += 1 / 60) { const P = at(s), w = {}; for (const k of FEET) { assert.ok(off(P, k) > -2.5, [name, s.toFixed(2), k, 'under the floor', off(P, k).toFixed(1)].join(' '));
-    if (a) { w[k] = P['an' + k].map((q, i) => q - a['an' + k][i]); assert.ok(Math.hypot(w[k][0], w[k][2]) < 0.35 || off(P, k) > 0.4, [name, s.toFixed(2), k, 'slides', Math.hypot(w[k][0], w[k][2]).toFixed(2)].join(' ')); if (v) assert.ok(dist(w[k], v[k]) < limit, [name, s.toFixed(2), k, 'jumps', dist(w[k], v[k]).toFixed(1)].join(' ')); } }
+    if (a) { w[k] = P['an' + k].map((q, i) => q - a['an' + k][i]); assert.ok(P.spin || Math.hypot(w[k][0], w[k][2]) < 0.35 || Math.max(off(P, k), off(a, k)) > 0.4, [name, s.toFixed(2), k, 'slides', Math.hypot(w[k][0], w[k][2]).toFixed(2)].join(' ')); if (v) assert.ok(dist(w[k], v[k]) < limit, [name, s.toFixed(2), k, 'jumps', dist(w[k], v[k]).toFixed(1)].join(' ')); } }
   assert.ok(Math.min(off(P, 'L'), off(P, 'R')) < 4, [name, s.toFixed(2), 'both feet in the air'].join(' ')); a = P; if (a && w.L) v = w; } };
 
 test('CJ-1: standing, the feet take little steps: off the floor when they move, never the two at once', () => {
@@ -36,7 +36,7 @@ test('CJ-4: the boy crosses his arms: each hand on the other arm, whatever his s
     assert.ok(crossed > 5, name + ': arms crossed for ' + crossed.toFixed(1) + ' s'); }, 'boy');
 });
 test('CJ-5: touched at any moment she turns without a jump, one foot always on the floor', () => {
-  people((b, name) => { for (let from = 1; from < 24; from += 1.7) { const at = s => S.idleAt(from + s, 0, 0, b, s - 0.65); floor(at, S.TURN + 1.4, name + ' touched at ' + from.toFixed(1), 6); } });
+  people((b, name) => { for (let from = 1; from < 25; from += 0.4) { const at = s => S.idleAt(from + s, 0, 0, b, s - 0.65); floor(at, S.TURN + 1.4, name + ' touched at ' + from.toFixed(1), 6); } });
 });
 test('CJ-6: at the end of the runway: she opens one foot, hand on the hip; he stands firm with his arms crossed; feet back before the turn', () => {
   people((b, name, who) => { floor(s => S.poseAt(S.ARRIVE - 0.1 + s, 0, 0, b), S.SPIN_AT + S.TURN + 6, name + ' runway', 5); const P = S.poseAt(S.ARRIVE + 0.95, 0, 0, b), rest = S.poseAt(S.ARRIVE + S.SPIN_AT, 0, 0, b); assert.ok((rest.anL[0] - P.anL[0]) / b.legs > 24, name + ' foot');

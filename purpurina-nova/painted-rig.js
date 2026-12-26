@@ -27,7 +27,7 @@
   const BODY = {};
   function body(who, age) {
     const k = who + age; if (BODY[k]) return BODY[k]; const b = { ...KID, ...AGE[age] };
-    if (who === 'boy') { const [c, h, w] = BOY[age]; b.chest *= c; b.hip *= h; b.waist += w; b.limb *= 1.05; } return BODY[k] = b;
+    if (who === 'boy') { const [c, h, w] = BOY[age]; b.chest *= c; b.hip *= h; b.waist += w; b.limb *= 1.05; b.boy = 1; } return BODY[k] = b;
   }
   // where a height of the painted head (or of the shoe) goes in that body
   const headY = (b, y) => 1080 - 448 * b.legs - 326 * b.trunk + (y - 306) * b.head + b.drop, soleY = (b, y) => 1088 + (y - 1088) * b.foot;
@@ -74,6 +74,7 @@
   // (three pairs of angles each), free (how much the arms obey them, 0 to 1), spin (half turns) and body (proportions, KID when it is missing)
   const SHUT = 13.5, PRESS = -0.07, CURL = 0.34;   // clapping: from the middle of the hand to its palm, and how much the hand leans so the whole palm touches, not only the finger tips (measured on the drawing, CB-9). How much shorter a hanging hand looks when it is closing
   const HIP = [[-10, 48], [18, -50], [14, -44]];   // hand on the waist, elbow out
+  const FOLD = { L: [[40, 0], [60, -104], [60, -104], 14], R: [[40, 0], [64, -104], [64, -112], 36] };   // arms crossed: the left one goes under, the right one lies over it. The last number: how far past the other shoulder the finger tips end
   // which hand is seen. all = how much there is of each one ('' = hanging, raised, on the hip, from the side); it turns from one to the other, and changes when it is narrow. Open and closed are the same raised hand: the fingers bend
   const pick = (all, grip) => { const [first, next] = Object.keys(all).sort((a, b) => all[b] - all[a]), w = all[first] - all[next]; return { kind: first === 'palm' && grip > 0.5 ? 'fist' : first, wide: 0.42 + 0.58 * w, long: first ? 1 : 1 - CURL * grip * (1 - w), grip, all }; };
   function pose(t, w, s, o) {
@@ -98,7 +99,7 @@
         P['kn' + k] = turned(solve(P['hip' + k], seen, sd, B.legs, ease), a); P['hip' + k] = turned(P['hip' + k], a); P['an' + k] = to; P['pitch' + k] = f.up * 0.25; P['turn' + k] = sd * (k === 'R' ? 0.2 : 0.06); continue;
       }
       if (P.dance) within(P['hip' + k], an, B.legs, Math.min(1, 1.3 * Math.abs(Math.sin(face))));
-      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd, B.legs); P['pitch' + k] = pitch(p) * w + n0('up' + k) * 0.011 + n0('toe' + k); P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand);
+      P['an' + k] = an; P['kn' + k] = solve(P['hip' + k], an, sd, B.legs); P['pitch' + k] = pitch(p) * w + n0('up' + k) * 0.011 + n0('toe' + k); P['turn' + k] = sd * (0.05 * w + (k === 'R' ? 0.2 : 0.06) * stand + n0('turn' + k));
     }
     P.flap = (1 - Math.cos(s * 3.1)) / 2;   // wings: 0 = open
     P.drag = -Math.cos(TAU * (t - 0.42)) * w + Math.sin(s * 1.1) * 0.08 + n0('drag'); P.flare = Math.cos(2 * TAU * (t - 0.12)) * w;
@@ -113,7 +114,9 @@
       const add = (o, v, l) => o.map((c, i) => c + v[i] * l);
       // two gestures, each a target the arm glides to: hand on the hip (o.hip) and a wave (o.wave)
       let A = [[a, ab], [a + bend, ab - inw], [a + bend * 0.7, ab - inw * 1.6]]; const to = (B, v) => { A = A.map((q, i) => [mix(q[0], B[i][0] * D2R, v), mix(q[1], B[i][1] * D2R, v)]); };
-      if (k === 'R' && o.hip) to(HIP, o.hip);
+      if (k === 'R' && o.hip) to(HIP, o.hip); if (k === 'L' && o.hipL) to(HIP, o.hipL); if (o['fold' + k]) {   // the elbow opens as much as it takes for the hand to end at the other arm, whatever the size of the body
+        const [, f, h, past] = FOLD[k], reach = -FORE * B.arms * Math.sin(f[1] * D2R) - HAND * B.hand * Math.sin(h[1] * D2R); to([[FOLD[k][0][0], Math.asin(Math.max(-0.2, Math.min(0.5, (reach - past - 2 * hw) / (UPPER * B.arms)))) / D2R], f, h], o['fold' + k]); const by = Math.sin(Math.PI * o['fold' + k]) * D2R; A = A.map((q, i) => [q[0] + [0, 34, 34][i] * by, q[1] + [24, 20, 14][i] * by]);   // on the way the elbow opens and the forearm comes up, so the hand goes over the belly and not lower
+      }
       if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to([[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
       if (o.free) to(o['arm' + k], o.free);
       P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER * B.arms);
@@ -121,7 +124,8 @@
       if (o.clap) { const q = mix(1.12 * hw, SHUT * B.hand, n0('shut')), in1 = Math.max(-0.95, Math.min(0.95, (q - sd * (P['el' + k][0] - P.neck[0])) / (FORE * B.arms))); A[1][1] = mix(A[1][1], Math.PI - Math.asin(in1), o.clap); A[2][1] = mix(A[2][1], Math.PI + mix(-0.12, PRESS, n0('shut')), o.clap); }
       P['wr' + k] = add(P['el' + k], dir(...A[1]), FORE * B.arms); P['tip' + k] = add(P['wr' + k], dir(...A[2]), HAND * B.hand);
       // the hand: hanging, palm to you (a raised arm), from the side (clapping) or on the hip. When the wrist rolls the hand gets narrow, and there it changes. o.fist = how closed it is (grip): one of the 10 pictures from the open hand to the fist
-      const up = sst(25, 125, Math.max(A[1][1], Math.acos(Math.cos(A[1][1]) * Math.cos(A[1][0]))) / D2R), rest = o.free ? sst(0, 0.6, k === 'R' && o.onHip || 0) : k === 'R' && o.hip || 0, all = { '': (1 - up) * (1 - rest), hip: (1 - up) * rest + up * n0('onHead' + k), palm: up * (1 - n0('clap')) * (1 - n0('onHead' + k)), clap: up * n0('clap') }, grip = n0('fist');
+      const up = sst(25, 125, Math.max(A[1][1], Math.acos(Math.cos(A[1][1]) * Math.cos(A[1][0]))) / D2R), rest = o.free ? sst(0, 0.6, k === 'R' && o.onHip || 0) : k === 'R' && o.hip || k === 'L' && o.hipL || 0, fold = sst(0.25, 0.75, n0('fold' + k)), all = { '': (1 - up) * (1 - rest), hip: (1 - up) * rest + up * n0('onHead' + k), palm: up * (1 - n0('clap')) * (1 - n0('onHead' + k)), clap: up * n0('clap') }, grip = n0('fist');
+      if (fold) { for (const h in all) all[h] *= 1 - fold; all.hip += fold; }
       P['hand' + k] = pick(all, grip);
     }
     if (o.face != null && !spin) {   // dancing turned to one side: everything was placed from the front, now it goes round
@@ -471,5 +475,5 @@
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, HANDS, GRIPS, WRIST: SPIN, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HANDS, GRIPS, WRIST: SPIN, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
