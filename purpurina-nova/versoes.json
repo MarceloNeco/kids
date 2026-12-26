@@ -2,6 +2,23 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.23.0",
+      "data": "26/Dez/2026",
+      "hora": "18:40:00",
+      "pt": [
+        "Passo novo na Baladinha: o passinho do Astronomia, com a perna esticada no calcanhar, o joelho alto e as pernas cruzando. Ele abre a dança quando a música é rápida. Agora são 23 passos.",
+        "A bolsa e os brincos não somem mais quando ela vira o corpo na dança."
+      ],
+      "en": [
+        "New move at the party: the Astronomia shuffle, with one leg stretched on the heel, high knees and crossing legs. It opens the dance when the song is fast. Now there are 23 moves.",
+        "The bag and the earrings no longer vanish when she turns while dancing."
+      ],
+      "es": [
+        "Paso nuevo en la minidisco: el pasito de Astronomia, con la pierna estirada sobre el talón, la rodilla alta y las piernas que se cruzan. Abre el baile cuando la música es rápida. Ahora son 23 pasos.",
+        "El bolso y los pendientes ya no desaparecen cuando gira el cuerpo al bailar."
+      ]
+    },
+    {
       "versao": "0.22.1",
       "data": "26/Dez/2026",
       "hora": "17:25:00",
