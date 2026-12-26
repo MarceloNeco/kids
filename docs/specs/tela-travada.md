@@ -1,6 +1,6 @@
 # Ficha: música com a tela travada
 
-App: kids (Bolinho de Chuva) · Unidade: `lock-screen.js` (usado por `radio.js` e `biblioteca.js`) · Versão: estante 197 · Pendências: #142 e #128
+App: kids (Bolinho de Chuva) · Unidade: `lock-screen.js` (usado por `radio.js` e `biblioteca.js`) · Versão: estante 198 · Pendências: #142 e #128
 Origem: dono, 26/Dez/2026 ("Quando eu travo a tela do celular, ele continua tocando até o final da música e não vai para a próxima (...) às vezes
 ele vai para a próxima, toca um pouquinho da música e para. Tem como persistir para não parar?")
 Estado: aprovada pelo dono (26/Dez/2026).
@@ -39,4 +39,4 @@ Música dentro dos jogos. Celular que fecha o Chrome inteiro por conta própria:
 ## 5. Histórico
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
-| 26/Dez/2026 | estante 197 | Primeira versão | Dono |
+| 26/Dez/2026 | estante 198 | Primeira versão | Dono |

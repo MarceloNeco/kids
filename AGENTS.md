@@ -211,7 +211,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 197 and Purpurina Nova Era 0.21.1, four requests of the owner. (1) Music with the phone locked
+- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 198 and Purpurina Nova Era 0.22.1, four requests of the owner. (1) Music with the phone locked
   (PENDENCIAS #142, #128; spec `docs/specs/tela-travada.md`): `lock-screen.js` keeps the next songs whole in memory before their turn, plays one that is on the device when the
   internet is cut, and gives the lock screen the name, position and buttons of whoever is playing (`radio.js` or `biblioteca.js`, both through `BolinhoLock.follow`). (2) Copyright notice at the
   end of the shelf and a `LICENSE` at the root (#141; spec `docs/specs/direitos-autorais.md`): only what is ours; a new third-party piece still needs its line in `CREDITOS.md`.
@@ -219,6 +219,10 @@ put photos of people or children's names in the repository (it is public).
   comes, never the old drawing, and the shelf `sw.js` keeps the 3 videos in `bolinho-clipes-v1` (a changed video needs a new name or a new drawer, and its new still). `clipe.js` untouched.
   (3) The opening song is now called "Purpurina" (#143): only the title; its id and file are still `brilha-mais-alto`, so what is kept on each device goes on working. Tests
   committed red before the code. Not tried on a real phone. Next: the owner tries the locked phone (Samsung, battery saver on).
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.22.0, living feet and the poses of the boy (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 20): `feet(steps, ...)` in `painted-stage.js` walks lists of little steps (`FEET`, `BOY_FEET`, `SHOW_FEET`, `BOY_SHOW`; a step =
+  [when, which foot, aside, forward, toes out]); a foot only moves off the floor. The boy never has one hand on the hip, on any screen (owner): arms crossed (`FOLD` in `painted-rig.js`,
+  the elbow opens as much as each body needs) or both hands on the waist. Test `stance.test.js` (committed red before the code); shelf 197. Not tried on a real phone. Next: hear the owner.
 - Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.21.0, move 22, hands and clap (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50c, RN-51, RN-58, RN-59): moves are only added, never removed or replaced (owner). `order(way)` in `painted-stage.js`:
   true (fast song or none), 'slow' (the real dancers and plain moves), false (no picture of the back); every case shows new moves in the first 3 turns. A hand carries `grip`

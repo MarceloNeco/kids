@@ -82,6 +82,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 |---|---|---|
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
+| 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
 | 24/Dez/2026 | Capa, ícone e tela "Carregando" novos (CB-13); sala da TV com 6 letras (CB-10) | Dono ("deixar a capa mais moderna, aquele ícone quando está carregando") e revisão independente |
 | 23/Dez/2026 | Fatia 2 (seção 10): sai tudo o que era da boneca antiga; RN-6 trocada, RN-9 nova | Dono ("Pode tirar tudo do antigo") |
 | 23/Dez/2026 | Fatia 1 construída e publicada; as cores (CA-6) passam para a fatia 2, para as filhas do dono poderem ver já | Dono ("Você consegue publicar para eu mostrar para minhas filhas", "publicar então") |
@@ -367,7 +368,7 @@ todos membros do corpo durante desfile e balada?". Mandou também 9 desenhos de 
 | RN-42 | No cabelo comprido, a frente fecha embaixo do queixo e as mechas vão para trás encontrar o cabelo das costas; de lado e de costas ele cai por cima do ombro |
 | RN-43 | Quando ela está de frente, a nuca tem o contorno do pescoço da frente |
 | RN-44 | Parada ou andando, o braço fica de 5° a 16° aberto, em qualquer roupa, e a mão volta para perto do corpo; saia rodada: a mão encosta nela |
-| RN-45 | Mão na cintura é na cintura. Na foto, vale com qualquer roupa, também nas saias largas. Na Baladinha, o cotovelo dobra, o antebraço aparece inteiro e as mãos passam na frente do corpo |
+| RN-45 | Mão na cintura é na cintura (a menina com uma mão; o menino só com as duas, RN-63). Na foto, vale com qualquer roupa, também nas saias largas. Na Baladinha, o cotovelo dobra, o antebraço aparece inteiro e as mãos passam na frente do corpo |
 | RN-46 | A mão muda com o braço: caída (a da pintura), aberta com os dedos afastados (braço levantado, palma para você, dedão para o lado da cabeça), fechada, de lado (palma) e de costas (na cintura). Na dança a mão fecha numa batida e abre na outra (dono: "Fechada tb é mais natural, e variando com totalmente aberta inclusive os dedos afastados"). A troca de desenho acontece com o punho virando, quando a mão está fina; de aberta para fechada não há troca: ver RN-58 |
 | RN-58 | **A mão fecha aos poucos** (0.21.0; dono, 26/Dez/2026: "quando ela abre e fecha, parece uma piscada, não tem uma transição"): 10 pinturas entre a mão aberta e a fechada, com os dedos dobrando; fecha e abre em 0,28 segundo ou mais, nunca pula mais de duas pinturas de um quadro para o outro. Da mão caída para a fechada, os dedos já chegam encolhidos. Nas danças medidas a mão fecha e fica fechada enquanto o braço sobe e desce rápido: uma mão nunca aparece e some de volta em menos de 0,2 s (a que só passa de perfil, virando, não conta) |
 | RN-59 | **A palma** (0.21.0; dono: "a ponta dos dedos se encosta, não parece uma palma batendo" e "tem uma aceleração ali para fazer o barulho"): as duas mãos em pé, palma com palma, do pulso à ponta dos dedos. Abrem devagar, param um instante, aceleram até o estalo, ficam coladas por um instante e voltam no rebote. Um estalo por batida, quando o pé pisa. A largura vem do corpo de cada idade |
@@ -458,3 +459,38 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
 Testes: `purpurina-nova/teste/dance-moves.test.js`; CB-3 continua valendo para os 9 primeiros passos.
+
+## 20. Pés vivos e pose de menino (0.22.0)
+
+Dono, 26/Dez/2026, com 10 fotos de pose (só referência, fora do repositório): "o pé fica parado, meio aberto, como se fosse pose de morto... a mão vai para a
+cintura de um lado, o outro pezinho se afasta e entorta um pouquinho para fora, assim, de forma natural... considerar que o pé mexe também". E, sobre o menino:
+"têm que cruzar os braços com movimentos de transição... as duas mãos na cintura, pose de machinho mesmo", pernas sem cruzar.
+
+**A causa:** parada, a posição dos dois pés era um número fixo; só o quadril (9 pontos) e um braço se mexiam. No fim do desfile os pés juntavam e congelavam.
+
+| Nº | Regra |
+|---|---|
+| RN-60 | Parada (menu, estúdio, fim do desfile), o pé dá passinhos: o peso passa antes para a outra perna, o pé sai do chão, vai, pousa com a ponta um pouco para fora e depois volta. **Nunca escorrega**, e há sempre um pé no chão |
+| RN-61 | A menina: mão na cintura de um lado, o pé do outro lado abre e vira para fora; entre um gesto e outro, o outro pé vai à frente; no tchau, um pé pousa na frente do outro. Enquanto está longe, a ponta do pé sobe e gira no calcanhar de vez em quando |
+| RN-62 | O menino: pés afastados e firmes, pontas um pouco para fora, pernas **nunca cruzadas**, quadril quase parado |
+| RN-63 | O menino **nunca fica com uma mão só na cintura**, em nenhuma tela: cruza os braços (um entra por baixo, o outro por cima, um depois do outro, por cima da barriga) e depois põe as duas mãos na cintura. No passo 4 da Baladinha, os dois punhos sobem um de cada vez. Na foto e nos cartões, as duas mãos na cintura (os braços cruzados tapariam a roupa) |
+| RN-64 | Os braços cruzados cabem em cada corpo: o cotovelo abre o tanto que a mão precisa para acabar no outro braço |
+| RN-65 | Tocar nela para virar com um pé longe: os pés voltam ao lugar com um passo, um de cada vez. Com "menos movimento": parada, já com a pose natural dos pés |
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| CJ-1 | 8 corpos parados, 24 s, 60 quadros por segundo | mede os pés | os dois saem do lugar mais de uma vez; pé que anda está fora do chão; nunca os dois no ar; ninguém abaixo do chão |
+| CJ-2 | menina com a mão na cintura | olha o outro pé | afastado e com a ponta para fora |
+| CJ-3 | menino parado, no desfile e em cada passo da Baladinha, 4 idades | mede as mãos | nunca uma só na cintura; pernas nunca cruzadas parado |
+| CJ-4 | menino de braços cruzados, 4 idades | mede | cada mão no outro braço, antebraços quase deitados, na altura entre o peito e a cintura; no caminho a mão nunca passa na frente do quadril |
+| CJ-5 | toque para virar em qualquer momento dos 24 s | mede | sem pulo, um pé sempre no chão |
+| CJ-6 | fim do desfile | mede | ela para com um pé aberto e a mão na cintura; ele de pés afastados e braços cruzados; os dois juntam os pés antes da volta |
+| CJ-7 | foto, no estúdio e no desfile | olha | ela: uma mão na cintura e um pé aberto; ele: as duas mãos e pés afastados |
+| CJ-8 | toque no menino ou na menina em qualquer momento dos 24 s | mede | dá tchau com a palma aberta; o menino solta os braços cruzados ou a cintura, sem pulo |
+| CJ-9 | dois toques muito rápidos no fim da volta | mede | não começa outra volta antes de os pés e braços voltarem |
+
+**Desempenho:** só contas por quadro (menos de 40 multiplicações a mais), nenhum arquivo novo. **Fora desta versão:** pose escolhida pela pessoa, pé na parede, mão no bolso.
+
+Teste: `purpurina-nova/teste/stance.test.js`. A CB-2 passa a valer para a menina.
+
+**Revisão independente (26/Dez):** 4 achados, todos reproduzidos, viraram teste antes do conserto: o menino tocado de braços cruzados não dava tchau (agora solta os braços); a foto tirada no desfile saía de braços cruzados (agora tem a pose da foto; o GIF continua o movimento); a ponta do pé da menina pulava antes de alguns passos; dois toques muito rápidos no fim da volta faziam os pés pular.

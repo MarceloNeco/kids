@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.21.1';
+  var APP_VERSION = '0.22.1';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -349,7 +349,7 @@
     Som.tocar('foto'); abrirJanela({ titulo: busy, botoes: [] });
     new Promise(function (ok) {
       if (!onShow) return ok(Stage.still(look, W, H));
-      var c = document.createElement('canvas'); c.width = W; c.height = H; ok(here.paint(c.getContext('2d'), W, H, { at: Math.max(here.time(), Stage.ARRIVE + 1), clean: true, front: true }) ? c : Stage.still(look, W, H));
+      var c = document.createElement('canvas'); c.width = W; c.height = H; ok(here.paint(c.getContext('2d'), W, H, { at: Math.max(here.time(), Stage.ARRIVE + 1), clean: true, front: true, posed: true }) ? c : Stage.still(look, W, H));
     }).then(function (c) { brand(c.getContext('2d'), W, H); return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(new Error('photo')); }, 'image/png'); }); }).then(function (blob) {
       if (!janelaAberta) return;   // closed while it was being made
       deliver(blob, 'purpurina-' + carimbo() + '.png', 'image/png', t('📸 Que foto linda!', '📸 What a lovely photo!', '📸 ¡Qué foto tan bonita!'), [t('💾 Salvar a foto', '💾 Save the photo', '💾 Guardar la foto'), t('A foto foi para a pasta Downloads (ou Arquivos).', 'The photo went to your Downloads (or Files).', 'La foto se ha guardado en la carpeta Descargas (o Archivos).')]);
