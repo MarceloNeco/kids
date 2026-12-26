@@ -45,6 +45,7 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-17 | a pessoa saiu da Baladinha | a música avança | volta a lista de sempre; entrando de novo, a que é da lista continua e a que não é (ou "Pé de Neon") troca |
 | CA-18 | músicas da lista desligadas na biblioteca da estante | a Baladinha abre | as desligadas não tocam; com todas desligadas, toca outra rápida |
 | CA-19 | o jogo de verdade no navegador | entra e sai da Baladinha | o botão da Baladinha liga a lista e sair desliga |
+| CA-20 | a Baladinha já aberta | a música é ligada, a internet volta ou o tipo muda pelo celular ligado à TV | continua só na lista da Baladinha, sem repetir sempre a mesma; pausada e ligada de novo, é a mesma música |
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. No aparelho ficam só dois sinais, `purpurinaNova.abriuMusica` e `purpurinaNova.tipoMusica`. Nenhum dado pessoal.

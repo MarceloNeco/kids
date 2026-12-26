@@ -19,7 +19,7 @@ async function open(store, seed, off) {
   w.self = w; w.window = w; vm.createContext(w); w.R = rand(seed); vm.runInContext('Math.random = R', w);
   vm.runInContext(read('trilha.js'), w); w.Trilha.offline.guardar = () => Promise.resolve(0); if (off) w.Trilha.desligada = (game, url) => off(url); vm.runInContext(read('purpurina-nova/som.js'), w);
   w.PurpurinaSom.iniciar(); w.PurpurinaSom.musica(true); await new Promise(setImmediate);
-  return { S: w.PurpurinaSom, srcs, fav: w.Trilha.offline.FAVORITAS.purpurina };
+  return { w, S: w.PurpurinaSom, srcs, fav: w.Trilha.offline.FAVORITAS.purpurina };
 }
 const device = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
 
@@ -110,10 +110,18 @@ test('CA-17: out of the party the usual list is back; in again, a song of the li
   const { S, srcs } = await open(device(), 4), last = () => id(srcs[srcs.length - 1]); S.balada(); S.proxima(); const a = last(), n = srcs.length; S.balada(false); assert.equal(srcs.length, n, 'leaving changes no song'); S.balada(); assert.equal(srcs.length, n, a + ' goes on');
   S.balada(false); const seen = new Set(); for (let i = 0; i < 20; i++) { S.proxima(); seen.add(last()); } assert.ok(seen.size > 15, 'the usual list'); while (PARTY.todas.includes(last())) S.proxima(); S.balada(); assert.ok(PARTY.todas.includes(last()) && last() !== 'pe-de-neon', 'a song of another kind gives way: ' + last());
   while (last() !== 'pe-de-neon') S.proxima(); S.balada(false); S.balada(); assert.notEqual(last(), 'pe-de-neon', 'the alternative never opens the party');
-  S.tipo('cantadas'); assert.ok(PARTY.cantadas.includes(last()) || right.cantadas(srcs[srcs.length - 1])); for (let i = 0; i < 6; i++) { S.proxima(); assert.ok(PARTY.cantadas.includes(last()), 'the choice changed in the party: ' + last()); }
+  S.tipo('cantadas'); assert.ok(PARTY.cantadas.includes(last()), 'the choice changed in the party, at once: ' + last()); for (let i = 0; i < 6; i++) { S.proxima(); assert.ok(PARTY.cantadas.includes(last()), 'the choice changed in the party: ' + last()); }
   S.desfile(); S.proxima(); S.proxima(); S.proxima(); S.proxima(); assert.ok(srcs.slice(-4).map(id).some(x => !PARTY.cantadas.includes(x)), 'the runway leaves the party');
 });
 test('CA-18: a song switched off in the shelf library stays out of the party', async () => {
   const { S, srcs } = await open(device(), 5, off => PARTY.instrumentais.slice(0, 2).includes(id(off))); srcs.length = 0; S.balada(); for (let i = 0; i < 9; i++) S.proxima(); assert.ok(!srcs.map(id).some(x => x === 'raving-energy' || x === 'shiny-tech')); assert.equal(id(srcs[0]), 'confetti-sky');
   const all = await open(device(), 6, off => PARTY.todas.includes(id(off))); all.S.balada(); assert.ok(all.S.bpm() >= 122, 'another fast one ' + all.S.faixaAtual());
+});
+test('CA-20: music turned on, or internet back, with the party already open: still its own list', async () => {
+  const run = async (seed, enter) => { const r = await open(device(), seed), { S, srcs, w } = r; await enter(S, w); await tick(); srcs.length = 0; return r; }, after = (S, srcs, n) => { for (let i = 0; i < n; i++) S.proxima(); return srcs.map(id); }, all = (l, list, m) => assert.ok(l.every(x => list.includes(x)), m + ': ' + l);
+  for (let s = 1; s <= 6; s++) {
+    let r = await run(s, S => { S.musica(false); S.balada(); }); r.S.musica(true); await tick(); assert.equal(id(r.srcs[0]), 'raving-energy', 'music on at the party opens it'); all(after(r.S, r.srcs, 9), PARTY.todas, 'music on');
+    r = await run(s, (S, w) => { w.navigator.onLine = false; S.balada(); w.navigator.onLine = true; }); all(after(r.S, r.srcs, 9), PARTY.todas, 'internet back');
+    r = await run(s, S => { S.balada(); S.balada(false); S.tipo('cantadas'); S.musica(false); S.balada(); }); r.S.musica(true); await tick(); const l = after(r.S, r.srcs, 6); all(l, PARTY.cantadas, 'another kind chosen outside'); assert.ok(new Set(l).size === 3, 'not the same one for ever: ' + l);
+    r = await run(s, S => { S.balada(); S.proxima(); S.musica(false); }); const was = r.S.faixaAtual(); r.S.musica(true); await tick(); assert.equal(r.S.faixaAtual(), was, 'paused and on again: the same song goes on'); }
 });
