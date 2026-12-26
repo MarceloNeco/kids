@@ -211,7 +211,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.23.0, the sequence of the Astronomia, 23rd move of the party (PENDENCIAS #105; spec
+- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.24.0, the party has its own music (PENDENCIAS #105; spec
+  `docs/specs/purpurina-musicas-pop.md`, RN-13, RN-14, section 8): `PARTY` in `som.js` = 7 electronic songs with a straight strong beat, in order of strength, and "Pé de Neon" last as the alternative (the owner heard a
+  reggaeton in it). `balada()` turns the list on, `balada(false)` (every other screen, `mostrar` in `app.js`) and `desfile()` turn it off; inside, next and previous stay in the list. The shuffle starts at 122 bpm (`FAST`; was 124).
+  Chosen by measuring, nobody listened. Tests CA-16 to CA-19 committed red before the code; shelf 200. Next: his daughter says which ones she likes; the file of the 47 moves.
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.23.0, the sequence of the Astronomia, 23rd move of the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50d, RN-51, CI-14, CI-15): table `astro` in `dances.js` (legs, hips and trunk measured from a real dancer, arms ours; made by `astro.js`,
   `bake-astro.js` and `pack.js` in `frentes`, never by hand); it opens every round of a fast song, two turns long (one turn would cut it), never plays with a slow one. In a dance the bag and both earrings are always drawn in front
   (they vanished when the hips passed 20 degrees). Tests committed red before the code; shelf 199. Not tried on a real phone. Next: the owner's file of the 47 moves; hear him.
@@ -235,7 +239,7 @@ put photos of people or children's names in the repository (it is public).
 - Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 19): `dances.js` = tables of bone directions (made by `pack.js` in `frentes`,
   `passagens/materiais/purpurina-pintada/danca/`, never by hand); `R.follow` makes the pose, `R.blend` goes from one dance to another without changing a bone;
-  `order` in `painted-stage.js` decides the turn (shuffles only at 124 bpm or more: field `bpm` of every song in `som.js`, a new song needs it). A new move must pass CI-2,
+  `order` in `painted-stage.js` decides the turn (shuffles only at 122 bpm or more: field `bpm` of every song in `som.js`, a new song needs it). A new move must pass CI-2,
   CI-3 and CI-10. Shelf 195. Tests committed red before the code. Not tried on a real phone. Next: the owner still finds the shuffle little natural (#105); #140 waits for him.
 - Before: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 194, translation under each English line and the line being sung on the clip
   (PENDENCIAS #138, #139; spec `docs/specs/letra-cantadas.md`, RN-19 to RN-22): `tr` in `letras.js` comes from `traducoes.txt` beside the generator in `frentes`

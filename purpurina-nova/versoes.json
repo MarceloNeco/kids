@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.24.0",
+      "data": "26/Dez/2026",
+      "hora": "19:34:00",
+      "pt": [
+        "A Baladinha agora só toca música eletrônica de balada, com a batida bem marcada. Quando uma acaba, a próxima também é animada."
+      ],
+      "en": [
+        "The party now plays only electronic dance music with a strong beat. When one song ends, the next one is lively too."
+      ],
+      "es": [
+        "La minidisco ahora solo pone música electrónica de baile, con el ritmo bien marcado. Cuando una termina, la siguiente también es movida."
+      ]
+    },
+    {
       "versao": "0.23.0",
       "data": "26/Dez/2026",
       "hora": "18:40:00",
