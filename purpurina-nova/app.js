@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.23.0';
+  var APP_VERSION = '0.24.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -59,7 +59,7 @@
     if (id === 'looks') listaLooks();
     if (id === 'estudio') openStudio();
     if (id === 'desfile') openShow();
-    if (id === 'balada') openParty();
+    if (id === 'balada') openParty(); else Som.balada(false);
     if (window.PurpurinaTV && PurpurinaTV.aoMostrar) PurpurinaTV.aoMostrar(id);
     var tela = $(id);
     if (tela) chegar.apply(null, Array.prototype.slice.call(tela.querySelectorAll('.botoes-menu, .linha-menu, #listaDesafios, #listaLooks, .fontes, .controles-musica, #options, #colors')));

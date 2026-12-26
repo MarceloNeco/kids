@@ -20,6 +20,8 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | RN-10 | Sem internet continua tocando só a favorita guardada no aparelho (instrumental), em qualquer escolha | 🟢 | regra da música |
 | RN-11 | A rádio Bolinho FM da estante toca também as 10 cantadas, misturadas com os rocks; a favorita sem internet continua por último | 🟢 | dono, 24/Dez/2026: "coloca essas músicas cantadas na bolinha FM também" |
 | RN-12 | A música de abertura se chama **"Purpurina"** (antes "Brilha Mais Alto"), no jogo, na Bolinho FM e nos créditos. Só o título muda: o código e o arquivo continuam `brilha-mais-alto`, para o que já está guardado nos aparelhos continuar valendo | 🟢 | dono, 26/Dez/2026: "é a música de homenagem ao joguinho, ao nome do joguinho" |
+| RN-13 | **A Baladinha tem lista própria** (0.24.0), só de música eletrônica de balada, com o bumbo reto e marcado, 122 batidas por minuto ou mais: Raving Energy, Shiny Tech, Show Your Moves e Voxel Revolution (sem voz); Confetti Sky, Noite de Estrelas e Electric Heartbeat (cantadas). "Pé de Neon" fica como alternativa, sempre a última da volta | 🟢 | dono, 26/Dez/2026: "as que são mais movimentadas, que tem um ritmo lá, uma batida mais legal"; "Parece um reggaeton"; "musiquinha de balada, mas eletrônica que minha filha gosta"; "Pode deixar ela como alternativa" |
+| RN-14 | A primeira Baladinha depois de abrir o jogo começa com a de batida mais forte (Raving Energy; em Cantadas, Confetti Sky). O resto vem em ordem sorteada, uma de cada, e recomeça: enquanto a pessoa está na Baladinha, nunca entra música lenta. Voltando para lá, uma que já é da lista continua tocando. Fora da Baladinha nada muda | 🟢 | dono, 26/Dez/2026 |
 
 ## 2. Critérios de aceite (`purpurina-nova/teste/musicas.test.js`)
 | # | Dado | Quando | Então |
@@ -39,6 +41,11 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-13 | o celular ligado à TV | escolhe "Instrumentais" | a TV passa a tocar só instrumentais, e o celular marca essa escolha |
 | CA-14 | a estante, de 360 a 1280 px | é aberta | a Bolinho FM tem os 10 rocks e as 10 cantadas, toca as cantadas, e nada passa da borda do tocador (`teste/regra-musica.test.js`) |
 | CA-15 | a música de abertura | aparece no jogo, na rádio, no Bolinho FM, no catálogo e nos créditos | o nome é "Purpurina" em todos, e o nome antigo não aparece em nenhum |
+| CA-16 | a Baladinha aberta, em Todas, Cantadas e Instrumentais | passam duas voltas inteiras de música | só tocam as da lista daquele tipo, uma de cada por volta, "Pé de Neon" por último; a primeira é Raving Energy (ou Confetti Sky) |
+| CA-17 | a pessoa saiu da Baladinha | a música avança | volta a lista de sempre; entrando de novo, a que é da lista continua e a que não é (ou "Pé de Neon") troca |
+| CA-18 | músicas da lista desligadas na biblioteca da estante | a Baladinha abre | as desligadas não tocam; com todas desligadas, toca outra rápida |
+| CA-19 | o jogo de verdade no navegador | entra e sai da Baladinha | o botão da Baladinha liga a lista e sair desliga |
+| CA-20 | a Baladinha já aberta | a música é ligada, a internet volta ou o tipo muda pelo celular ligado à TV | continua só na lista da Baladinha, sem repetir sempre a mesma; pausada e ligada de novo, é a mesma música |
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. No aparelho ficam só dois sinais, `purpurinaNova.abriuMusica` e `purpurinaNova.tipoMusica`. Nenhum dado pessoal.
@@ -63,3 +70,10 @@ Três botões na tela 🎵 Música, abaixo da fonte "Da Purpurina": Todas, Canta
 As músicas antigas foram conferidas com um programa que reconhece canto: nenhuma tem letra (até 0,06; as cantadas ficaram de 0,09 a 0,29). A exceção foi "Cloud Dancer" (0,22): um som de coro sem palavra, e o
 reconhecedor de fala não achou nenhuma; ficou nas instrumentais.
 Sem internet toca só a favorita guardada no aparelho, que é instrumental, em qualquer escolha (RN-10).
+
+
+## 8. A lista da Baladinha (26/Dez/2026, 0.24.0)
+Escolhida por medição, **ninguém ouviu**: força da batida reta (quanto o bumbo cai nas 4 batidas e não entre elas; 1 = só nelas), andamento e estilo.
+Sem voz: Shiny Tech 0,45, Show Your Moves 0,39, Raving Energy 0,35 (a única que já começa forte no primeiro segundo; por isso abre), Voxel Revolution 0,17. "Pé de Neon" deu -0,06:
+o bumbo dela é quebrado, daí a cara de reggaeton. Cantadas: a parte com batida marcada é maior em Confetti Sky (61 %), Noite de Estrelas (42 %) e Electric Heartbeat (33 %); nas outras, até 21 %.
+Ficaram de fora por serem mais lentas (117 ou menos): Who Likes to Party, Ethernight Club, Newer Wave; e Electro Cabello, latina.
