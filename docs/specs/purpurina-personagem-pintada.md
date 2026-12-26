@@ -401,3 +401,43 @@ levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o br
 **Fora desta versão:** mãos segurando a saia; passos novos de dança.
 
 Testes: `purpurina-nova/teste/limbs.test.js`, `purpurina-nova/teste/hands.test.js` e `purpurina-nova/teste/turn-hair.test.js`.
+
+## 19. Passinhos novos, shuffle de neon e dança no ritmo da música (0.20.0)
+
+Dono, 26/Dez/2026, com 4 vídeos curtos, 3 fotos e o link de um vídeo de shuffle: "Mais referência de psssinhos pra baladinha", "Esse do astronomia é o mais legal
+(mas tem q ser com música com ritmo mais rápido)", "Para ser mais preciso, segue aqui o que eu quero que faça". Só o movimento foi usado; nenhum vídeo, foto ou música
+deles entra no repositório ou no jogo. De cada link só deu para ver 4 quadros parados, não o vídeo inteiro; o resto veio das 9 telas que ele mandou.
+
+| Regra | |
+|---|---|
+| RN-49 | 6 passos novos, depois dos 5 de antes: corridinha, chutinho para os lados, balanço de pernas abertas, agachadinha, braços abertos que fecham no peito, mão na cabeça trocando de lado |
+| RN-50 | Shuffle, 3 passos. O primeiro é a **coreografia das pernas cruzando** (dono: "não é exatamente só fazer uma tesoura cruzada e inverter. Tem todo um passinho"), 12 batidas e depois as mesmas 12 para o outro lado: (1) 4 calcanhares, um para cada lado: o corpo vira, a perna de perto na frente com a ponta para cima, a de trás desliza na ponta do pé, e entre um e outro o joelho passa no meio, de frente; um braço dobrado na frente do peito e o outro para trás; (2) 4 cruzadas em X: a primeira abre num pulinho, e nas outras o pé de trás sobe para o lado antes de cruzar na frente; (3) joelho alto; (4) chute comprido para o lado; (5) o pé pisa na frente; (6) o outro dobra atrás e passa. A segunda volta termina num pulo de braços para cima. **O tronco dança junto** (dono: "parece que você tá fazendo o quadro a quadro sempre com o tronco pra frente. Ele dá uma inclinadinha também"): inclina 10 a 20 graus, para trás no calcanhar e no chute, por cima do joelho quando ele passa, para o lado nas cruzadas; os ombros giram mais que o quadril. A perna nunca passa do próprio tamanho. A coreografia dura 26 batidas (duas vezes o tempo dos outros passos) e sempre começa no primeiro calcanhar e acaba no pulo. O rosto olha sempre para quem vê. Os outros dois passos: corridinha no lugar, 4 batidas virada para cada lado; chute para o lado com o corpo indo junto |
+| RN-51 | O shuffle só entra com música rápida (124 batidas por minuto ou mais): a coreografia primeiro, inteira, depois um dos passos de antes, depois corridinha e chute, outro de antes, e recomeça. Música lenta ou desligada: nunca. A Baladinha abre com uma música rápida sorteada (se já toca uma rápida, ela segue; quem escolheu só cantadas ou só instrumentais continua nelas) |
+| RN-52 | A dança anda na velocidade da música que está tocando (medida em cada arquivo, campo `bpm` de `som.js`); sem música, na de sempre |
+| RN-53 | No shuffle o palco escurece e o tênis de cada um acende em neon, com rastro. A luz passa de um para o outro a cada 4 batidas e depois fica em todos |
+| RN-54 | Fora do pulo há sempre um pé no chão, nenhum pé entra no chão e nada dá tranco, nas 4 idades, menina e menino. O próximo passo é escolhido uma vez só: trocar de música não faz ninguém pular de pose |
+| RN-55 | Com "menos movimento" ligado no aparelho: parada, sem neon, como hoje |
+| RN-56 | Música nova, feita por nós, instrumental e rápida, já na parte animada: "Pé de Neon". Abre a primeira Baladinha depois de abrir o jogo |
+| RN-57 | Para virar de lado é preciso a pintura das costas dos três: só a música rápida pede, uma peça por quadro. Enquanto não chega, dançam os outros passos; quando chega, o shuffle entra na hora |
+
+**De onde vieram os passos:** GIFs e fotos do dono, os 3 vídeos que ele mandou (só dá para ver 4 quadros de cada um) e o passo a passo escrito em sqardance.com (Polly Pocket, Criss Cross,
+Charleston, Running Man) e dancesensei.com (chute). Só o movimento serve de referência: nenhuma imagem deles entra no repositório.
+
+**Quem vê o quê:** igual para todos; os passos entram sozinhos e com o toque. **Desempenho desde o desenho:** contas de ângulo e até 6 rastros de luz por quadro, sem
+imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; com os três de lado (cada peça tem frente e costas), no máximo 1,9 vez num computador sem placa de vídeo
+(medido: 1,2 a 1,45). Aparelho lento desenha a imagem menor, como já era.
+
+| Critério | Dado / Quando | Então |
+|---|---|---|
+| CI-1 | cada passo novo, 8 corpos | faz o que o nome diz, para os dois lados |
+| CI-2 | os 14 passos | um pé no chão fora do pulo, nenhum abaixo dele; tronco, cabeça, joelhos e punhos na faixa natural |
+| CI-3 | a sequência com música lenta e com música rápida, 60 quadros por segundo | sem tranco |
+| CI-4 | Baladinha em celular em pé e deitado, tablet e computador | a pessoa do meio nunca é cortada (exceção: celular em pé, a ponta da mão por um instante enquanto o braço abre ou sobe para a cabeça) |
+| CI-5 | música de 110, de 128 e desligada; troca no meio | shuffle só com a de 128; a pose não pula na troca; a dança anda mais depressa com a mais rápida |
+| CI-6 | shuffle e outro passo | no shuffle o palco escurece e o tênis acende; com "menos movimento" não |
+| CI-7 | todas as músicas | todas com `bpm` entre 85 e 145, 6 ou mais rápidas; a primeira Baladinha abre com "Pé de Neon" |
+| CI-8 | música rápida, música lenta, pintura das costas que não chega | os três viram de lado; a lenta não baixa nada; sem a pintura, dançam os outros passos |
+
+**Fora desta versão:** escolher o passo, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
+
+Testes: `purpurina-nova/teste/dance-moves.test.js`; CB-3 continua valendo para os 9 primeiros passos.
