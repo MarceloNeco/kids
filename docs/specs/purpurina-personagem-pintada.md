@@ -485,7 +485,9 @@ cintura de um lado, o outro pezinho se afasta e entorta um pouquinho para fora, 
 | CJ-4 | menino de braços cruzados, 4 idades | mede | cada mão no outro braço, antebraços quase deitados, na altura entre o peito e a cintura; no caminho a mão nunca passa na frente do quadril |
 | CJ-5 | toque para virar em qualquer momento dos 24 s | mede | sem pulo, um pé sempre no chão |
 | CJ-6 | fim do desfile | mede | ela para com um pé aberto e a mão na cintura; ele de pés afastados e braços cruzados; os dois juntam os pés antes da volta |
-| CJ-7 | foto | olha | ela: uma mão na cintura e um pé aberto; ele: as duas mãos e pés afastados |
+| CJ-7 | foto, no estúdio e no desfile | olha | ela: uma mão na cintura e um pé aberto; ele: as duas mãos e pés afastados |
+| CJ-8 | toque no menino ou na menina em qualquer momento dos 24 s | mede | dá tchau com a palma aberta; o menino solta os braços cruzados ou a cintura, sem pulo |
+| CJ-9 | dois toques muito rápidos no fim da volta | mede | não começa outra volta antes de os pés e braços voltarem |
 
 **Desempenho:** só contas por quadro (menos de 40 multiplicações a mais), nenhum arquivo novo. **Fora desta versão:** pose escolhida pela pessoa, pé na parede, mão no bolso.
 

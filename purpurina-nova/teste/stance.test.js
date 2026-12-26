@@ -10,7 +10,7 @@ const off = (P, k) => 1088 - P['an' + k][1];                                    
 const away = (P, k, rest) => Math.hypot(P['an' + k][0] - rest['an' + k][0], P['an' + k][2] - rest['an' + k][2]);
 const mine = (P, k, b) => { const out = sgn(k) * (P['wr' + k][0] - P.neck[0]) / (87 * b.chest), y = (P['wr' + k][1] - P.waist[1]) / (P.hips[1] - P.waist[1]), elbow = sgn(k) * (P['el' + k][0] - P['sh' + k][0]) / dist(P['el' + k], P['sh' + k]); return out > 0.4 && y > -0.6 && y < 0.8 && elbow > 0.5; };   // this hand is on its own side of the waist, elbow out
 const floor = (at, end, name, limit) => { let a = null, v = null; for (let s = 0; s < end; s += 1 / 60) { const P = at(s), w = {}; for (const k of FEET) { assert.ok(off(P, k) > -2.5, [name, s.toFixed(2), k, 'under the floor', off(P, k).toFixed(1)].join(' '));
-    if (a) { w[k] = P['an' + k].map((q, i) => q - a['an' + k][i]); assert.ok(P.spin || Math.hypot(w[k][0], w[k][2]) < 0.35 || Math.max(off(P, k), off(a, k)) > 0.4, [name, s.toFixed(2), k, 'slides', Math.hypot(w[k][0], w[k][2]).toFixed(2)].join(' ')); if (v) assert.ok(dist(w[k], v[k]) < limit, [name, s.toFixed(2), k, 'jumps', dist(w[k], v[k]).toFixed(1)].join(' ')); } }
+    if (a) { w[k] = P['an' + k].map((q, i) => q - a['an' + k][i]); assert.ok(P.spin || Math.hypot(w[k][0], w[k][2]) < 0.35 || Math.max(off(P, k), off(a, k)) > 0.4, [name, s.toFixed(2), k, 'slides', Math.hypot(w[k][0], w[k][2]).toFixed(2)].join(' ')); assert.ok(P.spin || Math.abs(P['pitch' + k] - a['pitch' + k]) < 0.09 && Math.abs(P['turn' + k] - a['turn' + k]) < 0.09, [name, s.toFixed(2), k, 'the toes snap'].join(' ')); if (v) assert.ok(dist(w[k], v[k]) < limit, [name, s.toFixed(2), k, 'jumps', dist(w[k], v[k]).toFixed(1)].join(' ')); } }
   assert.ok(Math.min(off(P, 'L'), off(P, 'R')) < 4, [name, s.toFixed(2), 'both feet in the air'].join(' ')); a = P; if (a && w.L) v = w; } };
 
 test('CJ-1: standing, the feet take little steps: off the floor when they move, never the two at once', () => {
@@ -45,4 +45,22 @@ test('CJ-6: at the end of the runway: she opens one foot, hand on the hip; he st
 });
 test('CJ-7: in the photo she has a hand on the hip and a foot open; he has two hands on the waist and his feet apart', () => {
   people((b, name, who) => { const P = S.photo(b, 0), rest = S.idleAt(0, 0, 0, b); assert.ok((rest.anL[0] - P.anL[0]) / b.legs > 24, name + ' foot'); assert.ok(mine(P, 'R', b) && mine(P, 'L', b) === (who === 'boy'), name + ' hands'); });
+});
+test('CJ-8: touched at any moment he waves too, and his arms get there without a jump', () => {
+  const wave = u => { const e = x => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); }; return e(u / 0.75) * (1 - e((u - 1.9) / 0.75)); };
+  people((b, name) => { for (let from = 0; from < 24; from += 0.5) { const P = S.idleAt(from + 1.3, 0, 1, b); assert.ok(P.elL[1] - P.wrL[1] > 60 * b.arms && P.handL.kind === 'palm', name + ' touched at ' + from + ': no wave'); assert.ok(!mine(P, 'R', b) || !b.boy, name + ' touched at ' + from + ': one hand on the waist');
+    let a = null, v = null; for (let u = 0; u < 3; u += 1 / 60) { const Q = S.idleAt(from + u, 0, wave(u), b), w = {}; for (const k of ['wrL', 'wrR', 'elL', 'elR']) if (a) { w[k] = Q[k].map((q, i) => q - a[k][i]); if (v) assert.ok(dist(w[k], v[k]) < 9, [name, from, u.toFixed(2), k, dist(w[k], v[k]).toFixed(1)].join(' ')); } if (a) v = w; a = Q; } } });
+});
+test('CJ-7 and CJ-9: the photo taken on the runway has the pose of the photo; two quick touches at the end of the turn do not start another one', { timeout: 120000 }, async () => {
+  const { open } = require('./apoio/pagina.js');
+  await open({ enter: false }, async pg => { const got = await pg.evaluate(async () => {
+    const L = PaintedLook, S = PaintedStage, box = document.createElement('canvas'), out = {}; box.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:500px;z-index:9'; document.body.appendChild(box);
+    const until = f => new Promise(ok => { const go = () => f() ? ok() : requestAnimationFrame(go); go(); }), look = L.wear(L.fresh({ who: 'boy', age: 'kid' }), L.shown('set', { who: 'boy' })[0]);
+    const show = S.start(box, { look, mode: 'show' }); await until(() => show.ready); const real = PaintedRig.pose, seen = []; PaintedRig.pose = (t, w, s, o) => { seen.push(o); return real(t, w, s, o); };
+    const c = document.createElement('canvas'); c.width = 540; c.height = 960; for (const at of [S.ARRIVE + 1, S.ARRIVE + 4, S.END + 6]) { seen.length = 0; show.paint(c.getContext('2d'), 540, 960, { at, clean: true, front: true }); const o = seen.pop(); (out.photo = out.photo || []).push([o.hip || 0, o.hipL || 0, o.foldL || 0, o.foldR || 0].join()); } PaintedRig.pose = real; show.stop();
+    const idle = S.start(box, { look, mode: 'idle' }); await until(() => idle.ready && idle.spin() === 0); const more = idle.time(); await until(() => idle.time() > more + 0.5);
+    out.again = 'never in time'; for (let i = 0; i < 4 && out.again === 'never in time'; i++) { let from = 0; await until(() => { if (idle.spin() > 0) return true; if (idle.time() > from) { idle.touch(); from = idle.time() + 0.9; } return false; });
+      await until(() => idle.spin() > 1); await until(() => idle.spin() === 0); const end = idle.time(); let hit = null; await until(() => { const u = idle.time() - end; if (hit == null && u > 0.32) { hit = u; if (u < 0.5) { idle.touch(); idle.touch(); } } return u > 1.6 || idle.spin() > 0; }); if (hit < 0.5) out.again = idle.spin() > 0 ? 'turned again at once' : 'no'; await until(() => idle.spin() === 0); }
+    idle.stop(); return out; });
+    assert.deepEqual(got.photo, ['1,1,0,0', '1,1,0,0', '1,1,0,0']); assert.equal(got.again, 'no'); });
 });
