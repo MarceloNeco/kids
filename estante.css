@@ -60,6 +60,7 @@ h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:.4rem 0 .6rem;backgr
 footer{margin-top:2.5rem;color:var(--muted);font-size:.9rem;line-height:1.5}
 footer a{color:var(--ciano)}
 footer b{color:var(--ouro)}
+.direitos{margin-top:1.4rem;font-size:.78rem;line-height:1.45}
 .tv-dica{color:var(--ouro)}
 #debug{position:fixed;left:1rem;bottom:1rem;max-width:90vw;background:rgba(0,0,0,.8);color:#c6ff3d;font:.9rem/1.4 monospace;padding:.8rem 1rem;border-radius:12px;z-index:9;white-space:pre-wrap;text-align:left}
 /* Idioma da estante e de todos os jogos: 🇧🇷 PT · 🇺🇸 EN · 🇪🇸 ES (idioma.js monta os botões) */

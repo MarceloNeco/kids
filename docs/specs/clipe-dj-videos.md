@@ -17,6 +17,9 @@ com volume, luz e sombra. Sem internet continua o desenho em código.
 | RN-5 | Os bichinhos só mexem com música tocando | 🟢 | dono, 20/Nov |
 | RN-6 | H.264 sem som (o tablet Fire não toca HEVC; a música é a da rádio), cada arquivo com menos de 4 MB, fora da gaveta do aparelho | 🟢 | tablet Fire; `sw.js` da raiz |
 | RN-7 | Sem internet, ou se o vídeo não abrir, fica o desenho | 🟢 | dono, 08/Dez |
+| RN-9 | Na estante, enquanto o vídeo não chega aparece a **foto da mesma cena em 3D**, nunca o desenho antigo | 🟢 | dono, 26/Dez/2026 ("Cadê aqueles bonitos que vocês fizeram? (...) Devolve ele") |
+| RN-10 | Cada vídeo é baixado inteiro uma vez e fica no aparelho (gaveta `bolinho-clipes-v1`, 6 MB os três): da segunda vez em diante começa na hora e não gasta internet. Queda no meio: tenta mais 3 vezes | 🟢 | dono, 26/Dez/2026; 4G fraco do print |
+| RN-11 | `clipe.js` não muda (peça comum, da PIXEL); fotos e gaveta ficam em `dj-videos.js` e no `sw.js` da estante | 🟢 | combinado com a PIXEL |
 | RN-8 | Gerar vídeo pago só com o custo aprovado pelo dono; sem pessoas; crédito em `CREDITOS.md` | 🟢 | Ponte, 08/Dez |
 
 ## 3. Critérios de aceite
@@ -28,6 +31,10 @@ com volume, luz e sombra. Sem internet continua o desenho em código.
 | CA-4 | telão aberto numa janela larga (1920 × 910) | mostra o vídeo | cabe inteiro, sem nome de cena por cima | teste 4 |
 | CA-5 | sem os vídeos (bloqueados) | abre a página e o telão | o desenho anima | testes 2 e 3 |
 | CA-6 | os 3 arquivos | compara o último quadro com o primeiro | iguais | **sem teste** automático (conferido com ffmpeg na entrega: 0% de diferença) |
+| CA-7 | internet lenta | abre a tela do DJ e o telão | a foto 3D da cena aparece antes do vídeo, sem o desenho por cima, e o vídeo entra quando chega | `teste/dj-videos.test.js` |
+| CA-8 | os vídeos já vistos | abre de novo | tocam do aparelho, nenhum é baixado de novo, mesmo com o servidor parado | `teste/dj-videos.test.js` |
+| CA-9 | a internet cai no meio | o vídeo está chegando | tenta de novo e toca | `teste/dj-videos.test.js` |
+| CA-10 | o botão Letra e a frase da música | o vídeo ou a foto no telão | continuam por cima e funcionando | `teste/dj-videos.test.js` |
 
 ## 4. Telas e fluxo
 Página do Bolinho FM → tela do DJ (vídeo em 16:9) → toque → telão (vídeo inteiro). Sem novo botão nem texto.
@@ -48,3 +55,4 @@ Nenhuma.
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 08/Dez/2026 | estante 116 | Ficha criada; 3 vídeos 3D ligados na tela do DJ e no telão | Dono |
+| 26/Dez/2026 | estante 198 | Foto 3D enquanto o vídeo não chega e os vídeos guardados no aparelho (#144). No 4G fraco do dono aparecia só o desenho | Dono |

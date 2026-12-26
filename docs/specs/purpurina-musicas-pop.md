@@ -9,7 +9,7 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | # | Regra | Confiança | Fonte |
 |---|---|---|---|
 | RN-1 | Entram pelo menos 10 músicas pop novas, cantadas, em português e em inglês, só na Nova Era; as que já existiam continuam | 🟢 | dono, 24/Dez/2026 |
-| RN-2 | Na primeira vez que a música toca no aparelho, a música é a escolhida ("Brilha Mais Alto"); das outras vezes a ordem é sorteada | 🟢 | dono, 24/Dez/2026 |
+| RN-2 | Na primeira vez que a música toca no aparelho, a música é a escolhida ("Purpurina", antes "Brilha Mais Alto"); das outras vezes a ordem é sorteada | 🟢 | dono, 24/Dez/2026 |
 | RN-3 | Em toda abertura as novas vêm antes das antigas, sorteadas entre si; a favorita sem internet continua no fim | 🟡 | decisão técnica: as novas são o que ele quer ouvir |
 | RN-4 | O desfile sorteia entre as de passarela, e há novas entre elas | 🟢 | regra do desfile |
 | RN-5 | Letra própria, sem nome de artista nem de marca, nada impróprio para criança | 🟢 | segurança do Bolinho |
@@ -19,11 +19,12 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | RN-9 | Com a TV ligada, a escolha feita no celular vale para a TV, e o celular mostra a escolha da TV | 🟢 | regra da tela de música |
 | RN-10 | Sem internet continua tocando só a favorita guardada no aparelho (instrumental), em qualquer escolha | 🟢 | regra da música |
 | RN-11 | A rádio Bolinho FM da estante toca também as 10 cantadas, misturadas com os rocks; a favorita sem internet continua por último | 🟢 | dono, 24/Dez/2026: "coloca essas músicas cantadas na bolinha FM também" |
+| RN-12 | A música de abertura se chama **"Purpurina"** (antes "Brilha Mais Alto"), no jogo, na Bolinho FM e nos créditos. Só o título muda: o código e o arquivo continuam `brilha-mais-alto`, para o que já está guardado nos aparelhos continuar valendo | 🟢 | dono, 26/Dez/2026: "é a música de homenagem ao joguinho, ao nome do joguinho" |
 
 ## 2. Critérios de aceite (`purpurina-nova/teste/musicas.test.js`)
 | # | Dado | Quando | Então |
 |---|---|---|---|
-| CA-1 | um aparelho novo | a música liga pela primeira vez | toca "Brilha Mais Alto" |
+| CA-1 | um aparelho novo | a música liga pela primeira vez | toca "Purpurina" |
 | CA-2 | o mesmo aparelho | abre de novo, em 60 sorteios | começa sempre por uma das novas, e não é sempre a mesma |
 | CA-3 | a volta inteira | toca com internet | todas tocam uma vez, as novas antes das antigas, e a favorita sem internet é a última |
 | CA-4 | a lista | é conferida | há 10 ou mais novas, os arquivos existem, têm de 60 a 180 segundos, até 2,5 MB e volume parecido com o das outras |
@@ -37,6 +38,7 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-12 | a tela 🎵 Música em PT, EN e ES, num celular em pé e deitado | é aberta | os 3 botões têm o nome certo, cabem na tela, tocar num deles muda a música; com YouTube ou Spotify eles somem |
 | CA-13 | o celular ligado à TV | escolhe "Instrumentais" | a TV passa a tocar só instrumentais, e o celular marca essa escolha |
 | CA-14 | a estante, de 360 a 1280 px | é aberta | a Bolinho FM tem os 10 rocks e as 10 cantadas, toca as cantadas, e nada passa da borda do tocador (`teste/regra-musica.test.js`) |
+| CA-15 | a música de abertura | aparece no jogo, na rádio, no Bolinho FM, no catálogo e nos créditos | o nome é "Purpurina" em todos, e o nome antigo não aparece em nenhum |
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. No aparelho ficam só dois sinais, `purpurinaNova.abriuMusica` e `purpurinaNova.tipoMusica`. Nenhum dado pessoal.
