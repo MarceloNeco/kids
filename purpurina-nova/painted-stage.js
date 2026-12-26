@@ -21,24 +21,25 @@
   const FEET = [[2.3, 'L', ...OPEN], [8.3, 'L', ...BACK], [9.6, 'R', 36, 40, 0.24], [12, 'R', ...BACK], [13.1, 'L', ...OPEN], [17.1, 'L', ...BACK], [18.2, 'R', -86, 60, 0.12], [21.9, 'R', ...BACK]];
   const BOY_FEET = [[1.4, 'L', ...WIDE.L], [2.4, 'R', ...WIDE.R], [9.6, 'R', 26, 46, 0.36], [11.8, 'R', ...WIDE.R], [22, 'R', ...BACK], [22.9, 'L', ...BACK]];
   function feet(steps, s, boy, size) {
-    const o = { upL: 0, upR: 0, outL: 0, outR: 0, fwdL: 0, fwdR: 0, toeL: 0, toeR: 0, turnL: 0, turnR: 0 }, was = { L: BACK, R: BACK }; let weight = 0, away = 0;
-    for (const [at, k, ...to] of steps) {
+    const o = { upL: 0, upR: 0, outL: 0, outR: 0, fwdL: 0, fwdR: 0, toeL: 0, toeR: 0, turnL: 0, turnR: 0 }, was = { L: BACK, R: BACK }, next = i => { const n = steps.slice(i + 1).find(q => q[1] === steps[i][1]); return n ? n[0] : 1e9; }; let weight = 0, away = 0;
+    for (const [i, [at, k, ...to]] of steps.entries()) {
       const other = k === 'L' ? 1 : -1, u = clamp((s - at) / STEP, 0, 1), go = ease((u - 0.12) / 0.8), gone = to[0] || to[1];
       weight = mix(weight, other, ease((s - at + 0.5) / 0.6)); weight = mix(weight, gone && !boy ? other : 0, ease((s - at - STEP * 0.6) / 0.8)); away = mix(away, gone ? 1 : 0, go); if (s < at) continue;
       const [x, z, t] = [0, 1, 2].map(i => mix(was[k][i], to[i], go)); was[k] = to;
       o['out' + k] = x; o['fwd' + k] = z; o['up' + k] = 15 * Math.sin(Math.PI * u) ** 1.5;
-      const q = gone && u === 1 ? (s - at - STEP + (k === 'R' ? 0.7 : 0)) % 2.6 : 0, tap = Math.sin(Math.PI * clamp((q - 0.7) / 0.9, 0, 1)) ** 2 * (boy ? 0.6 : 1);   // while it is away the foot is alive: the toes come up and turn on the heel
+      const q = gone && u === 1 ? (s - at - STEP + (k === 'R' ? 0.7 : 0)) % 2.6 : 0, tap = Math.sin(Math.PI * clamp((q - 0.7) / 0.9, 0, 1)) ** 2 * (boy ? 0.6 : 1) * (gone && u === 1 ? 1 - ease((s - next(i) + 0.6) / 0.5) : 0);   // while it is away the foot is alive: the toes come up and turn on the heel, and rest before the next step
       o['turn' + k] = t + 0.2 * tap; o['toe' + k] = 0.34 * Math.sin(Math.PI * clamp(u / 0.7, 0, 1)) ** 2 - 0.2 * Math.sin(Math.PI * clamp((u - 0.55) / 0.45, 0, 1)) ** 2 - 0.26 * tap;
     }
     const hip = weight * (boy ? 0.35 : size); return { ...o, side: 20 * hip, roll: -4.5 * hip, lean: -7 * hip, dip: 5 * away };
   }
   // what the arms do. The girl: a hand on the hip. The boy: arms crossed, then both hands on the waist. In the crossing one arm goes first, so the hands do not run into each other
-  const fold = (s, a, b) => ({ foldL: pulse(s, a, b + 0.25), foldR: pulse(s, a + 0.25, b) });
+  const fold = (s, a, b) => ({ hip: 0, hipL: 0, foldL: pulse(s, a, b + 0.25), foldR: pulse(s, a + 0.25, b) });
   const gesture = (s, boy) => { const u = s % 24, wave = pulse(u, 19, 21.5); if (boy) { const both = pulse(u, 13.4, 18); return { ...fold(u, 3.3, 9), hip: both, hipL: both, wave }; } return { hip: Math.max(pulse(u, 2.5, 8), pulse(u, 13, 17)), wave }; };
   // everything together, k = how much of it (0 while she turns around). The feet that are away come back with a step, one after the other; the one in the air first
   const ARMS = ['hip', 'hipL', 'foldL', 'foldR'];
-  function together(g, sw, f, k, kf) {
-    const o = { ...sw }; for (const q of ARMS) o[q] = (g[q] || 0) * k; for (const q of ['side', 'roll', 'lean', 'dip']) o[q] = (o[q] || 0) + f[q] * kf;
+  // to wave, the boy lets go of his arms or of his waist (free)
+  function together(g, sw, f, k, kf, wave) {
+    const o = { ...sw }, free = g.hipL != null ? 1 - (wave || 0) : 1; for (const q of ARMS) o[q] = (g[q] || 0) * k * free; for (const q of ['side', 'roll', 'lean', 'dip']) o[q] = (o[q] || 0) + f[q] * kf;
     for (const q of ['L', 'R']) { const v = ease(2 * kf - (q === (f.first || 'L') ? 1 : 0)); for (const n of ['up', 'out', 'fwd', 'toe', 'turn']) o[n + q] = f[n + q] * v; o['up' + q] += 15 * (4 * v * (1 - v)) ** 0.5 * Math.min(1, Math.hypot(f['out' + q], f['fwd' + q]) / 30); }
     return o;
   }
@@ -57,18 +58,18 @@
   }
   function idleAt(s, arms, wave, body, turn) {
     const boy = !!(body && body.boy), g = gesture(s, boy), t = turn == null ? -9 : turn, k = calmArms(t), sw = sway(s, boy ? 0.6 : 1);
-    return R.pose(0, 0, s, { body, arms: (arms || 0) + 5 * (1 - k), wave: either(g.wave, wave || 0) * k * (1 - (g.foldL || 0)) * (1 - (g.hipL || 0)), ...together(g, sw, standing(s, t, body), k, k), spin: spinAt(t) });
+    return R.pose(0, 0, s, { body, arms: (arms || 0) + 5 * (1 - k), wave: either(g.wave, wave || 0) * k, ...together(g, sw, standing(s, t, body), k, k, wave), spin: spinAt(t) });
   }
   // the runway: walks from the back at constant speed, slows down into the pose, hand on the hip, waves, and stays there alive
   const CYCLE = 1.22, LAPS = 7.32, BRAKE = 1.3, STRAIGHT = LAPS - BRAKE / 2, STRIDE = 2 * R.STEP / R.STANCE, ARRIVE = (STRAIGHT + BRAKE) * CYCLE, END = ARRIVE + SPIN_AT + TURN + 4;
   const phase = s => { const c = s / CYCLE; if (c < STRAIGHT) return c; const u = Math.min(1, (c - STRAIGHT) / BRAKE); return STRAIGHT + BRAKE * (u - u * u / 2); };
-  const SHOW_FEET = [[ARRIVE - 0.15, 'L', ...OPEN], [ARRIVE + 1.1, 'L', ...BACK], [END - 4.2, 'L', ...OPEN], [END - 0.75, 'L', ...BACK]];
+  const SHOW_FEET = [[ARRIVE - 0.15, 'L', ...OPEN], [ARRIVE + 1.1, 'L', ...BACK], [END - 3.9, 'L', ...OPEN], [END - 0.75, 'L', ...BACK]];
   const BOY_SHOW = [[ARRIVE - 0.15, 'L', 56, 6, 0.34], [ARRIVE + 1.15, 'L', ...BACK]];
   // turn: seconds since she started to turn; missing = the runway decides
   function poseAt(s, arms, wave, body, turn) {
     const boy = !!(body && body.boy), t = turn == null ? s - ARRIVE - SPIN_AT : turn, k = calmArms(t), hello = ARRIVE + SPIN_AT + TURN + 0.3, own = s <= END && Math.abs(t - (s - ARRIVE - SPIN_AT)) < 0.01, late = s > END ? gesture(s - END, boy) : { hip: 0, wave: 0 };
     const g = boy ? s > END ? late : fold(s, ARRIVE - 0.35, ARRIVE + SPIN_AT - 0.9) : { hip: Math.max(late.hip, pulse(s, ARRIVE - 0.2, ARRIVE + SPIN_AT - 0.75), pulse(s, hello, END - 0.4)) }, f = s > END ? standing(s - END, t, body) : feet(boy ? BOY_SHOW : SHOW_FEET, s, boy, body ? body.legs : 1);
-    return R.pose(phase(s), 1 - ease((s - (ARRIVE - 1.15)) / 1.15), s, { body, arms: (arms || 0) + 5 * (1 - k), wave: either(Math.max(late.wave, pulse(s, hello, hello + 2.4)), wave || 0) * k * (1 - (g.foldL || 0)) * (1 - (g.hipL || 0)), ...together(g, sway(s, ease((s - ARRIVE) / 2) * (boy ? 0.6 : 1)), f, k, own ? 1 : k), spin: spinAt(t) });
+    return R.pose(phase(s), 1 - ease((s - (ARRIVE - 1.15)) / 1.15), s, { body, arms: (arms || 0) + 5 * (1 - k), wave: either(Math.max(late.wave, pulse(s, hello, hello + 2.4)), wave || 0) * k, ...together(g, sway(s, ease((s - ARRIVE) / 2) * (boy ? 0.6 : 1)), f, k, own ? 1 : k, wave), spin: spinAt(t) });
   }
   // dancing: each move is a set of numbers that follow the beat (b = beats); between two moves the numbers glide
   const BEAT = 0.52, HOLD = 13 * BEAT, CHANGE = 1.1 / HOLD;
@@ -411,13 +412,13 @@
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
     const since = t => turnAt != null && t >= turnAt - 1 ? t - turnAt : mode === 'show' && !missed && ready() ? t - ARRIVE - SPIN_AT : null;
-    const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.3; };
+    const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
     function girls(U, t, tt, front, film) {
       const mid = U / 2, turned = front ? null : film ? (ready() ? t - ARRIVE - SPIN_AT : null) : since(t);   // film: the GIF always has the turn of the runway, whatever was touched
       if (calm || broken) { const P = g => stands(g), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
-      if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: poseAt(t, now.arms, waving(t), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
+      if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: front && t > ARRIVE ? photo(now.body, now.arms) : poseAt(t, now.arms, waving(t), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
       if (mode === 'dance') { const P = danceAt(t, tt, 0, now.body, plan), k = mix(1, room(U), P.neon); return crew(U, g => danceAt(t, tt, 0, g.body, plan)).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map(g => ({ ...g, s: g.s * k })); }
       return [{ g: now, P: idleAt(t, now.arms, waving(t), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
