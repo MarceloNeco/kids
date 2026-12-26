@@ -213,7 +213,7 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.23.0, the sequence of the Astronomia, 23rd move of the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50d, RN-51, CI-14, CI-15): table `astro` in `dances.js` (legs, hips and trunk measured from a real dancer, arms ours; made by `astro.js`,
-  `bake-astro.js` and `pack.js` in `frentes`, never by hand); it opens every round of a fast song, never plays with a slow one. In a dance the bag and both earrings are always drawn in front
+  `bake-astro.js` and `pack.js` in `frentes`, never by hand); it opens every round of a fast song, two turns long (one turn would cut it), never plays with a slow one. In a dance the bag and both earrings are always drawn in front
   (they vanished when the hips passed 20 degrees). Tests committed red before the code; shelf 199. Not tried on a real phone. Next: the owner's file of the 47 moves; hear him.
 - Before: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 198 and Purpurina Nova Era 0.22.1, four requests of the owner. (1) Music with the phone locked
   (PENDENCIAS #142, #128; spec `docs/specs/tela-travada.md`): `lock-screen.js` keeps the next songs whole in memory before their turn, plays one that is on the device when the
