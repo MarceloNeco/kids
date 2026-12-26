@@ -26,7 +26,8 @@ test('CB-1: walking and standing, in every outfit: the arms hang beside the body
 });
 
 test('CB-2: hand on the hip: at the waist, elbow bent and out, the other arm down', () => {
-  people((who, b, name) => { const P = S.idleAt(5.5, 0, 0, b), m = measure(P), y = (P.wrR[1] - P.waist[1]) / (P.hips[1] - P.waist[1]);
+  people((who, b, name) => { if (who === 'boy') return;   // the boy: stance.test.js
+    const P = S.idleAt(5.5, 0, 0, b), m = measure(P), y = (P.wrR[1] - P.waist[1]) / (P.hips[1] - P.waist[1]);
     within(m.R.elbow, 75, 125, name + ' elbow'); within(m.R.arm, 38, 58, name + ' arm'); within(y, -0.4, 0.75, name + ' height of the hand (0 = waist, 1 = hip)'); within(m.R.tip / (87 * b.chest), 0.2, 1.1, name + ' hand beside the body'); within(m.L.arm, 5, 16, name + ' other arm'); });
 });
 
