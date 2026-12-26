@@ -1,6 +1,6 @@
 # Ficha: letra das músicas cantadas
 
-App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 191 · Pendências: #132, #134 e #135 · Origem: dono, 25/Dez/2026, com
+App: kids (Bolinho de Chuva) · Unidade: `letra.js` (tela) e `letras.js` (dados) · Versão: estante 194 · Pendências: #132, #134, #135, #138 e #139 · Origem: dono, 25/Dez/2026, com
 um print de um tocador de música ("um módulo para as músicas cantadas com esse mesmo modal (...) para aparecer a letra e ver a letra evoluindo")
 Estado: pedida pelo dono (25/Dez/2026).
 
@@ -28,6 +28,10 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | RN-16 | No telão do Clipe, com uma cantada tocando, aparece o botão **Letra**. Ele fecha o telão e mostra a letra no mesmo segundo da música; se o telão foi aberto pela letra ("Ver clipe"), volta para ela. Nas instrumentais não aparece, também quando a música troca com o telão aberto | 🟢 | dono |
 | RN-17 | Fora esse botão, o telão fica como está: `clipe.js` não muda (é também do H-rraaa, e mudar faria todos os jogos baixarem de novo). O botão é de `letra.js` (`BolinhoLetra.clip`), entra num lugar livre e não empurra nem cobre nada | 🟢 | dono ("desde que continue funcionando como está hoje no cel") |
 | RN-18 | Na TV o botão não aparece: a tela da letra ainda não obedece às setas do controle | 🟡 | proposta |
+| RN-19 | Nas cantadas em inglês, cada verso traz embaixo a tradução, menor e legível (14 px ou mais): em português; com o app em espanhol, em espanhol; com o app em inglês, nenhuma. As palavras em inglês continuam acendendo como antes; a tradução não acende. "Oh oh" e "la la" não têm tradução | 🟢 | dono ("bem pequeno, assim, claro, um pequeno legível") |
+| RN-20 | No telão do Clipe, com uma cantada, há um botão redondo discreto, ao lado do botão Letra, que liga e desliga a frase. Ligada, só o verso do momento aparece embaixo, sem sair do clipe, com as palavras acendendo e a tradução pequena. Nas instrumentais não aparecem nem o botão nem a frase | 🟢 | dono |
+| RN-21 | A frase começa desligada (o clipe abre como sempre) e o aparelho lembra a escolha | 🟡 | proposta |
+| RN-22 | A frase nunca cobre rosto, botão ou o nome da música. Deitado, ela ocupa o lugar do nome enquanto alguém canta, e o nome volta nos trechos sem canto; em pé, fica acima do botão Letra, com ♪ sem canto. `clipe.js` continua sem mudar | 🟢 | regra "texto não cobre o rosto"; RN-17 |
 
 ## 3. Critérios de aceite
 | # | Dado / Quando / Então | Teste (`teste/letra.test.js`) |
@@ -54,19 +58,24 @@ Cantar junto: a criança vê o verso que está sendo cantado e as palavras acend
 | CA-20 | Na página inicial: tocar em Letra no telão abre a letra com o mesmo som, sem recomeçar; Voltar leva à página inicial | sim |
 | CA-21 | No Bolinho FM, pela tela do DJ (música da página e da rádio): Letra abre a letra; Voltar leva ao Bolinho FM. Vindo de "Ver clipe", volta à letra | sim |
 | CA-22 | Numa instrumental não há botão; ele aparece e some quando a música troca com o telão aberto; ✕, Esc e Voltar fecham como antes; no H-rraaa e na TV não aparece; no computador o teclado chega até ele | sim |
+| CA-23 | Todo verso em inglês tem tradução em português e espanhol (menos "oh oh", "la la" e "hey"); as músicas em português não têm | sim |
+| CA-24 | Em cada cantada em inglês, a tradução certa aparece embaixo do verso, no quadro e no alto, com 14 px ou mais e menor que o verso; em espanhol com o app em espanhol; nenhuma com o app em inglês nem nas cantadas em português; as palavras acesas são as mesmas (CA-3) | sim |
+| CA-25 | No telão: o botão liga a frase sem sair do clipe; em vários momentos o verso, as palavras acesas e a tradução são os certos; desliga; a escolha fica lembrada; sem escolha nenhuma, começa desligada | sim |
+| CA-26 | De 320 a 1366 px, em pé e deitado, nos 3 idiomas, com o verso mais comprido: a frase inteira, sem cobrir botão nem nome, abaixo dos rostos do vídeo; as peças do telão não se movem | sim |
+| CA-27 | Trecho sem canto, música que troca, instrumental e música pausada: a frase acompanha ou some; na TV não há botão nem frase | sim |
 
 ## 4. Como os tempos foram medidos
 As letras são nossas (`frentes`, `passagens/materiais/purpurina-musicas/`). Um reconhecedor de fala livre leu cada música duas vezes inteira e duas
 vezes só com a voz separada, tudo na nossa máquina, sem custo; cada palavra recebeu a mediana das leituras. Conferência independente no som da voz: em
 217 dos 225 versos (96 %) há um ataque de voz a menos de 0,25 s do começo marcado (num instante qualquer seriam uns 79 %). Só pelo verso, sem palavra
 por palavra: os "oh oh oh" e os finais de Paper Crown e Electric Heartbeat, que são os trechos menos certos. Para corrigir um verso: `cantadas.txt` e
-`sincronizar.py`, nessa pasta, que geram o `letras.js` de novo. Música cantada nova precisa da letra dela (CA-1 falha sem).
+`sincronizar.py`, nessa pasta, que geram o `letras.js` de novo. Música cantada nova precisa da letra dela (CA-1 falha sem) e, em inglês, da tradução (`traducoes.txt`).
 
 ## 5. Quem vê o quê, dados e segurança
-Todo mundo vê igual. Nada é gravado e nada sai do aparelho.
+Todo mundo vê igual. Só a escolha da frase no clipe fica gravada, no aparelho (`bolinho:clipe-frase`); nada sai dele.
 
 ## 6. Fora do escopo
-Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela de bloqueio (#128); tela do DJ e o arquivo do telão, que não mudam.
+Letra dentro da Purpurina Nova Era e na TV; tradução das cantadas em português; botões da tela de bloqueio (#128); tela do DJ e o arquivo do telão, que não mudam.
 
 ## 7. Histórico
 | Data | Versão | O que mudou | Quem pediu |
@@ -74,3 +83,4 @@ Letra dentro da Purpurina Nova Era e na TV; tradução da letra; botões da tela
 | 25/Dez/2026 | estante 185 | Primeira versão | Dono |
 | 25/Dez/2026 | estante 188 | Botão Letra na página inicial, com o som da rádio, e nome inteiro na barra do Bolinho FM | Dono |
 | 25/Dez/2026 | estante 191 | Botão Letra no telão do Clipe, sem mudar o telão | Dono |
+| 26/Dez/2026 | estante 194 | Tradução embaixo de cada verso em inglês e frase do momento no telão do Clipe, com botão de ligar e desligar | Dono |

@@ -21,7 +21,7 @@
   function line(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>'; }
   var MIC = fill('M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V22h-2v-4.1A7 7 0 0 1 5 11z'), PLAY = fill('M8 5v14l11-7z'), PAUSE = fill('M6 5h4v14H6zM14 5h4v14h-4z'), PREV = fill('M6 6h2v12H6zM9.5 12L18 18V6z'), NEXT = fill('M16 6h2v12h-2zM6 18l8.5-6L6 6z'),
     DOWN = line('M5 9l7 7 7-7'), SHUFFLE = line('M3 7h3.5l9 10H21M18 14l3 3-3 3M3 17h3.5l2.4-2.7M12.9 9.8L15.5 7H21M18 4l3 3-3 3'), REPEAT = line('M4 11V9.5A3.5 3.5 0 0 1 7.5 6H20M17 3l3 3-3 3M20 13v1.5A3.5 3.5 0 0 1 16.5 18H4M7 21l-3-3 3-3'),
-    GROW = line('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'), SHRINK = line('M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6'), TV = line('M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM8 21h8M10.5 8.5v5l4-2.5z');
+    LINES = line('M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5zM7 11h4M14.5 11H17M7 15.2h2M12.5 15.2H17'), GROW = line('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'), SHRINK = line('M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6'), TV = line('M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM8 21h8M10.5 8.5v5l4-2.5z');
 
   var css = "@font-face{font-family:'Fredoka';src:url('/kids/fontes/fredoka.woff2') format('woff2');font-weight:300 700;font-display:swap}" +
     // five rows on a phone held upright: top, the line being sung over the painting, name, time and buttons, lyrics card
@@ -40,6 +40,8 @@
     '.let .let-clipe{padding:0 1.1rem 0 .9rem;background:rgba(11,10,31,.55);font-weight:700;font-size:.95rem}.let-clipe svg{width:22px;height:22px;margin-right:.5rem}' +
     ".let-verso{align-self:end;margin:0;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:1.9rem;line-height:1.2;text-shadow:0 2px 12px rgba(0,0,0,.55);overflow-wrap:break-word}" +
     '.let i{font-style:normal;transition:color .18s}.let i.ja{color:#d2ff5c}' +
+    // the translation of an English line: small, never under 14 px
+    '.let small,.let-legenda small{display:block;margin-top:.12em;font-size:.62em;font-size:max(.62em,.9rem);font-weight:500;line-height:1.25;color:rgba(255,255,255,.78)}.let-corpo .foi small{color:inherit}.let-verso small{font-size:.55em;font-size:max(.55em,.9rem)}' +
     '.let-verso .nota{display:inline-block;color:#d2ff5c;animation:let-nota 1.6s ease-in-out infinite}.let-verso .nota+.nota{margin-left:.7rem;animation-delay:.25s}.let-verso .nota+.nota+.nota{animation-delay:.5s}' +
     '@keyframes let-nota{50%{transform:translateY(-.35rem);opacity:.55}}.let.parada .nota{animation-play-state:paused}' +
     '.let-nome{margin:1rem 0 0;min-width:0;line-height:1.3}.let-nome b{display:block;font-size:1.25rem;font-weight:800}.let-nome span{display:block;font-size:.95rem;color:#cfc9ea}' +
@@ -73,7 +75,33 @@
     '.let-no-clipe{position:absolute;left:50%;bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 3.4rem);-webkit-transform:translateX(-50%);transform:translateX(-50%);display:inline-flex;align-items:center;height:48px;padding:0 1.2rem 0 .9rem;border:2px solid #0b0a1f;border-radius:999px;background:#c6ff3d;color:#1a1446;font:800 1rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}' +
     '.let-no-clipe[hidden]{display:none}.let-no-clipe svg{width:22px;height:22px;margin-right:.4rem;fill:currentColor}.let-no-clipe:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
     '@media (orientation:landscape){.let-no-clipe{bottom:auto;top:max(.6rem,env(safe-area-inset-top))}}' +
-    '@media (prefers-reduced-motion:reduce){.let-verso .nota{animation:none}.let i,.let .let-corpo button,.let-fundo img{transition:none}}';
+    // the line being sung on the clip: a round switch beside the Lyrics button, like the others of the clip, and the line at the bottom, under the faces
+    '.let-frase{position:absolute;left:50%;margin-left:4.4rem;bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 3.4rem);display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:2px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(14,10,40,.62);color:#fff;cursor:pointer}.let-frase svg{width:24px;height:24px}.let-frase:focus-visible{outline:3px solid #ffd166;outline-offset:2px}' +
+    '.let-frase[hidden],.let-legenda[hidden]{display:none}.let-frase[aria-pressed="true"]{border-color:#c6ff3d;color:#c6ff3d}' +
+    ".let-legenda{position:absolute;left:50%;bottom:calc(max(.8rem,env(safe-area-inset-bottom)) + 3.4rem + 48px + .5rem);-webkit-transform:translateX(-50%);transform:translateX(-50%);box-sizing:border-box;width:-webkit-max-content;width:max-content;max-width:calc(100% - 1.2rem);padding:.35rem .9rem .45rem;border-radius:16px;background:rgba(14,10,40,.78);color:#fff;text-align:center;text-wrap:balance;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:1.35rem;line-height:1.2;overflow-wrap:break-word;pointer-events:none}" +
+    '.let-legenda i{font-style:normal;transition:color .18s}.let-legenda i.ja{color:#d2ff5c}.let-legenda.pausa{color:#d2ff5c}' +
+    '@media (max-width:22rem){.let-legenda{font-size:1.15rem}}' +
+    // lying down it takes the place of the name of the song, which comes back when nobody sings
+    '@media (orientation:landscape){.let-frase{bottom:auto;top:max(.6rem,env(safe-area-inset-top))}.let-legenda{bottom:max(.5rem,env(safe-area-inset-bottom))}.let-legenda.pausa{display:none}.clp.com-frase .clp-letreiro{visibility:hidden}}' +
+    '@media (min-width:48rem) and (min-height:44rem){.let-legenda{font-size:2.1rem;padding:.5rem 1.4rem .6rem}}' +
+    '@media (prefers-reduced-motion:reduce){.let-legenda i{transition:none}.let-verso .nota{animation:none}.let i,.let .let-corpo button,.let-fundo img{transition:none}}';
+
+  // ---------- where the song is (the lyrics screen and the line on the clip) ----------
+  // the line being sung at second t, or -1 when nobody sings (a long stretch until the next line)
+  function lineAt(data, t) {
+    var L = data.lines, i = L.length - 1;
+    while (i >= 0 && L[i][0] > t) i--;
+    if (i < 0) return -1;
+    var w = L[i][1], end = L[i][0] + (w ? w[w.length - 1] + 1.4 : 4), next = L[i + 1] ? L[i + 1][0] : Infinity;
+    return t > end && next - end > REST ? -1 : i;
+  }
+  function wordsAt(data, i, t) { var w = data.lines[i][1], n = 0; if (!w) return 99; while (n < w.length && data.lines[i][0] + w[n] <= t) n++; return n; }
+  // the words, each in its own <i> so that it can light up, and under them the translation of an English line, which never lights
+  function verse(data, i) {
+    var text = data.lines[i][2], x = data.tr && data.tr[text], small = x ? T(x[0], '', x[1]) : '';
+    return text.split(' ').map(function (w) { return '<i>' + esc(w) + '</i>'; }).join(' ') + (small ? '<small lang="' + T('pt-BR', '', 'es-ES') + '">' + esc(small) + '</small>' : '');
+  }
+  function light(where, n) { var l = where ? where.querySelectorAll('i') : []; for (var k = 0; k < l.length; k++) l[k].classList.toggle('ja', k < n); }
 
   var style = null;
   function dress() { if (!style) { style = d.createElement('style'); style.textContent = css; d.head.appendChild(style); } }
@@ -87,19 +115,7 @@
     function q(s) { return el.querySelector(s); }
     function quiet() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-    // ---------- where the song is ----------
-    // the line being sung at second t, or -1 when nobody sings (a long stretch until the next line)
-    function lineAt(t) {
-      var L = data.lines, i = L.length - 1;
-      while (i >= 0 && L[i][0] > t) i--;
-      if (i < 0) return -1;
-      var w = L[i][1], end = L[i][0] + (w ? w[w.length - 1] + 1.4 : 4), next = L[i + 1] ? L[i + 1][0] : Infinity;
-      return t > end && next - end > REST ? -1 : i;
-    }
-    function wordsAt(i, t) { var w = data.lines[i][1], n = 0; if (!w) return 99; while (n < w.length && data.lines[i][0] + w[n] <= t) n++; return n; }
-    function spans(text) { return text.split(' ').map(function (w) { return '<i>' + esc(w) + '</i>'; }).join(' '); }
-    function light(where, n) { var l = where ? where.querySelectorAll('i') : []; for (var k = 0; k < l.length; k++) l[k].classList.toggle('ja', k < n); }
-
+    // ---------- the lyrics follow the song ----------
     function follow(now) {
       if (Date.now() < heldUntil) return;
       var c = q('.let-corpo'), v = c.querySelector('.vez') || c.children[nextLine()]; if (!v) return;
@@ -110,10 +126,10 @@
 
     function draw(jump) {
       if (el.hidden || !data) return;
-      var a = api.som(), t = (a.currentTime || 0) + LEAD, i = lineAt(t), n = i < 0 ? 0 : wordsAt(i, t), c = q('.let-corpo');
+      var a = api.som(), t = (a.currentTime || 0) + LEAD, i = lineAt(data, t), n = i < 0 ? 0 : wordsAt(data, i, t), c = q('.let-corpo');
       if (i !== iLine) {
         iLine = i; nWords = -1;
-        q('.let-verso').innerHTML = i < 0 ? '<span class="nota">♪</span><span class="nota">♪</span><span class="nota">♪</span>' : spans(data.lines[i][2]);
+        q('.let-verso').innerHTML = i < 0 ? '<span class="nota">♪</span><span class="nota">♪</span><span class="nota">♪</span>' : verse(data, i);
         for (var k = 0; k < c.children.length; k++) {
           var b = c.children[k], on = k === i;
           if (!on && b.classList.contains('vez')) light(b, 0);
@@ -190,7 +206,7 @@
         el.style.setProperty('--cor', TINT[data.scene]); el.setAttribute('aria-label', T('Letra de ', 'Lyrics of ', 'Letra de ') + g.t);
         q('.let-nome b').textContent = g.t; q('.let-nome span').textContent = g.quem;
         var c = q('.let-corpo'), lang = data.lang === 'en' ? 'en-US' : 'pt-BR'; c.lang = q('.let-verso').lang = lang;
-        c.innerHTML = data.lines.map(function (l, i) { return '<button type="button" data-i="' + i + '">' + spans(l[2]) + '</button>'; }).join('');
+        c.innerHTML = data.lines.map(function (l, i) { return '<button type="button" data-i="' + i + '">' + verse(data, i) + '</button>'; }).join('');
         picture(); draw(true);
       }
       var p = q('.let-play'), m = q('[data-let="misturar"]'), r = q('[data-let="repetir"]'), z = q('[data-let="grande"]'), f = q('.let-falta');
@@ -233,11 +249,12 @@
     return { tem: function (id) { return !!ALL[id]; }, aberta: function () { return !el.hidden; }, abrir: abrir, fechar: fechar, atualizar: atualizar,
       idioma: function () { if (!el.hidden) { build(); atualizar(); } } };
   }
-  // ---------- the Lyrics button on the big clip screen (spec RN-16 to RN-18) ----------
+  // ---------- on the big clip screen: the Lyrics button (spec RN-16 to RN-18) and the line being sung (RN-20 to RN-22) ----------
   // o: { audio, musica() for the name on the clip, id() of the song on now, letra() opens the lyrics }
   // clipe.js stays as it is: it belongs to the claw game too, and a change there makes every game download again
   var onTV = /[?&]tv=/.test(location.search) || /AFT|SMART-?TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|Android TV|GoogleTV|CrKey|HbbTV|AppleTV|Roku|Viera|Philips|Hisense|VIDAA/i.test(navigator.userAgent || '');
   var bClip = null, onClip = null, watch = 0, okDown = false;
+  var bLine = null, legend = null, lineOn = false, lineFrame = 0, shown = '', lit = -1, KEY = 'bolinho:clipe-frase';
   function clip(o) {
     if (BolinhoClipe.aberto()) return;
     BolinhoClipe.abrir({ cenas: 'radio', audio: o.audio, musica: o.musica });
@@ -246,16 +263,37 @@
       dress();
       bClip = d.createElement('button'); bClip.type = 'button'; bClip.className = 'let-no-clipe'; box.appendChild(bClip);
       bClip.addEventListener('click', leaveClip);
+      legend = d.createElement('p'); legend.className = 'let-legenda'; legend.hidden = true; legend.style.margin = 0; box.appendChild(legend);
+      bLine = d.createElement('button'); bLine.type = 'button'; bLine.className = 'let-frase'; bLine.innerHTML = LINES;
+      box.appendChild(bLine);
+      try { lineOn = localStorage.getItem(KEY) === '1'; } catch (e) { /* no storage: off */ }
+      bLine.addEventListener('click', function () { lineOn = !lineOn; try { localStorage.setItem(KEY, lineOn ? '1' : '0'); } catch (e) { /* only for now */ } clipSong(); });
       ['keydown', 'keyup'].forEach(function (ev) { window.addEventListener(ev, clipKeys, true); });
     }
+    bLine.setAttribute('aria-label', T('Mostrar a letra no clipe', 'Show the lyrics on the clip', 'Mostrar la letra en el videoclip')); shown = '';
     bClip.innerHTML = MIC + '<span>' + T('Letra', 'Lyrics', 'Letra') + '</span>';
     onClip = o; okDown = false; clearInterval(watch); watch = setInterval(clipSong, 300); clipSong();
   }
   function clipSong() {
-    if (!BolinhoClipe.aberto()) { clearInterval(watch); onClip = null; bClip.hidden = true; return; }
+    if (!BolinhoClipe.aberto()) { clearInterval(watch); onClip = null; bClip.hidden = true; clipLine(); return; }
     var no = !ALL[onClip.id()];
-    if (no && d.activeElement === bClip) d.querySelector('.clp-x').focus();
-    bClip.hidden = no;
+    if (no && (d.activeElement === bClip || d.activeElement === bLine)) d.querySelector('.clp-x').focus();
+    bClip.hidden = bLine.hidden = no; bLine.setAttribute('aria-pressed', String(lineOn));
+    if (!lineFrame) clipLine();
+  }
+  // the line being sung, over the clip; draws at every frame only while it is on and the song plays
+  function clipLine() {
+    lineFrame = 0;
+    var id = onClip && lineOn && BolinhoClipe.aberto() ? onClip.id() : null, data = ALL[id], i = -1, t = data ? onClip.audio.currentTime + LEAD : 0;
+    if (data) i = lineAt(data, t);
+    var key = data ? id + ' ' + i + ' ' + T('pt', 'en', 'es') : '';
+    if (key !== shown || !data) {
+      shown = key; lit = -1; legend.hidden = !data; legend.classList.toggle('pausa', i < 0); d.querySelector('.clp').classList.toggle('com-frase', i >= 0);
+      if (data) { legend.lang = data.lang === 'en' ? 'en-US' : 'pt-BR'; legend.innerHTML = i < 0 ? '♪' : verse(data, i); }
+    }
+    if (!data) return;
+    var n = i < 0 ? 0 : wordsAt(data, i, t); if (n !== lit) { lit = n; light(legend, n); }
+    if (!onClip.audio.paused) lineFrame = requestAnimationFrame(clipLine);
   }
   function leaveClip() {
     var open = onClip && onClip.letra; if (!open) return;
@@ -272,7 +310,7 @@
     if (e.type === 'keyup') return;
     var step = e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0; if (!step) return;
     e.preventDefault(); e.stopPropagation();
-    var l = [bClip, d.querySelector('.clp-cheia'), d.querySelector('.clp-x')].filter(function (b) { return !b.hidden; }), i = l.indexOf(d.activeElement);
+    var l = [bClip, bLine, d.querySelector('.clp-cheia'), d.querySelector('.clp-x')].filter(function (b) { return !b.hidden; }), i = l.indexOf(d.activeElement);
     l[i < 0 ? l.length - 1 : (i + step + l.length) % l.length].focus();
   }
 

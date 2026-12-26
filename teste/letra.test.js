@@ -44,7 +44,7 @@ const title = (pg) => pg.textContent('.let-nome b');
 const titleIsNot = (pg, t) => pg.waitForFunction((t) => document.querySelector('.let-nome b').textContent !== t, t, { timeout: 8000 });
 // stops the song at an exact second and waits for the screen to follow
 const at = async (pg, t) => { await pg.evaluate((t) => new Promise((ok) => { const a = window.__sounds.find((x) => x.currentSrc && /purpurina-nova|blob:/.test(x.currentSrc)); a.pause(); a.addEventListener('seeked', () => requestAnimationFrame(() => requestAnimationFrame(ok)), { once: true }); a.currentTime = t; }), t); };
-const state = (pg) => pg.evaluate(() => { const v = document.querySelector('.let-corpo .vez'), lit = (e) => [...e.querySelectorAll('.ja')].map((x) => x.textContent.trim()).join(' '); return { top: document.querySelector('.let-verso').textContent.trim(), topLit: lit(document.querySelector('.let-verso')), line: v && v.textContent.trim(), lit: v && lit(v), i: v && +v.getAttribute('data-i') }; });
+const state = (pg) => pg.evaluate(() => { const v = document.querySelector('.let-corpo .vez'), lit = (e) => [...e.querySelectorAll('.ja')].map((x) => x.textContent.trim()).join(' '); const sung = (e) => { const c = e.cloneNode(true); c.querySelectorAll('small').forEach((x) => x.remove()); return c.textContent.trim(); }, small = (e) => { const s = e && e.querySelector('small'); return s ? s.textContent : ''; }; return { topSmall: small(document.querySelector('.let-verso')), small: small(v), top: sung(document.querySelector('.let-verso')), topLit: lit(document.querySelector('.let-verso')), line: v && sung(v), lit: v && lit(v), i: v && +v.getAttribute('data-i') }; });
 const nowPlaying = (pg) => pg.evaluate(() => window.__sounds.filter((a) => !a.paused).length);
 
 test('CA-1 the ten sung songs have lyrics, in order and inside the song', () => {
@@ -287,8 +287,8 @@ test('CA-22 only for sung songs, and the clip closes as before', async () => {
   await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.waitForTimeout(700); assert.strictEqual(await pg.locator(onClip + ':visible').count(), 0, 'instrumental');
   await radioBehind(pg, true); await pg.waitForSelector(onClip, { timeout: 2000 });
   // the keyboard reaches it, both ways, and the three close it the same way
-  const seen = []; for (const k of ['Tab', 'Tab', 'Tab', 'ArrowRight', 'ArrowRight', 'ArrowRight']) { await pg.keyboard.press(k); seen.push(await pg.evaluate(() => document.activeElement.className)); }
-  for (const part of [seen.slice(0, 3), seen.slice(3)]) assert.deepStrictEqual(part.slice().sort(), ['clp-cheia', 'clp-x', 'let-no-clipe'], seen.join());
+  const seen = []; for (const k of ['Tab', 'Tab', 'Tab', 'Tab', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']) { await pg.keyboard.press(k); seen.push(await pg.evaluate(() => document.activeElement.className)); }
+  for (const part of [seen.slice(0, 4), seen.slice(4)]) assert.deepStrictEqual(part.slice().sort(), ['clp-cheia', 'clp-x', 'let-frase', 'let-no-clipe'], seen.join());
   await pg.focus(onClip); await radioBehind(pg, false); await pg.waitForSelector(onClip, { state: 'hidden', timeout: 2000 }); assert.strictEqual(await pg.evaluate(() => document.activeElement.className), 'clp-x', 'the focus is not lost');
   for (const shut of [() => pg.click('.clp-x'), () => pg.keyboard.press('Escape'), () => pg.goBack()]) {
     await radioBehind(pg, true); if (!await pg.isVisible('.clp.aberto')) await pg.click('.radio .r-clipe'); await pg.waitForSelector(onClip, { timeout: 3000 });
@@ -298,4 +298,75 @@ test('CA-22 only for sung songs, and the clip closes as before', async () => {
   assert.ok(!/BolinhoLetra/.test(read('clipe.js') + read('a-garra/app.js')), 'the shared clip screen and the claw game know nothing about it');
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0' }), tv = await ctx.newPage(); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await tv.goto(base); await tv.waitForSelector('.radio'); await radioBehind(tv, true); await tv.evaluate(() => document.querySelector('.radio .r-clipe').click()); await clipOpen(tv); await tv.waitForTimeout(700); assert.strictEqual(await tv.locator(onClip + ':visible').count(), 0, 'not on the TV'); await ctx.close();
+});
+
+// ---------- the translation of the English songs (RN-19) ----------
+const ENGLISH = Object.keys(LYRICS).filter((k) => LYRICS[k].lang === 'en'), VOCAL = /^(?:whoa|oh|ooh|la|hey|[\s,!])+$/i;
+test('CA-23 every English line has its translation, and the Portuguese songs have none', () => {
+  assert.strictEqual(ENGLISH.length, 5);
+  for (const id in LYRICS) {
+    const s = LYRICS[id], tr = s.tr || {}; if (s.lang !== 'en') { assert.ok(!s.tr, id); continue; }
+    const lines = new Set(s.lines.map((l) => l[2])); for (const k in tr) assert.ok(lines.has(k), id + ' left over: ' + k);
+    for (const l of lines) { if (VOCAL.test(l)) { assert.ok(!tr[l], l); continue; } assert.ok(tr[l] && tr[l].length === 2 && tr[l].every((x) => x.trim() && x !== l), id + ' ' + l); }
+  }
+});
+for (const lang of ['pt', 'es', 'en']) test('CA-24 ' + lang + ': the translation under each line, small and readable', async () => {
+  const pg = await shelf({ lang }), n = { pt: 0, es: 1 }[lang];
+  await lyrics(pg, ENGLISH[0]);
+  for (let k = 0; k < SUNG.length; k++) {
+    const id = await pg.evaluate(() => { const t = document.querySelector('.let-nome b').textContent; return t; }).then((t) => SUNG.find((s) => s.title === t).id), s = LYRICS[id], want = (l) => n === undefined || !s.tr || !s.tr[l[2]] ? '' : s.tr[l[2]][n];
+    const all = await pg.evaluate(() => [...document.querySelectorAll('.let-corpo [data-i]')].map((b) => { const t = b.querySelector('small'); return t ? [t.textContent, t.lang, parseFloat(getComputedStyle(t).fontSize) >= 14 && parseFloat(getComputedStyle(t).fontSize) < parseFloat(getComputedStyle(b).fontSize) * .75, t.getBoundingClientRect().top >= b.querySelector('i').getBoundingClientRect().bottom - 6] : ['']; }));
+    assert.deepStrictEqual(all.map((x) => x[0]), s.lines.map(want), id); for (const x of all) if (x[0]) assert.deepStrictEqual(x.slice(1), [lang === 'pt' ? 'pt-BR' : 'es-ES', true, true], x[0]);
+    const l = s.lines.find((l) => l[1] && l[1].length > 3); await at(pg, l[0] + .3); const now = await state(pg); assert.strictEqual(now.line, l[2]); assert.strictEqual(now.small, want(l)); assert.strictEqual(now.topSmall, want(l)); assert.ok(now.lit && l[2].startsWith(now.lit), now.lit);
+    const t = await title(pg); await act(pg, 'prox'); await titleIsNot(pg, t); await isOn(pg);
+  }
+  await pg.done();
+});
+
+// ---------- the line being sung on the clip (RN-20 to RN-22) ----------
+const SWITCH = '.clp.aberto .let-frase', LINE = '.clp.aberto .let-legenda';
+// opens the clip from the lyrics of a song, so that the test chooses the song
+const clipOf = async (pg, id) => { await lyrics(pg, id); await act(pg, 'clipe'); await clipOpen(pg); await pg.waitForSelector(SWITCH, { timeout: 2000 }); };
+const caption = (pg) => pg.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !e.getClientRects().length) return null; const c = e.cloneNode(true), s = c.querySelector('small'); if (s) s.remove(); return { text: c.textContent.trim(), lit: [...e.querySelectorAll('i.ja')].map((x) => x.textContent).join(' '), small: s ? s.textContent : '' }; }, LINE);
+test('CA-25 the switch shows only the line being sung, inside the clip, and the device remembers', async () => {
+  const pg = await shelf(); await clipOf(pg, 'electric-heartbeat'); const s = LYRICS['electric-heartbeat'];
+  assert.strictEqual(await caption(pg), null, 'off to begin with'); assert.strictEqual(await pg.getAttribute(SWITCH, 'aria-pressed'), 'false');
+  await pg.click(SWITCH); assert.strictEqual(await pg.getAttribute(SWITCH, 'aria-pressed'), 'true'); assert.ok(await pg.isVisible('.clp.aberto'));
+  for (const i of [0, 4, 7, 9, 12]) {
+    const l = s.lines[i], k = l[1] ? Math.min(2, l[1].length - 1) : 0; await at(pg, l[0] + (l[1] ? l[1][k] : 0) + .02); await pg.waitForTimeout(400); const c = await caption(pg);
+    const n = l[1] ? l[1].filter((w) => w <= l[1][k] + .17).length : 99; assert.deepStrictEqual(c, { text: l[2], lit: l[2].split(' ').slice(0, n).join(' '), small: s.tr[l[2]][0] });
+  }
+  // while it plays the words keep lighting, one by one
+  const l = s.lines.find((l) => l[1] && l[1].length >= 6); await at(pg, l[0]); const lit = new Set(); await pg.evaluate(() => window.__sounds.find((x) => /purpurina-nova/.test(x.currentSrc)).play());
+  for (let i = 0; i < 45 && lit.size < 4; i++) { const c = await caption(pg); if (c && c.text === l[2]) lit.add(c.lit); await pg.waitForTimeout(90); } assert.ok(lit.size >= 4, [...lit].join(' / '));
+  await pg.click('.clp-x'); await clipShut(pg); await pg.waitForTimeout(300); await act(pg, 'clipe'); await clipOpen(pg); await at(pg, s.lines[4][0] + .3); await pg.waitForSelector(LINE, { timeout: 2000 }); assert.strictEqual((await caption(pg)).text, s.lines[4][2], 'remembered');
+  await pg.click(SWITCH); assert.strictEqual(await caption(pg), null); assert.strictEqual(await pg.getAttribute(SWITCH, 'aria-pressed'), 'false'); assert.ok(await pg.isVisible('.clp-letreiro')); await pg.done();
+});
+for (const lang of ['pt', 'en', 'es']) test('CA-26 ' + lang + ': the longest line fits, clear of the faces, the buttons and the name', async () => {
+  const bad = [], id = 'main-character', s = LYRICS[id], size = (l) => l[2].length + ((s.tr[l[2]] || ['', ''])[lang === 'es' ? 1 : 0]).length, long = s.lines.slice().sort((a, b) => size(b) - size(a))[0];
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [568, 320], [667, 375], [844, 390], [768, 1024], [1366, 768]]) {
+    const pg = await shelf({ w, h, lang }); await clipOf(pg, id); await pg.evaluate(() => BolinhoClipe.cena(0)); await at(pg, long[0] + .3); const before = await pieces(pg);
+    await pg.click(SWITCH); await pg.waitForSelector(LINE, { timeout: 2000 }); assert.deepStrictEqual(await pieces(pg), before, w + 'x' + h);
+    const r = await pg.evaluate(([a, b]) => { const e = document.querySelector(a), q = e.getBoundingClientRect(), sw = document.querySelector(b).getBoundingClientRect(), vh = Math.min(innerHeight, innerWidth * 9 / 16), seen = (o) => o.getClientRects().length && getComputedStyle(o).visibility !== 'hidden';
+      const over = (p, o) => p.left < o.right && p.right > o.left && p.top < o.bottom && p.bottom > o.top;
+      const others = ['.clp-cena', '.clp-cheia', '.clp-x', '.clp-letreiro', '.let-no-clipe'].map((x) => document.querySelector(x)).filter(seen);
+      return { hit: others.filter((o) => over(q, o.getBoundingClientRect())).map((o) => o.className), swHit: others.filter((o) => over(sw, o.getBoundingClientRect())).map((o) => o.className), small: sw.width < 44 || sw.height < 44, out: q.left < 0 || q.right > innerWidth || q.bottom > innerHeight || sw.left < 0, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1,
+        face: q.top < (innerHeight - vh) / 2 + vh * .7, tiny: [...e.querySelectorAll('small')].some((x) => parseFloat(getComputedStyle(x).fontSize) < 14) }; }, [LINE, SWITCH]);
+    if (r.hit.length || r.swHit.length || r.small || r.out || r.cut || r.face || r.tiny) bad.push(w + 'x' + h + ' ' + JSON.stringify(r));
+    if (SHOTS) await pg.screenshot({ path: path.join(SHOTS, 'line-' + lang + '-' + w + '.png') });
+    await pg.done();
+  }
+  assert.deepStrictEqual(bad, []);
+});
+test('CA-27 no singing, another song, an instrumental one, and the TV', async () => {
+  let pg = await shelf({ w: 844, h: 390 }); await clipOf(pg, 'electric-heartbeat'); await pg.click(SWITCH);
+  await at(pg, 5); await pg.waitForTimeout(400); assert.strictEqual(await caption(pg), null, 'lying down, the name of the song comes back'); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible');
+  await at(pg, 16.5); await pg.waitForTimeout(400); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'hidden');
+  await pg.done(); pg = await shelf(); await clipOf(pg, 'electric-heartbeat'); await pg.click(SWITCH); await at(pg, 16.5); await pg.waitForTimeout(400); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible'); await at(pg, 5); await pg.waitForTimeout(400); assert.strictEqual((await caption(pg)).text, '♪'); await pg.done();
+  pg = await shelf({ radio: true }); const first = await radioOn(pg, true); await radioPlays(pg); await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.click(SWITCH); await pg.waitForSelector(LINE);
+  await radioBehind(pg, false); await pg.waitForSelector(LINE, { state: 'hidden', timeout: 2000 }); await pg.waitForSelector(SWITCH, { state: 'hidden', timeout: 2000 }); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible');
+  await pg.evaluate(() => document.querySelector('.radio .r-prox').click()); const next = await radioBehind(pg, true); await pg.waitForSelector(LINE, { timeout: 2000 });
+  const s = LYRICS[SUNG.find((x) => x.title === next).id], l = s.lines[3]; await at(pg, l[0] + .3); await pg.waitForTimeout(400); assert.strictEqual((await caption(pg)).text, l[2]); assert.ok(first); await pg.done();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0' }), tv = await ctx.newPage(); await ctx.addInitScript(() => localStorage.setItem('bolinho:clipe-frase', '1')); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  await tv.goto(base); await tv.waitForSelector('.radio'); await radioBehind(tv, true); await tv.evaluate(() => document.querySelector('.radio .r-clipe').click()); await clipOpen(tv); await tv.waitForTimeout(700); assert.strictEqual(await tv.locator(SWITCH + ':visible,' + LINE + ':visible').count(), 0); await ctx.close();
 });
