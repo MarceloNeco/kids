@@ -168,11 +168,11 @@
     var era = lista[atual]; montarLista();
     // the song that is playing goes on when it fits; otherwise the first one of the new list
     if (era && serve(era.g)) { lista = [era].concat(lista.filter(function (it) { return it.g !== era.g; })); atual = 0; }
-    else { atual = -1; if (musicaLigada) tocarItem(0); }
-    if (dancing) partyList();
+    else { atual = -1; if (dancing) partyList(); if (musicaLigada) tocarItem(dancing && party.length ? lista.indexOf(party[0]) : 0); }
     return TIPO;
   }
   function montarLista() {
+    party = [];   // it is made of the songs of this list: made again when needed
     lista = raiz.JOGO_EM_ARQUIVO || !raiz.Audio ? MUSICAS.map(function (m, k) { return { s: k }; }) : GRAVADAS.filter(serve).map(function (g) { return { g: g }; });
     if (lista[0] && lista[0].g && raiz.Trilha && raiz.Trilha.embaralhar) {
       lista = raiz.Trilha.embaralhar(lista, 'purpurina', function (it) { return it.g.url; });
@@ -239,6 +239,7 @@
     if (!ac) return;
     if (liga && !musicaLigada) {
       musicaLigada = true;
+      if (dancing) { var was = atual; balada(); if (atual !== was) return; }   // turned on with the party open
       if (atual < 0) { tocarItem(0); return; }
       var it = lista[atual];
       if (it.s != null) sintLigar();
@@ -266,7 +267,7 @@
     party = fit.map(function (it) { return { it: it, k: place(it) === last ? 2 : Math.random() }; }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.it; });
   }
   // the next song or the one before: at the party, inside its list
-  function step(d) { var n = party.length; if (!dancing || !n) { tocarItem(atual + d); return; } var i = party.indexOf(lista[atual]); tocarItem(lista.indexOf(party[i < 0 ? 0 : (i + d + n) % n])); }
+  function step(d) { if (dancing && !party.length) partyList(); var n = party.length; if (!dancing || !n) { tocarItem(atual + d); return; } var i = party.indexOf(lista[atual]); tocarItem(lista.indexOf(party[i < 0 ? 0 : (i + d + n) % n])); }
   function balada(on) {
     dancing = on !== false; if (!dancing || !musicaLigada || saved || raiz.navigator && raiz.navigator.onLine === false) return;   // no music, or no internet: nothing to choose
     if (!lista.length) montarLista(); partyList(); if (!party.length) return;
