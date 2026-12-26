@@ -129,6 +129,15 @@
   var fila = [];            // a lista em que ela foi escolhida: anterior e próxima andam nela
   var quem = 'radio';       // quem tocou por último: 'pagina' ou 'radio'
   var misturado = false;    // sung songs shuffled, asked on the lyrics screen
+  // the lock screen and the next songs kept before their turn (lock-screen.js); with this page closed, the radio is in charge
+  var trava = window.BolinhoLock.follow(audio, { song: musicaDaPagina, next: seguintes,
+    step: function (n) { if (painel.hidden) daRadio(n < 0 ? 'r-ant' : 'r-prox'); else andar(n); },
+    play: function () { if (painel.hidden) daRadio('r-play'); else comecar(tocando, tocandoUrl); },
+    pause: function () { audio.pause(); } });
+  function seguintes() {
+    var i = tocando ? posicao(tocando.id) : -1;
+    return fila.slice(i + 1).concat(fila.slice(0, Math.max(i, 0))).map(function (m) { return { urls: [m.a].concat(m.as), go: function () { comecar(m, m.a); } }; });
+  }
   var vista = 'cantadas', jogo = null, busca = '', lista = [];   // o que está na tela
 
   // 📺 Tela do DJ (só fora da TV: ?tv= ou navegador de TV, o mesmo teste do kids.js)
@@ -324,18 +333,19 @@
       return line.then(function (r) { return r || caches.match(new URL(u, location.href).href); });
     }, Promise.resolve(null)).then(function (r) { return r ? r.blob() : null; }).catch(function () { return null; });
   }
+  function faltou(url) { semCopia = url; if (!trava.rescue()) marcar(); }
   function daGuardada(url) {
     if (procurando[url]) return;
-    if (!window.caches || (copyOf === url && audio.src === copy && audio.error)) { semCopia = url; marcar(); return; }   // no copies, or the copy itself failed
+    if (!window.caches || (copyOf === url && audio.src === copy && audio.error)) { faltou(url); return; }   // no copies, or the copy itself failed
     procurando[url] = 1;
     findCopy(tocando.as || [url]).then(function (blob) {
       delete procurando[url];
       if (tocandoUrl !== url) return;
-      if (!blob) { semCopia = url; return marcar(); }
+      if (!blob) return faltou(url);
       if (copy) URL.revokeObjectURL(copy);
       copy = audio.src = URL.createObjectURL(blob); copyOf = url;
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { semCopia = url; marcar(); });
+      if (p && p.catch) p.catch(function () { trava.refused(); semCopia = url; marcar(); });
     });
   }
   function tocar(m) {
@@ -350,12 +360,13 @@
     if (!tocando || tocando.id !== m.id || semCopia) {
       if (!tocando || tocando.id !== m.id) audio.loop = false;   // repeat belongs to the song where it was asked
       tocando = m; tocandoUrl = url; semCopia = null;
-      if (navigator.onLine === false) { audio.pause(); marcar(); return daGuardada(url); }
-      audio.src = url;
+      var ja = trava.url([url]);
+      if (ja === url && navigator.onLine === false) { audio.pause(); marcar(); return daGuardada(url); }
+      audio.src = ja;
     }
     marcar();
     var p = audio.play();
-    if (p && p.catch) p.catch(function (e) { if (tocandoUrl === url && !(e && e.name === 'AbortError')) daGuardada(url); });
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') trava.refused(); if (tocandoUrl === url && !(e && e.name === 'AbortError')) daGuardada(url); });
   }
   // anterior e próxima, na lista em que a música foi escolhida (na rádio, os botões dela)
   function andar(n) {
@@ -394,7 +405,7 @@
     clipe: function () { abrirClipe(audio, musicaDaPagina); } }) : null;
 
   ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, function () { marcar(); }); });
-  audio.addEventListener('ended', function () { andar(1); });
+  audio.addEventListener('ended', function () { var x = trava.after(); if (x) x.go(); else andar(1); });
   audio.addEventListener('error', function () { if (tocandoUrl) daGuardada(tocandoUrl); });
   if (somDaRadio()) {
     somDaRadio().addEventListener('play', function () { quem = 'radio'; if (!audio.paused) audio.pause(); marcar(); });

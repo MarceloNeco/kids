@@ -14,7 +14,7 @@
   - Cada música baixa só quando vai tocar (preload="none").
   - Ordem sorteada a cada vez que abre, com a favorita (Cool Rock) sempre por último (Trilha.embaralhar; regra do
     dono, 06/Nov/2026: com internet, todas as gravadas; a favorita, que é a de sem internet, nunca é a primeira).
-  - Tela de bloqueio do celular mostra a música e os botões (Media Session).
+  - Tela de bloqueio do celular (música, botões e a próxima guardada antes da hora): lock-screen.js.
   - Sem internet (ou se a música não abre): toca em laço a favorita da estante, guardada no aparelho pelo
     Trilha.offline (trilha.js, carregado antes deste arquivo). Com internet, ela é guardada na primeira música que toca.
 */
@@ -58,6 +58,9 @@
   audio.volume = 0.8;
   var OFF = window.Trilha && window.Trilha.offline, FAV = OFF && OFF.FAVORITAS.estante, naFavorita = false, guardou = false;
   var letra = null, fila = [], misturado = false;
+  var trava = window.BolinhoLock.follow(audio, { song: musicaAtual, next: seguintes, step: passo,
+    play: function () { lembrarPausa(false); if (!comecou) tocar(atual); else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } },
+    pause: function () { lembrarPausa(true); audio.pause(); } });
 
   var css = '' +
     'body{padding-bottom:10.5rem!important}' +
@@ -155,12 +158,7 @@
     for (var i = 0; i < listaBolinhas.length; i++) {
       if (i === atual) listaBolinhas[i].setAttribute('aria-current', 'true'); else listaBolinhas[i].removeAttribute('aria-current');
     }
-    if ('mediaSession' in navigator && comecou && window.MediaMetadata) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: MUSICAS[atual].t, artist: MUSICAS[atual].au, album: 'Bolinho de Chuva',
-          artwork: [{ src: 'icone-512.png', sizes: '512x512', type: 'image/png' }] });
-      } catch (e) {}
-    }
+    trava.show();
   }
 
   function botaoPlay() {
@@ -182,6 +180,13 @@
   // with the lyrics open, the radio walks only through the sung songs
   function andarCantadas(n) { var i = 0; while (i < fila.length && fila[i] !== MUSICAS[atual].a) i++; irPara(fila[(i + n + fila.length) % fila.length]); }
   function passo(n) { if (letra && letra.aberta()) andarCantadas(n); else tocar(atual + n); }
+  // what comes next, for the lock screen (lock-screen.js): the sung songs with the lyrics open, or the whole radio
+  function seguintes() {
+    var so = letra && letra.aberta() ? fila : MUSICAS.map(function (m) { return m.a; }), i = so.indexOf(MUSICAS[atual].a);
+    return so.slice(i + 1).concat(so.slice(0, Math.max(i, 0))).map(function (a) {
+      return { urls: [endereco(MUSICAS.filter(function (m) { return m.a === a; })[0])], go: function () { irPara(a); } };
+    });
+  }
   function irPara(a) { for (var i = 0; i < MUSICAS.length; i++) if (MUSICAS[i].a === a) return tocar(i); }
   function misturar(sim) {
     misturado = sim; fila = MUSICAS.filter(cantada).map(function (m) { return m.a; });
@@ -212,10 +217,10 @@
   function tocar(n) {
     atual = (n + MUSICAS.length) % MUSICAS.length;
     comecou = true; naFavorita = false; audio.loop = false;
-    audio.src = endereco(MUSICAS[atual]);
+    audio.src = trava.url([endereco(MUSICAS[atual])]);
     mostrar();
     var p = audio.play();
-    if (p && p.catch) p.catch(function () { botaoPlay(); });
+    if (p && p.catch) p.catch(function () { trava.refused(); botaoPlay(); });
   }
 
   function musicaAtual() { return comecou ? { t: MUSICAS[atual].t, au: MUSICAS[atual].au } : null; }
@@ -250,7 +255,7 @@
     falhas = 0;
     if (OFF && !guardou && !naFavorita && navigator.onLine !== false) { guardou = true; OFF.guardar(['estante']); }   // guarda a favorita
   });
-  audio.addEventListener('ended', function () { passo(1); });
+  audio.addEventListener('ended', function () { trava.after().go(); });
   // Sem internet: a favorita guardada no aparelho, em laço (blob: do arquivo inteiro).
   function favorita() {
     if (!FAV) return Promise.resolve(false);
@@ -270,22 +275,13 @@
   }
   // Música que não abriu (sem internet, arquivo faltando): a favorita guardada; sem ela, pula para a próxima, sem ficar em laço.
   audio.addEventListener('error', function () {
-    if (!comecou) return;
+    if (!comecou || trava.rescue()) return;
     if (naFavorita || !FAV) { naFavorita = false; audio.loop = false; pular(); return; }
     favorita().then(function (ok) {
       if (!ok) { pular(); return; }
       var p = audio.play(); if (p && p.catch) p.catch(function () { botaoPlay(); });
     });
   });
-
-  if ('mediaSession' in navigator) {
-    try {
-      navigator.mediaSession.setActionHandler('play', function () { lembrarPausa(false); if (!comecou) tocar(atual); else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } });
-      navigator.mediaSession.setActionHandler('pause', function () { lembrarPausa(true); audio.pause(); });
-      navigator.mediaSession.setActionHandler('previoustrack', function () { passo(-1); });
-      navigator.mediaSession.setActionHandler('nexttrack', function () { passo(1); });
-    } catch (e) {}
-  }
 
   mostrar();
   botaoPlay();
