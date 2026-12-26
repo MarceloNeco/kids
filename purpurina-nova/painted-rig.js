@@ -130,6 +130,27 @@
     }
     return P;
   }
+  // a dance captured from a real person (section 19): m = one instant of it, the direction of every bone (x right, y down, z to the viewer) and the angles of hips, shoulders, trunk, head and feet.
+  // Only directions come in, so every body dances it with its own size, and no bone ever changes its length
+  const LEG = REST[0] + REST[1], go = (p, v, l) => p.map((c, i) => c + v[i] * l);
+  function follow(m, s, B) {
+    B = B || KID; const face = m.hips * D2R, chest = m.chest * D2R, tilt = m.tilt * D2R, breath = Math.sin(s * 1.5), hw = 56 * B.hip, hx = CX + m.x * LEG * B.legs;
+    const P = { body: B, spin: 1e-6, dance: true, angle: { hips: face, chest, head: m.turn * D2R }, floor: 1088, flap: (1 - Math.cos(s * 3.1)) / 2, drag: 0, flare: 0, headNod: 0, headRoll: m.head * D2R };
+    const low = []; for (const [k, sd] of [['L', -1], ['R', 1]]) {
+      const hip = P['hip' + k] = [hx + sd * hw * Math.cos(face), sd * hw * Math.sin(m.hipRoll * D2R), -sd * hw * Math.sin(face)], kn = P['kn' + k] = go(hip, m['th' + k], REST[0] * B.legs), an = P['an' + k] = go(kn, m['si' + k], REST[1] * B.legs);
+      P['foot' + k] = m['foot' + k] * D2R; P['turn' + k] = sd * 0.06; low.push(an[1] - LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])));
+    }
+    const gap = Math.abs(low[0] - low[1]), drop = 1088 - Math.max(...low) - (gap < 16 * B.legs ? (16 * B.legs - gap) ** 2 / (64 * B.legs) : 0); for (const k of ['L', 'R']) for (const j of ['hip', 'kn', 'an']) P[j + k][1] += drop;   // the lowest foot is on the floor
+    for (const k of ['L', 'R']) { const sole = 1088 + LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])), up = (sole - P['an' + k][1]) / B.legs; P['pitch' + k] = m['toe' + k] * sst(4, 60, up); }
+    const down = [0, 1, 2].map(i => (m.thL[i] + m.thR[i]) / 2 + (i === 1 ? 0.3 : 0)); P.cloth = {}; for (const k of ['L', 'R']) { const v = [0, 1, 2].map(i => mix(down[i], m['th' + k][i], 0.45)), l = Math.hypot(...v); P.cloth['kn' + k] = go(P['hip' + k], v, REST[0] * B.legs / l); }
+    const up = [Math.sin(tilt), -Math.cos(tilt), 0], half = [Math.sin(tilt * 0.55), -Math.cos(tilt * 0.55), 0]; P.hips = [hx, drop - 12, 0]; P.waist = go([hx, drop, 4], half, 162 * B.trunk); P.neck = go(P.waist, go(up.map(v => v * 326), half, -162), B.trunk); P.neck[2] = 6;
+    const sh = go(P.neck, up, -40 * B.trunk); for (const [k, sd] of [['L', -1], ['R', 1]]) {
+      const w = 87 * B.chest, r = m.shoulderRoll * D2R; P['sh' + k] = [sh[0] + sd * w * Math.cos(chest) * Math.cos(r), sh[1] + sd * w * Math.sin(r) - breath, -sd * w * Math.sin(chest)];
+      P['el' + k] = go(P['sh' + k], m['ua' + k], UPPER * B.arms); P['wr' + k] = go(P['el' + k], m['fa' + k], FORE * B.arms); P['tip' + k] = go(P['wr' + k], m['fa' + k], HAND * B.hand);
+      const high = Math.acos(Math.max(-1, Math.min(1, m['fa' + k][1]))) / D2R, u = sst(25, 75, high); P['hand' + k] = { kind: u > 0.5 ? 'fist' : '', wide: 0.42 + 0.58 * Math.abs(2 * u - 1), long: 1 };
+    }
+    return P;
+  }
   const project = p => { const s = CAM_D / (CAM_D - p[2]); return [CX + (p[0] - CX) * s, CAM_Y + (p[1] - CAM_Y) * s, s]; };
   // 2D affine of each bone: rest segment -> projected segment (length may shrink with depth, width follows the camera)
   function matrices(P) {
@@ -358,14 +379,15 @@
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
     function drawTurn(parts, P, view) {
-      const M = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
+      const M0 = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       // each bone: how far a point moves along the direction the bone looks at (T 0 to 3) and what that is on the screen (T 4 and 5)
-      const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); }
+      const reach = M => { const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); } return T; };
+      const T0 = reach(M0), MS = P.cloth ? matrices({ ...P, ...P.cloth }) : M0, TS = P.cloth ? reach(MS) : T0;   // a skirt follows the knees only half of the way
       const body = parts.body, over = (k, up) => (x, y, front) => body.relief.depth(x, y, front) * k + up;
       const depth = (o, id, get) => (o.deep && o.on === body ? o.deep : (o.on = body, o.deep = {}))[id] || (o.deep[id] = Float32Array.from(o.bone, (_, i) => get(o.rest[2 * i], o.rest[2 * i + 1])));
       // cull: 1 = the front half, -1 = the back half, 0 = both sides (thin things)
       const one = (name, id, z, cull, tx, roll) => {   // tx = another picture of the same piece, roll = the hand of that side
-        const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = name === 'eyes' ? P.blink || 0 : 1; if (!see) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt');
+        const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = name === 'eyes' ? P.blink || 0 : 1; if (!see) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt'), M = skirt ? MS : M0, T = skirt ? TS : T0;
         const list = o.list || (o.list = bones(o.bone)), { from, ix, v } = list, flap = o.flap ? 1 - o.flap * P.flap : 1;
         for (let i = 0; i < o.bone.length; i++) {
           let x = o.rest[2 * i], y = o.rest[2 * i + 1], d = deep[i], grow = flap; if (o.to) { x += (o.to[2 * i] - x) * open; y += (o.to[2 * i + 1] - y) * open; }
@@ -426,5 +448,5 @@
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, HANDS, WRIST: SPIN, pose, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, HANDS, WRIST: SPIN, pose, follow, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
