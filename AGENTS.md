@@ -211,7 +211,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
+- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 196, copyright notice at the end of the shelf and a `LICENSE` at the root (PENDENCIAS #141;
+  spec `docs/specs/direitos-autorais.md`): the notice covers only what is ours; third-party pieces keep their licences, so a new one still needs its line in `CREDITOS.md`. Test
+  `teste/copyright.test.js` (committed red before the code). No game changed. Next: registering at INPI and a `LICENSE` in the other public repositories are the owner's decision.
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 19): `dances.js` = tables of bone directions (made by `pack.js` in `frentes`,
   `passagens/materiais/purpurina-pintada/danca/`, never by hand); `R.follow` makes the pose, `R.blend` goes from one dance to another without changing a bone;
   `order` in `painted-stage.js` decides the turn (shuffles only at 124 bpm or more: field `bpm` of every song in `som.js`, a new song needs it). A new move must pass CI-2,
