@@ -211,9 +211,17 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 196, copyright notice at the end of the shelf and a `LICENSE` at the root (PENDENCIAS #141;
-  spec `docs/specs/direitos-autorais.md`): the notice covers only what is ours; third-party pieces keep their licences, so a new one still needs its line in `CREDITOS.md`. Test
-  `teste/copyright.test.js` (committed red before the code). No game changed. Next: registering at INPI and a `LICENSE` in the other public repositories are the owner's decision.
+- Last delivery: 26/Dec/2026 (cloud coding session, Bolinho FM) — shelf 197 and Purpurina Nova Era 0.21.1, three requests of the owner. (1) Music with the phone locked
+  (PENDENCIAS #142, #128; spec `docs/specs/tela-travada.md`): `lock-screen.js` keeps the next songs whole in memory before their turn, plays one that is on the device when the
+  internet is cut, and gives the lock screen the name, position and buttons of whoever is playing (`radio.js` or `biblioteca.js`, both through `BolinhoLock.follow`). (2) Copyright notice at the
+  end of the shelf and a `LICENSE` at the root (#141; spec `docs/specs/direitos-autorais.md`): only what is ours; a new third-party piece still needs its line in `CREDITOS.md`.
+  (3) The opening song is now called "Purpurina" (#143): only the title; its id and file are still `brilha-mais-alto`, so what is kept on each device goes on working. Tests
+  committed red before the code. Not tried on a real phone. Next: the owner tries the locked phone (Samsung, battery saver on).
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.21.0, move 22, hands and clap (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, RN-50c, RN-51, RN-58, RN-59): moves are only added, never removed or replaced (owner). `order(way)` in `painted-stage.js`:
+  true (fast song or none), 'slow' (the real dancers and plain moves), false (no picture of the back); every case shows new moves in the first 3 turns. A hand carries `grip`
+  (0 open, 1 closed), drawn with 10 pictures (`HANDS`, `GRIPS`; made by `maos/morph.py` in `frentes`); open to closed never swaps pictures at once. `clap()` gives the rhythm and `o.shut` in
+  `R.pose` puts palm to palm in every body (CB-9). Tests committed red before the code; shelf 196. Not tried on a real phone. Next: the owner's file of the 47 moves; his "sim" on the Astronomia sequence.
 - Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 19): `dances.js` = tables of bone directions (made by `pack.js` in `frentes`,
   `passagens/materiais/purpurina-pintada/danca/`, never by hand); `R.follow` makes the pose, `R.blend` goes from one dance to another without changing a bone;
