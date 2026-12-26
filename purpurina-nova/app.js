@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.19.0';
+  var APP_VERSION = '0.20.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -405,7 +405,8 @@
       var sets = L.shown('set', { who: who }).filter(function (s) { return s.id !== 'hero' && L.shown('hair', { who: who }).some(function (h) { return h.id === s.hair; }) && s.hair !== look.hair && taken.indexOf(s.top) < 0; }), s = sets[Math.floor(Math.random() * sets.length)], skin = skins[(k + i * 2) % skins.length].id;
       taken.push(s.top); return Object.assign(L.wear(L.clean({ who: who, age: look.age }), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' });
     };
-    openStage('partyStage', 'dance', look, { onTrouble: trouble, friends: [friend('girl', 0), friend('boy', 1)] });
+    Som.balada();
+    openStage('partyStage', 'dance', look, { onTrouble: trouble, song: Som.bpm, friends: [friend('girl', 0), friend('boy', 1)] });
   }
   function partyTap() { if (stage) { stage.tap(); Som.tocar('brilho'); } }
   $('partyStage').addEventListener('click', partyTap);

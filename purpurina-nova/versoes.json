@@ -2,6 +2,32 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.20.0",
+      "data": "26/Dez/2026",
+      "hora": "14:30:00",
+      "pt": [
+        "A Baladinha agora tem 21 passos, que se revezam. Um toque passa para o próximo.",
+        "Com música rápida entra o shuffle: pernas cruzando, joelho dobrado e balanço do corpo, com o palco escuro e o tênis aceso em neon.",
+        "Mais passos de shuffle: Polly Pocket, Back Tap, Free Step, Running Man e outros.",
+        "A dança acompanha a velocidade da música.",
+        "Música nova para dançar: Pé de Neon."
+      ],
+      "en": [
+        "The party now has 21 dance moves that take turns. One tap goes to the next one.",
+        "Fast songs bring the shuffle: crossing legs, bent knees and a swinging body, with a dark stage and neon shoes.",
+        "More shuffle moves: Polly Pocket, Back Tap, Free Step, Running Man and others.",
+        "The dance follows the speed of the song.",
+        "A new song to dance to: Pé de Neon."
+      ],
+      "es": [
+        "La minidisco ahora tiene 21 pasos que se van turnando. Un toque pasa al siguiente.",
+        "Con música rápida llega el shuffle: piernas que se cruzan, rodillas dobladas y balanceo del cuerpo, con el escenario oscuro y las zapatillas encendidas en neón.",
+        "Más pasos de shuffle: Polly Pocket, Back Tap, Free Step, Running Man y otros.",
+        "El baile sigue la velocidad de la música.",
+        "Canción nueva para bailar: Pé de Neon."
+      ]
+    },
+    {
       "versao": "0.19.0",
       "data": "26/Dez/2026",
       "hora": "10:24:00",

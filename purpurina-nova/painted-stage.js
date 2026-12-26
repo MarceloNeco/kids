@@ -33,11 +33,53 @@
     return R.pose(phase(s), 1 - ease((s - (ARRIVE - 1.15)) / 1.15), s, { body, arms: (arms || 0) + 5 * (1 - k), hip: Math.max(g.hip, pulse(s, ARRIVE - 0.2, ARRIVE + SPIN_AT - 0.75), pulse(s, hello, END - 0.4)) * k, wave: either(Math.max(g.wave, pulse(s, hello, hello + 2.4)), wave || 0) * k, ...sway(s, ease((s - ARRIVE) / 2)), spin: spinAt(t) });
   }
   // dancing: each move is a set of numbers that follow the beat (b = beats); between two moves the numbers glide
-  const BEAT = 0.52, HOLD = 7, CHANGE = 1.1 / HOLD;
+  const BEAT = 0.52, HOLD = 13 * BEAT, CHANGE = 1.1 / HOLD;
   const step = b => { const u = b % 2, up = 44 * Math.sin(Math.PI * u) ** 2; return u < 1 ? { upL: up, upR: 0 } : { upL: 0, upR: up }; };   // one foot, then the other
-  const move = (o, armL, armR) => ({ side: 0, dip: 9, roll: 0, yaw: 0, twist: 0, lean: 0, head: 0, upL: 0, upR: 0, drag: 0, flare: 0, fist: 0, clap: 0, onHip: 0, armL, armR, ...o });
+  const move = (o, armL, armR) => ({ side: 0, face: 0, shoulders: 0, tilt: 0, dip: 9, roll: 0, yaw: 0, twist: 0, lean: 0, head: 0, upL: 0, upR: 0, outL: 0, outR: 0, fwdL: 0, fwdR: 0, toeL: 0, toeR: 0, drag: 0, flare: 0, jump: 0, fist: 0, clap: 0, onHip: 0, onHeadL: 0, onHeadR: 0, armL, armR, ...o });
   // the hands close for one beat and open wide, fingers apart, for the next one
   const grip = b => { const u = ((b % 2) + 2) % 2; return ease(u / 0.24) * (1 - ease((u - 1) / 0.24)); };
+  // one foot of the run: up and to the front in one beat, sliding to the back in the next one
+  const run = b => { const u = ((b % 2) + 2) % 2, v = u < 1 ? ease(u) : 1 - ease(u - 1), k = u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; return { up: 150 * k, fwd: mix(-110, 60, v), toe: 0.4 * k }; };
+  const slide = b => { const u = ((b % 2) + 2) % 2, v = u < 1 ? ease(u) : 1 - ease(u - 1), k = u < 1 ? Math.sin(Math.PI * u) ** 2 : 0; return { up: 185 * k, fwd: mix(-138, 84, v), toe: 0.45 * k }; };
+  const SWING = a => { const q = (1 + a) / 2; return [[mix(-46, 38, q), mix(16, 12, q)], [mix(-34, 142, q), mix(12, -16, q)], [mix(-26, 150, q), mix(8, -14, q)]]; };   // turned to the side: one arm bent in front of the chest, the other one back
+  const LOOSE = a => [[-16 - 12 * a, 19], [-14 - 8 * a, 6], [-10, 2]];
+  // the shuffle, pose by pose, one every half beat: side she is turned to, left foot and right foot [out, front, up, toe (minus = up)], low, trunk (degrees, + = to the right of the picture), head, jump, the arms, left and right (1 = bent in front of the chest, -1 = back), arms up, and how much more the shoulders turn
+  const POSES = [
+    [54, [0, 204, 0, -0.75], [0, -178, 0, 0.3], 90, -13, 2, 0, -1, 1, 0, 8],     // the heel in front with the toe up, the trunk back, the other foot slides back on its ball
+    [6, [0, 0, 0, 0], [0, 10, 130, 0.5], 20, 7, -2, 0, 0, 0, 0, -14],            // the knee passes in the middle and the trunk comes over it
+    [-54, [0, -178, 0, 0.3], [0, 204, 0, -0.75], 90, 13, -2, 0, 1, -1, 0, -8],    // the same to the other side, 4 heels in all
+    [-6, [0, 10, 130, 0.5], [0, 0, 0, 0], 20, -7, 2, 0, 0, 0, 0, 14],
+    [54, [0, 204, 0, -0.75], [0, -178, 0, 0.3], 90, -13, 2, 0, -1, 1, 0, 8],
+    [6, [0, 0, 0, 0], [0, 10, 130, 0.5], 20, 7, -2, 0, 0, 0, 0, -14],
+    [-54, [0, -178, 0, 0.3], [0, 204, 0, -0.75], 90, 13, -2, 0, 1, -1, 0, -8],
+    [-8, [6, 0, 70, 0.5], [6, 20, 0, 0], 22, 0, 0, 0, 0.2, 0, 0, 8],
+    [26, [-104, 104, 0, 0], [-88, -84, 0, 0.15], 58, 10, -3, 0, -0.6, 0.9, 0, 8],   // the legs make an X, the left one in front
+    [0, [58, 0, 14, 0.2], [58, 0, 14, 0.2], 14, 0, 0, 34, 0.1, 0.1],           // a small jump opens them
+    [-26, [-88, -84, 0, 0.15], [-104, 104, 0, 0], 58, -10, 3, 0, 0.9, -0.6, 0, -8],  // X again, the right one in front
+    [6, [112, 10, 100, 0.5], [-14, 0, 0, 0], 26, 11, -3, 0, 0.2, 0.2, 0, 8],     // the foot of the back goes up and out, the trunk goes the other way
+    [26, [-104, 104, 0, 0], [-88, -84, 0, 0.15], 58, 10, -3, 0, -0.6, 0.9, 0, 8],   // and crosses in front
+    [-6, [-14, 0, 0, 0], [112, 10, 100, 0.5], 26, -11, 3, 0, 0.2, 0.2, 0, -8],
+    [-26, [-88, -84, 0, 0.15], [-104, 104, 0, 0], 58, -10, 3, 0, 0.9, -0.6, 0, -8],
+    [-14, [4, 0, 0, 0], [10, 40, 120, 0.35], 24, -4, 1, 0, 0.6, -0.4],
+    [-28, [0, 0, 0, 0], [6, 80, 205, 0.25], 26, -8, 2, 0, 1, -0.9, 0, 6],         // the knee high, facing you
+    [-42, [0, -20, 0, 0], [0, 200, 200, -0.2], 30, 4, 0, 0, 0.9, -0.8],
+    [-54, [0, -50, 0, 0], [0, 290, 205, -0.65], 38, 17, -3, 0, 1, -1],          // the long kick to the side, the trunk goes back
+    [-52, [0, -90, 0, 0.1], [0, 190, 40, -0.6], 44, 8, -2, 0, 0.5, -0.4],
+    [-50, [0, -170, 0, 0.3], [0, 130, 0, -0.2], 80, -10, 1, 0, -0.5, 0.5],        // it lands in front, the weight goes there
+    [-48, [0, -190, 130, 0.9], [0, 60, 0, 0], 40, -16, 3, 0, -1, 1],            // the other foot folds behind
+    [-28, [0, -60, 150, 0.8], [0, 20, 0, 0], 26, -8, 2, 0, -0.4, 0.4],
+    [-10, [4, 0, 70, 0.5], [4, 0, 0, 0], 22, -4, 0, 0, 0, 0],
+  ];
+  const JUMP = [[-20, [4, -80, 0, 0.3], [4, 20, 0, 0], 50, -4, 0, 0, 0.7, 0.6, 0.25], [0, [14, 0, 0, 0], [14, 0, 0, 0], 86, 0, 0, 0, 0.9, 0.9, 0.7], [0, [18, 0, 110, 0.9], [18, 0, 60, 0.7], 6, 0, 0, 150, 1, 1, 1], [0, [14, 0, 0, 0], [14, 0, 0, 0], 74, 0, 0, 0, 0.9, 0.3, 0.4]];   // the end of the second round: down, up with the arms, down
+  const REST = [[0, [10, 0, 0, 0], [10, 0, 0, 0], 20, 0, 0, 0, 0.3, 0.3], [0, [10, 0, 0, 0], [10, 0, 0, 0], 46, -4, 2, 0, 0.6, 0.2, 0, -8], [0, [10, 0, 0, 0], [10, 0, 0, 0], 20, 0, 0, 0, 0.3, 0.3], [0, [8, 0, 40, 0.4], [8, 0, 0, 0], 36, 4, -2, 0, 0.2, 0.6, 0, 8]];   // two beats on the spot, while the other move comes or goes
+  // 26 beats, two moves long: the 12 of the list, the same to the other side with the big jump at the end, and the two on the spot
+  const KEYS = (() => { const flat = ([f, l, r, ...o]) => [f, ...l, ...r, ...o, ...[0, 0].slice(o.length - 6)], other = ([f, l, r, dip, lean, head, jump, a, b, up, more]) => [-f, r, l, dip, -lean, -head, jump, b, a, up || 0, -(more || 0)]; return [...POSES, ...POSES.slice(0, 20).map(other), ...JUMP.map(other), ...REST].map(flat); })();
+  // from pose to pose with no stop in the poses it only goes through, and never beyond a pose
+  function between(keys, at) { const n = keys.length, i = Math.floor(at), t = at - i, k = j => keys[(((i + j) % n) + n) % n], a = k(-1), b = k(0), c = k(1), d = k(2), slope = (x, y) => x * y <= 0 ? 0 : 2 * x * y / (x + y), t2 = t * t, t3 = t2 * t; return b.map((v, j) => { const w = c[j] - v; return v * (2 * t3 - 3 * t2 + 1) + c[j] * (3 * t2 - 2 * t3) + slope(v - a[j], w) * (t3 - 2 * t2 + t) + slope(w, d[j] - c[j]) * (t3 - t2); }); }
+  function routine(b) {
+    const [face, oL, fL, uL, tL, oR, fR, uR, tR, dip, tilt, head, jump, aL, aR, up, shoulders] = between(KEYS, 2 * b), toe = (t, u) => t - 0.011 * u, arm = a => SWING(a).map((p, i) => [mix(p[0], [176, 176, 178][i], up), mix(p[1], [34, 12, 8][i], up)]);
+    return move({ face, fist: 1 - up, jump, outL: oL, outR: oR, fwdL: fL, fwdR: fR, upL: uL, upR: uR, toeL: toe(tL, uL), toeR: toe(tR, uR), dip, tilt, shoulders, head, drag: -face / 90, flare: jump / 150 + Math.max(uL, uR) / 400 }, arm(aL), arm(aR));
+  }
   const DANCE = [
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // side to side, elbows bent
       return move({ fist: grip(b), side: 25 * a, dip: 14 - 4 * c, roll: -4.6 * a, lean: -9 * a, head: 4 * a, twist: 5 * a, drag: -0.5 * Math.cos(Math.PI * b) }, [[10 + 14 * a, 20], [-34, 200 - 12 * a], [-22, 192 - 14 * a]], [[10 - 14 * a, 20], [-34, 200 + 12 * a], [-22, 192 + 14 * a]]); },
@@ -48,14 +90,47 @@
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b), u = (1 - Math.cos(Math.PI * b)) / 2;                    // hand on the hip, the other one points up and down
       return move({ onHip: 1, side: -22 * a, dip: 14 - 4 * c, roll: 4 * a, lean: 8 * a, head: -5 * a, drag: 0.45 * Math.cos(Math.PI * b) }, [[16, mix(18, 32, u)], [mix(-28, -14, u), mix(136, 168, u)], [mix(-20, -8, u), mix(138, 170, u)]], R.HIP); },
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // twist: hips one way, shoulders the other
-      return move({ fist: grip(b), side: 6 * a, dip: 13 - 4 * c, yaw: 13 * a, twist: -11 * a, roll: 1.5 * a, head: 3 * a, flare: 0.7 * Math.abs(a) * Math.abs(a), drag: 0.4 * a }, [[10 - 14 * a, 16], [-30, 146 + 18 * a], [-22, 150 + 20 * a]], [[10 + 14 * a, 16], [-30, 146 - 18 * a], [-22, 150 - 20 * a]]); }
+      return move({ fist: grip(b), side: 6 * a, dip: 13 - 4 * c, yaw: 13 * a, twist: -11 * a, roll: 1.5 * a, head: 3 * a, flare: 0.7 * Math.abs(a) * Math.abs(a), drag: 0.4 * a }, [[10 - 14 * a, 16], [-30, 146 + 18 * a], [-22, 150 + 20 * a]], [[10 + 14 * a, 16], [-30, 146 - 18 * a], [-22, 150 - 20 * a]]); },
+    b => { const L = run(b), Q = run(b + 1), a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                               // running in place: one knee up, the other foot slides back
+      return move({ fist: 1, upL: L.up, upR: Q.up, fwdL: L.fwd, fwdR: Q.fwd, outL: 8, outR: 8, toeL: L.toe, toeR: Q.toe, side: 14 * a, dip: 30 + 10 * c, roll: -3 * a, lean: -12 * a, head: 4 * a, twist: 10 * a, flare: 0.4, drag: 0.4 * a }, [[8 - 16 * a, 17], [-22, 226 - 22 * a], [-16, 214 - 20 * a]], [[8 + 16 * a, 17], [-22, 226 + 22 * a], [-16, 214 + 20 * a]]); },
+    b => { const n = ((b % 2) + 2) % 2, k = Math.sin(Math.PI * (n % 1)) ** 2, l = n < 1 ? k : 0, r = n < 1 ? 0 : k, a = r - l;   // a little kick to each side, the arms go the other way
+      return move({ fist: 1, outL: 158 * l, outR: 138 * r, upL: 84 * l, upR: 84 * r, toeL: -0.5 * l, toeR: -0.5 * r, side: -34 * a, dip: 20 + 12 * k, roll: 4 * a, lean: -14 * a, head: 5 * a, twist: 7 * a, drag: 0.6 * a, flare: 0.5 * k }, [[10, 18 + 20 * r], [-24, 222 + 28 * l - 66 * r], [-16, 210 + 28 * l - 48 * r]], [[10, 18 + 20 * l], [-24, 222 + 28 * r - 66 * l], [-16, 210 + 28 * r - 48 * l]]); },
+    b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // legs wide apart, rocking from one to the other
+      return move({ fist: 1, outL: 98, outR: 78, side: 62 * a, dip: 84 - 14 * c, roll: -5 * a, lean: 14 * a, head: -6 * a, twist: -9 * a, drag: -0.6 * Math.cos(Math.PI * b), flare: 0.5 }, [[10 + 12 * a, 26], [-24, 226 - 20 * a], [-16, 214 - 18 * a]], [[10 - 12 * a, 26], [-24, 226 + 20 * a], [-16, 214 + 18 * a]]); },
+    b => { const a = Math.sin(Math.PI * b / 2), k = Math.sin(Math.PI * b) ** 2;                                            // down and up with the knees bent: fists by the belly down there, hands open at the top
+      return move({ fist: ease(3 * k - 0.6), outL: 44, outR: 28, side: 26 * a, dip: 26 + 92 * k, roll: -4 * a, lean: 14 * a, head: 7 * a, twist: 7 * a, drag: 0.4 * a, flare: 0.6 * k }, [[14 - 10 * k, 20 + 8 * k], [-20, 168 + 58 * k], [-12, 174 + 40 * k]], [[14 - 10 * k, 20 + 8 * k], [-20, 168 + 58 * k], [-12, 174 + 40 * k]]); },
+    b => { const w = 0.5 - 0.5 * Math.cos(Math.PI * b), n = ((b % 4) + 4) % 4, l = n < 2 ? w * w : 0, r = n < 2 ? 0 : w * w, a = r - l, arm = [[10 - 6 * w, 20 + 62 * w], [-26 + 24 * w, 226 - 78 * w], [-16 + 16 * w, 212 - 60 * w]];   // arms wide open, hands up, with one knee up, then closed on the chest
+      return move({ fist: 1 - ease(2 * w - 0.6), upL: 120 * l, upR: 120 * r, outL: 14, outR: 10, fwdL: 30 * l, fwdR: 30 * r, toeL: 0.4 * l, toeR: 0.4 * r, side: 16 * a, dip: 34 - 20 * w, roll: -3 * a, lean: 10 * a, head: -4 * a, drag: 0.3 * a, flare: 0.5 * w }, arm, arm); },
+    b => { const n = ((b % 4) + 4) % 4, h = ease(n / 1.5) * (1 - ease((n - 2) / 1.5)), a = Math.sin(Math.PI * b), c = Math.cos(TAU * b), up = v => { const q = 1 - (1 - v) ** 2.4; return [[mix(6, 4, v), mix(18, 122, v ** 1.8)], [mix(-10, -8, v), mix(4, 214, q)], [mix(-6, 0, v), mix(4, 236, q)]]; };   // one hand on the head, the other arm down, then the other way round
+      return move({ onHeadL: 1 - h, onHeadR: h, outL: 26, outR: 12, upL: 26 * Math.max(0, a) ** 2, upR: 26 * Math.max(0, -a) ** 2, side: 26 * a, dip: 26 - 8 * c, roll: -5 * a, lean: 4 * a, head: 4 * mix(-1, 1, h), twist: 5 * a, drag: 0.4 * a, flare: 0.4 }, up(1 - h), up(h)); },
+    b => { const L = slide(b), Q = slide(b + 1), a = Math.sin(Math.PI * b), hop = Math.sin(Math.PI * b) ** 2, n = ((b % 8) + 8) % 8, to = 1 - 2 * ease(n - 3.5) + 2 * ease(n - 7.5) - 2 * (n < 0.5 ? 1 - ease(n + 0.5) : 0);                   // shuffle: running on the spot, 4 beats turned to one side and 4 to the other: one knee up, the other foot slides back
+      return move({ upL: L.up, upR: Q.up, fwdL: L.fwd, fwdR: Q.fwd, outL: 6, outR: 6, toeL: L.toe, toeR: Q.toe, side: 9 * a, face: 50 * to, tilt: 9 * to, shoulders: 8 * a, dip: 68 - 32 * hop, roll: 0, drag: -0.5 * to, flare: 0.5 * hop }, SWING(-a), SWING(a)); },
+    b => { const n = ((b % 8) + 8) % 8, go = Math.sin(Math.PI * n / 4), dir = n < 4 ? -1 : 1, k = Math.sin(Math.PI * b) ** 2, l = dir < 0 ? k : 0, r = dir < 0 ? 0 : k, edge = Math.min(1, (n % 4) * 2, (4 - n % 4) * 2), a = Math.sin(Math.PI * b);   // shuffle to the side: one foot kicks out and in while the other one slides, 4 times each way
+      return move({ outL: 140 * l * edge, outR: 124 * r * edge, upL: 58 * l * edge, upR: 58 * r * edge, toeL: -0.45 * l, toeR: -0.45 * r, side: 64 * go, dip: 52 - 16 * k, face: 24 * go, tilt: -10 * (r - l) * edge, head: 3 * (r - l) * edge, twist: 5 * a, drag: 0.5 * (r - l), flare: 0.5 * k }, LOOSE(0.6 * a), LOOSE(-0.6 * a)); },
+    b => routine(b)
   ];
-  const MOVES = DANCE.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
+  // the dances of the tables (dances.js): name and beat where each one starts. The new shuffle, the free step, the running man, the two of the videos, the polly pocket and the back tap
+  const TABLES = [['main', 0], ['free', 0], ['real', 12], ['real', 0], ['real', 24], ['polly', 0], ['tap', 0]];
+  // the shuffles are only for fast songs, with light under the shoes: the main one, a plain move, two others, a plain move, and again with the next two
+  const PLAIN = 11, LONG = 13, MAIN = DANCE.length, FAST = 124, OTHERS = [[19, 20], [15, 15], [LONG, LONG], [16, 17], [11, 12], [18, 19]];
+  const order = fast => n => { const c = Math.floor(n / 6), r = n % 6; return !fast ? n % PLAIN : r % 3 > 1 ? Math.floor(n / 3) % PLAIN : r < 2 ? MAIN : OTHERS[c % OTHERS.length][r - 3]; };
+  const MOVES = MAIN + TABLES.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
   // turn = number of the move, plus how far it is to the next one. skip = straight to the change
   const skip = turn => { const n = Math.floor(turn); return Math.max(turn, n + 1 - CHANGE); };
-  function danceAt(s, turn, arms, body) {
-    const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE), a = DANCE[n % MOVES](b), o = t ? blend(a, DANCE[(n + 1) % MOVES](b), t) : a;
-    return R.pose(0, 0, s, { ...o, body, arms: arms || 0, free: 1 });
+  // which move comes in each turn. cut = beats the taps jumped in each turn: the clock of the turns goes ahead, the dance does not
+  const planOf = f => Object.assign(n => f(n), { cut: [] });
+  // a tap: straight to the change to another move (a dance of two turns is skipped at once)
+  function tapTo(turn, plan) { const n = Math.floor(turn); let m = n; while (m < n + 3 && plan(m + 1) === plan(m)) m++; const to = m > n ? m + 1 - CHANGE : skip(turn); plan.cut[n] = (plan.cut[n] || 0) + (to - turn) * HOLD / BEAT; return to; }
+  function danceAt(s, turn, arms, body, plan) {
+    const at = plan || (n => n % MOVES);
+    const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE);
+    const lost = i => plan.cut && plan.cut[i] || 0, beat = i => { if (!plan || at(i) < LONG) return b; const from = i > 0 && at(i - 1) === at(i) ? i - 1 : i; return (turn - from) * HOLD / BEAT - lost(from) - (i > from ? lost(i) : 0); };   // the shuffles always start at their first step
+    const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = on(n) || next, set = i => DANCE[at(i)](beat(i));
+    const pose = o => { const P = R.pose(0, 0, s, { ...o, face: side ? o.face : null, body, arms: arms || 0, free: 1 }); P.jump = o.jump; return P; };
+    const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from), P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
+    let P; if (at(n) >= MAIN || t && at(n + 1) >= MAIN) { P = whole(n); if (t) { const Q = whole(n + 1), jump = mix(P.jump, Q.jump, t); P = R.blend(P, Q, t); P.jump = jump; } } else {
+      const a = set(n), o = t ? blend(a, set(n + 1), t) : a; if (t) { const both = Math.min(o.upL, o.upR) * (1 - Math.min(1, o.jump / 10)); o.upL -= both; o.upR -= both; } P = pose(o); }   // between two moves one foot stays on the floor
+    P.neon = mix(on(n), next, t); return P;
   }
 
   // ---------- pictures: loaded once, painted in the colours asked ----------
@@ -220,7 +295,7 @@
   const HORIZON = 634, FLOOR = 1192, FAR = 2300, SIZE = 0.86;
   // o = { scene: image, girls: [{ g, P, x, y, s }] from the back to the front, cam: { z, x, y }, lines, behind and over(ctx, U) }. False = not now (video memory lost)
   function compose(ctx, w, h, o) {
-    const U = H * w / h, cam = o.cam || { z: 1, x: 0, y: 0 }, at = v => ({ x: cam.x + v.x * cam.z, y: cam.y + v.y * cam.z, s: v.s * cam.z, w: U }), view = q => ({ x: q.x - 360 * q.s, y: q.y - (o.plain ? L.by(L.BOTTOMS, q.g.e.bottom).sole : q.g.sole) * q.s, s: q.s });
+    const U = H * w / h, cam = o.cam || { z: 1, x: 0, y: 0 }, at = v => ({ x: cam.x + v.x * cam.z, y: cam.y + v.y * cam.z, s: v.s * cam.z, w: U }), view = q => ({ x: q.x - 360 * q.s, y: q.y - (o.plain ? L.by(L.BOTTOMS, q.g.e.bottom).sole : q.g.sole) * q.s - (q.P.jump || 0) * q.s, s: q.s });
     let gl = !o.flat && o.girls.length ? engine() : null; if (!gl && o.girls.length && waking && !o.flat) return false;
     if (gl) {
       try { gl.clear(w, h); for (const q of o.girls) gl.draw(gl.model(q.g.pieces, q.P.spin > 0 && !!q.g.pieces.behind), q.P, at(view(q))); } catch (e) { if (!gl.lost()) { broken = true; rig = null; } gl = null; }
@@ -232,7 +307,7 @@
       for (let i = 0; i < 14; i++) { const y = q => HORIZON + (FLOOR - HORIZON) * FAR / (FAR + q), a = Math.min(1330, y(i * 330)), b = y(i * 330 + 16), l = q => (q - HORIZON) * 0.455; if (b < 822) continue; ctx.beginPath(); ctx.moveTo(364 - l(a), a); ctx.lineTo(364 + l(a), a); ctx.lineTo(364 + l(b), b); ctx.lineTo(364 - l(b), b); ctx.fill(); } ctx.restore(); }
     if (o.behind) { ctx.setTransform(k, 0, 0, k, 0, 0); o.behind(ctx, U); c(); }
     if (!o.alone) for (const q of o.girls) {
-      const v = view(q), shade = (x, z, rx, ry, a) => { const p = R.project([x, q.g.sole - 7, z]); ctx.save(); ctx.translate(v.x + p[0] * v.s, v.y + p[1] * v.s); ctx.scale(rx * v.s * p[2], ry * v.s * p[2]); const r = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, 'rgba(70,35,95,' + a + ')'); r.addColorStop(1, 'rgba(70,35,95,0)'); ctx.fillStyle = r; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore(); };
+      const v = view(q), shade = (x, z, rx, ry, a) => { const p = R.project([x, q.g.sole - 7, z]); ctx.save(); ctx.translate(v.x + p[0] * v.s, v.y + (p[1] + (q.P.jump || 0)) * v.s); ctx.scale(rx * v.s * p[2], ry * v.s * p[2]); const r = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); r.addColorStop(0, 'rgba(70,35,95,' + a + ')'); r.addColorStop(1, 'rgba(70,35,95,0)'); ctx.fillStyle = r; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore(); };
       shade(gl ? q.P.hips[0] : 360, -10, q.g.wide, 62, 0.34);
       if (gl) for (const f of ['L', 'R']) { const up = Math.max(0, 1088 - q.P['an' + f][1]); shade(q.P['an' + f][0], q.P['an' + f][2], 62 + up * 0.3, 19, 0.6 * Math.max(0.15, 1 - up / 75)); }
     }
@@ -248,6 +323,21 @@
       r.addColorStop(0, `rgba(${c},${p * 1.5})`); r.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = r; ctx.beginPath(); ctx.moveTo(x - 14, 0); ctx.lineTo(x + 14, 0); ctx.lineTo(tip + 150, 1200); ctx.lineTo(tip - 150, 1200); ctx.fill(); });
     ctx.restore();
   }
+  // light of the shuffle: the trail each shoe leaves (behind her) and the shoe itself (over her). g = who dances, back(t) = her pose t seconds ago, k = how strong
+  const NEON = ['0,200,255', '110,255,60', '255,40,190'];
+  const shoe = (g, sole, P, k) => { const p = R.project([P['an' + k][0], P['an' + k][1] + 38, P['an' + k][2] + 14]); return [g.x + (p[0] - 360) * g.s, g.y + (p[1] - sole - (P.jump || 0)) * g.s]; };
+  function halo(ctx, [x, y], w, h, colour, a) { ctx.save(); ctx.translate(x, y); ctx.scale(w, h); const l = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); l.addColorStop(0, `rgba(${colour},${a})`); l.addColorStop(0.5, `rgba(${colour},${0.45 * a})`); l.addColorStop(1, `rgba(${colour},0)`); ctx.fillStyle = l; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+  function neon(ctx, g, sole, colour, k, back) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = ctx.lineJoin = 'round'; const past = back ? Array.from({ length: 9 }, (_, i) => back(i * 0.035)) : [g.P];
+    for (const f of ['L', 'R']) { const way = past.map(P => shoe(g, sole, P, f)), z = g.s;
+      for (let i = 2; i < way.length; i += 2) { ctx.strokeStyle = `rgba(${colour},${0.2 * k})`; ctx.lineWidth = z * (58 - 5 * i); ctx.beginPath(); ctx.moveTo(...way[0]); for (let n = 1; n <= i; n++) ctx.lineTo(...way[n]); ctx.stroke(); }
+      if (back) halo(ctx, way[0], z * 150, z * 66, colour, k); else { halo(ctx, way[0], z * 92, z * 58, colour, 0.75 * k); halo(ctx, [way[0][0], way[0][1] + 8 * z], z * 46, z * 16, '255,255,255', 0.85 * k); } }
+    ctx.restore();
+  }
+  // whose turn it is: the light goes from one to the other every 4 beats, then it is on everybody
+  const turnOf = (i, s) => { const n = s / BEAT / 4, w = q => { q = ((q % 4) + 4) % 4; return q === 3 || q === [1, 2, 0][i % 3] ? 1 : 0.12; }; return mix(w(Math.floor(n)), w(Math.floor(n) + 1), ease((n % 1 - 0.88) / 0.12)); };
+  // the long steps of the shuffles do not fit in a narrow screen: there everybody is drawn a little smaller while they last
+  const room = U => Math.min(1, U / 2 / 402);
   // a glow with little stars while she changes clothes: q from 0 to 1
   function glow(ctx, x, y, r, q) {
     const a = Math.sin(Math.PI * q); ctx.save(); const l = ctx.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, `rgba(255,250,255,${0.96 * a})`); l.addColorStop(0.6, `rgba(255,225,250,${0.6 * a})`); l.addColorStop(1, 'rgba(255,225,250,0)'); ctx.fillStyle = l; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -260,6 +350,9 @@
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
     let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null;
+    const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
+    // the next move is chosen once, when the change begins, so a new song never makes her jump. The shuffle waits for the pictures of the three backs (they turn to the side)
+    const moves = []; let from = null; const sided = () => song() >= FAST && !!now && [now, ...friends].every(g => g.warm), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = go ? order(true)(n - from) : order(false)(n); } return moves[n]; });
     const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
@@ -272,7 +365,7 @@
       const mid = U / 2, turned = front ? null : film ? (ready() ? t - ARRIVE - SPIN_AT : null) : since(t);   // film: the GIF always has the turn of the runway, whatever was touched
       if (calm || broken) { const P = g => R.pose(0, 0, 0, { arms: g.arms, body: g.body }), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
       if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: poseAt(t, now.arms, waving(t), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
-      if (mode === 'dance') return crew(U, g => danceAt(t, tt, 0, g.body)).concat({ g: now, P: danceAt(t, tt, 0, now.body), x: mid, y: 1215, s: 0.84 });
+      if (mode === 'dance') { const P = danceAt(t, tt, 0, now.body, plan), k = mix(1, room(U), P.neon); return crew(U, g => danceAt(t, tt, 0, g.body, plan)).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map(g => ({ ...g, s: g.s * k })); }
       return [{ g: now, P: idleAt(t, now.arms, waving(t), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
@@ -282,7 +375,7 @@
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
       const n = ease(near), size1 = fit(now, 0.98), z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1)), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
       return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
-        behind: mode === 'dance' ? (x, u) => lights(x, u, calm ? 0 : t, taps, 1) : null, over: (x, u) => { if (mode === 'dance') lights(x, u, calm ? 0 : t, taps, 0.12); if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
+        behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => danceAt(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
     function frame() { if (alive && now) paint(ctx, canvas.width, canvas.height); }
     const watch = root.ResizeObserver ? new ResizeObserver(() => size()) : null;   // the row of colours comes and goes and changes the box: without this she looks squashed
@@ -307,17 +400,19 @@
     }
     const instant = (a, b) => { const n = { ...a, scene: b.scene }; for (const k in L.GEAR) n[k + 'Size'] = b[k + 'Size']; return L.same(n, b); };   // another scene or size: no glow
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
-    function tap() { taps++; if (mode === 'dance') turn = skip(turn); else me.wave(); if (calm) frame(); }
+    function tap() { taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
     // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
     function heat(g) { if (!g.warm && !g.cold && !calm && !broken && g.pieces.behind && rig && !rig.lost()) { try { g.warm = rig.warm(g.pieces); } catch (e) { g.cold = true; } } return !!g.warm; }
     function run(at) {
       if (!alive) return; root.requestAnimationFrame(run); if (!me.ready || me.held || document.hidden) { last = 0; return; }   // held: stands still while a GIF is being made
      
-      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000); last = at; s += dt; turn += dt / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
+      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000), beat = dt * clamp((song() || 60 / BEAT) * BEAT / 60, 0.85, 1.25); last = at; s += beat; turn += beat / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
       if (change) { change.q += dt / 0.55; if (change.q >= 0.5 && change.put) { const f = change.put; change.put = null; f(); } if (change.q >= 1) change = null; }
       if (hold && (!busy() || heat(hold.g))) { const f = hold.go; hold = null; f(); }
-      if (!change) heat(now); if (!calm && !broken && mode !== 'dance' && !now.waiting && Date.now() > (now.again || 0)) backs(now);
+      const need = mode !== 'dance' ? [now] : song() >= FAST ? [now, ...friends] : [];   // who needs the picture of the back: in the dance only for the shuffle
+      if (!change) { const g = need.find(g => !g.warm && !g.cold && g.pieces.behind); if (g) heat(g); } if (!calm && !broken) for (const g of need) { if (!g.waiting && Date.now() > (g.again || 0)) backs(g); }
+      if (mode === 'dance' && from == null && sided()) turn = skip(turn);   // the first shuffle does not wait for the end of the move
       if (mode === 'show' && turnAt == null) { if (!missed && s > ARRIVE + SPIN_AT - 0.6 && !ready()) missed = true; if (missed && ready()) { turnAt = s + 0.6; } }
       // a slow device draws a smaller picture instead of a jumpy one
       if (gap && gap < 400) { slow += gap; if (++seen === 45) { if (slow / seen > 40 && small > 0.5) { small *= 0.75; size(); } slow = seen = 0; } }
@@ -340,7 +435,7 @@
     });
   }
 
-  const api = { ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, skip, blink, start, still, girl, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

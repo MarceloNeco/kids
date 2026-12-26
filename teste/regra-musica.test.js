@@ -290,7 +290,7 @@ test('no navegador: Campo Minado e Labirinto dão a volta com a favorita no fim;
 // dono, 24/Dez/2026: as 10 cantadas da Purpurina Nova Era também na rádio (docs/specs/purpurina-musicas-pop.md, CA-14)
 test('Bolinho FM: os rocks e as 10 cantadas, e nada passa da borda do tocador', { timeout: 60000 }, async () => {
   const { chromium } = require('playwright'), radio = require('./listas-musica.js').estante();
-  const cantadas = require('../purpurina-nova/som.js').PurpurinaSom.GRAVADAS.filter((g) => /^musicas\//.test(g.url)).map((g) => 'purpurina-nova/' + g.url);
+  const cantadas = require('../purpurina-nova/som.js').PurpurinaSom.GRAVADAS.filter((g) => g.voz).map((g) => 'purpurina-nova/' + g.url);
   assert.strictEqual(radio.length, 20); assert.deepStrictEqual(radio.filter((a) => /^purpurina-nova/.test(a)).sort(), cantadas.sort());
   for (const a of radio) assert.ok(fs.existsSync(path.join(raiz, a)), a);
   const srv = http.createServer((q, r) => {

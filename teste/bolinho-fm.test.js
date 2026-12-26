@@ -7,7 +7,9 @@ const CAT = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'),
 const LISTS = require('./listas-musica.js');
 const ID = {}; for (const s of CAT) ID['/kids/' + s.file] = s.id;
 const ALL = new Set(Object.values(LISTS).flatMap((f) => f()).map((f) => ID['/kids/' + f]));
-const SUNG = CAT.filter((s) => s.license === 'own work' && s.games.includes('purpurina-nova')).map((s) => s.id);
+// sung = has a voice (voz: true in the game, what the library reads too); a song made by us may be only instrumental
+const VOICE = [...fs.readFileSync(path.join(root, 'purpurina-nova/som.js'), 'utf8').matchAll(/url: '(musicas\/[^']+\.mp3)'[^}]*voz: true/g)].map((m) => 'purpurina-nova/' + m[1]);
+const SUNG = CAT.filter((s) => VOICE.includes(s.file)).map((s) => s.id);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 let srv, base, browser;
 test.before(async () => {
