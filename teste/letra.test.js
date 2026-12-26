@@ -4,7 +4,9 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const CAT = JSON.parse(read('musicas/catalogo.json')).songs;
-const SUNG = CAT.filter((s) => s.license === 'own work' && s.games.includes('purpurina-nova'));
+// sung = has a voice (voz: true in the game, what the library reads too); a song made by us may be only instrumental
+const VOICE = [...read('purpurina-nova/som.js').matchAll(/url: '(musicas\/[^']+\.mp3)'[^}]*voz: true/g)].map((m) => 'purpurina-nova/' + m[1]);
+const SUNG = CAT.filter((s) => VOICE.includes(s.file));
 const LYRICS = fs.existsSync(path.join(root, 'letras.js')) ? new Function('window', read('letras.js') + ';return window.BolinhoLetras')({}) : {};
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const SHOTS = process.env.SHOTS;   // folder for pictures, only when somebody wants to look
