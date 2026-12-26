@@ -5,14 +5,14 @@ const assert = require('node:assert/strict');
 require('../painted-rig.js'); require('../painted-look.js');
 const R = globalThis.PaintedRig, L = globalThis.PaintedLook, S = require('../painted-stage.js'), { open, studio } = require('./apoio/pagina.js');
 const people = fn => { for (const who of ['girl', 'boy']) for (const { id } of L.AGES) fn(R.body(who, id), who + ' ' + id); }, sub = (a, b) => a.map((v, i) => v - b[i]), len = v => Math.hypot(...v), DEG = 180 / Math.PI;
-const [RUN, KICK, WIDE, LOW, OPEN, HEAD, SLIDE, SIDE, CROSS] = [5, 6, 7, 8, 9, 10, 11, 12, 13], SIDES = [['L', -1], ['R', 1]], up = (P, k) => P.floor - P['an' + k][1];
+const [RUN, KICK, WIDE, LOW, OPEN, HEAD, SLIDE, SIDE, CROSS, MAIN, FREE, MAN, NAVY, YELLOW, POLLY, TAP] = Array.from({ length: 16 }, (_, i) => i + 5), SIDES = [['L', -1], ['R', 1]], up = (P, k) => R.above(P, k);   // from MAIN on, the moves come from the tables of dances.js
 const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.reduce((s, v, i) => s + v * b[i], 0) / len(a) / len(b)))) * DEG, knee = (P, k) => angle(sub(P['kn' + k], P['hip' + k]), sub(P['an' + k], P['kn' + k]));
 const frames = (m, b) => Array.from({ length: m === CROSS ? 680 : 210 }, (_, i) => S.danceAt(i * 0.02, m, 0, b));   // 8 beats, and 26 for the long shuffle
 const tilt = P => Math.atan2(P.neck[0] - P.hips[0], P.hips[1] - P.neck[1]) * DEG;   // the trunk, + = to the right of the picture
 const at = (b, beat) => S.danceAt(beat * S.BEAT, CROSS, 0, b);
 
 test('CI-1: each new move does what its name says, to both sides, in every body', () => {
-  assert.equal(S.MOVES, 14);
+  assert.equal(S.MOVES, 21);
   people((b, name) => { const g = b.legs, v = {}, all = {}; for (let m = RUN; m <= CROSS; m++) all[m] = frames(m, b); const most = (m, f) => Math.max(...all[m].map(f)), least = (m, f) => Math.min(...all[m].map(f)), is = (k, a, c) => { assert.ok(v[k] >= a && v[k] <= (c || 1e9), name + ' ' + k + ' ' + v[k].toFixed(1)); };
     for (const [k, sd] of SIDES) { const out = P => sd * (P['an' + k][0] - P.hips[0]);
       v['run' + k] = most(RUN, P => up(P, k)) / g; v['back' + k] = -least(RUN, P => P['an' + k][2]) / g; v['kick' + k] = most(KICK, out) / g; v['low' + k] = most(LOW, P => knee(P, k)); v['open' + k] = most(OPEN, P => up(P, k)) / g;
@@ -34,9 +34,10 @@ test('CI-1: each new move does what its name says, to both sides, in every body'
     is('wide', 240); is('rock', 90); is('down', 70); is('travel', 110); is('right11', 45); is('left11', 45); is('right13', 50); is('left13', 50); is('jump', 120, 200); });
 });
 
-test('CI-1b: at the party the long shuffle always goes from its first heel to its last jump, whenever it starts', () => {
+test('CI-1b: at the party the new shuffle starts at its first heel, and the long one always goes from its first heel to its last jump, whenever it starts', () => {
   const b = R.body('girl', 'kid'), order = S.order(true); for (const [first, late] of [[0, 0], [1, 3.3], [2, 41.7]]) { const plan = n => { assert.ok(n >= 0, 'asks for a move before the first one'); return n < first ? n : order(n - first); }, see = (beat, n) => S.danceAt(late + beat * S.BEAT, first + n + beat * S.BEAT / S.HOLD, 0, b, plan);
-    for (const n of [0, 6]) { const p = see(0.01, n), q = see(23, n); assert.ok(p.angle.hips * DEG > 50 && p.pitchL < -0.5, [first, n, 'starts with the heel'].join(' ')); assert.ok(q.jump > 100, [first, n, 'ends in the jump', q.jump].join(' ')); } }
+    for (const n of [0, 6]) { const p = see(0.01, n); assert.ok(p.angle.hips * DEG > 25 && p.pitchL < -0.5, [first, n, 'the new shuffle starts with the heel'].join(' ')); }
+    for (const n of [9, 45]) { const p = see(0.01, n), q = see(23, n); assert.ok(p.angle.hips * DEG > 50 && p.pitchL < -0.5, [first, n, 'starts with the heel'].join(' ')); assert.ok(q.jump > 100, [first, n, 'ends in the jump', q.jump].join(' ')); } }
 });
 
 test('CI-2: one foot on the floor out of the jump, none under it, nothing bends the wrong way', () => {
@@ -62,7 +63,7 @@ test('CI-4: who is in the middle is never cut, on any screen', { timeout: 120000
 });
 
 test('CI-5 and CI-6: shuffle, light and speed follow the song', { timeout: 120000 }, async () => {
-  const slow = S.order(false), fast = S.order(true), l = Array.from({ length: 66 }, (_, n) => n); assert.ok(l.every(n => slow(n) < SLIDE)); assert.ok(l.every(n => n % 3 > 1 ? fast(n) < SLIDE : fast(n) >= SLIDE)); assert.equal(new Set(l.map(fast)).size, 14, 'every move has its turn');
+  const slow = S.order(false), fast = S.order(true), l = Array.from({ length: 66 }, (_, n) => n); assert.ok(l.every(n => slow(n) < SLIDE)); assert.ok(l.every(n => n % 3 > 1 ? fast(n) < SLIDE : fast(n) >= SLIDE)); assert.equal(new Set(l.map(fast)).size, 21, 'every move has its turn'); assert.ok(l.every(n => n % 6 > 1 || fast(n) === MAIN), 'the new shuffle is the main one');
   for (const calm of [false, true]) await open({ enter: false, ctx: { viewport: { width: 500, height: 700 }, reducedMotion: calm ? 'reduce' : 'no-preference' } }, async pg => { const r = await pg.evaluate(async calm => {
     const L = PaintedLook, S = PaintedStage, wait = t => new Promise(f => setTimeout(f, t)), out = {}, look = L.fresh({ who: 'girl', age: 'kid' }), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = 400; c.height = 560;
     const stage = async song => { const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:560px'; document.body.append(cv); const s = S.start(cv, { mode: 'dance', look, friends: [look, look], calm, song }); for (let i = 0; i < 100 && !s.ready; i++) await wait(100); return s; };
@@ -87,9 +88,31 @@ test('CI-7: every song has its speed, and there are fast ones', async () => {
 test('CI-8: in the shuffle the three turn, one after the other loads; slow song or no picture: only the other moves', { timeout: 120000 }, async () => {
   const got = {}, see = (name, bpm, fail) => open({ enter: false, ctx: { viewport: { width: 500, height: 700 } }, route: pg => fail && pg.route(/painted\/behind-/, r => r.abort()) }, async pg => { let asked = 0; pg.on('request', r => { if (/painted\/behind-/.test(r.url())) asked++; });
     const r = await pg.evaluate(async ({ bpm, most }) => { const L = PaintedLook, S = PaintedStage, wait = t => new Promise(f => setTimeout(f, t)), set = (w, i) => L.wear(L.fresh({ who: w, age: 'kid' }), L.shown('set', { who: w })[i]), cv = document.createElement('canvas'), c = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:420px'; document.body.append(cv); c.width = 150; c.height = 210;
-      const s = S.start(cv, { mode: 'dance', look: set('girl', 5), friends: [set('girl', 1), set('boy', 0)], song: () => bpm }); while (!s.ready) await wait(50); const real = PaintedRig.pose; let seen = [], big = 0; PaintedRig.pose = (...a) => { const P = real(...a); if (P.dance) big = Math.max(big, Math.abs(P.angle.hips)); seen.push(!!P.dance); return P; };
+      const s = S.start(cv, { mode: 'dance', look: set('girl', 5), friends: [set('girl', 1), set('boy', 0)], song: () => bpm }); while (!s.ready) await wait(50); const real = {}; let seen = [], big = 0; for (const f of ['pose', 'follow']) { real[f] = PaintedRig[f]; PaintedRig[f] = (...a) => { const P = real[f](...a); if (P.dance) big = Math.max(big, Math.abs(P.angle.hips)); seen.push(!!P.dance); return P; }; }
       // of every figure and trail drawn, how many are turned
-      const turned = () => { seen = []; big = 0; for (let i = 0; i < 8; i++) s.paint(c.getContext('2d'), 150, 210, { at: s.time() + i * 0.13 }); return [seen.filter(Boolean).length / seen.length, big]; }; const until = performance.now() + most; let v = turned(); while (performance.now() < until && !(v[0] === 1 && v[1] > 0.9)) { await wait(250); v = turned(); } PaintedRig.pose = real; return v; }, { bpm, most: bpm > 120 && !fail ? 40000 : 6000 }); got[name] = { turned: r[0], angle: r[1], asked }; });
+      const turned = () => { seen = []; big = 0; for (let i = 0; i < 8; i++) s.paint(c.getContext('2d'), 150, 210, { at: s.time() + i * 0.13 }); return [seen.filter(Boolean).length / seen.length, big]; }; const until = performance.now() + most; let v = turned(); while (performance.now() < until && !(v[0] === 1 && v[1] > 0.7)) { await wait(250); v = turned(); } Object.assign(PaintedRig, real); return v; }, { bpm, most: bpm > 120 && !fail ? 40000 : 6000 }); got[name] = { turned: r[0], angle: r[1], asked }; });
   await Promise.all([see('fast', 130), see('slow', 100), see('lost', 130, true)]); if (process.env.SHOW) console.log(JSON.stringify(got));
-  assert.ok(got.fast.turned === 1 && got.fast.angle > 0.9, 'the three turn to the side'); assert.ok(got.slow.turned === 0 && got.slow.asked === 0, 'a slow song does not ask for the back'); assert.ok(got.lost.turned === 0 && got.lost.asked > 0, 'no picture: the other moves go on');
+  assert.ok(got.fast.turned === 1 && got.fast.angle > 0.7, 'the three turn to the side'); assert.ok(got.slow.turned === 0 && got.slow.asked === 0, 'a slow song does not ask for the back'); assert.ok(got.lost.turned === 0 && got.lost.asked > 0, 'no picture: the other moves go on');
+});
+
+// the dances of the tables: each one is recognised by what its name says, in every body, and to both sides
+test('CI-9: the new shuffle, the free step, the running man, the polly pocket, the back tap and the two dances of the videos', () => {
+  const beats = { [MAIN]: [0, 16], [FREE]: [0, 16], [MAN]: [0, 12], [NAVY]: [0, 12], [YELLOW]: [0, 8], [POLLY]: [0, 8], [TAP]: [0, 8] };
+  people((b, name) => { const g = b.legs, P = (m, q) => S.danceAt(q * S.BEAT, m, 0, b), yaw = p => p.angle.hips * DEG, x = (p, k) => p['an' + k][0];
+    for (const m in beats) { const all = Array.from({ length: beats[m][1] * 24 }, (_, i) => P(+m, i / 24)), most = f => Math.max(...all.map(f)), n = name + ' move ' + (+m + 1) + ' ', is = (what, v, a, c) => assert.ok(v >= a && v <= (c == null ? 1e9 : c), n + what + ' ' + v.toFixed(2));
+      is('turns', most(p => Math.abs(yaw(p))), 22, 62); is('bends the knees', most(p => Math.max(knee(p, 'L'), knee(p, 'R'))), 75, 135); is('trunk', most(p => Math.abs(tilt(p))), 5, 20); is('head', most(p => Math.abs(p.headRoll * DEG)), 0, 13); is('jump', most(p => p.jump), 0, 75 * g);
+      is('hands lower than the eyes', most(p => p.neck[1] - Math.min(p.wrL[1], p.wrR[1])), -1e9, 130 * b.trunk); for (const k of ['L', 'R']) is('foot up ' + k, most(p => up(p, k)) / g, 60, 260); }
+    for (const [q, sd, k, o] of [[0, 1, 'L', 'R'], [1, -1, 'R', 'L'], [6, 1, 'L', 'R'], [7, -1, 'R', 'L']]) { let p = P(MAIN, q), n = name + ' shuffle ' + q; assert.ok(sd * yaw(p) > 25, n + ' turned'); assert.ok(sd * (x(p, k) - x(p, o)) > 230 * g, n + ' the legs cross for who looks from the front'); assert.ok(p['pitch' + k] < -0.5 && knee(p, k) < 14, n + ' leg straight, toe up ' + knee(p, k).toFixed(0)); assert.ok(p['wr' + o][1] < p['el' + o][1] - 30, n + ' the arm goes up'); const c = P(MAIN, q + 0.5); assert.ok(up(c, o) > 100 * g && knee(c, o) > 60, n + ' the knee comes through, bent');
+      p = P(POLLY, q); n = name + ' polly pocket ' + q; assert.ok(sd * (x(p, k) - x(p, o)) > 180 * g && p['pitch' + k] < -0.5 && p['pitch' + o] >= 0, n + ' crossed in the diagonal, one heel and one ball'); assert.ok(-sd * tilt(p) > 3, n + ' the weight stays behind'); assert.ok(up(P(POLLY, q + 0.5), o) > 90 * g, n + ' knee up in the middle'); }
+    { let twist = 0, roll = 0; for (let q = 0; q < 8; q += 0.05) { const p = P(MAIN, q); twist = Math.max(twist, Math.abs(p.angle.chest - p.angle.hips) * DEG); roll = Math.max(roll, Math.abs(p.hipR[1] - p.hipL[1]) / b.hip); } assert.ok(twist > 25 && roll > 14, name + ' the swing of the body ' + twist.toFixed(0) + ' ' + roll.toFixed(0)); }
+    for (const [q, sd, k, o] of [[0, 1, 'L', 'R'], [1, 1, 'L', 'R'], [2, -1, 'R', 'L'], [3, -1, 'R', 'L']]) { const p = P(TAP, q), n = name + ' back tap ' + q; assert.ok(sd * yaw(p) > 28 && p['an' + k][2] - p['an' + o][2] > 190 * g, n + ' the foot goes far behind'); assert.ok(up(p, o) < 62 * g && p['pitch' + o] > 0.2, n + ' the toe touches the floor ' + up(p, o).toFixed(0)); }
+    for (const q of [0.5, 4.5]) { const p = P(FREE, q); assert.ok(p.pitchL < -0.5 && yaw(p) > 45, name + ' free step: open heel'); } for (const q of [1, 5]) assert.ok(x(P(FREE, q), 'R') - x(P(FREE, q), 'L') > 0, name + ' free step: crossed step');
+    for (const q of [0.5, 2.5]) assert.ok(up(P(MAN, q), 'R') > 110 * g, name + ' running man: knee up'); for (const q of [1, 3]) assert.ok(Math.abs(P(MAN, q).anL[2] - P(MAN, q).anR[2]) > 150 * g, name + ' running man: feet apart'); });
+});
+
+// a new shuffle, a plain move, and back: no bone changes its size and one foot stays on the floor while one becomes the other
+test('CI-10: from any dance to any other one without a jump', () => {
+  const bones = [['hipL', 'knL'], ['knL', 'anL'], ['hipR', 'knR'], ['knR', 'anR'], ['shL', 'elL'], ['elL', 'wrL'], ['shR', 'elR'], ['elR', 'wrR']], change = 1.1 / S.HOLD;
+  people((b, name) => { for (const [m, n] of [[HEAD, MAIN], [MAIN, LOW], [MAIN, FREE], [FREE, CROSS], [CROSS, MAN], [MAN, NAVY], [YELLOW, POLLY], [POLLY, TAP], [TAP, 0], [2, YELLOW]]) for (let i = 0; i <= 40; i++) { const P = S.danceAt(9 + i * 0.03, 1 - change + change * i / 41, 0, b, q => q < 1 ? m : n), O = S.danceAt(9, 0, 0, b, () => m), t = [name, m, n, i].join(' ');
+    for (const [p, q] of bones) { const l = len(sub(P[p], P[q])), r = len(sub(O[p], O[q])); assert.ok(Math.abs(l / r - 1) < 0.02, t + ' ' + p + ' ' + (l / r).toFixed(3)); } const low = Math.min(up(P, 'L'), up(P, 'R')); assert.ok(low < 4 && low > -3, t + ' floor ' + low.toFixed(1)); } });
 });
