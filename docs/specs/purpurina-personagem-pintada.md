@@ -83,6 +83,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
+| 26/Dez/2026 | 0.23.0 (seção 19, RN-50d, CI-14): sequência do Astronomia, o 23º passo | Dono ("Pode") |
 | 24/Dez/2026 | Capa, ícone e tela "Carregando" novos (CB-13); sala da TV com 6 letras (CB-10) | Dono ("deixar a capa mais moderna, aquele ícone quando está carregando") e revisão independente |
 | 23/Dez/2026 | Fatia 2 (seção 10): sai tudo o que era da boneca antiga; RN-6 trocada, RN-9 nova | Dono ("Pode tirar tudo do antigo") |
 | 23/Dez/2026 | Fatia 1 construída e publicada; as cores (CA-6) passam para a fatia 2, para as filhas do dono poderem ver já | Dono ("Você consegue publicar para eu mostrar para minhas filhas", "publicar então") |
@@ -408,7 +409,7 @@ levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o br
 
 Testes: `purpurina-nova/teste/limbs.test.js`, `purpurina-nova/teste/hands.test.js` e `purpurina-nova/teste/turn-hair.test.js`.
 
-## 19. Vinte e dois passos, shuffle de neon e dança no ritmo da música (0.20.0; o 22º na 0.21.0)
+## 19. Vinte e três passos, shuffle de neon e dança no ritmo da música (0.20.0; o 22º na 0.21.0, o 23º na 0.23.0)
 
 Dono, 26/Dez/2026, com vídeos curtos, fotos e links: "Mais referência de psssinhos pra baladinha", "Esse do astronomia é o mais legal (mas tem q ser com música com ritmo mais
 rápido)", "Efeito de perna cruzada para quem tá olhando de frente (...) E o balanço do corpo e o gingado dos braços", "uma das pernas fica esticada", "coloca já publica esse agora e a
@@ -421,7 +422,8 @@ música deles entra no repositório ou no jogo.
 | RN-50 | **O shuffle principal** (16 batidas): 8 tesouras, uma para cada lado (o corpo vira, a perna da frente cruza esticada no calcanhar, ponta para cima, a de trás dobra na ponta do pé, o joelho passa no meio, o braço levanta), 4 cruzadas em X e joelho com chute para cada lado. O quadril puxa, o peito vem atrasado e torcido, os braços e a cabeça chegam por último. Abre sempre no primeiro calcanhar |
 | RN-50b | **Variações**, nunca no lugar dele: Polly Pocket (joelho no centro, cai cruzado na diagonal: calcanhar na frente, ponta atrás, peso atrás), Back Tap (a ponta do pé bate lá atrás, duas de cada lado), Free Step, Running Man, os dois passos medidos nos GIFs do dono e os três feitos antes (corridinha de lado, chute para o lado, coreografia de 24 batidas que termina no pulo) |
 | RN-50c | **Polly Pocket das dançarinas** (0.21.0), somado aos 21, sem tirar nenhum (dono, 26/Dez/2026: "Não é para tirar nada do ar que já está no ar, é para agregar"): medido quadro a quadro, com os braços, de duas dançarinas de verdade, 8 batidas de cada uma, uma cruzada por batida. O quadril vira até 50 graus e o peito quase não vira, o tronco balança e os braços sobem trocando de lado. Aprovado pelo dono ("Ficou bom") |
-| RN-51 | O shuffle e as variações só entram com música rápida (124 batidas por minuto ou mais): o Polly Pocket das dançarinas, o shuffle principal, um passo comum, duas variações, outro passo comum, e recomeça com as variações seguintes. **Sem música, igual** (0.21.0): não há ritmo para brigar. **Música lenta**: o Polly Pocket das dançarinas, que na vida real é dançado a 107, e dois comuns, e assim por diante; o shuffle continua só com as rápidas. Os comuns começam sempre pelos mais novos, alternando com os antigos. Assim há passo novo logo ao abrir, em qualquer caso (dono: "não tem nenhum passo novo"). A Baladinha abre com uma música rápida sorteada (se já toca uma rápida, ela segue; quem escolheu só cantadas ou só instrumentais continua nelas) |
+| RN-50d | **Sequência do Astronomia** (0.23.0), somada aos 22, sem tirar nenhum (dono, 26/Dez/2026: "Esse do astronomia é o mais legal"; a sequência medida, "Pode"). 14 batidas: 8 de frente com o joelho alto e a perna esticada no calcanhar, ponta para cima, para os dois lados; depois 6 com as pernas cruzando para quem olha de frente, joelho alto entre uma cruzada e outra. Pernas, quadril, peito e tronco são os do dançarino, medidos quadro a quadro; os braços são nossos (os dele ficam atrás das costas): sobe na frente do peito o braço do lado contrário da perna que trabalha, com atraso, o outro desce para trás |
+| RN-51 | O shuffle e as variações só entram com música rápida (124 batidas por minuto ou mais): a sequência do Astronomia (0.23.0; dois turnos seguidos, para aparecer inteira), o Polly Pocket das dançarinas, o shuffle principal, um passo comum, duas variações, outro passo comum, e recomeça com as variações seguintes. **Sem música, igual** (0.21.0): não há ritmo para brigar. **Música lenta**: o Polly Pocket das dançarinas, que na vida real é dançado a 107, e dois comuns, e assim por diante; o shuffle continua só com as rápidas. Os comuns começam sempre pelos mais novos, alternando com os antigos. Assim há passo novo logo ao abrir, em qualquer caso (dono: "não tem nenhum passo novo"). A Baladinha abre com uma música rápida sorteada (se já toca uma rápida, ela segue; quem escolheu só cantadas ou só instrumentais continua nelas) |
 | RN-52 | A dança anda na velocidade da música que está tocando (medida em cada arquivo, campo `bpm` de `som.js`); sem música, na de sempre |
 | RN-53 | No shuffle e nas variações o palco escurece e o tênis de cada um acende em neon, com rastro. A luz passa de um para o outro a cada 4 batidas e depois fica em todos |
 | RN-54 | Fora do pulo há sempre um pé no chão, nenhum pé entra no chão, nenhum osso muda de tamanho e nada dá tranco, nem na troca de um passo para outro, nas 4 idades, menina e menino. O próximo passo é escolhido uma vez só: trocar de música não faz ninguém pular de pose |
@@ -443,7 +445,7 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | Critério | Dado / Quando | Então |
 |---|---|---|
 | CI-1 | cada passo novo, 8 corpos | faz o que o nome diz, para os dois lados |
-| CI-2 | os 22 passos | um pé no chão fora do pulo, nenhum abaixo dele; tronco, cabeça, joelhos e punhos na faixa natural |
+| CI-2 | os 23 passos | um pé no chão fora do pulo, nenhum abaixo dele; tronco, cabeça, joelhos e punhos na faixa natural |
 | CI-3 | a sequência com música lenta e com música rápida, 60 quadros por segundo | sem tranco |
 | CI-4 | Baladinha em celular em pé e deitado, tablet e computador | a pessoa do meio nunca é cortada (exceção: celular em pé, a ponta da mão por um instante enquanto o braço abre ou sobe para a cabeça) |
 | CI-5 | música de 110, de 128 e desligada; troca no meio | shuffle com a de 128 e com a música desligada; com a de 110 só o Polly Pocket das dançarinas e os comuns; nos 3 casos há passo novo nos 3 primeiros turnos; a pose não pula na troca; a dança anda mais depressa com a mais rápida |
@@ -452,9 +454,11 @@ imagem nova. De frente, o quadro com neon custa no máximo 1,5 vez o sem neon; c
 | CI-8 | música rápida, música lenta, pintura das costas que não chega | os três viram de lado, também com música lenta; sem a pintura, dançam os outros passos |
 | CI-9 | os 7 passos das tabelas, 8 corpos | cada um faz o que o nome diz: perna esticada cruzada no calcanhar, joelho dobrado, balanço do corpo, ponta do pé batendo atrás |
 | CI-10 | troca entre um passo e outro | nenhum osso muda de tamanho, um pé no chão |
-| CI-11 | um toque no meio de qualquer dança | o passo seguinte começa da pose em que ela está, sem pulo; o shuffle principal (dois turnos) é passado de uma vez |
+| CI-11 | um toque no meio de qualquer dança | o passo seguinte começa da pose em que ela está, sem pulo; o shuffle principal e o Astronomia (dois turnos cada) são passados de uma vez |
 | CI-12 | Polly Pocket e Back Tap do começo ao fim | um não mistura com o outro |
 | CI-13 | Polly Pocket das dançarinas, 16 cruzadas, 8 corpos | o quadril vira o mesmo que o delas em cada cruzada (diferença menor que 14 graus), pernas cruzadas, calcanhar na frente, joelho sobe no meio, quadril torcido em relação ao peito, braços com gingado |
+| CI-14 | sequência do Astronomia, 14 batidas, 8 corpos | cada osso da perna aponta como o do dançarino nos instantes medidos (diferença menor que 16 graus; onde o joelho dele dobra mais de 125 graus, só a coxa: o da boneca para em 130); calcanhar e perna esticada nas 4 vezes; joelho alto; 3 cruzadas de frente; o braço contrário sobe; tronco balança; abre a rodada com música rápida, aparece inteira até a última cruzada e nunca toca com música lenta |
+| CI-15 | bolsa, brincos, tranças e braços enquanto o quadril vira numa dança | nada some nem aparece de repente (dono: nada piscando); a bolsa sumia quando o quadril passava de 20 graus, em todos os passos que viram, desde a 0.20.0 |
 
 **Fora desta versão:** escolher o passo, telão com vídeo, música de fora, acertar a batida exata (só a velocidade), a música do vídeo (tem dono).
 
