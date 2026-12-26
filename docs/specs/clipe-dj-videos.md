@@ -55,4 +55,4 @@ Nenhuma.
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 08/Dez/2026 | estante 116 | Ficha criada; 3 vídeos 3D ligados na tela do DJ e no telão | Dono |
-| 26/Dez/2026 | estante 198 | Foto 3D enquanto o vídeo não chega e os vídeos guardados no aparelho (#144). No 4G fraco do dono aparecia só o desenho | Dono |
+| 26/Dez/2026 | estante 197 | Foto 3D enquanto o vídeo não chega e os vídeos guardados no aparelho (#144). No 4G fraco do dono aparecia só o desenho | Dono |

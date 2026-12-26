@@ -52,3 +52,5 @@ sem som, convertidos para H.264 e com o fim emendando no começo (ffmpeg).
 | `dj-piscina.mp4` | Festa na piscina: capivara DJ, guaxinim e coelhinha |
 | `dj-discoteca.mp4` | Discoteca do Bolinho: urso, pinguim, porquinha e sapo |
 | `dj-luau.mp4` | Luau na praia: tartaruga no ukulele e caranguejos |
+
+As fotos `dj-*.webp` são o primeiro quadro de cada vídeo.
