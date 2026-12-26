@@ -35,18 +35,20 @@
   // dancing: each move is a set of numbers that follow the beat (b = beats); between two moves the numbers glide
   const BEAT = 0.52, HOLD = 7, CHANGE = 1.1 / HOLD;
   const step = b => { const u = b % 2, up = 44 * Math.sin(Math.PI * u) ** 2; return u < 1 ? { upL: up, upR: 0 } : { upL: 0, upR: up }; };   // one foot, then the other
-  const move = (o, armL, armR) => ({ side: 0, dip: 9, roll: 0, yaw: 0, twist: 0, lean: 0, head: 0, upL: 0, upR: 0, drag: 0, flare: 0, armL, armR, ...o });
+  const move = (o, armL, armR) => ({ side: 0, dip: 9, roll: 0, yaw: 0, twist: 0, lean: 0, head: 0, upL: 0, upR: 0, drag: 0, flare: 0, fist: 0, clap: 0, onHip: 0, armL, armR, ...o });
+  // the hands close for one beat and open wide, fingers apart, for the next one
+  const grip = b => { const u = ((b % 2) + 2) % 2; return ease(u / 0.24) * (1 - ease((u - 1) / 0.24)); };
   const DANCE = [
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // side to side, elbows bent
-      return move({ side: 25 * a, dip: 14 - 4 * c, roll: -4.6 * a, lean: -9 * a, head: 4 * a, twist: 5 * a, drag: -0.5 * Math.cos(Math.PI * b) }, [[14 + 18 * a, 24], [78 + 14 * a, 6], [80, 2]], [[14 - 18 * a, 24], [78 - 14 * a, 6], [80, 2]]); },
+      return move({ fist: grip(b), side: 25 * a, dip: 14 - 4 * c, roll: -4.6 * a, lean: -9 * a, head: 4 * a, twist: 5 * a, drag: -0.5 * Math.cos(Math.PI * b) }, [[10 + 14 * a, 20], [-34, 200 - 12 * a], [-22, 192 - 14 * a]], [[10 - 14 * a, 20], [-34, 200 + 12 * a], [-22, 192 + 14 * a]]); },
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // arms up, swaying
-      return move({ side: 22 * a, dip: 14 - 4 * c, roll: -4 * a, lean: 10 * a, head: 5 * a, drag: -0.45 * Math.cos(Math.PI * b) }, [[18, 34 - 6 * a], [14, 172 - 9 * a], [8, 174 - 16 * a]], [[18, 34 + 6 * a], [14, 172 + 9 * a], [8, 174 + 16 * a]]); },
+      return move({ fist: grip(b + 1), side: 22 * a, dip: 14 - 4 * c, roll: -4 * a, lean: 10 * a, head: 5 * a, drag: -0.45 * Math.cos(Math.PI * b) }, [[18, 24 - 5 * a], [-14, 166 - 9 * a], [-6, 172 - 16 * a]], [[18, 24 + 5 * a], [-14, 166 + 9 * a], [-6, 172 + 16 * a]]); },
     b => { const f = step(b), a = Math.sin(Math.PI * b), lean = f.upL ? 1 : -1, k = Math.sin(Math.PI * (b % 1)) ** 2;       // marching with a clap in front
-      return move({ ...f, side: 17 * a, dip: 11, roll: -3 * a, lean: 5 * lean * k, head: -3 * a, twist: -7 * a, flare: 0.5 * k, drag: 0.3 * a }, [[24, 26 - 8 * k], [86, -10 - 16 * k], [88, -12 - 14 * k]], [[24, 26 - 8 * k], [86, -10 - 16 * k], [88, -12 - 14 * k]]); },
+      return move({ clap: 1, ...f, side: 17 * a, dip: 11, roll: -3 * a, lean: 5 * lean * k, head: -3 * a, twist: -7 * a, flare: 0.5 * k, drag: 0.3 * a }, [[20, 18 - 4 * k], [-26, 156 + 70 * k], [-16, 162 + 27 * k]], [[20, 18 - 4 * k], [-26, 156 + 70 * k], [-16, 162 + 27 * k]]); },
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b), u = (1 - Math.cos(Math.PI * b)) / 2;                    // hand on the hip, the other one points up and down
-      return move({ side: -22 * a, dip: 14 - 4 * c, roll: 4 * a, lean: 8 * a, head: -5 * a, drag: 0.45 * Math.cos(Math.PI * b) }, [[16, mix(22, 38, u)], [mix(50, 14, u), mix(-10, 166, u)], [mix(46, 8, u), mix(-14, 172, u)]], [[-12, 44], [16, -38], [10, -20]]); },
+      return move({ onHip: 1, side: -22 * a, dip: 14 - 4 * c, roll: 4 * a, lean: 8 * a, head: -5 * a, drag: 0.45 * Math.cos(Math.PI * b) }, [[16, mix(18, 32, u)], [mix(-28, -14, u), mix(136, 168, u)], [mix(-20, -8, u), mix(138, 170, u)]], R.HIP); },
     b => { const a = Math.sin(Math.PI * b), c = Math.cos(TAU * b);                                                        // twist: hips one way, shoulders the other
-      return move({ side: 6 * a, dip: 13 - 4 * c, yaw: 13 * a, twist: -11 * a, roll: 1.5 * a, head: 3 * a, flare: 0.7 * Math.abs(a) * Math.abs(a), drag: 0.4 * a }, [[12 - 18 * a, 34], [62 - 12 * a, 30 + 8 * a], [60, 36]], [[12 + 18 * a, 34], [62 + 12 * a, 30 - 8 * a], [60, 36]]); }
+      return move({ fist: grip(b), side: 6 * a, dip: 13 - 4 * c, yaw: 13 * a, twist: -11 * a, roll: 1.5 * a, head: 3 * a, flare: 0.7 * Math.abs(a) * Math.abs(a), drag: 0.4 * a }, [[10 - 14 * a, 16], [-30, 146 + 18 * a], [-22, 150 + 20 * a]], [[10 + 14 * a, 16], [-30, 146 - 18 * a], [-22, 150 - 20 * a]]); }
   ];
   const MOVES = DANCE.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
   // turn = number of the move, plus how far it is to the next one. skip = straight to the change
@@ -58,7 +60,7 @@
 
   // ---------- pictures: loaded once, painted in the colours asked ----------
   // mean brightness of the cloth (or hair) and mean colour of the skin in each painting: the new colour keeps its light and shade
-  const REF = {'eyes-boy':[0.0,[210.3,144.6,107.1]],'head-short':[62.1,[201.5,136.9,102.8]],'head-curls':[39.4,[201.2,136.8,103.3]],'head-buzz':[33.2,[203.2,141.9,109.5]],'head-spiky':[132.7,[203.2,136.2,101.3]],'head-quiff':[51.4,[205.5,142.5,108.6]],'head-afro':[24.3,[199.1,134.6,103.0]],'top-football':[190.5,[211.2,141.1,106.4]],'legs-football':[56.4,[195.8,126.0,96.1]],'top-suit':[42.8,[209.8,138.7,105.3]],'legs-suit':[39.0,null],'top-hero':[75.3,[214.8,138.0,98.4]],'legs-hero':[51.7,null],'top-dino':[99.1,[212.5,139.7,104.1]],'legs-cargo':[161.2,[208.3,138.7,103.4]],'top-plaid':[47.5,[214.4,142.8,106.7]],'legs-shorts':[60.8,[211.1,142.2,107.3]],'top-astro':[219.6,[213.1,136.9,100.6]],'legs-astro':[216.6,null],'top-plain':[224.3,[221.6,152.4,114.7]],'top-ruffles':[223.0,[218.7,146.9,109.2]],'top-sun':[189.6,[219.0,150.5,113.1]],'top-ballet':[218.0,[223.4,152.0,113.6]],'top-hoodie':[154.5,[219.2,141.4,106.0]],'top-jacket':[152.3,[216.7,145.4,110.8]],'top-stars':[196.4,[222.6,148.9,113.5]],'top-glitter':[154.9,[220.6,150.3,113.4]],'top-fairy':[178.1,[220.7,151.9,114.7]],'top-satin':[190.6,[222.5,151.9,113.6]],'top-dungarees':[78.7,[211.4,139.8,100.4]],'legs-jeans':[159.6,null],'legs-leggings':[174.3,null],'legs-joggers':[177.4,null],'legs-stars':[193.8,null],'legs-dark':[94.6,null],'legs-pleats':[0.0,null],'legs-denim':[0.0,[202.8,133.8,99.8]],'legs-tutu':[0.0,null],'legs-tulle':[0.0,null],'legs-petals':[0.0,null],'legs-gown':[0.0,[209.5,136.1,100.6]],'skirt-pleats':[209.8,null],'skirt-denim':[85.0,null],'skirt-tutu':[212.0,null],'skirt-tulle':[160.6,null],'skirt-petals':[180.4,null],'skirt-gown':[194.5,null],'head-loose':[94.8,[192.9,126.5,96.3]],'head-bun':[96.4,[205.6,137.5,104.9]],'head-curly':[35.8,[187.7,122.4,91.9]],'head-pigtails':[94.7,[207.3,139.3,107.5]],'head-bob':[42.1,[178.9,117.2,90.2]],'head-braids':[102.9,[205.6,137.7,105.6]],'eyes-loose':[0.0,[203.1,132.5,102.9]],'eyes-bun':[0.0,[203.3,132.5,102.8]],'eyes-curly':[0.0,[207.2,135.8,106.1]],'eyes-pigtails':[0.0,[203.3,132.5,102.8]],'eyes-bob':[0.0,[209.2,137.3,107.3]],'eyes-braids':[0.0,[201.3,131.1,101.7]],'back-loose':[72.4,null]};
+  const REF = {'hands':[0,[221.6,152.4,114.7]],'eyes-boy':[0.0,[210.3,144.6,107.1]],'head-short':[62.1,[201.5,136.9,102.8]],'head-curls':[39.4,[201.2,136.8,103.3]],'head-buzz':[33.2,[203.2,141.9,109.5]],'head-spiky':[132.7,[203.2,136.2,101.3]],'head-quiff':[51.4,[205.5,142.5,108.6]],'head-afro':[24.3,[199.1,134.6,103.0]],'top-football':[190.5,[211.2,141.1,106.4]],'legs-football':[56.4,[195.8,126.0,96.1]],'top-suit':[42.8,[209.8,138.7,105.3]],'legs-suit':[39.0,null],'top-hero':[75.3,[214.8,138.0,98.4]],'legs-hero':[51.7,null],'top-dino':[99.1,[212.5,139.7,104.1]],'legs-cargo':[161.2,[208.3,138.7,103.4]],'top-plaid':[47.5,[214.4,142.8,106.7]],'legs-shorts':[60.8,[211.1,142.2,107.3]],'top-astro':[219.6,[213.1,136.9,100.6]],'legs-astro':[216.6,null],'top-plain':[224.3,[221.6,152.4,114.7]],'top-ruffles':[223.0,[218.7,146.9,109.2]],'top-sun':[189.6,[219.0,150.5,113.1]],'top-ballet':[218.0,[223.4,152.0,113.6]],'top-hoodie':[154.5,[219.2,141.4,106.0]],'top-jacket':[152.3,[216.7,145.4,110.8]],'top-stars':[196.4,[222.6,148.9,113.5]],'top-glitter':[154.9,[220.6,150.3,113.4]],'top-fairy':[178.1,[220.7,151.9,114.7]],'top-satin':[190.6,[222.5,151.9,113.6]],'top-dungarees':[78.7,[211.4,139.8,100.4]],'legs-jeans':[159.6,null],'legs-leggings':[174.3,null],'legs-joggers':[177.4,null],'legs-stars':[193.8,null],'legs-dark':[94.6,null],'legs-pleats':[0.0,null],'legs-denim':[0.0,[202.8,133.8,99.8]],'legs-tutu':[0.0,null],'legs-tulle':[0.0,null],'legs-petals':[0.0,null],'legs-gown':[0.0,[209.5,136.1,100.6]],'skirt-pleats':[209.8,null],'skirt-denim':[85.0,null],'skirt-tutu':[212.0,null],'skirt-tulle':[160.6,null],'skirt-petals':[180.4,null],'skirt-gown':[194.5,null],'head-loose':[94.8,[192.9,126.5,96.3]],'head-bun':[96.4,[205.6,137.5,104.9]],'head-curly':[35.8,[187.7,122.4,91.9]],'head-pigtails':[94.7,[207.3,139.3,107.5]],'head-bob':[42.1,[178.9,117.2,90.2]],'head-braids':[102.9,[205.6,137.7,105.6]],'eyes-loose':[0.0,[203.1,132.5,102.9]],'eyes-bun':[0.0,[203.3,132.5,102.8]],'eyes-curly':[0.0,[207.2,135.8,106.1]],'eyes-pigtails':[0.0,[203.3,132.5,102.8]],'eyes-bob':[0.0,[209.2,137.3,107.3]],'eyes-braids':[0.0,[201.3,131.1,101.7]],'back-loose':[72.4,null]};
   const cache = {};
   function picture(name) { return cache[name] || (cache[name] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete cache[name]; no(new Error(name)); }; i.src = name + '.webp'; })); }
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -99,6 +101,13 @@
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] / 128; for (let j = 0; j < 3; j++) p[i + j] = v <= 1 ? c[j] * v : 255 - (255 - c[j]) * clamp(1 - (v - 1) * 0.9, 0, 1); }
     g.putImageData(d, 0, 0); return k;
   }
+  // the other hands (painted/hands.webp: palm, closed, from the side, back; every one in a square of 180 x 260 with the wrist at 90, 200), placed over the hand of the painting
+  function hands(img, e, skin) {
+    const out = {}, k = e.who === 'boy' ? 0.53 : 0.5, all = {}, sheetOf = () => all.c || (all.c = dye('hands', img, null, skin, null));
+    R.HANDS.forEach((n, i) => ['L', 'R'].forEach(sd => { const [x, y, ux, uy] = R.WRIST[sd], a = Math.atan2(ux, -uy), box = [x - 70, y - 50, 140, 160];
+      out[n + sd] = { key: 'hands/' + skin + k, box, draw: () => { const c = sheet(280, 320), g = c.getContext('2d'); g.scale(2, 2); g.translate(70, 50); g.rotate(a); g.scale(sd === 'L' ? k : -k, k); g.drawImage(sheetOf(), i * 180, 0, 180, 260, -90, -200, 180, 260); return c; } }; }));
+    return out;
+  }
   const spot = at => [at[0] - at[2] / 2, at[1], at[2], at[2] * at[3]];   // middle, top, width, height / width -> box
   // o = [{ box, paint(ctx) }] in the order they are drawn -> one accessory of the engine: the box that holds them all
   function layer(key, o) {
@@ -119,6 +128,10 @@
     g.fillStyle = r; g.strokeStyle = '#e2ab45'; g.lineWidth = 1.4; band(-1); band(1); g.fillStyle = o; g.beginPath(); g.arc(360, 322, 7.5, 0, 7); g.fill();
   } };
   const blush = c => ({ box: [282, 194, 158, 42], paint: g => { for (const x of [312, 402]) { g.save(); g.translate(x, 214); g.scale(1, 0.7); const r = g.createRadialGradient(0, 0, 0, 0, 0, 29); r.addColorStop(0, `rgba(${c},.5)`); r.addColorStop(0.5, `rgba(${c},.24)`); r.addColorStop(1, `rgba(${c},0)`); g.fillStyle = r; g.fillRect(-30, -30, 60, 60); g.restore(); } } });
+  // braids are pieces of their own, cut from the painting of the head: each one hangs by itself when she turns, it is not part of the neck
+  const BRAID = [272, 224, 176, 94], onBraid = (x, y) => y >= BRAID[1] && Math.abs(x + 0.5 - W / 2) > (y > 280 ? 42 : R.wideAt(y));
+  const braid = (c, keep) => { const g = c.getContext('2d', { willReadFrequently: true }), d = g.getImageData(0, 0, W, H); for (let y = BRAID[1], i = y * W; y < 330; y++) for (let x = 0; x < W; x++, i++) if (onBraid(x, y) !== !!keep) d.data[4 * i + 3] = 0; if (keep) for (let i = 0; i < BRAID[1] * W; i++) d.data[4 * i + 3] = 0; g.putImageData(d, 0, 0); return c; };
+  const braids = (head, side) => { const w = side ? BRAID[2] / 2 : BRAID[2], x = BRAID[0] + (side === 'R' ? w : 0), box = [x, BRAID[1], w, BRAID[3]]; return { key: 'braid' + (side || 's') + '/' + head.key, box, pin: W / 2 + (side === 'R' ? 64 : -64), draw: () => { const o = sheet(w, BRAID[3]); o.getContext('2d').drawImage(braid(head.draw(), true), -x, -BRAID[1]); return o; } }; };
   // look -> the accessories she wears, ready for the engine
   function gear(e) {
     const on = k => e[k] !== 'none' && L.by(L.GEAR[k], e[k]), makeup = ['lips', 'shadow', 'cheeks'].some(k => e[k] !== 'none'), acc = (k, id) => picture('painted/acc-' + k + '-' + id), need = {};
@@ -147,8 +160,8 @@
     const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on);
     return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k])))]).then(([got, acc]) => {
       const item = n => { const i = names.indexOf(n), [k, id, s, c] = need[n]; return { key: 'behind/' + need[n].map(String).join('/'), draw: () => dye((k === 'hair' ? 'back' : k) + '-' + id, got[i], null, s, c, BOX[k]) }; }, pic = k => acc[worn.indexOf(k)], out = { legs: item('legs') }, t = item('top'), head = item('head');
-      out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(head.draw(), 0, 0); return c; }, tails: h.tails };
-      if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair');
+      out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) };
+      if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair'); if (h.loops) for (const k of ['L', 'R']) out['braid' + k] = braids({ key: front.braids.key, draw: front.braids.from }, k);
       if (on('bag')) { out.bag = layer('bag/' + e.bag + e.bagSize, bag(pic('bag'), on('bag'), e, 'bag')); out.strap = layer('strap/' + e.bag + e.bagSize, bag(pic('bag'), on('bag'), e, 'strap')); }
       const round = ROUND_HATS.includes(e.head); if (on('ears')) { const q = spot(L.place('ears', e)); out.earL = layer('earL/' + e.ears + e.earsSize, [put(pic('ears'), q)]); out.earR = layer('earR/' + e.ears + e.earsSize, [put(pic('ears'), [W - q[0] - q[2], q[1], q[2], q[3]], true)]); }
       if (on('head')) { const q = put(pic('head'), spot(L.place('head', e))); if (round) out.hat = { key: 'hat/' + e.head + e.headSize, up: 160, draw: () => { const c = sheet(W, H), x = c.getContext('2d'); x.translate(0, 160); q.paint(x); return c; } }; else out.rise = layer('rise/' + e.head + e.headSize, [q]); }
@@ -160,11 +173,12 @@
   function pieces(e) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor);
     const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + (h.who || e.hair), skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
-    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^eyes/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e)]).then(([got, extra]) => {
+    need.push(['hands', skin, null]);
+    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^(eyes|hands)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e)]).then(([got, extra]) => {
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
       const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
-      const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(head.draw(), 0, 0); return c; }, tails: h.tails } };   // the head goes over the clothes
-      if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 1);
+      const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) } };   // the head goes over the clothes
+      if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 2); out.hands = hands(got[need.length - 1][0], e, skin);
       return out;
     });
   }
@@ -196,7 +210,7 @@
     return o;
   }
   function flat(g, plain) {
-    const ORDER = ['back', 'hair', 'legs', 'skirt', 'top', 'neck', 'front', 'face'], key = [plain ? '' : g.e.who + g.e.age].concat(ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '')).join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
+    const ORDER = ['back', 'hair', 'legs', 'skirt', 'top', 'braids', 'neck', 'front', 'face'], key = [plain ? '' : g.e.who + g.e.age].concat(ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '')).join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
     let c = sheet(W, H); const x = c.getContext('2d'); for (const k of ORDER) { const p = g.pieces[k]; if (p) x.drawImage(p.draw(), ...(p.box || [0, 0, W, H])); } if (!plain) c = reshape(c, g.body); flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
   }
 
