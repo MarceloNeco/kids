@@ -32,11 +32,13 @@ test('CB-2: hand on the hip: at the waist, elbow bent and out, the other arm dow
 
 test('CB-3: every dance move: elbows bent, no arm pointing at you like a stump, hands in front of the chest', () => {
   people((who, b, name) => { for (let k = 0; k < Math.min(9, S.MOVES); k++) { let close = 1e9, far = 0; for (let s = 0; s < 2.2; s += 0.03) { const m = measure(S.danceAt(s, k, 0, b)), n = name + ' move ' + (k + 1) + ' at ' + s.toFixed(2); body(m, n, k === 2 ? 40 : 25, k > 4 ? 48 : 0);   // clapping bends the wrist more
-    for (const j of ['L', 'R']) { const a = m[j]; within(a.arm, 8, 52, n + ' arm ' + j); within(a.elbow, 60, 175, n + ' elbow ' + j); assert.ok(a.seen >= 0.7, n + ' forearm ' + j + ' seen ' + a.seen.toFixed(2)); if (a.hand < 87 * b.chest * 0.6 && !(k === 3 && j === 'R')) assert.ok(a.front > 0, n + ': the hand goes behind her'); }
+    for (const j of ['L', 'R']) { const a = m[j]; within(a.arm, k === 2 ? -14 : 8, 52, n + ' arm ' + j);   // the elbows come in when she claps
+      within(a.elbow, 60, 175, n + ' elbow ' + j); assert.ok(a.seen >= 0.7, n + ' forearm ' + j + ' seen ' + a.seen.toFixed(2)); if (a.hand < 87 * b.chest * 0.6 && !(k === 3 && j === 'R')) assert.ok(a.front > 0, n + ': the hand goes behind her'); }
     close = Math.min(close, m.L.tip + m.R.tip); far = Math.max(far, m.L.tip + m.R.tip); } if (k === 2) assert.ok(close < 87 * b.chest && far > 2 * 87 * b.chest, name + ': the clap opens and closes ' + close.toFixed(0) + ' ' + far.toFixed(0)); } });
 });
 
 test('CB-4: from one thing to the other the arms glide, at 60 pictures per second', () => {
   people((who, b, name) => { for (const [n, at, end] of [['runway', s => S.poseAt(s, 5, 0, b), S.END], ['standing', s => S.idleAt(s, 5, 0, b), 24], ['party', s => S.danceAt(s, s / S.HOLD, 0, b), S.HOLD * 5]]) { let a = null, v = null;
-    for (let s = 0; s < end; s += 1 / 60) { const q = at(s), w = {}; for (const k of ['elL', 'elR', 'wrL', 'wrR', 'tipL', 'tipR']) { if (a) { w[k] = sub(q[k], a[k]); if (v) assert.ok(len(sub(w[k], v[k])) < 9, [name, n, k, s.toFixed(2), len(sub(w[k], v[k])).toFixed(1)].join(' ')); } } if (a) v = w; a = q; } } });
+    for (let s = 0; s < end; s += 1 / 60) { const q = at(s), w = {}; for (const k of ['elL', 'elR', 'wrL', 'wrR', 'tipL', 'tipR']) { if (a) { w[k] = sub(q[k], a[k]); if (v) assert.ok(len(sub(w[k], v[k])) < (n === 'party' && Math.abs(s / S.HOLD - 2.4) < 0.7 ? 30 : 9),   // the hands stop at once when they meet in the clap (CB-9)
+      [name, n, k, s.toFixed(2), len(sub(w[k], v[k])).toFixed(1)].join(' ')); } } if (a) v = w; a = q; } } });
 });

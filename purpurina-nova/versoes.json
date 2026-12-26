@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.21.0",
+      "data": "26/Dez/2026",
+      "hora": "16:30:00",
+      "pt": [
+        "Passo novo na Baladinha: o Polly Pocket copiado do movimento de duas dançarinas de verdade. Agora são 22, nenhum saiu.",
+        "Os passos novos aparecem logo que a Baladinha abre, também com música lenta ou sem música.",
+        "A mão abre e fecha aos poucos, dedo por dedo.",
+        "A palma ficou natural: as mãos abrem devagar, aceleram e se encontram inteiras."
+      ],
+      "en": [
+        "A new move at the party: the Polly Pocket copied from the movement of two real dancers. Now there are 22, none was removed.",
+        "The new moves show up as soon as the party opens, with a slow song or no music too.",
+        "Hands open and close little by little, finger by finger.",
+        "Clapping looks natural: the hands open slowly, speed up and meet palm to palm."
+      ],
+      "es": [
+        "Paso nuevo en la minidisco: el Polly Pocket copiado del movimiento de dos bailarinas de verdad. Ahora son 22, no se ha quitado ninguno.",
+        "Los pasos nuevos aparecen en cuanto se abre la minidisco, también con música lenta o sin música.",
+        "La mano se abre y se cierra poco a poco, dedo a dedo.",
+        "Las palmadas son naturales: las manos se abren despacio, aceleran y se juntan por completo."
+      ]
+    },
+    {
       "versao": "0.20.0",
       "data": "26/Dez/2026",
       "hora": "14:30:00",

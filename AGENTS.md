@@ -211,7 +211,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
+- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.21.0, move 22, hands and clap (PENDENCIAS #105; spec
+  `docs/specs/purpurina-personagem-pintada.md`, RN-50c, RN-51, RN-58, RN-59): moves are only added, never removed or replaced (owner). `order(way)` in `painted-stage.js`:
+  true (fast song or none), 'slow' (the real dancers and plain moves), false (no picture of the back); every case shows new moves in the first 3 turns. A hand carries `grip`
+  (0 open, 1 closed), drawn with 10 pictures (`HANDS`, `GRIPS`; made by `maos/morph.py` in `frentes`); open to closed never swaps pictures at once. `clap()` gives the rhythm and `o.shut` in
+  `R.pose` puts palm to palm in every body (CB-9). Tests committed red before the code; shelf 196. Not tried on a real phone. Next: the owner's file of the 47 moves; his "sim" on the Astronomia sequence.
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.20.0, 21 moves at the party (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 19): `dances.js` = tables of bone directions (made by `pack.js` in `frentes`,
   `passagens/materiais/purpurina-pintada/danca/`, never by hand); `R.follow` makes the pose, `R.blend` goes from one dance to another without changing a bone;
   `order` in `painted-stage.js` decides the turn (shuffles only at 124 bpm or more: field `bpm` of every song in `som.js`, a new song needs it). A new move must pass CI-2,
