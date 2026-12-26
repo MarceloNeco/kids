@@ -368,13 +368,21 @@ todos membros do corpo durante desfile e balada?". Mandou também 9 desenhos de 
 | RN-43 | Quando ela está de frente, a nuca tem o contorno do pescoço da frente |
 | RN-44 | Parada ou andando, o braço fica de 5° a 16° aberto, em qualquer roupa, e a mão volta para perto do corpo; saia rodada: a mão encosta nela |
 | RN-45 | Mão na cintura é na cintura. Na Baladinha, o cotovelo dobra, o antebraço aparece inteiro e as mãos passam na frente do corpo |
+| RN-46 | A mão muda com o braço: caída (a da pintura), aberta com os dedos afastados (braço levantado, palma para você, dedão para o lado da cabeça), fechada, de lado (palma) e de costas (na cintura). Na dança a mão fecha numa batida e abre na outra (dono: "Fechada tb é mais natural, e variando com totalmente aberta inclusive os dedos afastados"). A troca acontece com o punho virando, quando a mão está fina |
+| RN-47 | Mão, pé e braço têm o tamanho da idade: criança pequena tem mão e pé pequenos. A mão mede de 68 % a 80 % do antebraço, nunca mais larga que comprida; o pé nunca é maior, para a perna, do que na pintura |
+| RN-48 | Cotovelo dobrado é redondo, da grossura do braço, sem ponta |
 
 **A medição dos membros** (`purpurina-nova/teste/limbs.test.js`): ângulos de braço, antebraço, punho, coxa, joelho, tronco, cabeça e quadril no desfile, parada, mão
 na cintura e nos 5 passos da Baladinha; menina e menino, 4 idades, todas as roupas de cada um. Antes: braço em 11° a 13° (jeans), 20° a 22° (saia de festa) e
 26° a 28° (princesa). Pernas, tronco e cabeça já estavam naturais e não mudaram.
 
 **Quem vê o quê:** igual para todos. **Desempenho desde o desenho:** nenhuma pintura nova; as tranças são recortadas da pintura da cabeça no aparelho (2 desenhos
-a mais por quadro, só com tranças).
+a mais por quadro, só com tranças). As mãos são uma pintura só (`painted/hands.webp`, 28 KB, 4 mãos), guardada com o jogo; braço levantado = 1 desenho a mais
+por braço.
+
+**Mãos, pés e idades** (dono, 26/Dez/2026): "É impossível deixar a mão virada com essa posição, com a palma totalmente para fora quando os braços dobram"; "os
+braços estão esticados, os dedos também estão estranhos"; "tem que ser proporcional à idade também [...] pé grande, mão grande". Causa: só existia a mão caída, que
+levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o braço e a perna nas crianças pequenas.
 
 | Critério | Dado / Quando | Então |
 |---|---|---|
@@ -382,11 +390,14 @@ a mais por quadro, só com tranças).
 | CB-2 | mão na cintura | a mão fica entre a cintura e o quadril, encostada no corpo; cotovelo de 75° a 125° |
 | CB-3 | os 5 passos da Baladinha | cotovelo dobrado, 70 % ou mais do antebraço à vista, mãos na frente do corpo; a palma abre e fecha |
 | CB-4 | de uma coisa para a outra, 60 quadros por segundo | nenhum tranco nos braços |
+| CB-5 | parada, tchau, mão na cintura, 5 passos, volta; 8 corpos | cada pose com a sua mão; nos passos 1, 2 e 5 fechada e aberta se alternam; ela só troca quando está fina ou com os dedos recolhidos; na volta, sempre a caída |
+| CB-6 | 4 idades, menina e menino | mão, pé e braço na proporção da RN-47 |
+| CB-7 | cada mão, 4 idades, menina e menino | dedão do lado de dentro; braço e mão sem buraco no punho; cotovelo redondo |
 | CG-1 | começo e fim da volta | nenhuma pele aparece ao lado da gola |
 | CG-2 | volta inteira, cabelo comprido e tranças | nenhum corte reto embaixo do queixo nem farpa |
 | CG-3 | volta inteira, cabelo comprido, camiseta branca | nenhum ponto de cabelo na barriga |
 | CG-4 | maria-chiquinha, de lado | o laço do lado de lá nunca aparece no meio da cabeça |
 
-**Fora desta versão:** mãos segurando a saia (pede pintura nova das mãos); passos novos de dança.
+**Fora desta versão:** mãos segurando a saia; passos novos de dança.
 
-Testes: `purpurina-nova/teste/limbs.test.js` e `purpurina-nova/teste/turn-hair.test.js`.
+Testes: `purpurina-nova/teste/limbs.test.js`, `purpurina-nova/teste/hands.test.js` e `purpurina-nova/teste/turn-hair.test.js`.

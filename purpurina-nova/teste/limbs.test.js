@@ -16,7 +16,7 @@ function measure(P) {
 }
 const within = (v, a, b, name) => assert.ok(v >= a && v <= b, name + ': ' + v.toFixed(1) + ' is not between ' + a + ' and ' + b);
 const people = fn => { for (const who of ['girl', 'boy']) for (const { id } of L.AGES) fn(who, R.body(who, id), who + ' ' + id); };
-const body = (m, name) => { within(m.trunk, -6, 6, name + ' trunk'); within(m.head, -10, 10, name + ' head'); within(m.hips, -9, 9, name + ' hips'); for (const k of ['L', 'R']) { within(m[k].thigh, -14, 14, name + ' thigh ' + k); within(m[k].knee, 0, 75, name + ' knee ' + k); within(m[k].wrist, 0, 25, name + ' wrist ' + k); } };
+const body = (m, name, bend) => { within(m.trunk, -6, 6, name + ' trunk'); within(m.head, -10, 10, name + ' head'); within(m.hips, -9, 9, name + ' hips'); for (const k of ['L', 'R']) { within(m[k].thigh, -14, 14, name + ' thigh ' + k); within(m[k].knee, 0, 75, name + ' knee ' + k); within(m[k].wrist, 0, bend || 25, name + ' wrist ' + k); } };
 const down = (m, name) => { for (const k of ['L', 'R']) { const a = m[k]; within(a.arm, 5, 16, name + ' arm ' + k); within(a.forearm, -4, 12, name + ' forearm ' + k); within(a.elbow, 8, 40, name + ' elbow ' + k); within(a.swing, -26, 26, name + ' swing ' + k); assert.ok(a.forearm < a.arm, name + ': the hand comes back to the body ' + k); } within(m.L.arm - m.R.arm, -3, 3, name + ' both arms alike'); };
 
 test('CB-1: walking and standing, in every outfit: the arms hang beside the body, never open like an A', () => {
@@ -31,7 +31,7 @@ test('CB-2: hand on the hip: at the waist, elbow bent and out, the other arm dow
 });
 
 test('CB-3: every dance move: elbows bent, no arm pointing at you like a stump, hands in front of the chest', () => {
-  people((who, b, name) => { for (let k = 0; k < S.MOVES; k++) { let close = 1e9, far = 0; for (let s = 0; s < 2.2; s += 0.03) { const m = measure(S.danceAt(s, k, 0, b)), n = name + ' move ' + (k + 1) + ' at ' + s.toFixed(2); body(m, n);
+  people((who, b, name) => { for (let k = 0; k < S.MOVES; k++) { let close = 1e9, far = 0; for (let s = 0; s < 2.2; s += 0.03) { const m = measure(S.danceAt(s, k, 0, b)), n = name + ' move ' + (k + 1) + ' at ' + s.toFixed(2); body(m, n, k === 2 ? 40 : 25);   // clapping bends the wrist more
     for (const j of ['L', 'R']) { const a = m[j]; within(a.arm, 8, 52, n + ' arm ' + j); within(a.elbow, 60, 175, n + ' elbow ' + j); assert.ok(a.seen >= 0.7, n + ' forearm ' + j + ' seen ' + a.seen.toFixed(2)); if (a.hand < 87 * b.chest * 0.6 && !(k === 3 && j === 'R')) assert.ok(a.front > 0, n + ': the hand goes behind her'); }
     close = Math.min(close, m.L.tip + m.R.tip); far = Math.max(far, m.L.tip + m.R.tip); } if (k === 2) assert.ok(close < 87 * b.chest && far > 2 * 87 * b.chest, name + ': the clap opens and closes ' + close.toFixed(0) + ' ' + far.toFixed(0)); } });
 });
