@@ -1,7 +1,7 @@
 /* Letras das músicas cantadas, com o tempo de cada verso e de cada palavra, para a tela da letra do Bolinho FM (letra.js).
    GERADO por sincronizar.py (repositório frentes, passagens/materiais/purpurina-musicas/): não editar à mão.
    id da música: { scene: pintura do fundo (purpurina-nova/fundos/), lang: idioma cantado, lines: [[segundo em que começa, [segundos de cada palavra, a
-   partir do começo] ou 0 quando só o verso tem tempo, texto]] }. Letras nossas (CREDITOS.md). */
+   partir do começo] ou 0 quando só o verso tem tempo, texto]], tr: só nas cantadas em inglês, { verso: [português, espanhol] } }. Letras nossas (CREDITOS.md). */
 window.BolinhoLetras = {
  "brilha-mais-alto": { scene: 'palco', lang: 'pt', lines: [
   [0.3,[0.0,0.8,0.9,1.1,1.5,1.8],"Acordei com o sol na janela"],
@@ -75,7 +75,23 @@ window.BolinhoLetras = {
   [91.8,[0.0,0.7,1.0,2.8,3.1,3.5],"Louder than thunder, off the ground"],
   [106.8,0,"Oh, rise, rise, rise"],
   [118.2,0,"In my paper crown"],
-  [122.9,0,"In my paper crown"] ] },
+  [122.9,0,"In my paper crown"] ], tr: {
+  "I built a castle out of cardboard and tape":["Fiz um castelo de papelão e fita","Hice un castillo de cartón y celo"],
+  "Painted the windows, made my own escape":["Pintei as janelas, inventei a minha saída","Pinté las ventanas, inventé mi propia salida"],
+  "They said it's only make-believe":["Disseram que é só faz de conta","Dijeron que solo es de mentira"],
+  "But I had galaxies up my sleeve":["Mas eu tinha galáxias na manga","Pero yo tenía galaxias en la manga"],
+  "And every time it rained on me":["E toda vez que chovia em mim","Y cada vez que me llovía encima"],
+  "I drew the sun so I could see":["Eu desenhava o sol para enxergar","Dibujaba el sol para poder ver"],
+  "I'm wearing my paper crown":["Estou usando minha coroa de papel","Llevo puesta mi corona de papel"],
+  "You can't fold me, can't tear me down":["Você não me dobra, não me derruba","No puedes doblarme ni derribarme"],
+  "I'm made of all the dreams I found":["Sou todos os sonhos que encontrei","Soy todos los sueños que encontré"],
+  "Louder than thunder, off the ground":["Mais alto que o trovão, fora do chão","Más fuerte que el trueno, lejos del suelo"],
+  "In my paper crown":["Com minha coroa de papel","Con mi corona de papel"],
+  "I kept the pieces of the days I fell":["Guardei os pedaços dos dias em que caí","Guardé los trozos de los días en que caí"],
+  "They make a mirror and they shine so well":["Eles formam um espelho e brilham tanto","Forman un espejo y brillan muchísimo"],
+  "So if you're hiding from the light":["Então, se você está se escondendo da luz","Así que, si te escondes de la luz"],
+  "Come take a crown and stand with me tonight":["Pegue uma coroa e fique comigo esta noite","Coge una corona y quédate conmigo esta noche"],
+  "Oh, rise, rise, rise":["Oh, levante, levante, levante","Oh, arriba, arriba, arriba"] } },
  "noite-de-estrelas": { scene: 'neve', lang: 'pt', lines: [
   [0.3,[0.0,0.3,1.9,3.5,3.9,4.6,4.7],"A cidade dorme, eu acendo o céu"],
   [7.8,[0.0,0.9,3.9,4.5],"Desenho planetas num papel"],
@@ -119,7 +135,23 @@ window.BolinhoLetras = {
   [84.9,[0.0,0.6,1.1,1.5,2.1,2.5,2.8],"Hands up, hands up, touch the glow"],
   [88.7,[0.0,0.5,1.0,1.5,2.1,2.7,3.1],"Hands up, hands up, here we go"],
   [108.9,[0.0,0.5,0.6,1.6],"Under a confetti sky"],
-  [111.1,0,"Whoa oh oh, whoa oh oh"] ] },
+  [111.1,0,"Whoa oh oh, whoa oh oh"] ], tr: {
+  "Saturday's calling, the city is gold":["O sábado está chamando, a cidade é de ouro","El sábado llama, la ciudad es de oro"],
+  "We've got a story that's never been told":["Temos uma história que ninguém contou","Tenemos una historia que nadie ha contado"],
+  "Shoes on the rooftop, wind in my hair":["Sapatos no terraço, vento no cabelo","Zapatos en la azotea, viento en el pelo"],
+  "Colors are falling out of the air":["Cores estão caindo do ar","Del aire caen colores"],
+  "Five, four, three, we're ready to go":["Cinco, quatro, três, tudo pronto para começar","Cinco, cuatro, tres, todo listo para empezar"],
+  "Turn up the lights and let it all glow":["Aumente as luzes e deixe tudo brilhar","Sube las luces y que todo brille"],
+  "Under a confetti sky":["Debaixo de um céu de confete","Bajo un cielo de confeti"],
+  "We're never coming down tonight":["Hoje a gente não desce mais","Esta noite ya no bajamos"],
+  "Loud as a heartbeat, bright as a flare":["Forte como o coração, brilhante como um clarão","Fuerte como un latido, brillante como una bengala"],
+  "Throw all your worries up in the air":["Jogue todas as preocupações para o alto","Lanza todas tus preocupaciones al aire"],
+  "Dance like the pavement is made out of light":["Dance como se a calçada fosse feita de luz","Baila como si la acera fuera de luz"],
+  "Nobody's watching and that feels so right":["Ninguém está olhando, e isso é tão bom","Nadie está mirando, y qué bien sienta"],
+  "You bring the thunder, I'll bring the spark":["Você traz o trovão, eu trago a faísca","Tú traes el trueno, yo pongo la chispa"],
+  "We are the fireworks after dark":["Nós somos os fogos quando anoitece","Somos los fuegos artificiales de la noche"],
+  "Hands up, hands up, touch the glow":["Mãos para o alto, mãos para o alto, toque no brilho","Manos arriba, manos arriba, toca el brillo"],
+  "Hands up, hands up, here we go":["Mãos para o alto, mãos para o alto, lá vamos nós","Manos arriba, manos arriba, allá vamos"] } },
  "passarela-de-neon": { scene: 'passarela', lang: 'pt', lines: [
   [0.2,[0.0,1.2,2.3,2.8,3.2,3.8],"Luz, câmera, vai, vai, vai, vai"],
   [5.4,[0.0,0.8,1.1,2.2,2.8,3.2],"Salto no ritmo, olhar de cinema"],
@@ -164,7 +196,21 @@ window.BolinhoLetras = {
   [85.1,[0.0,1.1,2.2],"Moonlight rooftop disco"],
   [88.0,[0.0,0.5,1.0,1.4,2.3,2.9],"Come just the way you are"],
   [93.4,0,"Ooh la la, all night long"],
-  [101.1,0,"La la la la la"] ] },
+  [101.1,0,"La la la la la"] ], tr: {
+  "Climbed up at midnight, the stars at the door":["Subi à meia-noite, as estrelas na porta","Subí a medianoche, las estrellas en la puerta"],
+  "Found me a galaxy on the dance floor":["Encontrei uma galáxia na pista de dança","Encontré una galaxia en la pista de baile"],
+  "Pink elevators, a chandelier moon":["Elevadores cor-de-rosa, uma lua que parece um lustre","Ascensores rosas, una luna que parece una lámpara"],
+  "Everyone's humming the very same tune":["Todo mundo cantarola a mesma melodia","Todos tararean la misma melodía"],
+  "Round and round, the mirrors spin":["Giram, giram os espelhos","Giran y giran los espejos"],
+  "Let the glitter in":["Deixe a purpurina entrar","Deja entrar la purpurina"],
+  "Moonlight rooftop disco":["Discoteca no terraço, à luz da lua","Discoteca en la azotea, a la luz de la luna"],
+  "Everybody here is a star":["Todo mundo aqui é uma estrela","Aquí todos son estrellas"],
+  "Come just the way you are":["Venha do jeitinho que você é","Ven tal y como eres"],
+  "Ooh la la, all night long":["Ooh la la, a noite inteira","Ooh la la, toda la noche"],
+  "Velvet and denim and sneakers and lace":["Veludo e jeans, tênis e renda","Terciopelo y vaqueros, zapatillas y encaje"],
+  "Everyone's shining, there's plenty of space":["Todo mundo brilhando, tem espaço de sobra","Todos brillan, hay sitio de sobra"],
+  "Sun can come later, we're not going home":["O sol pode vir depois, não vamos para casa","El sol puede venir luego, no nos vamos a casa"],
+  "Till every heartbeat has danced on its own":["Até cada coração dançar do seu jeito","Hasta que cada corazón baile a su manera"] } },
  "sem-medo-de-voar": { scene: 'jardim', lang: 'pt', lines: [
   [0.3,[0.0,1.1,1.4,2.3,2.9,3.1],"Guardei as asas dentro do armário"],
   [5.7,[0.0,0.7,1.0,2.0,2.5],"Achei que voar era imaginário"],
@@ -213,7 +259,24 @@ window.BolinhoLetras = {
   [99.9,0,"Can't miss a beat"],
   [101.9,[0.0,0.4,1.1,1.5,1.7,2.0,2.6,2.9],"I'm gonna shine till the dark is gone"],
   [111.4,0,"Oh oh, turn it on"],
-  [116.5,0,"Turn it on"] ] },
+  [116.5,0,"Turn it on"] ], tr: {
+  "Midnight mirrors, silver on my skin":["Espelhos da meia-noite, prata na minha pele","Espejos de medianoche, plata en mi piel"],
+  "I hear the bassline pulling me in":["Ouço o som do baixo me puxando","Oigo cómo el bajo tira de mí"],
+  "A million windows, a million lights":["Um milhão de janelas, um milhão de luzes","Un millón de ventanas, un millón de luces"],
+  "But only one of them is mine tonight":["Mas só uma delas é minha esta noite","Pero solo una de ellas es mía esta noche"],
+  "Closer, closer, feel the ground":["Mais perto, mais perto, sinta o chão","Más cerca, más cerca, siente el suelo"],
+  "My whole world is made of sound":["Meu mundo inteiro é feito de som","Mi mundo entero está hecho de sonido"],
+  "Electric heartbeat":["Coração elétrico","Corazón eléctrico"],
+  "Under my feet":["Debaixo dos meus pés","Bajo mis pies"],
+  "I come alive when the night turns on":["Eu ganho vida quando a noite acende","Cobro vida cuando la noche se enciende"],
+  "Can't miss a beat":["Não posso perder o ritmo","No puedo perder el ritmo"],
+  "I'm gonna shine till the dark is gone":["Vou brilhar até a escuridão ir embora","Voy a brillar hasta que se vaya la oscuridad"],
+  "No map, no limits, no yesterday":["Sem mapa, sem limites, sem ontem","Sin mapa, sin límites, sin ayer"],
+  "I write my name on the Milky Way":["Escrevo meu nome na Via Láctea","Escribo mi nombre en la Vía Láctea"],
+  "If you get lost, just look for me":["Se você se perder, é só me procurar","Si te pierdes, búscame"],
+  "I'll be the brightest thing you see":["Vou ser o que mais brilha por aí","Seré lo que más brille por ahí"],
+  "Oh oh, turn it on":["Oh oh, acenda","Oh oh, enciéndelo"],
+  "Turn it on":["Acenda","Enciéndelo"] } },
  "main-character": { scene: 'camarim', lang: 'en', lines: [
   [2.1,[0.0,0.6,1.2],"Hey! Hey! Hey!"],
   [7.0,[0.0,0.6,0.8,1.1,1.2,2.0,3.0],"Woke up in a movie, director's cut"],
@@ -237,5 +300,19 @@ window.BolinhoLetras = {
   [80.3,[0.0,0.6,1.5,2.7,3.1],"Wind machine blowing my way"],
   [85.1,0,"Hey! Hey!"],
   [87.4,0,"You can be the star of your story too"],
-  [94.6,0,"Main character, me and you"] ] }
+  [94.6,0,"Main character, me and you"] ], tr: {
+  "Woke up in a movie, director's cut":["Acordei num filme, versão do diretor","Me desperté en una película, versión del director"],
+  "Pancakes for breakfast, my playlist up":["Panqueca no café da manhã, minha playlist tocando","Tortitas para desayunar, mi lista sonando"],
+  "Missed the bus, so I made a parade":["Perdi o ônibus, então fiz um desfile","Perdí el autobús, así que monté un desfile"],
+  "Turned my umbrella to a runway shade":["Meu guarda-chuva virou sombrinha de passarela","Mi paraguas se volvió sombrilla de pasarela"],
+  "Roll the camera, count to three":["Ligue a câmera, conte até três","Enciende la cámara, cuenta hasta tres"],
+  "Everybody looks like they're feeling free":["Todo mundo parece se sentir livre","Todos parecen sentirse libres"],
+  "I'm the main character today":["Hoje o papel principal é meu","Hoy el papel protagonista es mío"],
+  "Wind machine blowing my way":["O ventilador soprando para o meu lado","El ventilador sopla hacia mí"],
+  "You can be the star of your story too":["Você também pode ser a estrela da sua história","Tú también puedes ser la estrella de tu historia"],
+  "Main character, me and you":["Papel principal, eu e você","Papel protagonista, tú y yo"],
+  "Plot twist, I tripped and I took a bow":["Reviravolta: tropecei e agradeci à plateia","Giro de guion: tropecé y saludé al público"],
+  "If you can laugh, you can fly somehow":["Se você consegue rir, de algum jeito consegue voar","Si puedes reír, de algún modo puedes volar"],
+  "No bad endings, I hold the pen":["Sem final ruim, a caneta está comigo","Sin finales malos, el boli lo tengo yo"],
+  "And if I mess up, I'll write it again":["E, se eu errar, escrevo de novo","Y si me equivoco, lo escribo otra vez"] } }
 };

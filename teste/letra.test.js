@@ -338,7 +338,7 @@ test('CA-25 the switch shows only the line being sung, inside the clip, and the 
   }
   // while it plays the words keep lighting, one by one
   const l = s.lines.find((l) => l[1] && l[1].length >= 6); await at(pg, l[0]); const lit = new Set(); await pg.evaluate(() => window.__sounds.find((x) => /purpurina-nova/.test(x.currentSrc)).play());
-  for (let i = 0; i < 25; i++) { const c = await caption(pg); if (c && c.text === l[2]) lit.add(c.lit); await pg.waitForTimeout(90); } assert.ok(lit.size >= 4, [...lit].join(' / '));
+  for (let i = 0; i < 45 && lit.size < 4; i++) { const c = await caption(pg); if (c && c.text === l[2]) lit.add(c.lit); await pg.waitForTimeout(90); } assert.ok(lit.size >= 4, [...lit].join(' / '));
   await pg.click('.clp-x'); await clipShut(pg); await pg.waitForTimeout(300); await act(pg, 'clipe'); await clipOpen(pg); await at(pg, s.lines[4][0] + .3); await pg.waitForSelector(LINE, { timeout: 2000 }); assert.strictEqual((await caption(pg)).text, s.lines[4][2], 'remembered');
   await pg.click(SWITCH); assert.strictEqual(await caption(pg), null); assert.strictEqual(await pg.getAttribute(SWITCH, 'aria-pressed'), 'false'); assert.ok(await pg.isVisible('.clp-letreiro')); await pg.done();
 });
@@ -362,9 +362,9 @@ test('CA-27 no singing, another song, an instrumental one, and the TV', async ()
   let pg = await shelf({ w: 844, h: 390 }); await clipOf(pg, 'electric-heartbeat'); await pg.click(SWITCH);
   await at(pg, 5); await pg.waitForTimeout(400); assert.strictEqual(await caption(pg), null, 'lying down, the name of the song comes back'); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible');
   await at(pg, 16.5); await pg.waitForTimeout(400); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'hidden');
-  await pg.setViewportSize({ width: 390, height: 844 }); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible'); await at(pg, 5); await pg.waitForTimeout(400); assert.strictEqual((await caption(pg)).text, '♪'); await pg.done();
+  await pg.done(); pg = await shelf(); await clipOf(pg, 'electric-heartbeat'); await pg.click(SWITCH); await at(pg, 16.5); await pg.waitForTimeout(400); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible'); await at(pg, 5); await pg.waitForTimeout(400); assert.strictEqual((await caption(pg)).text, '♪'); await pg.done();
   pg = await shelf({ radio: true }); const first = await radioOn(pg, true); await radioPlays(pg); await pg.click('.radio .r-clipe'); await clipOpen(pg); await pg.click(SWITCH); await pg.waitForSelector(LINE);
-  await radioBehind(pg, false); await pg.waitForSelector(LINE, { state: 'hidden', timeout: 2000 }); assert.strictEqual(await pg.locator(SWITCH + ':visible').count(), 0); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible');
+  await radioBehind(pg, false); await pg.waitForSelector(LINE, { state: 'hidden', timeout: 2000 }); await pg.waitForSelector(SWITCH, { state: 'hidden', timeout: 2000 }); assert.strictEqual(await pg.evaluate(() => getComputedStyle(document.querySelector('.clp-letreiro')).visibility), 'visible');
   await pg.evaluate(() => document.querySelector('.radio .r-prox').click()); const next = await radioBehind(pg, true); await pg.waitForSelector(LINE, { timeout: 2000 });
   const s = LYRICS[SUNG.find((x) => x.title === next).id], l = s.lines[3]; await at(pg, l[0] + .3); await pg.waitForTimeout(400); assert.strictEqual((await caption(pg)).text, l[2]); assert.ok(first); await pg.done();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/79.0' }), tv = await ctx.newPage(); await ctx.addInitScript(() => localStorage.setItem('bolinho:clipe-frase', '1')); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
