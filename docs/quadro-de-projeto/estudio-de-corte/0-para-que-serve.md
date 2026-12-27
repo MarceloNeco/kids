@@ -182,6 +182,30 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     "Espero que não esteja colocando essas coisas com defeito de cabelo cortado na imagem né, básico isso!". Toda pintura de
     cabelo é conferida de perto (degrau, mancha, pontilhado, pedaço de rosto junto) antes de ir para a tela.
 
+11. **A tesoura corta, não apaga (27/Dez/2026, noite):** o dono testou a prova do cabelo pintado no celular e mandou duas
+    fotos: "O que são isso? Defeitos? Esse cabelo recortado? Quando você corta com a tesoura, o cabelo cai, né? Tá
+    esquisito isso daí". Regra para o módulo: o dedo marca a linha do corte e o cabelo abaixo dela cai; nunca fica buraco,
+    borda dura, escadinha nem resto. A prova foi refeita assim (`docs/specs/estudio-prova-cabelo-pintado.md`, RN-2 e
+    RN-12 a RN-14).
+12. **Prender uma parte para cortar outra (27/Dez/2026, noite):** "Às vezes tem que prender o cabelo de uma parte para
+    cortar em outra." Entra nas etapas 1 a 3 como ferramenta: presilha que segura uma parte do cabelo fora do corte.
+13. **Cortar olhando de outros ângulos, sem 3D (27/Dez/2026, noite):** "Pedir para virar a cabeça sem fazer o movimento
+    do 3D. Simplesmente olhar por outro ângulo e cortar [...] de cima, de frente, de trás, de um lado e de outro." O dono
+    também perguntou se há vídeos de demonstração para servir de ajuda. Custo a mostrar antes de qualquer "pode": cada
+    ângulo a mais é mais uma pintura por cliente e por comprimento de cabelo.
+14. **Lavar o cabelo na pia do salão (27/Dez/2026, noite):** "Uma coisa legal é lavar o cabelo. Aí a pessoa coloca a
+    cabeça inclinada com um paninho no rosto e o cabelo, assim, se for comprido, numa pia, naquela pia com um recorte,
+    né, pra pessoa não molhar a roupa e só acomodar a nuca [...] com a pessoa virada de cabeça para baixo na tela do
+    celular ou do tablet, com o cabelo para baixo, né, e a gente com a pia lá lavando o cabelo." O dono mandou seis
+    fotos de lavatórios portáteis como referência do formato (pia com recorte para a nuca, chuveirinho, espuma); disse
+    que nenhuma está exatamente no formato que ele imagina e que são "só para referência". As fotos não entram no
+    repositório (são de pessoas). Entra nas etapas 1 a 3 como uma estação do módulo: molhar, xampu com espuma,
+    enxaguar; é também de onde o cabelo sai molhado para o corte (a água devolve o cacho, ponto 5 do pedido).
+    **Formato mostrado pelo dono (27/Dez/2026, mais tarde, em duas imagens sem palavras):** a pia vista de cima, com a
+    imagem virada de ponta-cabeça. O rosto do cliente fica no alto da tela, de cabeça para baixo; o cabelo desce para
+    dentro da pia, no meio da tela; as mãos de quem lava e o chuveirinho ficam embaixo, perto de quem joga. É este o
+    formato da estação de lavar. As imagens não entram no repositório.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -191,3 +215,6 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
   cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim;
   cabelo sempre bonito, com pesquisa antes; colinha do corte e tutorial com setas, sem texto).
 - 27/Dez/2026 (tarde): itens 9 e 10 da seção 11 (tinta e penteados na versão final; pintura conferida de perto).
+- 27/Dez/2026, noite: acréscimos 11 a 14 do dono (a tesoura corta e não apaga; prender uma parte; cortar de outros
+  ângulos sem 3D; lavar o cabelo na pia do salão).
+- 27/Dez/2026, fim da noite: item 14 ganhou o formato da pia vista de cima, de ponta-cabeça, mostrado pelo dono.
