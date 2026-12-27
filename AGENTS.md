@@ -211,7 +211,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, dawn (cloud coding session, Peluqueria conversation) — **third hair proof** of the Peluqueria
+- Last delivery: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
+  module, the scissors that cut little by little (PENDENCIAS #145; owner's item 18; spec `docs/specs/estudio-prova-camadas.md`,
+  RN-1 to RN-11, CA-1 to CA-19; page `prova-cabelo/layers.html`, off the shelf). It is the page and the engine of the third
+  proof with `data-layers="3"` on the body: `salon.js` reads the mark (`L`); without it nothing changes, and `salon.html`
+  (one stroke cuts everything) is kept for comparison with its 33 tests green. Each strand keeps three numbers, one a layer
+  (`c.cut[s * L + l]`); a pass of the finger (`pass`) cuts the layer most in front that still has hair there (`NEAR`: a pass
+  within 40 points of an earlier cut is the same place); the pass of a strand ends when the finger lifts or is 24 points
+  beyond its own edge from the strand (`HOLD`), so rocking the finger on one place cuts one layer only. Straight hair gets
+  thinner in wisps (`THICK`, `c.wisp`) and a little falls at every pass; coily hair gets shorter, a third at a pass (it
+  looked grey when thinned). Before the code, three ways of showing layers were tried outside the repository and two
+  rejected by eye. Tests committed red before the code; 19 planted errors bite; one independent review: 1 high finding
+  (the rocking finger cut all three layers; CA-18, red before the fix) and 3 low ones, all handled. Known and left: the hair
+  beside her neck stays full until the lock next to it loses its last layer. New owner item 19 on board page 0: a reference
+  video (the tool is seen in a hand, the camera gets close, the face reacts). Not measured on a real phone. Next, without
+  waiting for reviews: step 3 (screens) and the first playable slice in `peluqueria/estudio/` with spec and red tests; the
+  owner says which way of cutting he prefers; the falling-items game stays unchanged.
+- Before: 28/Dec/2026, dawn (cloud coding session, Peluqueria conversation) — **third hair proof** of the Peluqueria
   haircut module (PENDENCIAS #145; spec `docs/specs/estudio-prova-salao.md`, RN-1 to RN-14, CA-1 to CA-31; page
   `prova-cabelo/salon.html` with `salon.js` and `salon.css`, off the shelf; the approved second proof `painted.*` is untouched).
   The owner gave the go-ahead on everything recommended ("Segue todas as recomendações para melhor jogabilidade e depois a

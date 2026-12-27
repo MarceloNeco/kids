@@ -230,6 +230,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     cabelo (primeiro a da frente, depois as de trás), o cabelo vai ficando ralo ali e só depois de algumas passadas o
     lugar está cortado. Proposta para a próxima prova: três camadas por mecha, um som de tesoura a cada passada, e a
     terceira prova (`prova-cabelo/salon.html`, um risco corta tudo) fica guardada para comparar.
+19. **Vídeo de referência do dono (28/Dez/2026):** ele mandou, sem palavras, um vídeo de 10 segundos, em desenho, feito
+    numa ferramenta de IA (o arquivo não entra neste repositório; as imagens dele estão em
+    `frentes/passagens/materiais/prova-cabelo-quarta/`). O que o vídeo mostra: uma mão entra na tela com a tesoura e dá
+    várias tesouradas pequenas na lateral do cabelo, caindo um pouquinho a cada uma; depois vem a maquininha perto da
+    orelha; a câmera chega perto da parte que está sendo cortada e se afasta no fim, com a cliente sorrindo; o rosto
+    reage (fecha os olhos, olha para a tesoura). **Leitura de quem escreveu, não palavra do dono:** a ferramenta deve
+    aparecer na tela onde o dedo está, abrindo e fechando; a câmera chega perto e se afasta na revelação; o rosto reage
+    durante o corte; som de tesourada e de maquininha (SonarONE). Entra nas telas (etapa 3) e na primeira fatia jogável.
 
 ## Histórico
 
@@ -249,3 +257,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
   jogabilidade e depois a gente ajusta se for necessário. Agora eu não vou ter tempo de ficar revisando." Páginas 1 e 2
   aprovadas. Item 17 (os clientes são os bonecos da Purpurina Nova Era; o foco é o cabelo).
 - 28/Dez/2026: acréscimo 18 do dono (a tesoura corta aos poucos, em camadas).
+- 28/Dez/2026: acréscimo 19 (vídeo de referência mandado pelo dono, sem palavras; a leitura está marcada como nossa).
