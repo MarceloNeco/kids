@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.25.0",
+      "data": "26/Dez/2026",
+      "hora": "21:45:00",
+      "pt": [
+        "A Baladinha ganhou três danças a mais, para música rápida. As de antes continuam todas: agora são 26 passos."
+      ],
+      "en": [
+        "The party has three more dances, for fast songs. All the earlier ones are still there: 26 moves now."
+      ],
+      "es": [
+        "La minidisco tiene tres bailes más, para música rápida. Los de antes siguen todos: ahora son 26 pasos."
+      ]
+    },
+    {
       "versao": "0.24.0",
       "data": "26/Dez/2026",
       "hora": "19:34:00",
