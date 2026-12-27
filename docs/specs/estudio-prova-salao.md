@@ -47,6 +47,11 @@ guardado.** A página `painted.html` fica como está (item 16 da página 0).
   Na testa e nas têmporas o cabelo comprido é ralo e o curtinho de baixo aparecia como uma faixa mais escura, de borda
   serrilhada. Por isso a linha do cabelo da pintura de cabelo preso (a cabeça da segunda prova) entra por baixo do cabelo
   comprido, como parte dele (`girl-hairline`, recortada sem custo): é cortada junto com o fio a que pertence.
+- **RN-15. Só cai cabelo** (achado olhando a queda de perto, 28/Dez/2026): a pintura do cabelo comprido tem, perto das
+  orelhas, tinta da cor da pele (a orelha que se via entre os fios). Parada, ela está certa; caindo, aparecia como uma
+  orelha clara caindo com o cabelo. O pedaço que cai é feito da pintura sem a tinta cor de pele. A linha do cabelo da
+  menina (RN-13) some quando o fio é cortado, mas não cai: o que cai da testa é só o cabelo comprido. E ela não tem
+  sobrancelha: só existe onde a pintura de cabelo preso e a de cabelo curtinho são diferentes.
 - **RN-14. Um gesto é de um dedo só** (achados da revisão independente, 27/Dez/2026): outro ponteiro que passe pela tela
   enquanto o dedo está apertado não corta; girar a tela ou tocar um botão no meio do gesto encerra o gesto ali, e o que ele
   já tinha feito entra no desfazer. Toque que não corta não prolonga a cara de susto. O tônico também traz de volta o
@@ -98,6 +103,9 @@ do dedo, nenhum acima de 25 ms (medido no teste; não medido em celular de verda
 | CA-29 | um risco pela metade | um botão ("De novo" ou "Outro cliente") é tocado e o risco continua | o resto do risco não corta; desfazendo tudo, o cabelo volta inteiro, igual ao do começo | idem (achado da revisão) |
 | CA-30 | um dedo apertado no cabelo | outro ponteiro passa por cima do cabelo | nada é cortado por ele: um gesto é de um dedo só | idem (achado da revisão) |
 | CA-31 | um corte e depois um esfregão de tônico | desfaço duas vezes | a primeira tira o que o tônico fez crescer, a segunda devolve o cabelo inteiro | idem (achado da revisão) |
+| CA-32 | a menina | corto o alto da cabeça num risco só e olho o que cai na frente dela | é cabelo: não cai junto tinta da cor da pele que está por baixo (ponta da orelha, beirada do rosto) | idem (achado olhando a queda de perto) |
+| CA-33 | a menina | corto o alto da cabeça num risco só e olho o que cai na frente da testa | é o cabelo comprido; a linha do cabelo que fica por baixo dele some sem cair em tirinhas sobre o rosto | idem (achado olhando a queda de perto) |
+| CA-34 | a pintura da linha do cabelo da menina | comparo com a pintura do rosto assustado | onde o rosto assustado tem tinta (sobrancelhas, olhos, boca) a linha do cabelo não tem: sobrancelha não aparece duas vezes | idem (achado olhando as pinturas de perto) |
 
 ## 6. Fora desta prova
 

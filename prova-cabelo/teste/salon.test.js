@@ -545,3 +545,61 @@ test('CA-31: undo takes a rub of the tonic back too', { timeout: 30000 }, async 
   assert.equal(await count(pg), cells);
   await pg.context().close();
 });
+
+// found by looking at the fall up close, after the review: what falls must be hair that was seen
+test('CA-32: the hair that falls in front of her is hair: no paint of the colour of her skin (an ear, a cheek) falls with it', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const a = await at(pg, 380, 160), b = await at(pg, 660, 160);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y); await pg.mouse.up();   // one stroke: the whole hair falls
+  const r = await P(pg, () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const W = 1040, H = 1400, fall = document.querySelector('#client canvas.fx.over').getContext('2d').getImageData(0, 0, W, H).data;
+    let any = 0, skin = 0;
+    for (let i = 0; i < W * H * 4; i += 4) {
+      if (fall[i + 3] < 100) continue;
+      any++;
+      if (fall[i] > 205 && fall[i + 1] > 150 && fall[i] - fall[i + 2] > 45) skin++;   // light and peach: her skin, not her hair
+    }
+    done({ any, skin, busy: window.__salon.busy() });
+  }))));
+  assert.ok(r.busy && r.any > 20000, 'the test did not see the hair falling: ' + JSON.stringify(r));
+  assert.ok(r.skin < 300, 'paint of the colour of her skin is falling with the hair: ' + r.skin + ' points of ' + r.any);
+  await pg.context().close();
+});
+
+test('CA-33: what falls from her forehead is her long hair, not the hairline that lies under it', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const a = await at(pg, 440, 160), b = await at(pg, 600, 160);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y); await pg.mouse.up();   // one stroke, one piece
+  const r = await P(pg, () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+    const W = 1040, H = 1400, X0 = 440, Y0 = 215, BW = 160, BH = 125, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), img = new Image();
+    img.onload = () => {
+      x.drawImage(img, 0, 0, W, H);
+      const long = x.getImageData(X0 - 24, Y0 - 24, BW + 48, BH + 48).data, fall = document.querySelector('#client canvas.fx.over').getContext('2d').getImageData(X0, Y0, BW, BH).data;
+      let any = 0, more = 0;
+      for (let y = 0; y < BH; y++) for (let px = 0; px < BW; px++) {
+        const v = fall[(y * BW + px) * 4 + 3]; if (v > 20) any++;
+        let most = 0;
+        for (let dy = -24; dy <= 24; dy += 4) for (let dx = -24; dx <= 24; dx += 4) { const w = long[((y + 24 + dy) * (BW + 48) + px + 24 + dx) * 4 + 3]; if (w > most) most = w; }
+        if (v > most + 70) more++;
+      }
+      done({ any, more, busy: window.__salon.busy() });
+    };
+    img.src = 'long-front.webp';
+  }))));
+  assert.ok(r.busy, 'the test looked after the fall was over');
+  assert.ok(r.more < 60, 'the hairline is falling over her face: ' + r.more + ' points with more paint than her long hair has around there (' + r.any + ' painted)');
+  await pg.context().close();
+});
+
+test('CA-34: the hairline painting has no eyebrows: where the startled face is painted it has no paint', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const both = await P(pg, () => new Promise(done => {
+    const W = 1040, H = 1400, read = (src, then) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); then(x.getImageData(0, 0, W, H).data); }; img.src = src; };
+    read('girl-hairline.webp', line => read('face-girl-oh.webp', oh => { let n = 0, all = 0; for (let i = 3; i < W * H * 4; i += 4) { if (line[i] > 60) all++; if (line[i] > 60 && oh[i] > 60) n++; } done({ n, all }); }));
+  }));
+  assert.ok(both.all > 3000, 'the hairline painting is empty: ' + both.all);
+  assert.ok(both.n < 40, 'the hairline painting lies over the eyebrows of the startled face: ' + both.n + ' points');
+  await pg.context().close();
+});
+
