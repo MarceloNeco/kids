@@ -214,6 +214,23 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     persistir lá". A página `prova-cabelo/painted.html` não é mais apagada e ganhou um cartão no laboratório do
     FeatureTesting. A prova desenhada por código (`prova-cabelo/index.html`), que ele reprovou, continua descartável.
 
+17. **Os clientes são os bonecos da Purpurina Nova Era (27/Dez/2026):** "todos os bonequinhos que vão cortar o cabelo,
+    menino e menina, [...] centenas de variação que já existem [na Purpurina] na nova era, para não precisar recriar
+    tudo. [...] tom de pele, etc e tal, de cabelo [...] o foco aqui são os cabelos diferenciados, porque serão cortados e
+    eles vão estar bagunçados com as pontas sem fazer". Ou seja: rosto, tom de pele, idade e roupa vêm da Purpurina Nova
+    Era, sem pintura nova de cliente; o trabalho deste módulo é o cabelo (cheio, bagunçado, de pontas por fazer) e o
+    corte. As pinturas novas da terceira prova já seguem isso: uma cabeça de cabelo curtinho e uma cara de susto por
+    rosto da Purpurina servem a todos os clientes com aquele rosto. Fica para a etapa 3 dizer como o tom de pele da
+    Purpurina chega ao salão.
+18. **A tesoura corta aos poucos, não num risco só (28/Dez/2026):** "na vida real, quando você tá com a tesoura e você abre
+    e fecha a tesoura, você não corta [...] esse lado inteiro do cabelo, como se fosse uma serra [...] um risco linear.
+    Então você tem que passar algumas vezes ali para você ir cortando [...] Eu acho que tem que cair, mas cair aos
+    pouquinhos [...] indo do mais para frente para o mais fundo [...] para evitar também aquele, tipo, passar um risco e
+    o negócio já tá pronto". Ou seja: um risco não derruba tudo o que está abaixo dele; cada passada tira uma camada do
+    cabelo (primeiro a da frente, depois as de trás), o cabelo vai ficando ralo ali e só depois de algumas passadas o
+    lugar está cortado. Proposta para a próxima prova: três camadas por mecha, um som de tesoura a cada passada, e a
+    terceira prova (`prova-cabelo/salon.html`, um risco corta tudo) fica guardada para comparar.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -228,3 +245,7 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026, fim da noite: item 14 ganhou o formato da pia vista de cima, de ponta-cabeça, mostrado pelo dono.
 - 27/Dez/2026, fim da noite: o dono aprovou o desenho do cabelo pintado e mandou seguir para a jogabilidade. Itens 15
   (cortar em cima, com cara de susto) e 16 (a prova fica guardada, com cartão no FeatureTesting). Páginas 1 e 2 escritas.
+- 27/Dez/2026, depois: o dono respondeu às quatro perguntas da página 1 com "Segue todas as recomendações para melhor
+  jogabilidade e depois a gente ajusta se for necessário. Agora eu não vou ter tempo de ficar revisando." Páginas 1 e 2
+  aprovadas. Item 17 (os clientes são os bonecos da Purpurina Nova Era; o foco é o cabelo).
+- 28/Dez/2026: acréscimo 18 do dono (a tesoura corta aos poucos, em camadas).

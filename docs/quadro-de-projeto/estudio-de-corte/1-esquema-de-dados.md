@@ -2,8 +2,10 @@
 
 [← 0 · Para que serve](0-para-que-serve.md) · **estamos aqui: etapa 1** · [2 · Fluxo de dados →](2-fluxo-de-dados.md)
 
-**Estado:** proposta de 27/Dez/2026, revisada uma vez por quem não escreveu (seção "Revisão"), esperando o "pode" do
-dono. Nenhum crédito foi gasto.
+**Estado:** aprovada pelo dono em 27/Dez/2026 ("Segue todas as recomendações para melhor jogabilidade e depois a gente
+ajusta se for necessário. Agora eu não vou ter tempo de ficar revisando."), em resposta às quatro perguntas da seção 8:
+sim para as quatro. Página congelada nessa data: muda só por acréscimo datado no Histórico. Antes do "pode" ela foi
+revisada uma vez por quem não escreveu (seção "Revisão").
 
 **De onde vem:** a página 0 aprovada, os acréscimos 1 a 16 do dono e a prova do cabelo pintado, que ele testou no
 celular e aprovou em 27/Dez/2026 ("Testei, ficou ótimo [...] tá muito bom o desenho, ficou bem legal, o cabelo caindo").
@@ -232,3 +234,10 @@ celular de verdade.
 
 - 27/Dez/2026: página escrita, depois de o dono aprovar a prova do cabelo pintado.
 - 27/Dez/2026: corrigida depois da revisão independente (tabela acima).
+- 27/Dez/2026, depois: aprovada pelo dono (as quatro respostas são "sim": menina de liso e menino de crespo primeiro;
+  galeria de 30 com até 20 corações; pinturas novas com teto de 4.500 créditos; terceira prova antes das telas).
+- 27/Dez/2026, acréscimo depois da aprovação (item 17 da página 0): os clientes vêm da Purpurina Nova Era (rosto, tom
+  de pele, idade, roupa); a lista "Cliente" da seção 3 passa a apontar para o boneco da Purpurina em vez de trazer
+  pintura própria. Das nove pinturas da seção 7 só três precisaram ser geradas (menina de cabelo curtinho e as duas
+  caras de susto: 1.110 créditos); o crespo e o menino vieram das pinturas que já existiam, e os sorrisos ficam para a
+  fatia da revelação. Detalhe na ficha `docs/specs/estudio-prova-salao.md`.
