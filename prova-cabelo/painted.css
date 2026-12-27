@@ -1,0 +1,25 @@
+/* Painted hair proof — throwaway test page of the haircut module (spec docs/specs/estudio-prova-cabelo-pintado.md) */
+@font-face { font-family: Fredoka; src: url(../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #f6d9c9; font-family: Fredoka, system-ui, sans-serif; color: #3a2a22;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+
+#stage { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; cursor: crosshair;
+  background: radial-gradient(120% 90% at 50% 30%, #fff3ea 0%, #f9dccb 55%, #eebfa8 100%); }
+/* the girl: five layers of the same size (1040 x 1400 points), placed and sized by painted.js */
+#girl { position: absolute; left: 0; top: 0; width: 1040px; height: 1400px; transform-origin: 0 0; }
+#girl canvas, #girl img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+#girl .blink { opacity: 0; animation: blink 5s infinite; }   /* the same face with the eyes shut, over the open one */
+@keyframes blink { 0%, 96%, 100% { opacity: 0; } 96.5%, 99% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #girl .blink { animation: none; } }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; pointer-events: none;
+  padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#hint { margin: 0 auto 0 0; padding: 10px 14px; border-radius: 18px; background: rgba(255, 250, 245, 0.92); box-shadow: 0 4px 12px rgba(90, 50, 30, 0.18);
+  font-size: 16px; font-weight: 600; line-height: 1.2; }
+#again { pointer-events: auto; flex: none; min-width: 56px; min-height: 56px; padding: 6px 14px; border: 0; border-radius: 18px; background: #fffaf5; color: inherit;
+  box-shadow: 0 6px 18px rgba(90, 50, 30, 0.22); display: flex; align-items: center; gap: 8px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; }
+#again svg { width: 32px; height: 32px; display: block; flex: none; }
+#again:active { transform: scale(0.95); }

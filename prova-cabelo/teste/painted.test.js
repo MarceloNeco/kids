@@ -163,7 +163,7 @@ test('CA-8: on a device that cannot open WebP the girl and the long hair are the
 
 test('CA-9: the work of a swipe from side to side is at most 8 ms a move, on average', { timeout: 30000 }, async () => {
   const pg = await open();
-  await swipe(pg, [40, 470], [1000, 470], 40); await settled(pg);
+  await swipe(pg, [170, 470], [870, 470], 40);   // from side to side of what a phone shows of the painting await settled(pg);
   const s = await P(pg, () => window.__painted.stats());
   assert.ok(s.moves >= 20, 'moves seen: ' + s.moves);
   assert.ok(s.work / s.moves <= 8, (s.work / s.moves).toFixed(1) + ' ms a move (limit 8)');

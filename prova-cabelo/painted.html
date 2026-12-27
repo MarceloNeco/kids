@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6d9c9">
+<title>Peluqueria · prova do cabelo pintado</title>
+<link rel="stylesheet" href="painted.css">
+</head>
+<body>
+<!-- Throwaway test page of the haircut module (spec docs/specs/estudio-prova-cabelo-pintado.md). Not on the shelf. -->
+<main id="stage">
+  <div id="girl">
+    <canvas class="hair back" width="1040" height="1400"></canvas>
+    <img class="client" alt="" draggable="false">
+    <img class="blink" alt="" draggable="false">
+    <canvas class="hair front" width="1040" height="1400"></canvas>
+    <canvas class="fx" width="1040" height="1400"></canvas>
+  </div>
+</main>
+
+<nav id="bar">
+  <p id="hint" data-t="Passe o dedo no cabelo para cortar|Swipe your finger across the hair to cut it|Pasa el dedo por el pelo para cortarlo"></p>
+  <button type="button" id="again">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 32 A18 18 0 1 1 44 18" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M46 6 V20 H32" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span data-t="De novo|Again|Otra vez"></span>
+  </button>
+</nav>
+
+<script src="../idioma.js"></script>
+<script src="painted.js"></script>
+</body>
+</html>
