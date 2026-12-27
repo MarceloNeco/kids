@@ -18,7 +18,7 @@
   var UNCUT = 32000, BIG = 1e9;
   // Layers (fourth proof, spec docs/specs/estudio-prova-camadas.md): with data-layers="3" on the body each strand is three
   // layers, one behind the other, and one pass of the finger cuts one of them. Without the mark L is 1 and a stroke cuts all.
-  var L = +(d.body.getAttribute('data-layers') || 1), THICK = [0, 0.5, 0.8, 1], NEAR = 40;   // THICK: how full the hair looks with 0 to 3 layers; NEAR: a pass this close to an earlier cut is a pass at the same place
+  var L = +(d.body.getAttribute('data-layers') || 1), THICK = [0, 0.5, 0.8, 1], NEAR = 40, HOLD = 24;   // THICK: how full the hair looks with 0 to 3 layers; NEAR: a pass this close to an earlier cut is a pass at the same place; HOLD: the finger has left a strand when it is this far beyond its own edge from it
   var GROW = 16;                                           // how much the tonic makes a strand grow each time the finger passes
   var KEEP = 10;                                           // gestures that can be undone
   var SCARE = 60;                                          // cells of hair cut from the top of the head in one gesture that startle the client
@@ -339,15 +339,16 @@
   }
   // the scissors at (x, y) with layers: in every strand with hair under the finger this pass cuts one layer, the one most in
   // front that still has hair there. The pass of a strand lasts while the finger is over it; it ends when the finger leaves
-  // the strand or lifts, so going back and forth counts as passes and a finger that stays cuts no more
+  // the strand (by more than HOLD) or lifts, so going back and forth counts as passes and a finger that stays cuts no more
   function pass(c, x, y) {
-    var o = along(c, x, y), lvl = Math.max(1, Math.round(o)), ax = Math.max(0, Math.floor((x - R) / CELL)), bx = Math.min(GW - 1, Math.floor((x + R) / CELL));
-    var ay = Math.max(0, Math.floor((y - R) / CELL)), by = Math.min(GH - 1, Math.floor((y + R) / CELL)), gx, gy, i, dx, dy, s, l, v;
+    var o = along(c, x, y), lvl = Math.max(1, Math.round(o)), far = R + HOLD, ax = Math.max(0, Math.floor((x - far) / CELL)), bx = Math.min(GW - 1, Math.floor((x + far) / CELL));
+    var ay = Math.max(0, Math.floor((y - far) / CELL)), by = Math.min(GH - 1, Math.floor((y + far) / CELL)), gx, gy, i, dx, dy, s, l, v;
     step++;
     for (gy = ay; gy <= by; gy++) for (gx = ax; gx <= bx; gx++) {
       i = gy * GW + gx;
-      dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; if (dx * dx + dy * dy > R * R) continue;
-      s = c.strandOf[i]; c.over[s] = step;
+      dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; v = dx * dx + dy * dy; if (v > far * far) continue;
+      s = c.strandOf[i]; c.over[s] = step;                 // the finger is still at this strand, so a finger that rocks on one place does not start a new pass
+      if (v > R * R) continue;
       if (!c.start[i] || !c.m[i]) continue;   // hair that is seen
       if (Math.abs(c.orderOf[i] - o) > BAND) continue;
       if (c.turn[s] < 0) {
