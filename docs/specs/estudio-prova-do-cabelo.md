@@ -50,7 +50,7 @@ medida e decidida, a pasta sai do repositório.
 | CA-5 | Um cabelo já mexido | Faço um gesto com vários movimentos e toco em Desfazer | Comprimento, direção e água voltam exatamente ao que eram antes do gesto; Desfazer sem gesto não faz nada; depois de 40 gestos, só os 30 últimos voltam | idem |
 | CA-6 | Um cabelo cortado | Passo o tônico numa faixa por muito tempo | Só a faixa cresce e nenhuma mecha passa do máximo | idem |
 | CA-7 | Duas criações com a mesma semente | Comparo, e depois rodo 10 mil passos com gestos sorteados | Os dois cabelos são iguais; nenhum número inválido; todo comprimento entre o mínimo e o máximo | idem |
-| CA-8 | A página em 320×568, 390×844, 1024×600 e 1280×800 | Abro | Nada rola; a gaveta mostra as quatro ferramentas e o Desfazer inteiros na tela; o cabelo aparece pintado | `prova-cabelo/teste/page.test.js` |
+| CA-8 | A página em 320×568, 390×844, 1024×600 e 1280×800 | Abro | Nada rola; a gaveta mostra as quatro ferramentas e o Desfazer inteiros na tela; o cabelo aparece pintado; a pessoa é uma peça só: pescoço dentro da cabeça e da roupa, no mesmo eixo | `prova-cabelo/teste/page.test.js` |
 | CA-9 | A gaveta aberta | Toco na tesoura | A gaveta some, o palco fica maior e aparece o botão de guardar; ao tocar nele, a gaveta volta e o palco volta ao tamanho de antes | idem |
 | CA-10 | A tesoura na mão | Arrasto sobre o cabelo, com o mouse e também só com o aviso de toque direto | O comprimento total diminui; Desfazer devolve o total de antes | idem |
 | CA-11 | O cabelo parado | Espero 1 segundo | Nenhuma pintura a mais | idem |
@@ -84,7 +84,7 @@ Nada é guardado. O cabelo vive na memória da página: uma lista de números po
 ## 7. Segurança, LGPD e diretrizes
 
 - Nenhuma chave, nenhum pedido para fora do site, nenhum dado guardado, nenhuma foto. Página com a regra de segurança sem
-  programa nem estilo escritos dentro dela.
+  programa escrito dentro dela; estilo escrito por programa só o da peça comum do idioma (`../idioma.js`).
 - Definição de pronto: por ser página de teste descartável, não se aplicam hoje manual, AssistONE, novidades da versão,
   termos, e-mails, RootifyONE e estante. Aplica-se: segurança, qualidade verificável (testes) e registro (esta ficha, a
   pendência e a passagem).
@@ -100,3 +100,4 @@ e funcionar sem internet.
 ## 9. Histórico
 
 - 27/Dez/2026: ficha escrita depois do "Sim para tudo" do dono.
+- 27/Dez/2026: o dono viu a cabeça separada do pescoço no desenho de teste. Corrigido, e o CA-8 passou a conferir.

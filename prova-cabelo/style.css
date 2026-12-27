@@ -1,0 +1,54 @@
+/* Hair proof — throwaway test page of the haircut module (spec docs/specs/estudio-prova-do-cabelo.md) */
+@font-face { font-family: Fredoka; src: url(../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #f6d9c9; font-family: Fredoka, system-ui, sans-serif; color: #3a2a22;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
+svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+#stage { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none;
+  background: radial-gradient(120% 90% at 50% 30%, #fff3ea 0%, #f9dccb 55%, #eebfa8 100%); }
+#head { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#head canvas, #head svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#head .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { #head .eyes { animation: none; } }
+
+#tip { position: fixed; left: 0; top: 0; width: 56px; height: 56px; margin: -70px 0 0 -6px; pointer-events: none; will-change: transform;
+  filter: drop-shadow(0 3px 4px rgba(60, 30, 20, 0.35)); }
+#tip svg { width: 100%; height: 100%; display: block; }
+
+/* the drawer: four tools and Undo, always whole on the screen */
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px;
+  padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); pointer-events: none; }
+#bar > * { pointer-events: auto; }
+#drawer { display: flex; gap: 6px; padding: 8px; border-radius: 22px; background: #fffaf5; box-shadow: 0 6px 18px rgba(90, 50, 30, 0.22); }
+.tool { width: 62px; min-height: 76px; padding: 6px 2px 4px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px #f1dccd;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; line-height: 1.1; }
+.tool svg { width: 40px; height: 40px; display: block; }
+.tool:active, #stow:active { transform: scale(0.94); }
+#undo { box-shadow: 0 6px 18px rgba(90, 50, 30, 0.22), inset 0 0 0 2px #ddd3ff; margin-bottom: 8px; }
+#stow { position: relative; width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgba(90, 50, 30, 0.28), inset 0 0 0 4px #2fb36b; margin-bottom: 4px; }
+#stow svg { position: absolute; left: 16px; top: 16px; width: 52px; height: 52px; }
+#stow svg.down { left: auto; top: auto; right: -4px; bottom: -4px; width: 34px; height: 34px; }
+/* with a tool in hand: the drawer is gone, the two round buttons go to the corners */
+body.using #bar { justify-content: space-between; }
+body.using #undo { width: 70px; min-height: 70px; border-radius: 50%; }
+body.using #undo span { display: none; }
+@media (max-width: 359px) { .tool { width: 52px; min-height: 70px; font-size: 11px; } .tool svg { width: 34px; height: 34px; } #drawer { gap: 4px; padding: 6px; } #bar { gap: 4px; padding-left: 4px; padding-right: 4px; } }
+@media (min-width: 700px) and (min-height: 700px) { .tool { width: 84px; min-height: 96px; font-size: 15px; } .tool svg { width: 54px; height: 54px; } }
+
+/* owner's panel */
+#gear { position: fixed; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.7); padding: 8px; opacity: 0.7; }
+#gear svg { width: 100%; height: 100%; display: block; }
+#panel { position: fixed; right: 8px; top: 56px; width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 170px); overflow: auto; padding: 10px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95); box-shadow: 0 6px 18px rgba(90, 50, 30, 0.25); font-size: 14px; }
+#panel .row { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#panel button { min-height: 40px; min-width: 52px; padding: 6px 12px; border-radius: 12px; background: #f3e7df; font-weight: 600; }
+#panel button.on { background: #7a5cff; color: #fff; }
+#panel #measure { background: #2fb36b; color: #fff; }
+#panel #measure:disabled { opacity: 0.5; }
+#meter { margin: 0 0 6px; font-variant-numeric: tabular-nums; min-height: 1.2em; }
+#results { margin: 0; padding-left: 20px; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; -webkit-user-select: text; user-select: text; }
+#results li { margin-bottom: 4px; }

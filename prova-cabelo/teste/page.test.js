@@ -57,6 +57,11 @@ test('CA-8: nothing scrolls; the drawer shows the four tools and Undo whole; the
     assert.ok(stage.height >= viewport.height * 0.5, tag + ': the stage is only ' + Math.round(stage.height) + ' px tall');
     const painted = await P(pg, () => { let n = 0; for (const c of document.querySelectorAll('#stage canvas.hair')) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++; } return n; });
     assert.ok(painted > 200, tag + ': hair not painted (' + painted + ')');
+    // the person is one piece: the neck goes up into the head and down into the shirt (owner, 27 Dec 2026)
+    const body = await P(pg, () => { const b = s => document.querySelector('#head .face .' + s).getBoundingClientRect(); return { neck: b('neck'), skin: b('skin'), shirt: b('shirt') }; });
+    assert.ok(body.neck.top < body.skin.bottom - body.skin.height * 0.1, tag + ': the head is apart from the neck');
+    assert.ok(body.neck.bottom > body.shirt.top + 2, tag + ': the neck is apart from the shirt');
+    assert.ok(Math.abs((body.neck.left + body.neck.right) - (body.skin.left + body.skin.right)) < 2, tag + ': neck and head are not on the same axis');
     await pg.context().close();
   }
 });
