@@ -222,7 +222,9 @@ put photos of people or children's names in the repository (it is public).
   and do not erase; pin up one part to cut another; cut from other angles without 3D; wash the hair at the salon basin, seen
   from above and upside down). Sounds for this module are being prepared outside the game, in
   `frentes/passagens/materiais/peluqueria-sons/` (16 files made by program, no cost; the engine piece that plays them is
-  asked from SonarONE in `frentes/recados/`); nothing of it is in this repository. Known and left as is: where the hair
+  asked from SonarONE in `frentes/recados/`); nothing of it is in this repository. One independent review: 3 findings
+  reproduced, each a red test before its fix (CA-21, CA-22, CA-3 on the clock), and 1 uncertain (the screen may stutter
+  while cutting on a slow phone; eased: a falling piece ends where the paintings end; needs a real phone). Known and left as is: where the hair
   meets the collar a small square corner can show after a short cut beside the neck (about 3 screen points on a phone).
   Not measured on a real phone. Next: the owner tries it again on a phone and says whether this is the way; if yes, step 1
   of the method and the list of new paintings with their cost for his "pode".
