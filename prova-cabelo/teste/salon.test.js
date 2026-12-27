@@ -263,6 +263,7 @@ test('CA-13: the tonic makes the hair grow back where it is rubbed, little by li
   grown.push(await count(pg));
   assert.ok(grown[0] > last, 'the tonic made nothing grow');
   assert.ok(await count(pg, LEFT_BELOW) < below * 0.6, 'the hair came back at once, not little by little: ' + await count(pg, LEFT_BELOW) + ' of ' + below);
+  assert.ok(await alpha(pg, 330, 620) < 40, 'the strand under the finger came back whole at the first rub');
   for (let k = 0; k < 3; k++) for (const x of [280, 330, 380, 430, 470]) { last = await count(pg); await swipe(pg, [[x, 440], [x, 720]], 20); assert.ok(await count(pg) >= last, 'the tonic took hair away'); }
   assert.ok(await count(pg, LEFT_BELOW) >= below * 0.95, 'the lock did not grow back: ' + await count(pg, LEFT_BELOW) + ' of ' + below);
   assert.ok(await count(pg) <= cells, 'more hair than at the start');
