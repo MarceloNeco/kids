@@ -213,7 +213,7 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.25.0, three more moves at the party, 26 in all (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50e, CI-16, CI-17): tables `run2`, `tap2`, `free2` in `dances.js` (measured by the PIXEL conversation; made by `pixel.js`, `bake-pixel.js` and `pack.js` in `frentes`, never by hand);
-  they enter in the 2nd and 3rd rounds of a fast song (`OTHERS`). The 23 earlier moves are the same, and CI-17 keeps their fingerprint: a move that changes fails it. No move has its name on a screen (owner). A hand never stays in the
+  each round of a fast song has one more turn at its end, only for them (`MORE`). The 23 earlier moves are the same, in the same order; CI-17 keeps both. No move has its name on a screen (owner). A hand never stays in the
   middle of the hips nor shows between the legs. Tests committed red before the code; shelf 201. Not tried on a real phone. Next: hear the owner and his daughters; the file of the 47 moves.
 - Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.24.0, the party has its own music (PENDENCIAS #105; spec
   `docs/specs/purpurina-musicas-pop.md`, RN-13, RN-14, section 8): `PARTY` in `som.js` = 7 electronic songs with a straight strong beat, in order of strength, and "Pé de Neon" last as the alternative (the owner heard a
