@@ -38,6 +38,11 @@ medida e decidida, a pasta sai do repositório.
   (80, 160, 320) e o desenho leve.
 - **RN-12.** Funciona com o dedo, com o mouse e em aparelho antigo que só avisa o toque direto. A página não rola nem dá zoom.
 - **RN-13.** Textos em português, inglês e espanhol. Nada sai do aparelho. Nenhum arquivo de `peluqueria/` muda.
+- **RN-14.** A pessoa (dono, 27/Dez/2026: "Eu quero proporções realistas"; "Usa os designs do Purpurina Nova Era como
+  referência de desenho e pessoas e rostos"): o cliente da prova é uma pintura da Purpurina Nova Era, uma imagem só (cabeça,
+  pescoço e corpo não se separam), mostrada na proporção em que foi pintada. Liso: a menina de cabelo preso. Crespo: o menino
+  de cabelo raspado. O cabelo novo nasce por cima do cabelo pintado, que faz o papel do couro cabeludo. Os olhos piscam com a
+  pintura de olhos fechados. São cópias recortadas dentro de `prova-cabelo/`; nenhum arquivo de `purpurina-nova/` muda.
 
 ## 3. Critérios de aceite
 
@@ -50,7 +55,7 @@ medida e decidida, a pasta sai do repositório.
 | CA-5 | Um cabelo já mexido | Faço um gesto com vários movimentos e toco em Desfazer | Comprimento, direção e água voltam exatamente ao que eram antes do gesto; Desfazer sem gesto não faz nada; depois de 40 gestos, só os 30 últimos voltam | idem |
 | CA-6 | Um cabelo cortado | Passo o tônico numa faixa por muito tempo | Só a faixa cresce e nenhuma mecha passa do máximo | idem |
 | CA-7 | Duas criações com a mesma semente | Comparo, e depois rodo 10 mil passos com gestos sorteados | Os dois cabelos são iguais; nenhum número inválido; todo comprimento entre o mínimo e o máximo | idem |
-| CA-8 | A página em 320×568, 390×844, 1024×600 e 1280×800 | Abro | Nada rola; a gaveta mostra as quatro ferramentas e o Desfazer inteiros na tela; o cabelo aparece pintado; a pessoa é uma peça só: pescoço dentro da cabeça e da roupa, no mesmo eixo | `prova-cabelo/teste/page.test.js` |
+| CA-8 | A página em 320×568, 390×844, 1024×600 e 1280×800 | Abro | Nada rola; a gaveta mostra as quatro ferramentas e o Desfazer inteiros na tela; o cabelo aparece pintado | `prova-cabelo/teste/page.test.js` |
 | CA-9 | A gaveta aberta | Toco na tesoura | A gaveta some, o palco fica maior e aparece o botão de guardar; ao tocar nele, a gaveta volta e o palco volta ao tamanho de antes | idem |
 | CA-10 | A tesoura na mão | Arrasto sobre o cabelo, com o mouse e também só com o aviso de toque direto | O comprimento total diminui; Desfazer devolve o total de antes | idem |
 | CA-11 | O cabelo parado | Espero 1 segundo | Nenhuma pintura a mais | idem |
@@ -58,6 +63,7 @@ medida e decidida, a pasta sai do repositório.
 | CA-13 | O painel do dono | Troco para crespo e 320 mechas e toco em Medir | O cabelo muda; ao fim do roteiro aparece uma linha com o cabelo, as mechas, a média de quadros e o pior quadro | idem |
 | CA-14 | A página em pt, en e es | Abro | Os nomes das ferramentas mudam de idioma; nenhum erro, nenhuma quebra da regra de segurança da página, nenhum pedido para fora do site | idem |
 | CA-15 | O roteiro em 160 mechas, liso e crespo | Roda | O trabalho do programa por quadro (conta e desenho) fica, em média, em até 8 ms nesta máquina | idem |
+| CA-17 | A página em 320×568 e 1024×600, com o liso e com o crespo | Abro | O cliente é uma pintura da própria pasta, na proporção em que foi pintada (não esticada); pelo menos 98% das mechas nascem em cima da cabeça da pintura e no máximo 3% na pele do rosto; o topo da cabeça e o queixo da pintura estão onde o cabelo acha que estão; a cabeça aparece inteira e com pelo menos 20% da altura da tela; os dois olhos estão à vista, sem cabelo por cima, e têm a pálpebra fechada para piscar | `prova-cabelo/teste/page.test.js` |
 | CA-16 | O repositório | Olho os arquivos | A prova não está na estante nem na lista de arquivos da estante, e não usa nenhum arquivo de `peluqueria/` | `prova-cabelo/teste/files.test.js` |
 
 ## 4. Telas e fluxo
@@ -101,3 +107,6 @@ e funcionar sem internet.
 
 - 27/Dez/2026: ficha escrita depois do "Sim para tudo" do dono.
 - 27/Dez/2026: o dono viu a cabeça separada do pescoço no desenho de teste. Corrigido, e o CA-8 passou a conferir.
+- 27/Dez/2026: o dono não aceitou o desenho de teste ("Nem esse pescoço não humano. Eu quero proporções realistas") e mandou
+  usar a Purpurina Nova Era como referência de pessoas e rostos. Entram a RN-14 e o CA-17; o desenho à mão sai, e com ele a
+  conferência de pescoço do CA-8 (uma imagem só não se separa).

@@ -1,4 +1,4 @@
-// Hair proof, the page in Chromium (spec docs/specs/estudio-prova-do-cabelo.md, CA-8 to CA-15).
+// Hair proof, the page in Chromium (spec docs/specs/estudio-prova-do-cabelo.md, CA-8 to CA-15 and CA-17).
 // Run: node --test prova-cabelo/teste/page.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 let server, browser, base;
 
 test.before(async () => {
@@ -57,11 +57,6 @@ test('CA-8: nothing scrolls; the drawer shows the four tools and Undo whole; the
     assert.ok(stage.height >= viewport.height * 0.5, tag + ': the stage is only ' + Math.round(stage.height) + ' px tall');
     const painted = await P(pg, () => { let n = 0; for (const c of document.querySelectorAll('#stage canvas.hair')) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 0) n++; } return n; });
     assert.ok(painted > 200, tag + ': hair not painted (' + painted + ')');
-    // the person is one piece: the neck goes up into the head and down into the shirt (owner, 27 Dec 2026)
-    const body = await P(pg, () => { const b = s => document.querySelector('#head .face .' + s).getBoundingClientRect(); return { neck: b('neck'), skin: b('skin'), shirt: b('shirt') }; });
-    assert.ok(body.neck.top < body.skin.bottom - body.skin.height * 0.1, tag + ': the head is apart from the neck');
-    assert.ok(body.neck.bottom > body.shirt.top + 2, tag + ': the neck is apart from the shirt');
-    assert.ok(Math.abs((body.neck.left + body.neck.right) - (body.skin.left + body.skin.right)) < 2, tag + ': neck and head are not on the same axis');
     await pg.context().close();
   }
 });
@@ -189,4 +184,39 @@ test('CA-14: three languages; no error, no security policy violation, nothing as
     await pg.context().close();
   }
   assert.match(names.pt, /Tesoura/); assert.match(names.en, /Scissors/); assert.match(names.es, /Tijeras/);
+});
+
+// Owner, 27 Dec 2026: "Eu quero proporções realistas" and "Usa os designs do Purpurina Nova Era como referência de desenho e pessoas e rostos".
+// The client is one painting (so head, neck and body cannot come apart), shown at its own proportions, and the new hair grows from its head.
+test('CA-17: the client is a painting in the look of Purpurina Nova Era, whole and not stretched; the hair grows from its head; the eyes are free', { timeout: 120000 }, async () => {
+  for (const type of ['liso', 'crespo']) for (const viewport of [{ width: 320, height: 568 }, { width: 1024, height: 600 }]) {
+    const pg = await open({ viewport }); const tag = type + ' ' + viewport.width + 'x' + viewport.height;
+    await P(pg, t => document.querySelector('[data-type="' + t + '"]').click(), type); await still(pg);
+    const r = await P(pg, async () => {
+      const img = document.querySelector('#head img.client'), blink = document.querySelector('#head img.blink'); if (!img || !blink) return { none: true };
+      await img.decode(); await blink.decode();
+      const read = el => { const c = document.createElement('canvas'); c.width = el.naturalWidth; c.height = el.naturalHeight; const g = c.getContext('2d'); g.drawImage(el, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
+      const box = img.getBoundingClientRect(), lid = blink.getBoundingClientRect(), pic = read(img), shut = read(blink);
+      const pixel = (p, b, ux, uy) => { const q = window.__proof.at(ux, uy), x = Math.floor((q.x - b.left) / b.width * p.w), y = Math.floor((q.y - b.top) / b.height * p.h); if (x < 0 || y < 0 || x >= p.w || y >= p.h) return [0, 0, 0, 0]; const i = 4 * (y * p.w + x); return [p.d[i], p.d[i + 1], p.d[i + 2], p.d[i + 3]]; };
+      const roots = window.__proof.roots(); let on = 0, skin = 0;
+      for (const [x, y] of roots) { const c = pixel(pic, box, x, y); if (c[3] > 200) on++; if (c[3] > 200 && c[0] > 200 && c[0] - c[2] > 60) skin++; }
+      const front = document.querySelector('#head canvas.front'), fb = front.getBoundingClientRect(), fg = front.getContext('2d'), who = window.__proof.client();
+      const eyes = who.eyes.map(([x, y]) => { const q = window.__proof.at(x, y); return { hair: fg.getImageData(Math.floor((q.x - fb.left) / fb.width * front.width), Math.floor((q.y - fb.top) / fb.height * front.height), 1, 1).data[3], face: pixel(pic, box, x, y)[3], lid: pixel(shut, lid, x, y)[3], inView: q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight }; });
+      const top = window.__proof.at(who.crown[0], who.crown[1]), chin = window.__proof.at(who.chin[0], who.chin[1]);
+      return { id: who.id, src: new URL(img.src).pathname, natural: img.naturalWidth / img.naturalHeight, shown: box.width / box.height, roots: roots.length, on, skin, eyes,
+        crown: pixel(pic, box, who.crown[0], who.crown[1] + 12)[3], above: pixel(pic, box, who.crown[0], who.crown[1] - 30)[3], chinIn: pixel(pic, box, who.chin[0], who.chin[1] - 12)[3],
+        headTall: (chin.y - top.y) / innerHeight, topIn: top.y > 0 };
+    });
+    assert.ok(!r.none, tag + ': no picture of the client (img.client and img.blink inside #head)');
+    assert.ok(r.src.startsWith('/prova-cabelo/'), tag + ': the picture comes from ' + r.src);
+    assert.ok(Math.abs(r.shown / r.natural - 1) < 0.01, tag + ': the person is stretched (' + r.shown.toFixed(3) + ' shown, ' + r.natural.toFixed(3) + ' painted)');
+    assert.ok(r.roots >= 80 && r.on / r.roots >= 0.98, tag + ': ' + (r.roots - r.on) + ' of ' + r.roots + ' strands grow from the air, not from the head');
+    assert.ok(r.skin / r.roots <= 0.03, tag + ': ' + r.skin + ' of ' + r.roots + ' strands grow from the skin of the face');
+    assert.ok(r.crown > 200 && r.above < 50 && r.chinIn > 200, tag + ': the head of the picture is not where the hair thinks it is ' + JSON.stringify([r.crown, r.above, r.chinIn]));
+    assert.ok(r.topIn && r.headTall >= 0.2, tag + ': the head is cut or too small on the screen (' + r.headTall.toFixed(2) + ' of the height)');
+    assert.equal(r.eyes.length, 2, tag + ': two eyes');
+    for (const e of r.eyes) assert.ok(e.inView && e.face > 200 && e.hair === 0 && e.lid > 200, tag + ': an eye is hidden, off the picture or without its closed lid ' + JSON.stringify(e));
+    assert.deepEqual(pg.errors, [], tag); assert.deepEqual(await P(pg, () => window.__csp), [], tag);
+    await pg.context().close();
+  }
 });

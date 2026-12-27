@@ -13,6 +13,8 @@ test('CA-16: the proof is a page of its own, off the shelf, and uses nothing of 
   assert.ok(!/prova-cabelo/.test(read(path.join(root, 'catalogo.js'))), 'the proof is in the shelf list');
   assert.ok(!/prova-cabelo/.test(read(path.join(root, 'sw.js'))), 'the proof is in the files the shelf keeps');
   for (const f of own) assert.ok(!/peluqueria\//.test(read(path.join(dir, f))), f + ' uses a file of the current game');
+  for (const f of own) assert.ok(!/purpurina[-a-z0-9]*\//.test(read(path.join(dir, f))), f + ' reaches into the folder of another game (the client pictures are copies kept here)');
+  for (const f of ['client-girl.webp', 'client-girl-blink.webp', 'client-boy.webp', 'client-boy-blink.webp']) assert.ok(fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size < 200000, f + ' is missing or heavier than 200 kB');
   const html = read(path.join(dir, 'index.html'));
   // styles written by a script are allowed only because the shared language piece (../idioma.js) writes its own
   assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
