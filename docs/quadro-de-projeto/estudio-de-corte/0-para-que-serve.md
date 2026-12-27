@@ -201,6 +201,10 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     que nenhuma está exatamente no formato que ele imagina e que são "só para referência". As fotos não entram no
     repositório (são de pessoas). Entra nas etapas 1 a 3 como uma estação do módulo: molhar, xampu com espuma,
     enxaguar; é também de onde o cabelo sai molhado para o corte (a água devolve o cacho, ponto 5 do pedido).
+    **Formato mostrado pelo dono (27/Dez/2026, mais tarde, em duas imagens sem palavras):** a pia vista de cima, com a
+    imagem virada de ponta-cabeça. O rosto do cliente fica no alto da tela, de cabeça para baixo; o cabelo desce para
+    dentro da pia, no meio da tela; as mãos de quem lava e o chuveirinho ficam embaixo, perto de quem joga. É este o
+    formato da estação de lavar. As imagens não entram no repositório.
 
 ## Histórico
 
@@ -213,3 +217,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026 (tarde): itens 9 e 10 da seção 11 (tinta e penteados na versão final; pintura conferida de perto).
 - 27/Dez/2026, noite: acréscimos 11 a 14 do dono (a tesoura corta e não apaga; prender uma parte; cortar de outros
   ângulos sem 3D; lavar o cabelo na pia do salão).
+- 27/Dez/2026, fim da noite: item 14 ganhou o formato da pia vista de cima, de ponta-cabeça, mostrado pelo dono.

@@ -211,7 +211,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 27/Dec/2026, afternoon (cloud coding session, Peluqueria conversation) — painted hair proof of the Peluqueria
+- Last delivery: 27/Dec/2026, night (cloud coding session, Peluqueria conversation) — painted hair proof, second try
+  (PENDENCIAS #145; spec `docs/specs/estudio-prova-cabelo-pintado.md`, RN-2, RN-3, RN-10, RN-12 to RN-15, CA-13 to CA-20;
+  page `prova-cabelo/painted.html`, off the shelf). The owner tried the first version on a phone and rejected the look of
+  the eraser ("Esse cabelo recortado? Quando você corta com a tesoura, o cabelo cai, né?"). Now the finger marks the cut
+  line: in every strand it crosses, all the hair below the line falls at once (the hair behind her falls behind her body,
+  canvas `fx behind`); nothing is cut above the line of the eyebrows; the end that stays is a soft, uneven hair end, made
+  when the finger lifts (`finish()` in `painted.js`), always from the paintings kept as they came (`keep`), so making an end
+  again never hardens it. No credit spent. New owner requests on board page 0, section 11, items 11 to 14 (the scissors cut
+  and do not erase; pin up one part to cut another; cut from other angles without 3D; wash the hair at the salon basin, seen
+  from above and upside down). Sounds for this module are being prepared outside the game, in
+  `frentes/passagens/materiais/peluqueria-sons/` (16 files made by program, no cost; the engine piece that plays them is
+  asked from SonarONE in `frentes/recados/`); nothing of it is in this repository. Known and left as is: where the hair
+  meets the collar a small square corner can show after a short cut beside the neck (about 3 screen points on a phone).
+  Not measured on a real phone. Next: the owner tries it again on a phone and says whether this is the way; if yes, step 1
+  of the method and the list of new paintings with their cost for his "pode".
+- Before: 27/Dec/2026, afternoon (cloud coding session, Peluqueria conversation) — painted hair proof of the Peluqueria
   haircut module (PENDENCIAS #145; spec `docs/specs/estudio-prova-cabelo-pintado.md`; page `prova-cabelo/painted.html`, off
   the shelf): the owner said "Pode" to a free trial of painted hair shaped by the finger. The girl is the Purpurina painting
   with her hair tied; her long hair is two more paintings (`long-front`, `long-back`, cut by `make.py` in
