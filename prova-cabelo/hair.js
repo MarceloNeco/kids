@@ -18,8 +18,8 @@
      is combed, dry and wet; fall: how much the tip hangs down whatever the combing (weight); sag: how much a wet
      strand hangs down instead of standing; dry: seconds to dry */
   var TYPES = {
-    liso: { n: 8, len: 430, max: 560, shrink: 0, bend: 0.5, wetBend: 0.7, fall: 0.8, sag: 0, out: false, dry: 12 },
-    crespo: { n: 5, len: 230, max: 320, shrink: 0.5, bend: 0.05, wetBend: 0.3, fall: 0, sag: 0.8, out: true, dry: 12 }
+    liso: { n: 10, len: 430, max: 560, shrink: 0, bend: 0.5, wetBend: 0.7, fall: 0.8, wetFall: 0.8, sag: 0, out: false, dry: 12 },
+    crespo: { n: 7, len: 230, max: 320, shrink: 0.35, bend: 0.05, wetBend: 0.3, fall: 0, wetFall: 0.55, sag: 0, out: true, cone: 0.6, wetCone: 0.6, dry: 12 }
   };
 
   function random(seed) {   // mulberry32: the same seed gives the same hair
@@ -65,7 +65,7 @@
       s.layer[i] = (Math.sqrt(nx * nx + ny * ny) > 0.78 && i % 2 === 0) ? 0 : 1;   // 0 = behind the head, 1 = in front
       s.tone[i] = Math.floor(rnd() * 3);
       s.len[i] = T.len * (0.9 + 0.2 * rnd()); s.max[i] = T.max;
-      s.aim[i] = s.aim0[i] = T.out ? s.out[i] : PI / 2;
+      s.aim[i] = s.aim0[i] = T.out ? s.out[i] + s.side[i] * 0.55 * Math.cos(s.out[i]) * Math.cos(s.out[i]) : PI / 2;   // coily: out of the head, the sides a little down, so the volume is round to the ears
       s.stale[i] = 1;
     }
     return s;
@@ -74,12 +74,20 @@
   function shown(s, i) { return s.len[i] * (1 - s.T.shrink * (1 - s.level[i] / LEVELS)); }
 
   function trace(s, i) {
-    var T = s.T, N = s.N, wet = s.level[i] / LEVELS, st = shown(s, i) / (N - 1), o = i * N * 2;
+    var T = s.T, N = s.N, wet = s.level[i] / LEVELS, o = i * N * 2;
+    // the path bends by length, not by point: N - 1 steps cover the longest the strand can be, and a shorter strand
+    // stops on the way with the same shape, so a cut tip stays where the scissors passed
+    var left = shown(s, i), full = s.max[i] * (1 - T.shrink * (1 - wet)) / (N - 1), st;
     var x = s.rootX[i], y = s.rootY[i], a = s.out[i], k = T.bend + (T.wetBend - T.bend) * wet;
-    var combed = s.aim[i] + turn(PI / 2, s.aim[i]) * T.sag * wet, down = turn(PI / 2, combed) * T.fall;
+    var combed = s.aim[i] + turn(PI / 2, s.aim[i]) * T.sag * wet;
+    // coily hair grows out of the head and holds: comb and water turn it only so far from where it grows, so the volume stays round
+    if (T.out) { var off = turn(combed, s.aim0[i]), cone = T.cone + (T.wetCone - T.cone) * wet; combed = s.aim0[i] + (off > cone ? cone : off < -cone ? -cone : off); }
+    var down = turn(PI / 2, combed) * (T.fall + (T.wetFall - T.fall) * wet);   // wet hair is heavy: the tip hangs
     var x0 = x, y0 = y, x1 = x, y1 = y, whole = 0;
     s.pts[o] = x; s.pts[o + 1] = y;
     for (var j = 1; j < N; j++) {
+      st = left > full ? full : left; left -= st;
+      if (st <= 0) { s.pts[o + j * 2] = x; s.pts[o + j * 2 + 1] = y; continue; }
       var d = turn(combed + down * j / (N - 1) + s.sway[i], a);
       if (Math.abs(d) > PI - 0.02) d = s.side[i] * PI;   // straight back: go round by the side of the root
       a += d * k;
@@ -181,17 +189,19 @@
     return n;
   }
 
-  // time: wet hair dries, moved hair swings and settles. Fixed step, at most two steps a call.
+  // time: wet hair dries by the clock (the same on a slow device); moved hair swings and settles in fixed steps, at most two a call.
   function step(s, dt) {
     s.acc += dt;
     var steps = Math.min(2, Math.floor(s.acc / STEP + 1e-6));
     s.acc -= steps * STEP; if (s.acc > STEP || s.acc < 0) s.acc = 0;
+    for (var i = 0; i < s.n; i++) {
+      if (s.wet[i] > 0) {
+        s.wet[i] = Math.max(0, s.wet[i] - dt / s.T.dry);
+        var l = Math.ceil(s.wet[i] * LEVELS); if (l !== s.level[i]) { s.level[i] = l; touch(s, i); }
+      }
+    }
     for (var k = 0; k < steps; k++) {
-      for (var i = 0; i < s.n; i++) {
-        if (s.wet[i] > 0) {
-          s.wet[i] = Math.max(0, s.wet[i] - STEP / s.T.dry);
-          var l = Math.ceil(s.wet[i] * LEVELS); if (l !== s.level[i]) { s.level[i] = l; touch(s, i); }
-        }
+      for (i = 0; i < s.n; i++) {
         if (s.sway[i] !== 0 || s.swayV[i] !== 0) {
           s.swayV[i] += (-SPRING * s.sway[i] - DAMP * s.swayV[i]) * STEP; s.sway[i] += s.swayV[i] * STEP;
           if (Math.abs(s.sway[i]) < 0.004 && Math.abs(s.swayV[i]) < 0.05) { s.sway[i] = 0; s.swayV[i] = 0; }

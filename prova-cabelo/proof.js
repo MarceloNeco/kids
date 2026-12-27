@@ -9,7 +9,7 @@
   var TEST = /[?&]teste\b/.test(location.search);
   var stage = $('stage'), head = $('head'), bar = $('bar'), drawer = $('drawer'), stow = $('stow'), tip = $('tip'), panel = $('panel');
   var draw = window.HairDraw.create(head.querySelector('.back'), head.querySelector('.front'), head.querySelector('.fx'));
-  var FOCUS = { x0: 120, y0: 190, x1: 880, y1: 1060 }, PIVOT = { x: 500, y: 800 }, TILT = 0.035, MAX_K = 0.9;
+  var FOCUS = { x0: 120, y0: 190, x1: 880, y1: 1060 }, PIVOT = { x: 500, y: 800 }, TILT = 0.035, MAX_K = 0.9, LIGHT = 0.6;   // LIGHT: the drawing at 60% of its points, for a slow device
   var type = 'liso', count = 160, light = false, hair = null, tool = null;
   var view = { s: 1, x: 0, y: 0, r: 0 }, goal = { s: 1, x: 0, y: 0, r: 0 }, base = { s: 1, x: 0, y: 0 }, zoom = { s: 1, x: 0, y: 0 };
   var top = 1, barH = 0, k = 0, dpr = 1;
@@ -32,8 +32,8 @@
     zoom.x = (sw - fw * zoom.s) / 2 - FOCUS.x0 * zoom.s; zoom.y = (room - fh * zoom.s) / 2 - FOCUS.y0 * zoom.s;
     top = zoom.s;
     head.style.width = (H.W * top) + 'px'; head.style.height = (H.H * top) + 'px';
-    dpr = light ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    var want = Math.min(top * dpr, MAX_K);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var want = Math.min(top * dpr, MAX_K) * (light ? LIGHT : 1);
     if (want !== k) { k = want; if (hair) draw.set(hair, k); }
     aim(); view.s = goal.s; view.x = goal.x; view.y = goal.y; place();
   }
@@ -73,7 +73,8 @@
     var c = CLIENTS[type];
     [['.client', ''], ['.blink', '-blink']].forEach(function (p) {
       var img = head.querySelector(p[0]), src = 'client-' + c.id + p[1] + '.webp';
-      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      img.onerror = function () { if (/\.webp$/.test(img.getAttribute('src'))) img.setAttribute('src', img.getAttribute('src').replace(/\.webp$/, '.png')); };   // a device that cannot open WebP gets the PNG copy
+      if ((img.getAttribute('src') || '').replace(/\.png$/, '.webp') !== src) img.setAttribute('src', src);
       img.style.left = (c.box[0] / H.W * 100) + '%'; img.style.top = (c.box[1] / H.H * 100) + '%'; img.style.width = (c.box[2] / H.W * 100) + '%'; img.style.height = 'auto';
     });
   }
@@ -170,8 +171,9 @@
       if (SCRIPT[i][0] === 'undo') H.undo(hair); else H.begin(hair);
     }
     var step = SCRIPT[i]; if (!step[1]) return;
-    var p = step[1](pos - i);
+    var p = step[1](pos - i), t0 = performance.now();
     if (m.at) H.apply(hair, step[0], m.at.x, m.at.y, p.x, p.y, dt); else if (step[0] === 'water') H.apply(hair, 'water', p.x, p.y, p.x, p.y, 0);
+    if (m.n > 0) m.work += performance.now() - t0;   // the work of the tool counts in the work of the frame
     m.at = p;
   }
   function endMeasure() {

@@ -166,6 +166,13 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 6. **Colinha e tutorial sem texto:** "Pode ter uma colinha, assim, uma ajuda pro estilo que você quer cortar"; "algum tipo de
    tutorial intuitivo para crianças que não leem, assim, com setinhas". No Modo Pedido a criança vê o corte que o cliente quer
    (figura, não texto) e uma ajuda com setas e mão mostra o gesto. Vale para todas as telas: nada depende de ler.
+7. **Cabelo pronto, de vários ângulos:** "Não precisa girar 3D nem nada, mas o cabelo depois de pronto [...] de vários
+   ângulos, mostrar de frente, de um lado, de outro, de trás"; "uma musiquinha especial de cabelo pronto"; "a pessoa sorrindo".
+   No fim de cada atendimento entra uma tela de revelação: quatro vistas paradas (frente, um lado, outro lado, costas), o
+   cliente sorrindo e uma música curta só desse momento (a música é pedido para o SonarONE).
+8. **Clientes variados e muitos cortes:** "O menino, o moço, o velho, o tio, a princesa, etc e tal"; "faz um bench extenso para
+   vários tipos de corte". Entra uma pesquisa de cortes, penteados e barbas com os nomes usados no Brasil, e dela sai a lista
+   da primeira versão, que o dono escolhe.
 
 ## Histórico
 

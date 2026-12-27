@@ -20,8 +20,9 @@ medida e decidida, a pasta sai do repositório.
 
 - **RN-1.** Cada mecha guarda: onde nasce, comprimento real, comprimento máximo, para onde está penteada e quanto está
   molhada. O desenho só lê esses números. As ferramentas só mudam esses números.
-- **RN-2.** Dois cabelos: liso e crespo. O crespo seco aparece com metade do comprimento real e fica armado. Molhado, estica
-  e cai. Seca sozinho em cerca de 12 segundos e volta a encolher. O comprimento real não muda com a água.
+- **RN-2.** Dois cabelos: liso e crespo. O crespo seco aparece com cerca de dois terços do comprimento real e fica armado. Molhado,
+  estica e pesa. Seca sozinho em cerca de 12 segundos de relógio, igual em aparelho rápido ou lento, e volta a encolher. O
+  comprimento real não muda com a água. O crespo nasce para fora da cabeça e só vira até um limite: o volume fica redondo.
 - **RN-3.** Pente: a mecha por onde ele passa fica virada para o lado do movimento, balança e assenta ali. Não volta sozinha.
 - **RN-4.** Tesoura: corta toda mecha cruzada pelo risco, no ponto do cruzamento, por mais rápido que o dedo passe. Nunca
   aumenta. Nunca deixa menor que o mínimo (tesoura não raspa). A ponta cortada cai.
@@ -117,3 +118,17 @@ e funcionar sem internet.
   pinturas, e as mechas nascem um pouco para dentro da borda. O cabelo liso ganhou a cor do cabelo pintado.
 - 27/Dez/2026: teste do teste do CA-17. Dois erros plantados passavam (cabeça 12% maior; olho sem a pintura fechada): o teste
   ganhou a conferência da largura da cabeça e a do olho aberto contra o fechado. Agora os sete erros plantados falham.
+- 27/Dez/2026: revisão independente, uma rodada, com os testes verdes: "não pode publicar", 1 achado alto, 3 médios, 1 baixo,
+  todos reproduzidos. Cada um virou teste vermelho antes do conserto: (1) a ponta cortada não ficava onde a tesoura passou
+  (a mecha agora dobra por comprimento, não por ponto); (2) aparelho sem WebP ficava sem cliente (cópias em PNG, 99 KB ao
+  todo); (3) o medidor não contava o trabalho das ferramentas; (4) "Leve" não mudava nada em tela de densidade 1 (agora o
+  desenho cai para 60% dos pontos em qualquer tela); (5) o cabelo secava mais devagar em aparelho lento.
+- 27/Dez/2026: o dono viu o crespo penteado e molhado e não aceitou ("não deixa os cabelos feios, pelo amor de Deus"). Pesquisa
+  de desenho feita (`docs/quadro-de-projeto/estudio-de-corte/pesquisa-desenho-do-cabelo.md`). O liso passou a ser mecha
+  afilada, sem contorno, com faixa de brilho; o crespo, um volume de tufos de borda firme, iluminado de cima.
+- 27/Dez/2026: **resultado da prova.** Em duas tentativas o crespo continuou feio (um chapéu seco, dois chifres molhado) e o
+  liso ficou só aceitável: mecha desenhada por código não chega perto das pinturas da Purpurina Nova Era. Parei na segunda
+  tentativa, como manda o método. A pergunta do desenho volta ao dono com uma recomendação (cabelo pintado, moldado onde o
+  dedo passa). Esta página serve agora só para ele sentir o manuseio: gaveta que some, zoom, botões. A velocidade medida
+  aqui vale para este jeito de desenhar, que não é o que vai ficar.
+

@@ -165,8 +165,9 @@ test('CA-13 and CA-15: the owner panel changes the hair and Measure leaves a lin
   assert.equal(lines.length, 3);
   assert.match(lines[2], /320/);
   assert.match(lines[2], /\d+ ?ms/);
+  const wide = await P(pg, () => document.querySelector('#head canvas.front').width);
   await pg.click('#light');
-  assert.equal(await P(pg, () => window.__proof.stats().dpr), 1);
+  assert.ok(await P(pg, () => document.querySelector('#head canvas.front').width) <= wide * 0.85, 'Light did not make the drawing smaller');
   await pg.context().close();
 });
 
