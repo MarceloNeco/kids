@@ -85,7 +85,7 @@ test('CA-1: head and shoulders whole, nothing scrolls, nothing stretched, the la
       assert.ok(b[2] >= 44 && b[3] >= 44, tag + ': a button is smaller than 44 points ' + b);
       assert.ok(b[0] >= 0 && b[1] >= 0 && b[0] + b[2] <= vp.width + 0.5 && b[1] + b[3] <= vp.height + 0.5, tag + ': a button is out of the screen ' + b);
       for (let j = 0; j < i; j++) { const o = r.buttons[j]; assert.ok(b[0] >= o[0] + o[2] - 0.5 || o[0] >= b[0] + b[2] - 0.5 || b[1] >= o[1] + o[3] - 0.5 || o[1] >= b[1] + b[3] - 0.5, tag + ': two buttons cover each other'); }
-      assert.ok(b[1] >= r.shoulderL.y - 2 || vp.width > vp.height, tag + ': a button covers the head');
+      assert.ok(b[1] >= r.shoulderL.y - 2, tag + ': a button covers the head');
     });
     await pg.context().close();
   }
@@ -455,5 +455,93 @@ test('CA-25: before any cut the short hair of the girl does not show beside or t
     return n;
   });
   assert.ok(far < 150, 'the forehead is not the one of the approved proof: ' + far + ' points are far from it');
+  await pg.context().close();
+});
+
+// the six tests below came from the independent review of the slice: each defect it reproduced, as a test
+const SIDE = [240, 300, 360, 640];
+test('CA-26: the tonic also brings back the hair that fell because nothing held it any more, little by little', { timeout: 90000 }, async () => {
+  const pg = await open();
+  const side = await count(pg, SIDE);
+  for (const y of [130, 170, 210, 250, 290]) await swipe(pg, [[370, y], [670, y]]);
+  await settled(pg);
+  assert.ok(side > 500 && await count(pg, SIDE) === 0, 'the side lock should have fallen with the top: ' + await count(pg, SIDE) + ' of ' + side);
+  await pg.click('#tonic');
+  await swipe(pg, [[300, 400], [300, 430]], 4);
+  assert.ok(await count(pg, SIDE) < side * 0.5, 'the side lock came back at the first short rub');
+  let last = await count(pg);
+  for (let k = 0; k < 14 && await count(pg, SIDE) < side * 0.95; k++) { await swipe(pg, [[300, 320], [300, 600]], 14); assert.ok(await count(pg) >= last, 'the tonic took hair away'); last = await count(pg); }
+  assert.ok(await count(pg, SIDE) >= side * 0.95, 'rubbing where the side lock was did not bring it back: ' + await count(pg, SIDE) + ' of ' + side);
+  await pg.context().close();
+});
+
+test('CA-27: touches that cut nothing do not keep the startled face', { timeout: 30000 }, async () => {
+  const pg = await open();
+  await swipe(pg, TOP);
+  assert.equal(await face(pg), 'oh');
+  const shirt = await at(pg, 520, 1000), t0 = Date.now();
+  while (Date.now() - t0 < 3000) { await pg.mouse.click(shirt.x, shirt.y); await pg.waitForTimeout(500); }
+  assert.equal(await face(pg), 'calm', 'taps on the shirt kept her startled');
+  await pg.context().close();
+});
+
+test('CA-28: turning the screen in the middle of a gesture ends the gesture: nothing is cut where the finger never was', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const cells = await count(pg), p = await at(pg, 860, 300);
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+  await pg.setViewportSize({ width: 844, height: 390 });
+  await pg.waitForTimeout(200);
+  await pg.mouse.move(p.x + 1, p.y); await pg.mouse.move(p.x + 2, p.y); await pg.mouse.up();
+  await settled(pg);
+  assert.equal(await count(pg), cells, 'hair was cut by turning the screen');
+  assert.equal(await P(pg, () => window.__salon.undoable()), 0);
+  await pg.context().close();
+});
+
+test('CA-29: a button touched in the middle of a gesture ends the gesture, and undo still brings everything back', { timeout: 60000 }, async () => {
+  for (const id of ['#again', '#swap']) {
+    const pg = await open();
+    const cells = await count(pg), a = await at(pg, 240, 460), m = await at(pg, 350, 460), b = await at(pg, 470, 460);
+    await keep(pg, 'whole');
+    await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(m.x, m.y, { steps: 8 });
+    await P(pg, s => document.querySelector(s).click(), id);
+    const other = await count(pg);
+    await pg.mouse.move(b.x, b.y, { steps: 8 }); await pg.mouse.up();
+    assert.equal(await count(pg), other, id + ': the rest of the gesture went on cutting');
+    if (id === '#swap') await pg.click('#swap');
+    assert.equal(await P(pg, () => window.__salon.who()), 'girl');
+    for (let k = 0; k < 12 && await P(pg, () => window.__salon.undoable()) > 0; k++) await pg.click('#undo');
+    await settled(pg);
+    assert.equal(await count(pg), cells, id + ': undo did not bring the whole hair back');
+    assert.equal((await differ(pg, 'whole')).worst, 0, id + ': the picture is not the one of the start');
+    await pg.context().close();
+  }
+});
+
+test('CA-30: a gesture is one finger: another pointer passing over the hair meanwhile cuts nothing', { timeout: 30000 }, async () => {
+  const pg = await open({ touch: true });
+  const a = await at(pg, 300, 460), from = await at(pg, 360, 175), to = await at(pg, 680, 175), cdp = await pg.context().newCDPSession(pg);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] });
+  await settled(pg);
+  const cells = await count(pg);
+  await pg.mouse.move(from.x, from.y); await pg.mouse.move(to.x, to.y, { steps: 12 });
+  assert.equal(await count(pg), cells, 'the mouse passing by cut hair while the finger was down');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await pg.context().close();
+});
+
+test('CA-31: undo takes a rub of the tonic back too', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const cells = await count(pg);
+  await swipe(pg, LOCK); await settled(pg);
+  const cut = await count(pg); await keep(pg, 'cut');
+  await pg.click('#tonic');
+  await swipe(pg, [[330, 440], [330, 640]], 12);
+  assert.ok(await count(pg) > cut, 'the tonic made nothing grow');
+  await pg.click('#undo');
+  assert.equal(await count(pg), cut);
+  assert.equal((await differ(pg, 'cut')).worst, 0, 'the picture is not the one before the tonic');
+  await pg.click('#undo');
+  assert.equal(await count(pg), cells);
   await pg.context().close();
 });

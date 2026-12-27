@@ -47,6 +47,11 @@ guardado.** A página `painted.html` fica como está (item 16 da página 0).
   Na testa e nas têmporas o cabelo comprido é ralo e o curtinho de baixo aparecia como uma faixa mais escura, de borda
   serrilhada. Por isso a linha do cabelo da pintura de cabelo preso (a cabeça da segunda prova) entra por baixo do cabelo
   comprido, como parte dele (`girl-hairline`, recortada sem custo): é cortada junto com o fio a que pertence.
+- **RN-14. Um gesto é de um dedo só** (achados da revisão independente, 27/Dez/2026): outro ponteiro que passe pela tela
+  enquanto o dedo está apertado não corta; girar a tela ou tocar um botão no meio do gesto encerra o gesto ali, e o que ele
+  já tinha feito entra no desfazer. Toque que não corta não prolonga a cara de susto. O tônico também traz de volta o
+  cabelo que caiu porque nada mais o segurava: esfregar ali faz crescer, aos poucos, os fios cortados entre aquele lugar e
+  o cabelo da cabeça.
 
 ## 3. Quem vê o quê · Dados
 
@@ -62,7 +67,7 @@ do dedo, nenhum acima de 25 ms (medido no teste; não medido em celular de verda
 
 | # | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| CA-1 | a página em 320 x 568, 390 x 844 e 1024 x 600 | olho a tela | cabeça e ombros inteiros, nada rola, a pintura não está esticada, as camadas estão no mesmo lugar, os cinco botões cabem na tela, têm 44 pontos ou mais e não se cobrem | `salon.test.js` |
+| CA-1 | a página em 320 x 568, 390 x 844 e 1024 x 600 | olho a tela | cabeça e ombros inteiros, nada rola, a pintura não está esticada, as camadas estão no mesmo lugar, os cinco botões cabem na tela, têm 44 pontos ou mais, não se cobrem e ficam abaixo dos ombros, em pé e deitado | `salon.test.js` |
 | CA-2 | a página recém-aberta | olho os dois clientes | a menina tem cabelo comprido dos dois lados; o menino tem o crespo cheio em volta da cabeça | idem |
 | CA-3 | a menina | risco a mecha esquerda de lado a lado, na altura da boca | o que está abaixo, daquele lado, cai e some em menos de 2 s; o que está acima e o outro lado ficam iguais; ela não se assusta | idem |
 | CA-4 | qualquer cliente | risco a camiseta ou o rosto | nada muda, nada cai | idem |
@@ -87,6 +92,12 @@ do dedo, nenhum acima de 25 ms (medido no teste; não medido em celular de verda
 | CA-23 | os botões da tesoura e do tônico | toco em cada um | o tocado fica marcado e o outro desmarca; com o tônico o risco não corta | idem |
 | CA-24 | os arquivos | confiro | página própria, fora da estante e de todo `sw.js`, sem usar arquivo de outro jogo; pinturas com cópia PNG e menos de 200 kB; `painted.html` continua com os seus arquivos | `salon-files.test.js` |
 | CA-25 | a menina com o cabelo inteiro | comparo a testa com a da segunda prova (aprovada pelo dono) | é a mesma: o cabelo curtinho de baixo não aparece ao lado nem através do cabelo comprido | `salon.test.js` |
+| CA-26 | o alto da cabeça todo cortado, e por isso as mechas do lado caídas (nada mais as segurava) | esfrego o tônico onde ficava a mecha do lado | ela volta, aos poucos (não no primeiro esfregão curto), até 95 % do começo; o tônico nunca diminui o cabelo | idem (achado da revisão) |
+| CA-27 | a menina assustada | toco a camiseta várias vezes em seguida | em até 3 s ela está normal: toque que não corta não prolonga o susto | idem (achado da revisão) |
+| CA-28 | o dedo apertado fora do cabelo | giro a tela e mexo o dedo | nada é cortado e nada entra no desfazer: girar a tela encerra o gesto | idem (achado da revisão) |
+| CA-29 | um risco pela metade | um botão ("De novo" ou "Outro cliente") é tocado e o risco continua | o resto do risco não corta; desfazendo tudo, o cabelo volta inteiro, igual ao do começo | idem (achado da revisão) |
+| CA-30 | um dedo apertado no cabelo | outro ponteiro passa por cima do cabelo | nada é cortado por ele: um gesto é de um dedo só | idem (achado da revisão) |
+| CA-31 | um corte e depois um esfregão de tônico | desfaço duas vezes | a primeira tira o que o tônico fez crescer, a segunda devolve o cabelo inteiro | idem (achado da revisão) |
 
 ## 6. Fora desta prova
 
