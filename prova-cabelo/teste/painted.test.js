@@ -166,6 +166,31 @@ test('CA-14 (owner, 27/Dec): the finger is not an eraser: a short swipe in the m
   assert.ok(below < 80, 'a hole in the hair: ' + below + ' points of hair still seen below the cut, in the strands the finger crossed');
   for (const x of [330, 348, 366]) assert.ok(await P(pg, x => window.__painted.alpha(x, 380), x) > 200, 'the hair above the cut went too, at x ' + x);
   await pg.context().close();
+  // in the wide hair beside the neck (x 304 to 459) the hair on both sides of the cut stays and is wide enough to hold:
+  // only the cut itself can take away what is below the finger
+  const wide = await open();
+  assert.ok(await shown(wide, [356, 590, 406, 640]) > 1200, 'wide hair below, at the start: ' + await shown(wide, [356, 590, 406, 640]));
+  await swipe(wide, [378, 560], [384, 560], 4); await settled(wide);
+  const under = await shown(wide, [356, 590, 406, 640]);
+  assert.ok(under < 40, 'a hole in the wide hair: ' + under + ' points of hair still seen below it, in the strands the finger crossed');
+  for (const x of [320, 440]) assert.ok(await P(wide, x => window.__painted.alpha(x, 590), x) > 200, 'the hair beside the cut went too, at x ' + x);
+  await wide.context().close();
+});
+
+test('CA-18 (builder, 27/Dec): the side of a short cut is hair too: it fades little by little, it is not a straight wall', { timeout: 30000 }, async () => {
+  const pg = await open();
+  await swipe(pg, [378, 560], [384, 560], 4); await settled(pg);
+  const sides = await P(pg, () => {
+    const out = [];
+    for (const y of [585, 595, 605]) for (const [a, b] of [[318, 376], [392, 444]]) {
+      let soft = 0;
+      for (let x = a; x <= b; x++) { const v = window.__painted.alpha(x, y); if (v > 25 && v < 230) soft++; }
+      out.push([y, a, soft]);
+    }
+    return out;
+  });
+  for (const e of sides) assert.ok(e[2] >= 5, 'at y ' + e[0] + ', from x ' + e[1] + ', the side of the cut is a hard edge: ' + e[2] + ' points of transition (at least 5)');
+  await pg.context().close();
 });
 
 test('CA-15 (owner, 27/Dec): the end that stays is a hair end: it fades little by little and is not a straight line', { timeout: 30000 }, async () => {
@@ -184,7 +209,7 @@ test('CA-15 (owner, 27/Dec): the end that stays is a hair end: it fades little b
     assert.ok(e[2] >= 395 && e[2] <= 465, 'at x ' + e[0] + ' the hair ends at y ' + e[2] + ', far from the finger (430)');
     assert.ok(e[1] >= 5, 'at x ' + e[0] + ' the end is a hard edge: ' + e[1] + ' points of transition (at least 5)');
   }
-  const ys = ends.map(e => e[2]);
+  const ys = ends.filter(e => e[0] >= 324 && e[0] <= 368).map(e => e[2]);   // the middle of the lock, away from its round corners
   assert.ok(Math.max(...ys) - Math.min(...ys) >= 3, 'the ends are a straight line: all at y ' + Math.min(...ys) + ' to ' + Math.max(...ys));
   await pg.context().close();
 });

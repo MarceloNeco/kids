@@ -33,6 +33,8 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
   segura a mecha.
 - **RN-12 (27/Dez/2026).** A ponta que fica tem acabamento de cabelo: some aos poucos (pelo menos 5 pontos de transição)
   e as pontas não ficam todas na mesma altura. Nada de recorte reto de régua nem de escadinha.
+- **RN-15 (27/Dez/2026).** A lateral de um corte curto também é cabelo: o cabelo que fica ao lado some aos poucos, não
+  vira uma parede reta.
 - **RN-13 (27/Dez/2026).** Não sobra resto: depois de cortar os dois lados na altura da boca, não se vê cabelo comprido
   nenhum dali para baixo, nem fiapo no ombro.
 - **RN-14 (27/Dez/2026).** O cabelo de trás, ao cair, passa por trás do corpo dela, nunca por cima da blusa ou do pescoço.
@@ -59,6 +61,7 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-15 | o cabelo comprido | corto a mecha de lado a lado | a ponta que fica some aos poucos e não é uma linha reta | idem |
 | CA-16 | o cabelo comprido | corto o cabelo que aparece ao lado do pescoço | enquanto ele cai, a blusa não muda: ele passa por trás dela | idem |
 | CA-17 | o cabelo comprido | corto os dois lados na altura da boca | dali para baixo não se vê mais cabelo comprido, nem resto no ombro | idem |
+| CA-18 | o cabelo comprido | faço um corte curto no meio do cabelo largo ao lado do pescoço | o cabelo que fica de cada lado do corte some aos poucos, sem borda reta | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas
@@ -112,3 +115,8 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   borracha (RN-2 antiga), o que deixava buraco de borda dura, escadinha, e o cabelo de trás caindo por cima do pescoço.
   Mudança, com teste vermelho antes: RN-2 trocada (linha de corte), RN-10 trocada (linha das sobrancelhas), RN-12 a RN-14
   novas; CA-13 trocado, CA-14 a CA-17 novos. Segunda tentativa do cabelo pintado; sem crédito gasto.
+- 27/Dez/2026, noite: conferindo as fotos de perto, quem construiu viu que a lateral de um corte curto saía reta. RN-15 e
+  CA-18 novos, com teste vermelho antes. O CA-14 ganhou um caso no cabelo largo (o primeiro caso deixava passar um erro
+  plantado: buraco que o resto do cabelo solto escondia) e o CA-15 mede o desnível só no meio da mecha (o erro plantado
+  "todas as pontas na mesma altura" passava por causa do canto arredondado). O CA-16 compara cores com folga de 3 em 255,
+  porque a blusa pintada não é totalmente opaca.
