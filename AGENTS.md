@@ -211,7 +211,25 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 27/Dec/2026, late night (cloud coding session, Peluqueria conversation) — documents only: **the owner tried
+- Last delivery: 28/Dec/2026, dawn (cloud coding session, Peluqueria conversation) — **third hair proof** of the Peluqueria
+  haircut module (PENDENCIAS #145; spec `docs/specs/estudio-prova-salao.md`, RN-1 to RN-14, CA-1 to CA-31; page
+  `prova-cabelo/salon.html` with `salon.js` and `salon.css`, off the shelf; the approved second proof `painted.*` is untouched).
+  The owner gave the go-ahead on everything recommended ("Segue todas as recomendações para melhor jogabilidade e depois a
+  gente ajusta"): first clients a girl with straight hair and a boy with coily hair, gallery of 30, nine paintings under a
+  ceiling of 4,500 credits, this proof before the screens. What is kept of a hair is one number per strand (where it was
+  cut); the screen is the painting of the full hair seen through a mask made from those numbers. Straight hair hangs in
+  columns, and hair no longer joined to the hair on the head is worked out again at every change (`joined`, `held` in
+  `salon.js`), never written as a cut. Coily hair grows outwards from the head (256 strands around it), so a cut makes it
+  smaller. Cutting on top shows the very short hair and the startled face; undo keeps 10 gestures per client; the tonic
+  grows the strands back, also where hair fell for lack of support; a gesture is one finger and ends when a button is
+  touched or the screen turns. New paintings: `client-girl-short`, `face-girl-oh`, `face-boy-oh` (generated, 1,110 credits),
+  `coily-front` (cut from the Purpurina `head-afro`), `girl-hairline` (her hairline under the thin long hair); how each was
+  made is in `frentes/passagens/materiais/prova-cabelo-terceira/`. Tests committed red before the code; planted errors bite;
+  one independent review: 5 findings reproduced, none serious, each a red test before its fix. New owner item 17 on board
+  page 0: the clients are the Purpurina Nova Era characters, nothing recreated. Not measured on a real phone (the speed test
+  times the work of the gesture, not the frame). Next, without waiting for reviews: step 3 (screens) and the first playable
+  slice in `peluqueria/estudio/` with spec and red tests; the falling-items game stays unchanged.
+- Before: 27/Dec/2026, late night (cloud coding session, Peluqueria conversation) — documents only: **the owner tried
   the second painted hair proof on a phone and approved the look** ("Testei, ficou ótimo [...] tá muito bom o desenho, ficou
   bem legal, o cabelo caindo"). Painted hair cut along the finger's line is the way of the haircut module. Board
   `docs/quadro-de-projeto/estudio-de-corte/`: pages `1-esquema-de-dados.md` and `2-fluxo-de-dados.md` written as proposals

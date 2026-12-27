@@ -34,7 +34,7 @@
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
   var seenAt = new Int32Array(512), sample = 0;
   var shape = d.createElement('canvas');
-  var view = { s: 1, x: 0, y: 0 }, down = false, px = 0, py = 0, pieces = [], running = false, last = 0;
+  var view = { s: 1, x: 0, y: 0 }, down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0;
   var cur = null, name = 'girl', tool = 'scissors', gesture = null, face = 'calm', timer = 0;
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
 
@@ -311,16 +311,29 @@
   // the tonic at (x, y): every cut strand that had hair under the finger grows a little, until it is whole again
   function grow(c, x, y) {
     var ax = Math.max(0, Math.floor((x - R) / CELL)), bx = Math.min(GW - 1, Math.floor((x + R) / CELL));
-    var ay = Math.max(0, Math.floor((y - R) / CELL)), by = Math.min(GH - 1, Math.floor((y + R) / CELL)), gx, gy, i, dx, dy, s, v;
+    var ay = Math.max(0, Math.floor((y - R) / CELL)), by = Math.min(GH - 1, Math.floor((y + R) / CELL)), gx, gy, i, dx, dy, s;
+    var lone = -1, lo = c.S, hi = -1, a, b;
     sample++;
     for (gy = ay; gy <= by; gy++) for (gx = ax; gx <= bx; gx++) {
       i = gy * GW + gx; if (!c.start[i]) continue;
       dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; if (dx * dx + dy * dy > R * R) continue;
-      s = c.strandOf[i]; if (seenAt[s] === sample || c.cut[s] >= UNCUT) continue;
-      seenAt[s] = sample; note(c, s);
-      v = Math.max(c.cut[s], c.near[s]) + GROW;
-      c.cut[s] = v >= c.far[s] + 30 ? UNCUT : Math.round(v); changed.push(s);
+      s = c.strandOf[i];
+      if (c.cut[s] < UNCUT) more(c, s);
+      if (!c.m[i] && c.cut[s] - 16 > c.orderOf[i]) { if (c.orderOf[i] > lone) lone = c.orderOf[i]; if (s < lo) lo = s; if (s > hi) hi = s; }   // gone, and not by a cut of its own strand
     }
+    if (lone < 0) return;
+    // hair that fell because nothing held it, or that a cut next to it took along: the nearest strands cut above the finger grow
+    for (a = lo; a >= 0 && c.cut[a] >= lone; a--) {}
+    for (b = hi; b < c.S && c.cut[b] >= lone; b++) {}
+    if (a >= 0 && (b >= c.S || lo - a <= b - hi)) for (i = 0; i <= 2 * REACH && a - i >= 0; i++) { if (c.cut[a - i] < lone) more(c, a - i); }
+    if (b < c.S && (a < 0 || b - hi <= lo - a)) for (i = 0; i <= 2 * REACH && b + i < c.S; i++) { if (c.cut[b + i] < lone) more(c, b + i); }
+  }
+  function more(c, s) {
+    var v;
+    if (seenAt[s] === sample) return;
+    seenAt[s] = sample; note(c, s);
+    v = Math.max(c.cut[s], c.near[s]) + GROW;
+    c.cut[s] = v >= c.far[s] + 30 ? UNCUT : Math.round(v); changed.push(s);
   }
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
@@ -340,15 +353,17 @@
     if (any) { c.undo.push(g.old); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
   }
+  function stop() { var was = gesture && gesture.scared; if (!down) return; down = false; end(); if (was) startle(); }   // the gesture ends here; the startled face stays a moment after it
   function undo() {
-    var c = cur, old = c.undo.pop(), list = [], s;
+    var c, old, list = [], s;
+    stop(); c = cur; old = c.undo.pop();
     if (!old) return;
     for (s in old) { c.cut[s] = old[s]; list.push(+s); }
     still(); apply(c, list, false); buttons();
   }
   function again() {
     var c = cur, list = [], s;
-    begin();
+    stop(); calm(); begin();
     for (s = 0; s < c.S; s++) if (c.cut[s] < UNCUT) { note(c, s); c.cut[s] = UNCUT; list.push(s); }
     still(); if (list.length) apply(c, list, false);
     end();
@@ -362,37 +377,37 @@
   }
   // the client in the chair: its three pictures and its hair, as it was left
   function show(who) {
-    name = who; cur = CLIENTS[who];
+    stop(); name = who; cur = CLIENTS[who];
     box.querySelectorAll('img').forEach(function (img) { img.hidden = img.getAttribute('data-who') !== who; });
-    calm(); gesture = null; down = false; pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
+    calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
     paintAll(cur); buttons();
   }
 
   function unit(e) { return { x: (e.clientX - view.x) / view.s, y: (e.clientY - view.y) / view.s }; }
   function timed(f) { var t = performance.now(); f(); t = performance.now() - t; stats.work += t; stats.moves++; if (t > stats.worst) stats.worst = t; }
   stage.addEventListener('pointerdown', function (e) {
-    if (!api.ready || !e.isPrimary) return;
-    var p = unit(e); down = true; px = p.x; py = p.y; hint.hidden = true;
+    if (!api.ready || !e.isPrimary || down) return;
+    var p = unit(e); down = true; finger = e.pointerId; px = p.x; py = p.y; hint.hidden = true;
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     begin();
     timed(function () { stroke(px, py, px, py); });
     e.preventDefault();
   });
   stage.addEventListener('pointermove', function (e) {
-    if (!down || !e.isPrimary) return;
+    if (!down || e.pointerId !== finger) return;
     var p = unit(e);
     timed(function () { stroke(px, py, p.x, p.y); });
     px = p.x; py = p.y;
   });
   ['pointerup', 'pointercancel'].forEach(function (n) {
-    stage.addEventListener(n, function (e) { if (!e.isPrimary || !down) return; down = false; end(); if (face === 'oh') startle(); });   // the startled face stays a moment after the finger lifts
+    stage.addEventListener(n, function (e) { if (down && e.pointerId === finger) stop(); });
   });
   $('scissors').addEventListener('click', function () { tool = 'scissors'; buttons(); });
   $('tonic').addEventListener('click', function () { tool = 'tonic'; buttons(); });
   $('undo').addEventListener('click', function () { if (api.ready) undo(); });
   $('again').addEventListener('click', function () { if (api.ready) again(); });
   $('swap').addEventListener('click', function () { if (api.ready) show(name === 'girl' ? 'boy' : 'girl'); });
-  window.addEventListener('resize', layout);
+  window.addEventListener('resize', function () { stop(); layout(); });   // the points of the finger are no longer the same
   d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   function point(c, x, y) { return c.getImageData(Math.round(x), Math.round(y), 1, 1).data[3]; }

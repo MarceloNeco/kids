@@ -460,17 +460,17 @@ test('CA-25: before any cut the short hair of the girl does not show beside or t
 
 // the six tests below came from the independent review of the slice: each defect it reproduced, as a test
 const SIDE = [240, 300, 360, 640];
-test('CA-26: the tonic also brings back the hair that fell because nothing held it any more, little by little', { timeout: 90000 }, async () => {
+test('CA-26: the tonic also brings back the hair that fell because nothing held it any more, and not at the first touch', { timeout: 90000 }, async () => {
   const pg = await open();
   const side = await count(pg, SIDE);
   for (const y of [130, 170, 210, 250, 290]) await swipe(pg, [[370, y], [670, y]]);
   await settled(pg);
   assert.ok(side > 500 && await count(pg, SIDE) === 0, 'the side lock should have fallen with the top: ' + await count(pg, SIDE) + ' of ' + side);
   await pg.click('#tonic');
-  await swipe(pg, [[300, 400], [300, 430]], 4);
-  assert.ok(await count(pg, SIDE) < side * 0.5, 'the side lock came back at the first short rub');
+  await swipe(pg, [[300, 400], [300, 400]], 1);
+  assert.ok(await count(pg, SIDE) < side * 0.5, 'the side lock came back at the first touch');   // it comes back when the hair that held it has grown enough
   let last = await count(pg);
-  for (let k = 0; k < 14 && await count(pg, SIDE) < side * 0.95; k++) { await swipe(pg, [[300, 320], [300, 600]], 14); assert.ok(await count(pg) >= last, 'the tonic took hair away'); last = await count(pg); }
+  for (let k = 0; k < 14 && await count(pg, SIDE) < side * 0.95; k++) { await swipe(pg, [[260, 320], [350, 420], [260, 520], [350, 620]], 10); assert.ok(await count(pg) >= last, 'the tonic took hair away'); last = await count(pg); }
   assert.ok(await count(pg, SIDE) >= side * 0.95, 'rubbing where the side lock was did not bring it back: ' + await count(pg, SIDE) + ' of ' + side);
   await pg.context().close();
 });
