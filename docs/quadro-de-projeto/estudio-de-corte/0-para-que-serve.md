@@ -1,0 +1,184 @@
+# Estúdio de Corte da Peluqueria · 0 · Para que serve
+
+**Estado:** aprovada pelo dono em 27/Dez/2026 ("Sim para tudo"), com as correções dele do mesmo dia, já escritas aqui.
+Página congelada: daqui em diante só muda com o "pode" dele. Nenhum crédito foi gasto.
+
+**De onde vem:** pedido do dono de 27/Dez/2026, o plano que ele colou na conversa e o recado
+`frentes/recados/2026-12-27-benchmark-peluqueria.md` (pesquisa de mercado, com as correções das seções 3 e 4).
+O que foi pesquisado e medido depois do recado está em `pesquisa-e-medidas.md`, nesta pasta.
+
+Como ler: **Fato** é como as coisas são hoje. **Proposta** é o que sugiro. Tudo é proposta até o dono aprovar.
+
+---
+
+## 1. Para que serve
+
+Um salão de brincar em que a criança corta, penteia, molha, seca e alisa o cabelo de um cliente desenhado, e o cabelo
+**muda de forma na hora, onde o dedo passa, e fica como ela deixou**. Esse é o centro do jogo. Todo o resto existe para isso.
+
+## 2. Para quem
+
+- Crianças a partir de 4 ou 5 anos, sozinhas, no celular, no tablet e no computador. O jogo tem de ser bem fácil de
+  entender: a criança olha e sabe o que fazer (dono, 27/Dez/2026).
+- A família junto, sem leitura obrigatória: os gestos são ensinados por uma mão que mostra o movimento.
+- Em três idiomas (português, inglês e espanhol), escolhidos na estante, como todo jogo do Bolinho de Chuva.
+
+## 3. O que não muda (regra de ouro do dono)
+
+**Fato:** a Peluqueria de hoje (versão 0.9.0) é o jogo dos itens que caem para pôr no lugar certo. Tem 22 personagens,
+35 itens, 12 fundos, modo de TV e de dois jogadores.
+
+**Decisão do dono (27/Dez/2026):** o jogo se chama **Peluqueria**. Cortar o cabelo é a parte principal dele. O jogo
+dos itens que caem é um dos módulos **dentro** da Peluqueria, com o nome de **Desafio Rápido**, e continua igual: suas
+regras, seus personagens e suas telas de jogo não são reescritos nem removidos. O corte de cabelo mora dentro da pasta
+`peluqueria/`, numa pasta própria (`peluqueria/estudio/`). A entrada é a mesma da Peluqueria: um cartão só na estante.
+
+O que isso pede, quando o módulo de verdade nascer: a tela de entrada da Peluqueria passa a oferecer o corte de cabelo
+como principal e o Desafio Rápido como porta, e a lista de arquivos que o aparelho guarda ganha os do módulo novo. São as
+únicas mudanças nos arquivos de hoje, feitas com ficha e teste, e mostradas ao dono antes.
+
+Só a prova do cabelo, que é descartável, fica num endereço de teste fora da pasta (`prova-cabelo/`). Motivo: dentro da
+pasta, o aparelho que já tem a Peluqueria abriria o jogo de hoje no lugar da página de teste.
+
+## 4. O que ele precisa fazer
+
+1. **Cabelo que se molda.** Cada mecha tem uma forma de descanso. Mexer balança a mecha. A ferramenta muda a forma de
+   descanso. Ao soltar, a mecha assenta na forma nova e não volta para a antiga.
+2. **Quatro tipos de cabelo desde a primeira versão jogável:** liso, ondulado, cacheado e crespo. O crespo não é extra
+   nem fase difícil. Na tela aparece "crespo", sem letras e números e sem escada de melhor para pior. Alisar é estilo,
+   nunca conserto.
+3. **Comprimento de verdade separado do que aparece.** O cacho encolhe quando seca e estica quando molha. A água devolve
+   o cacho ao cabelo alisado. O comprimento real não muda com isso.
+4. **Ferramentas de corte:** tesoura reta, tesoura de desbaste, navalha para o pezinho e o contorno, e máquina com
+   pentes. Sem pente a máquina deixa cerca de meio milímetro, e isso não é raspado. Pente 1 deixa 3 mm, pente 2 deixa
+   6 mm, pente 3 deixa 10 mm e pente 4 deixa 13 mm. Raspado é com a navalha.
+5. **Preparo e finalização:** pente ou escova, borrifador, creme ou óleo, secador, chapinha e pomada ou gel. A chapinha
+   alisa aos poucos e só funciona em cabelo seco.
+6. **Errar faz parte da brincadeira:** botão Desfazer, que volta o gesto inteiro, e Tônico de Crescer Cabelo, que faz
+   crescer só onde passa.
+7. **Personagem vivo:** a cabeça inclina com o toque e volta, os olhos seguem a ferramenta, piscam, fecham quando algo
+   chega perto, e o cliente sorri no final.
+8. **Pessoas:** clientes masculino, feminino e neutro, com vários rostos e tons de pele, sempre em desenho.
+9. **Cabelo e barba:** do raspado ao muito longo, cores naturais e cores criativas. Barba, bigode, cavanhaque e
+   costeletas que dá para aparar.
+10. **Dois modos:** Pedido, em que o cliente mostra o que quer, e Livre. No Pedido o cliente reage e conta o que achou.
+    Não existe nota ruim.
+11. **Sentidos:** pontas de cabelo caindo, sons com botão de mudo e vibração leve opcional.
+12. **Telas:** celular em pé, tablet e computador, com o dedo, sem a página rolar nem dar zoom.
+
+13. **Tela limpa para mão pequena (dono, 27/Dez/2026).** A criança escolhe a ferramenta numa gaveta. Com a ferramenta na
+    mão, a gaveta some e o cabelo ocupa a tela, com zoom no pedaço do cabelo ou do rosto em que ela está mexendo. Ao
+    tocar em guardar, a gaveta de equipamentos volta. Assim todas as funções cabem num celular pequeno.
+
+Visual: desenho semi-realista, nem infantil demais nem foto. Rosto e ferramentas em desenho vetorial. Cabelo em mechas
+desenhadas numa tela de pintura do navegador.
+
+## 5. O que fica de fora desta versão
+
+| Fica de fora | Por quê | Para onde vai |
+|---|---|---|
+| Foto da criança ou de qualquer pessoa, e provador de corte por foto como o Reface | Regra do dono (só desenho) e lei de proteção de dados de criança | Não entra. A ideia boa do Reface, ver como fica cada corte, vira uma galeria de cortes prontos no personagem |
+| Televisão e dois jogadores no corte de cabelo | O dono pediu celular, tablet e computador | Continuam no Desafio Rápido |
+| Anúncio, cadastro, compra, cadeado e relógio | O mercado mostrou que é a maior reclamação dos pais | Não entra |
+| Cabeça girando para ver a nuca | Cabeça girando com cabelo solto assustou uma das filhas em outro jogo | Só depois, com desenho próprio de costas |
+| Inteligência artificial dentro do jogo | O jogo roda inteiro no aparelho, sem internet | Não entra |
+| Tranças | Jogo grande por si só | Ideia guardada para depois |
+
+## 6. O que o mercado mostrou (resumo do recado e da pesquisa)
+
+- Já existem jogos parecidos no navegador do celular, então dá para fazer.
+- Nenhum jogo encontrado junta, para criança: corte livre, cabelo que se molda, crespo bem feito desde o começo,
+  desfazer e tônico juntos, sem anúncio e sem cadastro. Esse é o espaço livre.
+- Cabelo obediente vale mais que cabelo realista. O jogo que prometeu realismo no computador foi mal avaliado.
+- Mostrar que o cacho encolhe ao secar e estica ao molhar não apareceu em nenhum jogo de criança. Pode ser a marca do
+  Estúdio.
+
+## 7. Riscos
+
+1. **Velocidade no celular fraco. É o maior risco.** Medi nesta máquina, que é um pior caso sem placa de vídeo: redesenhar
+   o cabelo inteiro a cada quadro não segura a fluidez, e redesenhar só a faixa onde a ferramenta passa segura. Nada foi
+   medido em celular de verdade. Por isso o primeiro passo da construção é uma prova só do cabelo, medida no celular do
+   dono, no iPad antigo e no tablet Fire.
+2. **A passagem da mecha comprida para o raspado** é o ponto mais delicado do desenho. Entra na mesma prova.
+3. **Crespo bem desenhado.** A prova parada do crespo precisa ser vista por quem conhece esse cabelo antes de animar.
+4. **Som.** No repositório, som novo é do SonarONE. O Estúdio precisa ser bom sem som.
+5. **Vibração** não existe no iPhone. É enfeite, nunca aviso importante.
+6. **Tamanho.** O Estúdio é desenhado por código, então pesa pouco. A Peluqueria de hoje pesa 50 MB por causa das imagens.
+
+## 8. As etapas, cada uma com o "pode" do dono
+
+| Etapa | O que sai | O que o dono vê |
+|---|---|---|
+| 0 · Para que serve | Esta página | Este resumo |
+| 1 · Esquema de dados | O que o jogo guarda: cliente, mecha, ferramenta, pedido, galeria. Listas em tabela | Uma página curta com as listas |
+| 2 · Fluxo | Do gesto ao desenho, desfazer, salvar no aparelho. Onde entram o Pixel e o SonarONE | Um desenho do caminho |
+| 3 · Telas | Protótipo no celular em pé, no tablet e no computador, e uma amostra do visual feita por código | Telas para tocar |
+| 4 · Construir | Fatias, com ficha e testes antes do código | Uma coisa nova para jogar a cada fatia |
+
+Ordem proposta das fatias da etapa 4, vinda do recado:
+
+1. Prova do cabelo, descartável: uma cabeça simples, um liso e um crespo, pentear, cortar, molhar, desfazer, com medidor
+   de velocidade.
+2. Um cliente vivo, com tesoura, pente, água, desfazer e tônico, no liso e no crespo.
+3. Máquina, pentes, degradê e barba curta.
+4. Secador, chapinha, creme e pomada.
+5. Mais pessoas, tipos de cabelo, cores e barbas.
+6. Modo Pedido, galeria, antes e depois, tesoura de desbaste, sons e acabamento.
+
+## 9. Regras do repositório que valem para o Estúdio
+
+- Jogo inteiro no aparelho, sem internet, em três idiomas, com a língua escolhida só na estante.
+- Personagem montado por partes tem teste de alinhamento obrigatório para toda combinação de cliente, cabelo e barba.
+- Gráfico que serve a mais de um jogo mora no motor gráfico Pixel. O cabelo fica no Estúdio enquanto só ele usar, com
+  aviso ao Pixel na hora da aprovação.
+- O toque precisa funcionar no iPad antigo da família, como já foi consertado na Peluqueria de hoje.
+- Nenhuma imagem é gerada e nenhum crédito é gasto sem o "pode" do dono, com o custo mostrado antes.
+
+## 10. Respostas do dono (27/Dez/2026)
+
+1. **Onde mora:** dentro da Peluqueria, no repositório do Kids, com a mesma entrada dela (ver seção 3). Não é um jogo ao lado.
+2. **Prova do cabelo antes das etapas 1 a 3:** sim. "A gente vai ter que ir testando junto."
+3. **Barba:** sim, só em cliente masculino. O cliente neutro tem todos os cortes e nenhuma barba.
+4. **Som:** sim, pedido ao SonarONE e o módulo sem som até a última fatia.
+
+## 11. Acréscimos do dono depois da aprovação (27/Dez/2026)
+
+O resto da página continua como foi aprovado. Estes pontos entram no desenho das etapas 1 a 3.
+
+1. **Pessoas e rostos:** "Eu quero proporções realistas. Não precisa ser o desenho mais realista do mundo, mas as
+   proporções, pelo amor"; "Usa os designs do Purpurina Nova Era como referência de desenho e pessoas e rostos". Os clientes
+   seguem o traço da personagem pintada da Purpurina Nova Era. Cabeça nunca separada do pescoço.
+2. **Não é só cortar:** "A ideia não é só rapar o cabelo não, mas por exemplo fazer Maria Chiquinha, etc." O módulo também
+   **prende e arruma**: Maria Chiquinha, rabo, coque, trança. Isso pede uma ferramenta nova (elástico ou presilha), que não
+   estava na lista da seção 4.
+3. **Como o cliente chega:** "Os clientes têm que chegar com o cabelo todo bagunçado, ou então comprido, sem arrumar, com
+   barba mal feita, bigode, barbão, né, pelinho na orelha, enfim, o céu é o limite." Cada cliente chega com um estado de
+   partida desarrumado (cabelo, barba, bigode, pelos fora do lugar) e a graça é deixar bonito. Barba e bigode seguem a
+   resposta 3 da seção 10: só em cliente masculino.
+4. **Intercâmbio de personagens, para o fim:** "Ia ser interessante mandar esses personagens pro Purpurina Nova Era, ou
+   seja, um intercâmbio de personagens, mas deixa isso mais pro final." Fica para a última fatia. O site já tem a peça
+   `personagens.js` (personagens que viajam entre jogos); o desenho dos dados da etapa 1 deve guardar o cliente de um jeito
+   que ela consiga levar.
+5. **Cabelo bonito, sempre:** "Não deixa ridículo"; "não deixa os cabelos feios, pelo amor de Deus". O dono viu o crespo da
+   prova depois de pentear e molhar (um chapéu partido ao meio, solto da cabeça) e não aceitou. Antes de desenhar mais, entra
+   uma pesquisa de como os bons jogos desenham cabelo ("faz um bench aí de como que vai ser o desenho"), e o desenho do cabelo
+   só segue com fotos aprovadas por ele. Nenhuma ferramenta pode deixar o cabelo num estado feio: bagunçado sim, feio não.
+6. **Colinha e tutorial sem texto:** "Pode ter uma colinha, assim, uma ajuda pro estilo que você quer cortar"; "algum tipo de
+   tutorial intuitivo para crianças que não leem, assim, com setinhas". No Modo Pedido a criança vê o corte que o cliente quer
+   (figura, não texto) e uma ajuda com setas e mão mostra o gesto. Vale para todas as telas: nada depende de ler.
+7. **Cabelo pronto, de vários ângulos:** "Não precisa girar 3D nem nada, mas o cabelo depois de pronto [...] de vários
+   ângulos, mostrar de frente, de um lado, de outro, de trás"; "uma musiquinha especial de cabelo pronto"; "a pessoa sorrindo".
+   No fim de cada atendimento entra uma tela de revelação: quatro vistas paradas (frente, um lado, outro lado, costas), o
+   cliente sorrindo e uma música curta só desse momento (a música é pedido para o SonarONE).
+8. **Clientes variados e muitos cortes:** "O menino, o moço, o velho, o tio, a princesa, etc e tal"; "faz um bench extenso para
+   vários tipos de corte". Entra uma pesquisa de cortes, penteados e barbas com os nomes usados no Brasil, e dela sai a lista
+   da primeira versão, que o dono escolhe.
+
+## Histórico
+
+- 27/Dez/2026: página escrita.
+- 27/Dez/2026: aprovada pelo dono. Corrigido por ele: fica dentro da Peluqueria e não ao lado; público a partir de 4 ou
+  5 anos; gaveta de ferramentas que some e zoom (item 13 da seção 4).
+- 27/Dez/2026: seção 11, com quatro acréscimos do dono (traço da Purpurina Nova Era e proporções; prender e arrumar além de
+  cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim;
+  cabelo sempre bonito, com pesquisa antes; colinha do corte e tutorial com setas, sem texto).

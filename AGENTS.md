@@ -211,7 +211,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.25.0, three more moves at the party, 26 in all (PENDENCIAS #105; spec
+- Last delivery: 27/Dec/2026 (cloud coding session, Peluqueria conversation) — hair proof of the Peluqueria haircut module (PENDENCIAS #145; spec
+  `docs/specs/estudio-prova-do-cabelo.md`; board `docs/quadro-de-projeto/estudio-de-corte/`, step 0 approved): a throwaway test page at `prova-cabelo/`, off the shelf
+  and out of every `sw.js` (a page inside `peluqueria/` would be answered with the game's own page and fail its file test). `hair.js` = rules without a screen (each
+  strand keeps real length, combing direction and wetness; tools change only those), `draw.js` = two canvases that repaint only the band that changed, `proof.js` =
+  the page (tool drawer that hides with a tool in hand, zoom, speed meter behind the gear). The two test clients are paintings cut from the Purpurina Nova Era ones
+  (owner: real proportions, Purpurina people and faces as the reference; `CLIENTS` in `proof.js` says where each one sits, CA-17 checks that the hair grows from its head). Owner's decisions: the haircut lives inside `peluqueria/` (future
+  `peluqueria/estudio/`), same entry and one shelf card; the falling-items game stays as one module, unchanged; for children from 4. No file of `peluqueria/` changed;
+  shelf still 201. Tests committed red before the code; one independent review, its five findings fixed after red tests (PNG copies of the clients for devices without WebP).
+  **Result: hair drawn by code as strands is not good enough** (owner: "não deixa os cabelos feios"); coily hair stayed ugly after two tries, so the tries stopped. The page is
+  now only for the feel of the handling (drawer, zoom). Studies in the board folder: `pesquisa-desenho-do-cabelo.md`, `pesquisa-cortes.md`. Owner's additions in section 11 of
+  board page 0 (tie and style, messy clients, picture of the wanted cut, tutorial without text, reveal from four sides with a jingle, exchange with Purpurina).
+  Next: the owner answers whether the hair becomes painted layers shaped where the finger passes (recommended; first a free trial with the Purpurina paintings); then step 1
+  (data scheme) with his "pode"; the folder is deleted once decided.
+- Before: 26/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.25.0, three more moves at the party, 26 in all (PENDENCIAS #105; spec
   `docs/specs/purpurina-personagem-pintada.md`, RN-50e, CI-16, CI-17): tables `run2`, `tap2`, `free2` in `dances.js` (measured by the PIXEL conversation; made by `pixel.js`, `bake-pixel.js` and `pack.js` in `frentes`, never by hand);
   each round of a fast song has one more turn at its end, only for them (`MORE`). The 23 earlier moves are the same, in the same order; CI-17 keeps both. No move has its name on a screen (owner). A hand never stays in the
   middle of the hips nor shows between the legs. Tests committed red before the code; shelf 201. Not tried on a real phone. Next: hear the owner and his daughters; the file of the 47 moves.

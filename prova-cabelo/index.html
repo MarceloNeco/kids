@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6d9c9">
+<title>Peluqueria · prova do cabelo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Throwaway test page of the haircut module (spec docs/specs/estudio-prova-do-cabelo.md). Not on the shelf. -->
+<main id="stage">
+  <div id="head">
+    <canvas class="hair back"></canvas>
+<img class="client" alt="" draggable="false">
+    <img class="blink" alt="" draggable="false">
+    <canvas class="hair front"></canvas>
+    <canvas class="fx"></canvas>
+  </div>
+</main>
+
+<div id="tip" hidden>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><use id="tipIcon" href="#i-comb"/></svg>
+</div>
+
+<nav id="bar">
+  <div id="drawer">
+    <button type="button" class="tool" data-tool="comb"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-comb"/></svg><span data-t="Pente|Comb|Peine"></span></button>
+    <button type="button" class="tool" data-tool="scissors"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-scissors"/></svg><span data-t="Tesoura|Scissors|Tijeras"></span></button>
+    <button type="button" class="tool" data-tool="water"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-water"/></svg><span data-t="Água|Water|Agua"></span></button>
+    <button type="button" class="tool" data-tool="tonic"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tonic"/></svg><span data-t="Tônico|Tonic|Tónico"></span></button>
+  </div>
+  <button type="button" id="stow" hidden data-ta="Guardar|Put away|Guardar">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><use id="stowIcon" href="#i-comb"/></svg>
+    <svg class="down" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-down"/></svg>
+  </button>
+  <button type="button" id="undo" class="tool" data-ta="Desfazer|Undo|Deshacer"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="Desfazer|Undo|Deshacer"></span></button>
+</nav>
+
+<button type="button" id="gear" data-ta="Medidor|Meter|Medidor"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-gear"/></svg></button>
+<section id="panel" hidden>
+  <p class="row"><button type="button" data-type="liso" data-t="Liso|Straight|Liso"></button><button type="button" data-type="crespo" data-t="Crespo|Coily|Afro"></button></p>
+  <p class="row"><button type="button" data-count="80">80</button><button type="button" data-count="160">160</button><button type="button" data-count="320">320</button><span data-t="mechas|strands|mechones"></span></p>
+  <p class="row"><button type="button" id="light" data-t="Leve|Light|Ligero"></button><button type="button" id="measure" data-t="Medir|Measure|Medir"></button></p>
+  <p id="meter"></p>
+  <ol id="results"></ol>
+</section>
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-comb" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="14" rx="6" fill="#ff8a5c"/><path d="M11 28v20M18 28v20M25 28v20M32 28v20M39 28v20M46 28v20M53 28v20" stroke="#ff8a5c" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 64 64"><path d="M22 40 L54 10 M42 40 L10 10" stroke="#8b96a8" stroke-width="7" stroke-linecap="round"/><circle cx="18" cy="48" r="9" fill="none" stroke="#e8507a" stroke-width="6"/><circle cx="46" cy="48" r="9" fill="none" stroke="#e8507a" stroke-width="6"/><circle cx="32" cy="31" r="3" fill="#59657a"/></symbol>
+  <symbol id="i-water" viewBox="0 0 64 64"><path d="M32 6 C44 24 52 32 52 42 A20 20 0 0 1 12 42 C12 32 20 24 32 6 Z" fill="#4db8f0"/><path d="M22 42 A10 10 0 0 0 30 52" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-tonic" viewBox="0 0 64 64"><rect x="25" y="6" width="14" height="10" rx="3" fill="#59657a"/><path d="M22 16 H42 L48 28 V52 A6 6 0 0 1 42 58 H22 A6 6 0 0 1 16 52 V28 Z" fill="#6ed08a"/><path d="M32 30 v18 M23 39 h18" stroke="#fff" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 64 64"><path d="M24 14 L10 28 L24 42" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 28 H38 A14 14 0 0 1 38 56 H26" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2fb36b"/><path d="M32 16 V44 M20 34 L32 46 L44 34" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 64 64"><circle cx="32" cy="32" r="12" fill="none" stroke="#59657a" stroke-width="8"/><path d="M32 6v10M32 48v10M6 32h10M48 32h10M14 14l7 7M43 43l7 7M50 14l-7 7M21 43l-7 7" stroke="#59657a" stroke-width="7" stroke-linecap="round"/></symbol>
+</svg>
+
+<script src="../idioma.js"></script>
+<script src="hair.js"></script>
+<script src="draw.js"></script>
+<script src="proof.js"></script>
+</body>
+</html>
