@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var W = 1000, H = 1250, PI = Math.PI;
-  var HEAD = { cx: 500, cy: 540, rx: 185, ry: 235 };
+  var HEAD = { cx: 500, cy: 540, rx: 185, ry: 212 };   // the skull of the painted clients (crown at cy - ry, chin near cy + ry)
   var MIN_LEN = 12, GROW = 160, STEP = 1 / 60, KEEP = 30, LEVELS = 16;
   var RADIUS = { comb: 70, water: 80, tonic: 80 };
   var SPRING = 80, DAMP = 12;
@@ -51,7 +51,7 @@
       for (k = 0; k < 12; k++) {
         var x, y, tries = 0;
         do {
-          var a = PI - 0.25 + rnd() * (PI + 0.5), r = Math.sqrt(0.08 + 0.92 * rnd());
+          var a = PI - 0.25 + rnd() * (PI + 0.5), r = 0.93 * Math.sqrt(0.08 + 0.92 * rnd());   // a little inside the rim: a painted skull is not an exact ellipse
           x = HEAD.cx + HEAD.rx * r * Math.cos(a); y = HEAD.cy + HEAD.ry * r * Math.sin(a);
         } while (y > hairline(x) && ++tries < 50);
         var near = 1e9;

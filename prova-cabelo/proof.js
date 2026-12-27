@@ -63,7 +63,21 @@
   }
 
   // ---- hair and tools ----
-  function rebuild() { release(); hair = H.create({ type: type, count: count, seed: 5 }); draw.set(hair, k); marks(); }
+  // the client of each hair: one painting cut from the Purpurina Nova Era ones (owner, 27 Dec 2026), placed so that its skull is H.HEAD.
+  // box = left, top, width in stage units (the height follows the painting, never stretched); eyes, crown and chin in stage units.
+  var CLIENTS = {
+    liso: { id: 'girl', box: [-28.4, 223.7, 1063], eyes: [[409, 615], [598, 615]], crown: [500, 328], chin: [500, 749] },
+    crespo: { id: 'boy', box: [-72.6, 187, 1145.2], eyes: [[428, 600], [573, 600]], crown: [500, 328], chin: [500, 757] }
+  };
+  function client() {
+    var c = CLIENTS[type];
+    [['.client', ''], ['.blink', '-blink']].forEach(function (p) {
+      var img = head.querySelector(p[0]), src = 'client-' + c.id + p[1] + '.webp';
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      img.style.left = (c.box[0] / H.W * 100) + '%'; img.style.top = (c.box[1] / H.H * 100) + '%'; img.style.width = (c.box[2] / H.W * 100) + '%'; img.style.height = 'auto';
+    });
+  }
+  function rebuild() { release(); hair = H.create({ type: type, count: count, seed: 5 }); client(); draw.set(hair, k); marks(); }
   function marks() {
     d.querySelectorAll('[data-type]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-type') === type); });
     d.querySelectorAll('[data-count]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-count') === count); });
@@ -198,6 +212,9 @@
   window.__proof = {
     ready: true, at: toPage, settled: settled, tool: function () { return tool; }, total: function () { return H.total(hair); }, turned: function () { return H.turned(hair); },
     moving: function () { return H.moving(hair) || falling || hair.changed.length > 0; }, measuring: function () { return !!measure; }, results: function () { return results; },
+    roots: function () { var r = []; for (var i = 0; i < hair.n; i++) r.push([hair.rootX[i], hair.rootY[i]]); return r; },
+    head: function () { return H.HEAD; },
+    client: function () { var c = CLIENTS[type]; return { id: c.id, eyes: c.eyes, crown: c.crown, chin: c.chin }; },
     stats: function () { return { renders: draw.stats.renders, drawn: draw.stats.drawn, frames: frames, strands: hair.n, type: hair.type, dpr: dpr, k: k }; }
   };
 })();

@@ -215,7 +215,8 @@ put photos of people or children's names in the repository (it is public).
   `docs/specs/estudio-prova-do-cabelo.md`; board `docs/quadro-de-projeto/estudio-de-corte/`, step 0 approved): a throwaway test page at `prova-cabelo/`, off the shelf
   and out of every `sw.js` (a page inside `peluqueria/` would be answered with the game's own page and fail its file test). `hair.js` = rules without a screen (each
   strand keeps real length, combing direction and wetness; tools change only those), `draw.js` = two canvases that repaint only the band that changed, `proof.js` =
-  the page (tool drawer that hides with a tool in hand, zoom, speed meter behind the gear). Owner's decisions: the haircut lives inside `peluqueria/` (future
+  the page (tool drawer that hides with a tool in hand, zoom, speed meter behind the gear). The two test clients are paintings cut from the Purpurina Nova Era ones
+  (owner: real proportions, Purpurina people and faces as the reference; `CLIENTS` in `proof.js` says where each one sits, CA-17 checks that the hair grows from its head). Owner's decisions: the haircut lives inside `peluqueria/` (future
   `peluqueria/estudio/`), same entry and one shelf card; the falling-items game stays as one module, unchanged; for children from 4. No file of `peluqueria/` changed;
   shelf still 201. Tests committed red before the code. Measured only here, without a graphics chip; not tried on a real phone. Next: the owner tries it on his phone,
   the old iPad and the Fire and tells the meter numbers; then step 1 (data scheme) with his "pode"; the folder is deleted once decided.

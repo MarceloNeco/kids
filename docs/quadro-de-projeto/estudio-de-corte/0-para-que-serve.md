@@ -141,8 +141,29 @@ Ordem proposta das fatias da etapa 4, vinda do recado:
 3. **Barba:** sim, só em cliente masculino. O cliente neutro tem todos os cortes e nenhuma barba.
 4. **Som:** sim, pedido ao SonarONE e o módulo sem som até a última fatia.
 
+## 11. Acréscimos do dono depois da aprovação (27/Dez/2026)
+
+O resto da página continua como foi aprovado. Estes pontos entram no desenho das etapas 1 a 3.
+
+1. **Pessoas e rostos:** "Eu quero proporções realistas. Não precisa ser o desenho mais realista do mundo, mas as
+   proporções, pelo amor"; "Usa os designs do Purpurina Nova Era como referência de desenho e pessoas e rostos". Os clientes
+   seguem o traço da personagem pintada da Purpurina Nova Era. Cabeça nunca separada do pescoço.
+2. **Não é só cortar:** "A ideia não é só rapar o cabelo não, mas por exemplo fazer Maria Chiquinha, etc." O módulo também
+   **prende e arruma**: Maria Chiquinha, rabo, coque, trança. Isso pede uma ferramenta nova (elástico ou presilha), que não
+   estava na lista da seção 4.
+3. **Como o cliente chega:** "Os clientes têm que chegar com o cabelo todo bagunçado, ou então comprido, sem arrumar, com
+   barba mal feita, bigode, barbão, né, pelinho na orelha, enfim, o céu é o limite." Cada cliente chega com um estado de
+   partida desarrumado (cabelo, barba, bigode, pelos fora do lugar) e a graça é deixar bonito. Barba e bigode seguem a
+   resposta 3 da seção 10: só em cliente masculino.
+4. **Intercâmbio de personagens, para o fim:** "Ia ser interessante mandar esses personagens pro Purpurina Nova Era, ou
+   seja, um intercâmbio de personagens, mas deixa isso mais pro final." Fica para a última fatia. O site já tem a peça
+   `personagens.js` (personagens que viajam entre jogos); o desenho dos dados da etapa 1 deve guardar o cliente de um jeito
+   que ela consiga levar.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
 - 27/Dez/2026: aprovada pelo dono. Corrigido por ele: fica dentro da Peluqueria e não ao lado; público a partir de 4 ou
   5 anos; gaveta de ferramentas que some e zoom (item 13 da seção 4).
+- 27/Dez/2026: seção 11, com quatro acréscimos do dono (traço da Purpurina Nova Era e proporções; prender e arrumar além de
+  cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim).

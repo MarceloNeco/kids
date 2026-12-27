@@ -76,6 +76,10 @@ Um botão pequeno de engrenagem abre o painel do dono: Liso ou Crespo, 80, 160 o
 
 Nada é guardado. O cabelo vive na memória da página: uma lista de números por mecha (RN-1). Nenhum dado pessoal.
 
+As duas pessoas da prova são 4 imagens em `prova-cabelo/` (`client-girl`, `client-boy` e os olhos fechados de cada uma; 252 KB
+ao todo), recortadas das pinturas da Purpurina Nova Era, que são nossas. O lugar de cada uma no palco (`CLIENTS` em
+`proof.js`) foi medido na pintura, e o CA-17 confere.
+
 ## 6. Desempenho desde o desenho
 
 - Volume: 80 a 320 mechas, de 5 a 8 pontos cada. Hoje e em 3 anos é o mesmo: não cresce com o uso.
@@ -109,4 +113,7 @@ e funcionar sem internet.
 - 27/Dez/2026: o dono viu a cabeça separada do pescoço no desenho de teste. Corrigido, e o CA-8 passou a conferir.
 - 27/Dez/2026: o dono não aceitou o desenho de teste ("Nem esse pescoço não humano. Eu quero proporções realistas") e mandou
   usar a Purpurina Nova Era como referência de pessoas e rostos. Entram a RN-14 e o CA-17; o desenho à mão sai, e com ele a
-  conferência de pescoço do CA-8 (uma imagem só não se separa).
+  conferência de pescoço do CA-8 (uma imagem só não se separa). A cabeça que o cabelo usa ficou mais redonda, igual à das
+  pinturas, e as mechas nascem um pouco para dentro da borda. O cabelo liso ganhou a cor do cabelo pintado.
+- 27/Dez/2026: teste do teste do CA-17. Dois erros plantados passavam (cabeça 12% maior; olho sem a pintura fechada): o teste
+  ganhou a conferência da largura da cabeça e a do olho aberto contra o fechado. Agora os sete erros plantados falham.

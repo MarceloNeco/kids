@@ -6,9 +6,9 @@
 (function (root) {
   'use strict';
   var H = root.HairProof;
-  var MID = [['#4a2d18', '#57371f', '#633f25'], ['#2a190e', '#301d11', '#362114']];   // [dry, wet][tone]
-  var EDGE = ['rgba(30,16,8,0.55)', 'rgba(12,6,3,0.6)'];
-  var SHINE = ['rgba(255,214,170,0.28)', 'rgba(255,255,255,0.4)'];
+  var MID = [['#8a6041', '#96694a', '#a37452'], ['#5a3c26', '#62432b', '#6b4a31']];   // [dry, wet][tone]
+  var EDGE = ['rgba(84,52,30,0.4)', 'rgba(40,24,12,0.5)'];
+  var SHINE = ['rgba(255,226,190,0.3)', 'rgba(255,255,255,0.38)'];
 
   function create(back, front, fx) {
     var d = { ctx: [back.getContext('2d'), front.getContext('2d')], fx: fx.getContext('2d'), cv: [back, front, fx],
@@ -76,8 +76,8 @@
       for (j = 1; j < N - 1; j++) ctx.quadraticCurveTo(p[j * 2] * k, p[j * 2 + 1] * k, (p[j * 2] + p[j * 2 + 2]) * 0.5 * k, (p[j * 2 + 1] + p[j * 2 + 3]) * 0.5 * k);
       ctx.lineTo(p[N * 2 - 2] * k, p[N * 2 - 1] * k);
       ctx.lineWidth = w; ctx.strokeStyle = EDGE[wet]; ctx.stroke();
-      ctx.lineWidth = w * 0.82; ctx.strokeStyle = MID[wet][s.tone[i]]; ctx.stroke();
-      ctx.lineWidth = Math.max(1, w * 0.16); ctx.strokeStyle = SHINE[wet]; ctx.stroke();
+      ctx.lineWidth = w * 0.88; ctx.strokeStyle = MID[wet][s.tone[i]]; ctx.stroke();
+      ctx.lineWidth = Math.max(1, w * 0.3); ctx.strokeStyle = SHINE[wet]; ctx.stroke();
     }
 
     // paints what changed; returns how many strands were painted (0 = nothing touched the canvas)

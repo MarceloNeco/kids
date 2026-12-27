@@ -201,10 +201,12 @@ test('CA-17: the client is a painting in the look of Purpurina Nova Era, whole a
       const roots = window.__proof.roots(); let on = 0, skin = 0;
       for (const [x, y] of roots) { const c = pixel(pic, box, x, y); if (c[3] > 200) on++; if (c[3] > 200 && c[0] > 200 && c[0] - c[2] > 60) skin++; }
       const front = document.querySelector('#head canvas.front'), fb = front.getBoundingClientRect(), fg = front.getContext('2d'), who = window.__proof.client();
-      const eyes = who.eyes.map(([x, y]) => { const q = window.__proof.at(x, y); return { hair: fg.getImageData(Math.floor((q.x - fb.left) / fb.width * front.width), Math.floor((q.y - fb.top) / fb.height * front.height), 1, 1).data[3], face: pixel(pic, box, x, y)[3], lid: pixel(shut, lid, x, y)[3], inView: q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight }; });
+      const eyes = who.eyes.map(([x, y]) => { const q = window.__proof.at(x, y); const open = pixel(pic, box, x, y), closed = pixel(shut, lid, x, y), isSkin = c => c[3] > 200 && c[0] > 180 && c[0] - c[2] > 45; return { open: !isSkin(open), closed: isSkin(closed), hair: fg.getImageData(Math.floor((q.x - fb.left) / fb.width * front.width), Math.floor((q.y - fb.top) / fb.height * front.height), 1, 1).data[3], face: open[3], inView: q.x > 0 && q.y > 0 && q.x < innerWidth && q.y < innerHeight }; });
       const top = window.__proof.at(who.crown[0], who.crown[1]), chin = window.__proof.at(who.chin[0], who.chin[1]);
+      // the skull of the picture against the skull the hair uses, at forehead height (above the ears): inside at 0.8 of the half width, air at 1.0
+      const hd = window.__proof.head(), fy = hd.cy - hd.ry * 0.45, wide = [-1, -0.8, 0.8, 1].map(f => pixel(pic, box, hd.cx + hd.rx * f, fy)[3]);
       return { id: who.id, src: new URL(img.src).pathname, natural: img.naturalWidth / img.naturalHeight, shown: box.width / box.height, roots: roots.length, on, skin, eyes,
-        crown: pixel(pic, box, who.crown[0], who.crown[1] + 12)[3], above: pixel(pic, box, who.crown[0], who.crown[1] - 30)[3], chinIn: pixel(pic, box, who.chin[0], who.chin[1] - 12)[3],
+        wide, crown: pixel(pic, box, who.crown[0], who.crown[1] + 14)[3], above: pixel(pic, box, who.crown[0], who.crown[1] - 20)[3], chinIn: pixel(pic, box, who.chin[0], who.chin[1] - 12)[3],
         headTall: (chin.y - top.y) / innerHeight, topIn: top.y > 0 };
     });
     assert.ok(!r.none, tag + ': no picture of the client (img.client and img.blink inside #head)');
@@ -213,9 +215,10 @@ test('CA-17: the client is a painting in the look of Purpurina Nova Era, whole a
     assert.ok(r.roots >= 80 && r.on / r.roots >= 0.98, tag + ': ' + (r.roots - r.on) + ' of ' + r.roots + ' strands grow from the air, not from the head');
     assert.ok(r.skin / r.roots <= 0.03, tag + ': ' + r.skin + ' of ' + r.roots + ' strands grow from the skin of the face');
     assert.ok(r.crown > 200 && r.above < 50 && r.chinIn > 200, tag + ': the head of the picture is not where the hair thinks it is ' + JSON.stringify([r.crown, r.above, r.chinIn]));
+    assert.ok(r.wide[0] < 50 && r.wide[1] > 200 && r.wide[2] > 200 && r.wide[3] < 50, tag + ': the head of the picture is wider or narrower than the head the hair uses ' + JSON.stringify(r.wide));
     assert.ok(r.topIn && r.headTall >= 0.2, tag + ': the head is cut or too small on the screen (' + r.headTall.toFixed(2) + ' of the height)');
     assert.equal(r.eyes.length, 2, tag + ': two eyes');
-    for (const e of r.eyes) assert.ok(e.inView && e.face > 200 && e.hair === 0 && e.lid > 200, tag + ': an eye is hidden, off the picture or without its closed lid ' + JSON.stringify(e));
+    for (const e of r.eyes) assert.ok(e.inView && e.face > 200 && e.hair === 0 && e.open && e.closed, tag + ': an eye is hidden, off the picture or without its closed lid ' + JSON.stringify(e));
     assert.deepEqual(pg.errors, [], tag); assert.deepEqual(await P(pg, () => window.__csp), [], tag);
     await pg.context().close();
   }
