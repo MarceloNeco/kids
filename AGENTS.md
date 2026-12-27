@@ -211,7 +211,16 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 27/Dec/2026 (cloud coding session, Peluqueria conversation) — hair proof of the Peluqueria haircut module (PENDENCIAS #145; spec
+- Last delivery: 27/Dec/2026, afternoon (cloud coding session, Peluqueria conversation) — painted hair proof of the Peluqueria
+  haircut module (PENDENCIAS #145; spec `docs/specs/estudio-prova-cabelo-pintado.md`; page `prova-cabelo/painted.html`, off
+  the shelf): the owner said "Pode" to a free trial of painted hair shaped by the finger. The girl is the Purpurina painting
+  with her hair tied; her long hair is two more paintings (`long-front`, `long-back`, cut by `make.py` in
+  `frentes/passagens/materiais/prova-cabelo-pintado/`); the finger rubs the long hair out and the lock that is no longer
+  joined to the head falls. No hair drawn by code, no credit spent. New owner requests recorded on board page 0, section 11,
+  items 9 and 10: hair dye and styling in the final version (study in `pesquisa-cor-e-penteados.md`), and every hair painting
+  checked up close for defects before it reaches the screen. Next: the owner tries it on a phone and says whether this is the
+  way; if yes, step 1 of the method and the list of new paintings with their cost for his "pode".
+- Before: 27/Dec/2026 (cloud coding session, Peluqueria conversation) — hair proof of the Peluqueria haircut module (PENDENCIAS #145; spec
   `docs/specs/estudio-prova-do-cabelo.md`; board `docs/quadro-de-projeto/estudio-de-corte/`, step 0 approved): a throwaway test page at `prova-cabelo/`, off the shelf
   and out of every `sw.js` (a page inside `peluqueria/` would be answered with the game's own page and fail its file test). `hair.js` = rules without a screen (each
   strand keeps real length, combing direction and wetness; tools change only those), `draw.js` = two canvases that repaint only the band that changed, `proof.js` =

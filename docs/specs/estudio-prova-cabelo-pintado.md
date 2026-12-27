@@ -70,3 +70,10 @@ de corte pintados. Entram só se o dono aprovar este jeito.
 ## 9. Histórico
 
 - 27/Dez/2026: ficha escrita depois do "Pode" do dono.
+- 27/Dez/2026: construída. Como ficou: uma grade de casas de 8 pontos diz onde se vê cabelo comprido; o cabelo sobre o
+  alto da cabeça segura o resto; o que deixa de estar ligado a ele cai como uma peça só. Achado no caminho: a pintura do
+  cabelo solto trazia testa, sobrancelhas e olhos, e o dedo "cortava" o rosto (o CA-4 pegou); o recorte agora tira o rosto
+  inteiro. Defeitos de pintura vistos de perto e tirados antes de publicar: degrau no queixo, mancha lisa e pontilhado ao
+  lado do pescoço. Conserto de teste: o risco do CA-9 começava fora da tela do celular.
+- 27/Dez/2026: teste do teste: 14 erros plantados, um por vez, e cada um fez o seu teste falhar (três tinham sido mal
+  plantados, não mudavam o que a pessoa vê, e foram refeitos). Bateria da pasta: 5 de 5 arquivos.

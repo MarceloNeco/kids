@@ -173,6 +173,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 8. **Clientes variados e muitos cortes:** "O menino, o moço, o velho, o tio, a princesa, etc e tal"; "faz um bench extenso para
    vários tipos de corte". Entra uma pesquisa de cortes, penteados e barbas com os nomes usados no Brasil, e dela sai a lista
    da primeira versão, que o dono escolhe.
+9. **Tinta e penteados (27/Dez/2026, à tarde):** "Na versão final, tem que ter opção de tinta de cabelo, pra trocar a cor
+   toda, tirar cabelo branco de pessoas mais velhas, fazer mechas, ou deixar cabelo colorido"; "e também fazer escova, ou
+   fazer cachos, ou cabelo pra festa e penteados bonitos, tranças, coque abacaxi etc e muitos outros que você deve pesquisar".
+   Entram na versão final a tinta (cor inteira, cobrir o branco, mechas, cor de fantasia) e os penteados sem cortar. A
+   pesquisa está em `pesquisa-cor-e-penteados.md`.
+10. **Pintura sem defeito (27/Dez/2026, à tarde):** o dono viu um rascunho com o cabelo cortado reto no queixo e disse:
+    "Espero que não esteja colocando essas coisas com defeito de cabelo cortado na imagem né, básico isso!". Toda pintura de
+    cabelo é conferida de perto (degrau, mancha, pontilhado, pedaço de rosto junto) antes de ir para a tela.
 
 ## Histórico
 
@@ -182,3 +190,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026: seção 11, com quatro acréscimos do dono (traço da Purpurina Nova Era e proporções; prender e arrumar além de
   cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim;
   cabelo sempre bonito, com pesquisa antes; colinha do corte e tutorial com setas, sem texto).
+- 27/Dez/2026 (tarde): itens 9 e 10 da seção 11 (tinta e penteados na versão final; pintura conferida de perto).
