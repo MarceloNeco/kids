@@ -105,7 +105,7 @@ do dedo, nenhum acima de 25 ms (medido no teste; não medido em celular de verda
 | CA-31 | um corte e depois um esfregão de tônico | desfaço duas vezes | a primeira tira o que o tônico fez crescer, a segunda devolve o cabelo inteiro | idem (achado da revisão) |
 | CA-32 | a menina | corto o alto da cabeça num risco só e olho o que cai na frente dela | é cabelo: não cai junto tinta da cor da pele que está por baixo (ponta da orelha, beirada do rosto) | idem (achado olhando a queda de perto) |
 | CA-33 | a menina | corto o alto da cabeça num risco só e olho o que cai na frente da testa | é o cabelo comprido; a linha do cabelo que fica por baixo dele some sem cair em tirinhas sobre o rosto | idem (achado olhando a queda de perto) |
-| CA-34 | a pintura da linha do cabelo da menina | comparo com a pintura do rosto assustado | onde o rosto assustado tem tinta (sobrancelhas, olhos, boca) a linha do cabelo não tem: sobrancelha não aparece duas vezes | idem (achado olhando as pinturas de perto) |
+| CA-34 | a pintura da linha do cabelo da menina | comparo com as sobrancelhas dela | em cima das sobrancelhas a linha do cabelo não tem tinta: sobrancelha não aparece duas vezes quando ela se assusta | idem (achado olhando as pinturas de perto) |
 
 ## 6. Fora desta prova
 
@@ -132,3 +132,8 @@ comunicações, RootifyONE, EaglePlanONE (a página é uma prova fora da estante
   teste. Ficaram como estão, por decisão registrada: o CA-19 conta as pinturas pelo contador da própria página e o CA-21
   mede só o trabalho do gesto, não o tempo do quadro (precisa de celular de verdade); o título da aba fica em português
   (página de prova).
+- 28/Dez/2026, olhando a queda de perto antes de publicar (RN-15, CA-32 a CA-34, testes vermelhos antes do conserto): caía
+  uma orelha com o cabelo (tinta cor de pele da pintura do cabelo comprido), a linha do cabelo da testa caía em tirinhas
+  sobre o rosto, e a pintura da linha do cabelo tinha as sobrancelhas, que apareceriam em dobro no susto. A pintura foi
+  refeita sem sobrancelha (`hairline.py`). Sem teste, por ser de beleza: uma tira fina cai reta e só a mecha larga gira um
+  pouco. Fica para o dono julgar no celular: no meio da queda as tiras de um risco caem uma depois da outra.

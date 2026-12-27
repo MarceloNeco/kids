@@ -568,38 +568,43 @@ test('CA-32: the hair that falls in front of her is hair: no paint of the colour
 
 test('CA-33: what falls from her forehead is her long hair, not the hairline that lies under it', { timeout: 30000 }, async () => {
   const pg = await open();
-  const a = await at(pg, 440, 160), b = await at(pg, 600, 160);
+  const a = await at(pg, 400, 160), b = await at(pg, 640, 160);
   await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y); await pg.mouse.up();   // one stroke, one piece
   const r = await P(pg, () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
-    const W = 1040, H = 1400, X0 = 440, Y0 = 215, BW = 160, BH = 125, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'), img = new Image();
-    img.onload = () => {
-      x.drawImage(img, 0, 0, W, H);
-      const long = x.getImageData(X0 - 24, Y0 - 24, BW + 48, BH + 48).data, fall = document.querySelector('#client canvas.fx.over').getContext('2d').getImageData(X0, Y0, BW, BH).data;
-      let any = 0, more = 0;
-      for (let y = 0; y < BH; y++) for (let px = 0; px < BW; px++) {
-        const v = fall[(y * BW + px) * 4 + 3]; if (v > 20) any++;
-        let most = 0;
-        for (let dy = -24; dy <= 24; dy += 4) for (let dx = -24; dx <= 24; dx += 4) { const w = long[((y + 24 + dy) * (BW + 48) + px + 24 + dx) * 4 + 3]; if (w > most) most = w; }
-        if (v > most + 70) more++;
-      }
-      done({ any, more, busy: window.__salon.busy() });
-    };
-    img.src = 'long-front.webp';
-  }))));
-  assert.ok(r.busy, 'the test looked after the fall was over');
-  assert.ok(r.more < 60, 'the hairline is falling over her face: ' + r.more + ' points with more paint than her long hair has around there (' + r.any + ' painted)');
-  await pg.context().close();
-});
-
-test('CA-34: the hairline painting has no eyebrows: where the startled face is painted it has no paint', { timeout: 30000 }, async () => {
-  const pg = await open();
-  const both = await P(pg, () => new Promise(done => {
     const W = 1040, H = 1400, read = (src, then) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); then(x.getImageData(0, 0, W, H).data); }; img.src = src; };
-    read('girl-hairline.webp', line => read('face-girl-oh.webp', oh => { let n = 0, all = 0; for (let i = 3; i < W * H * 4; i += 4) { if (line[i] > 60) all++; if (line[i] > 60 && oh[i] > 60) n++; } done({ n, all }); }));
-  }));
-  assert.ok(both.all > 3000, 'the hairline painting is empty: ' + both.all);
-  assert.ok(both.n < 40, 'the hairline painting lies over the eyebrows of the startled face: ' + both.n + ' points');
+    const fall = document.querySelector('#client canvas.fx.over').getContext('2d').getImageData(0, 0, W, H).data, busy = window.__salon.busy();
+    read('girl-hairline.webp', line => read('long-front.webp', long => {
+      let alone = 0, falling = 0;                          // where the hairline has paint and her long hair has almost none around
+      for (let y = 190; y < 340; y++) for (let x = 380; x < 660; x++) {
+        if (line[(y * W + x) * 4 + 3] < 100) continue;
+        let most = 0;
+        for (let dy = -6; dy <= 6; dy += 2) for (let dx = -6; dx <= 6; dx += 2) { const v = long[((y + dy) * W + x + dx) * 4 + 3]; if (v > most) most = v; }
+        if (most >= 80) continue;
+        alone++; if (fall[(y * W + x) * 4 + 3] > 100) falling++;
+      }
+      done({ alone, falling, busy });
+    }));
+  }))));
+  assert.ok(r.busy && r.alone > 200, 'the test looked after the fall was over, or did not find the hairline: ' + JSON.stringify(r));
+  assert.ok(r.falling < 40, 'the hairline is falling over her face: ' + r.falling + ' of its ' + r.alone + ' points that her long hair does not cover');
   await pg.context().close();
 });
 
+test('CA-34: the hairline painting has no eyebrows: over her eyebrows it has no paint', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const r = await P(pg, () => new Promise(done => {
+    const W = 1040, H = 1400, read = (src, then) => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); then(x.getImageData(0, 0, W, H).data); }; img.src = src; };
+    read('girl-hairline.webp', line => read('client-girl-short.webp', body => {
+      const light = (x, y) => { const i = (y * W + x) * 4; return (body[i] + body[i + 1] + body[i + 2]) / 3; };
+      let skin = 0, n = 0, brows = 0, over = 0, all = 0;
+      for (let y = 250; y < 285; y++) for (let x = 470; x < 570; x++) { skin += light(x, y); n++; }   // the middle of her forehead
+      skin /= n;
+      for (let i = 3; i < W * H * 4; i += 4) if (line[i] > 60) all++;
+      for (let y = 288; y < 345; y++) for (let x = 395; x < 645; x++) if (skin - light(x, y) > 45) { brows++; if (line[(y * W + x) * 4 + 3] > 60) over++; }   // dark, between her temples: her eyebrows
+      done({ all, brows, over });
+    }));
+  }));
+  assert.ok(r.all > 3000 && r.brows > 1500, 'the test did not find the hairline or the eyebrows: ' + JSON.stringify(r));
+  assert.ok(r.over < 40, 'the hairline painting has paint over her eyebrows: ' + r.over + ' points of ' + r.brows);
+  await pg.context().close();
+});

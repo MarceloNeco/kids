@@ -225,10 +225,14 @@ put photos of people or children's names in the repository (it is public).
   touched or the screen turns. New paintings: `client-girl-short`, `face-girl-oh`, `face-boy-oh` (generated, 1,110 credits),
   `coily-front` (cut from the Purpurina `head-afro`), `girl-hairline` (her hairline under the thin long hair); how each was
   made is in `frentes/passagens/materiais/prova-cabelo-terceira/`. Tests committed red before the code; planted errors bite;
-  one independent review: 5 findings reproduced, none serious, each a red test before its fix. New owner item 17 on board
-  page 0: the clients are the Purpurina Nova Era characters, nothing recreated. Not measured on a real phone (the speed test
-  times the work of the gesture, not the frame). Next, without waiting for reviews: step 3 (screens) and the first playable
-  slice in `peluqueria/estudio/` with spec and red tests; the falling-items game stays unchanged.
+  one independent review: 5 findings reproduced, none serious, each a red test before its fix. Looking at the fall up close
+  before publishing: what falls is made from `c.loose` (the full hair alone, without skin-coloured paint), and the hairline
+  painting has no eyebrows (RN-15, CA-32 to CA-34). New owner items on board page 0: 17 (the clients are the Purpurina Nova
+  Era characters, nothing recreated) and 18 (**the scissors cut little by little, in layers, not everything below one
+  stroke**: the next proof). Not measured on a real phone (the speed test
+  times the work of the gesture, not the frame). Next, without waiting for reviews: a proof of item 18 (cutting in layers, this page kept
+  for comparison), then step 3 (screens) and the first playable slice in `peluqueria/estudio/` with spec and red tests; the
+  falling-items game stays unchanged.
 - Before: 27/Dec/2026, late night (cloud coding session, Peluqueria conversation) — documents only: **the owner tried
   the second painted hair proof on a phone and approved the look** ("Testei, ficou ótimo [...] tá muito bom o desenho, ficou
   bem legal, o cabelo caindo"). Painted hair cut along the finger's line is the way of the haircut module. Board

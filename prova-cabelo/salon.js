@@ -71,6 +71,11 @@
     var body = sheet(c.pics.body), all = sheet(null), x = all.getContext('2d'), a, ink, solid, i, j, k, gx, gy, s, o, dx, dy, r, n, edge, S;
     c.keep = [c.pics.back ? sheet(c.pics.back) : null, sheet(c.pics.under || c.pics.front)];
     if (c.pics.under) c.keep[1].getContext('2d').drawImage(c.pics.front, 0, 0, W, H);   // her hairline goes under the long hair, as part of it
+    // what falls is hair: the full hair alone (the hairline under it goes without falling), and without the paint of the
+    // colour of the skin it has here and there (an ear seen between the strands), which would fall as an ear
+    c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
+    for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) solid[i + 3] = 0;
+    a.putImageData(ink, 0, 0);
     if (c.keep[0]) {                                       // hair behind the client is seen where the body does not cover it
       x.drawImage(c.keep[0], 0, 0); x.globalCompositeOperation = 'destination-out';
       [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (p) { x.drawImage(body, p[0], p[1]); });   // two points wider: the soft rim of the outline is not hair
@@ -256,7 +261,7 @@
     shape.width = gw; shape.height = gh; sc = shape.getContext('2d'); img = sc.createImageData(gw, gh);
     for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) img.data[((y - y0) * gw + x - x0) * 4 + 3] = gone[y * GW + x];
     sc.putImageData(img, 0, 0);
-    pieces.push({ b: c.keep[0] ? part(back, x0, y0, gw, gh) : null, f: part(front, x0, y0, gw, gh), x: x0 * CELL, y: y0 * CELL, t: 0, turn: ((x0 + gw / 2) * CELL < W / 2 ? -1 : 1) * 0.25 });
+    pieces.push({ b: c.keep[0] ? part(c.keep[0], x0, y0, gw, gh) : null, f: part(c.loose, x0, y0, gw, gh), x: x0 * CELL, y: y0 * CELL, t: 0, turn: ((x0 + gw / 2) * CELL < W / 2 ? -1 : 1) * 0.25 * Math.min(1, gw * CELL / 240) });   // a thin strip falls straight, a whole lock turns a little
     if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
   }
   function part(from, x0, y0, gw, gh) {
