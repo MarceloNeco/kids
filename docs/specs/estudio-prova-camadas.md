@@ -79,6 +79,10 @@ Teste: `prova-cabelo/teste/layers.test.js` (página no Chromium) e `prova-cabelo
 | CA-17 | a menina | faço as três passadas em alturas um pouco diferentes (12 pontos acima, 10 abaixo) | cada uma corta uma camada a mais; na terceira a mecha cai |
 | CA-16 | a terceira prova | rodo os testes dela | os 33 continuam verdes: lá um risco corta tudo |
 
+Conhecido e deixado assim nesta prova: o cabelo que aparece ao lado do pescoço, cujo fio passa por trás do rosto na
+altura do dedo, não é cortado por uma passada sobre o rosto e fica cheio ao lado do cabelo ralo; cai junto com o resto
+quando a mecha ao lado perde a última camada.
+
 ## 6. Fora desta versão
 
 Som da tesoura; pente, prender mecha, outros ângulos, pia, máquina; número de camadas que muda com o cliente ou com o

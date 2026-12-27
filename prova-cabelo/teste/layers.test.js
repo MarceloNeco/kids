@@ -66,6 +66,8 @@ const NEAR_HEAD = [440, 170, 600, 240], RIM = [470, 95, 570, 112];
 const IN_LOCK = []; for (const y of [520, 560, 600]) for (let x = 320; x <= 390; x += 10) IN_LOCK.push([x, y]);
 const alphas = async (pg, pts) => { const out = []; for (const p of pts) out.push(await alpha(pg, p[0], p[1])); return out; };
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+// the share of the values that are 12 or more away from the middle one
+const uneven = a => { const m = a.slice().sort((x, y) => x - y)[a.length >> 1]; return a.filter(v => Math.abs(v - m) >= 12).length / a.length; };
 const dropped = pg => P(pg, () => window.__salon.stats().dropped);
 // hair is falling now: the page is busy and the canvases of what falls have paint
 const falling = pg => P(pg, () => { let t = 0; for (const c of document.querySelectorAll('#client canvas.fx')) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) t += d[i]; } return window.__salon.busy() && t > 2000; });
@@ -107,16 +109,22 @@ test('CA-2: the second pass thins it more and drops a little more; the third tak
 
 test('CA-3: thin hair is made of wisps, fuller and thinner side by side, with no hole and no dead point in it', { timeout: 30000 }, async () => {
   const pg = await open();
-  const row = []; for (let x = 316; x <= 400; x += 4) row.push([x, 600]);
-  await swipe(pg, LOCK); await settled(pg);
-  let a = await alphas(pg, row);
+  const wide = [[230, 470], [820, 470]], all = []; for (let x = 232; x <= 820; x += 4) all.push([x, 560]);
+  const full = await alphas(pg, all), row = all.filter((p, i) => full[i] >= 245);   // every strand that is full hair at the start, on both sides of her face
+  assert.ok(row.length >= 60, 'points of full hair in the row: ' + row.length);
+  await swipe(pg, wide); await settled(pg);
+  // the hair beside her neck, whose strands pass behind her face at the height of the finger, is not cut: it stays full
+  const one = await alphas(pg, row), thin = row.filter((p, i) => one[i] <= 245);
+  assert.ok(thin.length >= row.length * 0.8, 'strands that got thinner after one pass: ' + thin.length + ' of ' + row.length);
+  let a = one.filter(v => v <= 245);
   assert.ok(Math.min(...a) >= 110, 'a hole in the thin hair after one pass: ' + a.join(' '));
-  assert.ok(Math.max(...a) <= 245, 'a strand as full as before after one pass: ' + a.join(' '));
-  assert.ok(Math.max(...a) - Math.min(...a) >= 20, 'the hair got thinner all the same, like a veil: ' + a.join(' '));
-  await swipe(pg, LOCK); await settled(pg);
-  a = await alphas(pg, row);
+  assert.ok(uneven(a) >= 0.3, 'the hair got thinner all the same, like a veil: ' + a.join(' '));
+  await swipe(pg, wide); await settled(pg);
+  a = await alphas(pg, thin);
+  const was = one.filter(v => v <= 245);
+  assert.ok(a.every((v, i) => v <= was[i] - 15), 'a strand did not get thinner at the second pass: ' + a.join(' ') + ' after ' + was.join(' '));
   assert.ok(Math.min(...a) >= 50, 'a hole in the thin hair after two passes: ' + a.join(' '));
-  assert.ok(Math.max(...a) - Math.min(...a) >= 20, 'after two passes the hair is a veil: ' + a.join(' '));
+  assert.ok(uneven(a) >= 0.3, 'after two passes the hair is a veil: ' + a.join(' '));
   await pg.context().close();
 });
 
