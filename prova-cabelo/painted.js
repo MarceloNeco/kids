@@ -14,6 +14,7 @@
   var TIP = 12;                                            // the end that stays fades over this height, a little more or less in each strand
   var FOCUS = { x0: 150, y0: 70, x1: 890, y1: 860 };       // head and shoulders: what must be whole on the screen
   var LOW = 320;                                           // the line of the eyebrows: hair above it holds the rest and is never cut
+  var FIRST = Math.ceil((LOW + TIP) / CELL);               // the first row that can be cut: its hair end fades right below the line of the eyebrows, not above it
   var FALL = 900;                                          // how long a cut piece takes to fall and fade, in ms
   var stage = $('stage'), girl = $('girl'), bar = $('bar'), hint = $('hint');
   var back = girl.querySelector('canvas.back'), front = girl.querySelector('canvas.front'), fx = girl.querySelector('canvas.fx.over'), fxb = girl.querySelector('canvas.fx.behind');
@@ -22,6 +23,7 @@
   var shape = d.createElement('canvas'), body = d.createElement('canvas');   // body: her picture kept ready, so that a lock that falls does not wait for it to be opened again
   var lvl = new Float32Array(GW), soft = new Float32Array(GW);   // where each strand end starts to fade: by itself, and after its neighbours had their say
   var made = new Float32Array(GW), madeTop = new Int16Array(GW);   // where the careful end of each strand starts, and for which cut
+  var bottom = GH - 1;                                     // the last row of the stage with long hair in the paintings
   var keep = null;                                         // the two paintings as they came: a hair end is always made from them
   var tops = new Int16Array(GW), redo = new Uint8Array(GW);   // the row where each strand was last cut by the finger (-1: not cut); the strands whose ends are made now
   var part = new Uint8Array(GW * GH), gone = new Uint8Array(GW * GH), AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -63,6 +65,12 @@
     start = new Uint8Array(GW * GH);
     for (i = 0; i < start.length; i++) start[i] = data[i * 4 + 3] > 40 ? 1 : 0;   // a faint rim is not hair
     grid.set(start); loose().forEach(function (c) { start[c] = 0; });   // wisps too thin to hold anything are not counted: they go with the lock beside them
+    // the last row with any long hair, seen or not: a piece that falls ends there, not at the foot of the stage (review, B1)
+    c = d.createElement('canvas'); c.width = GW; c.height = GH; x = c.getContext('2d');
+    x.drawImage(pics.back, 0, 0, GW, GH); x.drawImage(pics.front, 0, 0, GW, GH);
+    data = x.getImageData(0, 0, GW, GH).data;
+    for (bottom = GH - 1; bottom > 0; bottom--) { for (i = 0; i < GW && !data[(bottom * GW + i) * 4 + 3]; i++); if (i < GW) break; }
+    bottom = Math.min(GH - 1, bottom + 1);
   }
   function reset() {
     bc.globalCompositeOperation = fc.globalCompositeOperation = 'source-over';
@@ -179,8 +187,9 @@
       h.drawImage(shape, x0 * CELL, y0 * CELL, gw * CELL, gh * CELL);
       for (i = 0; i < ends.length; i++) {
         gx = ends[i] % GW; gy = (ends[i] - gx) / GW;
-        g = h.createLinearGradient(0, gy * CELL - TIP, 0, gy * CELL); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
-        h.fillStyle = g; h.fillRect(gx * CELL, gy * CELL - TIP, CELL, TIP);
+        u = Math.max(gy * CELL - TIP, LOW); if (u >= gy * CELL) continue;   // nothing changes above the line of the eyebrows
+        g = h.createLinearGradient(0, u, 0, gy * CELL); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+        h.fillStyle = g; h.fillRect(gx * CELL, u, CELL, gy * CELL - u);
       }
       for (i = 0; i < cells.length; i++) {                 // and a soft side where hair stays right beside what was cut
         n = cells[i]; gx = n % GW; gy = (n - gx) / GW;
@@ -188,7 +197,7 @@
           if (gx + j < 0 || gx + j >= GW || !grid[n + j] || gone[n + j]) continue;
           t = i < line ? tops[gx] : -1;                    // under the line of the finger the side opens little by little, from three
           for (u = t === gy ? -3 * CELL : 0; u < CELL; u++) {   // rows above the cut to three below it: a round corner, not a square one
-            r = gy + u / CELL; a = side(r) * (t < 0 ? 1 : Math.min(1, Math.max(0, (r - t + 3) / 6))); if (a < 0.5) continue;
+            r = gy + u / CELL; if (r * CELL < LOW) continue; a = side(r) * (t < 0 ? 1 : Math.min(1, Math.max(0, (r - t + 3) / 6))); if (a < 0.5) continue;
             c0 = (j < 0 ? gx : gx + 1) * CELL;
             g = h.createLinearGradient(c0 + j * a, 0, c0, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
             h.fillStyle = g; h.fillRect(j < 0 ? c0 - a : c0, gy * CELL + u, a, 1);
@@ -213,7 +222,7 @@
     for (gx = 0; gx < GW; gx++) {
       gy = tops[gx]; lvl[gx] = soft[gx] = Infinity; if (redo[gx]) any = true;
       if (gy < 1 || grid[gy * GW + gx] || !grid[(gy - 1) * GW + gx]) continue;   // not cut, or the hair above it is gone
-      lvl[gx] = gy * CELL - TIP - share(gx, gy) * (strand(gx) + corner(gx, gy - 1));
+      lvl[gx] = Math.max(LOW, gy * CELL - TIP - share(gx, gy) * (strand(gx) + corner(gx, gy - 1)));   // never above the line of the eyebrows
     }
     if (!any) return;
     for (gx = 0; gx < GW; gx++) {
@@ -232,6 +241,7 @@
       cl = gx > 0 && soft[gx - 1] !== Infinity ? soft[gx - 1] : a; cr = gx < GW - 1 && soft[gx + 1] !== Infinity ? soft[gx + 1] : a;
       for (j = 0; j < CELL; j++) { u = (j + 0.5) / CELL - 0.5; e.push(u < 0 ? a + (cl - a) * -u : a + (cr - a) * u); }   // between two strands, a little of each
       u = Math.floor(Math.min(e[2], e[3], e[4], e[5]));
+      e.push(madeTop[gx] === gy ? made[gx] : gy * CELL - TIP);   // from where an end was already faded: the plain one, or the careful one made before
       made[gx] = madeTop[gx] === gy ? Math.min(made[gx], u) : u; madeTop[gx] = gy;
       ends.push(e);
       for (j = -2; j <= 2; j++) {                          // the faint rim outside the last strand ends where that strand ends
@@ -245,8 +255,9 @@
     [bc, fc].forEach(function (h, n) {
       var i, k, g, x, y;
       h.save();
-      for (i = 0; i < ends.length; i++) {                  // fading what has already faded would harden the end: the strand above
-        x = ends[i][0] * CELL; y = made[ends[i][0]];       // the cut is painted again first, as it came
+      for (i = 0; i < ends.length; i++) {                  // fading what has already faded would harden the end: what an end already
+        x = ends[i][0] * CELL; y = ends[i][6];             // faded is painted again first, as it came. Only that: higher up, the soft
+                                                           // side of a cut made before stays as it is
         h.clearRect(x, y, CELL, ends[i][1] * CELL - y); h.drawImage(keep[n], x, y, CELL, ends[i][1] * CELL - y, x, y, CELL, ends[i][1] * CELL - y);
       }
       h.globalCompositeOperation = 'destination-out';
@@ -308,8 +319,8 @@
       touch = false;
       for (k = -2; k <= 2 && !touch; k++) if (gy + k >= 0 && gy + k < GH && grid[(gy + k) * GW + c]) touch = true;
       if (!touch) continue;
-      for (r = gy + 2, k = cells.length; r < GH; r++) { if (grid[r * GW + c]) { grid[r * GW + c] = 0; cells.push(r * GW + c); } else under.push(r * GW + c); }
-      if (cells.length === k) under.length -= Math.max(0, GH - gy - 2);   // nothing seen below in this strand: nothing to take
+      for (r = Math.max(gy + 2, FIRST), k = cells.length, t = under.length; r <= bottom; r++) { if (grid[r * GW + c]) { grid[r * GW + c] = 0; cells.push(r * GW + c); } else under.push(r * GW + c); }
+      if (cells.length === k) under.length = t;            // nothing seen below in this strand: nothing to take
     }
     if (!cells.length) return;                             // no long hair below the finger: nothing to do
     k = cells.length; more = loose();                      // what is no longer joined to the head goes too

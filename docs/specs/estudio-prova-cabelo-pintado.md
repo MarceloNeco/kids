@@ -146,3 +146,14 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   relógio; conferido com erro plantado). B4: um corte logo abaixo da linha das sobrancelhas mexia no cabelo acima dela
   (CA-22 novo, vermelho antes do conserto). B1, incerto: a tela pode engasgar durante o corte num celular lento (medido só
   em navegador sem tela, com o processador freado); ver o registro seguinte.
+- 27/Dez/2026, fim da noite: consertos dos achados da revisão, cada um verde depois do seu teste vermelho. B2: a ponta
+  caprichada volta a pintar só o trecho que um esfumado de ponta já tinha mexido, e não a lateral macia de um corte
+  anterior. No CA-21 a medida ficou "pelo menos 3 pontos em cada linha e 30 nas dez" (o defeito deixava 2 ou menos, 19 no
+  total): o canto redondo do segundo corte passa por essas linhas, por isso elas não chegam aos 5 de um corte só. B4: a
+  ponta nunca começa acima da linha das sobrancelhas e a primeira linha cortável fica logo abaixo dela. B1 (incerto):
+  o pedaço que cai agora termina na última linha com cabelo nas pinturas, e não no pé do palco. Medido no navegador sem
+  tela, com o processador freado em 4 vezes, num corte em zigue-zague: o quadro típico foi de 50 para 33 ms, os quadros
+  acima de 50 ms de 105 para 13 em 258, e o trabalho por movimento de 4,0 para 2,8 ms. Freado em 6 vezes ainda fica em
+  67 ms (parado, 33 ms). Continua incerto até medir num celular de verdade. Com o pedaço menor, ele gira em outro ponto
+  e passa mais cabelo por trás da blusa: o CA-16 passou a aceitar até 8 de 255 (por trás mede 5; pela frente, cerca de
+  200, e o erro plantado continua sendo pego).
