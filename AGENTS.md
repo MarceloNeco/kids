@@ -211,7 +211,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 27/Dec/2026, night (cloud coding session, Peluqueria conversation) — painted hair proof, second try
+- Last delivery: 27/Dec/2026, late night (cloud coding session, Peluqueria conversation) — documents only: **the owner tried
+  the second painted hair proof on a phone and approved the look** ("Testei, ficou ótimo [...] tá muito bom o desenho, ficou
+  bem legal, o cabelo caindo"). Painted hair cut along the finger's line is the way of the haircut module. Board
+  `docs/quadro-de-projeto/estudio-de-corte/`: pages `1-esquema-de-dados.md` and `2-fluxo-de-dados.md` written as proposals
+  (lists of the game as data files in the future `peluqueria/estudio/`; what the child made stays on the device under its
+  own browser database; limits written; nine new paintings listed with their cost), reviewed once by someone who did not
+  write them (14 findings, all handled; table in page 1, "Revisão"), waiting for the owner's "pode". The pages say what
+  the proof proved (straight hair, cut below the eyebrows, falling, soft ends) and what is still a bet (coily hair, cutting
+  on top, clipper guards, wet and dry, undo, tonic, reopening a saved hair, other angles): a **third proof** is proposed
+  before any game screen. New owner items on page 0, section 11: 15 (the
+  scissors may cut on top; the client makes a startled face; undo and tonic bring the hair back) and 16 (the proof page
+  `prova-cabelo/painted.html` is kept, with a card in the FeatureTesting lab; only the code-drawn proof stays throwaway).
+  No game file changed, no credit spent. Next: the owner's "pode" on pages 1 and 2, on the nine paintings (ceiling 4,500
+  credits) and on the third proof; then the paintings, the third proof, step 3 (screens) and the first playable slice with
+  spec and red tests.
+- Before: 27/Dec/2026, night (cloud coding session, Peluqueria conversation) — painted hair proof, second try
   (PENDENCIAS #145; spec `docs/specs/estudio-prova-cabelo-pintado.md`, RN-2, RN-3, RN-10, RN-12 to RN-15, CA-13 to CA-20;
   page `prova-cabelo/painted.html`, off the shelf). The owner tried the first version on a phone and rejected the look of
   the eraser ("Esse cabelo recortado? Quando você corta com a tesoura, o cabelo cai, né?"). Now the finger marks the cut
