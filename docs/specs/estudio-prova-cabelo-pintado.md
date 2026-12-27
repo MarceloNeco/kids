@@ -157,3 +157,8 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   67 ms (parado, 33 ms). Continua incerto até medir num celular de verdade. Com o pedaço menor, ele gira em outro ponto
   e passa mais cabelo por trás da blusa: o CA-16 passou a aceitar até 8 de 255 (por trás mede 5; pela frente, cerca de
   200, e o erro plantado continua sendo pego).
+- 27/Dez/2026, fim da noite: **o dono testou a segunda tentativa no celular e aprovou** ("Testei, ficou ótimo [...] tá
+  muito bom o desenho, ficou bem legal, o cabelo caindo, eu gostei do design"). O cabelo pintado cortado pela linha do
+  dedo é o jeito do módulo. A página fica guardada, a pedido dele, com um cartão no laboratório do FeatureTesting. A
+  RN-10 (não cortar acima das sobrancelhas) vale só para esta prova: no módulo corta-se em cima, com cara de susto
+  (página 0 do quadro, item 15).

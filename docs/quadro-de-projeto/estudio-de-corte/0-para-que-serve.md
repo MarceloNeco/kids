@@ -205,6 +205,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     imagem virada de ponta-cabeça. O rosto do cliente fica no alto da tela, de cabeça para baixo; o cabelo desce para
     dentro da pia, no meio da tela; as mãos de quem lava e o chuveirinho ficam embaixo, perto de quem joga. É este o
     formato da estação de lavar. As imagens não entram no repositório.
+15. **Cortar em cima, com cara de susto (27/Dez/2026, depois de testar a segunda prova):** o dono aprovou o desenho
+    ("Testei, ficou ótimo [...] tá muito bom o desenho, ficou bem legal, o cabelo caindo, eu gostei do design") e pediu:
+    "pode deixar cortar em cima, meio carequinha assim, ou então bem curtinho, mas ela vai fazer uma cara assim de
+    susto, assim. Aí dá pra voltar, entendeu?". No módulo a tesoura corta também em cima; o cliente faz cara de susto e
+    o cabelo volta com o Desfazer ou o Tônico. Pede duas pinturas a mais por cliente (cabelo bem curtinho e susto).
+16. **A prova fica guardada (27/Dez/2026):** "pode colocar esse módulo aí simples no feature testing, eu gostei, pra
+    persistir lá". A página `prova-cabelo/painted.html` não é mais apagada e ganhou um cartão no laboratório do
+    FeatureTesting. A prova desenhada por código (`prova-cabelo/index.html`), que ele reprovou, continua descartável.
 
 ## Histórico
 
@@ -218,3 +226,5 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026, noite: acréscimos 11 a 14 do dono (a tesoura corta e não apaga; prender uma parte; cortar de outros
   ângulos sem 3D; lavar o cabelo na pia do salão).
 - 27/Dez/2026, fim da noite: item 14 ganhou o formato da pia vista de cima, de ponta-cabeça, mostrado pelo dono.
+- 27/Dez/2026, fim da noite: o dono aprovou o desenho do cabelo pintado e mandou seguir para a jogabilidade. Itens 15
+  (cortar em cima, com cara de susto) e 16 (a prova fica guardada, com cartão no FeatureTesting). Páginas 1 e 2 escritas.
