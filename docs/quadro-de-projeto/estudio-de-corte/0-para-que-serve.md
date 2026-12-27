@@ -214,6 +214,15 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     persistir lá". A página `prova-cabelo/painted.html` não é mais apagada e ganhou um cartão no laboratório do
     FeatureTesting. A prova desenhada por código (`prova-cabelo/index.html`), que ele reprovou, continua descartável.
 
+17. **Os clientes são os bonecos da Purpurina Nova Era (27/Dez/2026):** "todos os bonequinhos que vão cortar o cabelo,
+    menino e menina, [...] centenas de variação que já existem [na Purpurina] na nova era, para não precisar recriar
+    tudo. [...] tom de pele, etc e tal, de cabelo [...] o foco aqui são os cabelos diferenciados, porque serão cortados e
+    eles vão estar bagunçados com as pontas sem fazer". Ou seja: rosto, tom de pele, idade e roupa vêm da Purpurina Nova
+    Era, sem pintura nova de cliente; o trabalho deste módulo é o cabelo (cheio, bagunçado, de pontas por fazer) e o
+    corte. As pinturas novas da terceira prova já seguem isso: uma cabeça de cabelo curtinho e uma cara de susto por
+    rosto da Purpurina servem a todos os clientes com aquele rosto. Fica para a etapa 3 dizer como o tom de pele da
+    Purpurina chega ao salão.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -228,3 +237,6 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026, fim da noite: item 14 ganhou o formato da pia vista de cima, de ponta-cabeça, mostrado pelo dono.
 - 27/Dez/2026, fim da noite: o dono aprovou o desenho do cabelo pintado e mandou seguir para a jogabilidade. Itens 15
   (cortar em cima, com cara de susto) e 16 (a prova fica guardada, com cartão no FeatureTesting). Páginas 1 e 2 escritas.
+- 27/Dez/2026, depois: o dono respondeu às quatro perguntas da página 1 com "Segue todas as recomendações para melhor
+  jogabilidade e depois a gente ajusta se for necessário. Agora eu não vou ter tempo de ficar revisando." Páginas 1 e 2
+  aprovadas. Item 17 (os clientes são os bonecos da Purpurina Nova Era; o foco é o cabelo).

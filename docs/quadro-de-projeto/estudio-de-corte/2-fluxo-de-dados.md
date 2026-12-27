@@ -2,8 +2,9 @@
 
 [← 1 · Esquema de dados](1-esquema-de-dados.md) · **etapa 2** · 3 · Telas (ainda não escrita)
 
-**Estado:** proposta de 27/Dez/2026, revisada uma vez por quem não escreveu (resultado na seção "Revisão" da página 1),
-esperando o "pode" do dono. Só fecha depois do esquema (página 1).
+**Estado:** aprovada pelo dono em 27/Dez/2026, junto com a página 1 ("Segue todas as recomendações para melhor
+jogabilidade e depois a gente ajusta se for necessário."). Página congelada nessa data: muda só por acréscimo datado no
+Histórico.
 
 Como ler: **Fato** é como as coisas são hoje. **Proposta** é o que sugiro. **Aposta** é o que ainda precisa ser
 provado. Os nomes são os da página 1.
@@ -156,3 +157,5 @@ O resultado da revisão de quem não escreveu está na seção "Revisão" da pá
 - 27/Dez/2026: página escrita.
 - 27/Dez/2026: corrigida depois da revisão independente: vistas (seção 3), o que é baixado e o que é só aberto na
   memória (seção 5), o que muda nos arquivos de hoje (seção 8), o que é fato e o que é aposta.
+- 27/Dez/2026, depois: aprovada pelo dono. Acréscimo (item 17 da página 0): o cliente que senta na cadeira é um boneco
+  da Purpurina Nova Era; a tela de chegada busca rosto e tom de pele de lá.
