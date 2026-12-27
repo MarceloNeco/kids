@@ -15,9 +15,11 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 
 - **RN-1.** A cliente é a menina da Purpurina Nova Era. O cabelo comprido é pintura (o cabelo solto dela, alongado até os
   ombros com a própria pintura). Por baixo está a mesma menina de cabelo preso. Nenhum cabelo é desenhado por código.
-- **RN-2.** O dedo é a tesoura: onde ele passa, o cabelo comprido some naquele risco, e só ali.
-- **RN-3.** O pedaço de cabelo que ficou solto, sem ligação com a cabeça, cai e some em menos de 2 segundos. O que continua
-  ligado à cabeça não se mexe.
+- **RN-2 (trocada em 27/Dez/2026, depois do teste do dono no celular).** O dedo é a tesoura, não uma borracha: ele marca
+  a linha do corte. Nos fios que o dedo atravessa, todo o cabelo abaixo da linha cai na hora. Não fica buraco no cabelo.
+  (Antes: "onde ele passa, o cabelo comprido some naquele risco, e só ali"; o dono viu e disse que parecia defeito.)
+- **RN-3.** O cabelo cortado cai e some em menos de 2 segundos. O que continua preso à cabeça fica como estava. O cabelo que
+  está atrás dela cai por trás do corpo; o que está na frente cai pela frente (RN-14).
 - **RN-4.** Passar o dedo onde não há cabelo comprido (rosto, roupa, fundo) não muda nada.
 - **RN-5.** Um botão "De novo" devolve o cabelo comprido inteiro.
 - **RN-6.** Uma dica curta ("Passe o dedo no cabelo para cortar") aparece até o primeiro toque. Textos em português, inglês
@@ -25,10 +27,15 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 - **RN-7.** Cabe inteira, sem rolar e sem esticar, de 320 x 568 até 1024 x 600. Funciona com dedo e com mouse.
 - **RN-8.** Parada, a página não redesenha o cabelo (o programa não pinta nada). O piscar dos olhos continua: é uma troca de
   opacidade entre duas imagens, feita pelo navegador (revisão, B1). Aparelho que não abre WebP recebe as cópias em PNG.
-- **RN-10 (revisão, A1).** Sobre o alto da cabeça a tesoura não corta: ali o cabelo está preso à cabeça, e apagá-lo só
-  deixava uma emenda. A tesoura corta o cabelo que passa da cabeça para os lados e tudo o que está da testa para baixo.
+- **RN-10 (trocada em 27/Dez/2026).** Acima da linha das sobrancelhas a tesoura não corta: ali o cabelo acompanha a
+  cabeça e cortar só deixava emenda. Vale para a largura toda, não só para o alto da cabeça.
 - **RN-11 (revisão, A2).** Cabelo que parece cortado cai: uma ligação mais fina que 20 pontos, ou quase transparente, não
   segura a mecha.
+- **RN-12 (27/Dez/2026).** A ponta que fica tem acabamento de cabelo: some aos poucos (pelo menos 5 pontos de transição)
+  e as pontas não ficam todas na mesma altura. Nada de recorte reto de régua nem de escadinha.
+- **RN-13 (27/Dez/2026).** Não sobra resto: depois de cortar os dois lados na altura da boca, não se vê cabelo comprido
+  nenhum dali para baixo, nem fiapo no ombro.
+- **RN-14 (27/Dez/2026).** O cabelo de trás, ao cair, passa por trás do corpo dela, nunca por cima da blusa ou do pescoço.
 - **RN-9.** As pinturas são cópias guardadas em `prova-cabelo/` (`long-front`, `long-back`, e a `client-girl` que já existia);
   nenhum arquivo da Purpurina muda. Feitas por `make.py`, em `frentes/passagens/materiais/prova-cabelo-pintado/`.
 
@@ -38,7 +45,7 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 |---|---|---|---|---|
 | CA-1 | a página aberta em 320 x 568, 390 x 844 e 1024 x 600 | olho a tela | a cabeça e os ombros aparecem inteiros, nada rola, a pintura não está esticada e as três camadas estão no mesmo lugar | `painted.test.js` |
 | CA-2 | a página recém-aberta | olho o cabelo | há cabelo comprido dos dois lados, até abaixo do queixo | idem |
-| CA-3 | o cabelo comprido | risco a mecha esquerda, de lado a lado, na altura da boca | o cabelo some no risco; tudo o que estava abaixo do risco, daquele lado, cai e some em menos de 2 s; o que está acima e o outro lado ficam iguais | idem |
+| CA-3 | o cabelo comprido | risco a mecha esquerda, de lado a lado, na altura da boca | tudo o que estava abaixo do risco, daquele lado, cai e some em menos de 2 s; o que está acima e o outro lado ficam iguais | idem |
 | CA-4 | o cabelo comprido | risco a camiseta, ou o rosto | nada muda e nada cai | idem |
 | CA-5 | um corte feito | toco em "De novo" | o cabelo volta igual ao do começo | idem |
 | CA-6 | a página num aparelho de toque | risco a mecha com o dedo | corta igual ao mouse, e a dica some no primeiro toque | idem |
@@ -47,7 +54,11 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-9 | um risco de lado a lado da tela | meço o trabalho do programa | em média até 8 ms por movimento do dedo, e nenhum movimento acima de 25 ms (revisão, M1) | idem |
 | CA-10 | as três línguas | abro em cada uma | o botão e a dica mudam; sem erro, sem aviso da regra de segurança, nada pedido fora do site | idem |
 | CA-12 | o cabelo comprido | o risco para um pouco antes da borda de fora da mecha; ou cinco riscos curtos que a deixam ligada só por cabelo já apagado | a mecha cai e não fica nada pendurado abaixo do corte | idem |
-| CA-13 | o cabelo comprido | risco o alto da cabeça, por dentro | nada muda, nada cai, não aparece emenda; o risco de lado a lado corta só o cabelo que passa da cabeça | idem |
+| CA-13 | o cabelo comprido | risco acima da linha das sobrancelhas, por dentro da cabeça ou de lado a lado | nada muda, nada cai, não aparece emenda; logo abaixo dessa linha o risco corta | idem |
+| CA-14 | o cabelo comprido | faço um risco curto no meio da mecha | não fica buraco: os fios atravessados caem dali para baixo e o que está acima fica | idem |
+| CA-15 | o cabelo comprido | corto a mecha de lado a lado | a ponta que fica some aos poucos e não é uma linha reta | idem |
+| CA-16 | o cabelo comprido | corto o cabelo que aparece ao lado do pescoço | enquanto ele cai, a blusa não muda: ele passa por trás dela | idem |
+| CA-17 | o cabelo comprido | corto os dois lados na altura da boca | dali para baixo não se vê mais cabelo comprido, nem resto no ombro | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas
@@ -96,3 +107,8 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   commit dos consertos. O limite novo do CA-9 acusou na bateria; foi tirado no commit seguinte. Junto, a mecha que cai passou
   a ser recortada com um desenho só. Medido depois, num computador: pior movimento 2,7 ms; com o processador 6 vezes mais
   lento, 23,2 ms. Não medido em celular de verdade.
+- 27/Dez/2026, noite: **o dono testou no celular e achou esquisito.** Com duas fotos: "O que são isso? Defeitos? Esse cabelo
+  recortado? Quando você corta com a tesoura, o cabelo cai, né? Tá esquisito isso daí". Causa: o dedo funcionava como
+  borracha (RN-2 antiga), o que deixava buraco de borda dura, escadinha, e o cabelo de trás caindo por cima do pescoço.
+  Mudança, com teste vermelho antes: RN-2 trocada (linha de corte), RN-10 trocada (linha das sobrancelhas), RN-12 a RN-14
+  novas; CA-13 trocado, CA-14 a CA-17 novos. Segunda tentativa do cabelo pintado; sem crédito gasto.

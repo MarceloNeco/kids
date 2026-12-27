@@ -1,6 +1,7 @@
 // Painted hair proof, the page in Chromium (spec docs/specs/estudio-prova-cabelo-pintado.md, CA-1 to CA-10).
 // Run: node --test prova-cabelo/teste/painted.test.js (from the root of the kids repository)
-// Places are in points of the painting (1040 x 1400): the left lock is at x 292 to 393 at the height of the mouth (y 470).
+// Places are in points of the painting (1040 x 1400): the left lock is at x 285 to 398 from the eyes to the mouth (y 340 to 480);
+// below the chin the hair seen is the hair behind her (x 300 to 457, y 500 to 680). The scissors cut from y 320 down.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -93,7 +94,7 @@ test('CA-3: a swipe across the left lock cuts it there; what was below falls and
   assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'nothing fell');
   await settled(pg);
   assert.ok(await P(pg, () => window.__painted.stats().fallMs) <= 2000, 'the fall takes more than 2 s');
-  for (let x = 300; x <= 380; x += 20) assert.equal(await P(pg, x => window.__painted.alpha(x, 470), x), 0, 'hair left on the cut line at x ' + x);
+  for (let x = 300; x <= 380; x += 20) assert.equal(await P(pg, x => window.__painted.alpha(x, 494), x), 0, 'hair left just below the cut line at x ' + x);
   assert.equal(await count(pg, LEFT_BELOW), 0, 'hair still marked below the cut');
   const left = await P(pg, list => list.filter(p => window.__painted.alpha(p[0], p[1]) > 0).length, cells);
   assert.equal(left, 0, left + ' of ' + cells.length + ' places below the cut still show hair');
@@ -126,7 +127,7 @@ test('CA-12 (review A2): a lock that looks cut does not stay hanging by a thread
   pg = await open();
   const rim = await P(pg, () => { for (let x = 240; x < 420; x++) if (window.__painted.alpha(x, 470) > 200) return x; return -1; });
   assert.ok(rim > 250 && rim < 330, 'outer rim of the left lock at the height of the mouth: ' + rim);
-  await swipe(pg, [440, 470], [rim + 8 + 18, 470]); await settled(pg);   // 18: half the width of the cut
+  await swipe(pg, [440, 470], [rim + 8 + 30, 470]); await settled(pg);   // 30: half the width of the finger
   assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'c) nothing fell');
   assert.ok(await shown(pg, [240, 520, 430, 700]) < 150, 'c) the lock hangs by a strand of 8 points: ' + await shown(pg, [240, 520, 430, 700]) + ' points seen below');
   await pg.context().close();
@@ -139,18 +140,77 @@ test('CA-12 (review A2): a lock that looks cut does not stay hanging by a thread
   await pg.context().close();
 });
 
-test('CA-13 (review A1): over the top of the head the scissors do not cut: no seam, nothing falls, nothing changes', { timeout: 30000 }, async () => {
+test('CA-13 (review A1; owner, 27/Dec): above the line of the eyebrows the scissors do not cut: no seam, nothing falls, nothing changes', { timeout: 30000 }, async () => {
   const pg = await open();
   const cells = await count(pg), paint = await ink(pg);
-  for (const y of [150, 180, 210]) await swipe(pg, [465, y], [575, y]);   // inside the top of the head, the width of the cut included
+  for (const y of [150, 180, 210]) await swipe(pg, [465, y], [575, y]);   // inside the top of the head
+  await swipe(pg, [240, 180], [800, 180]);                                // from side to side, beyond the head too
+  await swipe(pg, [250, 290], [430, 290]);                                // across the hair beside the forehead
   await settled(pg);
   assert.equal(await count(pg), cells, 'cells of hair changed');
-  assert.equal(await ink(pg), paint, 'the picture of the hair changed: a seam on the top of the head');
+  assert.equal(await ink(pg), paint, 'the picture of the hair changed: a seam above the eyebrows');
   assert.equal(await P(pg, () => window.__painted.stats().dropped), 0);
-  // a swipe from side to side at the same height still cuts the hair that stands out beyond the head, and only that
-  await swipe(pg, [240, 180], [800, 180]); await settled(pg);
-  assert.ok(await ink(pg) < paint, 'the hair beyond the head was not cut');
-  for (const x of [440, 520, 600]) assert.ok(await P(pg, x => window.__painted.alpha(x, 180), x) > 200, 'hair rubbed out on the top of the head at x ' + x);
+  await swipe(pg, [250, 350], [430, 350]); await settled(pg);             // just below the line the scissors cut
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'below the line nothing was cut');
+  assert.ok(await P(pg, () => window.__painted.alpha(340, 300)) > 200, 'the hair above the line went too');
+  await pg.context().close();
+});
+
+test('CA-14 (owner, 27/Dec): the finger is not an eraser: a short swipe in the middle of a lock leaves no hole; the strands it crossed fall from there down', { timeout: 30000 }, async () => {
+  const pg = await open();
+  assert.ok(await shown(pg, [322, 462, 374, 660]) > 6000, 'long hair below, at the start: ' + await shown(pg, [322, 462, 374, 660]));
+  await swipe(pg, [345, 430], [352, 430], 4); await settled(pg);
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'nothing fell');
+  const below = await shown(pg, [322, 462, 374, 660]);
+  assert.ok(below < 80, 'a hole in the hair: ' + below + ' points of hair still seen below the cut, in the strands the finger crossed');
+  for (const x of [330, 348, 366]) assert.ok(await P(pg, x => window.__painted.alpha(x, 380), x) > 200, 'the hair above the cut went too, at x ' + x);
+  await pg.context().close();
+});
+
+test('CA-15 (owner, 27/Dec): the end that stays is a hair end: it fades little by little and is not a straight line', { timeout: 30000 }, async () => {
+  const pg = await open();
+  await swipe(pg, [240, 430], [430, 430]); await settled(pg);
+  const ends = await P(pg, () => {
+    const out = [];
+    for (let x = 316; x <= 376; x += 4) {
+      let soft = 0, end = -1;
+      for (let y = 380; y <= 480; y++) { const a = window.__painted.alpha(x, y); if (a > 25 && a < 230) soft++; if (end < 0 && a < 128) end = y; }
+      out.push([x, soft, end]);
+    }
+    return out;
+  });
+  for (const e of ends) {
+    assert.ok(e[2] >= 395 && e[2] <= 465, 'at x ' + e[0] + ' the hair ends at y ' + e[2] + ', far from the finger (430)');
+    assert.ok(e[1] >= 5, 'at x ' + e[0] + ' the end is a hard edge: ' + e[1] + ' points of transition (at least 5)');
+  }
+  const ys = ends.map(e => e[2]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) >= 3, 'the ends are a straight line: all at y ' + Math.min(...ys) + ' to ' + Math.max(...ys));
+  await pg.context().close();
+});
+
+test('CA-16 (owner, 27/Dec): the hair behind her falls behind her: the shirt does not change while it falls', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const a = await at(pg, 340, 710), b = await at(pg, 430, 800);
+  const clip = { x: Math.ceil(a.x), y: Math.ceil(a.y), width: Math.floor(b.x - a.x) - 1, height: Math.floor(b.y - a.y) - 1 };   // her shirt, right below that hair
+  const before = await pg.screenshot({ clip });
+  await swipe(pg, [290, 560], [470, 560], 6);
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'nothing fell');
+  let seen = 0;
+  for (let i = 0; i < 12 && await P(pg, () => window.__painted.busy()); i++) {
+    seen++;
+    assert.ok(before.equals(await pg.screenshot({ clip })), 'the hair passes over her shirt while it falls (look ' + seen + ')');
+  }
+  assert.ok(seen >= 3, 'the fall was looked at only ' + seen + ' times: the case proves nothing');
+  await settled(pg);
+  await pg.context().close();
+});
+
+test('CA-17 (owner, 27/Dec): nothing is left behind: both sides cut at the height of the mouth, no long hair is seen from there down', { timeout: 30000 }, async () => {
+  const pg = await open();
+  assert.ok(await shown(pg, [150, 500, 890, 1100]) > 20000, 'long hair below, at the start');
+  await swipe(pg, [240, 440], [430, 440]); await swipe(pg, [610, 440], [800, 440]); await settled(pg);
+  const left = await shown(pg, [150, 500, 890, 1100]);
+  assert.ok(left < 60, left + ' points of long hair still seen below the cut');
   await pg.context().close();
 });
 
