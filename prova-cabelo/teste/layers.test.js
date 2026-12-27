@@ -116,6 +116,8 @@ test('CA-3: thin hair is made of wisps, fuller and thinner side by side, with no
   // the hair beside her neck, whose strands pass behind her face at the height of the finger, is not cut: it stays full
   const one = await alphas(pg, row), thin = row.filter((p, i) => one[i] <= 245);
   assert.ok(thin.length >= row.length * 0.8, 'strands that got thinner after one pass: ' + thin.length + ' of ' + row.length);
+  const full1 = row.filter((p, i) => one[i] > 245).map(p => p[0]);
+  assert.ok(full1.every(x => x >= 436 && x <= 600), 'a strand away from her neck is as full as before after one pass, at x ' + full1.join(' '));
   let a = one.filter(v => v <= 245);
   assert.ok(Math.min(...a) >= 110, 'a hole in the thin hair after one pass: ' + a.join(' '));
   assert.ok(uneven(a) >= 0.3, 'the hair got thinner all the same, like a veil: ' + a.join(' '));
@@ -163,6 +165,39 @@ test('CA-5: a finger that stays and trembles on one place cuts one layer there, 
   const n = cutLayers(await state(pg));
   assert.ok(n.filter(v => v === 1).length >= 8, 'the finger cut nothing: ' + n.filter(v => v > 0).length + ' strands');
   assert.equal(n.filter(v => v > 1).length, 0, 'a finger that did not leave cut more than one layer in ' + n.filter(v => v > 1).length + ' strands');
+  await pg.context().close();
+});
+
+// found by the independent review: a finger that rocks a little without leaving the place let the strands at the edge of
+// the finger go out and come back, and each time they came back they lost one more layer
+for (const [wide, moves] of [[6, 5], [8, 4], [8, 8], [12, 6], [20, 6]]) {
+  test('CA-18: a finger that rocks ' + wide + ' points from side to side on one place, ' + moves + ' moves each way, cuts one layer there, no more', { timeout: 30000 }, async () => {
+    const pg = await open();
+    const below = await count(pg, LEFT_BELOW), a = await at(pg, 340, 460), b = await at(pg, 340 + wide, 460);
+    await pg.mouse.move(a.x, a.y); await pg.mouse.down();
+    for (let i = 0; i < 16; i++) await pg.mouse.move(i % 2 ? a.x : b.x, a.y, { steps: moves });
+    await pg.mouse.up(); await settled(pg);
+    const n = cutLayers(await state(pg));
+    assert.ok(n.filter(v => v === 1).length >= 8, 'the finger cut nothing: ' + n.filter(v => v > 0).length + ' strands');
+    assert.equal(n.filter(v => v > 1).length, 0, 'a finger that rocked on one place cut more than one layer in ' + n.filter(v => v > 1).length + ' strands');
+    assert.equal(await count(pg, LEFT_BELOW), below, 'a finger that rocked on one place cut the lock');
+    await pg.context().close();
+  });
+}
+
+test('CA-19: a pass 30 points above the last one is a pass at the same place and cuts a second layer; one 90 points above trims the front layer again', { timeout: 30000 }, async () => {
+  const pg = await open();
+  await swipe(pg, [[240, 470], [470, 470]]); await settled(pg);
+  await swipe(pg, [[240, 440], [470, 440]]); await settled(pg);
+  let n = cutLayers(await state(pg));
+  let some = n.filter(v => v > 0).length, two = n.filter(v => v === 2).length;
+  assert.ok(two >= 20 && two >= some * 0.7, 'a pass 30 points above the last one did not cut a second layer: ' + two + ' strands with two layers cut, of ' + some);
+  await pg.click('#again');
+  await swipe(pg, [[240, 520], [470, 520]]); await settled(pg);
+  await swipe(pg, [[240, 430], [470, 430]]); await settled(pg);
+  n = cutLayers(await state(pg));
+  some = n.filter(v => v > 0).length; two = n.filter(v => v === 2).length;
+  assert.ok(some >= 20 && two <= some * 0.2, 'a pass far above the last one cut a second layer in ' + two + ' strands of ' + some);
   await pg.context().close();
 });
 

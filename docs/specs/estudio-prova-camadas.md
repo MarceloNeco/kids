@@ -27,7 +27,9 @@ segunda (`painted.html`) ficam como estão, para o dono comparar.
   até uns 40 pontos acima ou abaixo da anterior corta a camada seguinte, não a mesma de novo.
 - **RN-4. O que é uma passada.** Enquanto o dedo está em cima de um fio, é a mesma passada: ficar parado ou tremer o dedo
   no lugar não corta mais. A passada daquele fio acaba quando o dedo sai de cima dele ou levanta. Ir e voltar sem
-  levantar o dedo conta como passadas; três toques no mesmo lugar também.
+  levantar o dedo conta como passadas; três toques no mesmo lugar também. "Sair de cima" tem folga: o dedo só saiu de
+  um fio quando se afastou dele uns 24 pontos da pintura além da sua borda (cerca de 12 pontos de tela num celular).
+  Assim, balançar o dedo no lugar, sem sair dali, não conta como passadas.
 - **RN-5. Cabelo liso fica ralo.** A cada camada cortada, o cabelo abaixo do corte fica mais ralo, em mechinhas (não como
   um véu por igual), e um pouco dele cai e some em menos de 2 s. Ele só some de vez, e só então a mecha que ficou solta
   da cabeça cai, quando a terceira camada é cortada.
@@ -77,6 +79,8 @@ Teste: `prova-cabelo/teste/layers.test.js` (página no Chromium) e `prova-cabelo
 | CA-14 | a página em português, inglês e espanhol | uso todos os botões | a dica fala em passar várias vezes, é diferente em cada idioma, os cinco botões têm nome nos três, a tesoura e o tônico marcam quem está na mão, nenhum erro, nada pedido fora do site |
 | CA-15 | os arquivos | olho a pasta | `layers.html` existe, usa `salon.js` e `salon.css`, tem a marca das três camadas, a mesma regra de segurança e nenhum código dentro da página; `salon.html` não tem a marca; a prova está fora da estante |
 | CA-17 | a menina | faço as três passadas em alturas um pouco diferentes (12 pontos acima, 10 abaixo) | cada uma corta uma camada a mais; na terceira a mecha cai |
+| CA-18 | a menina | encosto o dedo num lugar e balanço de um lado para o outro, 6, 8, 12 e 20 pontos, devagar e depressa | só uma camada é cortada ali, em todos os fios; a mecha não cai |
+| CA-19 | a menina | passo 30 pontos acima da passada anterior; depois, em outro cabelo, 90 pontos acima | a 30 pontos é o mesmo lugar: corta a segunda camada; a 90 é outro lugar: apara a camada da frente de novo |
 | CA-16 | a terceira prova | rodo os testes dela | os 33 continuam verdes: lá um risco corta tudo |
 
 Conhecido e deixado assim nesta prova: o cabelo que aparece ao lado do pescoço, cujo fio passa por trás do rosto na
@@ -95,3 +99,7 @@ por nível de dificuldade) é do dono, depois de experimentar.
   jeitos de mostrar as camadas no liso: fios alternados (parecia código de barras), mechas largas alternadas (parecia
   pente quebrado) e o cabelo todo ficando ralo em mechinhas (escolhido). No crespo, ficar ralo deixava um halo cinza; por
   isso ele encurta.
+- 28/Dez/2026, revisão independente (uma rodada): 1 achado alto e 3 baixos, todos reproduzidos. Alto: o dedo balançando de
+  3 a 6 pontos de tela no mesmo lugar cortava as três camadas (os fios da borda do dedo saíam e voltavam). Virou o
+  CA-18, vermelho antes do conserto; a RN-4 ganhou a folga de 24 pontos. Baixos: o CA-3 agora só aceita fio cheio ao
+  lado do pescoço; a folga de 40 pontos da RN-3 ganhou teste (CA-19); os registros foram atualizados.
