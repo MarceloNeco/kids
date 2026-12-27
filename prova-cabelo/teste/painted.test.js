@@ -234,6 +234,9 @@ test('CA-15 (owner, 27/Dec): the end that stays is a hair end: it fades little b
   }
   const ys = ends.filter(e => e[0] >= 324 && e[0] <= 368).map(e => e[2]);   // the middle of the lock, away from its round corners
   assert.ok(Math.max(...ys) - Math.min(...ys) >= 3, 'the ends are a straight line: all at y ' + Math.min(...ys) + ' to ' + Math.max(...ys));
+  let turns = 0, way = 0;   // a round corner alone makes an arch, which goes up and comes down once; strands that end higher and lower go up and down
+  for (let i = 1; i < ys.length; i++) { const d = Math.sign(ys[i] - ys[i - 1]); if (d && way && d !== way) turns++; if (d) way = d; }
+  assert.ok(turns >= 2, 'the ends are a smooth line, not strands that end higher and lower: ' + ys.join(' '));
   await pg.context().close();
 });
 
