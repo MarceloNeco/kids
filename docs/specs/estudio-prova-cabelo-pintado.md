@@ -64,6 +64,8 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-18 | o cabelo comprido | faço um corte curto no meio do cabelo largo ao lado do pescoço | o cabelo que fica de cada lado do corte some aos poucos, sem borda reta | idem |
 | CA-19 | o cabelo comprido | faço um corte curto e devagar | não fica degrau acima do corte: o cabelo termina perto da linha do dedo, inclusive onde o corte para | idem |
 | CA-20 | o cabelo comprido | faço um corte inclinado no lado direito, começando fora do cabelo | não fica nenhum fiapo fino pendurado na beira de fora do corte | idem |
+| CA-21 | um corte curto já feito | faço outro corte curto ao lado, mais abaixo | a lateral do primeiro corte continua sumindo aos poucos, sem virar borda reta (revisão, B2) | idem |
+| CA-22 | o cabelo comprido | corto de um lado ao outro logo abaixo da linha das sobrancelhas | nada muda no cabelo acima dessa linha (revisão, B4) | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas
@@ -138,3 +140,9 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   valores de cor em 4 de 255, com ou sem corte (medido sem cortar nada). O teste passou a aceitar até 12 valores acima
   de 3 e nenhum acima de 8, e não conta a foto tirada quando a queda já acabou; cabelo passando na frente da blusa muda
   centenas de valores em cerca de 200.
+- 27/Dez/2026, fim da noite: revisão independente da segunda tentativa (uma rodada, conversa nova, outro modelo, pedido
+  fixo): 3 achados reproduzidos e 1 incerto. B2: um segundo corte ao lado deixava reta a lateral do primeiro (CA-21 novo,
+  vermelho antes do conserto). B3: nenhum teste falhava se a queda demorasse mais de 2 s (o CA-3 passou a medir o tempo no
+  relógio; conferido com erro plantado). B4: um corte logo abaixo da linha das sobrancelhas mexia no cabelo acima dela
+  (CA-22 novo, vermelho antes do conserto). B1, incerto: a tela pode engasgar durante o corte num celular lento (medido só
+  em navegador sem tela, com o processador freado); ver o registro seguinte.

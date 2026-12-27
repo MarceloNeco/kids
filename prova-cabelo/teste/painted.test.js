@@ -92,8 +92,11 @@ test('CA-3: a swipe across the left lock cuts it there; what was below falls and
   const cells = await P(pg, b => { const out = []; for (let x = b[0]; x < b[2]; x += 8) for (let y = b[1]; y < b[3]; y += 8) if (window.__painted.count(x, y, x + 8, y + 8) && window.__painted.alpha(x + 4, y + 4) > 200) out.push([x + 4, y + 4]); return out; }, LEFT_BELOW);
   assert.ok(cells.length > 40, 'visible hair below the cut: ' + cells.length);
   await swipe(pg, [240, 470], [430, 470]);
+  const lifted = Date.now();
   assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'nothing fell');
   await settled(pg);
+  const fell = Date.now() - lifted;   // review, B3: the time on the clock, not the number the page says
+  assert.ok(fell <= 2000, 'the fall takes more than 2 s: ' + fell + ' ms after the finger lifted');
   assert.ok(await P(pg, () => window.__painted.stats().fallMs) <= 2000, 'the fall takes more than 2 s');
   for (let x = 300; x <= 380; x += 20) assert.equal(await P(pg, x => window.__painted.alpha(x, 494), x), 0, 'hair left just below the cut line at x ' + x);
   assert.equal(await count(pg, LEFT_BELOW), 0, 'hair still marked below the cut');
@@ -197,6 +200,36 @@ test('CA-20 (builder, 27/Dec): no thin line of hair is left hanging at the outer
     return out;
   });
   assert.ok(thin.length <= 2, 'a thin line of hair hangs at the side of the cut: ' + thin.length + ' points, the first at ' + thin[0]);
+  await pg.context().close();
+});
+
+test('CA-21 (review, B2): a second cut beside the first does not turn the soft side of the first into a hard edge', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const side = () => P(pg, () => {   // rows right below the first cut: how many points of transition its left side has
+    const out = [];
+    for (let y = 512; y <= 521; y++) { let soft = 0; for (let x = 330; x <= 362; x++) { const v = window.__painted.alpha(x, y); if (v > 25 && v < 230) soft++; } out.push(soft); }
+    return out;
+  });
+  await swipe(pg, [378, 500], [384, 500], 4); await settled(pg);
+  const first = await side();
+  assert.ok(Math.min(...first) >= 5, 'the case proves nothing: the side of the first cut is not soft: ' + first.join(' '));
+  await swipe(pg, [318, 560], [322, 560], 4); await settled(pg);
+  const then = await side();
+  assert.ok(Math.min(...then) >= 5, 'after a second cut the side of the first is a hard edge: points of transition in each row ' + then.join(' ') + ' (at least 5)');
+  await pg.context().close();
+});
+
+test('CA-22 (review, B4): a cut right below the line of the eyebrows changes nothing above that line', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const above = () => P(pg, () => { const out = []; for (let y = 250; y < 320; y += 3) for (let x = 150; x <= 890; x += 4) out.push(window.__painted.alpha(x, y)); return out; });
+  for (const y of [322, 335]) {
+    const before = await above();
+    await swipe(pg, [200, y], [840, y], 20); await settled(pg);
+    const after = await above();
+    let changed = 0; for (let i = 0; i < before.length; i++) if (Math.abs(before[i] - after[i]) > 8) changed++;
+    assert.equal(changed, 0, 'a cut at y ' + y + ' changed ' + changed + ' places of hair above the line of the eyebrows (y 320)');
+  }
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'the case proves nothing: nothing fell');
   await pg.context().close();
 });
 
