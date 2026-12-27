@@ -1,6 +1,7 @@
 # Estúdio de Corte da Peluqueria · 0 · Para que serve
 
-**Estado:** proposta, esperando o "pode" do dono. Escrita em 27/Dez/2026. Nada foi construído e nenhum crédito foi gasto.
+**Estado:** aprovada pelo dono em 27/Dez/2026 ("Sim para tudo"), com as correções dele do mesmo dia, já escritas aqui.
+Página congelada: daqui em diante só muda com o "pode" dele. Nenhum crédito foi gasto.
 
 **De onde vem:** pedido do dono de 27/Dez/2026, o plano que ele colou na conversa e o recado
 `frentes/recados/2026-12-27-benchmark-peluqueria.md` (pesquisa de mercado, com as correções das seções 3 e 4).
@@ -17,7 +18,8 @@ Um salão de brincar em que a criança corta, penteia, molha, seca e alisa o cab
 
 ## 2. Para quem
 
-- As filhas do dono e crianças da mesma idade, sozinhas, no celular, no tablet e no computador.
+- Crianças a partir de 4 ou 5 anos, sozinhas, no celular, no tablet e no computador. O jogo tem de ser bem fácil de
+  entender: a criança olha e sabe o que fazer (dono, 27/Dez/2026).
 - A família junto, sem leitura obrigatória: os gestos são ensinados por uma mão que mostra o movimento.
 - Em três idiomas (português, inglês e espanhol), escolhidos na estante, como todo jogo do Bolinho de Chuva.
 
@@ -26,8 +28,17 @@ Um salão de brincar em que a criança corta, penteia, molha, seca e alisa o cab
 **Fato:** a Peluqueria de hoje (versão 0.9.0) é o jogo dos itens que caem para pôr no lugar certo. Tem 22 personagens,
 35 itens, 12 fundos, modo de TV e de dois jogadores.
 
-**Proposta:** nenhum arquivo da pasta `peluqueria/` é tocado. O jogo de hoje continua igual, com o nome de
-**Desafio Rápido**. O Estúdio nasce em pasta própria, ao lado, com página, versão e testes próprios.
+**Decisão do dono (27/Dez/2026):** o jogo se chama **Peluqueria**. Cortar o cabelo é a parte principal dele. O jogo
+dos itens que caem é um dos módulos **dentro** da Peluqueria, com o nome de **Desafio Rápido**, e continua igual: suas
+regras, seus personagens e suas telas de jogo não são reescritos nem removidos. O corte de cabelo mora dentro da pasta
+`peluqueria/`, numa pasta própria (`peluqueria/estudio/`). A entrada é a mesma da Peluqueria: um cartão só na estante.
+
+O que isso pede, quando o módulo de verdade nascer: a tela de entrada da Peluqueria passa a oferecer o corte de cabelo
+como principal e o Desafio Rápido como porta, e a lista de arquivos que o aparelho guarda ganha os do módulo novo. São as
+únicas mudanças nos arquivos de hoje, feitas com ficha e teste, e mostradas ao dono antes.
+
+Só a prova do cabelo, que é descartável, fica num endereço de teste fora da pasta (`prova-cabelo/`). Motivo: dentro da
+pasta, o aparelho que já tem a Peluqueria abriria o jogo de hoje no lugar da página de teste.
 
 ## 4. O que ele precisa fazer
 
@@ -55,6 +66,10 @@ Um salão de brincar em que a criança corta, penteia, molha, seca e alisa o cab
 11. **Sentidos:** pontas de cabelo caindo, sons com botão de mudo e vibração leve opcional.
 12. **Telas:** celular em pé, tablet e computador, com o dedo, sem a página rolar nem dar zoom.
 
+13. **Tela limpa para mão pequena (dono, 27/Dez/2026).** A criança escolhe a ferramenta numa gaveta. Com a ferramenta na
+    mão, a gaveta some e o cabelo ocupa a tela, com zoom no pedaço do cabelo ou do rosto em que ela está mexendo. Ao
+    tocar em guardar, a gaveta de equipamentos volta. Assim todas as funções cabem num celular pequeno.
+
 Visual: desenho semi-realista, nem infantil demais nem foto. Rosto e ferramentas em desenho vetorial. Cabelo em mechas
 desenhadas numa tela de pintura do navegador.
 
@@ -63,7 +78,7 @@ desenhadas numa tela de pintura do navegador.
 | Fica de fora | Por quê | Para onde vai |
 |---|---|---|
 | Foto da criança ou de qualquer pessoa, e provador de corte por foto como o Reface | Regra do dono (só desenho) e lei de proteção de dados de criança | Não entra. A ideia boa do Reface, ver como fica cada corte, vira uma galeria de cortes prontos no personagem |
-| Televisão e dois jogadores | O dono pediu celular, tablet e computador | Continua no Desafio Rápido |
+| Televisão e dois jogadores no corte de cabelo | O dono pediu celular, tablet e computador | Continuam no Desafio Rápido |
 | Anúncio, cadastro, compra, cadeado e relógio | O mercado mostrou que é a maior reclamação dos pais | Não entra |
 | Cabeça girando para ver a nuca | Cabeça girando com cabelo solto assustou uma das filhas em outro jogo | Só depois, com desenho próprio de costas |
 | Inteligência artificial dentro do jogo | O jogo roda inteiro no aparelho, sem internet | Não entra |
@@ -119,19 +134,15 @@ Ordem proposta das fatias da etapa 4, vinda do recado:
 - O toque precisa funcionar no iPad antigo da família, como já foi consertado na Peluqueria de hoje.
 - Nenhuma imagem é gerada e nenhum crédito é gasto sem o "pode" do dono, com o custo mostrado antes.
 
-## 10. Perguntas para o dono
+## 10. Respostas do dono (27/Dez/2026)
 
-1. **Onde o Estúdio mora.** Proposta: pasta própria ao lado da Peluqueria, publicada em endereço próprio enquanto é
-   construída. Quando o dono disser que ficou bom, o cartão Peluqueria da estante passa a abrir o Estúdio, e o Estúdio
-   tem uma porta "Desafio Rápido" para o jogo de hoje. Se não: dois cartões na estante, um para cada.
-2. **Prova do cabelo antes das etapas 1 a 3.** Proposta: sim. É uma página descartável, sem arte final, para medir no
-   celular. Se o celular não aguentar, o plano muda, e é melhor saber antes de desenhar o resto. Se não: sigo a ordem
-   1, 2, 3 e a prova vem só na etapa 4.
-3. **Barba.** Proposta: barba só em cliente masculino, pela regra do dono de 23/Dez. O cliente neutro tem todos os
-   cortes e nenhuma barba. Se não: o dono diz o que o neutro pode ter.
-4. **Som.** Proposta: escrevo já o pedido para o SonarONE, construo o Estúdio sem som e os sons entram na última
-   fatia. Se não: o dono abre uma exceção e os sons são feitos dentro do jogo.
+1. **Onde mora:** dentro da Peluqueria, no repositório do Kids, com a mesma entrada dela (ver seção 3). Não é um jogo ao lado.
+2. **Prova do cabelo antes das etapas 1 a 3:** sim. "A gente vai ter que ir testando junto."
+3. **Barba:** sim, só em cliente masculino. O cliente neutro tem todos os cortes e nenhuma barba.
+4. **Som:** sim, pedido ao SonarONE e o módulo sem som até a última fatia.
 
 ## Histórico
 
-- 27/Dez/2026: página escrita. Esperando o "pode".
+- 27/Dez/2026: página escrita.
+- 27/Dez/2026: aprovada pelo dono. Corrigido por ele: fica dentro da Peluqueria e não ao lado; público a partir de 4 ou
+  5 anos; gaveta de ferramentas que some e zoom (item 13 da seção 4).
