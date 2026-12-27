@@ -150,11 +150,11 @@
       return move({ outL: 140 * l * edge, outR: 124 * r * edge, upL: 58 * l * edge, upR: 58 * r * edge, toeL: -0.45 * l, toeR: -0.45 * r, side: 64 * go, dip: 52 - 16 * k, face: 24 * go, tilt: -10 * (r - l) * edge, head: 3 * (r - l) * edge, twist: 5 * a, drag: 0.5 * (r - l), flare: 0.5 * k }, LOOSE(0.6 * a), LOOSE(-0.6 * a)); },
     b => routine(b)
   ];
-  // the dances of the tables (dances.js): name and beat where each one starts. The new shuffle, the free step, the running man, the two of the videos, the polly pocket, the back tap, the polly pocket of two real dancers and the sequence of the Astronomia, measured from a real one
-  const TABLES = [['main', 0], ['free', 0], ['real', 12], ['real', 0], ['real', 24], ['polly', 0], ['tap', 0], ['dancers', 0], ['astro', 0]];
+  // the dances of the tables (dances.js): name and beat where each one starts. The new shuffle, the free step, the running man, the two of the videos, the polly pocket, the back tap, the polly pocket of two real dancers, the sequence of the Astronomia, measured from a real one, and three more next to the ones of the same name: Running Man 2, Back Tap 2 and Free Step 2
+  const TABLES = [['main', 0], ['free', 0], ['real', 12], ['real', 0], ['real', 24], ['polly', 0], ['tap', 0], ['dancers', 0], ['astro', 0], ['run2', 0], ['tap2', 0], ['free2', 0]];
   // the shuffles are only for fast songs (or no song), with light under the shoes: the sequence of the Astronomia (two turns: it is seen whole), the real dancers, the main one, a plain move, two others, a plain move, and again with the next two.
   // A slow song: the real dancers and two plain ones. No picture of the back: only the plain ones. The newest plain ones come first
-  const PLAIN = 11, LONG = 13, MAIN = DANCE.length, FAST = 122, REAL = MAIN + 7, ASTRO = MAIN + 8, OTHERS = [[19, 20], [15, 15], [LONG, LONG], [16, 17], [11, 12], [18, 19]];
+  const PLAIN = 11, LONG = 13, MAIN = DANCE.length, FAST = 122, REAL = MAIN + 7, ASTRO = MAIN + 8, OTHERS = [[19, 20], [23, 24], [25, 25], [15, 15], [LONG, LONG], [16, 17], [11, 12], [18, 19]];
   const FRESH = [5, 0, 6, 1, 7, 2, 8, 3, 9, 4, 10], easy = n => FRESH[n % PLAIN], order = way => n => { const c = Math.floor(n / 9), r = n % 9; if (way === 'slow') return n % 3 ? easy(n - 1 - Math.floor(n / 3)) : REAL; return !way ? easy(n) : r < 2 ? ASTRO : r === 2 ? REAL : r < 5 ? MAIN : r === 5 || r === 8 ? easy(2 * c + (r === 8)) : OTHERS[c % OTHERS.length][r - 6]; };
   const MOVES = MAIN + TABLES.length, blend = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((p, i) => p.map((v, j) => mix(v, b[k][i][j], t))) : mix(a[k], b[k], t); return o; };
   // turn = number of the move, plus how far it is to the next one. skip = straight to the change
