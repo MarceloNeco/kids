@@ -27,7 +27,7 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
   opacidade entre duas imagens, feita pelo navegador (revisão, B1). Aparelho que não abre WebP recebe as cópias em PNG.
 - **RN-10 (revisão, A1).** Sobre o alto da cabeça a tesoura não corta: ali o cabelo está preso à cabeça, e apagá-lo só
   deixava uma emenda. A tesoura corta o cabelo que passa da cabeça para os lados e tudo o que está da testa para baixo.
-- **RN-11 (revisão, A2).** Cabelo que parece cortado cai: uma ligação mais fina que 12 pontos, ou quase transparente, não
+- **RN-11 (revisão, A2).** Cabelo que parece cortado cai: uma ligação mais fina que 20 pontos, ou quase transparente, não
   segura a mecha.
 - **RN-9.** As pinturas são cópias guardadas em `prova-cabelo/` (`long-front`, `long-back`, e a `client-girl` que já existia);
   nenhum arquivo da Purpurina muda. Feitas por `make.py`, em `frentes/passagens/materiais/prova-cabelo-pintado/`.
@@ -84,3 +84,11 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   lado do pescoço. Conserto de teste: o risco do CA-9 começava fora da tela do celular.
 - 27/Dez/2026: teste do teste: 14 erros plantados, um por vez, e cada um fez o seu teste falhar (três tinham sido mal
   plantados, não mudavam o que a pessoa vê, e foram refeitos). Bateria da pasta: 5 de 5 arquivos.
+- 27/Dez/2026: revisão independente, uma rodada (relatório inteiro no pull request): 2 achados altos, 1 médio e 4 baixos,
+  todos reproduzidos. Cada um virou teste vermelho antes do conserto (CA-12, CA-13 e o limite por movimento do CA-9). O
+  que mudou: a grade passou para casas de 4 pontos; a casa apagada sai da grade no mesmo raio do risco; uma ligação com menos
+  de cinco casas de largura (20 pontos) não segura nada; borda quase transparente não conta como cabelo; sobre o alto da cabeça a tesoura
+  não corta (RN-10); a escada ao lado do pescoço saiu da pintura (o espaço atrás do pescoço é preenchido antes de esticar).
+  O piscar com a página parada fica, por decisão de desenho, e a RN-8 foi corrigida para dizer isso. Sem segunda rodada.
+  Teste do teste dos novos: quatro erros plantados, quatro falhas (o primeiro plantio da ligação fina não mordia: o teste
+  ganhou o caso do fio de 8 pontos, que falhou antes da regra ficar em cinco casas).

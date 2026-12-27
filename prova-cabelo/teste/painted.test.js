@@ -122,6 +122,14 @@ test('CA-12 (review A2): a lock that looks cut does not stay hanging by a thread
   assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'a) nothing fell');
   assert.ok(await shown(pg, [240, 500, 430, 700]) < 150, 'a) the lock still hangs: ' + await shown(pg, [240, 500, 430, 700]) + ' points seen below the cut');
   await pg.context().close();
+  // c) the swipe leaves a strand of solid hair about 8 points wide at the outer rim: too thin to hold the lock (RN-11)
+  pg = await open();
+  const rim = await P(pg, () => { for (let x = 240; x < 420; x++) if (window.__painted.alpha(x, 470) > 200) return x; return -1; });
+  assert.ok(rim > 250 && rim < 330, 'outer rim of the left lock at the height of the mouth: ' + rim);
+  await swipe(pg, [440, 470], [rim + 8 + 18, 470]); await settled(pg);   // 18: half the width of the cut
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'c) nothing fell');
+  assert.ok(await shown(pg, [240, 520, 430, 700]) < 150, 'c) the lock hangs by a strand of 8 points: ' + await shown(pg, [240, 520, 430, 700]) + ' points seen below');
+  await pg.context().close();
   // b) five short swipes found by the reviewer: a big piece was left joined to the head only by hair already rubbed out
   pg = await open();
   for (const s of [[[403, 396], [309, 380]], [[477, 534], [477, 539]], [[476, 529], [564, 583]], [[496, 613], [602, 631]], [[459, 531], [360, 506]]]) await swipe(pg, s[0], s[1], 6);
@@ -134,7 +142,7 @@ test('CA-12 (review A2): a lock that looks cut does not stay hanging by a thread
 test('CA-13 (review A1): over the top of the head the scissors do not cut: no seam, nothing falls, nothing changes', { timeout: 30000 }, async () => {
   const pg = await open();
   const cells = await count(pg), paint = await ink(pg);
-  for (const y of [150, 180, 210]) await swipe(pg, [420, y], [620, y]);   // inside the top of the head
+  for (const y of [150, 180, 210]) await swipe(pg, [465, y], [575, y]);   // inside the top of the head, the width of the cut included
   await settled(pg);
   assert.equal(await count(pg), cells, 'cells of hair changed');
   assert.equal(await ink(pg), paint, 'the picture of the hair changed: a seam on the top of the head');
