@@ -19,6 +19,7 @@
   var scalp = new Path2D();                                // all the painting but the top of the head: where the scissors may cut
   scalp.rect(0, 0, W, H);
   (function () { var a = Math.asin((SCALP.low - SCALP.cy) / SCALP.ry); scalp.moveTo(SCALP.cx - SCALP.rx * Math.cos(a), SCALP.low); scalp.ellipse(SCALP.cx, SCALP.cy, SCALP.rx, SCALP.ry, 0, Math.PI - a, a + 2 * Math.PI); scalp.closePath(); })();
+  var shape = d.createElement('canvas'), body = d.createElement('canvas');   // body: her picture kept ready, so that a lock that falls does not wait for it to be opened again
   var part = new Uint8Array(GW * GH), AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
   var view = { s: 1, x: 0, y: 0 }, down = false, px = 0, py = 0, pieces = [], running = false;
   var stats = { paints: 0, dropped: 0, fallMs: FALL, moves: 0, work: 0, worst: 0 };
@@ -45,9 +46,10 @@
   function seen() {
     var c = d.createElement('canvas'), x = c.getContext('2d'), w = W, h = H, half, hx, data, i;
     c.width = W; c.height = H;
+    body.width = W; body.height = H; body.getContext('2d').drawImage(pics.body, 0, 0, W, H);
     x.drawImage(pics.back, 0, 0, W, H);
     x.globalCompositeOperation = 'destination-out';         // her body, two points wider: the soft rim of her outline is not hair
-    [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (o) { x.drawImage(pics.body, o[0], o[1], W, H); });
+    [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (o) { x.drawImage(body, o[0], o[1]); });
     x.globalCompositeOperation = 'source-over'; x.drawImage(pics.front, 0, 0, W, H);
     while (w > GW) {                                       // halved twice: each cell gets the mean of its 16 points
       half = d.createElement('canvas'); half.width = w / 2; half.height = h / 2; hx = half.getContext('2d');
@@ -102,7 +104,7 @@
   // the loose cells leave the two paintings and become one piece that falls. The piece takes four cells more around it where
   // no long hair is seen (hair hidden behind her, or already cut), so that its rim is her outline and not the squares of the grid.
   function drop(cells) {
-    var x0 = GW, y0 = GH, x1 = 0, y1 = 0, all = cells.slice(), from = 0, to, round, i, j, gx, gy, nx, ny, n, c, pc;
+    var x0 = GW, y0 = GH, x1 = 0, y1 = 0, all = cells.slice(), from = 0, to, round, i, j, gx, gy, nx, ny, n, c, pc, gw, gh, sc, img;
     part.fill(0);
     for (i = 0; i < cells.length; i++) part[cells[i]] = 1;
     for (round = 0; round < 4; round++) {
@@ -117,19 +119,22 @@
       from = to;
     }
     for (i = 0; i < all.length; i++) { gx = all[i] % GW; gy = (all[i] - gx) / GW; if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy; }
-    c = d.createElement('canvas'); c.width = (x1 - x0 + 1) * CELL; c.height = (y1 - y0 + 1) * CELL; pc = c.getContext('2d');
-    pc.beginPath();
-    for (i = 0; i < all.length; i++) { gx = all[i] % GW; gy = (all[i] - gx) / GW; pc.rect((gx - x0) * CELL, (gy - y0) * CELL, CELL, CELL); }
-    pc.clip();
+    // the shape of the piece, one point for each cell, then used four times bigger: one drawing instead of thousands of squares
+    gw = x1 - x0 + 1; gh = y1 - y0 + 1;
+    shape.width = gw; shape.height = gh; sc = shape.getContext('2d'); img = sc.createImageData(gw, gh);
+    for (i = 0; i < all.length; i++) { gx = all[i] % GW; gy = (all[i] - gx) / GW; img.data[((gy - y0) * gw + gx - x0) * 4 + 3] = 255; grid[all[i]] = 0; }
+    sc.putImageData(img, 0, 0);
+    c = d.createElement('canvas'); c.width = gw * CELL; c.height = gh * CELL; pc = c.getContext('2d'); pc.imageSmoothingEnabled = false;
     pc.drawImage(back, -x0 * CELL, -y0 * CELL);
-    pc.globalCompositeOperation = 'destination-out'; pc.drawImage(pics.body, -x0 * CELL, -y0 * CELL, W, H);   // what her body hid stays hidden
+    pc.globalCompositeOperation = 'destination-out'; pc.drawImage(body, -x0 * CELL, -y0 * CELL);   // what her body hid stays hidden
     pc.globalCompositeOperation = 'source-over'; pc.drawImage(front, -x0 * CELL, -y0 * CELL);
-    for (i = 0; i < all.length; i++) {
-      gx = all[i] % GW; gy = (all[i] - gx) / GW; grid[all[i]] = 0;
-      bc.clearRect(gx * CELL, gy * CELL, CELL, CELL); fc.clearRect(gx * CELL, gy * CELL, CELL, CELL);
-    }
+    pc.globalCompositeOperation = 'destination-in'; pc.drawImage(shape, 0, 0, gw * CELL, gh * CELL);
+    [bc, fc].forEach(function (h) {
+      h.save(); h.imageSmoothingEnabled = false; h.globalCompositeOperation = 'destination-out';
+      h.drawImage(shape, x0 * CELL, y0 * CELL, gw * CELL, gh * CELL); h.restore();
+    });
     pieces.push({ c: c, x: x0 * CELL, y: y0 * CELL, t: 0, turn: (x0 * CELL + c.width / 2 < W / 2 ? -1 : 1) * 0.25 });
-    stats.dropped += cells.length; var slow = performance.now() + 40; while (performance.now() < slow) {}
+    stats.dropped += cells.length;
     if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
   }
   var last = 0;
