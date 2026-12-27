@@ -23,7 +23,12 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 - **RN-6.** Uma dica curta ("Passe o dedo no cabelo para cortar") aparece até o primeiro toque. Textos em português, inglês
   e espanhol.
 - **RN-7.** Cabe inteira, sem rolar e sem esticar, de 320 x 568 até 1024 x 600. Funciona com dedo e com mouse.
-- **RN-8.** Parada, a página não pinta nada. Aparelho que não abre WebP recebe as cópias em PNG.
+- **RN-8.** Parada, a página não redesenha o cabelo (o programa não pinta nada). O piscar dos olhos continua: é uma troca de
+  opacidade entre duas imagens, feita pelo navegador (revisão, B1). Aparelho que não abre WebP recebe as cópias em PNG.
+- **RN-10 (revisão, A1).** Sobre o alto da cabeça a tesoura não corta: ali o cabelo está preso à cabeça, e apagá-lo só
+  deixava uma emenda. A tesoura corta o cabelo que passa da cabeça para os lados e tudo o que está da testa para baixo.
+- **RN-11 (revisão, A2).** Cabelo que parece cortado cai: uma ligação mais fina que 12 pontos, ou quase transparente, não
+  segura a mecha.
 - **RN-9.** As pinturas são cópias guardadas em `prova-cabelo/` (`long-front`, `long-back`, e a `client-girl` que já existia);
   nenhum arquivo da Purpurina muda. Feitas por `make.py`, em `frentes/passagens/materiais/prova-cabelo-pintado/`.
 
@@ -39,8 +44,10 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-6 | a página num aparelho de toque | risco a mecha com o dedo | corta igual ao mouse, e a dica some no primeiro toque | idem |
 | CA-7 | a página parada, antes e depois de um corte | espero | nada é pintado | idem |
 | CA-8 | um aparelho que não abre WebP | abro a página | a menina e o cabelo comprido aparecem (PNG) | idem |
-| CA-9 | um risco de lado a lado da tela | meço o trabalho do programa | em média até 8 ms por movimento do dedo | idem |
+| CA-9 | um risco de lado a lado da tela | meço o trabalho do programa | em média até 8 ms por movimento do dedo, e nenhum movimento acima de 25 ms (revisão, M1) | idem |
 | CA-10 | as três línguas | abro em cada uma | o botão e a dica mudam; sem erro, sem aviso da regra de segurança, nada pedido fora do site | idem |
+| CA-12 | o cabelo comprido | o risco para um pouco antes da borda de fora da mecha; ou cinco riscos curtos que a deixam ligada só por cabelo já apagado | a mecha cai e não fica nada pendurado abaixo do corte | idem |
+| CA-13 | o cabelo comprido | risco o alto da cabeça, por dentro | nada muda, nada cai, não aparece emenda; o risco de lado a lado corta só o cabelo que passa da cabeça | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas

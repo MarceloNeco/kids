@@ -103,6 +103,49 @@ test('CA-3: a swipe across the left lock cuts it there; what was below falls and
   await pg.context().close();
 });
 
+// what is still seen of the long hair below a height: the two hair pictures with her body taken out, as the eye sees them
+const shown = (pg, box) => P(pg, b => {
+  const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; const x = c.getContext('2d');
+  x.drawImage(document.querySelector('#girl canvas.back'), 0, 0); x.globalCompositeOperation = 'destination-out';
+  x.drawImage(document.querySelector('#girl img.client'), 0, 0, 1040, 1400); x.globalCompositeOperation = 'source-over';
+  x.drawImage(document.querySelector('#girl canvas.front'), 0, 0);
+  const d = x.getImageData(b[0], b[1], b[2] - b[0], b[3] - b[1]).data; let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++;
+  return n;
+}, box);
+
+test('CA-12 (review A2): a lock that looks cut does not stay hanging by a thread or by hair already rubbed out', { timeout: 60000 }, async () => {
+  // a) the swipe stops a little before the outer rim of the lock: only a faint thread is left there
+  let pg = await open();
+  assert.ok(await shown(pg, LEFT_BELOW) > 8000, 'long hair seen below, at the start');
+  await swipe(pg, [440, 470], [316, 470]); await settled(pg);
+  assert.ok(await P(pg, () => window.__painted.stats().dropped) > 0, 'a) nothing fell');
+  assert.ok(await shown(pg, [240, 500, 430, 700]) < 150, 'a) the lock still hangs: ' + await shown(pg, [240, 500, 430, 700]) + ' points seen below the cut');
+  await pg.context().close();
+  // b) five short swipes found by the reviewer: a big piece was left joined to the head only by hair already rubbed out
+  pg = await open();
+  for (const s of [[[403, 396], [309, 380]], [[477, 534], [477, 539]], [[476, 529], [564, 583]], [[496, 613], [602, 631]], [[459, 531], [360, 506]]]) await swipe(pg, s[0], s[1], 6);
+  await settled(pg);
+  const left = await shown(pg, [240, 440, 470, 700]);
+  assert.ok(left < 400, 'b) a piece of ' + left + ' points still hangs on the left, below the cuts');
+  await pg.context().close();
+});
+
+test('CA-13 (review A1): over the top of the head the scissors do not cut: no seam, nothing falls, nothing changes', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const cells = await count(pg), paint = await ink(pg);
+  for (const y of [150, 180, 210]) await swipe(pg, [420, y], [620, y]);   // inside the top of the head
+  await settled(pg);
+  assert.equal(await count(pg), cells, 'cells of hair changed');
+  assert.equal(await ink(pg), paint, 'the picture of the hair changed: a seam on the top of the head');
+  assert.equal(await P(pg, () => window.__painted.stats().dropped), 0);
+  // a swipe from side to side at the same height still cuts the hair that stands out beyond the head, and only that
+  await swipe(pg, [240, 180], [800, 180]); await settled(pg);
+  assert.ok(await ink(pg) < paint, 'the hair beyond the head was not cut');
+  for (const x of [440, 520, 600]) assert.ok(await P(pg, x => window.__painted.alpha(x, 180), x) > 200, 'hair rubbed out on the top of the head at x ' + x);
+  await pg.context().close();
+});
+
 test('CA-4: a swipe over the shirt or over the face changes nothing and drops nothing', { timeout: 30000 }, async () => {
   const pg = await open();
   const cells = await count(pg), paint = await ink(pg);
@@ -161,12 +204,14 @@ test('CA-8: on a device that cannot open WebP the girl and the long hair are the
   await pg.context().close();
 });
 
-test('CA-9: the work of a swipe from side to side is at most 8 ms a move, on average', { timeout: 30000 }, async () => {
+test('CA-9: the work of a swipe from side to side is at most 8 ms a move on average, and no move takes more than 25 ms', { timeout: 30000 }, async () => {
   const pg = await open();
-  await swipe(pg, [170, 470], [870, 470], 40);   // from side to side of what a phone shows of the painting await settled(pg);
+  await swipe(pg, [170, 470], [870, 470], 40);   // from side to side of what a phone shows of the painting
+  await settled(pg);
   const s = await P(pg, () => window.__painted.stats());
   assert.ok(s.moves >= 20, 'moves seen: ' + s.moves);
   assert.ok(s.work / s.moves <= 8, (s.work / s.moves).toFixed(1) + ' ms a move (limit 8)');
+  assert.ok(s.worst <= 25, 'review M1: the slowest move took ' + s.worst + ' ms (limit 25): the lock that falls must not stall the finger');
   await pg.context().close();
 });
 
