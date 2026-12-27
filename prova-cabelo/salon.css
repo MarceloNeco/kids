@@ -1,0 +1,32 @@
+/* Third hair proof — test page of the haircut module (spec docs/specs/estudio-prova-salao.md) */
+@font-face { font-family: Fredoka; src: url(../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #f6d9c9; font-family: Fredoka, system-ui, sans-serif; color: #3a2a22;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+[hidden] { display: none !important; }
+
+#stage { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; cursor: crosshair;
+  background: radial-gradient(120% 90% at 50% 30%, #fff3ea 0%, #f9dccb 55%, #eebfa8 100%); }
+/* the client: layers of the same size (1040 x 1400 points), placed and sized by salon.js */
+#client { position: absolute; left: 0; top: 0; width: 1040px; height: 1400px; transform-origin: 0 0; }
+#client canvas, #client img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+#client .blink { opacity: 0; animation: blink 5s infinite; }   /* the same face with the eyes shut, over the open one */
+@keyframes blink { 0%, 96%, 100% { opacity: 0; } 96.5%, 99% { opacity: 1; } }
+#client .oh { opacity: 0; transition: opacity 0.12s; }          /* the startled face: brows, eyes and mouth, over the calm one */
+#client.oh .oh { opacity: 1; }
+#client.oh .blink { animation: none; }
+@media (prefers-reduced-motion: reduce) { #client .blink { animation: none; } #client .oh { transition: none; } }
+
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; pointer-events: none;
+  padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+#bar .space { flex: 1 1 0; min-width: 0; }
+#bar button { pointer-events: auto; flex: none; width: 56px; height: 56px; padding: 8px; border: 0; border-radius: 18px; background: #fffaf5; color: inherit;
+  box-shadow: 0 6px 18px rgba(90, 50, 30, 0.22); cursor: pointer; touch-action: manipulation; }
+#bar button svg { width: 100%; height: 100%; display: block; }
+#bar button:active { transform: scale(0.95); }
+#bar button:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
+#bar .tool[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 4px #7a5cff, 0 6px 18px rgba(90, 50, 30, 0.22); }
+@media (max-width: 340px) { #bar button { width: 52px; height: 52px; } }
+
+#hint { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 18px; max-width: 92vw; text-align: center;
+  background: rgba(255, 250, 245, 0.92); box-shadow: 0 4px 12px rgba(90, 50, 30, 0.18); font-size: 16px; font-weight: 600; line-height: 1.2; pointer-events: none; }
