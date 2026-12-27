@@ -63,6 +63,7 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-17 | o cabelo comprido | corto os dois lados na altura da boca | dali para baixo não se vê mais cabelo comprido, nem resto no ombro | idem |
 | CA-18 | o cabelo comprido | faço um corte curto no meio do cabelo largo ao lado do pescoço | o cabelo que fica de cada lado do corte some aos poucos, sem borda reta | idem |
 | CA-19 | o cabelo comprido | faço um corte curto e devagar | não fica degrau acima do corte: o cabelo termina perto da linha do dedo, inclusive onde o corte para | idem |
+| CA-20 | o cabelo comprido | faço um corte inclinado no lado direito, começando fora do cabelo | não fica nenhum fiapo fino pendurado na beira de fora do corte | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas
@@ -125,3 +126,15 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   causa em uma frase. (1) Um fiapo solto no canto apagava uma faixa alta do cabelo acima dele: o acabamento da ponta valia
   igual para o que caiu solto. (2) Num corte devagar abria um degrau acima do corte: o código tomava a coluna vizinha,
   cortada um pouco mais alto, pela beira do cabelo. CA-19 novo, vermelho antes do conserto.
+- 27/Dez/2026, fim da noite: último acerto antes de publicar, ainda por quem construiu, olhando as fotos de perto.
+  (1) A ponta era esfumada mais de uma vez no mesmo lugar durante um corte devagar e ficava dura: agora a ponta caprichada
+  é feita quando o dedo levanta, sempre a partir da pintura original guardada, e refazer não endurece. (2) Onde o corte
+  chega ao pescoço, o cabelo que caía solto logo ao lado ficava com a ponta reta e mais baixa: o que cai solto colado na
+  linha do dedo, na mesma altura, passa a ganhar a mesma ponta. Este ponto não tem teste que meça bem (tentei um, não
+  pegava o erro e foi retirado): fica conferido por foto. (3) Sobrava um fiapo fino e claro pendurado na beira de fora do
+  corte: a beirada clara ao lado da última mecha passa a terminar junto com ela. CA-20 novo; foi escrito depois do
+  conserto e conferido vermelho contra a cópia do código de antes (27 pontos de fiapo). (4) O CA-16 falhava de vez em
+  quando sem defeito no corte: o navegador redesenha a página parada um instante depois, mais nítida, e isso muda três
+  valores de cor em 4 de 255, com ou sem corte (medido sem cortar nada). O teste passou a aceitar até 12 valores acima
+  de 3 e nenhum acima de 8, e não conta a foto tirada quando a queda já acabou; cabelo passando na frente da blusa muda
+  centenas de valores em cerca de 200.
