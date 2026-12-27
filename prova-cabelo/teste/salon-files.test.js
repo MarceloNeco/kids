@@ -7,7 +7,7 @@ const path = require('path');
 const dir = path.resolve(__dirname, '..'), root = path.resolve(dir, '..');
 const read = f => fs.readFileSync(f, 'utf8');
 const OWN = ['salon.html', 'salon.js', 'salon.css'];
-const PICS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'long-front', 'long-back', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'coily-front'];
+const PICS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'coily-front'];
 
 test('CA-24: a page of its own, off the shelf, with its pictures kept here; the approved proof keeps its files', () => {
   for (const f of OWN) assert.ok(fs.existsSync(path.join(dir, f)), 'missing prova-cabelo/' + f);

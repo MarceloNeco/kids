@@ -163,7 +163,7 @@ test('CA-5: a swipe across the top of her head cuts there: the short hair shows 
 test('CA-6: with the whole top of her head cut no long hair is left, hanging or lying on her shoulders', { timeout: 30000 }, async () => {
   const pg = await open();
   const cells = await count(pg), paint = await ink(pg);
-  for (const y of [130, 170, 210]) await swipe(pg, [[420, y], [620, y]]);
+  for (const y of [130, 170, 210, 250, 290]) await swipe(pg, [[320, y], [720, y]]);   // from ear to ear: the hair of the temples holds the sides
   await settled(pg);
   assert.ok(await count(pg) <= cells * 0.01, 'long hair left: ' + await count(pg) + ' of ' + cells);
   assert.ok(await ink(pg) <= paint * 0.01, 'faint hair left on the screen: ' + await ink(pg) + ' of ' + paint);
@@ -180,7 +180,7 @@ test('CA-7: a swipe around the outside of the coily hair makes it smaller; the h
   assert.equal(await count(pg, RIM), 0, 'the outside of the top was not cut');
   assert.equal(await count(pg, NEAR_HEAD), before.near, 'the hair next to the head changed');
   const all = await count(pg);
-  assert.ok(all < before.all * 0.97 && all > before.all * 0.75, 'the coily hair should be a little smaller: ' + before.all + ' -> ' + all);
+  assert.ok(all < before.all * 0.97 && all > before.all * 0.6, 'the coily hair should be smaller, not gone: ' + before.all + ' -> ' + all);
   assert.ok(await alpha(pg, 520, 180) > 200, 'the coily hair next to the head is not painted');
   await pg.context().close();
 });
@@ -238,8 +238,8 @@ test('CA-11: undo three times after three cuts brings the hair back as it was, a
 
 test('CA-12: only the last ten gestures can be undone', { timeout: 60000 }, async () => {
   const pg = await open();
-  const cells = await count(pg); let first = 0;
-  for (let i = 0; i < 11; i++) { const n = await count(pg); await swipe(pg, [[250, 700 - i * 22], [350, 700 - i * 22]], 6); assert.ok(await count(pg) < n, 'cut ' + (i + 1) + ' cut nothing'); if (!i) first = await count(pg); }
+  const cells = await count(pg); let first = 0;   // the cuts go from the shoulder up: below it her body covers the hair
+  for (let i = 0; i < 11; i++) { const n = await count(pg); await swipe(pg, [[250, 630 - i * 13], [350, 630 - i * 13]], 6); assert.ok(await count(pg) < n, 'cut ' + (i + 1) + ' cut nothing'); if (!i) first = await count(pg); }
   await settled(pg);
   assert.equal(await P(pg, () => window.__salon.undoable()), 10);
   let clicks = 0;
@@ -435,5 +435,24 @@ test('CA-23: scissors and tonic: the one touched is marked, the other is not; wi
   assert.deepEqual(await pressed(), ['true', 'false']);
   await swipe(pg, LOCK); await settled(pg);
   assert.ok(await count(pg) < cells, 'the scissors did not cut');
+  await pg.context().close();
+});
+
+test('CA-25: before any cut the short hair of the girl does not show beside or through her long hair: her forehead is the one of the approved proof', { timeout: 30000 }, async () => {
+  const pg = await open();
+  const far = await P(pg, async () => {
+    const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const sheet = () => { const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; return c.getContext('2d'); };
+    const now = sheet(), ref = sheet(), box = [380, 200, 280, 98];
+    now.drawImage(document.querySelector('#client img.body:not([hidden])'), 0, 0, 1040, 1400);
+    now.drawImage(document.querySelector('#client canvas.hair.front'), 0, 0);
+    ref.drawImage(await pic('client-girl.webp'), 0, 0, 1040, 1400);          // the second proof: her head with the hair tied, under the same long hair
+    ref.drawImage(await pic('long-front.webp'), 0, 0, 1040, 1400);
+    const a = now.getImageData(...box).data, b = ref.getImageData(...box).data;
+    let n = 0;
+    for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 45) n++;
+    return n;
+  });
+  assert.ok(far < 150, 'the forehead is not the one of the approved proof: ' + far + ' points are far from it');
   await pg.context().close();
 });

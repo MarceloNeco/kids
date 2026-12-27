@@ -44,6 +44,9 @@ guardado.** A página `painted.html` fica como está (item 16 da página 0).
   menina de cabelo curtinho e as duas caras de susto foram geradas a partir das pinturas dos próprios clientes (1.110
   créditos, dentro do teto de 4.500 aprovado) e conferidas de perto. Como foram feitas: `frentes`,
   `passagens/materiais/prova-cabelo-terceira/`.
+  Na testa e nas têmporas o cabelo comprido é ralo e o curtinho de baixo aparecia como uma faixa mais escura, de borda
+  serrilhada. Por isso a linha do cabelo da pintura de cabelo preso (a cabeça da segunda prova) entra por baixo do cabelo
+  comprido, como parte dele (`girl-hairline`, recortada sem custo): é cortada junto com o fio a que pertence.
 
 ## 3. Quem vê o quê · Dados
 
@@ -83,6 +86,7 @@ do dedo, nenhum acima de 25 ms (medido no teste; não medido em celular de verda
 | CA-22 | as três línguas | abro em cada uma | os nomes dos botões e a dica mudam; sem erro, sem aviso da regra de segurança, nada pedido fora do site | idem |
 | CA-23 | os botões da tesoura e do tônico | toco em cada um | o tocado fica marcado e o outro desmarca; com o tônico o risco não corta | idem |
 | CA-24 | os arquivos | confiro | página própria, fora da estante e de todo `sw.js`, sem usar arquivo de outro jogo; pinturas com cópia PNG e menos de 200 kB; `painted.html` continua com os seus arquivos | `salon-files.test.js` |
+| CA-25 | a menina com o cabelo inteiro | comparo a testa com a da segunda prova (aprovada pelo dono) | é a mesma: o cabelo curtinho de baixo não aparece ao lado nem através do cabelo comprido | `salon.test.js` |
 
 ## 6. Fora desta prova
 
