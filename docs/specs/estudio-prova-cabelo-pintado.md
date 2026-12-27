@@ -62,6 +62,7 @@ diz três coisas: ficou bonito, deu sensação de cortar, travou ou não.
 | CA-16 | o cabelo comprido | corto o cabelo que aparece ao lado do pescoço | enquanto ele cai, a blusa não muda: ele passa por trás dela | idem |
 | CA-17 | o cabelo comprido | corto os dois lados na altura da boca | dali para baixo não se vê mais cabelo comprido, nem resto no ombro | idem |
 | CA-18 | o cabelo comprido | faço um corte curto no meio do cabelo largo ao lado do pescoço | o cabelo que fica de cada lado do corte some aos poucos, sem borda reta | idem |
+| CA-19 | o cabelo comprido | faço um corte curto e devagar | não fica degrau acima do corte: o cabelo termina perto da linha do dedo, inclusive onde o corte para | idem |
 | CA-11 | o repositório | olho os arquivos | a página não está na estante nem em `sw.js`; não usa arquivo de outro jogo; cada pintura tem menos de 200 KB e a sua cópia PNG | `painted-files.test.js` |
 
 ## 4. Telas
@@ -120,3 +121,7 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   plantado: buraco que o resto do cabelo solto escondia) e o CA-15 mede o desnível só no meio da mecha (o erro plantado
   "todas as pontas na mesma altura" passava por causa do canto arredondado). O CA-16 compara cores com folga de 3 em 255,
   porque a blusa pintada não é totalmente opaca.
+- 27/Dez/2026, noite: mais dois defeitos vistos por quem construiu nas fotos de perto, antes de publicar, cada um com a
+  causa em uma frase. (1) Um fiapo solto no canto apagava uma faixa alta do cabelo acima dele: o acabamento da ponta valia
+  igual para o que caiu solto. (2) Num corte devagar abria um degrau acima do corte: o código tomava a coluna vizinha,
+  cortada um pouco mais alto, pela beira do cabelo. CA-19 novo, vermelho antes do conserto.

@@ -101,6 +101,7 @@
   // the cut line in the strands the finger crossed, seen or not) and four cells more around it where no long hair is seen, so
   // that its rim is not the squares of the grid and nothing faint is left behind. Then the end that stays is made a hair end.
   function strand(c) { return 7 + 5 * Math.sin(c * 0.37) + 2 * Math.sin(c * 1.3 + 1) + 1.5 * Math.sin(c * 2.9 + 2); }   // each strand ends a little higher or lower
+  function side(r) { return 15 + 4 * Math.sin(r * 0.5) + 2 * Math.sin(r * 1.7 + 1); }   // how far the hair beside a cut fades, row by row
   // how much higher the end is near the side of the hair, so that the corner of a cut is round and not square:
   // `row` is the row of hair that stays right above the cut
   function corner(gx, row) {
@@ -110,8 +111,8 @@
     n = Math.min(l, r);
     return n < 7 ? (7 - n) * (7 - n) * 0.55 : 0;
   }
-  function drop(cells, under) {
-    var x0 = GW, y0 = GH, x1 = 0, y1 = 0, all = cells.concat(under), from = cells.length + under.length, to, round, i, j, gx, gy, nx, ny, n, pb, pf, gw, gh, sc, img, a, g, u, c0, cl, cr;
+  function drop(cells, under, line) {                     // `line`: how many of the cells were cut by the line of the finger; the rest fell loose
+    var x0 = GW, y0 = GH, x1 = 0, y1 = 0, all = cells.concat(under), from = cells.length + under.length, to, round, i, j, gx, gy, nx, ny, n, pb, pf, gw, gh, sc, img, a, g, u, c0, cl, cr, ends = [], e;
     part.fill(0); gone.fill(0);
     for (i = 0; i < all.length; i++) part[all[i]] = 1;
     for (i = 0; i < cells.length; i++) gone[cells[i]] = 1;
@@ -134,17 +135,39 @@
     for (i = 0; i < all.length; i++) { gx = all[i] % GW; gy = (all[i] - gx) / GW; img.data[((gy - y0) * gw + gx - x0) * 4 + 3] = 255; }
     sc.putImageData(img, 0, 0);
     pb = piece(back, x0, y0, gw, gh); pf = piece(front, x0, y0, gw, gh);
+    // where hair stays right above what went, it gets a hair end: point by point across the cell (so that the ends are not a
+    // row of teeth), the place where it starts to fade. Under the line of the finger each strand ends a little higher or lower
+    // and the corner is round; above a bit that fell loose the end only fades, so that a crumb does not eat the hair above it
+    for (i = 0; i < cells.length; i++) {
+      n = cells[i]; if (n < GW || !grid[n - GW] || gone[n - GW]) continue;
+      gx = n % GW; gy = (n - gx) / GW; e = [gx, gy];
+      if (i < line) { c0 = corner(gx, gy - 1); cl = corner(gx - 1, gy - 1); cr = corner(gx + 1, gy - 1); }
+      for (j = 0; j < CELL; j++) {
+        u = (j + 0.5) / CELL - 0.5;
+        e.push(gy * CELL - TIP - (i < line ? strand(gx + u) + (u < 0 ? c0 + (cl - c0) * -u : c0 + (cr - c0) * u) : 0));
+      }
+      ends.push(e);
+    }
     [bc, fc].forEach(function (h) {
       h.save(); h.imageSmoothingEnabled = false; h.globalCompositeOperation = 'destination-out';
       h.drawImage(shape, x0 * CELL, y0 * CELL, gw * CELL, gh * CELL);
-      for (i = 0; i < cells.length; i++) {                 // a hair end where hair stays right above what was cut
-        n = cells[i]; if (n < GW || !grid[n - GW] || gone[n - GW]) continue;
-        gx = n % GW; gy = (n - gx) / GW; c0 = corner(gx, gy - 1); cl = corner(gx - 1, gy - 1); cr = corner(gx + 1, gy - 1);
-        for (j = 0; j < CELL; j++) {                       // point by point across the cell, so that the ends are not a row of teeth
-          u = (j + 0.5) / CELL - 0.5;
-          a = gy * CELL - TIP - strand(gx + u) - (u < 0 ? c0 + (cl - c0) * -u : c0 + (cr - c0) * u);
+      for (i = 0; i < ends.length; i++) {
+        e = ends[i];
+        for (j = 0; j < CELL; j++) {
+          a = e[2 + j];
           g = h.createLinearGradient(0, a, 0, a + TIP); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
-          h.fillStyle = g; h.fillRect(gx * CELL + j, a, 1, gy * CELL - a);
+          h.fillStyle = g; h.fillRect(e[0] * CELL + j, a, 1, e[1] * CELL - a);
+        }
+      }
+      for (i = 0; i < cells.length; i++) {                 // and a soft side where hair stays right beside what was cut
+        n = cells[i]; gx = n % GW; gy = (n - gx) / GW;
+        for (j = -1; j <= 1; j += 2) {
+          if (gx + j < 0 || gx + j >= GW || !grid[n + j] || gone[n + j]) continue;
+          for (u = 0; u < CELL; u++) {
+            a = side(gy + u / CELL); c0 = (j < 0 ? gx : gx + 1) * CELL;
+            g = h.createLinearGradient(c0 + j * a, 0, c0, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+            h.fillStyle = g; h.fillRect(j < 0 ? c0 - a : c0, gy * CELL + u, a, 1);
+          }
         }
       }
       h.restore();
@@ -203,9 +226,9 @@
       if (cells.length === k) under.length -= Math.max(0, GH - gy - 2);   // nothing seen below in this strand: nothing to take
     }
     if (!cells.length) return;                             // no long hair below the finger: nothing to do
-    more = loose();                                        // what is no longer joined to the head goes too
-    for (k = 0; k < more.length; k++) { grid[more[k]] = 0; cells.push(more[k]); }
-    drop(cells, under);
+    k = cells.length; more = loose();                      // what is no longer joined to the head goes too
+    for (r = 0; r < more.length; r++) { grid[more[r]] = 0; cells.push(more[r]); }
+    drop(cells, under, k);
     stats.paints++;
   }
 

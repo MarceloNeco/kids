@@ -177,6 +177,15 @@ test('CA-14 (owner, 27/Dec): the finger is not an eraser: a short swipe in the m
   await wide.context().close();
 });
 
+test('CA-19 (builder, 27/Dec): a slow cut leaves no step above the cut: the hair ends near the line of the finger, also where the cut stops', { timeout: 30000 }, async () => {
+  const pg = await open();
+  await swipe(pg, [330, 520], [350, 524], 8); await settled(pg);   // the cut row is y 528; the last strand cut is x 376 to 379
+  const ends = await P(pg, () => [364, 368, 372, 378].map(x => { for (let y = 440; y <= 540; y++) if (window.__painted.alpha(x, y) < 128) return [x, y]; return [x, 999]; }));
+  for (const e of ends) assert.ok(e[1] >= 495, 'a step above the cut: at x ' + e[0] + ' the hair ends at y ' + e[1] + ', more than 33 points above the cut');
+  assert.ok(ends[3][1] >= 512, 'a wall where the cut stops: at x 378 the hair ends at y ' + ends[3][1] + ', and right beside it the hair is whole');
+  await pg.context().close();
+});
+
 test('CA-18 (builder, 27/Dec): the side of a short cut is hair too: it fades little by little, it is not a straight wall', { timeout: 30000 }, async () => {
   const pg = await open();
   await swipe(pg, [378, 560], [384, 560], 4); await settled(pg);
