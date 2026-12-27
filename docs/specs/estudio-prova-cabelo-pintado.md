@@ -92,3 +92,7 @@ de corte pintados. Entram só se o dono aprovar este jeito.
   O piscar com a página parada fica, por decisão de desenho, e a RN-8 foi corrigida para dizer isso. Sem segunda rodada.
   Teste do teste dos novos: quatro erros plantados, quatro falhas (o primeiro plantio da ligação fina não mordia: o teste
   ganhou o caso do fio de 8 pontos, que falhou antes da regra ficar em cinco casas).
+- 27/Dez/2026: um erro plantado no teste do teste (uma espera de 40 ms quando a mecha cai) ficou no arquivo e entrou no
+  commit dos consertos. O limite novo do CA-9 acusou na bateria; foi tirado no commit seguinte. Junto, a mecha que cai passou
+  a ser recortada com um desenho só. Medido depois, num computador: pior movimento 2,7 ms; com o processador 6 vezes mais
+  lento, 23,2 ms. Não medido em celular de verdade.

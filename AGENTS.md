@@ -218,7 +218,9 @@ put photos of people or children's names in the repository (it is public).
   `frentes/passagens/materiais/prova-cabelo-pintado/`); the finger rubs the long hair out and the lock that is no longer
   joined to the head falls. No hair drawn by code, no credit spent. New owner requests recorded on board page 0, section 11,
   items 9 and 10: hair dye and styling in the final version (study in `pesquisa-cor-e-penteados.md`), and every hair painting
-  checked up close for defects before it reaches the screen. Next: the owner tries it on a phone and says whether this is the
+  checked up close for defects before it reaches the screen. One independent review: 7 findings, all reproduced, each a red
+  test before its fix (a cut lock no longer hangs by a thread; over the top of the head the scissors do not cut, RN-10).
+  Not measured on a real phone. Next: the owner tries it on a phone and says whether this is the
   way; if yes, step 1 of the method and the list of new paintings with their cost for his "pode".
 - Before: 27/Dec/2026 (cloud coding session, Peluqueria conversation) — hair proof of the Peluqueria haircut module (PENDENCIAS #145; spec
   `docs/specs/estudio-prova-do-cabelo.md`; board `docs/quadro-de-projeto/estudio-de-corte/`, step 0 approved): a throwaway test page at `prova-cabelo/`, off the shelf
