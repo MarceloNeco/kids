@@ -16,6 +16,9 @@
   var TIP = 12;                                            // the end that stays fades over this length
   var REACH = 6;                                           // a cut pulls the ends of this many strands on each side: a round corner, not a square one
   var UNCUT = 32000, BIG = 1e9;
+  // Layers (fourth proof, spec docs/specs/estudio-prova-camadas.md): with data-layers="3" on the body each strand is three
+  // layers, one behind the other, and one pass of the finger cuts one of them. Without the mark L is 1 and a stroke cuts all.
+  var L = +(d.body.getAttribute('data-layers') || 1), THICK = [0, 0.5, 0.8, 1], NEAR = 40, HOLD = 24;   // THICK: how full the hair looks with 0 to 3 layers; NEAR: a pass this close to an earlier cut is a pass at the same place; HOLD: the finger has left a strand when it is this far beyond its own edge from it
   var GROW = 16;                                           // how much the tonic makes a strand grow each time the finger passes
   var KEEP = 10;                                           // gestures that can be undone
   var SCARE = 60;                                          // cells of hair cut from the top of the head in one gesture that startle the client
@@ -35,6 +38,7 @@
   var seenAt = new Int32Array(512), sample = 0;
   var shape = d.createElement('canvas');
   var view = { s: 1, x: 0, y: 0 }, down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0;
+  var step = 0, armed = [];                                // layers: the count of places the finger was at, and the strands under a pass
   var cur = null, name = 'girl', tool = 'scissors', gesture = null, face = 'calm', timer = 0;
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
 
@@ -98,7 +102,7 @@
       if (c.start[i] && solid[i] && solid[i - 4] && solid[i + 4] && solid[i - 4 * GW] && solid[i + 4 * GW]) c.zone[i] = 1;
     }
     S = c.S = c.kind === 'coily' ? 256 : GW;
-    c.slope = CELL; c.strandOf = new Int16Array(N); c.orderOf = new Float32Array(N); c.jit = new Float32Array(S);
+    c.slope = CELL; c.strandOf = new Int16Array(N); c.orderOf = new Float32Array(N); c.jit = new Float32Array(S * L);
     if (c.kind === 'coily') {
       edge = new Float32Array(S); c.edge = new Float32Array(S);
       for (s = 0; s < S; s++) {                            // how far from the middle of the head its outline is, along each strand
@@ -115,10 +119,10 @@
         s = Math.round((Math.atan2(dx, -dy) + Math.PI) / (2 * Math.PI) * S) % S;
         c.strandOf[i] = s; c.orderOf[i] = Math.max(1, Math.sqrt(dx * dx + dy * dy) - c.edge[s] + SKIN);
       }
-      for (s = 0; s < S; s++) c.jit[s] = 5 + 4 * Math.sin(s * 0.9) + 2 * Math.sin(s * 2.3 + 1);
+      for (s = 0; s < S * L; s++) { k = Math.floor(s / L); c.jit[s] = 5 + 4 * Math.sin(k * 0.9) + 2 * Math.sin(k * 2.3 + 1) + (L > 1 ? 9 * Math.sin(s * 1.7 + (s % L) * 2.1) : 0); }
     } else {
       for (i = 0; i < N; i++) { gx = i % GW; c.strandOf[i] = gx; c.orderOf[i] = ((i - gx) / GW + 0.5) * CELL; }
-      for (s = 0; s < S; s++) c.jit[s] = 7 + 5 * Math.sin(s * 0.37) + 2 * Math.sin(s * 1.3 + 1) + 1.5 * Math.sin(s * 2.9 + 2);   // each strand ends a little higher or lower
+      for (s = 0; s < S * L; s++) { k = Math.floor(s / L); c.jit[s] = 7 + 5 * Math.sin(k * 0.37) + 2 * Math.sin(k * 1.3 + 1) + 1.5 * Math.sin(k * 2.9 + 2); }   // each strand ends a little higher or lower
     }
     c.off = new Int32Array(S + 1); c.near = new Float32Array(S); c.far = new Float32Array(S);
     for (i = 0, n = 0; i < N; i++) if (ink[i]) { c.off[c.strandOf[i] + 1]++; n++; }
@@ -128,7 +132,9 @@
       s = c.strandOf[i]; c.list[c.off[s] + a[s]++] = i; o = c.orderOf[i];
       if (o < c.near[s]) c.near[s] = o; if (o > c.far[s]) c.far[s] = o;
     }
-    c.cut = new Int16Array(S); c.cut.fill(UNCUT);
+    c.cut = new Int16Array(S * L); c.cut.fill(UNCUT);     // layer l of strand s is at s * L + l; layer 0 is the one in front
+    c.turn = new Int8Array(S); c.turn.fill(-1); c.over = new Int32Array(S); c.wisp = new Float32Array(S);   // the layer this pass cuts in each strand, when the finger was last over it, and how full its wisp looks
+    for (s = 0; s < S; s++) c.wisp[s] = 0.5 * Math.sin(s * 0.83 + 1) + 0.3 * Math.sin(s * 2.17) + 0.2 * Math.sin(s * 0.31 + 2);
     c.raw = new Uint8Array(N); c.raw.fill(255); c.m = new Uint8Array(N); c.m.fill(255);
     c.mask = d.createElement('canvas'); c.mask.width = GW; c.mask.height = GH; c.mc = c.mask.getContext('2d');
     c.img = c.mc.createImageData(GW, GH); for (i = 0; i < N; i++) c.img.data[i * 4 + 3] = 255;
@@ -175,23 +181,37 @@
   // are); the two hair pictures are painted again where the mask changed and, with `fall`, what left the screen becomes a
   // piece that falls
   function level(c, s) { return c.cut[s] >= UNCUT ? BIG : c.cut[s] - c.jit[s]; }
+  function least(c, s) { var v = c.cut[s * L], l; for (l = 1; l < L; l++) if (c.cut[s * L + l] < v) v = c.cut[s * L + l]; return v; }   // the shortest layer of a strand
   function apply(c, list, fall) {
-    var S = c.S, ring = c.kind === 'coily', data = c.img.data, x0 = GW, y0 = GH, x1 = -1, y1 = -1, fx0 = GW, fy0 = GH, fx1 = -1, fy1 = -1, fell = 0, scare = 0, i, j, s, t, e, v, k, cell, old, gx, gy;
+    var S = c.S, ring = c.kind === 'coily', data = c.img.data, x0 = GW, y0 = GH, x1 = -1, y1 = -1, fx0 = GW, fy0 = GH, fx1 = -1, fy1 = -1, fell = 0, scare = 0, i, j, s, t, e, v, k, cell, old, gx, gy, l, sum, ends = [], thin = L > 1 && !ring;
     todo.length = 0;
     for (i = 0; i < list.length; i++) for (j = -REACH; j <= REACH; j++) {
       t = list[i] + j; if (ring) t = (t + S) % S; else if (t < 0 || t >= S) continue;
       if (!flag[t]) { flag[t] = 1; todo.push(t); }
     }
     for (i = 0; i < todo.length; i++) {
-      s = todo[i]; e = BIG;
-      for (j = -REACH; j <= REACH; j++) {                  // no end is much longer than the ends beside it
-        t = s + j; if (ring) t = (t + S) % S; else if (t < 0 || t >= S) continue;
-        v = level(c, t) + (j < 0 ? -j : j) * c.slope; if (v < e) e = v;
+      s = todo[i];
+      for (l = 0; l < L; l++) {
+        e = BIG;
+        for (j = -REACH; j <= REACH; j++) {                // no end is much longer than the ends beside it, layer by layer
+          t = s + j; if (ring) t = (t + S) % S; else if (t < 0 || t >= S) continue;
+          v = level(c, t * L + l) + (j < 0 ? -j : j) * c.slope; if (v < e) e = v;
+        }
+        ends[l] = e;
+      }
+      if (L > 1 && ring) {                                 // coily hair in layers gets shorter: its end is the mean of the ends of its layers
+        for (l = 0, sum = 0, e = 0; l < L; l++) { if (ends[l] >= BIG) { sum++; e += c.far[s]; } else e += Math.min(ends[l], c.far[s]); }
+        ends[0] = sum === L ? BIG : e / L;
       }
       for (k = c.off[s]; k < c.off[s + 1]; k++) {
         cell = c.list[k];
-        if (e >= BIG) v = 255; else { v = (e - c.orderOf[cell]) / TIP; v = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255); }
-        c.raw[cell] = v; if (c.start[cell]) c.solid[cell] = v >= 128 ? 1 : 0;
+        for (l = 0, sum = 0; l < (ring ? 1 : L); l++) { e = ends[l]; if (e >= BIG) v = 255; else { v = (e - c.orderOf[cell]) / TIP; v = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255); } sum += v; }
+        if (L > 1 && !ring) {                               // straight hair in layers gets thinner: the fewer layers, the more it lets through, in wisps
+          v = sum >= 128 ? 1 : 0; sum /= 255; l = Math.min(L - 1, Math.floor(sum)); e = THICK[l] + (THICK[l + 1] - THICK[l]) * (sum - l);
+          e += c.wisp[s] * 1.3 * e * (1 - e); if (c.start[cell]) c.solid[cell] = v;   // it is hair, joined or not, while one layer is left
+          v = Math.round(255 * (e < 0 ? 0 : e > 1 ? 1 : e));
+        } else if (c.start[cell]) c.solid[cell] = v >= 128 ? 1 : 0;
+        c.raw[cell] = v;
       }
     }
     if (!ring) {
@@ -212,14 +232,18 @@
         if (v === old) continue;
         c.m[cell] = v; data[cell * 4 + 3] = v;
         if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy;
-        if (v < old) { gone[cell] = old - v; if (gx < fx0) fx0 = gx; if (gx > fx1) fx1 = gx; if (gy < fy0) fy0 = gy; if (gy > fy1) fy1 = gy; }
+        if (v < old) { gone[cell] = thin ? Math.min(255, (old - v) * 3) : old - v; if (gx < fx0) fx0 = gx; if (gx > fx1) fx1 = gx; if (gy < fy0) fy0 = gy; if (gy > fy1) fy1 = gy; }
         if (!c.start[cell]) continue;
-        if (old >= 128 && v < 128) { c.grid[cell] = 0; fell++; if (c.zone[cell]) scare++; }
+        if (thin) {                                         // thin hair is still hair: it is gone when its last layer is
+          e = v && c.solid[cell] ? 1 : 0;
+          if (c.grid[cell] && !e) { c.grid[cell] = 0; fell++; if (c.zone[cell]) scare++; } else if (!c.grid[cell] && e) c.grid[cell] = 1;
+        }
+        else if (old >= 128 && v < 128) { c.grid[cell] = 0; fell++; if (c.zone[cell]) scare++; }
         else if (old < 128 && v >= 128) c.grid[cell] = 1;
       }
     }
     if (x1 < 0) return;
-    if (fall && fell) drop(c, fx0, fy0, fx1, fy1);
+    if (fall && (fell || (thin && fx1 >= 0))) drop(c, fx0, fy0, fx1, fy1);   // a layer that is cut drops a little hair too
     for (gy = fy0; gy <= fy1; gy++) for (gx = fx0; gx <= fx1; gx++) gone[gy * GW + gx] = 0;
     paint(c, x0, y0, x1, y1);
     if (!fall) return;
@@ -313,6 +337,32 @@
       note(c, s); c.cut[s] = lvl; changed.push(s);
     }
   }
+  // the scissors at (x, y) with layers: in every strand with hair under the finger this pass cuts one layer, the one most in
+  // front that still has hair there. The pass of a strand lasts while the finger is over it; it ends when the finger leaves
+  // the strand (by more than HOLD) or lifts, so going back and forth counts as passes and a finger that stays cuts no more
+  function pass(c, x, y) {
+    var o = along(c, x, y), lvl = Math.max(1, Math.round(o)), far = R + HOLD, ax = Math.max(0, Math.floor((x - far) / CELL)), bx = Math.min(GW - 1, Math.floor((x + far) / CELL));
+    var ay = Math.max(0, Math.floor((y - far) / CELL)), by = Math.min(GH - 1, Math.floor((y + far) / CELL)), gx, gy, i, dx, dy, s, l, v;
+    step++;
+    for (gy = ay; gy <= by; gy++) for (gx = ax; gx <= bx; gx++) {
+      i = gy * GW + gx;
+      dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; v = dx * dx + dy * dy; if (v > far * far) continue;
+      s = c.strandOf[i]; c.over[s] = step;                 // the finger is still at this strand, so a finger that rocks on one place does not start a new pass
+      if (v > R * R) continue;
+      if (!c.start[i] || !c.m[i]) continue;   // hair that is seen
+      if (Math.abs(c.orderOf[i] - o) > BAND) continue;
+      if (c.turn[s] < 0) {
+        for (l = 0; l < L && c.cut[s * L + l] <= lvl + NEAR; l++) {}
+        if (l === L) for (l = 0; l < L && c.cut[s * L + l] <= lvl; l++) {}   // every layer was cut about here: trim the front one that is still longer
+        if (l === L) continue;
+        c.turn[s] = l; armed.push(s);
+      }
+      v = s * L + c.turn[s]; if (c.cut[v] <= lvl) continue;
+      note(c, v); c.cut[v] = lvl; changed.push(s);
+    }
+    for (i = armed.length - 1; i >= 0; i--) if (step - c.over[armed[i]] > 3) { c.turn[armed[i]] = -1; armed.splice(i, 1); }   // the finger left the strand
+  }
+  function rest(c) { while (armed.length) c.turn[armed.pop()] = -1; }   // no pass is going on
   // the tonic at (x, y): every cut strand that had hair under the finger grows a little, until it is whole again
   function grow(c, x, y) {
     var ax = Math.max(0, Math.floor((x - R) / CELL)), bx = Math.min(GW - 1, Math.floor((x + R) / CELL));
@@ -323,28 +373,32 @@
       i = gy * GW + gx; if (!c.start[i]) continue;
       dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; if (dx * dx + dy * dy > R * R) continue;
       s = c.strandOf[i];
-      if (c.cut[s] < UNCUT) more(c, s);
-      if (!c.m[i] && c.cut[s] - 16 > c.orderOf[i]) { if (c.orderOf[i] > lone) lone = c.orderOf[i]; if (s < lo) lo = s; if (s > hi) hi = s; }   // gone, and not by a cut of its own strand
+      if (least(c, s) < UNCUT) more(c, s);
+      if (!c.m[i] && least(c, s) - 16 > c.orderOf[i]) { if (c.orderOf[i] > lone) lone = c.orderOf[i]; if (s < lo) lo = s; if (s > hi) hi = s; }   // gone, and not by a cut of its own strand
     }
     if (lone < 0) return;
     // hair that fell because nothing held it, or that a cut next to it took along: the nearest strands cut above the finger grow
-    for (a = lo; a >= 0 && c.cut[a] >= lone; a--) {}
-    for (b = hi; b < c.S && c.cut[b] >= lone; b++) {}
-    if (a >= 0 && (b >= c.S || lo - a <= b - hi)) for (i = 0; i <= 2 * REACH && a - i >= 0; i++) { if (c.cut[a - i] < lone) more(c, a - i); }
-    if (b < c.S && (a < 0 || b - hi <= lo - a)) for (i = 0; i <= 2 * REACH && b + i < c.S; i++) { if (c.cut[b + i] < lone) more(c, b + i); }
+    for (a = lo; a >= 0 && least(c, a) >= lone; a--) {}
+    for (b = hi; b < c.S && least(c, b) >= lone; b++) {}
+    if (a >= 0 && (b >= c.S || lo - a <= b - hi)) for (i = 0; i <= 2 * REACH && a - i >= 0; i++) { if (least(c, a - i) < lone) more(c, a - i); }
+    if (b < c.S && (a < 0 || b - hi <= lo - a)) for (i = 0; i <= 2 * REACH && b + i < c.S; i++) { if (least(c, b + i) < lone) more(c, b + i); }
   }
   function more(c, s) {
-    var v;
+    var v, l, t;
     if (seenAt[s] === sample) return;
-    seenAt[s] = sample; note(c, s);
-    v = Math.max(c.cut[s], c.near[s]) + GROW;
-    c.cut[s] = v >= c.far[s] + 30 ? UNCUT : Math.round(v); changed.push(s);
+    seenAt[s] = sample;
+    for (l = 0; l < L; l++) {                               // every cut layer of the strand grows
+      t = s * L + l; if (c.cut[t] >= UNCUT) continue;
+      note(c, t); v = Math.max(c.cut[t], c.near[s]) + GROW;
+      c.cut[t] = v >= c.far[s] + 30 ? UNCUT : Math.round(v);
+    }
+    changed.push(s);
   }
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
     var c = cur, cuts = tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
     changed.length = 0;
-    for (i = 1; i <= n; i++) (cuts ? snip : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    for (i = 1; i <= n; i++) (cuts ? L > 1 ? pass : snip : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
     if (!changed.length) return;
     apply(c, changed, cuts);
   }
@@ -353,7 +407,7 @@
   function begin() { gesture = { old: {}, scare: 0, scared: false }; }
   function end() {
     var g = gesture, c = cur, s, any = false;
-    gesture = null; if (!g) return;
+    gesture = null; rest(c); if (!g) return;
     for (s in g.old) { if (c.cut[s] !== g.old[s]) any = true; else delete g.old[s]; }
     if (any) { c.undo.push(g.old); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
@@ -363,13 +417,13 @@
     var c, old, list = [], s;
     stop(); c = cur; old = c.undo.pop();
     if (!old) return;
-    for (s in old) { c.cut[s] = old[s]; list.push(+s); }
+    for (s in old) { c.cut[s] = old[s]; list.push(Math.floor(s / L)); }
     still(); apply(c, list, false); buttons();
   }
   function again() {
     var c = cur, list = [], s;
     stop(); calm(); begin();
-    for (s = 0; s < c.S; s++) if (c.cut[s] < UNCUT) { note(c, s); c.cut[s] = UNCUT; list.push(s); }
+    for (s = 0; s < c.S * L; s++) if (c.cut[s] < UNCUT) { note(c, s); c.cut[s] = UNCUT; list.push(Math.floor(s / L)); }
     still(); if (list.length) apply(c, list, false);
     end();
   }
@@ -434,13 +488,13 @@
     face: function () { return face; },
     tool: function () { return tool; },
     undoable: function () { return cur.undo.length; },
-    // what is kept of the hair in the chair: who it is and, for each strand, where it was cut (0: not cut)
-    state: function () { var out = [], s; for (s = 0; s < cur.S; s++) out.push(cur.cut[s] >= UNCUT ? 0 : cur.cut[s]); return { who: name, cut: out }; },
+    // what is kept of the hair in the chair: who it is and, for each strand (with layers: for each layer of it), where it was cut (0: not cut)
+    state: function () { var out = [], s; for (s = 0; s < cur.S * L; s++) out.push(cur.cut[s] >= UNCUT ? 0 : cur.cut[s]); return { who: name, cut: out }; },
     restore: function (st) {
       var c = st && CLIENTS[st.who], list = [], s, v;
-      if (!c || !st.cut || st.cut.length !== c.S) return false;
+      if (!c || !st.cut || st.cut.length !== c.S * L) return false;
       if (st.who !== name) show(st.who);
-      for (s = 0; s < c.S; s++) { v = st.cut[s] | 0; c.cut[s] = v > 0 && v < UNCUT ? v : UNCUT; list.push(s); }
+      for (s = 0; s < c.S * L; s++) { v = st.cut[s] | 0; c.cut[s] = v > 0 && v < UNCUT ? v : UNCUT; if (s % L === 0) list.push(s / L); }
       c.undo.length = 0; still(); apply(c, list, false); buttons();
       return true;
     },
