@@ -159,6 +159,13 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
    seja, um intercâmbio de personagens, mas deixa isso mais pro final." Fica para a última fatia. O site já tem a peça
    `personagens.js` (personagens que viajam entre jogos); o desenho dos dados da etapa 1 deve guardar o cliente de um jeito
    que ela consiga levar.
+5. **Cabelo bonito, sempre:** "Não deixa ridículo"; "não deixa os cabelos feios, pelo amor de Deus". O dono viu o crespo da
+   prova depois de pentear e molhar (um chapéu partido ao meio, solto da cabeça) e não aceitou. Antes de desenhar mais, entra
+   uma pesquisa de como os bons jogos desenham cabelo ("faz um bench aí de como que vai ser o desenho"), e o desenho do cabelo
+   só segue com fotos aprovadas por ele. Nenhuma ferramenta pode deixar o cabelo num estado feio: bagunçado sim, feio não.
+6. **Colinha e tutorial sem texto:** "Pode ter uma colinha, assim, uma ajuda pro estilo que você quer cortar"; "algum tipo de
+   tutorial intuitivo para crianças que não leem, assim, com setinhas". No Modo Pedido a criança vê o corte que o cliente quer
+   (figura, não texto) e uma ajuda com setas e mão mostra o gesto. Vale para todas as telas: nada depende de ler.
 
 ## Histórico
 
@@ -166,4 +173,5 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 27/Dez/2026: aprovada pelo dono. Corrigido por ele: fica dentro da Peluqueria e não ao lado; público a partir de 4 ou
   5 anos; gaveta de ferramentas que some e zoom (item 13 da seção 4).
 - 27/Dez/2026: seção 11, com quatro acréscimos do dono (traço da Purpurina Nova Era e proporções; prender e arrumar além de
-  cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim).
+  cortar; cliente chega desarrumado, com barba, bigode e pelinho na orelha; intercâmbio de personagens com a Purpurina, no fim;
+  cabelo sempre bonito, com pesquisa antes; colinha do corte e tutorial com setas, sem texto).

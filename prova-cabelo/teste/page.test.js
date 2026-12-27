@@ -25,8 +25,9 @@ test.before(async () => {
 test.after(async () => { await browser.close(); server.close(); });
 
 async function open(opts = {}) {
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, hasTouch: !!opts.touch, locale: 'pt-BR' });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, hasTouch: !!opts.touch, locale: 'pt-BR', deviceScaleFactor: opts.scale || 1 });
   const pg = await ctx.newPage(); const errors = [], outside = [];
+  if (opts.before) await opts.before(pg);
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
   pg.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -220,6 +221,40 @@ test('CA-17: the client is a painting in the look of Purpurina Nova Era, whole a
     assert.equal(r.eyes.length, 2, tag + ': two eyes');
     for (const e of r.eyes) assert.ok(e.inView && e.face > 200 && e.hair === 0 && e.open && e.closed, tag + ': an eye is hidden, off the picture or without its closed lid ' + JSON.stringify(e));
     assert.deepEqual(pg.errors, [], tag); assert.deepEqual(await P(pg, () => window.__csp), [], tag);
+    await pg.context().close();
+  }
+});
+
+// Findings of the independent review (27 Dec 2026), each one a red test before the fix.
+test('CA-17 (review 2): on a device that cannot open WebP the client is still there', { timeout: 60000 }, async () => {
+  const pg = await open({ before: p => p.route('**/*.webp', r => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })) });
+  for (const type of ['liso', 'crespo']) {
+    await P(pg, t => document.querySelector('[data-type="' + t + '"]').click(), type);
+    await pg.waitForFunction(() => [...document.querySelectorAll('#head img')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 10000 }).catch(() => {});
+    const seen = await P(pg, () => [...document.querySelectorAll('#head img')].map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth, shown: i.getBoundingClientRect().width / i.getBoundingClientRect().height })));
+    for (const i of seen) assert.ok(i.w > 0 && Math.abs(i.shown / (1040 / 1400) - 1) < 0.01, type + ': ' + JSON.stringify(i));
+  }
+  await pg.context().close();
+});
+test('CA-15 (review 3): the work of the tools counts in the work of a frame', { timeout: 90000 }, async () => {
+  const pg = await open();
+  await P(pg, () => { const real = window.HairProof.apply; window.HairProof.apply = function () { const t = performance.now(); while (performance.now() - t < 25); return real.apply(this, arguments); }; });
+  await pg.click('#gear'); await pg.click('#measure');
+  await pg.waitForFunction(() => !window.__proof.measuring(), null, { timeout: 60000 });
+  const r = await P(pg, () => window.__proof.results().slice(-1)[0]);
+  assert.ok(r.work > 8, 'tools 25 ms slower and the meter still says ' + r.work.toFixed(1) + ' ms of work a frame');
+  await pg.context().close();
+});
+test('CA-13 (review 4): Light makes the drawing smaller on every screen, also where a point is one pixel', { timeout: 60000 }, async () => {
+  for (const scale of [1, 2]) {
+    const pg = await open({ scale, viewport: { width: 600, height: 1024 } });
+    const width = () => P(pg, () => document.querySelector('#head canvas.front').width);
+    const before = await width();
+    await pg.click('#gear'); await pg.click('#light');
+    const light = await width();
+    assert.ok(light <= before * 0.85, 'screen x' + scale + ': the canvas was ' + before + ' px wide and is ' + light + ' with Light');
+    await pg.click('#light');
+    assert.equal(await width(), before, 'screen x' + scale + ': Light off does not bring the drawing back');
     await pg.context().close();
   }
 });

@@ -169,3 +169,42 @@ test('CA-7: same seed, same hair; 10 thousand steps of random gestures leave no 
     }
   }
 });
+
+// Findings of the independent review (27 Dec 2026), each one a red test before the fix.
+function pointAt(s, i, part) {   // the point of the path of strand i after walking that part (0 to 1) of its length
+  const p = H.points(s, i), goal = pathLength(s, i) * part; let walked = 0;
+  for (let j = 0; j + 3 < p.length; j += 2) {
+    const seg = Math.hypot(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+    if (walked + seg >= goal) { const t = seg ? (goal - walked) / seg : 0; return [p[j] + (p[j + 2] - p[j]) * t, p[j + 1] + (p[j + 3] - p[j + 1]) * t]; }
+    walked += seg;
+  }
+  return [p[p.length - 2], p[p.length - 1]];
+}
+test('CA-2 (review 1): after a straight cut the new tip stays where the scissors passed, and the same cut again takes almost nothing', () => {
+  for (const y of [620, 700]) {
+    const s = H.create({ type: 'liso', count: 160, seed: 3 }); rest(s, 2);
+    const a = [40, y], b = [960, y + 5], where = new Map();
+    for (let i = 0; i < s.n; i++) { const at = crossing(s, i, a[0], a[1], b[0], b[1]); if (at >= 0 && at < 0.995) where.set(i, pointAt(s, i, at)); }
+    assert.ok(where.size >= 20, 'strands crossed: ' + where.size);
+    const whole = H.total(s);
+    H.begin(s); H.apply(s, 'scissors', a[0], a[1], b[0], b[1], 0); H.end(s); rest(s, 3);
+    const first = whole - H.total(s); let far = 0, worst = 0;
+    for (const [i, w] of where) { const p = H.points(s, i), d = Math.hypot(p[p.length - 2] - w[0], p[p.length - 1] - w[1]); if (d > 15) far++; if (d > worst) worst = d; }
+    assert.equal(far, 0, 'y ' + y + ': ' + far + ' of ' + where.size + ' cut strands end more than 15 away from the cut (worst ' + worst.toFixed(0) + ')');
+    H.begin(s); H.apply(s, 'scissors', a[0], a[1], b[0], b[1], 0); H.end(s);
+    const second = whole - first - H.total(s);
+    assert.ok(second <= first * 0.03, 'y ' + y + ': the same cut again took ' + second.toFixed(0) + ' more (the first took ' + first.toFixed(0) + ')');
+  }
+});
+test('RN-2 (review 5): wet hair dries in about 12 seconds of real time, also on a slow device', () => {
+  for (const fps of [60, 30, 20, 12]) {
+    const s = H.create({ type: 'crespo', count: 80, seed: 4 });
+    H.begin(s); H.apply(s, 'water', 200, 330, 800, 330, 0); H.end(s);
+    for (let t = 0; t < 11; t += 1 / fps) H.step(s, 1 / fps);
+    let wet = 0; for (let i = 0; i < s.n; i++) if (s.wet[i] > 0) wet++;
+    assert.ok(wet > 0, fps + ' frames a second: all dry before 11 s');
+    for (let t = 0; t < 1.6; t += 1 / fps) H.step(s, 1 / fps);
+    wet = 0; for (let i = 0; i < s.n; i++) if (s.wet[i] > 0) wet++;
+    assert.equal(wet, 0, fps + ' frames a second: ' + wet + ' strands still wet after 12.6 s');
+  }
+});
