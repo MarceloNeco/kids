@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, second slice: the client arrives with messy hair and the comb tidies it
-// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-22).
+// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-25).
 // Run: node --test peluqueria/teste/estudio-pente.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -422,18 +422,82 @@ test('CA-21: four clients and the dice fit on the choice screen, whole, apart an
   }
 });
 
-test('CA-22: the little hand of the comb never covers the eyes, the nose or the mouth of the client, upright or lying', async () => {
+test('CA-22: the little hand of the comb and the one of the scissors never cover the eyes, the nose or the mouth of the client, upright or lying', async () => {
   const FEATURES = [396, 345, 640, 500];                   // eyes, nose and mouth, in points of the painting (estudio-rosto.test.js)
-  for (const [w, h] of [[390, 844], [320, 568], [844, 390]]) for (const who of ['girl', 'boy']) {
+  for (const tool of ['comb', 'scissors']) for (const [w, h] of [[390, 844], [320, 568], [844, 390], [568, 320]]) for (const who of ['girl', 'boy']) {
     const pg = await sit(who, { viewport: { width: w, height: h } });
-    await take(pg, 'comb');
-    assert.ok(await shown(pg, '#guide'), 'no little hand with the comb in the hand');
+    if (tool === 'scissors') { await S(pg, 'tidy'); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg); }
+    await take(pg, tool);
+    assert.ok(await shown(pg, '#guide'), 'no little hand with the ' + tool + ' in the hand');
     const a = await at(pg, FEATURES[0], FEATURES[1]), z = await at(pg, FEATURES[2], FEATURES[3]);
     for (let i = 0; i < 12; i++) {                         // all along its swing
       const g = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(); return { x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }; });
-      assert.ok(g.x1 <= a.x || g.x0 >= z.x || g.y1 <= a.y || g.y0 >= z.y, w + '×' + h + ' ' + who + ': the little hand is over the face: ' + JSON.stringify([g, a, z]));
+      assert.ok(g.x1 <= a.x || g.x0 >= z.x || g.y1 <= a.y || g.y0 >= z.y, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is over the face: ' + JSON.stringify([g, a, z]));
       await pg.waitForTimeout(130);
     }
+    // and it is over hair, whole on the screen
+    const c = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(), b = document.getElementById('client').getBoundingClientRect(), k = b.width / 1040; return { x: (q.left + q.width / 2 - b.left) / k, y: (q.top + q.height / 2 - b.top) / k, top: q.top, bottom: q.bottom }; });
+    const under = tool === 'comb' ? await dot(pg, Math.round(c.x), Math.round(c.y)) : await S(pg, 'alpha', c.x, c.y);
+    assert.ok(under > 100, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is not over hair (' + Math.round(c.x) + ', ' + Math.round(c.y) + ')');
+    assert.ok(c.top >= 0 && c.bottom <= h, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is cut by the screen');
     clean(pg); await pg.context().close();
   }
+});
+
+test('CA-23: the little hand of the scissors leaves at the first cut, with the finger still on the screen', async () => {
+  const pg = await sit('girl');
+  await S(pg, 'tidy'); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
+  await take(pg, 'scissors');
+  assert.ok(await shown(pg, '#guide'), 'no little hand with the scissors in the hand');
+  const h = await hair(pg), a = await at(pg, 250, 560), b = await at(pg, 450, 560);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down();
+  await pg.mouse.move(b.x, b.y, { steps: 14 });
+  await pg.waitForFunction(() => !window.__studio.busy());
+  assert.ok(await hair(pg) < h, 'the gesture of the test cut nothing');
+  assert.equal(await S(pg, 'undoable'), 0, 'the gesture ended before the finger left the screen');
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand is still there while the scissors are already cutting');
+  await pg.mouse.up();
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand came back when the finger left');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-24: the rest tidies by itself when 80 % of the mess is combed: not sooner, not later', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), m = MESS[who];
+    await take(pg, 'comb');
+    let last = 1, done = false;
+    for (const y of m.rows) {
+      for (let x = m.x0; x < m.x1 && !done; x += 60) {
+        await swipe(pg, [[x, y], [Math.min(x + 60, m.x1), y]], 3);
+        if (!await S(pg, 'messy')) done = true; else last = await S(pg, 'mess');
+      }
+      if (done) break;
+    }
+    assert.ok(done, who + ': the hair is still messy after the comb passed all over it');
+    // the last look before it tidied: a little more than 20 % of the mess was still there
+    assert.ok(last > 0.19, who + ': the hair was still messy with only ' + Math.round(last * 100) + ' % of the mess left');
+    assert.ok(last < 0.30, who + ': the hair tidied by itself with ' + Math.round(last * 100) + ' % of the mess still there');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-25: the comb pulses and its little hand shows once in a visit: the next client sits messy without them', async () => {
+  const pg = await sit('girl');
+  assert.ok(await P(pg, () => document.querySelector('.tool[data-tool="comb"]').classList.contains('nudge')), 'the comb of the first client does not pulse');
+  await take(pg, 'comb');
+  assert.ok(await shown(pg, '#guide'), 'no little hand for the first client');
+  await swipe(pg, [[300, 450], [380, 450]]);
+  await pg.click('#putaway'); await still(pg);
+  await S(pg, 'go', 'pick'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="boy"]');
+  await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'boy'); await still(pg);
+  assert.equal(await S(pg, 'messy'), true, 'the second client is not messy');
+  assert.deepEqual(await tools(pg), ['comb']);
+  assert.equal(await P(pg, () => document.querySelector('.tool[data-tool="comb"]').classList.contains('nudge')), false, 'the comb pulses again for the second client');
+  await take(pg, 'comb');
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand shows again for the second client');
+  const before = await mess(pg);
+  await swipe(pg, [[420, 200], [620, 200]]);
+  assert.ok(await mess(pg) < before, 'the comb does not work on the second client');
+  clean(pg); await pg.context().close();
 });

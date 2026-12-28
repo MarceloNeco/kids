@@ -34,7 +34,8 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   está inteiro e bagunçado: a pintura bagunçada aparece por cima do cabelo arrumado. Cliente sem essa pintura senta
   arrumado, como na primeira fatia.
 - **RN-3** Com o cabelo bagunçado, a gaveta mostra só o pente, e ele pulsa até ser pego. Tesoura, tônico, desfazer e
-  pronto não aparecem.
+  pronto não aparecem. O pente pulsa e a mãozinha dele aparece uma vez por visita ao módulo, como a tesoura na primeira
+  fatia: o cliente seguinte da mesma visita chega bagunçado sem a dica (CA-25).
 - **RN-4** O pente arruma onde passa: a bagunça some numa roda em volta do dedo, com a beirada macia, e aparece o
   cabelo arrumado. Nada cai e nada é cortado. Sem o pente na mão, o dedo não muda nada.
 - **RN-5** Quando 80 % da bagunça foi penteada, o resto some sozinho, o cliente sorri por um instante, o pente volta
@@ -54,12 +55,16 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   não vier, esse cliente chega com o cabelo já arrumado, com a tesoura e o tônico na gaveta.
 - **RN-14** A mãozinha só some depois de um toque que pega cabelo (o pente tira bagunça, a tesoura corta). Tocar fora do
   cabelo não a tira. Ela só aparece com a primeira ferramenta da vez (o pente no cabelo bagunçado, a tesoura no cabelo
-  arrumado): com o tônico na mão, não.
+  arrumado): com o tônico na mão, não. A da tesoura some assim que a tesoura corta o primeiro fio, ainda com o dedo
+  na tela, como na primeira fatia (CA-23).
 - **RN-15** Em qualquer tela, em pé ou deitada, a pintura do cliente vai até a borda de baixo da tela (ou passa dela),
   no salão sem ferramenta e na revelação, com a cabeça inteira à vista. O peito pode ficar atrás dos botões; o cabelo, não.
 - **RN-16** A tela de escolher comporta 4 clientes e o dado, sem rolar, do menor celular em pé ao menor deitado. A
   primeira fatia dizia 12, que não cabem. Mais clientes entram com a escolha por tipo de cabelo (item 22 da página 0),
   que tem desenho próprio.
+- **RN-17** Nenhuma das duas mãozinhas (a do pente e a da tesoura) fica em cima dos olhos, do nariz ou da boca do
+  cliente, em todo o balanço, do celular em pé ao menor celular deitado (568 × 320). Ela fica em cima de cabelo e
+  inteira na tela. Na menina, a da tesoura mostra o corte na mecha ao lado do pescoço.
 
 ## 5. Critérios de aceite
 
@@ -105,8 +110,16 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   cabeça está inteira acima dos botões.
 - **CA-21** Dado 4 clientes na lista, em 320 × 568, 390 × 844, 320 × 480, 844 × 390, 640 × 360 e 568 × 320, então os 4
   cartões e o dado estão inteiros na tela, não se cobrem, estão livres da barra 🏠 🚪 e a tela não rola.
-- **CA-22** Dado cada cliente bagunçado com o pente na mão, em 390 × 844, 320 × 568 e 844 × 390, então a mãozinha,
-  em todo o seu balanço, não cobre os olhos, o nariz nem a boca do cliente.
+- **CA-22** Dado cada cliente, com o pente na mão (cabelo bagunçado) e com a tesoura na mão (cabelo arrumado), em
+  390 × 844, 320 × 568, 844 × 390 e 568 × 320, então a mãozinha, em todo o seu balanço, não cobre os olhos, o nariz nem
+  a boca do cliente, está em cima de cabelo e inteira na tela.
+- **CA-23** Dado o cabelo arrumado e a tesoura na mão, quando passo o dedo no cabelo e ainda não levantei o dedo, então
+  o cabelo já foi cortado e a mãozinha já sumiu; ao levantar o dedo ela não volta.
+- **CA-24** Dado o pente na mão, quando penteio aos poucos, então o cabelo continua bagunçado enquanto resta mais de
+  20 % da bagunça e o resto se arruma sozinho antes de restar menos de 20 %: a última medida antes de arrumar fica
+  entre 19 % e 30 %. Vale para a menina e para o menino.
+- **CA-25** Dado um cliente que já foi penteado um pouco nesta visita, quando volto à escolha e sento outro cliente,
+  então ele chega bagunçado, só com o pente na gaveta, o pente não pulsa, a mãozinha não aparece e o pente arruma.
 
 ## 6. Desempenho desde o desenho
 
@@ -128,7 +141,7 @@ abaixo. Registro: `AGENTS.md`, `PENDENCIAS.md`, `frentes`.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-22), `estudio-rosto.test.js` (CA-13),
+`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-25), `estudio-rosto.test.js` (CA-13),
 `estudio-arquivos.test.js` (CA-14), `estudio-pagina.test.js` (CA-17).
 
 ## 10. De onde vêm as pinturas
@@ -142,3 +155,7 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
 - 28/Dez/2026 (segunda): RN-13 a RN-16 e CA-18 a CA-21. A RN-13 cobre a pintura bagunçada na regra das pinturas que não
   chegam (CA-25 da primeira fatia). As outras três tratam os achados pequenos da revisão independente da primeira fatia
   (`peluqueria/PENDENCIAS.md` #40): a mãozinha, o celular deitado e o limite da tela de escolher, que desce de 12 para 4. CA-22: olhando a tela, a mãozinha do pente estava em cima do rosto da menina.
+- 28/Dez/2026 (terceira): depois da revisão independente da fatia (uma rodada, "pode publicar", 4 achados). RN-17 e
+  CA-22 mais largo (a mãozinha da tesoura passava em cima do rosto da menina; nas menores telas deitadas, as duas
+  encostavam no rosto), CA-23 (a mãozinha da tesoura ficava na tela durante todo o primeiro corte), CA-24 (nenhum teste
+  conferia os 80 %) e CA-25 com a frase nova da RN-3 (a dica do pente é uma vez por visita; a ficha não dizia).
