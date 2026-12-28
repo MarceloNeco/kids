@@ -1,13 +1,13 @@
 # Cuidar do Bebê · 0 · Para que serve
 
-**Estado:** proposta de 28/Dez/2026, esperando o "pode" do dono. Nenhum código, nenhuma imagem, nenhum crédito gasto.
-Nome provisório: as meninas escolhem o nome (sugestões: Colinho, Meu Bebê, Dengo).
+**Estado:** aprovada pelo dono em 28/Dez/2026 ("Sim para as cinco"). Página congelada: daqui em diante só muda com o "pode"
+dele. Nome provisório: as meninas escolhem o nome (sugestões: Colinho, Meu Bebê, Dengo).
 
 **De onde vem:** o pedido do dono (`PEDIDO.md`) e seis pesquisas desta pasta: Pou, jogabilidade, bebê de verdade, visual,
 usabilidade e som. As pesquisas leram quase tudo por resumo de busca, porque a rede desta sessão bloqueia os sites, e
 ninguém jogou nada. O relatório do Claude in Chrome sobre o Pou ainda vai entrar aqui.
 
-Como ler: **Pedido** veio do dono. O resto é **proposta** até ele aprovar.
+Aprovado não quer dizer conferido: a seção 11 continua valendo.
 
 ---
 
@@ -102,18 +102,20 @@ fica aflita com o choro.
 ## 11. O que ainda precisa ser conferido
 
 - Cuidados de saúde: ler as fontes oficiais, ou pedir a uma pessoa da área, antes de publicar.
-- Termos do Higgsfield para jogo infantil: ler antes da prova.
+- Termos do Higgsfield: vistos só pela busca em 28/Dez/2026 (o site não abre daqui). A ajuda oficial diz que o uso comercial é
+  permitido, e a seção 5 proíbe retratar criança de modo impróprio; bebê vestido, em desenho infantil, não esbarra nisso. Ler o
+  texto inteiro antes de publicar.
 - ECA Digital: ler o texto oficial.
 - Licença de cada som e música antes de baixar.
 - Velocidade e memória no tablet Fire e no iPhone de verdade.
 
-## 12. Perguntas para o dono
+## 12. Perguntas respondidas pelo dono (28/Dez/2026: sim para as cinco)
 
-1. **Tempo:** puxar o sol passa o dia, soprar a velinha faz crescer, e o tempo para com o jogo fechado? Recomendo sim.
-2. **Mamar:** a criança leva o bebê ao colo da mamãe, com paninho, e também pode dar mamadeira ela mesma? Recomendo sim. O guia
+1. **Tempo:** puxar o sol passa o dia, soprar a velinha faz crescer, e o tempo para com o jogo fechado? Sim.
+2. **Mamar:** a criança leva o bebê ao colo da mamãe, com paninho, e também pode dar mamadeira ela mesma? Sim. O guia
    de saúde brasileiro prefere o peito, então ele vem primeiro.
-3. **Prêmios:** sem moeda, sem loja e sem os três níveis, só álbum, roupinhas e marcos? Recomendo sim.
+3. **Prêmios:** sem moeda, sem loja e sem os três níveis, só álbum, roupinhas e marcos? Sim.
 4. **Começo:** prova de visual com teto de 25 créditos do Higgsfield, e depois a versão 1 com recém-nascido e seis meses?
-   Recomendo sim.
-5. **Quem constrói:** esta conversa, na conta marceloneco, sendo que hoje quem constrói o Kids é a conta Brazino? Recomendo sim,
+   Sim.
+5. **Quem constrói:** esta conversa, na conta marceloneco, sendo que hoje quem constrói o Kids é a conta Brazino? Sim,
    só na pasta deste jogo novo.

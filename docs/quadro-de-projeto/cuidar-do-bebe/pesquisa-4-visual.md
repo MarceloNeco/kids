@@ -349,6 +349,11 @@ contar para você; se depois de duas tentativas o bebê não for o mesmo, parar 
 
 **Passa na prova se:** você responder sim às perguntas 1 e 2, nenhuma emenda aparecer com o bebê ampliado e o tablet não engasgar.
 
+**Resultado do passo 1 (28/Dez/2026):** nove imagens, 6,75 créditos dos 25. Dois estilos, cada um com recém-nascido e 7 meses, mais
+quarto, tapete visto de cima e objetos. O mesmo bebê se manteve entre as idades na primeira tentativa, usando a imagem anterior de
+referência; o fundo transparente veio pronto; o contorno fino escuro continua aparecendo. O recém-nascido fica deitado, então a
+tela dele é vista de cima. Imagens e códigos: repositório `frentes`, `passagens/materiais/cuidar-do-bebe/`. Falta a resposta do dono.
+
 ## 9. O que dá para reaproveitar da casa
 
 | Peça | Para quê |
