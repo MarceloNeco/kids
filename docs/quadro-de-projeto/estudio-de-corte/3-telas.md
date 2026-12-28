@@ -94,5 +94,5 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
 - 28/Dez/2026 (acréscimo, sem mudar o texto acima; dono): **tela da pia.** No salão, com o cliente recém-chegado, a
   gaveta tem um botão de pia. A tela mostra o cliente visto de cima, de cabeça para baixo, com o paninho nos olhos e o
   cabelo dentro da pia; embaixo, chuveirinho, shampoo e voltar para a cadeira. O dedo segura a base do chuveirinho e a
-  água bate acima dele; onde a água bate o cabelo se abre e se mexe. O que busca: quatro pinturas por cliente, uma vez.
+  água bate acima dele; onde a água bate o cabelo se abre e se mexe. O que busca: duas pinturas por cliente, uma vez.
   Ficha `docs/specs/estudio-fatia-7.md`.
