@@ -23,6 +23,13 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **RN-9 Na mão, em toda tela** (estúdio, menu, desfile, Baladinha, foto, GIF, TV): mão fechada nele, tamanho que acompanha a mão (e a idade). Parada: olha para ele, abaixa o braço, mostra a tela em vez
   de dar tchau. Dançando: a mão do celular não bate palma nem vai à cabeça; o passo é o mesmo. O menino continua sem uma mão só na cintura. Nada pisca nem pula.
 - **RN-10 Sem celular, tudo fica igual ao que era.** Menos movimento pedido no aparelho = fundo parado e sem zoom.
+- **RN-11 Selfie na Baladinha:** com o celular na mão, aparece o botão "🤳 Selfie" ao lado do 💃. Sem celular, a Baladinha é a de sempre. Nenhum botão a mais em outra tela.
+- **RN-12 A cena (uns 6 s):** os três param de dançar e se juntam devagar, ela (ou ele) levanta o celular, 3, 2, 1, flash, um instante parados, e cada um volta ao passo de onde parou.
+  Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
+- **RN-13 A foto** é outra: os três rostos de perto, com o braço dela esticado para fora da foto, como selfie de verdade (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
+  Abre com 💾 Salvar e 📤 Compartilhar, igual à foto e ao GIF. Nada é guardado sozinho.
+- **RN-14 De vez em quando ela tira sozinha** (a cada 40 s de dança, mais ou menos): a foto aparece pequena num canto por uns 9 s, sem interromper; tocar nela abre a foto grande. Nunca com uma janela aberta nem durante o GIF.
+- **RN-15 Menos movimento pedido no aparelho:** sem cena; o botão já entrega a foto.
 
 ## 2. Critérios de aceite
 - **CA-1** Dado as listas, então 10/10/10/16/10/10, nomes únicos em três línguas, e nenhuma marca conhecida em nome nenhum.
@@ -45,6 +52,14 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-18** Dado um look guardado (de antes do celular, ou com outro celular), quando ela veste, então a roupa muda e o celular dela continua como está.
 - **CA-19** Dado um celular pequeno de toque (320×568), então a aba "Tela inteira" não cobre nenhuma tecla.
 - **CA-20** Dado o quadradinho do celular em Extras, então mostra o celular como está: depois do ↩ e com as figuras desde o começo.
+- **CA-21** Dado a selfie começando em qualquer passo (de frente ou de lado, música rápida ou lenta), então nenhum osso muda de tamanho e nenhuma mão, cabeça ou pé pula de um quadro para o outro.
+- **CA-22** Dado menina ou menino, nas 4 idades, em pé, deitado, iPad e computador, quando chega o flash, então o braço e o celular não passam na frente dos rostos, os rostos não se tampam, e tudo cabe na tela.
+- **CA-23** Dado o celular na mão, quando toca em 🤳, então conta 3, 2, 1 e abre a foto com salvar; o look guardado e a lista de looks não mudam. Dado que está contando, tocar de novo não começa outra.
+- **CA-24** Dado a Baladinha com celular, quando passa o tempo, então ela tira sozinha, a foto pequena aparece e some; tocar abre a grande. Dado uma janela aberta, então não tira.
+- **CA-25** Dado a foto, então tem os três, a moldura, e nenhum celular.
+- **CA-26** Dado menos movimento, quando toca em 🤳, então a foto abre na hora.
+- **CA-27** Dado sem celular, então não há botão e nunca há selfie.
+- **CA-28** Dado as três línguas e as telas pequenas, deitadas e grandes, então os botões da Baladinha cabem, sem corte.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
