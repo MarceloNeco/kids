@@ -239,6 +239,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     aparecer na tela onde o dedo está, abrindo e fechando; a câmera chega perto e se afasta na revelação; o rosto reage
     durante o corte; som de tesourada e de maquininha (SonarONE). Entra nas telas (etapa 3) e na primeira fatia jogável.
 
+20. **Um penteado pedido pelo nome (28/Dez/2026):** "Um dos cabelos tem que ser o cabelo da Ferg no clipe Pump It." Ele
+    mandou três telas de busca de imagens como referência. O que se vê nelas, descrito em palavras: trancinhas finas rentes
+    à cabeça, da testa para trás, juntadas num rabo alto; do rabo caem muitas tranças finas e compridas, onduladas, em
+    loiro com castanho; em algumas imagens as tranças viram duas pontas para cima. Entra na lista **Estilo** como um
+    penteado de tranças, com nome próprio do jogo (proposta: "Trancinhas com rabo alto"), sem o nome nem a imagem de
+    pessoa de verdade no jogo. As telas mandadas são fotos de uma pessoa e não entram em nenhum repositório. É da fatia
+    dos penteados (prender, trançar), não da primeira fatia jogável.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -258,3 +266,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
   aprovadas. Item 17 (os clientes são os bonecos da Purpurina Nova Era; o foco é o cabelo).
 - 28/Dez/2026: acréscimo 18 do dono (a tesoura corta aos poucos, em camadas).
 - 28/Dez/2026: acréscimo 19 (vídeo de referência mandado pelo dono, sem palavras; a leitura está marcada como nossa).
+- 28/Dez/2026, noite: acréscimo 20 do dono (um penteado de trancinhas com rabo alto, pedido com imagens de referência).
