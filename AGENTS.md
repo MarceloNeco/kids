@@ -213,16 +213,22 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 28/Dec/2026, sixth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.13.0, water spray
   and hair dryer in the haircut module** (game PENDENCIAS #43; spec `docs/specs/estudio-fatia-4.md`, RN-1 to RN-9, CA-1 to
-  CA-11; tests `peluqueria/teste/estudio-agua.test.js`), second part of the tools the owner asked for. `clients.js`: tools
+  CA-15; tests `peluqueria/teste/estudio-agua.test.js`), second part of the tools the owner asked for. `clients.js`: tools
   `spray` and `dryer` with `when: 'both'` (in the drawer with messy hair and with tidy hair). `hair.js`: each client keeps
   `wet`, 0 to 1; the spray adds 0.04 per move of the finger over hair, the dryer takes it away in 1.5 s while the finger is
   on the hair (its own animation loop, `busy()` counts it), the comb tidies a band 1.5 times wider from half wet on;
   callback `wet(v)`, hook `__studio.wet()`. Wet hair is a CSS filter on the hair canvases (`#client.wet`, variable `--wet`),
   so tests of the look read pictures of the screen, not canvas data. **The paintings of the hair hold paint of the colour of
-  the skin** (the girl's forehead and ears): the new canvas `canvas.skin`, over the front hair, shows that paint again, as
-  it is, while the hair is wet (`bare()` finds it once, the first time a client gets wet; `dab()` and `paint()` keep it
-  with the cut). The drawer wraps into two rows on narrow screens. Water is not in the undo. No new painting, no credit.
-  Shelf 206. Not measured on a real phone. Next: dye (a proof by eye first: black hair takes no colour from a filter
+  the skin** (the girl's forehead and ears): the new canvas `canvas.skin`, over the front hair, holds that paint as it
+  is, and the stylesheet shows it only while the hair is wet. `bare()` finds it once, when the client is built, **by place,
+  not by colour** (her light strands are as light as her skin): inside the outline `face` of the client's line in
+  `clients.js`, paint of the hair that is light and close to the body's colour at the same point; a client without `face`
+  has no such canvas; a new client whose hair painting holds skin paint needs its own `face`. `paintAll()` and `paint()`
+  keep it with the cut. The wet look has no step of contrast (it turned the boy's hair into one black shape). The
+  independent review held the first version (1 high: dry patches on the top of the girl's wet head; 2 medium; 3 low; all
+  reproduced, each a red test before the fix). The drawer wraps into two rows on narrow screens. Water is not in the undo.
+  No new painting, no credit. Shelf 206. Not measured on a real phone. Open: seen much enlarged, the edge of the girl's
+  wet hair by the ears is a little rough (the clean way out is to take the skin paint out of the hair painting itself). Next: dye (a proof by eye first: black hair takes no colour from a filter
   alone), flat iron, basin wash; the paintings wait for the owner's "pode" on the credits.
 - Before: 28/Dec/2026, fifth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.12.0, the haircut
   module has sound, a clipper and a way back to the entry** (game PENDENCIAS #42, #37, #39; spec `docs/specs/estudio-fatia-3.md`,

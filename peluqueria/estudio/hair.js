@@ -178,6 +178,7 @@
     c.img = c.mc.createImageData(GW, GH); for (i = 0; i < N; i++) c.img.data[i * 4 + 3] = 255;
     if (c.mess) hang(c, small(c.mess));
     c.solid = new Uint8Array(c.start); c.grid = new Uint8Array(c.start); c.sig = new Int32Array(S); c.undo = []; c.wet = 0;
+    bare(c);
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
   }
 
@@ -294,7 +295,7 @@
     var rx = Math.max(0, x0 * CELL - 8), ry = Math.max(0, y0 * CELL - 8), rw = Math.min(W, (x1 + 1) * CELL + 8) - rx, rh = Math.min(H, (y1 + 1) * CELL + 8) - ry;
     var sx = Math.max(0, x0 - 3), sy = Math.max(0, y0 - 3), sw = Math.min(GW, x1 + 4) - sx, sh = Math.min(GH, y1 + 4) - sy;
     c.mc.putImageData(c.img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.wet > 0 && c.skin]].forEach(function (on) {
+    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
       var h = on[0]; if (!on[1]) return;
       h.save(); h.beginPath(); h.rect(rx, ry, rw, rh); h.clip();
       h.clearRect(rx, ry, rw, rh); h.drawImage(on[1], rx, ry, rw, rh, rx, ry, rw, rh);
@@ -306,14 +307,13 @@
   }
   function paintAll(c) {
     c.mc.putImageData(c.img, 0, 0);
-    [[bc, c.keep[0]], [fc, c.keep[1]]].forEach(function (on) {
+    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
       var h = on[0];
       h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, W, H); if (!on[1]) return;
       h.drawImage(on[1], 0, 0);
       h.globalCompositeOperation = 'destination-in'; h.drawImage(c.mask, 0, 0, GW, GH, 0, 0, W, H);
       h.globalCompositeOperation = 'source-over';
     });
-    dab(c);
     stats.paints++;
   }
   // what left the screen becomes a piece that falls: the hair in front of the client on the canvas over it, the hair behind
@@ -547,32 +547,36 @@
     return !!c.solid[i] || (c.tangled && !!c.hairy[i] && c.wild.data[i * 4 + 3] >= 128);
   }
   function soak(c, v) {
-    var was = c.wet > 0;
     c.wet = v > 0.999 ? 1 : v < 0.001 ? 0 : v;
-    if (c !== cur) return;
-    if (was !== c.wet > 0) dab(c);
-    if (on.wet) on.wet(c.wet);
+    if (c === cur && on.wet) on.wet(c.wet);
   }
   // The painting of the hair in front has paint of the colour of the skin here and there (her forehead under the hairline,
-  // an ear between the strands). Water darkens hair, not skin: while the hair is wet that paint is shown again, as it is,
-  // on a canvas over the hair. It is found once, the first time the client is wet: paint that is light, warm and close to
-  // the colour the body has at the same point.
+  // an ear between the strands). Water darkens hair, not skin: that paint is painted again, as it is, on a canvas over the
+  // hair, which the screen shows only while the hair is wet. Colour alone does not tell it from hair (her light strands
+  // are as light as her skin), so the place does: inside the outline of the skin of the face and ears that the line of
+  // the client gives (`face`), the paint of the hair that is light and close to the colour the body has at the same point,
+  // with a soft edge. Found once, when the client is built; a client without `face` has none.
   function bare(c) {
-    var a = c.keep[1].getContext('2d').getImageData(0, 0, W, H), d = a.data, b = sheet(c.pics.body).getContext('2d').getImageData(0, 0, W, H).data, i, n = 0;
-    for (i = 0; i < d.length; i += 4) {
-      if (d[i + 3] && b[i + 3] > 200 && d[i] > 150 && d[i] - d[i + 2] > 35 && Math.abs(d[i] - b[i]) + Math.abs(d[i + 1] - b[i + 1]) + Math.abs(d[i + 2] - b[i + 2]) < 90) n++; else d[i + 3] = 0;
+    var s, x, a, p, b, i, n = 0, q, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    c.skin = null;
+    if (!c.face) return;
+    s = sheet(null); x = s.getContext('2d');
+    x.save(); x.beginPath();
+    c.face.forEach(function (at, k) {
+      if (k) x.lineTo(at[0], at[1]); else x.moveTo(at[0], at[1]);
+      x0 = Math.min(x0, at[0]); y0 = Math.min(y0, at[1]); x1 = Math.max(x1, at[0]); y1 = Math.max(y1, at[1]);
+    });
+    x.closePath(); x.clip(); x.drawImage(c.keep[1], 0, 0); x.restore();
+    a = x.getImageData(x0, y0, x1 - x0, y1 - y0); p = a.data;
+    b = sheet(c.pics.body).getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    for (i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      q = b[i + 3] > 200 ? Math.min((p[i] - 130) / 30, (90 - Math.abs(p[i] - b[i]) - Math.abs(p[i + 1] - b[i + 1]) - Math.abs(p[i + 2] - b[i + 2])) / 40) : 0;
+      p[i + 3] = q <= 0 ? 0 : q >= 1 ? p[i + 3] : Math.round(p[i + 3] * q);
+      if (p[i + 3]) n++;
     }
-    c.skin = n ? sheet(null) : null;
-    if (n) c.skin.getContext('2d').putImageData(a, 0, 0);
-  }
-  function dab(c) {                                        // the whole canvas of that paint: empty while the hair is dry
-    kc.globalCompositeOperation = 'source-over'; kc.clearRect(0, 0, W, H);
-    if (!(c.wet > 0)) return;
-    if (c.skin === undefined) bare(c);
-    if (!c.skin) return;
-    kc.drawImage(c.skin, 0, 0);
-    kc.globalCompositeOperation = 'destination-in'; kc.drawImage(c.mask, 0, 0, GW, GH, 0, 0, W, H);
-    kc.globalCompositeOperation = 'source-over';
+    x.putImageData(a, x0, y0);
+    if (n) c.skin = s;
   }
   function blow(now) {                                     // the dryer dries while the finger is on the hair, moving or not
     var dt = blown ? Math.min(now - blown, 50) : 16;

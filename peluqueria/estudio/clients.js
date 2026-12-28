@@ -15,7 +15,13 @@ window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
-      front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100] },
+      front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
+      // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
+      // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
+      face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],
+        [657, 397], [665, 387], [672, 373], [682, 361], [692, 356], [704, 380], [702, 405], [694, 425], [681, 442], [668, 455], [645, 468], [645, 510],
+        [385, 510], [390, 468], [364, 452], [353, 440], [342, 422], [334, 400], [333, 380], [343, 357], [350, 359], [361, 373], [369, 389], [376, 397],
+        [378, 392], [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]] },
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
       front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120] }

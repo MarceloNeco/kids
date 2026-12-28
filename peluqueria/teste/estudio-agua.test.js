@@ -170,9 +170,10 @@ const picture = async (pg, box) => { const a = await at(pg, box[0], box[1]), b =
 const wet = pg => S(pg, 'wet');
 const quiet = { reducedMotion: 'reduce' };                 // the eyes do not blink: two pictures of the same thing are the same
 // parts of the painting of each client: hair that hangs beside the face, skin of the face, the wall beside the head, the
-// hair at the top of the head (crown)
+// hair at the top of the head (crown: a part with nothing but hair, away from the soft edge against the wall, whose
+// points are part wall and darken little, and above the forehead)
 const LIMIT = 0.008;                                       // at most this share of the skin in sight gets clearly darker with the water
-const PART = { girl: { face: [330, 250, 710, 640], hair: [310, 400, 370, 470], skin: [470, 500, 570, 530], wall: [230, 10, 300, 70], pass: [[320, 400], [345, 600]], off: [[480, 480], [560, 480]], crown: [340, 150, 700, 215] },
+const PART = { girl: { face: [330, 250, 710, 640], hair: [310, 400, 370, 470], skin: [470, 500, 570, 530], wall: [230, 10, 300, 70], pass: [[320, 400], [345, 600]], off: [[480, 480], [560, 480]], crown: [400, 175, 680, 212] },
   boy: { face: [330, 330, 710, 660], hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [230, 10, 300, 70], pass: [[400, 190], [640, 190]], off: [[480, 560], [560, 560]], crown: [400, 150, 640, 230] } };
 async function chairQuiet(who, opts = {}) {
   const context = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -442,7 +443,7 @@ test('CA-12: with the hair all wet, tidy or messy, less than 1 % of the points o
     const wall = await seen(pg, m.wall), dry = await picture(pg, m.crown);
     await soak(pg, who); await away(pg);
     const d = await stayed(pg, dry, await picture(pg, m.crown), wall);
-    assert.ok(d.hair > 800, name + ': the picture of the top of the head has almost no hair: ' + d.hair);
+    assert.ok(d.hair > 1200, name + ': the picture of the top of the head has almost no hair: ' + d.hair);
     assert.ok(d.share < 0.01, name + ': ' + (100 * d.share).toFixed(1) + ' % of the hair at the top of the head stayed dry to the eye');
     clean(pg); await pg.context().close();
   }
