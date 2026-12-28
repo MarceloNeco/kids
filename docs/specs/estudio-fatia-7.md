@@ -94,6 +94,10 @@ cópias PNG na metade do tamanho; são pedidas depois de o jogo estar pronto par
 - **CA-15.** Desempenho: parada, a tela não redesenha; molhando, o custo médio do quadro é de até 12 ms.
 - **CA-16.** Nenhum erro na página e nada pedido de fora, em todos os testes.
 
+- **CA-17.** Dado o chuveirinho ligado sobre o cabelo, quando o ponteiro é solto fora do palco, em cima de um botão da
+  barra, então a água para: nenhum quadro novo é desenhado, nenhum som novo toca, e mexer o ponteiro sem apertar não
+  molha nada (RN-10 e seção 5; achado 2 da revisão independente).
+
 ## 7. Fora desta versão
 
 Lavar depois de pentear ou de cortar (a pintura da pia mostra o cabelo inteiro); condicionador e toalha; água que
@@ -104,3 +108,4 @@ clientes que vierem da Purpurina Nova Era; afinar o movimento pelo vídeo de exe
 
 - 28/Dez/2026: ficha escrita.
 - 28/Dez/2026: números acertados olhando a tela de perto, antes do código final: a água bate 150 pontos acima do dedo (era 110: o jato ficava curto demais para se ver) e o cabelo se afasta até 22 pontos (era 14: quase não se via). A pia pode ter um pouco da borda fora da tela de cada lado, para o cabelo ficar maior.
+- 28/Dez/2026: revisão independente, uma rodada: "não pode publicar", 5 achados reproduzidos (1 alto, 2 médios, 2 baixos). Cada um ganhou teste antes do conserto: o botão da pia na conferência da gaveta (`estudio-agua`, CA-10), o CA-17 novo (soltar o ponteiro em cima da barra), o que se vê na tela em CA-4, CA-6 e CA-8, a peça `wash.js` no vigia de arquivos (RN-12) e três promessas que não tinham teste (a ferramenta seguinte pisca com o dedo ainda na tela, o intervalo dos sons, o cabelo borrifado continua molhado depois de uma ida à pia sem molhar).

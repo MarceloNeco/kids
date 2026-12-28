@@ -174,15 +174,30 @@ test('CA-3: the basin has the shower head, the shampoo and the way back, named i
 test('CA-4: the water hits above the finger, wets where it passes, and after all the hair the shampoo comes to the hand', async () => {
   for (const who of ['girl', 'boy']) {
     const pg = await basin(who), h = HAIR[who], m = h.mid;
-    await pass(pg, [m], { water: true, hold: 500 });          // the finger stays REACH under the middle of the hair
+    // the shower head is drawn between the finger and the place the water hits (clear of what gets wet), and leaves with the finger
+    const head = [m[0] - 45, m[1] + 62, m[0] + 45, m[1] + 140], rest = await picture(pg, head);
+    await pass(pg, [m], { water: true, hold: 500, stay: true });   // the finger stays REACH under the middle of the hair
+    const held = await compare(pg, rest, await picture(pg, head));
+    assert.ok(held.diff >= 20, who + ': no shower head on the screen above the finger: ' + held.diff.toFixed(1));
+    await pg.mouse.up(); await calm(pg);
+    const gone = await compare(pg, rest, await picture(pg, head));
+    assert.ok(gone.diff <= 2, who + ': the shower head stays on the screen without the finger: ' + gone.diff.toFixed(1));
     assert.ok((await wash(pg, m[0], m[1])).wet >= 0.5, 'the hair where the water hits is wet');
     assert.ok((await wash(pg, m[0], m[1] + REACH)).wet < 0.5, 'the hair under the finger is not');
     const some = (await wash(pg)).wet;
     assert.ok(some > 0 && some < 0.5, 'only a part of the hair is wet: ' + some);
     assert.equal((await wash(pg)).step, 'wet');
-    await all(pg, who, { water: true });
-    await pg.waitForFunction(() => window.__studio.wash().step === 'foam');
-    const w = await wash(pg);
+    for (const y of h.rows) {                                  // the step ends under the finger: the next tool pulses, and comes to the hand when the finger lifts (RN-3)
+      await pass(pg, [[h.x0, y], [h.x1, y]], { water: true, stay: true });
+      if ((await wash(pg)).step !== 'wet') break;
+      await pg.mouse.up();
+    }
+    let w = await wash(pg);
+    assert.equal(w.step, 'foam', 'all the rows did not wet the hair'); assert.equal(w.tool, 'shower', 'the tool changed under the finger');
+    assert.ok(await P(pg, () => document.querySelector('.suds[data-suds="shampoo"]').classList.contains('nudge')), who + ': the shampoo does not pulse while the finger is still down');
+    await pg.mouse.up();
+    w = await wash(pg);
+    assert.ok(!await P(pg, () => document.querySelector('.suds[data-suds="shampoo"]').classList.contains('nudge')), 'the shampoo still pulses in the hand');
     assert.equal(w.wet, 1, 'all the hair is wet'); assert.equal(w.tool, 'shampoo', 'the shampoo is in the hand');
     assert.equal(await P(pg, () => document.querySelector('.suds[data-suds="shampoo"]').getAttribute('aria-pressed')), 'true');
     clean(pg); await pg.context().close();
@@ -208,10 +223,20 @@ test('CA-6: where the water hits the hair moves aside, and comes to rest when th
   await pass(pg, [h.bowl], { water: true, hold: 400 });        // water on the bowl, clear of the hair
   let w = await wash(pg);
   assert.equal(w.wet, 0, 'water on the bowl wets nothing'); assert.ok(w.push < 0.5, 'and moves nothing: ' + w.push);
+  await soak(pg, 'girl'); await calm(pg);                      // all wet first: what changes from here on is not the wetting
+  await take(pg, 'shower');
+  // hair beside the place the water hits: beyond the jet, the splash and the shade of the hollow, where only the hair that moves aside changes the screen
+  const side = [h.mid[0] - 100, h.mid[1] - 30, h.mid[0] - 84, h.mid[1] + 30], rest = await picture(pg, side);
+  assert.ok((await wash(pg, h.mid[0] - 92, h.mid[1])).hair, 'there is hair beside the place of the water');
   await pass(pg, [h.mid], { water: true, stay: true });
   await pg.waitForFunction(() => window.__studio.wash().push >= 6, null, { timeout: 4000 });
+  await pg.waitForTimeout(250);
+  const moved = await compare(pg, rest, await picture(pg, side));
+  assert.ok(moved.diff >= 0.8, 'the hair beside the water does not move on the screen: ' + moved.diff.toFixed(2));
   await pg.mouse.up();
   await pg.waitForTimeout(1500);
+  const back = await compare(pg, rest, await picture(pg, side));
+  assert.ok(back.diff <= 0.3, 'the hair did not come back to its place on the screen: ' + back.diff.toFixed(2));
   w = await wash(pg);
   assert.ok(w.push < 0.5, 'the hair is at rest: ' + w.push); assert.ok(!w.running, 'and the screen is not drawn again');
   const f = w.frames; await pg.waitForTimeout(400);
@@ -245,10 +270,15 @@ test('CA-7: shampoo makes foam only on wet hair, only where the finger rubs, onl
 
 test('CA-8: the water takes the foam away where it passes; without foam the hair is clean and it is celebrated once', async () => {
   const pg = await basin('boy'), h = HAIR.boy;
-  await soak(pg, 'boy'); await lather(pg, 'boy');
+  await soak(pg, 'boy'); await lather(pg, 'boy'); await calm(pg);
+  const rinsed = [148, 540, 194, 560], kept = [300, 745, 470, 775], white = [await picture(pg, rinsed), await picture(pg, kept)];
   await pass(pg, [[h.x0, 550], [h.x1, 550]], { water: true });
-  assert.ok((await wash(pg, 384, 550)).foam < 0.5, 'no foam where the water passed');
+  assert.ok((await wash(pg, 170, 550)).hair && (await wash(pg, 170, 550)).foam < 0.5, 'no foam where the water passed');
   assert.ok((await wash(pg, 384, 760)).foam >= 0.5, 'foam where it did not');
+  await calm(pg);
+  const off = await compare(pg, white[0], await picture(pg, rinsed)), on = await compare(pg, white[1], await picture(pg, kept));
+  assert.ok(off.after < off.before - 60, 'the foam is still on the screen where the water passed: ' + off.before.toFixed(0) + ' -> ' + off.after.toFixed(0));
+  assert.ok(on.after > on.before - 15, 'the foam left the screen where the water did not pass: ' + on.before.toFixed(0) + ' -> ' + on.after.toFixed(0));
   assert.equal((await wash(pg)).step, 'rinse');
   assert.ok(!(await heard(pg)).includes('celebration'), 'no celebration yet');
   await all(pg, 'boy', { water: true });
@@ -277,10 +307,26 @@ test('CA-9: back in the chair the client is the same, still messy, and the hair 
   await pg.waitForFunction(() => window.__studio.screen() === 'salon');
   assert.equal(await S(pg, 'wet'), 0, 'nothing was wet: the hair is dry');
   clean(pg); await pg.context().close();
+  pg = await chair('girl');                                     // hair made wet by the spray, then a visit to the basin without water: as wet as before (RN-9)
+  await pg.click('.tool[data-tool="spray"]');
+  const a = await S(pg, 'at', 300, 520), z = await S(pg, 'at', 740, 620);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(z.x, z.y, { steps: 12 }); await pg.mouse.up();
+  const sprayed = await S(pg, 'wet');
+  assert.ok(sprayed >= 0.1 && sprayed < 1, 'the spray did not wet a part of the hair: ' + sprayed);
+  await pg.click('#putaway');
+  await toBasin(pg, 'girl');
+  await pg.click('#chair');
+  await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  assert.equal(await S(pg, 'wet'), sprayed, 'a visit without water changed how wet the hair is');
+  clean(pg); await pg.context().close();
 });
 
 test('CA-10: the water and the shampoo sound; nothing goes on sounding; with the sound off nothing sounds', async () => {
   let pg = await basin('girl');
+  const before = (await heard(pg)).filter(s => s === 'water-spray').length;
+  await pass(pg, [HAIR.girl.mid], { water: true, hold: 1000 });   // a second of water on the hair: the sound every 250 ms, not at every frame
+  const shots = (await heard(pg)).filter(s => s === 'water-spray').length - before;
+  assert.ok(shots >= 2 && shots <= 5, 'the water sounded ' + shots + ' times in a second');
   await soak(pg, 'girl');
   assert.ok((await heard(pg)).includes('water-spray'), 'the water sounded');
   await pass(pg, [[200, 650], [560, 650]]);
@@ -372,5 +418,25 @@ test('CA-15: at rest the basin is not drawn again; with the water on, a frame co
   await calm(pg);                                               // and when all has come to rest, no more frames
   const g = (await wash(pg)).frames; await pg.waitForTimeout(500);
   assert.equal((await wash(pg)).frames, g, 'no frame once the water is off and the hair is still');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-17: letting go over a button of the bar stops the water: no frame, no sound, and a pointer that only moves wets nothing', async () => {
+  const pg = await basin('girl', { viewport: { width: 390, height: 844 } }), h = HAIR.girl;
+  const p = await sink(pg, h.mid[0], h.mid[1] + REACH), b = await rect(pg, '.suds[data-suds="shampoo"]');
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.waitForTimeout(200);
+  assert.ok((await wash(pg)).running, 'the water is not on');
+  await pg.mouse.move(b.x + b.w / 2, b.y + b.h / 2, { steps: 10 });
+  await pg.mouse.up();
+  await pg.waitForTimeout(1500);
+  const w = await wash(pg), n = (await heard(pg)).length;
+  assert.ok(!w.running, 'the basin goes on being drawn after the pointer was let go');
+  assert.equal(w.tool, 'shower', 'letting go over a button is not a tap on it');
+  const q = await sink(pg, h.x0 + 80, 520 + REACH), r = await sink(pg, h.x1 - 80, 520 + REACH);
+  await pg.mouse.move(q.x, q.y); await pg.mouse.move(r.x, r.y, { steps: 12 }); await pg.waitForTimeout(600);   // the pointer moves, nothing is pressed
+  const v = await wash(pg);
+  assert.equal(v.frames, w.frames, 'frames were drawn with nothing pressed');
+  assert.equal(v.wet, w.wet, 'a pointer that only moves wet the hair');
+  assert.equal((await heard(pg)).length, n, 'something sounded with nothing pressed');
   clean(pg); await pg.context().close();
 });
