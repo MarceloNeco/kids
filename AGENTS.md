@@ -213,7 +213,7 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 28/Dec/2026, fifth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.12.0, the haircut
   module has sound, a clipper and a way back to the entry** (game PENDENCIAS #42, #37, #39; spec `docs/specs/estudio-fatia-3.md`,
-  RN-1 to RN-10, CA-1 to CA-13), first part of the tools the owner asked for ("todos os instrumentos de um cabeleireiro").
+  RN-1 to RN-10, CA-1 to CA-16; independent review once, "pode publicar", its three findings each a red test first), first part of the tools the owner asked for ("todos os instrumentos de um cabeleireiro").
   Sound: `peluqueria/estudio/motor-audio-efeitos.js` and the folder `peluqueria/estudio/sons/` are byte-for-byte copies of
   the audio engine (`motor-audio`, `sons/peluqueria/`): never edit them here; a new master version is copied whole and the
   fingerprints in `peluqueria/teste/estudio-arquivos.test.js` (`COPIES`) change with it. Which sound goes with what is said by
