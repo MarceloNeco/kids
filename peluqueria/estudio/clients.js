@@ -47,9 +47,9 @@ window.StudioData = {
   dyes: [
     { id: 'pink', label: ['Tinta rosa', 'Pink dye', 'Tinte rosa'], color: '#ff4fa3' },
     { id: 'red', label: ['Tinta vermelha', 'Red dye', 'Tinte rojo'], color: '#e62020' },
-    { id: 'orange', label: ['Tinta laranja', 'Orange dye', 'Tinte naranja'], color: '#ff7a1a' },
+    { id: 'orange', label: ['Tinta laranja', 'Orange dye', 'Tinte naranja'], color: '#ff7a1a', lift: 0.55 },
     { id: 'yellow', label: ['Tinta amarela', 'Yellow dye', 'Tinte amarillo'], color: '#ffdd33', lift: 0.6 },
-    { id: 'green', label: ['Tinta verde', 'Green dye', 'Tinte verde'], color: '#2fbf6b' },
+    { id: 'green', label: ['Tinta verde', 'Green dye', 'Tinte verde'], color: '#2fbf6b', lift: 0.55 },
     { id: 'blue', label: ['Tinta azul', 'Blue dye', 'Tinte azul'], color: '#2f7bff' },
     { id: 'purple', label: ['Tinta roxa', 'Purple dye', 'Tinte morado'], color: '#9b4dff' }
   ],

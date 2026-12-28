@@ -161,3 +161,8 @@ a tinta. O que a pessoa vê é lido de fotos da tela.
   2 baixos, todos reproduzidos. O dono pediu para publicar logo ("Publica logo e me manda o link"): a 0.14.0 saiu sem a
   bateria completa (rodaram os arquivos do módulo, um a um, e os testes rápidos) e os cinco achados ficaram na pendência
   45 do jogo, para a próxima versão, cada um com teste vermelho antes do conserto.
+- 28/Dez/2026 (sexta, 0.14.1): dois achados da revisão consertados, cada um com teste vermelho em commit próprio antes:
+  a tinta pergunta pelo cabelo à vista (`grid`), não pelo cabelo não cortado (`solid`), e a mecha que caiu por falta de
+  apoio não toca som nem vira passo do desfazer (CA-11, segundo teste); o laranja e o verde ganharam luz própria e cada
+  uma das 7 cores no cabelo preto tem o tom do botão e ao menos 60 % da luz dele (CA-4, segundo teste). Seguem abertos
+  na pendência 45: cabelo castanho que sobra junto do rosto da menina, teste de pintado e molhado, risquinho no molhado.
