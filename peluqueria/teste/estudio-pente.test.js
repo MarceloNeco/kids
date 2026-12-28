@@ -545,12 +545,15 @@ test('CA-26: with only part of the hair combed, no piece of the mess is left loo
   }
 });
 
-// the passes that left a piece loose in the review of 0.11.1 (one wisp of 185 points, one of 349, one of 780, one of 564)
+// the passes that left a piece loose in the review of 0.11.1 (one wisp of 185 points, one of 349, one of 780, one of 564),
+// and two found while fixing it: wisps that were held only by the corner of a cell
 const REVIEW = [
   [[[579, 194], [619, 179]]],
   [[[378, 33], [283, 196]]],
   [[[759, 199], [729, 303]], [[574, 640], [642, 671]], [[466, 418], [423, 421]], [[303, 443], [228, 416]]],
-  [[[359, 621], [339, 751]], [[318, 627], [416, 654]], [[353, 104], [380, 263]], [[701, 532], [623, 487]]]
+  [[[359, 621], [339, 751]], [[318, 627], [416, 654]], [[353, 104], [380, 263]], [[701, 532], [623, 487]]],
+  [[[650, 383], [631, 175]]],
+  [[[361, 738], [675, 500]], [[253, 486], [377, 345]]]
 ];
 test('CA-26: the passes that left a piece loose in the review leave none', async () => {
   for (const passes of REVIEW) {

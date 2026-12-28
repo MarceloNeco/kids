@@ -81,20 +81,27 @@
     c.wild = c.vc.createImageData(GW, GH);
     c.left = 0; c.tangled = false;
   }
-  // each cell hangs from the cell beside it that is on its shortest way back to the mess over the tidy hair: c.from. That
-  // mess hangs from nothing (the first c.rooted cells of c.order). A cell comes after the one it hangs from.
+  // each cell hangs from a cell beside it, on its way back to the mess that is over the tidy hair: c.from. That mess hangs
+  // from nothing (the first c.rooted cells of c.order). The way back follows the paint of the mess, from a cell to the one
+  // at its side; it goes through the air, or by a corner, only where the paint ends, one step at a time: a wisp must never
+  // hang by a way that nobody sees. A cell comes after the one it hangs from.
   function hang(c, seen) {
-    var from = c.from = new Int32Array(N), order = c.order = new Int32Array(N), n = 0, h, i, j, k, gx, gy, x, y;
+    var from = c.from = new Int32Array(N), order = c.order = new Int32Array(N), n = 0, h = 0, a = 0, m, i;
+    function spread(i, paint) {
+      var gx = i % GW, gy = (i - gx) / GW, k, x, y, j;
+      for (k = 0; k < 9; k++) {
+        x = gx + k % 3 - 1; y = gy + Math.floor(k / 3) - 1; j = y * GW + x;   // an odd k is a cell at the side
+        if (x < 0 || y < 0 || x >= GW || y >= GH || from[j] !== -2 || (paint && (seen[j] <= 60 || !(k & 1)))) continue;
+        from[j] = i; order[n++] = j;
+      }
+    }
     c.paint = seen; c.going = new Uint8Array(N);
     for (i = 0; i < N; i++) { from[i] = -2; if (seen[i] > 60 && c.start[i]) { from[i] = -1; order[n++] = i; } }
     c.rooted = n;
-    for (h = 0; h < n; h++) {
-      i = order[h]; gx = i % GW; gy = (i - gx) / GW;
-      for (k = 0; k < 9; k++) {
-        x = gx + k % 3 - 1; y = gy + Math.floor(k / 3) - 1; j = y * GW + x;
-        if (x < 0 || y < 0 || x >= GW || y >= GH || from[j] !== -2) continue;
-        from[j] = i; order[n++] = j;
-      }
+    for (;;) {
+      for (; h < n; h++) spread(order[h], true);          // over the paint, as far as it goes
+      if (a === n) break;
+      for (m = n; a < m; a++) spread(order[a], false);    // then one step through the air, from the cells not tried yet
     }
     c.hung = n;
   }

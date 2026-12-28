@@ -68,9 +68,9 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 - **RN-18** O pente leva o fio inteiro: nenhum pedaço de bagunça fica solto no ar. Cada pedacinho da bagunça que está
   fora do cabelo arrumado (os fios arrepiados, o volume para os lados) se segura na bagunça que está em cima do cabelo
   arrumado, por um caminho que segue a tinta da própria bagunça, de casa em casa pelo lado (nunca pelo ar nem pela
-  quina, a não ser onde a tinta acaba). Quando o pente encosta nesse caminho, mesmo de leve, tudo o que se segurava
-  nele some junto, em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada
-  fica. A borda macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
+  quina, a não ser onde a tinta acaba). Quando o pente passa nesse caminho, tudo o que se segurava nele some junto,
+  em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada fica. A borda
+  macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
 
 ## 5. Critérios de aceite
 
@@ -136,7 +136,7 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   cliente, sempre as mesmas), então não sobra pedaço de bagunça sem tinta que o ligue ao cabelo. A medida: 40 pontos ou
   mais de tinta bem visível (acima de 60 de 255) que não encostam no cabelo arrumado nem por tinta mais fraca que o
   olho ainda vê (acima de 20 de 255). A medida mais dura do CA-26 (só tinta acima de 60) vale para as passadas fixas e
-  para as quatro passadas da revisão; nas sorteadas, sobram por ela 4 casos em 180, de 67 a 940 pontos, todos ligados
+  para as passadas da revisão; nas sorteadas, sobram por ela 2 casos em 180, de 67 e de 936 pontos, os dois ligados
   ao resto por tinta fraca (a máscara tem casas de 4 pontos e a borda do pente é macia): vistos de perto, não flutuam.
 - **CA-30** Dado o passe do CA-27, então o quanto falta pentear (a conta dos 80 %) é o que ficou na tela, com até 5
   pontos percentuais de diferença: o que some sozinho conta como penteado.
@@ -191,6 +191,8 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
   os três reproduzidos. Alto: em 15 de 60 penteadas sorteadas ainda sobrava pedaço solto (antes da correção, 30 de 60).
   Causa, conferida seguindo o caminho de cada pedaço: o caminho de volta era o mais curto, e o mais curto passava pelo
   ar e pela quina das casas, fora da tinta; o pente cortava o fio de verdade e a ponta continuava presa por um caminho
-  que ninguém vê. RN-18 corrigida (o caminho segue a tinta; casa em que o pente encostou não segura mais nada), CA-26
-  com as quatro passadas da revisão e CA-29. Baixos: nenhum teste conferia que o que some conta como penteado (CA-30)
+  que ninguém vê. RN-18 corrigida (o caminho segue a tinta, de casa em casa pelo lado), CA-26 com as quatro passadas
+  da revisão e mais duas achadas no conserto, e CA-29. Medido em 180 penteadas sorteadas, pela medida dura: caminho
+  pela tinta com quina, 12 sobras; pelo lado, 2; pelo lado e soltando tudo de casa em que o pente encostou de leve, 4.
+  Ficou o do meio, que é o mais simples. Baixos: nenhum teste conferia que o que some conta como penteado (CA-30)
   nem o tempo de sumir (CA-31).
