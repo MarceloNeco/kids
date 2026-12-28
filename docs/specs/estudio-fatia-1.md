@@ -89,8 +89,9 @@ Site aberto, sem cadastro. Todo mundo que abre a Peluqueria vê as duas escolhas
   `data-label` tem três idiomas; todos os arquivos de `peluqueria/estudio/` estão na lista do `sw.js`; cada pintura tem
   WebP e PNG; `hair.js` e `studio.js` não têm nome de cliente; nenhum arquivo do módulo usa som, rede ou guarda dados.
 - **CA-20** Dado um aparelho sem WebP, então as pinturas abrem pela cópia PNG e o salão funciona.
-- **CA-21** Dado cada cliente, então cada peça do rosto (piscar, susto, sorriso) é transparente fora do miolo do rosto,
-  e posta sobre o corpo não muda nenhum ponto do contorno da cabeça, das orelhas nem do pescoço.
+- **CA-21** Dado cada cliente, então cada peça do rosto (piscar, susto, sorriso) fica dentro do miolo do rosto e pinta
+  só em cima da pele do próprio cliente: o contorno da cabeça, das orelhas, do maxilar e do queixo é sempre o da pintura do
+  cliente, na cópia WebP e na cópia PNG (tolerância: até 8 pontos de borda por peça, do arredondamento das cópias).
 - **CA-22** Dado um gesto longo de tesoura, então o trabalho de cada movimento fica, na média, abaixo de 8 ms na
   máquina de teste e nenhuma página pede nada de fora.
 - **CA-23** Dado a página aberta, então não há erro no console nem violação da política de segurança.
