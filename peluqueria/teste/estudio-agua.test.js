@@ -250,6 +250,7 @@ test('CA-4: the dryer held still on wet hair dries it in 2.5 s at most and the s
   assert.equal(await S(pg, 'busy'), true, 'the dryer dries and the module does not say it is working');
   await pg.waitForFunction(() => window.__studio.wet() === 0, null, { timeout: 2500 });
   assert.ok(Date.now() - t > 300, 'the hair dried at once');
+  await pg.waitForFunction(() => !window.__studio.busy(), null, { timeout: 1000 }).catch(() => assert.fail('the hair is dry, the finger is still down and the dryer goes on working'));
   await pg.mouse.up(); await settled(pg);
   assert.equal(await picture(pg, whole), view, 'the dried hair is not the hair of before the water');
   clean(pg); await pg.context().close();
