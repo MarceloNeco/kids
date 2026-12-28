@@ -377,6 +377,20 @@ test('CA-11: dyeing hair plays the sound of the dye, at most once every 350 ms; 
   clean(pg); await pg.context().close();
 });
 
+test('CA-11: the dye passed where a lock fell because nothing held it any more plays nothing, changes nothing and is no gesture to undo', async () => {
+  const pg = await chairQuiet('girl'), gone = [400, 560, 460, 860];
+  await take(pg, 'clipper'); await press(pg, [[215, 480], [370, 480]], 12); await pg.mouse.up(); await settled(pg);
+  assert.equal(await P(pg, b => window.__studio.count.apply(null, b), gone), 0, 'the lock beside the neck did not fall with the cut');
+  await away(pg); await take(pg, 'dye'); await pick(pg, PINK);
+  const n = (await heard(pg)).length, steps = await S(pg, 'undoable'), had = await dyed(pg), box = [380, 540, 480, 880], bare = await picture(pg, box);
+  await swipe(pg, [[420, 570], [420, 800]], 12);
+  assert.deepEqual((await heard(pg)).slice(n), [], 'the dye sounded where the lock had fallen');
+  assert.equal(await dyed(pg), had, 'the dye where the lock had fallen left dyed hair');
+  assert.equal(await S(pg, 'undoable'), steps, 'a pass of dye where the lock had fallen is a gesture to undo');
+  assert.ok(await picture(pg, box) === bare, 'the dye where the lock had fallen changed the screen');
+  clean(pg); await pg.context().close();
+});
+
 test('CA-12: with the dye in the hand, the brush is seen at the finger and its tip is of the colour chosen', async () => {
   const pg = await chairQuiet('girl'), m = PART.girl, d = await DATA(pg);
   await take(pg, 'dye');
