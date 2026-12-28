@@ -424,27 +424,26 @@ test('CA-16: a move of the finger with the braid costs little, and at rest the s
   clean(pg); await pg.context().close();
 });
 
-test('CA-20: with a braid already in the hair, touches of the soft rim of the finger leave nothing on the screen and nothing in the undo', async () => {
+test('CA-20: with a braid already in the hair, a touch that only reaches the hair with the soft rim of the finger leaves nothing on the screen and nothing in the undo', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
-  await stroke(pg, [[BRAID.left, 420], [BRAID.left, 760]]);
-  const before = { undo: await S(pg, 'undoable'), done: (await plait(pg)).done };
-  assert.ok(before.undo === 1 && before.done > 0 && before.done < 0.7, 'the first braid is not as the test needs: ' + JSON.stringify(before));
-  const faint = () => P(pg, () => {                          // the most solid point of braid on the screen at the other side of the hair
-    const d = document.querySelector('#client canvas.plait').getContext('2d').getImageData(600, 480, 160, 160).data; let m = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > m) m = d[i];
-    return m;
-  });
-  assert.equal(await faint(), 0, 'there is braid at the other side before the touches');
-  for (const x of [768, 764, 760]) {                         // the finger is beside the hair: only its soft rim reaches it
-    await stroke(pg, [[x, 560], [x, 561]]);
-    assert.equal((await plait(pg)).done, before.done, 'the touch at x = ' + x + ' is not of the rim alone: the test needs another place');
-    assert.equal(await S(pg, 'undoable'), before.undo, 'a touch of the rim at x = ' + x + ' is a step of the undo');
-    assert.equal(await faint(), 0, 'a touch of the rim at x = ' + x + ' left a faint braid on the screen');
+  await stroke(pg, [[BRAID.right, 420], [BRAID.right, 760]]);
+  const steps = await S(pg, 'undoable');
+  assert.ok(steps === 1 && (await plait(pg)).done < 0.7, 'the first braid is not as the test needs');
+  // the hair and the braid on the screen at the other side of the head, as the canvases have them
+  const Y = 200, look = () => P(pg, y => ['back', 'front', 'plait'].map(k => Array.from(document.querySelector('#client canvas.' + k).getContext('2d').getImageData(200, y - 90, 330, 180).data.filter((v, i) => i % 4 === 3))), Y);
+  const change = (a, b) => { let m = 0; for (let k = 0; k < a.length; k++) for (let i = 0; i < a[k].length; i++) { const v = Math.abs(a[k][i] - b[k][i]); if (v > m) m = v; } return m; };
+  let edge = 0; for (let x = 200; x < 520 && !edge; x++) if (await S(pg, 'alpha', x, Y) > 0) edge = x;
+  assert.ok(edge > 290, 'the test needs the left edge of the hair on that row: ' + edge);
+  let was = await look(), first = null;
+  for (let x = edge - 76; x < edge - 30 && !first; x++) {      // the finger comes to the hair one point at a time
+    await stroke(pg, [[x, Y], [x, Y + 1]]);
+    const now = await look(), ch = change(was, now), grew = await S(pg, 'undoable') - steps;
+    assert.equal(grew > 0, ch > 0, 'at x = ' + x + ' the screen changed by ' + ch + ' and the undo grew by ' + grew);
+    if (ch) first = { x, ch, grew }; was = now;
   }
-  await stroke(pg, [[700, 560], [700, 600]]);                 // and a touch that does braid there is one step, with its soft rim
-  assert.ok((await plait(pg)).done > before.done && await faint() === 255, 'the finger on the hair made no braid');
-  assert.equal(await S(pg, 'undoable'), before.undo + 1, 'a touch that made braid is not one step of the undo');
+  assert.ok(first, 'the finger never reached the hair');
+  assert.ok(first.ch >= 25 && first.grew === 1, 'the first touch that changed the screen left only a faint mark: ' + JSON.stringify(first));
   clean(pg); await pg.context().close();
 });
 
@@ -488,12 +487,13 @@ test('CA-18: every braid of the painting has an end of its own, at a height of i
       if (n < 100) small++;
     }
     // a braid that gets thin in its middle is a defect of the cut (a ring taken away by half): low down, where the braids
-    // hang apart, a short run of paint in a row is the end of a braid, so 14 points below it there is no paint
-    const thin = [];
+    // hang apart, a short run of paint in a row (its soft edges counted) is the end of a braid, so 14 points below it
+    // there is no paint (a speck of one or two points at the soft edge is not a braid)
+    const paint = i => d[i * 4 + 3] >= 40, thin = [];
     for (let cy = 620; cy < H - 14; cy++) for (let cx = 0; cx < W; cx++) {
-      if (!solid(cy * W + cx)) continue;
-      let ex = cx; while (ex < W && solid(cy * W + ex)) ex++;
-      if (ex - cx < 9) { let below = false; for (let k = cx; k < ex; k++) if (solid((cy + 14) * W + k)) below = true; if (below) thin.push([cx, cy, ex - cx]); }
+      if (!paint(cy * W + cx)) continue;
+      let ex = cx; while (ex < W && paint(cy * W + ex)) ex++;
+      if (ex - cx >= 3 && ex - cx < 8) { let below = false; for (let k = cx; k < ex; k++) if (paint((cy + 14) * W + k)) below = true; if (below) thin.push([cx, cy, ex - cx]); }
       cx = ex;
     }
     return { size: [img.naturalWidth, img.naturalHeight], columns: ends.length, lowest: ends.filter(v => v >= max - 1).length / ends.length, spread, small, thin: thin.length, first: thin[0] };
