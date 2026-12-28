@@ -201,7 +201,7 @@ test('CA-1: the spray and the dryer are in the lists, with a name in the three l
   assert.equal(kinds[dryer.hum], 'loop', 'the sound of the dryer is not a sound that goes on, of the folder');
   assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer'], 'the drawer of a messy client');
   await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer'], 'the drawer of a tidy client');
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye'], 'the drawer of a tidy client');
   for (const l of ['pt', 'en', 'es']) {
     const p2 = await chair('girl', lang(l));
     const i = ['pt', 'en', 'es'].indexOf(l);
@@ -398,7 +398,7 @@ test('CA-10: on the smallest upright and lying phones, in the three languages, e
       return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
-    const want = state === 'messy' ? ['comb', 'spray', 'dryer'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'undo', 'done'];
+    const want = state === 'messy' ? ['comb', 'spray', 'dryer'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'undo', 'done'];
     assert.deepEqual(r.bar.map(b => b.id), want, where + ': the buttons of the drawer');
     const a = await at(pg, FACE[who][0], FACE[who][1]), z = await at(pg, FACE[who][2], FACE[who][3]);
     for (const b of r.bar) {
