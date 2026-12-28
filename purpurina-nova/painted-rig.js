@@ -74,12 +74,14 @@
   // (three pairs of angles each), free (how much the arms obey them, 0 to 1), spin (half turns) and body (proportions, KID when it is missing)
   const SHUT = 13.5, PRESS = -0.07, CURL = 0.34;   // clapping: from the middle of the hand to its palm, and how much the hand leans so the whole palm touches, not only the finger tips (measured on the drawing, CB-9). How much shorter a hanging hand looks when it is closing
   const HIP = [[-10, 48], [18, -50], [14, -44]];   // hand on the waist, elbow out
+  const HOLD = [[22, 24], [-34, 158], [-24, 172]];   // the phone at the height of the face: she looks at its screen, you see its back
   const FOLD = { L: [[40, 0], [60, -104], [60, -104], 14], R: [[40, 0], [64, -104], [64, -112], 36] };   // arms crossed: the left one goes under, the right one lies over it. The last number: how far past the other shoulder the finger tips end
   // which hand is seen. all = how much there is of each one ('' = hanging, raised, on the hip, from the side); it turns from one to the other, and changes when it is narrow. Open and closed are the same raised hand: the fingers bend
   const pick = (all, grip) => { const [first, next] = Object.keys(all).sort((a, b) => all[b] - all[a]), w = all[first] - all[next]; return { kind: first === 'palm' && grip > 0.5 ? 'fist' : first, wide: 0.42 + 0.58 * w, long: first ? 1 : 1 - CURL * grip * (1 - w), grip, all }; };
+  const withPhone = show => pick({ '': 0, hip: 1 - show, palm: show, clap: 0 }, 1);   // the hand of the phone, on the left of the picture. show = 1: its screen looks at you, the fingers over it; 0: you see its back and the back of the hand
   function pose(t, w, s, o) {
     o = o || {}; const n0 = k => o[k] || 0;
-    const B = o.body || KID, spin = (o.spin || 0) % 2, face = n0('face') * D2R, P = { body: B, spin: spin || (o.face == null ? 0 : 1e-6), dance: o.face != null && !spin }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
+    const B = o.body || KID, spin = (o.spin || 0) % 2, face = n0('face') * D2R, P = { body: B, clock: s, spin: spin || (o.face == null ? 0 : 1e-6), dance: o.face != null && !spin }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
     const sway = Math.cos(TAU * (t - 0.3));          // +1 = weight on the left-of-picture leg
     const reach = Math.cos(TAU * t);                 // +1 = left-of-picture foot in front
     const half = spin % 1, ease = sst(0, 0.12, half) * sst(1, 0.88, half), bent = -3 * ease;   // she stands tall while she turns
@@ -114,10 +116,10 @@
       const add = (o, v, l) => o.map((c, i) => c + v[i] * l);
       // two gestures, each a target the arm glides to: hand on the hip (o.hip) and a wave (o.wave)
       let A = [[a, ab], [a + bend, ab - inw], [a + bend * 0.7, ab - inw * 1.6]]; const to = (B, v) => { A = A.map((q, i) => [mix(q[0], B[i][0] * D2R, v), mix(q[1], B[i][1] * D2R, v)]); };
-      if (k === 'R' && o.hip) to(HIP, o.hip); if (k === 'L' && o.hipL) to(HIP, o.hipL); if (o['fold' + k]) {   // the elbow opens as much as it takes for the hand to end at the other arm, whatever the size of the body
+      if (k === 'R' && o.hip) to(HIP, o.hip); if (k === 'L' && B.phone) { if (!o.free) to(HOLD, o.hold == null ? 1 : o.hold); } else if (k === 'L' && o.hipL) to(HIP, o.hipL); if (o['fold' + k] && !(k === 'L' && B.phone)) {   // the elbow opens as much as it takes for the hand to end at the other arm, whatever the size of the body
         const [, f, h, past] = FOLD[k], reach = -FORE * B.arms * Math.sin(f[1] * D2R) - HAND * B.hand * Math.sin(h[1] * D2R); to([[FOLD[k][0][0], Math.asin(Math.max(-0.2, Math.min(0.5, (reach - past - 2 * hw) / (UPPER * B.arms)))) / D2R], f, h], o['fold' + k]); const by = Math.sin(Math.PI * o['fold' + k]) * D2R; A = A.map((q, i) => [q[0] + [0, 34, 34][i] * by, q[1] + [24, 20, 14][i] * by]);   // on the way the elbow opens and the forearm comes up, so the hand goes over the belly and not lower
       }
-      if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to([[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
+      if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to(B.phone ? [[20, 28], [-22, 156 + q * 0.6], [-12, 168 + q]] : [[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
       if (o.free) to(o['arm' + k], o.free);
       P['sh' + k] = sh; P['el' + k] = add(sh, dir(...A[0]), UPPER * B.arms);
       // clapping: the forearm goes to where its hand has to be (o.shut: 0 = open as the shoulders, 1 = palm to palm), whatever the size of the body, and the hand stands up
@@ -126,7 +128,7 @@
       // the hand: hanging, palm to you (a raised arm), from the side (clapping) or on the hip. When the wrist rolls the hand gets narrow, and there it changes. o.fist = how closed it is (grip): one of the 10 pictures from the open hand to the fist
       const up = sst(25, 125, Math.max(A[1][1], Math.acos(Math.cos(A[1][1]) * Math.cos(A[1][0]))) / D2R), rest = o.free ? sst(0, 0.6, k === 'R' && o.onHip || 0) : k === 'R' && o.hip || k === 'L' && o.hipL || 0, fold = sst(0.25, 0.75, n0('fold' + k)), all = { '': (1 - up) * (1 - rest), hip: (1 - up) * rest + up * n0('onHead' + k), palm: up * (1 - n0('clap')) * (1 - n0('onHead' + k)), clap: up * n0('clap') }, grip = n0('fist');
       if (fold) { for (const h in all) all[h] *= 1 - fold; all.hip += fold; }
-      P['hand' + k] = pick(all, grip);
+      P['hand' + k] = k === 'L' && B.phone ? withPhone(o.free ? 1 : n0('wave')) : pick(all, grip);
     }
     if (o.face != null && !spin) {   // dancing turned to one side: everything was placed from the front, now it goes round
       const move = n0('side'), at = (p, a) => { const q = turned([p[0] - move, p[1], p[2]], a); q[0] += move; return q; }; P.angle = { hips: face, chest: face * 0.9 + n0('shoulders') * D2R, head: face * 0.42 };
@@ -146,7 +148,7 @@
   const high = (m, k) => Math.acos(Math.max(-1, Math.min(1, m['fa' + k][1]))) / D2R;   // how high a forearm is: 0 = hanging, 180 = straight up
   function follow(m, s, B) {
     B = B || KID; const face = m.hips * D2R, chest = m.chest * D2R, tilt = m.tilt * D2R, breath = Math.sin(s * 1.5), hw = 56 * B.hip, hx = CX + m.x * LEG * B.legs;
-    const P = { body: B, spin: 1e-6, dance: true, angle: { hips: face, chest, head: m.turn * D2R }, floor: 1088, flap: (1 - Math.cos(s * 3.1)) / 2, drag: 0, flare: 0, headNod: 0, headRoll: m.head * D2R };
+    const P = { body: B, clock: s, spin: 1e-6, dance: true, angle: { hips: face, chest, head: m.turn * D2R }, floor: 1088, flap: (1 - Math.cos(s * 3.1)) / 2, drag: 0, flare: 0, headNod: 0, headRoll: m.head * D2R };
     const low = []; for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const hip = P['hip' + k] = [hx + sd * hw * Math.cos(face), sd * hw * Math.sin(m.hipRoll * D2R), -sd * hw * Math.sin(face)], kn = P['kn' + k] = go(hip, m['th' + k], REST[0] * B.legs), an = P['an' + k] = go(kn, m['si' + k], REST[1] * B.legs);
       P['foot' + k] = m['foot' + k] * D2R; P['turn' + k] = sd * 0.06; low.push(an[1] - LOW * FOOT * B.foot * Math.abs(Math.sin(P['foot' + k])));
@@ -158,7 +160,7 @@
     const sh = go(P.neck, up, -40 * B.trunk); for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const w = 87 * B.chest, r = m.shoulderRoll * D2R; P['sh' + k] = [sh[0] + sd * w * Math.cos(chest) * Math.cos(r), sh[1] + sd * w * Math.sin(r) - breath, -sd * w * Math.sin(chest)];
       P['el' + k] = go(P['sh' + k], m['ua' + k], UPPER * B.arms); P['wr' + k] = go(P['el' + k], m['fa' + k], FORE * B.arms); P['tip' + k] = go(P['wr' + k], m['fa' + k], HAND * B.hand);
-      const u = m['fist' + k] == null ? sst(25, 75, high(m, k)) : m['fist' + k]; P['hand' + k] = pick({ '': 1 - u, hip: 0, palm: u, clap: 0 }, 0.8 + 0.2 * Math.max(0, 2 * u - 1));
+      const u = m['fist' + k] == null ? sst(25, 75, high(m, k)) : m['fist' + k]; P['hand' + k] = k === 'L' && B.phone ? withPhone(1) : pick({ '': 1 - u, hip: 0, palm: u, clap: 0 }, 0.8 + 0.2 * Math.max(0, 2 * u - 1));
     }
     return P;
   }
@@ -271,6 +273,7 @@
     if (part === 'face' || part === 'eyes' || part === 'hat' || part === 'rise' || part === 'earL' || part === 'earR') return part === 'eyes' ? (trunk(1), w) : { head: 1 }; if (part === 'strap' || part === 'bag') { trunk(1); return w; } if (part === 'back') return { chest: 1 }; if (part === 'neck' || part === 'front' || part.startsWith('braid')) { trunk(1); return w; }
     if (part === 'hair') { const v = sst(280, 470, y); add('head', 1 - 0.45 * v); add('chest', 0.45 * v); return w; }
     if (part === 'skirt') { const c = opt.follow * sst(opt.waist + 40, opt.hem, y), r = sst(CX - 95, CX + 95, x); add('thL', c * (1 - r)); add('thR', c * r); trunk(1 - c); return w; }
+    if (part.startsWith('phone')) return { haL: 1 };
     if (/[LR]$/.test(part) && HANDS.includes(part.slice(0, -1))) { const k = part.slice(-1), h = sst(-16, 16, along('wr', k, x, y)); add('fa' + k, 1 - h); add('ha' + k, h); return w; }
     if (part === 'armL' || part === 'armR') { const s = part[3], m = s === 'L' ? x : 2 * CX - x, v = y > opt.armpit[s] ? 1 : sst(24, -24, m - edge(y)); arm(v, s); trunk(1 - v); return w; }
     if (part === 'legL' || part === 'legR') { const v = sst(556, 690, y); leg(v, part[3]); trunk(1 - v); return w; }
@@ -350,6 +353,7 @@
       if (missing.length) build(L, missing, parts);
       for (const name of EXTRA) { if (!L[name]) continue; const id = name + '|' + L[name].key, o = store.get(id) || extra(name, L[name]); store.delete(id); store.set(id, o); parts[name] = o; }
       if (L.hands) for (const k of HANDS) for (const sd of ['L', 'R']) { const name = k + sd, q = L.hands[name], id = name + '|' + q.key, o = store.get(id) || extra(name, q, 9); store.delete(id); store.set(id, o); parts[name] = o; }
+      for (const name of ['phoneF', 'phoneB']) if (L[name]) { const id = name + '|' + L[name].key, o = store.get(id) || Object.assign(extra(name, L[name], 14), { live: L[name].live }); store.delete(id); store.set(id, o); parts[name] = o; }
       if (turning) rear(L, parts, 99);
       const mine = new Set(Object.values(parts)); for (const [id, o] of store) { if (store.size <= KEEP) break; if (!mine.has(o)) { drop(o); store.delete(id); } }
       return parts;
@@ -402,6 +406,10 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, o.q); gl.vertexAttribPointer(aQ, 2, gl.FLOAT, false, 0, 0); if (o.r) gl.bindBuffer(gl.ARRAY_BUFFER, o.r); gl.vertexAttribPointer(aR, 2, gl.FLOAT, false, 0, 0); gl.uniform1f(uK, o.r ? k || 0 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, left && o.e2 || o.e); gl.bindTexture(gl.TEXTURE_2D, o.tx);
       gl.uniform4f(uB, o.box[0], o.box[1], o.box[2], o.box[3]); gl.uniform1f(uA, eye); gl.uniform1f(uL, dim); const near = (left ? o.tail2 : o.tail) || 0, far = (left ? o.tail : o.tail2) || 0, [from, n] = part == null ? [0, o.n] : [[0, far], [far, o.n - far - near], [o.n - near, near]][part]; if (n) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, from * 2);
     }
+    // the phone: which side of it is seen, and its picture, that moves (10 pictures in a second are enough at this size)
+    function phoneOf(parts, h, clock) {
+      const o = parts[h.kind === 'hip' ? 'phoneB' : 'phoneF'], at = Math.round((clock || 0) * 10); if (o && o.live && o.at !== at) { if (o.at != null) { gl.bindTexture(gl.TEXTURE_2D, o.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o.live(at / 10)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); } o.at = at; } return h.kind === 'hip' ? 'phoneB' : 'phoneF';
+    }
     // the bones of every point in three plain lists: the turn moves thousands of points in each frame
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
@@ -429,8 +437,8 @@
         place(o, p); if (cull == null) return show; show(cull);
       };
       // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
-      const shell = n => { const f = parts[n]; if (!f || !f.n) return; const g = parts[n + 'B'], h = P.dance && n.startsWith('arm') ? { ...P['hand' + n[3]], k: n[3] } : null, bare = h && h.kind && f.tx2 && (!g || g.tx2), back = one(g ? n + 'B' : n, 'back', null, undefined, bare && (g || f).tx2, bare ? null : h), front = one(n, 'front', null, undefined, bare && f.tx2, bare ? null : h); if (!back || !front) return;
-        for (const p of f.round && f.round.tail ? [0, 1, 2] : [undefined]) { if (!P.dance || /^(leg|body)/.test(n)) back(1, p); if (!P.dance) front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } if (bare) one(pic(h) + h.k, 'side', () => 0, 0, null, h); };
+      const shell = n => { const f = parts[n]; if (!f || !f.n) return; const g = parts[n + 'B'], held = n === 'armL' && parts.phoneF, h = (P.dance || held) && n.startsWith('arm') ? held && c < 0 && !P.dance ? { ...P.handL, kind: P.handL.kind === 'hip' ? 'palm' : 'hip', k: 'L' } : { ...P['hand' + n[3]], k: n[3] } : null, bare = h && h.kind && f.tx2 && (!g || g.tx2), back = one(g ? n + 'B' : n, 'back', null, undefined, bare && (g || f).tx2, bare ? null : h), front = one(n, 'front', null, undefined, bare && f.tx2, bare ? null : h); if (!back || !front) return;
+        for (const p of f.round && f.round.tail ? [0, 1, 2] : [undefined]) { if (!P.dance || /^(leg|body)/.test(n)) back(1, p); if (!P.dance) front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } if (bare) { if (held) one(phoneOf(parts, h, P.clock), 'side', () => 0, 0, null, h); one(pic(h) + h.k, 'side', () => 0, 0, null, h); } };
       const far = P.shL[2] < P.shR[2] ? 'armL' : 'armR', close = far === 'armL' ? 'armR' : 'armL', wrist = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'], legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'];
       const behindHer = () => one('backS', 'back', (x, y) => parts.backS.flap ? -60 - 0.25 * Math.abs(x - CX) : -70 + 56 * Math.min(1, ((x - CX) / 170) ** 2), 0), bag = () => one('bag', 'side', () => 0, 0), bagLast = side && !P.dance ? s < 0 : c > 0;   // in a dance the bag stays in front: it never goes away and comes back
       if (c >= 0) { behindHer(); one('hair', 'back', null, 0); } else one('rise', 'back', () => 0, 0);
@@ -464,7 +472,7 @@
       };
       for (const name of order) {
         if (!name.startsWith('arm') || !parts[name] || !parts[name].n) { one(name); continue; }
-        const k = name[3], h = P['hand' + k], other = h.kind && parts[name].tx2; one(name, other, k, other ? null : h); if (other) one(pic(h) + k, null, k, h);
+        const k = name[3], h = P['hand' + k], other = h.kind && parts[name].tx2; one(name, other, k, other ? null : h); if (other) { if (k === 'L' && parts.phoneF) one(phoneOf(parts, h, P.clock), null, k, h); one(pic(h) + k, null, k, h); }
       }
     }
     // around the elbow a point goes along an arc, so a bent elbow is round and keeps the width of the arm (a mean of two bones would make it sharp)
@@ -475,5 +483,5 @@
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, FOLD, HANDS, GRIPS, WRIST: SPIN, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HOLD, HANDS, GRIPS, WRIST: SPIN, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
