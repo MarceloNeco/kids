@@ -25,7 +25,7 @@ test.after(async () => { await browser.close(); server.close(); });
 const FACE = [330, 240, 710, 600];   // the inside of a face, in points of the painting: brows to chin, cheek to cheek
 const EDGE = 8;                      // points a piece may touch outside the skin: rounding of the copies at the outline
 
-test('CA-21: blink, startled face and smile of every client sit inside the face and paint only over the client's skin', async () => {
+test('CA-21: blink, startled face and smile of every client sit inside the face and paint only over the skin of the client', async () => {
   assert.ok(fs.existsSync(path.join(dir, 'clients.js')), 'missing peluqueria/estudio/clients.js');
   const box = {}; new Function('window', fs.readFileSync(path.join(dir, 'clients.js'), 'utf8'))(box);
   const pg = await browser.newPage();
