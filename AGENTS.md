@@ -239,10 +239,12 @@ put photos of people or children's names in the repository (it is public).
   Left for the next slice (game PENDENCIAS #50): a braid in the colour of the dye (today the braid keeps the colours of
   its painting, also on dyed hair), no dye on skin or golden rings, spray and dryer on braids (today they leave the
   drawer while there is a braid). The braid always comes whole, also on hair that was cut short (written as out of this
-  version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent). Shelf 212. Not tried on a
+  version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent). Shelf 213. Not tried on a
   real phone. Next: #50 with the dye fixes of #45; tune the basin wash by the owner's example video (it arrived: thin
   long streaks of water, wet hair darker, straighter and with less volume, white splashes on the basin); the other
   views need more credits than the ceiling (ask him).
+- Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — the test card is now called **Slide**, with the TV, body and
+  two-player icons, and on the TV it opens straight on the 4 letters (`?tv`) (owner; spec `docs/specs/descida-3d-card.md`, RN-4). Shelf 212. Next: hear the owner and his family.
 - Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
   spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
   where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
