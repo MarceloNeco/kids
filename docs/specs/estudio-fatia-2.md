@@ -65,6 +65,11 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 - **RN-17** Nenhuma das duas mãozinhas (a do pente e a da tesoura) fica em cima dos olhos, do nariz ou da boca do
   cliente, em todo o balanço, do celular em pé ao menor celular deitado (568 × 320). Ela fica em cima de cabelo e
   inteira na tela. Na menina, a da tesoura mostra o corte na mecha ao lado do pescoço.
+- **RN-18** O pente leva o fio inteiro: nenhum pedaço de bagunça fica solto no ar. Cada pedacinho da bagunça que está
+  fora do cabelo arrumado (os fios arrepiados, o volume para os lados) se segura na bagunça que está em cima do cabelo
+  arrumado, pelo caminho de tinta mais curto até ela. Quando o pente passa nesse caminho, tudo o que se segurava nele
+  some junto, em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada fica.
+  A borda macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
 
 ## 5. Critérios de aceite
 
@@ -120,12 +125,20 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   entre 19 % e 30 %. Vale para a menina e para o menino.
 - **CA-25** Dado um cliente que já foi penteado um pouco nesta visita, quando volto à escolha e sento outro cliente,
   então ele chega bagunçado, só com o pente na gaveta, o pente não pulsa, a mãozinha não aparece e o pente arruma.
+- **CA-26** Dado um cliente bagunçado, quando penteio só uma parte do cabelo, então não sobra na tela nenhum pedaço de
+  bagunça solto (40 pontos de tinta ou mais sem encostar no cabelo arrumado). Vale para a menina e para o menino.
+- **CA-27** Dado um cliente bagunçado, quando o pente passa só por dentro do cabelo, no alto da cabeça, então os fios
+  arrepiados acima de onde ele passou somem também, sem o pente encostar neles; e o cliente continua bagunçado no resto.
+- **CA-28** Dado o mesmo passe do pente, então a bagunça longe dele, que se segura em bagunça não penteada, fica igual;
+  e, se eu voltar à escolha com fios ainda sumindo e sentar o mesmo cliente, ele chega com a bagunça inteira de novo.
 
 ## 6. Desempenho desde o desenho
 
 - A bagunça é uma pintura só por cliente, vista por uma máscara de 260 × 350 casas (um número por casa). O pente muda
   só as casas em volta do dedo e repinta só essa faixa.
 - Orçamento: trabalho por movimento abaixo de 8 ms na média (CA-15). Não medido em celular de verdade.
+- De quem cada casa da bagunça se segura é calculado uma vez, quando o cliente carrega (RN-18). A cada movimento do
+  pente, uma passada pelas 91 mil casas, sem repintar nada além da faixa do pente e da caixa do que está sumindo.
 - As duas pinturas novas carregam junto com as outras do cliente (cerca de 0,22 MB em WebP).
 
 ## 7. Fora desta versão
@@ -141,7 +154,7 @@ abaixo. Registro: `AGENTS.md`, `PENDENCIAS.md`, `frentes`.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-25), `estudio-rosto.test.js` (CA-13),
+`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-28), `estudio-rosto.test.js` (CA-13),
 `estudio-arquivos.test.js` (CA-14), `estudio-pagina.test.js` (CA-17).
 
 ## 10. De onde vêm as pinturas
@@ -159,3 +172,6 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
   CA-22 mais largo (a mãozinha da tesoura passava em cima do rosto da menina; nas menores telas deitadas, as duas
   encostavam no rosto), CA-23 (a mãozinha da tesoura ficava na tela durante todo o primeiro corte), CA-24 (nenhum teste
   conferia os 80 %) e CA-25 com a frase nova da RN-3 (a dica do pente é uma vez por visita; a ficha não dizia).
+- 28/Dez/2026 (quarta): o dono jogou a 0.11.0 no celular e mandou duas fotos: com o cabelo penteado pela metade
+  ficavam fios soltos no ar e um buraco no alto da cabeça ("fica partes flutuando"). Causa: o pente apagava a bagunça
+  num círculo embaixo do dedo e o resto do fio ficava onde estava. RN-18 e CA-26 a CA-28.

@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, second slice: the client arrives with messy hair and the comb tidies it
-// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-25).
+// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-28).
 // Run: node --test peluqueria/teste/estudio-pente.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -500,4 +500,86 @@ test('CA-25: the comb pulses and its little hand shows once in a visit: the next
   await swipe(pg, [[420, 200], [620, 200]]);
   assert.ok(await mess(pg) < before, 'the comb does not work on the second client');
   clean(pg); await pg.context().close();
+});
+
+// the pieces of mess on the screen that touch no tidy hair: how many have 40 points of paint or more, and the biggest
+const loose = pg => P(pg, () => {
+  const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
+  const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
+  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
+  const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
+  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > 60) mess[i] = 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
+  for (let i = 0; i < N; i++) {
+    if (!mess[i] || seen[i]) continue;
+    let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
+    while (top) {
+      const j = stack[--top], x = j % W, y = (j - x) / W; n++; if (hair[j]) held = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
+    }
+    if (!held && n >= 40) big.push({ n, at });
+  }
+  return big.sort((a, b) => b.n - a.n);
+});
+// the paint of the messy canvas inside a box, in points of the painting
+const inBox = (pg, r) => P(pg, r => { const d = document.querySelector('#client canvas.messy').getContext('2d').getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]).data; let t = 0; for (let i = 3; i < d.length; i += 4) t += d[i]; return t; }, r);
+const rest = pg => pg.waitForFunction(() => !window.__studio.busy());
+
+test('CA-26: with only part of the hair combed, no piece of the mess is left loose in the air', async () => {
+  const PART = {
+    girl: [[[300, 180], [300, 700]], [[380, 150], [380, 500]], [[460, 140], [460, 330]], [[260, 400], [250, 900]], [[330, 600], [320, 1000]], [[540, 130], [600, 300]]],
+    boy: [[[330, 150], [330, 330]], [[420, 100], [420, 300]], [[520, 90], [520, 290]]]
+  };
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who);
+    assert.deepEqual(await loose(pg), [], who + ': the painting itself has a loose piece as the client arrives');
+    await take(pg, 'comb');
+    for (const s of PART[who]) await swipe(pg, s, 12);
+    await rest(pg);
+    assert.equal(await S(pg, 'messy'), true, who + ': the hair is tidy already; this test needs it half combed');
+    const left = await loose(pg);
+    assert.deepEqual(left, [], who + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+    clean(pg); await pg.context().close();
+  }
+});
+
+// the comb inside the hair on the top of the head, and the box above it that the comb never reaches (it is 70 points wide)
+const TOP = {
+  girl: { passes: [[[300, 200], [740, 200]], [[300, 130], [740, 130]]], above: [300, 0, 740, 60], far: [740, 300, 1040, 1000] },
+  boy: { passes: [[[400, 150], [640, 150]]], above: [400, 0, 640, 75], far: [0, 250, 320, 400] }
+};
+test('CA-27: the comb inside the hair on the top of the head takes away the wisps above it too, without touching them', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), t = TOP[who];
+    const was = await inBox(pg, t.above);
+    assert.ok(was > 100000, who + ': there is no mess above the top of the head to begin with: ' + was);
+    await take(pg, 'comb');
+    for (const s of t.passes) await swipe(pg, s, 12);
+    await rest(pg);
+    const now = await inBox(pg, t.above);
+    assert.ok(now < was / 100, who + ': the wisps above the comb are still there: ' + now + ' of ' + was);
+    assert.equal(await S(pg, 'messy'), true, who + ': one pass on the top tidied the whole hair');
+    assert.ok(await S(pg, 'mess') > 0.5, who + ': one pass on the top took more than half of the mess: ' + await S(pg, 'mess'));
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-28: the mess far from the comb stays as it was, and a client who sits again while wisps are going arrives with the whole mess', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), t = TOP[who];
+    const whole = await mess(pg), far = await inBox(pg, t.far);
+    assert.ok(far > 100000, who + ': no mess in the far box');
+    await take(pg, 'comb');
+    for (const s of t.passes) await swipe(pg, s, 12);
+    // at once, without waiting for the wisps to go: back to the choice and the same client again
+    await S(pg, 'go', 'pick'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+    await pg.click('.client-card[data-client="' + who + '"]');
+    await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who); await still(pg); await rest(pg);
+    assert.equal(await S(pg, 'mess'), 1, who + ': sat again, not all of the mess is to comb');
+    assert.equal(await mess(pg), whole, who + ': sat again, the messy painting is not whole');
+    await take(pg, 'comb');
+    for (const s of t.passes) await swipe(pg, s, 12);
+    await rest(pg);
+    assert.equal(await inBox(pg, t.far), far, who + ': the mess far from the comb changed');
+    clean(pg); await pg.context().close();
+  }
 });
