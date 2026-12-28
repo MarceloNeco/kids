@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the lists (specs docs/specs/estudio-fatia-1.md to estudio-fatia-4.md). A new client or a new tool is one entry
+/* Haircut module of the Peluqueria — the lists (specs docs/specs/estudio-fatia-1.md to estudio-fatia-5.md). A new client or a new tool is one entry
    here; nothing else names them. The names are in Portuguese, English and Spanish, in this order.
    A client: kind of hair ('straight' hangs from the head, 'coily' grows around it, from the middle of the head cx, cy), its
    paintings (file names without the ending; every one has a .webp and a .png copy in this folder; 1040 x 1400 points):
@@ -10,6 +10,9 @@
    must be whole on the screen with it in the hand, [left, top, right, bottom] in points of the painting.
    The sound of a tool (names of sons/sons.json): sound = played when the tool changes the hair, at most once every gap
    ms; rub = goes on while the tool is changing the hair; hum = goes on while the finger is on the screen with it.
+   palette: true = with this tool in the hand the screen shows the colours of dyes, and the finger paints the one chosen.
+   A dye: its name, its colour and, when it needs more than the usual, how much light of the colour it gives the hair
+   (lift, 0 to 1: yellow on dark hair would be olive). undye: the name of the button that takes the dye off.
    sounds: what the screen itself plays: hair that falls, undo, the hair that has just become tidy, Done. */
 window.StudioData = {
   clients: [
@@ -21,7 +24,13 @@ window.StudioData = {
       face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],
         [657, 397], [665, 387], [672, 373], [682, 361], [692, 356], [704, 380], [702, 405], [694, 425], [681, 442], [668, 455], [645, 468], [645, 510],
         [385, 510], [390, 468], [364, 452], [353, 440], [342, 422], [334, 400], [333, 380], [343, 357], [350, 359], [361, 373], [369, 389], [376, 397],
-        [378, 392], [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]] },
+        [378, 392], [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]],
+      // the outline of the paint of the painting of her hair that is skin (the rim of her face, and her ears, which are
+      // painted a little beside the ears of the body): the dye does not go inside it
+      plain: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [656, 362],
+        [668, 366], [682, 372], [691, 386], [693, 402], [689, 420], [680, 436], [668, 449], [655, 458], [650, 462], [637, 482], [622, 504],
+        [416, 504], [401, 482], [388, 462], [383, 458], [370, 449], [356, 438], [346, 422], [341, 404], [343, 388], [352, 377], [366, 371], [377, 366],
+        [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]] },
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
       front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120] }
@@ -32,7 +41,18 @@ window.StudioData = {
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },
     { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', sound: 'water-spray', gap: 250 },
-    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' }
+    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' },
+    { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true }
   ],
+  dyes: [
+    { id: 'pink', label: ['Tinta rosa', 'Pink dye', 'Tinte rosa'], color: '#ff4fa3' },
+    { id: 'red', label: ['Tinta vermelha', 'Red dye', 'Tinte rojo'], color: '#e62020' },
+    { id: 'orange', label: ['Tinta laranja', 'Orange dye', 'Tinte naranja'], color: '#ff7a1a' },
+    { id: 'yellow', label: ['Tinta amarela', 'Yellow dye', 'Tinte amarillo'], color: '#ffdd33', lift: 0.6 },
+    { id: 'green', label: ['Tinta verde', 'Green dye', 'Tinte verde'], color: '#2fbf6b' },
+    { id: 'blue', label: ['Tinta azul', 'Blue dye', 'Tinte azul'], color: '#2f7bff' },
+    { id: 'purple', label: ['Tinta roxa', 'Purple dye', 'Tinte morado'], color: '#9b4dff' }
+  ],
+  undye: ['Tirar a tinta', 'Take the dye off', 'Quitar el tinte'],
   sounds: { fall: 'hair-fall', undo: 'undo', tidy: 'celebration', done: 'finished-tune' }
 };

@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.14.0",
+      "data": "28/Dez/2026",
+      "hora": "09:30:00",
+      "pt": [
+        "🎨 Tinta de cabelo no cortar cabelo: sete cores para pintar com o dedo, uma mecha ou o cabelo todo",
+        "🌈 O cabelo pintado continua com o desenho dos fios, e o cabelo preto também pega a cor",
+        "💧 Um botão tira a tinta por onde o dedo passa, e o desfazer devolve a última pincelada"
+      ],
+      "en": [
+        "🎨 Hair dye in the haircut: seven colours to paint with your finger, one lock or the whole hair",
+        "🌈 Dyed hair keeps the drawing of its strands, and black hair takes the colour too",
+        "💧 One button takes the dye off where your finger goes, and undo brings back the last stroke"
+      ],
+      "es": [
+        "🎨 Tinte para el pelo en el corte de pelo: siete colores para pintar con el dedo, un mechón o todo el pelo",
+        "🌈 El pelo teñido conserva el dibujo de sus mechones, y el pelo negro también coge el color",
+        "💧 Un botón quita el tinte por donde pasa el dedo, y deshacer devuelve la última pincelada"
+      ]
+    },
+    {
       "versao": "0.13.0",
       "data": "28/Dez/2026",
       "hora": "08:00:00",

@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the screens (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md): choose the
+/* Haircut module of the Peluqueria — the screens (specs docs/specs/estudio-fatia-1.md to estudio-fatia-5.md): choose the
    client, the salon, the reveal. A client arrives messy: the drawer shows only the tools for messy hair until it is tidy. The hair itself is hair.js; the clients and the tools are the lists of clients.js. Here: which screen is up, the
    drawer that goes away while a tool is in the hand, the camera (the client gets bigger with a tool in the hand), the tool
    drawn at the finger, the little hand that shows the first cut, the smile at the end, and the sounds: which sound goes
@@ -16,7 +16,7 @@
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
   var TALL = 1400;                                         // the height of a painting, in its own points
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
-  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools');
+  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var named = [];                                          // what has a name in the three languages: [element, names]
   var TEST = /[?&]teste\b/.test(location.search);
@@ -100,6 +100,7 @@
     var now = phase(), first = true;
     d.body.classList.toggle('holding', !!tool);
     d.body.classList.toggle('messy', now === 'messy');
+    d.body.classList.toggle('painting', !!(tool && item(tool).palette));   // the colours of the dye take the place of the drawer
     guide.hidden = !(screen === 'salon' && tool === lead(now) && !taught[now]);   // only with the first tool of the turn: the comb, then the scissors
     [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
       var mine = fits(D.tools[i], now);
@@ -155,6 +156,20 @@
     tools.appendChild(b); named.push([b, o.label]);
     b.addEventListener('click', function () { if (screen === 'salon') hold(o.id); });
   });
+  // the colours of the dye and the button that takes it off: the one chosen is marked, and the brush at the finger has its colour
+  function choose(id) {
+    var c = (D.dyes || []).filter(function (o) { return o.id === id; })[0];
+    hair.dye(id);
+    [].forEach.call(palette.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dye') === id ? 'true' : 'false'); });
+    if (c) hand.style.setProperty('--dye', c.color); else hand.style.removeProperty('--dye');
+  }
+  (D.dyes || []).concat([{ id: 'none', label: D.undye }]).forEach(function (c) {
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'swatch'; b.setAttribute('data-dye', c.id);
+    if (c.color) b.style.backgroundColor = c.color; else b.appendChild(icon('nodye'));
+    palette.appendChild(b); named.push([b, c.label]);
+    b.addEventListener('click', function () { if (screen === 'salon') choose(c.id); });
+  });
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
@@ -194,7 +209,8 @@
     did: did,
     wet: function (v) { box.classList.toggle('wet', v > 0); box.style.setProperty('--wet', v.toFixed(3)); },   // only the hair gets darker (studio.css)
     tidy: function (glad) { hold(null); if (glad) play(SND.tidy); }   // the comb goes back and the drawer shows the tools for tidy hair; the comb's work is celebrated
-  });
+  }, D.dyes);
+  if (D.dyes && D.dyes.length) choose(D.dyes[0].id);
 
   // for the tests (peluqueria/teste/estudio-pagina.test.js): the address has ?teste
   if (/[?&]teste\b/.test(location.search)) window.__studio = {
@@ -203,7 +219,7 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
-    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet,
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet, dye: hair.dye, dyed: hair.dyed,
     // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
     sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }
   };

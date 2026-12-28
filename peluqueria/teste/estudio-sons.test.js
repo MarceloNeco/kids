@@ -258,7 +258,7 @@ test('CA-9: the clipper is in the drawer between the scissors and the tonic; one
   const names = { pt: 'Máquina de cortar', en: 'Hair clipper', es: 'Maquinilla de cortar el pelo' };
   for (const l of ['pt', 'en', 'es']) {
     const pg = await chair('girl', lang(l));
-    assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer'], l + ': the drawer of a tidy client');
+    assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye'], l + ': the drawer of a tidy client');
     assert.equal(await label(pg, '.tool[data-tool="clipper"]'), names[l]);
     await pg.context().close();
   }

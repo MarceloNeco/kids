@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the hair (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md). The rules and the numbers are the ones
+/* Haircut module of the Peluqueria — the hair (specs docs/specs/estudio-fatia-1.md to estudio-fatia-5.md). The rules and the numbers are the ones
    the hair proofs settled (prova-cabelo/salon.js; specs docs/specs/estudio-prova-salao.md and estudio-prova-camadas.md).
    No hair is drawn by code. Each client is a painting with very short hair; over it, the painting of the full hair. What is
    kept of a hair is, for each strand, where each of its three layers was cut. The screen is always made from those
@@ -11,6 +11,8 @@
    (one number for each cell: how much of the mess is still seen there) and the tidy hair is what was under it; nothing is
    cut and nothing falls. A piece of the mess hangs from the mess over the tidy hair: when the comb passes on its way back
    to the head the whole piece goes, so no wisp is left loose in the air. While the hair is messy the scissors and the tonic do nothing; once it is tidy, the comb does nothing.
+   The dye is one more number for each cell: no colour, or one of the colours of the list. The finger writes it, undo takes
+   a pass of it back, and the hair is painted with it: on the screen and when it falls.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
@@ -40,6 +42,8 @@
   var DAMP = 0.5, WIDE = 1.5;                              // from this wet on, the comb tidies a band this many times wider
   var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
+  var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
+  var DYE = 44, LIFT = 0.35;                               // half the width of the finger with the dye, in points of the painting; how much light of its colour a dye gives the hair (dark hair would stay dark)
   var FACE = ['body', 'blink', 'oh', 'smile'];             // the pictures of a client that are on the page, from the back to the front
   var stage, box, figure, bc, fc, kc, xc, xb, mx, on = {}, clients = {}, ready = false, fading = 0;
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
@@ -48,6 +52,7 @@
   var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0, drying = false, aim = false, blown = 0;
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
+  var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
 
   // a picture, in WebP; a device that cannot open WebP gets the PNG copy
@@ -118,6 +123,7 @@
     c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
     for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) solid[i + 3] = 0;
     a.putImageData(ink, 0, 0);
+    c.tone = mean(solid);
     if (c.keep[0]) {                                       // hair behind the client is seen where the body does not cover it
       x.drawImage(c.keep[0], 0, 0); x.globalCompositeOperation = 'destination-out';
       [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (p) { x.drawImage(body, p[0], p[1]); });   // two points wider: the soft rim of the outline is not hair
@@ -178,6 +184,11 @@
     c.img = c.mc.createImageData(GW, GH); for (i = 0; i < N; i++) c.img.data[i * 4 + 3] = 255;
     if (c.mess) hang(c, small(c.mess));
     c.solid = new Uint8Array(c.start); c.grid = new Uint8Array(c.start); c.sig = new Int32Array(S); c.undo = []; c.wet = 0;
+    c.tint = new Uint8Array(N); c.dyed = 0; c.can = new Uint8Array(N);   // the dye: the colour of each cell (0: none), how many cells have one, and the cells that can take dye
+    c.hue = d.createElement('canvas'); c.hue.width = GW; c.hue.height = GH; c.hc = c.hue.getContext('2d');   // and its two small sheets: a point for each cell, in the colour of its dye and as solid as its lift
+    c.lit = d.createElement('canvas'); c.lit.width = GW; c.lit.height = GH; c.lc = c.lit.getContext('2d');
+    for (i = 0; i < N; i++) if (c.start[i]) for (j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) c.can[i + j * GW + k] = 1;   // hair in sight and its rim (hair never touches the edge of the painting)
+    if (c.plain) shut(c);
     bare(c);
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
   }
@@ -291,12 +302,12 @@
     if (gesture) { gesture.scare += scare; if (gesture.scare >= SCARE && !gesture.scared) { gesture.scared = true; startle(); } }
   }
   // the two hair pictures, painted again from the paintings as they came and the mask, in the cells from (x0, y0) to (x1, y1)
-  function paint(c, x0, y0, x1, y1) {
+  function paint(c, x0, y0, x1, y1, dyeing) {                // dyeing: only the colour of the hair changed, not its cut
     var rx = Math.max(0, x0 * CELL - 8), ry = Math.max(0, y0 * CELL - 8), rw = Math.min(W, (x1 + 1) * CELL + 8) - rx, rh = Math.min(H, (y1 + 1) * CELL + 8) - ry;
     var sx = Math.max(0, x0 - 3), sy = Math.max(0, y0 - 3), sw = Math.min(GW, x1 + 4) - sx, sh = Math.min(GH, y1 + 4) - sy;
-    c.mc.putImageData(c.img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
-      var h = on[0]; if (!on[1]) return;
+    if (!dyeing) c.mc.putImageData(c.img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    [[bc, pic(c, 0)], [fc, pic(c, 1)], [kc, c.skin]].forEach(function (on) {
+      var h = on[0]; if (!on[1] || (dyeing && h === kc)) return;
       h.save(); h.beginPath(); h.rect(rx, ry, rw, rh); h.clip();
       h.clearRect(rx, ry, rw, rh); h.drawImage(on[1], rx, ry, rw, rh, rx, ry, rw, rh);
       h.globalCompositeOperation = 'destination-in';
@@ -307,7 +318,7 @@
   }
   function paintAll(c) {
     c.mc.putImageData(c.img, 0, 0);
-    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
+    [[bc, pic(c, 0)], [fc, pic(c, 1)], [kc, c.skin]].forEach(function (on) {
       var h = on[0];
       h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, W, H); if (!on[1]) return;
       h.drawImage(on[1], 0, 0);
@@ -325,7 +336,7 @@
     shape.width = gw; shape.height = gh; sc = shape.getContext('2d'); img = sc.createImageData(gw, gh);
     for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) img.data[((y - y0) * gw + x - x0) * 4 + 3] = gone[y * GW + x];
     sc.putImageData(img, 0, 0);
-    pieces.push({ b: c.keep[0] ? part(c.keep[0], x0, y0, gw, gh) : null, f: part(c.loose, x0, y0, gw, gh), x: x0 * CELL, y: y0 * CELL, t: 0, turn: ((x0 + gw / 2) * CELL < W / 2 ? -1 : 1) * 0.25 * Math.min(1, gw * CELL / 240) });   // a thin strip falls straight, a whole lock turns a little
+    pieces.push({ b: c.keep[0] ? part(pic(c, 0), x0, y0, gw, gh) : null, f: part(pic(c, 2), x0, y0, gw, gh), x: x0 * CELL, y: y0 * CELL, t: 0, turn: ((x0 + gw / 2) * CELL < W / 2 ? -1 : 1) * 0.25 * Math.min(1, gw * CELL / 240) });   // a thin strip falls straight, a whole lock turns a little; it falls with the dye it had
     if (!running) { running = true; last = 0; requestAnimationFrame(frame); }
   }
   function part(from, x0, y0, gw, gh) {
@@ -528,11 +539,20 @@
 
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
-    var c = cur, all = tool === 'clipper', cuts = all || tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
+    var c = cur, all = tool === 'clipper', cuts = all || tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i, k;
     if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); return; }
     if (tool === 'spray') { if (c.wet < 1 && hairAt(c, x1, y1)) { soak(c, c.wet + WET); if (on.did) on.did('work'); } return; }
     if (tool === 'dryer') { aim = hairAt(c, x1, y1); if (aim && c.wet > 0 && !drying) { drying = true; blown = 0; requestAnimationFrame(blow); } return; }
     if (c.tangled) return;                                 // messy hair is combed first
+    if (tool === 'dye') {
+      spot[0] = GW; spot[1] = GH; spot[2] = spot[3] = -1;
+      for (i = 1; i <= n; i++) daub(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+      if (spot[2] < 0) return;
+      shades(c, spot[0], spot[1], spot[2], spot[3]); brush(c, spot[0], spot[1], spot[2], spot[3]);
+      if (gesture) { k = gesture.box; if (spot[0] < k[0]) k[0] = spot[0]; if (spot[1] < k[1]) k[1] = spot[1]; if (spot[2] > k[2]) k[2] = spot[2]; if (spot[3] > k[3]) k[3] = spot[3]; }
+      if (on.did) on.did('work');
+      return;
+    }
     changed.length = 0;
     for (i = 1; i <= n; i++) (cuts ? pass : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, all);
     if (!changed.length) return;
@@ -587,29 +607,169 @@
   }
 
   // a gesture: from the finger down to the finger up, or one tap on Again. Undo takes the last one back, up to KEEP of them
-  function begin() { gesture = { old: {}, scare: 0, scared: false }; }
+  // the mean colour of a painting, from its solid points (one in sixteen is enough)
+  function mean(p) {
+    var r = 0, g = 0, b = 0, n = 0, i;
+    for (i = 0; i < p.length; i += 64) if (p[i + 3] > 200) { r += p[i]; g += p[i + 1]; b += p[i + 2]; n++; }
+    return n ? 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')' : '#000';
+  }
+  function outline(x, at) { at.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); }
+  // The painting of the hair of a client may hold paint that is skin, not hair (her ears, the rim of her face): the line
+  // of the client gives its outline (`plain`), and the dye does not go inside it. The cells well inside it cannot be dyed
+  // at all; those on its line can, and the dye is cut there point by point (mix). c.fbox: the box around the outline
+  function shut(c) {
+    var s = d.createElement('canvas'), x, p, i, b = [W, H, 0, 0];
+    s.width = GW; s.height = GH; x = s.getContext('2d'); x.scale(1 / CELL, 1 / CELL); x.beginPath(); outline(x, c.plain); x.fill();
+    p = x.getImageData(0, 0, GW, GH).data;
+    for (i = GW + 1; i < N - GW - 1; i++) if (p[i * 4 + 3] > 127 && p[i * 4 - 1] > 127 && p[i * 4 + 7] > 127 && p[(i - GW) * 4 + 3] > 127 && p[(i + GW) * 4 + 3] > 127) c.can[i] = 0;
+    c.plain.forEach(function (at) { b[0] = Math.min(b[0], at[0]); b[1] = Math.min(b[1], at[1]); b[2] = Math.max(b[2], at[0]); b[3] = Math.max(b[3], at[1]); });
+    c.fbox = b;
+  }
+  // ---------- the dye ----------
+  // Each cell of the hair has no dye or one of the colours (c.tint). The finger writes there, in a round under it, only
+  // in cells with hair in sight now, and in the cells of the rim beside them (the edge of the hair is soft): where the
+  // hair was cut there is nothing to dye. spot is left around the cells that changed
+  function beside(c, i) { var j, k; for (j = -GW; j <= GW; j += GW) for (k = -1; k <= 1; k++) if (c.solid[i + j + k]) return true; return false; }
+  function daub(c, x, y) {
+    var r = DYE / CELL, cx = x / CELL, cy = y / CELL, gx0 = Math.max(0, Math.floor(cx - r)), gx1 = Math.min(GW - 1, Math.ceil(cx + r)), gy0 = Math.max(0, Math.floor(cy - r)), gy1 = Math.min(GH - 1, Math.ceil(cy + r)), gx, gy, i;
+    for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
+      i = gy * GW + gx;
+      if (!c.can[i] || c.tint[i] === ink || (gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy) > r * r) continue;
+      if (!c.solid[i] && (c.start[i] || !beside(c, i))) continue;
+      if (gesture && noted[i] !== stamp) { noted[i] = stamp; gesture.cells.push(i); gesture.was.push(c.tint[i]); }   // what the cell had before this gesture
+      c.dyed += (ink ? 1 : 0) - (c.tint[i] ? 1 : 0); c.tint[i] = ink;
+      if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
+    }
+  }
+  // the two small sheets of the dye of a client, one point for each cell: its colour (clear where there is no dye), and
+  // the same colour as solid as the light it gives the hair (its lift). Written again from c.tint in the cells
+  // from (x0, y0) to (x1, y1)
+  function shades(c, x0, y0, x1, y1) {
+    var gw = x1 - x0 + 1, gh = y1 - y0 + 1, img = c.hc.createImageData(gw, gh), lit = c.lc.createImageData(gw, gh), p = img.data, q = lit.data, gx, gy, k, o;
+    for (gy = 0; gy < gh; gy++) for (gx = 0; gx < gw; gx++) {
+      k = c.tint[(y0 + gy) * GW + x0 + gx]; if (!k) continue;
+      o = (gy * gw + gx) * 4; k = dyes[k - 1]; p[o] = k.rgb[0]; p[o + 1] = k.rgb[1]; p[o + 2] = k.rgb[2]; p[o + 3] = 255; q[o] = k.rgb[0]; q[o + 1] = k.rgb[1]; q[o + 2] = k.rgb[2]; q[o + 3] = k.lift;
+    }
+    c.hc.putImageData(img, x0, y0); c.lc.putImageData(lit, x0, y0);
+  }
+  // The hair of the client who has dye is kept with the dye already on it, on three sheets (tinted: the hair behind,
+  // the hair in front, the hair that falls), so that cutting dyed hair costs what cutting any hair costs. They belong
+  // to one client at a time (owner): only the client in the chair has dye. While the finger dyes they are behind the
+  // screen (brush); they catch up when it lifts (end), before anything reads them
+  function source(c, i) { return i === 0 ? c.keep[0] : i === 1 ? c.keep[1] : c.loose; }
+  function pic(c, i) { var from = source(c, i); return from && owner === c ? tinted[i].canvas : from; }
+  function prime(c) {
+    var i, from;
+    if (!c || owner === c) return;
+    if (!tinted) for (tinted = [], i = 0; i < 3; i++) tinted.push(sheet(null).getContext('2d'));
+    for (i = 0; i < 3; i++) { from = source(c, i); tinted[i].clearRect(0, 0, W, H); if (from) tinted[i].drawImage(from, 0, 0); }
+    owner = c;
+    for (i = 0; i < 2; i++) if (source(c, i)) mix(c, source(c, i), i ? c.plain : null, 0, 0, 0, 0, true);   // a corner without hair, done once with no dye: the first touch of the finger finds the way already walked
+    spot[2] = -1; daub(c, 0, 0); brush(c, 0, 0, 0, 0);
+  }
+  // the sheets from first to last made again in the cells from (x0, y0) to (x1, y1) and one more all round (the edge of
+  // a colour is soft), in squares of TILE cells. Done when the finger lifts, not under it: a big sheet that is written
+  // and then read is copied whole each time
+  function stain(c, x0, y0, x1, y1, first, last) {
+    var i, tx, ty, ex, ey, px, py, pw, ph, h, from;
+    prime(c);
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GW - 1, x1 + 1); y1 = Math.min(GH - 1, y1 + 1);
+    for (i = first; i <= last; i++) {
+      from = source(c, i); if (!from) continue;
+      h = tinted[i];
+      for (ty = y0; ty <= y1; ty += TILE) for (tx = x0; tx <= x1; tx += TILE) {
+        ex = Math.min(x1, tx + TILE - 1); ey = Math.min(y1, ty + TILE - 1);
+        px = tx * CELL; py = ty * CELL; pw = (ex - tx + 1) * CELL; ph = (ey - ty + 1) * CELL;
+        h.save(); h.beginPath(); h.rect(px, py, pw, ph); h.clip();
+        h.clearRect(px, py, pw, ph); h.drawImage(from, px, py, pw, ph, px, py, pw, ph);
+        if (mix(c, from, i ? c.plain : null, tx, ty, ex, ey)) { h.globalCompositeOperation = 'source-atop'; h.drawImage(tub.canvas, 0, 0, pw, ph, px, py, pw, ph); }
+        h.restore();
+      }
+    }
+  }
+  // under the finger: the hair on the screen made again in the same cells, straight from the paintings and the dye,
+  // as paint() would make it from the sheets
+  function brush(c, x0, y0, x1, y1) {
+    var i, tx, ty, ex, ey, px, py, pw, ph, h, from, l, u, sw, sh;
+    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GW - 1, x1 + 1); y1 = Math.min(GH - 1, y1 + 1);
+    for (i = 0; i < 2; i++) {
+      from = source(c, i); if (!from) continue;
+      h = i ? fc : bc;
+      for (ty = y0; ty <= y1; ty += TILE) for (tx = x0; tx <= x1; tx += TILE) {
+        ex = Math.min(x1, tx + TILE - 1); ey = Math.min(y1, ty + TILE - 1);
+        px = tx * CELL; py = ty * CELL; pw = (ex - tx + 1) * CELL; ph = (ey - ty + 1) * CELL;
+        l = tx > 0 ? 1 : 0; u = ty > 0 ? 1 : 0; sw = ex - tx + 1 + l + (ex < GW - 1 ? 1 : 0); sh = ey - ty + 1 + u + (ey < GH - 1 ? 1 : 0);
+        h.save(); h.beginPath(); h.rect(px, py, pw, ph); h.clip();
+        h.clearRect(px, py, pw, ph); h.drawImage(from, px, py, pw, ph, px, py, pw, ph);
+        if (mix(c, from, i ? c.plain : null, tx, ty, ex, ey)) { h.globalCompositeOperation = 'source-atop'; h.drawImage(tub.canvas, 0, 0, pw, ph, px, py, pw, ph); }
+        h.globalCompositeOperation = 'destination-in'; h.drawImage(c.mask, tx - l, ty - u, sw, sh, px - l * CELL, py - u * CELL, sw * CELL, sh * CELL);
+        h.restore();
+      }
+    }
+    stats.paints++;
+  }
+  // The dyed hair of the painting from, in a square of cells, made on the small sheet (a big one would be copied whole
+  // at every use); false when there is no dye in the square. The painting over the mean colour of the hair, so that it
+  // is solid, then the dye over it twice, from its small sheets made big and soft: first a little light of the colour
+  // (as much as the colour asks), which lets dark hair take it, then its tone over the light and dark of the strands.
+  // The result is cut to the cells with dye, and nothing of it is left inside the outline of the face and ears (out).
+  // Who uses the square puts it over the painting as it came, only where there is paint and as solid as that paint
+  // is: the soft edges of the hair stay as soft as they were (hair made more solid there shows as a dark stripe where
+  // the hair in front ends), and hair without dye is the painting, point by point
+  function mix(c, from, out, x0, y0, x1, y1, dry) {           // dry: done even with no dye there
+    var t = tub, gx, gy, any = !!dry, gw = x1 - x0 + 1, gh = y1 - y0 + 1, px = x0 * CELL, py = y0 * CELL, pw = gw * CELL, ph = gh * CELL;
+    var l = x0 > 0 ? 1 : 0, u = y0 > 0 ? 1 : 0, sw = gw + l + (x1 < GW - 1 ? 1 : 0), sh = gh + u + (y1 < GH - 1 ? 1 : 0);   // a cell more all round, where there is one: the soft edge of the colour is the same from one square to the next
+    for (gy = y0; gy <= y1 && !any; gy++) for (gx = x0; gx <= x1; gx++) if (c.tint[gy * GW + gx]) { any = true; break; }
+    if (!any) return false;
+    t.save(); t.beginPath(); t.rect(0, 0, pw, ph); t.clip();
+    t.fillStyle = c.tone; t.fillRect(0, 0, pw, ph); t.drawImage(from, px, py, pw, ph, 0, 0, pw, ph);
+    t.globalCompositeOperation = 'screen'; t.drawImage(c.lit, x0 - l, y0 - u, sw, sh, -l * CELL, -u * CELL, sw * CELL, sh * CELL);
+    t.globalCompositeOperation = 'color'; t.drawImage(c.hue, x0 - l, y0 - u, sw, sh, -l * CELL, -u * CELL, sw * CELL, sh * CELL);
+    t.globalCompositeOperation = 'destination-in'; t.drawImage(c.hue, x0 - l, y0 - u, sw, sh, -l * CELL, -u * CELL, sw * CELL, sh * CELL);
+    if (out && px < c.fbox[2] && px + pw > c.fbox[0] && py < c.fbox[3] && py + ph > c.fbox[1]) {
+      t.globalCompositeOperation = 'destination-out'; t.translate(-px, -py); t.beginPath(); outline(t, out); t.fill();
+    }
+    t.restore();
+    return true;
+  }
+
+  function begin() { stamp++; gesture = { old: {}, cells: [], was: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
   function end() {
     var g = gesture, c = cur, s, any = false;
     gesture = null; rest(c); if (!g) return;
     for (s in g.old) { if (c.cut[s] !== g.old[s]) any = true; else delete g.old[s]; }
-    if (any) { c.undo.push(g.old); if (c.undo.length > KEEP) c.undo.shift(); }
+    if (g.cells.length) { any = true; stain(c, g.box[0], g.box[1], g.box[2], g.box[3], 0, 2); }   // the finger lifted: the sheets of the dyed hair get the dye of the gesture
+    if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was }); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
   }
   function stop() { var was = gesture && gesture.scared; if (!down) return; down = false; end(); if (was) startle(); }   // the gesture ends here; the startled face stays a moment after it
   function undo() {
-    var c, old, list = [], s;
+    var c, old, list = [], s, gx, gy, i;
     stop(); c = cur; old = c.undo.pop();
     if (!old) return;
-    for (s in old) { c.cut[s] = old[s]; list.push(Math.floor(s / L)); }
-    still(); apply(c, list, false); buttons();
+    for (s in old.cut) { c.cut[s] = old.cut[s]; list.push(Math.floor(s / L)); }
+    still(); apply(c, list, false);
+    spot[0] = GW; spot[1] = GH; spot[2] = spot[3] = -1;
+    for (i = 0; i < old.cells.length; i++) {                // the dye of the gesture goes back to what it was
+      s = old.cells[i]; c.dyed += (old.was[i] ? 1 : 0) - (c.tint[s] ? 1 : 0); c.tint[s] = old.was[i];
+      gx = s % GW; gy = (s - gx) / GW;
+      if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
+    }
+    if (spot[2] >= 0) { shades(c, spot[0], spot[1], spot[2], spot[3]); stain(c, spot[0], spot[1], spot[2], spot[3], 0, 2); paint(c, spot[0], spot[1], spot[2], spot[3], true); }
+    buttons();
     if (on.did) on.did('undo');
   }
   function fresh() {                                       // the hair whole again, with nothing to undo: a client who sits down
-    var c = cur, list = [], s;
+    var c = cur, list = [], s, was;
     stop(); calm();
     for (s = 0; s < c.S * L; s++) c.cut[s] = UNCUT;
+    was = c.dyed;
+    for (s = 0; s < N; s++) c.tint[s] = 0;
+    c.dyed = 0; c.hc.clearRect(0, 0, GW, GH); c.lc.clearRect(0, 0, GW, GH);   // and with the colour it came with
+    if (was && owner === c) owner = null;                  // the sheets with the dye on them are of no use any more
     for (s = 0; s < c.S; s++) list.push(s);
-    c.undo.length = 0; still(); apply(c, list, false); ruffle(c); soak(c, 0); buttons();
+    c.undo.length = 0; still(); apply(c, list, false); if (was) paintAll(c);   // hair that was whole is not painted again by the cut: the dye would stay on the screen
+    ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
   function look(f) { face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
@@ -659,8 +819,9 @@
     // stageEl: where the finger is read; inside it, #client with the two hair canvases, the two canvases of what falls and
     // #figure, where the pictures of the client go, and the canvas of the messy hair. list: the clients (clients.js).
     // callbacks: ready(), change(), face(name), tidy(glad) (the messy hair has just become tidy; glad: the comb did it),
+    // colours: the dyes (clients.js): { id, color, lift }.
     // did(what): 'work' the tool in the hand changed the hair, 'fall' hair fell, 'undo' a gesture was taken back; wet(v): how wet the hair in the chair is now
-    start: function (stageEl, list, callbacks) {
+    start: function (stageEl, list, callbacks, colours) {
       var waiting = 0;
       // a face piece that never came is left out, and so is the messy hair (the client arrives tidy); without its body or its hair the client cannot be shown
       function want(c, key, into) {
@@ -669,8 +830,12 @@
       }
       function done() {
         list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); });
+        tub = d.createElement('canvas'); tub.width = tub.height = TILE * CELL; tub = tub.getContext('2d');   // made now: the first pass of dye waits for nothing
+        tub.fillRect(0, 0, 1, 1); tub.clearRect(0, 0, 1, 1);
+        ['screen', 'color', 'source-over'].forEach(function (op) { bc.globalCompositeOperation = op; bc.drawImage(tub.canvas, 0, 0); });   // an empty sheet changes nothing: the browser gets its ways of mixing ready
         ready = true; if (on.ready) on.ready();
       }
+      dyes = (colours || []).map(function (o) { return { id: o.id, rgb: [parseInt(o.color.slice(1, 3), 16), parseInt(o.color.slice(3, 5), 16), parseInt(o.color.slice(5, 7), 16)], lift: Math.round((o.lift || LIFT) * 255) }; });
       stage = stageEl; box = stage.querySelector('#client'); figure = box.querySelector('#figure'); on = callbacks || {};
       bc = box.querySelector('canvas.back').getContext('2d'); fc = box.querySelector('canvas.front').getContext('2d');
       xc = box.querySelector('canvas.fx.over').getContext('2d'); xb = box.querySelector('canvas.fx.behind').getContext('2d');
@@ -685,7 +850,7 @@
     show: show,
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
@@ -702,6 +867,17 @@
     },
     busy: function () { return running || ebbing || drying; },
     wet: function () { return cur ? cur.wet : 0; },        // how wet the hair in the chair is, 0 to 1
+    // the colour the finger with the dye paints: its id in the list, or 'none' (the finger takes the dye off)
+    dye: function (id) { var i; if (id !== undefined) { stop(); for (ink = 0, i = 0; i < dyes.length; i++) if (dyes[i].id === id) ink = i + 1; } return ink ? dyes[ink - 1].id : 'none'; },
+    dyed: function (x0, y0, x1, y1) {                      // cells of hair in sight that hold dye, whose middle is in the box (no box: all)
+      var n = 0, gx, gy, cx, cy, i;
+      for (gy = 0; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {
+        i = gy * GW + gx; if (!cur.tint[i] || !cur.solid[i]) continue;
+        cx = (gx + 0.5) * CELL; cy = (gy + 0.5) * CELL;
+        if (x0 === undefined || (cx >= x0 && cx < x1 && cy >= y0 && cy < y1)) n++;
+      }
+      return n;
+    },
     at: function (x, y) { var r = box.getBoundingClientRect(), s = r.width / W; return { x: r.left + x * s, y: r.top + y * s }; },   // a point of the painting, on the screen
     count: function (x0, y0, x1, y1) {                     // cells of full hair whose middle is in the box (no box: all)
       var g = cur.grid, n = 0, gx, gy, cx, cy;
