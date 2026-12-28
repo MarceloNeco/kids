@@ -127,6 +127,6 @@
   function close() { if (!O) return; quiet(); root.cancelAnimationFrame(run); O = null; $('phoneKeys').innerHTML = ''; keys = ''; }
   root.PurpurinaPhoneScreen = {
     open, close, picture, frame, relang: () => { if (O) { drawTabs(); drawOptions(); } },
-    state: () => O ? { open: true, still: still(), turn, fold, tab, playing, app, typed, calling, ringing, face: !!face, box: boxOf(now, shape()), area: goal.area, stickers: T.read(e().stickers).map(onScreen) } : { open: false, ringing: false }
+    state: () => O ? { open: true, still: (goal = place(), still()), turn, fold, tab, playing, app, typed, calling, ringing, face: !!face, box: boxOf(now, shape()), area: goal.area, stickers: T.read(e().stickers).map(onScreen) } : { open: false, ringing: false }
   };
 })(window);
