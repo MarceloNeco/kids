@@ -19,6 +19,7 @@
   'use strict';
   var d = document;
   var W = 1040, H = 1400, CELL = 4, GW = W / CELL, GH = H / CELL, N = GW * GH;
+  var SHOT = [197, 60, 646, 870];                          // the piece of the painting the portrait of the arrival shows: head and shoulders
   var R = 30;                                              // half the width of the finger, in points of the painting
   var BAND = 10;                                           // the finger cuts a strand that has hair this close to it, along the strand
   var TIP = 12;                                            // the end that stays fades over this length
@@ -857,6 +858,14 @@
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
     has: function (id) { return !!clients[id] && !clients[id].gone; },   // the paintings of this client came
     who: function () { return name; },
+    shot: function (into) {                                // the client as it is now, small, on a canvas of the page: hair behind, body, hair in front, the mess
+      var x = into.getContext('2d'), w = into.width, h = into.height, b = cur && cur.pics.body, k;
+      x.clearRect(0, 0, w, h);
+      if (!cur) return;
+      x.drawImage(bc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
+      if (b && b.naturalWidth) { k = b.naturalWidth / W; x.drawImage(b, SHOT[0] * k, SHOT[1] * k, SHOT[2] * k, SHOT[3] * k, 0, 0, w, h); }
+      x.drawImage(fc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h); x.drawImage(mx.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
+    },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },
     cutting: function () {                                 // the gesture under the finger has already changed the hair

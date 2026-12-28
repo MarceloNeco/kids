@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<!-- Loading picture of the Peluqueria: the same scissors and lock, standing still, for who asked for less motion. No script. -->
+<defs>
+  <linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f0823c"/></linearGradient>
+  <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#aab2c2"/></linearGradient>
+</defs>
+<g>
+  <path d="M73 95 Q68 130 86 168 Q94 150 98 170 Q104 150 113 166 Q132 130 127 95 Z" fill="url(#h)"/>
+  <path d="M88 98 Q86 130 92 152 M100 98 Q100 132 100 154 M112 98 Q114 128 108 150" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+</g>
+<path d="M68 18 Q60 58 73 97 L127 97 Q140 58 132 18 Q100 8 68 18 Z" fill="url(#h)"/>
+<path d="M84 22 Q80 60 88 95 M100 18 Q98 58 100 95 M116 22 Q120 60 112 95" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+<g transform="rotate(16 122 96)">
+  <path d="M122 96 L52 88 Q46 92 52 97 Z" fill="url(#s)" stroke="#7d8698" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M122 96 L152 106" stroke="#7d8698" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="166" cy="112" r="13" fill="none" stroke="#ff5c8a" stroke-width="8"/>
+</g>
+<g transform="rotate(-16 122 96)">
+  <path d="M122 96 L52 104 Q46 100 52 95 Z" fill="url(#s)" stroke="#7d8698" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M122 96 L152 86" stroke="#7d8698" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="166" cy="80" r="13" fill="none" stroke="#ff5c8a" stroke-width="8"/>
+</g>
+<circle cx="122" cy="96" r="5" fill="#5b6475"/>
+</svg>

@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.15.0",
+      "data": "28/Dez/2026",
+      "hora": "11:00:00",
+      "pt": [
+        "📸 Antes e depois: quando o corte fica pronto, aparece a foto de como o cliente chegou",
+        "✂️ Na entrada, dois botões do mesmo tamanho: Cortar cabelo e Provar perucas",
+        "💇 Enquanto o jogo carrega, uma tesourinha corta uma mecha de cabelo"
+      ],
+      "en": [
+        "📸 Before and after: when the cut is done, a photo shows how the client arrived",
+        "✂️ On the entry screen, two buttons of the same size: Cut hair and Try on wigs",
+        "💇 While the game loads, little scissors snip a lock of hair"
+      ],
+      "es": [
+        "📸 Antes y después: cuando el corte está listo, aparece la foto de cómo llegó el cliente",
+        "✂️ En la entrada, dos botones del mismo tamaño: Cortar el pelo y Probar pelucas",
+        "💇 Mientras el juego carga, unas tijeritas cortan un mechón de pelo"
+      ]
+    },
+    {
       "versao": "0.14.1",
       "data": "28/Dez/2026",
       "hora": "09:50:00",

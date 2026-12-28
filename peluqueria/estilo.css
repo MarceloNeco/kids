@@ -198,10 +198,17 @@ body.marcar { overflow-y: auto; }
   border-radius: 22px; padding: 14px 30px; min-height: 44px; box-shadow: 0 6px 0 #b3861f, 0 0 24px rgba(255, 209, 102, .45); }
 .cortar:active { transform: translateY(3px); }
 .cortar:focus-visible { outline: 4px solid var(--lima); outline-offset: 4px; }
-html.tv .cortar { display: none; }
-@media (max-height: 600px) and (orientation: portrait) { .cortar, .entrar { font-size: 1.25rem; padding: 12px 22px; } .entrar { margin-top: 2px; } }
+html.tv .cortar, html.tv #entrada .cortar { display: none; }
+/* The two games of the entry screen are two buttons of the same size, each name on one line (owner, 28/Dec/2026). */
+#entrada .cortar, #entrada .entrar { display: block; box-sizing: border-box; width: 330px; max-width: 84vw; margin: 0; padding: 14px 8px; border: 0; font-size: 1.5rem; line-height: 1.2;
+  text-align: center; white-space: nowrap; overflow: hidden; border-radius: 22px; }
+@media (max-width: 359px) { #entrada .cortar, #entrada .entrar { font-size: 1.3rem; } }
+@media (max-height: 600px) and (orientation: portrait) { #entrada .cortar, #entrada .entrar { font-size: 1.25rem; padding: 12px 8px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   #entrada .baixo { flex-flow: row wrap; justify-content: center; align-items: center; }
   #entrada .baixo > p { flex-basis: 100%; }
-  #entrada .cortar, #entrada .entrar { font-size: 1.15rem; padding: 10px 18px; margin: 0 4px; }
+  #entrada .cortar, #entrada .entrar { width: 250px; max-width: 42vw; font-size: 1.15rem; padding: 10px 6px; margin: 0 4px; }
 }
+/* loading screen of this game (the shared piece ../carregando.js paints it dark, with the square icon): scissors that snip a lock of hair */
+html.bc-carregando::before { background: url('loading.svg') no-repeat 50% calc(50% - 64px), radial-gradient(circle at 50% 42%, #3b1c63 0%, #12092b 72%) !important; background-size: 176px 176px, 100% 100% !important; }
+@media (prefers-reduced-motion: reduce) { html.bc-carregando::before { background-image: url('loading-still.svg'), radial-gradient(circle at 50% 42%, #3b1c63 0%, #12092b 72%) !important; } }

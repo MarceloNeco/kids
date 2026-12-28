@@ -16,7 +16,7 @@
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
   var TALL = 1400;                                         // the height of a painting, in its own points
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
-  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette');
+  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild;
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var named = [];                                          // what has a name in the three languages: [element, names]
   var TEST = /[?&]teste\b/.test(location.search);
@@ -117,7 +117,7 @@
     if (id) taken[phase()] = true;
     drop(); show();
   }
-  function sit(id) { last = id; hair.show(id); hair.fresh(); go('salon'); }   // a client sits down, with the hair whole
+  function sit(id) { last = id; hair.show(id); hair.fresh(); hair.shot(before); go('salon'); }   // a client sits down, with the hair whole; the portrait of the arrival is for the reveal
   function draw() {                                        // any client, but not the one who has just left the chair
     var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
     if (!list.length) list = all;
