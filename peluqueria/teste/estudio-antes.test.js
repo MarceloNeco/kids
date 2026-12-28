@@ -150,6 +150,44 @@ test('CA-3: on four screens the portrait is whole on the screen, big enough, and
   }
 });
 
+// the client as it is on the stage now, made here layer by layer in the piece the portrait shows, beside the portrait itself:
+// the share of points where the two differ
+const differ = pg => P(pg, () => {
+  const SHOT = [197, 60, 646, 870], c = document.querySelector('#before canvas'), w = c.width, h = c.height;
+  const e = document.createElement('canvas'); e.width = w; e.height = h; const x = e.getContext('2d');
+  const put = (el, k) => x.drawImage(el, SHOT[0] * k, SHOT[1] * k, SHOT[2] * k, SHOT[3] * k, 0, 0, w, h);
+  const body = document.querySelector('#figure img');
+  put(document.querySelector('#client canvas.hair.back'), 1); put(body, body.naturalWidth / 1040);
+  put(document.querySelector('#client canvas.hair.front'), 1); put(document.querySelector('#client canvas.messy'), 1);
+  const a = c.getContext('2d').getImageData(0, 0, w, h).data, b = x.getImageData(0, 0, w, h).data; let n = 0, skin = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (Math.abs(a[i] - b[i]) > 48 || Math.abs(a[i + 1] - b[i + 1]) > 48 || Math.abs(a[i + 2] - b[i + 2]) > 48 || Math.abs(a[i + 3] - b[i + 3]) > 48) n++;
+    if (b[i + 3] > 200) skin++;
+  }
+  return { share: n / (w * h), painted: skin / (w * h) };
+});
+test('CA-8: the portrait is the whole client of the arrival, each layer in its place: the hair behind, the body with the face, the hair in front and the mess', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await chair(who, { tidy: false }), d = await differ(pg);
+    assert.ok(d.painted > 0.25, who + ': the client of the arrival fills only ' + Math.round(d.painted * 100) + ' % of the piece of the portrait: the test is looking at the wrong place');
+    assert.ok(d.share <= 0.02, who + ': the portrait is not the client of the arrival: ' + (d.share * 100).toFixed(1) + ' % of its points differ');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-9: on a lying phone with the camera cutout on the left the portrait starts after the cutout, whole on the screen and clear of the face', async () => {
+  const CUT = 47, w = 844, h = 390;
+  const pg = await chair('girl', { viewport: { width: w, height: h } });
+  const cdp = await pg.context().newCDPSession(pg);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: CUT, right: CUT } });
+  await reveal(pg);
+  const r = await rect(pg, '#before'), f = FACE.girl, a = await at(pg, f[0], f[1]), b = await at(pg, f[2], f[3]);
+  assert.ok(r.left >= CUT, 'the portrait starts at ' + r.left.toFixed(0) + ', under the cutout of ' + CUT);
+  assert.ok(r.right <= w - CUT && r.bottom <= h, 'the portrait is not whole on the screen: ' + JSON.stringify(r));
+  assert.ok(apart(r, { left: a.x, top: a.y, right: b.x, bottom: b.y }), 'the portrait is over the face');
+  clean(pg); await pg.context().close();
+});
+
 test('CA-4: back to cutting, a cut and Done again: the portrait is the same, point by point', async () => {
   const pg = await chair('girl', { tidy: false });
   await reveal(pg);

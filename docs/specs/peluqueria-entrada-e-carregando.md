@@ -51,6 +51,8 @@ Qualquer pessoa que abre o jogo, sem login. Na TV o botão de cortar cabelo cont
 - **CA-5.** Dada a espera do módulo de cortar cabelo, Então o desenho é o mesmo `loading.svg`; com menos movimento
   pedido, `loading-still.svg`.
 - **CA-6.** Os dois desenhos existem, estão na lista que o aparelho guarda e não têm script; só o primeiro se mexe.
+- **CA-7.** Dada a página em modo TV, Então o botão de cortar cabelo não é desenhado nem recebe foco. Teste que já
+  existia: CA-2 de `peluqueria/teste/estudio-pagina.test.js` ("not on the TV"). (Revisão independente, achado 1.)
 
 ## 6. Desempenho desde o desenho
 

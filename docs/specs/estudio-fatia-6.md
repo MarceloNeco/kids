@@ -52,6 +52,12 @@ aparelho nem enviado.
 - **CA-6.** O retrato tem nome para leitor de tela em português, inglês e espanhol, e é uma imagem (não um botão).
 - **CA-7.** Dado um aparelho que pediu menos movimento, Quando chego à revelação, Então o retrato já está no lugar, sem
   animação.
+- **CA-8.** Dado um cliente que acabou de se sentar, Então o retrato é o cliente da chegada inteiro, cada camada no seu
+  lugar (cabelo de trás, corpo com o rosto, cabelo da frente e a bagunça): comparado ponto a ponto com as camadas do
+  palco no mesmo pedaço da pintura, no máximo 2 % dos pontos diferem. Menina e menino. (Revisão independente, achado 2:
+  um retrato sem rosto, ou com o corpo fora do lugar, passava.)
+- **CA-9.** Dado um celular deitado com o recorte da câmera à esquerda (área segura de 47 pontos), Quando chego à
+  revelação, Então o retrato começa depois do recorte, está inteiro na tela e fora do rosto. (Achado 3.)
 
 ## 6. Como é feito
 
