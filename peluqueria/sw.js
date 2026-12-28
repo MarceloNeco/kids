@@ -33,4 +33,10 @@ function musica(e, url) {
     });
   });
 }
-var CACHE = BolinhoSW({ prefixo: 'peluqueria-', versao: VERSAO, arquivos: ARQUIVOS, depois: guardarMusicas, rota: musica });
+// a folder address inside the game (…/estudio/) is the page of that folder, not the first page of the game
+function folder(e, url) {
+  if (e.request.mode !== 'navigate' || !/\/$/.test(url.pathname) || url.origin + url.pathname === self.registration.scope) return null;
+  return caches.open(CACHE).then(function (c) { return c.match(url.origin + url.pathname + 'index.html'); }).then(function (r) { return r || fetch(e.request); });
+}
+function route(e, url) { return folder(e, url) || musica(e, url); }
+var CACHE = BolinhoSW({ prefixo: 'peluqueria-', versao: VERSAO, arquivos: ARQUIVOS, depois: guardarMusicas, rota: route });

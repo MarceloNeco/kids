@@ -96,6 +96,15 @@ Site aberto, sem cadastro. Todo mundo que abre a Peluqueria vê as duas escolhas
 - **CA-22** Dado um gesto longo de tesoura, então o trabalho de cada movimento fica, na média, abaixo de 8 ms na
   máquina de teste e nenhuma página pede nada de fora.
 - **CA-23** Dado a página aberta, então não há erro no console nem violação da política de segurança.
+- **CA-24** Dado o jogo guardado no aparelho, quando se abre o endereço da pasta do módulo (`…/peluqueria/estudio/`),
+  então aparece a escolha do cliente, com e sem internet (a revisão achou a entrada do jogo, quebrada, nesse endereço).
+- **CA-25** Dado uma pintura que não chegou, então ela é pedida de novo (3 vezes, com 1,5 s entre elas). Se uma peça do
+  rosto (piscar, susto, sorriso) não chegar nunca, o módulo abre sem ela. Se faltar a pintura do corpo ou do cabelo de um
+  cliente, esse cliente fica fora da escolha e do sorteio. Se nenhum cliente puder ser mostrado, no lugar da rodinha
+  aparece o botão "Tentar de novo" (três idiomas), que abre a página outra vez.
+- **CA-26** Dado o mesmo gesto da tesoura na prova aprovada (`prova-cabelo/layers.html`) e no módulo, então sobra a
+  mesma quantidade de cabelo, na menina e no menino.
+- **CA-27** Dado 11 gestos que cortam, então dá para desfazer exatamente 10.
 
 ## 6. Desempenho desde o desenho
 
@@ -120,7 +129,7 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-arquivos.test.js` (CA-19), `estudio-pagina.test.js` (CA-1 a CA-18, CA-20, CA-22, CA-23),
+`peluqueria/teste/estudio-arquivos.test.js` (CA-19), `estudio-pagina.test.js` (CA-1 a CA-18, CA-20, CA-22 a CA-27),
 `estudio-rosto.test.js` (CA-21).
 
 ## Histórico
@@ -128,3 +137,4 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 - 28/Dez/2026: primeira versão.
 - 28/Dez/2026 (segunda): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.
 - 28/Dez/2026 (terceira): CA-18 ganhou a regra do fim da pintura (na tela alta o cliente acabava no ar, acima dos botões).
+- 28/Dez/2026 (quarta, depois da revisão independente): CA-24 a CA-27. O teste do CA-2 passou a abrir em aparelho de toque e a exigir a aba "Tela inteira" (sem toque a aba não existe e o teste não media nada). Três achados pequenos da revisão vão para a segunda fatia, que mexe nas mesmas telas: no celular deitado o cliente acaba um pouco acima da borda; a mãozinha some com um toque fora do cabelo e aparece também com o tônico; a tela de escolher não comporta 12 clientes.

@@ -78,8 +78,9 @@
   }
   function sit(id) { last = id; hair.show(id); hair.fresh(); go('salon'); }   // a client sits down, with the hair whole
   function draw() {                                        // any client, but not the one who has just left the chair
-    var list = D.clients.filter(function (c) { return c.id !== last; });
-    if (!list.length) list = D.clients;
+    var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
+    if (!list.length) list = all;
+    if (!list.length) return;
     sit(list[Math.floor(Math.random() * list.length)].id);
   }
 
@@ -119,6 +120,7 @@
   $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); });
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
   $('next').addEventListener('click', function () { if (screen === 'reveal') go('pick'); });
+  $('retry').addEventListener('click', function () { location.reload(); });
   window.addEventListener('resize', function () { drop(); layout(); });
   d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   translate();
@@ -128,7 +130,12 @@
     irParaInicio: function () { if (screen !== 'load') go('pick'); } });
 
   hair.start(stage, D.clients, {
-    ready: function () { go('pick'); if (window.__studio) window.__studio.ready = true; },
+    ready: function () {
+      var n = 0;                                           // a client whose paintings did not come is not offered
+      [].forEach.call(cards.children, function (b) { b.hidden = !hair.has(b.getAttribute('data-client')); if (!b.hidden) n++; });
+      if (!n) { d.body.classList.add('failed'); return; }  // nobody to show: the wheel gives way to the button to try again
+      go('pick'); if (window.__studio) window.__studio.ready = true;
+    },
     change: function () { $('undo').disabled = !hair.undoable(); },
     tidy: function () { hold(null); }                      // the comb goes back and the drawer shows the tools for tidy hair
   });

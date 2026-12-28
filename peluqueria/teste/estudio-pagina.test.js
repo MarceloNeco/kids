@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, first playable slice: the screens in Chromium (spec docs/specs/estudio-fatia-1.md,
-// CA-1 to CA-18, CA-20, CA-22, CA-23). Run: node --test peluqueria/teste/estudio-pagina.test.js (from the root of the kids repository)
+// CA-1 to CA-18, CA-20, CA-22 to CA-27). Run: node --test peluqueria/teste/estudio-pagina.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400), the same as in the hair proofs (prova-cabelo/teste).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -26,7 +26,7 @@ test.before(async () => {
 test.after(async () => { await browser.close(); server.close(); });
 
 async function page(opts = {}) {
-  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, hasTouch: !!opts.touch, locale: opts.locale || 'pt-BR', serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, hasTouch: !!opts.touch, isMobile: !!opts.mobile, locale: opts.locale || 'pt-BR', serviceWorkers: 'block' });
   const pg = await ctx.newPage(); const errors = [], outside = [];
   if (opts.before) await opts.before(pg);
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
@@ -107,10 +107,10 @@ test('CA-1: the entry of the game has "Cortar cabelo" in the three languages and
 
 test('CA-2: on phones, upright and lying down, both choices are whole on the screen, apart, and clear of the full-screen tab; not on the TV', async () => {
   for (const [w, h] of [[320, 568], [360, 640], [390, 844], [640, 360], [844, 390]]) {
-    const pg = await page({ viewport: { width: w, height: h } });
+    const pg = await page({ viewport: { width: w, height: h }, touch: true, mobile: true });   // the full-screen tab only exists on a touch device
     await pg.goto(game + '?teste');
     await pg.waitForFunction(() => window.PeluqueriaDebug && window.PeluqueriaDebug.pronto);
-    await pg.waitForTimeout(300);
+    await pg.waitForFunction(() => document.querySelector('.tela-inteira-bt'), null, { timeout: 5000 });
     const r = await P(pg, () => {
       const box = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, w: b.width, h: b.height }; };
       return { cut: box('#btCortar'), go: box('#btEntrar'), tab: box('.tela-inteira-bt'), scroll: document.documentElement.scrollHeight - innerHeight };
@@ -120,7 +120,8 @@ test('CA-2: on phones, upright and lying down, both choices are whole on the scr
     for (const b of [r.cut, r.go]) assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': a choice is cut by the screen: ' + JSON.stringify(b));
     assert.ok(r.cut.y1 <= r.go.y0 + 0.5 || r.cut.x1 <= r.go.x0 + 0.5 || r.go.x1 <= r.cut.x0 + 0.5, where + ': the two choices are one over the other');
     assert.ok(r.scroll <= 1, where + ': the entry scrolls');
-    if (r.tab) for (const b of [r.cut, r.go]) assert.ok(b.x0 >= r.tab.x1 || b.y1 <= r.tab.y0 || b.y0 >= r.tab.y1, where + ': a choice is under the full-screen tab');
+    assert.ok(r.tab && r.tab.w > 0 && r.tab.h > 0, where + ': no full-screen tab to measure against');
+    for (const b of [r.cut, r.go]) assert.ok(b.x0 >= r.tab.x1 || b.y1 <= r.tab.y0 || b.y0 >= r.tab.y1, where + ': a choice is under the full-screen tab');
     await pg.context().close();
   }
   const tv = await page({ viewport: { width: 1280, height: 720 } });
@@ -458,4 +459,140 @@ test('CA-23: the page opens without an error or a blocked piece, from a touch sc
   await pg.touchscreen.tap(a.x, a.y); await settled(pg);
   assert.deepEqual(await P(pg, () => window.__csp), []);
   clean(pg); await pg.context().close();
+});
+
+/* ---------- after the independent review ---------- */
+
+test('CA-27: eleven gestures that cut leave exactly ten to undo', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'scissors');
+  const X = [260, 290, 320, 350, 380, 410, 440, 620, 650, 680, 710];   // short gestures side by side, on both sides of the face: each one cuts strands of its own
+  for (let i = 0; i < X.length; i++) {
+    await swipe(pg, [[X[i], 580], [X[i] + 24, 580]], 4);
+    assert.equal(await S(pg, 'undoable'), Math.min(i + 1, 10), 'after gesture ' + (i + 1));
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-26: the same gesture of the scissors leaves the same hair in the approved proof and in the module, girl and boy', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block' });
+  const proof = await ctx.newPage();
+  await proof.goto(game.replace('/peluqueria/', '/prova-cabelo/') + 'layers.html?teste');
+  await proof.waitForFunction(() => window.__salon && window.__salon.ready, null, { timeout: 15000 });
+  const PTS = []; for (let y = 50; y <= 760; y += 14) for (let x = 214; x <= 826; x += 12) PTS.push([x, y]);
+  const paint = (pg, hook) => pg.evaluate(([h, pts]) => pts.reduce((t, p) => t + window[h].alpha(p[0], p[1]), 0), [hook, PTS]);
+  const run = async (pg, hook, gestures) => {
+    const out = [await paint(pg, hook)];
+    for (const g of gestures) {
+      const p = []; for (const q of g) p.push(await pg.evaluate(([h, x, y]) => window[h].at(x, y), [hook, q[0], q[1]]));
+      await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
+      for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps: 14 });
+      await pg.mouse.up();
+      await pg.waitForFunction(h => !window[h].busy(), hook, { timeout: 5000 });
+      out.push(await paint(pg, hook));
+    }
+    return out;
+  };
+  const GIRL = [LOCK, LOCK, [[560, 520], [800, 520]], TOP], BOY = [around(200, -60, 60), around(200, -60, 60), around(150, 20, 80)];
+  for (const [who, gestures] of [['girl', GIRL], ['boy', BOY]]) {
+    if (who === 'boy') { await proof.click('#swap'); assert.equal(await proof.evaluate(() => window.__salon.who()), 'boy'); }
+    assert.equal(await proof.evaluate(() => window.__salon.tool()), 'scissors');
+    const want = await run(proof, '__salon', gestures);
+    const pg = await chair(who);
+    await take(pg, 'scissors');
+    const got = await run(pg, '__studio', gestures);
+    assert.equal(got[0], want[0], who + ': the whole hair is not the same as in the proof');
+    for (let i = 1; i < want.length; i++) {
+      assert.ok(want[i] < want[i - 1], who + ': gesture ' + i + ' cut nothing in the proof: ' + want.join(', '));
+      assert.ok(Math.abs(got[i] - want[i]) <= want[0] * 0.002, who + ': after gesture ' + i + ' the paint of the hair is ' + want[i] + ' in the proof and ' + got[i] + ' in the module (whole: ' + want[0] + ')');
+    }
+    await pg.context().close();
+  }
+  await ctx.close();
+});
+
+test('CA-24: with the game kept on the device, the folder address of the module opens the choice of the client, with and without internet', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
+  const pg = await ctx.newPage();
+  await pg.goto(game + 'estudio/index.html');
+  await pg.evaluate(() => navigator.serviceWorker.register('../sw.js'));
+  await pg.waitForFunction(() => navigator.serviceWorker.getRegistration('../').then(r => !!(r && r.active && r.active.state === 'activated')), null, { timeout: 90000 });
+  // the whole game is kept: the first page of the game, the page of the module and the last file of the list are in its drawer
+  const last = fs.readFileSync(path.join(root, 'peluqueria', 'sw.js'), 'utf8').match(/var ARQUIVOS = \[([^\]]*)\]/)[1].match(/'([^']+)'\s*$/)[1];
+  await pg.waitForFunction(async files => {
+    for (const k of await caches.keys()) {
+      if (k.indexOf('peluqueria-') !== 0) continue;
+      const c = await caches.open(k); let all = true;
+      for (const f of files) if (!await c.match(new URL(f, location.href).href)) all = false;
+      if (all) return true;
+    }
+    return false;
+  }, ['../', 'index.html', '../' + last], { timeout: 90000, polling: 500 });
+  for (const offline of [false, true]) {
+    await ctx.setOffline(offline);
+    for (const address of ['estudio/', 'estudio/index.html']) {
+      await pg.goto(game + address);
+      assert.ok(await pg.evaluate(() => !!navigator.serviceWorker.controller), 'the page is not answered from what the device keeps');
+      const what = address + (offline ? ' without internet' : ' with internet');
+      await pg.waitForFunction(() => document.body && document.body.getAttribute('data-screen') === 'pick', null, { timeout: 15000 }).catch(() => assert.fail(what + ': the choice of the client did not open'));
+      assert.equal(await pg.locator('.client-card').count(), 2, what);
+      assert.ok(await shown(pg, '.client-card[data-client="girl"] img'), what + ': the card has no picture');
+    }
+  }
+  await ctx.close();
+});
+
+test('CA-25: a painting that fails once is asked again and the module opens whole', async () => {
+  let n = 0;
+  const pg = await open({ before: p => p.route('**/estudio/face-boy-smile.*', r => (n++ < 2 ? r.abort() : r.continue())) });
+  assert.ok(n > 2, 'the painting was not asked again');
+  assert.equal(await pg.locator('.client-card:visible').count(), 2);
+  await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  await pg.waitForFunction(() => { const e = document.querySelector('#client img.smile'); return e && e.naturalWidth > 0 && +getComputedStyle(e).opacity > 0.9; }, null, { timeout: 3000 })   // the smile comes in softly
+    .catch(() => assert.fail('the smile that arrived at the second try is not in sight'));
+  await pg.context().close();
+});
+
+test('CA-25: a face piece that never arrives does not lock the module, and a client whose body never arrives is left out of the choice and of the draw', async () => {
+  let pg = await open({ before: p => p.route('**/estudio/face-boy-smile.*', r => r.abort()) });
+  assert.equal(await pg.locator('.client-card:visible').count(), 2, 'a missing face piece took a client away');
+  await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  assert.ok(await count(pg) > 1000);
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  assert.equal(await S(pg, 'face'), 'smile');
+  assert.equal(await shown(pg, '#client img.smile'), false, 'a broken picture is in sight');
+  await pg.context().close();
+  // the draw is told to take the last of its list every time: with the boy still in the list, it would be him
+  pg = await open({ before: async p => { await p.route('**/estudio/client-boy.*', r => r.abort()); await p.addInitScript(() => { Math.random = () => 0.999; }); } });
+  assert.deepEqual(await P(pg, () => [].filter.call(document.querySelectorAll('.client-card'), b => b.getBoundingClientRect().width > 0).map(b => b.getAttribute('data-client'))), ['girl']);
+  for (let i = 0; i < 4; i++) {
+    await pg.click('#draw'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+    assert.equal(await S(pg, 'who'), 'girl', 'the draw gave a client that cannot be shown');
+    await S(pg, 'go', 'pick');
+  }
+  await pg.context().close();
+});
+
+test('CA-25: when no client can be shown, the waiting wheel gives way to a button to try again, with a name in the three languages, which opens the page again', async () => {
+  const names = { pt: 'Tentar de novo', en: 'Try again', es: 'Intentar de nuevo' };
+  for (const lang of ['pt', 'en', 'es']) {
+    const pg = await page({ before: p => p.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) {} }, lang) });
+    const block = r => r.abort();
+    await pg.route('**/estudio/*.{webp,png}', block);
+    await pg.goto(game + 'estudio/index.html?teste&idioma=' + lang);
+    await pg.waitForFunction(() => { const b = document.getElementById('retry'); return b && b.getBoundingClientRect().width > 0; }, null, { timeout: 20000 }).catch(() => assert.fail(lang + ': no way out of the waiting wheel'));
+    assert.equal(await pg.getAttribute('#retry', 'aria-label'), names[lang]);
+    assert.equal(await P(pg, () => document.body.getAttribute('data-screen')), 'load');
+    assert.equal(await P(pg, () => getComputedStyle(document.body, '::after').display), 'none', lang + ': the wheel still turns beside the button');
+    const r = await P(pg, () => { const b = document.getElementById('retry').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });
+    assert.ok(r[0] >= 0 && r[1] >= 0 && r[2] <= 390 && r[3] <= 844 && r[2] - r[0] >= 60 && r[3] - r[1] >= 60, lang + ': the button is cut or small');
+    if (lang === 'pt') {
+      await pg.unroute('**/estudio/*.{webp,png}', block);
+      await pg.click('#retry');
+      await pg.waitForFunction(() => window.__studio && window.__studio.ready && window.__studio.screen() === 'pick', null, { timeout: 15000 }).catch(() => assert.fail('the button did not open the page again'));
+      assert.equal(await pg.locator('.client-card:visible').count(), 2);
+    }
+    await pg.context().close();
+  }
 });

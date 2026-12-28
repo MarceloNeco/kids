@@ -10,7 +10,9 @@ Endereço: https://solverone.com.br/kids/peluqueria/ · na TV:
 ## Cortar cabelo (o módulo principal, desde a 0.10.0)
 
 Na entrada do jogo, toque em **✂️ Cortar cabelo** (o botão de cima; o de baixo é a brincadeira dos itens que caem, que
-continua igual). Endereço direto: https://solverone.com.br/kids/peluqueria/estudio/
+continua igual). Endereço direto: https://solverone.com.br/kids/peluqueria/estudio/ (abre o módulo também com o jogo já
+guardado no aparelho e sem internet: `folder` no `sw.js`). Pintura que não chega é pedida de novo; se nenhum cliente puder
+ser mostrado, aparece o botão "Tentar de novo".
 
 - **Escolha o cliente**, ou toque no dado para sortear um. Hoje são dois: a menina de cabelo liso e comprido e o menino
   de cabelo crespo.

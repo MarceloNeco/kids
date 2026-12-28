@@ -104,6 +104,11 @@ body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { d
 body[data-screen="load"]::after { content: ''; position: fixed; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
   border: 7px solid rgba(122, 92, 255, 0.25); border-top-color: #7a5cff; animation: wait 0.9s linear infinite; }
 @keyframes wait { to { transform: rotate(360deg); } }
+/* the paintings did not come: a button to try again takes the place of the wheel */
+#retry { display: none; position: fixed; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; padding: 18px; border-radius: 30px; background: #fffaf5; box-shadow: 0 8px 22px rgba(90, 50, 30, 0.22); }
+#retry:active { transform: scale(0.96); }
+body.failed #retry { display: block; }
+body.failed[data-screen="load"]::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   #client, #client.tidy canvas.messy { transition: none; }
