@@ -42,6 +42,9 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-15** Dado sem internet, então tudo do celular está na lista do `sw.js`. Dado o aparelho com menos movimento, então o fundo fica parado.
 - **CA-16** Dado um look sem celular, então a pose é número por número a de antes.
 - **CA-17** Dado o estúdio com o celular na mão, em qualquer idade e tela, então o celular aparece inteiro, nunca cortado na beirada.
+- **CA-18** Dado um look guardado (de antes do celular, ou com outro celular), quando ela veste, então a roupa muda e o celular dela continua como está.
+- **CA-19** Dado um celular pequeno de toque (320×568), então a aba "Tela inteira" não cobre nenhuma tecla.
+- **CA-20** Dado o quadradinho do celular em Extras, então mostra o celular como está: depois do ↩ e com as figuras desde o começo.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.

@@ -275,7 +275,7 @@
     const n = fresh({ who: from.who === 'boy' ? 'boy' : 'girl' }), hair = n.hair; for (const k of KEYS) if (by(LISTS[k], from[k])) n[k] = from[k];
     if (!shown('hair', n).some(h => h.id === n.hair)) n.hair = hair; if (n.who === 'boy') Object.assign(n, { lips: 'none', shadow: 'none', cheeks: 'none' });   // each one the own hair; no make-up on him, only face paint
     for (const k of ['top', 'bottom']) if (!suits(by(LISTS[k], n[k]), n)) { n[k] = OWN[n.who][k]; n[k + 'Color'] = 'own'; }
-    for (const k in GEAR) { if (n[k] !== 'none' && !suits(by(GEAR[k], n[k]), n)) n[k] = 'none'; if (n[k] === 'none') n[k + 'Size'] = 0; } n.stickers = Phone.write(Phone.read(from.stickers)); return n;
+    for (const k in GEAR) { if (n[k] !== 'none' && !suits(by(GEAR[k], n[k]), n)) n[k] = 'none'; if (n[k] === 'none') n[k + 'Size'] = 0; } n.stickers = typeof from.stickers === 'string' ? Phone.write(Phone.read(from.stickers)) : ''; return n;
   }
   const same = (a, b) => KEYS.every(k => a[k] === b[k]) && a.stickers === b.stickers;
   // a set brings its own accessories; the make-up is hers, and so is the hair when the set was combed for the other one

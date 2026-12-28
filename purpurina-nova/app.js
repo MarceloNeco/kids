@@ -241,7 +241,7 @@
     dots.hidden = !hues; $('sizeRow').hidden = tab !== 'gear';
     offered.forEach(function (x) {
       var b = button('op-bt', x.id, N(x)), p = document.createElement('span');
-      if (x.phone) { p.className = 'item'; p.appendChild(PurpurinaPhoneScreen.picture(Object.assign({}, look, { phone: phoneModel }), 0)); }
+      if (x.phone) { p.className = 'item'; phoneTile(p); }
       else if (x.dot || x.color) { p.className = 'swatch'; p.style.background = x.color || x.dot; }
       else if (x.picture) { var img = document.createElement('img'); p.className = 'item'; img.alt = ''; img.onerror = function () { p.textContent = N(x); }; img.src = x.picture + '.webp'; p.appendChild(img); }
       else { var k = x.tile; p.className = 'thumb'; p.style.backgroundPosition = (k % 8) / 7 * 100 + '% ' + Math.floor(k / 8) / (L.SHEET.lines - 1) * 100 + '%'; }
@@ -258,6 +258,12 @@
   }
   // ---------- the phone (spec purpurina-celular.md): phone-screen.js draws its screen; here are the look, the history and the undo ----------
   var phoneModel = free.phone === 'none' ? 'smooth' : free.phone, phoneFrom = null, phoneWas = null;   // the last model she had; the place of the tile; the look before the visit
+  // her phone, as it is now, in its tile. The stickers come later, if there is internet or they are already kept
+  var phoneArt = null, phoneSeen = '';
+  function phoneTile(p) {
+    var e = Object.assign({}, look, { phone: phoneModel }), key = JSON.stringify(L.phoneOf(e)) + !!phoneArt; if (key !== phoneSeen || !p.firstChild) { phoneSeen = key; p.innerHTML = ''; p.appendChild(PurpurinaPhoneScreen.picture(e, 0, 0, phoneArt)); }
+    if (!phoneArt) Stage.picture('painted/phone-stickers').then(function (a) { if (!phoneArt) { phoneArt = a; if (p.isConnected) phoneTile(p); } }, function () { /* sem a figura: o resto do celular aparece */ });
+  }
   function holdPhone(b) { var r = b.getBoundingClientRect(); phoneFrom = [r.left, r.top, r.width, r.height]; phoneWas = look; Som.tocar('brilho'); if (look.phone === 'none') change({ phone: phoneModel }, true); ir('celular'); }
   function openPhone() {
     PurpurinaPhoneScreen.open({ look: function () { return look; }, change: function (part) { change(part, true); }, done: voltar, t: t, N: N, note: recado, from: phoneFrom, calm: CALMO, art: Stage.picture('painted/phone-stickers'),
@@ -283,7 +289,7 @@
     var o = TABS.find(function (x) { return x.id === tab; }), now = tab === 'gear' ? worn() : product;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === tab)); });
     Array.prototype.forEach.call($('options').children, function (b, i) {
-      var x = offered[i]; if (x.phone) { b.setAttribute('aria-pressed', String(look.phone !== 'none')); return; } if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === now); return; }
+      var x = offered[i]; if (x.phone) { b.setAttribute('aria-pressed', String(look.phone !== 'none')); phoneTile(b.firstChild); return; } if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === now); return; }
       b.setAttribute('aria-pressed', String(tab === 'who' ? look.who === x.id || look.age === x.id || look.skin === x.id : L.same(look, L.clean(Object.assign({}, look, choice(o, x))))));
     });
     Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color || product.key] === b.dataset.id)); });
@@ -333,7 +339,7 @@
       var card = document.createElement('div'), pic = document.createElement('canvas'), line = document.createElement('div'), wear = document.createElement('button'), del = document.createElement('button');
       card.className = 'look'; card.dataset.id = x.id; pic.width = 300; pic.height = 420; line.className = 'linha'; wear.type = del.type = 'button';
       wear.className = 'vestir'; wear.textContent = t('👗 Vestir', '👗 Wear', '👗 Ponerse'); del.className = 'apagar'; del.textContent = '🗑'; del.setAttribute('aria-label', t('Apagar', 'Delete', 'Borrar'));
-      function put() { Som.tocar('roupa'); free = L.clean(x.e); gravar('purpurinaNova.atual', free); begin(null); }
+      function put() { Som.tocar('roupa'); free = L.clean(Object.assign({}, L.clean(x.e), L.phoneOf(free))); gravar('purpurinaNova.atual', free); begin(null); }
       wear.addEventListener('click', put); pic.addEventListener('click', put);
       del.addEventListener('click', function () { Som.tocar('clique'); abrirJanela({ titulo: t('Apagar este look?', 'Delete this look?', '¿Borrar este look?'), botoes: [
         { t: t('🗑 Apagar', '🗑 Delete', '🗑 Borrar'), classe: 'grande', fn: function () { gravar('purpurinaNova.looks', saved().filter(function (y) { return y.id !== x.id; })); listaLooks(); } },

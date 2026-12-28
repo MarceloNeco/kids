@@ -82,8 +82,8 @@
   // ---------- the buttons ----------
   function button(cls, id, name) { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset.id = id; b.setAttribute('aria-label', name); b.title = name; return b; }
   // a small picture of the phone, whole and centred
-  function picture(s, side, size) {
-    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = size || 150; const m = by(T.MODELS, s.phone), open = side ? m.fold === 'side' ? 0 : 1 : T.open(m), up = T.above(s), [x, y, w, h] = T.bounds(s, open, side), k = c.width * 0.9 / (h + up + 4); g.translate(c.width / 2 - (x + w / 2) * k, c.height * 0.05 + (up - y + 1) * k); g.scale(k, k); T.draw(g, s, { turn: side, open, t: 1.2, art }); return c;
+  function picture(s, side, size, sheet) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = size || 150; const m = by(T.MODELS, s.phone), open = side ? m.fold === 'side' ? 0 : 1 : T.open(m), up = T.above(s), [x, y, w, h] = T.bounds(s, open, side), k = c.width * 0.9 / (h + up + 4); g.translate(c.width / 2 - (x + w / 2) * k, c.height * 0.05 + (up - y + 1) * k); g.scale(k, k); T.draw(g, s, { turn: side, open, t: 1.2, art: sheet || art }); return c;
   }
   function drawTabs() { const box = $('phoneTabs'); box.innerHTML = ''; for (const o of TABS) { const b = button('grupo-bt', o.id, N(o)), i = document.createElement('span'), n = document.createElement('span'); b.setAttribute('role', 'tab'); i.className = 'i'; i.textContent = o.icon; n.className = 't'; n.textContent = N(o); b.appendChild(i); b.appendChild(n); b.addEventListener('click', () => { Som.tocar('aba'); show(o.id); }); box.appendChild(b); } }
   function drawOptions() {

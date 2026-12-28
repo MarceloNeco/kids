@@ -22,6 +22,7 @@ test('CA-2: what comes from the device or from another phone is cleaned; the tex
   for (const x of [{ phone: '<b>' }, { phone: 'constructor', phoneColor: '__proto__' }, { phone: 'flip', phoneCase: 5, wall: null, ring: {} }]) { const e = L.clean({ ...L.fresh(), ...x }); assert.ok(e.phone === 'none' || T.MODELS.some(m => m.id === e.phone)); assert.deepEqual(L.clean(e), e); for (const [k, l] of [['phoneColor', T.COLORS], ['caseColor', T.COLORS], ['wall', T.WALLS], ['ring', T.RINGS]]) assert.ok(l.some(y => y.id === e[k]), k); }
   for (const bad of ['zz', 'a0', 'A00', '<b>', 5, null, 'a00'.repeat(9), 'a0-']) assert.equal(L.clean({ ...L.fresh(), stickers: bad }).stickers, '', String(bad));
   assert.equal(T.write(T.read('a0zdhhpz0')), 'a0zdhhpz0'); assert.equal(T.write(Array.from({ length: 12 }, () => ({ n: 0, x: 0.5, y: 2 }))).length, 24); assert.ok('a00'.repeat(8).length <= 24, 'fits in the message to the TV');
+  for (const bad of [[null], [{}], [5], [{ n: 0, x: 0.5, y: 0.5 }]]) assert.equal(L.clean({ ...L.fresh(), stickers: bad }).stickers, '', 'only text comes from outside');
   assert.ok(!L.same(L.clean({ ...L.fresh(), ...MINE }), L.clean({ ...L.fresh(), ...MINE, stickers: '' })));
   const V = require('../sala.js').validar({ t: 'visual', id: 'a1', e: L.clean({ ...L.fresh(), ...MINE, stickers: 'a0z'.repeat(8) }) }); assert.deepEqual(only(L.clean(V.e)), { ...MINE, stickers: 'a0z'.repeat(8) }, 'CA-14: whole in the message to the TV');
 });
