@@ -216,8 +216,10 @@ put photos of people or children's names in the repository (it is public).
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
   Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
   live texture (`live` in `painted-rig.js`); `body.phone` changes only the arm on the left of the picture; without a phone every pose is the one of 0.25.1 (CA-16). Rings
-  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 212.
+  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 213.
   Not tried on a real phone. Next: the selfie with the friends at the party (0.27.0).
+- Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — the test card is now called **Slide**, with the TV, body and
+  two-player icons, and on the TV it opens straight on the 4 letters (`?tv`) (owner; spec `docs/specs/descida-3d-card.md`, RN-4). Shelf 212. Next: hear the owner and his family.
 - Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
   spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
   where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
