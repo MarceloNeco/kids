@@ -73,7 +73,8 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 - **CA-5** Dado o pente na mão, quando passo o dedo uma vez num lugar, então a bagunça some ali e continua onde o pente
   não passou; o cabelo arrumado não muda; nada cai.
 - **CA-6** Dado o pente na mão, então a mãozinha está à vista em cima do cabelo; depois do primeiro toque ela some. A
-  figura do pente está no dedo enquanto ele está na tela e some quando ele sai.
+  figura do pente está no dedo enquanto ele está na tela e some quando ele sai. A mãozinha nunca fica em cima dos
+  olhos, do nariz ou da boca do cliente, em pé ou deitado (CA-22).
 - **CA-7** Dado o pente na mão, quando penteio quase tudo (80 %), então o resto da bagunça some, o cliente sorri e
   depois volta ao normal, a gaveta volta sozinha e mostra tesoura, tônico, desfazer e pronto, sem o pente; a tesoura
   pulsa. Daí em diante a tesoura corta como na primeira fatia.
@@ -104,6 +105,8 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   cabeça está inteira acima dos botões.
 - **CA-21** Dado 4 clientes na lista, em 320 × 568, 390 × 844, 320 × 480, 844 × 390, 640 × 360 e 568 × 320, então os 4
   cartões e o dado estão inteiros na tela, não se cobrem, estão livres da barra 🏠 🚪 e a tela não rola.
+- **CA-22** Dado cada cliente bagunçado com o pente na mão, em 390 × 844, 320 × 568 e 844 × 390, então a mãozinha,
+  em todo o seu balanço, não cobre os olhos, o nariz nem a boca do cliente.
 
 ## 6. Desempenho desde o desenho
 
@@ -125,7 +128,7 @@ abaixo. Registro: `AGENTS.md`, `PENDENCIAS.md`, `frentes`.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-21), `estudio-rosto.test.js` (CA-13),
+`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-22), `estudio-rosto.test.js` (CA-13),
 `estudio-arquivos.test.js` (CA-14), `estudio-pagina.test.js` (CA-17).
 
 ## 10. De onde vêm as pinturas
@@ -138,4 +141,4 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
 - 28/Dez/2026: ficha escrita, antes do código.
 - 28/Dez/2026 (segunda): RN-13 a RN-16 e CA-18 a CA-21. A RN-13 cobre a pintura bagunçada na regra das pinturas que não
   chegam (CA-25 da primeira fatia). As outras três tratam os achados pequenos da revisão independente da primeira fatia
-  (`peluqueria/PENDENCIAS.md` #40): a mãozinha, o celular deitado e o limite da tela de escolher, que desce de 12 para 4.
+  (`peluqueria/PENDENCIAS.md` #40): a mãozinha, o celular deitado e o limite da tela de escolher, que desce de 12 para 4. CA-22: olhando a tela, a mãozinha do pente estava em cima do rosto da menina.

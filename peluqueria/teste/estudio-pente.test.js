@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, second slice: the client arrives with messy hair and the comb tidies it
-// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-21).
+// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-22).
 // Run: node --test peluqueria/teste/estudio-pente.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -418,6 +418,22 @@ test('CA-21: four clients and the dice fit on the choice screen, whole, apart an
     assert.ok(r.scroll <= 1, where + ': the choice scrolls');
     await pg.click('.client-card[data-client="copy3"]');
     await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'copy3');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-22: the little hand of the comb never covers the eyes, the nose or the mouth of the client, upright or lying', async () => {
+  const FEATURES = [396, 345, 640, 500];                   // eyes, nose and mouth, in points of the painting (estudio-rosto.test.js)
+  for (const [w, h] of [[390, 844], [320, 568], [844, 390]]) for (const who of ['girl', 'boy']) {
+    const pg = await sit(who, { viewport: { width: w, height: h } });
+    await take(pg, 'comb');
+    assert.ok(await shown(pg, '#guide'), 'no little hand with the comb in the hand');
+    const a = await at(pg, FEATURES[0], FEATURES[1]), z = await at(pg, FEATURES[2], FEATURES[3]);
+    for (let i = 0; i < 12; i++) {                         // all along its swing
+      const g = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(); return { x0: q.left, y0: q.top, x1: q.right, y1: q.bottom }; });
+      assert.ok(g.x1 <= a.x || g.x0 >= z.x || g.y1 <= a.y || g.y0 >= z.y, w + '×' + h + ' ' + who + ': the little hand is over the face: ' + JSON.stringify([g, a, z]));
+      await pg.waitForTimeout(130);
+    }
     clean(pg); await pg.context().close();
   }
 });
