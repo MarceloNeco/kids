@@ -102,9 +102,14 @@ test('CA-3: the scissors that cut make their snip and the hair that falls makes 
   assert.ok(info.memoriaMB > 0 && info.memoriaMB < 8, 'the open sounds take ' + info.memoriaMB + ' MB');
   await take(pg, 'scissors');
   assert.deepEqual(await heard(pg), [], 'something sounded before any cut');
+  // the clock runs only while the finger passes: many locks are cut in a short time, and the snips are few
+  const from = await at(pg, LOCK[0][0], LOCK[0][1]), to = await at(pg, LOCK[1][0], LOCK[1][1]);
+  await pg.mouse.move(from.x, from.y); await pg.mouse.down();
   const t = Date.now();
-  await swipe(pg, LOCK, 30);
-  const ms = Date.now() - t, list = await heard(pg), snips = list.filter(s => s === 'scissors').length;
+  await pg.mouse.move(to.x, to.y, { steps: 30 });
+  const snips = (await heard(pg)).filter(s => s === 'scissors').length, ms = Date.now() - t;
+  await pg.mouse.up(); await settled(pg);
+  const list = await heard(pg);
   assert.ok(snips >= 1, 'the scissors cut without a snip: ' + list.join());
   assert.ok(snips <= 1 + Math.floor(ms / 160), snips + ' snips in ' + ms + ' ms');
   assert.ok(list.includes('hair-fall'), 'the hair fell without a sound: ' + list.join());
@@ -150,10 +155,14 @@ test('CA-5: the comb sounds while it takes mess away and stops after the finger 
   await pg.mouse.up();
   await pg.waitForFunction(() => !window.__studio.sound().on.length, null, { timeout: 2000 });
   assert.equal((await sound(pg)).info.lacos.length, 0);
-  // the comb beside the hair: no sound
-  await press(pg, [[40, 1250], [140, 1250]], 6);
+  // the comb beside the hair, under the mess and in sight: no sound
+  const beside = await at(pg, 420, 850), size = pg.viewportSize();
+  assert.ok(beside.x > 0 && beside.x < size.width && beside.y > 0 && beside.y < size.height, 'the place beside the hair is off the screen');
+  const before = await S(pg, 'mess');
+  await press(pg, [[420, 850], [620, 850]], 6);
   assert.deepEqual((await sound(pg)).on, [], 'the comb sounds beside the hair');
   await pg.mouse.up();
+  assert.equal(await S(pg, 'mess'), before, 'the place beside the hair has mess');
   await combAll(pg, 'girl');
   assert.equal(await S(pg, 'messy'), false);
   s = await sound(pg);
