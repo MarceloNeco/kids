@@ -1,8 +1,10 @@
-/* Haircut module of the Peluqueria — the screens (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md): choose the
+/* Haircut module of the Peluqueria — the screens (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md): choose the
    client, the salon, the reveal. A client arrives messy: the drawer shows only the tools for messy hair until it is tidy. The hair itself is hair.js; the clients and the tools are the lists of clients.js. Here: which screen is up, the
    drawer that goes away while a tool is in the hand, the camera (the client gets bigger with a tool in the hand), the tool
-   drawn at the finger, the little hand that shows the first cut, the smile at the end. No sound and nothing kept on the
-   device in this slice. */
+   drawn at the finger, the little hand that shows the first cut, the smile at the end, and the sounds: which sound goes
+   with what is said by the lists, and they are played by the sound piece of the audio engine (motor-audio-efeitos.js, a
+   copy), which also remembers on the device that the sound was turned off. Without the piece or the sounds, the play is
+   the same in silence. */
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
@@ -17,6 +19,10 @@
   var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var named = [];                                          // what has a name in the three languages: [element, names]
+  var TEST = /[?&]teste\b/.test(location.search);
+  var A = window.MotorAudioEfeitos, sounds = A && A.pode() ? A.criar({ app: GAME, base: 'sons/' }) : null, SND = D.sounds || {};
+  var FALL = 350, RUB = 250;                               // hair that falls sounds at most this often; a sound of rubbing stops this long after the last hair changed (ms)
+  var mute = $('sound'), voice = null, loaded = false, heard = [], lastAt = {}, going = {}, rubbing = 0;
 
   function t(names) { return I ? I.t(names[0], names[1], names[2]) : names[0]; }
   function translate() {
@@ -36,6 +42,32 @@
     img.onerror = function () { if (!png) { png = true; img.src = file + '.png'; } };
     img.src = file + '.webp';
     return img;
+  }
+
+  // ---------- the sounds ----------
+  function play(id, gap) {                                 // one sound, not more often than its gap
+    var now = Date.now();
+    if (!sounds || !id || now - (lastAt[id] || 0) < (gap || 0) || !sounds.tocar(id)) return;
+    lastAt[id] = now; if (TEST) heard.push(id);
+  }
+  function loop(id, yes) {                                 // a sound that goes on: on, or off
+    if (!sounds || !id || !!going[id] === yes) return;
+    if (yes) { going[id] = true; if (sounds.ligar(id) && TEST) heard.push('+' + id); }
+    else { delete going[id]; sounds.desligar(id); if (TEST) heard.push('-' + id); }
+  }
+  function quiet() { clearTimeout(rubbing); Object.keys(going).forEach(function (id) { loop(id, false); }); }   // nothing goes on sounding by itself
+  function did(what) {                                     // the hair says what happened to it
+    var o = tool && item(tool);
+    if (what !== 'work') { play(SND[what], what === 'fall' ? FALL : 0); return; }
+    if (!o) return;
+    play(o.sound, o.gap);
+    if (o.rub) { loop(o.rub, true); clearTimeout(rubbing); rubbing = setTimeout(function () { loop(o.rub, false); }, RUB); }
+  }
+  function speaker() {                                     // the sound button says what a tap on it does
+    var off = sounds.mudo();
+    mute.querySelector('use').setAttribute('href', off ? '#i-mute' : '#i-sound');
+    voice[1] = mute.getAttribute(off ? 'data-on' : 'data-label').split('|');
+    mute.setAttribute('aria-label', t(voice[1]));
   }
 
   // ---------- the camera ----------
@@ -93,10 +125,10 @@
 
   // ---------- the tool at the finger ----------
   function follow(e) { hand.style.transform = 'translate(' + (e.clientX - TIP) + 'px,' + (e.clientY - TIP) + 'px)'; }
-  function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); }
+  function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); quiet(); }
   stage.addEventListener('pointerdown', function (e) {
     if (screen !== 'salon' || !tool || !e.isPrimary || finger >= 0) return;
-    finger = e.pointerId;
+    finger = e.pointerId; loop(item(tool).hum, true);
     hand.setAttribute('data-tool', tool); follow(e); hand.hidden = false;
   });
   stage.addEventListener('pointermove', function (e) {
@@ -108,7 +140,7 @@
   ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function (e) { if (e.pointerId === finger) { learnt(); drop(); } }); });
 
   // ---------- the buttons ----------
-  [].forEach.call(d.querySelectorAll('[data-label]'), function (el) { named.push([el, el.getAttribute('data-label').split('|')]); });
+  [].forEach.call(d.querySelectorAll('[data-label]'), function (el) { named.push([el, el.getAttribute('data-label').split('|')]); if (el === mute) voice = named[named.length - 1]; });
   D.clients.forEach(function (c) {
     var b = d.createElement('button'), pic = d.createElement('span');
     b.type = 'button'; b.className = 'client-card'; b.setAttribute('data-client', c.id); pic.className = 'pic';
@@ -125,10 +157,21 @@
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
-  $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); });
+  $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); play(SND.done); });
+  mute.addEventListener('click', function () { sounds.mudo(!sounds.mudo()); speaker(); });
+  if (sounds) speaker();
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
   $('next').addEventListener('click', function () { if (screen === 'reveal') go('pick'); });
   $('retry').addEventListener('click', function () { location.reload(); });
+  // back to the entry of the Peluqueria. A plain link would leave the module under the entry, and there the phone's Back
+  // would open it again: who came from the entry goes back to it through the history (over the guard entry of the
+  // navigation bar, when there is one); who opened the module by its address gets the entry in its place
+  $('entry').addEventListener('click', function (e) {
+    var from = (d.referrer || '').split(/[?#]/)[0], home = this.href.split(/[?#]/)[0], guard = history.state && history.state.bolinhoGuarda;
+    e.preventDefault();
+    if (history.length > 1 && (from === home || from === home.replace(/index\.html$/, ''))) history.go(guard ? -2 : -1);
+    else location.replace(this.href);
+  });
   window.addEventListener('resize', function () { drop(); layout(); });
   d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   translate();
@@ -143,9 +186,12 @@
       [].forEach.call(cards.children, function (b) { b.hidden = !hair.has(b.getAttribute('data-client')); if (!b.hidden) n++; });
       if (!n) { d.body.classList.add('failed'); return; }  // nobody to show: the wheel gives way to the button to try again
       go('pick'); if (window.__studio) window.__studio.ready = true;
+      mute.hidden = !sounds;                               // a device without audio has no sound button
+      if (sounds) sounds.carregar().then(function () { loaded = true; }); else loaded = true;   // after the paintings: no screen waits for the sounds
     },
     change: function () { $('undo').disabled = !hair.undoable(); learnt(); },
-    tidy: function () { hold(null); }                      // the comb goes back and the drawer shows the tools for tidy hair
+    did: did,
+    tidy: function (glad) { hold(null); if (glad) play(SND.tidy); }   // the comb goes back and the drawer shows the tools for tidy hair; the comb's work is celebrated
   });
 
   // for the tests (peluqueria/teste/estudio-pagina.test.js): the address has ?teste
@@ -155,6 +201,8 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
-    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy,
+    // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
+    sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }
   };
 })();

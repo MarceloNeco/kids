@@ -196,3 +196,5 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
   pela tinta com quina, 12 sobras; pelo lado, 2; pelo lado e soltando tudo de casa em que o pente encostou de leve, 4.
   Ficou o do meio, que é o mais simples. Baixos: nenhum teste conferia que o que some conta como penteado (CA-30)
   nem o tempo de sumir (CA-31).
+- 28/Dez/2026 (sexta): com a terceira fatia (`estudio-fatia-3.md`) a gaveta do cabelo arrumado tem tesoura, máquina e tônico
+  (os testes daqui que conferem a gaveta ganharam a máquina) e o pente tem som (a RN-11 dizia "sem som").

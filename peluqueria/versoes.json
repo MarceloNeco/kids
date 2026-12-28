@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.12.0",
+      "data": "28/Dez/2026",
+      "hora": "03:30:00",
+      "pt": [
+        "🔊 O cortar cabelo ganhou som: tesoura, pente, tônico, cabelo caindo e a musiquinha do cabelo pronto, com um botão para desligar",
+        "💈 Máquina de cortar na gaveta: corta de uma vez por onde passa",
+        "⬅️ Na escolha do cliente, um botão volta para a entrada da Peluqueria"
+      ],
+      "en": [
+        "🔊 The haircut now has sound: scissors, comb, tonic, falling hair and the tune of the finished hair, with a button to turn it off",
+        "💈 A hair clipper in the drawer: it cuts at once wherever it passes",
+        "⬅️ On the choice of the client, a button goes back to the Peluqueria entrance"
+      ],
+      "es": [
+        "🔊 El corte de pelo ya tiene sonido: tijeras, peine, tónico, pelo que cae y la musiquita del pelo listo, con un botón para quitarlo",
+        "💈 Una maquinilla en el cajón: corta de una vez por donde pasa",
+        "⬅️ Al elegir el cliente, un botón vuelve a la entrada de Peluqueria"
+      ]
+    },
+    {
       "versao": "0.11.1",
       "data": "28/Dez/2026",
       "hora": "02:30:00",
