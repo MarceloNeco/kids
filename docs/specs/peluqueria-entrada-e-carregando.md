@@ -73,3 +73,6 @@ antigo do segundo botão ("Toque para começar a festa!"): o dono pediu a troca 
 - 28/Dez/2026, 0.15.0: construída. Os testes entraram vermelhos em commit próprio (4 de 5 falhavam). Um desenho
   usado como fundo não fica sabendo do pedido de menos movimento (medido): por isso o desenho parado é um segundo
   arquivo, escolhido pela página.
+- 28/Dez/2026, revisão independente (uma rodada): a regra nova dos botões vencia a que esconde o cortar cabelo na TV, e
+  ele voltava a aparecer lá (o teste que já existia ficou vermelho: `the haircut is offered on the TV`). Consertado e
+  escrito como CA-7. O mapa dos arquivos do jogo (`peluqueria/LEIA-ME.md`) ganhou a linha dos dois desenhos.

@@ -60,7 +60,7 @@ body[data-screen="salon"] #stage, body[data-screen="reveal"] #stage { visibility
 #client.wet canvas.skin { visibility: visible; }
 
 /* the reveal: the portrait of the client as it arrived, a photo held by a piece of tape, clear of the face and of the buttons */
-#before { display: none; position: fixed; z-index: 4; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px); width: 24vw; min-width: 72px; max-width: 150px; padding: 5px 5px 12px;
+#before { display: none; position: fixed; z-index: 4; left: calc(env(safe-area-inset-left, 0px) + 10px); top: calc(env(safe-area-inset-top, 0px) + 68px); width: 24vw; min-width: 72px; max-width: 150px; padding: 5px 5px 12px;
   background: #fffaf5; border-radius: 6px; box-shadow: 0 6px 16px rgba(60, 30, 20, 0.28); transform: rotate(-5deg); pointer-events: none; }
 #before::before { content: ''; position: absolute; left: 50%; top: -9px; width: 42%; height: 16px; margin-left: -21%; background: rgba(255, 214, 102, 0.85); transform: rotate(3deg); }
 #before canvas { display: block; width: 100%; background: linear-gradient(180deg, #ffe9f1, #e6dcff); border-radius: 3px; }

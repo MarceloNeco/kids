@@ -221,7 +221,11 @@ put photos of people or children's names in the repository (it is public).
   a lock of hair (`peluqueria/loading.svg`, shown by the game's stylesheet over the shared `carregando.js`, which was not
   touched, and by `studio.css` in place of the wheel). **A picture used as a background never learns that the person
   asked for less motion**: the still drawing is a second file (`loading-still.svg`) chosen by the page. Tests
-  `peluqueria/teste/entrada.test.js` and `estudio-antes.test.js`, committed red before the code. Shelf 209. No credit
+  `peluqueria/teste/entrada.test.js` and `estudio-antes.test.js`, committed red before the code. One independent review:
+  "não pode publicar" for one finding, the new rule of the buttons brought the haircut back to the TV (**a rule with
+  `#entrada` beats `html.tv .cortar`**; the test that already existed went red), plus a portrait test that did not see a
+  portrait without the face (CA-8), the portrait under the camera cutout of a lying phone (CA-9) and the file map of the
+  game; all four fixed, tests first. Shelf 209. No credit
   spent. Not tried on a real phone. Found on the way: `vruuum/teste/urso.test.js` fails by chance about once in 300 (the
   rivals draw random numbers; note left for that conversation in `frentes/recados/`). Next: the rest of #45; flat iron,
   basin wash, chooser by kind of hair; the paintings wait for the owner's "pode" on the credits.

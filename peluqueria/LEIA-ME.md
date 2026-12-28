@@ -92,6 +92,7 @@ primeira abertura o jogo funciona sem internet.
 | Arquivo | O que faz |
 |---|---|
 | `index.html`, `estilo.css` | a página e o visual (sem script inline) |
+| `loading.svg`, `loading-still.svg` | o desenho do carregamento, uma tesoura que corta uma mecha: o primeiro se mexe sozinho, o segundo é o mesmo desenho parado, para quem pediu menos movimento (um desenho usado como fundo não fica sabendo desse pedido, por isso a página escolhe o arquivo). Usados pela tela de carregando do jogo (`estilo.css`, por cima da peça comum `../carregando.js`) e pela espera do cortar cabelo (`estudio/studio.css`) |
 | `app.js` | telas, toques, teclado, TV, `?debug`; `APP_VERSION` |
 | `jogo.js` | motor puro: queda, balanço, giro, pontos, multiplicador, estrelas, validação |
 | `desenho.js` | desenha no canvas (fundo que se mexe, personagem que pisca, contorno do lugar certo, item, confete, modo leve) |

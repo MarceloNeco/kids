@@ -198,7 +198,7 @@ body.marcar { overflow-y: auto; }
   border-radius: 22px; padding: 14px 30px; min-height: 44px; box-shadow: 0 6px 0 #b3861f, 0 0 24px rgba(255, 209, 102, .45); }
 .cortar:active { transform: translateY(3px); }
 .cortar:focus-visible { outline: 4px solid var(--lima); outline-offset: 4px; }
-html.tv .cortar { display: none; }
+html.tv .cortar, html.tv #entrada .cortar { display: none; }
 /* The two games of the entry screen are two buttons of the same size, each name on one line (owner, 28/Dec/2026). */
 #entrada .cortar, #entrada .entrar { display: block; box-sizing: border-box; width: 330px; max-width: 84vw; margin: 0; padding: 14px 8px; border: 0; font-size: 1.5rem; line-height: 1.2;
   text-align: center; white-space: nowrap; overflow: hidden; border-radius: 22px; }

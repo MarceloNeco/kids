@@ -86,3 +86,8 @@ Galeria dos cortes feitos, guardar ou compartilhar a foto, ver o cliente de lado
 - 28/Dez/2026, 0.15.0: construída. Os testes entraram vermelhos em commit próprio (6 de 7 falhavam). Olhando as fotos
   da tela, o retrato do corpo inteiro ficava pequeno demais para se ver a bagunça: passou a mostrar cabeça e ombros
   (o pedaço da pintura está nos números).
+- 28/Dez/2026, revisão independente (uma rodada): dois achados desta ficha, cada um com teste antes do conserto. O
+  teste do retrato não percebia um retrato sem rosto (CA-8, que reprova os dois erros plantados pelo revisor). Num
+  celular deitado com recorte de câmera o retrato ficava em parte embaixo do recorte (CA-9, vermelho: começava em 2
+  com recorte de 47); a esquerda agora respeita a área segura. O retrato desceu 6 pontos para a fita não passar por
+  trás da barra de Início e Saída.
