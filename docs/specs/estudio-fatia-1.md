@@ -91,7 +91,7 @@ Site aberto, sem cadastro. Todo mundo que abre a Peluqueria vê as duas escolhas
 - **CA-20** Dado um aparelho sem WebP, então as pinturas abrem pela cópia PNG e o salão funciona.
 - **CA-21** Dado cada cliente, então cada peça do rosto (piscar, susto, sorriso) fica dentro do miolo do rosto e pinta
   só em cima da pele do próprio cliente: o contorno da cabeça, das orelhas, do maxilar e do queixo é sempre o da pintura do
-  cliente, na cópia WebP e na cópia PNG (tolerância: até 8 pontos de borda por peça, do arredondamento das cópias).
+  cliente, na cópia WebP e na cópia PNG (tolerância: até 8 pontos de borda por peça, do arredondamento das cópias). Cada peça é a do próprio cliente: a pintura dela é mais parecida com a do cliente dela do que com a de qualquer outro.
 - **CA-22** Dado um gesto longo de tesoura, então o trabalho de cada movimento fica, na média, abaixo de 8 ms na
   máquina de teste e nenhuma página pede nada de fora.
 - **CA-23** Dado a página aberta, então não há erro no console nem violação da política de segurança.
@@ -125,3 +125,4 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 ## Histórico
 
 - 28/Dez/2026: primeira versão.
+- 27/Dez/2026 (noite): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.

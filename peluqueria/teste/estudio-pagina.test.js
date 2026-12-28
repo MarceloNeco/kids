@@ -121,9 +121,10 @@ test('CA-2: on phones, upright and lying down, both choices are whole on the scr
     await pg.context().close();
   }
   const tv = await page({ viewport: { width: 1280, height: 720 } });
-  await tv.goto(game + '?teste&tv=ABCDEF');
+  await tv.goto(game + '?teste&tv=auto');
   await tv.waitForFunction(() => window.PeluqueriaDebug && window.PeluqueriaDebug.pronto);
-  assert.equal(await shown(tv, '#btCortar'), false, 'the haircut is offered on the TV');
+  // the entry screen is in sight on the TV only until the room opens: what is asked is that the link is never drawn there
+  assert.equal(await tv.evaluate(() => getComputedStyle(document.getElementById('btCortar')).display), 'none', 'the haircut is offered on the TV');
   await tv.context().close();
 });
 

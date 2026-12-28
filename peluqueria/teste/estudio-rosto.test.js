@@ -56,3 +56,26 @@ test('CA-21: blink, startled face and smile of every client sit inside the face 
   assert.ok(pieces >= 12);
   await pg.close();
 });
+
+// A face of one client on the head of another sits inside the face and over skin too: what tells them apart is the painting itself.
+test('CA-21: every face piece is the one of its own client: it is closer to the painting of that client than to any other', async () => {
+  const box = {}; new Function('window', fs.readFileSync(path.join(dir, 'clients.js'), 'utf8'))(box);
+  const list = box.StudioData.clients, pg = await browser.newPage();
+  await pg.goto(base + 'client-girl-short.png');
+  for (const c of list) for (const key of ['blink', 'oh', 'smile']) {
+    const far = await pg.evaluate(async ([piece, bodies]) => {
+      const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('cannot open ' + src)); i.src = src; });
+      const data = async src => { const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; const x = c.getContext('2d'); x.drawImage(await pic(src), 0, 0, 1040, 1400); return x.getImageData(0, 0, 1040, 1400).data; };
+      const p = await data(piece), out = [];
+      for (const body of bodies) {                         // the middle difference of colour, where both are painted
+        const b = await data(body), d = [];
+        for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && b[i + 3] > 200) d.push(Math.max(Math.abs(p[i] - b[i]), Math.abs(p[i + 1] - b[i + 1]), Math.abs(p[i + 2] - b[i + 2])));
+        d.sort((a, z) => a - z); out.push(d.length ? d[d.length >> 1] : 255);
+      }
+      return out;
+    }, [c[key] + '.webp', list.map(o => o.body + '.webp')]);
+    const own = far[list.indexOf(c)];
+    list.forEach((o, i) => { if (o !== c && o.body !== c.body) assert.ok(own < far[i], c.id + ' ' + key + ': looks more like ' + o.id + ' (' + far[i] + ') than like ' + c.id + ' (' + own + ')'); });
+  }
+  await pg.close();
+});
