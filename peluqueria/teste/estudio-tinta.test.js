@@ -427,3 +427,52 @@ test('CA-14: on the smallest upright and lying phones, in the three languages, w
     clean(pg); await pg.context().close();
   }
 });
+
+// ---------- found by eye with the code done, before the review: each one a test that fails first ----------
+
+// of the points of two pictures of the same place, the share whose colour is clearly another
+const moved = (pg, before, after) => P(pg, async ([before, after]) => {
+  const px = async data => { const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+  const a = await px(before), b = await px(after); let n = 0;
+  for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) n++;
+  return n / (a.length / 4);
+}, [before, after]);
+// the light of each row of points of a picture, less the light of the row in the middle of them all
+const rows = (pg, png) => P(pg, async png => {
+  const img = await createImageBitmap(new Blob([Uint8Array.from(atob(png), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data, out = [];
+  for (let y = 0; y < c.height; y++) { let s = 0; for (let i = y * c.width * 4, e = i + c.width * 4; i < e; i += 4) s += d[i] + d[i + 1] + d[i + 2]; out.push(s / (3 * c.width)); }
+  const mid = out.slice().sort((p, q) => p - q)[out.length >> 1];
+  return out.map(v => v - mid);
+}, png);
+const EARS = [[342, 380, 368, 430], [668, 380, 694, 430]];                  // inside each ear of the girl
+const EDGE = { pass: [[[665, 420], [665, 600]], [[695, 420], [695, 600]]], see: [662, 462, 698, 540] };   // a lock of hers where the hair in front ends over the hair behind
+
+test('CA-15: the dye passed over the ears of the girl leaves the ears as they were: they are in the painting of the hair, and they are not hair', async () => {
+  const pg = await chairQuiet('girl');
+  await take(pg, 'dye'); await pick(pg, PINK);
+  const before = [];
+  for (const box of EARS) before.push(await picture(pg, box));
+  for (const pass of [[[350, 340], [350, 470]], [[690, 340], [690, 470]]]) await swipe(pg, pass, 12);
+  assert.ok(await dyed(pg) > 300, 'the passes dyed no hair: ' + await dyed(pg));
+  for (let i = 0; i < EARS.length; i++) {
+    const share = await moved(pg, before[i], await picture(pg, EARS[i]));
+    assert.ok(share < 0.03, (100 * share).toFixed(0) + ' % of ear ' + (i + 1) + ' changed colour with the dye');
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-16: where the hair in front ends over the hair behind, dyed hair has no dark stripe that the hair did not have', async () => {
+  const pg = await chairQuiet('girl');
+  await take(pg, 'dye'); await pick(pg, PINK);
+  const plain = await rows(pg, await picture(pg, EDGE.see));
+  for (const pass of EDGE.pass) await swipe(pg, pass, 14);
+  assert.ok(await dyed(pg, EDGE.see) > 100, 'the passes dyed no hair there: ' + await dyed(pg, EDGE.see));
+  const pink = await rows(pg, await picture(pg, EDGE.see));
+  let worst = 0;
+  for (let y = 0; y < plain.length; y++) worst = Math.max(worst, plain[y] - pink[y]);
+  assert.ok(worst < 3, 'a row of the dyed hair is ' + worst.toFixed(1) + ' darker, against the rows around it, than it was without dye');
+  clean(pg); await pg.context().close();
+});
