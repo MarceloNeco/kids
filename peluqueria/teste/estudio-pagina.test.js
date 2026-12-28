@@ -44,11 +44,14 @@ async function open(opts = {}) {
   await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
   return pg;
 }
-// the module with a client in the chair
+// the module with a client in the chair, with the hair already tidy: since the second slice the client arrives messy and
+// the comb comes first (spec docs/specs/estudio-fatia-2.md, tests in estudio-pente.test.js); what is tested here starts after it
 async function chair(who, opts) {
   const pg = await open(opts);
   await pg.click('.client-card[data-client="' + who + '"]');
   await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who);
+  await pg.evaluate(() => window.__studio.tidy());
+  await pg.waitForFunction(() => !window.__studio.messy());
   await still(pg);
   return pg;
 }

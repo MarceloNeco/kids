@@ -1,4 +1,5 @@
-// Haircut module of the Peluqueria, first playable slice: the face pieces stay in their place (spec docs/specs/estudio-fatia-1.md, CA-21).
+// Haircut module of the Peluqueria: the face pieces stay in their place (spec docs/specs/estudio-fatia-1.md, CA-21) and the
+// messy hair is hair on the head, never over the face (spec docs/specs/estudio-fatia-2.md, CA-13).
 // Run: node --test peluqueria/teste/estudio-rosto.test.js (from the root of the kids repository)
 // The owner's rule for characters built from parts: every combination is drawn and the pixels are checked.
 const test = require('node:test');
@@ -77,5 +78,41 @@ test('CA-21: every face piece is the one of its own client: it is closer to the 
     const own = far[list.indexOf(c)];
     list.forEach((o, i) => { if (o !== c && o.body !== c.body) assert.ok(own < far[i], c.id + ' ' + key + ': looks more like ' + o.id + ' (' + far[i] + ') than like ' + c.id + ' (' + own + ')'); });
   }
+  await pg.close();
+});
+
+// The owner's rule: nothing covers the face. The messy hair is a painting over everything, so it is measured here.
+const EYES = [396, 345, 640, 402], MOUTH = [440, 402, 600, 500];   // eyes; nose and mouth, in points of the painting
+test('CA-13 of the second slice: the messy hair of every client leaves eyes, nose and mouth clear, sits on the head and is not cut by the edge of the painting', async () => {
+  const box = {}; new Function('window', fs.readFileSync(path.join(dir, 'clients.js'), 'utf8'))(box);
+  const pg = await browser.newPage();
+  await pg.goto(base + 'client-girl-short.png');
+  let seen = 0;
+  for (const c of box.StudioData.clients) for (const ext of ['.webp', '.png']) {
+    assert.ok(c.messy, c.id + ': no messy hair painting');
+    const r = await pg.evaluate(async ([body, messy, EYES, MOUTH]) => {
+      const pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('cannot open ' + src)); i.src = src; });
+      const data = async src => { const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; const x = c.getContext('2d'); x.drawImage(await pic(src), 0, 0, 1040, 1400); return x.getImageData(0, 0, 1040, 1400).data; };
+      const b = await data(body), m = await data(messy);
+      const inside = (x, y, q) => x >= q[0] && x < q[2] && y >= q[1] && y < q[3];
+      let ink = 0, face = 0, head = 0, edge = 0, top = 1400;
+      for (let y = 0; y < 1400; y++) for (let x = 0; x < 1040; x++) {
+        if (m[(y * 1040 + x) * 4 + 3] <= 24) continue;
+        ink++; if (y < top) top = y;
+        if (inside(x, y, EYES) || inside(x, y, MOUTH)) face++;
+        if (y < 320 && b[(y * 1040 + x) * 4 + 3] > 128) head++;
+        if (x < 4 || y < 4 || x >= 1036 || y >= 1396) edge++;
+      }
+      return { ink, face, head, edge, top };
+    }, [c.body + ext, c.messy + ext, EYES, MOUTH]);
+    seen++;
+    const what = c.id + ' ' + c.messy + ext;
+    assert.ok(r.ink > 40000, what + ': the painting is almost empty (' + r.ink + ' points)');
+    assert.ok(r.face <= 40, what + ': ' + r.face + ' points of messy hair over the eyes, the nose or the mouth');
+    assert.ok(r.head > 10000, what + ': the messy hair is not on the head (' + r.head + ' points over it)');
+    assert.equal(r.edge, 0, what + ': the messy hair is cut by the edge of the painting');
+    assert.ok(r.top >= 8, what + ': the messy hair starts at the very top of the painting');
+  }
+  assert.ok(seen >= 4);
   await pg.close();
 });

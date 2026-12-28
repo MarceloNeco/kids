@@ -1,0 +1,321 @@
+// Haircut module of the Peluqueria, second slice: the client arrives with messy hair and the comb tidies it
+// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16).
+// Run: node --test peluqueria/teste/estudio-pente.test.js (from the root of the kids repository)
+// Places are in points of the paintings (1040 x 1400).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..', '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
+let server, browser, base;
+
+test.before(async () => {
+  server = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p);
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(r => server.listen(0, r));
+  base = 'http://localhost:' + server.address().port + '/peluqueria/estudio/';
+  browser = await chromium.launch();
+});
+test.after(async () => { await browser.close(); server.close(); });
+
+async function open(opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block' });
+  const pg = await ctx.newPage(); const errors = [], outside = [];
+  if (opts.before) await opts.before(pg);
+  // the platform switches (recursos.js) are asked from a folder beside the site, which the test server does not have
+  pg.on('console', m => { if (m.type() === 'error' && !/\/solverone-dados\/recursos\//.test(m.location().url)) errors.push(m.text()); });
+  pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  pg.on('request', r => { if (!r.url().startsWith('http://localhost:')) outside.push(r.url()); });
+  pg.errors = errors; pg.outside = outside;
+  await pg.goto(base + 'index.html?teste' + (opts.query || ''));
+  await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
+  return pg;
+}
+const P = (pg, f, a) => pg.evaluate(f, a);
+const S = (pg, name, ...args) => P(pg, ([n, a]) => window.__studio[n].apply(null, a), [name, args]);
+const at = (pg, x, y) => S(pg, 'at', x, y);
+const still = async pg => {
+  await pg.evaluate(() => { window.__k = null; });
+  await pg.waitForFunction(() => { const r = document.getElementById('client').getBoundingClientRect(), k = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(); const same = window.__k === k; window.__k = k; return same; }, null, { polling: 120, timeout: 5000 });
+};
+// the client in the chair, as it arrives: nothing is tidied here
+async function sit(who, opts) {
+  const pg = await open(opts);
+  await pg.click('.client-card[data-client="' + who + '"]');
+  await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who);
+  await still(pg);
+  return pg;
+}
+const size = pg => P(pg, () => document.getElementById('client').getBoundingClientRect().width / 1040);
+const shown = (pg, sel) => P(pg, s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; }, sel);
+// the paint of a canvas of the client: the messy painting, or the hair under it
+const paint = (pg, sel) => P(pg, s => { let t = 0; for (const c of document.querySelectorAll(s)) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) t += d[i]; } return t; }, sel);
+const mess = pg => paint(pg, '#client canvas.messy'), hair = pg => paint(pg, '#client canvas.hair'), fall = pg => paint(pg, '#client canvas.fx');
+const dot = (pg, x, y) => P(pg, ([x, y]) => document.querySelector('#client canvas.messy').getContext('2d').getImageData(x, y, 1, 1).data[3], [x, y]);
+async function swipe(pg, points, steps = 14) {
+  const p = []; for (const q of points) p.push(await at(pg, q[0], q[1]));
+  await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
+  for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps });
+  await pg.mouse.up();
+}
+const take = async (pg, tool) => { await pg.click('.tool[data-tool="' + tool + '"]'); await still(pg); };
+const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); assert.deepEqual(pg.outside, [], 'asked something from outside'); };
+const tools = pg => P(pg, () => [].filter.call(document.querySelectorAll('.tool'), b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map(b => b.getAttribute('data-tool')));
+// where the messy hair is solid, and the box that holds all of it, for each client
+const MESS = {
+  girl: { solid: [[330, 450], [720, 450], [520, 150]], box: [208, 31, 828, 751], rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 },
+  boy: { solid: [[520, 200], [620, 150], [700, 200]], box: [292, 46, 778, 367], rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 }
+};
+// the comb all over the messy hair: rows from side to side, until the hair is tidy
+async function combAll(pg, who) {
+  const m = MESS[who];
+  for (const y of m.rows) {
+    if (!await S(pg, 'messy')) break;
+    await swipe(pg, [[m.x0, y], [m.x1, y]], 10);
+  }
+}
+
+test('CA-1: the card of each client shows the client as it arrives, with the messy hair over the rest', async () => {
+  const pg = await open();
+  const cards = await P(pg, () => [].map.call(document.querySelectorAll('.client-card'), b => {
+    const pics = [].filter.call(b.querySelectorAll('img'), i => i.complete && i.naturalWidth > 0).map(i => (i.currentSrc || i.src).replace(/^.*\//, '').replace(/\.\w+$/, ''));
+    return { id: b.getAttribute('data-client'), pics };
+  }));
+  assert.ok(cards.length >= 2);
+  const want = { girl: 'long-messy', boy: 'coily-messy' };
+  for (const c of cards) assert.equal(c.pics[c.pics.length - 1], want[c.id], c.id + ': the last picture of the card is not the messy hair: ' + c.pics.join(', '));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-2: a client who has just sat down is messy: the messy painting over the whole hair, and only the comb in the drawer, with a name in the three languages, pulsing', async () => {
+  const names = {};
+  for (const lang of ['pt', 'en', 'es']) {
+    const pg = await sit('girl', { query: '&idioma=' + lang, before: p => p.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) {} }, lang) });
+    assert.equal(await S(pg, 'messy'), true, 'the client is not messy');
+    assert.deepEqual(await tools(pg), ['comb'], lang + ': the drawer of a messy client');
+    names[lang] = await P(pg, () => document.querySelector('.tool[data-tool="comb"]').getAttribute('aria-label'));
+    assert.ok(names[lang] && names[lang].trim(), lang + ': the comb has no name');
+    if (lang === 'pt') {
+      assert.ok(await shown(pg, '#client canvas.messy'), 'the messy painting is not in sight');
+      for (const p of MESS.girl.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p);
+      assert.ok(await S(pg, 'count') > 3000, 'the hair under the mess is not whole');
+      for (const sel of ['#undo', '#done', '#putaway']) assert.equal(await shown(pg, sel), false, sel + ' is in sight with messy hair');
+      assert.ok(await P(pg, () => document.querySelector('.tool[data-tool="comb"]').classList.contains('nudge')), 'the comb does not pulse');
+      assert.equal(await S(pg, 'tool'), null);
+      clean(pg);
+    }
+    await pg.context().close();
+  }
+  assert.equal(names.pt, 'Pente'); assert.equal(names.en, 'Comb'); assert.equal(names.es, 'Peine');
+});
+
+test('CA-3: with messy hair and nothing in the hand, the finger changes nothing', async () => {
+  const pg = await sit('girl');
+  const m = await mess(pg), h = await hair(pg);
+  await swipe(pg, [[250, 450], [800, 450]]); await swipe(pg, [[360, 150], [680, 150]]);
+  assert.equal(await mess(pg), m, 'the bare finger changed the messy hair');
+  assert.equal(await hair(pg), h, 'the bare finger changed the hair');
+  assert.equal(await S(pg, 'messy'), true);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-4: taking the comb hides the drawer, shows "put away", brings the client closer and keeps the whole mess on the screen', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who);
+    const far = await size(pg);
+    await take(pg, 'comb');
+    assert.equal(await S(pg, 'tool'), 'comb');
+    assert.deepEqual(await tools(pg), [], who + ': the drawer is still in sight');
+    assert.ok(await shown(pg, '#putaway'), who + ': no "put away"');
+    for (const sel of ['#undo', '#done']) assert.equal(await shown(pg, sel), false, sel + ' is in sight');
+    assert.ok(await size(pg) >= far * 1.25, who + ': the client did not get bigger: ' + far + ' to ' + await size(pg));
+    const b = MESS[who].box, a = await at(pg, b[0], b[1]), z = await at(pg, b[2], b[3]);
+    const top = await P(pg, () => { const n = document.querySelector('.bolinho-nav'), r = n && !n.hidden ? n.getBoundingClientRect() : null; return r && r.height ? r.bottom : 0; });
+    const bar = await P(pg, () => document.getElementById('putaway').getBoundingClientRect().top);
+    assert.ok(a.x >= 0 && a.y >= top - 0.5 && z.x <= 390 + 0.5 && z.y <= bar + 0.5, who + ': the mess does not fit: ' + JSON.stringify([a, z, top, bar]));
+    await pg.click('#putaway'); await still(pg);
+    assert.deepEqual(await tools(pg), ['comb']);
+    assert.ok(Math.abs(await size(pg) - far) < 0.002, who + ': the camera did not go back');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-5: one pass of the comb tidies there and only there; the hair under it does not change and nothing falls', async () => {
+  const pg = await sit('girl');
+  await take(pg, 'comb');
+  const m = await mess(pg), h = await hair(pg);
+  await swipe(pg, [[300, 450], [380, 450]]);
+  assert.ok(await dot(pg, 340, 450) < 20, 'the mess is still there where the comb passed: ' + await dot(pg, 340, 450));
+  assert.ok(await dot(pg, 720, 450) > 200, 'the mess went away where the comb did not pass');
+  assert.ok(await dot(pg, 520, 150) > 200, 'the mess went away on top, where the comb did not pass');
+  const now = await mess(pg);
+  assert.ok(now < m * 0.97 && now > m * 0.6, 'one pass took ' + Math.round(100 - 100 * now / m) + ' % of the mess');
+  assert.equal(await hair(pg), h, 'the comb changed the hair under the mess');
+  assert.equal(await fall(pg), 0, 'something falls');
+  assert.equal(await S(pg, 'undoable'), 0, 'combing can be undone');
+  assert.equal(await S(pg, 'messy'), true);
+  assert.equal(await S(pg, 'face'), 'calm');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-6: the little hand shows where to comb until the first touch, and the comb is drawn at the finger while it is on the screen', async () => {
+  const pg = await sit('girl');
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand is seen with nothing in the hand');
+  await take(pg, 'comb');
+  assert.ok(await shown(pg, '#guide'), 'no little hand with the comb in the hand');
+  const g = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
+  const b = MESS.girl.box, a = await at(pg, b[0], b[1]), z = await at(pg, b[2], b[3]);
+  assert.ok(g.x > a.x && g.x < z.x && g.y > a.y && g.y < z.y, 'the little hand is not over the messy hair');
+  const p = await at(pg, 300, 450), q = await at(pg, 360, 450);
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.mouse.move(q.x, q.y, { steps: 6 });
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand stayed after the first touch');
+  assert.ok(await shown(pg, '#hand .comb'), 'the comb is not drawn at the finger');
+  assert.equal(await shown(pg, '#hand .scissors'), false, 'the scissors are drawn with the comb in the hand');
+  const hand = await P(pg, () => { const r = document.getElementById('hand').getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; });
+  assert.ok(q.x >= hand.x0 && q.x <= hand.x1 && q.y >= hand.y0 && q.y <= hand.y1, 'the comb is not where the finger is');
+  await pg.mouse.up();
+  assert.equal(await shown(pg, '#hand'), false, 'the comb stayed on the screen after the finger left');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-7: combing almost everything tidies the rest, the client smiles and gets calm again, and the drawer comes back with scissors, tonic, undo and done, without the comb', async () => {
+  const pg = await sit('girl');
+  const h = await hair(pg);
+  await take(pg, 'comb');
+  await combAll(pg, 'girl');
+  assert.equal(await S(pg, 'messy'), false, 'the hair is still messy after the comb passed all over it');
+  assert.equal(await S(pg, 'face'), 'smile', 'the client does not smile when the hair gets tidy');
+  await pg.waitForFunction(() => !window.__studio.tool(), null, { timeout: 2000 });
+  await still(pg);
+  assert.deepEqual(await tools(pg), ['scissors', 'tonic'], 'the drawer of a tidy client');
+  for (const sel of ['#undo', '#done']) assert.ok(await shown(pg, sel), sel + ' is not in sight');
+  assert.equal(await shown(pg, '#putaway'), false);
+  assert.ok(await P(pg, () => document.querySelector('.tool[data-tool="scissors"]').classList.contains('nudge')), 'the scissors do not pulse');
+  await pg.waitForFunction(() => { const c = document.querySelector('#client canvas.messy'), s = getComputedStyle(c); return +s.opacity < 0.05 || s.visibility === 'hidden' || s.display === 'none'; }, null, { timeout: 3000 });
+  assert.equal(await hair(pg), h, 'the hair under the mess changed');
+  await pg.waitForFunction(() => window.__studio.face() === 'calm', null, { timeout: 4000 });
+  // from here on it is the first slice: the scissors cut
+  const whole = await S(pg, 'count');
+  await take(pg, 'scissors');
+  assert.ok(await shown(pg, '#guide'), 'no little hand for the scissors after the comb');
+  for (let i = 0; i < 3; i++) { await swipe(pg, [[250, 460], [470, 460]]); await pg.waitForFunction(() => !window.__studio.busy()); }
+  assert.ok(await S(pg, 'count') < whole - 500, 'the scissors do not cut after the comb');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-8: combing a piece and putting the comb away keeps the piece combed and the drawer with the comb only', async () => {
+  const pg = await sit('girl');
+  await take(pg, 'comb');
+  await swipe(pg, [[300, 450], [380, 450]]);
+  const m = await mess(pg);
+  await pg.click('#putaway'); await still(pg);
+  assert.deepEqual(await tools(pg), ['comb']);
+  assert.equal(await S(pg, 'messy'), true);
+  assert.equal(await mess(pg), m, 'putting the comb away changed the mess');
+  assert.ok(await dot(pg, 340, 450) < 20);
+  assert.equal(await P(pg, () => document.querySelector('.tool[data-tool="comb"]').classList.contains('nudge')), false, 'the comb still pulses after it was taken');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-9 and CA-10: undo brings a cut back and not the mess; back to cutting keeps the hair tidy; the client chosen again sits messy', async () => {
+  const pg = await sit('girl');
+  await take(pg, 'comb'); await combAll(pg, 'girl');
+  await pg.waitForFunction(() => !window.__studio.tool()); await still(pg);
+  const whole = await S(pg, 'count');
+  await take(pg, 'scissors');
+  for (let i = 0; i < 3; i++) { await swipe(pg, [[250, 460], [470, 460]]); await pg.waitForFunction(() => !window.__studio.busy()); }
+  await pg.click('#putaway'); await still(pg);
+  assert.ok(await S(pg, 'count') < whole - 500);
+  while (await S(pg, 'undoable')) await pg.click('#undo');
+  assert.equal(await S(pg, 'count'), whole, 'undo did not bring the cut back');
+  assert.equal(await S(pg, 'messy'), false, 'undo brought the mess back');
+  assert.deepEqual(await tools(pg), ['scissors', 'tonic']);
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  assert.equal(await shown(pg, '#client canvas.messy'), false, 'the mess is seen at the reveal');
+  await pg.click('#more'); await pg.waitForFunction(() => window.__studio.screen() === 'salon'); await still(pg);
+  assert.equal(await S(pg, 'messy'), false, 'back to cutting made the hair messy');
+  assert.deepEqual(await tools(pg), ['scissors', 'tonic']);
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="girl"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon'); await still(pg);
+  assert.equal(await S(pg, 'messy'), true, 'the client chosen again is not messy');
+  assert.deepEqual(await tools(pg), ['comb']);
+  assert.ok(await shown(pg, '#client canvas.messy'));
+  for (const p of MESS.girl.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p + ' the second time');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-11: the boy with coily hair sits messy too, the comb tidies it and then the scissors cut', async () => {
+  const pg = await sit('boy');
+  assert.equal(await S(pg, 'messy'), true);
+  assert.deepEqual(await tools(pg), ['comb']);
+  for (const p of MESS.boy.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p);
+  const h = await hair(pg);
+  await take(pg, 'comb');
+  await swipe(pg, [[600, 150], [640, 150]]);
+  assert.ok(await dot(pg, 620, 150) < 20 && await S(pg, 'messy'), 'one pass does not tidy there, or tidies everything');
+  await combAll(pg, 'boy');
+  assert.equal(await S(pg, 'messy'), false);
+  await pg.waitForFunction(() => !window.__studio.tool()); await still(pg);
+  assert.equal(await hair(pg), h);
+  assert.deepEqual(await tools(pg), ['scissors', 'tonic']);
+  const whole = await S(pg, 'count');
+  await take(pg, 'scissors');
+  for (let i = 0; i < 3; i++) { await swipe(pg, [[360, 100], [680, 100]]); await pg.waitForFunction(() => !window.__studio.busy()); }
+  assert.ok(await S(pg, 'count') < whole - 200, 'the scissors do not cut the coily hair after the comb');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-12: on small and lying screens the comb of the drawer and "put away" are whole, big enough and clear of the navigation bar', async () => {
+  for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
+    const pg = await sit('girl', { viewport: { width: w, height: h } });
+    const check = async (where, sel) => {
+      const r = await P(pg, s => {
+        const e = document.querySelector(s), b = e.getBoundingClientRect(), n = document.querySelector('.bolinho-nav'), q = n && !n.hidden ? n.getBoundingClientRect() : null;
+        return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, nav: q && q.height ? { x0: q.left, y0: q.top, x1: q.right, y1: q.bottom } : null };
+      }, sel);
+      assert.ok(r.x0 >= 0 && r.y0 >= 0 && r.x1 <= w + 0.5 && r.y1 <= h + 0.5, where + ': ' + sel + ' is cut by the screen');
+      assert.ok(r.x1 - r.x0 >= 44 && r.y1 - r.y0 >= 44, where + ': ' + sel + ' is too small to touch');
+      if (r.nav) assert.ok(r.x0 >= r.nav.x1 || r.y0 >= r.nav.y1 || r.x1 <= r.nav.x0, where + ': ' + sel + ' is under the navigation bar');
+    };
+    await check(w + '×' + h + ' drawer', '.tool[data-tool="comb"]');
+    await take(pg, 'comb');
+    await check(w + '×' + h + ' comb in hand', '#putaway');
+    const b = MESS.girl.box, a = await at(pg, b[0], b[1]), z = await at(pg, b[2], b[3]), bar = await P(pg, () => document.getElementById('putaway').getBoundingClientRect().top);
+    assert.ok(a.x >= -0.5 && a.y >= -0.5 && z.x <= w + 0.5 && z.y <= bar + 0.5, w + '×' + h + ': the mess does not fit with the comb in the hand');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-15: a long gesture of the comb keeps the work of each move under 8 ms on average', async () => {
+  const pg = await sit('girl');
+  await take(pg, 'comb');
+  // a gesture that stays on one side, so the hair does not get tidy in the middle of it
+  const pts = []; for (let i = 0; i < 10; i++) pts.push([i % 2 ? 400 : 230, 300 + i * 12]);
+  await swipe(pg, pts, 20);
+  assert.equal(await S(pg, 'messy'), true, 'the gesture of the measure tidied everything');
+  const s = await S(pg, 'stats');
+  assert.ok(s.moves >= 100, 'few moves measured: ' + s.moves);
+  assert.ok(s.work / s.moves < 8, 'the work of a move takes ' + (s.work / s.moves).toFixed(2) + ' ms on average');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-16: a device that cannot open WebP gets the PNG copy of the messy hair and the comb works', async () => {
+  const pg = await sit('girl', { before: p => p.route('**/*.webp', r => r.fulfill({ status: 200, contentType: 'image/webp', body: 'not a picture' })) });
+  assert.equal(await S(pg, 'messy'), true);
+  for (const p of MESS.girl.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p + ' from the PNG copy');
+  await take(pg, 'comb');
+  await swipe(pg, [[300, 450], [380, 450]]);
+  assert.ok(await dot(pg, 340, 450) < 20);
+  await combAll(pg, 'girl');
+  assert.equal(await S(pg, 'messy'), false);
+  await pg.context().close();
+});
