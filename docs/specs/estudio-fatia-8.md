@@ -97,8 +97,8 @@ mesmo teto do pente), e parada a tela não redesenha nada. Não medido em celula
 - **CA-14.** Dado o dedo trançando, então o som de pentear toca; com o dedo fora da tela nada fica tocando; com o
   som desligado nada toca.
 - **CA-15.** Dado que a pintura da trança não chega, então não há botão de trança, nenhum erro, e o corte funciona.
-- **CA-16.** Dado o dedo trançando, então um movimento custa pouco (teto da seção 5) e, parada, a tela não é
-  redesenhada.
+- **CA-16.** Dado o dedo trançando, então um movimento custa pouco (teto da seção 5), refaz só o pedaço da tela em
+  volta do dedo (no máximo um décimo de uma folha) e, parada, a tela não é redesenhada.
 - **CA-17.** Arquivos: a pintura da trança existe em WebP e PNG, está na lista que o aparelho guarda, e o motor e a
   tela não a nomeiam.
 - **CA-18.** A pintura da trança não tem ponta reta: cada trança termina numa ponta própria, arredondada, em altura
@@ -121,3 +121,7 @@ em `frentes/recados/`).
   na hora (era em 0,45 s); a mãozinha fica em (500, 112) e a câmera da trança mostra até 890, para a mão não encostar
   na testa num celular deitado; o som de esfregar pode servir a duas ferramentas (RN-13); o motor guarda o que faz em
   nomes próprios, nunca num nome que a linha da cliente usa (a mãozinha perdia o lugar; guarda em `estudio-arquivos`).
+- 28/Dez/2026: testes apertados depois dos erros plantados, antes da revisão: no CA-4 o dedo passava fora da tela
+  (agora passa ao lado do cabelo, dentro da tela); o CA-5 confere que uma trança que nunca foi desfeita não é
+  comemorada de novo; o CA-7 confere que um restinho de trança nas pontas vai embora sozinho; o CA-16 mede quanto da
+  folha um movimento refaz.

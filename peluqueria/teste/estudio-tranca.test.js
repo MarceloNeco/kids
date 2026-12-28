@@ -52,7 +52,7 @@ const drawer = pg => P(pg, () => [].filter.call(document.querySelectorAll('#bar 
 // the braid of the girl on the stage: its box, rows that cover it, a column of braids on each side of the face, the
 // row where loose hair is in sight under both columns (mid) and a point of loose hair beside the braid on each row
 // (loose), a point beside the hair, and the face
-const BRAID = { box: [325, 106, 726, 881], x0: 300, x1: 750, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 880], left: 375, right: 675, mid: 560, loose: [720, 560], off: [120, 300], face: [400, 300, 640, 580] };
+const BRAID = { box: [325, 106, 726, 881], x0: 300, x1: 750, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 880], left: 375, right: 675, mid: 560, loose: [720, 560], off: [240, 24], out: [400, 30], rim: 265, face: [400, 300, 640, 580] };
 const NAME = ['Trança', 'Braid', 'Trenza'];
 
 async function open(opts = {}) {
@@ -147,8 +147,10 @@ test('CA-3: where the finger passes the braid appears on the screen and the loos
 test('CA-4: the finger beside the hair makes no braid', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
-  const paints = (await S(pg, 'stats')).paints;
-  await stroke(pg, [BRAID.off, [BRAID.off[0], 700]]);
+  const before = await S(pg, 'stats'), paints = before.paints;
+  for (const q of [BRAID.off, BRAID.out]) { const on = await at(pg, q[0], q[1]); assert.equal(await P(pg, o => { const e = document.elementFromPoint(o.x, o.y); return !!e && !!e.closest('#client'); }, on), true, 'the point beside the hair is not on the screen: ' + q); }
+  await stroke(pg, [BRAID.off, BRAID.out]);
+  assert.ok((await S(pg, 'stats')).moves > before.moves, 'the finger beside the hair did not reach the client');
   const p = await plait(pg);
   assert.equal(p.done, 0); assert.equal(p.on, false, 'braid made beside the hair');
   assert.equal(await S(pg, 'undoable'), 0, 'a gesture that changed nothing is in the undo');
@@ -179,6 +181,12 @@ test('CA-5: with most of the braid made the rest makes itself, the client smiles
   assert.equal((await heard(pg)).filter(s => s === 'celebration').length, n + 1, 'celebrated once');
   await stroke(pg, [[BRAID.x0, 300], [BRAID.x1, 300]]);          // more of the same on a complete braid: nothing new
   assert.equal((await heard(pg)).filter(s => s === 'celebration').length, n + 1);
+  await away(pg); await take(pg, 'comb');
+  await stroke(pg, [[BRAID.rim, 300], [BRAID.rim, 520]]);          // the soft rim of the comb grazes the braid: it stays complete
+  assert.equal((await plait(pg)).full, true, 'the rim of the comb beside the braid undid it');
+  await away(pg); await take(pg, 'braid');
+  await stroke(pg, [[BRAID.rim + 65, 300], [BRAID.rim + 65, 520]]);
+  assert.equal((await heard(pg)).filter(s => s === 'celebration').length, n + 1, 'a braid that was never undone was celebrated again');
   clean(pg); await pg.context().close();
 });
 
@@ -221,11 +229,10 @@ test('CA-7: the comb takes the braid away where it passes and the loose hair is 
   assert.ok(await plait(pg, BRAID.right, BRAID.mid) > 200, 'the comb took the braid away where it did not pass');
   let p = await plait(pg);
   assert.ok(p.on && !p.full && p.done < 1, 'a part of the braid is left: ' + p.done);
-  for (const y of BRAID.rows) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]]);
-  for (const y of BRAID.rows) await stroke(pg, [[BRAID.x0, y + 40], [BRAID.x1, y + 40]]);
+  for (let y = 90; y <= 810; y += 45) await stroke(pg, [[BRAID.x0 - 40, y], [BRAID.x1 + 40, y]]);   // from the top down to just above the ends
   await still(pg);
   p = await plait(pg);
-  assert.equal(p.on, false, 'braid left after the comb passed everywhere: ' + p.done);
+  assert.equal(p.on, false, 'with a crumb of braid left (the very ends), the rest did not go: ' + p.done);
   assert.equal(await S(pg, 'tool'), null, 'the comb is still in the hand with nothing left to comb');
   assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], 'the drawer of combed hair is not back');
   clean(pg); await pg.context().close();
@@ -319,7 +326,7 @@ test('CA-13: the little hand shows where to braid the first time the braid is ta
     const c = await P(pg, () => { const g = document.getElementById('guide'), o = g.offsetParent.getBoundingClientRect(), b = document.getElementById('client').getBoundingClientRect(), k = b.width / 1040; return { x: (o.left + parseFloat(g.style.left) - b.left) / k, y: (o.top + parseFloat(g.style.top) - b.top) / k }; });
     assert.ok(await S(pg, 'alpha', c.x, c.y) > 100, where + ': the little hand is not over hair (' + Math.round(c.x) + ', ' + Math.round(c.y) + ')');
     assert.ok(c.y < BRAID.face[1] && c.x > BRAID.face[0] && c.x < BRAID.face[2], where + ': the little hand is not on the top of the head');
-    await stroke(pg, [BRAID.off, [BRAID.off[0], 500]]);
+    await stroke(pg, [BRAID.off, BRAID.out]);
     assert.ok(await shown(pg, '#guide'), 'the little hand left with a touch beside the hair');
     await stroke(pg, [[BRAID.left, 420], [BRAID.left, 760]]);
     assert.equal(await shown(pg, '#guide'), false, 'the little hand stayed after the first braid');
@@ -362,8 +369,14 @@ test('CA-15: without the painting of the braid there is no braid button, no erro
 test('CA-16: a move of the finger with the braid costs little, and at rest the screen is not drawn again', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
+  // how much of a sheet a move makes again: the biggest piece cleared on the sheets of the hair and of the braid
+  await P(pg, () => { const was = CanvasRenderingContext2D.prototype.clearRect; window.__most = 0; CanvasRenderingContext2D.prototype.clearRect = function (x, y, w, h) { const c = this.canvas; if (c.closest && c.closest('#client') && (c.classList.contains('hair') || c.classList.contains('plait'))) window.__most = Math.max(window.__most, w * h / (c.width * c.height)); return was.apply(this, arguments); }; });
   const s0 = await S(pg, 'stats');
-  for (const y of BRAID.rows.slice(0, 4)) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]], { steps: 30 });
+  for (const y of BRAID.rows.slice(0, 2)) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]], { steps: 30 });
+  assert.ok((await plait(pg)).done < 0.7, 'the braid completed itself too soon for this measure');
+  const most = await P(pg, () => window.__most);
+  assert.ok(most > 0 && most <= 0.1, 'a move of the finger makes ' + Math.round(most * 100) + ' % of a sheet again, not only the piece around the finger');
+  for (const y of BRAID.rows.slice(2, 4)) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]], { steps: 30 });
   await still(pg);
   const s1 = await S(pg, 'stats'), moves = s1.moves - s0.moves, mean = (s1.work - s0.work) / moves;
   assert.ok(moves >= 100, 'the finger did not move: ' + moves);
