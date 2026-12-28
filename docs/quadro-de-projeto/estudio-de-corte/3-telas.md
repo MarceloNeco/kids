@@ -96,3 +96,8 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
   cabelo dentro da pia; embaixo, chuveirinho, shampoo e voltar para a cadeira. O dedo segura a base do chuveirinho e a
   água bate acima dele; onde a água bate o cabelo se abre e se mexe. O que busca: duas pinturas por cliente, uma vez.
   Ficha `docs/specs/estudio-fatia-7.md`.
+- 28/Dez/2026 (acréscimo, sem mudar o texto acima; dono, item 20): **trança com ajuda, no salão.** Com o cabelo
+  penteado, a gaveta da cliente que tem a pintura da trança ganha o botão da trança. Com ele na mão, a câmera chega
+  perto, a mãozinha mostra o alto do cabelo e a trança aparece por onde o dedo passa; com a maior parte feita, o resto
+  se faz sozinho. Com trança no cabelo a gaveta fica só com pente (desfaz), trança, borrifador, secador, desfazer e
+  pronto. O que busca: uma pintura por cliente, uma vez. Ficha `docs/specs/estudio-fatia-8.md`.

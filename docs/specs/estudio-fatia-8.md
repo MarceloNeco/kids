@@ -1,0 +1,123 @@
+# Peluqueria, cortar cabelo — fatia 8: a trança feita com ajuda
+
+Pendências: `PENDENCIAS.md` #145; `peluqueria/PENDENCIAS.md` #49.
+Quadro: `docs/quadro-de-projeto/estudio-de-corte/` (página 0, seção 11, item 20; página 3, acréscimo de 28/Dez/2026).
+Pedido do dono (28/Dez/2026), com um desenho do penteado: "Tem q ter esse corte pra fazer (com ajuda)". E antes
+(27/Dez/2026): "fazer escova, ou fazer cachos, ou cabelo pra festa e penteados bonitos, tranças". Em 28/Dez/2026:
+"Pode seguir com os penteados, começando pela trança". O desenho de referência tem o rosto de uma pessoa de
+verdade: ficou só em palavras e não foi guardado. Pintura nova: uma, 480 créditos, já paga com o "pode" geral do
+dono de 28/Dez/2026 (4.140 do teto de 4.500).
+
+## 1. O que é
+
+Com o cabelo já penteado, a gaveta da menina tem um botão de trança. Com ele na mão, a criança passa o dedo pelo
+cabelo e, por onde o dedo passa, o cabelo solto vira trança: trancinhas rentes à cabeça, da testa para trás, que
+continuam soltas e compridas na frente dos ombros, algumas com anéis dourados. A ajuda é esta: a criança não precisa
+passar em tudo. Com boa parte feita, o resto se trança sozinho, a cliente sorri e toca a comemoração. O pente
+desfaz a trança por onde passa, e o botão de desfazer volta um gesto.
+
+## 2. Quem vê o quê
+
+Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem enviado.
+
+## 3. Números
+
+| O quê | Valor |
+|---|---|
+| Pintura da trança | uma por cliente que a tem, na folha do palco (1040 × 1400), só o cabelo; hoje só a menina |
+| Dedo com a trança | o cabelo vira trança num círculo de 60 pontos de raio em volta do dedo, com beirada macia de 24 |
+| Ajuda | com 70 % da trança feita, o resto se faz sozinho na hora |
+| Pente na trança | desfaz num círculo de 70 pontos de raio; com 3 % ou menos da trança sobrando, o resto se solta; sem trança nenhuma, a gaveta volta a ser a do cabelo penteado |
+| Desfazer | um gesto de trança ou de pente é um passo do desfazer, dentro dos mesmos 10 passos |
+| Sorriso | 1,3 s, o mesmo do cabelo que acabou de ficar arrumado |
+
+## 4. Regras
+
+- **RN-1.** O botão da trança é uma ferramenta da lista de `clients.js` (`needs: 'braid'`): só aparece na gaveta de
+  um cliente cuja linha tem a pintura `braid`, e só com o cabelo penteado. O menino de hoje não tem.
+- **RN-2.** Com a trança na mão, o dedo sobre o cabelo faz a trança aparecer por onde passa, e o cabelo solto some
+  no mesmo lugar (o da frente e o de trás). Fora do cabelo o dedo não faz nada.
+- **RN-3.** A trança é a pintura, nunca um desenho feito por código. A beirada do que já foi trançado é macia.
+- **RN-4.** Com 70 % da trança feita, o resto se faz sozinho, a cliente sorri e toca o som de cabelo arrumado, uma
+  vez por trança completada.
+- **RN-5.** Enquanto houver trança no cabelo, a gaveta tem só: pente, trança, borrifador, secador, desfazer e
+  pronto. Tesoura, máquina, tônico e tinta voltam quando não há mais trança. Assim nenhuma ferramenta fica na mão
+  sem fazer nada.
+- **RN-6.** O pente, com trança no cabelo, desfaz a trança por onde passa e o cabelo solto volta ali, como estava
+  (cortado onde foi cortado, pintado onde foi pintado).
+- **RN-7.** O cabelo pintado com tinta dá trança da mesma cor, no mesmo lugar.
+- **RN-8.** O cabelo molhado dá trança com a mesma aparência de molhado.
+- **RN-9.** Desfazer volta um gesto de trança ou de pente inteiro, inclusive o que a ajuda completou.
+- **RN-10.** Uma cliente que se senta de novo chega sem trança.
+- **RN-11.** A revelação (Pronto) mostra a cliente com a trança que tem.
+- **RN-12.** A mãozinha mostra onde passar o dedo na primeira vez que a trança é pega numa visita, no alto do
+  cabelo, nunca sobre o rosto, e some no primeiro toque que faz trança. O lugar dela é dito pela linha do cliente
+  (`plait`), e a ferramenta diz que tem lugar próprio (`hand`).
+- **RN-13.** Som: o dedo que trança toca o som de pentear enquanto anda; nada fica tocando com o dedo fora da tela.
+  Nenhum som novo. O som de esfregar o cabelo (`rub`) pode servir a mais de uma ferramenta que esfrega o cabelo; todo
+  outro som continua sendo de uma coisa só (a conferência é do teste CA-2 da fatia 3). O som próprio de trançar está
+  pedido ao SonarONE em `frentes/recados/`.
+- **RN-14.** O motor e a tela não nomeiam cliente nem pintura. Sem a pintura da trança (não chegou), não há botão
+  de trança e o resto funciona.
+- **RN-15.** Um toque que só encosta a beirada macia do dedo, sem chegar a fazer trança, não deixa nada na tela nem
+  no desfazer.
+- **RN-16.** Com trança no cabelo, tesoura, máquina, tônico e tinta não mudam o cabelo, mesmo se estivessem na mão.
+- **RN-17.** Nada mais muda: o Desafio Rápido, a pia, o corte, a tinta, a água e os testes de hoje.
+
+## 5. Desempenho desde o desenho
+
+Volume: uma pintura a mais por cliente que tem trança (hoje uma, até 100 KB em WebP), buscada com as outras do
+cliente. Nada cresce com o uso. Sob o dedo só é refeito o pedaço da tela em volta do dedo; a folha grande da trança
+não é escrita e lida sob o dedo. Orçamento: um movimento do dedo com a trança custa até 6 ms num computador comum (o
+mesmo teto do pente), e parada a tela não redesenha nada. Não medido em celular de verdade.
+
+## 6. Critérios de aceite
+
+- **CA-1.** Dado a menina com o cabelo penteado, quando a gaveta aparece, então há um botão de trança, com nome em
+  português, inglês e espanhol. Dado o menino, então não há.
+- **CA-2.** Dado a menina com o cabelo bagunçado, então não há botão de trança.
+- **CA-3.** Dado a trança na mão, quando o dedo passa pelo cabelo, então a trança aparece na tela por onde ele
+  passou e não aparece longe dele; o cabelo solto some ali.
+- **CA-4.** Dado a trança na mão, quando o dedo passa fora do cabelo, então nada muda.
+- **CA-5.** Dado o dedo passando pelo cabelo, quando 70 % da trança está feita, então o resto se faz sozinho, a
+  cliente sorri e a comemoração toca uma vez.
+- **CA-6.** Dado trança no cabelo, então a gaveta tem pente, trança, borrifador, secador, desfazer e pronto, e não
+  tem tesoura, máquina, tônico nem tinta; em celular pequeno em pé e deitado, nas três línguas, todo botão está
+  inteiro na tela, com tamanho de toque, sem cobrir outro nem o rosto.
+- **CA-7.** Dado trança no cabelo, quando o pente passa, então a trança some ali e o cabelo solto volta; sem trança
+  nenhuma, a gaveta volta a ter tesoura, máquina, tônico e tinta.
+- **CA-8.** Dado um gesto de trança, quando se toca em desfazer, então a trança daquele gesto some, inclusive a que
+  a ajuda completou.
+- **CA-9.** Dado o cabelo pintado de uma cor, quando vira trança, então a trança tem o tom daquela cor ali.
+- **CA-10.** Dado o cabelo molhado, quando vira trança, então a trança na tela é mais escura que a trança seca.
+- **CA-11.** Dado a trança completa, quando se toca em Pronto, então a revelação mostra a trança.
+- **CA-12.** Dado a menina com trança, quando ela se senta de novo, então chega sem trança.
+- **CA-13.** Dado a trança pega pela primeira vez na visita, então a mãozinha aparece no alto do cabelo, fora do
+  rosto, e some no primeiro toque que faz trança.
+- **CA-14.** Dado o dedo trançando, então o som de pentear toca; com o dedo fora da tela nada fica tocando; com o
+  som desligado nada toca.
+- **CA-15.** Dado que a pintura da trança não chega, então não há botão de trança, nenhum erro, e o corte funciona.
+- **CA-16.** Dado o dedo trançando, então um movimento custa pouco (teto da seção 5) e, parada, a tela não é
+  redesenhada.
+- **CA-17.** Arquivos: a pintura da trança existe em WebP e PNG, está na lista que o aparelho guarda, e o motor e a
+  tela não a nomeiam.
+- **CA-18.** A pintura da trança não tem ponta reta: cada trança termina numa ponta própria, arredondada, em altura
+  diferente das vizinhas, e não tem buraco no meio.
+
+## 7. Fora desta versão
+
+Trança no menino e em outros clientes (precisa de pintura); outros penteados (maria-chiquinha, coque abacaxi,
+cachos, escova); escolher entre vários penteados; trança feita trança por trança, com o dedo seguindo cada uma;
+cortar ou pintar a trança depois de pronta; trança do tamanho do cabelo que foi cortado (hoje a trança vem sempre
+inteira, mesmo em cabelo cortado curto); trança vista de lado e de trás; som próprio de trançar (pedido ao SonarONE
+em `frentes/recados/`).
+
+## 8. Histórico
+
+- 28/Dez/2026: ficha escrita. A pintura da trança foi encaixada no palco pelo rosto, como a do cabelo bagunçado, e
+  as pontas, que terminavam num corte reto no fim da folha gerada, ganharam cada uma a sua ponta (`braid.py` e
+  `tips.py` em `frentes/passagens/materiais/estudio-tranca/`).
+- 28/Dez/2026: acertos feitos com os testes e olhando a tela, antes do commit do código: o resto da trança se faz
+  na hora (era em 0,45 s); a mãozinha fica em (500, 112) e a câmera da trança mostra até 890, para a mão não encostar
+  na testa num celular deitado; o som de esfregar pode servir a duas ferramentas (RN-13); o motor guarda o que faz em
+  nomes próprios, nunca num nome que a linha da cliente usa (a mãozinha perdia o lugar; guarda em `estudio-arquivos`).
