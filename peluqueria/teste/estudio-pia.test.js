@@ -229,12 +229,12 @@ test('CA-7: shampoo makes foam only on wet hair, only where the finger rubs, onl
   const box = [250, 620, 520, 680], dry = await picture(pg, box);
   await pass(pg, [[200, 650], [560, 650]]);
   assert.ok((await wash(pg, 384, 650)).foam >= 0.5, 'foam where the finger rubbed');
-  assert.ok((await wash(pg, 384, 820)).foam < 0.5, 'none far from it');
+  assert.ok((await wash(pg, 300, 820)).hair, 'there is hair far from it'); assert.ok((await wash(pg, 300, 820)).foam < 0.5, 'and no foam there');
   await calm(pg);
   const seen = await compare(pg, dry, await picture(pg, box));
   assert.ok(seen.after > seen.before + 25, 'the foam is white on the screen: ' + seen.before.toFixed(1) + ' -> ' + seen.after.toFixed(1));
-  await pass(pg, [[384, 820]], { hold: 600 });                  // a finger that does not move
-  assert.ok((await wash(pg, 384, 820)).foam < 0.5, 'a still finger makes no foam');
+  await pass(pg, [[300, 820]], { hold: 600 });                  // a finger that does not move
+  assert.ok((await wash(pg, 300, 820)).foam < 0.5, 'a still finger makes no foam');
   assert.equal((await wash(pg)).step, 'foam');
   await all(pg, 'girl');
   await pg.waitForFunction(() => window.__studio.wash().step === 'rinse');
@@ -340,11 +340,16 @@ test('CA-14: leaving the basin for the choice of client hides it and stops the s
   await S(pg, 'go', 'pick');
   await pg.mouse.up();
   assert.ok(!await shown(pg, '#sink'), 'the basin is gone');
+  assert.equal((await wash(pg)).who, null, 'nobody is at the basin'); assert.ok(!(await wash(pg)).running, 'and it is not drawn');
   assert.deepEqual((await S(pg, 'sound')).on, [], 'nothing goes on sounding');
   await sit(pg, 'boy'); await toBasin(pg, 'boy');
   let w = await wash(pg);
   assert.equal(w.wet, 0); assert.equal(w.foam, 0); assert.equal(w.step, 'wet'); assert.equal(w.tool, 'shower');
   await pg.click('#chair'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  assert.equal((await wash(pg)).who, null, 'back in the chair nobody is at the basin');
+  const still = (await wash(pg)).frames, c = await S(pg, 'at', 520, 300);      // a finger on the client in the chair is not a finger at the basin
+  await pg.mouse.move(c.x, c.y); await pg.mouse.down(); await pg.mouse.move(c.x + 40, c.y + 30, { steps: 6 }); await pg.waitForTimeout(200); await pg.mouse.up();
+  assert.equal((await wash(pg)).frames, still, 'the basin does not work from the chair');
   await toBasin(pg, 'boy');
   w = await wash(pg);
   assert.equal(w.wet, 0, 'a new visit starts dry'); assert.equal(w.step, 'wet');
@@ -364,5 +369,8 @@ test('CA-15: at rest the basin is not drawn again; with the water on, a frame co
   const w = await wash(pg);
   assert.ok(w.frames > f + 20, 'frames were drawn: ' + (w.frames - f));
   assert.ok(w.cost <= 12, 'mean cost of a frame: ' + w.cost.toFixed(2) + ' ms');
+  await calm(pg);                                               // and when all has come to rest, no more frames
+  const g = (await wash(pg)).frames; await pg.waitForTimeout(500);
+  assert.equal((await wash(pg)).frames, g, 'no frame once the water is off and the hair is still');
   clean(pg); await pg.context().close();
 });

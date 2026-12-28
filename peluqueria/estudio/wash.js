@@ -122,6 +122,7 @@
     steps();
   }
   // a step is over when most of the hair has it: the rest follows by itself, and the tool of the next step is offered
+  // (it comes to the hand when the finger lifts: a step only ends under a finger)
   function steps() {
     var i, was = step();
     if (!soaked && share(wet) >= WET_ALL) { soaked = true; for (i = 0; i < N; i++) if (cur.cells[i]) wet[i] = 1; follow('wet'); }
@@ -130,7 +131,6 @@
     if (step() === was) return;
     next = step() === 'foam' ? role('foam') : step() === 'rinse' ? role('water') : null;
     if (next === tool) next = null;
-    if (next && finger < 0) take(next);
     if (clean) { if (!calmly) for (i = 0; i < 16; i++) bits.push(star()); if (on.clean) on.clean(); }
     if (on.change) on.change();
     run();
