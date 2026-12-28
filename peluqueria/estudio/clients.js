@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the lists (specs docs/specs/estudio-fatia-1.md to estudio-fatia-4.md). A new client or a new tool is one entry
+/* Haircut module of the Peluqueria — the lists (specs docs/specs/estudio-fatia-1.md to estudio-fatia-5.md). A new client or a new tool is one entry
    here; nothing else names them. The names are in Portuguese, English and Spanish, in this order.
    A client: kind of hair ('straight' hangs from the head, 'coily' grows around it, from the middle of the head cx, cy), its
    paintings (file names without the ending; every one has a .webp and a .png copy in this folder; 1040 x 1400 points):
@@ -10,6 +10,9 @@
    must be whole on the screen with it in the hand, [left, top, right, bottom] in points of the painting.
    The sound of a tool (names of sons/sons.json): sound = played when the tool changes the hair, at most once every gap
    ms; rub = goes on while the tool is changing the hair; hum = goes on while the finger is on the screen with it.
+   palette: true = with this tool in the hand the screen shows the colours of dyes, and the finger paints the one chosen.
+   A dye: its name, its colour and, when it needs more than the usual, how much light of the colour it gives the hair
+   (lift, 0 to 1: yellow on dark hair would be olive). undye: the name of the button that takes the dye off.
    sounds: what the screen itself plays: hair that falls, undo, the hair that has just become tidy, Done. */
 window.StudioData = {
   clients: [
@@ -32,7 +35,18 @@ window.StudioData = {
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },
     { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', sound: 'water-spray', gap: 250 },
-    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' }
+    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' },
+    { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true }
   ],
+  dyes: [
+    { id: 'pink', label: ['Tinta rosa', 'Pink dye', 'Tinte rosa'], color: '#ff4fa3' },
+    { id: 'red', label: ['Tinta vermelha', 'Red dye', 'Tinte rojo'], color: '#e62020' },
+    { id: 'orange', label: ['Tinta laranja', 'Orange dye', 'Tinte naranja'], color: '#ff7a1a' },
+    { id: 'yellow', label: ['Tinta amarela', 'Yellow dye', 'Tinte amarillo'], color: '#ffdd33', lift: 0.6 },
+    { id: 'green', label: ['Tinta verde', 'Green dye', 'Tinte verde'], color: '#2fbf6b' },
+    { id: 'blue', label: ['Tinta azul', 'Blue dye', 'Tinte azul'], color: '#2f7bff' },
+    { id: 'purple', label: ['Tinta roxa', 'Purple dye', 'Tinte morado'], color: '#9b4dff' }
+  ],
+  undye: ['Tirar a tinta', 'Take the dye off', 'Quitar el tinte'],
   sounds: { fall: 'hair-fall', undo: 'undo', tidy: 'celebration', done: 'finished-tune' }
 };

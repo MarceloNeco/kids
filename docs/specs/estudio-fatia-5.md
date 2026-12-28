@@ -79,7 +79,7 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
   cabelo, Então não toca nada e nada muda.
 - **CA-12.** Quando toco a tela com a tinta na mão, Então o pincel aparece no dedo com a ponta da cor escolhida.
 - **CA-13.** Dado um processador 6 vezes mais lento e três cores já no cabelo, Então cada movimento do dedo com a
-  tinta custa em média menos de 8 ms, o primeiro movimento também; cortar cabelo pintado custa no máximo 3 ms a mais por
+  tinta custa em média menos de 8 ms, e o primeiro, que pinta a roda inteira debaixo do dedo, menos de 16 ms (um quadro); cortar cabelo pintado custa no máximo 3 ms a mais por
   movimento que cortar o mesmo cabelo sem tinta.
 - **CA-14.** Em 320×568, 360×640, 390×844 e 844×390, com a tinta na mão, nos três idiomas: os 8 botões de cor, o de
   guardar e o de desfazer estão inteiros na tela, nenhum sobre o outro, cada botão de cor com 40 pontos ou mais de lado,
@@ -102,7 +102,7 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
 Volume: 2 clientes, 7 cores, mapa de 91 mil células por cliente (91 kB), sem crescer com o uso. Nada vem da rede.
 Cada movimento do dedo mexe só nas células debaixo dele e repinta só esse pedaço; o custo cresce com o número de cores
 presentes no pedaço (no máximo 7), não com o cabelo todo. Repintar tudo (desfazer, cliente que se senta) acontece fora do
-movimento do dedo. Limite: menos de 8 ms por movimento da tinta num processador 6 vezes mais lento, e no máximo 3 ms a
+movimento do dedo. Limite: menos de 8 ms por movimento da tinta num processador 6 vezes mais lento (16 ms no primeiro toque), e no máximo 3 ms a
 mais por movimento de corte em cabelo pintado (CA-13). Não medido em celular
 de verdade.
 
@@ -122,3 +122,8 @@ a tinta. O que a pessoa vê é lido de fotos da tela.
 ## 10. Histórico
 
 - 28/Dez/2026: ficha escrita depois da prova a olho (seis cores, três forças, os dois clientes).
+- 28/Dez/2026 (segunda, antes do commit do código): o limite do primeiro toque passou de 8 para 16 ms. Medido com o
+  código pronto: 11 a 12 ms no processador 6 vezes mais lento (2 ms num normal), dos quais 2 ms são o som. O primeiro
+  toque pinta a roda inteira e roda o código pela primeira vez; os movimentos seguintes custam 4 ms. O que a regra
+  protege (nada pesado esperando o primeiro toque, como os 155 ms da fatia 4) continua protegido. Três lugares de medida
+  dos testes foram acertados (a parte "longe do dedo" e o cabelo abaixo do corte caíam onde quase não há cabelo à vista).

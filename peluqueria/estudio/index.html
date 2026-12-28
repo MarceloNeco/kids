@@ -35,6 +35,8 @@
   <symbol id="i-sound" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#7a5cff" stroke="#7a5cff" stroke-width="4" stroke-linejoin="round"/><path d="M45 23 Q52 32 45 41 M52 15 Q64 32 52 49" stroke="#7a5cff" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#8a93a6" stroke="#8a93a6" stroke-width="4" stroke-linejoin="round"/><path d="M45 24 L59 40 M59 24 L45 40" stroke="#ff5c8a" stroke-width="6" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 64 64"><path d="M32 12 L12 32 L32 52 M14 32 H52" stroke="#7a5cff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dye" viewBox="0 0 64 64"><path d="M6 34 H46 Q46 58 26 58 Q6 58 6 34 Z" fill="#8a93a6"/><path d="M9 34 H43 Q41 42 26 42 Q11 42 9 34 Z" fill="#ff4fa3"/><path d="M58 6 L36 30" stroke="#c98a5a" stroke-width="7" stroke-linecap="round"/><path d="M38 24 L44 30 L30 42 Q24 44 26 38 Z" fill="#7a5cff"/></symbol>
+  <symbol id="i-nodye" viewBox="0 0 64 64"><path d="M32 8 Q50 30 50 40 A18 18 0 0 1 14 40 Q14 30 32 8 Z" fill="#fff" stroke="#8a93a6" stroke-width="5" stroke-linejoin="round"/><path d="M12 54 L52 12" stroke="#ff5c8a" stroke-width="7" stroke-linecap="round"/></symbol>
   <symbol id="i-finger" viewBox="0 0 64 64"><path d="M26 30 V10 Q26 5 31 5 Q36 5 36 10 V26 L48 29 Q54 31 53 38 L50 52 Q49 59 42 59 H30 Q25 59 22 54 L12 39 Q10 35 14 33 Q18 31 21 35 L26 41 Z" fill="#fff" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -71,6 +73,7 @@
     <svg class="fig tonic"><use href="#i-tonic"/></svg>
     <svg class="fig spray"><use href="#i-spray"/></svg>
     <svg class="fig dryer"><use href="#i-dryer"/></svg>
+    <svg class="fig dye" viewBox="0 0 96 96"><path d="M86 86 L44 44" stroke="#c98a5a" stroke-width="10" stroke-linecap="round"/><path d="M52 40 L40 52" stroke="#8a93a6" stroke-width="16" stroke-linecap="round"/><path class="tip" d="M44 30 L30 44 L10 22 Q4 6 20 10 Z" stroke="#5b4636" stroke-width="2" stroke-linejoin="round"/></svg>
     <svg class="fig comb" viewBox="0 0 96 96">
       <path d="M12 26 V52 M21 26 V52 M30 26 V52 M39 26 V52 M48 26 V52 M57 26 V52" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
       <rect x="4" y="8" width="88" height="20" rx="9" fill="#ff8a3d"/><rect x="66" y="8" width="26" height="20" rx="9" fill="#e86a1f"/><rect x="10" y="13" width="50" height="5" rx="2.5" fill="#ffc48f"/>
@@ -80,6 +83,7 @@
 
 <nav id="bar">
   <span id="tools"></span>
+  <span id="palette"></span>
   <button type="button" id="putaway" data-label="Guardar na gaveta|Put it back in the drawer|Guardar en el cajón"><svg aria-hidden="true"><use href="#i-putaway"/></svg></button>
   <span class="space"></span>
   <button type="button" id="undo" disabled data-label="Desfazer|Undo|Deshacer"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
