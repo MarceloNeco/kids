@@ -546,7 +546,8 @@ test('CA-25: a painting that fails once is asked again and the module opens whol
   assert.equal(await pg.locator('.client-card:visible').count(), 2);
   await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
-  assert.ok(await shown(pg, '#client img.smile'), 'the smile that arrived at the second try is not in sight');
+  await pg.waitForFunction(() => { const e = document.querySelector('#client img.smile'); return e && e.naturalWidth > 0 && +getComputedStyle(e).opacity > 0.9; }, null, { timeout: 3000 })   // the smile comes in softly
+    .catch(() => assert.fail('the smile that arrived at the second try is not in sight'));
   await pg.context().close();
 });
 

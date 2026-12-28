@@ -19,6 +19,7 @@
   var UNCUT = 32000, BIG = 1e9;
   var L = 3;                                               // each strand is three layers, one behind the other; one pass of the finger cuts one of them
   var THICK = [0, 0.5, 0.8, 1], NEAR = 40, HOLD = 24;      // THICK: how full the hair looks with 0 to 3 layers; NEAR: a pass this close to an earlier cut is a pass at the same place; HOLD: the finger has left a strand when it is this far beyond its own edge from it
+  var TRIES = 3, AGAIN = 1500;                             // a painting that did not come is asked this many times, this far apart (ms)
   var GROW = 16;                                           // how much the tonic makes a strand grow each time the finger passes
   var KEEP = 10;                                           // gestures that can be undone
   var SCARE = 60;                                          // cells of hair cut from the top of the head in one gesture that startle the client
@@ -37,11 +38,17 @@
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
 
   // a picture, in WebP; a device that cannot open WebP gets the PNG copy
+  // a painting: the WebP, or its PNG copy; one that did not come is asked again, and done(null) says it never came
   function load(file, into, done) {
-    var img = into || new Image(), png = false;
+    var img = into || new Image(), png = false, n = 0;
+    function ask() { img.src = file + (png ? '.png' : '.webp'); }
     img.onload = function () { done(img); };
-    img.onerror = function () { if (!png) { png = true; img.src = file + '.png'; } };
-    img.src = file + '.webp';
+    img.onerror = function () {
+      if (!png) { png = true; ask(); return; }
+      if (++n >= TRIES) { done(null); return; }
+      png = false; setTimeout(ask, AGAIN);
+    };
+    ask();
   }
   function sheet(pic) { var c = d.createElement('canvas'); c.width = W; c.height = H; if (pic) c.getContext('2d').drawImage(pic, 0, 0, W, H); return c; }
   function small(c) {                                      // how solid the picture is in each cell: halved twice, each cell gets the mean of its 16 points
@@ -408,7 +415,7 @@
     var c = clients[who]; if (!c) return;
     stop(); name = who; cur = c;
     while (figure.firstChild) figure.removeChild(figure.firstChild);
-    FACE.forEach(function (key) { figure.appendChild(c.pics[key]); });
+    FACE.forEach(function (key) { if (c.pics[key]) figure.appendChild(c.pics[key]); });   // a face piece that never came is left out
     calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
     paintAll(cur); buttons();
   }
@@ -443,8 +450,15 @@
     // #figure, where the pictures of the client go. list: the clients (clients.js). callbacks: ready(), change(), face(name)
     start: function (stageEl, list, callbacks) {
       var waiting = 0;
-      function want(c, key, into) { waiting++; load(c[key], into, function (img) { c.pics[key] = img; if (!--waiting) done(); }); }
-      function done() { list.forEach(function (c) { build(c); }); ready = true; if (on.ready) on.ready(); }
+      // a face piece that never came is left out; without its body or its hair the client cannot be shown
+      function want(c, key, into) {
+        waiting++;
+        load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (FACE.indexOf(key) < 1) c.gone = true; if (!--waiting) done(); });
+      }
+      function done() {
+        list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); });
+        ready = true; if (on.ready) on.ready();
+      }
       stage = stageEl; box = stage.querySelector('#client'); figure = box.querySelector('#figure'); on = callbacks || {};
       bc = box.querySelector('canvas.back').getContext('2d'); fc = box.querySelector('canvas.front').getContext('2d');
       xc = box.querySelector('canvas.fx.over').getContext('2d'); xb = box.querySelector('canvas.fx.behind').getContext('2d');
@@ -460,6 +474,7 @@
     undo: undo,
     tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'scissors', 'tonic' or null: nothing in the hand
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
+    has: function (id) { return !!clients[id] && !clients[id].gone; },   // the paintings of this client came
     who: function () { return name; },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },
