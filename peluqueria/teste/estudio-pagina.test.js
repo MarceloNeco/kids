@@ -385,7 +385,7 @@ test('CA-17: the house and the Back key go back to the choice of the client', as
   clean(pg); await pg.context().close();
 });
 
-test('CA-18: on small and lying screens every button is whole, apart from the others and clear of the navigation bar, and the head is whole', async () => {
+test('CA-18: on small and lying screens every button is whole, apart from the others and clear of the navigation bar, the head is whole and the client does not end in the air', async () => {
   const HEAD = [300, 70, 740, 640];
   for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
     const pg = await chair('girl', { viewport: { width: w, height: h } });
@@ -406,6 +406,9 @@ test('CA-18: on small and lying screens every button is whole, apart from the ot
       if (head) {
         const a = await at(pg, HEAD[0], HEAD[1]), z = await at(pg, HEAD[2], HEAD[3]), top = Math.min.apply(null, r.list.map(b => b.y0));
         assert.ok(a.x >= 0 && a.y >= 0 && z.x <= w && z.y <= top + 0.5, where + ': the head is not whole above the buttons: ' + JSON.stringify([a, z, top]));
+        // the painting ends at the knees: its end stays behind the buttons or beyond the screen, never in the air above them
+        const end = await at(pg, 0, 1400);
+        assert.ok(end.y >= top - 0.5, where + ': the client ends in the air, ' + Math.round(top - end.y) + ' px above the buttons');
       }
     };
     const where = w + '×' + h;

@@ -84,7 +84,8 @@ Site aberto, sem cadastro. Todo mundo que abre a Peluqueria vê as duas escolhas
 - **CA-17** Dado o salão, quando toco em 🏠, então volta a tela de escolher. Dado o salão, quando uso o Voltar, então
   volta a tela de escolher.
 - **CA-18** Dado as telas em 320×568, 390×844 e 844×390, então nenhum botão fica fora da tela, embaixo da barra 🏠 🚪
-  ou em cima de outro botão; a cabeça do cliente fica inteira na tela no salão e na revelação.
+  ou em cima de outro botão; a cabeça do cliente fica inteira na tela no salão e na revelação. A pintura do cliente
+  acaba nos joelhos: esse fim fica atrás dos botões ou fora da tela, nunca solto no ar acima deles.
 - **CA-19** Dado os arquivos, então: a página não tem script, estilo nem evento escrito dentro; todo `data-t` e
   `data-label` tem três idiomas; todos os arquivos de `peluqueria/estudio/` estão na lista do `sw.js`; cada pintura tem
   WebP e PNG; `hair.js` e `studio.js` não têm nome de cliente; nenhum arquivo do módulo usa som, rede ou guarda dados.
@@ -126,3 +127,4 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 
 - 28/Dez/2026: primeira versão.
 - 28/Dez/2026 (segunda): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.
+- 28/Dez/2026 (terceira): CA-18 ganhou a regra do fim da pintura (na tela alta o cliente acabava no ar, acima dos botões).
