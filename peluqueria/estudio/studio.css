@@ -17,7 +17,6 @@ button:focus-visible { outline: 4px solid #7a5cff; outline-offset: 2px; }
 body[data-screen="pick"] #pick { display: flex; }
 #cards { display: flex; flex-flow: row wrap; justify-content: center; }
 .client-card { display: block; width: 42vw; max-width: 220px; margin: 6px; padding: 6px; border-radius: 26px; background: #fffaf5; box-shadow: 0 8px 22px rgba(90, 50, 30, 0.22); }
-.client-card[hidden] { display: none; }
 .client-card:active, #draw:active { transform: scale(0.96); }
 /* the picture of a card: head and shoulders of the client (points 150 to 890 across, 70 to 860 down), the paintings one over the other */
 .client-card .pic { display: block; position: relative; width: 100%; padding-top: 106.76%; overflow: hidden; border-radius: 20px; background: linear-gradient(180deg, #ffe9f1, #e6dcff); pointer-events: none; }

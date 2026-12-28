@@ -560,7 +560,8 @@ test('CA-25: a face piece that never arrives does not lock the module, and a cli
   assert.equal(await S(pg, 'face'), 'smile');
   assert.equal(await shown(pg, '#client img.smile'), false, 'a broken picture is in sight');
   await pg.context().close();
-  pg = await open({ before: p => p.route('**/estudio/client-boy.*', r => r.abort()) });
+  // the draw is told to take the last of its list every time: with the boy still in the list, it would be him
+  pg = await open({ before: async p => { await p.route('**/estudio/client-boy.*', r => r.abort()); await p.addInitScript(() => { Math.random = () => 0.999; }); } });
   assert.deepEqual(await P(pg, () => [].filter.call(document.querySelectorAll('.client-card'), b => b.getBoundingClientRect().width > 0).map(b => b.getAttribute('data-client'))), ['girl']);
   for (let i = 0; i < 4; i++) {
     await pg.click('#draw'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
