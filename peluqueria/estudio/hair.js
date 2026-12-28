@@ -629,13 +629,13 @@
   // Each cell of the hair has no dye or one of the colours (c.tint). The finger writes there, in a round under it, only
   // in cells with hair in sight now, and in the cells of the rim beside them (the edge of the hair is soft): where the
   // hair was cut there is nothing to dye. spot is left around the cells that changed
-  function beside(c, i) { var j, k; for (j = -GW; j <= GW; j += GW) for (k = -1; k <= 1; k++) if (c.solid[i + j + k]) return true; return false; }
+  function beside(c, i) { var j, k; for (j = -GW; j <= GW; j += GW) for (k = -1; k <= 1; k++) if (c.grid[i + j + k]) return true; return false; }
   function daub(c, x, y) {
     var r = DYE / CELL, cx = x / CELL, cy = y / CELL, gx0 = Math.max(0, Math.floor(cx - r)), gx1 = Math.min(GW - 1, Math.ceil(cx + r)), gy0 = Math.max(0, Math.floor(cy - r)), gy1 = Math.min(GH - 1, Math.ceil(cy + r)), gx, gy, i;
     for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
       i = gy * GW + gx;
       if (!c.can[i] || c.tint[i] === ink || (gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy) > r * r) continue;
-      if (!c.solid[i] && (c.start[i] || !beside(c, i))) continue;
+      if (!c.grid[i] && (c.start[i] || !beside(c, i))) continue;   // grid, not solid: a lock that fell because nothing held it is not in sight
       if (gesture && noted[i] !== stamp) { noted[i] = stamp; gesture.cells.push(i); gesture.was.push(c.tint[i]); }   // what the cell had before this gesture
       c.dyed += (ink ? 1 : 0) - (c.tint[i] ? 1 : 0); c.tint[i] = ink;
       if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
@@ -872,7 +872,7 @@
     dyed: function (x0, y0, x1, y1) {                      // cells of hair in sight that hold dye, whose middle is in the box (no box: all)
       var n = 0, gx, gy, cx, cy, i;
       for (gy = 0; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {
-        i = gy * GW + gx; if (!cur.tint[i] || !cur.solid[i]) continue;
+        i = gy * GW + gx; if (!cur.tint[i] || !cur.grid[i]) continue;
         cx = (gx + 0.5) * CELL; cy = (gy + 0.5) * CELL;
         if (x0 === undefined || (cx >= x0 && cx < x1 && cy >= y0 && cy < y1)) n++;
       }
