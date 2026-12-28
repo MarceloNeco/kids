@@ -59,6 +59,15 @@ body[data-screen="salon"] #stage, body[data-screen="reveal"] #stage { visibility
 #client canvas.skin { visibility: hidden; }
 #client.wet canvas.skin { visibility: visible; }
 
+/* the reveal: the portrait of the client as it arrived, a photo held by a piece of tape, clear of the face and of the buttons */
+#before { display: none; position: fixed; z-index: 4; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 62px); width: 24vw; min-width: 72px; max-width: 150px; padding: 5px 5px 12px;
+  background: #fffaf5; border-radius: 6px; box-shadow: 0 6px 16px rgba(60, 30, 20, 0.28); transform: rotate(-5deg); pointer-events: none; }
+#before::before { content: ''; position: absolute; left: 50%; top: -9px; width: 42%; height: 16px; margin-left: -21%; background: rgba(255, 214, 102, 0.85); transform: rotate(3deg); }
+#before canvas { display: block; width: 100%; background: linear-gradient(180deg, #ffe9f1, #e6dcff); border-radius: 3px; }
+body[data-screen="reveal"] #before { display: block; animation: pinned 0.4s ease-out; }
+@keyframes pinned { 0% { opacity: 0; transform: rotate(-14deg) scale(0.5); } 70% { opacity: 1; transform: rotate(-3deg) scale(1.08); } 100% { opacity: 1; transform: rotate(-5deg) scale(1); } }
+@media (orientation: landscape) and (max-height: 430px) { #before { width: 16vw; } }
+
 /* the reveal: sparkles around the hair */
 #sparkles { visibility: hidden; }
 body[data-screen="reveal"] #sparkles { visibility: visible; }
@@ -131,9 +140,8 @@ body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { d
 @media (orientation: landscape) and (max-height: 430px) { #bar { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); } #bar button { width: 52px; height: 52px; } }
 
 /* waiting for the paintings */
-body[data-screen="load"]::after { content: ''; position: fixed; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
-  border: 7px solid rgba(122, 92, 255, 0.25); border-top-color: #7a5cff; animation: wait 0.9s linear infinite; }
-@keyframes wait { to { transform: rotate(360deg); } }
+body[data-screen="load"]::after { content: ''; position: fixed; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px;
+  background: url('../loading.svg') no-repeat 50% 50%; background-size: contain; }   /* scissors that snip a lock of hair: the picture moves by itself */
 /* the paintings did not come: a button to try again takes the place of the wheel */
 #retry { display: none; position: fixed; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; padding: 18px; border-radius: 30px; background: #fffaf5; box-shadow: 0 8px 22px rgba(90, 50, 30, 0.22); }
 #retry:active { transform: scale(0.96); }
@@ -145,4 +153,6 @@ body.failed[data-screen="load"]::after { display: none; }
   #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb, #hand.snip .clipper { animation: none; }
   #figure .oh, #figure .smile { transition: none; }
   body[data-screen="reveal"] #sparkles i { animation: none; opacity: 1; }
+  body[data-screen="reveal"] #before { animation: none; }
+  body[data-screen="load"]::after { background-image: url('../loading-still.svg'); }
 }
