@@ -24,10 +24,13 @@ async function open(store, seed, off) {
 const device = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
 
 test('CA-1: the first time ever starts with the hit', async () => { for (let s = 1; s <= 20; s++) assert.ok((await open(device(), s)).srcs[0].endsWith('/purpurina-nova/' + HIT), 'draw ' + s); });
-test('CA-2: from the second time on, always a new song, not always the same', async () => {
-  const store = device(), first = new Set(); await open(store, 1);
-  for (let s = 2; s <= 61; s++) { const u = (await open(store, s)).srcs[0]; assert.ok(isNew(u), u); first.add(u); }
-  assert.ok(first.size >= 6, 'only ' + first.size + ' different ones');
+test('CA-2: every time the game opens it starts with the hit; the song after it is a new one, not always the same', async () => {
+  for (const kind of ['todas', 'cantadas']) { const store = device(), next = new Set(); store.setItem('purpurinaNova.tipoMusica', kind); store.setItem('purpurinaNova.abriuMusica', '1');   // a device that has already played
+    for (let s = 1; s <= 60; s++) { const { S, srcs } = await open(store, s); assert.ok(srcs[0].endsWith('/purpurina-nova/' + HIT), kind + ', opening ' + s + ': ' + srcs[0]); S.proxima(); assert.ok(isNew(srcs[1]) && srcs[1] !== srcs[0], srcs[1]); next.add(srcs[1]); }
+    assert.ok(next.size >= 6, 'only ' + next.size + ' different ones'); }
+});
+test('CA-21: the hit never overrules a choice: only instrumental, or switched off in the shelf library', async () => {
+  const store = device(); store.setItem('purpurinaNova.tipoMusica', 'instrumentais'); for (let s = 1; s <= 10; s++) { assert.ok(!(await open(store, s)).srcs[0].endsWith(HIT)); assert.ok(!(await open(device(), s, u => u.endsWith('brilha-mais-alto.mp3'))).srcs[0].endsWith(HIT)); }
 });
 test('CA-3: a whole round: each song once, the new ones before the old ones, the offline favorite last', async () => {
   const store = device();
