@@ -18,7 +18,10 @@ ser mostrado, aparece o botão "Tentar de novo".
   de cabelo crespo.
 - **O cliente chega de cabelo bagunçado** (desde a 0.11.0). Na gaveta só tem o **pente**: pegue e passe o dedo no
   cabelo. A bagunça some por onde o pente passa, e quando quase tudo está penteado o resto se arruma sozinho, o cliente
-  sorri e a gaveta mostra a tesoura e o tônico. Não cai cabelo, e pentear não entra no desfazer.
+  sorri e a gaveta mostra a tesoura e o tônico. Não cai cabelo, e pentear não entra no desfazer. Se a pintura do
+  cabelo bagunçado não chegar ao aparelho, o cliente chega arrumado e a brincadeira segue com a tesoura.
+- **A tela de escolher comporta 4 clientes e o dado** (medido do menor celular em pé ao menor deitado). Mais do que
+  isso só com a escolha por tipo de cabelo, que ainda não existe.
 - **Pegue a tesoura** na gaveta de baixo. A gaveta some, o cliente fica maior na tela e a tesoura aparece no dedo.
   Passe o dedo no cabelo: cada passada tira uma camada, e o cabelo cortado cai. Cortou em cima da cabeça? O cliente faz
   cara de susto.
