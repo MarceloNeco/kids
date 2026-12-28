@@ -218,6 +218,9 @@ put photos of people or children's names in the repository (it is public).
   there), and orange and green have their own `lift` (CA-4 on the boy: every colour has the tone of its button and 60 %
   of its light). Still open in #45: brown hair left by the girl's face when all is dyed (the outline `plain` takes real
   hair), no test for dyed and wet hair, a faint ring over the ear when dyed and wet.
+- Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — Purpurina Nova Era 0.25.1, the game always opens with the song "Purpurina" (PENDENCIAS #105; spec
+  `docs/specs/purpurina-musicas-pop.md`, RN-2, CA-2, CA-21; before, only the first time on each device). `NOVAS[0]` in `som.js` is the opening song; the choice "Instrumentais" and the shelf library still win,
+  and the party keeps its own list. Test committed red before the code; shelf 208. Next: hear the owner and his daughters.
 - Before: 28/Dec/2026, seventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.0, hair dye in
   the haircut module** (game PENDENCIAS #44; spec `docs/specs/estudio-fatia-5.md`, RN-1 to RN-12, CA-1 to CA-16; tests
   `peluqueria/teste/estudio-tinta.test.js`), third part of the tools the owner asked for. `clients.js`: tool `dye` (with
