@@ -54,10 +54,10 @@
   function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
   function phase() { return hair.messy() ? 'messy' : 'tidy'; }
   function lead(now) { return D.tools.filter(function (o) { return (o.when || 'tidy') === now; })[0].id; }
-  // the little hand has taught: the comb took some mess away, or the scissors cut. A touch beside the hair teaches nothing
+  // the little hand has taught: the comb took some mess away, or the scissors cut (the finger may still be down). A touch beside the hair teaches nothing
   function learnt() {
     var now = phase();
-    if (taught[now] || tool !== lead(now) || !(now === 'messy' ? hair.mess() < 1 : hair.undoable())) return;
+    if (taught[now] || tool !== lead(now) || !(now === 'messy' ? hair.mess() < 1 : hair.undoable() || hair.cutting())) return;
     taught[now] = true; guide.hidden = true;
   }
 

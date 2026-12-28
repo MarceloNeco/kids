@@ -75,6 +75,7 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 #guide { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -6px 0 0 -30px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60, 30, 20, 0.35)); animation: across 1.5s ease-in-out infinite; }
 #guide svg { width: 100%; height: 100%; display: block; }
 @keyframes across { 0%, 100% { transform: translateX(-34px); } 50% { transform: translateX(46px); } }
+@media (max-height: 400px) { #guide { width: 48px; height: 48px; } }   /* a lying phone: the hand is smaller, clear of the face */
 
 /* ---------- the buttons: the drawer, the tool in the hand, the reveal ---------- */
 #bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; pointer-events: none;

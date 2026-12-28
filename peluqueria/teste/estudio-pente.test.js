@@ -435,8 +435,8 @@ test('CA-22: the little hand of the comb and the one of the scissors never cover
       assert.ok(g.x1 <= a.x || g.x0 >= z.x || g.y1 <= a.y || g.y0 >= z.y, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is over the face: ' + JSON.stringify([g, a, z]));
       await pg.waitForTimeout(130);
     }
-    // and it is over hair, whole on the screen
-    const c = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(), b = document.getElementById('client').getBoundingClientRect(), k = b.width / 1040; return { x: (q.left + q.width / 2 - b.left) / k, y: (q.top + q.height / 2 - b.top) / k, top: q.top, bottom: q.bottom }; });
+    // and the place it points at (the middle of its swing) has hair, with the hand whole on the screen
+    const c = await P(pg, () => { const g = document.getElementById('guide'), q = g.getBoundingClientRect(), o = g.offsetParent.getBoundingClientRect(), b = document.getElementById('client').getBoundingClientRect(), k = b.width / 1040; return { x: (o.left + parseFloat(g.style.left) - b.left) / k, y: (o.top + parseFloat(g.style.top) - b.top) / k, top: q.top, bottom: q.bottom }; });
     const under = tool === 'comb' ? await dot(pg, Math.round(c.x), Math.round(c.y)) : await S(pg, 'alpha', c.x, c.y);
     assert.ok(under > 100, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is not over hair (' + Math.round(c.x) + ', ' + Math.round(c.y) + ')');
     assert.ok(c.top >= 0 && c.bottom <= h, w + '×' + h + ' ' + who + ', ' + tool + ': the little hand is cut by the screen');

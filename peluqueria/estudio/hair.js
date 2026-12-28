@@ -569,6 +569,12 @@
     who: function () { return name; },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },
+    cutting: function () {                                 // the gesture under the finger has already changed the hair
+      var g = gesture, s;
+      if (!g || !cur) return false;
+      for (s in g.old) if (cur.cut[s] !== g.old[s]) return true;
+      return false;
+    },
     busy: function () { return running; },
     at: function (x, y) { var r = box.getBoundingClientRect(), s = r.width / W; return { x: r.left + x * s, y: r.top + y * s }; },   // a point of the painting, on the screen
     count: function (x0, y0, x1, y1) {                     // cells of full hair whose middle is in the box (no box: all)
