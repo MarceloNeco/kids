@@ -25,7 +25,7 @@ test('CA-19: the page has no script, style or handler written inside, and every 
   let n = 0;
   for (const m of html.matchAll(/data-(?:t|label)="([^"]*)"/g)) { n++; const p = m[1].split('|'); assert.ok(p.length === 3 && p.every(s => s.trim()), 'text without the three languages: ' + m[1]); }
   assert.ok(n >= 6, 'the buttons of the page have no names');
-  for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
+  for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
   for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'clients.js', 'hair.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
   assert.match(html, /<script src="\.\.\/\.\.\/recursos\.js"[^>]*data-app="kids"/);
   assert.match(html, /<link rel="stylesheet" href="studio\.css">/);
