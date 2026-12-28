@@ -3,6 +3,7 @@
 | O quê | Origem | Licença |
 |---|---|---|
 | Fonte **Fredoka** (variável, `../fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
+| Adesivos do celular (`painted/phone-stickers.webp`) | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial); o resto do celular é desenhado pelo código |
 | Personagem, cabelos, roupas, sapatos, acessórios e pinturas de rosto (`painted/`), capa e tela de carregar | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial) e recortados aqui; personagem e objetos inventados, nenhuma foto | uso no jogo |
 | Ícones 3D das abas e da maquiagem (`icones/`, 11 desenhos) | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial) e recortados aqui; objetos inventados, nenhuma foto | uso no jogo |
 | Cenários pintados (`fundos/`: quarto, praia, castelo, palco, jardim, neve, festa e mar) | gerados por IA para este jogo em 23/Dez/2026 (conta do dono, plano com uso comercial); lugares inventados, nenhuma foto | uso no jogo |

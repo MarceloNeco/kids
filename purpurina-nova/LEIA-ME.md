@@ -34,6 +34,8 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | Arquivo | O que faz |
 |---|---|
 | `index.html`, `estilo.css` | telas e aparência (a capa e a tela "Carregando" rosa também; `loading.webp`) |
+| `phone.js` | o celular: listas (modelos, cores, capinhas, adesivos, fundos, toques) e o desenho dele |
+| `phone-screen.js` | a tela do celular: girar, abrir, enfeitar, tocar nas teclas |
 | `painted-look.js` | **só regras**: listas de roupas, cabelos, peles, cores, cenários e desafios; confere um look, traduz o look antigo, conta estrelas, pinta as cores nas peças |
 | `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |

@@ -16,7 +16,7 @@
     try {
       var L = raiz.PaintedLook, S = raiz.PaintedStage, bruto = ler(ATUAL);
       if (!BP() || !bruto) return Promise.resolve(false);   // ainda não brincou: nada para levar
-      var e = L.clean(bruto), marca = JSON.stringify(e);
+      var e = L.clean(Object.assign({}, bruto, { phone: 'none' })), marca = JSON.stringify(e);
       var ja = BP().listar({ jogo: JOGO }).some(function (p) { return p.id === ID; });
       if (ja && ler(EXPORTADO) === marca) return Promise.resolve(false);   // não mudou
       return S.still(e, 720, 1280, { alone: true, pose: 'stand' }).then(function (girl) {

@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.26.0",
+      "data": "28/Dez/2026",
+      "hora": "20:30:00",
+      "pt": [
+        "Novo acessório: o celular! São 10 modelos (de abrir, de deslizar, com antena, de tela inteira…), com cores, capinhas, adesivos, fundos que mexem e toques.",
+        "Toque no celular em Extras e ele ocupa a tela toda. As teclas apitam, a música toca e a câmera mostra o rosto dela.",
+        "Depois ele vai na mão: no estúdio, na passarela, na foto e na Baladinha."
+      ],
+      "en": [
+        "New accessory: the phone! There are 10 models (flip, slide, with an antenna, all screen…), with colors, cases, stickers, moving wallpapers and ringtones.",
+        "Tap the phone in Extras and it fills the whole screen. The keys beep, the music plays and the camera shows her face.",
+        "Then it goes in the hand: in the studio, on the runway, in photos and at the party."
+      ],
+      "es": [
+        "Nuevo accesorio: ¡el móvil! Hay 10 modelos (de tapa, deslizante, con antena, todo pantalla…), con colores, fundas, pegatinas, fondos que se mueven y tonos.",
+        "Toca el móvil en Extras y ocupa toda la pantalla. Las teclas pitan, la música suena y la cámara muestra su cara.",
+        "Después va en la mano: en el estudio, en la pasarela, en la foto y en la minidisco."
+      ]
+    },
+    {
       "versao": "0.25.1",
       "data": "28/Dez/2026",
       "hora": "09:59:00",

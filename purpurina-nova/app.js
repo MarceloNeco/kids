@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.25.1';
+  var APP_VERSION = '0.26.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -57,6 +57,7 @@
     if (id === 'menu') desenharMenu();
     if (id === 'desafios') listaDesafios();
     if (id === 'looks') listaLooks();
+    if (id === 'celular') openPhone(); else closePhone();
     if (id === 'estudio') openStudio();
     if (id === 'desfile') openShow();
     if (id === 'balada') openParty(); else Som.balada(false);
@@ -88,7 +89,7 @@
   if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'purpurina-nova',
     noInicio: function () { return atual === 'entrada' || atual === 'menu' || atual === 'desligado' || atual === 'tv'; },
     irParaInicio: function () { Som.tocar('clique'); if (janelaAberta) fecharPeloBotao(irMenu); else irMenu(); },
-    emAndamento: function () { return atual === 'estudio' || atual === 'desfile' || atual === 'balada'; },
+    emAndamento: function () { return atual === 'estudio' || atual === 'celular' || atual === 'desfile' || atual === 'balada'; },
     esconder: function () { return TV; } });
 
   if (window.SolverRecursos && !SolverRecursos.ligado('purpurina-nova', true)) { atual = 'desligado'; Array.prototype.forEach.call(document.querySelectorAll('.tela'), function (s) { s.classList.toggle('ativa', s.id === 'desligado'); }); traduzir(); return; }
@@ -188,6 +189,7 @@
     { id: 'shadow', key: 'shadow', name: ['Sombra', 'Eye shadow', 'Sombra de ojos'], picture: 'icones/sombra', last: 'purple' },
     { id: 'cheeks', key: 'cheeks', name: ['Blush', 'Blush', 'Colorete'], picture: 'icones/blush', last: 'pink' }
   ].concat(L.PAINTS.map(function (x) { return { id: 'paint-' + x.id, key: 'paint', value: x.id, name: x.name, picture: 'painted/acc-paint-' + x.id }; }));
+  var PHONE = { id: 'phone', key: 'phone', phone: true, name: ['Celular', 'Phone', 'Móvil'] };   // the first of the accessories: opens its own screen
   var product = MAKEUP[0];   // the one the colours of the make-up tab are for
   var piece = null;   // the accessory the size bar is for: the last one touched
   var FACE = { name: ['Pintura no rosto', 'Face paint', 'Pintura de cara'], short: ['Rosto', 'Face', 'Cara'] };   // the make-up tab when a boy is on the stage
@@ -207,7 +209,7 @@
   function items(id) {
     var boy = look.who === 'boy';
     if (id === 'who') return tiles('who', L.WHO).concat(tiles(look.who, L.AGES), L.SKINS);
-    if (id === 'gear') return GEAR.filter(function (x) { return L.suits(x, look); });
+    if (id === 'gear') return [PHONE].concat(GEAR.filter(function (x) { return L.suits(x, look); }));
     if (id === 'makeup') return boy ? MAKEUP.filter(function (x) { return x.key === 'paint'; }) : MAKEUP;
     if (id === 'scene') return tiles(id, L.SCENES);
     return tiles(id, { set: L.SETS, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS }[id], L.shown(id, look));
@@ -239,10 +241,11 @@
     dots.hidden = !hues; $('sizeRow').hidden = tab !== 'gear';
     offered.forEach(function (x) {
       var b = button('op-bt', x.id, N(x)), p = document.createElement('span');
-      if (x.dot || x.color) { p.className = 'swatch'; p.style.background = x.color || x.dot; }
+      if (x.phone) { p.className = 'item'; phoneTile(p); }
+      else if (x.dot || x.color) { p.className = 'swatch'; p.style.background = x.color || x.dot; }
       else if (x.picture) { var img = document.createElement('img'); p.className = 'item'; img.alt = ''; img.onerror = function () { p.textContent = N(x); }; img.src = x.picture + '.webp'; p.appendChild(img); }
       else { var k = x.tile; p.className = 'thumb'; p.style.backgroundPosition = (k % 8) / 7 * 100 + '% ' + Math.floor(k / 8) / (L.SHEET.lines - 1) * 100 + '%'; }
-      b.appendChild(p); b.addEventListener('click', function () { if (x.picture) { put(x); return; } Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(choice(o, x)); }); box.appendChild(b);
+      b.appendChild(p); b.addEventListener('click', function () { if (x.phone) { holdPhone(b); return; } if (x.picture) { put(x); return; } Som.tocar(o.id === 'scene' ? 'aba' : 'roupa'); change(choice(o, x)); }); box.appendChild(b);
     });
     if (stage) stage.zoom(!!o.near); mark();
   }
@@ -253,6 +256,22 @@
     var other = product !== x; product = x; Som.tocar('pincel');
     if (other && look[x.key] !== 'none') mark(); else { if (look[x.key] !== 'none') x.last = look[x.key]; change(L.toggle(look, x.key, x.last)); }
   }
+  // ---------- the phone (spec purpurina-celular.md): phone-screen.js draws its screen; here are the look, the history and the undo ----------
+  var phoneModel = free.phone === 'none' ? 'smooth' : free.phone, phoneFrom = null, phoneWas = null;   // the last model she had; the place of the tile; the look before the visit
+  // her phone, as it is now, in its tile. The stickers come later, if there is internet or they are already kept
+  var phoneArt = null, phoneSeen = '';
+  function phoneTile(p) {
+    var e = Object.assign({}, look, { phone: phoneModel }), key = JSON.stringify(L.phoneOf(e)) + !!phoneArt; if (key !== phoneSeen || !p.firstChild) { phoneSeen = key; p.innerHTML = ''; p.appendChild(PurpurinaPhoneScreen.picture(e, 0, 0, phoneArt)); }
+    if (!phoneArt) Stage.picture('painted/phone-stickers').then(function (a) { if (!phoneArt) { phoneArt = a; if (p.isConnected) phoneTile(p); } }, function () { /* sem a figura: o resto do celular aparece */ });
+  }
+  function holdPhone(b) { var r = b.getBoundingClientRect(); phoneFrom = [r.left, r.top, r.width, r.height]; phoneWas = look; Som.tocar('brilho'); if (look.phone === 'none') change({ phone: phoneModel }, true); ir('celular'); }
+  function openPhone() {
+    PurpurinaPhoneScreen.open({ look: function () { return look; }, change: function (part) { change(part, true); }, done: voltar, t: t, N: N, note: recado, from: phoneFrom, calm: CALMO, art: Stage.picture('painted/phone-stickers'),
+      face: function () { return Stage.still(L.clean(Object.assign({}, look, { phone: 'none' })), 720, 1280, { pose: 'stand' }).then(function (c) { var f = document.createElement('canvas'); f.width = 330; f.height = 660; f.getContext('2d').drawImage(c, 225, 150, 270, 540, 0, 0, 330, 660); return f; }); } });
+    phoneFrom = null;
+  }
+  // the whole visit is one step of the undo
+  function closePhone() { PurpurinaPhoneScreen.close(); if (phoneWas && !L.same(phoneWas, look)) { undo.push(phoneWas); if (undo.length > 40) undo.shift(); } phoneWas = null; }
   // ---------- the size of a piece ----------
   var dragging = false;
   function worn() { var on = function (x) { return look[x.key] === x.value; }; return piece && on(piece) ? piece : GEAR.filter(on)[0] || null; }
@@ -270,7 +289,7 @@
     var o = TABS.find(function (x) { return x.id === tab; }), now = tab === 'gear' ? worn() : product;
     Array.prototype.forEach.call($('tabs').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.id === tab)); });
     Array.prototype.forEach.call($('options').children, function (b, i) {
-      var x = offered[i]; if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === now); return; }
+      var x = offered[i]; if (x.phone) { b.setAttribute('aria-pressed', String(look.phone !== 'none')); phoneTile(b.firstChild); return; } if (x.picture) { b.setAttribute('aria-pressed', String(x.value ? look[x.key] === x.value : look[x.key] !== 'none')); b.classList.toggle('now', x === now); return; }
       b.setAttribute('aria-pressed', String(tab === 'who' ? look.who === x.id || look.age === x.id || look.skin === x.id : L.same(look, L.clean(Object.assign({}, look, choice(o, x))))));
     });
     Array.prototype.forEach.call($('colors').children, function (b) { b.setAttribute('aria-pressed', String(look[o.color || product.key] === b.dataset.id)); });
@@ -285,7 +304,7 @@
       var i = undo.length - 1; while (i >= 0 && !L.same(undo[i], here.look)) i--; if (i >= 0) undo.length = i; set(here.look);
     });
   }
-  function set(e) { var turned = e.who !== look.who; look = last = e; if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } if (turned) { var on = document.activeElement, at = $('options').contains(on) && on.dataset.id; drawTabs(); drawOptions(); on = at && $('options').querySelector('[data-id="' + at + '"]'); if (on) on.focus(); } else mark(); drawTips(); ponte('visual'); }
+  function set(e) { var turned = e.who !== look.who; look = last = e; if (e.phone !== 'none') phoneModel = e.phone; if (challenge) { free = L.clean(Object.assign({}, free, L.phoneOf(e))); gravar('purpurinaNova.atual', free); } if (!challenge) { free = e; gravar('purpurinaNova.atual', e); } if (turned) { var on = document.activeElement, at = $('options').contains(on) && on.dataset.id; drawTabs(); drawOptions(); on = at && $('options').querySelector('[data-id="' + at + '"]'); if (on) on.focus(); } else mark(); drawTips(); ponte('visual'); }
   function drawTips() {
     var c = challenge && L.forWho(challenge, look);
     $('titulo').textContent = c ? c.icon + ' ' + N(c) : t('🎨 Brincar livre', '🎨 Free play', '🎨 Juego libre');
@@ -320,7 +339,7 @@
       var card = document.createElement('div'), pic = document.createElement('canvas'), line = document.createElement('div'), wear = document.createElement('button'), del = document.createElement('button');
       card.className = 'look'; card.dataset.id = x.id; pic.width = 300; pic.height = 420; line.className = 'linha'; wear.type = del.type = 'button';
       wear.className = 'vestir'; wear.textContent = t('👗 Vestir', '👗 Wear', '👗 Ponerse'); del.className = 'apagar'; del.textContent = '🗑'; del.setAttribute('aria-label', t('Apagar', 'Delete', 'Borrar'));
-      function put() { Som.tocar('roupa'); free = L.clean(x.e); gravar('purpurinaNova.atual', free); begin(null); }
+      function put() { Som.tocar('roupa'); free = L.clean(Object.assign({}, L.clean(x.e), L.phoneOf(free))); gravar('purpurinaNova.atual', free); begin(null); }
       wear.addEventListener('click', put); pic.addEventListener('click', put);
       del.addEventListener('click', function () { Som.tocar('clique'); abrirJanela({ titulo: t('Apagar este look?', 'Delete this look?', '¿Borrar este look?'), botoes: [
         { t: t('🗑 Apagar', '🗑 Delete', '🗑 Borrar'), classe: 'grande', fn: function () { gravar('purpurinaNova.looks', saved().filter(function (y) { return y.id !== x.id; })); listaLooks(); } },
@@ -552,7 +571,7 @@
   // trocaram o idioma na estante aberta noutra aba: os textos da tela trocam na hora
   if (window.BolinhoIdioma) BolinhoIdioma.aoMudar(function (c) {
     lingua = c; traduzir();
-    if (atual === 'desafios') listaDesafios(); else if (atual === 'looks') listaLooks(); else if (atual === 'estudio') { drawTabs(); drawOptions(); drawTips(); }
+    if (atual === 'desafios') listaDesafios(); else if (atual === 'looks') listaLooks(); else if (atual === 'estudio') { drawTabs(); drawOptions(); drawTips(); } else if (atual === 'celular') PurpurinaPhoneScreen.relang();
   });
   if (TV) setTimeout(focarPrimeiro, 200);
   // o que o tv.js (TV, celular-controle e 🎵 Música) usa do app

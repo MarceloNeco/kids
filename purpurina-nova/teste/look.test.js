@@ -7,9 +7,10 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(game, f), 'utf8');
 const L = require('../painted-look.js');
 const GEAR = ['head', 'glasses', 'ears', 'neck', 'back', 'bag'], MAKEUP = ['lips', 'shadow', 'cheeks'], NONE = Object.fromEntries([...GEAR, ...MAKEUP, 'paint'].map(k => [k, 'none'])), SIZES = Object.fromEntries(GEAR.map(k => [k + 'Size', 0]));   // sizes: section 16
+const PHONE = ['phone', 'phoneColor', 'phoneCase', 'caseColor', 'wall', 'ring', 'stickers'], only = e => Object.fromEntries(Object.keys(e).filter(k => !PHONE.includes(k)).map(k => [k, e[k]]));   // the phone: celular.test.js
 const KEYS = ['who', 'age', 'top', 'bottom', 'hair', 'scene', 'skin', 'hairColor', 'topColor', 'bottomColor', ...Object.keys(NONE), ...Object.keys(SIZES)];
 const LISTS = { who: L.WHO, age: L.AGES, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS, scene: L.SCENES, skin: L.SKINS, hairColor: L.HAIR_COLORS, topColor: L.COLORS, bottomColor: L.COLORS, ...L.GEAR, lips: L.MAKEUP, shadow: L.MAKEUP, cheeks: L.MAKEUP, paint: L.PAINTS };
-const valid = e => { assert.deepEqual(Object.keys(e).sort(), KEYS.slice().sort()); for (const k of KEYS) assert.ok((k in NONE && e[k] === 'none') || (k in SIZES && Number.isInteger(e[k]) && Math.abs(e[k]) <= 4) || LISTS[k].some(x => x.id === e[k]), k + '=' + e[k]); };
+const valid = x => { assert.deepEqual(PHONE.filter(k => !(k in x)), []); const e = only(x); assert.deepEqual(Object.keys(e).sort(), KEYS.slice().sort()); for (const k of KEYS) assert.ok((k in NONE && e[k] === 'none') || (k in SIZES && Number.isInteger(e[k]) && Math.abs(e[k]) <= 4) || LISTS[k].some(x => x.id === e[k]), k + '=' + e[k]); };
 const kept = () => JSON.parse(read('sw.js').match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
 
 test('CB-1: nothing of the old doll is left', () => {
@@ -17,17 +18,17 @@ test('CB-1: nothing of the old doll is left', () => {
   for (const f of fs.readdirSync(game).filter(f => /\.(js|html|css)$/.test(f))) assert.doesNotMatch(read(f), /PurpurinaBoneca|PurpurinaPecas|PurpurinaVisual|PurpurinaAnim|PurpurinaFundos|boneca\.js|animador\.js|ia-foto|cofre\.js|\.pp-|\bpp-|\.rig-/, f);
 });
 
-test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and 3.8 MB in total', () => {
+test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and (the stickers, 105) 3.9 MB in total', () => {
   const need = new Set(['thumbs.webp']), add = n => { need.add(n + '.webp'); if (!n.startsWith('eyes-')) need.add('mask-' + n + '.webp'); };
   for (const t of L.TOPS) add('top-' + t.id);
   for (const b of L.BOTTOMS) { add('legs-' + b.id); if (b.cloth) add('skirt-' + b.id); }
   add('eyes-boy'); for (const h of L.HAIRS) { add('head-' + h.id); if (h.who !== 'boy') add('eyes-' + h.id); if (h.back) add('back-' + h.id); }
-  need.add('makeup.webp'); need.add('hands.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
+  need.add('phone-stickers.webp'); need.add('makeup.webp'); need.add('hands.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
   for (const t of L.TOPS) need.add(`behind-top-${t.id}.webp`); for (const b of L.BOTTOMS) need.add(`behind-legs-${b.id}.webp`); for (const h of L.HAIRS) need.add(`behind-head-${h.id}.webp`); for (const b of ['denim', 'gown']) need.add(`behind-skirt-${b}.webp`); need.add('behind-hair-loose.webp');
   const have = fs.readdirSync(path.join(game, 'painted')); assert.deepEqual(have.slice().sort(), [...need].sort());
   const list = kept(); let total = 0;
-  for (const f of have) { assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); const n = fs.statSync(path.join(game, 'painted', f)).size; total += n; assert.ok(n <= (f === 'thumbs.webp' ? 340 : f.startsWith('acc-') ? 25 : 60) * 1024, f + ' ' + n); }
-  assert.ok(total <= 3.8 * 1024 * 1024, Math.round(total / 1024) + ' KB');
+  for (const f of have) { assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); const n = fs.statSync(path.join(game, 'painted', f)).size; total += n; assert.ok(n <= (f === 'thumbs.webp' ? 340 : f === 'phone-stickers.webp' ? 105 : f.startsWith('acc-') ? 25 : 60) * 1024, f + ' ' + n); }
+  assert.ok(total <= 3.9 * 1024 * 1024, Math.round(total / 1024) + ' KB');
   for (const f of ['painted-look.js', 'painted-rig.js', 'painted-stage.js']) assert.ok(list.includes(f), f);
 });
 
@@ -43,14 +44,14 @@ test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 33 accessories, 6 make-
 test('clean: garbage never gets in, good looks stay as they are', () => {
   for (const x of [null, undefined, 5, 'a', [], {}, { top: '<b>' }, { top: 'plain', bottom: 'constructor', hair: '__proto__' }]) valid(L.clean(x));
   const e = { who: 'girl', age: 'teen', top: 'fairy', bottom: 'jeans', hair: 'bun', scene: 'mar', skin: 's5', hairColor: 'blue', topColor: 'red', bottomColor: 'own', head: 'tiara', glasses: 'heart', ears: 'hoop', neck: 'beads', back: 'angel', bag: 'bunny', lips: 'red', shadow: 'blue', cheeks: 'pink', paint: 'stars', ...SIZES, glassesSize: 2, bagSize: -4 };
-  assert.deepEqual(L.clean({ ...e, head: 'crown', lips: '#fff', paint: null, back: 'constructor' }), { ...e, head: 'none', lips: 'none', paint: 'none', back: 'none' });
-  assert.deepEqual(L.clean(e), e); assert.ok(L.same(e, L.clean(e)));
+  assert.deepEqual(only(L.clean({ ...e, head: 'crown', lips: '#fff', paint: null, back: 'constructor' })), { ...e, head: 'none', lips: 'none', paint: 'none', back: 'none' });
+  assert.deepEqual(only(L.clean(e)), e); assert.ok(L.same(L.clean(e), L.clean(L.clean(e))));
 });
 
 test('CB-8: a look of the old doll becomes the closest painted one', () => {
   const V = require('../../purpurina-80s/visual.js'), P = require('../../purpurina-80s/pecas.js'), old = o => L.clean(Object.assign(V.novo(), o));
   const e = old({ vestido: 'princesa', vestidoCor: 'azul', cabelo: 'cacheado', cabeloCor: 'loiro', pele: 'p8', cenario: 'castelo' });
-  assert.deepEqual(e, { who: 'girl', age: 'grown', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE, ...SIZES });
+  assert.deepEqual(only(e), { who: 'girl', age: 'grown', top: 'satin', bottom: 'gown', hair: 'curly', scene: 'castelo', skin: 's6', hairColor: 'blonde', topColor: 'blue', bottomColor: 'blue', ...NONE, ...SIZES });
   assert.deepEqual((({ top, bottom, topColor, bottomColor }) => [top, bottom, topColor, bottomColor])(old({ blusa: 'moletom', blusaCor: 'vermelho', calca: 'jogger', calcaCor: 'preto' })), ['hoodie', 'joggers', 'red', 'black']);
   assert.equal(old({ blusa: 'regata', saia: 'tutu', calca: 'nenhum' }).bottom, 'tutu');
   // every option of the old game is known: none falls by accident on the default

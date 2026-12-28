@@ -211,7 +211,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, eleventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.17.0, the
+- Last delivery: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
+  `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
+  the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
+  Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
+  live texture (`live` in `painted-rig.js`); `body.phone` changes only the arm on the left of the picture; without a phone every pose is the one of 0.25.1 (CA-16). Rings
+  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 214.
+  Not tried on a real phone. Next: the selfie with the friends at the party (0.27.0).
+- Before: 28/Dec/2026, eleventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.17.0, the
   braid made with help** (game PENDENCIAS #49; spec `docs/specs/estudio-fatia-8.md`; tests
   `peluqueria/teste/estudio-tranca.test.js`, committed red before the code), owner's item 20. With the hair combed, a
   client whose line in `clients.js` has `braid` (the painting of the braids on the sheet of the stage, 1040 x 1400) gets
