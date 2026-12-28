@@ -30,6 +30,11 @@
 */
 (function () {
   var JOGOS = [
+    { id: 'descida-3d', rec: ['cam'], novo: '2026-12-28', nomes: { en: '3D Downhill (test)', es: 'Bajada 3D (prueba)' }, nome: 'Descida 3D (teste)', ico: '🛷', cor: '#8fd8ff', url: '/FeatureTesting/descida-3d/',
+      texto: 'Desça a ladeira de papelão ou de esqui com o corpo: incline, pule, agache e jogue tomate ou bola de neve. Dá para jogar com o dedo também. Ainda é uma versão de teste.',
+      en: 'Slide down the hill on cardboard or skis with your whole body: lean, jump, duck and throw tomatoes or snowballs. You can also play with your finger. Still a test version, in Portuguese only.',
+      es: 'Baja la cuesta en cartón o con esquís usando el cuerpo: inclínate, salta, agáchate y lanza tomates o bolas de nieve. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
+      tag: '▶ Jogar / Play / Jugar', soOnline: true },
     { id: 'baguncolandia', rec: ['tv', 'cam', 'dois'], nomes: { en: "Mayhemland", es: "Alborotolandia" }, nome: 'Bagunçolândia', ico: '🐶', img: '/kids/baguncolandia/icone.svg', cor: '#c6ff3d', url: '/kids/baguncolandia/',
       texto: 'Frutas, doces e personagens voam na TV e você corta, pega, chuta, pula e abaixa com o corpo. 1 ou 2 pessoas, boneco personalizável, ou no dedo no celular.',
       en: "Fruit, sweets and funny characters fly across the TV, and you slice, catch, kick, jump and duck with your whole body. 1 or 2 players, a character you can dress up, or play with your finger on the phone.",
