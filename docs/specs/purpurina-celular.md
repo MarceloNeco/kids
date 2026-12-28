@@ -41,6 +41,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-14** Dado o celular ligado à TV, então a mensagem leva o celular e a TV mostra.
 - **CA-15** Dado sem internet, então tudo do celular está na lista do `sw.js`. Dado o aparelho com menos movimento, então o fundo fica parado.
 - **CA-16** Dado um look sem celular, então a pose é número por número a de antes.
+- **CA-17** Dado o estúdio com o celular na mão, em qualquer idade e tela, então o celular aparece inteiro, nunca cortado na beirada.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
