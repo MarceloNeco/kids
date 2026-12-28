@@ -211,7 +211,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
+- Last delivery: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
+  `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
+  the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
+  Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
+  live texture (`live` in `painted-rig.js`); `body.phone` changes only the arm on the left of the picture; without a phone every pose is the one of 0.25.1 (CA-16). Rings
+  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 212.
+  Not tried on a real phone. Next: the selfie with the friends at the party (0.27.0).
+- Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
   spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
   where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
   changed. Shelf 211. Next: the owner's daughters play; when it is ready he decides where the game will live.
