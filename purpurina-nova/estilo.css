@@ -194,6 +194,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   #desfile.ativa, #balada.ativa { grid-template-areas: "palco botoes"; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-column-gap: 12px; }
   .stage-buttons, #balada .stage-buttons { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; max-width: 420px; }
   .stage-buttons .medio { font-size: 1rem; min-height: 48px; } .stage-buttons .medio:last-child { grid-column: 1 / -1; }
+  #balada.selfie #btPartyMove { grid-column: 1 / -1; } #balada.selfie #btSelfie, #balada.selfie .medio:last-child { grid-column: auto; } #balada.selfie #btSelfie { margin-bottom: 0; }
 }
 @media (orientation: landscape) and (min-height: 600px) { .painel .options { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } .op-bt .swatch { width: 66px; height: 66px; } }
 @media (orientation: landscape) and (max-height: 500px) {

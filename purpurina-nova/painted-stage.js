@@ -495,14 +495,15 @@
     function tap() { if (posingNow()) return; taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
     // takes the selfie. again: without waiting for the end of the last one. Without movement the photo is ready at once
     function selfie(again, alone) {
-      if (mode !== 'dance' || !me.ready || !now.body.phone || !again && posingNow()) return false; danced = 0; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
+      if (mode !== 'dance' || !me.ready || !now.body.phone || !again && posingNow() && !(lonely && !alone)) return false; if (!again && posingNow()) { lonely = false; return true; }   // she was already taking one alone: now it is the child's
+      danced = 0; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
       shotAt = s; lonely = !!alone; return true;
     }
     const posingNow = () => s - shotAt < SELFIE;
     // the numbers and the light, when the clock goes by them; and now and then she takes one alone
     function shooting(was, dt) {
       const a = was - shotAt, b = s - shotAt; for (let n = 0; n < 3; n++) if (a < COME + n * COUNT && b >= COME + n * COUNT && a >= 0 && o.onCount) o.onCount(3 - n); if (a >= 0 && a < FLASH && b >= FLASH && o.onFlash) o.onFlash(lonely);
-      if (!now.body.phone || posingNow()) return; danced += dt; if (danced > api.every && !change && !wanted && (!o.free || o.free())) selfie(false, true);
+      if (!now.body.phone || posingNow() || o.free && !o.free()) return; danced += dt; if (danced > api.every && !change && !wanted) selfie(false, true);
     }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
     // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
