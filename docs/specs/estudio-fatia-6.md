@@ -77,3 +77,6 @@ Galeria dos cortes feitos, guardar ou compartilhar a foto, ver o cliente de lado
 ## 10. Histórico
 
 - 28/Dez/2026: ficha escrita.
+- 28/Dez/2026, 0.15.0: construída. Os testes entraram vermelhos em commit próprio (6 de 7 falhavam). Olhando as fotos
+  da tela, o retrato do corpo inteiro ficava pequeno demais para se ver a bagunça: passou a mostrar cabeça e ombros
+  (o pedaço da pintura está nos números).

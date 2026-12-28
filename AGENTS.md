@@ -211,7 +211,21 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, eighth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.1** (game
+- Last delivery: 28/Dec/2026, ninth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.15.0** (game
+  PENDENCIAS #46, #47; specs `docs/specs/estudio-fatia-6.md` and `docs/specs/peluqueria-entrada-e-carregando.md`), three
+  things the owner asked for with a picture of his phone. (1) Before and after: when a client sits, `shot` in `hair.js`
+  draws the client as it arrived (head and shoulders, `SHOT`) on the small canvas of `#before`; the stylesheet shows it
+  only at the reveal, pinned like a photo, clear of the face and of the buttons on every screen size; nothing is kept on
+  the device. (2) The entry screen has two buttons of the same size, one line each: "Cortar cabelo" and "Provar perucas"
+  (the second was "Toque para começar a festa!"; the falling-items game itself is unchanged). (3) Loading: scissors snip
+  a lock of hair (`peluqueria/loading.svg`, shown by the game's stylesheet over the shared `carregando.js`, which was not
+  touched, and by `studio.css` in place of the wheel). **A picture used as a background never learns that the person
+  asked for less motion**: the still drawing is a second file (`loading-still.svg`) chosen by the page. Tests
+  `peluqueria/teste/entrada.test.js` and `estudio-antes.test.js`, committed red before the code. Shelf 209. No credit
+  spent. Not tried on a real phone. Found on the way: `vruuum/teste/urso.test.js` fails by chance about once in 300 (the
+  rivals draw random numbers; note left for that conversation in `frentes/recados/`). Next: the rest of #45; flat iron,
+  basin wash, chooser by kind of hair; the paintings wait for the owner's "pode" on the credits.
+- Before: 28/Dec/2026, eighth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.1** (game
   PENDENCIAS #45): 0.14.0 went out at the owner's word without the full battery, and its independent review ("pode
   publicar", nothing critical or high) left five findings. Two are fixed here, each a red test first: the dye asks for
   hair in sight (`c.grid`), not for hair that was not cut (`c.solid`: a lock that fell because nothing held it stays

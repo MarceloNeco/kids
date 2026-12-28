@@ -88,3 +88,6 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
 - 28/Dez/2026: primeira versão, junto com a ficha da fatia.
 - 28/Dez/2026 (acréscimo, sem mudar o texto acima): a tela de escolher comporta 4 clientes e o dado, não 12
   (`docs/specs/estudio-fatia-2.md`, RN-16). Mais clientes entram com a escolha por tipo de cabelo, item 22 da página 0.
+- 28/Dez/2026 (acréscimo, sem mudar o texto acima; dono): na entrada do jogo, os dois botões têm o mesmo tamanho, uma
+  linha cada, e o de hoje passa a se chamar "🎩 Provar perucas" (era "🎵 Toque para começar a festa!"). Leva ao mesmo
+  lugar. Ficha `docs/specs/peluqueria-entrada-e-carregando.md`.

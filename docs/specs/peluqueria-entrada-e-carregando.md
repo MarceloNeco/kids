@@ -68,3 +68,6 @@ antigo do segundo botão ("Toque para começar a festa!"): o dono pediu a troca 
 ## 9. Histórico
 
 - 28/Dez/2026: ficha escrita, a pedido do dono.
+- 28/Dez/2026, 0.15.0: construída. Os testes entraram vermelhos em commit próprio (4 de 5 falhavam). Um desenho
+  usado como fundo não fica sabendo do pedido de menos movimento (medido): por isso o desenho parado é um segundo
+  arquivo, escolhido pela página.
