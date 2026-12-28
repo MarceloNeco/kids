@@ -82,7 +82,7 @@ test('CA-19: clients and tools are lists; the engine and the screen name no clie
     if (c.kind === 'coily') assert.ok(c.cx > 0 && c.cy > 0, c.id + ': the middle of the head');
   }
   assert.ok(D.clients.some(c => c.kind === 'straight') && D.clients.some(c => c.kind === 'coily'), 'straight and coily hair from the first slice');
-  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   for (const t of D.tools) assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
   for (const f of ['hair.js', 'studio.js']) {
     const text = read(path.join(dir, f));
@@ -102,7 +102,8 @@ test('CA-14 of the second slice: every client arrives messy, and the comb is a t
   assert.ok(comb, 'no comb in the list of tools');
   assert.deepEqual(comb.label, ['Pente', 'Comb', 'Peine']);
   assert.equal(comb.when, 'messy', 'the comb does not say it is for messy hair');
-  for (const t of D.tools) if (t.id !== 'comb') assert.equal(t.when, undefined, t.id + ' shows with messy hair');
+  // the tools that cut wait for tidy hair; the water and the dryer are in both drawers (fourth slice, RN-1)
+  for (const t of D.tools) if (t.id !== 'comb') assert.equal(t.when, t.id === 'spray' || t.id === 'dryer' ? 'both' : undefined, t.id + ' shows with messy hair');
   const sw = read(path.join(game, 'sw.js'));
   for (const c of D.clients) for (const ext of ['.webp', '.png']) assert.ok(sw.includes("'estudio/" + c.messy + ext + "'"), 'sw.js does not keep ' + c.messy + ext);
   const html = read(path.join(dir, 'index.html'));
@@ -136,7 +137,7 @@ test('CA-1 of the third slice: the sound piece and the sounds are the copies of 
 
 test('CA-2 of the third slice: comb, scissors, clipper and tonic, each with its name; every sound the lists name is a sound of the folder, of the right kind; the screen names no tool', () => {
   const D = lists(), S = JSON.parse(read(path.join(dir, 'sons', 'sons.json'))).sons;
-  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   const clipper = D.tools[2];
   assert.deepEqual(clipper.label, ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo']);
   assert.equal(clipper.when, undefined, 'the clipper shows with messy hair');

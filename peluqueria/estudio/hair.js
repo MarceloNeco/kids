@@ -35,14 +35,17 @@
   var COMB = 70, SOFT = 28;                                // half the width of the comb, and the soft rim of what it tidies, in points of the painting
   var TIDY = 0.8;                                          // this much of the mess combed: the rest tidies by itself
   var GLAD = 1300;                                         // how long the smile of a tidy hair stays, in ms
+  var WET = 0.04;                                          // how much one move of the spray wets the hair (all wet is 1)
+  var DRY = 1500;                                          // the dryer takes all wet hair to dry in this long, in ms
+  var DAMP = 0.5, WIDE = 1.5;                              // from this wet on, the comb tidies a band this many times wider
   var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
   var FACE = ['body', 'blink', 'oh', 'smile'];             // the pictures of a client that are on the page, from the back to the front
-  var stage, box, figure, bc, fc, xc, xb, mx, on = {}, clients = {}, ready = false, fading = 0;
+  var stage, box, figure, bc, fc, kc, xc, xb, mx, on = {}, clients = {}, ready = false, fading = 0;
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
   var seenAt = new Int32Array(512), sample = 0;
   var shape = d.createElement('canvas');
-  var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0;
+  var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0, drying = false, aim = false, blown = 0;
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
@@ -174,7 +177,8 @@
     c.mask = d.createElement('canvas'); c.mask.width = GW; c.mask.height = GH; c.mc = c.mask.getContext('2d');
     c.img = c.mc.createImageData(GW, GH); for (i = 0; i < N; i++) c.img.data[i * 4 + 3] = 255;
     if (c.mess) hang(c, small(c.mess));
-    c.solid = new Uint8Array(c.start); c.grid = new Uint8Array(c.start); c.sig = new Int32Array(S); c.undo = [];
+    c.solid = new Uint8Array(c.start); c.grid = new Uint8Array(c.start); c.sig = new Int32Array(S); c.undo = []; c.wet = 0;
+    bare(c);
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
   }
 
@@ -291,7 +295,7 @@
     var rx = Math.max(0, x0 * CELL - 8), ry = Math.max(0, y0 * CELL - 8), rw = Math.min(W, (x1 + 1) * CELL + 8) - rx, rh = Math.min(H, (y1 + 1) * CELL + 8) - ry;
     var sx = Math.max(0, x0 - 3), sy = Math.max(0, y0 - 3), sw = Math.min(GW, x1 + 4) - sx, sh = Math.min(GH, y1 + 4) - sy;
     c.mc.putImageData(c.img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-    [[bc, c.keep[0]], [fc, c.keep[1]]].forEach(function (on) {
+    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
       var h = on[0]; if (!on[1]) return;
       h.save(); h.beginPath(); h.rect(rx, ry, rw, rh); h.clip();
       h.clearRect(rx, ry, rw, rh); h.drawImage(on[1], rx, ry, rw, rh, rx, ry, rw, rh);
@@ -303,7 +307,7 @@
   }
   function paintAll(c) {
     c.mc.putImageData(c.img, 0, 0);
-    [[bc, c.keep[0]], [fc, c.keep[1]]].forEach(function (on) {
+    [[bc, c.keep[0]], [fc, c.keep[1]], [kc, c.skin]].forEach(function (on) {
       var h = on[0];
       h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, W, H); if (!on[1]) return;
       h.drawImage(on[1], 0, 0);
@@ -469,12 +473,13 @@
   }
   // the comb at (x, y): the mess goes away in a round around it, with a soft rim; what was combed stays combed
   function comb(c, x, y, hit) {
-    var data = c.wild.data, gx0 = Math.max(0, Math.floor((x - COMB) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + COMB) / CELL)), gy0 = Math.max(0, Math.floor((y - COMB) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + COMB) / CELL));
+    var R = c.wet >= DAMP ? COMB * WIDE : COMB;             // wet hair is easier to comb
+    var data = c.wild.data, gx0 = Math.max(0, Math.floor((x - R) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + R) / CELL)), gy0 = Math.max(0, Math.floor((y - R) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + R) / CELL));
     var gx, gy, dx, dy, r, v, i, old;
     for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
       dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; r = Math.sqrt(dx * dx + dy * dy);
-      if (r >= COMB) continue;
-      v = r <= COMB - SOFT ? 0 : Math.round(255 * (r - (COMB - SOFT)) / SOFT);
+      if (r >= R) continue;
+      v = r <= R - SOFT ? 0 : Math.round(255 * (r - (R - SOFT)) / SOFT);
       i = gy * GW + gx; old = data[i * 4 + 3];
       if (v >= old) continue;
       data[i * 4 + 3] = v;
@@ -525,12 +530,60 @@
   function stroke(x0, y0, x1, y1) {
     var c = cur, all = tool === 'clipper', cuts = all || tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
     if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); return; }
+    if (tool === 'spray') { if (c.wet < 1 && hairAt(c, x1, y1)) { soak(c, c.wet + WET); if (on.did) on.did('work'); } return; }
+    if (tool === 'dryer') { aim = hairAt(c, x1, y1); if (aim && c.wet > 0 && !drying) { drying = true; blown = 0; requestAnimationFrame(blow); } return; }
     if (c.tangled) return;                                 // messy hair is combed first
     changed.length = 0;
     for (i = 1; i <= n; i++) (cuts ? pass : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, all);
     if (!changed.length) return;
     apply(c, changed, cuts);
     if (on.did) on.did('work');                            // the tool changed the hair
+  }
+
+  // water: how wet the hair of a client is, 0 to 1. The spray adds, the dryer takes away with time; the screen is told
+  function hairAt(c, x, y) {                               // is there hair in sight under the finger?
+    var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), i = gy * GW + gx;
+    if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) return false;
+    return !!c.solid[i] || (c.tangled && !!c.hairy[i] && c.wild.data[i * 4 + 3] >= 128);
+  }
+  function soak(c, v) {
+    c.wet = v > 0.999 ? 1 : v < 0.001 ? 0 : v;
+    if (c === cur && on.wet) on.wet(c.wet);
+  }
+  // The painting of the hair in front has paint of the colour of the skin here and there (her forehead under the hairline,
+  // an ear between the strands). Water darkens hair, not skin: that paint is painted again, as it is, on a canvas over the
+  // hair, which the screen shows only while the hair is wet. Colour alone does not tell it from hair (her light strands
+  // are as light as her skin), so the place does: inside the outline of the skin of the face and ears that the line of
+  // the client gives (`face`), the paint of the hair that is light and close to the colour the body has at the same point,
+  // with a soft edge. Found once, when the client is built; a client without `face` has none.
+  function bare(c) {
+    var s, x, a, p, b, i, n = 0, q, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    c.skin = null;
+    if (!c.face) return;
+    s = sheet(null); x = s.getContext('2d');
+    x.save(); x.beginPath();
+    c.face.forEach(function (at, k) {
+      if (k) x.lineTo(at[0], at[1]); else x.moveTo(at[0], at[1]);
+      x0 = Math.min(x0, at[0]); y0 = Math.min(y0, at[1]); x1 = Math.max(x1, at[0]); y1 = Math.max(y1, at[1]);
+    });
+    x.closePath(); x.clip(); x.drawImage(c.keep[1], 0, 0); x.restore();
+    a = x.getImageData(x0, y0, x1 - x0, y1 - y0); p = a.data;
+    b = sheet(c.pics.body).getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    for (i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      q = b[i + 3] > 200 ? Math.min((p[i] - 130) / 30, (90 - Math.abs(p[i] - b[i]) - Math.abs(p[i + 1] - b[i + 1]) - Math.abs(p[i + 2] - b[i + 2])) / 40) : 0;
+      p[i + 3] = q <= 0 ? 0 : q >= 1 ? p[i + 3] : Math.round(p[i + 3] * q);
+      if (p[i + 3]) n++;
+    }
+    x.putImageData(a, x0, y0);
+    if (n) c.skin = s;
+  }
+  function blow(now) {                                     // the dryer dries while the finger is on the hair, moving or not
+    var dt = blown ? Math.min(now - blown, 50) : 16;
+    blown = now;
+    if (!down || tool !== 'dryer' || !aim || !cur || cur.wet <= 0) { drying = false; return; }
+    soak(cur, cur.wet - dt / DRY);
+    requestAnimationFrame(blow);
   }
 
   // a gesture: from the finger down to the finger up, or one tap on Again. Undo takes the last one back, up to KEEP of them
@@ -556,7 +609,7 @@
     stop(); calm();
     for (s = 0; s < c.S * L; s++) c.cut[s] = UNCUT;
     for (s = 0; s < c.S; s++) list.push(s);
-    c.undo.length = 0; still(); apply(c, list, false); ruffle(c); buttons();
+    c.undo.length = 0; still(); apply(c, list, false); ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
   function look(f) { face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
@@ -573,6 +626,7 @@
     paintAll(cur);
     clearTimeout(fading); box.classList.toggle('tidy', !c.tangled);   // the mess of this client, as it was left
     if (c.tangled) veil(c); else plain();
+    if (on.wet) on.wet(c.wet);
     buttons();
   }
 
@@ -605,7 +659,7 @@
     // stageEl: where the finger is read; inside it, #client with the two hair canvases, the two canvases of what falls and
     // #figure, where the pictures of the client go, and the canvas of the messy hair. list: the clients (clients.js).
     // callbacks: ready(), change(), face(name), tidy(glad) (the messy hair has just become tidy; glad: the comb did it),
-    // did(what): 'work' the tool in the hand changed the hair, 'fall' hair fell, 'undo' a gesture was taken back
+    // did(what): 'work' the tool in the hand changed the hair, 'fall' hair fell, 'undo' a gesture was taken back; wet(v): how wet the hair in the chair is now
     start: function (stageEl, list, callbacks) {
       var waiting = 0;
       // a face piece that never came is left out, and so is the messy hair (the client arrives tidy); without its body or its hair the client cannot be shown
@@ -620,7 +674,7 @@
       stage = stageEl; box = stage.querySelector('#client'); figure = box.querySelector('#figure'); on = callbacks || {};
       bc = box.querySelector('canvas.back').getContext('2d'); fc = box.querySelector('canvas.front').getContext('2d');
       xc = box.querySelector('canvas.fx.over').getContext('2d'); xb = box.querySelector('canvas.fx.behind').getContext('2d');
-      mx = box.querySelector('canvas.messy').getContext('2d');
+      mx = box.querySelector('canvas.messy').getContext('2d'); kc = box.querySelector('canvas.skin').getContext('2d');
       listen();
       list.forEach(function (c) {
         clients[c.id] = c; c.pics = {};
@@ -631,7 +685,7 @@
     show: show,
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
@@ -646,7 +700,8 @@
       for (s in g.old) if (cur.cut[s] !== g.old[s]) return true;
       return false;
     },
-    busy: function () { return running || ebbing; },
+    busy: function () { return running || ebbing || drying; },
+    wet: function () { return cur ? cur.wet : 0; },        // how wet the hair in the chair is, 0 to 1
     at: function (x, y) { var r = box.getBoundingClientRect(), s = r.width / W; return { x: r.left + x * s, y: r.top + y * s }; },   // a point of the painting, on the screen
     count: function (x0, y0, x1, y1) {                     // cells of full hair whose middle is in the box (no box: all)
       var g = cur.grid, n = 0, gx, gy, cx, cy;

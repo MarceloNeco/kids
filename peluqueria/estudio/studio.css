@@ -52,6 +52,12 @@ body[data-screen="salon"] #stage, body[data-screen="reveal"] #stage { visibility
 
 /* the messy hair, over the full hair: once the hair is tidy what is left of it fades away */
 #client.tidy canvas.messy { opacity: 0; transition: opacity 0.45s ease; }
+/* wet hair is darker and richer in colour: only the hair, and what falls from it (the screen sets --wet, 0 to 1); dry hair
+   has no filter at all. No step of contrast: it turned dark hair into one black shape, without the drawing of its strands */
+#client.wet canvas.hair, #client.wet canvas.messy, #client.wet canvas.fx { filter: brightness(calc(1 - 0.45 * var(--wet))) saturate(calc(1 + 0.3 * var(--wet))); }
+/* the paint of skin colour that the painting of the hair has, as it is, over the wet hair; dry hair needs none */
+#client canvas.skin { visibility: hidden; }
+#client.wet canvas.skin { visibility: visible; }
 
 /* the reveal: sparkles around the hair */
 #sparkles { visibility: hidden; }
@@ -75,6 +81,8 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 #hand.snip .clipper { animation: buzz 0.09s linear infinite alternate; }
 @keyframes buzz { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1px); } }
 #hand[data-tool="tonic"] .tonic { display: block; left: -10px; top: -10px; width: 72px; height: 72px; transform: rotate(-135deg); }
+#hand[data-tool="spray"] .spray { display: block; left: 2px; top: 2px; width: 72px; height: 72px; }   /* the drops are at the finger */
+#hand[data-tool="dryer"] .dryer { display: block; left: 0; top: -14px; width: 72px; height: 72px; }   /* the mouth of the dryer is at the finger */
 #hand[data-tool="comb"] .comb { display: block; left: -10px; top: -28px; transform-origin: 34px 52px; }   /* the tips of the teeth are at the finger */
 #hand.snip .comb { animation: comb 0.3s ease-in-out infinite alternate; }
 @keyframes comb { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
@@ -91,18 +99,18 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 @media (max-height: 400px) { #guide { width: 48px; height: 48px; } }   /* a lying phone: the hand is smaller, clear of the face */
 
 /* ---------- the buttons: the drawer, the tool in the hand, the reveal ---------- */
-#bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; pointer-events: none;
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: flex-end; pointer-events: none;
   padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
 body[data-screen="salon"] #bar, body[data-screen="reveal"] #bar { display: flex; }
 #bar .space { flex: 1 1 0; min-width: 0; }
-#tools { display: flex; flex: none; }
+#tools { display: flex; flex: 0 1 auto; flex-wrap: wrap; min-width: 0; row-gap: 8px; }   /* on a narrow screen the drawer has two rows */
 #bar button { pointer-events: auto; flex: none; width: 60px; height: 60px; margin: 0 4px; padding: 8px; border-radius: 20px; background: #fffaf5; box-shadow: 0 6px 18px rgba(90, 50, 30, 0.22); }
 #bar button:active { transform: scale(0.95); }
 #bar button:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
 #bar #done { background: #2fbf71; box-shadow: 0 6px 0 #1d8a4f, 0 8px 18px rgba(30, 120, 70, 0.35); }
 #bar #putaway, #bar #more, #bar #next { display: none; }
 body.holding #tools, body.holding #done { display: none; }
-body.messy #bar #undo, body.messy #bar #done { display: none; }   /* messy hair: only the comb, nothing to undo or to show yet */
+body.messy #bar #undo, body.messy #bar #done { display: none; }   /* messy hair: comb, spray and dryer; nothing to undo or to show yet */
 body.holding #bar #putaway { display: block; }
 body[data-screen="reveal"] #tools, body[data-screen="reveal"] #undo, body[data-screen="reveal"] #done { display: none; }
 body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { display: block; }
