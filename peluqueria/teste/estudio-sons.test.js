@@ -388,13 +388,13 @@ test('CA-12: on small and lying screens the two new buttons are whole, big enoug
 
 /* ---------- found by the independent review of the third slice ---------- */
 
-// the pages the phone's Back opens, one press at a time, until the shelf (or `most` presses)
-async function backs(pg, most = 6) {
+// the pages the phone's Back opens, one press at a time, until the page `until` (or `most` presses)
+async function backs(pg, until = 'shelf', most = 6) {
   const seen = [];
   for (let i = 0; i < most; i++) {
     await pg.goBack().catch(() => {}); await pg.waitForTimeout(350);
     const u = new URL(pg.url()), name = /\/peluqueria\/estudio\//.test(u.pathname) ? 'module' : /\/peluqueria\//.test(u.pathname) ? 'entry' : 'shelf';
-    seen.push(name); if (name === 'shelf') break;
+    seen.push(name); if (name === until) break;
   }
   return seen;
 }
@@ -413,8 +413,10 @@ test('CA-14: the button back to the entry leaves no screen behind: from the entr
   // the measure to compare with: into the module and back to the entry by the phone's Back
   let pg = await entry();
   await inside(pg); await pg.mouse.click(6, 420);
-  const home = await backs(pg, 3);
+  const home = await backs(pg, 'entry');
   assert.equal(home[home.length - 1], 'entry', 'the phone\'s Back did not bring the entry back: ' + home.join());
+  await pg.waitForSelector('#btCortar', { state: 'visible', timeout: 10000 });
+  await pg.mouse.click(6, 420);                             // a touch on the entry
   const plain = await backs(pg);
   assert.equal(plain[plain.length - 1], 'shelf', 'the phone\'s Back never left the entry: ' + plain.join());
   assert.ok(!plain.includes('module'));
@@ -431,7 +433,8 @@ test('CA-14: the button back to the entry leaves no screen behind: from the entr
     const seen = await backs(pg);
     assert.ok(!seen.includes('module'), trips + ' round trip(s): the phone\'s Back opened the module again: ' + seen.join());
     assert.equal(seen[seen.length - 1], 'shelf', trips + ' round trip(s): the phone\'s Back never left: ' + seen.join());
-    assert.ok(seen.length <= plain.length + trips, trips + ' round trip(s): ' + seen.length + ' presses of Back to leave the entry; without the button, ' + plain.length);
+    // one press more for each round trip after the first: the navigation bar of the entry, loaded again, guards itself again
+    assert.ok(seen.length <= plain.length + trips - 1, trips + ' round trip(s): ' + seen.length + ' presses of Back to leave the entry; without the button, ' + plain.length);
     await pg.context().close();
   }
 });

@@ -163,6 +163,15 @@
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
   $('next').addEventListener('click', function () { if (screen === 'reveal') go('pick'); });
   $('retry').addEventListener('click', function () { location.reload(); });
+  // back to the entry of the Peluqueria. A plain link would leave the module under the entry, and there the phone's Back
+  // would open it again: who came from the entry goes back to it through the history (over the guard entry of the
+  // navigation bar, when there is one); who opened the module by its address gets the entry in its place
+  $('entry').addEventListener('click', function (e) {
+    var from = (d.referrer || '').split(/[?#]/)[0], home = this.href.split(/[?#]/)[0], guard = history.state && history.state.bolinhoGuarda;
+    e.preventDefault();
+    if (history.length > 1 && (from === home || from === home.replace(/index\.html$/, ''))) history.go(guard ? -2 : -1);
+    else location.replace(this.href);
+  });
   window.addEventListener('resize', function () { drop(); layout(); });
   d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   translate();
