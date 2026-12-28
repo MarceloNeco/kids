@@ -24,7 +24,9 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
   de dar tchau. Dançando: a mão do celular não bate palma nem vai à cabeça; o passo é o mesmo. O menino continua sem uma mão só na cintura. Nada pisca nem pula.
 - **RN-10 Sem celular, tudo fica igual ao que era.** Menos movimento pedido no aparelho = fundo parado e sem zoom.
 - **RN-11 Selfie na Baladinha:** com o celular na mão, aparece o botão "🤳 Selfie" ao lado do 💃. Sem celular, a Baladinha é a de sempre. Nenhum botão a mais em outra tela.
-- **RN-12 A cena (uns 6 s):** os três param de dançar e se juntam devagar, ela (ou ele) levanta o celular, 3, 2, 1, flash, um instante parados, e cada um volta ao passo de onde parou.
+- **RN-12 A cena (uns 7 s):** os três param de dançar e se juntam devagar, ela (ou ele) estica o braço com o celular **para a frente, nunca para o alto**, 3, 2, 1, flash, um instante parados, e cada um volta ao passo de onde parou.
+  São 5 poses, uma de cada vez (folha de poses do dono, 28/Dez/2026): (1) para a frente, na altura do ombro; (2) para a frente e para o lado, com o amigo fazendo V; (3) na altura do peito, com V;
+  (4) para o outro lado, com a outra mão: o celular passa de uma mão para a outra na frente da barriga; (5) para o lado e um pouco mais alto, com joinha do amigo. Tudo vai e volta em movimento, sem trocar de repente.
   Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
 - **RN-13 A foto** é outra: os três rostos de perto, com o braço dela esticado para fora da foto, como selfie de verdade (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
   Abre com 💾 Salvar e 📤 Compartilhar, igual à foto e ao GIF. Nada é guardado sozinho.
@@ -52,8 +54,8 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-18** Dado um look guardado (de antes do celular, ou com outro celular), quando ela veste, então a roupa muda e o celular dela continua como está.
 - **CA-19** Dado um celular pequeno de toque (320×568), então a aba "Tela inteira" não cobre nenhuma tecla.
 - **CA-20** Dado o quadradinho do celular em Extras, então mostra o celular como está: depois do ↩ e com as figuras desde o começo.
-- **CA-21** Dado a selfie começando em qualquer passo (de frente ou de lado, música rápida ou lenta), então nenhum osso muda de tamanho e nenhuma mão, cabeça ou pé pula de um quadro para o outro.
-- **CA-22** Dado menina ou menino, nas 4 idades, em pé, deitado, iPad e computador, quando chega o flash, então o braço e o celular não passam na frente dos rostos, os rostos não se tampam, e tudo cabe na tela.
+- **CA-21** Dado cada uma das 5 poses, começando em qualquer passo (de frente ou de lado, música rápida ou lenta), então o celular não some nem muda de lugar de repente, nenhum osso muda de tamanho e nenhuma mão, cabeça ou pé pula de um quadro para o outro.
+- **CA-22** Dado cada uma das 5 poses, menina ou menino, nas 4 idades, em pé, deitado, iPad e computador, quando chega o flash, então o braço está esticado (cotovelo com 150 graus ou mais), a mão fica abaixo dos olhos dela, o amigo faz V, V e joinha nas poses 2, 3 e 5, o braço e o celular não passam na frente dos rostos, os rostos não se tampam, e tudo cabe na tela.
 - **CA-23** Dado o celular na mão, quando toca em 🤳, então conta 3, 2, 1 e abre a foto com salvar; o look guardado e a lista de looks não mudam. Dado que está contando, tocar de novo não começa outra.
 - **CA-24** Dado a Baladinha com celular, quando passa o tempo, então ela tira sozinha, a foto pequena aparece e some; tocar abre a grande. Dado uma janela aberta, então não tira.
 - **CA-25** Dado a foto, então tem os três, a moldura, e nenhum celular.
@@ -65,7 +67,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
 
 ## 4. Desempenho desde o desenho
-Um arquivo novo de imagem (adesivos, 102 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
+Um arquivo novo de imagem (adesivos, 102 KB), três mãos a mais na folha das mãos (16 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
 
 ## 5. Fora desta versão
 Mandar mensagem, foto da câmera de verdade, jogos dentro do celular, celular nas outras Purpurinas, dois celulares.
