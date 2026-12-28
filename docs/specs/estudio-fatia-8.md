@@ -154,3 +154,12 @@ cabelo, valendo na trança toda (hoje uma trança feita em cabelo molhado fica m
   CA-9 reescritos; seção 7). Do que ficou, cada falha ganhou teste antes do conserto: a beirada do dedo com outra
   trança no cabelo (RN-15, CA-20), a guarda de RN-16 que não tinha teste (CA-21) e o anel pela metade na pintura
   (RN-19, CA-18).
+- 28/Dez/2026: o conserto da beirada do dedo levou duas tentativas. A primeira (desfazer o gesto que não levou
+  nenhuma célula além da metade) não bastou: o teste que anda o dedo até o cabelo de um em um ponto mostrou que há
+  células que podem ser trançadas e não têm nada para mostrar (a margem em volta da pintura da trança), e um toque
+  ali criava um passo de desfazer sem nada na tela. Agora um gesto só conta quando uma célula com algo para ver
+  (tinta da trança ou cabelo solto à vista) virou trança ou deixou de ser; senão o que ele tocou volta como estava.
+  O CA-20 foi reescrito duas vezes antes de ficar certo (a primeira versão passava no código antigo) e está em commit
+  próprio, vermelho no código anterior. No CA-18, a conta de "trança que afina" passou a contar a beirada macia e a
+  ignorar grãos de um ou dois pontos. O anel foi refeito espelhando a metade que sobrou (`ring.py`, em
+  `frentes/passagens/materiais/estudio-tranca/`), conferido ampliado.
