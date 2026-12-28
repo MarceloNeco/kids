@@ -211,7 +211,28 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, sixth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.13.0, water spray
+- Last delivery: 28/Dec/2026, seventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.0, hair dye in
+  the haircut module** (game PENDENCIAS #44; spec `docs/specs/estudio-fatia-5.md`, RN-1 to RN-12, CA-1 to CA-16; tests
+  `peluqueria/teste/estudio-tinta.test.js`), third part of the tools the owner asked for. `clients.js`: tool `dye` (with
+  `palette: true`: the screen shows the colour buttons while it is in hand), list `dyes` (seven colours, each with `rgb`
+  and maybe its own `lift`; a new colour is a new line) and `undye`. `hair.js`: each client keeps a map of dye on the grid
+  of the cut (`c.tint`); the dyed hair is made in squares on a small sheet (`mix`): the painting over the mean colour of
+  the hair, a little light of the colour, then its tone, put on the painting only where the painting has paint and as
+  solid as it is (hair made more solid at its soft edges shows as a dark stripe). Under the finger only the hair on the
+  screen is made again (`brush`); the three sheets of dyed hair (`tinted`: behind, in front, what falls; one client at a
+  time, `owner`) are written when the finger lifts (`stain` in `end`), so cutting dyed hair costs what cutting any hair
+  costs. **A big canvas that is written and then read is copied whole each time: never do it under the finger.** The
+  girl's line has `plain`, the outline of the paint of her hair painting that is skin (rim of the face and ears, which
+  are painted a little beside the ears of the body, so `face` does not serve): the dye does not go inside it; a new
+  client whose hair painting holds skin needs its own. `studio.js` names no tool and no colour (`#palette` is built from
+  the lists). Dye is in the undo, falls with the cut hair, grows back with the tonic, and a client who sits again
+  arrives with the natural colour. Looking up close after the 14 tests were green showed two defects they did not catch
+  (the ears took dye; a dark stripe where the front hair ends): each a red test (CA-15, CA-16) before the fix. No new
+  painting, no credit, no new sound (`cream-plop` was already in the copy of the audio piece). Shelf 207. Not measured
+  on a real phone (at 6 times slower: about 4 ms a move, 10 to 12 ms the first touch). Next: richer finish after the
+  green check, flat iron, basin wash, chooser by kind of hair; natural colours and grey hair need new clients; the
+  paintings wait for the owner's "pode" on the credits.
+- Before: 28/Dec/2026, sixth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.13.0, water spray
   and hair dryer in the haircut module** (game PENDENCIAS #43; spec `docs/specs/estudio-fatia-4.md`, RN-1 to RN-9, CA-1 to
   CA-15; tests `peluqueria/teste/estudio-agua.test.js`), second part of the tools the owner asked for. `clients.js`: tools
   `spray` and `dryer` with `when: 'both'` (in the drawer with messy hair and with tidy hair). `hair.js`: each client keeps
