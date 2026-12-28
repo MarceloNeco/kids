@@ -247,6 +247,7 @@ test('CA-4: the dryer held still on wet hair dries it in 2.5 s at most and the s
   assert.equal(await S(pg, 'busy'), false, 'something goes on working after the finger lifted');
   const t = Date.now();
   await pg.mouse.down();                                   // the finger does not move
+  assert.equal(await S(pg, 'busy'), true, 'the dryer dries and the module does not say it is working');
   await pg.waitForFunction(() => window.__studio.wet() === 0, null, { timeout: 2500 });
   assert.ok(Date.now() - t > 300, 'the hair dried at once');
   await pg.mouse.up(); await settled(pg);
@@ -304,6 +305,15 @@ test('CA-7: wet hair is cut, grown back and undone as dry hair is; undo neither 
   await pg.click('#undo'); await settled(pg);
   assert.equal(await count(pg), full);
   assert.equal(await P(pg, () => document.getElementById('undo').disabled), true, 'the water is something to undo');
+  // the paint of skin colour kept over the wet hair goes with the hair that is cut
+  const kept = () => P(pg, () => { const W = 1040, H = 1400, q = s => document.querySelector(s).getContext('2d').getImageData(0, 0, W, H).data, k = q('#client canvas.skin'), f = q('#client canvas.hair.front');
+    let paint = 0, alone = 0; for (let i = 3; i < k.length; i += 4) if (k[i] > 40) { paint++; if (f[i] < 8) alone++; } return { paint, alone }; });
+  const whole = await kept();
+  assert.ok(whole.paint > 500, 'no paint of skin colour is kept over the wet hair: ' + whole.paint);
+  await take(pg, 'clipper'); await swipe(pg, [[430, 240], [610, 240]]); await away(pg);
+  const after = await kept();
+  assert.ok(after.paint < whole.paint - 200, 'the clipper cut the hairline and the paint of skin colour stayed: ' + whole.paint + ' → ' + after.paint);
+  assert.equal(after.alone, 0, 'paint of skin colour is left where the hair was cut');
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   assert.equal(await wet(pg), 1, 'the finished hair was dried');
   await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
