@@ -1,5 +1,6 @@
 // Haircut module of the Peluqueria: the files (specs docs/specs/estudio-fatia-1.md, CA-19 and the file side of CA-1, and
-// docs/specs/estudio-fatia-2.md, CA-14: the messy hair and the comb).
+// docs/specs/estudio-fatia-2.md, CA-14: the messy hair and the comb; docs/specs/estudio-fatia-3.md, CA-1 and CA-2: the sound
+// piece and the sounds, copied as they are from the audio engine, and the clipper).
 // Run: node --test peluqueria/teste/estudio-arquivos.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -10,6 +11,32 @@ const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
 const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy'];
 const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js'];
+// the sound piece and the sounds: copies of motor-audio (motor-audio-efeitos.js and sons/peluqueria/), never changed here.
+// A new version of the master is copied whole and these fingerprints (sha256) change with it
+const COPIES = {
+  'motor-audio-efeitos.js': '8f96a3fe63ca10c37e8d5a0d57faf5f78b6062cff1e83adb8f9ba8f6219704dd',
+  'sons/sons.json': 'c2a2ae898bf4c537ec833bee116409f9f0ef596139dd6d67c44e795b035efd19',
+  'sons/clipper-loop.wav': 'c3886e99721e8e0d4994a3413d4741903dce20219e373334ab138bc14c4e20ad',
+  'sons/comb-brush-loop.wav': 'a18bc57bda9f116e350e9973205105abdb7d314dc4f17c7d444b3a1ed63f2347',
+  'sons/cream-plop.wav': '50c031fcdf4b96a55b592ef6d86e0a32bf71c0ba60bf069aa433004502f042fa',
+  'sons/dryer-loop.wav': 'c74a464d88773b6e88f487247a7e6e66f59f90fe214096ac2f6642ecc57f85e5',
+  'sons/flat-iron-loop.wav': '197a8eee5f5a3803045b9de6bc5bb800513b36f2ceb6551ca7d0c9dcbf9abd71',
+  'sons/hair-fall.wav': '57d6ef0f8d01bfa60fe7947eafad9b623ad67fc1c338b17f20d84fccc660b2ba',
+  'sons/razor.wav': 'ec62fe2525ec0c246af6c023d8017c7e760086e973b979e0ef0cfaffcfbfcce1',
+  'sons/scissors-1.wav': 'c85fd518f9853ad488e360f053568e817621144a3c61daa29c3da9f594e68ab2',
+  'sons/scissors-2.wav': 'bef9ed8c18fa4f884209bbf2a77bf128564050b718f2e7d31187e517bde72002',
+  'sons/scissors-3.wav': 'e9b609f468fd2a5238da3988d771f5754d24f8d6ece3877e448dfdc9f2093aa1',
+  'sons/thinning-scissors.wav': 'fe070dd3df2579a8296d1ffc9315f9fbb71858db6b4a30fe718753526bbafb1a',
+  'sons/undo-whoosh.wav': '2da856b5d22bf12db25173ede9b0320f42a0f2ae78fd4d6021fcd6d37b161061',
+  'sons/water-spray.wav': '5615ea96796fe367b85137af029ef41669b7ef7dff0ff0f344fdb32f04d1dfc7',
+  'sons/celebration.mp3': '113989725e8f39f2f8c0eb6e9314923f8fdcbb67b357b0f656a96f7897a9ddcf',
+  'sons/finished-tune.mp3': 'ce9c08e3be1108cb9aaf46ab0cae6ea90fea321ef75e82fbdf258f2bdbe4dc6d',
+  'sons/grow-tonic.mp3': 'ffd3497c8aeab31febcb6f7a2c0fee4b9a2cc3652950040a4d66894a552810eb'
+};
+const sha = f => require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+// every file of the module, in its folders too
+const walk = (d, pre) => fs.readdirSync(d).flatMap(f => fs.statSync(path.join(d, f)).isDirectory() ? walk(path.join(d, f), pre + f + '/') : [pre + f]);
+const lists = () => { const box = {}; new Function('window', read(path.join(dir, 'clients.js')))(box); return box.StudioData; };
 
 test('CA-19: the module has its page, its code and every painting in WebP with a PNG copy', () => {
   for (const f of CODE) assert.ok(has(f), 'missing peluqueria/estudio/' + f);
@@ -26,15 +53,15 @@ test('CA-19: the page has no script, style or handler written inside, and every 
   let n = 0;
   for (const m of html.matchAll(/data-(?:t|label)="([^"]*)"/g)) { n++; const p = m[1].split('|'); assert.ok(p.length === 3 && p.every(s => s.trim()), 'text without the three languages: ' + m[1]); }
   assert.ok(n >= 6, 'the buttons of the page have no names');
-  for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
-  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'clients.js', 'hair.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
+  for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry', 'sound']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
+  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'hair.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
   assert.match(html, /<script src="\.\.\/\.\.\/recursos\.js"[^>]*data-app="kids"/);
   assert.match(html, /<link rel="stylesheet" href="studio\.css">/);
 });
 
 test('CA-19: every file of the module is in the list the device keeps, and the list names nothing that is missing', () => {
   const sw = read(path.join(game, 'sw.js')), list = (sw.match(/'estudio\/[^']+'/g) || []).map(s => s.slice(1, -1));
-  const files = fs.readdirSync(dir).filter(f => fs.statSync(path.join(dir, f)).isFile()).map(f => 'estudio/' + f).sort();
+  const files = walk(dir, 'estudio/').sort();
   assert.deepEqual(list.slice().sort(), files, 'the list of sw.js and the folder are not the same');
   assert.ok(files.length >= CODE.length + PAINTINGS.length * 2);
 });
@@ -55,7 +82,7 @@ test('CA-19: clients and tools are lists; the engine and the screen name no clie
     if (c.kind === 'coily') assert.ok(c.cx > 0 && c.cy > 0, c.id + ': the middle of the head');
   }
   assert.ok(D.clients.some(c => c.kind === 'straight') && D.clients.some(c => c.kind === 'coily'), 'straight and coily hair from the first slice');
-  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'tonic']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic']);
   for (const t of D.tools) assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
   for (const f of ['hair.js', 'studio.js']) {
     const text = read(path.join(dir, f));
@@ -84,12 +111,55 @@ test('CA-14 of the second slice: every client arrives messy, and the comb is a t
   assert.ok(!/['"]comb['"]/.test(read(path.join(dir, 'studio.js'))), 'studio.js names the comb: when it shows is said by the list');
 });
 
-test('CA-19: the module makes no sound, asks nothing from the network and keeps nothing on the device', () => {
+test('CA-19, as the third slice left it (RN-10): the code of the module has no audio of its own, asks nothing from the network and keeps nothing on the device; sound is the sound piece', () => {
   for (const f of ['clients.js', 'hair.js', 'studio.js']) {
     const text = read(path.join(dir, f));
-    for (const word of ['Audio', 'speechSynthesis', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'http://', 'https://'])
+    for (const word of ['new Audio', 'AudioContext', '<audio', 'createBufferSource', 'decodeAudioData', 'speechSynthesis', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'http://', 'https://'])
       assert.ok(!text.includes(word), f + ' uses ' + word);
   }
+});
+
+test('CA-1 of the third slice: the sound piece and the sounds are the copies of the audio engine, byte by byte, kept on the device, and the page loads the piece before the screens', () => {
+  for (const f of Object.keys(COPIES)) {
+    assert.ok(has(f), 'missing peluqueria/estudio/' + f);
+    assert.equal(sha(path.join(dir, f)), COPIES[f], f + ' is not the copy of the audio engine: it is never changed here');
+  }
+  assert.deepEqual(walk(path.join(dir, 'sons'), 'sons/').sort(), Object.keys(COPIES).filter(f => f.startsWith('sons/')).sort(), 'the folder of sounds has something else');
+  const sw = read(path.join(game, 'sw.js'));
+  for (const f of Object.keys(COPIES)) assert.ok(sw.includes("'estudio/" + f + "'"), 'sw.js does not keep ' + f);
+  const html = read(path.join(dir, 'index.html'));
+  assert.ok(html.indexOf('src="motor-audio-efeitos.js"') > 0 && html.indexOf('src="motor-audio-efeitos.js"') < html.indexOf('src="studio.js"'), 'the piece is not loaded before studio.js');
+  const text = read(path.join(dir, 'studio.js'));
+  assert.match(text, /MotorAudioEfeitos\.criar\(/, 'studio.js does not use the sound piece');
+  assert.ok(text.includes("base: 'sons/'"), 'the sounds are not read from the folder sons/');
+});
+
+test('CA-2 of the third slice: comb, scissors, clipper and tonic, each with its name; every sound the lists name is a sound of the folder, of the right kind; the screen names no tool', () => {
+  const D = lists(), S = JSON.parse(read(path.join(dir, 'sons', 'sons.json'))).sons;
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic']);
+  const clipper = D.tools[2];
+  assert.deepEqual(clipper.label, ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo']);
+  assert.equal(clipper.when, undefined, 'the clipper shows with messy hair');
+  const used = [];
+  for (const t of D.tools) {
+    for (const k of ['sound', 'rub', 'hum']) if (t[k]) {
+      assert.ok(S[t[k]], t.id + ': the sound ' + t[k] + ' is not in sons.json');
+      assert.equal(!!S[t[k]].laco, k !== 'sound', t.id + ': ' + t[k] + ' is ' + (S[t[k]].laco ? '' : 'not ') + 'a sound that goes on');
+      used.push(t[k]);
+    }
+    assert.ok(t.sound || t.rub || t.hum, t.id + ' has no sound');
+  }
+  assert.ok(D.sounds && typeof D.sounds === 'object', 'clients.js does not say the sounds of the screen');
+  for (const k of ['fall', 'undo', 'tidy', 'done']) { assert.ok(S[D.sounds[k]] && !S[D.sounds[k]].laco, 'the sound of ' + k + ': ' + D.sounds[k]); used.push(D.sounds[k]); }
+  assert.equal(new Set(used).size, used.length, 'one sound for two things: ' + used.join());
+  for (const f of S[clipper.hum].arquivos.concat(...used.map(id => S[id].arquivos))) assert.ok(has('sons/' + f), 'missing sound file ' + f);
+  const html = read(path.join(dir, 'index.html'));
+  assert.match(html, /<symbol id="i-clipper"/, 'no picture of the clipper for the drawer');
+  assert.match(html, /<svg class="fig clipper"/, 'no picture of the clipper for the finger');
+  const text = read(path.join(dir, 'studio.js'));
+  assert.ok(!/['"](comb|scissors|clipper|tonic)['"]/.test(text), 'studio.js names a tool: what each one does and how it sounds is said by the list');
+  for (const id of Object.keys(S)) if (!html.includes('id="' + id + '"')) assert.ok(!new RegExp("['\"]" + id + "['\"]").test(text), 'studio.js names the sound ' + id);   // a button may have the name of a sound
+  assert.match(html, /<a id="entry" href="\.\.\/index\.html"[^>]*data-label="[^"|]+\|[^"|]+\|[^"|]+"/, 'no way back to the entry of the game, with a name in the three languages');
 });
 
 test('CA-1: the entry of the game has the way to the haircut, before the button of today, which stays as it was', () => {
