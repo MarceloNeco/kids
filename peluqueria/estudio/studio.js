@@ -44,8 +44,8 @@
     var top = r && r.height ? r.bottom + 4 : 0, sw = stage.clientWidth, sh = stage.clientHeight - bar.offsetHeight - top;
     var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh), c = hair.who() && client(hair.who());
     var x = sw / 2 - (f.x0 + fw / 2) * s, y = top + (sh - fh * s) / 2 - f.y0 * s;
-    // on a tall screen the painting would end in the air: it goes down until its end is at the bottom of the screen, as long as what must be seen stays above the buttons
-    y = Math.max(y, Math.min(top + sh - f.y1 * s, stage.clientHeight - TALL * s));
+    // the painting never ends in the air: it goes down until its end is at the bottom of the screen. On a short screen its chest goes behind the buttons; the hair ends well above them
+    y = Math.max(y, stage.clientHeight - TALL * s);
     box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
     c = c && (hair.messy() ? c.comb : c.guide);            // where the little hand is: the first pass of the comb, or the first cut
     if (c) { guide.style.left = (x + c[0] * s) + 'px'; guide.style.top = (y + c[1] * s) + 'px'; }
@@ -53,6 +53,13 @@
   function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
   function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
   function phase() { return hair.messy() ? 'messy' : 'tidy'; }
+  function lead(now) { return D.tools.filter(function (o) { return (o.when || 'tidy') === now; })[0].id; }
+  // the little hand has taught: the comb took some mess away, or the scissors cut. A touch beside the hair teaches nothing
+  function learnt() {
+    var now = phase();
+    if (taught[now] || tool !== lead(now) || !(now === 'messy' ? hair.mess() < 1 : hair.undoable())) return;
+    taught[now] = true; guide.hidden = true;
+  }
 
   // ---------- the screens ----------
   function show() {
@@ -60,7 +67,7 @@
     var now = phase(), first = true;
     d.body.classList.toggle('holding', !!tool);
     d.body.classList.toggle('messy', now === 'messy');
-    guide.hidden = !(screen === 'salon' && tool && !taught[now]);
+    guide.hidden = !(screen === 'salon' && tool === lead(now) && !taught[now]);   // only with the first tool of the turn: the comb, then the scissors
     [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
       var mine = (D.tools[i].when || 'tidy') === now;
       b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now]);
@@ -89,15 +96,16 @@
   function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); }
   stage.addEventListener('pointerdown', function (e) {
     if (screen !== 'salon' || !tool || !e.isPrimary || finger >= 0) return;
-    finger = e.pointerId; taught[phase()] = true; guide.hidden = true;
+    finger = e.pointerId;
     hand.setAttribute('data-tool', tool); follow(e); hand.hidden = false;
   });
   stage.addEventListener('pointermove', function (e) {
     if (e.pointerId !== finger) return;
     follow(e); hand.classList.add('snip');                 // it works while it moves
     clearTimeout(snip); snip = setTimeout(function () { hand.classList.remove('snip'); }, 260);
+    learnt();
   });
-  ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function (e) { if (e.pointerId === finger) drop(); }); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function (e) { if (e.pointerId === finger) { learnt(); drop(); } }); });
 
   // ---------- the buttons ----------
   [].forEach.call(d.querySelectorAll('[data-label]'), function (el) { named.push([el, el.getAttribute('data-label').split('|')]); });
@@ -136,7 +144,7 @@
       if (!n) { d.body.classList.add('failed'); return; }  // nobody to show: the wheel gives way to the button to try again
       go('pick'); if (window.__studio) window.__studio.ready = true;
     },
-    change: function () { $('undo').disabled = !hair.undoable(); },
+    change: function () { $('undo').disabled = !hair.undoable(); learnt(); },
     tidy: function () { hold(null); }                      // the comb goes back and the drawer shows the tools for tidy hair
   });
 

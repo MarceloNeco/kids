@@ -537,10 +537,10 @@
     // callbacks: ready(), change(), face(name), tidy() (the messy hair has just become tidy)
     start: function (stageEl, list, callbacks) {
       var waiting = 0;
-      // a face piece that never came is left out; without its body or its hair the client cannot be shown
+      // a face piece that never came is left out, and so is the messy hair (the client arrives tidy); without its body or its hair the client cannot be shown
       function want(c, key, into) {
         waiting++;
-        load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (FACE.indexOf(key) < 1) c.gone = true; if (!--waiting) done(); });
+        load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (key !== 'messy' && FACE.indexOf(key) < 1) c.gone = true; if (!--waiting) done(); });
       }
       function done() {
         list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); });
