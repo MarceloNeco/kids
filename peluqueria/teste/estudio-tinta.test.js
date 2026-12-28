@@ -147,7 +147,8 @@ const NEAR = 12;                                           // a tone this close 
 // clipper cuts along cut, low = that hair below the cut
 const PART = { girl: { pass: [[420, 195], [660, 195]], on: [440, 182, 640, 208], far: [335, 520, 385, 640], face: [330, 250, 710, 640], off: [[480, 480], [560, 480]],
     cut: [[290, 470], [410, 470]], low: [330, 540, 390, 680], paint: [[[345, 500], [345, 700]], [[375, 500], [375, 700]]] },
-  boy: { pass: [[400, 130], [640, 130]], on: [420, 115, 620, 145], far: [430, 196, 610, 226], face: [330, 330, 710, 660], off: [[480, 560], [560, 560]] } };
+  boy: { pass: [[400, 130], [640, 130]], on: [420, 115, 620, 145], far: [430, 196, 610, 226], face: [330, 330, 710, 660], off: [[480, 560], [560, 560]],
+    cut: [[420, 160], [620, 160]], low: [420, 110, 620, 150], paint: [[[400, 130], [640, 130]], [[400, 165], [640, 165]]] } };
 const PINK = 'pink';
 const SIZES = [[320, 568], [360, 640], [390, 844], [844, 390]];
 
@@ -250,7 +251,7 @@ test('CA-5: with take the dye off chosen, the finger gives the hair back the col
   }
 });
 
-test('CA-6: dyed pink, the light hair and the black hair are of a vivid colour and keep the light and dark of their strands; the black hair gets lighter', async () => {
+test('CA-6: dyed pink, the light hair and the black hair are of a vivid colour and keep the light and dark of their strands; the black hair gets lighter, and yellow on it is a light yellow', async () => {
   for (const who of ['girl', 'boy']) {
     const pg = await chairQuiet(who), m = PART[who];
     await take(pg, 'dye'); await pick(pg, PINK);
@@ -260,6 +261,11 @@ test('CA-6: dyed pink, the light hair and the black hair are of a vivid colour a
     assert.ok(vivid(now) >= 80, who + ': the dyed hair is not of a vivid colour: ' + vivid(now).toFixed(0));
     assert.ok(now.spread >= before.spread * 0.4, who + ': the dyed hair lost the drawing of its strands: ' + before.spread.toFixed(2) + ' → ' + now.spread.toFixed(2));
     if (who === 'boy') assert.ok(now.light >= before.light + 15, 'the black hair took almost no colour: light ' + before.light.toFixed(1) + ' → ' + now.light.toFixed(1));
+    if (who === 'boy') {                                   // yellow asks for more light than the others: on black hair it would be olive
+      await pick(pg, 'yellow'); await swipe(pg, m.pass, 12);
+      const y = await seen(pg, m.on);
+      assert.ok(y.light >= 100 && apart(tone(y), tone(rgb('#ffdd33'))) <= NEAR, 'yellow on the black hair is dark or not yellow: light ' + y.light.toFixed(0) + ', tone ' + tone(y).toFixed(0));
+    }
     clean(pg); await pg.context().close();
   }
 });
@@ -298,23 +304,25 @@ test('CA-8: a pass of dye can be undone: no dyed hair is left and the screen is 
   clean(pg); await pg.context().close();
 });
 
-test('CA-9: dyed hair that the clipper cuts falls with the colour of the dye', async () => {
-  const pg = await chairQuiet('girl'), m = PART.girl;
-  await take(pg, 'dye'); await pick(pg, PINK);
-  for (const pass of m.paint) await swipe(pg, pass, 14);
-  assert.ok(await dyed(pg, m.low) > 300, 'the hair below the cut was not dyed: ' + await dyed(pg, m.low));
-  await away(pg); await take(pg, 'clipper');
-  await press(pg, m.cut, 12);
-  const fall = await P(pg, () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
-    let all = 0, pink = 0;
-    document.querySelectorAll('#client canvas.fx').forEach(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; all++; if (d[i] > d[i + 1] + 50 && d[i + 2] > d[i + 1] + 20) pink++; } });
-    done({ all, pink });
-  }))));
-  await pg.mouse.up(); await settled(pg);
-  assert.ok(fall.all > 2000, 'no hair was falling: ' + fall.all);
-  assert.ok(fall.pink > fall.all * 0.5, 'the hair that falls is not of the colour of the dye: ' + fall.pink + ' of ' + fall.all + ' points');
-  clean(pg); await pg.context().close();
+test('CA-9: dyed hair that the clipper cuts falls with the colour of the dye, the hair behind and the hair in front', async () => {
+  for (const who of ['girl', 'boy']) {                     // what falls of her hair is mostly the hair behind; his is all hair in front
+    const pg = await chairQuiet(who), m = PART[who];
+    await take(pg, 'dye'); await pick(pg, PINK);
+    for (const pass of m.paint) await swipe(pg, pass, 14);
+    assert.ok(await dyed(pg, m.low) > 300, who + ': the hair below the cut was not dyed: ' + await dyed(pg, m.low));
+    await away(pg); await take(pg, 'clipper');
+    await press(pg, m.cut, 12);
+    const fall = await P(pg, () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
+      let all = 0, pink = 0;
+      document.querySelectorAll('#client canvas.fx').forEach(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; all++; if (d[i] > d[i + 1] + 50 && d[i + 2] > d[i + 1] + 20) pink++; } });
+      done({ all, pink });
+    }))));
+    await pg.mouse.up(); await settled(pg);
+    assert.ok(fall.all > 2000, who + ': no hair was falling: ' + fall.all);
+    assert.ok(fall.pink > fall.all * 0.5, who + ': the hair that falls is not of the colour of the dye: ' + fall.pink + ' of ' + fall.all + ' points');
+    clean(pg); await pg.context().close();
+  }
 });
 
 test('CA-10: dyed hair that was cut grows back dyed with the tonic; the reveal shows the dye; a client who sits down again has no dyed hair', async () => {
@@ -344,7 +352,7 @@ test('CA-10: dyed hair that was cut grows back dyed with the tonic; the reveal s
   clean(pg); await pg.context().close();
 });
 
-test('CA-11: dyeing hair plays the sound of the dye, at most once every 350 ms; the dye passed where there is no hair plays nothing and changes nothing', async () => {
+test('CA-11: dyeing hair plays the sound of the dye, at most once every 350 ms; the dye passed where there is no hair, or where the hair was cut, plays nothing and changes nothing', async () => {
   const pg = await chairQuiet('girl'), m = PART.girl;
   await take(pg, 'dye'); await pick(pg, PINK);
   const before = await picture(pg, m.face), n0 = (await heard(pg)).length;
@@ -358,6 +366,14 @@ test('CA-11: dyeing hair plays the sound of the dye, at most once every 350 ms; 
   const ms = Date.now() - t0, got = (await heard(pg)).slice(n0);
   assert.ok(got.length >= 1 && got.every(s => s === 'cream-plop'), 'dyeing hair did not play the sound of the dye: ' + got);
   assert.ok(got.length <= Math.floor(ms / 350) + 1, got.length + ' sounds of the dye in ' + ms + ' ms');
+  await away(pg); await take(pg, 'clipper'); await press(pg, m.cut, 12); await pg.mouse.up(); await settled(pg);   // where the hair was cut there is no hair to dye
+  await away(pg); await take(pg, 'dye');
+  const n1 = (await heard(pg)).length, steps = await S(pg, 'undoable'), had = await dyed(pg), gap = [300, 520, 420, 700], bare = await picture(pg, gap);
+  await swipe(pg, [[360, 560], [360, 660]], 12);
+  assert.deepEqual((await heard(pg)).slice(n1), [], 'the dye sounded where the hair was cut');
+  assert.equal(await dyed(pg), had, 'the dye where the hair was cut left dyed hair');
+  assert.equal(await S(pg, 'undoable'), steps, 'a pass of dye where the hair was cut is a gesture to undo');
+  assert.ok(await picture(pg, gap) === bare, 'the dye where the hair was cut changed the screen');
   clean(pg); await pg.context().close();
 });
 
@@ -448,18 +464,23 @@ const rows = (pg, png) => P(pg, async png => {
   return out.map(v => v - mid);
 }, png);
 const EARS = [[352, 384, 384, 432], [650, 384, 682, 432]];                  // inside each ear of the girl
+const RIMS = [[347, 390, 352, 420], [683, 388, 688, 418]];                  // just inside the line of each ear, on its outer side
 const EDGE = { pass: [[[665, 420], [665, 600]], [[695, 420], [695, 600]]], see: [662, 462, 698, 540] };   // a lock of hers where the hair in front ends over the hair behind
 
 test('CA-15: the dye passed over the ears of the girl leaves the ears as they were: they are in the painting of the hair, and they are not hair', async () => {
   const pg = await chairQuiet('girl');
   await take(pg, 'dye'); await pick(pg, PINK);
   const before = [];
-  for (const box of EARS) before.push(await picture(pg, box));
+  for (const box of EARS.concat(RIMS)) before.push(await picture(pg, box));
   for (const pass of [[[350, 340], [350, 470]], [[690, 340], [690, 470]]]) await swipe(pg, pass, 12);
   assert.ok(await dyed(pg) > 300, 'the passes dyed no hair: ' + await dyed(pg));
   for (let i = 0; i < EARS.length; i++) {
     const share = await moved(pg, before[i], await picture(pg, EARS[i]));
     assert.ok(share < 0.03, (100 * share).toFixed(0) + ' % of ear ' + (i + 1) + ' changed colour with the dye');
+  }
+  for (let i = 0; i < RIMS.length; i++) {                  // the dye ends at the line of the ear, point by point, not by the cell
+    const share = await moved(pg, before[EARS.length + i], await picture(pg, RIMS[i]));
+    assert.ok(share < 0.005, (100 * share).toFixed(1) + ' % of the rim of ear ' + (i + 1) + ' changed colour with the dye');
   }
   clean(pg); await pg.context().close();
 });

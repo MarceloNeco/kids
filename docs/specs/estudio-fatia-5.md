@@ -35,7 +35,8 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
   `clients.js`, com nome em português, inglês e espanhol. Cor nova é uma linha nova.
 - **RN-2. Gaveta.** A tinta está na gaveta só com o cabelo arrumado. Com ela na mão aparecem os botões de cor e o de
   tirar a tinta; sem ela, não aparecem. A primeira cor da lista vem escolhida; a escolha fica marcada e vale até mudar.
-- **RN-3. Pintar.** O dedo pinta só cabelo, por onde passa. Fora da faixa do dedo nada muda. A pele (rosto, orelhas, a
+- **RN-3. Pintar.** O dedo pinta só cabelo que está à vista, por onde passa. Onde o cabelo já foi cortado não há o que
+  pintar. Fora da faixa do dedo nada muda. A pele (rosto, orelhas, a
   tinta cor de pele que a pintura do cabelo traz) e a roupa nunca mudam de cor.
 - **RN-4. Fios.** O cabelo pintado continua com o desenho dos fios. No cabelo preto a cor aparece viva, não um preto
   com reflexo.
@@ -66,17 +67,19 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
 - **CA-5.** Dado cabelo pintado, Quando escolho tirar a tinta e passo o dedo por cima, Então o cabelo volta a ser na
   tela como era antes da tinta e não sobra cabelo pintado.
 - **CA-6.** Dado o menino (cabelo preto) e a menina (cabelo claro), Quando pinto de rosa, Então a parte pintada tem cor
-  viva nos dois e continua com claro e escuro dos fios (não vira uma mancha lisa).
+  viva nos dois e continua com claro e escuro dos fios (não vira uma mancha lisa). No cabelo preto, o amarelo fica um
+  amarelo claro (luz de 100 ou mais), não um verde-oliva.
 - **CA-7.** Dada a menina, Quando passo a tinta ao longo da testa e por cima das orelhas, Então a pele do rosto e das
   orelhas fica como era.
 - **CA-8.** Dada uma passada de tinta, Então o desfazer fica ligado. Quando desfaço, Então não sobra cabelo pintado e a
   tela volta ao que era. Dados uma passada de tinta e depois um corte, Quando desfaço uma vez, Então o corte volta e a
   tinta fica.
-- **CA-9.** Dado cabelo pintado, Quando a máquina o corta, Então o cabelo que cai tem a cor da tinta.
+- **CA-9.** Dado cabelo pintado, Quando a máquina o corta, Então o cabelo que cai tem a cor da tinta, nos dois
+  clientes (na menina cai mais o cabelo de trás; no menino, só o da frente).
 - **CA-10.** Dado cabelo pintado e cortado, Quando o tônico o faz crescer, Então ele cresce pintado. Dado um cliente
   pintado, Quando vou à revelação, Então a tinta está lá; Quando ele se senta de novo, Então não há cabelo pintado.
 - **CA-11.** Quando pinto cabelo, Então toca `cream-plop`, no máximo um a cada 350 ms. Quando passo a tinta fora do
-  cabelo, Então não toca nada e nada muda.
+  cabelo, ou onde o cabelo já foi cortado, Então não toca nada, nada muda e o desfazer não ganha um passo.
 - **CA-12.** Quando toco a tela com a tinta na mão, Então o pincel aparece no dedo com a ponta da cor escolhida.
 - **CA-13.** Dado um processador 6 vezes mais lento e três cores já no cabelo, Então cada movimento do dedo com a
   tinta custa em média menos de 8 ms, e o primeiro, que pinta a roda inteira debaixo do dedo, menos de 16 ms (um quadro); cortar cabelo pintado custa no máximo 3 ms a mais por
@@ -85,7 +88,8 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
   guardar e o de desfazer estão inteiros na tela, nenhum sobre o outro, cada botão de cor com 40 pontos ou mais de lado,
   e o cabelo do cliente está inteiro acima deles.
 - **CA-15.** Dada a menina, Quando passo a tinta por cima das orelhas, Então menos de 3 % dos pontos de cada orelha
-  mudam de cor (as orelhas estão na pintura do cabelo e não são cabelo).
+  mudam de cor (as orelhas estão na pintura do cabelo e não são cabelo), e na beira de dentro da linha de cada orelha
+  nenhum ponto muda (a tinta acaba na linha, ponto a ponto).
 - **CA-16.** Dado cabelo pintado onde o cabelo da frente termina sobre o de trás, Então nenhuma linha do cabelo fica
   mais de 3 tons mais escura, em relação às linhas vizinhas, do que era sem tinta.
 
@@ -148,3 +152,8 @@ a tinta. O que a pessoa vê é lido de fotos da tela.
   CA-15 foram acertadas depois do commit vermelho: tinham sido medidas pelo contorno do rosto do corpo e pegavam um
   pouco de cabelo ao lado da orelha; com as caixas novas o código antigo continua vermelho (97 % da orelha mudava).
   O teste dos sons que lista a gaveta passou a contar a tinta.
+- 28/Dez/2026 (quarta): teste do teste com 36 erros plantados, um por vez: 29 morderam. Dos 7 em silêncio, 4 eram
+  falta de teste e ganharam o seu: a beira da orelha ponto a ponto (CA-15), o cabelo do menino caindo pintado (CA-9), o
+  amarelo no cabelo preto (CA-6) e a tinta passada onde o cabelo já foi cortado (CA-11 e RN-3: ela mudava o mapa sem
+  mostrar nada e virava um passo no desfazer; este teste entrou vermelho, antes do conserto). Um era pego por outro
+  critério (CA-6), um era linha morta (tirada) e um não muda nada que se meça (o preparo ao pegar a tinta).
