@@ -12,10 +12,10 @@ window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
-      front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [330, 480], messy: 'long-messy', comb: [330, 400] },
+      front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [330, 480], messy: 'long-messy', comb: [520, 100] },
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
-      front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 170] }
+      front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120] }
   ],
   tools: [
     { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', view: [190, 16, 850, 880] },
