@@ -1,0 +1,374 @@
+// Haircut module of the Peluqueria, fourth slice: the water spray and the dryer (spec docs/specs/estudio-fatia-4.md,
+// CA-1 to CA-11). Run: node --test peluqueria/teste/estudio-agua.test.js (from the root of the kids repository)
+// Places are in points of the paintings (1040 x 1400). How wet the hair is, 0 to 1, is read from the test hook:
+// __studio.wet(). What the person sees is read from pictures of the screen, because the wet look is made by the browser.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..', '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+let server, browser, game;
+
+test.before(async () => {
+  server = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p);
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(r => server.listen(0, r));
+  game = 'http://localhost:' + server.address().port + '/peluqueria/';
+  browser = await chromium.launch();
+});
+test.after(async () => { await browser.close(); server.close(); });
+
+const P = (pg, f, a) => pg.evaluate(f, a);
+const S = (pg, name, ...args) => P(pg, ([n, a]) => window.__studio[n].apply(null, a), [name, args]);
+const at = (pg, x, y) => S(pg, 'at', x, y);
+const count = (pg, box) => P(pg, b => window.__studio.count.apply(null, b || []), box);
+const settled = pg => pg.waitForFunction(() => !window.__studio.busy(), null, { timeout: 5000 });
+const still = async pg => {
+  await pg.evaluate(() => { window.__k = null; });
+  await pg.waitForFunction(() => { const r = document.getElementById('client').getBoundingClientRect(), k = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(); const same = window.__k === k; window.__k = k; return same; }, null, { polling: 120, timeout: 5000 });
+};
+const shown = (pg, sel) => P(pg, s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; }, sel);
+const sound = pg => S(pg, 'sound');
+const heard = async pg => (await sound(pg)).heard;
+const label = (pg, sel) => P(pg, s => document.querySelector(s).getAttribute('aria-label'), sel);
+
+// a page of the module. opts.sounds === false: the sounds never arrive; opts.piece === false: the sound piece never arrives
+async function open(opts = {}) {
+  const ctx = opts.context || await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block' });
+  const pg = await ctx.newPage(); const errors = [], outside = [];
+  if (opts.before) await opts.before(pg);
+  if (opts.sounds === false) await pg.route('**/estudio/sons/**', r => r.abort());
+  if (opts.piece === false) await pg.route('**/motor-audio-efeitos.js', r => r.abort());
+  // the platform switches (recursos.js) are asked from a folder beside the site, which the test server does not have;
+  // a file this test keeps from arriving is not an error of the page
+  pg.on('console', m => { const u = m.location().url; if (m.type() === 'error' && !/\/solverone-dados\/recursos\//.test(u) && !(opts.sounds === false && /\/estudio\/sons\//.test(u)) && !(opts.piece === false && /motor-audio-efeitos\.js/.test(u))) errors.push(m.text()); });
+  pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  pg.on('request', r => { if (!r.url().startsWith('http://localhost:')) outside.push(r.url()); });
+  pg.errors = errors; pg.outside = outside;
+  await pg.goto(game + 'estudio/index.html?teste' + (opts.query || ''));
+  await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
+  await pg.waitForFunction(() => window.__studio.sound().loaded, null, { timeout: 15000 });   // the sounds came, or it is known they will not
+  return pg;
+}
+// a client in the chair: messy as it arrives, or already tidy (tidy: true)
+async function chair(who, opts = {}) {
+  const pg = await open(opts);
+  await pg.click('.client-card[data-client="' + who + '"]');
+  await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who);
+  if (opts.tidy !== false) { await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); }
+  await still(pg);
+  return pg;
+}
+async function swipe(pg, points, steps = 14) {
+  const p = []; for (const q of points) p.push(await at(pg, q[0], q[1]));
+  await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
+  for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps });
+  await pg.mouse.up();
+  await settled(pg);
+}
+// the finger goes down and passes, and stays down
+async function press(pg, points, steps = 14) {
+  const p = []; for (const q of points) p.push(await at(pg, q[0], q[1]));
+  await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
+  for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps });
+}
+const take = async (pg, tool) => { await pg.click('.tool[data-tool="' + tool + '"]'); await still(pg); };
+const away = async pg => { await pg.click('#putaway'); await still(pg); };
+const tools = pg => P(pg, () => [].filter.call(document.querySelectorAll('.tool'), b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }).map(b => b.getAttribute('data-tool')));
+const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); assert.deepEqual(pg.outside, [], 'asked something from outside'); };
+const LOCK = [[250, 460], [470, 460]], TOP = [[360, 175], [680, 175]];
+const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 } };
+async function combAll(pg, who) {
+  const m = ROWS[who];
+  for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); }
+}
+const lang = l => ({ query: '&idioma=' + l, before: p => p.addInitScript(v => { try { localStorage.setItem('bolinho:idioma', v); } catch (e) {} }, l) });
+
+
+/* ---------- what is on the screen ---------- */
+
+// the mean colour of a part of the screen, [left, top, right, bottom] in points of the painting, as the person sees it
+async function seen(pg, box) {
+  const a = await at(pg, box[0], box[1]), b = await at(pg, box[2], box[3]);
+  const clip = { x: Math.round(a.x), y: Math.round(a.y), width: Math.max(2, Math.round(b.x - a.x)), height: Math.max(2, Math.round(b.y - a.y)) };
+  const size = pg.viewportSize();
+  assert.ok(clip.x >= 0 && clip.y >= 0 && clip.x + clip.width <= size.width && clip.y + clip.height <= size.height, 'the part ' + box + ' is off the screen');
+  const png = (await pg.screenshot({ clip })).toString('base64');
+  return P(pg, async data => {
+    const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4; return { r: r / n, g: g / n, b: b / n, light: (r + g + b) / (3 * n) };
+  }, png);
+}
+const picture = async (pg, box) => { const a = await at(pg, box[0], box[1]), b = await at(pg, box[2], box[3]); return (await pg.screenshot({ clip: { x: Math.round(a.x), y: Math.round(a.y), width: Math.round(b.x - a.x), height: Math.round(b.y - a.y) } })).toString('base64'); };
+const wet = pg => S(pg, 'wet');
+const quiet = { reducedMotion: 'reduce' };                 // the eyes do not blink: two pictures of the same thing are the same
+// parts of the painting of each client: hair that hangs beside the face, skin of the face, the wall beside the head
+const PART = { girl: { hair: [250, 420, 330, 560], skin: [470, 500, 570, 530], wall: [40, 60, 120, 140], pass: [[250, 460], [470, 460]], off: [[40, 80], [140, 80]] },
+  boy: { hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [40, 60, 120, 140], pass: [[400, 190], [640, 190]], off: [[40, 80], [140, 80]] } };
+async function chairQuiet(who, opts = {}) {
+  const context = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  return chair(who, Object.assign({ context }, opts));
+}
+// the hair all wet, by the spray
+async function soak(pg, who) {
+  await take(pg, 'spray');
+  for (let i = 0; i < 6 && await wet(pg) < 1; i++) await swipe(pg, PART[who].pass, 14);
+  assert.equal(await wet(pg), 1, who + ': six passes of the spray did not wet the hair all over');
+}
+
+test('CA-1: the spray and the dryer are in the lists, with a name in the three languages, in the drawer of messy hair and in the drawer of tidy hair, each with a sound of the folder', async () => {
+  const sons = JSON.parse(fs.readFileSync(path.join(root, 'peluqueria/estudio/sons/sons.json'), 'utf8')).sons;
+  const kinds = {}; Object.keys(sons).forEach(id => { kinds[id] = sons[id].laco ? 'loop' : 'shot'; });
+  const pg = await chair('girl', { tidy: false });
+  const list = await P(pg, () => window.StudioData.tools.map(o => ({ id: o.id, label: o.label, when: o.when, sound: o.sound, hum: o.hum, rub: o.rub })));
+  const spray = list.find(o => o.id === 'spray'), dryer = list.find(o => o.id === 'dryer');
+  assert.ok(spray && dryer, 'the spray or the dryer is not in the list of tools');
+  for (const o of [spray, dryer]) {
+    assert.equal(o.when, 'both', o.id + ' is not in both drawers');
+    assert.ok(Array.isArray(o.label) && o.label.length === 3 && o.label.every(s => typeof s === 'string' && s.length > 2) && new Set(o.label).size === 3, o.id + ' has no name in the three languages');
+  }
+  assert.equal(kinds[spray.sound], 'shot', 'the sound of the spray is not a short sound of the folder');
+  assert.equal(kinds[dryer.hum], 'loop', 'the sound of the dryer is not a sound that goes on, of the folder');
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer'], 'the drawer of a messy client');
+  await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer'], 'the drawer of a tidy client');
+  for (const l of ['pt', 'en', 'es']) {
+    const p2 = await chair('girl', lang(l));
+    const i = ['pt', 'en', 'es'].indexOf(l);
+    assert.equal(await label(p2, '.tool[data-tool="spray"]'), spray.label[i], l + ': the name of the spray on its button');
+    assert.equal(await label(p2, '.tool[data-tool="dryer"]'), dryer.label[i], l + ': the name of the dryer on its button');
+    await p2.context().close();
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-2: the spray wets the hair a little at every move, all of it in three passes at most; the wet hair is darker on the screen and the skin and the wall stay as they were', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await chairQuiet(who), m = PART[who];
+    await take(pg, 'spray');
+    assert.equal(await wet(pg), 0, who + ': the client is wet before any spray');
+    const dry = { hair: await seen(pg, m.hair), skin: await seen(pg, m.skin), wall: await seen(pg, m.wall) };
+    await swipe(pg, m.pass, 5);
+    const one = await wet(pg);
+    assert.ok(one > 0 && one < 1, who + ': after one short pass the hair is wet ' + one);
+    let passes = 1;
+    while (await wet(pg) < 1 && passes < 3) { await swipe(pg, m.pass, 14); passes++; }
+    assert.equal(await wet(pg), 1, who + ': three passes did not wet the hair all over: ' + await wet(pg));
+    const now = { hair: await seen(pg, m.hair), skin: await seen(pg, m.skin), wall: await seen(pg, m.wall) };
+    assert.ok(now.hair.light < dry.hair.light * 0.9, who + ': the wet hair is not darker: ' + dry.hair.light.toFixed(1) + ' → ' + now.hair.light.toFixed(1));
+    assert.ok(Math.abs(now.skin.light - dry.skin.light) < 0.5, who + ': the skin changed: ' + dry.skin.light.toFixed(2) + ' → ' + now.skin.light.toFixed(2));
+    assert.ok(Math.abs(now.wall.light - dry.wall.light) < 0.5, who + ': the wall changed: ' + dry.wall.light.toFixed(2) + ' → ' + now.wall.light.toFixed(2));
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-3: the spray beside the hair wets nothing and makes no sound', async () => {
+  const pg = await chair('girl'), m = PART.girl;
+  await take(pg, 'spray');
+  const a = await at(pg, m.off[0][0], m.off[0][1]), size = pg.viewportSize();
+  assert.ok(a.x > 0 && a.x < size.width && a.y > 0 && a.y < size.height, 'the place beside the hair is off the screen');
+  await swipe(pg, m.off, 10);
+  assert.equal(await wet(pg), 0, 'the spray wet the hair from beside it');
+  assert.deepEqual(await heard(pg), [], 'the spray sounded beside the hair');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-4: the dryer held still on wet hair dries it in 2.5 s at most and the screen is the same as before the water; lifting the finger stops the drying', async () => {
+  const pg = await chairQuiet('girl'), m = PART.girl, whole = [200, 60, 840, 800];
+  await take(pg, 'spray'); await away(pg);
+  await take(pg, 'dryer'); const view = await picture(pg, whole); await away(pg);   // the dry hair, as the dryer sees it
+  await soak(pg, 'girl'); await away(pg);
+  await take(pg, 'dryer');
+  assert.notEqual(await picture(pg, whole), view, 'the wet hair looks like the dry hair');
+  const p = await at(pg, 290, 480);
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+  await pg.waitForFunction(() => window.__studio.wet() < 0.8, null, { timeout: 2500 });
+  await pg.mouse.up();
+  const half = await wet(pg);
+  assert.ok(half > 0, 'the hair dried at once');
+  await pg.waitForTimeout(400);
+  assert.equal(await wet(pg), half, 'the hair went on drying after the finger lifted');
+  assert.equal(await S(pg, 'busy'), false, 'something goes on working after the finger lifted');
+  const t = Date.now();
+  await pg.mouse.down();                                   // the finger does not move
+  await pg.waitForFunction(() => window.__studio.wet() === 0, null, { timeout: 2500 });
+  assert.ok(Date.now() - t > 300, 'the hair dried at once');
+  await pg.mouse.up(); await settled(pg);
+  assert.equal(await picture(pg, whole), view, 'the dried hair is not the hair of before the water');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-5: the dryer on dry hair changes nothing and nothing goes on working', async () => {
+  const pg = await chairQuiet('girl'), whole = [200, 60, 840, 800];
+  await take(pg, 'dryer');
+  const view = await picture(pg, whole), hair = await count(pg);
+  await press(pg, PART.girl.pass, 10);
+  assert.equal(await S(pg, 'busy'), false, 'the dryer works on dry hair');
+  await pg.mouse.up(); await settled(pg);
+  assert.equal(await wet(pg), 0);
+  assert.equal(await count(pg), hair, 'the dryer changed the hair');
+  assert.equal(await picture(pg, whole), view, 'the dryer changed the screen');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-6: the same pass of the comb takes at least 1.3 times the mess on wet hair, and no piece is left loose', async () => {
+  const PASS = { girl: [[300, 420], [700, 420]], boy: [[330, 200], [700, 200]] };
+  // pieces of mess that touch no tidy hair, as in the second slice (CA-26)
+  const loose = pg => P(pg, () => {
+    const W = 1040, H = 1400, box = document.getElementById('client');
+    const mess = box.querySelector('canvas.messy').getContext('2d').getImageData(0, 0, W, H).data;
+    const tidy = box.querySelector('canvas.front').getContext('2d').getImageData(0, 0, W, H).data, back = box.querySelector('canvas.back').getContext('2d').getImageData(0, 0, W, H).data;
+    const seen = new Uint8Array(W * H), out = [];
+    for (let s = 0; s < W * H; s++) {
+      if (seen[s] || mess[s * 4 + 3] <= 60) continue;
+      const stack = [s]; let n = 0, held = false; seen[s] = 1;
+      while (stack.length) {
+        const i = stack.pop(), x = i % W, y = (i - x) / W; n++;
+        if (tidy[i * 4 + 3] > 60 || back[i * 4 + 3] > 60) held = true;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !seen[j] && mess[j * 4 + 3] > 60) { seen[j] = 1; stack.push(j); }
+      }
+      if (!held && n >= 40) out.push(n);
+    }
+    return out;
+  });
+  for (const who of ['girl', 'boy']) {
+    const dry = await chair(who, { tidy: false });
+    await take(dry, 'comb'); await swipe(dry, PASS[who], 12);
+    const d = 1 - await S(dry, 'mess');
+    await dry.context().close();
+    const pg = await chair(who, { tidy: false });
+    await soak(pg, who); await away(pg);
+    assert.equal(await S(pg, 'mess'), 1, who + ': the spray tidied the hair');
+    await take(pg, 'comb'); await swipe(pg, PASS[who], 12);
+    const w = 1 - await S(pg, 'mess');
+    assert.ok(d > 0.02, who + ': the dry pass took almost nothing: ' + d);
+    assert.ok(w >= d * 1.3, who + ': wet, the comb took ' + w.toFixed(3) + ' of the mess; dry, ' + d.toFixed(3));
+    assert.deepEqual(await loose(pg), [], who + ': a piece of mess is left loose after the wet pass');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-7: wet hair is cut, grown back and undone as dry hair is; undo neither dries nor wets; a client who sits down again is dry', async () => {
+  const cut = async (pg, toolId) => { await take(pg, toolId); await swipe(pg, LOCK); await away(pg); return count(pg); };
+  const dry = await chair('girl'); const full = await count(dry);
+  const d1 = await cut(dry, 'scissors'), d2 = await cut(dry, 'clipper');
+  await dry.context().close();
+  const pg = await chair('girl');
+  await soak(pg, 'girl'); await away(pg);
+  assert.equal(await count(pg), full, 'the water changed the hair');
+  assert.equal(await cut(pg, 'scissors'), d1, 'the scissors cut wet hair differently');
+  assert.equal(await cut(pg, 'clipper'), d2, 'the clipper cuts wet hair differently');
+  await pg.click('#undo'); await settled(pg);
+  assert.equal(await count(pg), d1, 'undo on wet hair');
+  assert.equal(await wet(pg), 1, 'undo dried the hair');
+  await pg.click('#undo'); await settled(pg);
+  assert.equal(await count(pg), full);
+  assert.equal(await P(pg, () => document.getElementById('undo').disabled), true, 'the water is something to undo');
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  assert.equal(await wet(pg), 1, 'the finished hair was dried');
+  await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="girl"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  assert.equal(await wet(pg), 0, 'the client sat down again wet');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-8: the spray makes its sound when it wets, not machine-gunned; the dryer hums only with the finger on the screen and stops when it is put away or the screen changes', async () => {
+  const pg = await chair('girl'), m = PART.girl;
+  await take(pg, 'spray');
+  const from = await at(pg, m.pass[0][0], m.pass[0][1]), to = await at(pg, m.pass[1][0], m.pass[1][1]);
+  await pg.mouse.move(from.x, from.y); await pg.mouse.down();
+  const t = Date.now();
+  await pg.mouse.move(to.x, to.y, { steps: 20 });
+  const list = await heard(pg), ms = Date.now() - t, n = list.filter(s => s === 'water-spray').length;
+  await pg.mouse.up();
+  assert.ok(n >= 1, 'the spray wets in silence: ' + list.join());
+  assert.ok(n <= 1 + Math.floor(ms / 250), n + ' sounds of the spray in ' + ms + ' ms');
+  assert.deepEqual(list.filter(s => s !== 'water-spray'), [], 'the spray made another sound: ' + list.join());
+  while (await wet(pg) < 1) await swipe(pg, m.pass, 14);
+  const full = (await heard(pg)).length;
+  await swipe(pg, m.pass, 14);
+  assert.equal((await heard(pg)).length, full, 'the spray sounds on hair that is all wet');
+  await away(pg);
+  await take(pg, 'dryer');
+  assert.deepEqual((await sound(pg)).on, [], 'the dryer hums before the finger is down');
+  await press(pg, m.pass, 6);
+  assert.deepEqual((await sound(pg)).on, ['dryer'], 'the dryer does not hum with the finger down');
+  await pg.mouse.up();
+  await pg.waitForFunction(() => !window.__studio.sound().on.length, null, { timeout: 2000 });
+  await press(pg, m.pass, 6);
+  await pg.evaluate(() => document.getElementById('putaway').click());
+  assert.deepEqual((await sound(pg)).on, [], 'the dryer hums in the drawer');
+  await pg.mouse.up();
+  await take(pg, 'dryer'); await press(pg, m.pass, 6);
+  await pg.evaluate(() => window.__studio.go('reveal'));
+  assert.deepEqual((await sound(pg)).on, [], 'the dryer hums on the reveal');
+  await pg.mouse.up();
+  clean(pg); await pg.context().close();
+});
+
+test('CA-9: the spray and the dryer are seen at the finger while they are in the hand', async () => {
+  const pg = await chair('girl'), m = PART.girl;
+  for (const id of ['spray', 'dryer']) {
+    await take(pg, id); await press(pg, m.pass, 6);
+    const r = await P(pg, i => { const h = document.getElementById('hand'), f = h.querySelector('.fig.' + i), b = f && f.getBoundingClientRect(); return { tool: h.getAttribute('data-tool'), hidden: h.hidden, w: b ? b.width : 0, h: b ? b.height : 0, others: [].filter.call(h.querySelectorAll('.fig'), e => e !== f && e.getBoundingClientRect().width > 0).length }; }, id);
+    assert.ok(!r.hidden && r.tool === id && r.w >= 40 && r.h >= 40, id + ' is not seen at the finger: ' + JSON.stringify(r));
+    assert.equal(r.others, 0, 'another tool is drawn at the finger with ' + id);
+    await pg.mouse.up(); await away(pg);
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-10: on the smallest upright and lying phones, in the three languages, every button of the drawer is whole on the screen, big enough, over no other button and not over the face', async () => {
+  const FACE = { girl: [400, 300, 640, 580], boy: [400, 380, 640, 640] };
+  for (const [w, h] of [[320, 568], [568, 320], [390, 844]]) for (const l of ['pt', 'en', 'es']) for (const state of ['messy', 'tidy']) {
+    const who = l === 'en' ? 'boy' : 'girl';
+    const pg = await chair(who, Object.assign({ viewport: { width: w, height: h }, tidy: state === 'tidy' }, lang(l)));
+    const where = w + '×' + h + ' ' + l + ' ' + state;
+    const r = await P(pg, () => {
+      const seen = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+      const box = e => { const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: e.id || e.getAttribute('data-tool') }; };
+      return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
+        scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
+    });
+    const want = state === 'messy' ? ['comb', 'spray', 'dryer'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'undo', 'done'];
+    assert.deepEqual(r.bar.map(b => b.id), want, where + ': the buttons of the drawer');
+    const a = await at(pg, FACE[who][0], FACE[who][1]), z = await at(pg, FACE[who][2], FACE[who][3]);
+    for (const b of r.bar) {
+      assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
+      assert.ok(b.x1 - b.x0 >= 44 && b.y1 - b.y0 >= 44, where + ': ' + b.id + ' is too small to touch');
+      for (const o of r.top.concat(r.bar.filter(x => x !== b))) assert.ok(b.x1 <= o.x0 + 0.5 || o.x1 <= b.x0 + 0.5 || b.y1 <= o.y0 + 0.5 || o.y1 <= b.y0 + 0.5, where + ': ' + b.id + ' is over ' + o.id);
+      assert.ok(b.x1 <= a.x || z.x <= b.x0 || b.y1 <= a.y || z.y <= b.y0, where + ': ' + b.id + ' is over the face');
+    }
+    assert.equal(r.scroll, false, where + ': the salon scrolls');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-11: on a processor six times slower, a move of the finger with the spray or with the dryer takes less than 8 ms of work', async () => {
+  for (const id of ['spray', 'dryer']) {
+    const pg = await chair('girl'), m = PART.girl;
+    if (id === 'dryer') { await soak(pg, 'girl'); await away(pg); }
+    const cdp = await pg.context().newCDPSession(pg);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await take(pg, id);
+    const before = await S(pg, 'stats');
+    for (let i = 0; i < 4; i++) await swipe(pg, i % 2 ? m.pass.slice().reverse() : m.pass, 20);
+    const after = await S(pg, 'stats'), moves = after.moves - before.moves, mean = (after.work - before.work) / moves;
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    assert.ok(moves >= 60, id + ': only ' + moves + ' moves were measured');
+    assert.ok(mean < 8, id + ': ' + mean.toFixed(2) + ' ms of work in a move');
+    clean(pg); await pg.context().close();
+  }
+});

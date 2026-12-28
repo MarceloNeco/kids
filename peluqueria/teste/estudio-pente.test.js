@@ -100,7 +100,7 @@ test('CA-2: a client who has just sat down is messy: the messy painting over the
   for (const lang of ['pt', 'en', 'es']) {
     const pg = await sit('girl', { query: '&idioma=' + lang, before: p => p.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) {} }, lang) });
     assert.equal(await S(pg, 'messy'), true, 'the client is not messy');
-    assert.deepEqual(await tools(pg), ['comb'], lang + ': the drawer of a messy client');
+    assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer'], lang + ': the drawer of a messy client');
     names[lang] = await P(pg, () => document.querySelector('.tool[data-tool="comb"]').getAttribute('aria-label'));
     assert.ok(names[lang] && names[lang].trim(), lang + ': the comb has no name');
     if (lang === 'pt') {
@@ -142,7 +142,7 @@ test('CA-4: taking the comb hides the drawer, shows "put away", brings the clien
     const bar = await P(pg, () => document.getElementById('putaway').getBoundingClientRect().top);
     assert.ok(a.x >= 0 && a.y >= top - 0.5 && z.x <= 390 + 0.5 && z.y <= bar + 0.5, who + ': the mess does not fit: ' + JSON.stringify([a, z, top, bar]));
     await pg.click('#putaway'); await still(pg);
-    assert.deepEqual(await tools(pg), ['comb']);
+    assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
     assert.ok(Math.abs(await size(pg) - far) < 0.002, who + ': the camera did not go back');
     clean(pg); await pg.context().close();
   }
@@ -195,7 +195,7 @@ test('CA-7: combing almost everything tidies the rest, the client smiles and get
   assert.equal(await S(pg, 'face'), 'smile', 'the client does not smile when the hair gets tidy');
   await pg.waitForFunction(() => !window.__studio.tool(), null, { timeout: 2000 });
   await still(pg);
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic'], 'the drawer of a tidy client');
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer'], 'the drawer of a tidy client');
   for (const sel of ['#undo', '#done']) assert.ok(await shown(pg, sel), sel + ' is not in sight');
   assert.equal(await shown(pg, '#putaway'), false);
   assert.ok(await P(pg, () => document.querySelector('.tool[data-tool="scissors"]').classList.contains('nudge')), 'the scissors do not pulse');
@@ -218,7 +218,7 @@ test('CA-8: combing a piece and putting the comb away keeps the piece combed and
   await rest(pg);                                         // a wisp that hung from the combed piece takes a moment to go (RN-18)
   const m = await mess(pg);
   await pg.click('#putaway'); await still(pg);
-  assert.deepEqual(await tools(pg), ['comb']);
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
   assert.equal(await S(pg, 'messy'), true);
   assert.equal(await mess(pg), m, 'putting the comb away changed the mess');
   assert.ok(await dot(pg, 340, 450) < 20);
@@ -238,17 +238,17 @@ test('CA-9 and CA-10: undo brings a cut back and not the mess; back to cutting k
   while (await S(pg, 'undoable')) await pg.click('#undo');
   assert.equal(await S(pg, 'count'), whole, 'undo did not bring the cut back');
   assert.equal(await S(pg, 'messy'), false, 'undo brought the mess back');
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic']);
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   assert.equal(await shown(pg, '#client canvas.messy'), false, 'the mess is seen at the reveal');
   await pg.click('#more'); await pg.waitForFunction(() => window.__studio.screen() === 'salon'); await still(pg);
   assert.equal(await S(pg, 'messy'), false, 'back to cutting made the hair messy');
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic']);
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
   await pg.click('.client-card[data-client="girl"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon'); await still(pg);
   assert.equal(await S(pg, 'messy'), true, 'the client chosen again is not messy');
-  assert.deepEqual(await tools(pg), ['comb']);
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
   assert.ok(await shown(pg, '#client canvas.messy'));
   for (const p of MESS.girl.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p + ' the second time');
   clean(pg); await pg.context().close();
@@ -257,7 +257,7 @@ test('CA-9 and CA-10: undo brings a cut back and not the mess; back to cutting k
 test('CA-11: the boy with coily hair sits messy too, the comb tidies it and then the scissors cut', async () => {
   const pg = await sit('boy');
   assert.equal(await S(pg, 'messy'), true);
-  assert.deepEqual(await tools(pg), ['comb']);
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
   for (const p of MESS.boy.solid) assert.ok(await dot(pg, p[0], p[1]) > 200, 'no messy hair at ' + p);
   const h = await hair(pg);
   await take(pg, 'comb');
@@ -267,7 +267,7 @@ test('CA-11: the boy with coily hair sits messy too, the comb tidies it and then
   assert.equal(await S(pg, 'messy'), false);
   await pg.waitForFunction(() => !window.__studio.tool()); await still(pg);
   assert.equal(await hair(pg), h);
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic']);
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   const whole = await S(pg, 'count');
   await take(pg, 'scissors');
   for (let i = 0; i < 3; i++) { await swipe(pg, [[360, 100], [680, 100]]); await pg.waitForFunction(() => !window.__studio.busy()); }
@@ -328,7 +328,7 @@ test('CA-18: a messy painting that never arrives does not take the client away: 
   await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'girl'); await still(pg);
   assert.equal(await S(pg, 'messy'), false, 'she sits messy without her messy painting');
   assert.equal(await mess(pg), 0, 'something is painted as mess');
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic']);
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer']);
   await take(pg, 'scissors');
   for (let i = 0; i < 3; i++) { await swipe(pg, [[240, 560], [440, 560]]); await pg.waitForFunction(() => !window.__studio.busy()); }
   assert.ok(await S(pg, 'undoable') >= 1, 'the scissors do not cut her hair');
@@ -338,7 +338,7 @@ test('CA-18: a messy painting that never arrives does not take the client away: 
   await pg.click('.client-card[data-client="boy"]');
   await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'boy'); await still(pg);
   assert.equal(await S(pg, 'messy'), true, 'the boy lost his mess too');
-  assert.deepEqual(await tools(pg), ['comb']);
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
   assert.ok(pg.errors.every(e => /long-messy|Failed to load resource/.test(e)), 'errors on the page: ' + pg.errors.join(' | '));
   await pg.context().close();
 });
@@ -493,7 +493,7 @@ test('CA-25: the comb pulses and its little hand shows once in a visit: the next
   await pg.click('.client-card[data-client="boy"]');
   await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'boy'); await still(pg);
   assert.equal(await S(pg, 'messy'), true, 'the second client is not messy');
-  assert.deepEqual(await tools(pg), ['comb']);
+  assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer']);
   assert.equal(await P(pg, () => document.querySelector('.tool[data-tool="comb"]').classList.contains('nudge')), false, 'the comb pulses again for the second client');
   await take(pg, 'comb');
   assert.equal(await shown(pg, '#guide'), false, 'the little hand shows again for the second client');
