@@ -392,13 +392,15 @@ test('CA-10: on the smallest upright and lying phones, in the three languages, e
     const who = l === 'en' ? 'boy' : 'girl';
     const pg = await chair(who, Object.assign({ viewport: { width: w, height: h }, tidy: state === 'tidy' }, lang(l)));
     const where = w + '×' + h + ' ' + l + ' ' + state;
+    // the button of the basin (seventh slice, RN-1) is in the drawer of messy hair; its paintings come after the game is ready
+    if (state === 'messy') await pg.waitForSelector('#basin', { state: 'visible', timeout: 15000 });
     const r = await P(pg, () => {
       const seen = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; };
       const box = e => { const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: e.id || e.getAttribute('data-tool') }; };
       return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
-    const want = state === 'messy' ? ['comb', 'spray', 'dryer'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'undo', 'done'];
+    const want = state === 'messy' ? ['comb', 'spray', 'dryer', 'basin'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'undo', 'done'];
     assert.deepEqual(r.bar.map(b => b.id), want, where + ': the buttons of the drawer');
     const a = await at(pg, FACE[who][0], FACE[who][1]), z = await at(pg, FACE[who][2], FACE[who][3]);
     for (const b of r.bar) {

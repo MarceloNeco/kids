@@ -91,3 +91,8 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
 - 28/Dez/2026 (acréscimo, sem mudar o texto acima; dono): na entrada do jogo, os dois botões têm o mesmo tamanho, uma
   linha cada, e o de hoje passa a se chamar "🎩 Provar perucas" (era "🎵 Toque para começar a festa!"). Leva ao mesmo
   lugar. Ficha `docs/specs/peluqueria-entrada-e-carregando.md`.
+- 28/Dez/2026 (acréscimo, sem mudar o texto acima; dono): **tela da pia.** No salão, com o cliente recém-chegado, a
+  gaveta tem um botão de pia. A tela mostra o cliente visto de cima, de cabeça para baixo, com o paninho nos olhos e o
+  cabelo dentro da pia; embaixo, chuveirinho, shampoo e voltar para a cadeira. O dedo segura a base do chuveirinho e a
+  água bate acima dele; onde a água bate o cabelo se abre e se mexe. O que busca: duas pinturas por cliente, uma vez.
+  Ficha `docs/specs/estudio-fatia-7.md`.

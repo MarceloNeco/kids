@@ -4,11 +4,12 @@
    drawn at the finger, the little hand that shows the first cut, the smile at the end, and the sounds: which sound goes
    with what is said by the lists, and they are played by the sound piece of the audio engine (motor-audio-efeitos.js, a
    copy), which also remembers on the device that the sound was turned off. Without the piece or the sounds, the play is
-   the same in silence. */
+   the same in silence. The basin (spec docs/specs/estudio-fatia-7.md) is one more screen, 'wash': wash.js does the washing;
+   here are its button in the drawer, its two tools and the way back to the chair. */
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
-  var I = window.BolinhoIdioma, D = window.StudioData, hair = window.StudioHair;
+  var I = window.BolinhoIdioma, D = window.StudioData, hair = window.StudioHair, basin = window.StudioWash, WASH = D.wash || { tools: [] };
   var GAME = 'peluqueria';
   if (window.SolverRecursos && !window.SolverRecursos.ligado(GAME, true)) { location.replace('../index.html'); return; }   // switched off: the game's own page says so
 
@@ -16,7 +17,7 @@
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
   var TALL = 1400;                                         // the height of a painting, in its own points
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
-  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild;
+  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild, suds = $('suds');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var named = [];                                          // what has a name in the three languages: [element, names]
   var TEST = /[?&]teste\b/.test(location.search);
@@ -79,6 +80,7 @@
     // the painting never ends in the air: it goes down until its end is at the bottom of the screen. On a short screen its chest goes behind the buttons; the hair ends well above them
     y = Math.max(y, stage.clientHeight - TALL * s);
     box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    if (basin && screen === 'wash') basin.layout(sw, stage.clientHeight - bar.offsetHeight);   // the basin has the room above its buttons
     c = c && (hair.messy() ? c.comb : c.guide);            // where the little hand is: the first pass of the comb, or the first cut
     if (c) { guide.style.left = (x + c[0] * s) + 'px'; guide.style.top = (y + c[1] * s) + 'px'; }
   }
@@ -108,10 +110,25 @@
       if (mine) first = false;
     });
     $('undo').disabled = !hair.undoable();
+    $('basin').hidden = !(screen === 'salon' && now === 'messy' && !tool && basin && basin.has(hair.who()));   // the basin: for a client who has just arrived
+    lather();
     if (window.BolinhoNav) window.BolinhoNav.atualizar();   // the house is in sight outside the choice: the camera leaves room for it
     layout();
   }
-  function go(to) { screen = to; if (to !== 'salon') hold(null); else show(); }
+  function go(to) {
+    if (screen === 'wash' && to !== 'wash') { hair.wet(Math.max(hair.wet(), basin.leave())); quiet(); }   // away from the basin: the hair is as wet as it was made
+    screen = to; if (to !== 'salon') hold(null); else show();
+  }
+  // the basin: its buttons say which tool is in the hand and which one is offered; the way back pulses once the hair is clean
+  function lather() {
+    var w = basin && screen === 'wash' ? basin.state() : null;
+    [].forEach.call(suds.children, function (b) {
+      var id = b.getAttribute('data-suds');
+      b.setAttribute('aria-pressed', w && w.tool === id ? 'true' : 'false'); b.classList.toggle('nudge', !!w && w.offered === id);
+    });
+    $('chair').classList.toggle('nudge', !!w && w.step === 'clean');
+  }
+  function sud(id) { return WASH.tools.filter(function (o) { return o.id === id; })[0]; }
   function hold(id) {                                      // a tool in the hand, or none (null): the drawer is back
     tool = id; hair.tool(id);
     if (id) taken[phase()] = true;
@@ -170,6 +187,14 @@
     palette.appendChild(b); named.push([b, c.label]);
     b.addEventListener('click', function () { if (screen === 'salon') choose(c.id); });
   });
+  WASH.tools.forEach(function (o) {
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'suds'; b.setAttribute('data-suds', o.id); b.setAttribute('aria-pressed', 'false'); b.appendChild(icon(o.id));
+    suds.appendChild(b); named.push([b, o.label]);
+    b.addEventListener('click', function () { if (screen === 'wash') basin.tool(o.id); });
+  });
+  $('basin').addEventListener('click', function () { if (screen === 'salon' && !tool && basin && basin.show(hair.who())) go('wash'); });
+  $('chair').addEventListener('click', function () { if (screen === 'wash') go('salon'); });
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
@@ -204,6 +229,12 @@
       go('pick'); if (window.__studio) window.__studio.ready = true;
       mute.hidden = !sounds;                               // a device without audio has no sound button
       if (sounds) sounds.carregar().then(function () { loaded = true; }); else loaded = true;   // after the paintings: no screen waits for the sounds
+      if (basin) basin.start(stage, $('sink'), D.clients, WASH.tools, {   // and the paintings of the basin after them: its button waits for them
+        loaded: function () { if (screen === 'salon') show(); },
+        change: lather,
+        work: function (id) { var o = sud(id); if (o) play(o.sound, o.gap); },
+        clean: function () { play(WASH.clean); }
+      });
     },
     change: function () { $('undo').disabled = !hair.undoable(); learnt(); },
     did: did,
@@ -219,6 +250,7 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
+    wash: function (x, y) { return basin.state(x, y); }, sink: function (x, y) { return basin.at(x, y); },
     at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet, dye: hair.dye, dyed: hair.dyed,
     // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
     sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }

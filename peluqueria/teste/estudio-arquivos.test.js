@@ -9,8 +9,8 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), dir = path.join(game, 'estudio');
 const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
-const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy'];
-const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js'];
+const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair'];
+const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js', 'wash.js'];
 // the sound piece and the sounds: copies of motor-audio (motor-audio-efeitos.js and sons/peluqueria/), never changed here.
 // A new version of the master is copied whole and these fingerprints (sha256) change with it
 const COPIES = {
@@ -54,7 +54,7 @@ test('CA-19: the page has no script, style or handler written inside, and every 
   for (const m of html.matchAll(/data-(?:t|label)="([^"]*)"/g)) { n++; const p = m[1].split('|'); assert.ok(p.length === 3 && p.every(s => s.trim()), 'text without the three languages: ' + m[1]); }
   assert.ok(n >= 6, 'the buttons of the page have no names');
   for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry', 'sound']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
-  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'hair.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
+  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'hair.js', 'wash.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
   assert.match(html, /<script src="\.\.\/\.\.\/recursos\.js"[^>]*data-app="kids"/);
   assert.match(html, /<link rel="stylesheet" href="studio\.css">/);
 });
@@ -84,9 +84,9 @@ test('CA-19: clients and tools are lists; the engine and the screen name no clie
   assert.ok(D.clients.some(c => c.kind === 'straight') && D.clients.some(c => c.kind === 'coily'), 'straight and coily hair from the first slice');
   assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye']);
   for (const t of D.tools) assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
-  for (const f of ['hair.js', 'studio.js']) {
+  for (const f of ['hair.js', 'studio.js', 'wash.js']) {
     const text = read(path.join(dir, f));
-    for (const c of D.clients) for (const k of ['body', 'blink', 'oh', 'smile', 'front', 'back', 'under', 'messy']) if (c[k]) assert.ok(!text.includes(c[k]), f + ' names the painting ' + c[k]);
+    for (const c of D.clients) for (const k of ['body', 'blink', 'oh', 'smile', 'front', 'back', 'under', 'messy', 'basin', 'basinHair']) if (c[k]) assert.ok(!text.includes(c[k]), f + ' names the painting ' + c[k]);
     assert.ok(!/['"](girl|boy)['"]/.test(text), f + ' names a client');
   }
 });
@@ -113,7 +113,7 @@ test('CA-14 of the second slice: every client arrives messy, and the comb is a t
 });
 
 test('CA-19, as the third slice left it (RN-10): the code of the module has no audio of its own, asks nothing from the network and keeps nothing on the device; sound is the sound piece', () => {
-  for (const f of ['clients.js', 'hair.js', 'studio.js']) {
+  for (const f of ['clients.js', 'hair.js', 'studio.js', 'wash.js']) {
     const text = read(path.join(dir, f));
     for (const word of ['new Audio', 'AudioContext', '<audio', 'createBufferSource', 'decodeAudioData', 'speechSynthesis', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'http://', 'https://'])
       assert.ok(!text.includes(word), f + ' uses ' + word);
@@ -172,4 +172,24 @@ test('CA-1: the entry of the game has the way to the haircut, before the button 
   assert.match(link[0], /data-t="[^"|]+\|[^"|]+\|[^"|]+"/);
   assert.ok(entry.indexOf('id="btCortar"') < entry.indexOf('id="btEntrar"'), 'the haircut comes first');
   assert.ok(entry.includes('<button id="btEntrar" class="grande entrar" type="button" data-t="🎩 Provar perucas|🎩 Try on wigs|🎩 Probar pelucas"></button>'), 'the button of today changed');
+});
+
+test('RN-12 of the seventh slice: the basin is said by the lists; the engine of the wash and the screen name no tool of it', () => {
+  const D = lists();
+  assert.ok(D.wash && Array.isArray(D.wash.tools) && D.wash.tools.length >= 2, 'clients.js does not give the tools of the basin');
+  for (const t of D.wash.tools) {
+    assert.match(t.id, /^[a-z][a-z0-9-]*$/);
+    assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
+    assert.ok(t.water || t.foam, t.id + ': neither water nor foam');
+    assert.ok(t.sound, t.id + ': no sound');
+    for (const f of ['wash.js', 'studio.js']) assert.ok(!new RegExp("['\"]" + t.id + "['\"]").test(read(path.join(dir, f))), f + ' names the tool ' + t.id);
+    assert.match(read(path.join(dir, 'index.html')), new RegExp('<symbol id="i-' + t.id + '"'), 'no picture of ' + t.id + ' for its button');
+  }
+  assert.ok(D.wash.tools.some(t => t.water && t.reach > 0) && D.wash.tools.some(t => t.foam), 'the basin needs water that hits above the finger and foam');
+  const sw = read(path.join(game, 'sw.js'));
+  for (const c of D.clients) {
+    assert.ok(!!c.basin === !!c.basinHair, c.id + ': the basin needs both paintings');
+    for (const k of ['basin', 'basinHair']) if (c[k]) for (const ext of ['.webp', '.png']) { assert.ok(has(c[k] + ext), c.id + ': painting ' + c[k] + ext); assert.ok(sw.includes("'estudio/" + c[k] + ext + "'"), 'sw.js does not keep ' + c[k] + ext); }
+  }
+  assert.ok(D.clients.some(c => c.basin), 'no client can go to the basin');
 });

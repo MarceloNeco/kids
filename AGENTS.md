@@ -211,7 +211,35 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, ninth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.15.0** (game
+- Last delivery: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
+  wash at the salon basin** (game PENDENCIAS #48; spec `docs/specs/estudio-fatia-7.md`, RN-1 to RN-13, CA-1 to CA-17; tests
+  `peluqueria/teste/estudio-pia.test.js`, committed red before the code), owner's item 14 with his words of the day: the
+  finger holds the base of the shower head, the head is above the finger, and the hair opens where the water hits. One
+  more screen of the module, `wash` (`body[data-screen="wash"]`), reached by the basin button `#basin` in the drawer
+  while the hair is still messy. New piece `peluqueria/estudio/wash.js` (`window.StudioWash`): it keeps how wet and how
+  foamy the hair is in cells of 16 points, shows the wet hair (a darker, glossier copy made once per client by pixel
+  work, seen through a mask painted where the water passed), the foam on a sheet of its own, and moves the hair aside
+  through a net of knots that the water pushes (`net`, `draw`). It names no tool: `wash` in `clients.js` says what each
+  tool does (`water`, `foam`, `reach`, `push`, sound); a client has a basin when its line has `basin` and `basinHair`
+  (the painting of the client seen from above, 768 x 1024, and its hair alone on the same sheet: **only the hair layer
+  ever changes**). The steps follow by themselves (wet, foam, rinse, clean) and the tool of the next step comes to the
+  hand when the finger lifts. Back in the chair the hair is as wet as it was made (`hair.wet(v)`). Nothing is drawn while
+  nothing happens. **A test mouse moves in no time: wetting works along the way of the finger and by time while it stands
+  still.** **Glints on wet hair stay away from the soft edge of the painting (`inside`), or they make a line of light
+  dots around dark hair.** Numbers tuned by looking at pictures of the screen, spec first: the water hits 150 points
+  above the finger, the hair moves up to 22. Four new paintings (`basin-*`, 960 credits, owner's general "pode" of
+  28/Dec/2026; 4,140 of the ceiling of 4,500 spent; how they were cut: `frentes/passagens/materiais/estudio-pia/`). The
+  braid painting is also paid and kept in `frentes/passagens/materiais/estudio-tranca/`, not in the game yet. No new
+  sound (`water-spray`, `cream-plop`, `celebration` of the copy); own shower and foam sounds are asked from SonarONE in
+  `frentes/recados/`. One independent review: "não pode publicar", 5 findings reproduced (1 high, 2 medium, 2 low), each
+  with its test before the fix: the drawer check of the fourth slice did not expect the basin button; **a mouse let go
+  over a button of the bar left the water running, because the basin did not hold the pointer** (`setPointerCapture` in
+  `down`, CA-17); what the owner asked for was read from numbers and not from the screen (CA-4, CA-6 and CA-8 now measure
+  pictures: the shower head, the hair that moves aside, the foam that leaves); `wash.js` was outside the file watcher
+  (RN-12); three small promises had no test. 20 planted errors bite before the review and 11 more after it. Shelf 210.
+  Not tried on a real phone. Next: the braid made with help; the owner brings an example
+  video of the wash to tune the movement; the rest of #45; the other views need more credits than the ceiling (ask him).
+- Before: 28/Dec/2026, ninth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.15.0** (game
   PENDENCIAS #46, #47; specs `docs/specs/estudio-fatia-6.md` and `docs/specs/peluqueria-entrada-e-carregando.md`), three
   things the owner asked for with a picture of his phone. (1) Before and after: when a client sits, `shot` in `hair.js`
   draws the client as it arrived (head and shoulders, `SHOT`) on the small canvas of `#before`; the stylesheet shows it
