@@ -1,11 +1,11 @@
-/* Haircut module of the Peluqueria — the hair (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md). The rules and the numbers are the ones
+/* Haircut module of the Peluqueria — the hair (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md). The rules and the numbers are the ones
    the hair proofs settled (prova-cabelo/salon.js; specs docs/specs/estudio-prova-salao.md and estudio-prova-camadas.md).
    No hair is drawn by code. Each client is a painting with very short hair; over it, the painting of the full hair. What is
    kept of a hair is, for each strand, where each of its three layers was cut. The screen is always made from those
    numbers: the full hair painting, seen through a mask that is whole up to each cut and fades at the end.
    Straight hair: a strand is a column, it hangs from top to bottom, and hair that is no longer joined to the hair on the head
    falls too. Coily hair: a strand grows outwards from the head, in every direction, so a cut makes the hair smaller.
-   The scissors cut one layer at each pass of the finger, the tonic makes the strands it rubs grow back, undo takes the last
+   The scissors cut one layer at each pass of the finger, the clipper cuts the three at once, the tonic makes the strands it rubs grow back, undo takes the last
    gesture back.
    A client may arrive messy: one more painting, the messy hair, over the full hair. The comb takes it away where it passes
    (one number for each cell: how much of the mess is still seen there) and the tidy hair is what was under it; nothing is
@@ -279,7 +279,7 @@
       }
     }
     if (x1 < 0) return;
-    if (fall && (fell || (thin && fx1 >= 0))) drop(c, fx0, fy0, fx1, fy1);   // a layer that is cut drops a little hair too
+    if (fall && (fell || (thin && fx1 >= 0))) { drop(c, fx0, fy0, fx1, fy1); if (on.did) on.did('fall'); }   // a layer that is cut drops a little hair too
     for (gy = fy0; gy <= fy1; gy++) for (gx = fx0; gx <= fx1; gx++) gone[gy * GW + gx] = 0;
     paint(c, x0, y0, x1, y1);
     if (!fall) return;
@@ -364,7 +364,7 @@
   // the scissors at (x, y): in every strand with hair under the finger this pass cuts one layer, the one most in
   // front that still has hair there. The pass of a strand lasts while the finger is over it; it ends when the finger leaves
   // the strand (by more than HOLD) or lifts, so going back and forth counts as passes and a finger that stays cuts no more
-  function pass(c, x, y) {
+  function pass(c, x, y, all) {
     var o = along(c, x, y), lvl = Math.max(1, Math.round(o)), far = R + HOLD, ax = Math.max(0, Math.floor((x - far) / CELL)), bx = Math.min(GW - 1, Math.floor((x + far) / CELL));
     var ay = Math.max(0, Math.floor((y - far) / CELL)), by = Math.min(GH - 1, Math.floor((y + far) / CELL)), gx, gy, i, dx, dy, s, l, v;
     step++;
@@ -375,6 +375,11 @@
       if (v > R * R) continue;
       if (!c.start[i] || !c.m[i]) continue;   // hair that is seen
       if (Math.abs(c.orderOf[i] - o) > BAND) continue;
+      if (all) {                                           // the clipper: every layer of the strand at once
+        for (l = 0, v = 0; l < L; l++) if (c.cut[s * L + l] > lvl) { note(c, s * L + l); c.cut[s * L + l] = lvl; v = 1; }
+        if (v) changed.push(s);
+        continue;
+      }
       if (c.turn[s] < 0) {
         for (l = 0; l < L && c.cut[s * L + l] <= lvl + NEAR; l++) {}
         if (l === L) for (l = 0; l < L && c.cut[s * L + l] <= lvl; l++) {}   // every layer was cut about here: trim the front one that is still longer
@@ -459,7 +464,7 @@
     box.classList.add('tidy');                             // the rest of the mess fades away (studio.css), then leaves the canvas
     if (glad) { clearTimeout(fading); fading = setTimeout(plain, FADE); clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); }
     else plain();
-    if (on.tidy) on.tidy();
+    if (on.tidy) on.tidy(glad);
     buttons();
   }
   // the comb at (x, y): the mess goes away in a round around it, with a soft rim; what was combed stays combed
@@ -507,23 +512,25 @@
     if (ebbs.length) requestAnimationFrame(wane); else ebbing = false;
   }
   function tidy(c, x0, y0, x1, y1) {
-    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], i;
+    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], was = c.left, i;
     for (i = 1; i <= n; i++) comb(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, hit);
     if (hit[2] < 0) return;
     veil(c, hit[0], hit[1], hit[2], hit[3]);
     pull(c);
+    if (c.left < was && on.did) on.did('work');            // some mess went away
     if (c.left <= c.total * (1 - TIDY)) settle(c, true);
   }
 
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
-    var c = cur, cuts = tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
+    var c = cur, all = tool === 'clipper', cuts = all || tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
     if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); return; }
     if (c.tangled) return;                                 // messy hair is combed first
     changed.length = 0;
-    for (i = 1; i <= n; i++) (cuts ? pass : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    for (i = 1; i <= n; i++) (cuts ? pass : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, all);
     if (!changed.length) return;
     apply(c, changed, cuts);
+    if (on.did) on.did('work');                            // the tool changed the hair
   }
 
   // a gesture: from the finger down to the finger up, or one tap on Again. Undo takes the last one back, up to KEEP of them
@@ -542,6 +549,7 @@
     if (!old) return;
     for (s in old) { c.cut[s] = old[s]; list.push(Math.floor(s / L)); }
     still(); apply(c, list, false); buttons();
+    if (on.did) on.did('undo');
   }
   function fresh() {                                       // the hair whole again, with nothing to undo: a client who sits down
     var c = cur, list = [], s;
@@ -596,7 +604,8 @@
   window.StudioHair = {
     // stageEl: where the finger is read; inside it, #client with the two hair canvases, the two canvases of what falls and
     // #figure, where the pictures of the client go, and the canvas of the messy hair. list: the clients (clients.js).
-    // callbacks: ready(), change(), face(name), tidy() (the messy hair has just become tidy)
+    // callbacks: ready(), change(), face(name), tidy(glad) (the messy hair has just become tidy; glad: the comb did it),
+    // did(what): 'work' the tool in the hand changed the hair, 'fall' hair fell, 'undo' a gesture was taken back
     start: function (stageEl, list, callbacks) {
       var waiting = 0;
       // a face piece that never came is left out, and so is the messy hair (the client arrives tidy); without its body or its hair the client cannot be shown
@@ -622,7 +631,7 @@
     show: show,
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'tonic' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile

@@ -211,7 +211,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.1, the comb takes
+- Last delivery: 28/Dec/2026, fifth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.12.0, the haircut
+  module has sound, a clipper and a way back to the entry** (game PENDENCIAS #42, #37, #39; spec `docs/specs/estudio-fatia-3.md`,
+  RN-1 to RN-10, CA-1 to CA-13), first part of the tools the owner asked for ("todos os instrumentos de um cabeleireiro").
+  Sound: `peluqueria/estudio/motor-audio-efeitos.js` and the folder `peluqueria/estudio/sons/` are byte-for-byte copies of
+  the audio engine (`motor-audio`, `sons/peluqueria/`): never edit them here; a new master version is copied whole and the
+  fingerprints in `peluqueria/teste/estudio-arquivos.test.js` (`COPIES`) change with it. Which sound goes with what is said by
+  the lists of `clients.js`: a tool has `sound` (+ `gap`), `rub` or `hum`; `sounds` has what the screen plays (hair that falls,
+  undo, tidy hair, Done). `hair.js` only tells what happened (callback `did`: `work`, `fall`, `undo`; `tidy(glad)`); `studio.js`
+  asks the piece (`play`, `loop`, `quiet`) and names no tool and no sound. The piece remembers the mute on the device
+  (`sonarone-efeitos-mudo:peluqueria`): the only thing the module keeps. Without the piece or the sounds the play is the same,
+  silent. The clipper (`'clipper'` in `hair.js`: `pass(..., all)`) cuts the three layers at once. `#sound` (top right, every
+  screen) and `#entry` (beside the door, choice screen only) sit in the band of the navigation bar. The drawer of tidy hair has
+  three tools and a fourth does not fit a 320-point phone: the next part (water spray, dryer, dye) needs a drawer that scrolls.
+  `arquitetura.json` 205.0 lists the piece as a master file of `motor-audio`. Nobody has listened to the sounds. Shelf 205.
+  No credit spent. Not measured on a real phone. Next: the owner listens and plays; then water spray, dryer and dye; the
+  paintings (braid, basin, other views) wait for his "pode" on the credits.
+- Before: 28/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.1, the comb takes
   the whole strand** (game PENDENCIAS #41; spec `docs/specs/estudio-fatia-2.md`, RN-18, CA-26 to CA-28). The owner played 0.11.0 on
   a phone and sent two pictures: with the hair half combed, wisps stayed loose in the air and there was a hole on the top of the
   head. Cause: the comb cleared the mess in a round under the finger and the rest of the strand stayed where it was. Now, in

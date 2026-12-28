@@ -9,10 +9,11 @@
 <meta name="theme-color" content="#f6d9c9">
 <link rel="stylesheet" href="studio.css">
 <!--
-  Peluqueria: the haircut module (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md; board
+  Peluqueria: the haircut module (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md; board
   docs/quadro-de-projeto/estudio-de-corte/). Three screens in this one page: choose the client, the salon, the reveal.
   No reading: every button is a picture with a name for screen readers, in Portuguese, English and Spanish.
   clients.js = the lists; hair.js = the hair; studio.js = the screens. No script, style or handler written in the page.
+  motor-audio-efeitos.js and the folder sons/ are copies of the audio engine (motor-audio): never changed here.
 -->
 </head>
 <body data-screen="load">
@@ -20,6 +21,7 @@
 <svg class="defs" aria-hidden="true">
   <symbol id="i-scissors" viewBox="0 0 64 64"><path d="M20 44 L50 10 M44 44 L14 10" stroke="#8a93a6" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="48" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="32" cy="30" r="3" fill="#5b6475"/></symbol>
   <symbol id="i-comb" viewBox="0 0 64 64"><path d="M12 30 V50 M19 30 V50 M26 30 V50 M33 30 V50 M40 30 V50 M47 30 V50 M54 30 V50" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/><rect x="5" y="14" width="54" height="18" rx="8" fill="#ff8a3d"/><rect x="11" y="19" width="42" height="5" rx="2.5" fill="#ffc48f"/></symbol>
+  <symbol id="i-clipper" viewBox="0 0 64 64"><path d="M20 6 V16 M26 6 V16 M32 6 V16 M38 6 V16 M44 6 V16" stroke="#8a93a6" stroke-width="4" stroke-linecap="round"/><rect x="15" y="13" width="34" height="11" rx="3" fill="#5b6475"/><path d="M18 24 H46 L43 54 Q42 60 36 60 H28 Q22 60 21 54 Z" fill="#3aa0e8"/><circle cx="32" cy="38" r="5" fill="#fff"/><path d="M28 50 H36" stroke="#1f6fb0" stroke-width="4" stroke-linecap="round"/></symbol>
   <symbol id="i-tonic" viewBox="0 0 64 64"><rect x="25" y="6" width="14" height="10" rx="3" fill="#5b6475"/><path d="M22 22 Q22 16 28 16 H36 Q42 16 42 22 V52 Q42 58 36 58 H28 Q22 58 22 52 Z" fill="#39c58f"/><path d="M27 36 Q32 26 37 36 Q37 43 32 43 Q27 43 27 36 Z" fill="#fff"/><path d="M52 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z M10 28 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z" fill="#ffc83d"/></symbol>
   <symbol id="i-undo" viewBox="0 0 64 64"><path d="M22 24 H40 A14 14 0 0 1 40 52 H22" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 10 L14 24 L30 38" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-done" viewBox="0 0 64 64"><path d="M14 34 L27 47 L51 19" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -28,9 +30,14 @@
   <symbol id="i-next" viewBox="0 0 64 64"><circle cx="20" cy="26" r="11" fill="#f3b48f"/><path d="M8 26 Q8 12 20 12 Q32 12 32 26 Q26 18 20 20 Q14 18 8 26 Z" fill="#8b5a3c"/><circle cx="44" cy="40" r="11" fill="#d99a6c"/><path d="M31 38 Q31 25 44 25 Q57 25 57 38 Q50 33 44 33 Q38 33 31 38 Z" fill="#2b2320"/><path d="M38 12 H52 M47 7 L52 12 L47 17 M26 54 H12 M17 49 L12 54 L17 59" stroke="#7a5cff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-dice" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="12" fill="#fff" stroke="#7a5cff" stroke-width="5"/><circle cx="22" cy="22" r="5" fill="#7a5cff"/><circle cx="42" cy="22" r="5" fill="#7a5cff"/><circle cx="32" cy="32" r="5" fill="#ff5c8a"/><circle cx="22" cy="42" r="5" fill="#7a5cff"/><circle cx="42" cy="42" r="5" fill="#7a5cff"/></symbol>
   <symbol id="i-retry" viewBox="0 0 64 64"><path d="M50 32 A18 18 0 1 1 44 18.6" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M34 8 L47 19 L33 28" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#7a5cff" stroke="#7a5cff" stroke-width="4" stroke-linejoin="round"/><path d="M45 23 Q52 32 45 41 M52 15 Q64 32 52 49" stroke="#7a5cff" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#8a93a6" stroke="#8a93a6" stroke-width="4" stroke-linejoin="round"/><path d="M45 24 L59 40 M59 24 L45 40" stroke="#ff5c8a" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 64 64"><path d="M32 12 L12 32 L32 52 M14 32 H52" stroke="#7a5cff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-finger" viewBox="0 0 64 64"><path d="M26 30 V10 Q26 5 31 5 Q36 5 36 10 V26 L48 29 Q54 31 53 38 L50 52 Q49 59 42 59 H30 Q25 59 22 54 L12 39 Q10 35 14 33 Q18 31 21 35 L26 41 Z" fill="#fff" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/></symbol>
 </svg>
 
+<a id="entry" href="../index.html" data-label="Voltar à entrada da Peluqueria|Back to the Peluqueria entrance|Volver a la entrada de Peluqueria"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+<button type="button" id="sound" hidden data-label="Desligar o som|Turn the sound off|Quitar el sonido" data-on="Ligar o som|Turn the sound on|Poner el sonido"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
 <button type="button" id="retry" data-label="Tentar de novo|Try again|Intentar de nuevo"><svg aria-hidden="true"><use href="#i-retry"/></svg></button>
 
 <main id="pick" data-label="Quem vai cortar o cabelo?|Who is getting a haircut?|¿Quién se corta el pelo?">
@@ -55,6 +62,9 @@
       <g class="blade two"><path d="M24 4 L40 40 L52 66" stroke="#aab2c2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="57" cy="77" r="10" fill="none" stroke="#ff5c8a" stroke-width="7"/></g>
       <circle cx="40" cy="40" r="4" fill="#5b6475"/>
     </svg>
+    <svg class="fig clipper" viewBox="0 0 96 96">
+      <g transform="rotate(-45 24 24)"><path d="M14 16 V27 M19 16 V27 M24 16 V27 M29 16 V27 M34 16 V27" stroke="#8a93a6" stroke-width="3.5" stroke-linecap="round"/><rect x="9" y="23" width="30" height="10" rx="3" fill="#5b6475"/><path d="M11 33 H37 L35 84 Q34.5 90 29 90 H19 Q13.5 90 13 84 Z" fill="#3aa0e8"/><circle cx="24" cy="50" r="5" fill="#fff"/><path d="M20 74 H28" stroke="#1f6fb0" stroke-width="4" stroke-linecap="round"/></g>
+    </svg>
     <svg class="fig tonic"><use href="#i-tonic"/></svg>
     <svg class="fig comb" viewBox="0 0 96 96">
       <path d="M12 26 V52 M21 26 V52 M30 26 V52 M39 26 V52 M48 26 V52 M57 26 V52" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
@@ -76,6 +86,7 @@
 <script src="../../recursos.js" data-app="kids"></script>
 <script src="../../idioma.js"></script>
 <script src="../../navegacao.js"></script>
+<script src="motor-audio-efeitos.js"></script>
 <script src="clients.js"></script>
 <script src="hair.js"></script>
 <script src="studio.js"></script>

@@ -54,3 +54,10 @@ sem som, convertidos para H.264 e com o fim emendando no começo (ffmpeg).
 | `dj-luau.mp4` | Luau na praia: tartaruga no ukulele e caranguejos |
 
 As fotos `dj-*.webp` são o primeiro quadro de cada vídeo.
+
+## Sons do cortar cabelo da Peluqueria (`peluqueria/estudio/sons/`)
+
+Os 16 sons e a peça que os toca (`peluqueria/estudio/motor-audio-efeitos.js`) são cópias idênticas do motor de áudio da
+plataforma, o SonarONE (repositório `motor-audio`, pasta `sons/peluqueria/`). Os sons foram fabricados por programa em
+27/Dez/2026, sem obra de terceiros e sem custo; a origem de cada um está em `motor-audio/sons/peluqueria/ORIGEM-E-LICENCA.md`.
+Nunca são alterados aqui: versão nova vem inteira do `motor-audio`.

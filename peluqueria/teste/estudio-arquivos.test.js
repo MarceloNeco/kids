@@ -130,7 +130,7 @@ test('CA-1 of the third slice: the sound piece and the sounds are the copies of 
   const html = read(path.join(dir, 'index.html'));
   assert.ok(html.indexOf('src="motor-audio-efeitos.js"') > 0 && html.indexOf('src="motor-audio-efeitos.js"') < html.indexOf('src="studio.js"'), 'the piece is not loaded before studio.js');
   const text = read(path.join(dir, 'studio.js'));
-  assert.match(text, /MotorAudioEfeitos\.criar\(/, 'studio.js does not use the sound piece');
+  assert.ok(/window\.MotorAudioEfeitos\b/.test(text) && /\.criar\(/.test(text), 'studio.js does not use the sound piece');
   assert.ok(text.includes("base: 'sons/'"), 'the sounds are not read from the folder sons/');
 });
 

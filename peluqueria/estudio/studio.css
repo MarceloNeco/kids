@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the look of the three screens (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md).
+/* Haircut module of the Peluqueria — the look of the three screens (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md).
    body[data-screen] says which screen is up: load, pick, salon, reveal. body.holding: a tool is in the hand.
    body.messy: the client in the chair still has messy hair. */
 @font-face { font-family: Fredoka; src: url(../../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
@@ -10,6 +10,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 button { font: inherit; color: inherit; border: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
 button svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 button:focus-visible { outline: 4px solid #7a5cff; outline-offset: 2px; }
+
+/* ---------- at the top, beside the navigation bar: the sound, and the way back to the entry of the game ---------- */
+#sound, #entry { position: fixed; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 44px; height: 44px; padding: 7px; border-radius: 14px; background: #fffaf5; box-shadow: 0 4px 12px rgba(90, 50, 30, 0.22); }
+#sound { right: calc(env(safe-area-inset-right, 0px) + 6px); }
+#entry { display: none; left: var(--nav-largo, 62px); }
+#entry svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+#entry:focus-visible { outline: 4px solid #7a5cff; outline-offset: 2px; }
+body[data-screen="pick"] #entry { display: block; }
+body[data-screen="load"] #sound { display: none; }
+#sound:active, #entry:active { transform: scale(0.95); }
 
 /* ---------- choosing the client ---------- */
 #pick { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; flex-flow: row wrap; align-items: center; align-content: center; justify-content: center;
@@ -61,6 +71,9 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 #hand { position: absolute; left: 0; top: 0; width: 96px; height: 96px; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 6px rgba(60, 30, 20, 0.35)); }
 #hand .fig { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; }
 #hand[data-tool="scissors"] .scissors { display: block; }
+#hand[data-tool="clipper"] .clipper { display: block; }
+#hand.snip .clipper { animation: buzz 0.09s linear infinite alternate; }
+@keyframes buzz { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1px); } }
 #hand[data-tool="tonic"] .tonic { display: block; left: -10px; top: -10px; width: 72px; height: 72px; transform: rotate(-135deg); }
 #hand[data-tool="comb"] .comb { display: block; left: -10px; top: -28px; transform-origin: 34px 52px; }   /* the tips of the teeth are at the finger */
 #hand.snip .comb { animation: comb 0.3s ease-in-out infinite alternate; }
@@ -113,7 +126,7 @@ body.failed[data-screen="load"]::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   #client, #client.tidy canvas.messy { transition: none; }
-  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb { animation: none; }
+  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb, #hand.snip .clipper { animation: none; }
   #figure .oh, #figure .smile { transition: none; }
   body[data-screen="reveal"] #sparkles i { animation: none; opacity: 1; }
 }

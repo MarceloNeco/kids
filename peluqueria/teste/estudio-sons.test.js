@@ -138,12 +138,18 @@ test('CA-5: the comb sounds while it takes mess away and stops after the finger 
   const pg = await chair('girl', { tidy: false });
   await take(pg, 'comb');
   assert.deepEqual((await sound(pg)).on, [], 'a sound is on before the comb touches the hair');
-  await press(pg, [[300, 420], [700, 420]], 20);
+  await press(pg, [[300, 420], [500, 420]], 12);
   let s = await sound(pg);
-  assert.deepEqual(s.on, ['comb-brush'], 'the comb takes mess away in silence');
-  assert.ok(s.heard.includes('+comb-brush'));
+  assert.deepEqual(s.heard, ['+comb-brush'], 'the comb takes mess away in silence');
+  // the comb stays where it is, with the finger down: nothing more to tidy there, the sound stops by itself
+  await pg.waitForFunction(() => !window.__studio.sound().on.length, null, { timeout: 2000 });
+  // it goes on: the sound is back, and it stops when the finger lifts
+  const q = await at(pg, 700, 420);
+  await pg.mouse.move(q.x, q.y, { steps: 12 });
+  assert.deepEqual((await heard(pg)).filter(x => x === '+comb-brush').length, 2, 'the comb that goes on tidying is silent');
   await pg.mouse.up();
   await pg.waitForFunction(() => !window.__studio.sound().on.length, null, { timeout: 2000 });
+  assert.equal((await sound(pg)).info.lacos.length, 0);
   // the comb beside the hair: no sound
   await press(pg, [[40, 1250], [140, 1250]], 6);
   assert.deepEqual((await sound(pg)).on, [], 'the comb sounds beside the hair');
