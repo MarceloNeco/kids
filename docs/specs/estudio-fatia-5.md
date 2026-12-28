@@ -84,25 +84,38 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado nem enviado: a t
 - **CA-14.** Em 320×568, 360×640, 390×844 e 844×390, com a tinta na mão, nos três idiomas: os 8 botões de cor, o de
   guardar e o de desfazer estão inteiros na tela, nenhum sobre o outro, cada botão de cor com 40 pontos ou mais de lado,
   e o cabelo do cliente está inteiro acima deles.
+- **CA-15.** Dada a menina, Quando passo a tinta por cima das orelhas, Então menos de 3 % dos pontos de cada orelha
+  mudam de cor (as orelhas estão na pintura do cabelo e não são cabelo).
+- **CA-16.** Dado cabelo pintado onde o cabelo da frente termina sobre o de trás, Então nenhuma linha do cabelo fica
+  mais de 3 tons mais escura, em relação às linhas vizinhas, do que era sem tinta.
 
 ## 6. Como é feito
 
 - **Onde a tinta mora.** Cada cliente tem um mapa de tinta na mesma grade do corte (260×350 células): em cada célula,
   nenhuma cor ou uma das cores. O dedo escreve nesse mapa; o desfazer guarda as células que o gesto mudou.
-- **Como aparece.** Ao pintar um pedaço do cabelo na tela, depois da pintura e antes do recorte do corte, para cada
-  cor presente no pedaço: a silhueta do cabelo naquelas células, na cor da tinta, entra duas vezes sobre a pintura
-  (primeiro um pouco de luz da cor, depois o tom sobre o claro e o escuro). A tinta cor de pele que a pintura do cabelo
-  traz (a camada da fatia 4) fica fora da silhueta. Nenhuma pintura inteira é guardada por cor.
-- **O que cai.** O pedaço que cai recebe a mesma tinta antes de cair.
+- **Como aparece.** O cabelo pintado é feito em quadrados de 64 células, numa folha pequena: a pintura do cabelo sobre
+  a cor média do cabelo (para ficar sólida), depois a tinta duas vezes por cima (primeiro um pouco de luz da cor, depois
+  o tom sobre o claro e o escuro dos fios), cortada às células com tinta. O quadrado entra sobre a pintura só onde ela
+  tem tinta e com a mesma transparência dela: as bordas macias do cabelo ficam como eram (borda mais sólida aparece como
+  faixa escura onde o cabelo da frente termina). Cabelo sem tinta é a pintura, ponto a ponto.
+- **Debaixo do dedo e depois.** Debaixo do dedo, só o pedaço que está na tela é refeito, direto das pinturas. Quando o
+  dedo levanta, três folhas guardam o cabelo já com a tinta (o de trás, o da frente e o que cai), para que cortar
+  cabelo pintado custe o mesmo que cortar qualquer cabelo. As folhas são de um cliente por vez.
+- **Pele na pintura do cabelo.** A linha do cliente em `clients.js` pode trazer `plain`: o contorno da tinta da pintura
+  do cabelo que é pele (a beira do rosto e as orelhas, que na pintura do cabelo ficam um pouco ao lado das orelhas do
+  corpo). As células bem dentro dele não recebem tinta; na linha dele a tinta é cortada ponto a ponto. Cliente novo com
+  pele na pintura do cabelo precisa do seu `plain`.
+- **O que cai.** O pedaço que cai vem da folha que já tem a tinta.
 - **Tela.** Os botões de cor ficam na barra de baixo, no lugar da gaveta, enquanto a tinta está na mão; em tela
   estreita, em duas fileiras. A câmera já deixa lugar para a barra.
 
 ## 7. Desempenho desde o desenho
 
 Volume: 2 clientes, 7 cores, mapa de 91 mil células por cliente (91 kB), sem crescer com o uso. Nada vem da rede.
-Cada movimento do dedo mexe só nas células debaixo dele e repinta só esse pedaço; o custo cresce com o número de cores
-presentes no pedaço (no máximo 7), não com o cabelo todo. Repintar tudo (desfazer, cliente que se senta) acontece fora do
-movimento do dedo. Limite: menos de 8 ms por movimento da tinta num processador 6 vezes mais lento (16 ms no primeiro toque), e no máximo 3 ms a
+Cada movimento do dedo mexe só nas células debaixo dele e repinta só esse pedaço; o custo não cresce com o número de
+cores nem com o cabelo todo. As folhas grandes só são escritas quando o dedo levanta (folha grande escrita e lida em
+seguida é copiada inteira). Repintar tudo (desfazer, cliente que se senta) acontece fora do movimento do dedo. Medido no
+processador 6 vezes mais lento: cerca de 4 ms por movimento e 10 a 12 ms no primeiro toque. Limite: menos de 8 ms por movimento da tinta num processador 6 vezes mais lento (16 ms no primeiro toque), e no máximo 3 ms a
 mais por movimento de corte em cabelo pintado (CA-13). Não medido em celular
 de verdade.
 
@@ -116,7 +129,7 @@ de verdade.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-tinta.test.js` (CA-1 a CA-14). Os testes antigos do módulo que listam a gaveta passam a contar
+`peluqueria/teste/estudio-tinta.test.js` (CA-1 a CA-16). Os testes antigos do módulo que listam a gaveta passam a contar
 a tinta. O que a pessoa vê é lido de fotos da tela.
 
 ## 10. Histórico
@@ -127,3 +140,11 @@ a tinta. O que a pessoa vê é lido de fotos da tela.
   toque pinta a roda inteira e roda o código pela primeira vez; os movimentos seguintes custam 4 ms. O que a regra
   protege (nada pesado esperando o primeiro toque, como os 155 ms da fatia 4) continua protegido. Três lugares de medida
   dos testes foram acertados (a parte "longe do dedo" e o cabelo abaixo do corte caíam onde quase não há cabelo à vista).
+- 28/Dez/2026 (terceira): olhando de perto o código pronto, dois defeitos que os 14 testes não pegavam: as orelhas da
+  menina pegavam tinta (estão na pintura do cabelo; o CA-7 só conta pele igual à do corpo) e aparecia uma faixa escura
+  onde o cabelo da frente termina sobre o de trás. Viraram o CA-15 e o CA-16, em commit próprio, vermelhos, antes do
+  conserto. O conserto mudou o jeito de fazer (seção 6): quadrado sobre a cor média com a transparência da pintura, as
+  folhas do cabelo pintado escritas quando o dedo levanta, e o contorno `plain` da menina. As caixas das orelhas no
+  CA-15 foram acertadas depois do commit vermelho: tinham sido medidas pelo contorno do rosto do corpo e pegavam um
+  pouco de cabelo ao lado da orelha; com as caixas novas o código antigo continua vermelho (97 % da orelha mudava).
+  O teste dos sons que lista a gaveta passou a contar a tinta.

@@ -447,7 +447,7 @@ const rows = (pg, png) => P(pg, async png => {
   const mid = out.slice().sort((p, q) => p - q)[out.length >> 1];
   return out.map(v => v - mid);
 }, png);
-const EARS = [[342, 380, 368, 430], [668, 380, 694, 430]];                  // inside each ear of the girl
+const EARS = [[352, 384, 384, 432], [650, 384, 682, 432]];                  // inside each ear of the girl
 const EDGE = { pass: [[[665, 420], [665, 600]], [[695, 420], [695, 600]]], see: [662, 462, 698, 540] };   // a lock of hers where the hair in front ends over the hair behind
 
 test('CA-15: the dye passed over the ears of the girl leaves the ears as they were: they are in the painting of the hair, and they are not hair', async () => {
