@@ -616,8 +616,8 @@
     }
   }
   function whole(c, to) { var data = c.plaits.data, i; for (i = 0; i < N; i++) if (c.twine[i] && data[i * 4 + 3] !== to) knotted(c, i, to); }   // all of it braided, or all of it loose
-  // the braid on the screen: its painting, in the colour of the dye where the hair has dye, seen through what is braided;
-  // only the box of cells given, or all of it. The small sheet of what is braided is written here
+  // the braid on the screen: its painting as it is (the dye of the hair does not pass to the braid), seen through what is
+  // braided; only the box of cells given, or all of it. The small sheet of what is braided is written here
   function weave(c, x0, y0, x1, y1) {
     var all = x0 === undefined, tx, ty, ex, ey, px, py, pw, ph, l, u, sw, sh;
     if (all) { pl.clearRect(0, 0, W, H); if (!c.weave) return; x0 = 0; y0 = 0; x1 = GW - 1; y1 = GH - 1; c.kx.putImageData(c.plaits, 0, 0); if (!c.some) return; }
@@ -628,7 +628,6 @@
       l = tx > 0 ? 1 : 0; u = ty > 0 ? 1 : 0; sw = ex - tx + 1 + l + (ex < GW - 1 ? 1 : 0); sh = ey - ty + 1 + u + (ey < GH - 1 ? 1 : 0);
       pl.save(); pl.beginPath(); pl.rect(px, py, pw, ph); pl.clip();
       pl.clearRect(px, py, pw, ph); pl.drawImage(c.weave, px, py, pw, ph, px, py, pw, ph);
-      if (c.dyed && mix(c, c.weave, null, tx, ty, ex, ey)) { pl.globalCompositeOperation = 'source-atop'; pl.drawImage(tub.canvas, 0, 0, pw, ph, px, py, pw, ph); }
       pl.globalCompositeOperation = 'destination-in'; pl.drawImage(c.knot, tx - l, ty - u, sw, sh, px - l * CELL, py - u * CELL, sw * CELL, sh * CELL);
       pl.restore();
     }
@@ -832,8 +831,13 @@
 
   function begin() { stamp++; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
   function end() {
-    var g = gesture, c = cur, s, any = false, knots = false;
-    if (g && g.knots.length && !c.tied && c.some) { whole(c, 0); weave(c); paintAll(c); }   // soft rims alone are no braid: nothing of them is left
+    var g = gesture, c = cur, s, i, any = false, knots = false, made = false;
+    // a gesture of braid or of comb over braids is one when a cell with something to see (paint of the braid, or loose
+    // hair in sight) became braided or loose; soft rims alone, or cells with nothing in them, leave nothing behind
+    if (g && g.knots.length) {
+      for (s = 0; s < g.knots.length && !made; s++) { i = g.knots[s]; made = (c.strip[i] || c.grid[i]) && (c.plaits.data[i * 4 + 3] >= 128) !== (g.tied[s] >= 128); }
+      if (!made) { for (s = 0; s < g.knots.length; s++) knotted(c, g.knots[s], g.tied[s]); weave(c); paintAll(c); }
+    }
     gesture = null; rest(c); if (!g) return;
     for (s = 0; s < g.knots.length && !knots; s++) knots = c.plaits.data[g.knots[s] * 4 + 3] !== g.tied[s];
     if (knots) any = true; else g.knots = g.tied = [];

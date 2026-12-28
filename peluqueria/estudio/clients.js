@@ -47,8 +47,8 @@ window.StudioData = {
     { id: 'scissors', label: ['Tesoura', 'Scissors', 'Tijeras'], sound: 'scissors', gap: 160 },
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },
-    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', plaited: true, sound: 'water-spray', gap: 250 },
-    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', plaited: true, hum: 'dryer' },
+    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', sound: 'water-spray', gap: 250 },
+    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' },
     { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true },
     { id: 'braid', label: ['Trança', 'Braid', 'Trenza'], needs: 'braid', plaited: true, hand: 'plait', view: [190, 16, 850, 890], rub: 'comb-brush' }
   ],
