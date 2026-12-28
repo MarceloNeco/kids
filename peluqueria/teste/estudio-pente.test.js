@@ -215,6 +215,7 @@ test('CA-8: combing a piece and putting the comb away keeps the piece combed and
   const pg = await sit('girl');
   await take(pg, 'comb');
   await swipe(pg, [[300, 450], [380, 450]]);
+  await rest(pg);                                         // a wisp that hung from the combed piece takes a moment to go (RN-18)
   const m = await mess(pg);
   await pg.click('#putaway'); await still(pg);
   assert.deepEqual(await tools(pg), ['comb']);

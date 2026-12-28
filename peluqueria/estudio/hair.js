@@ -9,7 +9,8 @@
    gesture back.
    A client may arrive messy: one more painting, the messy hair, over the full hair. The comb takes it away where it passes
    (one number for each cell: how much of the mess is still seen there) and the tidy hair is what was under it; nothing is
-   cut and nothing falls. While the hair is messy the scissors and the tonic do nothing; once it is tidy, the comb does nothing.
+   cut and nothing falls. A piece of the mess hangs from the mess over the tidy hair: when the comb passes on its way back
+   to the head the whole piece goes, so no wisp is left loose in the air. While the hair is messy the scissors and the tonic do nothing; once it is tidy, the comb does nothing.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
@@ -34,13 +35,14 @@
   var COMB = 70, SOFT = 28;                                // half the width of the comb, and the soft rim of what it tidies, in points of the painting
   var TIDY = 0.8;                                          // this much of the mess combed: the rest tidies by itself
   var GLAD = 1300;                                         // how long the smile of a tidy hair stays, in ms
+  var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
   var FACE = ['body', 'blink', 'oh', 'smile'];             // the pictures of a client that are on the page, from the back to the front
   var stage, box, figure, bc, fc, xc, xb, mx, on = {}, clients = {}, ready = false, fading = 0;
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
   var seenAt = new Int32Array(512), sample = 0;
   var shape = d.createElement('canvas');
-  var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0;
+  var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0;
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
@@ -78,6 +80,24 @@
     c.veil = d.createElement('canvas'); c.veil.width = GW; c.veil.height = GH; c.vc = c.veil.getContext('2d');
     c.wild = c.vc.createImageData(GW, GH);
     c.left = 0; c.tangled = false;
+  }
+  // each cell of the mess hangs from the cell beside it that is on its way back to the head: c.from. The mess over the
+  // tidy hair hangs from nothing (the first c.rooted cells of c.order); the way back goes through solid paint first,
+  // then through faint paint, then through anything, so every cell has one. A cell comes after the one it hangs from.
+  function hang(c, seen) {
+    var from = c.from = new Int32Array(N), order = c.order = new Int32Array(N), n = 0, lim = [100, 0, -1], w, h, i, j, k, gx, gy, x, y;
+    c.paint = seen; c.going = new Uint8Array(N);
+    for (i = 0; i < N; i++) { from[i] = -2; if (seen[i] > 60 && c.start[i]) { from[i] = -1; order[n++] = i; } }
+    c.rooted = n;
+    for (w = 0; w < 3 && n; w++) for (h = 0; h < n; h++) {
+      i = order[h]; gx = i % GW; gy = (i - gx) / GW;
+      for (k = 0; k < 9; k++) {
+        x = gx + k % 3 - 1; y = gy + Math.floor(k / 3) - 1; j = y * GW + x;
+        if (x < 0 || y < 0 || x >= GW || y >= GH || from[j] !== -2 || seen[j] <= lim[w]) continue;
+        from[j] = i; order[n++] = j;
+      }
+    }
+    c.hung = n;
   }
   function build(c) {
     if (c.pics.messy) tangle(c);
@@ -147,6 +167,7 @@
     c.raw = new Uint8Array(N); c.raw.fill(255); c.m = new Uint8Array(N); c.m.fill(255);
     c.mask = d.createElement('canvas'); c.mask.width = GW; c.mask.height = GH; c.mc = c.mask.getContext('2d');
     c.img = c.mc.createImageData(GW, GH); for (i = 0; i < N; i++) c.img.data[i * 4 + 3] = 255;
+    if (c.mess) hang(c, small(c.mess));
     c.solid = new Uint8Array(c.start); c.grid = new Uint8Array(c.start); c.sig = new Int32Array(S); c.undo = [];
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
   }
@@ -407,10 +428,15 @@
     stats.paints++;
   }
   function plain() { clearTimeout(fading); mx.clearRect(0, 0, W, H); }
+  // the loose pieces that are going away are gone at once
+  function hush() {
+    ebbs.forEach(function (b) { var data = b.c.wild.data, i; for (i = 0; i < b.cells.length; i++) { data[b.cells[i] * 4 + 3] = 0; b.c.going[b.cells[i]] = 0; } });
+    ebbs.length = 0;
+  }
   // the hair of the client in the chair is messy again, all of it (a client who sits down), or tidy at once (quiet: no smile)
   function ruffle(c) {
     var data, i;
-    clearTimeout(fading);
+    clearTimeout(fading); hush();
     if (!c.mess) { box.classList.add('tidy'); plain(); return; }
     data = c.wild.data;
     for (i = 0; i < N; i++) data[i * 4 + 3] = 255;
@@ -420,7 +446,7 @@
   function settle(c, glad) {
     var data, i;
     if (!c.tangled) return;
-    stop();
+    stop(); hush();
     data = c.wild.data;
     for (i = 0; i < N; i++) data[i * 4 + 3] = 0;
     c.left = 0; c.tangled = false;
@@ -445,11 +471,41 @@
       if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
     }
   }
+  // the mess whose way back to the head was combed goes too, the whole piece: no hair is left loose in the air. It fades
+  // (EBB); what has no paint only passes the news on
+  function pull(c) {
+    var data = c.wild.data, from = c.from, order = c.order, cells = [], box = [GW, GH, -1, -1], k, i, a, gx, gy;
+    for (k = c.rooted; k < c.hung; k++) {
+      i = order[k];
+      a = data[i * 4 + 3];
+      if (!a || c.going[i] || data[from[i] * 4 + 3] >= 128) continue;
+      if (!c.paint[i]) { data[i * 4 + 3] = 0; continue; }
+      if (a >= 128) { data[i * 4 + 3] = 127; if (c.hairy[i]) c.left--; }   // the soft rim of the comb goes with it
+      c.going[i] = 1; cells.push(i);
+      gx = i % GW; gy = (i - gx) / GW;
+      if (gx < box[0]) box[0] = gx; if (gy < box[1]) box[1] = gy; if (gx > box[2]) box[2] = gx; if (gy > box[3]) box[3] = gy;
+    }
+    if (!cells.length) return;
+    ebbs.push({ c: c, cells: cells, box: box, t: 0 });
+    if (!ebbing) { ebbing = true; before = 0; requestAnimationFrame(wane); }
+  }
+  function wane(now) {
+    var dt = before ? Math.min(now - before, 50) : 16, n, b, a, data, i;
+    before = now;
+    for (n = ebbs.length - 1; n >= 0; n--) {
+      b = ebbs[n]; b.t += dt; a = b.t >= EBB ? 0 : Math.round(127 * (1 - b.t / EBB)); data = b.c.wild.data;
+      for (i = 0; i < b.cells.length; i++) if (data[b.cells[i] * 4 + 3] > a) data[b.cells[i] * 4 + 3] = a;
+      if (b.c === cur) veil(b.c, b.box[0], b.box[1], b.box[2], b.box[3]);
+      if (!a) { for (i = 0; i < b.cells.length; i++) b.c.going[b.cells[i]] = 0; ebbs.splice(n, 1); }
+    }
+    if (ebbs.length) requestAnimationFrame(wane); else ebbing = false;
+  }
   function tidy(c, x0, y0, x1, y1) {
     var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], i;
     for (i = 1; i <= n; i++) comb(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, hit);
     if (hit[2] < 0) return;
     veil(c, hit[0], hit[1], hit[2], hit[3]);
+    pull(c);
     if (c.left <= c.total * (1 - TIDY)) settle(c, true);
   }
 
@@ -575,7 +631,7 @@
       for (s in g.old) if (cur.cut[s] !== g.old[s]) return true;
       return false;
     },
-    busy: function () { return running; },
+    busy: function () { return running || ebbing; },
     at: function (x, y) { var r = box.getBoundingClientRect(), s = r.width / W; return { x: r.left + x * s, y: r.top + y * s }; },   // a point of the painting, on the screen
     count: function (x0, y0, x1, y1) {                     // cells of full hair whose middle is in the box (no box: all)
       var g = cur.grid, n = 0, gx, gy, cx, cy;
