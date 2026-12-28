@@ -275,7 +275,9 @@
   function place(e) { var r = sink.getBoundingClientRect(), s = r.width / W; fx = (e.clientX - r.left) / s; fy = (e.clientY - r.top) / s; }
   function down(e) {
     if (!open || !e.isPrimary || finger >= 0) return;
-    finger = e.pointerId; place(e); lx = fx; ly = fy; carry = 0; moved = 0; run();
+    finger = e.pointerId; place(e); lx = fx; ly = fy; carry = 0; moved = 0;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}   // the gesture ends where the finger lifts, over a button of the bar too
+    run();
   }
   function move(e) {
     var o = by(tool), dx, dy, len, n, i, t;
