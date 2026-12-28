@@ -201,7 +201,7 @@ test('CA-1: the spray and the dryer are in the lists, with a name in the three l
   assert.equal(kinds[dryer.hum], 'loop', 'the sound of the dryer is not a sound that goes on, of the folder');
   assert.deepEqual(await tools(pg), ['comb', 'spray', 'dryer'], 'the drawer of a messy client');
   await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
-  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye'], 'the drawer of a tidy client');
+  assert.deepEqual(await tools(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid'], 'the drawer of a tidy client');
   for (const l of ['pt', 'en', 'es']) {
     const p2 = await chair('girl', lang(l));
     const i = ['pt', 'en', 'es'].indexOf(l);

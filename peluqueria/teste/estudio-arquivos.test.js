@@ -222,5 +222,5 @@ test('CA-17 of the eighth slice: the braid is said by the lists; its painting is
     assert.deepEqual(over, [], f + ' writes over what the line of a client says');
   }
   const drawer = D.tools.filter(t => t.plaited).map(t => t.id);
-  assert.deepEqual(drawer, ['comb', 'spray', 'dryer', b.id], 'the tools that stay with braids in the hair');
+  assert.deepEqual(drawer, ['comb', b.id], 'the tools that stay with braids in the hair');
 });

@@ -40,13 +40,15 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-3.** A trança é a pintura, nunca um desenho feito por código. A beirada do que já foi trançado é macia.
 - **RN-4.** Com 70 % da trança feita, o resto se faz sozinho, a cliente sorri e toca o som de cabelo arrumado, uma
   vez por trança completada.
-- **RN-5.** Enquanto houver trança no cabelo, a gaveta tem só: pente, trança, borrifador, secador, desfazer e
-  pronto. Tesoura, máquina, tônico e tinta voltam quando não há mais trança. Assim nenhuma ferramenta fica na mão
-  sem fazer nada.
+- **RN-5.** Enquanto houver trança no cabelo, a gaveta tem só: pente, trança, desfazer e pronto. Tesoura, máquina,
+  tônico, borrifador, secador e tinta voltam quando não há mais trança. Assim nenhuma ferramenta fica na mão sem
+  fazer nada.
 - **RN-6.** O pente, com trança no cabelo, desfaz a trança por onde passa e o cabelo solto volta ali, como estava
   (cortado onde foi cortado, pintado onde foi pintado).
-- **RN-7.** O cabelo pintado com tinta dá trança da mesma cor, no mesmo lugar.
-- **RN-8.** O cabelo molhado dá trança com a mesma aparência de molhado.
+- **RN-7.** Nesta versão a trança tem sempre as cores da própria pintura, também em cabelo pintado com tinta: a tinta
+  não passa para a trança, não mancha a pele nem os anéis, e volta com o cabelo solto quando o pente desfaz a trança.
+- **RN-8.** O cabelo que já estava molhado dá trança com a mesma aparência de molhado. Com trança no cabelo não se
+  molha nem se seca (seção 7).
 - **RN-9.** Desfazer volta um gesto de trança ou de pente inteiro, inclusive o que a ajuda completou.
 - **RN-10.** Uma cliente que se senta de novo chega sem trança.
 - **RN-11.** A revelação (Pronto) mostra a cliente com a trança que tem.
@@ -60,9 +62,15 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-14.** O motor e a tela não nomeiam cliente nem pintura. Sem a pintura da trança (não chegou), não há botão
   de trança e o resto funciona.
 - **RN-15.** Um toque que só encosta a beirada macia do dedo, sem chegar a fazer trança, não deixa nada na tela nem
-  no desfazer.
+  no desfazer, haja ou não trança em outro lugar do cabelo.
 - **RN-16.** Com trança no cabelo, tesoura, máquina, tônico e tinta não mudam o cabelo, mesmo se estivessem na mão.
 - **RN-17.** Nada mais muda: o Desafio Rápido, a pia, o corte, a tinta, a água e os testes de hoje.
+- **RN-18.** Com um botão a mais, a gaveta do cabelo penteado continua com no máximo duas fileiras no celular em pé
+  (de 320 pontos de largura para cima) e não tampa o rosto: os botões da barra ficam um pouco menores no celular em pé
+  (52 pontos até 430 de largura, 46 até 340; nunca menos que 44). Os testes das fatias anteriores que conferem a
+  gaveta da menina passam a esperar o botão da trança no fim dela; nenhuma outra expectativa deles muda.
+- **RN-19.** Na pintura, nenhuma trança afina no meio (um anel tirado pela metade no recorte deixa a roupa aparecer
+  no lugar).
 
 ## 5. Desempenho desde o desenho
 
@@ -81,14 +89,15 @@ mesmo teto do pente), e parada a tela não redesenha nada. Não medido em celula
 - **CA-4.** Dado a trança na mão, quando o dedo passa fora do cabelo, então nada muda.
 - **CA-5.** Dado o dedo passando pelo cabelo, quando 70 % da trança está feita, então o resto se faz sozinho, a
   cliente sorri e a comemoração toca uma vez.
-- **CA-6.** Dado trança no cabelo, então a gaveta tem pente, trança, borrifador, secador, desfazer e pronto, e não
-  tem tesoura, máquina, tônico nem tinta; em celular pequeno em pé e deitado, nas três línguas, todo botão está
+- **CA-6.** Dado trança no cabelo, então a gaveta tem pente, trança, desfazer e pronto, e não tem tesoura, máquina,
+  tônico, borrifador, secador nem tinta; em celular pequeno em pé e deitado, nas três línguas, todo botão está
   inteiro na tela, com tamanho de toque, sem cobrir outro nem o rosto.
 - **CA-7.** Dado trança no cabelo, quando o pente passa, então a trança some ali e o cabelo solto volta; sem trança
   nenhuma, a gaveta volta a ter tesoura, máquina, tônico e tinta.
 - **CA-8.** Dado um gesto de trança, quando se toca em desfazer, então a trança daquele gesto some, inclusive a que
   a ajuda completou.
-- **CA-9.** Dado o cabelo pintado de uma cor, quando vira trança, então a trança tem o tom daquela cor ali.
+- **CA-9.** Dado o cabelo todo pintado de uma cor, quando vira trança, então a trança inteira tem as cores da sua
+  pintura, sem tinta nela, na pele nem nos anéis; e quando o pente desfaz a trança, o cabelo pintado volta como era.
 - **CA-10.** Dado o cabelo molhado, quando vira trança, então a trança na tela é mais escura que a trança seca.
 - **CA-11.** Dado a trança completa, quando se toca em Pronto, então a revelação mostra a trança.
 - **CA-12.** Dado a menina com trança, quando ela se senta de novo, então chega sem trança.
@@ -102,7 +111,13 @@ mesmo teto do pente), e parada a tela não redesenha nada. Não medido em celula
 - **CA-17.** Arquivos: a pintura da trança existe em WebP e PNG, está na lista que o aparelho guarda, e o motor e a
   tela não a nomeiam.
 - **CA-18.** A pintura da trança não tem ponta reta: cada trança termina numa ponta própria, arredondada, em altura
-  diferente das vizinhas, e não tem buraco no meio.
+  diferente das vizinhas, não tem buraco no meio e nenhuma trança afina no meio.
+- **CA-19.** Dado a menina de cabelo penteado, em celulares em pé de 320 por 480 a 412 por 800, então a gaveta tem no
+  máximo duas fileiras, cada botão inteiro, com 44 pontos ou mais, sem encostar em outro, e o rosto fica acima dela.
+- **CA-20.** Dado uma trança já feita num lado do cabelo, quando o dedo toca só com a beirada macia no outro lado,
+  então nada aparece na tela ali e o desfazer não ganha passo; um toque que faz trança é um passo.
+- **CA-21.** Dado trança no cabelo, quando a tesoura, a máquina, o tônico ou a tinta são dados ao motor e o dedo
+  passa, então o cabelo, a tinta, o desfazer e a trança ficam como estavam.
 
 ## 7. Fora desta versão
 
@@ -111,6 +126,10 @@ cachos, escova); escolher entre vários penteados; trança feita trança por tra
 cortar ou pintar a trança depois de pronta; trança do tamanho do cabelo que foi cortado (hoje a trança vem sempre
 inteira, mesmo em cabelo cortado curto); trança vista de lado e de trás; som próprio de trançar (pedido ao SonarONE
 em `frentes/recados/`).
+
+Ficam para a fatia seguinte (trança com tinta e água, `peluqueria/PENDENCIAS.md` #50): a trança da cor da tinta do
+cabelo, inteira, até as pontas, com os anéis dourados e sem tinta na pele; e o borrifador e o secador com trança no
+cabelo, valendo na trança toda (hoje uma trança feita em cabelo molhado fica molhada até ser desfeita).
 
 ## 8. Histórico
 
@@ -125,3 +144,13 @@ em `frentes/recados/`).
   (agora passa ao lado do cabelo, dentro da tela); o CA-5 confere que uma trança que nunca foi desfeita não é
   comemorada de novo; o CA-7 confere que um restinho de trança nas pontas vai embora sozinho; o CA-16 mede quanto da
   folha um movimento refaz.
+- 28/Dez/2026: a bateria completa acusou o que os testes da fatia não viam: com o botão da trança a gaveta da menina
+  passava a três fileiras e tampava o rosto num celular de 320 por 480 (teste da segunda fatia, CA-20). Entraram a
+  RN-18 e o CA-19 (teste vermelho antes), os botões da barra ficaram menores no celular em pé, e cinco testes antigos
+  da gaveta da menina passaram a esperar o botão da trança.
+- 28/Dez/2026: a revisão independente segurou a fatia ("não pode publicar") com 8 falhas reproduzidas. Passou do
+  limite de 5 do método: em vez de consertar todas, a fatia foi quebrada. Ficam aqui a trança, a ajuda, o pente, o
+  desfazer e a revelação; a tinta na trança e a água na trança saem para a fatia seguinte (RN-5, RN-7, RN-8, CA-6 e
+  CA-9 reescritos; seção 7). Do que ficou, cada falha ganhou teste antes do conserto: a beirada do dedo com outra
+  trança no cabelo (RN-15, CA-20), a guarda de RN-16 que não tinha teste (CA-21) e o anel pela metade na pintura
+  (RN-19, CA-18).

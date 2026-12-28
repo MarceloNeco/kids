@@ -190,7 +190,25 @@ test('CA-5: with most of the braid made the rest makes itself, the client smiles
   clean(pg); await pg.context().close();
 });
 
-test('CA-6: with braids the drawer has the comb, the braid, the water, the dryer, undo and done, each whole on small phones in three languages', async () => {
+test('CA-19: with the braid button the drawer of combed hair has two rows at most on a phone held upright, each button whole and big enough, and the face is clear of it', async () => {
+  for (const [w, h] of [[320, 480], [320, 568], [360, 640], [390, 844], [412, 800]]) {
+    const pg = await chair('girl', { viewport: { width: w, height: h } }), where = w + '×' + h;
+    const bar = await P(pg, () => [].filter.call(document.querySelectorAll('#bar button'), e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden'; }).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.getAttribute('data-tool'), x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; }));
+    assert.deepEqual(bar.map(b => b.id), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where);
+    const rows = [...new Set(bar.map(b => Math.round(b.y0)))];
+    assert.ok(rows.length <= 2, where + ': the drawer has ' + rows.length + ' rows');
+    for (const b of bar) {
+      assert.ok(b.x0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
+      assert.ok(b.x1 - b.x0 >= 44 && b.y1 - b.y0 >= 44, where + ': ' + b.id + ' is too small to touch');
+      for (const o of bar) assert.ok(o === b || o.x1 <= b.x0 + 0.5 || o.x0 >= b.x1 - 0.5 || o.y1 <= b.y0 + 0.5 || o.y0 >= b.y1 - 0.5, where + ': ' + b.id + ' is over ' + o.id);
+    }
+    const z = await at(pg, BRAID.face[2], BRAID.face[3]);
+    assert.ok(z.y <= Math.min(...bar.map(b => b.y0)) + 0.5, where + ': the drawer is over the face');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-6: with braids the drawer has the comb, the braid, undo and done, each whole on small phones in three languages', async () => {
   for (const [w, h, l] of [[320, 568, 'pt'], [568, 320, 'es'], [360, 640, 'en'], [844, 390, 'pt']]) {
     const pg = await chair('girl', Object.assign({ viewport: { width: w, height: h } }, lang(l))), where = w + '×' + h + ' ' + l;
     assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where + ': the drawer of combed hair');
@@ -203,7 +221,7 @@ test('CA-6: with braids the drawer has the comb, the braid, the water, the dryer
       return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
-    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'spray', 'dryer', 'braid', 'undo', 'done'], where + ': the drawer with braids');
+    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'braid', 'undo', 'done'], where + ': the drawer with braids');
     const a = await at(pg, BRAID.face[0], BRAID.face[1]), z = await at(pg, BRAID.face[2], BRAID.face[3]);
     for (const b of r.bar) {
       assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
@@ -265,18 +283,37 @@ test('CA-8: undo takes back a whole gesture of braid, what the help completed to
   clean(pg); await pg.context().close();
 });
 
-test('CA-9: dyed hair gives a braid of the same colour, in the same place', async () => {
+test('CA-9: on hair with dye the braid keeps the colours of its own painting, all of it, with no dye on the skin or on the rings; the comb brings the dyed hair back', async () => {
   const pg = await chair('girl');
   await take(pg, 'dye'); await S(pg, 'dye', 'blue');
-  for (const y of [500, 580, 660, 740]) await stroke(pg, [[BRAID.left - 60, y], [BRAID.left + 60, y]]);
+  for (let y = 120; y <= 620; y += 50) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]]);
   await away(pg);
-  assert.ok(await S(pg, 'dyed', BRAID.left - 40, 520, BRAID.left + 40, 720) > 50, 'the dye did not take on the hair');
+  const box = [BRAID.left - 40, 420, BRAID.left + 40, 600], dyed = await S(pg, 'dyed', ...box);
+  assert.ok(dyed > 50, 'the dye did not take on the hair');
   await take(pg, 'braid');
   await braidAll(pg);
-  const blue = await compare(pg, await picture(pg, [BRAID.left - 24, 560, BRAID.left + 24, 700]), await picture(pg, [BRAID.left - 24, 560, BRAID.left + 24, 700]));
-  const plain = await compare(pg, await picture(pg, [BRAID.right - 24, 560, BRAID.right + 24, 700]), await picture(pg, [BRAID.right - 24, 560, BRAID.right + 24, 700]));
-  assert.ok(blue.rgb[2] - blue.rgb[0] > 25, 'the braid made of blue hair is not blue: ' + blue.rgb.map(v => v.toFixed(0)));
-  assert.ok(plain.rgb[0] - plain.rgb[2] > 25, 'the braid made of hair without dye took colour: ' + plain.rgb.map(v => v.toFixed(0)));
+  // the canvas of the braid against its painting, point by point: where there is braid, the colour is the painting's
+  const r = await P(pg, async () => {
+    const img = new Image(); img.src = 'braids.webp'; await img.decode();
+    const k = document.querySelector('#client canvas.plait'), W = k.width, H = k.height, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+    const want = x.getImageData(0, 0, W, H).data, got = k.getContext('2d').getImageData(0, 0, W, H).data;
+    let n = 0, off = 0, blue = 0;
+    for (let i = 0; i < W * H; i++) {
+      if (got[i * 4 + 3] < 250) continue;
+      n++;
+      if (Math.abs(got[i * 4] - want[i * 4]) + Math.abs(got[i * 4 + 1] - want[i * 4 + 1]) + Math.abs(got[i * 4 + 2] - want[i * 4 + 2]) > 24) off++;
+      if (got[i * 4 + 2] > got[i * 4] + 20) blue++;
+    }
+    return { n, off, blue };
+  });
+  assert.ok(r.n > 50000, 'the braid is not on its canvas: ' + JSON.stringify(r));
+  assert.equal(r.blue, 0, 'there is dye on the braid, the skin or the rings: ' + JSON.stringify(r));
+  assert.ok(r.off <= r.n * 0.002, 'the braid is not in the colours of its painting: ' + JSON.stringify(r));
+  await away(pg); await take(pg, 'comb');
+  for (let y = 90; y <= 880; y += 45) await stroke(pg, [[BRAID.x0 - 40, y], [BRAID.x1 + 40, y]]);
+  assert.equal((await plait(pg)).on, false, 'the comb left braid');
+  assert.equal(await S(pg, 'dyed', ...box), dyed, 'the dye of the hair did not come back with the loose hair');
   clean(pg); await pg.context().close();
 });
 
@@ -387,6 +424,47 @@ test('CA-16: a move of the finger with the braid costs little, and at rest the s
   clean(pg); await pg.context().close();
 });
 
+test('CA-20: with a braid already in the hair, touches of the soft rim of the finger leave nothing on the screen and nothing in the undo', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await stroke(pg, [[BRAID.left, 420], [BRAID.left, 760]]);
+  const before = { undo: await S(pg, 'undoable'), done: (await plait(pg)).done };
+  assert.ok(before.undo === 1 && before.done > 0 && before.done < 0.7, 'the first braid is not as the test needs: ' + JSON.stringify(before));
+  const faint = () => P(pg, () => {                          // the most solid point of braid on the screen at the other side of the hair
+    const d = document.querySelector('#client canvas.plait').getContext('2d').getImageData(600, 480, 160, 160).data; let m = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > m) m = d[i];
+    return m;
+  });
+  assert.equal(await faint(), 0, 'there is braid at the other side before the touches');
+  for (const x of [768, 764, 760]) {                         // the finger is beside the hair: only its soft rim reaches it
+    await stroke(pg, [[x, 560], [x, 561]]);
+    assert.equal((await plait(pg)).done, before.done, 'the touch at x = ' + x + ' is not of the rim alone: the test needs another place');
+    assert.equal(await S(pg, 'undoable'), before.undo, 'a touch of the rim at x = ' + x + ' is a step of the undo');
+    assert.equal(await faint(), 0, 'a touch of the rim at x = ' + x + ' left a faint braid on the screen');
+  }
+  await stroke(pg, [[700, 560], [700, 600]]);                 // and a touch that does braid there is one step, with its soft rim
+  assert.ok((await plait(pg)).done > before.done && await faint() === 255, 'the finger on the hair made no braid');
+  assert.equal(await S(pg, 'undoable'), before.undo + 1, 'a touch that made braid is not one step of the undo');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-21: with braids in the hair the scissors, the clipper, the tonic and the dye change nothing, even in the hand', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await braidAll(pg);
+  const hairs = await S(pg, 'count'), steps = await S(pg, 'undoable');
+  for (const t of ['scissors', 'clipper', 'tonic', 'dye']) {
+    await P(pg, name => { window.StudioHair.tool(name); }, t);   // the drawer does not offer it: the engine is given the tool
+    for (let i = 0; i < 3; i++) await stroke(pg, [[BRAID.x0, 470], [BRAID.x1, 470]]);
+    await still(pg);
+    assert.equal(await S(pg, 'count'), hairs, t + ' changed the hair under the braid');
+    assert.equal(await S(pg, 'dyed', BRAID.x0, 400, BRAID.x1, 540), 0, t + ' dyed the hair under the braid');
+    assert.equal(await S(pg, 'undoable'), steps, t + ' left a step in the undo');
+    assert.equal((await plait(pg)).full, true, t + ' undid the braid');
+  }
+  clean(pg); await pg.context().close();
+});
+
 test('CA-18: every braid of the painting has an end of its own, at a height of its own, and no small hole', async () => {
   const pg = await open();
   const r = await P(pg, async () => {
@@ -409,12 +487,22 @@ test('CA-18: every braid of the painting has an end of its own, at a height of i
       while (q.length) { const j = q.pop(); n++; const cx = j % W; for (const k of [cx > 0 ? j - 1 : -1, cx < W - 1 ? j + 1 : -1, j - W, j + W]) if (k >= 0 && k < W * H && !out[k] && !solid(k) && !seen[k]) { seen[k] = 1; q.push(k); } }
       if (n < 100) small++;
     }
-    return { size: [img.naturalWidth, img.naturalHeight], columns: ends.length, lowest: ends.filter(v => v >= max - 1).length / ends.length, spread, small };
+    // a braid that gets thin in its middle is a defect of the cut (a ring taken away by half): low down, where the braids
+    // hang apart, a short run of paint in a row is the end of a braid, so 14 points below it there is no paint
+    const thin = [];
+    for (let cy = 620; cy < H - 14; cy++) for (let cx = 0; cx < W; cx++) {
+      if (!solid(cy * W + cx)) continue;
+      let ex = cx; while (ex < W && solid(cy * W + ex)) ex++;
+      if (ex - cx < 9) { let below = false; for (let k = cx; k < ex; k++) if (solid((cy + 14) * W + k)) below = true; if (below) thin.push([cx, cy, ex - cx]); }
+      cx = ex;
+    }
+    return { size: [img.naturalWidth, img.naturalHeight], columns: ends.length, lowest: ends.filter(v => v >= max - 1).length / ends.length, spread, small, thin: thin.length, first: thin[0] };
   });
   assert.deepEqual(r.size, [1040, 1400], 'the painting of the braid is not on the sheet of the stage');
   assert.ok(r.columns >= 120, 'the braids do not come down beside the face: ' + r.columns);
   assert.ok(r.lowest <= 0.2, 'the braids end in one straight line: ' + (r.lowest * 100).toFixed(0) + ' % of the columns end at the same height');
   assert.ok(r.spread >= 10, 'the ends of the braids are all at the same height: ' + r.spread.toFixed(1));
   assert.equal(r.small, 0, 'the painting of the braid has small holes');
+  assert.equal(r.thin, 0, 'a braid of the painting gets thin in its middle, at ' + JSON.stringify(r.first));
   await pg.context().close();
 });
