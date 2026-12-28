@@ -175,13 +175,19 @@
     }
     let u = 0; for (let q = -1.375; q < 1.5; q += 0.25) u += at(fists[id], Math.round(b * 8 + q)) / 12; return u;
   };
+  // ---------- the selfie (spec purpurina-celular.md, RN-11 to RN-16): the friends come close, she lifts the phone, 3, 2, 1, the light, and the dance goes on ----------
+  const COME = 1.1, COUNT = 0.85, FLASH = COME + 3 * COUNT, SMILE = 1.3, LEAVE = 1.1, SELFIE = FLASH + SMILE + LEAVE;
+  // u = seconds since it began; how much of the pose there is
+  const posing = u => u <= 0 || u >= SELFIE ? 0 : ease(Math.min(u / COME, (SELFIE - u) / LEAVE));
+  // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together, one hand of each friend goes up
+  function selfieAt(s, i, body, arms, lens) { const boy = !!body.boy, side = i ? -1 : 1; return R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, lens, selfieL: i < 0 ? 1 : 0, selfieR: i === 1 ? 1 : 0, tilt: i < 0 ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) }); }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head
-  function danceAt(s, turn, arms, body, plan) {
+  function danceAt(s, turn, arms, body, plan, round) {   // round: as in the moves that turn, so it can become another pose
     const at = plan || (n => n % MOVES);
     const b = s / BEAT, n = Math.floor(turn), t = ease((turn - n - (1 - CHANGE)) / CHANGE);
     const lost = i => plan.cut && plan.cut[i] || 0, beat = i => { if (!plan || at(i) < LONG) return b; const from = i > 0 && at(i - 1) === at(i) ? i - 1 : i; return (turn - from) * HOLD / BEAT - lost(from) - (i > from ? lost(i) : 0); };   // the shuffles always start at their first step
     const goes = t > 0 && at(n) === at(n + 1) && Math.abs(beat(n) - beat(n + 1)) < 1e-6;   // the same dance goes on: nothing changes. The next move is only asked for when the change begins: it may still depend on a picture or a song on its way
-    const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = on(n) || next, set = i => { const o = DANCE[at(i)](beat(i)); const p = body && body.phone ? { ...o, clap: 0, shut: 0, fist: mix(o.fist, 1, Math.max(o.clap ? 1 : 0, o.onHeadL)), onHeadL: 0, armL: o.armL.map((q, i) => q.map((v, j) => mix(v, UP[i][j], o.onHeadL))) } : o; return o.onHip && body && body.boy ? { ...p, onHip: 0, fist: 1, armR: DANCE[at(i)](beat(i) + 1).armL } : p; };   // the boy never has one hand on the hip: his two fists go up in turns
+    const on = i => at(i) >= PLAIN ? 1 : 0, next = t ? on(n + 1) : 0, side = round || on(n) || next, set = i => { const o = DANCE[at(i)](beat(i)); const p = body && body.phone ? { ...o, clap: 0, shut: 0, fist: mix(o.fist, 1, Math.max(o.clap ? 1 : 0, o.onHeadL)), onHeadL: 0, armL: o.armL.map((q, i) => q.map((v, j) => mix(v, UP[i][j], o.onHeadL))) } : o; return o.onHip && body && body.boy ? { ...p, onHip: 0, fist: 1, armR: DANCE[at(i)](beat(i) + 1).armL } : p; };   // the boy never has one hand on the hip: his two fists go up in turns
     const pose = o => { const P = R.pose(0, 0, s, { ...o, face: side ? o.face : null, body, arms: arms || 0, free: 1 }); P.jump = o.jump; return P; };
     const whole = i => { const [name, from] = TABLES[at(i) - MAIN] || []; if (!name) return pose(set(i)); const m = root.PurpurinaDances.sample(name, beat(i) + from); const u = turn - n, still = goes ? 0 : i > n ? 1 - u : Math.min(0, 1 - CHANGE - u); for (const k of ['L', 'R']) m['fist' + k] = fist(name, k, beat(i) + from + still * HOLD / BEAT);   // while one dance becomes another, each one keeps the hand it had, or will have
       const P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
@@ -418,11 +424,11 @@
   function start(canvas, o) {
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
-    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null;
+    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, danced = 0, lonely = false;
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: at => girls(H * canvas.width / canvas.height, at, turn) };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
@@ -430,23 +436,38 @@
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
+    // v: how much of the selfie; the three glide to their places and one pose becomes the other
+    function together3(g, i, t, U, v) {
+      const a = i === 2 ? -1 : i, S = selfieAt(t, a, g.g.body, g.g.arms), jump = (g.P.jump || 0) * (1 - v), P = v === 1 ? S : R.blend(g.P, S, v), q = spot(U, a); P.jump = jump; P.neon = (g.P.neon || 0) * (1 - v); return { g: g.g, P, x: mix(g.x, q.x, v), y: mix(g.y, q.y, v), s: mix(g.s, q.s, v) };
+    }
+    // the photo of the selfie: the three faces, close, with the arm that goes up to the phone, out of the picture
+    function closeUp(c, w, h) {
+      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, true); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null } } : g, P, ...spot(1000, a) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / (806 - left);   // the hand that holds the phone stays out of the picture
+      return compose(c, w, h, { scene, girls: all, cam: { z, x: -left * z, y: (30 - top) * z }, behind: (x, u) => lights(x, u, 1.3, 0, 1) });
+    }
+    const spot = (U, a) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1); return { x: U / 2 + (a < 0 ? 12 : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
+    function counting(x, U, u) {
+      if (u < 0 || u > SELFIE) return; const n = Math.floor((u - COME) / COUNT), f = (u - COME) / COUNT - n;
+      if (n >= 0 && n < 3) { const z = 190 * (1 + 0.5 * (1 - Math.min(1, f * 4)) ** 2); x.save(); x.globalAlpha = Math.min(1, f * 6, (1 - f) * 4); x.font = '600 ' + z + "px Fredoka, 'Baloo 2', system-ui, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 22; x.lineJoin = 'round'; x.strokeStyle = '#d6387f'; x.fillStyle = '#fff'; x.strokeText(3 - n, U / 2, 190); x.fillText(3 - n, U / 2, 190); x.restore(); }
+      const l = u - FLASH; if (l > 0 && l < 0.6) { x.save(); x.globalAlpha = 0.85 * (1 - l / 0.6); x.fillStyle = '#fff'; x.fillRect(0, 0, U, H); x.restore(); }
+    }
     function girls(U, t, tt, front, film, posed) {
       const mid = U / 2, turned = front ? null : film ? (ready() ? t - ARRIVE - SPIN_AT : null) : since(t);   // film: the GIF always has the turn of the runway, whatever was touched
       if (calm || broken) { const P = g => stands(g), front = { g: now, P: P(now), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
       if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: posed && t > ARRIVE ? photo(now.body, now.arms) : poseAt(t, now.arms, waving(t), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
-      if (mode === 'dance') { const P = danceAt(t, tt, 0, now.body, plan), k = mix(1, room(U), P.neon); return crew(U, g => danceAt(t, tt, 0, g.body, plan)).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map(g => ({ ...g, s: g.s * k })); }
+      if (mode === 'dance') { const v = posing(t - shotAt), P = danceAt(t, tt, 0, now.body, plan, v > 0), k = mix(1, room(U), P.neon), all = crew(U, g => danceAt(t, tt, 0, g.body, plan, v > 0)).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map(g => ({ ...g, s: g.s * k })); return v ? all.map((g, i) => together3(g, i, t, U, v)) : all; }
       return [{ g: now, P: idleAt(t, now.arms, waving(t), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
-      q = q || {}; if (!now) return false; const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
+      q = q || {}; if (!now) return false; if (q.close) return closeUp(c, w, h); const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
       const n = ease(near), size1 = fit(now, 0.98), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
       // close to her: the head in the middle. With the phone up, she goes a little to the side, and a little away if it still does not fit
       const arm = now.body.phone ? (360 - reach(now.body)) * size1 : 0, z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1), arm ? (U - 14) / (arm + 118 * now.body.head * size1) : 9), n), aside = Math.max(0, arm * z + 7 - U / 2);
       return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 + aside - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
-        behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => danceAt(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
+        behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => danceAt(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); counting(x, u, t - shotAt); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
     function frame() { if (alive && now) paint(ctx, canvas.width, canvas.height); }
     const watch = root.ResizeObserver ? new ResizeObserver(() => size()) : null;   // the row of colours comes and goes and changes the box: without this she looks squashed
@@ -471,19 +492,30 @@
     }
     const instant = (a, b) => { const n = { ...a, scene: b.scene }; for (const k in L.GEAR) n[k + 'Size'] = b[k + 'Size']; return L.same(n, b); };   // another scene or size: no glow
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
-    function tap() { taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
+    function tap() { if (posingNow()) return; taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
+    // takes the selfie. again: without waiting for the end of the last one. Without movement the photo is ready at once
+    function selfie(again, alone) {
+      if (mode !== 'dance' || !me.ready || !now.body.phone || !again && posingNow()) return false; danced = 0; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
+      shotAt = s; lonely = !!alone; return true;
+    }
+    const posingNow = () => s - shotAt < SELFIE;
+    // the numbers and the light, when the clock goes by them; and now and then she takes one alone
+    function shooting(was, dt) {
+      const a = was - shotAt, b = s - shotAt; for (let n = 0; n < 3; n++) if (a < COME + n * COUNT && b >= COME + n * COUNT && a >= 0 && o.onCount) o.onCount(3 - n); if (a >= 0 && a < FLASH && b >= FLASH && o.onFlash) o.onFlash(lonely);
+      if (!now.body.phone || posingNow()) return; danced += dt; if (danced > api.every && !change && !wanted && (!o.free || o.free())) selfie(false, true);
+    }
     function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
     // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
     function heat(g) { if (!g.warm && !g.cold && !calm && !broken && g.pieces.behind && rig && !rig.lost()) { try { g.warm = rig.warm(g.pieces); } catch (e) { g.cold = true; } } return !!g.warm; }
     function run(at) {
       if (!alive) return; root.requestAnimationFrame(run); if (!me.ready || me.held || document.hidden) { last = 0; return; }   // held: stands still while a GIF is being made
      
-      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000), beat = dt * clamp((song() || 60 / BEAT) * BEAT / 60, 0.85, 1.25); last = at; s += beat; turn += beat / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
+      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000), beat = dt * clamp((song() || 60 / BEAT) * BEAT / 60, 0.85, 1.25); last = at; s += beat; if (mode === 'dance') shooting(s - beat, dt); if (!posingNow()) turn += beat / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
       if (change) { change.q += dt / 0.55; if (change.q >= 0.5 && change.put) { const f = change.put; change.put = null; f(); } if (change.q >= 1) change = null; }
       if (hold && (!busy() || heat(hold.g))) { const f = hold.go; hold = null; f(); }
       const need = mode !== 'dance' ? [now] : [now, ...friends];   // who needs the picture of the back
       if (!change) { const g = need.find(g => !g.warm && !g.cold && g.pieces.behind); if (g) heat(g); } if (!calm && !broken) for (const g of need) { if (!g.waiting && Date.now() > (g.again || 0)) backs(g); }
-      if (mode === 'dance' && from == null && sided()) turn = skip(turn);   // the first one that turns to the side does not wait for the end of the move
+      if (mode === 'dance' && !posingNow() && from == null && sided()) turn = skip(turn);   // the first one that turns to the side does not wait for the end of the move
       if (mode === 'show' && turnAt == null) { if (!missed && s > ARRIVE + SPIN_AT - 0.6 && !ready()) missed = true; if (missed && ready()) { turnAt = s + 0.6; } }
       // a slow device draws a smaller picture instead of a jumpy one
       if (gap && gap < 400) { slow += gap; if (++seen === 45) { if (slow / seen > 40 && small > 0.5) { small *= 0.75; size(); } slow = seen = 0; } }
@@ -510,7 +542,7 @@
     });
   }
 
-  const api = { order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { every: 40, SELFIE, FLASH, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
