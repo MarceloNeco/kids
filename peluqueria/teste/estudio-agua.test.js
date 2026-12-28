@@ -127,7 +127,9 @@ async function seen(pg, box) {
     const x = c.getContext('2d'); x.drawImage(img, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-    const n = d.length / 4; return { r: r / n, g: g / n, b: b / n, light: (r + g + b) / (3 * n) };
+    const n = d.length / 4, light = (r + g + b) / (3 * n); let v = 0;
+    for (let i = 0; i < d.length; i += 4) v += Math.pow((d[i] + d[i + 1] + d[i + 2]) / 3 - light, 2);
+    return { r: r / n, g: g / n, b: b / n, light, spread: Math.sqrt(v / n) };   // spread: how much the points differ in light, the drawing of the strands
   }, png);
 }
 // The skin in sight: the points of a picture of the dry client that are as in the picture of the client without any hair
@@ -144,6 +146,19 @@ const dimmed = (pg, dry, wet, bald) => P(pg, async ([dry, wet, bald]) => {
   }
   return { skin, share: skin ? dim / skin : 1 };
 }, [dry, wet, bald]);
+// Two pictures of the same part, point by point. The points of hair are those of the dry picture that are not of the
+// colour of the wall, nor all but black; of those, the share that the water left as light as it was.
+const stayed = (pg, dry, wet, wall) => P(pg, async ([dry, wet, wall]) => {
+  const px = async data => { const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+  const a = await px(dry), b = await px(wet); let hair = 0, same = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const s = a[i] + a[i + 1] + a[i + 2];
+    if (s < 45 || Math.abs(a[i] - wall.r) + Math.abs(a[i + 1] - wall.g) + Math.abs(a[i + 2] - wall.b) < 60) continue;
+    hair++; if (b[i] + b[i + 1] + b[i + 2] > s * 0.85) same++;
+  }
+  return { hair, share: hair ? same / hair : 1 };
+}, [dry, wet, wall]);
 // a picture of the client without any hair
 async function bald(pg, box) {
   const style = await pg.addStyleTag({ content: '#client canvas { visibility: hidden !important; }' });
@@ -154,10 +169,11 @@ async function bald(pg, box) {
 const picture = async (pg, box) => { const a = await at(pg, box[0], box[1]), b = await at(pg, box[2], box[3]); return (await pg.screenshot({ clip: { x: Math.round(a.x), y: Math.round(a.y), width: Math.round(b.x - a.x), height: Math.round(b.y - a.y) } })).toString('base64'); };
 const wet = pg => S(pg, 'wet');
 const quiet = { reducedMotion: 'reduce' };                 // the eyes do not blink: two pictures of the same thing are the same
-// parts of the painting of each client: hair that hangs beside the face, skin of the face, the wall beside the head
+// parts of the painting of each client: hair that hangs beside the face, skin of the face, the wall beside the head, the
+// hair at the top of the head (crown)
 const LIMIT = 0.008;                                       // at most this share of the skin in sight gets clearly darker with the water
-const PART = { girl: { face: [330, 250, 710, 640], hair: [310, 400, 370, 470], skin: [470, 500, 570, 530], wall: [230, 10, 300, 70], pass: [[320, 400], [345, 600]], off: [[480, 480], [560, 480]] },
-  boy: { face: [330, 330, 710, 660], hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [230, 10, 300, 70], pass: [[400, 190], [640, 190]], off: [[480, 560], [560, 560]] } };
+const PART = { girl: { face: [330, 250, 710, 640], hair: [310, 400, 370, 470], skin: [470, 500, 570, 530], wall: [230, 10, 300, 70], pass: [[320, 400], [345, 600]], off: [[480, 480], [560, 480]], crown: [340, 150, 700, 215] },
+  boy: { face: [330, 330, 710, 660], hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [230, 10, 300, 70], pass: [[400, 190], [640, 190]], off: [[480, 560], [560, 560]], crown: [400, 150, 640, 230] } };
 async function chairQuiet(who, opts = {}) {
   const context = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' });
   return chair(who, Object.assign({ context }, opts));
@@ -402,6 +418,14 @@ test('CA-11: on a processor six times slower, a move of the finger with the spra
     const cdp = await pg.context().newCDPSession(pg);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
     await take(pg, id);
+    if (id === 'spray') {                                  // the first move on dry hair, alone: nothing heavy waits for it
+      const b0 = await S(pg, 'stats');
+      await swipe(pg, [m.pass[0], [m.pass[0][0] + 2, m.pass[0][1] + 6]], 1);
+      const a0 = await S(pg, 'stats'), first = (a0.work - b0.work) / (a0.moves - b0.moves);
+      assert.ok(await wet(pg) > 0, 'the first move of the spray wet nothing');
+      assert.ok(a0.moves - b0.moves <= 3, 'the first move was ' + (a0.moves - b0.moves) + ' moves');
+      assert.ok(first < 8, 'spray: ' + first.toFixed(2) + ' ms of work in the first move on dry hair');
+    }
     const before = await S(pg, 'stats');
     for (let i = 0; i < 4; i++) await swipe(pg, i % 2 ? m.pass.slice().reverse() : m.pass, 20);
     const after = await S(pg, 'stats'), moves = after.moves - before.moves, mean = (after.work - before.work) / moves;
@@ -410,4 +434,69 @@ test('CA-11: on a processor six times slower, a move of the finger with the spra
     assert.ok(mean < 8, id + ': ' + mean.toFixed(2) + ' ms of work in a move');
     clean(pg); await pg.context().close();
   }
+});
+
+test('CA-12: with the hair all wet, tidy or messy, less than 1 % of the points of hair at the top of the head stay as they were dry', async () => {
+  for (const who of ['girl', 'boy']) for (const tidy of [true, false]) {
+    const pg = await chairQuiet(who, { tidy }), m = PART[who], name = who + (tidy ? ', tidy' : ', messy');
+    const wall = await seen(pg, m.wall), dry = await picture(pg, m.crown);
+    await soak(pg, who); await away(pg);
+    const d = await stayed(pg, dry, await picture(pg, m.crown), wall);
+    assert.ok(d.hair > 800, name + ': the picture of the top of the head has almost no hair: ' + d.hair);
+    assert.ok(d.share < 0.01, name + ': ' + (100 * d.share).toFixed(1) + ' % of the hair at the top of the head stayed dry to the eye');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-13: the wet hair of the boy is darker and keeps the drawing of its strands: at least 40 % of the difference of light among its points', async () => {
+  const pg = await chairQuiet('boy'), m = PART.boy;
+  const dry = await seen(pg, m.hair);
+  await soak(pg, 'boy'); await away(pg);
+  const now = await seen(pg, m.hair);
+  assert.ok(dry.spread > 3, 'the dry hair has no drawing to keep: ' + dry.spread.toFixed(2));
+  assert.ok(now.light < dry.light * 0.9, 'the wet hair is not darker: ' + dry.light.toFixed(1) + ' → ' + now.light.toFixed(1));
+  assert.ok(now.spread > dry.spread * 0.4, 'the wet hair lost the drawing of its strands: ' + dry.spread.toFixed(2) + ' → ' + now.spread.toFixed(2));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-14: the dryer stops drying when the finger goes from the hair to the face without lifting, and dries again when it comes back', async () => {
+  const pg = await chair('girl'), m = PART.girl;
+  await soak(pg, 'girl'); await away(pg);
+  await take(pg, 'dryer');
+  const on = await at(pg, 340, 440), off = await at(pg, m.off[0][0], m.off[0][1]);
+  await pg.mouse.move(on.x, on.y); await pg.mouse.down();
+  await pg.waitForFunction(() => window.__studio.wet() < 0.9, null, { timeout: 2500 });
+  await pg.mouse.move(off.x, off.y, { steps: 6 });
+  await pg.waitForFunction(() => !window.__studio.busy(), null, { timeout: 1000 }).catch(() => assert.fail('the finger is on the face and the dryer goes on drying'));
+  const held = await wet(pg);
+  assert.ok(held > 0, 'the hair dried all over on the way to the face');
+  await pg.waitForTimeout(400);
+  assert.equal(await wet(pg), held, 'the hair went on drying with the finger on the face');
+  await pg.mouse.move(on.x, on.y, { steps: 6 });
+  await pg.waitForFunction(w => window.__studio.wet() < w, held, { timeout: 1500 }).catch(() => assert.fail('back on the hair, the dryer does not dry'));
+  await pg.mouse.up(); await settled(pg);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-15: with wet hair every layer of hair is darker, the hair that falls and the messy hair too; the body and the paint of skin are not; cut hair falls in the layer of the hair that falls', async () => {
+  const pg = await chair('girl', { tidy: false });
+  const layers = () => P(pg, () => { const f = s => [].map.call(document.querySelectorAll(s), e => getComputedStyle(e).filter);
+    return { hair: f('#client canvas.hair'), messy: f('#client canvas.messy'), fall: f('#client canvas.fx'), still: f('#stage, #client, #figure, #figure *, #client canvas.skin') }; });
+  const none = v => v.every(f => f === 'none'), all = v => v.every(f => f !== 'none');
+  let l = await layers();
+  assert.equal(l.hair.length, 2); assert.equal(l.messy.length, 1); assert.equal(l.fall.length, 2); assert.ok(l.still.length >= 5, 'the body was not found');
+  assert.ok(none(l.hair) && none(l.messy) && none(l.fall) && none(l.still), 'dry hair has a filter: ' + JSON.stringify(l));
+  await soak(pg, 'girl');
+  l = await layers();
+  assert.ok(all(l.hair), 'the wet hair is not darker: ' + l.hair);
+  assert.ok(all(l.messy), 'the wet messy hair is not darker: ' + l.messy);
+  assert.ok(all(l.fall), 'the hair that falls from wet hair falls dry: ' + l.fall);
+  assert.ok(none(l.still), 'the water darkens the body or the paint of skin: ' + l.still);
+  await away(pg); await P(pg, () => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
+  const falling = () => P(pg, () => [].some.call(document.querySelectorAll('#client canvas.fx'), c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) return true; return false; }));
+  assert.equal(await falling(), false, 'something falls before any cut');
+  await take(pg, 'clipper'); await press(pg, LOCK, 6);
+  await pg.waitForFunction(() => [].some.call(document.querySelectorAll('#client canvas.fx'), c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 16) if (d[i] > 40) return true; return false; }), null, { timeout: 1500 }).catch(() => assert.fail('the cut hair does not fall in the layer of the hair that falls'));
+  await pg.mouse.up(); await settled(pg);
+  clean(pg); await pg.context().close();
 });
