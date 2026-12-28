@@ -46,7 +46,7 @@ const HAIR = {
   girl: { box: [81, 322, 683, 897], mid: [384, 650], x0: 60, x1: 708, rows: [340, 400, 460, 520, 580, 640, 700, 760, 820, 880], bowl: [384, 950], towel: [310, 455, 460, 500], rim: [330, 925, 440, 985] },
   boy: { box: [132, 477, 637, 808], mid: [384, 700], x0: 110, x1: 660, rows: [490, 550, 610, 670, 730, 790], bowl: [384, 900], towel: [310, 455, 460, 500], rim: [330, 900, 440, 960] }
 };
-const REACH = 110;                                         // the water hits this far above the finger
+const REACH = 150;                                         // the water hits this far above the finger
 
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
@@ -93,7 +93,12 @@ async function pass(pg, points, o = {}) {
   if (o.hold) await pg.waitForTimeout(o.hold);
   if (!o.stay) await pg.mouse.up();
 }
-async function all(pg, who, o) { const h = HAIR[who]; for (const y of h.rows) await pass(pg, [[h.x0, y], [h.x1, y]], o); }
+// every row of the hair, until the step is over: when it is, the tool of the next step comes to the hand (RN-6), and going
+// on would be working with that one
+async function all(pg, who, o) {
+  const h = HAIR[who], step = (await wash(pg)).step;
+  for (const y of h.rows) { await pass(pg, [[h.x0, y], [h.x1, y]], o); if ((await wash(pg)).step !== step) break; }
+}
 async function soak(pg, who) { await take(pg, 'shower'); await all(pg, who, { water: true }); await pg.waitForFunction(() => window.__studio.wash().step !== 'wet'); }
 async function lather(pg, who) { await take(pg, 'shampoo'); await all(pg, who); await pg.waitForFunction(() => window.__studio.wash().step === 'rinse'); }
 // a picture of a box of the sheet, and how two pictures differ: mean difference per colour and mean light of each

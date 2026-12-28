@@ -24,11 +24,11 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 | O quê | Valor |
 |---|---|
 | Pintura da pia | 768 × 1024 pontos por cliente, mais o cabelo dela sozinho na mesma folha; a tela deixa 76 pontos livres abaixo |
-| Chuveirinho | o dedo segura a base; a água bate 110 pontos acima do dedo, num círculo de 44 pontos de raio |
+| Chuveirinho | o dedo segura a base; a água bate 150 pontos acima do dedo, num círculo de 44 pontos de raio |
 | Molhar | a água molha o cabelo por onde passa, numa faixa de uns 80 pontos; parada, molha em 0,25 s; com 80 % do cabelo molhado o resto molha sozinho |
 | Shampoo | o dedo esfrega; espuma num raio de 40 pontos, só em cabelo molhado e só com o dedo andando; com 75 % o resto espuma sozinho |
 | Enxaguar | a água tira a espuma por onde passa; com 20 % ou menos de espuma o resto sai sozinho |
-| Cabelo que se mexe | onde a água bate o cabelo se afasta até 14 pontos (7 com o shampoo), num raio de uns 90 pontos, e volta em menos de 1,5 s |
+| Cabelo que se mexe | onde a água bate o cabelo se afasta até 22 pontos (10 com o shampoo), num raio de uns 100 pontos, e volta em menos de 1,5 s |
 | Sons (os que já existem) | água: `water-spray`, no máximo a cada 250 ms; shampoo: `cream-plop`, a cada 400 ms; tudo limpo: `celebration`, uma vez |
 
 ## 4. Regras
@@ -71,7 +71,7 @@ cópias PNG na metade do tamanho; são pedidas depois de o jogo estar pronto par
 - **CA-2.** Dado o cabelo já arrumado, ou uma ferramenta na mão, ou a revelação, então o botão da pia não aparece.
 - **CA-3.** Dada a tela da pia, então há chuveirinho, shampoo e voltar para a cadeira, com nome nas três línguas, 44
   pontos ou mais, dentro da tela e sem se cobrirem; o chuveirinho está na mão e o passo é molhar.
-- **CA-4.** Dado o chuveirinho, quando o dedo para num ponto, então molha o cabelo 110 pontos acima do dedo e não o
+- **CA-4.** Dado o chuveirinho, quando o dedo para num ponto, então molha o cabelo 150 pontos acima do dedo e não o
   cabelo embaixo do dedo; quando passo por todo o cabelo, então todo ele fica molhado, o passo vira espumar e o
   shampoo passa para a mão.
 - **CA-5.** Dado o cabelo molhado, então na tela ele mudou (mais escuro) e rosto, pano e pia não mudaram.

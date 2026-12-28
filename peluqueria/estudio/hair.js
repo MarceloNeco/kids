@@ -875,7 +875,7 @@
       return false;
     },
     busy: function () { return running || ebbing || drying; },
-    wet: function () { return cur ? cur.wet : 0; },        // how wet the hair in the chair is, 0 to 1
+    wet: function (v) { if (cur && v !== undefined) soak(cur, v); return cur ? cur.wet : 0; },   // how wet the hair in the chair is, 0 to 1; with a number, it becomes that wet (the basin)
     // the colour the finger with the dye paints: its id in the list, or 'none' (the finger takes the dye off)
     dye: function (id) { var i; if (id !== undefined) { stop(); for (ink = 0, i = 0; i < dyes.length; i++) if (dyes[i].id === id) ink = i + 1; } return ink ? dyes[ink - 1].id : 'none'; },
     dyed: function (x0, y0, x1, y1) {                      // cells of hair in sight that hold dye, whose middle is in the box (no box: all)

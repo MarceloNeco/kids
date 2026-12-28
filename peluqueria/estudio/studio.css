@@ -1,5 +1,5 @@
 /* Haircut module of the Peluqueria — the look of the three screens (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md).
-   body[data-screen] says which screen is up: load, pick, salon, reveal. body.holding: a tool is in the hand.
+   body[data-screen] says which screen is up: load, pick, salon, reveal, wash (the basin). body.holding: a tool is in the hand.
    body.messy: the client in the chair still has messy hair. */
 @font-face { font-family: Fredoka; src: url(../../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -139,6 +139,27 @@ body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { d
 @media (max-width: 340px) { #bar button { width: 54px; height: 54px; margin: 0 3px; } }
 @media (orientation: landscape) and (max-height: 430px) { #bar { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); } #bar button { width: 52px; height: 52px; } }
 
+/* ---------- the basin (spec docs/specs/estudio-fatia-7.md): the sheet with the client seen from above; wash.js places it ---------- */
+body[data-screen="wash"] #stage { visibility: visible; background: radial-gradient(120% 90% at 50% 45%, #f1faff 0%, #cfe6f5 60%, #a9cde6 100%); }
+#sink { display: none; position: absolute; left: 0; top: 0; width: 768px; height: 1100px; transform-origin: 0 0; }
+body[data-screen="wash"] #sink { display: block; }
+body[data-screen="wash"] #client { display: none; }
+#sink img, #sink canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; -webkit-user-drag: none; }
+#sink img { width: 768px; height: 1024px; }
+#sink canvas { width: 768px; height: 1100px; }
+body[data-screen="wash"] #bar { display: flex; }
+body[data-screen="wash"] #tools, body[data-screen="wash"] #bar #undo, body[data-screen="wash"] #bar #done { display: none; }
+#bar #basin { background: #dff1ff; }
+body.holding #bar #basin { display: none; }
+#suds { display: none; }
+body[data-screen="wash"] #suds { display: flex; }
+#bar .suds[aria-pressed="true"] { box-shadow: 0 0 0 4px #7a5cff, 0 6px 18px rgba(90, 50, 30, 0.22); }
+#bar #chair { display: none; background: #2fbf71; box-shadow: 0 6px 0 #1d8a4f, 0 8px 18px rgba(30, 120, 70, 0.35); }
+body[data-screen="wash"] #bar #chair { display: block; }
+/* take me: the tool of the next step, and the way back once the hair is clean */
+#bar .suds.nudge, #bar #chair.nudge { animation: ring 1.1s ease-in-out infinite; }
+#bar .suds.nudge svg, #bar #chair.nudge svg { animation: nudge 1.1s ease-in-out infinite; }
+
 /* waiting for the paintings */
 body[data-screen="load"]::after { content: ''; position: fixed; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px;
   background: url('../loading.svg') no-repeat 50% 50%; background-size: contain; }   /* scissors that snip a lock of hair: the picture moves by itself */
@@ -150,7 +171,7 @@ body.failed[data-screen="load"]::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   #client, #client.tidy canvas.messy { transition: none; }
-  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb, #hand.snip .clipper { animation: none; }
+  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #bar .suds.nudge, #bar .suds.nudge svg, #bar #chair.nudge, #bar #chair.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb, #hand.snip .clipper { animation: none; }
   #figure .oh, #figure .smile { transition: none; }
   body[data-screen="reveal"] #sparkles i { animation: none; opacity: 1; }
   body[data-screen="reveal"] #before { animation: none; }

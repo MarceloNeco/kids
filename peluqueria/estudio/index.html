@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="studio.css">
 <!--
   Peluqueria: the haircut module (specs docs/specs/estudio-fatia-1.md, estudio-fatia-2.md and estudio-fatia-3.md; board
-  docs/quadro-de-projeto/estudio-de-corte/). Three screens in this one page: choose the client, the salon, the reveal.
+  docs/quadro-de-projeto/estudio-de-corte/). The screens of this one page: choose the client, the salon, the reveal,
+  and the basin where the hair is washed (wash.js, spec docs/specs/estudio-fatia-7.md).
   No reading: every button is a picture with a name for screen readers, in Portuguese, English and Spanish.
   clients.js = the lists; hair.js = the hair; studio.js = the screens. No script, style or handler written in the page.
   motor-audio-efeitos.js and the folder sons/ are copies of the audio engine (motor-audio): never changed here.
@@ -37,6 +38,10 @@
   <symbol id="i-back" viewBox="0 0 64 64"><path d="M32 12 L12 32 L32 52 M14 32 H52" stroke="#7a5cff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-dye" viewBox="0 0 64 64"><path d="M6 34 H46 Q46 58 26 58 Q6 58 6 34 Z" fill="#8a93a6"/><path d="M9 34 H43 Q41 42 26 42 Q11 42 9 34 Z" fill="#ff4fa3"/><path d="M58 6 L36 30" stroke="#c98a5a" stroke-width="7" stroke-linecap="round"/><path d="M38 24 L44 30 L30 42 Q24 44 26 38 Z" fill="#7a5cff"/></symbol>
   <symbol id="i-nodye" viewBox="0 0 64 64"><path d="M32 8 Q50 30 50 40 A18 18 0 0 1 14 40 Q14 30 32 8 Z" fill="#fff" stroke="#8a93a6" stroke-width="5" stroke-linejoin="round"/><path d="M12 54 L52 12" stroke="#ff5c8a" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="i-basin" viewBox="0 0 64 64"><path d="M6 26 H58 Q58 52 32 52 Q6 52 6 26 Z" fill="#fff" stroke="#4db8ff" stroke-width="5" stroke-linejoin="round"/><path d="M13 31 H51 Q49 44 32 44 Q15 44 13 31 Z" fill="#bfe6ff"/><path d="M40 22 V12 Q40 6 46 6 H50" stroke="#8a93a6" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="24" cy="18" r="3.5" fill="#4db8ff"/><circle cx="32" cy="13" r="2.5" fill="#4db8ff"/><rect x="26" y="52" width="12" height="8" rx="3" fill="#8a93a6"/></symbol>
+  <symbol id="i-shower" viewBox="0 0 64 64"><path d="M40 58 V26" stroke="#8a93a6" stroke-width="9" stroke-linecap="round"/><ellipse cx="34" cy="20" rx="20" ry="10" fill="#d7dee9" stroke="#8a93a6" stroke-width="4"/><path d="M20 34 L16 46 M30 36 L28 50 M40 36 L42 44 M48 33 L53 44" stroke="#4db8ff" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-shampoo" viewBox="0 0 64 64"><rect x="27" y="4" width="10" height="9" rx="2" fill="#5b6475"/><path d="M20 22 Q20 14 28 14 H36 Q44 14 44 22 V52 Q44 59 37 59 H27 Q20 59 20 52 Z" fill="#b57bff"/><circle cx="29" cy="36" r="6" fill="#fff"/><circle cx="37" cy="41" r="4.5" fill="#fff" opacity="0.9"/><circle cx="34" cy="30" r="3" fill="#fff" opacity="0.8"/></symbol>
+  <symbol id="i-chair" viewBox="0 0 64 64"><path d="M20 8 Q20 4 24 4 H40 Q44 4 44 8 V28 H20 Z" fill="#ff5c8a"/><rect x="12" y="28" width="40" height="11" rx="5" fill="#c63d68"/><path d="M32 39 V52 M18 58 H46" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M10 22 V32 M54 22 V32" stroke="#fff" stroke-width="6" stroke-linecap="round"/></symbol>
   <symbol id="i-finger" viewBox="0 0 64 64"><path d="M26 30 V10 Q26 5 31 5 Q36 5 36 10 V26 L48 29 Q54 31 53 38 L50 52 Q49 59 42 59 H30 Q25 59 22 54 L12 39 Q10 35 14 33 Q18 31 21 35 L26 41 Z" fill="#fff" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -60,6 +65,7 @@
     <canvas class="fx over" width="1040" height="1400"></canvas>
     <div id="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
+  <div id="sink"><img alt="" draggable="false"><canvas width="768" height="1100"></canvas></div>
   <div id="guide" aria-hidden="true" hidden><svg><use href="#i-finger"/></svg></div>
   <div id="hand" aria-hidden="true" hidden>
     <svg class="fig scissors" viewBox="0 0 96 96">
@@ -85,12 +91,15 @@
 
 <nav id="bar">
   <span id="tools"></span>
+  <button type="button" id="basin" hidden data-label="Lavar o cabelo na pia|Wash the hair at the basin|Lavar el pelo en el lavacabezas"><svg aria-hidden="true"><use href="#i-basin"/></svg></button>
+  <span id="suds"></span>
   <span id="palette"></span>
   <button type="button" id="putaway" data-label="Guardar na gaveta|Put it back in the drawer|Guardar en el cajón"><svg aria-hidden="true"><use href="#i-putaway"/></svg></button>
   <span class="space"></span>
   <button type="button" id="undo" disabled data-label="Desfazer|Undo|Deshacer"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
   <button type="button" id="done" data-label="Pronto, mostrar o cabelo|Done, show the hair|Listo, enseñar el pelo"><svg aria-hidden="true"><use href="#i-done"/></svg></button>
   <button type="button" id="more" data-label="Voltar a cortar|Back to cutting|Seguir cortando"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+  <button type="button" id="chair" data-label="Voltar para a cadeira|Back to the chair|Volver al sillón"><svg aria-hidden="true"><use href="#i-chair"/></svg></button>
   <button type="button" id="next" data-label="Outro cliente|Another client|Otro cliente"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
 </nav>
 
@@ -100,6 +109,7 @@
 <script src="motor-audio-efeitos.js"></script>
 <script src="clients.js"></script>
 <script src="hair.js"></script>
+<script src="wash.js"></script>
 <script src="studio.js"></script>
 </body>
 </html>
