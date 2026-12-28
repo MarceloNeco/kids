@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.17.0",
+      "data": "28/Dez/2026",
+      "hora": "18:00:00",
+      "pt": [
+        "💇 Trança com ajuda: com o cabelo penteado, a menina de cabelo comprido ganha o botão da trança",
+        "✨ A trança aparece por onde o dedo passa; com a maior parte feita, o resto se faz sozinho e ela sorri",
+        "🎨 Cabelo pintado ou molhado dá trança pintada ou molhada, e o pente desfaz a trança onde passa"
+      ],
+      "en": [
+        "💇 Braids with a helping hand: once the hair is combed, the girl with long hair gets the braid button",
+        "✨ The braids appear where your finger goes; with most of them done, the rest finish themselves and she smiles",
+        "🎨 Dyed or wet hair gives dyed or wet braids, and the comb undoes the braids where it passes"
+      ],
+      "es": [
+        "💇 Trenzas con ayuda: con el pelo peinado, la niña de pelo largo tiene el botón de la trenza",
+        "✨ Las trenzas aparecen por donde pasa el dedo; con la mayor parte hecha, el resto se hace solo y ella sonríe",
+        "🎨 El pelo teñido o mojado da trenzas teñidas o mojadas, y el peine deshace las trenzas por donde pasa"
+      ]
+    },
+    {
       "versao": "0.16.0",
       "data": "28/Dez/2026",
       "hora": "16:30:00",

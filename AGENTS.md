@@ -211,7 +211,27 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
+- Last delivery: 28/Dec/2026, eleventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.17.0, the
+  braid made with help** (game PENDENCIAS #49; spec `docs/specs/estudio-fatia-8.md`; tests
+  `peluqueria/teste/estudio-tranca.test.js`, committed red before the code), owner's item 20. With the hair combed, a
+  client whose line in `clients.js` has `braid` (the painting of the braids on the sheet of the stage, 1040 x 1400) gets
+  the tool `braid` (`needs: 'braid'`: in the drawer only for who has the painting; `hand: 'plait'`: the little hand has
+  its own place, said by `plait` in the client's line). In `hair.js` the braid is one more mask on the grid of the cut
+  (`c.plaits`, 0 to 255 a cell, also the small sheet `c.knot`): the finger ties a round of 60 points with a soft rim
+  (`tie`, `twist`), the painting of the braid is seen through it on its own canvas (`canvas.plait`, `weave`) and the
+  loose hair is taken away through the same mask in `paint`, `paintAll` and `brush`. With 70 % of the braid made the
+  rest makes itself at once, she smiles and it is celebrated once; the comb unties where it passes (with 3 % left the
+  rest goes); the gesture is in the undo; dyed hair gives a braid of the same colour (`mix` over the braid painting),
+  wet hair a wet braid (the same CSS filter); with braids the hair is not cut, grown or dyed, and the drawer has only the
+  tools that say `plaited`. `studio.js` names no tool: `phase()` is `messy`, `plaited` or `tidy`, and `fits` reads the
+  list. **What the engine keeps of a client goes under names of its own, never a name the client's line uses** (the
+  engine wrote its mask over `plait` and the little hand lost its place; guard in `estudio-arquivos`). **The rubbing
+  sound (`rub`) may serve two tools that rub the hair; every other sound is of one thing** (the braid has no sound of its
+  own yet: asked from SonarONE in `frentes/recados/`). The braid always comes whole, also on hair that was cut short
+  (written as out of this version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent).
+  Shelf 211. Not tried on a real phone. Next: the dye fixes of #45; the owner brings an example video of the wash; the
+  other views need more credits than the ceiling (ask him).
+- Before: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
   wash at the salon basin** (game PENDENCIAS #48; spec `docs/specs/estudio-fatia-7.md`, RN-1 to RN-13, CA-1 to CA-17; tests
   `peluqueria/teste/estudio-pia.test.js`, committed red before the code), owner's item 14 with his words of the day: the
   finger holds the base of the shower head, the head is above the finger, and the hair opens where the water hits. One
