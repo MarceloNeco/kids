@@ -224,3 +224,11 @@ test('CA-17 of the eighth slice: the braid is said by the lists; its painting is
   const drawer = D.tools.filter(t => t.plaited).map(t => t.id);
   assert.deepEqual(drawer, ['comb', b.id], 'the tools that stay with braids in the hair');
 });
+
+test('RN-8 of the ninth slice: where the water runs to is said by the line of the client, and how much of it runs by the line of the tool', () => {
+  const D = lists();
+  for (const c of D.clients.filter(c => c.basin)) assert.ok(Array.isArray(c.drain) && c.drain.length === 2 && c.drain[0] > 0 && c.drain[0] < 768 && c.drain[1] > 0 && c.drain[1] < 1024, c.id + ': the line of a client with a basin says where its drain is, on the sheet of the basin');
+  const water = D.wash.tools.filter(t => t.water);
+  assert.ok(water.some(t => t.flow > 0 && t.flow <= 1), 'no water of the basin says how much of it runs through the hair (flow, 0 to 1)');
+  assert.ok(!/drain\s*[:=]\s*\[/.test(read(path.join(dir, 'wash.js'))), 'wash.js says where a drain is');
+});
