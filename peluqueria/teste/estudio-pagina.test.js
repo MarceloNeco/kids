@@ -30,7 +30,8 @@ async function page(opts = {}) {
   const pg = await ctx.newPage(); const errors = [], outside = [];
   if (opts.before) await opts.before(pg);
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
-  pg.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  // the platform switches (recursos.js) are asked from a folder beside the site, which the test server does not have
+  pg.on('console', m => { if (m.type() === 'error' && !/\/solverone-dados\/recursos\//.test(m.location().url)) errors.push(m.text()); });
   pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
   pg.on('request', r => { if (!r.url().startsWith('http://localhost:')) outside.push(r.url()); });
   pg.errors = errors; pg.outside = outside;
@@ -57,8 +58,11 @@ const at = (pg, x, y) => S(pg, 'at', x, y);
 const count = (pg, box) => P(pg, b => window.__studio.count.apply(null, b || []), box);
 const alpha = (pg, x, y) => S(pg, 'alpha', x, y);
 const settled = pg => pg.waitForFunction(() => !window.__studio.busy(), null, { timeout: 5000 });
-// the camera has stopped: the client has the same size and place in two frames
-const still = pg => pg.waitForFunction(() => { const r = document.getElementById('client').getBoundingClientRect(), k = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(); const same = window.__k === k; window.__k = k; return same; }, null, { polling: 120, timeout: 5000 });
+// the camera has stopped: the client has the same size and place in two looks, one after the other, from now on
+const still = async pg => {
+  await pg.evaluate(() => { window.__k = null; });
+  await pg.waitForFunction(() => { const r = document.getElementById('client').getBoundingClientRect(), k = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(); const same = window.__k === k; window.__k = k; return same; }, null, { polling: 120, timeout: 5000 });
+};
 const size = pg => P(pg, () => document.getElementById('client').getBoundingClientRect().width / 1040);
 const shown = (pg, sel) => P(pg, s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; }, sel);
 const ink = pg => P(pg, () => { let t = 0; for (const c of document.querySelectorAll('#client canvas.hair')) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) t += d[i]; } return t; });
@@ -90,9 +94,8 @@ test('CA-1: the entry of the game has "Cortar cabelo" in the three languages and
     assert.equal((await pg.textContent('#btCortar')).trim(), want[lang], 'name in ' + lang);
     if (lang === 'pt') {
       await pg.click('#btCortar');
-      await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
+      await pg.waitForFunction(() => document.body.getAttribute('data-screen') === 'pick', null, { timeout: 15000 });   // the link opens the module as people get it, without the test hook
       assert.match(pg.url(), /\/peluqueria\/estudio\/index\.html/);
-      assert.equal(await S(pg, 'screen'), 'pick');
       assert.ok(await shown(pg, '.client-card'));
     }
     await pg.context().close();
@@ -317,7 +320,7 @@ test('CA-14: done shows the client smiling with the hair as it was left, and the
   await pg.click('#done');
   await pg.waitForFunction(() => window.__studio.screen() === 'reveal'); await still(pg);
   assert.equal(await S(pg, 'face'), 'smile');
-  assert.ok(await P(pg, () => +getComputedStyle(document.querySelector('#client img.smile')).opacity > 0.9), 'the smile is not seen');
+  await pg.waitForFunction(() => +getComputedStyle(document.querySelector('#client img.smile')).opacity > 0.9, null, { timeout: 3000 });   // the smile comes in softly
   assert.ok(await P(pg, () => +getComputedStyle(document.querySelector('#client img.oh')).opacity < 0.1), 'the startled face is seen with the smile');
   assert.ok(await shown(pg, '#more') && await shown(pg, '#next'));
   for (const sel of ['.tool[data-tool="scissors"]', '#done', '#undo', '#putaway']) assert.equal(await shown(pg, sel), false, sel + ' is in sight at the reveal');

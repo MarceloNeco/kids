@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Peluqueria — Bolinho de Chuva · SolverONE</title>
+<link rel="icon" href="../icone-192.png">
+<meta name="theme-color" content="#f6d9c9">
+<link rel="stylesheet" href="studio.css">
+<!--
+  Peluqueria: the haircut module, first playable slice (spec docs/specs/estudio-fatia-1.md; board
+  docs/quadro-de-projeto/estudio-de-corte/). Three screens in this one page: choose the client, the salon, the reveal.
+  No reading: every button is a picture with a name for screen readers, in Portuguese, English and Spanish.
+  clients.js = the lists; hair.js = the hair; studio.js = the screens. No script, style or handler written in the page.
+-->
+</head>
+<body data-screen="load">
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-scissors" viewBox="0 0 64 64"><path d="M20 44 L50 10 M44 44 L14 10" stroke="#8a93a6" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="48" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="32" cy="30" r="3" fill="#5b6475"/></symbol>
+  <symbol id="i-tonic" viewBox="0 0 64 64"><rect x="25" y="6" width="14" height="10" rx="3" fill="#5b6475"/><path d="M22 22 Q22 16 28 16 H36 Q42 16 42 22 V52 Q42 58 36 58 H28 Q22 58 22 52 Z" fill="#39c58f"/><path d="M27 36 Q32 26 37 36 Q37 43 32 43 Q27 43 27 36 Z" fill="#fff"/><path d="M52 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z M10 28 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z" fill="#ffc83d"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 64 64"><path d="M22 24 H40 A14 14 0 0 1 40 52 H22" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 10 L14 24 L30 38" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-done" viewBox="0 0 64 64"><path d="M14 34 L27 47 L51 19" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-putaway" viewBox="0 0 64 64"><path d="M8 34 H56 V52 Q56 58 50 58 H14 Q8 58 8 52 Z" fill="#c98a5a"/><rect x="24" y="42" width="16" height="6" rx="3" fill="#fff3e6"/><path d="M32 6 V24 M22 16 L32 26 L42 16" stroke="#7a5cff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 64 64"><path d="M30 46 L52 18 M46 46 L26 18" stroke="#8a93a6" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="51" r="6" fill="none" stroke="#ff5c8a" stroke-width="5"/><circle cx="49" cy="51" r="6" fill="none" stroke="#ff5c8a" stroke-width="5"/><path d="M20 10 H6 M12 4 L6 10 L12 16" stroke="#7a5cff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 64 64"><circle cx="20" cy="26" r="11" fill="#f3b48f"/><path d="M8 26 Q8 12 20 12 Q32 12 32 26 Q26 18 20 20 Q14 18 8 26 Z" fill="#8b5a3c"/><circle cx="44" cy="40" r="11" fill="#d99a6c"/><path d="M31 38 Q31 25 44 25 Q57 25 57 38 Q50 33 44 33 Q38 33 31 38 Z" fill="#2b2320"/><path d="M38 12 H52 M47 7 L52 12 L47 17 M26 54 H12 M17 49 L12 54 L17 59" stroke="#7a5cff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="12" fill="#fff" stroke="#7a5cff" stroke-width="5"/><circle cx="22" cy="22" r="5" fill="#7a5cff"/><circle cx="42" cy="22" r="5" fill="#7a5cff"/><circle cx="32" cy="32" r="5" fill="#ff5c8a"/><circle cx="22" cy="42" r="5" fill="#7a5cff"/><circle cx="42" cy="42" r="5" fill="#7a5cff"/></symbol>
+  <symbol id="i-finger" viewBox="0 0 64 64"><path d="M26 30 V10 Q26 5 31 5 Q36 5 36 10 V26 L48 29 Q54 31 53 38 L50 52 Q49 59 42 59 H30 Q25 59 22 54 L12 39 Q10 35 14 33 Q18 31 21 35 L26 41 Z" fill="#fff" stroke="#5b4636" stroke-width="3" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main id="pick" data-label="Quem vai cortar o cabelo?|Who is getting a haircut?|¿Quién se corta el pelo?">
+  <div id="cards"></div>
+  <button type="button" id="draw" data-label="Sortear um cliente|Pick a client at random|Elegir un cliente al azar"><svg aria-hidden="true"><use href="#i-dice"/></svg></button>
+</main>
+
+<div id="stage">
+  <div id="client">
+    <canvas class="hair back" width="1040" height="1400"></canvas>
+    <canvas class="fx behind" width="1040" height="1400"></canvas>
+    <div id="figure"></div>
+    <canvas class="hair front" width="1040" height="1400"></canvas>
+    <canvas class="fx over" width="1040" height="1400"></canvas>
+    <div id="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="guide" aria-hidden="true" hidden><svg><use href="#i-finger"/></svg></div>
+  <div id="hand" aria-hidden="true" hidden>
+    <svg class="fig scissors" viewBox="0 0 96 96">
+      <g class="blade one"><path d="M4 24 L40 40 L66 52" stroke="#8a93a6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="77" cy="57" r="10" fill="none" stroke="#ff5c8a" stroke-width="7"/></g>
+      <g class="blade two"><path d="M24 4 L40 40 L52 66" stroke="#aab2c2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="57" cy="77" r="10" fill="none" stroke="#ff5c8a" stroke-width="7"/></g>
+      <circle cx="40" cy="40" r="4" fill="#5b6475"/>
+    </svg>
+    <svg class="fig tonic"><use href="#i-tonic"/></svg>
+  </div>
+</div>
+
+<nav id="bar">
+  <span id="tools"></span>
+  <button type="button" id="putaway" data-label="Guardar na gaveta|Put it back in the drawer|Guardar en el cajón"><svg aria-hidden="true"><use href="#i-putaway"/></svg></button>
+  <span class="space"></span>
+  <button type="button" id="undo" disabled data-label="Desfazer|Undo|Deshacer"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+  <button type="button" id="done" data-label="Pronto, mostrar o cabelo|Done, show the hair|Listo, enseñar el pelo"><svg aria-hidden="true"><use href="#i-done"/></svg></button>
+  <button type="button" id="more" data-label="Voltar a cortar|Back to cutting|Seguir cortando"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+  <button type="button" id="next" data-label="Outro cliente|Another client|Otro cliente"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+</nav>
+
+<script src="../../recursos.js" data-app="kids"></script>
+<script src="../../idioma.js"></script>
+<script src="../../navegacao.js"></script>
+<script src="clients.js"></script>
+<script src="hair.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
