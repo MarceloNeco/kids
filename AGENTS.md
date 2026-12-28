@@ -211,7 +211,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
+- Last delivery: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
+  spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
+  where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
+  changed. Shelf 211. Next: the owner's daughters play; when it is ready he decides where the game will live.
+- Before: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
   wash at the salon basin** (game PENDENCIAS #48; spec `docs/specs/estudio-fatia-7.md`, RN-1 to RN-13, CA-1 to CA-17; tests
   `peluqueria/teste/estudio-pia.test.js`, committed red before the code), owner's item 14 with his words of the day: the
   finger holds the base of the shower head, the head is above the finger, and the hair opens where the water hits. One
