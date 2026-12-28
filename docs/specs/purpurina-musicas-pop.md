@@ -9,7 +9,7 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | # | Regra | Confiança | Fonte |
 |---|---|---|---|
 | RN-1 | Entram pelo menos 10 músicas pop novas, cantadas, em português e em inglês, só na Nova Era; as que já existiam continuam | 🟢 | dono, 24/Dez/2026 |
-| RN-2 | Na primeira vez que a música toca no aparelho, a música é a escolhida ("Purpurina", antes "Brilha Mais Alto"); das outras vezes a ordem é sorteada | 🟢 | dono, 24/Dez/2026 |
+| RN-2 | **Toda vez que o jogo abre, a primeira música é a "Purpurina"** (0.25.1; antes, só na primeira vez em cada aparelho). Depois dela a ordem é sorteada. Quem escolheu só instrumentais, ou desligou a "Purpurina" na biblioteca da estante, começa por outra; a Baladinha tem a lista dela (RN-13) | 🟢 | dono, 28/Dez/2026: "Eu queria que ela fosse a música padrão, que sempre começasse com ela" |
 | RN-3 | Em toda abertura as novas vêm antes das antigas, sorteadas entre si; a favorita sem internet continua no fim | 🟡 | decisão técnica: as novas são o que ele quer ouvir |
 | RN-4 | O desfile sorteia entre as de passarela, e há novas entre elas | 🟢 | regra do desfile |
 | RN-5 | Letra própria, sem nome de artista nem de marca, nada impróprio para criança | 🟢 | segurança do Bolinho |
@@ -27,7 +27,7 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | # | Dado | Quando | Então |
 |---|---|---|---|
 | CA-1 | um aparelho novo | a música liga pela primeira vez | toca "Purpurina" |
-| CA-2 | o mesmo aparelho | abre de novo, em 60 sorteios | começa sempre por uma das novas, e não é sempre a mesma |
+| CA-2 | o mesmo aparelho, em Todas e em Cantadas | abre de novo, 60 vezes | começa sempre pela "Purpurina"; a segunda é uma das novas, e não é sempre a mesma |
 | CA-3 | a volta inteira | toca com internet | todas tocam uma vez, as novas antes das antigas, e a favorita sem internet é a última |
 | CA-4 | a lista | é conferida | há 10 ou mais novas, os arquivos existem, têm de 60 a 180 segundos, até 2,5 MB e volume parecido com o das outras |
 | CA-5 | o desfile | começa | pode sortear músicas novas (3 ou mais são de passarela) |
@@ -46,9 +46,10 @@ Arquivos: `purpurina-nova/musicas/` (novo), `som.js`, `sw.js`, `musicas/catalogo
 | CA-18 | músicas da lista desligadas na biblioteca da estante | a Baladinha abre | as desligadas não tocam; com todas desligadas, toca outra rápida |
 | CA-19 | o jogo de verdade no navegador | entra e sai da Baladinha | o botão da Baladinha liga a lista e sair desliga |
 | CA-20 | a Baladinha já aberta | a música é ligada, a internet volta ou o tipo muda pelo celular ligado à TV | continua só na lista da Baladinha, sem repetir sempre a mesma; pausada e ligada de novo, é a mesma música |
+| CA-21 | só instrumentais, ou a "Purpurina" desligada na biblioteca | o jogo abre | começa por outra música |
 
 ## 3. Quem vê o quê, dados e segurança
-Todo mundo vê igual. No aparelho ficam só dois sinais, `purpurinaNova.abriuMusica` e `purpurinaNova.tipoMusica`. Nenhum dado pessoal.
+Todo mundo vê igual. No aparelho fica só um sinal, `purpurinaNova.tipoMusica`. Nenhum dado pessoal.
 
 ## 4. Desempenho desde o desenho
 10 a 12 arquivos de cerca de 2 MB, baixados só quando tocam (menos os 3 primeiros). Nenhuma consulta nova.

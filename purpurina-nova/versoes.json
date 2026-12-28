@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.25.1",
+      "data": "28/Dez/2026",
+      "hora": "09:59:00",
+      "pt": [
+        "O jogo agora sempre abre com a música \"Purpurina\"."
+      ],
+      "en": [
+        "The game now always opens with the song \"Purpurina\"."
+      ],
+      "es": [
+        "El juego ahora siempre empieza con la canción \"Purpurina\"."
+      ]
+    },
+    {
       "versao": "0.25.0",
       "data": "26/Dez/2026",
       "hora": "21:45:00",
