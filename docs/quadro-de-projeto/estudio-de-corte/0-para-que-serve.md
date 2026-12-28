@@ -247,6 +247,13 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     pessoa de verdade no jogo. As telas mandadas são fotos de uma pessoa e não entram em nenhum repositório. É da fatia
     dos penteados (prender, trançar), não da primeira fatia jogável.
 
+    **Mais tarde, no mesmo dia:** o dono mandou um desenho do penteado, com as palavras "Tem q ter esse corte pra fazer
+    (com ajuda)". O que se vê no desenho: trancinhas rentes à cabeça saindo da linha da testa para trás, em fileiras,
+    grossas e finas alternadas; elas continuam soltas e compridas até abaixo do ombro, algumas com a ponta desfiada e
+    com fiozinhos e anéis dourados; loiro escuro com mechas claras. Ou seja: não é só um penteado pronto para escolher,
+    é um que a criança **faz**, com a ajuda mostrando os passos (a colinha do item 6, no Modo Pedido). O desenho tem o
+    rosto de uma pessoa de verdade e não entra em nenhum repositório; fica a descrição.
+
 21. **Referência de cabelos desarrumados (28/Dez/2026):** o dono mandou, com as palavras "Cabelos desarrumados", uma folha
     com 30 crianças em desenho, cada uma com o cabelo bagunçado de um jeito (a imagem está em
     `frentes/passagens/materiais/estudio-fatia-1/`; não entra neste repositório). O que se vê: tufos espetados para cima,
@@ -255,6 +262,10 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     não palavra do dono:** é a referência de como o cliente chega (item 3); vale para o formato do cabelo, não para o
     traço, que continua o da Purpurina Nova Era (item 1); o cliente pode chegar bocejando. O cabelo bagunçado é uma
     pintura própria de cada cliente, e o pente troca a bagunçada pela arrumada onde passa.
+
+    **Mais tarde, no mesmo dia:** o dono mandou a mesma folha animada (3 segundos). O que se mexe: o contorno do cabelo
+    de cada criança balança de leve, os olhos piscam e as que bocejam abrem e fecham a boca. **Leitura de quem escreveu:**
+    o cabelo bagunçado do cliente não fica parado, balança um pouco, e o cliente pisca.
 
 ## Histórico
 
@@ -277,3 +288,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 28/Dez/2026: acréscimo 19 (vídeo de referência mandado pelo dono, sem palavras; a leitura está marcada como nossa).
 - 28/Dez/2026, noite: acréscimo 20 do dono (um penteado de trancinhas com rabo alto, pedido com imagens de referência).
 - 28/Dez/2026, noite: acréscimo 21 (folha de referência de cabelos desarrumados, mandada pelo dono).
+- 28/Dez/2026, noite: o item 20 ganhou o desenho do penteado ("tem que ter esse corte pra fazer, com ajuda") e o item 21 a folha animada.
