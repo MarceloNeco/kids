@@ -548,6 +548,7 @@ test('CA-25: a painting that fails once is asked again and the module opens whol
   assert.ok(n > 2, 'the painting was not asked again');
   assert.equal(await pg.locator('.client-card:visible').count(), 2);
   await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  await pg.evaluate(() => window.__studio.tidy());        // he arrives messy since the second slice
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   await pg.waitForFunction(() => { const e = document.querySelector('#client img.smile'); return e && e.naturalWidth > 0 && +getComputedStyle(e).opacity > 0.9; }, null, { timeout: 3000 })   // the smile comes in softly
     .catch(() => assert.fail('the smile that arrived at the second try is not in sight'));
@@ -558,6 +559,7 @@ test('CA-25: a face piece that never arrives does not lock the module, and a cli
   let pg = await open({ before: p => p.route('**/estudio/face-boy-smile.*', r => r.abort()) });
   assert.equal(await pg.locator('.client-card:visible').count(), 2, 'a missing face piece took a client away');
   await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  await pg.evaluate(() => window.__studio.tidy());        // he arrives messy since the second slice
   assert.ok(await count(pg) > 1000);
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   assert.equal(await S(pg, 'face'), 'smile');
