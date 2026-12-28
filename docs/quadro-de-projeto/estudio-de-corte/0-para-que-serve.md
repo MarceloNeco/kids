@@ -298,3 +298,8 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 28/Dez/2026, noite: acréscimo 21 (folha de referência de cabelos desarrumados, mandada pelo dono).
 - 28/Dez/2026, noite: o item 20 ganhou o desenho do penteado ("tem que ter esse corte pra fazer, com ajuda") e o item 21 a folha animada.
 - 28/Dez/2026, noite: item 22, escolher como é o cliente ou sortear.
+- 28/Dez/2026, tarde: o dono deu o "pode" geral para gerar pinturas ("Gerar o que você quiser, desde que você não
+  fique parado, vamos em frente"); o teto de 4.500 créditos continua. Acréscimo ao item 14, palavras dele: "onde você
+  clica com o dedo é a base do chuveirinho, para o dedo não ficar em cima do desenho do chuveirinho … sai água … quando
+  ele encosta no cabelo, o cabelo se mexe ali, ele abre ali pra água passar … um movimento natural da água batendo no
+  cabelo". Ele vai trazer um vídeo de exemplo da lavagem feito em outra ferramenta.
