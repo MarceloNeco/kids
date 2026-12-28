@@ -52,7 +52,7 @@
   var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0, drying = false, aim = false, blown = 0;
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
-  var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], hit = false, noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, whether it changed hair in sight, and the gesture that last wrote each cell down for the undo
+  var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
 
   // a picture, in WebP; a device that cannot open WebP gets the PNG copy
@@ -545,12 +545,12 @@
     if (tool === 'dryer') { aim = hairAt(c, x1, y1); if (aim && c.wet > 0 && !drying) { drying = true; blown = 0; requestAnimationFrame(blow); } return; }
     if (c.tangled) return;                                 // messy hair is combed first
     if (tool === 'dye') {
-      spot[0] = GW; spot[1] = GH; spot[2] = spot[3] = -1; hit = false;
+      spot[0] = GW; spot[1] = GH; spot[2] = spot[3] = -1;
       for (i = 1; i <= n; i++) daub(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
       if (spot[2] < 0) return;
       shades(c, spot[0], spot[1], spot[2], spot[3]); brush(c, spot[0], spot[1], spot[2], spot[3]);
       if (gesture) { k = gesture.box; if (spot[0] < k[0]) k[0] = spot[0]; if (spot[1] < k[1]) k[1] = spot[1]; if (spot[2] > k[2]) k[2] = spot[2]; if (spot[3] > k[3]) k[3] = spot[3]; }
-      if (hit && on.did) on.did('work');                   // dye on hair that is not in sight makes no sound
+      if (on.did) on.did('work');
       return;
     }
     changed.length = 0;
@@ -627,15 +627,17 @@
   }
   // ---------- the dye ----------
   // Each cell of the hair has no dye or one of the colours (c.tint). The finger writes there, in a round under it, only
-  // in cells where there is or was hair in sight; spot is left around the cells that changed
+  // in cells with hair in sight now, and in the cells of the rim beside them (the edge of the hair is soft): where the
+  // hair was cut there is nothing to dye. spot is left around the cells that changed
+  function beside(c, i) { var j, k; for (j = -GW; j <= GW; j += GW) for (k = -1; k <= 1; k++) if (c.solid[i + j + k]) return true; return false; }
   function daub(c, x, y) {
     var r = DYE / CELL, cx = x / CELL, cy = y / CELL, gx0 = Math.max(0, Math.floor(cx - r)), gx1 = Math.min(GW - 1, Math.ceil(cx + r)), gy0 = Math.max(0, Math.floor(cy - r)), gy1 = Math.min(GH - 1, Math.ceil(cy + r)), gx, gy, i;
     for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
       i = gy * GW + gx;
       if (!c.can[i] || c.tint[i] === ink || (gx + 0.5 - cx) * (gx + 0.5 - cx) + (gy + 0.5 - cy) * (gy + 0.5 - cy) > r * r) continue;
+      if (!c.solid[i] && (c.start[i] || !beside(c, i))) continue;
       if (gesture && noted[i] !== stamp) { noted[i] = stamp; gesture.cells.push(i); gesture.was.push(c.tint[i]); }   // what the cell had before this gesture
       c.dyed += (ink ? 1 : 0) - (c.tint[i] ? 1 : 0); c.tint[i] = ink;
-      if (c.solid[i]) hit = true;
       if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
     }
   }
@@ -662,7 +664,6 @@
     if (!tinted) for (tinted = [], i = 0; i < 3; i++) tinted.push(sheet(null).getContext('2d'));
     for (i = 0; i < 3; i++) { from = source(c, i); tinted[i].clearRect(0, 0, W, H); if (from) tinted[i].drawImage(from, 0, 0); }
     owner = c;
-    if (c.dyed) stain(c, 0, 0, GW - 1, GH - 1, 0, 2);
     for (i = 0; i < 2; i++) if (source(c, i)) mix(c, source(c, i), i ? c.plain : null, 0, 0, 0, 0, true);   // a corner without hair, done once with no dye: the first touch of the finger finds the way already walked
     spot[2] = -1; daub(c, 0, 0); brush(c, 0, 0, 0, 0);
   }
