@@ -2,6 +2,29 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.11.0",
+      "data": "27/Dez/2026",
+      "hora": "22:35:00",
+      "pt": [
+        "🌀 No cortar cabelo, o cliente agora chega com o cabelo todo bagunçado",
+        "💇 Primeiro o pente: passe o dedo pelo cabelo e a bagunça vai sumindo por onde o pente passa",
+        "😊 Cabelo arrumado, o cliente sorri e a gaveta mostra a tesoura e o tônico para começar o corte",
+        "🎵 A brincadeira dos itens que caem continua igual, no botão de sempre"
+      ],
+      "en": [
+        "🌀 In the haircut, the client now arrives with very messy hair",
+        "💇 The comb comes first: slide your finger over the hair and the mess goes away where the comb passes",
+        "😊 Once the hair is tidy, the client smiles and the drawer shows the scissors and the tonic to start cutting",
+        "🎵 The falling-items game is the same as before, on its usual button"
+      ],
+      "es": [
+        "🌀 En el corte de pelo, el cliente ahora llega con el pelo todo revuelto",
+        "💇 Primero el peine: pasa el dedo por el pelo y el desorden desaparece por donde pasa el peine",
+        "😊 Con el pelo arreglado, el cliente sonríe y el cajón enseña las tijeras y el tónico para empezar a cortar",
+        "🎵 El juego de los objetos que caen sigue igual, en su botón de siempre"
+      ]
+    },
+    {
       "versao": "0.10.0",
       "data": "27/Dez/2026",
       "hora": "21:40:00",

@@ -1,5 +1,5 @@
-/* Haircut module of the Peluqueria — the screens (spec docs/specs/estudio-fatia-1.md): choose the client, the salon, the
-   reveal. The hair itself is hair.js; the clients and the tools are the lists of clients.js. Here: which screen is up, the
+/* Haircut module of the Peluqueria — the screens (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md): choose the
+   client, the salon, the reveal. A client arrives messy: the drawer shows only the tools for messy hair until it is tidy. The hair itself is hair.js; the clients and the tools are the lists of clients.js. Here: which screen is up, the
    drawer that goes away while a tool is in the hand, the camera (the client gets bigger with a tool in the hand), the tool
    drawn at the finger, the little hand that shows the first cut, the smile at the end. No sound and nothing kept on the
    device in this slice. */
@@ -15,7 +15,7 @@
   var TALL = 1400;                                         // the height of a painting, in its own points
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
   var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools');
-  var screen = 'load', tool = null, taken = false, taught = false, last = '', finger = -1, snip = 0;
+  var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var named = [];                                          // what has a name in the three languages: [element, names]
 
   function t(names) { return I ? I.t(names[0], names[1], names[2]) : names[0]; }
@@ -40,23 +40,32 @@
 
   // ---------- the camera ----------
   function layout() {
-    var f = screen === 'salon' && tool ? NEAR : FAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
+    var o = tool && item(tool), v = o && o.view, f = screen !== 'salon' || !tool ? FAR : v ? { x0: v[0], y0: v[1], x1: v[2], y1: v[3] } : NEAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
     var top = r && r.height ? r.bottom + 4 : 0, sw = stage.clientWidth, sh = stage.clientHeight - bar.offsetHeight - top;
     var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh), c = hair.who() && client(hair.who());
     var x = sw / 2 - (f.x0 + fw / 2) * s, y = top + (sh - fh * s) / 2 - f.y0 * s;
     // on a tall screen the painting would end in the air: it goes down until its end is at the bottom of the screen, as long as what must be seen stays above the buttons
     y = Math.max(y, Math.min(top + sh - f.y1 * s, stage.clientHeight - TALL * s));
     box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
-    if (c && c.guide) { guide.style.left = (x + c.guide[0] * s) + 'px'; guide.style.top = (y + c.guide[1] * s) + 'px'; }
+    c = c && (hair.messy() ? c.comb : c.guide);            // where the little hand is: the first pass of the comb, or the first cut
+    if (c) { guide.style.left = (x + c[0] * s) + 'px'; guide.style.top = (y + c[1] * s) + 'px'; }
   }
   function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
+  function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
+  function phase() { return hair.messy() ? 'messy' : 'tidy'; }
 
   // ---------- the screens ----------
   function show() {
     d.body.setAttribute('data-screen', screen);
+    var now = phase(), first = true;
     d.body.classList.toggle('holding', !!tool);
-    guide.hidden = !(screen === 'salon' && tool && !taught);
-    [].forEach.call(tools.children, function (b, i) { b.classList.toggle('nudge', !taken && i === 0); });
+    d.body.classList.toggle('messy', now === 'messy');
+    guide.hidden = !(screen === 'salon' && tool && !taught[now]);
+    [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
+      var mine = (D.tools[i].when || 'tidy') === now;
+      b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now]);
+      if (mine) first = false;
+    });
     $('undo').disabled = !hair.undoable();
     if (window.BolinhoNav) window.BolinhoNav.atualizar();   // the house is in sight outside the choice: the camera leaves room for it
     layout();
@@ -64,7 +73,7 @@
   function go(to) { screen = to; if (to !== 'salon') hold(null); else show(); }
   function hold(id) {                                      // a tool in the hand, or none (null): the drawer is back
     tool = id; hair.tool(id);
-    if (id) taken = true;
+    if (id) taken[phase()] = true;
     drop(); show();
   }
   function sit(id) { last = id; hair.show(id); hair.fresh(); go('salon'); }   // a client sits down, with the hair whole
@@ -79,7 +88,7 @@
   function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); }
   stage.addEventListener('pointerdown', function (e) {
     if (screen !== 'salon' || !tool || !e.isPrimary || finger >= 0) return;
-    finger = e.pointerId; taught = true; guide.hidden = true;
+    finger = e.pointerId; taught[phase()] = true; guide.hidden = true;
     hand.setAttribute('data-tool', tool); follow(e); hand.hidden = false;
   });
   stage.addEventListener('pointermove', function (e) {
@@ -94,7 +103,7 @@
   D.clients.forEach(function (c) {
     var b = d.createElement('button'), pic = d.createElement('span');
     b.type = 'button'; b.className = 'client-card'; b.setAttribute('data-client', c.id); pic.className = 'pic';
-    ['back', 'body', 'under', 'front'].forEach(function (key) { if (c[key]) pic.appendChild(picture(c[key])); });
+    ['back', 'body', 'under', 'front', 'messy'].forEach(function (key) { if (c[key]) pic.appendChild(picture(c[key])); });   // as the client arrives
     b.appendChild(pic); cards.appendChild(b); named.push([b, c.label]);
     b.addEventListener('click', function () { if (screen === 'pick') sit(c.id); });
   });
@@ -120,7 +129,8 @@
 
   hair.start(stage, D.clients, {
     ready: function () { go('pick'); if (window.__studio) window.__studio.ready = true; },
-    change: function () { $('undo').disabled = !hair.undoable(); }
+    change: function () { $('undo').disabled = !hair.undoable(); },
+    tidy: function () { hold(null); }                      // the comb goes back and the drawer shows the tools for tidy hair
   });
 
   // for the tests (peluqueria/teste/estudio-pagina.test.js): the address has ?teste
@@ -130,6 +140,6 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
-    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy
   };
 })();

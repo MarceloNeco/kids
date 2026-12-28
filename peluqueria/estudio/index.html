@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f6d9c9">
 <link rel="stylesheet" href="studio.css">
 <!--
-  Peluqueria: the haircut module, first playable slice (spec docs/specs/estudio-fatia-1.md; board
+  Peluqueria: the haircut module (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md; board
   docs/quadro-de-projeto/estudio-de-corte/). Three screens in this one page: choose the client, the salon, the reveal.
   No reading: every button is a picture with a name for screen readers, in Portuguese, English and Spanish.
   clients.js = the lists; hair.js = the hair; studio.js = the screens. No script, style or handler written in the page.
@@ -19,6 +19,7 @@
 
 <svg class="defs" aria-hidden="true">
   <symbol id="i-scissors" viewBox="0 0 64 64"><path d="M20 44 L50 10 M44 44 L14 10" stroke="#8a93a6" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="48" cy="50" r="8" fill="none" stroke="#ff5c8a" stroke-width="6"/><circle cx="32" cy="30" r="3" fill="#5b6475"/></symbol>
+  <symbol id="i-comb" viewBox="0 0 64 64"><path d="M12 30 V50 M19 30 V50 M26 30 V50 M33 30 V50 M40 30 V50 M47 30 V50 M54 30 V50" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/><rect x="5" y="14" width="54" height="18" rx="8" fill="#ff8a3d"/><rect x="11" y="19" width="42" height="5" rx="2.5" fill="#ffc48f"/></symbol>
   <symbol id="i-tonic" viewBox="0 0 64 64"><rect x="25" y="6" width="14" height="10" rx="3" fill="#5b6475"/><path d="M22 22 Q22 16 28 16 H36 Q42 16 42 22 V52 Q42 58 36 58 H28 Q22 58 22 52 Z" fill="#39c58f"/><path d="M27 36 Q32 26 37 36 Q37 43 32 43 Q27 43 27 36 Z" fill="#fff"/><path d="M52 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z M10 28 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 Z" fill="#ffc83d"/></symbol>
   <symbol id="i-undo" viewBox="0 0 64 64"><path d="M22 24 H40 A14 14 0 0 1 40 52 H22" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 10 L14 24 L30 38" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-done" viewBox="0 0 64 64"><path d="M14 34 L27 47 L51 19" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -40,6 +41,7 @@
     <canvas class="fx behind" width="1040" height="1400"></canvas>
     <div id="figure"></div>
     <canvas class="hair front" width="1040" height="1400"></canvas>
+    <canvas class="messy" width="1040" height="1400"></canvas>
     <canvas class="fx over" width="1040" height="1400"></canvas>
     <div id="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
@@ -51,6 +53,10 @@
       <circle cx="40" cy="40" r="4" fill="#5b6475"/>
     </svg>
     <svg class="fig tonic"><use href="#i-tonic"/></svg>
+    <svg class="fig comb" viewBox="0 0 96 96">
+      <path d="M12 26 V52 M21 26 V52 M30 26 V52 M39 26 V52 M48 26 V52 M57 26 V52" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+      <rect x="4" y="8" width="88" height="20" rx="9" fill="#ff8a3d"/><rect x="66" y="8" width="26" height="20" rx="9" fill="#e86a1f"/><rect x="10" y="13" width="50" height="5" rx="2.5" fill="#ffc48f"/>
+    </svg>
   </div>
 </div>
 
