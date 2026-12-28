@@ -239,10 +239,14 @@ put photos of people or children's names in the repository (it is public).
   Left for the next slice (game PENDENCIAS #50): a braid in the colour of the dye (today the braid keeps the colours of
   its painting, also on dyed hair), no dye on skin or golden rings, spray and dryer on braids (today they leave the
   drawer while there is a braid). The braid always comes whole, also on hair that was cut short (written as out of this
-  version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent). Shelf 211. Not tried on a
+  version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent). Shelf 212. Not tried on a
   real phone. Next: #50 with the dye fixes of #45; tune the basin wash by the owner's example video (it arrived: thin
   long streaks of water, wet hair darker, straighter and with less volume, white splashes on the basin); the other
   views need more credits than the ceiling (ask him).
+- Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
+  spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
+  where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
+  changed. Shelf 211. Next: the owner's daughters play; when it is ready he decides where the game will live.
 - Before: 28/Dec/2026, tenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.16.0, the hair
   wash at the salon basin** (game PENDENCIAS #48; spec `docs/specs/estudio-fatia-7.md`, RN-1 to RN-13, CA-1 to CA-17; tests
   `peluqueria/teste/estudio-pia.test.js`, committed red before the code), owner's item 14 with his words of the day: the
