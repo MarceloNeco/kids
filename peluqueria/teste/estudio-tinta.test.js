@@ -235,6 +235,18 @@ test('CA-4: each of the 7 buttons of colour, tapped, is the one marked, and the 
   clean(pg); await pg.context().close();
 });
 
+test('CA-4: on the black hair each of the 7 colours is the colour of its button: its tone, vivid, and at least 60 % of its light', async () => {
+  const pg = await chairQuiet('boy'), m = PART.boy, d = await DATA(pg);
+  await take(pg, 'dye');
+  for (const c of d.dyes) {
+    await pick(pg, c.id); await swipe(pg, m.pass, 12);
+    const on = await seen(pg, m.on), b = rgb(c.color), full = (b.r + b.g + b.b) / 3;
+    assert.ok(apart(tone(on), tone(b)) <= NEAR && vivid(on) >= 100, c.id + ': the black hair is not of this colour: tone ' + tone(on).toFixed(0) + ', the dye is ' + tone(b).toFixed(0) + ', vivid ' + vivid(on).toFixed(0));
+    assert.ok(on.light >= 0.6 * full, c.id + ': on the black hair the colour is too dark to be told: light ' + on.light.toFixed(0) + ', its button has ' + full.toFixed(0));
+  }
+  clean(pg); await pg.context().close();
+});
+
 test('CA-5: with take the dye off chosen, the finger gives the hair back the colour it had: the screen is as before the dye and no dyed hair is left', async () => {
   for (const who of ['girl', 'boy']) {
     const pg = await chairQuiet(who), m = PART[who];
