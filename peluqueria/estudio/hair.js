@@ -81,19 +81,18 @@
     c.wild = c.vc.createImageData(GW, GH);
     c.left = 0; c.tangled = false;
   }
-  // each cell of the mess hangs from the cell beside it that is on its way back to the head: c.from. The mess over the
-  // tidy hair hangs from nothing (the first c.rooted cells of c.order); the way back goes through solid paint first,
-  // then through faint paint, then through anything, so every cell has one. A cell comes after the one it hangs from.
+  // each cell hangs from the cell beside it that is on its shortest way back to the mess over the tidy hair: c.from. That
+  // mess hangs from nothing (the first c.rooted cells of c.order). A cell comes after the one it hangs from.
   function hang(c, seen) {
-    var from = c.from = new Int32Array(N), order = c.order = new Int32Array(N), n = 0, lim = [100, 0, -1], w, h, i, j, k, gx, gy, x, y;
+    var from = c.from = new Int32Array(N), order = c.order = new Int32Array(N), n = 0, h, i, j, k, gx, gy, x, y;
     c.paint = seen; c.going = new Uint8Array(N);
     for (i = 0; i < N; i++) { from[i] = -2; if (seen[i] > 60 && c.start[i]) { from[i] = -1; order[n++] = i; } }
     c.rooted = n;
-    for (w = 0; w < 3 && n; w++) for (h = 0; h < n; h++) {
+    for (h = 0; h < n; h++) {
       i = order[h]; gx = i % GW; gy = (i - gx) / GW;
       for (k = 0; k < 9; k++) {
         x = gx + k % 3 - 1; y = gy + Math.floor(k / 3) - 1; j = y * GW + x;
-        if (x < 0 || y < 0 || x >= GW || y >= GH || from[j] !== -2 || seen[j] <= lim[w]) continue;
+        if (x < 0 || y < 0 || x >= GW || y >= GH || from[j] !== -2) continue;
         from[j] = i; order[n++] = j;
       }
     }

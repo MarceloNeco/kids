@@ -67,7 +67,7 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   inteira na tela. Na menina, a da tesoura mostra o corte na mecha ao lado do pescoço.
 - **RN-18** O pente leva o fio inteiro: nenhum pedaço de bagunça fica solto no ar. Cada pedacinho da bagunça que está
   fora do cabelo arrumado (os fios arrepiados, o volume para os lados) se segura na bagunça que está em cima do cabelo
-  arrumado, pelo caminho de tinta mais curto até ela. Quando o pente passa nesse caminho, tudo o que se segurava nele
+  arrumado, pelo caminho mais curto até ela. Quando o pente passa nesse caminho, tudo o que se segurava nele
   some junto, em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada fica.
   A borda macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
 
