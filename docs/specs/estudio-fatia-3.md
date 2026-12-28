@@ -53,6 +53,9 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
   o cliente se assusta, como com a tesoura. O desfazer traz de volta a passada inteira e o tônico faz crescer.
 - **RN-8** Botão de voltar, no alto, ao lado da portinha, só na tela de escolher o cliente: leva à entrada da Peluqueria.
   Nome nos três idiomas. A tela de escolher continua sem rolar, do menor celular em pé ao menor deitado.
+  O botão não deixa tela para trás: quem veio da entrada volta para ela pelo histórico, e o Voltar do celular, na entrada,
+  nunca abre o corte de cabelo de novo, nem depois de várias idas e voltas. Quem abriu o módulo direto pelo endereço chega
+  à entrada do mesmo jeito.
 - **RN-9** Os dois botões novos não ficam em cima da barra do jogo, dos cartões, do dado, da gaveta nem do cabelo.
 - **RN-10** Muda o que a fatia 1 dizia: o módulo agora tem som (era "sem som") e guarda no aparelho só se o som está
   desligado (era "nada guardado").
@@ -82,6 +85,12 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
 - **CA-12** Dados os tamanhos 320 × 568, 390 × 844, 568 × 320 e 844 × 390, então os dois botões novos estão inteiros na
   tela e não encostam na barra do jogo, nos cartões, no dado nem na gaveta; a tela de escolher não rola.
 - **CA-13** Dado um som contínuo ligado, quando guardo a ferramenta ou a tela muda com o dedo ainda na tela, então o som para.
+- **CA-14** Dado que vim da estante para a entrada e dela para o corte de cabelo, quando toco no botão de voltar à entrada
+  e aperto o Voltar do celular, então o corte de cabelo não abre de novo e chego à estante com o mesmo número de toques de
+  quem voltou pelo Voltar do celular; com duas idas e voltas, só um toque a mais.
+- **CA-15** Dado a máquina zunindo ou o pente soando com o dedo na tela, quando o toque é cancelado, então o som para.
+- **CA-16** Dado uma passada longa da máquina, e depois uma do tônico sobre o cabelo cortado, então o som do cabelo caindo
+  toca no máximo uma vez a cada 350 ms e o do tônico uma vez a cada 500 ms.
 
 ## 6. Desempenho desde o desenho
 
@@ -103,8 +112,11 @@ ganha a peça de som. Segurança e LGPD: nada de pessoa é guardado; só "som de
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-sons.test.js` (CA-3 a CA-13), `estudio-arquivos.test.js` (CA-1, CA-2).
+`peluqueria/teste/estudio-sons.test.js` (CA-3 a CA-16), `estudio-arquivos.test.js` (CA-1, CA-2).
 
 ## Histórico
 
 - 28/Dez/2026: ficha escrita depois do pedido do dono por todas as ferramentas, rápido. Primeira parte do pacote.
+- 28/Dez/2026 (segunda): revisão independente da fatia, uma rodada, veredito "pode publicar". Três achados, todos
+  reproduzidos, cada um com teste antes do conserto: o botão de voltar à entrada deixava o corte de cabelo no histórico
+  (RN-8 completada, CA-14); o toque cancelado não tinha teste (CA-15); os limites de 350 ms e 500 ms não tinham teste (CA-16).

@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, third slice: sounds, the clipper and the way back to the entry of the game
-// (spec docs/specs/estudio-fatia-3.md, CA-3 to CA-13).
+// (spec docs/specs/estudio-fatia-3.md, CA-3 to CA-16).
 // Run: node --test peluqueria/teste/estudio-sons.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400). What sounded is read from the test hook: __studio.sound().
 const test = require('node:test');
@@ -384,4 +384,103 @@ test('CA-12: on small and lying screens the two new buttons are whole, big enoug
     assert.ok(await P(pg, () => document.documentElement.scrollHeight - innerHeight <= 1 && document.documentElement.scrollWidth - innerWidth <= 1), where + ': the choice scrolls');
     clean(pg); await pg.context().close();
   }
+});
+
+/* ---------- found by the independent review of the third slice ---------- */
+
+// the pages the phone's Back opens, one press at a time, until the shelf (or `most` presses)
+async function backs(pg, most = 6) {
+  const seen = [];
+  for (let i = 0; i < most; i++) {
+    await pg.goBack().catch(() => {}); await pg.waitForTimeout(350);
+    const u = new URL(pg.url()), name = /\/peluqueria\/estudio\//.test(u.pathname) ? 'module' : /\/peluqueria\//.test(u.pathname) ? 'entry' : 'shelf';
+    seen.push(name); if (name === 'shelf') break;
+  }
+  return seen;
+}
+// the shelf, then the entry of the Peluqueria opened from it, in a new tab
+async function entry() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block' });
+  const pg = await ctx.newPage();
+  await pg.goto(game.replace(/peluqueria\/$/, '') + 'index.html');
+  await pg.evaluate(u => { location.href = u; }, game + 'index.html');
+  await pg.waitForSelector('#btCortar', { state: 'visible', timeout: 15000 });
+  return pg;
+}
+const inside = async pg => { await pg.click('#btCortar'); await pg.waitForSelector('.client-card', { state: 'visible', timeout: 15000 }); };
+
+test('CA-14: the button back to the entry leaves no screen behind: from the entry the phone\'s Back never opens the module again and reaches the shelf in as many presses as after the phone\'s own Back, after one round trip and after two', async () => {
+  // the measure to compare with: into the module and back to the entry by the phone's Back
+  let pg = await entry();
+  await inside(pg); await pg.mouse.click(6, 420);
+  const home = await backs(pg, 3);
+  assert.equal(home[home.length - 1], 'entry', 'the phone\'s Back did not bring the entry back: ' + home.join());
+  const plain = await backs(pg);
+  assert.equal(plain[plain.length - 1], 'shelf', 'the phone\'s Back never left the entry: ' + plain.join());
+  assert.ok(!plain.includes('module'));
+  await pg.context().close();
+  for (const trips of [1, 2]) {
+    pg = await entry();
+    for (let i = 0; i < trips; i++) {
+      await inside(pg);
+      await pg.click('#entry');
+      await pg.waitForURL(u => /\/peluqueria\/(index\.html)?$/.test(u.pathname), { timeout: 10000 });
+      await pg.waitForSelector('#btCortar', { state: 'visible', timeout: 10000 });
+    }
+    await pg.mouse.click(6, 420);                           // a touch on the entry
+    const seen = await backs(pg);
+    assert.ok(!seen.includes('module'), trips + ' round trip(s): the phone\'s Back opened the module again: ' + seen.join());
+    assert.equal(seen[seen.length - 1], 'shelf', trips + ' round trip(s): the phone\'s Back never left: ' + seen.join());
+    assert.ok(seen.length <= plain.length + trips, trips + ' round trip(s): ' + seen.length + ' presses of Back to leave the entry; without the button, ' + plain.length);
+    await pg.context().close();
+  }
+});
+
+test('CA-15: a sound that goes on stops when the touch is cancelled, with the clipper and with the comb', async () => {
+  let pg = await chair('girl');
+  await pg.evaluate(() => { document.addEventListener('pointermove', e => { window.__id = e.pointerId; }, true); });
+  await take(pg, 'clipper');
+  await press(pg, [[560, 460], [780, 460]]);
+  assert.deepEqual((await sound(pg)).on, ['clipper']);
+  await P(pg, () => { document.getElementById('stage').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: window.__id, pointerType: 'mouse' })); });
+  let s = await sound(pg);
+  assert.deepEqual(s.on, [], 'the clipper hums after the touch was cancelled');
+  assert.deepEqual(s.info.lacos, []);
+  await pg.mouse.up();
+  clean(pg); await pg.context().close();
+  pg = await chair('girl', { tidy: false });
+  await pg.evaluate(() => { document.addEventListener('pointermove', e => { window.__id = e.pointerId; }, true); });
+  await take(pg, 'comb');
+  await press(pg, [[300, 300], [700, 300]]);
+  assert.deepEqual((await sound(pg)).on, ['comb-brush']);
+  await P(pg, () => { document.getElementById('stage').dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: window.__id, pointerType: 'mouse' })); });
+  s = await sound(pg);
+  assert.deepEqual(s.on, [], 'the comb sounds after the touch was cancelled');
+  assert.deepEqual(s.info.lacos, []);
+  await pg.mouse.up();
+  clean(pg); await pg.context().close();
+});
+
+test('CA-16: the sound of the hair that falls and the sound of the tonic are not machine-gunned either', async () => {
+  const pg = await chair('girl');
+  // the clock runs only while the finger passes, as with the snip (CA-3)
+  const pass = async (line, id) => {
+    const from = await at(pg, line[0][0], line[0][1]), to = await at(pg, line[1][0], line[1][1]), n = (await heard(pg)).length;
+    await pg.mouse.move(from.x, from.y); await pg.mouse.down();
+    const t = Date.now();
+    await pg.mouse.move(to.x, to.y, { steps: 40 });
+    const got = (await heard(pg)).slice(n).filter(x => x === id).length, ms = Date.now() - t;
+    await pg.mouse.up(); await settled(pg);
+    return { got, ms };
+  };
+  await take(pg, 'clipper');
+  let r = await pass([[230, 560], [470, 560]], 'hair-fall');
+  assert.ok(r.got >= 1, 'the clipper cut and no hair was heard falling');
+  assert.ok(r.got <= 1 + Math.floor(r.ms / 350), r.got + ' sounds of hair falling in ' + r.ms + ' ms');
+  await away(pg);
+  await take(pg, 'tonic');
+  r = await pass([[230, 560], [470, 560]], 'grow-tonic');
+  assert.ok(r.got >= 1, 'the tonic made hair grow without a sound');
+  assert.ok(r.got <= 1 + Math.floor(r.ms / 500), r.got + ' sounds of the tonic in ' + r.ms + ' ms');
+  clean(pg); await pg.context().close();
 });
