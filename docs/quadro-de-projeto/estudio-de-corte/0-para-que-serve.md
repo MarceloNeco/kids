@@ -247,6 +247,15 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     pessoa de verdade no jogo. As telas mandadas são fotos de uma pessoa e não entram em nenhum repositório. É da fatia
     dos penteados (prender, trançar), não da primeira fatia jogável.
 
+21. **Referência de cabelos desarrumados (28/Dez/2026):** o dono mandou, com as palavras "Cabelos desarrumados", uma folha
+    com 30 crianças em desenho, cada uma com o cabelo bagunçado de um jeito (a imagem está em
+    `frentes/passagens/materiais/estudio-fatia-1/`; não entra neste repositório). O que se vê: tufos espetados para cima,
+    fios soltos para todos os lados, cachos embaraçados e armados, chiquinhas tortas e desfiadas, franja caída no rosto;
+    várias crianças bocejam ou estão de olhos fechados, com cara de quem acabou de acordar. **Leitura de quem escreveu,
+    não palavra do dono:** é a referência de como o cliente chega (item 3); vale para o formato do cabelo, não para o
+    traço, que continua o da Purpurina Nova Era (item 1); o cliente pode chegar bocejando. O cabelo bagunçado é uma
+    pintura própria de cada cliente, e o pente troca a bagunçada pela arrumada onde passa.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -267,3 +276,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 28/Dez/2026: acréscimo 18 do dono (a tesoura corta aos poucos, em camadas).
 - 28/Dez/2026: acréscimo 19 (vídeo de referência mandado pelo dono, sem palavras; a leitura está marcada como nossa).
 - 28/Dez/2026, noite: acréscimo 20 do dono (um penteado de trancinhas com rabo alto, pedido com imagens de referência).
+- 28/Dez/2026, noite: acréscimo 21 (folha de referência de cabelos desarrumados, mandada pelo dono).
