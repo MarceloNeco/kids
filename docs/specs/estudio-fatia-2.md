@@ -67,9 +67,10 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   inteira na tela. Na menina, a da tesoura mostra o corte na mecha ao lado do pescoço.
 - **RN-18** O pente leva o fio inteiro: nenhum pedaço de bagunça fica solto no ar. Cada pedacinho da bagunça que está
   fora do cabelo arrumado (os fios arrepiados, o volume para os lados) se segura na bagunça que está em cima do cabelo
-  arrumado, pelo caminho mais curto até ela. Quando o pente passa nesse caminho, tudo o que se segurava nele
-  some junto, em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada fica.
-  A borda macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
+  arrumado, por um caminho que segue a tinta da própria bagunça, de casa em casa pelo lado (nunca pelo ar nem pela
+  quina, a não ser onde a tinta acaba). Quando o pente encosta nesse caminho, mesmo de leve, tudo o que se segurava
+  nele some junto, em 0,22 s, mesmo sem o pente ter encostado. A bagunça que ainda se segura em bagunça não penteada
+  fica. A borda macia do pente também não deixa sombra de fio para trás. O que some assim conta como penteado (RN-6).
 
 ## 5. Critérios de aceite
 
@@ -131,14 +132,25 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   arrepiados acima de onde ele passou somem também, sem o pente encostar neles; e o cliente continua bagunçado no resto.
 - **CA-28** Dado o mesmo passe do pente, então a bagunça longe dele, que se segura em bagunça não penteada, fica igual;
   e, se eu voltar à escolha com fios ainda sumindo e sentar o mesmo cliente, ele chega com a bagunça inteira de novo.
+- **CA-29** Dado um cliente bagunçado, quando penteio em qualquer lugar, com 1 a 4 passadas sorteadas (12 rodadas por
+  cliente, sempre as mesmas), então não sobra pedaço de bagunça sem tinta que o ligue ao cabelo. A medida: 40 pontos ou
+  mais de tinta bem visível (acima de 60 de 255) que não encostam no cabelo arrumado nem por tinta mais fraca que o
+  olho ainda vê (acima de 20 de 255). A medida mais dura do CA-26 (só tinta acima de 60) vale para as passadas fixas e
+  para as quatro passadas da revisão; nas sorteadas, sobram por ela 4 casos em 180, de 67 a 940 pontos, todos ligados
+  ao resto por tinta fraca (a máscara tem casas de 4 pontos e a borda do pente é macia): vistos de perto, não flutuam.
+- **CA-30** Dado o passe do CA-27, então o quanto falta pentear (a conta dos 80 %) é o que ficou na tela, com até 5
+  pontos percentuais de diferença: o que some sozinho conta como penteado.
+- **CA-31** Dado um passe só do pente no alto da cabeça do menino, então os fios acima dele ainda estão inteiros no
+  primeiro quadro e somem em 4 a 20 quadros (0,22 s são 14 quadros numa tela de 60 por segundo).
 
 ## 6. Desempenho desde o desenho
 
 - A bagunça é uma pintura só por cliente, vista por uma máscara de 260 × 350 casas (um número por casa). O pente muda
   só as casas em volta do dedo e repinta só essa faixa.
 - Orçamento: trabalho por movimento abaixo de 8 ms na média (CA-15). Não medido em celular de verdade.
-- De quem cada casa da bagunça se segura é calculado uma vez, quando o cliente carrega (RN-18). A cada movimento do
-  pente, uma passada pelas 91 mil casas, sem repintar nada além da faixa do pente e da caixa do que está sumindo.
+- De quem cada casa da bagunça se segura é calculado uma vez, quando o cliente carrega (RN-18): cada casa entra uma
+  vez na fila e olha os vizinhos no máximo duas vezes. A cada movimento do pente, uma passada pelas 91 mil casas, sem
+  repintar nada além da faixa do pente e da caixa do que está sumindo.
 - As duas pinturas novas carregam junto com as outras do cliente (cerca de 0,22 MB em WebP).
 
 ## 7. Fora desta versão
@@ -154,7 +166,7 @@ abaixo. Registro: `AGENTS.md`, `PENDENCIAS.md`, `frentes`.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-28), `estudio-rosto.test.js` (CA-13),
+`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-31), `estudio-rosto.test.js` (CA-13),
 `estudio-arquivos.test.js` (CA-14), `estudio-pagina.test.js` (CA-17).
 
 ## 10. De onde vêm as pinturas
@@ -175,3 +187,10 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
 - 28/Dez/2026 (quarta): o dono jogou a 0.11.0 no celular e mandou duas fotos: com o cabelo penteado pela metade
   ficavam fios soltos no ar e um buraco no alto da cabeça ("fica partes flutuando"). Causa: o pente apagava a bagunça
   num círculo embaixo do dedo e o resto do fio ficava onde estava. RN-18 e CA-26 a CA-28.
+- 28/Dez/2026 (quinta): revisão independente da correção, uma rodada: "não pode publicar", 1 achado alto e 2 baixos,
+  os três reproduzidos. Alto: em 15 de 60 penteadas sorteadas ainda sobrava pedaço solto (antes da correção, 30 de 60).
+  Causa, conferida seguindo o caminho de cada pedaço: o caminho de volta era o mais curto, e o mais curto passava pelo
+  ar e pela quina das casas, fora da tinta; o pente cortava o fio de verdade e a ponta continuava presa por um caminho
+  que ninguém vê. RN-18 corrigida (o caminho segue a tinta; casa em que o pente encostou não segura mais nada), CA-26
+  com as quatro passadas da revisão e CA-29. Baixos: nenhum teste conferia que o que some conta como penteado (CA-30)
+  nem o tempo de sumir (CA-31).

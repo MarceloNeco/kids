@@ -503,24 +503,26 @@ test('CA-25: the comb pulses and its little hand shows once in a visit: the next
   clean(pg); await pg.context().close();
 });
 
-// the pieces of mess on the screen that touch no tidy hair: how many have 40 points of paint or more, and the biggest
-const loose = pg => P(pg, () => {
+// the pieces of mess on the screen that touch no tidy hair: how many have 40 points of clear paint (above 60 of 255) or
+// more, and the biggest. What makes one piece is paint above `link` that touches: 60, only paint as clear as the piece
+// itself; 20, also the faint paint that the eye still sees between two clear parts
+const loose = (pg, link = 60) => P(pg, link => {
   const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
   const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
   const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
   const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
-  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > 60) mess[i] = 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
+  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > link) mess[i] = m[i * 4 + 3] > 60 ? 2 : 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
   for (let i = 0; i < N; i++) {
     if (!mess[i] || seen[i]) continue;
     let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
     while (top) {
-      const j = stack[--top], x = j % W, y = (j - x) / W; n++; if (hair[j]) held = true;
+      const j = stack[--top], x = j % W, y = (j - x) / W; if (mess[j] === 2) n++; if (hair[j]) held = true;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
     }
     if (!held && n >= 40) big.push({ n, at });
   }
   return big.sort((a, b) => b.n - a.n);
-});
+}, link);
 // the paint of the messy canvas inside a box, in points of the painting
 const inBox = (pg, r) => P(pg, r => { const d = document.querySelector('#client canvas.messy').getContext('2d').getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]).data; let t = 0; for (let i = 3; i < d.length; i += 4) t += d[i]; return t; }, r);
 const rest = pg => pg.waitForFunction(() => !window.__studio.busy());
@@ -539,6 +541,26 @@ test('CA-26: with only part of the hair combed, no piece of the mess is left loo
     assert.equal(await S(pg, 'messy'), true, who + ': the hair is tidy already; this test needs it half combed');
     const left = await loose(pg);
     assert.deepEqual(left, [], who + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+    clean(pg); await pg.context().close();
+  }
+});
+
+// the passes that left a piece loose in the review of 0.11.1 (one wisp of 185 points, one of 349, one of 780, one of 564)
+const REVIEW = [
+  [[[579, 194], [619, 179]]],
+  [[[378, 33], [283, 196]]],
+  [[[759, 199], [729, 303]], [[574, 640], [642, 671]], [[466, 418], [423, 421]], [[303, 443], [228, 416]]],
+  [[[359, 621], [339, 751]], [[318, 627], [416, 654]], [[353, 104], [380, 263]], [[701, 532], [623, 487]]]
+];
+test('CA-26: the passes that left a piece loose in the review leave none', async () => {
+  for (const passes of REVIEW) {
+    const pg = await sit('girl');
+    await take(pg, 'comb');
+    for (const s of passes) await swipe(pg, s, 10);
+    await rest(pg);
+    assert.equal(await S(pg, 'messy'), true, 'the hair is tidy already; this test needs it half combed');
+    const left = await loose(pg);
+    assert.deepEqual(left, [], JSON.stringify(passes) + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
     clean(pg); await pg.context().close();
   }
 });
@@ -583,4 +605,68 @@ test('CA-28: the mess far from the comb stays as it was, and a client who sits a
     assert.equal(await inBox(pg, t.far), far, who + ': the mess far from the comb changed');
     clean(pg); await pg.context().close();
   }
+});
+
+// the same client sits down again, messy, on the same page
+async function again(pg, who) {
+  await S(pg, 'go', 'pick'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="' + who + '"]');
+  await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who); await still(pg); await rest(pg);
+}
+test('CA-29: after combing anywhere, in passes drawn at random, no piece of mess is left without paint that joins it to the hair', async () => {
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // always the same passes
+  const BOX = { girl: [208, 31, 828, 751], boy: [292, 46, 778, 367] }, ROUNDS = 12;   // where the mess of each one is
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), b = BOX[who];
+    assert.deepEqual(await loose(pg, 20), [], who + ': the painting itself has a loose piece as the client arrives');
+    for (let t = 0; t < ROUNDS; t++) {
+      if (t) await again(pg, who);
+      await take(pg, 'comb');
+      const passes = [], pt = () => [Math.round(b[0] + rnd() * (b[2] - b[0])), Math.round(b[1] + rnd() * (b[3] - b[1]))];
+      for (let k = 1 + Math.floor(rnd() * 4); k > 0 && await S(pg, 'messy'); k--) {   // one to four passes: a short one near where it starts, or a long one across
+        const a = pt(), z = rnd() < 0.5 ? [a[0] + Math.round(rnd() * 200 - 100), a[1] + Math.round(rnd() * 300 - 50)] : pt();
+        passes.push([a, z]); await swipe(pg, [a, z], 10);
+      }
+      await rest(pg);
+      if (!await S(pg, 'messy')) continue;                 // all tidy: nothing is left to be loose
+      const left = await loose(pg, 20);
+      assert.deepEqual(left, [], who + ', round ' + t + ', passes ' + JSON.stringify(passes) + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+    }
+    clean(pg); await pg.context().close();
+  }
+});
+
+// how many points of the messy canvas have clear paint
+const clear = pg => P(pg, () => { const d = document.querySelector('#client canvas.messy').getContext('2d').getImageData(0, 0, 1040, 1400).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) n++; return n; });
+test('CA-30: the mess that goes by itself counts as combed: what is left to comb is what is left on the screen', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), t = TOP[who], was = await clear(pg);
+    await take(pg, 'comb');
+    for (const s of t.passes) await swipe(pg, s, 12);
+    await rest(pg);
+    const left = await S(pg, 'mess'), seen = await clear(pg) / was;
+    assert.ok(seen < 0.9, who + ': the passes took almost nothing: ' + seen);
+    assert.ok(Math.abs(left - seen) < 0.05, who + ': ' + left.toFixed(3) + ' of the mess is still to comb, and ' + seen.toFixed(3) + ' of it is on the screen');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-31: the wisps that go by themselves fade in about 0.22 s: whole at the first frame, gone some frames later', async () => {
+  const pg = await sit('boy'), t = TOP.boy, was = await inBox(pg, t.above);
+  await take(pg, 'comb');
+  // at every frame: is anything going, and the paint above the top of the head
+  await P(pg, r => {
+    const x = document.querySelector('#client canvas.messy').getContext('2d'); window.__frames = [];
+    (function frame() { const d = x.getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]).data; let s = 0; for (let i = 3; i < d.length; i += 4) s += d[i]; window.__frames.push([window.__studio.busy(), s]); requestAnimationFrame(frame); })();
+  }, t.above);
+  const a = await at(pg, t.passes[0][0][0], t.passes[0][0][1]), z = await at(pg, t.passes[0][1][0], t.passes[0][1][1]);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(z.x, z.y); await pg.mouse.up();   // one move of the finger: all that goes, goes together
+  await pg.waitForFunction(() => { const f = window.__frames, n = f.length; return n > 3 && f.some(v => v[0]) && !f[n - 1][0] && !f[n - 2][0]; });
+  const frames = await P(pg, () => window.__frames), first = frames.findIndex(f => f[0]);
+  let last = first; while (frames[last + 1][0]) last++;
+  // 0.22 s is 14 frames on a screen of 60 frames a second, and never fewer than 5 (a late frame counts as 0.05 s at most)
+  assert.ok(frames[first][1] > was / 2, 'the wisps above the comb were gone at once: ' + frames[first][1] + ' of ' + was);
+  assert.ok(last - first + 1 >= 4 && last - first + 1 <= 20, 'the wisps took ' + (last - first + 1) + ' frames to go');
+  assert.ok(frames[last + 1][1] < was / 100, 'the wisps above the comb are still there: ' + frames[last + 1][1] + ' of ' + was);
+  clean(pg); await pg.context().close();
 });
