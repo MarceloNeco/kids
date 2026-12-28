@@ -224,8 +224,10 @@ put photos of people or children's names in the repository (it is public).
   client's own skin (CA-21; how they are made: `frentes/passagens/materiais/estudio-fatia-1/`). No sound, nothing kept on
   the device, no TV. Tests `peluqueria/teste/estudio-arquivos|pagina|rosto.test.js`, committed red before the code; 41
   planted errors bite. Every file of `estudio/` must be in `ARQUIVOS` of `peluqueria/sw.js` (PNG copies too). Shelf 202.
-  No credit spent. Not measured on a real phone. Waiting for the owner's "pode": two messy-hair paintings (960 credits) for
-  the messy arrival and the comb. Next: the owner and his daughters play; then hairstyles and the other parts of board page 2.
+  No credit spent in the slice itself. Not measured on a real phone. The owner said "Pode sim, vai em frente" (28/Dec/2026) to
+  the two messy-hair paintings: generated (960 credits; 2,700 of the ceiling of 4,500 spent), checked up close, cut out for
+  the stage and kept with their script in `frentes/passagens/materiais/estudio-bagunca/`; they are not in the game yet (next
+  slice: the client arrives messy and the comb tidies the hair). Next: the owner and his daughters play; then hairstyles and the other parts of board page 2.
 - Before: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
   module, the scissors that cut little by little (PENDENCIAS #145; owner's item 18; spec `docs/specs/estudio-prova-camadas.md`,
   RN-1 to RN-11, CA-1 to CA-19; page `prova-cabelo/layers.html`, off the shelf). It is the page and the engine of the third

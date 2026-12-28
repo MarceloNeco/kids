@@ -108,7 +108,7 @@ Site aberto, sem cadastro. Todo mundo que abre a Peluqueria vê as duas escolhas
 
 ## 7. Fora desta versão
 
-Cabelo bagunçado na chegada e o pente (esperam duas pinturas e o "pode" do dono); água, pia, máquina, finalização;
+Cabelo bagunçado na chegada e o pente (as duas pinturas já existem desde 28/Dez/2026; é a fatia seguinte); água, pia, máquina, finalização;
 outras vistas; galeria; guardar o atendimento; pedido com colinha; penteados e tranças; tinta; sons e musiquinha;
 escolha por tipo de cabelo, cor e tom de pele além dos dois clientes; aba "Tela inteira" dentro do módulo; TV.
 
