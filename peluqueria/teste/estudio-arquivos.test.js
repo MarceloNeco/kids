@@ -171,5 +171,5 @@ test('CA-1: the entry of the game has the way to the haircut, before the button 
   assert.match(link[0], /href="estudio\/index\.html"/);
   assert.match(link[0], /data-t="[^"|]+\|[^"|]+\|[^"|]+"/);
   assert.ok(entry.indexOf('id="btCortar"') < entry.indexOf('id="btEntrar"'), 'the haircut comes first');
-  assert.ok(entry.includes('<button id="btEntrar" class="grande entrar" type="button" data-t="🎵 Toque para começar a festa!|🎵 Tap to start the party!|🎵 ¡Toca para empezar la fiesta!"></button>'), 'the button of today changed');
+  assert.ok(entry.includes('<button id="btEntrar" class="grande entrar" type="button" data-t="🎩 Provar perucas|🎩 Try on wigs|🎩 Probar pelucas"></button>'), 'the button of today changed');
 });
