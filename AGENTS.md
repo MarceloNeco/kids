@@ -211,7 +211,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, third (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.0, the haircut module,
+- Last delivery: 28/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.1, the comb takes
+  the whole strand** (game PENDENCIAS #41; spec `docs/specs/estudio-fatia-2.md`, RN-18, CA-26 to CA-28). The owner played 0.11.0 on
+  a phone and sent two pictures: with the hair half combed, wisps stayed loose in the air and there was a hole on the top of the
+  head. Cause: the comb cleared the mess in a round under the finger and the rest of the strand stayed where it was. Now, in
+  `hair.js`, every cell of the mess hangs from the cell beside it on its way back to the mess that is over the tidy hair (`hang`,
+  made once when the client loads: `c.from`, `c.order`); the way back follows the paint of the mess, from a cell to the one at
+  its side, and goes through the air or by a corner only where the paint ends. After each move of the comb `pull` takes every
+  cell whose way back was combed, and it fades in `EBB` (0.22 s; `wane`, `hush`). What goes this way counts
+  as combed. Tests committed red before the code; CA-8 now waits for the hair to rest before it measures. One independent
+  review: "não pode publicar", 1 high finding (15 of 60 random combings still left a loose piece: the way back went through the
+  air) and 2 low ones (no test for what counts as combed nor for the time to fade), all reproduced, red tests before the fix
+  (CA-26 with the reviewer's passes, CA-29 to CA-31). In 180 random combings no piece is left without paint that joins it to
+  the hair; by the harder measure (clear paint only) 2 pieces remain, joined by faint paint. Shelf 204. No credit spent. The owner asked to go faster, with
+  every tool of a hairdresser: next is one big slice of tools that need no new painting (clipper, water spray and dryer, dye,
+  sounds from the SonarONE piece, a way back to the entry of the game); the paintings (braid, basin, other views) wait for
+  his "pode" on the credits.
+- Before: 28/Dec/2026, third (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.0, the haircut module,
   second slice: the client arrives with messy hair and the comb tidies it** (PENDENCIAS #145; game PENDENCIAS #36 and #40; spec
   `docs/specs/estudio-fatia-2.md`, RN-1 to RN-17, CA-1 to CA-25). A client of `clients.js` may have `messy` (the painting of the
   messy hair, drawn over the tidy hair on the canvas `messy`) and `comb` (where the little hand shows the first pass); a tool may

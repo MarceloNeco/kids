@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.11.1",
+      "data": "28/Dez/2026",
+      "hora": "02:30:00",
+      "pt": [
+        "💇 No cortar cabelo, o pente agora leva o fio inteiro: não sobra mais fio solto no ar com o cabelo penteado pela metade"
+      ],
+      "en": [
+        "💇 In the haircut, the comb now takes the whole strand: no more wisps left hanging in the air when the hair is half combed"
+      ],
+      "es": [
+        "💇 En el corte de pelo, el peine ahora se lleva el mechón entero: ya no quedan pelos sueltos en el aire con el pelo a medio peinar"
+      ]
+    },
+    {
       "versao": "0.11.0",
       "data": "28/Dez/2026",
       "hora": "01:30:00",
