@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, second slice: the client arrives with messy hair and the comb tidies it
-// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16).
+// (spec docs/specs/estudio-fatia-2.md, CA-1 to CA-12, CA-15, CA-16, CA-18 to CA-21).
 // Run: node --test peluqueria/teste/estudio-pente.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -318,4 +318,106 @@ test('CA-16: a device that cannot open WebP gets the PNG copy of the messy hair 
   await combAll(pg, 'girl');
   assert.equal(await S(pg, 'messy'), false);
   await pg.context().close();
+});
+
+test('CA-18: a messy painting that never arrives does not take the client away: she sits with tidy hair and the scissors cut', async () => {
+  const pg = await open({ before: p => p.route('**/long-messy.*', r => r.abort()) });
+  assert.deepEqual(await P(pg, () => [].filter.call(document.querySelectorAll('.client-card'), b => !b.hidden && b.getBoundingClientRect().width > 0).map(b => b.getAttribute('data-client'))), ['girl', 'boy']);
+  await pg.click('.client-card[data-client="girl"]');
+  await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'girl'); await still(pg);
+  assert.equal(await S(pg, 'messy'), false, 'she sits messy without her messy painting');
+  assert.equal(await mess(pg), 0, 'something is painted as mess');
+  assert.deepEqual(await tools(pg), ['scissors', 'tonic']);
+  await take(pg, 'scissors');
+  for (let i = 0; i < 3; i++) { await swipe(pg, [[240, 560], [440, 560]]); await pg.waitForFunction(() => !window.__studio.busy()); }
+  assert.ok(await S(pg, 'undoable') >= 1, 'the scissors do not cut her hair');
+  await pg.click('#putaway'); await still(pg);
+  await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
+  await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="boy"]');
+  await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'boy'); await still(pg);
+  assert.equal(await S(pg, 'messy'), true, 'the boy lost his mess too');
+  assert.deepEqual(await tools(pg), ['comb']);
+  assert.ok(pg.errors.every(e => /long-messy|Failed to load resource/.test(e)), 'errors on the page: ' + pg.errors.join(' | '));
+  await pg.context().close();
+});
+
+// a touch on the empty background, beside the hair: a point of the painting with no hair and no mess
+const tap = async (pg, x, y) => { const p = await at(pg, x, y); await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.mouse.move(p.x + 3, p.y + 2, { steps: 3 }); await pg.mouse.up(); };
+
+test('CA-19: the little hand stays after a touch outside the hair, and does not show with the tonic', async () => {
+  const pg = await sit('girl');
+  await take(pg, 'comb');
+  assert.ok(await shown(pg, '#guide'), 'no little hand with the comb in the hand');
+  const m = await mess(pg);
+  assert.ok(await dot(pg, 230, 840) < 5 && await S(pg, 'alpha', 230, 840) < 5, 'the place of the touch has hair: choose another one');
+  await tap(pg, 230, 840);
+  assert.equal(await mess(pg), m, 'the touch beside the hair combed something');
+  assert.ok(await shown(pg, '#guide'), 'the little hand left with a touch outside the hair');
+  await swipe(pg, [[300, 450], [380, 450]]);
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand stayed after the comb took mess away');
+  await combAll(pg, 'girl');
+  await pg.waitForFunction(() => !window.__studio.messy() && !window.__studio.tool()); await still(pg);
+  // tidy hair: the tonic first shows no hand; the scissors show it, and a touch beside the hair keeps it
+  await take(pg, 'tonic');
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand shows with the tonic, which has nothing to do on whole hair');
+  await pg.click('#putaway'); await still(pg);
+  await take(pg, 'scissors');
+  assert.ok(await shown(pg, '#guide'), 'no little hand with the scissors in the hand');
+  assert.ok(await S(pg, 'alpha', 230, 840) < 5, 'the place of the touch has hair: choose another one');
+  await tap(pg, 230, 840);
+  assert.equal(await S(pg, 'undoable'), 0, 'the touch beside the hair cut something');
+  assert.ok(await shown(pg, '#guide'), 'the little hand left with a touch outside the hair');
+  for (let i = 0; i < 3 && !await S(pg, 'undoable'); i++) { await swipe(pg, [[240, 560], [440, 560]]); await pg.waitForFunction(() => !window.__studio.busy()); }
+  assert.ok(await S(pg, 'undoable') >= 1, 'the gesture of the test cut nothing');
+  assert.equal(await shown(pg, '#guide'), false, 'the little hand stayed after the first cut');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-20: on lying and short screens the painting of the client goes down to the bottom edge of the screen, in the salon and in the reveal, with the head whole', async () => {
+  const HEAD = [300, 70, 740, 640];
+  for (const [w, h] of [[844, 390], [640, 360], [568, 320], [320, 480]]) {
+    const pg = await sit('girl', { viewport: { width: w, height: h } });
+    const check = async where => {
+      const end = await at(pg, 0, 1400), a = await at(pg, HEAD[0], HEAD[1]), z = await at(pg, HEAD[2], HEAD[3]);
+      const r = await P(pg, () => {
+        const seen = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+        const nav = document.querySelector('.bolinho-nav');
+        return { top: Math.min.apply(null, [].filter.call(document.querySelectorAll('#bar button'), seen).map(e => e.getBoundingClientRect().top)), nav: nav && seen(nav) ? nav.getBoundingClientRect().bottom : 0 };
+      });
+      assert.ok(end.y >= h - 0.5, w + '×' + h + ' ' + where + ': the client ends in the air, ' + Math.round(h - end.y) + ' px above the bottom of the screen');
+      assert.ok(a.x >= 0 && a.y >= r.nav - 0.5 && z.x <= w && z.y <= r.top + 0.5, w + '×' + h + ' ' + where + ': the head is not whole: ' + JSON.stringify([a, z, r]));
+    };
+    await check('salon, messy hair');
+    await S(pg, 'tidy'); await pg.waitForFunction(() => !window.__studio.messy()); await still(pg);
+    await check('salon, tidy hair');
+    await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal'); await still(pg);
+    await check('reveal');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-21: four clients and the dice fit on the choice screen, whole, apart and clear of the navigation bar, without scrolling', async () => {
+  // two more clients, copies of the two of the list with other names
+  const more = "\n(function () { var c = window.StudioData.clients, i = 0, o, k; while (c.length < 4) { o = {}; for (k in c[i]) o[k] = c[i][k]; o.id = 'copy' + c.length; c.push(o); i++; } })();";
+  for (const [w, h] of [[320, 568], [390, 844], [320, 480], [844, 390], [640, 360], [568, 320]]) {
+    const pg = await open({ viewport: { width: w, height: h }, before: p => p.route('**/estudio/clients.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: await res.text() + more }); }) });
+    const r = await P(pg, () => {
+      const box = e => { const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: e.id || e.getAttribute('data-client') }; };
+      const nav = document.querySelector('.bolinho-nav');
+      return { list: [].map.call(document.querySelectorAll('.client-card, #draw'), box), nav: nav ? box(nav) : null, scroll: document.documentElement.scrollHeight - innerHeight };
+    });
+    const where = w + '×' + h;
+    assert.equal(r.list.length, 5, where + ': ' + r.list.length + ' buttons on the choice');
+    for (const b of r.list) {
+      assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
+      assert.ok(b.x1 - b.x0 >= 60 && b.y1 - b.y0 >= 60, where + ': ' + b.id + ' is too small to touch');
+      if (r.nav) assert.ok(b.x0 >= r.nav.x1 || b.y0 >= r.nav.y1 || b.x1 <= r.nav.x0, where + ': ' + b.id + ' is under the navigation bar');
+      for (const o of r.list) if (o !== b) assert.ok(b.x1 <= o.x0 + 0.5 || o.x1 <= b.x0 + 0.5 || b.y1 <= o.y0 + 0.5 || o.y1 <= b.y0 + 0.5, where + ': ' + b.id + ' is over ' + o.id);
+    }
+    assert.ok(r.scroll <= 1, where + ': the choice scrolls');
+    await pg.click('.client-card[data-client="copy3"]');
+    await pg.waitForFunction(() => window.__studio.screen() === 'salon' && window.__studio.who() === 'copy3');
+    clean(pg); await pg.context().close();
+  }
 });

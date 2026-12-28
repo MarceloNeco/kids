@@ -19,6 +19,7 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 | O quê | Hoje | Limite |
 |---|---|---|
 | Clientes com cabelo bagunçado | 2 de 2 | todos os da lista |
+| Clientes na tela de escolher | 2 | 4 (RN-16) |
 | Ferramentas | 3 (pente, tesoura, tônico) | 8 na gaveta |
 | Pinturas por cliente | até 9 | 9 |
 | Quanto precisa pentear para ficar pronto | 80 % do cabelo bagunçado | — |
@@ -49,6 +50,16 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 - **RN-12** Listas como dados: o pente é uma entrada de `clients.js` que diz quando aparece (`when: 'messy'`) e o que a
   câmera mostra com ele na mão (`view`); cada cliente diz a sua pintura bagunçada (`messy`) e onde a mãozinha mostra o
   pente (`comb`). O motor e a tela não têm nome de cliente.
+- **RN-13** A pintura bagunçada que não chega não tira o cliente da escolha: ela é pedida de novo como as outras e, se
+  não vier, esse cliente chega com o cabelo já arrumado, com a tesoura e o tônico na gaveta.
+- **RN-14** A mãozinha só some depois de um toque que pega cabelo (o pente tira bagunça, a tesoura corta). Tocar fora do
+  cabelo não a tira. Ela só aparece com a primeira ferramenta da vez (o pente no cabelo bagunçado, a tesoura no cabelo
+  arrumado): com o tônico na mão, não.
+- **RN-15** Em qualquer tela, em pé ou deitada, a pintura do cliente vai até a borda de baixo da tela (ou passa dela),
+  no salão sem ferramenta e na revelação, com a cabeça inteira à vista. O peito pode ficar atrás dos botões; o cabelo, não.
+- **RN-16** A tela de escolher comporta 4 clientes e o dado, sem rolar, do menor celular em pé ao menor deitado. A
+  primeira fatia dizia 12, que não cabem. Mais clientes entram com a escolha por tipo de cabelo (item 22 da página 0),
+  que tem desenho próprio.
 
 ## 5. Critérios de aceite
 
@@ -83,6 +94,16 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
 - **CA-16** Dado um aparelho sem WebP, então a pintura bagunçada abre pela cópia PNG e o pente funciona.
 - **CA-17** Os critérios da primeira fatia continuam valendo com o cabelo já arrumado: os testes dela sentam o cliente e
   arrumam o cabelo de uma vez pelo gancho de teste (`tidy`), que usa o mesmo caminho do fim do pente, sem o sorriso.
+- **CA-18** Dado que a pintura bagunçada da menina nunca chega, então os dois clientes estão na escolha; a menina senta
+  com o cabelo arrumado, com a tesoura e o tônico na gaveta, e a tesoura corta; o menino senta bagunçado.
+- **CA-19** Dado o pente na mão e o cabelo bagunçado, quando toco fora do cabelo, então a mãozinha continua à vista e
+  nada foi penteado. Dado o cabelo arrumado e a tesoura na mão, quando toco fora do cabelo, então a mãozinha continua à
+  vista e não há nada para desfazer. Dado o cabelo arrumado, quando pego o tônico primeiro, então a mãozinha não aparece.
+- **CA-20** Dado telas de 844 × 390, 640 × 360, 568 × 320 e 320 × 480, então no salão sem ferramenta (cabelo bagunçado
+  e cabelo arrumado) e na revelação o fim da pintura do cliente está na borda de baixo da tela ou depois dela, e a
+  cabeça está inteira acima dos botões.
+- **CA-21** Dado 4 clientes na lista, em 320 × 568, 390 × 844, 320 × 480, 844 × 390, 640 × 360 e 568 × 320, então os 4
+  cartões e o dado estão inteiros na tela, não se cobrem, estão livres da barra 🏠 🚪 e a tela não rola.
 
 ## 6. Desempenho desde o desenho
 
@@ -104,7 +125,7 @@ abaixo. Registro: `AGENTS.md`, `PENDENCIAS.md`, `frentes`.
 
 ## 9. Testes
 
-`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16), `estudio-rosto.test.js` (CA-13),
+`peluqueria/teste/estudio-pente.test.js` (CA-1 a CA-12, CA-15, CA-16, CA-18 a CA-21), `estudio-rosto.test.js` (CA-13),
 `estudio-arquivos.test.js` (CA-14), `estudio-pagina.test.js` (CA-17).
 
 ## 10. De onde vêm as pinturas
@@ -115,3 +136,6 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
 ## Histórico
 
 - 28/Dez/2026: ficha escrita, antes do código.
+- 28/Dez/2026 (segunda): RN-13 a RN-16 e CA-18 a CA-21. A RN-13 cobre a pintura bagunçada na regra das pinturas que não
+  chegam (CA-25 da primeira fatia). As outras três tratam os achados pequenos da revisão independente da primeira fatia
+  (`peluqueria/PENDENCIAS.md` #40): a mãozinha, o celular deitado e o limite da tela de escolher, que desce de 12 para 4.
