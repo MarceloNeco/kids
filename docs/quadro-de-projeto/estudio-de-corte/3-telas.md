@@ -86,3 +86,5 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
 ## Histórico
 
 - 28/Dez/2026: primeira versão, junto com a ficha da fatia.
+- 28/Dez/2026 (acréscimo, sem mudar o texto acima): a tela de escolher comporta 4 clientes e o dado, não 12
+  (`docs/specs/estudio-fatia-2.md`, RN-16). Mais clientes entram com a escolha por tipo de cabelo, item 22 da página 0.
