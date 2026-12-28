@@ -7,7 +7,27 @@ tela** para ele parar. Quanto mais perto do lugar certo, mais pontos.
 Endereço: https://solverone.com.br/kids/peluqueria/ · na TV:
 `solverone.com.br/tv/peluqueria`.
 
-## Como jogar
+## Cortar cabelo (o módulo principal, desde a 0.10.0)
+
+Na entrada do jogo, toque em **✂️ Cortar cabelo** (o botão de cima; o de baixo é a brincadeira dos itens que caem, que
+continua igual). Endereço direto: https://solverone.com.br/kids/peluqueria/estudio/ (abre o módulo também com o jogo já
+guardado no aparelho e sem internet: `folder` no `sw.js`). Pintura que não chega é pedida de novo; se nenhum cliente puder
+ser mostrado, aparece o botão "Tentar de novo".
+
+- **Escolha o cliente**, ou toque no dado para sortear um. Hoje são dois: a menina de cabelo liso e comprido e o menino
+  de cabelo crespo.
+- **Pegue a tesoura** na gaveta de baixo. A gaveta some, o cliente fica maior na tela e a tesoura aparece no dedo.
+  Passe o dedo no cabelo: cada passada tira uma camada, e o cabelo cortado cai. Cortou em cima da cabeça? O cliente faz
+  cara de susto.
+- **Guardar** (a caixinha) devolve a gaveta. **Desfazer** volta o último corte (até 10). O **tônico** faz o cabelo
+  crescer de novo onde passa.
+- **Pronto** (o botão verde) mostra o cliente sorrindo com o cabelo novo. Dali dá para voltar a cortar ou chamar outro
+  cliente.
+- 🏠 volta para a escolha do cliente. Não tem som nem guarda nada no aparelho nesta primeira parte. Na TV não aparece.
+
+Ficha: `docs/specs/estudio-fatia-1.md`. Quadro: `docs/quadro-de-projeto/estudio-de-corte/`.
+
+## Como jogar (a brincadeira dos itens que caem)
 
 - Escolha o nível e toque em **Jogar**. O 3‑2‑1 aparece por cima do personagem, com o lugar do primeiro item já brilhando.
   Depois vêm **10 quedas**.
@@ -80,7 +100,9 @@ primeira abertura o jogo funciona sem internet.
 | `partida.js`, `gesto.js` | puros: partida de 1 ou 2 jogadores; detector de movimento brusco |
 | `esqueleto.js` | esqueleto por IA (MediaPipe da pasta da Bagunçolândia) |
 | `sw.js` | guarda tudo no aparelho (cache `peluqueria-v…`); `VERSAO` igual à `APP_VERSION` |
+| `estudio/` | o módulo de cortar cabelo: `index.html` e `studio.css` (a página), `clients.js` (as listas de clientes e de ferramentas: cliente novo é uma entrada ali), `hair.js` (o motor do cabelo: o que se guarda é onde cada fio foi cortado, em três camadas), `studio.js` (as telas, a gaveta, a câmera, a ferramenta no dedo) e 12 pinturas, cada uma com a cópia `.png` |
 | `teste/` | testes (não vão para o site) e a foto de prova (`galeria.js`) |
+| `teste/estudio-*.test.js` | os testes do módulo de cortar cabelo (arquivos, telas, peças do rosto) |
 
 ## Testes (para quem programa)
 

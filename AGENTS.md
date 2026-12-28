@@ -211,7 +211,30 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
+- Last delivery: 28/Dec/2026, second (cloud coding session, Peluqueria conversation) — **Peluqueria 0.10.0, the haircut module,
+  first playable slice** (PENDENCIAS #145; game PENDENCIAS #35; spec `docs/specs/estudio-fatia-1.md`, RN-1 to RN-14, CA-1 to
+  CA-27; board page `docs/quadro-de-projeto/estudio-de-corte/3-telas.md`). New folder `peluqueria/estudio/`, a page of its own
+  inside the game (same service worker, same shelf card, same switch): `clients.js` = the lists of clients and tools (a new
+  client is one entry there, with its paintings; the engine and the screen name no client), `hair.js` = the engine of the
+  fourth proof with the same numbers, three layers fixed, behind `window.StudioHair`; `studio.js` = the screens (choose the
+  client or draw one, the salon, the reveal), the drawer that goes away with a tool in hand, the camera (`NEAR`, `FAR`: the
+  client gets bigger with a tool in hand), the tool drawn at the finger, the little hand until the first touch, the smile.
+  The entry screen of the game gained the link `#btCortar` above the old button (hidden on the TV); nothing else of the
+  falling-items game changed and its tests pass unchanged. Face pieces (blink, startled, smile) paint only over the
+  client's own skin (CA-21; how they are made: `frentes/passagens/materiais/estudio-fatia-1/`). No sound, nothing kept on
+  the device, no TV. Tests `peluqueria/teste/estudio-arquivos|pagina|rosto.test.js`, committed red before the code; 41
+  planted errors bite. One independent review: "pode publicar", 8 findings, none serious. Fixed after red tests: the folder
+  address `…/peluqueria/estudio/` opens the module with the game kept on the device (`folder` in `peluqueria/sw.js`; it was
+  answered with the first page of the game), and a painting that does not arrive is asked again (`TRIES`, `AGAIN` in
+  `hair.js`): a missing face piece is left out, a client without body or hair is not offered (`has`), and with nobody to show
+  the button `#retry` takes the place of the wheel. New tests for what had none (ten undo steps, same cut as the approved
+  proof, the full-screen tab on a touch device); 9 more planted errors bite. Three small findings are game PENDENCIAS #40,
+  for the next slice. Every file of `estudio/` must be in `ARQUIVOS` of `peluqueria/sw.js` (PNG copies too). Shelf 202.
+  No credit spent in the slice itself. Not measured on a real phone. The owner said "Pode sim, vai em frente" (28/Dec/2026) to
+  the two messy-hair paintings: generated (960 credits; 2,700 of the ceiling of 4,500 spent), checked up close, cut out for
+  the stage and kept with their script in `frentes/passagens/materiais/estudio-bagunca/`; they are not in the game yet (next
+  slice: the client arrives messy and the comb tidies the hair). Next: the owner and his daughters play; then hairstyles and the other parts of board page 2.
+- Before: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
   module, the scissors that cut little by little (PENDENCIAS #145; owner's item 18; spec `docs/specs/estudio-prova-camadas.md`,
   RN-1 to RN-11, CA-1 to CA-19; page `prova-cabelo/layers.html`, off the shelf). It is the page and the engine of the third
   proof with `data-layers="3"` on the body: `salon.js` reads the mark (`L`); without it nothing changes, and `salon.html`

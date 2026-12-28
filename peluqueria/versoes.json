@@ -2,6 +2,35 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.10.0",
+      "data": "27/Dez/2026",
+      "hora": "21:40:00",
+      "pt": [
+        "✂️ Novo: cortar cabelo! Na entrada, toque em Cortar cabelo e escolha o cliente, ou sorteie um",
+        "💇 A tesoura corta aos pouquinhos: cada passada do dedo tira uma camada, e o cabelo cortado cai",
+        "🔍 Com a tesoura na mão a gaveta some e o cliente fica maior na tela. Guardou, a gaveta volta",
+        "🌱 Errou? Desfaça o último corte, ou passe o tônico que faz o cabelo crescer de novo",
+        "😊 No fim, o cliente sorri com o cabelo novo. Dá para voltar a cortar ou chamar outro cliente",
+        "🎵 A brincadeira dos itens que caem continua igual, no botão de sempre"
+      ],
+      "en": [
+        "✂️ New: cut hair! On the first screen, tap Cut hair and choose the client, or pick one at random",
+        "💇 The scissors cut little by little: each pass of the finger takes one layer off, and the cut hair falls",
+        "🔍 With the scissors in hand the drawer goes away and the client gets bigger. Put them back and the drawer returns",
+        "🌱 Made a mistake? Undo the last cut, or use the tonic that makes the hair grow back",
+        "😊 At the end, the client smiles with the new hair. You can go back to cutting or call another client",
+        "🎵 The falling-items game is the same as before, on its usual button"
+      ],
+      "es": [
+        "✂️ Novedad: ¡cortar el pelo! En la entrada, toca Cortar el pelo y elige al cliente, o deja que salga uno al azar",
+        "💇 Las tijeras cortan poco a poco: cada pasada del dedo quita una capa, y el pelo cortado cae",
+        "🔍 Con las tijeras en la mano el cajón desaparece y el cliente se ve más grande. Al guardarlas, el cajón vuelve",
+        "🌱 ¿Te has equivocado? Deshaz el último corte, o usa el tónico que hace crecer el pelo",
+        "😊 Al final, el cliente sonríe con su pelo nuevo. Puedes seguir cortando o llamar a otro cliente",
+        "🎵 El juego de los objetos que caen sigue igual, en su botón de siempre"
+      ]
+    },
+    {
       "versao": "0.9.0",
       "data": "24/Dez/2026",
       "hora": "10:30:00",

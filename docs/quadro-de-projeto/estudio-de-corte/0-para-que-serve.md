@@ -239,6 +239,42 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     aparecer na tela onde o dedo está, abrindo e fechando; a câmera chega perto e se afasta na revelação; o rosto reage
     durante o corte; som de tesourada e de maquininha (SonarONE). Entra nas telas (etapa 3) e na primeira fatia jogável.
 
+20. **Um penteado pedido pelo nome (28/Dez/2026):** "Um dos cabelos tem que ser o cabelo da Ferg no clipe Pump It." Ele
+    mandou três telas de busca de imagens como referência. O que se vê nelas, descrito em palavras: trancinhas finas rentes
+    à cabeça, da testa para trás, juntadas num rabo alto; do rabo caem muitas tranças finas e compridas, onduladas, em
+    loiro com castanho; em algumas imagens as tranças viram duas pontas para cima. Entra na lista **Estilo** como um
+    penteado de tranças, com nome próprio do jogo (proposta: "Trancinhas com rabo alto"), sem o nome nem a imagem de
+    pessoa de verdade no jogo. As telas mandadas são fotos de uma pessoa e não entram em nenhum repositório. É da fatia
+    dos penteados (prender, trançar), não da primeira fatia jogável.
+
+    **Mais tarde, no mesmo dia:** o dono mandou um desenho do penteado, com as palavras "Tem q ter esse corte pra fazer
+    (com ajuda)". O que se vê no desenho: trancinhas rentes à cabeça saindo da linha da testa para trás, em fileiras,
+    grossas e finas alternadas; elas continuam soltas e compridas até abaixo do ombro, algumas com a ponta desfiada e
+    com fiozinhos e anéis dourados; loiro escuro com mechas claras. Ou seja: não é só um penteado pronto para escolher,
+    é um que a criança **faz**, com a ajuda mostrando os passos (a colinha do item 6, no Modo Pedido). O desenho tem o
+    rosto de uma pessoa de verdade e não entra em nenhum repositório; fica a descrição.
+
+21. **Referência de cabelos desarrumados (28/Dez/2026):** o dono mandou, com as palavras "Cabelos desarrumados", uma folha
+    com 30 crianças em desenho, cada uma com o cabelo bagunçado de um jeito (a imagem está em
+    `frentes/passagens/materiais/estudio-fatia-1/`; não entra neste repositório). O que se vê: tufos espetados para cima,
+    fios soltos para todos os lados, cachos embaraçados e armados, chiquinhas tortas e desfiadas, franja caída no rosto;
+    várias crianças bocejam ou estão de olhos fechados, com cara de quem acabou de acordar. **Leitura de quem escreveu,
+    não palavra do dono:** é a referência de como o cliente chega (item 3); vale para o formato do cabelo, não para o
+    traço, que continua o da Purpurina Nova Era (item 1); o cliente pode chegar bocejando. O cabelo bagunçado é uma
+    pintura própria de cada cliente, e o pente troca a bagunçada pela arrumada onde passa.
+
+    **Mais tarde, no mesmo dia:** o dono mandou a mesma folha animada (3 segundos). O que se mexe: o contorno do cabelo
+    de cada criança balança de leve, os olhos piscam e as que bocejam abrem e fecham a boca. **Leitura de quem escreveu:**
+    o cabelo bagunçado do cliente não fica parado, balança um pouco, e o cliente pisca.
+
+22. **Escolher como é o cliente, ou sortear** (dono, 28/Dez/2026, noite: "Tem q perguntar como é o cliente (cabelo
+    cumprido, liso, encaracolado, pichain, curto, etnia, cor, enrolado, etc) ou aleatório"). Antes de o cliente sentar,
+    o jogo pergunta como ele é: comprimento do cabelo (comprido, curto), tipo (liso, ondulado, cacheado, crespo), cor do
+    cabelo, tom de pele, menina ou menino. Ou a criança toca em "sortear" e o jogo escolhe. Tudo por figuras, sem
+    leitura. **Na primeira fatia jogável** existem dois clientes (menina de cabelo liso comprido, menino de cabelo
+    crespo): a tela mostra os dois e o botão de sortear. As outras escolhas entram quando entrarem os personagens da
+    Purpurina Nova Era (item 17), que já têm tom de pele e cabelo para escolher.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -258,3 +294,7 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
   aprovadas. Item 17 (os clientes são os bonecos da Purpurina Nova Era; o foco é o cabelo).
 - 28/Dez/2026: acréscimo 18 do dono (a tesoura corta aos poucos, em camadas).
 - 28/Dez/2026: acréscimo 19 (vídeo de referência mandado pelo dono, sem palavras; a leitura está marcada como nossa).
+- 28/Dez/2026, noite: acréscimo 20 do dono (um penteado de trancinhas com rabo alto, pedido com imagens de referência).
+- 28/Dez/2026, noite: acréscimo 21 (folha de referência de cabelos desarrumados, mandada pelo dono).
+- 28/Dez/2026, noite: o item 20 ganhou o desenho do penteado ("tem que ter esse corte pra fazer, com ajuda") e o item 21 a folha animada.
+- 28/Dez/2026, noite: item 22, escolher como é o cliente ou sortear.

@@ -1,0 +1,142 @@
+/* Haircut module of the Peluqueria — the screens (spec docs/specs/estudio-fatia-1.md): choose the client, the salon, the
+   reveal. The hair itself is hair.js; the clients and the tools are the lists of clients.js. Here: which screen is up, the
+   drawer that goes away while a tool is in the hand, the camera (the client gets bigger with a tool in the hand), the tool
+   drawn at the finger, the little hand that shows the first cut, the smile at the end. No sound and nothing kept on the
+   device in this slice. */
+(function () {
+  'use strict';
+  var d = document, $ = function (id) { return d.getElementById(id); };
+  var I = window.BolinhoIdioma, D = window.StudioData, hair = window.StudioHair;
+  var GAME = 'peluqueria';
+  if (window.SolverRecursos && !window.SolverRecursos.ligado(GAME, true)) { location.replace('../index.html'); return; }   // switched off: the game's own page says so
+
+  // what must be whole on the screen, in points of the painting: with a tool in the hand, the hair from close; without, the client from further away
+  var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
+  var TALL = 1400;                                         // the height of a painting, in its own points
+  var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
+  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools');
+  var screen = 'load', tool = null, taken = false, taught = false, last = '', finger = -1, snip = 0;
+  var named = [];                                          // what has a name in the three languages: [element, names]
+
+  function t(names) { return I ? I.t(names[0], names[1], names[2]) : names[0]; }
+  function translate() {
+    var lang = I ? I.atual() : 'pt';
+    d.documentElement.lang = lang === 'en' ? 'en' : lang === 'es' ? 'es' : 'pt-BR';
+    named.forEach(function (n) { n[0].setAttribute('aria-label', t(n[1])); });
+  }
+  function icon(id) {                                     // the picture of a button: a copy of one of the page, pointing at another drawing
+    var svg = $('draw').querySelector('svg').cloneNode(true);
+    svg.querySelector('use').setAttribute('href', '#i-' + id);
+    return svg;
+  }
+  // a painting on the page, in WebP; a device that cannot open WebP gets the PNG copy
+  function picture(file) {
+    var img = new Image(), png = false;
+    img.alt = ''; img.draggable = false;
+    img.onerror = function () { if (!png) { png = true; img.src = file + '.png'; } };
+    img.src = file + '.webp';
+    return img;
+  }
+
+  // ---------- the camera ----------
+  function layout() {
+    var f = screen === 'salon' && tool ? NEAR : FAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
+    var top = r && r.height ? r.bottom + 4 : 0, sw = stage.clientWidth, sh = stage.clientHeight - bar.offsetHeight - top;
+    var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh), c = hair.who() && client(hair.who());
+    var x = sw / 2 - (f.x0 + fw / 2) * s, y = top + (sh - fh * s) / 2 - f.y0 * s;
+    // on a tall screen the painting would end in the air: it goes down until its end is at the bottom of the screen, as long as what must be seen stays above the buttons
+    y = Math.max(y, Math.min(top + sh - f.y1 * s, stage.clientHeight - TALL * s));
+    box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    if (c && c.guide) { guide.style.left = (x + c.guide[0] * s) + 'px'; guide.style.top = (y + c.guide[1] * s) + 'px'; }
+  }
+  function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
+
+  // ---------- the screens ----------
+  function show() {
+    d.body.setAttribute('data-screen', screen);
+    d.body.classList.toggle('holding', !!tool);
+    guide.hidden = !(screen === 'salon' && tool && !taught);
+    [].forEach.call(tools.children, function (b, i) { b.classList.toggle('nudge', !taken && i === 0); });
+    $('undo').disabled = !hair.undoable();
+    if (window.BolinhoNav) window.BolinhoNav.atualizar();   // the house is in sight outside the choice: the camera leaves room for it
+    layout();
+  }
+  function go(to) { screen = to; if (to !== 'salon') hold(null); else show(); }
+  function hold(id) {                                      // a tool in the hand, or none (null): the drawer is back
+    tool = id; hair.tool(id);
+    if (id) taken = true;
+    drop(); show();
+  }
+  function sit(id) { last = id; hair.show(id); hair.fresh(); go('salon'); }   // a client sits down, with the hair whole
+  function draw() {                                        // any client, but not the one who has just left the chair
+    var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
+    if (!list.length) list = all;
+    if (!list.length) return;
+    sit(list[Math.floor(Math.random() * list.length)].id);
+  }
+
+  // ---------- the tool at the finger ----------
+  function follow(e) { hand.style.transform = 'translate(' + (e.clientX - TIP) + 'px,' + (e.clientY - TIP) + 'px)'; }
+  function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); }
+  stage.addEventListener('pointerdown', function (e) {
+    if (screen !== 'salon' || !tool || !e.isPrimary || finger >= 0) return;
+    finger = e.pointerId; taught = true; guide.hidden = true;
+    hand.setAttribute('data-tool', tool); follow(e); hand.hidden = false;
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== finger) return;
+    follow(e); hand.classList.add('snip');                 // it works while it moves
+    clearTimeout(snip); snip = setTimeout(function () { hand.classList.remove('snip'); }, 260);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function (e) { if (e.pointerId === finger) drop(); }); });
+
+  // ---------- the buttons ----------
+  [].forEach.call(d.querySelectorAll('[data-label]'), function (el) { named.push([el, el.getAttribute('data-label').split('|')]); });
+  D.clients.forEach(function (c) {
+    var b = d.createElement('button'), pic = d.createElement('span');
+    b.type = 'button'; b.className = 'client-card'; b.setAttribute('data-client', c.id); pic.className = 'pic';
+    ['back', 'body', 'under', 'front'].forEach(function (key) { if (c[key]) pic.appendChild(picture(c[key])); });
+    b.appendChild(pic); cards.appendChild(b); named.push([b, c.label]);
+    b.addEventListener('click', function () { if (screen === 'pick') sit(c.id); });
+  });
+  D.tools.forEach(function (o) {
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'tool'; b.setAttribute('data-tool', o.id); b.appendChild(icon(o.id));
+    tools.appendChild(b); named.push([b, o.label]);
+    b.addEventListener('click', function () { if (screen === 'salon') hold(o.id); });
+  });
+  $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
+  $('putaway').addEventListener('click', function () { hold(null); });
+  $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
+  $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); });
+  $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
+  $('next').addEventListener('click', function () { if (screen === 'reveal') go('pick'); });
+  $('retry').addEventListener('click', function () { location.reload(); });
+  window.addEventListener('resize', function () { drop(); layout(); });
+  d.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  translate();
+  if (I) I.aoMudar(translate);
+  if (window.BolinhoNav) window.BolinhoNav.iniciar({ jogo: GAME, cuidarDoVoltar: true,
+    noInicio: function () { return screen === 'pick' || screen === 'load'; },
+    irParaInicio: function () { if (screen !== 'load') go('pick'); } });
+
+  hair.start(stage, D.clients, {
+    ready: function () {
+      var n = 0;                                           // a client whose paintings did not come is not offered
+      [].forEach.call(cards.children, function (b) { b.hidden = !hair.has(b.getAttribute('data-client')); if (!b.hidden) n++; });
+      if (!n) { d.body.classList.add('failed'); return; }  // nobody to show: the wheel gives way to the button to try again
+      go('pick'); if (window.__studio) window.__studio.ready = true;
+    },
+    change: function () { $('undo').disabled = !hair.undoable(); }
+  });
+
+  // for the tests (peluqueria/teste/estudio-pagina.test.js): the address has ?teste
+  if (/[?&]teste\b/.test(location.search)) window.__studio = {
+    ready: false,
+    screen: function () { return screen; },
+    go: go,
+    clients: function () { return D.clients.map(function (c) { return c.id; }); },
+    who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats
+  };
+})();
