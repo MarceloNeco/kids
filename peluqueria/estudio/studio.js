@@ -85,7 +85,8 @@
   function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
   function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
   function phase() { return hair.messy() ? 'messy' : 'tidy'; }
-  function lead(now) { return D.tools.filter(function (o) { return (o.when || 'tidy') === now; })[0].id; }
+  function fits(o, now) { var w = o.when || 'tidy'; return w === now || w === 'both'; }   // is this tool in the drawer with the hair as it is?
+  function lead(now) { return D.tools.filter(function (o) { return fits(o, now); })[0].id; }
   // the little hand has taught: the comb took some mess away, or the scissors cut (the finger may still be down). A touch beside the hair teaches nothing
   function learnt() {
     var now = phase();
@@ -101,7 +102,7 @@
     d.body.classList.toggle('messy', now === 'messy');
     guide.hidden = !(screen === 'salon' && tool === lead(now) && !taught[now]);   // only with the first tool of the turn: the comb, then the scissors
     [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
-      var mine = (D.tools[i].when || 'tidy') === now;
+      var mine = fits(D.tools[i], now);
       b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now]);
       if (mine) first = false;
     });
@@ -191,6 +192,7 @@
     },
     change: function () { $('undo').disabled = !hair.undoable(); learnt(); },
     did: did,
+    wet: function (v) { box.classList.toggle('wet', v > 0); box.style.setProperty('--wet', v.toFixed(3)); },   // only the hair gets darker (studio.css)
     tidy: function (glad) { hold(null); if (glad) play(SND.tidy); }   // the comb goes back and the drawer shows the tools for tidy hair; the comb's work is celebrated
   });
 
@@ -201,7 +203,7 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
-    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy,
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet,
     // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
     sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }
   };

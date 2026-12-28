@@ -22,7 +22,7 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
 |---|---|
 | Molhar | cada movimento do dedo sobre o cabelo molha 4 %; o cabelo fica todo molhado com 25 movimentos (duas ou três passadas) |
 | Secar | de todo molhado a seco em 1,5 s de dedo no cabelo |
-| Cabelo molhado na tela | até 25 % mais escuro, 20 % mais cor e 12 % mais contraste, só no cabelo |
+| Cabelo molhado na tela | até 40 % mais escuro, 30 % mais cor e 20 % mais contraste, só no cabelo |
 | Pente no cabelo molhado | a partir de meio molhado, a faixa do pente é 1,5 vez mais larga (105 pontos em vez de 70) |
 | Som do borrifador | no máximo um a cada 250 ms |
 | Botões da gaveta | 60 pontos de lado, como hoje; no mínimo 44 |
@@ -34,7 +34,8 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
   tela e o motor não citam nenhum cliente; a tela não cita nenhuma ferramenta.
 - **RN-2** Borrifador: cada movimento do dedo sobre o cabelo deixa o cabelo um pouco mais molhado, até ficar todo
   molhado. Fora do cabelo não molha nada. O cabelo molhado aparece mais escuro e brilhante; o rosto, o corpo e o fundo
-  não mudam. O que cai do cabelo molhado cai molhado.
+  não mudam. O que cai do cabelo molhado cai molhado. A pintura do cabelo tem, aqui e ali, tinta da cor da pele (a testa
+  dela embaixo da linha do cabelo, uma orelha entre as mechas): essa tinta não escurece com a água.
 - **RN-3** Secador: com o dedo sobre o cabelo, o cabelo molhado vai secando sozinho, mesmo com o dedo parado, e para de
   secar quando o dedo levanta ou sai do cabelo. Seco, o cabelo volta a ser exatamente como era. Em cabelo seco o
   secador não muda nada.
@@ -58,7 +59,8 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
   gaveta do cabelo bagunçado (pente, borrifador, secador) e na do arrumado (tesoura, máquina, tônico, borrifador,
   secador), e o som de cada um é um som da pasta, do tipo certo.
 - **CA-2** Dado um cliente seco, quando passo o borrifador no cabelo, então o cabelo fica mais molhado a cada movimento,
-  fica todo molhado em até três passadas, aparece mais escuro na tela, e a pele e o fundo ficam iguais.
+  fica todo molhado em até três passadas, aparece mais escuro na tela, e a pele e o fundo ficam iguais: da pele à
+  vista no rosto, na testa e junto das orelhas, menos de 0,8 % fica nitidamente mais escura (a beirada macia do cabelo).
 - **CA-3** Dado o borrifador, quando passo fora do cabelo, então nada molha e nada soa.
 - **CA-4** Dado o cabelo molhado, quando encosto o secador no cabelo e fico parado, então em até 2,5 s o cabelo está
   seco e a tela é igual, ponto a ponto, à de antes de molhar; quando levanto o dedo no meio, para de secar.
@@ -82,11 +84,15 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
   tira com o tempo. O motor avisa a tela quando o número muda. O pente lê o número para saber a largura da faixa.
 - `studio.js` e `studio.css`: a tela põe o número numa variável do desenho do cliente, e só as camadas de cabelo
   escurecem com ela. A gaveta quebra em duas fileiras quando não cabe numa.
+- Pele: enquanto o cabelo está molhado, uma camada por cima do cabelo mostra de novo, como é, a tinta da cor da pele que
+  a pintura do cabelo tem. O motor acha essa tinta uma vez, na primeira vez que o cliente é molhado (tinta clara, quente e
+  perto da cor que o corpo tem no mesmo ponto), e ela acompanha o corte como o cabelo.
 - `index.html`: o desenho das duas ferramentas.
 
 ## 7. Desempenho desde o desenho
 
-Nada novo é guardado nem buscado. Molhar e secar mudam um número e uma variável de estilo: nenhuma pintura é refeita.
+Nada novo é guardado nem buscado. Molhar e secar mudam um número e uma variável de estilo; a única pintura a mais é a
+camada da pele, feita uma vez quando o cabelo começa a molhar e apagada quando seca.
 O escurecimento é um filtro do navegador nas camadas de cabelo, feito pela placa de vídeo.
 
 ## 8. Fora desta versão
@@ -102,3 +108,8 @@ Tinta e mechas (ficha própria, depois de uma prova a olho: cabelo preto não pe
 ## 10. Histórico
 
 - 28/Dez/2026: ficha escrita. Pedido do dono de 28/Dez/2026 ("todos os instrumentos de um cabeleireiro").
+- 28/Dez/2026 (segunda): achado a olho na primeira foto: a água escurecia também a testa e as orelhas da menina, porque a
+  pintura do cabelo dela traz tinta da cor da pele. Teste primeiro (a medida da pele à vista, no CA-2: 1,98 % com o
+  defeito, 0,25 % sem), depois a camada da pele. O efeito de molhado ficou mais forte (de 25 % para 40 % mais escuro),
+  porque com 25 % quase não se via. O teste antigo que dizia que só o pente tem hora de aparecer (fatia 2, CA-14) passa
+  a aceitar `both` no borrifador e no secador.

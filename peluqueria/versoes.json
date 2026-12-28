@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.13.0",
+      "data": "28/Dez/2026",
+      "hora": "06:10:00",
+      "pt": [
+        "💦 Borrifador de água no cortar cabelo: o cabelo molhado fica mais escuro e o pente arruma mais de cada vez",
+        "🌬️ Secador: seca o cabelo com o dedo em cima, e o cabelo volta a ser como era",
+        "🗄️ A gaveta de ferramentas ganhou uma segunda fileira no celular em pé"
+      ],
+      "en": [
+        "💦 Water spray in the haircut: wet hair gets darker and the comb tidies more at each pass",
+        "🌬️ Hair dryer: it dries the hair under your finger, and the hair goes back to what it was",
+        "🗄️ The tool drawer now has a second row on upright phones"
+      ],
+      "es": [
+        "💦 Pulverizador de agua en el corte de pelo: el pelo mojado se oscurece y el peine arregla más en cada pasada",
+        "🌬️ Secador: seca el pelo con el dedo encima, y el pelo vuelve a ser como era",
+        "🗄️ El cajón de herramientas tiene ahora una segunda fila en el móvil en vertical"
+      ]
+    },
+    {
       "versao": "0.12.0",
       "data": "28/Dez/2026",
       "hora": "03:30:00",
