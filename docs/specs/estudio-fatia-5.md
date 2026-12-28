@@ -157,3 +157,7 @@ a tinta. O que a pessoa vê é lido de fotos da tela.
   amarelo no cabelo preto (CA-6) e a tinta passada onde o cabelo já foi cortado (CA-11 e RN-3: ela mudava o mapa sem
   mostrar nada e virava um passo no desfazer; este teste entrou vermelho, antes do conserto). Um era pego por outro
   critério (CA-6), um era linha morta (tirada) e um não muda nada que se meça (o preparo ao pegar a tinta).
+- 28/Dez/2026 (quinta): revisão independente, uma rodada: "pode publicar", nenhum achado crítico ou alto, 3 médios e
+  2 baixos, todos reproduzidos. O dono pediu para publicar logo ("Publica logo e me manda o link"): a 0.14.0 saiu sem a
+  bateria completa (rodaram os arquivos do módulo, um a um, e os testes rápidos) e os cinco achados ficaram na pendência
+  45 do jogo, para a próxima versão, cada um com teste vermelho antes do conserto.
