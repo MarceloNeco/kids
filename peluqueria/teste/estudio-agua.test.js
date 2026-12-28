@@ -95,6 +95,25 @@ const lang = l => ({ query: '&idioma=' + l, before: p => p.addInitScript(v => { 
 
 /* ---------- what is on the screen ---------- */
 
+// the pieces of mess that touch no tidy hair, the same measure as in the second slice (estudio-pente.test.js, CA-26)
+const loose = (pg, link = 60) => P(pg, link => {
+  const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
+  const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
+  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
+  const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
+  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > link) mess[i] = m[i * 4 + 3] > 60 ? 2 : 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
+  for (let i = 0; i < N; i++) {
+    if (!mess[i] || seen[i]) continue;
+    let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
+    while (top) {
+      const j = stack[--top], x = j % W, y = (j - x) / W; if (mess[j] === 2) n++; if (hair[j]) held = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
+    }
+    if (!held && n >= 40) big.push({ n, at });
+  }
+  return big.sort((a, b) => b.n - a.n);
+}, link);
+
 // the mean colour of a part of the screen, [left, top, right, bottom] in points of the painting, as the person sees it
 async function seen(pg, box) {
   const a = await at(pg, box[0], box[1]), b = await at(pg, box[2], box[3]);
@@ -103,7 +122,7 @@ async function seen(pg, box) {
   assert.ok(clip.x >= 0 && clip.y >= 0 && clip.x + clip.width <= size.width && clip.y + clip.height <= size.height, 'the part ' + box + ' is off the screen');
   const png = (await pg.screenshot({ clip })).toString('base64');
   return P(pg, async data => {
-    const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob());
+    const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height).data; let r = 0, g = 0, b = 0;
@@ -111,12 +130,34 @@ async function seen(pg, box) {
     const n = d.length / 4; return { r: r / n, g: g / n, b: b / n, light: (r + g + b) / (3 * n) };
   }, png);
 }
+// The skin in sight: the points of a picture of the dry client that are as in the picture of the client without any hair
+// (bald), and of the colour of skin there. Of those, the share that is clearly darker in the picture of the wet client.
+// Measured on the girl: 0.25 % with the skin kept as it is (the soft rim of the hair), 1.98 % when the water darkens the
+// paint of skin colour that her hair has on the forehead and beside the ears.
+const dimmed = (pg, dry, wet, bald) => P(pg, async ([dry, wet, bald]) => {
+  const px = async data => { const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+  const a = await px(dry), b = await px(wet), z = await px(bald); let skin = 0, dim = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (!(z[i] > 150 && z[i] - z[i + 2] > 35) || Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]) > 30) continue;
+    skin++; if (a[i] + a[i + 1] + a[i + 2] - b[i] - b[i + 1] - b[i + 2] > 70) dim++;
+  }
+  return { skin, share: skin ? dim / skin : 1 };
+}, [dry, wet, bald]);
+// a picture of the client without any hair
+async function bald(pg, box) {
+  const style = await pg.addStyleTag({ content: '#client canvas { visibility: hidden !important; }' });
+  const png = await picture(pg, box);
+  await style.evaluate(e => e.remove());
+  return png;
+}
 const picture = async (pg, box) => { const a = await at(pg, box[0], box[1]), b = await at(pg, box[2], box[3]); return (await pg.screenshot({ clip: { x: Math.round(a.x), y: Math.round(a.y), width: Math.round(b.x - a.x), height: Math.round(b.y - a.y) } })).toString('base64'); };
 const wet = pg => S(pg, 'wet');
 const quiet = { reducedMotion: 'reduce' };                 // the eyes do not blink: two pictures of the same thing are the same
 // parts of the painting of each client: hair that hangs beside the face, skin of the face, the wall beside the head
-const PART = { girl: { hair: [250, 420, 330, 560], skin: [470, 500, 570, 530], wall: [40, 60, 120, 140], pass: [[250, 460], [470, 460]], off: [[40, 80], [140, 80]] },
-  boy: { hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [40, 60, 120, 140], pass: [[400, 190], [640, 190]], off: [[40, 80], [140, 80]] } };
+const LIMIT = 0.008;                                       // at most this share of the skin in sight gets clearly darker with the water
+const PART = { girl: { face: [330, 250, 710, 640], hair: [310, 400, 370, 470], skin: [470, 500, 570, 530], wall: [230, 10, 300, 70], pass: [[320, 400], [345, 600]], off: [[480, 480], [560, 480]] },
+  boy: { face: [330, 330, 710, 660], hair: [400, 150, 640, 230], skin: [470, 560, 570, 590], wall: [230, 10, 300, 70], pass: [[400, 190], [640, 190]], off: [[480, 560], [560, 560]] } };
 async function chairQuiet(who, opts = {}) {
   const context = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' });
   return chair(who, Object.assign({ context }, opts));
@@ -159,17 +200,20 @@ test('CA-2: the spray wets the hair a little at every move, all of it in three p
     const pg = await chairQuiet(who), m = PART[who];
     await take(pg, 'spray');
     assert.equal(await wet(pg), 0, who + ': the client is wet before any spray');
-    const dry = { hair: await seen(pg, m.hair), skin: await seen(pg, m.skin), wall: await seen(pg, m.wall) };
+    const dry = { hair: await seen(pg, m.hair), skin: await seen(pg, m.skin), wall: await seen(pg, m.wall), face: await picture(pg, m.face) };
     await swipe(pg, m.pass, 5);
     const one = await wet(pg);
     assert.ok(one > 0 && one < 1, who + ': after one short pass the hair is wet ' + one);
     let passes = 1;
-    while (await wet(pg) < 1 && passes < 3) { await swipe(pg, m.pass, 14); passes++; }
+    while (await wet(pg) < 1 && passes < 3) { await swipe(pg, m.pass, 16); passes++; }
     assert.equal(await wet(pg), 1, who + ': three passes did not wet the hair all over: ' + await wet(pg));
     const now = { hair: await seen(pg, m.hair), skin: await seen(pg, m.skin), wall: await seen(pg, m.wall) };
     assert.ok(now.hair.light < dry.hair.light * 0.9, who + ': the wet hair is not darker: ' + dry.hair.light.toFixed(1) + ' → ' + now.hair.light.toFixed(1));
     assert.ok(Math.abs(now.skin.light - dry.skin.light) < 0.5, who + ': the skin changed: ' + dry.skin.light.toFixed(2) + ' → ' + now.skin.light.toFixed(2));
     assert.ok(Math.abs(now.wall.light - dry.wall.light) < 0.5, who + ': the wall changed: ' + dry.wall.light.toFixed(2) + ' → ' + now.wall.light.toFixed(2));
+    const d = await dimmed(pg, dry.face, await picture(pg, m.face), await bald(pg, m.face));   // the skin beside the hair too: forehead, temples, ears
+    assert.ok(d.skin > 5000, who + ': the picture of the face has almost no skin: ' + d.skin);
+    assert.ok(d.share < LIMIT, who + ': ' + (100 * d.share).toFixed(1) + ' % of the skin of the face got darker with the water');
     clean(pg); await pg.context().close();
   }
 });
@@ -192,7 +236,7 @@ test('CA-4: the dryer held still on wet hair dries it in 2.5 s at most and the s
   await soak(pg, 'girl'); await away(pg);
   await take(pg, 'dryer');
   assert.notEqual(await picture(pg, whole), view, 'the wet hair looks like the dry hair');
-  const p = await at(pg, 290, 480);
+  const p = await at(pg, 340, 440);
   await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   await pg.waitForFunction(() => window.__studio.wet() < 0.8, null, { timeout: 2500 });
   await pg.mouse.up();
@@ -224,25 +268,7 @@ test('CA-5: the dryer on dry hair changes nothing and nothing goes on working', 
 });
 
 test('CA-6: the same pass of the comb takes at least 1.3 times the mess on wet hair, and no piece is left loose', async () => {
-  const PASS = { girl: [[300, 420], [700, 420]], boy: [[330, 200], [700, 200]] };
-  // pieces of mess that touch no tidy hair, as in the second slice (CA-26)
-  const loose = pg => P(pg, () => {
-    const W = 1040, H = 1400, box = document.getElementById('client');
-    const mess = box.querySelector('canvas.messy').getContext('2d').getImageData(0, 0, W, H).data;
-    const tidy = box.querySelector('canvas.front').getContext('2d').getImageData(0, 0, W, H).data, back = box.querySelector('canvas.back').getContext('2d').getImageData(0, 0, W, H).data;
-    const seen = new Uint8Array(W * H), out = [];
-    for (let s = 0; s < W * H; s++) {
-      if (seen[s] || mess[s * 4 + 3] <= 60) continue;
-      const stack = [s]; let n = 0, held = false; seen[s] = 1;
-      while (stack.length) {
-        const i = stack.pop(), x = i % W, y = (i - x) / W; n++;
-        if (tidy[i * 4 + 3] > 60 || back[i * 4 + 3] > 60) held = true;
-        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !seen[j] && mess[j * 4 + 3] > 60) { seen[j] = 1; stack.push(j); }
-      }
-      if (!held && n >= 40) out.push(n);
-    }
-    return out;
-  });
+  const PASS = { girl: [[300, 420], [700, 420]], boy: [[330, 200], [480, 200]] };   // short enough for the wet pass not to end the combing
   for (const who of ['girl', 'boy']) {
     const dry = await chair(who, { tidy: false });
     await take(dry, 'comb'); await swipe(dry, PASS[who], 12);
@@ -253,8 +279,10 @@ test('CA-6: the same pass of the comb takes at least 1.3 times the mess on wet h
     assert.equal(await S(pg, 'mess'), 1, who + ': the spray tidied the hair');
     await take(pg, 'comb'); await swipe(pg, PASS[who], 12);
     const w = 1 - await S(pg, 'mess');
+    await pg.waitForFunction(() => !window.__studio.busy());   // what the comb pulled along has faded
     assert.ok(d > 0.02, who + ': the dry pass took almost nothing: ' + d);
     assert.ok(w >= d * 1.3, who + ': wet, the comb took ' + w.toFixed(3) + ' of the mess; dry, ' + d.toFixed(3));
+    assert.equal(await S(pg, 'messy'), true, who + ': the wet pass ended the combing, nothing is left to look at');
     assert.deepEqual(await loose(pg), [], who + ': a piece of mess is left loose after the wet pass');
     clean(pg); await pg.context().close();
   }

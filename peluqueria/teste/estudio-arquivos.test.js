@@ -102,7 +102,8 @@ test('CA-14 of the second slice: every client arrives messy, and the comb is a t
   assert.ok(comb, 'no comb in the list of tools');
   assert.deepEqual(comb.label, ['Pente', 'Comb', 'Peine']);
   assert.equal(comb.when, 'messy', 'the comb does not say it is for messy hair');
-  for (const t of D.tools) if (t.id !== 'comb') assert.equal(t.when, undefined, t.id + ' shows with messy hair');
+  // the tools that cut wait for tidy hair; the water and the dryer are in both drawers (fourth slice, RN-1)
+  for (const t of D.tools) if (t.id !== 'comb') assert.equal(t.when, t.id === 'spray' || t.id === 'dryer' ? 'both' : undefined, t.id + ' shows with messy hair');
   const sw = read(path.join(game, 'sw.js'));
   for (const c of D.clients) for (const ext of ['.webp', '.png']) assert.ok(sw.includes("'estudio/" + c.messy + ext + "'"), 'sw.js does not keep ' + c.messy + ext);
   const html = read(path.join(dir, 'index.html'));
