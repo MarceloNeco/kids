@@ -1,6 +1,6 @@
 # Peluqueria — módulo de cortar cabelo, primeira fatia jogável
 
-Estado: em construção com o "segue" do dono (28/Dez/2026). Item: PENDENCIAS #145.
+Estado: construída com o "segue" do dono, Peluqueria 0.10.0 (28/Dez/2026). Item: PENDENCIAS #145.
 Quadro: `docs/quadro-de-projeto/estudio-de-corte/` (páginas 0 a 3). Provas que vieram antes:
 `docs/specs/estudio-prova-salao.md` e `docs/specs/estudio-prova-camadas.md` (o motor do cabelo vem delas).
 
@@ -125,4 +125,4 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 ## Histórico
 
 - 28/Dez/2026: primeira versão.
-- 27/Dez/2026 (noite): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.
+- 28/Dez/2026 (segunda): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.

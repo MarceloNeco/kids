@@ -211,7 +211,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
+- Last delivery: 28/Dec/2026, second (cloud coding session, Peluqueria conversation) — **Peluqueria 0.10.0, the haircut module,
+  first playable slice** (PENDENCIAS #145; game PENDENCIAS #35; spec `docs/specs/estudio-fatia-1.md`, RN-1 to RN-14, CA-1 to
+  CA-23; board page `docs/quadro-de-projeto/estudio-de-corte/3-telas.md`). New folder `peluqueria/estudio/`, a page of its own
+  inside the game (same service worker, same shelf card, same switch): `clients.js` = the lists of clients and tools (a new
+  client is one entry there, with its paintings; the engine and the screen name no client), `hair.js` = the engine of the
+  fourth proof with the same numbers, three layers fixed, behind `window.StudioHair`; `studio.js` = the screens (choose the
+  client or draw one, the salon, the reveal), the drawer that goes away with a tool in hand, the camera (`NEAR`, `FAR`: the
+  client gets bigger with a tool in hand), the tool drawn at the finger, the little hand until the first touch, the smile.
+  The entry screen of the game gained the link `#btCortar` above the old button (hidden on the TV); nothing else of the
+  falling-items game changed and its tests pass unchanged. Face pieces (blink, startled, smile) paint only over the
+  client's own skin (CA-21; how they are made: `frentes/passagens/materiais/estudio-fatia-1/`). No sound, nothing kept on
+  the device, no TV. Tests `peluqueria/teste/estudio-arquivos|pagina|rosto.test.js`, committed red before the code; 41
+  planted errors bite. Every file of `estudio/` must be in `ARQUIVOS` of `peluqueria/sw.js` (PNG copies too). Shelf 202.
+  No credit spent. Not measured on a real phone. Waiting for the owner's "pode": two messy-hair paintings (960 credits) for
+  the messy arrival and the comb. Next: the owner and his daughters play; then hairstyles and the other parts of board page 2.
+- Before: 28/Dec/2026 (cloud coding session, Peluqueria conversation) — **fourth hair proof** of the Peluqueria haircut
   module, the scissors that cut little by little (PENDENCIAS #145; owner's item 18; spec `docs/specs/estudio-prova-camadas.md`,
   RN-1 to RN-11, CA-1 to CA-19; page `prova-cabelo/layers.html`, off the shelf). It is the page and the engine of the third
   proof with `data-layers="3"` on the body: `salon.js` reads the mark (`L`); without it nothing changes, and `salon.html`
