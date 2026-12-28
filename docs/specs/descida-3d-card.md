@@ -1,4 +1,4 @@
-# Descida 3D na estante (versão de teste)
+# Slide (antes Descida 3D) na estante (versão de teste)
 
 **Pedido do dono (28/Dez/2026):** publicar no Bolinho de Chuva, como um card, a versão que ainda não está pronta, para as filhas jogarem e testarem o quanto antes.
 
@@ -8,5 +8,7 @@
 
 Fora do padrão, de propósito, enquanto for teste: o jogo só fala português e não tem os botões Início e Saída da estante (volta-se pelo botão Voltar do aparelho).
 
-- **CA-1:** Dado a estante, quando ela abre, então há um card "Descida 3D (teste)" cujo Jogar leva a `/FeatureTesting/descida-3d/`. Teste: `teste/descida-3d-card.test.js`.
-- **CA-2:** Dado o filtro "Com o corpo", então o card continua à vista; no "Sem internet", some. Mesmo teste.
+- **RN-4** (dono, 28/Dez/2026: "O nome do jogo é Slide. E aqueles ícones de features tem o da TV também, né?"): o card se chama Slide, tem os ícones da TV, do corpo e de dois, e abre na TV direto nas letras (`?tv`).
+
+- **CA-1:** Dado a estante, quando ela abre, então há um card "Slide" cujo Jogar leva a `/FeatureTesting/descida-3d/`. Teste: `teste/descida-3d-card.test.js`.
+- **CA-2:** Dado o filtro "Com o corpo", então o card continua à vista; no "Na TV" e no "Em dois" também; no "Sem internet", some. Mesmo teste.

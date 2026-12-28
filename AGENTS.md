@@ -211,7 +211,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
+- Last delivery: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — the test card is now called **Slide**, with the TV, body and
+  two-player icons, and on the TV it opens straight on the 4 letters (`?tv`) (owner; spec `docs/specs/descida-3d-card.md`, RN-4). Shelf 212. Next: hear the owner and his family.
+- Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
   spec `docs/specs/descida-3d-card.md`; test `teste/descida-3d-card.test.js`): one entry in `catalogo.js` that opens `/FeatureTesting/descida-3d/`,
   where the prototype still lives; nothing is copied here, it needs internet and speaks Portuguese only, on purpose while it is a test. No game
   changed. Shelf 211. Next: the owner's daughters play; when it is ready he decides where the game will live.
