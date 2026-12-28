@@ -44,11 +44,14 @@ async function open(opts = {}) {
   await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
   return pg;
 }
-// the module with a client in the chair
+// the module with a client in the chair, with the hair already tidy: since the second slice the client arrives messy and
+// the comb comes first (spec docs/specs/estudio-fatia-2.md, tests in estudio-pente.test.js); what is tested here starts after it
 async function chair(who, opts) {
   const pg = await open(opts);
   await pg.click('.client-card[data-client="' + who + '"]');
   await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who);
+  await pg.evaluate(() => window.__studio.tidy());
+  await pg.waitForFunction(() => !window.__studio.messy());
   await still(pg);
   return pg;
 }
@@ -545,6 +548,7 @@ test('CA-25: a painting that fails once is asked again and the module opens whol
   assert.ok(n > 2, 'the painting was not asked again');
   assert.equal(await pg.locator('.client-card:visible').count(), 2);
   await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  await pg.evaluate(() => window.__studio.tidy());        // he arrives messy since the second slice
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   await pg.waitForFunction(() => { const e = document.querySelector('#client img.smile'); return e && e.naturalWidth > 0 && +getComputedStyle(e).opacity > 0.9; }, null, { timeout: 3000 })   // the smile comes in softly
     .catch(() => assert.fail('the smile that arrived at the second try is not in sight'));
@@ -555,6 +559,7 @@ test('CA-25: a face piece that never arrives does not lock the module, and a cli
   let pg = await open({ before: p => p.route('**/estudio/face-boy-smile.*', r => r.abort()) });
   assert.equal(await pg.locator('.client-card:visible').count(), 2, 'a missing face piece took a client away');
   await pg.click('.client-card[data-client="boy"]'); await pg.waitForFunction(() => window.__studio.screen() === 'salon');
+  await pg.evaluate(() => window.__studio.tidy());        // he arrives messy since the second slice
   assert.ok(await count(pg) > 1000);
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   assert.equal(await S(pg, 'face'), 'smile');

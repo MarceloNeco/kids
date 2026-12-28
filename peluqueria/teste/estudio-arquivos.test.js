@@ -1,4 +1,5 @@
-// Haircut module of the Peluqueria, first playable slice: the files (spec docs/specs/estudio-fatia-1.md, CA-19 and the file side of CA-1).
+// Haircut module of the Peluqueria: the files (specs docs/specs/estudio-fatia-1.md, CA-19 and the file side of CA-1, and
+// docs/specs/estudio-fatia-2.md, CA-14: the messy hair and the comb).
 // Run: node --test peluqueria/teste/estudio-arquivos.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,7 +8,7 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), dir = path.join(game, 'estudio');
 const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
-const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front'];
+const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy'];
 const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js'];
 
 test('CA-19: the module has its page, its code and every painting in WebP with a PNG copy', () => {
@@ -50,17 +51,37 @@ test('CA-19: clients and tools are lists; the engine and the screen name no clie
     assert.ok(['straight', 'coily'].includes(c.kind), c.id + ': kind of hair');
     assert.ok(Array.isArray(c.label) && c.label.length === 3 && c.label.every(s => s && s.trim()), c.id + ': name in the three languages');
     for (const k of ['body', 'blink', 'oh', 'smile', 'front']) assert.ok(c[k] && has(c[k] + '.webp') && has(c[k] + '.png'), c.id + ': painting ' + k);
-    for (const k of ['back', 'under']) if (c[k]) assert.ok(has(c[k] + '.webp') && has(c[k] + '.png'), c.id + ': painting ' + k);
+    for (const k of ['back', 'under', 'messy']) if (c[k]) assert.ok(has(c[k] + '.webp') && has(c[k] + '.png'), c.id + ': painting ' + k);
     if (c.kind === 'coily') assert.ok(c.cx > 0 && c.cy > 0, c.id + ': the middle of the head');
   }
   assert.ok(D.clients.some(c => c.kind === 'straight') && D.clients.some(c => c.kind === 'coily'), 'straight and coily hair from the first slice');
-  assert.deepEqual(D.tools.map(t => t.id), ['scissors', 'tonic']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'tonic']);
   for (const t of D.tools) assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
   for (const f of ['hair.js', 'studio.js']) {
     const text = read(path.join(dir, f));
-    for (const c of D.clients) for (const k of ['body', 'blink', 'oh', 'smile', 'front', 'back', 'under']) if (c[k]) assert.ok(!text.includes(c[k]), f + ' names the painting ' + c[k]);
+    for (const c of D.clients) for (const k of ['body', 'blink', 'oh', 'smile', 'front', 'back', 'under', 'messy']) if (c[k]) assert.ok(!text.includes(c[k]), f + ' names the painting ' + c[k]);
     assert.ok(!/['"](girl|boy)['"]/.test(text), f + ' names a client');
   }
+});
+
+test('CA-14 of the second slice: every client arrives messy, and the comb is a tool of the list that says when it shows', () => {
+  const box = {}; new Function('window', read(path.join(dir, 'clients.js')))(box);
+  const D = box.StudioData;
+  for (const c of D.clients) {
+    assert.ok(c.messy, c.id + ': no messy hair painting');
+    assert.ok(Array.isArray(c.comb) && c.comb.length === 2 && c.comb.every(v => v > 0 && v < 1400), c.id + ': where the little hand shows the comb');
+  }
+  const comb = D.tools.filter(t => t.id === 'comb')[0];
+  assert.ok(comb, 'no comb in the list of tools');
+  assert.deepEqual(comb.label, ['Pente', 'Comb', 'Peine']);
+  assert.equal(comb.when, 'messy', 'the comb does not say it is for messy hair');
+  for (const t of D.tools) if (t.id !== 'comb') assert.equal(t.when, undefined, t.id + ' shows with messy hair');
+  const sw = read(path.join(game, 'sw.js'));
+  for (const c of D.clients) for (const ext of ['.webp', '.png']) assert.ok(sw.includes("'estudio/" + c.messy + ext + "'"), 'sw.js does not keep ' + c.messy + ext);
+  const html = read(path.join(dir, 'index.html'));
+  assert.match(html, /<symbol id="i-comb"/, 'no picture of the comb for the drawer');
+  assert.match(html, /<canvas class="messy" width="1040" height="1400"><\/canvas>/, 'no canvas for the messy hair');
+  assert.ok(!/['"]comb['"]/.test(read(path.join(dir, 'studio.js'))), 'studio.js names the comb: when it shows is said by the list');
 });
 
 test('CA-19: the module makes no sound, asks nothing from the network and keeps nothing on the device', () => {

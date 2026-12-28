@@ -1,4 +1,4 @@
-/* Haircut module of the Peluqueria — the hair (spec docs/specs/estudio-fatia-1.md). The rules and the numbers are the ones
+/* Haircut module of the Peluqueria — the hair (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md). The rules and the numbers are the ones
    the hair proofs settled (prova-cabelo/salon.js; specs docs/specs/estudio-prova-salao.md and estudio-prova-camadas.md).
    No hair is drawn by code. Each client is a painting with very short hair; over it, the painting of the full hair. What is
    kept of a hair is, for each strand, where each of its three layers was cut. The screen is always made from those
@@ -6,7 +6,11 @@
    Straight hair: a strand is a column, it hangs from top to bottom, and hair that is no longer joined to the hair on the head
    falls too. Coily hair: a strand grows outwards from the head, in every direction, so a cut makes the hair smaller.
    The scissors cut one layer at each pass of the finger, the tonic makes the strands it rubs grow back, undo takes the last
-   gesture back. This file knows no client and no button: the clients come as a list (clients.js) and the screen
+   gesture back.
+   A client may arrive messy: one more painting, the messy hair, over the full hair. The comb takes it away where it passes
+   (one number for each cell: how much of the mess is still seen there) and the tidy hair is what was under it; nothing is
+   cut and nothing falls. While the hair is messy the scissors and the tonic do nothing; once it is tidy, the comb does nothing.
+   This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
   'use strict';
@@ -27,8 +31,12 @@
   var FALL = 900;                                          // how long a cut piece takes to fall and fade, in ms
   var LOW = 320;                                           // the line of the eyebrows: the hair that holds the rest is above it
   var SKIN = 40;                                           // coily hair: how far along a strand the outline of the head is
+  var COMB = 70, SOFT = 28;                                // half the width of the comb, and the soft rim of what it tidies, in points of the painting
+  var TIDY = 0.8;                                          // this much of the mess combed: the rest tidies by itself
+  var GLAD = 1300;                                         // how long the smile of a tidy hair stays, in ms
+  var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
   var FACE = ['body', 'blink', 'oh', 'smile'];             // the pictures of a client that are on the page, from the back to the front
-  var stage, box, figure, bc, fc, xc, xb, on = {}, clients = {}, ready = false;
+  var stage, box, figure, bc, fc, xc, xb, mx, on = {}, clients = {}, ready = false, fading = 0;
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
   var seenAt = new Int32Array(512), sample = 0;
   var shape = d.createElement('canvas');
@@ -61,7 +69,18 @@
 
   // everything a client needs, made once from the paintings: where the hair is seen, which strand each cell belongs to and
   // how far along the strand it is, the cells of each strand, the hair that sits on the head
+  // the messy hair of a client: its painting, and how much of it is still seen in each cell (255: all of it)
+  function tangle(c) {
+    var seen, i;
+    c.mess = sheet(c.pics.messy); seen = small(c.mess);
+    c.hairy = new Uint8Array(N); c.total = 0;
+    for (i = 0; i < N; i++) if (seen[i] > 60) { c.hairy[i] = 1; c.total++; }
+    c.veil = d.createElement('canvas'); c.veil.width = GW; c.veil.height = GH; c.vc = c.veil.getContext('2d');
+    c.wild = c.vc.createImageData(GW, GH);
+    c.left = 0; c.tangled = false;
+  }
   function build(c) {
+    if (c.pics.messy) tangle(c);
     var body = sheet(c.pics.body), all = sheet(null), x = all.getContext('2d'), a, ink, solid, i, j, k, gx, gy, s, o, dx, dy, r, n, edge, S;
     c.keep = [c.pics.back ? sheet(c.pics.back) : null, sheet(c.pics.under || c.pics.front)];
     if (c.pics.under) c.keep[1].getContext('2d').drawImage(c.pics.front, 0, 0, W, H);   // her hairline goes under the long hair, as part of it
@@ -372,9 +391,73 @@
     }
     changed.push(s);
   }
+  // ---------- the messy hair and the comb ----------
+  // the mess on the screen: its painting seen through what is left of it; only the box of cells given, or all of it
+  function veil(c, x0, y0, x1, y1) {
+    var all = x0 === undefined, rx, ry, rw, rh, sx, sy, sw, sh;
+    if (all) { x0 = 0; y0 = 0; x1 = GW - 1; y1 = GH - 1; }
+    rx = Math.max(0, x0 * CELL - 8); ry = Math.max(0, y0 * CELL - 8); rw = Math.min(W, (x1 + 1) * CELL + 8) - rx; rh = Math.min(H, (y1 + 1) * CELL + 8) - ry;
+    sx = Math.max(0, x0 - 3); sy = Math.max(0, y0 - 3); sw = Math.min(GW, x1 + 4) - sx; sh = Math.min(GH, y1 + 4) - sy;
+    if (all) c.vc.putImageData(c.wild, 0, 0); else c.vc.putImageData(c.wild, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    mx.save(); mx.beginPath(); mx.rect(rx, ry, rw, rh); mx.clip();
+    mx.clearRect(rx, ry, rw, rh); mx.drawImage(c.mess, rx, ry, rw, rh, rx, ry, rw, rh);
+    mx.globalCompositeOperation = 'destination-in';
+    mx.drawImage(c.veil, sx, sy, sw, sh, sx * CELL, sy * CELL, sw * CELL, sh * CELL);
+    mx.restore();
+    stats.paints++;
+  }
+  function plain() { clearTimeout(fading); mx.clearRect(0, 0, W, H); }
+  // the hair of the client in the chair is messy again, all of it (a client who sits down), or tidy at once (quiet: no smile)
+  function ruffle(c) {
+    var data, i;
+    clearTimeout(fading);
+    if (!c.mess) { box.classList.add('tidy'); plain(); return; }
+    data = c.wild.data;
+    for (i = 0; i < N; i++) data[i * 4 + 3] = 255;
+    c.left = c.total; c.tangled = true;
+    box.classList.remove('tidy'); veil(c);
+  }
+  function settle(c, glad) {
+    var data, i;
+    if (!c.tangled) return;
+    stop();
+    data = c.wild.data;
+    for (i = 0; i < N; i++) data[i * 4 + 3] = 0;
+    c.left = 0; c.tangled = false;
+    box.classList.add('tidy');                             // the rest of the mess fades away (studio.css), then leaves the canvas
+    if (glad) { clearTimeout(fading); fading = setTimeout(plain, FADE); clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); }
+    else plain();
+    if (on.tidy) on.tidy();
+    buttons();
+  }
+  // the comb at (x, y): the mess goes away in a round around it, with a soft rim; what was combed stays combed
+  function comb(c, x, y, hit) {
+    var data = c.wild.data, gx0 = Math.max(0, Math.floor((x - COMB) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + COMB) / CELL)), gy0 = Math.max(0, Math.floor((y - COMB) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + COMB) / CELL));
+    var gx, gy, dx, dy, r, v, i, old;
+    for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
+      dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; r = Math.sqrt(dx * dx + dy * dy);
+      if (r >= COMB) continue;
+      v = r <= COMB - SOFT ? 0 : Math.round(255 * (r - (COMB - SOFT)) / SOFT);
+      i = gy * GW + gx; old = data[i * 4 + 3];
+      if (v >= old) continue;
+      data[i * 4 + 3] = v;
+      if (c.hairy[i] && old >= 128 && v < 128) c.left--;
+      if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
+    }
+  }
+  function tidy(c, x0, y0, x1, y1) {
+    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], i;
+    for (i = 1; i <= n; i++) comb(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, hit);
+    if (hit[2] < 0) return;
+    veil(c, hit[0], hit[1], hit[2], hit[3]);
+    if (c.left <= c.total * (1 - TIDY)) settle(c, true);
+  }
+
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
     var c = cur, cuts = tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i;
+    if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); return; }
+    if (c.tangled) return;                                 // messy hair is combed first
     changed.length = 0;
     for (i = 1; i <= n; i++) (cuts ? pass : grow)(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
     if (!changed.length) return;
@@ -403,7 +486,7 @@
     stop(); calm();
     for (s = 0; s < c.S * L; s++) c.cut[s] = UNCUT;
     for (s = 0; s < c.S; s++) list.push(s);
-    c.undo.length = 0; still(); apply(c, list, false); buttons();
+    c.undo.length = 0; still(); apply(c, list, false); ruffle(c); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
   function look(f) { face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
@@ -417,7 +500,10 @@
     while (figure.firstChild) figure.removeChild(figure.firstChild);
     FACE.forEach(function (key) { if (c.pics[key]) figure.appendChild(c.pics[key]); });   // a face piece that never came is left out
     calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
-    paintAll(cur); buttons();
+    paintAll(cur);
+    clearTimeout(fading); box.classList.toggle('tidy', !c.tangled);   // the mess of this client, as it was left
+    if (c.tangled) veil(c); else plain();
+    buttons();
   }
 
   // where the finger is, in points of the painting: read from the page, so it is right while the camera moves too
@@ -447,13 +533,14 @@
   function point(c, x, y) { return c.getImageData(Math.round(x), Math.round(y), 1, 1).data[3]; }
   window.StudioHair = {
     // stageEl: where the finger is read; inside it, #client with the two hair canvases, the two canvases of what falls and
-    // #figure, where the pictures of the client go. list: the clients (clients.js). callbacks: ready(), change(), face(name)
+    // #figure, where the pictures of the client go, and the canvas of the messy hair. list: the clients (clients.js).
+    // callbacks: ready(), change(), face(name), tidy() (the messy hair has just become tidy)
     start: function (stageEl, list, callbacks) {
       var waiting = 0;
-      // a face piece that never came is left out; without its body or its hair the client cannot be shown
+      // a face piece that never came is left out, and so is the messy hair (the client arrives tidy); without its body or its hair the client cannot be shown
       function want(c, key, into) {
         waiting++;
-        load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (FACE.indexOf(key) < 1) c.gone = true; if (!--waiting) done(); });
+        load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (key !== 'messy' && FACE.indexOf(key) < 1) c.gone = true; if (!--waiting) done(); });
       }
       function done() {
         list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); });
@@ -462,22 +549,32 @@
       stage = stageEl; box = stage.querySelector('#client'); figure = box.querySelector('#figure'); on = callbacks || {};
       bc = box.querySelector('canvas.back').getContext('2d'); fc = box.querySelector('canvas.front').getContext('2d');
       xc = box.querySelector('canvas.fx.over').getContext('2d'); xb = box.querySelector('canvas.fx.behind').getContext('2d');
+      mx = box.querySelector('canvas.messy').getContext('2d');
       listen();
       list.forEach(function (c) {
         clients[c.id] = c; c.pics = {};
         FACE.forEach(function (key) { var img = new Image(); img.className = key; img.alt = ''; img.draggable = false; want(c, key, img); });
-        want(c, 'front'); if (c.back) want(c, 'back'); if (c.under) want(c, 'under');
+        want(c, 'front'); if (c.back) want(c, 'back'); if (c.under) want(c, 'under'); if (c.messy) want(c, 'messy');
       });
     },
     show: show,
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'scissors', 'tonic' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; } return tool; },   // 'comb', 'scissors', 'tonic' or null: nothing in the hand
+    messy: function () { return !!(cur && cur.tangled); },
+    mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
+    tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
     has: function (id) { return !!clients[id] && !clients[id].gone; },   // the paintings of this client came
     who: function () { return name; },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },
+    cutting: function () {                                 // the gesture under the finger has already changed the hair
+      var g = gesture, s;
+      if (!g || !cur) return false;
+      for (s in g.old) if (cur.cut[s] !== g.old[s]) return true;
+      return false;
+    },
     busy: function () { return running; },
     at: function (x, y) { var r = box.getBoundingClientRect(), s = r.width / W; return { x: r.left + x * s, y: r.top + y * s }; },   // a point of the painting, on the screen
     count: function (x0, y0, x1, y1) {                     // cells of full hair whose middle is in the box (no box: all)

@@ -211,7 +211,31 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, second (cloud coding session, Peluqueria conversation) — **Peluqueria 0.10.0, the haircut module,
+- Last delivery: 28/Dec/2026, third (cloud coding session, Peluqueria conversation) — **Peluqueria 0.11.0, the haircut module,
+  second slice: the client arrives with messy hair and the comb tidies it** (PENDENCIAS #145; game PENDENCIAS #36 and #40; spec
+  `docs/specs/estudio-fatia-2.md`, RN-1 to RN-17, CA-1 to CA-25). A client of `clients.js` may have `messy` (the painting of the
+  messy hair, drawn over the tidy hair on the canvas `messy`) and `comb` (where the little hand shows the first pass); a tool may
+  have `when: 'messy'` (in the drawer only while the hair is messy; the others only once it is tidy) and `view` (what the camera
+  must keep in sight). In `hair.js` the mess is one more mask (`c.wild`): the comb (`COMB`, `SOFT`) clears it where it passes,
+  nothing falls and nothing enters the undo; with `TIDY` (80 %) combed the rest tidies by itself, the client smiles (`GLAD`) and
+  the callback `tidy` brings the drawer back with the scissors and the tonic. A client chosen again sits messy again. A messy
+  painting that never arrives leaves the client tidy, it does not take the client away. The three small findings of the review
+  of 0.10.0 are closed: the painting goes down to the bottom of the screen on every size (`layout` in `studio.js`), the little
+  hand leaves only when the touch really changes hair and shows only with the first tool of the turn (`lead`, `learnt`), and the
+  choice screen holds 4 clients and the dice (it was written 12; measured on six screen sizes; more clients come with the chooser
+  by kind of hair, owner's item 22). The little hand of the comb sits on the top of the hair, never over the face (CA-22; seen
+  by eye, then a red test). Tests `peluqueria/teste/estudio-pente.test.js` (21) and new blocks in `estudio-arquivos` and
+  `estudio-rosto`, committed red before the code; two first-slice tests now tidy the hair through the test hook before the
+  reveal. 22 planted errors bite, each one alone in a scratch copy. One independent review: "pode publicar", 4 findings
+  reproduced (2 medium, 2 low), each with its test before the fix: the little hand of the scissors leaves at the first cut
+  with the finger still down (`cutting` in `hair.js`, CA-23), neither little hand is ever over the face, down to the smallest
+  lying phone (the scissors' hand of the girl points at the lock beside the neck, `guide` in `clients.js`; smaller hand under
+  400 px tall, `studio.css`; CA-22), the 80 % rule has a test (CA-24) and the hint of the comb is written as once in a visit
+  (RN-3, CA-25). 8 more planted errors bite. The two messy paintings were paid before (960 credits, owner's "pode"; 2,700 of the ceiling of
+  4,500 spent); no credit spent in this slice. No sound, nothing kept on the device, no TV. Shelf 203. Not measured on a real
+  phone. Next: the owner and his daughters play; then hairstyles (the braid made with help), the chooser by kind of hair with
+  the Purpurina characters, a way back to the entry of the game in sight, and the other parts of board page 2.
+- Before: 28/Dec/2026, second (cloud coding session, Peluqueria conversation) — **Peluqueria 0.10.0, the haircut module,
   first playable slice** (PENDENCIAS #145; game PENDENCIAS #35; spec `docs/specs/estudio-fatia-1.md`, RN-1 to RN-14, CA-1 to
   CA-27; board page `docs/quadro-de-projeto/estudio-de-corte/3-telas.md`). New folder `peluqueria/estudio/`, a page of its own
   inside the game (same service worker, same shelf card, same switch): `clients.js` = the lists of clients and tools (a new

@@ -1,5 +1,6 @@
-/* Haircut module of the Peluqueria — the look of the three screens (spec docs/specs/estudio-fatia-1.md).
-   body[data-screen] says which screen is up: load, pick, salon, reveal. body.holding: a tool is in the hand. */
+/* Haircut module of the Peluqueria — the look of the three screens (specs docs/specs/estudio-fatia-1.md and estudio-fatia-2.md).
+   body[data-screen] says which screen is up: load, pick, salon, reveal. body.holding: a tool is in the hand.
+   body.messy: the client in the chair still has messy hair. */
 @font-face { font-family: Fredoka; src: url(../../fontes/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #f6d9c9; font-family: Fredoka, system-ui, sans-serif; color: #3a2a22;
@@ -39,6 +40,9 @@ body[data-screen="salon"] #stage, body[data-screen="reveal"] #stage { visibility
 #client.oh .blink, #client.smile .blink { animation: none; }
 #figure .smile { transition: opacity 0.3s; }
 
+/* the messy hair, over the full hair: once the hair is tidy what is left of it fades away */
+#client.tidy canvas.messy { opacity: 0; transition: opacity 0.45s ease; }
+
 /* the reveal: sparkles around the hair */
 #sparkles { visibility: hidden; }
 body[data-screen="reveal"] #sparkles { visibility: visible; }
@@ -57,7 +61,10 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 #hand { position: absolute; left: 0; top: 0; width: 96px; height: 96px; pointer-events: none; will-change: transform; filter: drop-shadow(0 4px 6px rgba(60, 30, 20, 0.35)); }
 #hand .fig { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; }
 #hand[data-tool="scissors"] .scissors { display: block; }
-#hand:not([data-tool="scissors"]) .tonic { display: block; left: -10px; top: -10px; width: 72px; height: 72px; transform: rotate(-135deg); }
+#hand[data-tool="tonic"] .tonic { display: block; left: -10px; top: -10px; width: 72px; height: 72px; transform: rotate(-135deg); }
+#hand[data-tool="comb"] .comb { display: block; left: -10px; top: -28px; transform-origin: 34px 52px; }   /* the tips of the teeth are at the finger */
+#hand.snip .comb { animation: comb 0.3s ease-in-out infinite alternate; }
+@keyframes comb { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 #hand .blade { transform-origin: 40px 40px; }
 #hand.snip .blade.one { animation: snip-one 0.24s ease-in-out infinite alternate; }
 #hand.snip .blade.two { animation: snip-two 0.24s ease-in-out infinite alternate; }
@@ -68,6 +75,7 @@ body[data-screen="reveal"] #sparkles i { animation: twinkle 1.4s ease-in-out inf
 #guide { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -6px 0 0 -30px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(60, 30, 20, 0.35)); animation: across 1.5s ease-in-out infinite; }
 #guide svg { width: 100%; height: 100%; display: block; }
 @keyframes across { 0%, 100% { transform: translateX(-34px); } 50% { transform: translateX(46px); } }
+@media (max-height: 400px) { #guide { width: 48px; height: 48px; } }   /* a lying phone: the hand is smaller, clear of the face */
 
 /* ---------- the buttons: the drawer, the tool in the hand, the reveal ---------- */
 #bar { position: fixed; left: 0; right: 0; bottom: 0; display: none; align-items: center; pointer-events: none;
@@ -81,6 +89,7 @@ body[data-screen="salon"] #bar, body[data-screen="reveal"] #bar { display: flex;
 #bar #done { background: #2fbf71; box-shadow: 0 6px 0 #1d8a4f, 0 8px 18px rgba(30, 120, 70, 0.35); }
 #bar #putaway, #bar #more, #bar #next { display: none; }
 body.holding #tools, body.holding #done { display: none; }
+body.messy #bar #undo, body.messy #bar #done { display: none; }   /* messy hair: only the comb, nothing to undo or to show yet */
 body.holding #bar #putaway { display: block; }
 body[data-screen="reveal"] #tools, body[data-screen="reveal"] #undo, body[data-screen="reveal"] #done { display: none; }
 body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { display: block; }
@@ -103,8 +112,8 @@ body.failed #retry { display: block; }
 body.failed[data-screen="load"]::after { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  #client { transition: none; }
-  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two { animation: none; }
+  #client, #client.tidy canvas.messy { transition: none; }
+  #figure .blink, #guide, #bar .tool.nudge, #bar .tool.nudge svg, #hand.snip .blade.one, #hand.snip .blade.two, #hand.snip .comb { animation: none; }
   #figure .oh, #figure .smile { transition: none; }
   body[data-screen="reveal"] #sparkles i { animation: none; opacity: 1; }
 }

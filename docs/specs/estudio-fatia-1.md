@@ -138,3 +138,5 @@ Segurança e LGPD: nenhum dado. Qualidade: testes abaixo. Registro: `AGENTS.md`,
 - 28/Dez/2026 (segunda): CA-21 ganhou a regra do rosto do próprio cliente (o teste do teste mostrou que um rosto trocado passava); o teste da TV (CA-2) abria o endereço errado e foi corrigido.
 - 28/Dez/2026 (terceira): CA-18 ganhou a regra do fim da pintura (na tela alta o cliente acabava no ar, acima dos botões).
 - 28/Dez/2026 (quarta, depois da revisão independente): CA-24 a CA-27. O teste do CA-2 passou a abrir em aparelho de toque e a exigir a aba "Tela inteira" (sem toque a aba não existe e o teste não media nada). Três achados pequenos da revisão vão para a segunda fatia, que mexe nas mesmas telas: no celular deitado o cliente acaba um pouco acima da borda; a mãozinha some com um toque fora do cabelo e aparece também com o tônico; a tela de escolher não comporta 12 clientes.
+- 28/Dez/2026 (quinta): o limite de 12 clientes na tela de escolher não cabe na tela. A ficha da segunda fatia
+  (`estudio-fatia-2.md`, RN-16, CA-21) escreve o limite que cabe, 4, e trata a mãozinha (RN-14) e o celular deitado (RN-15).
