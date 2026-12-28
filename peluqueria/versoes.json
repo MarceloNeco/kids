@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.16.0",
+      "data": "28/Dez/2026",
+      "hora": "16:30:00",
+      "pt": [
+        "🚿 Lavar o cabelo na pia do salão: o cliente deita, com a toalhinha nos olhos",
+        "💧 O chuveirinho fica acima do dedo, molha o cabelo e o cabelo se abre onde a água bate",
+        "🧴 Shampoo que faz espuma onde o dedo esfrega; depois é só enxaguar e voltar para a cadeira"
+      ],
+      "en": [
+        "🚿 Wash the hair at the salon basin: the client lies back, with a little towel over the eyes",
+        "💧 The shower head sits above your finger, wets the hair, and the hair parts where the water hits",
+        "🧴 Shampoo that foams where your finger rubs; then rinse it out and go back to the chair"
+      ],
+      "es": [
+        "🚿 Lavar el pelo en el lavacabezas del salón: el cliente se tumba, con una toallita en los ojos",
+        "💧 La ducha queda por encima del dedo, moja el pelo y el pelo se abre donde cae el agua",
+        "🧴 Champú que hace espuma donde frota el dedo; luego se aclara y se vuelve al sillón"
+      ]
+    },
+    {
       "versao": "0.15.0",
       "data": "28/Dez/2026",
       "hora": "11:00:00",

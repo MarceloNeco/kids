@@ -107,7 +107,7 @@ primeira abertura o jogo funciona sem internet.
 | `partida.js`, `gesto.js` | puros: partida de 1 ou 2 jogadores; detector de movimento brusco |
 | `esqueleto.js` | esqueleto por IA (MediaPipe da pasta da Bagunçolândia) |
 | `sw.js` | guarda tudo no aparelho (cache `peluqueria-v…`); `VERSAO` igual à `APP_VERSION` |
-| `estudio/` | o módulo de cortar cabelo: `index.html` e `studio.css` (a página), `clients.js` (as listas de clientes e de ferramentas: cliente novo é uma entrada ali), `hair.js` (o motor do cabelo: o que se guarda é onde cada fio foi cortado, em três camadas), `studio.js` (as telas, a gaveta, a câmera, a ferramenta no dedo) e 14 pinturas, cada uma com a cópia `.png` (as duas `*-messy` são o cabelo bagunçado de cada cliente, por cima do cabelo arrumado) |
+| `estudio/` | o módulo de cortar cabelo: `index.html` e `studio.css` (a página), `clients.js` (as listas de clientes e de ferramentas: cliente novo é uma entrada ali), `hair.js` (o motor do cabelo: o que se guarda é onde cada fio foi cortado, em três camadas), `studio.js` (as telas, a gaveta, a câmera, a ferramenta no dedo), `wash.js` (a pia: o quanto o cabelo está molhado e com espuma, o cabelo molhado, a espuma, a água e o cabelo que se abre onde ela bate) e 18 pinturas, cada uma com a cópia `.png` (as duas `*-messy` são o cabelo bagunçado de cada cliente, por cima do cabelo arrumado; as quatro `basin-*` são cada cliente na pia, visto de cima, e o cabelo dele sozinho na mesma folha) |
 | `teste/` | testes (não vão para o site) e a foto de prova (`galeria.js`) |
 | `teste/estudio-*.test.js` | os testes do módulo de cortar cabelo (arquivos, telas, peças do rosto, pente) |
 

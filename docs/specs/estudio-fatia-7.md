@@ -103,3 +103,4 @@ clientes que vierem da Purpurina Nova Era; afinar o movimento pelo vídeo de exe
 ## 8. Histórico
 
 - 28/Dez/2026: ficha escrita.
+- 28/Dez/2026: números acertados olhando a tela de perto, antes do código final: a água bate 150 pontos acima do dedo (era 110: o jato ficava curto demais para se ver) e o cabelo se afasta até 22 pontos (era 14: quase não se via). A pia pode ter um pouco da borda fora da tela de cada lado, para o cabelo ficar maior.
