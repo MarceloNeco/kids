@@ -19,6 +19,7 @@
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
   var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild, suds = $('suds');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
+  var mode = '';                                           // how the hair was when the drawer was last made: messy, tidy or plaited (with braids)
   var named = [];                                          // what has a name in the three languages: [element, names]
   var TEST = /[?&]teste\b/.test(location.search);
   var A = window.MotorAudioEfeitos, sounds = A && A.pode() ? A.criar({ app: GAME, base: 'sons/' }) : null, SND = D.sounds || {};
@@ -81,32 +82,46 @@
     y = Math.max(y, stage.clientHeight - TALL * s);
     box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
     if (basin && screen === 'wash') basin.layout(sw, stage.clientHeight - bar.offsetHeight);   // the basin has the room above its buttons
-    c = c && (hair.messy() ? c.comb : c.guide);            // where the little hand is: the first pass of the comb, or the first cut
+    var own = tool && item(tool).hand;
+    c = c && (own ? c[own] : hair.messy() ? c.comb : c.guide);   // where the little hand is: the place of a tool that has its own, the first pass of the comb, or the first cut
     if (c) { guide.style.left = (x + c[0] * s) + 'px'; guide.style.top = (y + c[1] * s) + 'px'; }
   }
   function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
   function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
-  function phase() { return hair.messy() ? 'messy' : 'tidy'; }
-  function fits(o, now) { var w = o.when || 'tidy'; return w === now || w === 'both'; }   // is this tool in the drawer with the hair as it is?
+  function phase() { return hair.messy() ? 'messy' : hair.plaited() ? 'plaited' : 'tidy'; }
+  // is this tool in the drawer with the hair as it is? A tool may ask for a painting of the client (needs); with braids
+  // in the hair only the tools that say so (plaited) are there
+  function fits(o, now) {
+    var w = o.when || 'tidy';
+    if (o.needs && !hair.got(o.needs)) return false;
+    return now === 'plaited' ? !!o.plaited : w === now || w === 'both';
+  }
+  // what the little hand teaches with the tool in the hand: the first tool of the turn (messy hair, then tidy hair), or
+  // a tool that has its own place on the client (hand); nothing with any other tool
+  function lesson() {
+    var o = tool && item(tool), now = phase();
+    return !o ? null : o.hand ? o.hand : now !== 'plaited' && tool === lead(now) ? now : null;
+  }
   function lead(now) { return D.tools.filter(function (o) { return fits(o, now); })[0].id; }
   // the little hand has taught: the comb took some mess away, or the scissors cut (the finger may still be down). A touch beside the hair teaches nothing
   function learnt() {
-    var now = phase();
-    if (taught[now] || tool !== lead(now) || !(now === 'messy' ? hair.mess() < 1 : hair.undoable() || hair.cutting())) return;
-    taught[now] = true; guide.hidden = true;
+    var what = lesson();
+    if (!what || taught[what] || !(what === 'messy' ? hair.mess() < 1 : what === 'tidy' ? hair.undoable() || hair.cutting() : hair.cutting())) return;
+    taught[what] = true; guide.hidden = true;
   }
 
   // ---------- the screens ----------
   function show() {
     d.body.setAttribute('data-screen', screen);
-    var now = phase(), first = true;
+    var now = phase(), first = true, what = lesson();
+    mode = now;
     d.body.classList.toggle('holding', !!tool);
     d.body.classList.toggle('messy', now === 'messy');
     d.body.classList.toggle('painting', !!(tool && item(tool).palette));   // the colours of the dye take the place of the drawer
-    guide.hidden = !(screen === 'salon' && tool === lead(now) && !taught[now]);   // only with the first tool of the turn: the comb, then the scissors
+    guide.hidden = !(screen === 'salon' && what && !taught[what]);   // only with the first tool of the turn (the comb, then the scissors) or a tool with its own place
     [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
       var mine = fits(D.tools[i], now);
-      b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now]);
+      b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now] && now !== 'plaited');   // with braids in the hair nothing is asked for
       if (mine) first = false;
     });
     $('undo').disabled = !hair.undoable();
@@ -236,7 +251,12 @@
         clean: function () { play(WASH.clean); }
       });
     },
-    change: function () { $('undo').disabled = !hair.undoable(); learnt(); },
+    change: function () {
+      var now = phase();
+      $('undo').disabled = !hair.undoable(); learnt();
+      if (screen !== 'salon' || now === mode) return;      // braids came or went: the drawer is another one, and a tool that is not in it goes back
+      if (tool && !fits(item(tool), now)) hold(null); else show();
+    },
     did: did,
     wet: function (v) { box.classList.toggle('wet', v > 0); box.style.setProperty('--wet', v.toFixed(3)); },   // only the hair gets darker (studio.css)
     tidy: function (glad) { hold(null); if (glad) play(SND.tidy); }   // the comb goes back and the drawer shows the tools for tidy hair; the comb's work is celebrated
@@ -251,6 +271,7 @@
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
     wash: function (x, y) { return basin.state(x, y); }, sink: function (x, y) { return basin.at(x, y); },
+    plait: hair.plait,
     at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet, dye: hair.dye, dyed: hair.dyed,
     // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
     sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }
