@@ -216,8 +216,40 @@ put photos of people or children's names in the repository (it is public).
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
   Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
   live texture (`live` in `painted-rig.js`); `body.phone` changes only the arm on the left of the picture; without a phone every pose is the one of 0.25.1 (CA-16). Rings
-  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 213.
+  and keys are the synthesizer the game already had (`ring`, `call`, `key` in `som.js`), to move to SonarONE when its engine enters this game. No brand name or shape. Shelf 214.
   Not tried on a real phone. Next: the selfie with the friends at the party (0.27.0).
+- Before: 28/Dec/2026, eleventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.17.0, the
+  braid made with help** (game PENDENCIAS #49; spec `docs/specs/estudio-fatia-8.md`; tests
+  `peluqueria/teste/estudio-tranca.test.js`, committed red before the code), owner's item 20. With the hair combed, a
+  client whose line in `clients.js` has `braid` (the painting of the braids on the sheet of the stage, 1040 x 1400) gets
+  the tool `braid` (`needs: 'braid'`: in the drawer only for who has the painting; `hand: 'plait'`: the little hand has
+  its own place, said by `plait` in the client's line). In `hair.js` the braid is one more mask on the grid of the cut
+  (`c.plaits`, 0 to 255 a cell, also the small sheet `c.knot`): the finger ties a round of 60 points with a soft rim
+  (`tie`, `twist`), the painting of the braid is seen through it on its own canvas (`canvas.plait`, `weave`) and the
+  loose hair is taken away through the same mask in `paint`, `paintAll` and `brush`. With 70 % of the braid made the
+  rest makes itself at once, she smiles and it is celebrated once; the comb unties where it passes (with 3 % left the
+  rest goes); the gesture is in the undo; with braids the hair is not cut, grown or dyed (`if (c.tied) return;` in
+  `stroke`), and the drawer has only the tools that say `plaited` (comb and braid). `studio.js` names no tool: `phase()`
+  is `messy`, `plaited` or `tidy`, and `fits` reads the list. **What the engine keeps of a client goes under names of
+  its own, never a name the client's line uses** (the engine wrote its mask over `plait` and the little hand lost its
+  place; guard in `estudio-arquivos`). **The rubbing sound (`rub`) may serve two tools that rub the hair; every other
+  sound is of one thing** (the braid has no sound of its own yet: asked from SonarONE in `frentes/recados/`). **A
+  gesture of braid or of comb over braids counts only when a cell with something to see (braid paint, `c.strip`, or
+  loose hair in sight, `c.grid`) became braided or loose; otherwise `end()` puts back what it touched**: some cells
+  that can be braided show nothing (the margin around the braid painting), and a touch there made an undo step that
+  took back nothing seen. **One more button in the drawer is checked on the smallest upright phone**: the seventh tool
+  made three rows and the bar covered the face at 320 x 480, so the bar buttons are smaller on upright phones
+  (`studio.css`, 52 points up to 430 wide, 46 up to 340; CA-19). One independent review: "não pode publicar", 8
+  findings reproduced, more than the method's limit of 5, so the slice was **broken in two** instead of fixed whole.
+  Here: the braid, the help, the comb, undo, the reveal, the two rows, each fix with its test first (CA-19, CA-20,
+  CA-21, CA-18 for the golden ring the cut had taken by half; `ring.py` in `frentes/passagens/materiais/estudio-tranca/`).
+  Left for the next slice (game PENDENCIAS #50): a braid in the colour of the dye (today the braid keeps the colours of
+  its painting, also on dyed hair), no dye on skin or golden rings, spray and dryer on braids (today they leave the
+  drawer while there is a braid). The braid always comes whole, also on hair that was cut short (written as out of this
+  version). The painting was paid before (480 credits; 4,140 of the ceiling of 4,500 spent). Shelf 213. Not tried on a
+  real phone. Next: #50 with the dye fixes of #45; tune the basin wash by the owner's example video (it arrived: thin
+  long streaks of water, wet hair darker, straighter and with less volume, white splashes on the basin); the other
+  views need more credits than the ceiling (ask him).
 - Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — the test card is now called **Slide**, with the TV, body and
   two-player icons, and on the TV it opens straight on the 4 letters (`?tv`) (owner; spec `docs/specs/descida-3d-card.md`, RN-4). Shelf 212. Next: hear the owner and his family.
 - Before: 28/Dec/2026 (cloud coding session, Descida 3D conversation) — **card of the Descida 3D test version on the shelf** (PENDENCIAS #146;
