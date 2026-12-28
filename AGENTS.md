@@ -211,7 +211,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, seventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.0, hair dye in
+- Last delivery: 28/Dec/2026, eighth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.1** (game
+  PENDENCIAS #45): 0.14.0 went out at the owner's word without the full battery, and its independent review ("pode
+  publicar", nothing critical or high) left five findings. Two are fixed here, each a red test first: the dye asks for
+  hair in sight (`c.grid`), not for hair that was not cut (`c.solid`: a lock that fell because nothing held it stays
+  there), and orange and green have their own `lift` (CA-4 on the boy: every colour has the tone of its button and 60 %
+  of its light). Still open in #45: brown hair left by the girl's face when all is dyed (the outline `plain` takes real
+  hair), no test for dyed and wet hair, a faint ring over the ear when dyed and wet.
+- Before: 28/Dec/2026, seventh (cloud coding session, Peluqueria conversation) — **Peluqueria 0.14.0, hair dye in
   the haircut module** (game PENDENCIAS #44; spec `docs/specs/estudio-fatia-5.md`, RN-1 to RN-12, CA-1 to CA-16; tests
   `peluqueria/teste/estudio-tinta.test.js`), third part of the tools the owner asked for. `clients.js`: tool `dye` (with
   `palette: true`: the screen shows the colour buttons while it is in hand), list `dyes` (seven colours, each with `rgb`
