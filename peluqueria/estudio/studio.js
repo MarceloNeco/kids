@@ -12,6 +12,7 @@
 
   // what must be whole on the screen, in points of the painting: with a tool in the hand, the hair from close; without, the client from further away
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
+  var TALL = 1400;                                         // the height of a painting, in its own points
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
   var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools');
   var screen = 'load', tool = null, taken = false, taught = false, last = '', finger = -1, snip = 0;
@@ -42,8 +43,11 @@
     var f = screen === 'salon' && tool ? NEAR : FAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
     var top = r && r.height ? r.bottom + 4 : 0, sw = stage.clientWidth, sh = stage.clientHeight - bar.offsetHeight - top;
     var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh), c = hair.who() && client(hair.who());
-    box.style.transform = 'translate(' + (sw / 2 - (f.x0 + fw / 2) * s) + 'px,' + (top + (sh - fh * s) / 2 - f.y0 * s) + 'px) scale(' + s + ')';
-    if (c && c.guide) { guide.style.left = (sw / 2 + (c.guide[0] - f.x0 - fw / 2) * s) + 'px'; guide.style.top = (top + (sh - fh * s) / 2 + (c.guide[1] - f.y0) * s) + 'px'; }
+    var x = sw / 2 - (f.x0 + fw / 2) * s, y = top + (sh - fh * s) / 2 - f.y0 * s;
+    // on a tall screen the painting would end in the air: it goes down until its end is at the bottom of the screen, as long as what must be seen stays above the buttons
+    y = Math.max(y, Math.min(top + sh - f.y1 * s, stage.clientHeight - TALL * s));
+    box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
+    if (c && c.guide) { guide.style.left = (x + c.guide[0] * s) + 'px'; guide.style.top = (y + c.guide[1] * s) + 'px'; }
   }
   function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
 
