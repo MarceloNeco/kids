@@ -267,6 +267,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     de cada criança balança de leve, os olhos piscam e as que bocejam abrem e fecham a boca. **Leitura de quem escreveu:**
     o cabelo bagunçado do cliente não fica parado, balança um pouco, e o cliente pisca.
 
+22. **Escolher como é o cliente, ou sortear** (dono, 28/Dez/2026, noite: "Tem q perguntar como é o cliente (cabelo
+    cumprido, liso, encaracolado, pichain, curto, etnia, cor, enrolado, etc) ou aleatório"). Antes de o cliente sentar,
+    o jogo pergunta como ele é: comprimento do cabelo (comprido, curto), tipo (liso, ondulado, cacheado, crespo), cor do
+    cabelo, tom de pele, menina ou menino. Ou a criança toca em "sortear" e o jogo escolhe. Tudo por figuras, sem
+    leitura. **Na primeira fatia jogável** existem dois clientes (menina de cabelo liso comprido, menino de cabelo
+    crespo): a tela mostra os dois e o botão de sortear. As outras escolhas entram quando entrarem os personagens da
+    Purpurina Nova Era (item 17), que já têm tom de pele e cabelo para escolher.
+
 ## Histórico
 
 - 27/Dez/2026: página escrita.
@@ -289,3 +297,4 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
 - 28/Dez/2026, noite: acréscimo 20 do dono (um penteado de trancinhas com rabo alto, pedido com imagens de referência).
 - 28/Dez/2026, noite: acréscimo 21 (folha de referência de cabelos desarrumados, mandada pelo dono).
 - 28/Dez/2026, noite: o item 20 ganhou o desenho do penteado ("tem que ter esse corte pra fazer, com ajuda") e o item 21 a folha animada.
+- 28/Dez/2026, noite: item 22, escolher como é o cliente ou sortear.
