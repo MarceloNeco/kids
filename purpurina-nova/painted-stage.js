@@ -339,6 +339,8 @@
   }
   const redraw = () => api.stages.forEach(s => s.frame());
   // a girl (or a boy) ready to be drawn: { e, pieces, arms, body, sole, high (top of the hair or of the hat), chin (the zoom looks at it), wide }
+  // how far to the left of the drawing the phone goes while she holds it up
+  const reach = b => { const P = R.pose(0, 0, 0, { body: b, hold: 1 }); return Math.min(P.wrL[0], P.tipL[0]) - 66 * b.hand; };
   function girl(e) { const t = L.by(L.TOPS, e.top), b = L.by(L.BOTTOMS, e.bottom), body = { ...R.body(e.who, e.age), phone: e.phone !== 'none' }; return pieces(e).then(p => ({ e, pieces: p, arms: Math.max(t.arms, b.arms), body, sole: R.soleY(body, b.sole), high: R.headY(body, Math.min(e.who === 'boy' ? 46 : 54, e.head === 'none' ? 54 : L.place('head', e)[1])), chin: R.headY(body, 250), wide: (b.wide || 190) * body.hip })); }
   const fit = (g, s) => Math.min(s * g.body.size, 1206 / (g.sole - g.high + 18));   // a tall hat: she gets a little smaller, the hat is never cut
   // without the engine there is no skeleton: the painting is drawn line by line, each height with the size of its part of the body
@@ -440,8 +442,10 @@
     function paint(c, w, h, q) {
       q = q || {}; if (!now) return false; const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
-      const n = ease(near), size1 = fit(now, 0.98), z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1)), n), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
-      return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
+      const n = ease(near), size1 = fit(now, 0.98), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
+      // close to her: the head in the middle. With the phone up, she goes a little to the side, and a little away if it still does not fit
+      const arm = now.body.phone ? (360 - reach(now.body)) * size1 : 0, z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1), arm ? (U - 14) / (arm + 118 * now.body.head * size1) : 9), n), aside = Math.max(0, arm * z + 7 - U / 2);
+      return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 + aside - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
         behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => danceAt(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
     function frame() { if (alive && now) paint(ctx, canvas.width, canvas.height); }
