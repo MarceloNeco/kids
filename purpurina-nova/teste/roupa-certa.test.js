@@ -33,7 +33,7 @@ test('CH-3: the studio shows only the clothes of who is on the stage, in the thr
     await studio(pg); let who = n % 2 ? 'girl' : 'boy';
     for (let turn = 0; turn < 2; turn++) {
       right(await look(pg), 'on the stage'); assert.equal((await look(pg)).who, who);
-      for (const tab of ['set', 'top', 'bottom', 'gear']) { await pg.click(`#tabs [data-id=${tab}]`); const ids = (await pg.$$eval('#options button', b => b.map(x => x.dataset.id))).sort(); assert.deepEqual(ids, tab === 'gear' ? Object.keys(L.GEAR).flatMap(k => of(who, k).map(id => k + '-' + id)).sort() : of(who, tab), lang + ' ' + who + ' ' + tab); }
+      for (const tab of ['set', 'top', 'bottom', 'gear']) { await pg.click(`#tabs [data-id=${tab}]`); const ids = (await pg.$$eval('#options button', b => b.map(x => x.dataset.id))).sort(); assert.deepEqual(ids, tab === 'gear' ? ['phone'].concat(Object.keys(L.GEAR).flatMap(k => of(who, k).map(id => k + '-' + id))).sort() : of(who, tab), lang + ' ' + who + ' ' + tab); }
       who = who === 'boy' ? 'girl' : 'boy'; await pg.click('#tabs [data-id=who]'); await pg.click(`#options [data-id=${who}]`);
     }
   })));
