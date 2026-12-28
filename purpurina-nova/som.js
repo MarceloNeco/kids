@@ -153,10 +153,8 @@
     { url: '../peluqueria/musicas/electro-cabello.mp3', bpm: 117, nome: 'Electro Cabello', autor: 'Kevin MacLeod (incompetech.com)', licenca: 'CC BY 4.0', desfile: true }
   ]);
   var lista = [], atual = -1, audio = null, aoTrocar = null, falhas = 0, guardouFavorita = false, sintN = 0;
-  // só as gravadas, em ordem sorteada: as novas, as outras e a favorita por último; no arquivo baixado ou sem <audio> (não dá para tocar
+  // só as gravadas, em ordem sorteada: a "Purpurina", as novas, as outras e a favorita por último; no arquivo baixado ou sem <audio> (não dá para tocar
   // MP3): as feitas pelo jogo
-  var ABRIU = 'purpurinaNova.abriuMusica';
-  function primeiraVez() { try { return !raiz.localStorage.getItem(ABRIU); } catch (e) { return false; } }
   // all, only the sung ones (voz: true) or only the instrumental ones; kept on the device
   var TIPOS = ['todas', 'cantadas', 'instrumentais'], TIPO = 'todas', CH_TIPO = 'purpurinaNova.tipoMusica';
   try { var antes = raiz.localStorage.getItem(CH_TIPO); if (TIPOS.indexOf(antes) >= 0) TIPO = antes; } catch (e) { /* ok */ }
@@ -178,9 +176,9 @@
       lista = raiz.Trilha.embaralhar(lista, 'purpurina', function (it) { return it.g.url; });
       // switched off in the shelf library, in this game's own block (never all of them)
       var liga = lista.filter(function (it) { return !raiz.Trilha.desligada('purpurina-nova', it.g.url); }); if (liga.length) lista = liga;
-      var nova = function (it) { return NOVAS.indexOf(it.g) >= 0; }, velha = function (it) { return !nova(it); }, abre = primeiraVez() && function (it) { return it.g === NOVAS[0]; };
+      var nova = function (it) { return NOVAS.indexOf(it.g) >= 0; }, velha = function (it) { return !nova(it); }, abre = function (it) { return it.g === NOVAS[0]; };   // "Purpurina" opens the game every time (owner, 28/Dec/2026)
       lista = lista.filter(nova).concat(lista.filter(velha));
-      if (abre) lista = lista.filter(abre).concat(lista.filter(function (it) { return !abre(it); }));
+      lista = lista.filter(abre).concat(lista.filter(function (it) { return !abre(it); }));
     }
   }
   // sem internet: só a favorita guardada no aparelho; sem ela, uma das feitas pelo jogo
@@ -221,7 +219,7 @@
     function pular() { if (musicaLigada && lista[atual] === it && ++falhas < lista.length) avancar(); }
     // sem o arquivo (sem internet e ainda não guardado): a favorita guardada no aparelho; sem ela, a próxima
     if (p && p.then) p.then(function () {
-      falhas = 0; try { raiz.localStorage.setItem(ABRIU, '1'); } catch (e) { /* ok */ }
+      falhas = 0;
       if (OFF && !guardouFavorita && raiz.navigator.onLine !== false) { guardouFavorita = true; OFF.guardar(['purpurina']); }
     }).catch(function () {
       if (!OFF || !musicaLigada) { pular(); return; }
