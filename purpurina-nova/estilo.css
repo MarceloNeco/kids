@@ -142,6 +142,26 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 /* small phone: one row of clothes, so she stays big */
 @media (orientation: portrait) and (max-height: 720px) { .options { grid-template-rows: auto; } }
 
+/* ---------- the phone: it fills the screen, the choices below it (lying down: beside it) ---------- */
+#celular.ativa { display: grid; height: 100vh; height: 100dvh; overflow: hidden; gap: 5px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "area" "painel"; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(4px + var(--st)) calc(6px + var(--sr)) calc(5px + var(--sb)) calc(6px + var(--sl));
+  background: radial-gradient(circle at 50% 38%, #fffafd 0, #ffdcec 34%, #d9c0f6 78%, #c3a5ee 100%); }
+.phone-stage { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+.phone-area { grid-area: area; min-height: 0; min-width: 0; pointer-events: none; }
+.phone-key { position: absolute; min-width: 0; min-height: 0; padding: 0; background: transparent; border-radius: 12px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.phone-key:focus-visible { outline: 4px solid var(--ouro); outline-offset: -2px; }
+.phone-bar { grid-area: bar; position: relative; display: flex; justify-content: flex-end; min-height: 46px; pointer-events: none; }
+.phone-bar .mini { pointer-events: auto; width: 46px; height: 46px; min-width: 40px; padding: 0; margin-left: 5px; font-size: 1.35rem; } .phone-bar .done { background: linear-gradient(180deg, #f27ab4, var(--rosa)); color: #fff; }
+#celular .painel { position: relative; } #phoneTabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } #phoneTabs .i { font-size: 1.45rem; } #phoneTabs .grupo-bt { font-size: clamp(.68rem, 3vw, .9rem); }
+.options.phone .item { background: #fdf1f8; } .options.phone .item canvas { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; } .options.phone .whole canvas { top: 0; left: 0; width: 100%; height: 100%; }
+.options .item > canvas { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; }
+.options.phone b { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 400; }
+@media (max-width: 350px) { .phone-bar .mini { width: 38px; min-width: 38px; margin-left: 1px; } }
+@media (orientation: portrait) { .bn-nav #celular .phone-bar { min-height: calc(var(--nav-alto) - 4px - var(--st)); } }
+@media (orientation: landscape) {
+  #celular.ativa { grid-template-areas: "area bar" "area painel"; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); grid-template-rows: auto minmax(0, 1fr); grid-column-gap: 10px; }
+  #celular.playing { grid-template-areas: "area bar"; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); } #celular.playing .phone-bar { flex-direction: column; justify-content: center; } #celular.playing .mini { margin: 0 0 6px; }
+}
+
 /* runway and party */
 #desfile.ativa, #balada.ativa { background: linear-gradient(180deg, #6b3b93, #33174f); }
 #desfile .stage, #balada .stage { max-width: 100vh; }
@@ -250,6 +270,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   .acoes .medio { min-height: 54px; font-size: 1.12rem; border-radius: 16px; } #btFerramentas { min-width: 54px; min-height: 50px; height: 50px; } .ferramentas { grid-template-columns: repeat(3, 58px); } .ferramentas .mini { height: 56px; }
   .grupo-bt { font-size: .95rem; } .grupo-bt .i img { width: 46px; height: 46px; } .cor-bt { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } .tamanho { height: 50px; padding: 1px 4px; } .tamanho input { height: 48px; } .tamanho img { width: 46px; height: 46px; } .tamanho .small { width: 26px; height: 26px; } .tamanho span { font-size: 1.1rem; } .options { grid-auto-columns: 112px; } .op-bt .swatch { width: 66px; height: 66px; } .dicas li { font-size: 1.05rem; padding: 5px 14px; }
   .stage-buttons { max-width: 760px; gap: 8px; } .stage-buttons .grande { min-height: 66px; font-size: 1.5rem; } .stage-buttons .medio { min-height: 58px; font-size: 1.08rem; }
+  #phoneTabs .i { font-size: 2.1rem; } #phoneTabs .grupo-bt { font-size: 1.05rem; padding: 5px 1px; } .phone-bar .mini { width: 56px; height: 54px; font-size: 1.6rem; margin-left: 8px; } .options.phone b { font-size: 3.2rem; }
   .desafio .nome { font-size: 1.3rem; } .desafio .est { font-size: 1.3rem; } .lista-looks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .janela-caixa { max-width: 640px; }
 }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) { .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 580px; } }
