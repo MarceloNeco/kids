@@ -17,9 +17,16 @@ exatamente o que ele oferece, como cada ação é feita com o dedo, o que aconte
 
 ## Onde
 
-1. Pou: https://crazygames.no/spill/pou (página em norueguês; se não abrir, tente https://www.crazygames.com/game/pou). Confirme na página que o
-   desenvolvedor citado é a Zakeh. Se nenhum abrir, procure "Pou" na busca do CrazyGames e me diga o que achou.
-2. Só depois de terminar o Pou, para comparar: https://www.crazygames.com/game/baby-adopter, por uns 10 minutos.
+1. Pou, tente nesta ordem e fique no primeiro que abrir e funcionar:
+   a. https://www.pou.me/ (site do jogo): clique em "Play" e anote para onde leva.
+   b. https://www.youtube.com/playables/UgkxILTVS0T0qsRorQmdd1OhPDkCI4cinIiu
+   c. https://www.coolmathgames.com/0-pou
+   Diga qual usou e quem a página cita como autor. Não use poki.to, crazygames-poki.com, "Pou Caring" nem outras cópias, e
+   não baixe arquivo nenhum.
+2. A versão de navegador parece menor que a de celular (talvez sem quarto, sono e laboratório, e com só 5 minijogos).
+   Explore tudo o que ela tiver. O que faltar, veja num vídeo do jogo de celular
+   (https://www.youtube.com/watch?v=XQ4eqgW9_xk ou outro) e marque **VI EM VÍDEO**, separado do que você jogou.
+3. Só depois de terminar o Pou, para comparar: https://www.crazygames.com/game/baby-adopter, por uns 10 minutos.
 
 ## Regras
 
@@ -70,7 +77,7 @@ cor e papel de parede; ver a idade, o nível e as estatísticas.
 
 ## Parte 4 · Minijogos
 
-Liste **todos** os que aparecem, com uma frase de cada. Jogue pelo menos 6 bem diferentes e, para esses, diga: como se
+Liste **todos** os que aparecem, com uma frase de cada. Jogue pelo menos 5 bem diferentes e, para esses, diga: como se
 controla, como se ganha e se perde, quanto dura uma partida, quantas moedas dá, e se ficaria bom **para um bebê de que
 idade** (ou se não combina).
 
