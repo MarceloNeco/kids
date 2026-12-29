@@ -40,6 +40,10 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-15. Acompanha as tranças.** Na lateral da cabeça a mecha segue da testa até o dedo pelo caminho mais curto por
   dentro da pintura da trança. Como a raiz é só o alto da testa, esse caminho corre ao longo das tranças pintadas, não
   atravessado.
+- **RN-15a. O cabelo entre as tranças acompanha a trança mais perto.** Um toque no cabelo liso entre as tranças, ou ao
+  lado delas, faz a trança mais perto do dedo, da testa até junto do dedo, numa peça só: o caminho de um ponto de
+  cabelo liso é o da trança mais perto dele e mais o passo até ele, nunca um caminho comprido pelo cabelo liso
+  (revisão de 29/Dez/2026: junto do rosto, do lado direito, apareciam dois pedaços soltos).
 - **RN-16. O que cai, cai reto.** De `hangs` para baixo a mecha desce reta, na coluna do dedo. Nada de trança aparece
   ao lado dessa coluna além da largura da mecha.
 - **RN-17. Por trás da orelha.** Entre a cabeça e a parte que cai a mecha não desenha nada (a orelha e o rosto estão
@@ -50,7 +54,11 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-20. O som dura enquanto a mecha cresce.** O som de trançar não para antes de a última mecha do gesto terminar
   de crescer (hoje desliga antes, e num toque rápido corta ao soltar o dedo). Só vale para o que continua sozinho
   depois de o dedo sair (a mecha e o resto da trança): o pente e as outras ferramentas param ao soltar, como antes.
-- **RN-21. O resto não muda.** Alto da cabeça, velocidade, largura, ajuda aos 70 %, cabelo solto, pente, desfazer,
+  Vale também para o resto que se faz sozinho e para o trecho em que a mecha passa por trança que já existe.
+- **RN-21. O resto não muda.** No alto da cabeça a mecha continua nascendo junto da testa e inteira (o CA-32 da
+  fatia 10 passa sem mudança), mas não é mais a mesma, ponto por ponto: a raiz agora é só o alto da testa e o caminho
+  segue a tinta da trança, então fora do meio da cabeça a mecha pega tranças vizinhas diferentes (revisão de
+  29/Dez/2026: a primeira redação dizia "a mesma da fatia 10"). Velocidade, largura, ajuda aos 70 %, cabelo solto, pente, desfazer,
   menos movimento, gaveta, tinta, água, corte, pia e o Desafio Rápido ficam como estão; os testes de hoje passam sem
   alteração, menos um: o CA-38 da fatia 10 mede a velocidade da mecha pelo tempo em que ela chega a dois pontos, o
   caminho até eles ficou mais comprido e os tempos do teste mudaram com ele (a velocidade é a mesma, 900). Os pontos "perto da raiz" dos CA-22, CA-24 e CA-31 da fatia 10, que ficam embaixo da orelha, continuam
@@ -75,7 +83,8 @@ volume": não se aplica, o tamanho da grade é fixo.
   não há trança à vista a mais de 40 pontos da coluna do dedo de `hangs` para baixo.
 - **CA-42.** Dado um toque no lado da cabeça (345, 300), então a trança à vista é uma peça só, ligada à raiz (nenhum
   pedaço solto), e o ponto junto do canto da testa fica trançado antes do ponto do dedo.
-- **CA-43.** Dado um toque no alto da cabeça, então a mecha é a mesma da fatia 10 (CA-32 continua passando sem mudança).
+- **CA-43.** Dado um toque no alto da cabeça, então a mecha nasce junto da testa, como na fatia 10 (CA-32 continua
+  passando sem mudança).
 - **CA-44.** Dada a ajuda se fazendo sozinha, então a trança e o cabelo solto vão da raiz para as pontas, como na
   fatia 10 (CA-27 e CA-37 de lá, sem mudança: um ponto logo abaixo da orelha antes da ponta do mesmo lado).
 - **CA-45.** Dada a linha de um cliente com pintura de trança, sem `hangs` e com a raiz da fatia 10 (até as orelhas),
@@ -91,6 +100,12 @@ volume": não se aplica, o tamanho da grade é fixo.
   testes acima verdes: a mecha passava para a trança vizinha).
 - **CA-50.** Dado um toque no cabelo solto ao lado de uma trança que cai, então essa trança se faz até a altura do
   dedo (sem a queda reta não aparecia nada).
+- **CA-51.** Dado um toque no cabelo entre as tranças da cabeça, junto do rosto (entre o olho e a orelha, e na
+  orelha), dos dois lados, então a trança é uma peça só, nasce no canto da testa e chega junto do dedo.
+- **CA-52.** Dado o resto da trança se fazendo sozinho, então o som de trançar está ligado em todos os quadros
+  (faltava o teste; o código já fazia).
+- **CA-53.** Dada uma trança feita e desfeita pelo pente só no alto, quando um toque embaixo refaz a mecha, então o som
+  de trançar está ligado em todos os quadros, também enquanto a mecha passa pela trança que já existe.
 
 ## 7. Fora desta versão
 
@@ -108,3 +123,6 @@ Trança no menino.
 - 29/Dez/2026, código: os sete testes ficaram verdes. Mudou um teste antigo (CA-38 da fatia 10, só os tempos) e a
   RN-20 ganhou o seu limite (só o que continua sozinho mantém o som). Um erro plantado que desligava a queda reta não
   foi pego por nenhum teste e mudava as fotos: entraram o CA-49 e o CA-50.
+- 29/Dez/2026, revisão independente (uma rodada): "pode publicar", 4 achados reproduzidos (1 médio, 3 baixos). Cada um
+  com teste antes do conserto: RN-15a e CA-51 (remendo junto do rosto, do lado direito), CA-52 (teste que faltava),
+  CA-53 (som mudo ao passar por trança pronta); RN-21 e CA-43 reescritas (o alto da cabeça não é "a mesma" mecha).

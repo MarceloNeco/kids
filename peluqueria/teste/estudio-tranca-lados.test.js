@@ -251,3 +251,67 @@ test('CA-50: a touch on the loose hair beside a braid that falls makes that brai
   assert.ok(Math.max(...pts.map(p => p[1])) >= BESIDE.finger[1] - 40, 'the braid beside the finger ends at ' + Math.max(...pts.map(p => p[1])) + ', far above the finger');
   clean(pg); await pg.context().close();
 });
+
+// from the independent review of the slice (29/Dec/2026): one test for each finding
+const BETWEEN = [{ name: 'right, between the eye and the ear', finger: [648, 352], side: 1 }, { name: 'right, by the ear', finger: [660, 400], side: 1 },
+  { name: 'left, between the eye and the ear', finger: [390, 352], side: 0 }, { name: 'left, by the ear', finger: [380, 400], side: 0 }];
+const MOST = [[345, 850], [385, 850], [445, 560], [440, 130], [480, 115], [520, 112], [560, 115], [600, 130], [380, 200], [660, 200], [645, 820], [610, 700], [350, 330], [410, 160], [630, 160], [330, 480],
+  [460, 170], [580, 170], [350, 260], [420, 640], [640, 600], [400, 240], [640, 250], [500, 150], [540, 150], [360, 620]];   // touches that make most of the braid, as in the test of the tenth slice
+// in every frame from here on: is the hair going on by itself, and is a sound that goes on being heard
+const listen = pg => P(pg, () => {
+  window.__frames = 0; window.__silent = 0; window.__go = true;
+  const tick = () => {
+    const s = window.__studio, h = s.sound().heard, on = h.filter(v => v.charAt(0) === '+').length > h.filter(v => v.charAt(0) === '-').length;
+    if (s.busy()) { window.__frames++; if (!on) window.__silent++; }
+    if (window.__go) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+const listened = pg => P(pg, () => { window.__go = false; return { frames: window.__frames, silent: window.__silent }; });
+
+test('CA-51: a touch on the hair between the braids of the head, beside the face, makes one piece of braid from the forehead to the finger; on both sides', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  for (const b of BETWEEN) {
+    const s = SIDES[b.side];
+    await press(pg, b.finger); await lift(pg); await still(pg);
+    const all = pieces(await braided(pg, s.box));
+    assert.equal(all.length, 1, b.name + ': ' + all.length + ' pieces of braid, with gaps between them');
+    assert.ok(has(all[0], s.way[0]), b.name + ': the braid is not born by the corner of the forehead');
+    assert.ok(all[0].some(p => Math.hypot(p[0] - b.finger[0], p[1] - b.finger[1]) <= 48), b.name + ': the braid does not come to the finger');
+    await pg.click('#undo'); await still(pg);
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-52: the sound of braiding goes on while the rest of the braid makes itself', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await listen(pg);
+  for (const q of MOST) {
+    await press(pg, q); await lift(pg); await still(pg);
+    if ((await plait(pg)).full) break;
+  }
+  const got = await listened(pg);
+  assert.ok((await plait(pg)).full, 'the rest of the braid never made itself');
+  assert.equal(got.silent, 0, 'the braid went on by itself in silence in ' + got.silent + ' of ' + got.frames + ' frames');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-53: a lock that passes through braid already made sounds all the way', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await press(pg, SIDES[0].finger); await lift(pg); await still(pg);
+  await away(pg); await take(pg, 'comb');
+  await press(pg, [420, 190]);
+  for (let k = 1; k <= 6; k++) { const p = await at(pg, 420 - 40 * k / 6, 190 + 140 * k / 6); await pg.mouse.move(p.x, p.y); }
+  await lift(pg); await still(pg);
+  assert.ok(await plait(pg, SIDES[0].way[0][0], SIDES[0].way[0][1]) < 60 && await plait(pg, SIDES[0].way[3][0], SIDES[0].way[3][1]) > 128, 'the comb did not unbraid the top only');
+  await away(pg); await take(pg, 'braid');
+  await listen(pg);
+  await press(pg, SIDES[0].finger); await lift(pg); await still(pg);
+  const got = await listened(pg);
+  assert.ok(got.frames >= 10, 'the lock grew in ' + got.frames + ' frames only');
+  assert.equal(got.silent, 0, 'the lock grew in silence in ' + got.silent + ' of ' + got.frames + ' frames');
+  clean(pg); await pg.context().close();
+});
