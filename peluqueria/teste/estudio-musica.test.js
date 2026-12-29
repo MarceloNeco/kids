@@ -55,6 +55,8 @@ const silent = (pg, ms) => pg.evaluate(ms => new Promise(ok => {
   (function look() { const n = t(); if (n !== last) { moved++; last = n; } if (Date.now() - from > ms) ok(moved === 0); else setTimeout(look, 50); })();
 }), ms || 900);
 const sit = async pg => { await pg.tap('.client-card'); await pg.waitForFunction(() => window.__studio.screen() === 'salon'); };
+// the button that shows the finished hair is offered once the hair is tidy
+const combed = async pg => { await pg.evaluate(() => { window.__studio.tidy(); }); await pg.waitForSelector('#done', { state: 'visible' }); };
 const away = (pg, yes) => pg.evaluate(y => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => y });
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => y ? 'hidden' : 'visible' });
@@ -96,6 +98,8 @@ test('CA-87: one button silences the sounds and the music, and it is remembered'
   assert.equal(await pg.evaluate(k => localStorage.getItem(k), MUTE), '1'); assert.ok(await silent(pg));
   await pg.tap('#sound'); await playing(pg); assert.equal((await pg.evaluate(() => window.__studio.sound())).muted, false);
   await pg.tap('#sound'); await stopped(pg);
+  await pg.evaluate(() => window.Trilha._audio.dispatchEvent(new Event('error')));   // a song that fails now: the player goes on to the next one, by itself
+  assert.ok(await silent(pg), 'a song that failed turned the music on again');
   const again = await open({ context: pg.context() });
   await sit(again); await again.touchscreen.tap(195, 300);
   assert.ok(await silent(again), 'music for who had turned the sound off');
@@ -114,7 +118,7 @@ test('CA-88: the first tap on the sound button leaves everything silent, and the
 });
 
 test('CA-89: the tune of the finished hair is alone; the music comes back by itself, or at once for who leaves', async () => {
-  const pg = await open(); await sit(pg); await playing(pg);
+  const pg = await open(); await sit(pg); await playing(pg); await combed(pg);
   await pg.tap('#done'); await stopped(pg);
   assert.ok((await pg.evaluate(() => window.__studio.sound())).heard.includes('finished-tune'));
   assert.ok(await silent(pg, 4000), 'music over the tune');
@@ -161,7 +165,7 @@ test('CA-91: the credit is whole on the choosing screen, touches nothing and tak
     await pg.evaluate(t => { document.querySelector('.trilha .tr-nome').textContent = t; }, longest);
     await whole('after 5 s, with the longest name');
     await sit(pg); let s = await look(); assert.equal(s.line, null, size + ': credit in the salon'); assert.equal(s.buttons, 0);
-    await pg.tap('#done'); s = await look(); assert.equal(s.line, null, size + ': credit in the reveal'); assert.equal(s.buttons, 0);
+    await combed(pg); await pg.tap('#done'); s = await look(); assert.equal(s.line, null, size + ': credit in the reveal'); assert.equal(s.buttons, 0);
     await pg.context().close();
   }
 });
@@ -179,7 +183,7 @@ test('CA-92: without internet the favourite kept on the device plays', async () 
 test('CA-93: without the player, or without the songs, the play is the same and nothing fails', async () => {
   for (const block of ['**/trilha.js', '**/musicas/*.mp3']) {
     const pg = await open({ block }); await sit(pg);
-    await pg.tap('[data-tool="comb"]'); await pg.touchscreen.tap(195, 300); await pg.tap('#putaway');
+    await pg.tap('[data-tool="comb"]'); await pg.touchscreen.tap(195, 300); await pg.tap('#putaway'); await combed(pg);
     await pg.tap('#sound'); await pg.tap('#sound'); await pg.tap('#done');
     assert.equal(await pg.evaluate(() => window.__studio.screen()), 'reveal');
     await pg.tap('#next'); assert.equal(await pg.evaluate(() => window.__studio.screen()), 'pick');

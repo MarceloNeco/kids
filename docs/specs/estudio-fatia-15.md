@@ -53,6 +53,7 @@ mesma lista, a do jogo.
   volume 0,3.
 - **CA-86** Dada a entrada da Peluqueria, quando toco em "Cortar cabelo", então a música toca sem outro toque.
 - **CA-87** Dada a música tocando, quando toco no botão de som, então ela para e os sons calam; quando toco de novo, volta.
+  Uma música que falha com o som desligado não liga outra.
   Dado que deixei desligado, quando abro de novo e jogo, então nada toca e nenhuma música é pedida; quando ligo, toca.
 - **CA-88** Dado o módulo aberto direto, quando o primeiro toque é no botão de som, então fica em silêncio, também nos
   toques seguintes.

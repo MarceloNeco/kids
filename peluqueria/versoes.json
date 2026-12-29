@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.23.0",
+      "data": "29/Dez/2026",
+      "hora": "18:36:31",
+      "pt": [
+        "🎵 Agora tem música no corte de cabelo! São as músicas da Peluqueria. O botão de som liga e desliga tudo."
+      ],
+      "en": [
+        "🎵 Now there is music while you cut hair! They are the Peluqueria songs. The sound button turns everything on and off."
+      ],
+      "es": [
+        "🎵 ¡Ahora hay música mientras cortas el pelo! Son las canciones de Peluqueria. El botón de sonido lo enciende y lo apaga todo."
+      ]
+    },
+    {
       "versao": "0.22.0",
       "data": "29/Dez/2026",
       "hora": "12:14:00",
