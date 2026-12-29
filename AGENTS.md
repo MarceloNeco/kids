@@ -215,7 +215,7 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 29/Dec/2026, fourteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.20.0, the
   braid beside the face is born at the forehead and comes down behind the ear** (game PENDENCIAS #54; spec
-  `docs/specs/estudio-fatia-11.md`, RN-14 to RN-21, CA-40 to CA-50; tests
+  `docs/specs/estudio-fatia-11.md`, RN-14 to RN-21, CA-40 to CA-53; tests
   `peluqueria/teste/estudio-tranca-lados.test.js`, committed red before the code). In 0.19.0 the shortest way through
   the hair went down the temple, where the painting has almost no braid, so a lock beside the face showed under the
   ear. Now the way follows the braids: the line of the girl in `clients.js` has `roots` on the top of the forehead only
@@ -231,7 +231,14 @@ put photos of people or children's names in the repository (it is public).
   before). One older test changed, said in the spec: CA-38 of the tenth slice times the lock at two places, and the way
   to them is longer now (same speed, 900). **A planted error that switched off the straight fall left the first seven
   tests green and changed the pictures: two tests were added for what it changes** (CA-49: the lock stays in the
-  column of the finger; CA-50: a touch on the loose hair beside a braid makes that braid). No new painting, no credit
+  column of the finger; CA-50: a touch on the loose hair beside a braid makes that braid). One independent review:
+  "pode publicar", 4 findings reproduced (1 medium, 3 low), each with its test before the fix: beside the face, on the
+  right, a touch on the hair between the braids of the head gave two loose pieces (**the hair between the braids takes
+  the way of the braid nearest to it, never a long way through the loose hair**: `ways` now measures the distance to
+  where its ways start, `far`; CA-51); a lock that passes through braid already made was silent there (`live` in
+  `grown`, CA-53); the sound of the help had no test (CA-52); and the spec said the top of the head was "the same" lock
+  as in the tenth slice, which it is not (spec fixed: it is still born by the forehead). Known and left (game
+  PENDENCIAS #55): a touch on the shirt, over hair that is behind the body, makes a braid. No new painting, no credit
   (4,140 of the ceiling of 4,500 spent), no new sound. Shelf 222. Not tried on a real phone. Out of this version: one
   braid at a time with the exact width of each painted braid, the comb that draws the parting, the head seen from the
   side (new paintings, over the credit ceiling: asked the owner on 29/Dec/2026, no answer yet), the owner's video as a
