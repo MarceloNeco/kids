@@ -38,7 +38,8 @@ Só muda um dado (os pontos do contorno); nenhuma conta nova. As pinturas têm o
 - **CA-67.** Dado tudo pintado de azul, então entre a orelha e o queixo e nas têmporas, dos dois lados, menos de 3 %
   dos pontos são castanhos; e as orelhas e o rosto são os de antes.
 - **CA-68.** Dada a pintura da trança, então nas duas pontas que tinham riscos não há ponto claro de cordão, a ponta que
-  tinha a mancha tem a cor de trança, e o anel que estava rasgado é inteiro.
+  tinha a mancha tem a cor de trança, e o anel que estava rasgado é inteiro e continua
+  dourado no cabelo pintado.
 
 ## 7. Fora desta versão
 

@@ -243,24 +243,30 @@ test('CA-60: the painting of the braid has no pinhole', async () => {
   clean(pg); await pg.context().close();
 });
 
-test('CA-68: the ends of the braids have no light scratch and no stain, and the golden ring is whole', async () => {
+test('CA-68: the ends of the braids have no light scratch and no stain, and the golden ring is whole and takes no dye', async () => {
   const pg = await open();
   const r = await P(pg, async () => {
-    const c = window.StudioData.clients.filter(c => c.braid)[0], img = new Image(); img.src = c.braid + '.webp'; await img.decode();
-    const s = document.createElement('canvas'); s.width = img.width; s.height = img.height; const x = s.getContext('2d'); x.drawImage(img, 0, 0);
-    const W = s.width, p = x.getImageData(0, 0, W, s.height).data, at = (px, y, k) => p[(y * W + px) * 4 + k];
+    const c = window.StudioData.clients.filter(c => c.braid)[0];
+    const read = async name => { const img = new Image(); img.src = name + '.webp'; await img.decode();
+      const s = document.createElement('canvas'); s.width = img.width; s.height = img.height; const x = s.getContext('2d'); x.drawImage(img, 0, 0);
+      const p = x.getImageData(0, 0, s.width, s.height).data; return (px, y, k) => p[(y * s.width + px) * 4 + k]; };
+    const at = await read(c.braid), spare = await read(c.spare);
     const count = (x0, y0, x1, y1, bad) => { let n = 0; for (let y = y0; y < y1; y++) for (let px = x0; px < x1; px++) if (bad(px, y)) n++; return n; };
     // A scratch is much lighter than the braid 4 dots above and 4 dots below it.
     const scratch = (px, y) => at(px, y, 3) > 200 && at(px, y, 1) - Math.max(at(px, y - 4, 1), at(px, y + 4, 1)) > 45;
     return {
       left: count(348, 776, 360, 836, scratch), right: count(690, 790, 699, 824, scratch),
       stain: count(339, 845, 345, 855, (px, y) => at(px, y, 1) < 0.52 * at(px, y, 0)),
-      torn: count(658, 819, 668, 838, (px, y) => at(px, y, 3) < 200)
+      torn: count(658, 819, 668, 838, (px, y) => at(px, y, 3) < 200),
+      dyed: count(658, 819, 668, 838, (px, y) => spare(px, y, 3) < 200),
+      kept: count(348, 776, 360, 836, (px, y) => spare(px, y, 3) > 0) + count(690, 790, 699, 824, (px, y) => spare(px, y, 3) > 0)
     };
   });
   assert.ok(r.left <= 10 && r.right <= 10, 'scratches at the ends of the braids: ' + r.left + ' and ' + r.right + ' dots');
   assert.ok(r.stain <= 15, r.stain + ' dark dots of 60 at the end of the first braid');
   assert.equal(r.torn, 0, r.torn + ' empty dots inside the golden ring');
+  assert.equal(r.dyed, 0, r.dyed + ' dots of the golden ring take the dye');
+  assert.equal(r.kept, 0, r.kept + ' dots at the clean ends of the braids do not take the dye');
   clean(pg); await pg.context().close();
 });
 
