@@ -16,6 +16,8 @@
   // what must be whole on the screen, in points of the painting: with a tool in the hand, the hair from close; without, the client from further away
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
   var TALL = 1400;                                         // the height of a painting, in its own points
+  var CARD = [150, 70, 740, 790];                          // the piece of the painting a card shows: from here, this wide and this tall (studio.css)
+  var LOOKS = D.looks, skin = LOOKS.skins.filter(function (o) { return o.asPainted; })[0], shade = null;   // how the client is: the skin and the colour of hair chosen (null: the hair of each painting)
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
   var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild, suds = $('suds');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
@@ -133,6 +135,7 @@
   }
   function go(to) {
     if (screen === 'wash' && to !== 'wash') { hair.wet(Math.max(hair.wet(), basin.leave())); quiet(); }   // away from the basin: the hair is as wet as it was made
+    if (to === 'pick' && stale) dressed();
     screen = to; if (to !== 'salon') hold(null); else show();
   }
   // the basin: its buttons say which tool is in the hand and which one is offered; the way back pulses once the hair is clean
@@ -150,12 +153,37 @@
     if (id) taken[phase()] = true;
     drop(); show();
   }
-  function sit(id) { last = id; hair.show(id); hair.fresh(); hair.shot(before); go('salon'); }   // a client sits down, with the hair whole; the portrait of the arrival is for the reveal
+  function sit(id) { var as = colours(client(id)); last = id; hair.dress(id, as[0], as[1]); hair.show(id); hair.fresh(); hair.shot(before); go('salon'); }   // a client sits down, with the hair whole; the portrait of the arrival is for the reveal
   function draw() {                                        // any client, but not the one who has just left the chair
     var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
     if (!list.length) list = all;
     if (!list.length) return;
-    sit(list[Math.floor(Math.random() * list.length)].id);
+    skin = any(LOOKS.skins); shade = any(LOOKS.shades); dressed(true);   // and any skin, with any colour of hair
+    sit(any(list).id);
+  }
+
+  // ---------- how the client is: the skin and the colour of the hair ----------
+  function any(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function colours(c) { return [skin.asPainted ? null : skin.dot, shade && shade.id !== c.natural ? shade.dot : null]; }   // null: as painted
+  function lay(id) { var as = colours(client(id)); return basin.show(id, as[0], as[1]); }   // the client at the basin, in the same colours
+  var stale = false;                                       // the dice chose other colours, and the cards, out of sight, do not show them yet
+  function dressed(late) {                                 // the dots say what is chosen, and the cards show it (late: only when they are in sight again)
+    [].forEach.call(d.querySelectorAll('.dot'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-skin') === skin.id || (shade && b.getAttribute('data-shade') === shade.id) ? 'true' : 'false'); });
+    stale = !!late; if (late) return;
+    [].forEach.call(cards.children, function (b) {
+      var id = b.getAttribute('data-client'), pic = b.firstChild, as = colours(client(id));
+      if (!hair.has(id)) return;
+      pic.classList.toggle('dressed', !!(as[0] || as[1]));
+      if (as[0] || as[1]) hair.card(id, as[0], as[1], pic.lastChild, CARD[0], CARD[1], CARD[2]);
+    });
+  }
+  function dots(list, into, name, pick) {
+    list.forEach(function (o) {
+      var b = d.createElement('button');
+      b.type = 'button'; b.className = 'dot'; b.setAttribute('data-' + name, o.id); b.setAttribute('aria-pressed', 'false'); b.style.color = o.dot; b.appendChild(icon(name));
+      into.appendChild(b); named.push([b, o.label]);
+      b.addEventListener('click', function () { if (screen === 'pick') { pick(o); dressed(); } });
+    });
   }
 
   // ---------- the tool at the finger ----------
@@ -177,12 +205,16 @@
   // ---------- the buttons ----------
   [].forEach.call(d.querySelectorAll('[data-label]'), function (el) { named.push([el, el.getAttribute('data-label').split('|')]); if (el === mute) voice = named[named.length - 1]; });
   D.clients.forEach(function (c) {
-    var b = d.createElement('button'), pic = d.createElement('span');
+    var b = d.createElement('button'), pic = d.createElement('span'), look = d.createElement('canvas');
     b.type = 'button'; b.className = 'client-card'; b.setAttribute('data-client', c.id); pic.className = 'pic';
     ['back', 'body', 'under', 'front', 'messy'].forEach(function (key) { if (c[key]) pic.appendChild(picture(c[key])); });   // as the client arrives
+    look.width = 480; look.height = Math.round(480 * CARD[3] / CARD[2]); pic.appendChild(look);   // and in the colours chosen
     b.appendChild(pic); cards.appendChild(b); named.push([b, c.label]);
     b.addEventListener('click', function () { if (screen === 'pick') sit(c.id); });
   });
+  cards.classList.toggle('many', D.clients.length > 2);
+  dots(LOOKS.skins, $('skins'), 'skin', function (o) { skin = o; });
+  dots(LOOKS.shades, $('shades'), 'shade', function (o) { shade = shade === o ? null : o; });   // again on the same one: each client with the hair of its painting
   D.tools.forEach(function (o) {
     var b = d.createElement('button');
     b.type = 'button'; b.className = 'tool'; b.setAttribute('data-tool', o.id); b.appendChild(icon(o.id));
@@ -209,7 +241,7 @@
     suds.appendChild(b); named.push([b, o.label]);
     b.addEventListener('click', function () { if (screen === 'wash') basin.tool(o.id); });
   });
-  $('basin').addEventListener('click', function () { if (screen === 'salon' && !tool && basin && basin.show(hair.who())) go('wash'); });
+  $('basin').addEventListener('click', function () { if (screen === 'salon' && !tool && basin && lay(hair.who())) go('wash'); });
   $('chair').addEventListener('click', function () { if (screen === 'wash') go('salon'); });
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
@@ -242,7 +274,7 @@
       var n = 0;                                           // a client whose paintings did not come is not offered
       [].forEach.call(cards.children, function (b) { b.hidden = !hair.has(b.getAttribute('data-client')); if (!b.hidden) n++; });
       if (!n) { d.body.classList.add('failed'); return; }  // nobody to show: the wheel gives way to the button to try again
-      go('pick'); if (window.__studio) window.__studio.ready = true;
+      dressed(); go('pick'); if (window.__studio) window.__studio.ready = true;
       mute.hidden = !sounds;                               // a device without audio has no sound button
       if (sounds) sounds.carregar().then(function () { loaded = true; }); else loaded = true;   // after the paintings: no screen waits for the sounds
       if (basin) basin.start(stage, $('sink'), D.clients, WASH.tools, {   // and the paintings of the basin after them: its button waits for them

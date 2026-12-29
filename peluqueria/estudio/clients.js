@@ -28,13 +28,27 @@
    the braids of the head down to there and from there comes straight down (without it, the shortest way through the hair).
    On dyed hair the braid takes the dye (spec docs/specs/estudio-fatia-12.md): spare is the painting of what takes none (the
    golden rings, a fold of her ear) and scalp the one of the very short hair of the body, which shows between the braids.
-   plaited: true = the tool stays in the drawer with braids in the hair. */
+   plaited: true = the tool stays in the drawer with braids in the hair.
+   How the client is (spec docs/specs/estudio-fatia-14.md): looks has the skins and the colours of hair (shades) one can
+   choose, each with its name and dot, the colour it gives and has on the screen; asPainted: the skin of the paintings.
+   In the line of a client, for looks.js: natural, the shade its paintings have; light, how light the hair of the paintings
+   is, 0 to 255 (the full hair, the very short hair of the body); washed, the outlines of its skin on the sheet of the
+   basin; neck, below this height all of the body that is not clothes is skin; ear, above this height the spare painting
+   has a fold of the ear; gap, between these heights of the basin the hair shows beside the jaw, where the painting of
+   the hair alone has none; cap, where the very short hair is on the body; rim, the light along the edge of the face is
+   skin left of the first number and right of the second, above the third. */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
       basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', spare: 'braids-spare', scalp: 'girl-scalp', plait: [500, 112], hangs: 400,
+      natural: 'brown', light: [118, 150], neck: 458, ear: 480, gap: [300, 450],
+      washed: [[[308, 211], [329, 194], [354, 185], [385, 182], [416, 185], [441, 194], [463, 216], [455, 236], [443, 258], [443, 292], [470, 306], [487, 321], [503, 340],
+        [512, 360], [525, 360], [540, 366], [553, 382], [562, 400], [567, 415], [566, 427], [558, 425], [554, 408], [540, 394], [520, 399], [470, 404], [400, 419],
+        [370, 419], [320, 409], [260, 400], [235, 392], [217, 400], [213, 425], [203, 428], [201, 415], [205, 400], [215, 382], [230, 366], [245, 361], [257, 364],
+        [265, 343], [284, 320], [300, 308], [327, 293], [326, 256], [320, 246], [306, 222]],
+        [[290, 536], [478, 540], [465, 562], [450, 585], [438, 596], [415, 594], [392, 592], [384, 604], [376, 592], [365, 593], [345, 594], [325, 588], [310, 572], [302, 558]]],
       roots: [[438, 224], [455, 214], [470, 212], [485, 211], [502, 208], [520, 206], [537, 208], [554, 211], [570, 212], [585, 214], [602, 224]],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
@@ -51,8 +65,33 @@ window.StudioData = {
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
       front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120],
-      basin: 'basin-boy', basinHair: 'basin-boy-hair', drain: [380, 856] }
+      basin: 'basin-boy', basinHair: 'basin-boy-hair', drain: [380, 856],
+      natural: 'black', light: [30, 45], rim: [402, 636, 560],
+      cap: [[[300, 90], [740, 90], [740, 362], [690, 362], [678, 372], [668, 400], [660, 420], [655, 420], [662, 330], [650, 290], [645, 275], [600, 264], [450, 264],
+        [405, 274], [393, 290], [384, 330], [380, 425], [372, 400], [362, 372], [352, 362], [300, 362]]],
+      washed: [[[300, 230], [320, 212], [345, 204], [385, 201], [420, 204], [450, 212], [472, 232], [462, 245], [460, 275], [466, 302], [495, 318], [515, 338], [530, 370],
+        [548, 362], [570, 368], [590, 385], [605, 410], [612, 440], [608, 470], [595, 486], [583, 486], [571, 478], [571, 440], [562, 422], [545, 418], [520, 428],
+        [470, 436], [400, 443], [385, 446], [330, 440], [270, 432], [240, 422], [215, 418], [203, 425], [199, 440], [198, 470], [200, 478], [185, 484], [172, 478],
+        [162, 455], [160, 435], [165, 410], [180, 385], [200, 366], [222, 360], [240, 364], [250, 345], [262, 330], [285, 315], [303, 304], [312, 262], [308, 240]],
+        [[254, 576], [290, 586], [340, 592], [385, 594], [430, 590], [480, 584], [515, 574], [510, 592], [495, 606], [470, 614], [440, 620], [385, 622], [330, 620],
+        [295, 612], [272, 602], [260, 592]]] }
   ],
+  looks: {
+    skins: [
+      { id: 'fair', label: ['Pele bem clara', 'Very light skin', 'Piel muy clara'], dot: '#f5cdb4' },
+      { id: 'light', label: ['Pele clara', 'Light skin', 'Piel clara'], dot: '#eab892' },
+      { id: 'gold', label: ['Pele dourada', 'Golden skin', 'Piel dorada'], dot: '#dc9570', asPainted: true },
+      { id: 'tan', label: ['Pele morena', 'Tan skin', 'Piel morena'], dot: '#b87a52' },
+      { id: 'dark', label: ['Pele marrom', 'Brown skin', 'Piel marrón'], dot: '#8d5638' },
+      { id: 'deep', label: ['Pele negra', 'Black skin', 'Piel negra'], dot: '#5f3825' }
+    ],
+    shades: [
+      { id: 'black', label: ['Cabelo preto', 'Black hair', 'Pelo negro'], dot: '#2b2325' },
+      { id: 'brown', label: ['Cabelo castanho', 'Brown hair', 'Pelo castaño'], dot: '#8a5a34' },
+      { id: 'blonde', label: ['Cabelo loiro', 'Blonde hair', 'Pelo rubio'], dot: '#e2b566' },
+      { id: 'red', label: ['Cabelo ruivo', 'Red hair', 'Pelo pelirrojo'], dot: '#b5532a' }
+    ]
+  },
   tools: [
     { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', plaited: true, view: [190, 16, 850, 880], rub: 'comb-brush' },
     { id: 'scissors', label: ['Tesoura', 'Scissors', 'Tijeras'], sound: 'scissors', gap: 160 },

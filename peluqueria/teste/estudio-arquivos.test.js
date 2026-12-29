@@ -10,7 +10,7 @@ const game = path.resolve(__dirname, '..'), dir = path.join(game, 'estudio');
 const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
 const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair', 'braids', 'braids-spare', 'girl-scalp'];
-const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js', 'wash.js'];
+const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js', 'wash.js', 'looks.js'];
 // the sound piece and the sounds: copies of motor-audio (motor-audio-efeitos.js and sons/peluqueria/), never changed here.
 // A new version of the master is copied whole and these fingerprints (sha256) change with it
 const COPIES = {
@@ -54,7 +54,7 @@ test('CA-19: the page has no script, style or handler written inside, and every 
   for (const m of html.matchAll(/data-(?:t|label)="([^"]*)"/g)) { n++; const p = m[1].split('|'); assert.ok(p.length === 3 && p.every(s => s.trim()), 'text without the three languages: ' + m[1]); }
   assert.ok(n >= 6, 'the buttons of the page have no names');
   for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry', 'sound']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
-  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'hair.js', 'wash.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
+  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'looks.js', 'hair.js', 'wash.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
   assert.match(html, /<script src="\.\.\/\.\.\/recursos\.js"[^>]*data-app="kids"/);
   assert.match(html, /<link rel="stylesheet" href="studio\.css">/);
 });

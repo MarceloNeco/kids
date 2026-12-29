@@ -33,7 +33,7 @@
   var FAINT = 0.04, WIDE = 56, SLIM = 26;                  // the least water a sheet shows at a time; how wide its threads are at the start and at the tip
   var STRANDS = 7;                                         // the threads of the water that runs
 
-  var stage, sink, view, vc, on = {}, tools = [], clients = {};
+  var stage, sink, view, vc, on = {}, tools = [], clients = {}, dressed = null;   // dressed: the client at the basin in other colours, in the place of the painting
   var cur = null, open = false, calmly = false, tool = null, next = null;
   var wet, foam, soaked, lathered, clean;
   var mask, comp, tmp, suds, brush, bubbles;               // sheets: where it is wet, the hair as it is now, a scratch, the foam; and the stamps
@@ -55,9 +55,20 @@
   function role(key) { var o = tools.filter(function (o) { return o[key]; })[0]; return o ? o.id : null; }
 
   // ---------- the paintings of a client ----------
+  function dress(c, skin, hair) {                          // in other colours: the hair is built again from its painting in them
+    var look = (skin || '') + (hair || ''), L = window.StudioLooks;
+    if (c.look === look) return;
+    [c.dressed, c.hairAs].forEach(function (e) { if (e && e.getContext) e.width = e.height = 0; });   // the sheets of the other colours give their memory back
+    c.look = look; c.dressed = null; c.hairAs = c.hairPic;
+    if (look) {
+      c.dressed = L.dress(c.pic, 'basin', c.line, skin, hair, W, H, c.hairPic); c.dressed.className = 'dressed';
+      c.hairAs = L.dress(c.hairPic, 'basinHair', c.line, skin, hair, W, H);
+    }
+    build(c);
+  }
   function build(c) {
     var x, p, i, gx, gy, n, l, k, g, sum = 0, m = 0, mean, shine, img, box = [W, H, 0, 0];
-    c.dry = sheet(W, H); x = c.dry.getContext('2d'); x.drawImage(c.hairPic, 0, 0, W, H);
+    c.dry = sheet(W, H); x = c.dry.getContext('2d'); x.drawImage(c.hairAs, 0, 0, W, H);
     img = x.getImageData(0, 0, W, H); p = img.data;
     c.cells = new Uint8Array(N); c.n = 0;
     for (gy = 0; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {   // a cell is hair when half of it is
@@ -406,17 +417,20 @@
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
       list.forEach(function (c) {
         if (!c.basin || !c.basinHair) return;
-        var o = { id: c.id, drain: c.drain }, left = 2;
+        var o = { id: c.id, drain: c.drain, line: c, look: '' }, left = 2;
         function got() { if (--left) return; if (!o.pic || !o.hairPic) return; build(o); if (o.ready) { clients[o.id] = o; if (on.loaded) on.loaded(o.id); } }
         load(c.basin, function (img) { o.pic = img; got(); });
-        load(c.basinHair, function (img) { o.hairPic = img; got(); });
+        load(c.basinHair, function (img) { o.hairPic = o.hairAs = img; got(); });
       });
     },
     has: function (id) { return !!clients[id]; },
-    show: function (id) {                                  // a client at the basin, dry: a new visit
+    // a client at the basin, dry: a new visit. skin, hair: its colours, '#rrggbb', or null for as painted
+    show: function (id, skin, hair) {
       if (!clients[id]) return false;
-      cur = clients[id]; open = true; calmly = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      sink.querySelector('img').src = cur.pic.src;
+      cur = clients[id]; dress(cur, skin, hair); open = true; calmly = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      sink.querySelector('img').src = cur.pic.src; sink.querySelector('img').hidden = !!cur.dressed;
+      if (dressed) sink.removeChild(dressed);
+      dressed = cur.dressed; if (dressed) sink.insertBefore(dressed, view);
       reset(); draw(); if (on.change) on.change();
       return true;
     },
