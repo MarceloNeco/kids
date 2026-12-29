@@ -259,11 +259,11 @@
     function net(end, tucked) {
       const STEP_Y = 7, list = [], last = y0 + h - 1; for (let y = y0; y <= last; y++) if (at(y).length && (!list.length || y - list[list.length - 1] >= STEP_Y || y === last || !at(y + 1).length)) list.push(y);
       let flat = last; if (name === 'skirt') while (flat > widest && !(at(flat).length && at(flat)[0][1] - at(flat)[0][0] > 0.6 * (ring[flat][1] - ring[flat][0]))) flat--;   // the last tips of the cloth go in when she turns
-      const rest = [], to = [], from2 = [], ends = [], strips = [], low = end ? end - last : 0;
+      const rest = [], to = [], from2 = [], ends = [], strips = [], low = end ? end - last : 0, laps = name.startsWith('arm') ? 0.6 : 0;
       const q0 = q => (q[0] + q[1]) / 2, strip = (ya, a, sa, yb, b, sb) => { const n = Math.min(18, Math.max(3, Math.round(Math.max(a[1] - a[0], b[1] - b[0]) / 11))), o = rest.length / 2;
-        for (const [y, q, whole, lap] of [[ya, a, sa, -0.6], [yb, b, sb, 0.6]]) for (let i = 0; i <= n; i++) {
+        for (const [y, q, whole, lap] of [[ya, a, sa, -laps], [yb, b, sb, laps]]) for (let i = 0; i <= n; i++) {
           const x = q[0] + (q[1] - q[0]) * (1 - Math.cos(Math.PI * i / n)) / 2, mid = (whole[0] + whole[1]) / 2, half = (whole[1] - whole[0]) / 2, u = (x - mid) / half, g = ring[y], open = g && g[1] > 0 && name !== 'hairB' && (name === 'skirt' || y > widest), inset = Math.min(6, half * 0.3);
-          ends.push([whole, y, u]); rest.push(x, y + lap);   // each strip goes a little over the next one: with the arm bent, thin lines opened between them
+          ends.push([whole, y, u]); rest.push(x, y + lap);   // each strip of an arm goes a little over the next one: with it bent, thin lines opened between them
           to.push(open ? (g[0] + g[1]) / 2 + u * (g[1] - g[0]) / 2 : x, Math.min(flat, y) + low * sst(1150, last, y));
           const wrap = mid + (half - inset) * 0.96 * Math.asin(Math.min(1, Math.max(-1, u))) * 2 / Math.PI, cloth = name === 'skirt' || name === 'hips' ? 1 : name === 'body' ? sst(306, 336, y) : 0;   // from the side, the cloth goes around her: the painting is spread along the curve, so its sides do not stretch into lines
           from2.push(mix(Math.min(whole[1] - inset, Math.max(whole[0] + inset, x)), wrap, cloth), y);

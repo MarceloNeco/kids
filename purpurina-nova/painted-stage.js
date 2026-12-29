@@ -391,7 +391,7 @@
     return o;
   }
   function flat(g, plain) {
-    const ORDER = ['back', 'hair', 'legs', 'skirt', 'phoneB', 'top', 'braids', 'neck', 'front', 'face'], key = [plain ? '' : g.e.who + g.e.age].concat(ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '')).join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
+    const ORDER = ['back', 'hair', 'legs', 'skirt', 'phoneB', 'top', 'braids', 'neck', 'front', 'shade', 'face'], key = [plain ? '' : g.e.who + g.e.age].concat(ORDER.map(k => g.pieces[k] ? g.pieces[k].key : '')).join('|'), old = flats.find(x => x.key === key); if (old) return old.c;
     let c = sheet(W, H); const x = c.getContext('2d'); for (const k of ORDER) { const p = g.pieces[k]; if (p) x.drawImage(p.draw(), ...(p.box || [0, 0, W, H])); } if (!plain) c = reshape(c, g.body); flats.push({ key, c }); if (flats.length > 4) flats.shift(); return c;
   }
 
