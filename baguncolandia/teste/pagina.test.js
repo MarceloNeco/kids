@@ -75,6 +75,9 @@ function ok(msg) { console.log('✓ ' + msg); }
   // v0.4: o esqueleto por IA carrega de verdade (import relativo + CSP com wasm-unsafe-eval)
   const esqOk = await pg.evaluate(() => window.Esqueleto.carregar().then(() => true).catch(e => 'erro: ' + (e && e.message)));
   if (esqOk === true) ok('MediaPipe Pose carregou pela CSP e pelo caminho hospedado'); else falhou('esqueleto não carregou: ' + esqOk);
+  // one reader per child: the real library reads a picture with nobody (once for one player, once for two) and says "none"
+  const lida = await pg.evaluate(async () => { const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').fillRect(0, 0, 480, 270); const a = window.Esqueleto.read(c, 1000, 1), b = window.Esqueleto.read(c, 1100, 2); await new Promise(r => setTimeout(r, 3000)); const d = window.Esqueleto.read(c, 5000, 2); window.Esqueleto.again(); const e = window.Esqueleto.read(c, 5100, 2); return { a, b, d, e, st: window.Esqueleto.stats() }; });
+  if (lida.a && lida.a.k.length === 0 && lida.a.s.length === 1 && lida.a.s[0].w === 'none' && lida.b.s.length === 2 && lida.d.s.every(s => s.w === 'none' && s.n === -1) && lida.e && lida.e.s.length === 2 && lida.st.ms > 0) ok('leitor por criança: lê a imagem vazia para 1 e para 2 jogadores (' + lida.st.ms.toFixed(0) + ' ms por leitura)'); else falhou('leitor por criança: ' + JSON.stringify(lida));
   // modo "só o celular": tem como começar (barra com ▶ e modos) e a rodada roda com a câmera falsa
   const solo = await ctx.newPage(); await solo.setViewportSize({ width: 390, height: 844 });
   solo.on('pageerror', e => erros.push('solo pageerror: ' + e.message));
@@ -236,7 +239,12 @@ function ok(msg) { console.log('✓ ' + msg); }
     const x1 = await v.evaluate(() => window.BaguncaDebug.partida.estado().jogadores[0].vai.x);
     if (/Fácil/.test(antes) && guardou === 'vai' && x1 > x0 + 300) ok('🧍 boneco vai até lá: o boneco andou até o dedo (' + Math.round(x0) + ' → ' + Math.round(x1) + ')'); else falhou('vai até lá: ' + JSON.stringify({ antes, guardou, x0, x1 }));
     await c3.close(); }
-  const errosReais = erros.filter(e => !/favicon|solverone-dados|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|Failed to load resource.*(youtube|supabase)|supabase-js|net::ERR/i.test(e));
+  // the pose library tries to send a usage log to its maker once a minute (root PENDENCIAS #149). The page's security
+  // rules must refuse it: a refusal is expected here (it shows up when the test runs for over a minute); anything else about
+  // that address is an error
+  const BARRADO = e => /odml\.pa\.googleapis\.com/.test(e) && /Content Security Policy/.test(e);
+  if (erros.some(BARRADO)) ok('o registro de uso da biblioteca de pose foi barrado pela trava da página (nada saiu do aparelho)');
+  const errosReais = erros.filter(e => !BARRADO(e) && !/favicon|solverone-dados|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|Failed to load resource.*(youtube|supabase)|supabase-js|net::ERR/i.test(e));
   if (errosReais.length) falhou('erros no console: ' + errosReais.join(' | ')); else ok('sem erros de JavaScript nem de CSP');
   await browser.close(); server.close();
 })().catch(e => { console.error(e); process.exit(1); });

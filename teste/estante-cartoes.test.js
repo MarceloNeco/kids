@@ -79,3 +79,52 @@ test('estante: cartões compactos, nome inteiro, Jogar na ponta direita, abrir, 
     }
   } finally { await b.close(); srv.close(); }
 });
+
+// Cartão do Gera Sonhos (dono, 28/Dez/2026): o app "Contador de Histórias" passou a se chamar "Gera Sonhos" e o cartão
+// ganha o ícone da caixinha de som, no mesmo estilo dos outros, que diz "Precisa de som": os outros jogos dão para
+// jogar sem som, este não ("esse sem som é impossível"). O ícone não vira filtro: é o único jogo assim.
+test('estante: cartão do Gera Sonhos com o nome novo e o ícone "Precisa de som"', { timeout: 120000 }, async () => {
+  const { chromium } = require('playwright');
+  const srv = servidor(); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
+  const b = await chromium.launch();
+  try {
+    for (const [cod, w, som, explica] of [['pt', 390, 'Precisa de som', /Ligue o som/], ['en', 360, 'Needs sound', /Turn the sound on/], ['es', 320, 'Necesita sonido', /Sube el sonido/]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+      await ctx.addInitScript((c) => { localStorage.setItem('bolinho:idioma', c); localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); }, cod);
+      await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+      const pg = await ctx.newPage(), erros = [];
+      pg.on('pageerror', (e) => erros.push(e.message));
+      await pg.goto(base); await pg.waitForTimeout(500);
+      const v = '.card[data-jogo="contador-de-historias"]';
+      const c = await pg.$eval(v, (el) => {
+        const h2 = el.querySelector('h2'), vis = [...h2.children].find((s) => getComputedStyle(s).display !== 'none');
+        const ic = el.querySelector('.c-l .ic-som'), tv = el.querySelector('.c-l .ic-tv');
+        const r = ic && ic.getBoundingClientRect(), t = tv && tv.getBoundingClientRect();
+        return { nome: vis.textContent, tudo: el.textContent, href: el.querySelector('.c-jogar').getAttribute('href'),
+          som: !!ic, rot: ic && ic.getAttribute('aria-label'), igual: !!r && !!t && Math.round(r.width) === Math.round(t.width) && Math.round(r.height) === Math.round(t.height) && r.width > 0,
+          traco: ic && getComputedStyle(ic.querySelector('svg')).stroke === getComputedStyle(tv.querySelector('svg')).stroke,
+          dentro: !!r && r.right <= el.getBoundingClientRect().right && el.getBoundingClientRect().right <= innerWidth + 1 };
+      });
+      assert.strictEqual(c.nome, 'Gera Sonhos', cod + ': o cartão mostra o nome novo');
+      assert.doesNotMatch(c.tudo, /Contador de Histórias|Storyteller|Cuentacuentos/, cod + ': o nome antigo saiu do cartão');
+      assert.strictEqual(c.href, '/contador-de-historias/', 'o endereço do app não muda');
+      assert.ok(c.som, cod + ': o cartão tem o ícone da caixinha de som');
+      assert.strictEqual(c.rot, som, cod + ': o ícone diz "' + som + '"');
+      assert.ok(c.igual && c.traco && c.dentro, cod + ' ' + w + ' px: mesmo tamanho e traço dos outros ícones, dentro do cartão');
+      // só este jogo precisa de som; e o ícone não vira filtro
+      assert.deepStrictEqual(await pg.$$eval('.card[data-jogo]', (cs) => cs.filter((x) => x.querySelector('.ic-som')).map((x) => x.dataset.jogo)), ['contador-de-historias'], cod + ': só o Gera Sonhos tem o ícone');
+      assert.strictEqual(await pg.$$eval('.filtros [data-f]', (bs) => bs.length), 5, cod + ': os filtros continuam os cinco de antes');
+      // tocar no ícone explica (e não abre o app); a explicação aberta lista o ícone também
+      await pg.click(v + ' .c-l .ic-som');
+      const bal = await pg.innerText('.c-bal');
+      assert.ok(bal.includes(som), cod + ': o balão diz "' + som + '" (' + bal + ')');
+      assert.match(bal, explica, cod + ': e explica o que fazer');
+      assert.strictEqual(new URL(pg.url()).pathname, '/kids/', 'continua na estante');
+      await pg.click(v + ' .c-q'); await pg.waitForTimeout(500);
+      assert.ok((await pg.innerText(v + ' .c-d')).includes(som), cod + ': a explicação aberta lista "' + som + '"');
+      assert.deepStrictEqual(erros, [], cod + ': erro na página');
+      await ctx.close();
+    }
+  } finally { await b.close(); srv.close(); }
+});

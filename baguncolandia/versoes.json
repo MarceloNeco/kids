@@ -2,6 +2,29 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.9.0",
+      "data": "28/Dez/2026",
+      "hora": "21:40:00",
+      "pt": [
+        "🦴 Com o esqueleto ligado, o jogo vê muito mais pulos e agachadas: regras novas, medidas com vídeos de pessoas",
+        "👭 Duas crianças na mesma câmera: cada uma tem o seu leitor. A maior não esconde a menor e ninguém troca de boneco quando se cruzam",
+        "🧍 O boneco não fica mais preso no ar quando a câmera perde a criança",
+        "📱 O celular diz numa palavra o que falta: chega para trás, chega mais perto, fique parado um instante"
+      ],
+      "en": [
+        "🦴 With the skeleton on, the game sees many more jumps and crouches: new rules, measured with videos of people",
+        "👭 Two children on the same camera: each one has her own reader. The bigger one does not hide the smaller one and nobody swaps avatars when they cross",
+        "🧍 The avatar no longer hangs in the air when the camera loses the child",
+        "📱 The phone says in a word what is missing: step back, come closer, stand still for a moment"
+      ],
+      "es": [
+        "🦴 Con el esqueleto activado, el juego ve muchos más saltos y agachadas: reglas nuevas, medidas con vídeos de personas",
+        "👭 Dos niñas en la misma cámara: cada una tiene su lector. La mayor no tapa a la pequeña y nadie cambia de muñeco cuando se cruzan",
+        "🧍 El muñeco ya no se queda colgado en el aire cuando la cámara pierde a la niña",
+        "📱 El móvil dice en una palabra lo que falta: échate atrás, acércate, quédate quieto un momento"
+      ]
+    },
+    {
       "versao": "0.8.56",
       "data": "24/Dez/2026",
       "hora": "00:50:00",
