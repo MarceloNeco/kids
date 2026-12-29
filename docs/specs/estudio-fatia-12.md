@@ -92,3 +92,6 @@ Tinta no cabelo curtinho depois de raspar.
 - 29/Dez/2026, bateria: a borda suave tinha apagado a tirinha de trança ao lado da orelha, e a trança dos lados se partia
   (CA-40, 41, 49 e 51 da fatia 11 ficaram vermelhos). A borda da testa agora para na têmpora, e dali para baixo o recorte
   é só alisado, meio para fora e meio para dentro; o CA-66 passou a olhar também as têmporas.
+- 29/Dez/2026, revisão independente: "pode publicar". Um achado baixo: a cópia `.png` da trança tinha ficado com 319 KB
+  (as outras têm até 47 KB); voltou a 28 KB e ganhou teste (toda cópia `.png` até 60 KB). E um aviso para o dono: quem pinta menos da
+  metade do cabelo e faz trança vê a trança na cor natural, porque vale a cor da maioria (RN-22).
