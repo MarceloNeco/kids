@@ -27,8 +27,10 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **RN-12 A cena (uns 7 s):** os três param de dançar e se juntam devagar, ela (ou ele) estica o braço com o celular **para a frente, nunca para o alto**, 3, 2, 1, flash, um instante parados, e cada um volta ao passo de onde parou.
   São 5 poses, uma de cada vez (folha de poses do dono, 28/Dez/2026): (1) para a frente, na altura do ombro; (2) para a frente e para o lado, com o amigo fazendo V; (3) na altura do peito, com V;
   (4) para o outro lado, com a outra mão: o celular passa de uma mão para a outra na frente da barriga; (5) para o lado e um pouco mais alto, com joinha do amigo. Tudo vai e volta em movimento, sem trocar de repente.
+  **Os três olham para o celular**, com a cabeça e com os olhos, nunca para quem joga; ninguém pisca nem fica de olho meio fechado enquanto posa (dono, 28/Dez/2026).
   Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
-- **RN-13 A foto** é outra: os três rostos de perto, com o braço dela esticado para fora da foto, como selfie de verdade (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
+- **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com o chão da festa atrás (dono, 28/Dez/2026). O braço dela sai da foto
+  do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
   Abre com 💾 Salvar e 📤 Compartilhar, igual à foto e ao GIF. Nada é guardado sozinho.
 - **RN-14 De vez em quando ela tira sozinha** (a cada 40 s de dança, mais ou menos): a foto aparece pequena num canto por uns 9 s, sem interromper; tocar nela abre a foto grande. Nunca com uma janela aberta nem durante o GIF.
 - **RN-15 Menos movimento pedido no aparelho:** sem cena; o botão já entrega a foto.
@@ -63,6 +65,9 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-27** Dado sem celular, então não há botão e nunca há selfie.
 - **CA-28** Dado as três línguas e as telas pequenas, deitadas e grandes, então os botões da Baladinha cabem, sem corte.
 - **CA-29** Dado a dança com o celular na frente do corpo, então ele é desenhado na frente, nunca atrás dela.
+- **CA-30** Dado cada uma das 5 poses, menina e menino, quando chega o flash, então a cabeça e as pupilas dos três vão para o lado do celular, e a pupila anda de verdade no desenho. Cabeça e olhar não pulam de um quadro para o outro.
+- **CA-31** Dado a selfie, do começo da pose até depois do flash, então ninguém pisca nem fica de olho meio fechado, e na foto também não.
+- **CA-32** Dado a foto, nas 5 poses e nas 4 idades, então os três olham para a lente (cabeça e pupila no meio), cada rosto ocupa 18 % da largura ou mais, nenhum rosto sai da foto nem é tampado por outro, e o quadril aparece menor que o ombro (visto de cima).
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
