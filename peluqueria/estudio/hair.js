@@ -666,6 +666,7 @@
       if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
     }
   }
+  function frayed(c) { var data = c.plaits.data, gone = c.sheds.data, i; for (i = 0; i < N; i++) if (c.twine[i] && (data[i * 4 + 3] !== 255 || gone[i * 4 + 3] !== 255)) return true; return false; }   // is some of it not braided, or some loose hair still there?
   function whole(c, to) { var data = c.plaits.data, gone = c.sheds.data, i; for (i = 0; i < N; i++) if (c.twine[i] && (data[i * 4 + 3] !== to || gone[i * 4 + 3] !== to)) knotted(c, i, to, to); }   // all of it braided and no loose hair, or all of it loose
   // the braid on the screen: its painting as it is (the dye of the hair does not pass to the braid), seen through what is
   // braided; only the box of cells given, or all of it. The small sheets of what is braided and of the loose hair that is
@@ -700,8 +701,16 @@
   // a lock is followed and the lock does not start again)
   function lock(c, x, y) {
     var i = onHair(c, x, y, NIGH), way = [], at = 0, data = c.plaits.data, q;
-    if (i < 0 || i === prior || c.span[i] >= BIG || c.done === c.strips || sweep >= 0) return;
+    if (i < 0 || i === prior || c.span[i] >= BIG || sweep >= 0) return;
     prior = i;
+    if (c.done === c.strips) {                             // the braid is complete: loose hair the comb brought back beside it goes again, the way the rest makes itself
+      if (!frayed(c)) return;
+      sweep = 0; front = 0;
+      if (on.did) on.did('work');
+      if (gentle) grown(c, Infinity);
+      else if (!ticking) { ticking = true; clock = performance.now(); requestAnimationFrame(lengthen); }
+      return;
+    }
     for (q = i; q >= 0; q = c.stem[q]) way.push(q);
     way.reverse();
     while (at < way.length && data[way[at] * 4 + 3] === 255) at++;
@@ -953,9 +962,11 @@
   function lift() { var was = gesture && gesture.scared; if (!down) return; down = false; if (locks.length || sweep >= 0) { closing = true; return; } end(); if (was) startle(); }
   // the gesture ends now: locks that still grow are whole at once
   function stop() { lift(); if (!closing) return; closing = false; grown(cur, Infinity); end(); }
+  // the gesture ends now with its locks where they are: the undo takes it back anyway, and a braid that it would complete is not celebrated
+  function quit() { lift(); if (!closing) return; closing = false; locks.length = 0; sweep = -1; end(); }
   function undo() {
     var c, old, list = [], s, gx, gy, i;
-    stop(); c = cur; old = c.undo.pop();
+    quit(); c = cur; old = c.undo.pop();
     if (!old) return;
     for (s in old.cut) { c.cut[s] = old.cut[s]; list.push(Math.floor(s / L)); }
     still(); apply(c, list, false);
