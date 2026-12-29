@@ -213,7 +213,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
+- Last delivery: 29/Dec/2026, second (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.28.0, the kiss in the selfie, girls only** (PENDENCIAS #147; spec
+  `docs/specs/purpurina-celular.md`, RN-16, CA-39, CA-40; test `selfie.test.js`, committed red before the code). A sixth pose in `SELFIES` (`kiss: true`, index `KISS`; the first one shown): the girl who holds the phone
+  shuts her two eyes and pouts. **No boy ever blows a kiss, in any pose or place (owner, 29/Dec/2026)**: he winks there, and he has neither piece. `P.kiss` (0 to 1) = two paintings cut from the owner's own picture, `painted/kiss-girl.webp`
+  (eyes and brows, under the hair of each head) and `pout-girl.webp`; it takes the place of the smile and of the eye shadow of the open eye. Shelf 220. Not tried on a real phone. Next: hear the owner and his daughters.
+- Before: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
   measurement of the body reading** (PENDENCIAS #148; game PENDENCIAS #64 and #68; spec `docs/specs/baguncolandia-medicao.md`,
   RN-1 to RN-10, CA-1 to CA-17; tests `baguncolandia/teste/measure.test.js` and the block "medição" in `pagina.test.js`,
   committed red before the code). On the phone, in the room, ⚙️ Mais → 📏 Medir a leitura (skeleton on): four steps in big

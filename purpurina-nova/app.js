@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.27.0';
+  var APP_VERSION = '0.28.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -428,7 +428,7 @@
     $('btSelfie').hidden = look.phone === 'none'; $('balada').classList.toggle('selfie', look.phone !== 'none'); hideShot();
     openStage('partyStage', 'dance', look, { onTrouble: trouble, song: Som.bpm, friends: [friend('girl', 0), friend('boy', 1)], onCount: function () { Som.tocar('clique'); }, onFlash: flash, free: function () { return !janelaAberta && !document.querySelector('.bolinho-sair:not([hidden])'); } });
   }
-  // ---------- selfie: she and the friends (spec purpurina-celular.md, RN-11 to RN-15) ----------
+  // ---------- selfie: she and the friends (spec purpurina-celular.md, RN-11 to RN-16) ----------
   var shot = null, shotOff = 0;
   function selfiePhoto() {
     var c = document.createElement('canvas'), p = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1080; p.width = 1000; p.height = 860; if (!stage || !stage.paint(p.getContext('2d'), 1000, 860, { close: true })) return null;
