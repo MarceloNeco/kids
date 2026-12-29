@@ -900,10 +900,10 @@
     clearTimeout(due); if (look) due = setTimeout(function () { later(c); }, 60);
   }
   function bin(e) { if (e && e.getContext) e.width = e.height = 0; }   // a sheet that is not needed any more gives its memory back at once
-  // the pictures nobody sees when the client sits down, one at a time, so that sitting down is quick; all of them (rest)
+  // the pictures nobody sees when the client sits down, one at a time, so that sitting down is quick; all of them (hurry)
   // when one is wanted before that
   function later(c) { if (c.late.length) { c.wear(c.late.shift()); due = setTimeout(function () { later(c); }, 60); } }
-  function rest(c) { if (c) while (c.late.length) c.wear(c.late.shift()); }
+  function hurry(c) { if (c) while (c.late.length) c.wear(c.late.shift()); }
   function wearing(c, key) { var e = c.worn[key]; if (e) { e.className = key; figure.appendChild(e); } }   // a face piece that never came is left out
   function blow(now) {                                     // the dryer dries while the finger is on the hair, moving or not
     var dt = blown ? Math.min(now - blown, 50) : 16;
@@ -1097,7 +1097,7 @@
     ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
-  function look(f) { if (f !== 'calm') rest(cur); face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
+  function look(f) { if (f !== 'calm') hurry(cur); face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
   function startle() { if (face === 'smile') return; clearTimeout(timer); look('oh'); timer = setTimeout(calm, OH); }
   function calm() { clearTimeout(timer); look('calm'); }
   function buttons() { if (on.change) on.change(); }
@@ -1184,7 +1184,7 @@
     },
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) { rest(cur); colour(cur); } } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) { hurry(cur); colour(cur); } } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
