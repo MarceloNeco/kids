@@ -32,6 +32,8 @@
   <symbol id="i-more" viewBox="0 0 64 64"><path d="M30 46 L52 18 M46 46 L26 18" stroke="#8a93a6" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="51" r="6" fill="none" stroke="#ff5c8a" stroke-width="5"/><circle cx="49" cy="51" r="6" fill="none" stroke="#ff5c8a" stroke-width="5"/><path d="M20 10 H6 M12 4 L6 10 L12 16" stroke="#7a5cff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 64 64"><circle cx="20" cy="26" r="11" fill="#f3b48f"/><path d="M8 26 Q8 12 20 12 Q32 12 32 26 Q26 18 20 20 Q14 18 8 26 Z" fill="#8b5a3c"/><circle cx="44" cy="40" r="11" fill="#d99a6c"/><path d="M31 38 Q31 25 44 25 Q57 25 57 38 Q50 33 44 33 Q38 33 31 38 Z" fill="#2b2320"/><path d="M38 12 H52 M47 7 L52 12 L47 17 M26 54 H12 M17 49 L12 54 L17 59" stroke="#7a5cff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-dice" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="12" fill="#fff" stroke="#7a5cff" stroke-width="5"/><circle cx="22" cy="22" r="5" fill="#7a5cff"/><circle cx="42" cy="22" r="5" fill="#7a5cff"/><circle cx="32" cy="32" r="5" fill="#ff5c8a"/><circle cx="22" cy="42" r="5" fill="#7a5cff"/><circle cx="42" cy="42" r="5" fill="#7a5cff"/></symbol>
+  <symbol id="i-skin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="currentColor"/><circle cx="22" cy="28" r="4.5" fill="#2b2320"/><circle cx="42" cy="28" r="4.5" fill="#2b2320"/><circle cx="23.5" cy="26.5" r="1.5" fill="#fff"/><circle cx="43.5" cy="26.5" r="1.5" fill="#fff"/><path d="M20 39 Q32 53 44 39 Z" fill="#fff" stroke="#2b2320" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shade" viewBox="0 0 64 64"><path d="M24 7 Q46 3 45 21 Q44 34 50 42 Q53 53 40 59 Q43 50 35 45 Q37 54 28 58 Q31 47 24 38 Q14 22 24 7 Z" fill="currentColor"/><path d="M30 13 Q38 13 37 25 Q36 36 43 46" stroke="#fff" stroke-opacity="0.45" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-retry" viewBox="0 0 64 64"><path d="M50 32 A18 18 0 1 1 44 18.6" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M34 8 L47 19 L33 28" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sound" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#7a5cff" stroke="#7a5cff" stroke-width="4" stroke-linejoin="round"/><path d="M45 23 Q52 32 45 41 M52 15 Q64 32 52 49" stroke="#7a5cff" stroke-width="6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 64 64"><path d="M8 24 H20 L36 10 V54 L20 40 H8 Z" fill="#8a93a6" stroke="#8a93a6" stroke-width="4" stroke-linejoin="round"/><path d="M45 24 L59 40 M59 24 L45 40" stroke="#ff5c8a" stroke-width="6" stroke-linecap="round"/></symbol>
@@ -53,6 +55,10 @@
 <main id="pick" data-label="Quem vai cortar o cabelo?|Who is getting a haircut?|¿Quién se corta el pelo?">
   <div id="cards"></div>
   <button type="button" id="draw" data-label="Sortear um cliente|Pick a client at random|Elegir un cliente al azar"><svg aria-hidden="true"><use href="#i-dice"/></svg></button>
+  <div id="looks">
+    <span id="skins" role="group" data-label="Cor da pele do cliente|The client's skin color|Color de piel del cliente"></span>
+    <span id="shades" role="group" data-label="Cor do cabelo do cliente|The client's hair color|Color de pelo del cliente"></span>
+  </div>
 </main>
 
 <div id="stage">
@@ -111,6 +117,7 @@
 <script src="../../navegacao.js"></script>
 <script src="motor-audio-efeitos.js"></script>
 <script src="clients.js"></script>
+<script src="looks.js"></script>
 <script src="hair.js"></script>
 <script src="wash.js"></script>
 <script src="studio.js"></script>

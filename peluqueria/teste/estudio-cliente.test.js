@@ -83,8 +83,12 @@ const skinDot = id => '.dot[data-skin="' + id + '"]', hairDot = id => '.dot[data
 const rgb = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const lists = pg => P(pg, () => ({ skins: window.StudioData.looks.skins, shades: window.StudioData.looks.shades, natural: window.StudioData.clients.reduce((o, c) => { o[c.id] = c.natural; return o; }, {}) }));
-// the entry of a list whose colour is the closest to a colour that was read
-const nearest = (list, c) => list.slice().sort((a, b) => far(rgb(a.dot), c) - far(rgb(b.dot), c))[0].id;
+// which skin of the list a piece of the neck has: the closest one, each skin in the shade the paintings have there (was:
+// the colour of that place in the paintings, whose skin is [220, 149, 112] on the whole)
+const shaded = (c, was) => c.map((v, k) => v * was[k] / [220, 149, 112][k]);
+const skinOf = (list, c, was = [198, 123, 84]) => list.slice().sort((a, b) => far(shaded(rgb(a.dot), was), c) - far(shaded(rgb(b.dot), was), c))[0].id;
+// which colour of hair: black is dark; of the others, what tells them apart in light and in shade is how much green there is for the red
+const shadeOf = (list, c) => Math.max(...c) < 72 ? 'black' : list.filter(o => o.id !== 'black').sort((a, b) => Math.abs(rgb(a.dot)[1] / rgb(a.dot)[0] - c[1] / c[0]) - Math.abs(rgb(b.dot)[1] / rgb(b.dot)[0] - c[1] / c[0]))[0].id;
 // what is seen of the client in the chair, basin: false; or at the basin: the layers over one another, in a box: the mean
 // colour of the solid points, how many there are, and how many pass each question of ask (names of the list below)
 const seen = (pg, box, ask) => P(pg, ([box, ask]) => {
@@ -97,6 +101,7 @@ const seen = (pg, box, ask) => P(pg, ([box, ask]) => {
   const p = x.getImageData(box[0], box[1], box[2] - box[0], box[3] - box[1]).data, r = { n: 0, c: [0, 0, 0], ask: 0, where: [] };
   const Q = {
     painted: (a, b, d) => a > 165 && a - d > 62 && a - b > 40 && b > d,   // light and orange: the skin of the paintings
+    shaded: (a, b, d) => a > 120 && a - d > 45 && a - b > 28 && b > d,   // the same skin, in the shade too
     black: (a, b, d) => a < 60 && b < 60 && d < 60
   };
   for (let i = 0; i < p.length; i += 4) {
@@ -118,8 +123,8 @@ const card = (pg, who, box) => P(pg, ([who, box]) => {
   for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 250) { n++; for (let j = 0; j < 3; j++) m[j] += p[i + j]; }
   return m.map(v => Math.round(v / Math.max(1, n)));
 }, [who, box]);
-const CHEEK = [404, 432, 436, 452];
-const HAIR = { girl: [330, 560, 372, 700], boy: [440, 110, 600, 190] };
+const NECK = [500, 560, 540, 600];
+const HAIR = { girl: [410, 130, 470, 180], boy: [440, 110, 600, 190] };
 const pressed = pg => P(pg, () => [].map.call(document.querySelectorAll('.dot[aria-pressed="true"]'), b => b.getAttribute('data-skin') || b.getAttribute('data-shade')));
 async function choose(pg, skin, shade) {
   if (skin && !(await pressed(pg)).includes(skin)) await pg.click(skinDot(skin));
@@ -152,20 +157,20 @@ test('CA-70: six skins and four colours of hair, each with a name in the three l
 test('CA-71: a tap on a skin and on a colour of hair dresses both cards; a second tap on the hair gives each one the hair of its painting', async () => {
   const pg = await open(), L = await lists(pg), who = ['girl', 'boy'];
   assert.deepEqual(await pressed(pg), ['gold'], 'the skin of the paintings is not the one marked at the start');
-  const first = {}; for (const w of who) first[w] = [await card(pg, w, CHEEK), await card(pg, w, HAIR[w])];
+  const first = {}; for (const w of who) first[w] = [await card(pg, w, NECK), await card(pg, w, HAIR[w])];
   for (const s of L.skins) {
     if (!(await pressed(pg)).includes(s.id)) await pg.click(skinDot(s.id));
     assert.deepEqual(await pressed(pg), [s.id]);
-    for (const w of who) { const c = await card(pg, w, CHEEK); assert.equal(nearest(L.skins, c), s.id, w + ' with skin ' + s.id + ' has a cheek of ' + c); }
+    for (const w of who) { const c = await card(pg, w, NECK); assert.equal(skinOf(L.skins, c, first[w][0]), s.id, w + ' with skin ' + s.id + ' has a neck of ' + c); }
   }
   for (const h of L.shades) {
     await pg.click(hairDot(h.id));
     assert.deepEqual(await pressed(pg), [L.skins[5].id, h.id]);
-    for (const w of who) { const c = await card(pg, w, HAIR[w]); assert.equal(nearest(L.shades, c), h.id, w + ' with hair ' + h.id + ' has hair of ' + c); }
+    for (const w of who) { const c = await card(pg, w, HAIR[w]); assert.equal(shadeOf(L.shades, c), h.id, w + ' with hair ' + h.id + ' has hair of ' + c); }
   }
   await pg.click(hairDot(L.shades[3].id)); await pg.click(skinDot('gold'));
   assert.deepEqual(await pressed(pg), ['gold']);
-  for (const w of who) assert.deepEqual([await card(pg, w, CHEEK), await card(pg, w, HAIR[w])], first[w], w + ' is not as painted again');
+  for (const w of who) assert.deepEqual([await card(pg, w, NECK), await card(pg, w, HAIR[w])], first[w], w + ' is not as painted again');
   clean(pg); await pg.context().close();
 });
 
@@ -198,9 +203,9 @@ test('CA-73: in the chair the face and the hair, messy and tidy, have the colour
       const as = who + ', ' + s.id + ' and ' + h.id;
       for (const how of ['messy', 'tidy']) {
         if (how === 'tidy') { await S(pg, 'tidy'); await pg.waitForFunction(() => +getComputedStyle(document.querySelector('#client canvas.messy')).opacity === 0); }
-        const f = await seen(pg, CHEEK), c = await seen(pg, HAIR[who]);
-        assert.equal(nearest(L.skins, f.c), s.id, as + ', ' + how + ': a cheek of ' + f.c);
-        assert.equal(nearest(L.shades, c.c), h.id, as + ', ' + how + ': hair of ' + c.c);
+        const f = await seen(pg, NECK), c = await seen(pg, HAIR[who]);
+        assert.equal(skinOf(L.skins, f.c), s.id, as + ', ' + how + ': a neck of ' + f.c);
+        assert.equal(shadeOf(L.shades, c.c), h.id, as + ', ' + how + ': hair of ' + c.c);
       }
       assert.equal(await S(pg, 'count'), whole, as + ': the hair is not as much as ever');
     }
@@ -218,7 +223,7 @@ test('CA-74: nothing of the old skin is left with the darkest one, whatever the 
   await P(girl, () => document.getElementById('client').classList.add('oh')); await girl.waitForFunction(() => +getComputedStyle(document.querySelector('#figure .oh')).opacity === 1);
   await none(girl, 'painted', ALL, 40, 'girl, startled'); await P(girl, () => document.getElementById('client').classList.remove('oh'));
   await take(girl, 'braid'); await braidAll(girl); await away(girl); await girl.waitForTimeout(1600);
-  await none(girl, 'painted', [200, 0, 840, 640], 40, 'girl, braids');   // the golden rings are lower
+  await none(girl, 'painted', [200, 0, 840, 490], 40, 'girl, braids');   // the golden rings are lower
   clean(girl); await girl.context().close();
   for (const [skin, shade, ask, most] of [['deep', 'black', 'painted', 40], ['fair', 'blonde', 'black', 0]]) {
     const boy = await chairAs('boy', skin, shade), top = ask === 'black' ? [300, 60, 740, 290] : ALL;   // brows, eyes and nose have black of their own
@@ -235,40 +240,65 @@ test('CA-74: nothing of the old skin is left with the darkest one, whatever the 
 
 test('CA-75: what falls has the colour chosen, and taking the dye off gives that colour back', async () => {
   const pg = await chairAs('girl', 'light', 'blonde'), L = await lists(pg), before = (await seen(pg, HAIR.girl)).c;
-  assert.equal(nearest(L.shades, before), 'blonde');
+  assert.equal(shadeOf(L.shades, before), 'blonde');
   await take(pg, 'dye'); await S(pg, 'dye', 'blue');
-  for (let y = 540; y <= 720; y += 45) await stroke(pg, [300, y], [420, y]);
+  for (let y = 80; y <= 230; y += 40) await stroke(pg, [340, y], [560, y]);
   const blue = (await seen(pg, HAIR.girl)).c; assert.ok(blue[2] > blue[0] + 40, 'the dye did not take on blonde hair: ' + blue);
-  await S(pg, 'dye', 'none'); for (let y = 520; y <= 740; y += 45) await stroke(pg, [290, y], [430, y]);
+  await S(pg, 'dye', 'none'); for (let y = 60; y <= 260; y += 40) await stroke(pg, [320, y], [600, y]);
   assert.ok(far((await seen(pg, HAIR.girl)).c, before) <= 3, 'without the dye the hair is not blonde: ' + (await seen(pg, HAIR.girl)).c);
   await away(pg); await take(pg, 'scissors');
   // the first piece that falls, read in the page as soon as it is there
   await P(pg, () => { window.__fell = null; const look = () => { const c = [0, 0, 0]; let n = 0; for (const f of document.querySelectorAll('#client canvas.fx')) { const p = f.getContext('2d').getImageData(0, 0, 1040, 1400).data; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200) { n++; for (let k = 0; k < 3; k++) c[k] += p[i + k]; } } if (n > 500) window.__fell = c.map(v => Math.round(v / n)); else requestAnimationFrame(look); }; look(); });
   for (let k = 0; k < 3; k++) await stroke(pg, [300, 560], [430, 560]);
   await pg.waitForFunction(() => window.__fell, null, { timeout: 5000 });
-  const fell = await P(pg, () => window.__fell); assert.equal(nearest(L.shades, fell), 'blonde', 'what fell is ' + fell);
+  const fell = await P(pg, () => window.__fell); assert.equal(shadeOf(L.shades, fell), 'blonde', 'what fell is ' + fell);
   clean(pg); await pg.context().close();
 });
 
+// The braid on its canvas, inside a box: how many points; how many of the golden rings (what the line of the client calls
+// spare) and how many of those are not as in the painting; of the others, how many have a colour one can name, how many of
+// those are within 12 degrees of a hue, and how many are not as in the painting of the braid
+const colours = (pg, hue, box) => P(pg, async ([hue, box]) => {
+  const c = window.StudioData.clients.filter(c => c.id === 'girl')[0], k = document.querySelector('#client canvas.plait'), W = k.width, H = k.height;
+  const read = async f => { const s = document.createElement('canvas'), x = s.getContext('2d'), img = new Image(); s.width = W; s.height = H; if (f) { img.src = f + '.webp'; if (await img.decode().then(() => true, () => false)) x.drawImage(img, 0, 0, W, H); } return x.getImageData(0, 0, W, H).data; };
+  const got = k.getContext('2d').getImageData(0, 0, W, H).data, want = await read(c.braid), keep = await read(c.spare);
+  const r = { n: 0, rings: 0, offRings: 0, vivid: 0, hue: 0, off: 0, light: 0 };
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+    const i = (y * W + x) * 4; if (got[i + 3] < 250 || want[i + 3] < 250) continue;
+    const far = Math.abs(got[i] - want[i]) + Math.abs(got[i + 1] - want[i + 1]) + Math.abs(got[i + 2] - want[i + 2]) > 30;
+    r.n++; r.light += (got[i] + got[i + 1] + got[i + 2]) / 3;
+    if (keep[i + 3] > 250) { r.rings++; if (far) r.offRings++; continue; }
+    if (keep[i + 3] > 0) continue;
+    if (far) r.off++;
+    const a = got[i], b = got[i + 1], d = got[i + 2], mx = Math.max(a, b, d), mn = Math.min(a, b, d);
+    if (mx - mn < 24) continue;
+    const h = (mx === a ? (b - d) / (mx - mn) : mx === b ? 2 + (d - a) / (mx - mn) : 4 + (a - b) / (mx - mn)) * 60;
+    r.vivid++; if (hue !== null && Math.abs(((h - hue) % 360 + 540) % 360 - 180) <= 12) r.hue++;
+  }
+  r.light = Math.round(r.light / r.n);
+  return r;
+}, [hue, box || [0, 0, 1040, 1400]]);
 test('CA-76: the braid of black hair is black, and its rings are golden', async () => {
   const pg = await chairAs('girl', 'dark', 'black'); await take(pg, 'braid'); await braidAll(pg);
   const r = await colours(pg, null);
   assert.ok(r.rings > 500 && r.offRings <= r.rings * 0.02, 'the rings are not as painted: ' + JSON.stringify(r));
-  const L = await lists(pg), c = (await seen(pg, [330, 560, 372, 700])).c; assert.equal(nearest(L.shades, c), 'black', 'a braid of ' + c);
+  const L = await lists(pg), c = (await seen(pg, HAIR.girl)).c; assert.equal(shadeOf(L.shades, c), 'black', 'a braid of ' + c);
   clean(pg); await pg.context().close();
 });
 
-const BASIN = { girl: { skin: [350, 200, 420, 215], hair: [230, 760, 300, 860], dry: [[260, 440, 500, 520], [330, 60, 440, 110]] }, boy: { skin: [350, 218, 420, 235], hair: [300, 680, 460, 760], dry: [[260, 470, 500, 560], [330, 60, 440, 110]] } };
+const BASIN = { girl: { skin: [360, 235, 410, 262], hair: [230, 760, 300, 860], dry: [[260, 440, 500, 520], [330, 60, 440, 110]] }, boy: { skin: [360, 235, 410, 262], hair: [300, 680, 460, 760], dry: [[260, 470, 500, 560], [330, 60, 440, 110]] } };
+const EDGE = { girl: [[300, 205, 470, 262], [285, 548, 490, 600]], boy: [[300, 205, 470, 262], [250, 596, 520, 640]] };   // the neck in the cape, the forehead below the towel
 test('CA-77: at the basin the skin and the hair are the chosen ones, dry and wet; the towel and the cape are as they were', async () => {
   for (const who of ['girl', 'boy']) {
     const B = BASIN[who], pg = await open(), L = await lists(pg);
     const wash = async () => { await sit(pg, who); await pg.waitForFunction(() => { const b = document.getElementById('basin'); return !b.hidden && b.getBoundingClientRect().width > 0; }, null, { timeout: 15000 }); await pg.click('#basin'); await pg.waitForFunction(() => window.__studio.screen() === 'wash'); };
-    await wash(); const was = []; for (const b of B.dry) was.push((await seen(pg, b)).c);
-    for (const [s, h] of [['deep', 'blonde'], ['fair', 'black'], ['dark', 'red']]) {
+    await wash(); const neck = (await seen(pg, B.skin)).c, was = []; for (const b of B.dry) was.push((await seen(pg, b)).c);
+    for (const [s, h] of [['deep', 'black'], ['fair', 'blonde'], ['dark', 'red']]) {
       await pg.click('#chair'); await S(pg, 'go', 'pick'); await choose(pg, s, h); await wash();
       const f = (await seen(pg, B.skin)).c, c = (await seen(pg, B.hair)).c, as = who + ', ' + s + ' and ' + h;
-      assert.equal(nearest(L.skins, f), s, as + ': skin of ' + f); assert.equal(nearest(L.shades, c), h, as + ': hair of ' + c);
+      assert.equal(skinOf(L.skins, f, neck), s, as + ': skin of ' + f); assert.equal(shadeOf(L.shades, c), h, as + ': hair of ' + c);
       for (const [k, b] of B.dry.entries()) assert.ok(far((await seen(pg, b)).c, was[k]) <= 2, as + ': the towel or the cape changed: ' + (await seen(pg, b)).c + ', it was ' + was[k]);
+      if (s === 'deep') for (const b of EDGE[who]) { const e = await seen(pg, b, 'shaded'); assert.ok(e.n > 5000 && e.ask <= 40, as + ': ' + e.ask + ' points of the old skin, as at ' + JSON.stringify(e.where)); }
       // the shower over the hair: darker, and still of the same family of colour
       const a = await S(pg, 'sink', 260, 800); await pg.mouse.move(a.x, a.y); await pg.mouse.down();
       for (let k = 0; k < 14; k++) { const q = await S(pg, 'sink', 200 + (k % 5) * 45, 830 + (k % 4) * 35); await pg.mouse.move(q.x, q.y, { steps: 4 }); }
@@ -286,10 +316,10 @@ test('CA-78: the dice draws the client, the skin and the hair, the dots say whic
     const who = await S(pg, 'who'), on = await pressed(pg);
     assert.equal(on.length, 2, 'the dots do not say what came out: ' + on);
     await pg.waitForFunction(() => +getComputedStyle(document.querySelector('#client canvas.messy')).opacity === 0);
-    assert.equal(nearest(L.skins, (await seen(pg, CHEEK)).c), on[0]); assert.equal(nearest(L.shades, (await seen(pg, HAIR[who])).c), on[1]);
+    assert.equal(skinOf(L.skins, (await seen(pg, NECK)).c), on[0]); assert.equal(shadeOf(L.shades, (await seen(pg, HAIR[who])).c), on[1]);
     got.who.add(who); got.skin.add(on[0]); got.shade.add(on[1]);
     await S(pg, 'go', 'pick'); assert.deepEqual(await pressed(pg), on, 'the choice did not stay for the next client');
-    assert.equal(nearest(L.skins, await card(pg, 'girl', CHEEK)), on[0], 'the card does not show the choice');
+    assert.equal(skinOf(L.skins, await card(pg, 'girl', NECK)), on[0], 'the card does not show the choice');
   }
   assert.ok(got.who.size > 1 && got.skin.size > 2 && got.shade.size > 1, 'the dice always gives the same: ' + JSON.stringify([...got.skin, ...got.shade]));
   clean(pg); await pg.context().close();
@@ -308,8 +338,8 @@ test('CA-79: a client who had other colours, with the ones of the painting again
     await sit(pg, who); const first = await print();
     await S(pg, 'go', 'pick'); await choose(pg, 'deep', 'red'); await sit(pg, who);
     assert.notDeepEqual(await print(), first, who + ': nothing changed');
-    const face = await P(pg, () => { const c = document.querySelector('#before canvas'), p = c.getContext('2d').getImageData(Math.round(c.width * 0.34), Math.round(c.height * 0.43), 6, 6).data, m = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) for (let k = 0; k < 3; k++) m[k] += p[i + k] / 36; return m; });
-    assert.equal(nearest(L.skins, face), 'deep', who + ': the portrait of the arrival has a face of ' + face);
+    const face = await P(pg, () => { const c = document.querySelector('#before canvas'), p = c.getContext('2d').getImageData(Math.round(c.width * 0.5) - 3, Math.round(c.height * 0.6), 6, 6).data, m = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) for (let k = 0; k < 3; k++) m[k] += p[i + k] / 36; return m; });
+    assert.equal(skinOf(L.skins, face), 'deep', who + ': the portrait of the arrival has a neck of ' + face);
     await S(pg, 'go', 'pick'); await pg.click(hairDot('red')); await choose(pg, 'gold'); await sit(pg, who);
     assert.deepEqual(await print(), first, who + ': not as painted again');
     clean(pg); await pg.context().close();

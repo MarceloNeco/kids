@@ -133,10 +133,10 @@
     if (c.pics.under) c.keep[1].getContext('2d').drawImage(c.pics.front, 0, 0, W, H);   // her hairline goes under the long hair, as part of it
     // what falls is hair: the full hair alone (the hairline under it goes without falling), and without the paint of the
     // colour of the skin it has here and there (an ear seen between the strands), which would fall as an ear
-    c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
-    for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) solid[i + 3] = 0;
+    c.holes = []; c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
+    for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) { solid[i + 3] = 0; c.holes.push(i + 3); }
     a.putImageData(ink, 0, 0);
-    c.tone = mean(solid);
+    c.tone = mean(solid); c.look = ''; c.worn = c.pics;   // as painted
     if (c.keep[0]) {                                       // hair behind the client is seen where the body does not cover it
       x.drawImage(c.keep[0], 0, 0); x.globalCompositeOperation = 'destination-out';
       [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (p) { x.drawImage(body, p[0], p[1]); });   // two points wider: the soft rim of the outline is not hair
@@ -732,14 +732,14 @@
     if (k === (c.shade || 0)) return;
     c.shade = k; c.woven = null;
     if (!k) return;
-    o = dyes[k - 1]; s = sheet(c.pics.scalp); s.getContext('2d').drawImage(c.weave, 0, 0);   // what is to be dyed
+    o = dyes[k - 1]; s = sheet(c.worn.scalp); s.getContext('2d').drawImage(c.weave, 0, 0);   // what is to be dyed
     c.woven = sheet(null); x = c.woven.getContext('2d');
     x.fillStyle = c.tone; x.fillRect(0, 0, W, H); x.drawImage(s, 0, 0);
     x.fillStyle = 'rgb(' + o.rgb.join() + ')';
     x.globalCompositeOperation = 'screen'; x.globalAlpha = o.lift / 255; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
     x.globalCompositeOperation = 'color'; x.fillRect(0, 0, W, H);
     x.globalCompositeOperation = 'destination-in'; x.drawImage(s, 0, 0);
-    x.globalCompositeOperation = 'source-over'; if (c.pics.spare) x.drawImage(c.pics.spare, 0, 0, W, H);
+    x.globalCompositeOperation = 'source-over'; if (c.worn.spare) x.drawImage(c.worn.spare, 0, 0, W, H);
     stats.woven++;
   }
   // the comb passes over braids: they go where it passes; with LOOSE of the braid left the rest goes
@@ -859,7 +859,34 @@
       if (p[i + 3]) n++;
     }
     x.putImageData(a, x0, y0);
-    if (n) c.skin = s;
+    if (n) { c.skin = s; c.thin = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, a: new Uint8Array(p.length / 4) }; for (i = 0; i < p.length; i += 4) c.thin.a[i / 4] = p[i + 3]; }
+  }
+  // the client in other colours (spec docs/specs/estudio-fatia-14.md): a skin and a colour of hair, or null for as
+  // painted. What is made from the paintings is made again on the same sheets, in the colours: the places, the strands
+  // and how solid each point is come from the paintings and stay. The pictures of the face are kept for one client only,
+  // the last one dressed: the others are dressed again when they sit down
+  function dress(c, skin, hair) {
+    var look = (skin || '') + (hair || ''), id, x, a, i, t = c.thin;
+    function worn(key) { return !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], key, c, skin, hair, W, H) : c.pics[key]; }
+    function again(s, under, over) { var x = s.getContext('2d'); x.clearRect(0, 0, W, H); if (under) x.drawImage(under, 0, 0, W, H); if (over) x.drawImage(over, 0, 0, W, H); return x; }
+    if (c.look === look) return;
+    for (id in clients) if (clients[id] !== c && clients[id].look) { clients[id].look = '?'; clients[id].worn = clients[id].pics; }
+    c.look = look; c.worn = {};
+    FACE.concat(['front', 'back', 'under', 'messy', 'braid', 'spare', 'scalp']).forEach(function (key) { c.worn[key] = worn(key); });
+    if (c.keep[0]) again(c.keep[0], c.worn.back);
+    again(c.keep[1], c.worn.under, c.worn.front);
+    x = again(c.loose, c.worn.front); a = x.getImageData(0, 0, W, H);
+    for (i = 0; i < c.holes.length; i++) a.data[c.holes[i]] = 0;
+    x.putImageData(a, 0, 0); c.tone = mean(a.data);
+    if (c.mess) again(c.mess, c.worn.messy);
+    if (c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
+    if (c.skin) {
+      a = c.keep[1].getContext('2d').getImageData(t.x, t.y, t.w, t.h);
+      for (i = 0; i < t.a.length; i++) a.data[i * 4 + 3] = t.a[i];
+      c.skin.getContext('2d').putImageData(a, t.x, t.y);
+    }
+    ['front', 'back', 'under', 'messy', 'braid'].forEach(function (key) { delete c.worn[key]; });   // they are on the sheets now
+    if (owner === c) owner = null;                         // the sheets with dye on them were of the other colours
   }
   function blow(now) {                                     // the dryer dries while the finger is on the hair, moving or not
     var dt = blown ? Math.min(now - blown, 50) : 16;
@@ -1062,7 +1089,7 @@
     var c = clients[who]; if (!c) return;
     stop(); name = who; cur = c;
     while (figure.firstChild) figure.removeChild(figure.firstChild);
-    FACE.forEach(function (key) { if (c.pics[key]) figure.appendChild(c.pics[key]); });   // a face piece that never came is left out
+    FACE.forEach(function (key) { var e = c.worn[key]; if (e) { e.className = key; figure.appendChild(e); } });   // a face piece that never came is left out
     calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
     weave(cur); paintAll(cur);
     clearTimeout(fading); box.classList.toggle('tidy', !c.tangled);   // the mess of this client, as it was left
@@ -1131,6 +1158,13 @@
       });
     },
     show: show,
+    dress: function (id, skin, hair) { if (clients[id]) dress(clients[id], skin, hair); },   // before show(): the colours of a client, '#rrggbb' or null for as painted
+    // a client as it arrives, in some colours, on a canvas: the piece of the painting from (x, y), the canvas as wide as w points of it
+    card: function (id, skin, hair, into, x, y, w) {
+      var c = clients[id], k = into.width / w, sw = Math.round(W * k / 4) * 4, sh = Math.round(H * k / 4) * 4, t = into.getContext('2d');
+      t.clearRect(0, 0, into.width, into.height);
+      ['back', 'body', 'under', 'front', 'messy'].forEach(function (key) { if (c.pics[key]) t.drawImage(window.StudioLooks.dress(c.pics[key], key, c, skin, hair, sw, sh), -x * k, -y * k); });
+    },
     fresh: fresh,
     undo: undo,
     tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) colour(cur); } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
@@ -1145,11 +1179,11 @@
     plait: function (x, y) { var c = cur; return x !== undefined ? point(pl, x, y) : { done: c && c.strips ? c.done / c.strips : 0, on: !!(c && c.tied), full: !!(c && c.strips && c.done === c.strips) }; },
     who: function () { return name; },
     shot: function (into) {                                // the client as it is now, small, on a canvas of the page: hair behind, body, hair in front, the mess
-      var x = into.getContext('2d'), w = into.width, h = into.height, b = cur && cur.pics.body, k;
+      var x = into.getContext('2d'), w = into.width, h = into.height, b = cur && cur.worn.body, k;
       x.clearRect(0, 0, w, h);
       if (!cur) return;
       x.drawImage(bc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
-      if (b && b.naturalWidth) { k = b.naturalWidth / W; x.drawImage(b, SHOT[0] * k, SHOT[1] * k, SHOT[2] * k, SHOT[3] * k, 0, 0, w, h); }
+      if (b && (b.naturalWidth || b.width)) { k = (b.naturalWidth || b.width) / W; x.drawImage(b, SHOT[0] * k, SHOT[1] * k, SHOT[2] * k, SHOT[3] * k, 0, 0, w, h); }
       x.drawImage(fc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h); x.drawImage(mx.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
     },
     face: function () { return face; },
