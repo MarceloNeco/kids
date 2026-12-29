@@ -48,6 +48,9 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-6. Um gesto, um passo do desfazer.** Tudo o que cresceu por causa de um toque, inclusive depois de tirar o
   dedo e inclusive o que a ajuda completou, volta com um desfazer. Um toque novo com a mecha anterior ainda
   crescendo não perde nada: a anterior termina na hora e é um passo; a nova é outro.
+- **RN-10. Uma cor só.** A trança tem a cor do cabelo solto da mesma cliente, nos tons médios e nos brilhos: uma
+  trança ao lado de cabelo solto não parece cabelo de outra cor. Os anéis continuam dourados. É a pintura que muda,
+  uma vez, fora do jogo (`hue.py`, em `frentes/passagens/materiais/estudio-tranca/`); o jogo não pinta nada a mais.
 - **RN-7. Ajuda que se vê.** Com 70 % feita, o resto cresce da raiz para as pontas, com beirada macia, e o cabelo
   solto sai junto, na mesma ordem; no fim a cliente sorri e toca a comemoração, uma vez.
 - **RN-8. Dado, não código.** A raiz está na linha do cliente (`roots`). Cliente com pintura de trança e sem `roots`:
@@ -88,6 +91,8 @@ custa pouco; parado, com nada crescendo, a tela não redesenha).
 - **CA-31.** Dada a linha de um cliente com pintura de trança e sem `roots`, então a trança cresce a partir do alto
   do cabelo, sem erro.
 
+- **CA-34.** Dada a pintura da trança, então os tons médios e os brilhos dela têm a cor dos do cabelo solto da mesma
+  cliente (diferença menor que 0,04 na medida de quanto a tinta é quente), e os anéis continuam dourados.
 - **CA-32.** Dado um toque no alto da cabeça, então a trança aparece primeiro junto da testa e depois mais para trás,
   até o dedo.
 - **CA-33.** Dado um toque 14 pontos ao lado do cabelo, então nasce uma mecha e o desfazer ganha um passo.
@@ -111,4 +116,9 @@ Trança no menino.
   pintura da trança deixava um vão claro e degraus junto da orelha. Ficha corrigida antes do conserto (RN-4, RN-7,
   números): o cabelo solto fica por baixo da trança e só sai com a ajuda, com beirada macia. Conhecido e deixado: a
   pintura da trança tem o cabelo liso das têmporas, que aparece junto com a mecha vizinha, por cima do cabelo solto
-  (uns 12 pontos, junto do alto da orelha); e a trança é de um castanho mais quente que o cabelo solto (próxima fatia).
+  (uns 12 pontos, junto do alto da orelha).
+- 29/Dez/2026: a segunda parte da palavra do dono ("esse laranja misturado com castanho, isso não faz sentido")
+  entrou nesta fatia, porque com a trança que cresce por cima do cabelo solto as duas cores aparecem juntas o tempo
+  todo. Medido: as médias das duas pinturas eram quase iguais, mas os brilhos da trança eram dourados e os do cabelo
+  solto, acinzentados. A pintura da trança ganhou a cor que o cabelo solto tem em cada claridade, e ficou com a sua
+  própria claridade (RN-10, CA-34). Trança em cabelo pintado continua com as cores da pintura (pendência 50).

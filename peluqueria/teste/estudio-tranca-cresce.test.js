@@ -107,7 +107,7 @@ test('CA-22: with the finger still, low on a lock, the braid is seen near the ro
   clean(pg); await pg.context().close();
 });
 
-test('CA-23: the finger goes down a lock from near the root: at each stop the braid is at the finger, and not yet further on', async () => {
+test('CA-23: the finger goes down a lock from near the root: at each stop the braid is at the finger, and not yet further on; it goes on from where it was', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
   await press(pg, [375, 470]);
@@ -117,7 +117,16 @@ test('CA-23: the finger goes down a lock from near the root: at each stop the br
     assert.ok(await plait(pg, 375, y - 6) > 128, 'no braid at the finger, at ' + y);
     assert.equal(await plait(pg, 375, y + 80), 0, 'braid beyond the finger, with the finger at ' + y);
   }
-  await lift(pg);
+  // the lock goes on from where it was: a little further down the braid is at the finger in the time of that little
+  // piece (40 points: a twentieth of a second), not in the time of the whole lock from the root again (half a second)
+  let p = await at(pg, 375, 760); await pg.mouse.move(p.x, p.y, { steps: 4 }); await still(pg);
+  p = await at(pg, 375, 800);
+  await P(pg, () => { window.__t0 = performance.now(); window.__t1 = 0; const tick = () => { if (window.__studio.plait(375, 794) > 128) window.__t1 = performance.now(); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await pg.mouse.move(p.x, p.y);
+  await pg.waitForFunction(() => window.__t1 > 0, null, { timeout: 3000 });
+  const took = await P(pg, () => window.__t1 - window.__t0);
+  assert.ok(took < 250, 'the lock that goes on took ' + Math.round(took) + ' ms to come to the finger: it started again from the root');
+  await lift(pg); await still(pg);
   assert.equal(await S(pg, 'undoable'), 1, 'one gesture is one step of the undo');
   clean(pg); await pg.context().close();
 });
@@ -284,5 +293,29 @@ test('CA-33: a finger a little beside the hair is on the hair: it makes a lock, 
   const p = await plait(pg);
   assert.equal(p.on, true, 'a touch 14 points beside the hair made no braid');
   assert.equal(await S(pg, 'undoable'), 1);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-34: the painting of the braid has the colours of the loose hair of the same client, in its middle tones and in its lights, and its rings are still golden', async () => {
+  const pg = await open();
+  const r = await P(pg, async () => {
+    const read = async name => { const img = new Image(); img.src = name; await img.decode(); const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1040, 1400); return x.getImageData(0, 0, 1040, 1400).data; };
+    // how warm the paint is (red less blue, for its lightness), in the middle tones and in the lights; gold apart
+    const warm = d => {
+      const s = [0, 0], n = [0, 0]; let gold = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] <= 200) continue;
+        const R = d[i], B = d[i + 2], Y = 0.299 * R + 0.587 * d[i + 1] + 0.114 * B;
+        if (R > 110 && B < R * 0.2) gold++;
+        if ((R > 90 && B < R * 0.28) || Y < 90) continue;
+        const k = Y < 140 ? 0 : 1; s[k] += (R - B) / Y; n[k]++;
+      }
+      return { mid: s[0] / n[0], light: s[1] / n[1], gold };
+    };
+    return { braid: warm(await read('braids.webp')), loose: warm(await read('long-front.webp')) };
+  });
+  assert.ok(Math.abs(r.braid.mid - r.loose.mid) < 0.04, 'the middle tones of the braid are not of the colour of the loose hair: ' + r.braid.mid.toFixed(3) + ' and ' + r.loose.mid.toFixed(3));
+  assert.ok(Math.abs(r.braid.light - r.loose.light) < 0.04, 'the lights of the braid are not of the colour of the loose hair: ' + r.braid.light.toFixed(3) + ' and ' + r.loose.light.toFixed(3));
+  assert.ok(r.braid.gold > 500, 'the golden rings lost their gold: ' + r.braid.gold + ' points');
   clean(pg); await pg.context().close();
 });
