@@ -40,6 +40,7 @@ Só muda um dado (os pontos do contorno); nenhuma conta nova. As pinturas têm o
 - **CA-68.** Dada a pintura da trança, então nas duas pontas que tinham riscos não há ponto claro de cordão, a ponta que
   tinha a mancha tem a cor de trança, e o anel que estava rasgado é inteiro e continua
   dourado no cabelo pintado.
+- **CA-69.** Dado tudo pintado de azul, então a pele do queixo, dos dois lados, e a do pescoço é a de antes.
 
 ## 7. Fora desta versão
 
@@ -51,3 +52,6 @@ com o dedo descendo por cima da camiseta; tirar isso deixaria a trança curta.
 
 - 29/Dez/2026: ficha escrita depois de provas em rascunho com fotos em azul e rosa. O contorno foi medido na pintura; as
   pontas foram limpas por programa, sem gastar crédito (`frentes/passagens/materiais/estudio-tranca/scraps.py`).
+- 29/Dez/2026, revisão independente: "pode publicar". Um achado médio: nada testava que a tinta não pega no queixo (CA-69,
+  novo). Um baixo: um filete da cor da tinta na beirada direita do queixo; o contorno foi afastado dali. Outro baixo: a
+  linha #145 do `PENDENCIAS.md` da raiz, atualizada.
