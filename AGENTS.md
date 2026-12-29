@@ -233,8 +233,12 @@ put photos of people or children's names in the repository (it is public).
   a second from 20 % to 67 %; false crouches standing from 1.4 to 0.0 a minute; two people side by side, each seen by her
   own reader, from 28 % to 86 % of the readings; one walking in front of the other kept her avatar in 63 of 64 passes
   (before: 0 of 32). Checked in the lab on a Chromium 79 TV page paired with a current phone page. **Not tested: a real
-  phone, a real TV, children, a dark room, home Wi-Fi; nobody has played it.** No independent review yet in this entry: see
-  the pull request. Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
+  phone, a real TV, children, a dark room, home Wi-Fi; nobody has played it.** One independent review: "pode publicar", 7
+  findings reproduced, none critical or high; over the method's limit of 5, so the slice was split: six fixed here, each a red
+  test first (**readings that turn out to be the sister's are undone whole**: `mark`, `keep`, `back`, `safe` in `gestures.js`;
+  the standing place is measured again when the match starts: `again`; the game looks through the reader that exists; a failing
+  library lets the command go: `rest`), two left as game #68 (cap of 20 readings a second) and #69 (house modes ignore the new
+  jump and crouch). Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
   minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
   page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
   warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.

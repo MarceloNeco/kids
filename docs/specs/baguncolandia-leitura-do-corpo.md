@@ -22,16 +22,16 @@ não muda.
 | RN-3 | **Em pé:** a altura do quadril de quem está em pé é tirada com a criança parada por 1 s (o quadril não anda mais que 0,10 tronco). Se em 5 s de leituras boas ela não parar, vale o segundo mais calmo desses 5. Antes disso não há pulo nem agachada. Depois, a altura acompanha devagar (4 s) quem está a menos de 0,08 tronco dela | 🟡 no Inclina! eram 2 s, numa tela que espera; aqui o jogo não espera. Medido: com 2 s e a mediana, os pulos vistos caíam de 67 % para 49 % |
 | RN-4 | **Pulo:** o quadril sobe mais de 0,12 tronco (e, com os pés à vista, os pés sobem mais de 0,08). Acaba quando desce abaixo de 0,048 | 🟢 |
 | RN-5 | **Agachada:** o quadril desce mais de 0,28 tronco. Acaba quando volta acima de 0,126. Dobrar o corpo para a frente também abaixa o quadril e conta: é desviar. Nos 0,35 s depois de um pulo, a descida de quem aterrissa não é agachada; pulo e agachada nunca valem juntos | 🟢 os números · 🟡 os 0,35 s (medido: de 12,6 para 8,2 agachadas falsas por minuto pulando) |
-| RN-6 | Leitura que não vale: o último comando continua por 0,4 s e depois solta | 🟢 |
+| RN-6 | Leitura que não vale, ou leitura que não pôde ser feita (a biblioteca falhou): o último comando continua por 0,4 s e depois solta | 🟢 |
 | RN-7 | Pulo que dura mais de 1,2 s não é pulo: a criança andou, ou pulou várias vezes sem a leitura ver o chão. A altura em pé passa a ser o quadril mais baixo dos últimos 0,6 s. Agachada de mais de 4 s, o mesmo, com o quadril mais alto | 🟡 escolha da conversa; não medido em celular |
-| RN-8 | Sem corpo por 5 s: a altura em pé é esquecida e medida de novo quando a criança voltar | 🟡 |
-| RN-9 | **Um leitor para cada criança.** Cada leitor procura uma pessoa só, na imagem inteira com a faixa da outra criança pintada de cinza. Quando nenhuma das duas está sendo acompanhada, um leitor olha a imagem inteira e quem ele acha é a jogadora do lado em que ela está; o outro procura no resto. Enquanto um leitor acompanha a sua criança, ele não a troca | 🟡 medido em laboratório: 86 % das leituras com as duas, cada uma no seu leitor, contra 28 % |
+| RN-8 | Sem corpo por 5 s, ou sem leitura nenhuma por 5 s (o leitor ficou desligado entre duas rodadas): a altura em pé é esquecida e medida de novo quando a criança voltar | 🟡 |
+| RN-9 | **Um leitor para cada criança.** Cada leitor procura uma pessoa só, na imagem inteira com a faixa da outra criança pintada de cinza. Quando nenhuma das duas está sendo acompanhada, um leitor olha a imagem inteira e quem ele acha é a jogadora do lado em que ela está; o outro procura no resto. Enquanto um leitor acompanha a sua criança, ele não a troca. Se o segundo leitor não pôde ser criado, o jogo procura e acompanha pelo que existe (uma criança de cada vez) e tenta criar o outro de novo a cada 5 s | 🟡 medido em laboratório: 86 % das leituras com as duas, cada uma no seu leitor, contra 28 % |
 | RN-10 | Os dois leitores na mesma pessoa (corpos de tamanho parecido, quadris e ombros a menos de 0,2 tronco): perde quem veio da irmã; o outro continua. Cada leitor guarda uma marca, que some em 2 s: ganha marca quando acaba de achar alguém, quando a leitura aparece a mais de meio tronco, para o lado, de onde a criança ia (correr e frear fica abaixo disso) e quando o corpo muda mais de 28 % de tamanho de uma leitura para a outra. Perde o de marca maior; empatados, o que está fora do seu lado. A leitura que era da irmã é desfeita, com a posição do boneco. Quem perdeu volta a procurar com a faixa da outra pintada. Lendo uma de cada vez, a leitura mais velha é levada para onde a criança ia antes de comparar | 🟡 medido em laboratório: quem passa na frente fica com o boneco em 63 de 64 passagens (com a regra "perde quem se mexeu mais", 61) |
 | RN-11 | Com as faixas das duas se encostando, nenhuma é pintada (senão uma apagaria a outra) | 🟡 |
-| RN-12 | O boneco de cada criança é sempre o dela, de que lado ela estiver. A posição na raia é contada a partir de onde ela estava parada no começo (meia imagem para cada lado = a raia inteira) | 🟡 |
+| RN-12 | O boneco de cada criança é sempre o dela, de que lado ela estiver. A posição na raia é contada a partir de onde ela estava parada no começo (meia imagem para cada lado = a raia inteira). Quando a partida começa (a TV manda calibrar), a altura em pé e o lugar são medidos de novo; quem é quem não muda | 🟡 |
 | RN-13 | Com 1 jogador, o leitor acompanha quem ele achou primeiro e não troca enquanto a enxerga | 🟡 limite conhecido: se as duas estão na imagem no começo, não se escolhe qual |
-| RN-14 | A leitura acontece a cada quadro novo da câmera (até 20 por segundo). Com duas crianças, as duas leituras no mesmo quadro quando cabem em 80 % do tempo do quadro; senão, uma de cada vez | 🟡 |
-| RN-15 | O celular manda para a TV, de cada criança: se a leitura vale, o motivo, pulo, agachada, posição e o esqueleto. A TV não decide mais pulo nem agachada pelo esqueleto. Sem leitura por 0,7 s, a TV solta pulo e agachada | 🟢 defeito: hoje o boneco fica pulando se a leitura para |
+| RN-14 | A leitura acontece a cada quadro novo da câmera (a câmera é pedida a 20 quadros por segundo; se o aparelho entregar mais, hoje lê mais: limite a fazer, #68 do jogo). Com duas crianças, as duas leituras no mesmo quadro quando cabem em 80 % do tempo do quadro; senão, uma de cada vez | 🟡 |
+| RN-15 | O celular manda para a TV, de cada criança: se a leitura vale, o motivo, pulo, agachada, posição e o esqueleto. Nos modos de fora (pular, abaixar, fatiar, bolas, mistura), a TV não decide mais pulo nem agachada pelo esqueleto. Sem leitura por 0,7 s, a TV solta pulo e agachada. Nos modos da casa (Bagunça e Arrumar) o esqueleto continua só movendo o boneco, como antes (#69 do jogo) | 🟢 defeito: hoje o boneco fica pulando se a leitura para |
 | RN-16 | Celular com a versão antiga do jogo e TV com a nova (ou o contrário) continuam jogando como hoje | 🟢 |
 | RN-17 | A imagem da câmera não sai do aparelho para a leitura e nada é gravado; só números vão para a TV | 🟢 dono |
 
@@ -98,3 +98,18 @@ dono); o modo sem esqueleto.
   - 44 erros plantados de propósito, um por vez: os testes pegam todos (6 escaparam na primeira rodada e ganharam teste).
   - **Não testado:** celular de verdade, TV de verdade, crianças (os vídeos são de adultos), sala escura, Wi-Fi de casa,
     duas pessoas de verdade lado a lado (as cenas de duas pessoas são montagens de dois vídeos). Ninguém jogou.
+- 29/Dez/2026: revisão independente (conversa nova, sem contexto, outro modelo), uma vez: "pode publicar", nada crítico nem
+  alto, 7 falhas reproduzidas (5 médias, 2 baixas) e 1 baixa lida no código. Acima do limite de 5 do método, a fatia foi
+  partida: aqui, com teste vermelho antes de cada conserto, as cinco médias e uma baixa que mora na mesma linha.
+  - A irmã maior passando na frente deixava o tamanho dela na régua da menor por 3 s e um pulo falso por passagem (12 em
+    60 s; pulos da menor vistos: 16 de 34). Agora o que a menor era antes da primeira leitura suspeita é guardado e volta
+    inteiro (régua, altura em pé, comandos, boneco): 0 pulo falso, 20 de 20 pulos vistos fora da faixa da irmã (RN-10).
+  - Com um celular e duas crianças, o lugar "parada" era o da sala de espera, e o boneco podia ficar preso na beirada: agora
+    é medido de novo quando a partida começa (RN-12). O aviso do celular não fica mais parado em "fique parado um instante".
+  - Sem o segundo leitor (não pôde ser criado), o jogo podia ficar cego até recarregar: agora procura pelo leitor que existe
+    e tenta criar o outro de novo (RN-9).
+  - Biblioteca falhando no meio de um pulo deixava o boneco no ar: agora solta em 0,4 s (RN-6).
+  - No modo só o celular, a altura em pé da rodada anterior valia na seguinte: agora 5 s sem leitura nenhuma esquecem (RN-8).
+  - Ficou para a próxima entrega: limite de 20 leituras por segundo (#68 do jogo) e a leitura de pulo e agachada nos modos
+    da casa (#69 do jogo). Sem segunda rodada de revisão; 14 erros plantados no código novo, os testes pegam todos.
+  - Laboratório repetido com o código final: LAB_AFTER.

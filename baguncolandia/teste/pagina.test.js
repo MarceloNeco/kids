@@ -239,7 +239,12 @@ function ok(msg) { console.log('✓ ' + msg); }
     const x1 = await v.evaluate(() => window.BaguncaDebug.partida.estado().jogadores[0].vai.x);
     if (/Fácil/.test(antes) && guardou === 'vai' && x1 > x0 + 300) ok('🧍 boneco vai até lá: o boneco andou até o dedo (' + Math.round(x0) + ' → ' + Math.round(x1) + ')'); else falhou('vai até lá: ' + JSON.stringify({ antes, guardou, x0, x1 }));
     await c3.close(); }
-  const errosReais = erros.filter(e => !/favicon|solverone-dados|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|Failed to load resource.*(youtube|supabase)|supabase-js|net::ERR/i.test(e));
+  // the pose library tries to send a usage log to its maker once a minute (root PENDENCIAS #149). The page's security
+  // rules must refuse it: a refusal is expected here (it shows up when the test runs for over a minute); anything else about
+  // that address is an error
+  const BARRADO = e => /odml\.pa\.googleapis\.com/.test(e) && /Content Security Policy/.test(e);
+  if (erros.some(BARRADO)) ok('o registro de uso da biblioteca de pose foi barrado pela trava da página (nada saiu do aparelho)');
+  const errosReais = erros.filter(e => !BARRADO(e) && !/favicon|solverone-dados|ERR_NAME_NOT_RESOLVED|ERR_INTERNET|Failed to load resource.*(youtube|supabase)|supabase-js|net::ERR/i.test(e));
   if (errosReais.length) falhou('erros no console: ' + errosReais.join(' | ')); else ok('sem erros de JavaScript nem de CSP');
   await browser.close(); server.close();
 })().catch(e => { console.error(e); process.exit(1); });
