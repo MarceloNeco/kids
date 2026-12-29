@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.19.0",
+      "data": "29/Dez/2026",
+      "hora": "02:15:00",
+      "pt": [
+        "💇 A trança agora cresce da raiz até onde o dedo está: uma mecha de cada vez, com o resto do cabelo solto ao lado",
+        "🎨 A trança tem a cor do cabelo dela: trança e cabelo solto, lado a lado, são o mesmo cabelo; os anéis continuam dourados",
+        "✨ Com a maior parte trançada, o resto se faz sozinho, da raiz para as pontas, e ela sorri"
+      ],
+      "en": [
+        "💇 The braid now grows from the root to where the finger is: one lock at a time, with the rest of the hair loose beside it",
+        "🎨 The braid has the colour of her own hair: braid and loose hair, side by side, are the same hair; the rings stay golden",
+        "✨ With most of it braided, the rest braids itself, from the roots to the tips, and she smiles"
+      ],
+      "es": [
+        "💇 La trenza ahora crece desde la raíz hasta donde está el dedo: un mechón cada vez, con el resto del pelo suelto al lado",
+        "🎨 La trenza tiene el color de su pelo: trenza y pelo suelto, uno al lado del otro, son el mismo pelo; los anillos siguen dorados",
+        "✨ Con casi todo trenzado, el resto se hace solo, de la raíz a las puntas, y ella sonríe"
+      ]
+    },
+    {
       "versao": "0.18.0",
       "data": "28/Dez/2026",
       "hora": "23:45:00",

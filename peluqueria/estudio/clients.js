@@ -28,6 +28,7 @@ window.StudioData = {
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
       basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', plait: [500, 112],
+      roots: [[379, 340], [392, 305], [406, 274], [427, 247], [453, 225], [485, 211], [520, 206], [554, 211], [585, 227], [610, 249], [629, 276], [645, 306], [651, 339]],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
       face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],

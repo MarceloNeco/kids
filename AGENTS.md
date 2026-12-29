@@ -213,7 +213,50 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, second (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.28.0, the kiss in the selfie, girls only** (PENDENCIAS #147; spec
+- Last delivery: 29/Dec/2026, thirteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.19.0, the
+  braid grows from the root to the finger and has the colour of her hair** (game PENDENCIAS #52, #53; spec
+  `docs/specs/estudio-fatia-10.md`, RN-1 to RN-10, CA-22 to CA-34, which replaces RN-2 of `estudio-fatia-8.md`; tests
+  `peluqueria/teste/estudio-tranca-cresce.test.js`, committed red before the code). The owner saw the braid of 0.17.0
+  ("com ele fazendo parece que tá se transformando, uma metamorfose"; "esse laranja misturado com castanho, isso não
+  faz sentido") and sent a 10 s example video (kept outside this repository). In `hair.js`: the roots are data in the
+  client's line (`roots` in `clients.js`, her hairline; without it, the top of the hair); `rooted` works out once the
+  shortest way of every cell of the braid to the roots (`c.span`, `c.stem`, `c.rank`, `c.tip`); a touch makes a lock
+  (`lock`) that grows along that way to the finger in its own animation loop (`grow`, `grown`: 900 points a second,
+  34 wide, soft rim of 16) and goes on from where it was when the finger moves down; with 70 % made the help sweeps
+  from the roots to the tips in 0.8 s. **Two masks: how braided (`c.plaits`, `c.knot`) and how much of the loose hair
+  is gone (`c.sheds`, `c.shorn`). A lock leaves the loose hair under it; the loose hair leaves only with the help and
+  comes back with the comb** (taking it away near the braid paint left a pale gap and stair-steps by the ear: seen up
+  close, spec fixed first). A gesture ends with the locks it started (`lift`, `closing`, `stop`): pointer down, undo,
+  tool or client change, dye, smile and resize end it at once, whole. `busy()` counts locks and the sweep. A finger up
+  to 24 points beside the hair counts (`onHair`, `NIGH`). With less motion asked the lock is whole at the touch. The
+  painting of the braid was recoloured outside the game (`hue.py` in `frentes/passagens/materiais/estudio-tranca/`):
+  each point took the colour the loose hair has at the same lightness; golden rings and the smooth light paint by the
+  face stay (CA-34 measures it). **Tests of a gesture that grows wait for the hair to rest (`still`) before they
+  measure.** **A planted error that changes nothing proves nothing: check that it bites** (one of 29 was such; two
+  others made tests tighter: the lock that goes on must arrive in the time of the new piece, CA-23; the touch that
+  leaves nothing to see is now the comb's case, CA-20). **A second `var` or `function` with a name the file already has takes the place of the first without a word**: the
+  braid's loop was called `grow` like the tonic's work, its soft edge `BAND` like the reach of the scissors and its last
+  cell `last` like the clock of the fall, so the tonic grew nothing and the scissors reached 12 cells instead of 10; the
+  braid tests were green and only the whole game's tests showed it (guard without a browser in `estudio-arquivos`,
+  CA-39; it caught a fourth one, `drop`, in the very fix of the review). **Run the game's whole tests before the
+  review, not only the files of the slice.** One independent review: "não pode publicar", 6 findings reproduced (1
+  high, 2 medium, 3 low), more than the method's limit of 5, so the slice was split instead of fixed whole. Fixed here,
+  each with its test first: with the braid complete, loose hair the comb brought back by the edge of the hair stayed
+  for good, because a touch of the braid did nothing (now the rest makes itself again and takes it: `frayed`, CA-35);
+  undo while the rest made itself completed the braid first and celebrated (`quit` ends the gesture where it is,
+  CA-36); two rules had no test (the order the loose hair leaves in, CA-37; the numbers of the spec, CA-38, **with the
+  clock of the page in the hand of the test**: `pg.clock`, and no waiting helper after it is paused). Left for the next
+  slice (game PENDENCIAS #54): **on the sides of the face the lock does not look born at the forehead**: the shortest
+  way through the hair goes down the temple, where the painting has almost no braid, so the lock shows under the ear,
+  and a finger on the side of the head gives a patch of braid pieces in the smooth hair (the top of the head is right);
+  the fix is another design, the way of each braid of the painting written in the client's line; with it the tests
+  that measure the root on the sides and the sound that stops before the lock ends. No new painting, no credit (4,140 of the ceiling of
+  4,500 spent), no new sound. Shelf 221. Not tried on a real phone. Known and left: the braid painting holds the
+  straight hair of the temples, which shows with the neighbouring lock over the loose hair (about 12 points by the top
+  of the ear). Out of this version: a braid on dyed hair in the colour of the dye (#50), the head seen from the side
+  to braid (new paintings, over the credit ceiling: ask the owner), the owner's video as a presentation, a sound of
+  braiding (SonarONE), the braid on the boy. Next: game #54 (each braid its own way), then #50 with the dye fixes of #45.
+- Before: 29/Dec/2026, second (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.28.0, the kiss in the selfie, girls only** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-16, CA-39, CA-40; test `selfie.test.js`, committed red before the code). A sixth pose in `SELFIES` (`kiss: true`, index `KISS`; the first one shown): the girl who holds the phone
   shuts her two eyes and pouts. **No boy ever blows a kiss, in any pose or place (owner, 29/Dec/2026)**: he winks there, and he has neither piece. `P.kiss` (0 to 1) = two paintings cut from the owner's own picture, `painted/kiss-girl.webp`
   (eyes and brows, under the hair of each head) and `pout-girl.webp`; it takes the place of the smile and of the eye shadow of the open eye. Shelf 220. Not tried on a real phone. Next: hear the owner and his daughters.

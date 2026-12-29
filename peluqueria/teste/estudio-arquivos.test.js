@@ -232,3 +232,45 @@ test('RN-8 of the ninth slice: where the water runs to is said by the line of th
   assert.ok(water.some(t => t.flow > 0 && t.flow <= 1), 'no water of the basin says how much of it runs through the hair (flow, 0 to 1)');
   assert.ok(!/drain\s*[:=]\s*\[/.test(read(path.join(dir, 'wash.js'))), 'wash.js says where a drain is');
 });
+
+// the names a file of the module declares at its top (inside the function that wraps it): `var` and `function`.
+// Comments and strings are left out; what is inside brackets of any kind is not the top
+const tops = f => {
+  const src = read(path.join(dir, f)), names = [];
+  let s = '', i = 0, q;
+  while (i < src.length) {
+    const c = src[i], n = src[i + 1];
+    if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') i++; }
+    else if (c === '/' && n === '*') { i = src.indexOf('*/', i + 2) + 2; }
+    else if (c === '\'' || c === '"' || c === '`') { q = c; i++; while (i < src.length && src[i] !== q) i += src[i] === '\\' ? 2 : 1; i++; s += '0'; }
+    else { s += c; i++; }
+  }
+  let depth = 0, at = 0, list = false, name = true;
+  const word = /[A-Za-z_$][\w$]*/y;
+  while (at < s.length) {
+    const c = s[at];
+    if (c === '(' || c === '[' || c === '{') { depth++; at++; continue; }
+    if (c === ')' || c === ']' || c === '}') { depth--; at++; continue; }
+    if (depth !== 2) { at++; continue; }                    // the top of the file is inside `(function () {`
+    if (list) {
+      if (c === ';') { list = false; at++; continue; }
+      if (c === ',') { name = true; at++; continue; }
+    }
+    word.lastIndex = at;
+    const m = /[\w$]/.test(s[at - 1] || '') ? null : word.exec(s);
+    if (!m) { at++; continue; }
+    at += m[0].length;
+    if (m[0] === 'var') { list = true; name = true; continue; }
+    if (m[0] === 'function') { word.lastIndex = at + 1; const g = word.exec(s); if (g && s[at] === ' ') { names.push(g[0]); at += 1 + g[0].length; } continue; }
+    if (list && name) { names.push(m[0]); name = false; }
+  }
+  return names;
+};
+
+test('a name is declared once at the top of a file of the module: a second `var` or `function` of the same name takes the place of the first without a word (the tonic lost its work to a function of the braid with the same name)', () => {
+  for (const f of ['hair.js', 'studio.js', 'wash.js', 'clients.js']) {
+    const names = tops(f), twice = names.filter((n, k) => names.indexOf(n) !== k);
+    assert.ok(f === 'clients.js' || names.length > 20, f + ': the names at the top of the file were not found (' + names.length + ')');
+    assert.deepEqual(twice, [], f + ' declares these names more than once at its top');
+  }
+});
