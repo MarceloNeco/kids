@@ -245,7 +245,7 @@
       gx = i % GW; gy = (i - gx) / GW; if (gx < box[0]) box[0] = gx; if (gy < box[1]) box[1] = gy; if (gx > box[2]) box[2] = gx; if (gy > box[3]) box[3] = gy;
     }
     if (c.hangs) { head = new Uint8Array(N); for (i = 0; i < low * GW; i++) head[i] = c.strip[i]; }
-    if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH, head); if (q >= 0) seeds.push(q); }
+    if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH); if (q >= 0) seeds.push(q); }
     if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (head[i]) seeds.push(i);
     for (i = 0; i < seeds.length; i++) span[seeds[i]] = 0;
     ways(c, head, box);
@@ -273,30 +273,26 @@
     }
   }
   // the hair that falls, from the row `low` down: a cell of braid comes from the one right above it; with none there,
-  // from the nearest one of the row above, up to SLANT cells aside (a braid that leans); with none, from the one above
-  // it in its column, however far (something is in front of the braid); and the first of a column, from the nearest
-  // braided cell of the head: there the braid comes from behind the ear or the face, and that takes no time
+  // from the nearest one of the row above, up to SLANT cells aside (a braid that leans); and with none, from the
+  // nearest braided cell of the head: there the braid comes from behind the ear or the face, and that takes no time
   function fall(c, low) {
-    var span = c.span, stem = c.stem, heads = [], last = new Int32Array(GW), gx, gy, i, k, q, up, best, r, hx, hy;
+    var span = c.span, stem = c.stem, heads = [], gx, gy, i, k, q, up, best, r, hx, hy;
     for (i = 0; i < low * GW; i++) if (span[i] < BIG) heads.push(i);
     if (!heads.length) return;
-    for (gx = 0; gx < GW; gx++) last[gx] = -1;
     for (gy = low; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {
       i = gy * GW + gx; if (!c.strip[i]) continue;
       up = span[i - GW] < BIG ? i - GW : -1;
       for (k = 1; up < 0 && k <= SLANT; k++) up = gx - k >= 0 && span[i - GW - k] < BIG ? i - GW - k : gx + k < GW && span[i - GW + k] < BIG ? i - GW + k : -1;
-      if (up < 0) up = last[gx];
       if (up < 0) for (best = Infinity, k = 0; k < heads.length; k++) { q = heads[k]; hx = q % GW - gx; hy = (q - q % GW) / GW - gy; r = hx * hx + hy * hy; if (r < best) { best = r; up = q; } }
-      span[i] = span[up] + 1; stem[i] = up; last[gx] = i;
+      span[i] = span[up] + 1; stem[i] = up;
     }
   }
-  // the cell that can be braided at (x, y), or the nearest one up to `far` cells away; -1 when there is none. With `of`,
-  // a cell of that sheet of cells
-  function onHair(c, x, y, far, of) {
-    var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), at = -1, best = (far + 1) * (far + 1), m = of || c.twine, j, k, r;
-    if (gx >= 0 && gy >= 0 && gx < GW && gy < GH && m[gy * GW + gx]) return gy * GW + gx;
+  // the cell that can be braided at (x, y), or the nearest one up to `far` cells away; -1 when there is none
+  function onHair(c, x, y, far) {
+    var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), at = -1, best = (far + 1) * (far + 1), j, k, r;
+    if (gx >= 0 && gy >= 0 && gx < GW && gy < GH && c.twine[gy * GW + gx]) return gy * GW + gx;
     for (j = -far; j <= far; j++) for (k = -far; k <= far; k++) {
-      if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || !m[(gy + j) * GW + gx + k]) continue;
+      if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || !c.twine[(gy + j) * GW + gx + k]) continue;
       r = j * j + k * k; if (r < best) { best = r; at = (gy + j) * GW + gx + k; }
     }
     return at;

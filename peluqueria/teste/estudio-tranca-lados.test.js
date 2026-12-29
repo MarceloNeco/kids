@@ -221,3 +221,33 @@ test('CA-48: working out the ways of the braid of a client takes less than 60 ms
   assert.ok(took > 0 && took < 240, 'on a processor four times slower the ways of the braid took ' + took + ' ms');
   clean(slow); await slow.context().close();
 });
+
+// a planted error that switched off the straight fall left every test above green: the two below measure what it changes
+const INNER = [[640, 560], [650, 700]];                    // fingers on braids that fall beside the face, where a braid next to them leans away
+const BESIDE = { finger: [305, 600], box: [320, 420, 360, 600] };   // loose hair beside a braid that falls, and where that braid is down to the height of the finger
+
+test('CA-49: a lock that falls comes straight down the column of the finger: from where the hair falls down to the finger there is no braid more than 40 points aside', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  for (const q of INNER) {
+    await press(pg, q); await still(pg);
+    const pts = await braided(pg, [200, FALLS, 840, q[1]]);
+    assert.ok(pts.length >= 40, 'finger at ' + q + ': hardly any braid above the finger (' + pts.length + ' points)');
+    const wide = pts.filter(p => Math.abs(p[0] - q[0]) > 40);
+    assert.deepEqual(wide, [], 'finger at ' + q + ': braid far from the column of the finger');
+    await lift(pg); await still(pg);
+    await pg.click('#undo'); await still(pg);
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-50: a touch on the loose hair beside a braid that falls makes that braid, down to the height of the finger', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  assert.ok(await plait(pg, BESIDE.finger[0], BESIDE.finger[1]) < 60 && (await braided(pg, BESIDE.box)).length === 0, 'there is braid before the touch');
+  await press(pg, BESIDE.finger); await lift(pg); await still(pg);
+  const pts = await braided(pg, BESIDE.box);
+  assert.ok(pts.length >= 30, 'the braid beside the finger was not made: ' + pts.length + ' points of braid');
+  assert.ok(Math.max(...pts.map(p => p[1])) >= BESIDE.finger[1] - 40, 'the braid beside the finger ends at ' + Math.max(...pts.map(p => p[1])) + ', far above the finger');
+  clean(pg); await pg.context().close();
+});

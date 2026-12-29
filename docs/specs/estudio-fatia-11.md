@@ -86,6 +86,11 @@ volume": não se aplica, o tamanho da grade é fixo.
 - **CA-47.** Dado um toque rápido (dedo solto antes de a mecha terminar), então o som de trançar continua ligado
   enquanto a mecha cresce e desliga quando ela termina.
 - **CA-48.** O cálculo do caminho leva menos de 60 ms, e menos de 240 ms com o processador 4 vezes mais lento.
+- **CA-49.** Dado um toque numa trança que cai junto do rosto, com outra trança ao lado, então de onde o cabelo cai até o dedo
+  não há trança a mais de 40 pontos da coluna do dedo (um erro plantado que desligava a queda reta deixava todos os
+  testes acima verdes: a mecha passava para a trança vizinha).
+- **CA-50.** Dado um toque no cabelo solto ao lado de uma trança que cai, então essa trança se faz até a altura do
+  dedo (sem a queda reta não aparecia nada).
 
 ## 7. Fora desta versão
 
@@ -100,3 +105,6 @@ Trança no menino.
   `frentes/passagens/materiais/estudio-tranca/proximo/`): com as três regras a mecha nasce no canto da testa, desce
   pela lateral e cai reta, dos dois lados. A proposta anterior (traçar o caminho de cada trança à mão na linha do
   cliente) ficou de fora: muito dado para um ganho pequeno, e fica anotada na seção 7.
+- 29/Dez/2026, código: os sete testes ficaram verdes. Mudou um teste antigo (CA-38 da fatia 10, só os tempos) e a
+  RN-20 ganhou o seu limite (só o que continua sozinho mantém o som). Um erro plantado que desligava a queda reta não
+  foi pego por nenhum teste e mudava as fotos: entraram o CA-49 e o CA-50.
