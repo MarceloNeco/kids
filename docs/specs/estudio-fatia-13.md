@@ -49,4 +49,4 @@ com o dedo descendo por cima da camiseta; tirar isso deixaria a trança curta.
 ## 8. Histórico
 
 - 29/Dez/2026: ficha escrita depois de provas em rascunho com fotos em azul e rosa. O contorno foi medido na pintura; as
-  pontas foram limpas por programa, sem gastar crédito (`frentes/passagens/materiais/estudio-tranca/tips.py`).
+  pontas foram limpas por programa, sem gastar crédito (`frentes/passagens/materiais/estudio-tranca/scraps.py`).
