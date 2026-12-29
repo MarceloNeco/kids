@@ -3,7 +3,9 @@
    - Jogo novo = campo "novo" do catalogo.js com data de até 7 dias (BolinhoCatalogo.novos()).
    - Jogo atualizado (dono, 20/Nov/2026: "as novidades também têm que incluir atualizações de jogos existentes") = campo
      "atualizado" do catalogo.js com data de até 7 dias (BolinhoCatalogo.atualizados()): vem embaixo, em "Jogos que
-     ganharam novidades", com a frase do que mudou. Jogo que já está entre os novos não repete.
+     ganharam novidades", com a frase do que mudou. Jogo que já está entre os novos não repete: mostra a frase no cartão dele.
+   - A mais recente vem primeiro. "Não mostrar mais" vale para aquela frase: frase nova aparece de novo, mesmo no mesmo dia
+     (dono, 29/Dez/2026; docs/specs/novidades.md).
    - Aparece toda vez que a estante abre ou é recarregada, enquanto houver jogo novo (dono, 14/Nov/2026), até a pessoa
      tocar em "Não mostrar mais esta mensagem" (guarda os jogos em localStorage "bolinho:novidades-ocultas"; jogo novo
      depois aparece de novo). "👍 Legal!", ✕, Esc e tocar fora só fecham. Voltando de um jogo para a estante não
@@ -28,9 +30,11 @@
     try { var r = new URL(d.referrer); return r.origin === location.origin && /\/kids\/./.test(r.pathname) && r.pathname !== location.pathname; } catch (e) { return false; }
   }
   if (veioDeUmJogo()) return;
-  var novos = C.novos().filter(function (j) { return vistos().indexOf(j.id + '@' + j.novo) < 0; });
-  function chaveAtu(j) { return j.id + '@atu:' + j.atualizado.data; }
-  var atus = (C.atualizados ? C.atualizados() : []).filter(function (j) { return vistos().indexOf(chaveAtu(j)) < 0 && novos.indexOf(j) < 0; });
+  function newest(date) { return function (a, b) { return date(b).localeCompare(date(a)); }; }
+  var novos = C.novos().filter(function (j) { return vistos().indexOf(j.id + '@' + j.novo) < 0; }).sort(newest(function (j) { return j.novo; }));
+  function chaveAtu(j) { return j.id + '@atu:' + j.atualizado.data + ':' + j.atualizado.pt; }
+  var recent = C.atualizados ? C.atualizados().sort(newest(function (j) { return j.atualizado.data; })) : [];
+  var atus = recent.filter(function (j) { return vistos().indexOf(chaveAtu(j)) < 0 && novos.indexOf(j) < 0; });
   if (!novos.length && !atus.length) return;
 
   var css = d.createElement('style');
@@ -54,7 +58,7 @@
     '.nov .tx{flex:1;min-width:0}' +
     '.nov .tx b{display:block;font-size:1.1rem}' +
     '.nov .tx span{display:block;color:#cfc9ee;font-size:.88rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
-    '.nov .nov-atu .tx span{-webkit-line-clamp:3}' +
+    '.nov .nov-atu .tx span,.nov .tx .nov-change{-webkit-line-clamp:3}.nov .tx .nov-change{margin-top:.3rem;color:#c6ff3d}' +
     '.nov .jg{flex:none;padding:.45rem .8rem;border-radius:999px;background:#c6ff3d;color:#1a1446;font-weight:800;font-size:.9rem}' +
     '.nov .ok{display:block;width:100%;margin-top:1rem;min-height:48px;border:0;border-radius:999px;background:linear-gradient(90deg,#c6ff3d,#3ee8ff);color:#1a1446;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}' +
     '.nov .nunca{display:block;width:100%;margin-top:.5rem;min-height:44px;border:0;background:none;color:#b3acd6;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}' +
@@ -70,17 +74,17 @@
   function montar() {
     var l = lingua(), h = '<div class="nov-c"><button type="button" class="nov-x" aria-label="' + T('Fechar', 'Close', 'Cerrar') + '">✕</button>' +
       '<h2 id="novTitulo">' + T('✨ Novidades da semana', '✨ New this week', '✨ Novedades de la semana') + '</h2>';
-    function item(j, txt) {
+    function item(j, txt, change) {
       var nome = (j.nomes && j.nomes[l]) || j.nome;
       return '<li><a href="' + esc(j.url) + '" style="--c:' + esc(j.cor) + '" data-jogo="' + esc(j.id) + '">' +
         '<span class="ic">' + (j.img ? '<img src="' + esc(j.img) + '" alt="">' : esc(j.ico)) + '</span>' +
-        '<span class="tx"><b>' + esc(nome) + '</b><span>' + esc(txt) + '</span></span>' +
+        '<span class="tx"><b>' + esc(nome) + '</b><span>' + esc(txt) + '</span>' + (change ? '<span class="nov-change">✨ ' + esc(change) + '</span>' : '') + '</span>' +
         '<span class="jg">' + T('▶ Jogar', '▶ Play', '▶ Jugar') + '</span></a></li>';
     }
     if (novos.length) {
       h += '<p class="sub">' + (novos.length === 1 ? T('Chegou um jogo novo no Bolinho:', 'A new game just arrived at Rainy Day Donuts:', 'Ha llegado un juego nuevo a Buñuelos de Lluvia:')
         : T('Chegaram ' + novos.length + ' jogos novos no Bolinho:', novos.length + ' new games just arrived at Rainy Day Donuts:', 'Han llegado ' + novos.length + ' juegos nuevos a Buñuelos de Lluvia:')) + '</p><ul class="nov-novos">';
-      novos.forEach(function (j) { h += item(j, l === 'en' ? (j.en || j.texto) : l === 'es' ? (j.es || j.texto) : j.texto); });
+      novos.forEach(function (j) { h += item(j, l === 'en' ? (j.en || j.texto) : l === 'es' ? (j.es || j.texto) : j.texto, recent.indexOf(j) >= 0 && (j.atualizado[l] || j.atualizado.pt)); });
       h += '</ul>';
     }
     if (atus.length) {
@@ -92,7 +96,7 @@
     caixa.innerHTML = h + '<button type="button" class="ok">' + T('👍 Legal!', '👍 Cool!', '👍 ¡Genial!') + '</button>' +
       '<button type="button" class="nunca">' + T('Não mostrar mais esta mensagem', "Don't show this message again", 'No volver a mostrar este mensaje') + '</button></div>';
   }
-  function naoMostrarMais() { marcar(novos.map(function (j) { return j.id + '@' + j.novo; }).concat(atus.map(chaveAtu))); }
+  function naoMostrarMais() { marcar(novos.map(function (j) { return j.id + '@' + j.novo; }).concat(recent.map(chaveAtu))); }
   // trava a página de trás enquanto a janela está aberta (dono, 14/Nov/2026: rolar até o fim da janela não pode mexer o fundo)
   function travarFundo(sim) {
     var h = document.documentElement, n = Math.max(0, (+h.getAttribute('data-travas') || 0) + (sim ? 1 : -1));
@@ -101,7 +105,7 @@
   function abrir() {
     montar();
     caixa.hidden = false; travarFundo(true);
-    caixa.querySelector('.ok').focus();
+    caixa.querySelector('.ok').focus({ preventScroll: true });
   }
   function fechar() {
     if (caixa.hidden) return;

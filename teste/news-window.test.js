@@ -69,3 +69,10 @@ test('CA-5: Slide, which lives in another repository, tells its news too', () =>
   const w = {}; new Function('window', 'document', CATALOG)(w, { querySelectorAll: () => [] });
   assert.ok(w.BolinhoCatalogo.jogos.find((j) => j.id === 'descida-3d').atualizado);
 });
+test('CA-6: a list longer than the phone opens at its beginning', async () => {
+  const s = await shelf(); for (const id of ['cozinha', 'vruuum', 'peluqueria', 'glub-glub', 'rabiscolandia', 'baguncolandia']) s.news[id] = { atualizado: { data: '2026-12-26', ...phrase(id) } };
+  await s.open(); await s.page.waitForTimeout(400);
+  const at = await s.page.evaluate(() => { const c = document.querySelector('.nov-c'); return { long: c.scrollHeight > c.clientHeight + 50, top: c.scrollTop, focus: document.activeElement.className }; });
+  assert.deepEqual(at, { long: true, top: 0, focus: 'ok' });
+  await s.ctx.close();
+});
