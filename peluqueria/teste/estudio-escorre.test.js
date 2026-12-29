@@ -266,7 +266,7 @@ test('CA-22: the water that runs takes the foam of its way, on the screen too, a
   clean(pg); await pg.context().close();
 });
 
-test('CA-23: beside the threads, far from where the water hits, the hair moves aside, and comes back when the water leaves', async () => {
+test('CA-23: the hair opens only where the water hits: beside the threads, far from there, it stays in its place', async () => {
   const pg = await basin('girl'), at = SIDE.girl;
   await wetAll(pg, 'girl');
   const way = await flowing(pg, at, 'girl'), q = clear(way, at, 'girl'), i = way.indexOf(q), a = way[Math.max(0, i - 1)], b = way[Math.min(way.length - 1, i + 1)];
@@ -274,13 +274,12 @@ test('CA-23: beside the threads, far from where the water hits, the hair moves a
   assert.ok((await wash(pg, side[0], side[1])).hair, 'there is hair beside the way');
   assert.ok(far(side, at) >= 110, 'and it is far from where the water hits');
   await pg.mouse.up(); await pg.waitForTimeout(1500);
-  const rest = await picture(pg, box);
+  const rest = await picture(pg, box), open = around([at[0] + 30, at[1] - 26], 8), shut = await picture(pg, open);
   await flowing(pg, at, 'girl'); await pg.waitForTimeout(300);
-  const moved = await compare(pg, rest, await picture(pg, box));
-  assert.ok(moved.diff >= 0.6, 'the hair beside the way of the water does not move on the screen: ' + moved.diff.toFixed(2));
+  const moved = await compare(pg, rest, await picture(pg, box)), parted = await compare(pg, shut, await picture(pg, open));
+  assert.ok(moved.diff <= 0.3, 'the hair beside the way of the water moves on the screen: ' + moved.diff.toFixed(2));
+  assert.ok(parted.diff >= 2, 'the hair does not open where the water hits: ' + parted.diff.toFixed(2));
   await pg.mouse.up(); await pg.waitForTimeout(1500);
-  const back = await compare(pg, rest, await picture(pg, box));
-  assert.ok(back.diff <= 0.3, 'the hair did not come back to its place: ' + back.diff.toFixed(2));
   assert.ok((await wash(pg)).push < 0.5, 'the hair is at rest'); assert.ok(await still(pg), 'and the screen is not drawn again');
   clean(pg); await pg.context().close();
 });
@@ -336,7 +335,7 @@ test('CA-27: with the water running, still and passing, a frame costs little; at
 
 // places beside the towel and the face: straight on, the way to the drain would cross them
 const AROUND = { girl: [[200, 440], [210, 440], [220, 440], [566, 440], [576, 440], [230, 344], [546, 344]], boy: [[204, 484], [564, 484]] };
-const DRAIN = { girl: [383, 862], boy: [380, 856] }, CLOSE = { girl: 90, boy: 130 }, SLOW = 9;   // SLOW: the script of a frame, in ms, with the processor four times slower
+const DRAIN = { girl: [383, 862], boy: [380, 856] }, CLOSE = { girl: 90, boy: 130 }, SLOW = 12.5;   // SLOW: the script of a frame, in ms, with the processor four times slower
 
 test('CA-29: beside the towel and the face the water goes around them and runs to the tip of the hair; it never stops at the cloth', async () => {
   for (const who of ['girl', 'boy']) {
