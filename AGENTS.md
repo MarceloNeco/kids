@@ -226,7 +226,11 @@ put photos of people or children's names in the repository (it is public).
   `medirFim` in `app.js`. `Esqueleto.read(video, ms, players, frameMs)` now reads about once every `frameMs` on average when
   the camera gives more pictures (a call without `frameMs`, the phone-only mode, is never skipped). Checked in the lab on a
   Chromium 79 TV page paired with a phone page and a two-person fake camera: the whole measurement with one and with two
-  players, and the TV kept receiving the reading meanwhile. **Not tested: a real phone, a real TV, children; nobody has used
+  players, and the TV kept receiving the reading meanwhile. One independent review: "pode publicar", 6 findings reproduced
+  (1 medium, 5 low), over the method's limit of 5, so the slice was split: fixed here, each a red test first, the phone's Back
+  with the panel open (`Nav.abrir(medirSome)`: Back closes the panel only), "Copied ✓" without a copy, the report now tells
+  how many readings came and the longest pause, and `Esqueleto.stats().both` is what the reader did on the last picture;
+  two missing tests are game #71. **Not tested: a real phone, a real TV, children; nobody has used
   the screen.** Out of this version (game #70): big-word warnings and the steps on the TV, phone-to-TV delay and TV frames
   in the report. Shelf 218. Next: the owner runs the measurement with his daughters and pastes the report; what it shows
   decides the next change (lite or full model, readings off the page's thread #65, skeleton on by default #66).

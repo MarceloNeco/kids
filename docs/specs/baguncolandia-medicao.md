@@ -20,10 +20,10 @@ copiar e colar.
 | # | Regra |
 | --- | --- |
 | RN-1 | Em ⚙️ Mais, junto do botão do esqueleto, há o botão **📏 Medir a leitura**. Com o esqueleto desligado, ele só avisa "Ligue o 🦴 esqueleto primeiro" |
-| RN-2 | A medição tem quatro passos, com a palavra em letras grandes e os segundos que faltam: **FIQUE PARADO** (6 s), **PULE 5 VEZES** (12 s), **AGACHE 5 VEZES** (15 s), **FIQUE PARADO** (5 s). O passo muda sozinho; **⏭ Próximo** adianta; **✕ Fechar** desiste |
+| RN-2 | A medição tem quatro passos, com a palavra em letras grandes e os segundos que faltam: **FIQUE PARADO** (6 s), **PULE 5 VEZES** (12 s), **AGACHE 5 VEZES** (15 s), **FIQUE PARADO** (5 s). O passo muda sozinho; **⏭ Próximo** adianta; **✕ Fechar** desiste. O Voltar do celular fecha a medição e fica na sala; o 🏠 sai da sala e leva o painel junto |
 | RN-3 | Ao começar, a altura em pé é medida de novo (como no começo de uma partida), para o relatório dizer em quanto tempo a criança ficou pronta |
 | RN-4 | Em cada passo a tela mostra, ao vivo, quantos pulos e quantas agachadas o jogo viu de cada criança (uma ou duas, conforme "Pessoas" e "Celulares" da sala) |
-| RN-5 | No fim aparece o relatório e o botão **📋 Copiar o relatório**. O relatório diz: versão do jogo, aparelho, tela, câmera, quantas crianças; leituras por segundo, tempo de cada leitura, quanto das leituras de duas crianças foi no mesmo quadro; e, de cada criança: quanto das leituras vale, quanto de cada motivo (sem corpo, cortada, longe, torta), em quanto tempo ficou pronta, e pulos e agachadas vistos em cada passo ao lado do certo |
+| RN-5 | No fim aparece o relatório e o botão **📋 Copiar o relatório**. O relatório diz: versão do jogo, aparelho, tela, câmera, quantas crianças; leituras por segundo, tempo de cada leitura, quanto das leituras de duas crianças foi no mesmo quadro; e, de cada criança: quanto das leituras vale, quanto de cada motivo (sem corpo, cortada, longe, torta), em quanto tempo ficou pronta, e pulos e agachadas vistos em cada passo ao lado do certo. Para o número não enganar: o relatório diz **quantas leituras chegaram** e a **maior pausa** sem leitura (contando a espera pela primeira e depois da última); "ms cada" é o tempo de ler **uma** criança; "as duas no mesmo quadro" conta o que o leitor fez em cada imagem, não o que ele pretendia. O botão só diz "Copiado ✓" se o navegador copiou; se recusou, o texto fica marcado e o botão ensina a copiar com o dedo; cada medição começa com o botão limpo |
 | RN-6 | Um pulo ou uma agachada conta quando começa (uma agachada segurada conta uma vez) e só com a criança pronta |
 | RN-7 | Enquanto mede, o jogo continua mandando a leitura para a TV como sempre |
 | RN-8 | O relatório não leva nome, foto, endereço nem o código da sala |
@@ -51,6 +51,11 @@ copiar e colar.
 | CA-14 | o leitor de verdade | duas leituras com 20 ms de diferença | a segunda é pulada; 60 ms depois, lê | `pagina.test.js` |
 | CA-15 | o celular com câmera de mentira, pareado com a TV em Chromium 79 | faz a medição inteira, com uma e com duas pessoas | sai um relatório com leituras por segundo e os quatro passos, e a TV continua recebendo a leitura | laboratório (sem teste no repositório) |
 | CA-16 | o relógio da medição | não começa do zero, ou anda para trás | os passos e o tempo até ficar pronta são contados do começo da medição; relógio para trás não muda nada | `measure.test.js` |
+| CA-18 | leituras só nos primeiros 5 s de uma medição de 38 s | pede o relatório | diz quantas leituras chegaram e a maior pausa (33,0 s), nos três idiomas | `measure.test.js` |
+| CA-19 | a medição aberta | Voltar do celular | o painel fecha e a pessoa continua na sala; ✕ Fechar não deixa um Voltar sobrando; 🏠 sai da sala e leva o painel | `pagina.test.js` |
+| CA-20 | uma cópia que o navegador recusa; e uma segunda medição | toca em 📋 Copiar; abre de novo | não diz "Copiado"; o botão começa limpo | `pagina.test.js` |
+| CA-21 | duas crianças na sala | uma pula | a contagem ao vivo mostra o pulo só de quem pulou; o passo muda sozinho quando o tempo acaba; o relatório tem as duas | `pagina.test.js` |
+| CA-22 | o leitor de verdade, dois jogadores, ninguém na imagem | lê | "as duas no mesmo quadro" é não | `pagina.test.js` |
 | CA-17 | a tela da medição | celular em pé (390 e 320 de largura) e deitado (780 x 360, 667 x 375) | a palavra, a contagem, o relatório e os botões cabem, sem ficar debaixo do botão 🏠 | visto por foto no laboratório (sem teste no repositório) |
 
 ## 5. Desempenho desde o desenho
@@ -74,3 +79,11 @@ linhas de texto 4 vezes por segundo. Nada é guardado no aparelho.
   leitor, um por vez (os números finais estão no pull request). No laboratório (CA-15): par TV em Chromium 79 + celular com
   vídeo de duas pessoas, medição inteira com uma e com duas, relatório certo; em 38 s de medição a TV recebeu 382 leituras.
   A palavra é "FIQUE PARADO", igual ao aviso que o jogo já dava.
+- 29/Dez/2026, revisão independente (uma vez, no fim, com os testes verdes, por uma conversa nova em outro modelo): "pode
+  publicar", 6 achados reproduzidos (1 médio, 5 baixos) e 1 incerto. Acima do limite de 5 do método, a fatia foi partida.
+  Consertados aqui, cada um com teste vermelho antes: o Voltar e o 🏠 com a medição aberta (CA-19); "Copiado ✓" sem ter
+  copiado e o botão que não voltava ao normal (CA-20); "as duas no mesmo quadro" que mostrava a intenção do leitor (CA-22);
+  o relatório que não mostrava que as leituras pararam no meio (CA-18); e três regras que não tinham teste de tela, com o
+  código já certo (CA-21). O incerto virou texto desta ficha (RN-5: "ms cada" é o tempo de ler uma criança). Ficaram para
+  depois (#71 do jogo): um teste que separe o limite de 20 leituras por segundo de um limite simples de 50 ms (o código está
+  certo; o teste é que não distingue) e um teste no repositório para "a tela cabe" (CA-17).
