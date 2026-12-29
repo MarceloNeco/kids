@@ -131,7 +131,7 @@ test('CA-18: a saved look dresses her and leaves her phone as it is: a look from
 });
 test('CA-19: a small touch phone: the full-screen tab covers no key', { timeout: 120000 }, async () => {
   await open({ init: noFull, ctx: { viewport: { width: 320, height: 568 }, hasTouch: true } }, async pg => { await enter(pg); await pg.waitForSelector('.tela-inteira-bt.pequeno', { timeout: 15000 }); const bad = [];
-    for (const m of T.MODELS) { await tab(pg, 'model'); await pick(pg, m.id); await calm(pg); if (m.fold && (await state(pg)).fold < 0.5) { await pg.click('#btPhoneOpen'); await calm(pg); } if (!m.keys) { await pg.click('#phoneKeys [data-id=dial]'); await calm(pg); }
+    for (const m of T.MODELS) { await tab(pg, 'model'); await pick(pg, m.id); await calm(pg); if (m.fold && (await state(pg)).fold < 0.5) { await pg.click('#btPhoneOpen'); await calm(pg); } if (!m.keys) { await pg.click('#phoneKeys [data-id=dial]'); await pg.waitForFunction(() => [...document.querySelectorAll('#phoneKeys button')].some(b => b.dataset.id === '1')); await calm(pg); }
       bad.push(...(await pg.$$eval('#phoneKeys button', (l, m) => l.filter(b => { const r = b.getBoundingClientRect(); return [0.12, 0.5].some(q => document.elementFromPoint(r.left + r.width * q, r.top + r.height / 2) !== b); }).map(b => m + ' ' + b.dataset.id), m.id))); } assert.deepEqual(bad, []); });
 });
 test('CA-20: the tile of the accessories shows the phone as it is: after an undo, and with the stickers from the start', { timeout: 60000 }, async () => {
