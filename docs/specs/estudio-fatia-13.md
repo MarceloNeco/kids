@@ -25,10 +25,9 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 ## 4. Regras
 
 - **RN-29. Tinta até a borda.** Com tudo pintado, o cabelo abaixo das orelhas, junto do queixo e nas têmporas tem a
-  cor da tinta.
-  Orelhas, rosto e pescoço ficam como eram.
-- **RN-30. Pontas limpas.** Nenhuma trança tem risco claro nem mancha, e todo anel é inteiro. A forma da trança não
-  muda.
+  cor da tinta. Orelhas, rosto e pescoço ficam como eram.
+- **RN-30. Pontas limpas.** Nenhuma trança tem risco claro nem mancha, e todo anel é inteiro. Fora o
+  anel que estava rasgado, a forma da trança não muda.
 
 ## 5. Desempenho desde o desenho
 
@@ -37,17 +36,15 @@ Só muda um dado (os pontos do contorno); nenhuma conta nova. As pinturas têm o
 ## 6. Critérios de aceite
 
 - **CA-67.** Dado tudo pintado de azul, então entre a orelha e o queixo e nas têmporas, dos dois lados, menos de 3 %
-  dos pontos são
-  castanhos; e as orelhas e o rosto são os de antes.
+  dos pontos são castanhos; e as orelhas e o rosto são os de antes.
 - **CA-68.** Dada a pintura da trança, então nas duas pontas que tinham riscos não há ponto claro de cordão, a ponta que
   tinha a mancha tem a cor de trança, e o anel que estava rasgado é inteiro.
 
 ## 7. Fora desta versão
 
 Tinta no cabelo curtinho depois de raspar. O risquinho acima da orelha no cabelo pintado e molhado (pendência 45, item
-5). O toque na
-camiseta que faz trança (pendência 55): o cabelo ali fica atrás do corpo, e as regras da fatia 11 contam com o dedo
-descendo por cima da camiseta; tirar isso deixaria a trança curta.
+5). O toque na camiseta que faz trança (pendência 55): o cabelo ali fica atrás do corpo, e as regras da fatia 11 contam
+com o dedo descendo por cima da camiseta; tirar isso deixaria a trança curta.
 
 ## 8. Histórico
 
