@@ -214,7 +214,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, eighteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.22.0, choosing how the
+- Last delivery: 29/Dec/2026 (cloud coding session, baby care game conversation) — **living baby proof** of the new game "Cuidar do Bebê" (PENDENCIAS #153; spec
+  `docs/specs/bebe-prova-viva.md`; tests in `prova-bebe/teste/`, committed red before the code): a throwaway page at `prova-bebe/`, off the shelf and out of every `sw.js`. One painting bent by a
+  mesh (`baby.js`), painted expressions laid over the same face (`faces.webp`, cut by `make.py` in `frentes/passagens/materiais/cuidar-do-bebe/prova-viva/`), only the iris moves on its own; what
+  the baby feels is in `play.js`. **An expression whose jaw drops needs a wider piece, or its border cuts the line of the chin (CA-17).** The game itself has no code: board
+  `docs/quadro-de-projeto/cuidar-do-bebe/`, page 0 approved, page 1 waits for the owner's "pode". No game nor shelf file changed. Not tried on a real phone or tablet. Next: hear the owner and
+  his daughters; then pages 2 and 3.
+- Before: 29/Dec/2026, eighteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.22.0, choosing how the
   client is, or drawing one** (game PENDENCIAS #56; board page 0, item 22; spec `docs/specs/estudio-fatia-14.md`, RN-31 to RN-35,
   CA-70 to CA-80; test `peluqueria/teste/estudio-cliente.test.js`, committed red before the code). On the choosing screen, six
   little faces (skin) and four locks (black, brown, blonde, red); the dice draws client, skin and hair. No new painting and no
