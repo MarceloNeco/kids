@@ -22,7 +22,8 @@
     soOnline true = precisa de internet (ex.: YouTube e TV); o cartão mostra "🌐 Só com internet"
     tv       { texto, tag, param } = abre na TV com este parâmetro; param vai no fim do endereço
     rec      (opcional) ícones do cartão (dono, 15/Nov/2026): 'tv' joga na TV · 'cam' joga com o corpo (câmera) ·
-             'incl' inclinar o celular · 'dois' dá para jogar em dois. "Funciona sem internet" vem de instalar e
+             'incl' inclinar o celular · 'dois' dá para jogar em dois · 'som' precisa de som (dono, 28/Dez/2026: só
+             para o jogo que sem som não funciona; não é filtro). "Funciona sem internet" vem de instalar e
              "Precisa de internet" de soOnline. Tocar num ícone explica o que é.
 
   Como a página usa: <div class="grid" data-catalogo="estante"></div> (ou "tv") e, logo depois,
@@ -55,10 +56,11 @@
       es: 'Arma tu propio peluche: elige el animalito (hay 26, de pie o a 4 patas), el color del pelo, dale un besito al corazón, rellénalo en la máquina, vístelo, ponle accesorios, graba una frase y recibe su certificado de nacimiento. Todo se queda en tu colección.',
       atualizado: { data: '2026-12-25', pt: 'Vozes novas, gravadas: agora o bichinho fala bonito, como menininha, menininho ou urso.', en: 'New recorded voices: your buddy now talks like a little girl, a little boy or a bear.', es: 'Voces nuevas, grabadas: ahora el amiguito habla como niña, niño u oso.' },
       tag: '▶ Criar / Create / Crear', instalar: true },
-    { id: 'contador-de-historias', rec: ['tv'], nomes: { en: "Storyteller", es: "Cuentacuentos" }, nome: 'Contador de Histórias', ico: '📖', cor: '#3ee8ff', url: '/contador-de-historias/',
-      texto: 'Histórias para dormir: um acervo para ler e ouvir, e a criação de histórias novas com os nomes da sua família.',
-      en: "Bedtime stories: a library to read and listen to, and brand-new stories made up with your family's names.",
-      es: "Cuentos para dormir: una biblioteca para leer y escuchar, y cuentos nuevos inventados con los nombres de tu familia.",
+    { id: 'contador-de-historias', rec: ['tv', 'som'], nome: 'Gera Sonhos', ico: '📖', cor: '#3ee8ff', url: '/contador-de-historias/',
+      texto: 'O contador de histórias. Histórias para dormir: um acervo para ler e ouvir, e a criação de histórias novas com os nomes da sua família.',
+      en: "The storyteller. Bedtime stories: a library to read and listen to, and brand-new stories made up with your family's names.",
+      es: "El cuentacuentos. Cuentos para dormir: una biblioteca para leer y escuchar, y cuentos nuevos inventados con los nombres de tu familia.",
+      atualizado: { data: '2026-12-28', pt: 'O Contador de Histórias agora se chama Gera Sonhos.', en: 'Storyteller is now called Gera Sonhos.', es: 'Cuentacuentos ahora se llama Gera Sonhos.' },
       tag: '▶ Ouvir / Listen / Escuchar', instalar: true,
       tv: { texto: 'Histórias para ler e ouvir na tela grande, antes de dormir.', tag: '▶ Abrir', param: '' } },
     { id: 'peluqueria', rec: ['tv', 'cam', 'dois'], nome: 'Peluqueria', ico: '💇', cor: '#ffd166', url: '/kids/peluqueria/',
@@ -216,6 +218,7 @@
     cam: '<circle cx="13.5" cy="3.8" r="2.1" fill="currentColor" stroke="none"/><path d="M13 7.2l-1.6 6.3M12.6 8.6l4.6 1.6 1.8-3.6M12.6 8.6L8.2 7.4 5.6 9.6M11.4 13.5l3.9 3 1.2 4.6M11.4 13.5l-2.6 3.7-4.3.4"/><path d="M2.5 4.5h3.5M1.5 7.5h3" stroke-width="1.7"/>',
     incl: '<rect x="8.6" y="5.6" width="6.8" height="12.8" rx="1.6" transform="rotate(25 12 12)"/><path d="M3.3 9.7A9 9 0 0 1 8.9 3.5M7.4 5.7l1.5-2.1-2.5-.7M20.7 14.3a9 9 0 0 1-5.6 6.2M16.6 18.3l-1.5 2.1 2.5.7" stroke-width="1.9"/>',
     dois: '<circle cx="8" cy="7.5" r="3"/><circle cx="16.5" cy="7.5" r="3"/><path d="M2.5 20.5c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><path d="M14.5 14.6c.6-.1 1.3-.1 2-.1 3 0 5.5 2.4 5.5 6"/>',
+    som: '<path d="M3.5 9.5v5h3.6l5.4 4.2V5.3L7.1 9.5z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.4a8 8 0 0 1 0 11.2"/>',
     baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     feito: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     todos: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
@@ -232,6 +235,8 @@
       ['Usa a câmera: você mexe o corpo ou as mãos e o jogo acompanha. Nada é gravado.', 'Uses the camera: move your body or your hands and the game follows you. Nothing is recorded.', 'Usa la cámara: mueves el cuerpo o las manos y el juego te sigue. No se graba nada.']],
     incl: [['Inclinar o celular', 'Tilt the phone', 'Inclinar el móvil'],
       ['Vire o celular para os lados para controlar (usa o sensor de movimento).', 'Tilt the phone from side to side to steer (it uses the motion sensor).', 'Inclina el móvil hacia los lados para controlar (usa el sensor de movimiento).']],
+    som: [['Precisa de som', 'Needs sound', 'Necesita sonido'],
+      ['Este é para ouvir: as histórias são contadas em voz alta. Ligue o som do aparelho.', 'This one is for listening: the stories are told out loud. Turn the sound on.', 'Este es para escuchar: los cuentos se cuentan en voz alta. Sube el sonido del dispositivo.']],
     dois: [['Dá para jogar em dois', 'Two can play', 'Para jugar entre dos'],
       ['Duas pessoas juntas, na mesma tela ou cada uma no seu celular.', 'Two people together, on the same screen or each on their own phone.', 'Dos personas juntas, en la misma pantalla o cada una en su móvil.']]
   };

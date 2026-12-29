@@ -201,7 +201,9 @@ put photos of people or children's names in the repository (it is public).
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
   feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
-  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. Watchers
+  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. The card
+  icon `som` ("Precisa de som", owner, 28/Dec/2026) is only for a game that does not work without sound (today Gera
+  Sonhos, the former Contador de Histórias) and is not a filter. Watchers
   `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.
 - **Owner's new ideas for the shelf or access**: write them in `PENDENCIAS.md` ("Backlog da estante e do acesso"), with
   the date, before answering (until EaglePlanONE is live; then propose them through its port).
