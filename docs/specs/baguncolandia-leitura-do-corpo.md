@@ -25,7 +25,7 @@ não muda.
 | RN-6 | Leitura que não vale, ou leitura que não pôde ser feita (a biblioteca falhou): o último comando continua por 0,4 s e depois solta | 🟢 |
 | RN-7 | Pulo que dura mais de 1,2 s não é pulo: a criança andou, ou pulou várias vezes sem a leitura ver o chão. A altura em pé passa a ser o quadril mais baixo dos últimos 0,6 s. Agachada de mais de 4 s, o mesmo, com o quadril mais alto | 🟡 escolha da conversa; não medido em celular |
 | RN-8 | Sem corpo por 5 s, ou sem leitura nenhuma por 5 s (o leitor ficou desligado entre duas rodadas): a altura em pé é esquecida e medida de novo quando a criança voltar | 🟡 |
-| RN-9 | **Um leitor para cada criança.** Cada leitor procura uma pessoa só, na imagem inteira com a faixa da outra criança pintada de cinza. Quando nenhuma das duas está sendo acompanhada, um leitor olha a imagem inteira e quem ele acha é a jogadora do lado em que ela está; o outro procura no resto. Enquanto um leitor acompanha a sua criança, ele não a troca. Se o segundo leitor não pôde ser criado, o jogo procura e acompanha pelo que existe (uma criança de cada vez) e tenta criar o outro de novo a cada 5 s | 🟡 medido em laboratório: 86 % das leituras com as duas, cada uma no seu leitor, contra 28 % |
+| RN-9 | **Um leitor para cada criança.** Cada leitor procura uma pessoa só, na imagem inteira com a faixa da outra criança pintada de cinza. Quando nenhuma das duas está sendo acompanhada, um leitor olha a imagem inteira e quem ele acha é a jogadora do lado em que ela está; o outro procura no resto. Enquanto um leitor acompanha a sua criança, ele não a troca. Se o segundo leitor não pôde ser criado, o jogo procura e acompanha pelo que existe (uma criança de cada vez) e tenta criar o outro de novo a cada 5 s | 🟡 medido em laboratório: 87 % das leituras com as duas, cada uma no seu leitor, contra 28 % |
 | RN-10 | Os dois leitores na mesma pessoa (corpos de tamanho parecido, quadris e ombros a menos de 0,2 tronco): perde quem veio da irmã; o outro continua. Cada leitor guarda uma marca, que some em 2 s: ganha marca quando acaba de achar alguém, quando a leitura aparece a mais de meio tronco, para o lado, de onde a criança ia (correr e frear fica abaixo disso) e quando o corpo muda mais de 28 % de tamanho de uma leitura para a outra. Perde o de marca maior; empatados, o que está fora do seu lado. A leitura que era da irmã é desfeita, com a posição do boneco. Quem perdeu volta a procurar com a faixa da outra pintada. Lendo uma de cada vez, a leitura mais velha é levada para onde a criança ia antes de comparar | 🟡 medido em laboratório: quem passa na frente fica com o boneco em 63 de 64 passagens (com a regra "perde quem se mexeu mais", 61) |
 | RN-11 | Com as faixas das duas se encostando, nenhuma é pintada (senão uma apagaria a outra) | 🟡 |
 | RN-12 | O boneco de cada criança é sempre o dela, de que lado ela estiver. A posição na raia é contada a partir de onde ela estava parada no começo (meia imagem para cada lado = a raia inteira). Quando a partida começa (a TV manda calibrar), a altura em pé e o lugar são medidos de novo; quem é quem não muda | 🟡 |
@@ -56,7 +56,7 @@ não muda.
 | CA-14 | mensagem com leitura torta (texto no lugar de número, lista grande) | valida | campos limpos ou recusados | idem |
 | CA-15 | celular antigo (só esqueleto, sem leitura) | TV nova | joga como hoje | idem |
 | CA-16 | página | abre com esqueleto de mentira | sem erro; `gestures.js` na lista do `sw.js`; versões iguais | `teste/pagina.test.js`, vigias da estante |
-| CA-17 | laboratório (vídeos de pessoas, fora do repositório) | regra nova contra a de antes, a 10 leituras por segundo | pulos vistos sobem de 20 % para mais de 60 %; duas pessoas lado a lado vistas em mais de 85 %; na travessia, boneco errado em menos de 5 % do tempo | sem teste no repositório: números no histórico (67 %; 86,4 %; 4,5 % e 2,6 %) |
+| CA-17 | laboratório (vídeos de pessoas, fora do repositório) | regra nova contra a de antes, a 10 leituras por segundo | pulos vistos sobem de 20 % para mais de 60 %; duas pessoas lado a lado vistas em mais de 85 %; na travessia, boneco errado em menos de 5 % do tempo | sem teste no repositório: números no histórico (67 %; 87,4 %; 4,5 % e 2,7 %) |
 
 ## 4. Desempenho desde o desenho
 
@@ -84,10 +84,10 @@ dono); o modo sem esqueleto.
     segundo, sem usar a regra do jogo): o jogo de antes via 20 % a 10 leituras por segundo; as regras novas veem 67 %
     (81 % a 30 por segundo, 57 % a 7, 43 % a 5). Pulos a mais: 0,5 a 1,5 por minuto.
   - **Parada em pé**: agachadas falsas de 1,4 a 2,0 por minuto para 0,0 a 0,1; pulos falsos 0,3 a 0,7 por minuto.
-  - **Duas pessoas lado a lado**: as duas vistas, cada uma pelo seu leitor, em 86,4 % das leituras (antes, 27,7 %);
-    os dois leitores na mesma pessoa em 0,0 %. A menor foi vista em 90,5 % e a maior em 94,9 %.
+  - **Duas pessoas lado a lado**: as duas vistas, cada uma pelo seu leitor, em 87,4 % das leituras (antes, 27,7 %);
+    os dois leitores na mesma pessoa em 0,0 %. A menor foi vista em 91,0 % e a maior em 95,4 %.
   - **Uma passa na frente da outra** (64 passagens em 10,7 min): quem anda ficou com o boneco em 63 (antes, 0 de 32);
-    boneco na pessoa errada em 4,5 % e 2,6 % do tempo (antes, 35,9 %); as 8 cenas terminam com cada leitor na sua
+    boneco na pessoa errada em 4,5 % e 2,7 % do tempo (antes, 35,9 %); as 8 cenas terminam com cada leitor na sua
     pessoa. A passagem que trocou foi com as duas perdidas ao mesmo tempo (RN-9: recomeça pelo lado).
   - **Um jogador com a irmã passando**: o leitor troca de pessoa 1,4 vez por minuto (antes, 23,1).
   - **Custo no laboratório** (processador sem placa de vídeo): 24 ms por quadro com uma pessoa, 47 ms com duas.
@@ -112,4 +112,9 @@ dono); o modo sem esqueleto.
   - No modo só o celular, a altura em pé da rodada anterior valia na seguinte: agora 5 s sem leitura nenhuma esquecem (RN-8).
   - Ficou para a próxima entrega: limite de 20 leituras por segundo (#68 do jogo) e a leitura de pulo e agachada nos modos
     da casa (#69 do jogo). Sem segunda rodada de revisão; 14 erros plantados no código novo, os testes pegam todos.
-  - Laboratório repetido com o código final: LAB_AFTER.
+  - Laboratório repetido com o código final, sozinho na máquina: lado a lado, as duas vistas em 87,4 % das leituras (a
+    menor em 91,0 %, a maior em 95,4 %); travessia, 63 de 64 passagens, boneco errado em 4,5 % e 2,7 % do tempo; um jogador
+    com a irmã passando, 1,4 troca por minuto. Par TV (Chromium 79) + celular com uma e com duas pessoas: a leitura chega, o
+    lugar é medido de novo quando a partida começa e o aviso do celular volta para "✓".
+  - Achado no caminho, que já existia antes: a biblioteca de pose tenta mandar um registro de uso ao fabricante uma vez por
+    minuto; a trava de segurança da página recusa e nada sai (PENDENCIAS #149 da estante; o teste da página confere a recusa).

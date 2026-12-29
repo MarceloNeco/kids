@@ -231,7 +231,7 @@ put photos of people or children's names in the repository (it is public).
   (`agendarLeitura`) and says in a word what is missing. Lab numbers (public research videos of adults, kept outside
   every repository; scripts and sums in `frentes/passagens/materiais/baguncolandia-movimento/`): jumps seen at 10 readings
   a second from 20 % to 67 %; false crouches standing from 1.4 to 0.0 a minute; two people side by side, each seen by her
-  own reader, from 28 % to 86 % of the readings; one walking in front of the other kept her avatar in 63 of 64 passes
+  own reader, from 28 % to 87 % of the readings; one walking in front of the other kept her avatar in 63 of 64 passes
   (before: 0 of 32). Checked in the lab on a Chromium 79 TV page paired with a current phone page. **Not tested: a real
   phone, a real TV, children, a dark room, home Wi-Fi; nobody has played it.** One independent review: "pode publicar", 7
   findings reproduced, none critical or high; over the method's limit of 5, so the slice was split: six fixed here, each a red
