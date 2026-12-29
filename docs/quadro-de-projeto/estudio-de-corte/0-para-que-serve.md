@@ -303,3 +303,5 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
   clica com o dedo é a base do chuveirinho, para o dedo não ficar em cima do desenho do chuveirinho … sai água … quando
   ele encosta no cabelo, o cabelo se mexe ali, ele abre ali pra água passar … um movimento natural da água batendo no
   cabelo". Ele vai trazer um vídeo de exemplo da lavagem feito em outra ferramenta.
+- 29/Dez/2026: item 22, primeira parte construída (ficha `docs/specs/estudio-fatia-14.md`): tom de pele e cor do cabelo dos
+  dois clientes de hoje, e o dado sorteando tudo. Tipo e comprimento do cabelo esperam pinturas novas.

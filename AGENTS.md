@@ -220,6 +220,15 @@ put photos of people or children's names in the repository (it is public).
   the baby feels is in `play.js`. **An expression whose jaw drops needs a wider piece, or its border cuts the line of the chin (CA-17).** The game itself has no code: board
   `docs/quadro-de-projeto/cuidar-do-bebe/`, page 0 approved, page 1 waits for the owner's "pode". No game nor shelf file changed. Not tried on a real phone or tablet. Next: hear the owner and
   his daughters; then pages 2 and 3.
+- Before: 29/Dec/2026, eighteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.22.0, choosing how the
+  client is, or drawing one** (game PENDENCIAS #56; board page 0, item 22; spec `docs/specs/estudio-fatia-14.md`, RN-31 to RN-35,
+  CA-70 to CA-80; test `peluqueria/teste/estudio-cliente.test.js`, committed red before the code). On the choosing screen, six
+  little faces (skin) and four locks (black, brown, blonde, red); the dice draws client, skin and hair. No new painting and no
+  credit: `peluqueria/estudio/looks.js` (`window.StudioLooks.dress`) makes a painting again in other colours, point by point;
+  outlines and light of each client are data in `clients.js` (its header says what each field is). `hair.js` keeps shapes and
+  solidness from the paintings and remakes only the colour of its sheets (`dress`); `wash.js` does the same when the basin opens.
+  As painted = nothing is remade. Also fixed: what falls beside the girl's face was carrying an ear and an eye (`loosen` in
+  `hair.js` cuts the `plain` outline out). A new client needs `natural`, `light`, `washed` and the outlines. Not tried on a real phone.
 - Before: 29/Dec/2026, seventeenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.1, the dye
   reaches the edge of the girl's face, and the ends of the braids are clean** (game PENDENCIAS #45, item 2; spec
   `docs/specs/estudio-fatia-13.md`, RN-29, RN-30, CA-67 to CA-69; tests in `estudio-tinta.test.js` and
