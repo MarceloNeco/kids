@@ -134,4 +134,7 @@ bate na beirada de fora do cabelo do menino, onde a curva sai logo do cabelo.
   cabelo do caminho inteiro era refeito em todo quadro, e o cabelo que se abria ao longo do caminho redesenhava uma
   faixa larga; agora o caminho recebe a água todo no mesmo quadro, a cada poucos quadros, e o cabelo se abre só onde a
   água bate (RN-6 mudada, RN-11, CA-23 mudado, CA-31). (3) Baixo: "o caminho acompanha o dedo" não tinha teste (CA-30).
-  (4) Baixo: os tempos de 0,5 s quase não tinham teste (CA-18, os tempos). Erros plantados de novo, com os novos.
+  (4) Baixo: os tempos de 0,5 s quase não tinham teste (CA-18, os tempos). Erros plantados de novo, com os novos: 23,
+  todos pegos. Três escaparam na primeira vez e apertaram os testes: a chuva de respingos, que agora vem em rajadas, é
+  lida em 20 fotos com limite menor (CA-22); o quadro pesado é plantado como 20 ms de trabalho por quadro (CA-27); o
+  cabelo que se abre onde a água bate é guardado pelo CA-6 da fatia 7, não pelo CA-23.

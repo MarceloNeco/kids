@@ -237,7 +237,7 @@ put photos of people or children's names in the repository (it is public).
   which redrew a wide band: taken out; CA-31 counts the hair made again per frame, `made` in the test hook, and times
   the script with the processor four times slower); "the way follows the finger" and the half-second times had no
   test (CA-30, CA-18). On a device four times slower the script still costs twice what it did before this version.
-  Planted errors bite. No new painting, no credit (4,140 of the ceiling of
+  23 planted errors bite. No new painting, no credit (4,140 of the ceiling of
   4,500 spent), no new sound. Shelf 215. Not tried on a real phone. Out of this version: wet hair that loses volume
   (needs the basin painted without the hair under the hair layer), white splashes where water hits bare porcelain, the
   shower head turned down as in the video, a sound of running water (SonarONE). Next: game PENDENCIAS #50 with the dye
