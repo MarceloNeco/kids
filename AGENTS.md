@@ -213,7 +213,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.0, the braid
+- Last delivery: 29/Dec/2026, sixteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.1, the dye
+  reaches the edge of the girl's face, and the ends of the braids are clean** (game PENDENCIAS #45, item 2; spec
+  `docs/specs/estudio-fatia-13.md`, RN-29, RN-30, CA-67, CA-68; tests in `estudio-tinta.test.js` and
+  `estudio-tranca-tinta.test.js`, committed red before the change). Data only: a new `plain` outline of the girl in
+  `clients.js` (what takes no dye), measured on the painting, and the paintings `braids` and `braids-spare` mended by
+  program (scraps of a cord, a stain and a torn golden ring; no credit spent). Not tried on a real phone. Open: #45,
+  items 4 and 5; #55 left as it is, with the reason.
+- Before: 29/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.0, the braid
   of dyed hair takes the colour of the dye, and the spray and the dryer work on braids** (game PENDENCIAS #50; spec
   `docs/specs/estudio-fatia-12.md`, RN-22 to RN-28, CA-54 to CA-66; tests
   `peluqueria/teste/estudio-tranca-tinta.test.js`, committed red before the code). One colour for the whole braid: the
