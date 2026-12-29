@@ -8,6 +8,9 @@ Pedido do dono (28/Dez/2026), com um desenho do penteado: "Tem q ter esse corte 
 verdade: ficou só em palavras e não foi guardado. Pintura nova: uma, 480 créditos, já paga com o "pode" geral do
 dono de 28/Dez/2026 (4.140 do teto de 4.500).
 
+> 29/Dez/2026, fatia 12 (`estudio-fatia-12.md`): mudaram a RN-5 e o CA-6 (borrifador e secador ficam na gaveta com
+> trança), a RN-7 e o CA-9 (a trança de cabelo pintado tem a cor da tinta) e a RN-8 (a água funciona com trança).
+
 ## 1. O que é
 
 Com o cabelo já penteado, a gaveta da menina tem um botão de trança. Com ele na mão, a criança passa o dedo pelo

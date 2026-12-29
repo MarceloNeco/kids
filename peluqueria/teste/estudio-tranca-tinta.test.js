@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, twelfth slice: the braid of dyed hair has one colour, the one of the dye, and the water
-// of the spray and the dryer work on braids (spec docs/specs/estudio-fatia-12.md, CA-54 to CA-64; CA-61 is CA-6 of
+// of the spray and the dryer work on braids (spec docs/specs/estudio-fatia-12.md, CA-54 to CA-64 and CA-66; CA-61 is CA-6 of
 // estudio-tranca.test.js and CA-65 is in estudio-arquivos.test.js).
 // Run: node --test peluqueria/teste/estudio-tranca-tinta.test.js (from the root of the kids repository). Places are in
 // points of the painting (1040 x 1400). The colours are read from the canvas of the braid, point by point.
@@ -99,13 +99,13 @@ const HUE = { pink: 331, green: 145, blue: 218 };           // of the colours of
 // those are within 12 degrees of a hue, and how many are not as in the painting of the braid
 const colours = (pg, hue, box) => P(pg, async ([hue, box]) => {
   const c = window.StudioData.clients.filter(c => c.id === 'girl')[0], k = document.querySelector('#client canvas.plait'), W = k.width, H = k.height;
-  const read = async f => { const s = document.createElement('canvas'), x = s.getContext('2d'), img = new Image(); s.width = W; s.height = H; if (f) { img.src = f + '.webp'; await img.decode(); x.drawImage(img, 0, 0, W, H); } return x.getImageData(0, 0, W, H).data; };
+  const read = async f => { const s = document.createElement('canvas'), x = s.getContext('2d'), img = new Image(); s.width = W; s.height = H; if (f) { img.src = f + '.webp'; if (await img.decode().then(() => true, () => false)) x.drawImage(img, 0, 0, W, H); } return x.getImageData(0, 0, W, H).data; };
   const got = k.getContext('2d').getImageData(0, 0, W, H).data, want = await read(c.braid), keep = await read(c.spare);
-  const r = { n: 0, rings: 0, offRings: 0, vivid: 0, hue: 0, off: 0 };
+  const r = { n: 0, rings: 0, offRings: 0, vivid: 0, hue: 0, off: 0, light: 0 };
   for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
     const i = (y * W + x) * 4; if (got[i + 3] < 250 || want[i + 3] < 250) continue;
     const far = Math.abs(got[i] - want[i]) + Math.abs(got[i + 1] - want[i + 1]) + Math.abs(got[i + 2] - want[i + 2]) > 30;
-    r.n++;
+    r.n++; r.light += (got[i] + got[i + 1] + got[i + 2]) / 3;
     if (keep[i + 3] > 250) { r.rings++; if (far) r.offRings++; continue; }
     if (keep[i + 3] > 0) continue;
     if (far) r.off++;
@@ -114,6 +114,7 @@ const colours = (pg, hue, box) => P(pg, async ([hue, box]) => {
     const h = (mx === a ? (b - d) / (mx - mn) : mx === b ? 2 + (d - a) / (mx - mn) : 4 + (a - b) / (mx - mn)) * 60;
     r.vivid++; if (hue !== null && Math.abs(((h - hue) % 360 + 540) % 360 - 180) <= 12) r.hue++;
   }
+  r.light = Math.round(r.light / r.n);
   return r;
 }, [hue, box || [0, 0, 1040, 1400]]);
 // the whole braid in sight is of one colour (a dye of HUE, or null: the colours of its painting)
@@ -132,20 +133,21 @@ const look = (pg, one, two) => P(pg, async ([one, two]) => {
   for (let i = 0; i < a.length; i += 4) { diff += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); la += a[i] + a[i + 1] + a[i + 2]; lb += b[i] + b[i + 1] + b[i + 2]; if (a[i] > a[i + 1] && a[i + 1] > a[i + 2] + 8) brown++; }
   const n = a.length / 4; return { diff: diff / n / 3, brown: brown / n, one: la / n / 3, two: lb / n / 3 };
 }, [one, two || null]);
-const SKIN = { forehead: [445, 250, 595, 285], 'left ear': [350, 392, 362, 425], 'right ear': [678, 392, 688, 425], neck: [480, 640, 560, 690] };
+const SKIN = { forehead: [445, 250, 595, 285], 'left ear': [352, 395, 366, 418], 'right ear': [664, 395, 680, 418], neck: [480, 640, 560, 690] };
 const calm = pg => pg.waitForFunction(() => { const s = document.querySelector('#client .smile'); return !s || getComputedStyle(s).opacity === '0' || getComputedStyle(s).visibility === 'hidden'; }, null, { timeout: 8000 });
 
 test('CA-54 and CA-55: the braid of dyed hair is whole in the colour of the dye, from the root to the tips, with no brown between the braids; the rings stay golden, the face and the ears as they were', async () => {
   let pg = await chair('girl');
   await take(pg, 'braid'); await braidAll(pg); await calm(pg);
   const plain = {}; for (const k of Object.keys(SKIN)) plain[k] = await picture(pg, SKIN[k]);
-  await oneColour(pg, null, 'with no dye');
+  await oneColour(pg, null, 'with no dye'); const light = (await colours(pg, null)).light;
   clean(pg); await pg.context().close();
   for (const id of Object.keys(HUE)) {
     pg = await chair('girl');
     await dye(pg, id); await take(pg, 'braid'); await braidAll(pg); await calm(pg);
     await oneColour(pg, id, id);
     const r = await colours(pg, HUE[id]);
+    if (id === 'green') assert.ok(r.light >= light + 15, 'the green, which asks for more light in the list, did not light the braid: ' + r.light + ', with no dye ' + light);
     assert.ok(r.rings > 1500 && r.offRings <= r.rings * 0.01, id + ': the rings are not golden: ' + JSON.stringify(r));
     for (const box of [[430, 125, 610, 205], [385, 235, 402, 262], [640, 235, 655, 262]]) { const b = (await look(pg, await picture(pg, box))).brown; assert.ok(b < 0.02, id + ': brown between the braids, ' + (b * 100).toFixed(1) + ' % of ' + box); }
     for (const k of Object.keys(SKIN)) { const d = (await look(pg, plain[k], await picture(pg, SKIN[k]))).diff; assert.ok(d < 1.5, id + ': the dye is on the skin, ' + k + ': ' + d.toFixed(2)); }
@@ -193,10 +195,34 @@ test('CA-58 and CA-59: the comb gives back the loose hair with its dye; undo giv
   await away(two); await take(two, 'braid'); await touch(two, [375, 700]);
   await oneColour(two, 'green', 'green', 2000);
   while (await S(two, 'undoable')) await P(two, () => window.StudioHair.undo());
+  await away(two);
   if (await S(two, 'dyed')) { await take(two, 'dye'); await S(two, 'dye', 'none'); for (let y = 60; y <= 960; y += 50) await stroke(two, [240, y], [800, y]); await away(two); }
   await take(two, 'braid'); await touch(two, [375, 700]);
   await oneColour(two, null, 'the dye taken off', 2000);
   clean(two); await two.context().close();
+});
+
+test('CA-59, undo with the braid in the hand: the dye taken back, the next lock has the colour of the hair now, and a braid that comes back has the colour it had', async () => {
+  const pg = await chair('girl');
+  await dye(pg, 'pink'); await take(pg, 'braid'); await touch(pg, [375, 700]); await away(pg);
+  await take(pg, 'comb'); await combAll(pg); await camera(pg);
+  const blue = async () => {                                 // most of the hair turns blue in one gesture
+    await take(pg, 'dye'); await S(pg, 'dye', 'blue');
+    const p = await at(pg, 240, 60); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+    for (let y = 60; y <= 960; y += 50) for (const x of (y / 50) % 2 < 1.5 && Math.floor(y / 50) % 2 ? [240, 800] : [800, 240]) { const q = await at(pg, x, y); await pg.mouse.move(q.x, q.y, { steps: 8 }); }
+    await pg.mouse.up(); await still(pg); await away(pg);
+  };
+  await blue();
+  await take(pg, 'braid'); await touch(pg, [675, 700]);
+  await oneColour(pg, 'blue', 'the second braid', 2000);
+  await P(pg, () => { window.StudioHair.undo(); window.StudioHair.undo(); }); await still(pg);
+  await touch(pg, [675, 700]);
+  await oneColour(pg, 'pink', 'after the blue was taken back, with the braid in the hand', 2000);
+  await P(pg, () => window.StudioHair.undo()); await away(pg);
+  await blue(); await take(pg, 'braid'); await away(pg);       // the braid would be blue now; nothing in the hand
+  while (!(await plait(pg)).on) await P(pg, () => window.StudioHair.undo());
+  await oneColour(pg, 'pink', 'the braid that came back', 300);
+  clean(pg); await pg.context().close();
 });
 
 test('CA-60: the painting of the braid has no pinhole', async () => {
@@ -214,6 +240,23 @@ test('CA-60: the painting of the braid has no pinhole', async () => {
     return small;
   });
   assert.equal(holes, 0, holes + ' pinholes in the painting of the braid');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-66: along her forehead the edge of the painting of the braid is soft, never cut', async () => {
+  const pg = await open();
+  const r = await P(pg, async () => {
+    const c = window.StudioData.clients.filter(c => c.braid)[0], img = new Image(); img.src = c.braid + '.webp'; await img.decode();
+    const s = document.createElement('canvas'); s.width = img.width; s.height = img.height; const x = s.getContext('2d'); x.drawImage(img, 0, 0);
+    const p = x.getImageData(0, 0, s.width, s.height).data, clear = (x, y) => p[(y * s.width + x) * 4 + 3]; let cols = 0, cut = 0;
+    for (let x = 400; x <= 640; x++) {                       // up from the face to the first solid paint: how many points it takes
+      let y = 330; while (y > 180 && clear(x, y) < 20) y--;
+      let n = 0; while (y > 180 && clear(x, y) < 235) { n++; y--; }
+      cols++; if (n < 3) cut++;
+    }
+    return { cols, cut };
+  });
+  assert.ok(r.cut <= r.cols * 0.05, 'the edge by the forehead is cut: ' + JSON.stringify(r));
   clean(pg); await pg.context().close();
 });
 

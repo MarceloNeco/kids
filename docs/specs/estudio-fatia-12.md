@@ -70,6 +70,8 @@ embaixo do dedo. O quadro em que a mecha cresce custa o mesmo com e sem tinta: s
   de novo com a mesma tinta não a refaz; e o quadro em que a trança cresce custa no máximo 3 ms a mais com tinta.
 - **CA-64.** Sem a pintura `spare`, ou sem `scalp`, a cliente aparece e a trança pintada se faz sem erro.
 - **CA-65.** As pinturas novas estão na linha da cliente, no aparelho (`sw.js`) e em nenhum outro programa.
+- **CA-66.** Ao longo da testa a pintura da trança acaba aos poucos: em quase todas as colunas (95 %) ela leva ao menos 3
+  pontos para sumir.
 
 ## 7. Fora desta versão
 
@@ -83,3 +85,6 @@ Tinta no cabelo curtinho depois de raspar.
   só com a cor, mostrou de perto as raízes castanhas entre as tranças e os furinhos: entraram a RN-23 e a RN-26. Os
   recortes foram feitos por programa, sem gastar crédito (`frentes/passagens/materiais/estudio-tranca/`: `spare.py`,
   `scalp.py`, `fill.py`).
+- 29/Dez/2026, código: um erro plantado no desfazer não era pego e mostrou um caso real (tinta desfeita com a trança na
+  mão: a mecha seguinte saía da cor velha); entrou no CA-59, com o teste antes do conserto. O teste da água achou que o
+  motor molhava a parede no lugar de onde o cabelo solto tinha saído (RN-27).

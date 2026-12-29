@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.21.0",
+      "data": "29/Dez/2026",
+      "hora": "11:00:00",
+      "pt": [
+        "🎨 A trança do cabelo pintado sai toda da cor da tinta, da raiz às pontas, com os anéis dourados",
+        "💧 Dá para molhar e secar o cabelo com a trança pronta",
+        "✨ A trança ficou mais bonita junto da testa: a borda agora é suave"
+      ],
+      "en": [
+        "🎨 Braids on dyed hair come out all in the color of the dye, from root to tip, with golden rings",
+        "💧 You can wet and dry the hair with the braids in",
+        "✨ The braids look better by the forehead: the edge is soft now"
+      ],
+      "es": [
+        "🎨 La trenza del pelo teñido sale toda del color del tinte, de la raíz a las puntas, con los anillos dorados",
+        "💧 Se puede mojar y secar el pelo con la trenza hecha",
+        "✨ La trenza queda más bonita junto a la frente: el borde ahora es suave"
+      ]
+    },
+    {
       "versao": "0.20.0",
       "data": "29/Dez/2026",
       "hora": "05:10:00",
