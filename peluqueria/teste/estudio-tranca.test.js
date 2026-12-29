@@ -446,6 +446,37 @@ test('CA-20: with a braid already in the hair, a touch by the edge of the hair l
   }
   assert.ok(first, 'the finger never reached the hair');
   assert.ok(first.ch >= 25 && first.grew === 1, 'the first touch that changed the screen left only a faint mark: ' + JSON.stringify(first));
+  // and beside the lock that is there now: a touch that widens it only by places with nothing to see leaves no step
+  let before = await S(pg, 'undoable');
+  for (let x = first.x - 30; x <= first.x + 30; x += 4) for (const y of [Y - 40, Y, Y + 40]) {
+    await stroke(pg, [[x, y], [x, y + 1]]);
+    const now = await look(), ch = change(was, now), after = await S(pg, 'undoable');
+    assert.equal(after > before, ch > 0, 'at ' + x + ', ' + y + ' the screen changed by ' + ch + ' and the undo grew by ' + (after - before));
+    was = now; before = after;
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-20: with all the hair braided, the comb that comes to the hair from beside it leaves either nothing on the screen and nothing in the undo, or a mark and one step', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await braidAll(pg);
+  await away(pg);
+  await take(pg, 'comb');
+  const look = y => P(pg, y => ['back', 'front', 'plait'].map(k => Array.from(document.querySelector('#client canvas.' + k).getContext('2d').getImageData(120, y - 90, 800, 180).data.filter((v, i) => i % 4 === 3))), y);
+  const change = (a, b) => { let m = 0; for (let k = 0; k < a.length; k++) for (let i = 0; i < a[k].length; i++) { const v = Math.abs(a[k][i] - b[k][i]); if (v > m) m = v; } return m; };
+  let seen = 0;
+  for (const Y of [200, 420, 640]) {
+    let was = await look(Y), before = await S(pg, 'undoable');
+    for (let x = 150; x < 420; x += 6) {                    // from the air beside the head towards the hair
+      await stroke(pg, [[x, Y], [x, Y + 1]]);
+      const now = await look(Y), ch = change(was, now), after = await S(pg, 'undoable');
+      assert.equal(after > before, ch > 0, 'at ' + x + ', ' + Y + ' the screen changed by ' + ch + ' and the undo grew by ' + (after - before));
+      if (ch) { seen++; break; }
+      was = now; before = after;
+    }
+  }
+  assert.ok(seen >= 2, 'the comb never reached the braid');
   clean(pg); await pg.context().close();
 });
 
