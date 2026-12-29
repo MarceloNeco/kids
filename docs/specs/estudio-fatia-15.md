@@ -75,3 +75,6 @@ deixa o jogo mudar o volume: lá a música toca no volume do aparelho, como nos 
 ## 8. Histórico
 
 - 29/Dez/2026: pedido do dono; ficha e testes escritos antes do código.
+- 29/Dez/2026: um teste antigo mudou por causa do CA-84: o CA-19 da fatia 1 (`estudio-arquivos.test.js`) exige a regra de
+  segurança da página letra por letra, e ela ganhou `media-src 'self' blob:`, para tocar a favorita guardada no aparelho. O
+  teste continua exigindo a regra exata, agora com esse trecho, e confere também que a página carrega o tocador comum.

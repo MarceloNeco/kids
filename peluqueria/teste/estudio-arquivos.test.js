@@ -46,7 +46,7 @@ test('CA-19: the module has its page, its code and every painting in WebP with a
 
 test('CA-19: the page has no script, style or handler written inside, and every text has the three languages', () => {
   const html = read(path.join(dir, 'index.html'));
-  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
+  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'script written inside the page');
   assert.ok(!/\sstyle=|<style/.test(html), 'style written inside the page');
   assert.ok(!/\son[a-z]+=/.test(html), 'event handler written inside the page');
@@ -54,7 +54,7 @@ test('CA-19: the page has no script, style or handler written inside, and every 
   for (const m of html.matchAll(/data-(?:t|label)="([^"]*)"/g)) { n++; const p = m[1].split('|'); assert.ok(p.length === 3 && p.every(s => s.trim()), 'text without the three languages: ' + m[1]); }
   assert.ok(n >= 6, 'the buttons of the page have no names');
   for (const id of ['draw', 'putaway', 'undo', 'done', 'more', 'next', 'retry', 'sound']) assert.match(html, new RegExp('<button type="button" id="' + id + '"[^>]*data-label="[^"|]+\\|[^"|]+\\|[^"|]+"'), 'the button ' + id + ' has no name in the three languages');
-  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', 'clients.js', 'looks.js', 'hair.js', 'wash.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
+  for (const s of ['../../recursos.js', '../../idioma.js', '../../navegacao.js', 'motor-audio-efeitos.js', '../../trilha.js', 'clients.js', 'looks.js', 'hair.js', 'wash.js', 'studio.js']) assert.ok(html.includes('src="' + s + '"'), 'the page does not load ' + s);
   assert.match(html, /<script src="\.\.\/\.\.\/recursos\.js"[^>]*data-app="kids"/);
   assert.match(html, /<link rel="stylesheet" href="studio\.css">/);
 });
