@@ -214,7 +214,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, sixteenth (cloud coding session, Bolinho FM and shelf conversation) — shelf 225, the "Novidades da
+- Last delivery: 29/Dec/2026, seventeenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.1, the dye
+  reaches the edge of the girl's face, and the ends of the braids are clean** (game PENDENCIAS #45, item 2; spec
+  `docs/specs/estudio-fatia-13.md`, RN-29, RN-30, CA-67 to CA-69; tests in `estudio-tinta.test.js` and
+  `estudio-tranca-tinta.test.js`, committed red before the change). Data only: a new `plain` outline of the girl in
+  `clients.js` (what takes no dye), measured on the painting, and the paintings `braids` and `braids-spare` mended by
+  program (scraps of a cord, a stain and a torn golden ring; no credit spent). Not tried on a real phone. Open: #45,
+  items 4 and 5; #55 left as it is, with the reason.
+- Before: 29/Dec/2026, sixteenth (cloud coding session, Bolinho FM and shelf conversation) — shelf 225, the "Novidades da
   semana" window shows the news again (PENDENCIAS #152; spec `docs/specs/novidades.md`; test `teste/news-window.test.js`, committed
   red before the code): "do not show again" hides everything in the window and only that phrase (`chaveAtu` in `novidades.js`),
   newest first, a new game also shows what changed, the list opens at its beginning. Slide has `atualizado` now: its conversation
