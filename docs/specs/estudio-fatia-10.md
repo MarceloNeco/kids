@@ -88,6 +88,10 @@ custa pouco; parado, com nada crescendo, a tela não redesenha).
 - **CA-31.** Dada a linha de um cliente com pintura de trança e sem `roots`, então a trança cresce a partir do alto
   do cabelo, sem erro.
 
+- **CA-32.** Dado um toque no alto da cabeça, então a trança aparece primeiro junto da testa e depois mais para trás,
+  até o dedo.
+- **CA-33.** Dado um toque 14 pontos ao lado do cabelo, então nasce uma mecha e o desfazer ganha um passo.
+
 ## 7. Fora desta versão
 
 Trança da cor da tinta, inteira de uma cor só (pedido do dono na mesma noite; é a próxima fatia, com a pendência 50).

@@ -48,7 +48,6 @@ const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); ass
 // the buttons of the drawer that are in sight, by their names in the lists
 const drawer = pg => P(pg, () => [].filter.call(document.querySelectorAll('#bar button'), e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; }).map(e => e.id || e.getAttribute('data-tool')));
 
-
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
   const pg = await ctx.newPage(); const errors = [], outside = [];
@@ -260,5 +259,30 @@ test('CA-31: a client with the painting of the braid and no roots in its line: t
   const seen = await watched(pg, 2500);
   assert.ok(seen[0] > 0 && seen[0] < seen[1], 'without roots the braid did not grow down from the top of the hair: first seen in the frames ' + seen);
   await lift(pg); await still(pg);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-32: on the top of the head the braid is born by the forehead and grows back, over the head', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  const TOP = { finger: [540, 118], way: [[540, 192], [540, 150], [540, 122]] };
+  await watch(pg, TOP.way);
+  await press(pg, TOP.finger);
+  const seen = await watched(pg, 1500);
+  assert.ok(seen[0] < seen[1] && seen[1] < seen[2], 'the braid on the top of the head did not grow from the forehead back: first seen in the frames ' + seen);
+  await lift(pg); await still(pg);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-33: a finger a little beside the hair is on the hair: it makes a lock, and one step of the undo', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  const Y = 600; let edge = 0;
+  for (let x = 200; x < 520 && !edge; x += 2) if (await S(pg, 'alpha', x, Y) > 0) edge = x;
+  assert.ok(edge > 240, 'the test needs the left edge of the hair on that row: ' + edge);
+  await press(pg, [edge - 14, Y]); await lift(pg); await still(pg);
+  const p = await plait(pg);
+  assert.equal(p.on, true, 'a touch 14 points beside the hair made no braid');
+  assert.equal(await S(pg, 'undoable'), 1);
   clean(pg); await pg.context().close();
 });
