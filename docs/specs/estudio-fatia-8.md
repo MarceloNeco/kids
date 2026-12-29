@@ -163,3 +163,9 @@ cabelo, valendo na trança toda (hoje uma trança feita em cabelo molhado fica m
   próprio, vermelho no código anterior. No CA-18, a conta de "trança que afina" passou a contar a beirada macia e a
   ignorar grãos de um ou dois pontos. O anel foi refeito espelhando a metade que sobrou (`ring.py`, em
   `frentes/passagens/materiais/estudio-tranca/`), conferido ampliado.
+- 29/Dez/2026: **a RN-2 e o número "Dedo com a trança" (círculo de 60 pontos embaixo do dedo) foram trocados pela
+  fatia 10** (`docs/specs/estudio-fatia-10.md`), a pedido do dono ("com ele fazendo parece que tá se transformando,
+  uma metamorfose"): a trança agora cresce da raiz até o dedo, por cima do cabelo solto, que só sai com a ajuda. O
+  resto desta ficha continua valendo (ajuda aos 70 %, pente, desfazer, gaveta, o que fica fora). Os testes desta
+  ficha que mediam o círculo embaixo do dedo (CA-3, CA-5, CA-8, CA-20) passaram a medir a regra nova, com o mesmo
+  nome de critério.
