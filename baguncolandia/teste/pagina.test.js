@@ -239,6 +239,38 @@ function ok(msg) { console.log('✓ ' + msg); }
     const x1 = await v.evaluate(() => window.BaguncaDebug.partida.estado().jogadores[0].vai.x);
     if (/Fácil/.test(antes) && guardou === 'vai' && x1 > x0 + 300) ok('🧍 boneco vai até lá: o boneco andou até o dedo (' + Math.round(x0) + ' → ' + Math.round(x1) + ')'); else falhou('vai até lá: ' + JSON.stringify({ antes, guardou, x0, x1 }));
     await c3.close(); }
+  // 📏 measurement screen (spec docs/specs/baguncolandia-medicao.md, CA-11 to CA-14): the phone in the room, the button, the panel
+  {
+    const med = await ctx.newPage(); await med.setViewportSize({ width: 390, height: 844 });
+    med.on('pageerror', e => erros.push('medição pageerror: ' + e.message));
+    await med.goto(base + '?teste'); await med.click('#btPassoTV'); await med.click('#btCel'); await med.fill('#nome', 'Bia'); await med.fill('#codigo', 'ABCDEF'); await med.click('#btEntrar');
+    await med.waitForFunction(() => document.getElementById('jogo').classList.contains('ativa'), null, { timeout: 20000 });
+    await med.click('#plMais summary');
+    const nomes = await med.evaluate(() => ['btMedir', 'btMedProximo', 'btMedFechar', 'btMedCopiar'].map(id => { const b = document.getElementById(id), sp = b && (b.hasAttribute('data-t') ? b : b.querySelector('[data-t]')); return sp ? sp.getAttribute('data-t').split('|').filter(x => x.trim().length > 2).length : 0; }));
+    if (nomes.every(n => n === 3)) ok('medição: os quatro botões têm nome em três idiomas'); else falhou('medição: nomes dos botões ' + JSON.stringify(nomes));
+    const antes = await med.evaluate(() => { const p = document.getElementById('medicao'); return !!p && p.hidden; });
+    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(300);
+    const semEsq = await med.evaluate(() => { const p = document.getElementById('medicao'); return p ? { aberto: !p.hidden, txt: p.innerText } : null; });
+    if (antes && semEsq && semEsq.aberto && /🦴/.test(semEsq.txt)) ok('medição: sem o esqueleto, o painel abre e manda ligar o 🦴'); else falhou('medição sem esqueleto: ' + JSON.stringify({ antes, semEsq }));
+    await med.click('#btMedFechar').catch(() => {}); await med.waitForTimeout(200);
+    if (await med.evaluate(() => { const p = document.getElementById('medicao'); return !!p && p.hidden; })) ok('medição: ✕ Fechar some com o painel'); else falhou('medição: ✕ Fechar não fechou');
+    // with the skeleton on: the first big word, Next four times, the report, Copy
+    await med.click('#btEsqueleto'); await med.waitForFunction(() => window.Esqueleto.pronto() && document.getElementById('btEsqueleto').classList.contains('ativo'), null, { timeout: 60000 });
+    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(700);
+    const passo1 = await med.evaluate(() => ({ palavra: (document.getElementById('medPasso') || {}).textContent || '', resta: (document.getElementById('medResta') || {}).textContent || '', rel: !!document.getElementById('medRelatorio') && document.getElementById('medRelatorio').hidden }));
+    const passos = [passo1.palavra];
+    for (let i = 0; i < 4; i++) { await med.click('#btMedProximo').catch(() => {}); await med.waitForTimeout(350); passos.push(await med.evaluate(() => (document.getElementById('medPasso') || {}).textContent || '')); }
+    const fim = await med.evaluate(() => { const r = document.getElementById('medRelatorio'); return r ? { visto: !r.hidden, txt: r.value, copiar: !document.getElementById('btMedCopiar').hidden } : null; });
+    if (/PARAD/.test(passos[0]) && /PUL/.test(passos[1]) && /AGACH/.test(passos[2]) && /PARAD/.test(passos[3]) && /\d/.test(passo1.resta) && passo1.rel) ok('medição: quatro passos em letras grandes (' + passos.slice(0, 4).join(' → ') + ')'); else falhou('medição: passos ' + JSON.stringify({ passos, passo1 }));
+    if (fim && fim.visto && fim.copiar && /Bagunçolândia \d+\.\d+\.\d+/.test(fim.txt) && /por segundo/.test(fim.txt) && /pular:/.test(fim.txt) && !/ABCDEF/.test(fim.txt)) ok('medição: relatório na tela com versão, leituras por segundo e os passos, sem o código da sala'); else falhou('medição: relatório ' + JSON.stringify(fim));
+    await med.click('#btMedCopiar').catch(() => {}); await med.waitForTimeout(300);
+    const copiou = await med.evaluate(() => { const r = document.getElementById('medRelatorio'), b = document.getElementById('btMedCopiar'); return { marcado: r && r.selectionEnd - r.selectionStart === r.value.length && r.value.length > 50, txt: b ? b.textContent : '' }; });
+    if (copiou.marcado && /✓/.test(copiou.txt)) ok('medição: 📋 Copiar marca o texto e avisa'); else falhou('medição: copiar ' + JSON.stringify(copiou));
+    // CA-14: no more than about 20 readings a second
+    const teto = await med.evaluate(async () => { const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').fillRect(0, 0, 480, 270); await new Promise(r => setTimeout(r, 300)); const t = performance.now() + 100000; const a = window.Esqueleto.read(c, t, 1, 50), b = window.Esqueleto.read(c, t + 20, 1, 50), d = window.Esqueleto.read(c, t + 80, 1, 50), e = window.Esqueleto.read(c, t + 90, 1); return { a: !!a, b: !!b, d: !!d, e: !!e }; });
+    if (teto.a && !teto.b && teto.d && teto.e) ok('leitor: quadro que chega 20 ms depois da última leitura é pulado; 60 ms depois, lê; sem limite pedido, lê sempre'); else falhou('leitor: limite de leituras ' + JSON.stringify(teto));
+    await med.close();
+  }
   // the pose library tries to send a usage log to its maker once a minute (root PENDENCIAS #149). The page's security
   // rules must refuse it: a refusal is expected here (it shows up when the test runs for over a minute); anything else about
   // that address is an error

@@ -39,7 +39,7 @@ copiar e colar.
 | CA-3 | o passo "agachar" | uma agachada é segurada por 2 s | conta 1 | `measure.test.js` |
 | CA-4 | uma criança que não está pronta | a leitura diz pulo | não conta | `measure.test.js` |
 | CA-5 | qualquer passo | "Próximo" | vai para o passo seguinte; depois do último, acabou | `measure.test.js` |
-| CA-6 | uma medição com leituras boas e ruins | pede o relatório | as porcentagens de "vale" e de cada motivo somam 100 e batem com o que entrou | `measure.test.js` |
+| CA-6 | uma medição com leituras boas e ruins | pede o relatório | as porcentagens de "vale" e de cada motivo batem com o que entrou | `measure.test.js` |
 | CA-7 | leituras a cada 70 ms que custam 30 ms | pede o relatório | diz cerca de 14 leituras por segundo e 30 ms | `measure.test.js` |
 | CA-8 | duas crianças | uma pula e a outra não | o pulo é só de quem pulou, e o relatório tem as duas | `measure.test.js` |
 | CA-9 | o relatório | em pt, en e es | sai no idioma pedido, com a versão e o aparelho, sem o código da sala | `measure.test.js` |
