@@ -48,10 +48,12 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-19. Dado, não código.** `hangs` e `roots` estão na linha do cliente em `clients.js`. O motor não tem número de
   nenhum cliente. Cliente sem `hangs` funciona como na fatia 10.
 - **RN-20. O som dura enquanto a mecha cresce.** O som de trançar não para antes de a última mecha do gesto terminar
-  de crescer (hoje desliga antes, e num toque rápido corta ao soltar o dedo).
+  de crescer (hoje desliga antes, e num toque rápido corta ao soltar o dedo). Só vale para o que continua sozinho
+  depois de o dedo sair (a mecha e o resto da trança): o pente e as outras ferramentas param ao soltar, como antes.
 - **RN-21. O resto não muda.** Alto da cabeça, velocidade, largura, ajuda aos 70 %, cabelo solto, pente, desfazer,
   menos movimento, gaveta, tinta, água, corte, pia e o Desafio Rápido ficam como estão; os testes de hoje passam sem
-  alteração. Os pontos "perto da raiz" dos CA-22, CA-24 e CA-31 da fatia 10, que ficam embaixo da orelha, continuam
+  alteração, menos um: o CA-38 da fatia 10 mede a velocidade da mecha pelo tempo em que ela chega a dois pontos, o
+  caminho até eles ficou mais comprido e os tempos do teste mudaram com ele (a velocidade é a mesma, 900). Os pontos "perto da raiz" dos CA-22, CA-24 e CA-31 da fatia 10, que ficam embaixo da orelha, continuam
   valendo como pontos do caminho; quem mede a raiz na testa são os critérios novos desta ficha.
 
 ## 5. Desempenho desde o desenho

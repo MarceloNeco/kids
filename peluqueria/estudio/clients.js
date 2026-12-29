@@ -21,14 +21,18 @@
    sound and gap as for the other tools. clean: what the screen plays when the hair is clean.
    The water runs (spec docs/specs/estudio-fatia-9.md): drain, in the line of a client with a basin, is where the drain of
    its basin is on that sheet; flow, in the line of the water, is how strong the water still is, 0 to 1, when it goes on
-   from where it hits through the hair towards the drain (without drain or without flow the water does not run). */
+   from where it hits through the hair towards the drain (without drain or without flow the water does not run).
+   The braid (specs docs/specs/estudio-fatia-8.md, 10 and 11): braid, in the line of a client, is the painting of its braids
+   on the sheet of the stage; plait, where the little hand shows the first touch; roots, the points its braids are born
+   from (the top of the forehead); hangs, the height of the painting from which the hair falls: a lock of braid follows
+   the braids of the head down to there and from there comes straight down (without it, the shortest way through the hair). */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
-      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', plait: [500, 112],
-      roots: [[379, 340], [392, 305], [406, 274], [427, 247], [453, 225], [485, 211], [520, 206], [554, 211], [585, 227], [610, 249], [629, 276], [645, 306], [651, 339]],
+      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', plait: [500, 112], hangs: 400,
+      roots: [[438, 224], [455, 214], [470, 212], [485, 211], [502, 208], [520, 206], [537, 208], [554, 211], [570, 212], [585, 214], [602, 224]],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
       face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],

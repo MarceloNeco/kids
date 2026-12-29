@@ -24,7 +24,7 @@
   var TEST = /[?&]teste\b/.test(location.search);
   var A = window.MotorAudioEfeitos, sounds = A && A.pode() ? A.criar({ app: GAME, base: 'sons/' }) : null, SND = D.sounds || {};
   var FALL = 350, RUB = 250;                               // hair that falls sounds at most this often; a sound of rubbing stops this long after the last hair changed (ms)
-  var mute = $('sound'), voice = null, loaded = false, heard = [], lastAt = {}, going = {}, rubbing = 0;
+  var mute = $('sound'), voice = null, loaded = false, heard = [], lastAt = {}, going = {}, rubbing = 0, rubbed = '';
 
   function t(names) { return I ? I.t(names[0], names[1], names[2]) : names[0]; }
   function translate() {
@@ -57,13 +57,14 @@
     if (yes) { going[id] = true; if (sounds.ligar(id) && TEST) heard.push('+' + id); }
     else { delete going[id]; sounds.desligar(id); if (TEST) heard.push('-' + id); }
   }
-  function quiet() { clearTimeout(rubbing); Object.keys(going).forEach(function (id) { loop(id, false); }); }   // nothing goes on sounding by itself
+  function quiet() { clearTimeout(rubbing); rubbed = ''; Object.keys(going).forEach(function (id) { loop(id, false); }); }   // nothing goes on sounding by itself
+  function hush() { Object.keys(going).forEach(function (id) { if (id !== rubbed) loop(id, false); }); }   // the finger lifts while the hair goes on by itself (a lock of braid that grows): what hums stops, and the sound of rubbing ends by itself, RUB after the last hair changed
   function did(what) {                                     // the hair says what happened to it
     var o = tool && item(tool);
     if (what !== 'work') { play(SND[what], what === 'fall' ? FALL : 0); return; }
     if (!o) return;
     play(o.sound, o.gap);
-    if (o.rub) { loop(o.rub, true); clearTimeout(rubbing); rubbing = setTimeout(function () { loop(o.rub, false); }, RUB); }
+    if (o.rub) { if (rubbed !== o.rub) { loop(rubbed, false); rubbed = o.rub; } loop(rubbed, true); clearTimeout(rubbing); rubbing = setTimeout(function () { loop(rubbed, false); rubbed = ''; }, RUB); }
   }
   function speaker() {                                     // the sound button says what a tap on it does
     var off = sounds.mudo();
@@ -159,7 +160,7 @@
 
   // ---------- the tool at the finger ----------
   function follow(e) { hand.style.transform = 'translate(' + (e.clientX - TIP) + 'px,' + (e.clientY - TIP) + 'px)'; }
-  function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); quiet(); }
+  function drop() { finger = -1; clearTimeout(snip); hand.hidden = true; hand.classList.remove('snip'); if (hair.growing()) hush(); else quiet(); }
   stage.addEventListener('pointerdown', function (e) {
     if (screen !== 'salon' || !tool || !e.isPrimary || finger >= 0) return;
     finger = e.pointerId; loop(item(tool).hum, true);
