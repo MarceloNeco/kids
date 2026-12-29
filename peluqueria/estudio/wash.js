@@ -41,6 +41,7 @@
   var way = [], spring = null, gush = 0;                   // the water that runs: the points of its way (with the side of each), where it starts, how much of it is there (0 to 1)
   var finger = -1, fx = 0, fy = 0, lx = 0, ly = 0, carry = 0, moved = 0, hit = null;
   var bits = [], fills = [], dirty = null;
+  var made = 0;                                            // how much hair was made again, in points of area, since the page opened (for the tests)
   var raf = 0, last = 0, frames = 0, spent = 0, clock = 0;
 
   function sheet(w, h) { var c = d.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -205,6 +206,7 @@
   function compose(b) {
     var x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1])), w = Math.min(W, Math.ceil(b[2])) - x0, h = Math.min(H, Math.ceil(b[3])) - y0, cx = comp.getContext('2d'), tx = tmp.getContext('2d');
     if (w <= 0 || h <= 0) return;
+    made += w * h;
     tx.save(); tx.beginPath(); tx.rect(x0, y0, w, h); tx.clip();
     tx.clearRect(x0, y0, w, h); tx.drawImage(cur.dark, x0, y0, w, h, x0, y0, w, h);
     tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, x0, y0, w, h, x0, y0, w, h); tx.restore();
@@ -436,7 +438,7 @@
       var i;
       if (x !== undefined) { i = cur ? cellAt(x, y) : -1; return i < 0 || !cur.cells[i] ? { hair: false, wet: 0, foam: 0 } : { hair: true, wet: wet[i], foam: foam[i] }; }
       return { who: open && cur ? cur.id : null, tool: tool, offered: next, step: cur ? step() : null, wet: !cur ? 0 : soaked ? 1 : share(wet), foam: cur ? share(foam) : 0,
-        push: pushed, frames: frames, cost: frames ? spent / frames : 0, running: !!raf,
+        push: pushed, frames: frames, cost: frames ? spent / frames : 0, made: made, running: !!raf,
         run: reached() * RUN, course: way.slice(0, reached()).map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }) };
     }
   };
