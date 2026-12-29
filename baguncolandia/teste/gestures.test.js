@@ -146,6 +146,27 @@ test('RN-1: the ruler is the trunk: the same jump counts close to the camera and
   }
 });
 
+test('RN-5: a sway of 0.08 trunk is not a jump, and bending the knees 0.2 trunk is not a crouch', () => {
+  const sway = play(ready(), 10, 2, 12, t => ({ up: 0.08 * Math.sin((t - 2) * 2.1), feetUp: 0.08 * Math.sin((t - 2) * 2.1) }));
+  assert.equal(sway.jumps, 0); assert.equal(sway.crouches, 0);
+  const knees = play(ready(), 10, 2, 10, t => { const into = (t - 2.5) % 2; return t >= 2.5 && into < 0.8 ? { up: -0.2 } : {}; });
+  assert.equal(knees.crouches, 0); assert.equal(knees.jumps, 0);
+});
+
+test('RN-1: the ruler is the biggest trunk of the last 3 s: a trunk that looks short for a moment does not make a jump easier', () => {
+  // she leans to the camera and her trunk looks half as long for 1 s, the hip 0.08 (standing) trunk higher: 0.16 of the short trunk
+  const g = ready(), r = play(g, 10, 2, 3, () => ({ trunk: TRUNK / 2, hip: HIP - 0.08 * TRUNK, feet: FEET - 0.08 * TRUNK }));
+  assert.equal(r.jumps, 0, 'measured with the trunk she had standing');
+  const later = play(g, 10, 3, 8, () => ({ trunk: TRUNK / 2, hip: HIP - 0.08 * TRUNK, feet: FEET - 0.08 * TRUNK }));
+  assert.ok(Math.abs(later.last.trunk - TRUNK / 2) < 0.01, 'after 3 s the ruler is the trunk she has now: ' + later.last.trunk);
+});
+
+test('RN-2: leaning 20 degrees is still read; lying at 75 degrees is not ("odd")', () => {
+  const g = ready();
+  assert.equal(g.read(person({ lean: 20 }), 2.1).ok, true);
+  const v = g.read(person({ lean: 75 }), 2.2); assert.equal(v.ok, false); assert.equal(v.why, 'odd');
+});
+
 test('the position is the hip, mirrored like the TV shows it; "home" is where she stood when she got ready', () => {
   const g = G.create({ aspect: ASPECT });
   const r = play(g, 10, 0, 2, () => ({ x: 0.3 }));

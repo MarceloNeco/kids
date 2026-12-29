@@ -120,6 +120,9 @@
   /* ---------- who is who: one reader per child ---------- */
   var KEEP = 1.0,      // s a child stays "followed" after her last reading
       PAD = 0.04,      // widening of the column painted over the other child (picture widths)
+      ODD = 0.5,       // a reading this many trunks away (sideways) from where she was going is a jump (running and braking stays under it)
+      GROWN = 0.25,    // and so is a body this much bigger or smaller (in logarithm: 0.25 = 28 %) than in the reading before
+      FORGET = 2,      // s for a jump to fade from a reader's record
       SAME = 0.2;      // two readers are on the same person when hips AND shoulders are within this many trunks, on bodies of the same size
   function column(lm) {
     var lo = 2, hi = -1, i, p;
@@ -129,7 +132,7 @@
   function tracker(n, opts) {
     var aspect = (opts && opts.aspect) || 16 / 9, P = [], rd = [0, 1], turn = 0, i;
     // player 0 is on the left of the TV, which is the right half of the (not mirrored) picture
-    for (i = 0; i < n; i++) P.push({ g: create(opts), col: null, hip: null, sh: null, size: 0, at: -1e9, moved: 0, fresh: null, side: n === 2 ? (i === 0 ? [0.5, 1] : [0, 0.5]) : null });
+    for (i = 0; i < n; i++) P.push({ g: create(opts), col: null, hip: null, sh: null, size: 0, at: -1e9, odd: 0, vx: 0, fresh: null });
     function live(p, t) { return !!p.col && t - p.at <= KEEP; }
     function gap(a, b) { return Math.sqrt(Math.pow((a[0] - b[0]) * aspect, 2) + Math.pow(a[1] - b[1], 2)); }
     function lose(p, t) { p.col = null; p.hip = null; p.at = -1e9; p.fresh = null; p.g.read(null, t); p.g.view.x = p.was; }
@@ -139,7 +142,14 @@
       var col = lm ? column(lm) : null, c = lm && lm[L_HIP], d = lm && lm[R_HIP];
       if (!lm || !col || !c || !d) { p.g.read(null, t); return; }
       var hip = [(c.x + d.x) / 2, (c.y + d.y) / 2], e = lm[L_SH] || c, f = lm[R_SH] || d, sh = [(e.x + f.x) / 2, (e.y + f.y) / 2];
-      p.moved = p.hip && t - p.at <= KEEP ? gap(hip, p.hip) : Infinity;
+      // her reader's record: a reader that arrives, or jumps sideways away from where she was going, is marked for a
+      // while; when both readers end up on one person, the marked one is the one that came from the sister
+      var dt = t - p.at, size = Math.max(gap(hip, sh), LIM.far);
+      if (p.hip && dt <= KEEP && dt > 0) {
+        var off = Math.abs(hip[0] - (p.hip[0] + p.vx * dt)) * aspect / size, grown = Math.abs(Math.log(size / Math.max(p.size, LIM.far)));
+        p.odd = p.odd * Math.exp(-dt / FORGET) + (off > ODD ? off : 0) + (grown > GROWN ? grown : 0);
+        p.vx = (hip[0] - p.hip[0]) / dt;
+      } else { p.odd = 1; p.vx = 0; }
       p.was = p.g.view.x;   // where her avatar was, in case this reading turns out to be her sister
       p.col = col; p.hip = hip; p.sh = sh; p.size = gap(hip, sh); p.at = t; p.fresh = lm;
       p.g.read(lm, t);
@@ -148,7 +158,7 @@
       if (n === 1) return [];
       var me = P[i], other = P[1 - i];
       if (live(other, t)) return live(me, t) && me.col[0] < other.col[1] && other.col[0] < me.col[1] ? [] : [other.col];
-      return live(me, t) ? [] : [other.side];
+      return [];   // the other one is not followed: the whole picture (with nobody followed, step() looks for whoever is there)
     }
     function step(detect, t, both) {
       for (var z = 0; z < n; z++) P[z].fresh = null;
@@ -168,10 +178,11 @@
       for (var q = 0; q < order.length; q++) feed(order[q], detect(rd[order[q]], masks(order[q], t)), t);
       var a = P[0], b = P[1];
       if (live(a, t) && live(b, t) && (a.fresh || b.fresh)) {
-        var big = Math.max(a.size, b.size, LIM.far), small = Math.min(a.size, b.size);
-        if (small > 0.75 * big && gap(a.hip, b.hip) < SAME * big && gap(a.sh, b.sh) < SAME * big) {
+        // (read one at a time, the older reading is taken to where she was going)
+        var big = Math.max(a.size, b.size, LIM.far), small = Math.min(a.size, b.size), da = a.vx * (t - a.at), db = b.vx * (t - b.at);
+        if (small > 0.75 * big && gap([a.hip[0] + da, a.hip[1]], [b.hip[0] + db, b.hip[1]]) < SAME * big && gap([a.sh[0] + da, a.sh[1]], [b.sh[0] + db, b.sh[1]]) < SAME * big) {
           // both readers on the same person: the one that jumped there loses her; on a tie, the one away from its side
-          lose(P[a.moved > b.moved ? 0 : b.moved > a.moved ? 1 : (1 - a.hip[0] < 0.5 ? 1 : 0)], t);
+          lose(P[a.odd > b.odd + 0.1 ? 0 : b.odd > a.odd + 0.1 ? 1 : (1 - a.hip[0] < 0.5 ? 1 : 0)], t);
         }
       }
     }

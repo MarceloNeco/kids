@@ -98,7 +98,8 @@ test('CA-11: one walks in front of the other and comes back: nobody ends up with
 test('CA-11: when one hides the other, the hidden one\'s avatar does not jump to the sister\'s place', () => {
   const walker = { name: 'big', trunk: 0.3, x: t => 0.5 + 0.34 * Math.sin(2 * Math.PI * (t - 5) / 20) };
   const log = run([walker, SMALL], 2, 45, true);
-  for (let i = 1; i < log.length; i++) assert.ok(Math.abs(log[i].x[0] - log[i - 1].x[0]) < 0.08 || log[i].on[0] === 'small', 'player 0 moved ' + (log[i].x[0] - log[i - 1].x[0]).toFixed(2) + ' at ' + log[i].t);
+  // the small one never moves: a reading of her reader that turned out to be the sister is taken back, place and all
+  for (const r of log) assert.ok(Math.abs(r.x[0] - 0.28) < 0.005, 'player 0 at ' + r.x[0].toFixed(3) + ' at ' + r.t);
 });
 
 test('CA-11: one RUNS in front of the other (the whole picture in 1.5 s): the runner keeps her avatar', () => {
