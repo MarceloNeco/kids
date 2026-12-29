@@ -66,6 +66,12 @@ Limites no computador do teste: 400 ms por toque numa bolinha, 700 ms para senta
 - **CA-79.** Dado um cliente de outra cor, quando depois escolho as cores da pintura, então ele volta igual, ponto por
   ponto.
 - **CA-80.** Os limites de tempo do item 5.
+- **CA-81.** Dada qualquer combinação de cores, então o cabelo raspado termina macio na testa e nas têmporas, como na
+  pintura: a passagem da pele para o cabelo tem pelo menos 5 pontos na menina e 2 no menino (na pintura dele são 4).
+- **CA-82.** Dada a pele mais escura, cabelo ruivo e tinta azul, quando faço a trança inteira, então não há fio ruivo em
+  volta do rosto.
+- **CA-83.** Dado um aparelho quatro vezes mais lento, então o cliente de outra cor senta em menos de 1,4 s, também pelo
+  dado; e o sorriso ou a trança pedidos na mesma hora já saem nas cores escolhidas.
 
 ## 7. Fora desta versão
 
@@ -78,3 +84,9 @@ Cabelo grisalho (os clientes são crianças). Guardar a escolha no aparelho. Sob
 - 29/Dez/2026, mais tarde: o teste do que cai mostrou um defeito que já estava no ar: com o cabelo cortado ao lado do
   rosto caíam a orelha, a sobrancelha e um pedaço do olho. Consertado aqui (CA-75). E com quatro clientes os cartões
   diminuem no celular deitado bem baixo (CA-21 da segunda fatia, que as bolinhas tinham apertado).
+- 29/Dez/2026, revisão independente: nada grave; cinco falhas médias ou baixas reproduzidas. Consertadas: costeleta e
+  testa do menino loiro em faixa dura; linha do cabelo raspado da menina em recorte duro; fio ruivo em volta do rosto com
+  tinta e trança (causa das três: na borda, a conta misturava duas vezes e sobrava cor antiga); demora para sentar em
+  aparelho lento (o que ninguém vê ainda é pintado depois que o cliente senta; os cartões, só quando voltam à tela).
+  Em parte: o menino de pele mais clara ainda fica um pouco pálido. A conferir num iPhone de verdade: a memória (as folhas
+  que não servem mais agora são devolvidas na hora).
