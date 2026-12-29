@@ -280,3 +280,10 @@ test('a name is declared once at the top of a file of the module: a second `var`
     assert.deepEqual(twice, [], f + ' declares these names more than once at its top');
   }
 });
+
+test('the .png copy of a painting, which every device keeps and only an old one shows, is small: half the size of the painting, at most 60 KB', () => {
+  for (const p of PAINTINGS) {
+    const b = fs.readFileSync(path.join(__dirname, '..', 'estudio', p + '.png'));
+    assert.ok(b.length <= 60000, p + '.png has ' + b.length + ' bytes'); assert.ok(b.readUInt32BE(16) <= 520, p + '.png is ' + b.readUInt32BE(16) + ' points wide');
+  }
+});
