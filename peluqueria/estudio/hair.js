@@ -55,6 +55,7 @@
   var WOVEN = 0.7, LOOSE = 0.03;                           // this much of the braid made: the rest makes itself; this little of it left under the comb: the rest goes
   var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
   var DYE = 44, LIFT = 0.35;                               // half the width of the finger with the dye, in points of the painting; how much light of its colour a dye gives the hair (dark hair would stay dark)
+  var LATE = ['blink', 'oh', 'smile', 'spare', 'scalp', 'braid'], due = 0;   // what can be coloured after the client has sat down
   var FACE = ['body', 'blink', 'oh', 'smile'];             // the pictures of a client that are on the page, from the back to the front
   var stage, box, figure, bc, fc, kc, xc, xb, mx, pl, on = {}, clients = {}, ready = false, fading = 0;
   var mark = new Uint8Array(N), queue = new Int32Array(N), gone = new Uint8Array(N), runAt = new Int32Array(GW + 1), run0 = new Int16Array(N), run1 = new Int16Array(N), runOf = new Int16Array(N), flag = new Uint8Array(512), todo = [], changed = [];
@@ -145,7 +146,7 @@
     c.holes = []; c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
     for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) c.holes.push(i + 3);
     loosen(c, c.pics.front);
-    c.look = ''; c.worn = c.pics;   // as painted
+    c.look = ''; c.worn = c.pics; c.late = [];   // as painted
     if (c.keep[0]) {                                       // hair behind the client is seen where the body does not cover it
       x.drawImage(c.keep[0], 0, 0); x.globalCompositeOperation = 'destination-out';
       [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (p) { x.drawImage(body, p[0], p[1]); });   // two points wider: the soft rim of the outline is not hair
@@ -876,24 +877,34 @@
   // the last one dressed: the others are dressed again when they sit down
   function dress(c, skin, hair) {
     var look = (skin || '') + (hair || ''), id, x, a, i, t = c.thin;
-    function worn(key) { return !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], key, c, skin, hair, W, H) : c.pics[key]; }
     if (c.look === look) return;
-    for (id in clients) if (clients[id] !== c && clients[id].look) { clients[id].look = '?'; clients[id].worn = clients[id].pics; }
-    c.look = look; c.worn = {};
-    FACE.concat(['front', 'back', 'under', 'messy', 'braid', 'spare', 'scalp']).forEach(function (key) { c.worn[key] = worn(key); });
+    for (id in clients) if (clients[id].look) { x = clients[id]; for (i in x.worn) bin(x.worn[i]); x.look = '?'; x.worn = x.pics; x.late = []; }
+    c.look = look; c.worn = {}; c.late = look ? LATE.slice() : [];
+    c.wear = function (key) {
+      c.worn[key] = !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], key, c, skin, hair, W, H) : c.pics[key];
+      if (key === 'braid' && c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
+      if (cur === c && FACE.indexOf(key) > 0) wearing(c, key);
+    };
+    ['body', 'front', 'back', 'under', 'messy'].concat(look ? [] : LATE).forEach(c.wear);
     if (c.keep[0]) again(c.keep[0], c.worn.back);
     again(c.keep[1], c.worn.under, c.worn.front);
     loosen(c, c.worn.front);
     if (c.mess) again(c.mess, c.worn.messy);
-    if (c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
     if (c.skin) {
       a = c.keep[1].getContext('2d').getImageData(t.x, t.y, t.w, t.h);
       for (i = 0; i < t.a.length; i++) a.data[i * 4 + 3] = t.a[i];
       c.skin.getContext('2d').putImageData(a, t.x, t.y);
     }
-    ['front', 'back', 'under', 'messy', 'braid'].forEach(function (key) { delete c.worn[key]; });   // they are on the sheets now
+    ['front', 'back', 'under', 'messy'].forEach(function (key) { bin(c.worn[key]); delete c.worn[key]; });   // they are on the sheets now
     if (owner === c) owner = null;                         // the sheets with dye on them were of the other colours
+    clearTimeout(due); if (look) due = setTimeout(function () { later(c); }, 60);
   }
+  function bin(e) { if (e && e.getContext) e.width = e.height = 0; }   // a sheet that is not needed any more gives its memory back at once
+  // the pictures nobody sees when the client sits down, one at a time, so that sitting down is quick; all of them (rest)
+  // when one is wanted before that
+  function later(c) { if (c.late.length) { c.wear(c.late.shift()); due = setTimeout(function () { later(c); }, 60); } }
+  function rest(c) { if (c) while (c.late.length) c.wear(c.late.shift()); }
+  function wearing(c, key) { var e = c.worn[key]; if (e) { e.className = key; figure.appendChild(e); } }   // a face piece that never came is left out
   function blow(now) {                                     // the dryer dries while the finger is on the hair, moving or not
     var dt = blown ? Math.min(now - blown, 50) : 16;
     blown = now;
@@ -1086,7 +1097,7 @@
     ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
-  function look(f) { face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
+  function look(f) { if (f !== 'calm') rest(cur); face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
   function startle() { if (face === 'smile') return; clearTimeout(timer); look('oh'); timer = setTimeout(calm, OH); }
   function calm() { clearTimeout(timer); look('calm'); }
   function buttons() { if (on.change) on.change(); }
@@ -1095,7 +1106,7 @@
     var c = clients[who]; if (!c) return;
     stop(); name = who; cur = c;
     while (figure.firstChild) figure.removeChild(figure.firstChild);
-    FACE.forEach(function (key) { var e = c.worn[key]; if (e) { e.className = key; figure.appendChild(e); } });   // a face piece that never came is left out
+    FACE.forEach(function (key) { wearing(c, key); });
     calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
     weave(cur); paintAll(cur);
     clearTimeout(fading); box.classList.toggle('tidy', !c.tangled);   // the mess of this client, as it was left
@@ -1169,11 +1180,11 @@
     card: function (id, skin, hair, into, x, y, w) {
       var c = clients[id], k = into.width / w, sw = Math.round(W * k / 4) * 4, sh = Math.round(H * k / 4) * 4, t = into.getContext('2d');
       t.clearRect(0, 0, into.width, into.height);
-      ['back', 'body', 'under', 'front', 'messy'].forEach(function (key) { if (c.pics[key]) t.drawImage(window.StudioLooks.dress(c.pics[key], key, c, skin, hair, sw, sh), -x * k, -y * k); });
+      ['back', 'body', 'under', 'front', 'messy'].forEach(function (key) { var e; if (c.pics[key]) { e = window.StudioLooks.dress(c.pics[key], key, c, skin, hair, sw, sh); t.drawImage(e, -x * k, -y * k); bin(e); } });
     },
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) colour(cur); } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
+    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) { rest(cur); colour(cur); } } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile

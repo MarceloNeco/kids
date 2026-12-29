@@ -135,6 +135,7 @@
   }
   function go(to) {
     if (screen === 'wash' && to !== 'wash') { hair.wet(Math.max(hair.wet(), basin.leave())); quiet(); }   // away from the basin: the hair is as wet as it was made
+    if (to === 'pick' && stale) dressed();
     screen = to; if (to !== 'salon') hold(null); else show();
   }
   // the basin: its buttons say which tool is in the hand and which one is offered; the way back pulses once the hair is clean
@@ -157,7 +158,7 @@
     var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
     if (!list.length) list = all;
     if (!list.length) return;
-    skin = any(LOOKS.skins); shade = any(LOOKS.shades); dressed();   // and any skin, with any colour of hair
+    skin = any(LOOKS.skins); shade = any(LOOKS.shades); dressed(true);   // and any skin, with any colour of hair
     sit(any(list).id);
   }
 
@@ -165,8 +166,10 @@
   function any(list) { return list[Math.floor(Math.random() * list.length)]; }
   function colours(c) { return [skin.asPainted ? null : skin.dot, shade && shade.id !== c.natural ? shade.dot : null]; }   // null: as painted
   function lay(id) { var as = colours(client(id)); return basin.show(id, as[0], as[1]); }   // the client at the basin, in the same colours
-  function dressed() {                                     // the dots say what is chosen, and the cards show it
+  var stale = false;                                       // the dice chose other colours, and the cards, out of sight, do not show them yet
+  function dressed(late) {                                 // the dots say what is chosen, and the cards show it (late: only when they are in sight again)
     [].forEach.call(d.querySelectorAll('.dot'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-skin') === skin.id || (shade && b.getAttribute('data-shade') === shade.id) ? 'true' : 'false'); });
+    stale = !!late; if (late) return;
     [].forEach.call(cards.children, function (b) {
       var id = b.getAttribute('data-client'), pic = b.firstChild, as = colours(client(id));
       if (!hair.has(id)) return;

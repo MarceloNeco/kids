@@ -10,17 +10,20 @@
   var OWN = [220, 149, 112];                               // the skin of the paintings
   var INK = [82, 74, 71], INKY = 75;                       // black hair at the edge of the skin, as light as it gets, and how light that is
 
+  var THIN = [198, 134, 101];                              // that skin at the temples
+
   function sheet(w, h) { var c = d.createElement('canvas'); c.width = w; c.height = h; return c; }
   function rgb(s) { return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)]; }
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   // how much of each point is inside some outlines of a client, 0 to 255, with a soft edge; found once for each size.
-  // grow: how much wider than the outlines, in points
-  function inside(name, outlines, w, h, k, grow) {
-    var key = name + w, c, x, p, i, m;
+  // grow: how much wider than the outlines, in points; soft: how wide, in points, the edge that is neither in nor out (8 or 16)
+  function inside(name, outlines, w, h, k, grow, soft) {
+    var key = name + w, c, x, p, i, m, n;
     if (masks[key]) return masks[key];
-    c = sheet(w / 2, h / 2); x = c.getContext('2d'); x.scale(k / 2, k / 2);
+    n = !soft ? 2 : k > 0.5 ? soft : soft / 4; c = sheet(Math.ceil(w / n), Math.ceil(h / n)); x = c.getContext('2d'); x.scale(k / n, k / n);
     outlines.forEach(function (o) { x.beginPath(); o.forEach(function (at) { x.lineTo(at[0], at[1]); }); x.closePath(); x.fill(); if (grow) { x.lineWidth = grow; x.stroke(); } });
-    m = sheet(w, h).getContext('2d'); m.drawImage(c, 0, 0, w, h); p = m.getImageData(0, 0, w, h).data;
+    for (; n > 2; n /= 2) { m = sheet(c.width * 2, c.height * 2); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height); c = m; }   // grown twice the size at a time: no steps
+    m = sheet(w, h).getContext('2d'); m.drawImage(c, 0, 0, c.width * 2, c.height * 2); p = m.getImageData(0, 0, w, h).data;
     m = new Uint8Array(w * h); for (i = 0; i < m.length; i++) m[i] = p[i * 4 + 3];
     return (masks[key] = m);
   }
@@ -29,7 +32,7 @@
     var t = [], k, v, r;
     for (k = 0; k < 3; k++) {
       t[k] = new Float32Array(256); r = s[k] / OWN[k];
-      for (v = 0; v < 256; v++) t[k][v] = r <= 1 || v < OWN[k] ? Math.min(255, v * r) : 255 - (255 - v) * (255 - s[k]) / (255 - OWN[k]);
+      for (v = 0; v < 256; v++) t[k][v] = r <= 1 ? v * r : v < OWN[k] ? s[k] * Math.pow(v / OWN[k], 1 + k * 0.02) : 255 - (255 - v) * (255 - s[k]) / (255 - OWN[k]);
     }
     return t;
   }
@@ -52,14 +55,14 @@
       var c = sheet(w, h), x = c.getContext('2d', { willReadFrequently: true });
       var wash = key === 'basin' || key === 'basinHair', q = w / (wash ? WASH : W), dark = line.kind === 'coily';
       var face = key === 'blink' || key === 'oh' || key === 'smile', bare = key === 'spare', body = key === 'body', short = body || key === 'scalp';
-      var m = null, only = null, top = body ? 70 : 50, rim = !wash && line.rim, tS, tH, a, p, i, n, k, l, s, mx, r, g, b, ha, sk, u, v, gx, gy;
+      var m = null, only = null, top = body ? 60 : 45, rim = !wash && line.rim, tS, tH, a, p, i, n, k, l, s, mx, r, g, b, ha, sk, thin, lit, u, v, z, gx, gy;
       x.drawImage(pic, 0, 0, w, h);
       if (!skin && !hair) return c;
       a = x.getImageData(0, 0, w, h); p = a.data;
       tS = skin && skinTable(rgb(skin)); tH = hair && hairTable(rgb(hair), line.light[short ? 1 : 0], dark);
       if (wash) m = inside(line.id + 'wash', line.washed, w, h, q, dark ? 8 : 0);
-      else if (body && dark) m = inside(line.id + 'cap', line.cap, w, h, q);
-      else if (body || bare) m = inside(line.id + 'body', [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q);
+      else if (body && dark) m = inside(line.id + 'cap', line.cap, w, h, q, 0, 8);
+      else if (body || bare) m = inside(line.id + (bare ? 'spare' : 'body'), [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q, bare ? 0 : 26, bare ? 0 : 16);
       else if (line.plain && (key === 'front' || key === 'under' || key === 'messy')) m = inside(line.id + 'plain', [line.plain], w, h, q);
       if (key === 'basin') { only = sheet(w, h).getContext('2d'); only.drawImage(hairPic, 0, 0, w, h); only = only.getImageData(0, 0, w, h).data; }
       for (i = 0, n = 0; i < p.length; i += 4, n++) {
@@ -67,12 +70,19 @@
         r = p[i]; g = p[i + 1]; b = p[i + 2]; l = 0.3 * r + 0.59 * g + 0.11 * b;
         mx = Math.max(r, g, b); s = (mx - Math.min(r, g, b)) / Math.max(mx, 1); gx = n % w / q; gy = n / w / q;
         // ha: how much of the point is hair. At the basin the black hair has a rim, three points wide, out of its painting
-        if (body) ha = dark ? m[n] / 255 * clamp((125 - l) / 50) : 1 - m[n] / 255;
+        if (body) ha = dark ? m[n] / 255 * clamp((150 - l) / 105) : clamp((ha = 1 - m[n] / 255) + Math.max(-0.5, (line.light[1] - l) / 25) * 4 * ha * (1 - ha) * clamp((line.ear - 190 - gy) / 80));   // on the forehead it ends by strands: the dark points first
         else if (face || bare) ha = 0;
         else if (key === 'basin' && dark) ha = !only[i + 3] && !only[i - 9] && !only[i + 15] && !only[i + 3 - w * 12] && !only[i + 3 + w * 12] ? 0 : s < 0.2 ? clamp((190 - l) / 115) : clamp((125 - l) / 50);
         else if (key === 'basin') ha = (1 - m[n] / 255) * Math.max(only[i + 3] / 255, line.gap && gy > line.gap[0] && gy < line.gap[1] && r > g && g > b ? clamp((s - 0.2) / 0.1) : 0);
-        else if (dark) ha = Math.max(clamp((125 - l) / 50), clamp((0.45 - s) / 0.2));
+        else if (dark) ha = Math.max(clamp((150 - l) / 105), clamp((0.3 - s) / 0.15));
         else ha = m ? 1 - m[n] / 255 : 1;
+        // black hair gets thin at the temples and the skin shows through it: how much hair there is (thin), and how light
+        // it can be (lit), for light there is the skin and not a shine
+        thin = 1; lit = top;
+        if (dark && !wash && ha) {
+          thin = Math.max(clamp((150 - l) / 105), clamp((0.3 - s) / 0.15)); lit = line.light[body ? 1 : 0]; lit += (top - lit) * clamp((0.35 - s) / 0.15);
+          ha = body ? m[n] / 255 : 1;
+        }
         // sk: of the rest, how much is skin
         sk = 0;
         if (tS && ha < 1 && r > b) {
@@ -84,9 +94,12 @@
         if (!ha && !sk) continue;
         for (k = 0; k < 3; k++) {
           v = p[i + k];
-          u = sk ? v + (tS[k][v] - v) * sk * (1 - ha) : v;
-          if (tH && ha) u += (tH[(dark && l > top ? top : l | 0) * 3 + k] - v) * ha;
-          else if (dark && tS && ha) u += (INK[k] * l / INKY - v) * clamp((s - 0.35) / 0.2) * ha;   // the warm light of the old skin on black hair
+          u = sk ? v + (tS[k][v] - v) * sk : v;
+          if (ha) {
+            z = tH ? tH[((dark && l > lit ? Math.max(lit * 0.4, lit - (l - lit) * 0.5) : l) | 0) * 3 + k] : dark ? v + (INK[k] * l / INKY - v) * (tS ? clamp((s - 0.35) / 0.2) : 0) : body && tS ? v + (tS[k][v] - v) * clamp((s - 0.5) / 0.08) * clamp((l - 95) / 15) : v;
+            if (thin < 1) z = (tS ? tS[k][THIN[k]] : THIN[k]) * (1 - thin) + (tH ? z : INK[k] * Math.min(1, l / INKY) * 0.6) * thin;
+            u += (z - u) * ha;
+          }
           p[i + k] = u;
         }
       }

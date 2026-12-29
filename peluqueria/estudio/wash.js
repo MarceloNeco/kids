@@ -58,6 +58,7 @@
   function dress(c, skin, hair) {                          // in other colours: the hair is built again from its painting in them
     var look = (skin || '') + (hair || ''), L = window.StudioLooks;
     if (c.look === look) return;
+    [c.dressed, c.hairAs].forEach(function (e) { if (e && e.getContext) e.width = e.height = 0; });   // the sheets of the other colours give their memory back
     c.look = look; c.dressed = null; c.hairAs = c.hairPic;
     if (look) {
       c.dressed = L.dress(c.pic, 'basin', c.line, skin, hair, W, H, c.hairPic); c.dressed.className = 'dressed';
