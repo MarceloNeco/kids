@@ -211,7 +211,7 @@ test('CA-19: with the braid button the drawer of combed hair has two rows at mos
   }
 });
 
-test('CA-6: with braids the drawer has the comb, the braid, undo and done, each whole on small phones in three languages', async () => {
+test('CA-6 (CA-61 of the twelfth slice): with braids the drawer has the comb, the spray, the dryer, the braid, undo and done, each whole on small phones in three languages', async () => {
   for (const [w, h, l] of [[320, 568, 'pt'], [568, 320, 'es'], [360, 640, 'en'], [844, 390, 'pt']]) {
     const pg = await chair('girl', Object.assign({ viewport: { width: w, height: h } }, lang(l))), where = w + '×' + h + ' ' + l;
     assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where + ': the drawer of combed hair');
@@ -224,7 +224,7 @@ test('CA-6: with braids the drawer has the comb, the braid, undo and done, each 
       return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
-    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'braid', 'undo', 'done'], where + ': the drawer with braids');
+    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'spray', 'dryer', 'braid', 'undo', 'done'], where + ': the drawer with braids');
     const a = await at(pg, BRAID.face[0], BRAID.face[1]), z = await at(pg, BRAID.face[2], BRAID.face[3]);
     for (const b of r.bar) {
       assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
@@ -286,39 +286,8 @@ test('CA-8: undo takes back a whole gesture of braid, what the help completed to
   clean(pg); await pg.context().close();
 });
 
-test('CA-9: on hair with dye the braid keeps the colours of its own painting, all of it, with no dye on the skin or on the rings; the comb brings the dyed hair back', async () => {
-  const pg = await chair('girl');
-  await take(pg, 'dye'); await S(pg, 'dye', 'blue');
-  for (let y = 120; y <= 620; y += 50) await stroke(pg, [[BRAID.x0, y], [BRAID.x1, y]]);
-  await away(pg);
-  const box = [BRAID.left - 40, 420, BRAID.left + 40, 600], dyed = await S(pg, 'dyed', ...box);
-  assert.ok(dyed > 50, 'the dye did not take on the hair');
-  await take(pg, 'braid');
-  await braidAll(pg);
-  // the canvas of the braid against its painting, point by point: where there is braid, the colour is the painting's
-  const r = await P(pg, async () => {
-    const img = new Image(); img.src = 'braids.webp'; await img.decode();
-    const k = document.querySelector('#client canvas.plait'), W = k.width, H = k.height, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
-    const want = x.getImageData(0, 0, W, H).data, got = k.getContext('2d').getImageData(0, 0, W, H).data;
-    let n = 0, off = 0, blue = 0;
-    for (let i = 0; i < W * H; i++) {
-      if (got[i * 4 + 3] < 250) continue;
-      n++;
-      if (Math.abs(got[i * 4] - want[i * 4]) + Math.abs(got[i * 4 + 1] - want[i * 4 + 1]) + Math.abs(got[i * 4 + 2] - want[i * 4 + 2]) > 24) off++;
-      if (got[i * 4 + 2] > got[i * 4] + 20) blue++;
-    }
-    return { n, off, blue };
-  });
-  assert.ok(r.n > 50000, 'the braid is not on its canvas: ' + JSON.stringify(r));
-  assert.equal(r.blue, 0, 'there is dye on the braid, the skin or the rings: ' + JSON.stringify(r));
-  assert.ok(r.off <= r.n * 0.002, 'the braid is not in the colours of its painting: ' + JSON.stringify(r));
-  await away(pg); await take(pg, 'comb');
-  for (let y = 90; y <= 880; y += 45) await stroke(pg, [[BRAID.x0 - 40, y], [BRAID.x1 + 40, y]]);
-  assert.equal((await plait(pg)).on, false, 'the comb left braid');
-  assert.equal(await S(pg, 'dyed', ...box), dyed, 'the dye of the hair did not come back with the loose hair');
-  clean(pg); await pg.context().close();
-});
+// CA-9 (the braid of dyed hair kept the colours of its painting) left with the twelfth slice: see CA-54 to CA-59 in
+// estudio-tranca-tinta.test.js
 
 test('CA-10: wet hair gives a braid that looks wet', async () => {
   const pg = await chair('girl');

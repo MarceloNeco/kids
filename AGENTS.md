@@ -213,7 +213,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, fourteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.20.0, the
+- Last delivery: 29/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.0, the braid
+  of dyed hair takes the colour of the dye, and the spray and the dryer work on braids** (game PENDENCIAS #50; spec
+  `docs/specs/estudio-fatia-12.md`, RN-22 to RN-28, CA-54 to CA-66; tests
+  `peluqueria/teste/estudio-tranca-tinta.test.js`, committed red before the code). One colour for the whole braid: the
+  one most of the hair in sight has (no dye counts as one). `colour` in `hair.js` makes the painting of the braid in that
+  colour once (`c.woven`), when the braid is picked and at an undo, never under the finger; the line of the girl in
+  `clients.js` has two new paintings, cut by program from the ones that existed (no credit spent): `spare` (what takes
+  no dye: rings, a fold of the ear) and `scalp` (the very short hair of the body, which shows between the braids). The
+  painting `braids` lost 531 pinholes and its hard edge by the forehead. `hairAt` with braids: a cell of the painting
+  that is braided, or loose hair not yet gone (`c.plaits` is also set where only loose hair went away: never read it
+  without `c.strip`). Older rules changed, said in the spec of the eighth slice: RN-5, RN-7, RN-8, CA-6, CA-9. Not
+  tried on a real phone. Open: dyed loose hair still leaves brown beside the face (#45, items 2, 4 and 5; `scalp` may
+  serve it too).
+- Before: 29/Dec/2026, fourteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.20.0, the
   braid beside the face is born at the forehead and comes down behind the ear** (game PENDENCIAS #54; spec
   `docs/specs/estudio-fatia-11.md`, RN-14 to RN-21, CA-40 to CA-53; tests
   `peluqueria/teste/estudio-tranca-lados.test.js`, committed red before the code). In 0.19.0 the shortest way through

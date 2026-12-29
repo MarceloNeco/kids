@@ -25,13 +25,16 @@
    The braid (specs docs/specs/estudio-fatia-8.md, 10 and 11): braid, in the line of a client, is the painting of its braids
    on the sheet of the stage; plait, where the little hand shows the first touch; roots, the points its braids are born
    from (the top of the forehead); hangs, the height of the painting from which the hair falls: a lock of braid follows
-   the braids of the head down to there and from there comes straight down (without it, the shortest way through the hair). */
+   the braids of the head down to there and from there comes straight down (without it, the shortest way through the hair).
+   On dyed hair the braid takes the dye (spec docs/specs/estudio-fatia-12.md): spare is the painting of what takes none (the
+   golden rings, a fold of her ear) and scalp the one of the very short hair of the body, which shows between the braids.
+   plaited: true = the tool stays in the drawer with braids in the hair. */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
-      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', plait: [500, 112], hangs: 400,
+      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', spare: 'braids-spare', scalp: 'girl-scalp', plait: [500, 112], hangs: 400,
       roots: [[438, 224], [455, 214], [470, 212], [485, 211], [502, 208], [520, 206], [537, 208], [554, 211], [570, 212], [585, 214], [602, 224]],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
@@ -55,8 +58,8 @@ window.StudioData = {
     { id: 'scissors', label: ['Tesoura', 'Scissors', 'Tijeras'], sound: 'scissors', gap: 160 },
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },
-    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', sound: 'water-spray', gap: 250 },
-    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' },
+    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', plaited: true, sound: 'water-spray', gap: 250 },
+    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', plaited: true, hum: 'dryer' },
     { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true },
     { id: 'braid', label: ['Trança', 'Braid', 'Trenza'], needs: 'braid', plaited: true, hand: 'plait', view: [190, 16, 850, 890], rub: 'comb-brush' }
   ],
