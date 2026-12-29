@@ -57,8 +57,10 @@ Limites no computador do teste: 400 ms por toque numa bolinha, 700 ms para senta
   com susto, sorrindo, raspado ou em trança; e, com a pele mais clara e o cabelo loiro, não há ponto do cabelo preto do
   menino.
 - **CA-75.** Dado cabelo loiro, quando corto, então o que cai é loiro; quando pinto e tiro a tinta, então volta a ser loiro.
+  Dado o corte ao lado do rosto, então cai só cabelo: nenhum pedaço de orelha, sobrancelha ou olho.
 - **CA-76.** Dado cabelo preto na menina, quando faço a trança, então ela é preta e os anéis são dourados.
 - **CA-77.** Dada a pia, então pele e cabelo são os escolhidos, seco e molhado, e a toalha, a capa e a pia são as de antes.
+  Não sobra pele antiga no pescoço e na testa, nem risco preto em volta do cabelo loiro.
 - **CA-78.** Dado o dado, quando sorteio várias vezes, então mudam o cliente, a pele e o cabelo, e as bolinhas dizem o que
   saiu; o cliente seguinte começa com a mesma escolha.
 - **CA-79.** Dado um cliente de outra cor, quando depois escolho as cores da pintura, então ele volta igual, ponto por
@@ -73,3 +75,6 @@ Cabelo grisalho (os clientes são crianças). Guardar a escolha no aparelho. Sob
 ## 8. Histórico
 
 - 29/Dez/2026: ficha escrita depois de provas em rascunho com oito combinações por cliente, olhadas de perto.
+- 29/Dez/2026, mais tarde: o teste do que cai mostrou um defeito que já estava no ar: com o cabelo cortado ao lado do
+  rosto caíam a orelha, a sobrancelha e um pedaço do olho. Consertado aqui (CA-75). E com quatro clientes os cartões
+  diminuem no celular deitado bem baixo (CA-21 da segunda fatia, que as bolinhas tinham apertado).
