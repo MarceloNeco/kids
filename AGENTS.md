@@ -213,7 +213,28 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.27.0, the selfie at the party** (PENDENCIAS #147; spec
+- Last delivery: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
+  measurement of the body reading** (PENDENCIAS #148; game PENDENCIAS #64 and #68; spec `docs/specs/baguncolandia-medicao.md`,
+  RN-1 to RN-10, CA-1 to CA-17; tests `baguncolandia/teste/measure.test.js` and the block "medição" in `pagina.test.js`,
+  committed red before the code). On the phone, in the room, ⚙️ Mais → 📏 Medir a leitura (skeleton on): four steps in big
+  words with the seconds left (stand still 6 s, jump 5 times 12 s, crouch 5 times 15 s, stand still 5 s), the jumps and
+  crouches the game saw of each child, and at the end a short report to copy: version, device, screen, camera, readings a
+  second, time of each reading, share of readings that count and why not, time to get ready, jumps and crouches seen in each
+  step beside the right number. No name, no room code; nothing is kept or sent. New `baguncolandia/measure.js` = the rules
+  and the text of the report, no screen and no clock of its own (`create(players, t0)`: `feed`, `tick`, `next`, `state`,
+  `totals`, `report`; `STEPS` and `word`); the screen is `#medicao` in `index.html` and `medirAbrir`, `medirPintar`,
+  `medirFim` in `app.js`. `Esqueleto.read(video, ms, players, frameMs)` now reads about once every `frameMs` on average when
+  the camera gives more pictures (a call without `frameMs`, the phone-only mode, is never skipped). Checked in the lab on a
+  Chromium 79 TV page paired with a phone page and a two-person fake camera: the whole measurement with one and with two
+  players, and the TV kept receiving the reading meanwhile. One independent review: "pode publicar", 6 findings reproduced
+  (1 medium, 5 low), over the method's limit of 5, so the slice was split: fixed here, each a red test first, the phone's Back
+  with the panel open (`Nav.abrir(medirSome)`: Back closes the panel only), "Copied ✓" without a copy, the report now tells
+  how many readings came and the longest pause, and `Esqueleto.stats().both` is what the reader did on the last picture;
+  two missing tests are game #71. **Not tested: a real phone, a real TV, children; nobody has used
+  the screen.** Out of this version (game #70): big-word warnings and the steps on the TV, phone-to-TV delay and TV frames
+  in the report. Shelf 219. Next: the owner runs the measurement with his daughters and pastes the report; what it shows
+  decides the next change (lite or full model, readings off the page's thread #65, skeleton on by default #66).
+- Before: 29/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.27.0, the selfie at the party** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-11 to RN-15, CA-21 to CA-38; test `selfie.test.js`, committed red before the code). In `painted-stage.js`: `selfie()` starts the scene, `posing(u)` says how
   much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `SELFIES` = the 5 poses of the owner's sheet, one after the other (the arm goes out aside, past the friend of that side: `beside`; `me`, `lo`, `hi` = the signs, `wink`; `R.reach` takes a hand to a place of the picture;
   in the third and fourth `passing` gives the phone from one hand to the other: `P.phoneIn`), three new hands in `painted/hands.webp` (`vee`, `thumb`, `hold`, fourth row), `spot` places the three, `gaze` leans the heads and moves the irises to the phone (`P.look`: the shader moves only the iris). **The face is one painting: turning the head on purpose makes it crooked, lean it instead**; `P.smile` = the open mouth, a painting over the closed one (`painted/smile-*.webp`, cut from the owner's own sheet: use his drawings as they are before trying to imitate them); `P.wink` (0 to 1) = two more paintings of his, `wink-*.webp` (the eye on the left of the picture squeezed shut, brow and cheek with it; the hair of each head stays over it) and `grin-*.webp` (the laugh of that side); the eye shadow is a piece of its own, `shade`, under the wink; `P.posing` draws an arm from the shoulder to the hand, so a folded forearm is over the sleeve; `blinks` = nobody blinks while posing. `close` makes the photo as the phone sees it (`R.fromAbove`: bodies seen from above; the arm grows to the corner on the side of the phone; `P.spin = 0`, or thin lines show on the clothes): **never empty `P.angle`, the engine breaks without a warning and the game falls back to the still painting**,
@@ -279,8 +300,7 @@ put photos of people or children's names in the repository (it is public).
   library lets the command go: `rest`), two left as game #68 (cap of 20 readings a second) and #69 (house modes ignore the new
   jump and crouch). Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
   minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
-  page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
-  warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.
+  page's own thread (game #65). Shelf 215.
 - Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).

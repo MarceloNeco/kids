@@ -2,6 +2,23 @@
   "app": "baguncolandia",
   "versoes": [
     {
+      "versao": "0.9.1",
+      "data": "29/Dez/2026",
+      "hora": "00:30:00",
+      "pt": [
+        "📏 Medir a leitura: no celular, em ⚙️ Mais, com o 🦴 esqueleto ligado. Quatro passos em letras grandes e, no fim, um relatório para copiar",
+        "🔋 O celular lê o corpo cerca de 20 vezes por segundo, mesmo quando a câmera manda mais imagens"
+      ],
+      "en": [
+        "📏 Measure the reading: on the phone, in ⚙️ More, with the 🦴 skeleton on. Four steps in big words and, at the end, a report to copy",
+        "🔋 The phone reads the body about 20 times a second, even when the camera sends more pictures"
+      ],
+      "es": [
+        "📏 Medir la lectura: en el móvil, en ⚙️ Más, con el 🦴 esqueleto encendido. Cuatro pasos en letras grandes y, al final, un informe para copiar",
+        "🔋 El móvil lee el cuerpo unas 20 veces por segundo, aunque la cámara mande más imágenes"
+      ]
+    },
+    {
       "versao": "0.9.0",
       "data": "28/Dez/2026",
       "hora": "21:40:00",
