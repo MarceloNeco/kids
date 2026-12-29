@@ -129,6 +129,7 @@ Tire uma foto dessa caixa e mande: é o que falta para achar o problema. O desen
 | `musicas/` | 13 MP3 de domínio público (FreePD, CC0); lista em `TRILHA` no `som.js` |
 | `batida.js` | microfone → batida e BPM (sem IA; `estimarBpm` é pura e testada no Node) |
 | `esqueleto.js` | esqueleto por IA (MediaPipe Pose na pasta comum `../libs/mediapipe/`, carregado só quando a pessoa liga): um leitor por criança, cada um procurando uma pessoa só, com a faixa da outra criança pintada de cinza; devolve os 13 pontos espelhados e a leitura de cada uma |
+| `measure.js` | a medição guiada da leitura do corpo (⚙️ Mais → 📏 Medir a leitura no celular), sem tela e sem câmera: os quatro passos, o que conta como pulo e agachada vistos e o texto do relatório (teste `teste/measure.test.js`; ficha `docs/specs/baguncolandia-medicao.md`) |
 | `gestures.js` | as regras da leitura do corpo, sem tela e sem câmera: o que vale como leitura, a altura em pé, pulo, agachada e quem é quem com duas crianças (testes `teste/gestures.test.js` e `teste/readers.test.js`) |
 | `spotify.js` / `config.js` | Spotify como controle remoto (PKCE, sem segredo); `config.js` guarda só o Client ID público |
 | `sw.js` | cache da pasta; `VERSAO` tem de ser igual a `APP_VERSION` |

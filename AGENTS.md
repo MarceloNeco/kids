@@ -213,7 +213,77 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026, twelfth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.18.0, at the
+- Last delivery: 29/Dec/2026, thirteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.19.0, the
+  braid grows from the root to the finger and has the colour of her hair** (game PENDENCIAS #52, #53; spec
+  `docs/specs/estudio-fatia-10.md`, RN-1 to RN-10, CA-22 to CA-34, which replaces RN-2 of `estudio-fatia-8.md`; tests
+  `peluqueria/teste/estudio-tranca-cresce.test.js`, committed red before the code). The owner saw the braid of 0.17.0
+  ("com ele fazendo parece que tá se transformando, uma metamorfose"; "esse laranja misturado com castanho, isso não
+  faz sentido") and sent a 10 s example video (kept outside this repository). In `hair.js`: the roots are data in the
+  client's line (`roots` in `clients.js`, her hairline; without it, the top of the hair); `rooted` works out once the
+  shortest way of every cell of the braid to the roots (`c.span`, `c.stem`, `c.rank`, `c.tip`); a touch makes a lock
+  (`lock`) that grows along that way to the finger in its own animation loop (`grow`, `grown`: 900 points a second,
+  34 wide, soft rim of 16) and goes on from where it was when the finger moves down; with 70 % made the help sweeps
+  from the roots to the tips in 0.8 s. **Two masks: how braided (`c.plaits`, `c.knot`) and how much of the loose hair
+  is gone (`c.sheds`, `c.shorn`). A lock leaves the loose hair under it; the loose hair leaves only with the help and
+  comes back with the comb** (taking it away near the braid paint left a pale gap and stair-steps by the ear: seen up
+  close, spec fixed first). A gesture ends with the locks it started (`lift`, `closing`, `stop`): pointer down, undo,
+  tool or client change, dye, smile and resize end it at once, whole. `busy()` counts locks and the sweep. A finger up
+  to 24 points beside the hair counts (`onHair`, `NIGH`). With less motion asked the lock is whole at the touch. The
+  painting of the braid was recoloured outside the game (`hue.py` in `frentes/passagens/materiais/estudio-tranca/`):
+  each point took the colour the loose hair has at the same lightness; golden rings and the smooth light paint by the
+  face stay (CA-34 measures it). **Tests of a gesture that grows wait for the hair to rest (`still`) before they
+  measure.** **A planted error that changes nothing proves nothing: check that it bites** (one of 29 was such; two
+  others made tests tighter: the lock that goes on must arrive in the time of the new piece, CA-23; the touch that
+  leaves nothing to see is now the comb's case, CA-20). **A second `var` or `function` with a name the file already has takes the place of the first without a word**: the
+  braid's loop was called `grow` like the tonic's work, its soft edge `BAND` like the reach of the scissors and its last
+  cell `last` like the clock of the fall, so the tonic grew nothing and the scissors reached 12 cells instead of 10; the
+  braid tests were green and only the whole game's tests showed it (guard without a browser in `estudio-arquivos`,
+  CA-39; it caught a fourth one, `drop`, in the very fix of the review). **Run the game's whole tests before the
+  review, not only the files of the slice.** One independent review: "não pode publicar", 6 findings reproduced (1
+  high, 2 medium, 3 low), more than the method's limit of 5, so the slice was split instead of fixed whole. Fixed here,
+  each with its test first: with the braid complete, loose hair the comb brought back by the edge of the hair stayed
+  for good, because a touch of the braid did nothing (now the rest makes itself again and takes it: `frayed`, CA-35);
+  undo while the rest made itself completed the braid first and celebrated (`quit` ends the gesture where it is,
+  CA-36); two rules had no test (the order the loose hair leaves in, CA-37; the numbers of the spec, CA-38, **with the
+  clock of the page in the hand of the test**: `pg.clock`, and no waiting helper after it is paused). Left for the next
+  slice (game PENDENCIAS #54): **on the sides of the face the lock does not look born at the forehead**: the shortest
+  way through the hair goes down the temple, where the painting has almost no braid, so the lock shows under the ear,
+  and a finger on the side of the head gives a patch of braid pieces in the smooth hair (the top of the head is right);
+  the fix is another design, the way of each braid of the painting written in the client's line; with it the tests
+  that measure the root on the sides and the sound that stops before the lock ends. No new painting, no credit (4,140 of the ceiling of
+  4,500 spent), no new sound. Shelf 220. Not tried on a real phone. Known and left: the braid painting holds the
+  straight hair of the temples, which shows with the neighbouring lock over the loose hair (about 12 points by the top
+  of the ear). Out of this version: a braid on dyed hair in the colour of the dye (#50), the head seen from the side
+  to braid (new paintings, over the credit ceiling: ask the owner), the owner's video as a presentation, a sound of
+  braiding (SonarONE), the braid on the boy. Next: game #54 (each braid its own way), then #50 with the dye fixes of #45.
+- Before: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
+  measurement of the body reading** (PENDENCIAS #148; game PENDENCIAS #64 and #68; spec `docs/specs/baguncolandia-medicao.md`,
+  RN-1 to RN-10, CA-1 to CA-17; tests `baguncolandia/teste/measure.test.js` and the block "medição" in `pagina.test.js`,
+  committed red before the code). On the phone, in the room, ⚙️ Mais → 📏 Medir a leitura (skeleton on): four steps in big
+  words with the seconds left (stand still 6 s, jump 5 times 12 s, crouch 5 times 15 s, stand still 5 s), the jumps and
+  crouches the game saw of each child, and at the end a short report to copy: version, device, screen, camera, readings a
+  second, time of each reading, share of readings that count and why not, time to get ready, jumps and crouches seen in each
+  step beside the right number. No name, no room code; nothing is kept or sent. New `baguncolandia/measure.js` = the rules
+  and the text of the report, no screen and no clock of its own (`create(players, t0)`: `feed`, `tick`, `next`, `state`,
+  `totals`, `report`; `STEPS` and `word`); the screen is `#medicao` in `index.html` and `medirAbrir`, `medirPintar`,
+  `medirFim` in `app.js`. `Esqueleto.read(video, ms, players, frameMs)` now reads about once every `frameMs` on average when
+  the camera gives more pictures (a call without `frameMs`, the phone-only mode, is never skipped). Checked in the lab on a
+  Chromium 79 TV page paired with a phone page and a two-person fake camera: the whole measurement with one and with two
+  players, and the TV kept receiving the reading meanwhile. One independent review: "pode publicar", 6 findings reproduced
+  (1 medium, 5 low), over the method's limit of 5, so the slice was split: fixed here, each a red test first, the phone's Back
+  with the panel open (`Nav.abrir(medirSome)`: Back closes the panel only), "Copied ✓" without a copy, the report now tells
+  how many readings came and the longest pause, and `Esqueleto.stats().both` is what the reader did on the last picture;
+  two missing tests are game #71. **Not tested: a real phone, a real TV, children; nobody has used
+  the screen.** Out of this version (game #70): big-word warnings and the steps on the TV, phone-to-TV delay and TV frames
+  in the report. Shelf 219. Next: the owner runs the measurement with his daughters and pastes the report; what it shows
+  decides the next change (lite or full model, readings off the page's thread #65, skeleton on by default #66).
+- Before: 29/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.27.0, the selfie at the party** (PENDENCIAS #147; spec
+  `docs/specs/purpurina-celular.md`, RN-11 to RN-15, CA-21 to CA-38; test `selfie.test.js`, committed red before the code). In `painted-stage.js`: `selfie()` starts the scene, `posing(u)` says how
+  much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `SELFIES` = the 5 poses of the owner's sheet, one after the other (the arm goes out aside, past the friend of that side: `beside`; `me`, `lo`, `hi` = the signs, `wink`; `R.reach` takes a hand to a place of the picture;
+  in the third and fourth `passing` gives the phone from one hand to the other: `P.phoneIn`), three new hands in `painted/hands.webp` (`vee`, `thumb`, `hold`, fourth row), `spot` places the three, `gaze` leans the heads and moves the irises to the phone (`P.look`: the shader moves only the iris). **The face is one painting: turning the head on purpose makes it crooked, lean it instead**; `P.smile` = the open mouth, a painting over the closed one (`painted/smile-*.webp`, cut from the owner's own sheet: use his drawings as they are before trying to imitate them); `P.wink` (0 to 1) = two more paintings of his, `wink-*.webp` (the eye on the left of the picture squeezed shut, brow and cheek with it; the hair of each head stays over it) and `grin-*.webp` (the laugh of that side); the eye shadow is a piece of its own, `shade`, under the wink; `P.posing` draws an arm from the shoulder to the hand, so a folded forearm is over the sleeve; `blinks` = nobody blinks while posing. `close` makes the photo as the phone sees it (`R.fromAbove`: bodies seen from above; the arm grows to the corner on the side of the phone; `P.spin = 0`, or thin lines show on the clothes): **never empty `P.angle`, the engine breaks without a warning and the game falls back to the still painting**,
+  `shooting` calls `onCount` and `onFlash`; `PaintedStage.every` = seconds of dancing until she takes one alone (tests change it). A photo never takes the place of an open window: it waits in
+  the corner (`#selfieShot`). Shelf 218. Not tried on a real phone. Next: hear the owner and his daughters.
+- Before: 28/Dec/2026, twelfth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.18.0, at the
   basin the water runs through the hair to the drain** (game PENDENCIAS #51; spec `docs/specs/estudio-fatia-9.md`, RN-1 to
   RN-11, CA-18 to CA-31; tests `peluqueria/teste/estudio-escorre.test.js`, committed red before the code), the tuning of
   the wash by the owner's example video (kept in words only: it shows a person). All in `peluqueria/estudio/wash.js`:
@@ -273,8 +343,7 @@ put photos of people or children's names in the repository (it is public).
   library lets the command go: `rest`), two left as game #68 (cap of 20 readings a second) and #69 (house modes ignore the new
   jump and crouch). Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
   minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
-  page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
-  warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.
+  page's own thread (game #65). Shelf 215.
 - Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).

@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.26.0';
+  var APP_VERSION = '0.27.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -425,8 +425,25 @@
       taken.push(s.top); return Object.assign(L.wear(L.clean({ who: who, age: look.age }), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' });
     };
     Som.balada();
-    openStage('partyStage', 'dance', look, { onTrouble: trouble, song: Som.bpm, friends: [friend('girl', 0), friend('boy', 1)] });
+    $('btSelfie').hidden = look.phone === 'none'; $('balada').classList.toggle('selfie', look.phone !== 'none'); hideShot();
+    openStage('partyStage', 'dance', look, { onTrouble: trouble, song: Som.bpm, friends: [friend('girl', 0), friend('boy', 1)], onCount: function () { Som.tocar('clique'); }, onFlash: flash, free: function () { return !janelaAberta && !document.querySelector('.bolinho-sair:not([hidden])'); } });
   }
+  // ---------- selfie: she and the friends (spec purpurina-celular.md, RN-11 to RN-15) ----------
+  var shot = null, shotOff = 0;
+  function selfiePhoto() {
+    var c = document.createElement('canvas'), p = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1080; p.width = 1000; p.height = 860; if (!stage || !stage.paint(p.getContext('2d'), 1000, 860, { close: true })) return null;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 1080, 1080); g.drawImage(p, 40, 40); g.fillStyle = '#d6387f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = "600 66px Fredoka, 'Baloo 2', system-ui, sans-serif"; g.fillText('✨ Purpurina ' + t('Nova Era', 'New Age', 'Nueva Era') + ' ✨', 540, 990); return c;
+  }
+  function flash(alone) { Som.tocar('foto'); var c = selfiePhoto(); if (!c) { if (!alone) sorry('🤳 Selfie'); return; } if (alone || janelaAberta) showShot(c); else openSelfie(c); }   // never in the place of a window that is open
+  function openSelfie(c) {
+    hideShot(); c.toBlob(function (blob) { if (!blob || atual !== 'balada') return; deliver(blob, 'purpurina-selfie-' + carimbo() + '.png', 'image/png', t('🤳 Que selfie!', '🤳 What a selfie!', '🤳 ¡Qué selfi!'), [t('💾 Salvar a foto', '💾 Save the photo', '💾 Guardar la foto'), t('A foto foi para a pasta Downloads (ou Arquivos).', 'The photo went to your Downloads (or Files).', 'La foto se ha guardado en la carpeta Descargas (o Archivos).')]); }, 'image/png');
+  }
+  // the one she took alone: small, for a while
+  function showShot(c) { hideShot(); shot = c; $('selfieShot').appendChild(c); $('selfieShot').hidden = false; shotOff = setTimeout(waitShot, 9000); }
+  function waitShot() { if (janelaAberta) shotOff = setTimeout(waitShot, 3000); else hideShot(); }
+  function hideShot() { clearTimeout(shotOff); shot = null; $('selfieShot').hidden = true; $('selfieShot').innerHTML = ''; }
+  $('selfieShot').addEventListener('click', function () { if (shot && !janelaAberta) openSelfie(shot); });
+  $('btSelfie').addEventListener('click', function () { if (stage) stage.selfie(); });
   function partyTap() { if (stage) { stage.tap(); Som.tocar('brilho'); } }
   $('partyStage').addEventListener('click', partyTap);
   $('btPartyMove').addEventListener('click', partyTap);
