@@ -72,6 +72,7 @@
         if (s.lastOk > -1e8 && t - s.lastOk > LIM.gone) reset();
         return view;
       }
+      if (s.lastOk > -1e8 && t - s.lastOk > LIM.gone) reset();   // no reading at all for that long is nobody for that long
       var dt = s.tPrev == null ? 0 : Math.min(0.25, Math.max(0, t - s.tPrev)), gap = s.lastOk > -1e8 ? t - s.lastOk : 0;
       s.tPrev = t; s.lastOk = t; view.ok = true; view.why = '';
       s.ruler.push([t, m.trunk]); while (t - s.ruler[0][0] > LIM.ruler) s.ruler.shift();
@@ -114,7 +115,12 @@
       view.sub = sub;
       return view;
     }
-    return { read: read, reset: reset, view: view };
+    /* the reader could not read at all (the library failed, or is not there): a command is let go like with a bad reading */
+    function rest(t) { if (t - s.lastOk > LIM.hold) { if (view.jump) s.landed = t; view.jump = false; view.crouch = false; } }
+    /* what she is now, to come back to if the next readings turn out to be somebody else's */
+    function keep() { var c = {}, k; for (k in s) c[k] = s[k] && s[k].slice ? s[k].slice() : s[k]; return { s: c, v: [view.ok, view.why, view.ready, view.jump, view.crouch, view.x, view.home, view.trunk, view.sub] }; }
+    function back(c) { var k; for (k in c.s) s[k] = c.s[k] && c.s[k].slice ? c.s[k].slice() : c.s[k]; view.ok = c.v[0]; view.why = c.v[1]; view.ready = c.v[2]; view.jump = c.v[3]; view.crouch = c.v[4]; view.x = c.v[5]; view.home = c.v[6]; view.trunk = c.v[7]; view.sub = c.v[8]; }
+    return { read: read, reset: reset, rest: rest, keep: keep, back: back, view: view };
   }
 
   /* ---------- who is who: one reader per child ---------- */
@@ -132,13 +138,16 @@
   function tracker(n, opts) {
     var aspect = (opts && opts.aspect) || 16 / 9, P = [], rd = [0, 1], turn = 0, i;
     // player 0 is on the left of the TV, which is the right half of the (not mirrored) picture
-    for (i = 0; i < n; i++) P.push({ g: create(opts), col: null, hip: null, sh: null, size: 0, at: -1e9, odd: 0, vx: 0, fresh: null });
+    for (i = 0; i < n; i++) P.push({ g: create(opts), col: null, hip: null, sh: null, size: 0, at: -1e9, odd: 0, vx: 0, fresh: null, safe: null, marked: -1e9 });
     function live(p, t) { return !!p.col && t - p.at <= KEEP; }
     function gap(a, b) { return Math.sqrt(Math.pow((a[0] - b[0]) * aspect, 2) + Math.pow(a[1] - b[1], 2)); }
-    function lose(p, t) { p.col = null; p.hip = null; p.at = -1e9; p.fresh = null; p.g.read(null, t); p.g.view.x = p.was; }
+    // the readings since her reader was marked were the sister's: her ruler, standing height, commands and avatar go back
+    function lose(p, t) { p.col = null; p.hip = null; p.at = -1e9; p.fresh = null; if (p.safe) { p.g.back(p.safe); p.safe = null; p.g.read(null, t); } else { p.g.read(null, t); p.g.view.x = p.was; } }
+    // a reading that may be the sister's: what the child was just before the first of a run of them is kept
+    function mark(p, t) { if (!p.safe || t - p.marked > KEEP) p.safe = p.g.keep(); p.marked = t; }
     function feed(i, lm, t) {
       var p = P[i]; p.fresh = null;
-      if (lm === undefined) return;
+      if (lm === undefined) { p.g.rest(t); return; }
       var col = lm ? column(lm) : null, c = lm && lm[L_HIP], d = lm && lm[R_HIP];
       if (!lm || !col || !c || !d) { p.g.read(null, t); return; }
       var hip = [(c.x + d.x) / 2, (c.y + d.y) / 2], e = lm[L_SH] || c, f = lm[R_SH] || d, sh = [(e.x + f.x) / 2, (e.y + f.y) / 2];
@@ -149,7 +158,8 @@
         var off = Math.abs(hip[0] - (p.hip[0] + p.vx * dt)) * aspect / size, grown = Math.abs(Math.log(size / Math.max(p.size, LIM.far)));
         p.odd = p.odd * Math.exp(-dt / FORGET) + (off > ODD ? off : 0) + (grown > GROWN ? grown : 0);
         p.vx = (hip[0] - p.hip[0]) / dt;
-      } else { p.odd = 1; p.vx = 0; }
+        if (off > ODD || grown > GROWN) mark(p, t); else if (p.odd < 0.1) p.safe = null;
+      } else { p.odd = 1; p.vx = 0; mark(p, t); }
       p.was = p.g.view.x;   // where her avatar was, in case this reading turns out to be her sister
       p.col = col; p.hip = hip; p.sh = sh; p.size = gap(hip, sh); p.at = t; p.fresh = lm;
       p.g.read(lm, t);
@@ -165,17 +175,22 @@
       if (n === 1) { feed(0, detect(0, []), t); return; }
       if (!live(P[0], t) && !live(P[1], t)) {
         // nobody followed: look at the whole picture; who is found belongs to the player of that side
-        var lm = detect(rd[0], []);
-        if (lm === undefined) return;
+        var used = 0, lm = detect(rd[0], []);
+        if (lm === undefined) { used = 1; lm = detect(rd[1], []); }   // that reader is not there (yet): look through the other
+        if (lm === undefined) { P[0].g.rest(t); P[1].g.rest(t); return; }
         if (!lm || !lm[L_HIP] || !lm[R_HIP]) { feed(0, null, t); feed(1, null, t); return; }
         var who = 1 - (lm[L_HIP].x + lm[R_HIP].x) / 2 < 0.5 ? 0 : 1;
-        if (who === 1) rd = [rd[1], rd[0]];
+        if (who !== used) rd = [rd[1], rd[0]];
         feed(who, lm, t);
         if (both && P[who].col) feed(1 - who, detect(rd[1 - who], [P[who].col]), t);
         return;
       }
       var order = both ? [0, 1] : [turn]; turn = 1 - turn;
-      for (var q = 0; q < order.length; q++) feed(order[q], detect(rd[order[q]], masks(order[q], t)), t);
+      for (var q = 0; q < order.length; q++) {
+        var w = order[q], got = detect(rd[w], masks(w, t));
+        feed(w, got, t);
+        if (got === undefined && !both) feed(1 - w, detect(rd[1 - w], masks(1 - w, t)), t);   // her reader is not there: the turn goes to the sister
+      }
       var a = P[0], b = P[1];
       if (live(a, t) && live(b, t) && (a.fresh || b.fresh)) {
         // (read one at a time, the older reading is taken to where she was going)
@@ -189,7 +204,9 @@
     return {
       n: n, step: step,
       state: function (i) { return { points: P[i].fresh, view: P[i].g.view }; },
-      masks: masks, reader: function (i) { return rd[i]; }
+      masks: masks, reader: function (i) { return rd[i]; },
+      /* the match starts: standing height and standing place are measured again; who is who stays */
+      again: function () { for (var z = 0; z < n; z++) { P[z].g.reset(); P[z].safe = null; } }
     };
   }
 

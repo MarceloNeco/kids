@@ -33,7 +33,7 @@
     return loading;
   }
   /* the second reader is only made when two children share one camera */
-  function another() { if (readers[1] || second || !make) return; second = make().then(function (lm) { readers[1] = lm; }, function () {}); }
+  function another() { if (readers[1] || second || !make) return; second = make().then(function (lm) { readers[1] = lm; }, function () { setTimeout(function () { second = null; }, 5000); }); }   // it could not be made: tried again in a while
   function detect(r, src, w, h, masks, ts) {
     var lm = readers[r]; if (!lm) return undefined;
     var input = src;
@@ -69,5 +69,7 @@
   }
   function pronto() { return !!readers[0]; }
   function fechar() { readers.forEach(function (lm) { try { lm && lm.close(); } catch (e) {} }); readers = []; make = null; loading = null; second = null; trk = null; trkKey = ''; cost = 0; }
-  root.Esqueleto = { carregar: carregar, read: read, pronto: pronto, fechar: fechar, tamanhoMB: tamanhoMB, stats: function () { return { ms: cost, both: both }; } };
+  /* the match starts: each child's standing height and standing place are measured again */
+  function again() { if (trk) trk.again(); }
+  root.Esqueleto = { carregar: carregar, read: read, again: again, pronto: pronto, fechar: fechar, tamanhoMB: tamanhoMB, stats: function () { return { ms: cost, both: both }; } };
 })(typeof self !== 'undefined' ? self : this);

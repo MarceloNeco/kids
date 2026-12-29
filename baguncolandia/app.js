@@ -679,7 +679,7 @@
     }
     function calibrar(faixaTxt) {
       if (cel.calib) cel.calib.parar();
-      if (cel.esqueleto && Esqueleto.pronto()) { $('calTxt').textContent = '🦴 ' + T('Esqueleto ligado: fique parado um instante', 'Skeleton on: stand still for a moment', 'Esqueleto activado: quédate quieto un momento'); $('calTxt').className = 'cal ok'; cel.sala.enviarDados({ e: 0, p: [], cal: { passo: 'fim', ok: true, caixa: null } }); return; }
+      if (cel.esqueleto && Esqueleto.pronto()) { Esqueleto.again(); cel.leituraTxt = ''; $('calTxt').textContent = '🦴 ' + T('Esqueleto ligado: fique parado um instante', 'Skeleton on: stand still for a moment', 'Esqueleto activado: quédate quieto un momento'); $('calTxt').className = 'cal ok'; cel.sala.enviarDados({ e: 0, p: [], cal: { passo: 'fim', ok: true, caixa: null } }); return; }
       var faixa = faixaTxt ? faixaTxt.split(',').map(Number) : null;
       $('btPularCal').style.display = '';
       cel.calib = Calibrar.iniciar({ visao: cel.visao, faixa: faixa,
