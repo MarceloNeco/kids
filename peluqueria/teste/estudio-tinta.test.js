@@ -543,3 +543,27 @@ test('CA-67: all the hair of the girl dyed blue, no brown is left between the ea
   assert.deepEqual(left, [], 'brown with all the hair dyed');
   clean(pg); await pg.context().close();
 });
+
+// how many points of a picture were skin before (light, more red than green, more green than blue) and have another colour after
+const stained = (pg, a, b) => P(pg, async pair => {
+  const [m, n] = await Promise.all(pair.map(async data => {
+    const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    return x.getImageData(0, 0, c.width, c.height).data;
+  }));
+  let skin = 0, off = 0;
+  for (let i = 0; i < m.length; i += 4) if (m[i] > 165 && m[i] > m[i + 1] + 25 && m[i + 1] > m[i + 2]) { skin++; if (Math.abs(m[i] - n[i]) + Math.abs(m[i + 1] - n[i + 1]) + Math.abs(m[i + 2] - n[i + 2]) > 30) off++; }
+  return { skin, off };
+}, [a, b]);
+
+test('CA-69: all the hair of the girl dyed blue, the skin of her jaw, of her chin and of her neck is as it was, on both sides', async () => {
+  const pg = await chairQuiet('girl'), jaws = [[600, 440, 652, 508], [384, 440, 436, 508], [436, 490, 600, 640]], before = [];
+  await take(pg, 'dye'); await pick(pg, 'blue');
+  for (const box of jaws) before.push(await picture(pg, box));
+  for (let y = 80; y <= 920; y += 60) await swipe(pg, [[300, y], [740, y]], 16);
+  const seen = [];
+  for (let i = 0; i < jaws.length; i++) seen.push(await stained(pg, before[i], await picture(pg, jaws[i])));
+  for (const v of seen) assert.ok(v.skin > 300, 'there is no skin there: the test looks at the wrong place: ' + JSON.stringify(seen));
+  for (const v of seen) assert.ok(v.off <= v.skin * 0.005, 'the dye is on her skin: ' + JSON.stringify(seen));
+  clean(pg); await pg.context().close();
+});
