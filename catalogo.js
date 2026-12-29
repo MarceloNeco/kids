@@ -17,7 +17,8 @@
              aparece na janela "✨ Novidades da semana" (novidades.js). Jogo novo = pôr a data do dia.
     atualizado (opcional) { data: 'AAAA-MM-DD', pt, en, es }: a última novidade que a pessoa nota num jogo que já
              existia (dono, 20/Nov/2026). Por 7 dias o jogo aparece em "Jogos atualizados" na mesma janela, com esta
-             frase. Versão nova de jogo com algo que se vê = trocar a data e a frase (uma só, curta, nos três idiomas).
+             frase. Versão nova de jogo com algo que se vê = trocar a data e a frase (uma só, curta, nos três idiomas):
+             é a frase nova que faz a janela voltar para quem já tocou em "Não mostrar mais" (docs/specs/novidades.md).
     instalar true = pode ser instalado e funciona sem internet (o service worker fica em url + 'sw.js')
     soOnline true = precisa de internet (ex.: YouTube e TV); o cartão mostra "🌐 Só com internet"
     tv       { texto, tag, param } = abre na TV com este parâmetro; param vai no fim do endereço
@@ -36,6 +37,7 @@
       en: 'Slide down the hill on cardboard or skis with your whole body: lean, jump, duck and throw tomatoes or snowballs. You can also play with your finger. Still a test version, in Portuguese only.',
       es: 'Baja la cuesta en cartón o con esquís usando el cuerpo: inclínate, salta, agáchate y lanza tomates o bolas de nieve. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
       tag: '▶ Jogar / Play / Jugar', soOnline: true,
+      atualizado: { data: '2026-12-29', pt: 'Cenário novo: descer a ladeira de skate, jogando balão d’água! E agora dá para jogar em dois, cada um no seu aparelho.', en: 'New scene: ride down the hill on a skateboard, throwing water balloons! And now two can play, each on their own device.', es: 'Escenario nuevo: ¡baja la cuesta en monopatín lanzando globos de agua! Y ahora se puede jugar entre dos, cada uno en su dispositivo.' },
       tv: { texto: 'Desça a ladeira com o corpo. A TV mostra 4 letras; o celular filma.', tag: '▶ Abrir na TV', param: '?tv' } },
     { id: 'baguncolandia', rec: ['tv', 'cam', 'dois'], nomes: { en: "Mayhemland", es: "Alborotolandia" }, nome: 'Bagunçolândia', ico: '🐶', img: '/kids/baguncolandia/icone.svg', cor: '#c6ff3d', url: '/kids/baguncolandia/',
       texto: 'Frutas, doces e personagens voam na TV e você corta, pega, chuta, pula e abaixa com o corpo. 1 ou 2 pessoas, boneco personalizável, ou no dedo no celular.',
@@ -99,7 +101,7 @@
       tag: '▶ Brilhar / Sparkle / Brillar', instalar: true,
       tv: { texto: 'Maquiagem, roupas e desfile. A TV mostra um código: no celular, toque em 📺 Conectar na TV e brinque com o celular de controle. Música do YouTube e do Spotify.', tag: '▶ Abrir na TV', param: '?tv=auto' } },
     { id: 'purpurina-nova', rec: ['tv'], nomes: { en: 'Purpurina New Age', es: 'Purpurina Nueva Era' }, nome: 'Purpurina Nova Era', ico: '💅', cor: '#ffb3e6', url: '/kids/purpurina-nova/', novo: '2026-11-19',
-      atualizado: { data: '2026-12-29', pt: 'Agora tem celular: escolha o modelo, a capinha, os adesivos, o fundo que mexe e o toque, e faça selfie com os amigos na Baladinha.', en: 'Now there is a phone: pick the model, the case, the stickers, a moving wallpaper and the ringtone, and take selfies with the friends at the party.', es: 'Ahora hay móvil: elige el modelo, la funda, las pegatinas, el fondo que se mueve y el tono, y haz selfis con los amigos en la minidisco.' },
+      atualizado: { data: '2026-12-29', pt: 'Selfie com beijinho na Baladinha! É a pose mais nova do celular, que tem modelo, capinha, adesivos, fundo que mexe e toque para escolher.', en: 'Blow a kiss in the party selfie! It is the newest pose of the phone, with a model, case, stickers, moving wallpaper and ringtone to pick.', es: '¡Selfi con besito en la minidisco! Es la pose más nueva del móvil, con modelo, funda, pegatinas, fondo que se mueve y tono para elegir.' },
       texto: 'Escolha menina ou menino, a idade, e monte o look: blusas, saias, calças, cabelos, acessórios, maquiagem e cenários. Desfile na passarela, dance na Baladinha, faça desafios e leve foto e GIF. A versão antiga é a Purpurina 80’s.',
       en: "Pick a girl or a boy, the age, and make the look: tops, skirts, pants, hairstyles, accessories, makeup and scenes. Walk the runway, dance at the party, take challenges and save photos and GIFs. The old version is Purpurina 80's.",
       es: "Elige niña o niño, la edad, y crea el look: blusas, faldas, pantalones, peinados, accesorios, maquillaje y escenarios. Desfila en la pasarela, baila en la minidisco, haz desafíos y guarda fotos y GIF. La versión antigua es Purpurina 80's.",

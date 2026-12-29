@@ -2,7 +2,7 @@
 
 **Pedido do dono (28/Dez/2026):** publicar no Bolinho de Chuva, como um card, a versão que ainda não está pronta, para as filhas jogarem e testarem o quanto antes.
 
-- **RN-1:** o card abre `/FeatureTesting/descida-3d/`, onde o jogo mora enquanto é protótipo. Nada é copiado para cá: versão nova lá aparece aqui sozinha.
+- **RN-1:** o card abre `/FeatureTesting/descida-3d/`, onde o jogo mora enquanto é protótipo. Nada é copiado para cá: versão nova lá aparece aqui sozinha. O aviso na janela "Novidades da semana" não: quem publica troca a data e a frase do `atualizado` no `catalogo.js` (`docs/specs/novidades.md`, RN-5).
 - **RN-2:** o card diz que é versão de teste e que precisa de internet (o jogo ainda não se guarda no aparelho).
 - **RN-3:** quando ficar pronto, o dono decide onde o jogo vai morar; só então ele ganha pasta, três idiomas e uso sem internet, como os outros.
 

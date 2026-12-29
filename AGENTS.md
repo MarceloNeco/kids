@@ -129,7 +129,8 @@ put photos of people or children's names in the repository (it is public).
 - Version bump, per game: `APP_VERSION` in `app.js`, `VERSAO` in the game's `sw.js` and a new entry on top of
   `versoes.json` (PT/EN/ES, date and time); the tests check the three are equal. A new file of a game goes into the
   `ARQUIVOS` list of its `sw.js`, and every file listed there must exist. Changed what a person sees or plays? Also update
-  the game's `atualizado: { data, pt, en, es }` in `catalogo.js` (shown for 7 days in "✨ Novidades da semana").
+  the game's `atualizado: { data, pt, en, es }` in `catalogo.js` (shown for 7 days in "✨ Novidades da semana"; a new
+  phrase, not only a new date, is what brings the window back; newest thing first, phones show about 3 lines).
 - Shelf (root) change: bump `var VERSAO` in the root `sw.js` and `data-versao` in `index.html`. Changed a shared piece
   (`idioma.js`, `navegacao.js`, `trilha.js`, …)? Run `node ferramentas/pecas-comuns.js`.
 - Several conversations work here at the same time (owner, 14/Nov/2026): start from the newest `main`, touch only your
@@ -213,7 +214,12 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026 (cloud coding session, Descida 3D conversation) — **only a real TV opens the games as a TV** (PENDENCIAS #151; spec
+- Last delivery: 29/Dec/2026, sixteenth (cloud coding session, Bolinho FM and shelf conversation) — shelf 225, the "Novidades da
+  semana" window shows the news again (PENDENCIAS #152; spec `docs/specs/novidades.md`; test `teste/news-window.test.js`, committed
+  red before the code): "do not show again" hides everything in the window and only that phrase (`chaveAtu` in `novidades.js`),
+  newest first, a new game also shows what changed, the list opens at its beginning. Slide has `atualizado` now: its conversation
+  changes it here when it publishes something the person sees. Not tried on a real phone. Next: hear the owner.
+- Before: 29/Dec/2026 (cloud coding session, Descida 3D conversation) — **only a real TV opens the games as a TV** (PENDENCIAS #151; spec
   `docs/specs/tv-de-verdade.md`; test `teste/real-tv.test.js`): `kids.js` took every device without touch for a TV, so a computer with a mouse got the code screen in
   every game. Now a TV has a TV name, or has no touch and is not a computer. No game changed. Shelf 224. Next: the owner tries it on his computer and his TV.
 - Before: 29/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.0, the braid
