@@ -260,12 +260,14 @@
     return e;
   }
 
-  const LISTS = { who: WHO, age: AGES, top: TOPS, bottom: BOTTOMS, hair: HAIRS, scene: SCENES, skin: SKINS, hairColor: HAIR_COLORS, topColor: COLORS, bottomColor: COLORS, ...GEAR, ...Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', STEPS])), lips: MAKEUP, shadow: MAKEUP, cheeks: MAKEUP, paint: PAINTS }, KEYS = Object.keys(LISTS);
+  const Phone = root.PurpurinaPhone || (typeof require === 'function' ? require('./phone.js') : null), PHONE = { phone: Phone.MODELS, phoneColor: Phone.COLORS, phoneCase: Phone.CASES, caseColor: Phone.COLORS, wall: Phone.WALLS, ring: Phone.RINGS }, NEW_PHONE = { phoneColor: 'pink', phoneCase: 'none', caseColor: 'lilac', wall: 'bolt', ring: 'purpurina', stickers: '' };
+  const LISTS = { who: WHO, age: AGES, top: TOPS, bottom: BOTTOMS, hair: HAIRS, scene: SCENES, skin: SKINS, hairColor: HAIR_COLORS, topColor: COLORS, bottomColor: COLORS, ...GEAR, ...Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', STEPS])), lips: MAKEUP, shadow: MAKEUP, cheeks: MAKEUP, paint: PAINTS, ...PHONE }, KEYS = Object.keys(LISTS);
   const none = keys => Object.fromEntries(keys.map(k => [k, 'none'])), RIGHT = Object.fromEntries(Object.keys(GEAR).map(k => [k + 'Size', 0])), BARE = { ...none(Object.keys(GEAR)), ...RIGHT }, CLEAN = none(['lips', 'shadow', 'cheeks', 'paint']);   // every piece in the right size; without accessories; without make-up
   const PLAIN = { girl: { top: 'ruffles', bottom: 'jeans', hair: 'loose' }, boy: { top: 'plaid', bottom: 'shorts', hair: 'short' } };
   const OWN = { girl: { top: 'ruffles', bottom: 'jeans' }, boy: { top: 'football', bottom: 'football' } };   // instead of clothes of the other one
-  // starting over keeps who it is and the age
-  const fresh = e => ({ who: e && e.who || 'girl', age: e && e.age || 'kid', ...PLAIN[e && e.who || 'girl'], scene: 'camarim', skin: 's3', hairColor: 'own', topColor: 'own', bottomColor: 'own', ...BARE, ...CLEAN });
+  const phoneOf = e => Object.fromEntries(Object.keys(PHONE).concat('stickers').map(k => [k, e[k]]));   // only the phone of a look
+  // starting over keeps who it is, the age and how the phone looks (out of the hand)
+  const fresh = e => ({ who: e && e.who || 'girl', age: e && e.age || 'kid', ...PLAIN[e && e.who || 'girl'], scene: 'camarim', skin: 's3', hairColor: 'own', topColor: 'own', bottomColor: 'own', ...BARE, ...CLEAN, ...NEW_PHONE, ...(e && e.who === 'boy' ? { phoneColor: 'sky', caseColor: 'mint' } : {}), ...(e && e.wall ? phoneOf(e) : {}), phone: 'none' });
   // anything that comes from the device or from another phone goes through here
   function clean(e) {
     if (!e || typeof e !== 'object') return fresh();
@@ -273,9 +275,9 @@
     const n = fresh({ who: from.who === 'boy' ? 'boy' : 'girl' }), hair = n.hair; for (const k of KEYS) if (by(LISTS[k], from[k])) n[k] = from[k];
     if (!shown('hair', n).some(h => h.id === n.hair)) n.hair = hair; if (n.who === 'boy') Object.assign(n, { lips: 'none', shadow: 'none', cheeks: 'none' });   // each one the own hair; no make-up on him, only face paint
     for (const k of ['top', 'bottom']) if (!suits(by(LISTS[k], n[k]), n)) { n[k] = OWN[n.who][k]; n[k + 'Color'] = 'own'; }
-    for (const k in GEAR) { if (n[k] !== 'none' && !suits(by(GEAR[k], n[k]), n)) n[k] = 'none'; if (n[k] === 'none') n[k + 'Size'] = 0; } return n;
+    for (const k in GEAR) { if (n[k] !== 'none' && !suits(by(GEAR[k], n[k]), n)) n[k] = 'none'; if (n[k] === 'none') n[k + 'Size'] = 0; } n.stickers = typeof from.stickers === 'string' ? Phone.write(Phone.read(from.stickers)) : ''; return n;
   }
-  const same = (a, b) => KEYS.every(k => a[k] === b[k]);
+  const same = (a, b) => KEYS.every(k => a[k] === b[k]) && a.stickers === b.stickers;
   // a set brings its own accessories; the make-up is hers, and so is the hair when the set was combed for the other one
   const wear = (e, set) => ({ ...e, top: set.top, bottom: set.bottom, hair: (by(HAIRS, set.hair).who || 'girl') === (e.who || 'girl') ? set.hair : e.hair, topColor: 'own', bottomColor: 'own', ...BARE, ...set.gear });
   // girl or boy: clothes that suit both stay
@@ -289,7 +291,7 @@
     return { ...e, ...RIGHT, ...extra, top: one(his(TOPS), e.top), bottom: one(his(BOTTOMS), e.bottom), hair: one(shown('hair', e)), scene: one(SCENES, e.scene), hairColor: r() < 0.35 ? one(hues(HAIR_COLORS)) : 'own', topColor: r() < 0.35 ? one(hues(COLORS)) : 'own', bottomColor: r() < 0.35 ? one(hues(COLORS)) : 'own' };
   }
   const SHEET = { set: 0, top: 18, bottom: 35, hair: 52, scene: 64, who: 77, girl: 79, boy: 83, lines: 11 };   // place of each kind in thumbs.webp (8 per line); girl and boy = their four ages
-  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, suits, shown, fresh, clean, same, wear, turn, toggle, random, place, start, forWho, score };
+  const api = { WHO, AGES, TOPS, BOTTOMS, HAIRS, SCENES, SKINS, HAIR_COLORS, COLORS, GEAR, MAKEUP, PAINTS, SETS, CHALLENGES, OLD, SHEET, by, suits, shown, fresh, clean, same, wear, turn, toggle, random, phoneOf, place, start, forWho, score };
   root.PaintedLook = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

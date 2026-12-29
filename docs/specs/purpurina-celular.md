@@ -1,0 +1,57 @@
+# Purpurina Nova Era: o celular e a selfie
+
+Pedido do dono (28/Dez/2026): um celular como acessório. Ao escolher, ele cresce e ocupa a tela toda; dá para escolher modelo (com e sem flip,
+com e sem antena, todo de toque ou de teclas), cor, capinha, adesivos, fundo que mexe e toque; dá para mexer nele, com barulhinho de tecla; ele
+aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova Era. PENDENCIAS #147.
+
+**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha.
+
+## 1. Regras
+- **RN-1 Só formatos nossos.** Nenhuma marca, nome, logotipo ou toque de celular de verdade: formas genéricas desenhadas aqui e melodias nossas.
+- **RN-2 As listas:** 10 modelos (4 de tela inteira ou com um botão, 1 que abre como livro, 1 que dobra no meio, flip com antena, deslizante, clássico de teclas,
+  tijolão com antena), 10 cores, 10 capinhas (cada uma nas 10 cores) e sem capinha, 16 adesivos, 10 fundos que mexem, 10 toques. Item novo = uma linha na lista de `phone.js`.
+- **RN-3 Faz parte do look:** `phone` (`none` = sem), `phoneColor`, `phoneCase`, `caseColor`, `wall`, `ring` e `stickers` (até 8; cada um são 3 letras: qual, x, y).
+  O celular é dela: conjunto, 🎲 surpresa, trocar menina e menino e começar um desafio não tiram nem mudam o celular. Começar de novo guarda o jeito dele, mas tira da mão.
+- **RN-4 Um quadradinho só, o primeiro da aba Extras,** com o desenho do celular dela. Toque: põe o celular na mão e abre a tela dele, crescendo do quadradinho até ocupar a tela.
+- **RN-5 A tela do celular:** 5 abas (Modelo, Capinha, Adesivos, Fundo, Toque), cores em bolinhas, e no alto só: virar, abrir ou fechar (só nos que dobram ou deslizam), brincar e pronto.
+  Cada aba mostra o lado que está mudando. "Sem celular" é o primeiro da aba Modelo. Toda a visita vale um passo do ↩.
+- **RN-6 Adesivos com o dedo:** tocar num adesivo cola; arrastar muda de lugar; arrastar para fora ou 🗑 tira. Passou de 8: um recado, nada some.
+- **RN-7 Brincar:** as opções somem e o celular ocupa a tela. Teclas fazem "pi" (cada uma o seu) e mostram o número; ligar chama; os de toque têm telefone, música e câmera com o rosto dela.
+  O mesmo funciona com as opções abertas, quando ele está de frente.
+- **RN-8 Som:** o toque para a música do jogo e ela volta quando ele acaba, quando sai da tela ou quando pega outro. 🔇 cala tudo. Os sons são feitos na hora pelo sintetizador que o jogo já tem
+  (`som.js`), menos dois toques, que são o refrão de músicas nossas (sem internet e sem a música guardada, tocam a versão feita na hora).
+- **RN-9 Na mão, em toda tela** (estúdio, menu, desfile, Baladinha, foto, GIF, TV): mão fechada nele, tamanho que acompanha a mão (e a idade). Parada: olha para ele, abaixa o braço, mostra a tela em vez
+  de dar tchau. Dançando: a mão do celular não bate palma nem vai à cabeça; o passo é o mesmo. O menino continua sem uma mão só na cintura. Nada pisca nem pula.
+- **RN-10 Sem celular, tudo fica igual ao que era.** Menos movimento pedido no aparelho = fundo parado e sem zoom.
+
+## 2. Critérios de aceite
+- **CA-1** Dado as listas, então 10/10/10/16/10/10, nomes únicos em três línguas, e nenhuma marca conhecida em nome nenhum.
+- **CA-2** Dado lixo ou look antigo, quando passa pela limpeza, então o celular fica `none` ou válido; código de adesivos errado vira vazio; ida e volta do código é igual.
+- **CA-3** Dado um look com celular, quando troca conjunto, 🎲, menina/menino ou começa um desafio, então o celular é o mesmo.
+- **CA-4** Dado cada modelo, de frente e de costas, aberto e fechado, então o desenho aparece inteiro dentro da medida dele, e o fundo muda com o tempo.
+- **CA-5** Dado menina e menino nas 4 idades, com celular, em todas as telas, então ele está na mão (encosta nela), mede de 0,45 a 1,1 da cabeça, e o braço nunca anda mais por quadro do que já andava sem ele.
+- **CA-6** Dado a dança com celular, então nenhum passo tem palma, e pernas e tronco são os mesmos de antes. Dado o menino, então nunca uma mão só na cintura.
+- **CA-7** Dado a aba Extras, então "Celular" é o primeiro, nas três línguas; quando toca, a tela dele abre, ele cresce e o look tem celular; ✓, ⬅ do aparelho e 🏠 funcionam; no estúdio ela está com ele; um ↩ desfaz a visita.
+- **CA-8** Dado cada aba, quando toca em cada item ou cor, então o look muda, o item fica marcado e o lado certo aparece. "Sem celular" tira e volta.
+- **CA-9** Dado a aba Adesivos, então colar, arrastar, tirar para fora, 🗑 e o limite de 8 funcionam e continuam depois de recarregar.
+- **CA-10** Dado brincar, então as opções somem, o celular ocupa pelo menos 85 % da altura ou da largura livre, teclas têm 34 px ou mais nos de teclas, fazem som e escrevem; ligar, música, câmera e início respondem.
+- **CA-11** Dado cada toque, então ele faz som, para a música, e ela volta; 🔇 = nada; sair da tela cala.
+- **CA-12** Dado celular em pé (360×640, 390×844), deitado, iPad em pé e deitado, computador e TV de 2021, então nada fica cortado, coberto ou de lado, nas três línguas.
+- **CA-13** Dado o controle da TV ou o teclado, então as setas chegam a todos os botões e às teclas do celular; os números do controle escrevem nele.
+- **CA-14** Dado o celular ligado à TV, então a mensagem leva o celular e a TV mostra.
+- **CA-15** Dado sem internet, então tudo do celular está na lista do `sw.js`. Dado o aparelho com menos movimento, então o fundo fica parado.
+- **CA-16** Dado um look sem celular, então a pose é número por número a de antes.
+- **CA-17** Dado o estúdio com o celular na mão, em qualquer idade e tela, então o celular aparece inteiro, nunca cortado na beirada.
+- **CA-18** Dado um look guardado (de antes do celular, ou com outro celular), quando ela veste, então a roupa muda e o celular dela continua como está.
+- **CA-19** Dado um celular pequeno de toque (320×568), então a aba "Tela inteira" não cobre nenhuma tecla.
+- **CA-20** Dado o quadradinho do celular em Extras, então mostra o celular como está: depois do ↩ e com as figuras desde o começo.
+
+## 3. Quem vê o quê, dados e segurança
+Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
+
+## 4. Desempenho desde o desenho
+Um arquivo novo de imagem (adesivos, 102 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
+
+## 5. Fora desta versão
+Mandar mensagem, foto da câmera de verdade, jogos dentro do celular, celular nas outras Purpurinas, dois celulares.
+Som é assunto do SonarONE; aqui só se usa o sintetizador que o jogo já tinha. Quando o motor de efeitos deles entrar neste jogo, toques e teclas mudam para lá (recado em `frentes/recados/`).
