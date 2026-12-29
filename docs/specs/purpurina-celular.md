@@ -30,7 +30,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
   Nas poses 3 e 4 o celular passa de uma mão para a outra na frente da barriga. Tudo vai e volta em movimento, sem trocar de repente.
   **Os três sorriem mostrando os dentes** (sorriso recortado da folha do dono, com a pele e o batom de cada um) e **olham para o celular**, com os olhos e a cabeça um pouco inclinada, nunca para quem joga; ninguém pisca nem fica de olho meio fechado enquanto posa (dono, 28/Dez/2026).
   O rosto não entorta: ele é uma pintura só, então a cabeça inclina e **nunca vira**, e só a íris anda (dono, 29/Dez/2026: "o rosto da menina ainda tá torto"); pálpebra, cílios e pele ficam parados. **Um braço dela estica com o celular e a outra mão faz V ou joinha**, do tamanho certo, com os dedos inteiros e o antebraço na frente da manga ("a mão tá flutuando"), nunca um braço caído;
-  os amigos também fazem V e joinha, e em algumas poses um dos três dá uma piscadinha de um olho só, que aparece na foto (dono, 29/Dez/2026).
+  os amigos também fazem V e joinha, e em algumas poses um dos três dá uma piscadinha de um olho só, que aparece na foto (dono, 29/Dez/2026). **A piscadinha é apertada, nunca um olho de sono** (dono, 29/Dez/2026: "essas piscadas não estão naturais"): recortada da imagem que ele fez, com a sobrancelha mais baixa, a bochecha levantada, ruguinhas de riso e a boca mais aberta, puxada para o lado da piscadinha. Vai e volta em 0,25 s, serve em qualquer cabelo e cor de pele, e leva a sombra e o batom de quem pisca.
   Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
 - **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com a festa atrás (folha "vista da cena e foto do celular" do dono, 28/Dez/2026). Ela fica na frente, um pouco maior; o braço dela sai do ombro, engrossa perto da lente e sai pelo lado
   da foto, do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
@@ -76,6 +76,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-35** Dado o olhar para o lado, então só o que está dentro do olho muda na pintura, e a cabeça não vira.
 - **CA-36** Dado cada cor de pele, menina e menino, quando chega o flash, então a boca aberta mostra dentes claros, nenhuma emenda aparece em volta dela, e antes da selfie ninguém está com ela.
 - **CA-37** Dado as 5 poses, menina e menino, nas 4 idades, então a mão em V e a joinha estão inteiras (nenhum dedo cortado), do tamanho de uma mão, e o antebraço aparece na frente da manga.
+- **CA-38** Dado menina e menino, com cada cabelo, quando alguém pisca na selfie, então a sobrancelha desce 3 pontos ou mais, a linha do olho faz um arco, a boca abre mais que o sorriso e sobe do lado da piscadinha, nada do olho aberto nem da sobrancelha antiga aparece, e nenhum quadro pula.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
