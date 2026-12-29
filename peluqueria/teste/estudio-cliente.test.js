@@ -413,7 +413,10 @@ test('CA-83: on a device four times slower the client in other colours sits in l
   }
   assert.ok(Math.max(...sat) < 1400, 'sat down in ' + sat.map(Math.round) + ' ms');
   await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await S(pg, 'go', 'pick'); await pg.waitForTimeout(600); await choose(pg, 'fair', 'red');
-  const have = await P(pg, () => { document.querySelector('.client-card[data-client="girl"]').click(); window.__studio.tidy(); document.getElementById('done').click(); return [].map.call(document.querySelectorAll('#figure > *'), e => e.className + ' ' + e.tagName); });
-  assert.deepEqual(have, ['body CANVAS', 'blink CANVAS', 'oh CANVAS', 'smile CANVAS'], 'the smile wanted at once: ' + have);
+  for (const [what, first] of [['the smile', "window.__studio.tidy(); document.getElementById('done').click()"], ['the braid', "window.__studio.tidy(); document.querySelector('.tool[data-tool=braid]').click()"]]) {
+    const have = await P(pg, first => { document.querySelector('.client-card[data-client="girl"]').click(); (0, eval)(first); return [].map.call(document.querySelectorAll('#figure > *'), e => e.className + ' ' + e.tagName); }, first);
+    assert.deepEqual(have, ['body CANVAS', 'blink CANVAS', 'oh CANVAS', 'smile CANVAS'], what + ' wanted at once: ' + have);
+    await pg.waitForTimeout(600); await S(pg, 'go', 'pick'); await pg.click('.client-card[data-client="boy"]'); await S(pg, 'go', 'pick');
+  }
   clean(pg); await pg.context().close();
 });
