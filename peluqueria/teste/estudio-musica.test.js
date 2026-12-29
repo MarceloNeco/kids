@@ -1,4 +1,4 @@
-// Haircut module of the Peluqueria, fifteenth slice: the music (spec docs/specs/estudio-fatia-15.md, CA-84 to CA-93).
+// Haircut module of the Peluqueria, fifteenth slice: the music (spec docs/specs/estudio-fatia-15.md, CA-84 to CA-95).
 // Run: node --test peluqueria/teste/estudio-musica.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -111,6 +111,7 @@ test('CA-87: one button silences the sounds and the music, and it is remembered'
 test('CA-88: the first tap on the sound button leaves everything silent, and the next taps too', async () => {
   const pg = await open(); await pg.tap('#sound');
   assert.ok(await silent(pg), 'the tap that silences started the music');
+  assert.deepEqual(pg.songs, [], 'the tap that silences asked for a song');
   await sit(pg); await pg.touchscreen.tap(195, 300);
   assert.ok(await silent(pg), 'a later tap started the music');
   await pg.tap('#sound'); await playing(pg);
@@ -159,6 +160,7 @@ test('CA-91: the credit is whole on the choosing screen, touches nothing and tak
       assert.equal(s.hit, false, size + ': the credit takes the tap'); assert.equal(s.buttons, 0, size + ': buttons of the player');
       return s;
     };
+    await pg.tap('.dot'); await playing(pg);
     assert.match((await whole('at once')).text, /Kevin MacLeod.*CC BY 4\.0/);
     await pg.waitForTimeout(5400);                          // the shared player folds itself after 5 s: the credit stays
     const longest = lists().songs.map(s => '🎵 ' + s.t + ' · ' + s.au + ' · ' + s.lic + ' ').sort((a, b) => b.length - a.length)[0];
@@ -177,6 +179,36 @@ test('CA-92: without internet the favourite kept on the device plays', async () 
   const pg = await open({ context: ctx, init: () => Object.defineProperty(navigator, 'onLine', { get: () => false }) });
   await sit(pg); await playing(pg);
   assert.match((await music(pg)).src, /^blob:/); assert.deepEqual(pg.songs, []);
+  await ctx.close();
+});
+
+test('CA-92: without internet and without the favourite, silence, even when the device has other songs', async () => {
+  const pg = await open({ init: () => Object.defineProperty(navigator, 'onLine', { get: () => false }) });   // the server answers, as the copy kept by the game's sw.js does
+  await sit(pg); await pg.touchscreen.tap(195, 300);
+  assert.ok(await silent(pg, 1500), 'a song that is not the favourite plays without internet');
+  assert.deepEqual(pg.errors, []); await pg.context().close();
+});
+
+test('CA-94: a device without audio, which has no sound button, has no music', async () => {
+  const pg = await open({ init: () => { delete window.AudioContext; delete window.webkitAudioContext; } });
+  assert.equal(await pg.isVisible('#sound'), false);
+  await sit(pg); await pg.touchscreen.tap(195, 300);
+  assert.ok(await silent(pg)); assert.deepEqual(pg.songs, []);
+  await pg.context().close();
+});
+
+test('CA-95: who turned the sound off in the falling-items game finds the haircut silent, and turns it on there', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', hasTouch: true, serviceWorkers: 'block' });
+  const pg = await ctx.newPage(); pg.songs = [];
+  await pg.goto(game); await pg.waitForSelector('#btCortar');
+  const press = () => pg.evaluate(() => document.getElementById('btSom').click());   // the button is on the screen of the round
+  const cut = async () => { await Promise.all([pg.waitForURL(/\/estudio\//), pg.tap('#btCortar')]); await pg.waitForSelector('.client-card', { state: 'visible' }); };
+  await press(); await cut();
+  pg.on('request', q => { if (SONG.test(q.url())) pg.songs.push(q.url()); });
+  await pg.tap('.client-card'); assert.ok(await silent(pg)); assert.deepEqual(pg.songs, []);
+  await pg.tap('#sound'); await playing(pg);                // turned on here, it stays on when coming again
+  await pg.goto(game); await cut(); await pg.tap('.client-card'); await playing(pg);
+  await pg.goto(game); await press(); await press(); await cut(); await pg.tap('.client-card'); await playing(pg);   // off and on in the game: on
   await ctx.close();
 });
 
