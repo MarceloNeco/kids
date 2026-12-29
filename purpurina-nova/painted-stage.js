@@ -186,7 +186,7 @@
   // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together. n = which pose; photo = as the phone sees them: her arm goes out of the picture
   function selfieAt(s, i, body, arms, n, photo) {
     const S = SELFIES[n], her = i < 0, side = i ? -1 : 1, lens = photo && her;
-    const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, selfieL: lens ? 1 : 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
+    const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
     if (i === 1 && S.hi) { const [x, y, lean] = S.hi === 'vee' ? [30, 20, 0.12] : [-6, 92, -0.1]; P.handR = R.hand(S.hi); R.reach(P, 'R', [P.shR[0] + x * body.arms, P.shR[1] + y * body.arms, 130 * body.arms], lean); }
     if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k], to = S.beside && beside(body); R.reach(P, S.k, [360 + sd * (to ? to.hand : S.at * body.chest), sh[1] - (to && to.low || S.up) * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; if (S.k === 'R') P.handL = R.hand(''); }
     return P;
@@ -389,7 +389,7 @@
       if (rig && rig.lost()) { engine(); return false; }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); const k = h / H, c = () => ctx.setTransform(k * cam.z, 0, 0, k * cam.z, cam.x * k, cam.y * k); c();
-    if (o.scene) ctx.drawImage(o.scene, ...crop(o.scene, w, h), 0, 0, U, H);
+    if (o.scene) ctx.drawImage(o.scene, ...crop(o.scene, w, h), 0, o.drop || 0, U, H);
     if (o.lines) { ctx.save(); ctx.translate(U / 2 - 360, 0); ctx.fillStyle = 'rgba(190,150,215,.32)';   // lines of light across the runway: they show that the feet do not slide
       for (let i = 0; i < 14; i++) { const y = q => HORIZON + (FLOOR - HORIZON) * FAR / (FAR + q), a = Math.min(1330, y(i * 330)), b = y(i * 330 + 16), l = q => (q - HORIZON) * 0.455; if (b < 822) continue; ctx.beginPath(); ctx.moveTo(364 - l(a), a); ctx.lineTo(364 + l(a), a); ctx.lineTo(364 + l(b), b); ctx.lineTo(364 - l(b), b); ctx.fill(); } ctx.restore(); }
     if (o.behind) { ctx.setTransform(k, 0, 0, k, 0, 0); o.behind(ctx, U); c(); }
@@ -440,7 +440,7 @@
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt) };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt).map(g => (g.P.blink = blinks(at, g), g)), close };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
@@ -448,17 +448,28 @@
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
+    // where the phone is, in the scene; and somebody looks at it: the head turns, and the eyes go the rest of the way
+    function phoneSpot(t, U) { const P = selfieAt(t, -1, now.body, now.arms, which), q = spot(U, -1), p = R.phoneAt(P); return [q.x + (p[0] - 360) * q.s, q.y + (p[1] - now.sole) * q.s, P['wr' + P.phoneIn][2] * q.s]; }
+    function gaze(P, g, q, to) {
+      const n = R.project(P.neck), x = (to[0] - q.x) / q.s - n[0] + 360, y = (to[1] - q.y) / q.s + g.sole - g.chin + 60 * g.body.head, z = Math.max(110, to[2] / q.s - 60), yaw = Math.atan2(x, z), head = clamp(yaw * 0.6, -0.45, 0.45), d = Math.hypot(x, y, z);
+      P.angle.head = head; P.headRoll += head * 0.1; P.headNod = clamp(y / d * 8, -4, 5); P.look = [clamp(Math.sin(yaw - head) * 22, -7, 7), clamp(y / d * 7, -3, 3)]; return P;
+    }
     // v: how much of the way to the selfie; the three glide to their places and one pose becomes the other
     function together3(g, i, t, U, v) {
-      const a = i === 2 ? -1 : i, S = selfieAt(t, a, g.g.body, g.g.arms, which), e = ease(v), q = spot(U, a), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
-      if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
+      const a = i === 2 ? -1 : i, q = spot(U, a), S = gaze(selfieAt(t, a, g.g.body, g.g.arms, which), g.g, q, phoneSpot(t, U)), e = ease(v), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
+      P.look = S.look.map(c => c * e); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
     }
-    // the photo of the selfie: the three faces, close, with the arm that goes up to the phone, out of the picture
-    function closeUp(c, w, h) {
-      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, ...spot(1000, a, true) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / ((SELFIES[which].hi === 'vee' ? 850 : 806) - left);   // the hand that holds the phone stays out of the picture
-      return compose(c, w, h, { scene, girls: all, cam: { z, x: -left * z, y: (30 - top) * z }, behind: (x, u) => lights(x, u, 1.3, 0, 1) });
+    // the photo of the selfie is what the phone sees (RN-13): the three faces close, looking at the lens, she in front, the bodies from above, and her arm growing towards the corner on the side of the phone
+    function close(w, h) {
+      const U = H * w / h, k = SELFIES[which].k, sd = k === 'L' ? -1 : 1, gap = i => Math.max(212, 1.15 * 66 * (1.12 * now.body.head + 1.08 * friends[i].body.head) + 70), wide = 640 + 2 * (Math.max(gap(0), gap(1)) - 212) + (SELFIES[which].hi === 'vee' ? 30 : 0), all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => {
+        const her = a < 0, body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; P.look = [0, 0];
+        R.fromAbove(P, 0.6, 630 / (P.hips[1] - P.neck[1])); P.spin = P.angle.head = 0;
+        if (her) { P['hand' + k] = R.hand(''); const sh = P['sh' + k], far = (x, y, z) => { const v = 2300 / (2300 - z); return [360 + (x - 360) / v, 620 + (y - 620) / v, z]; }, goes = u => far(sh[0] + sd * 215 * u, sh[1] + 215 * u, sh[2] + 900 * u); P['el' + k] = goes(0.5); P['wr' + k] = goes(1); P['tip' + k] = goes(1.3); }   // near the lens an arm looks long and thick
+        return { g: her ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, x: 500 + (her ? 0 : a ? gap(1) : -gap(0)), y: her ? 1224 : 1204, s: her ? 1.12 : 1.08 }; });
+      const top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), z = U / wide; return { all, cam: { z, x: (Math.max(gap(0), gap(1)) - 392) * z, y: (28 - top) * z }, top };
     }
-    const spot = (U, a, photo) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], near = !photo && S.beside && a === (S.k === 'L' ? 0 : 1) && beside(now.body).friend; return { x: U / 2 + (a < 0 ? 12 : near ? 12 + (a ? near : -near) : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
+    function closeUp(c, w, h) { const { all, cam, top } = close(w, h); return compose(c, w, h, { scene, drop: top - 250, girls: all, cam, behind: (x, u) => lights(x, u, 1.3, 0, 1) }); }
+    const spot = (U, a) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], near = S.beside && a === (S.k === 'L' ? 0 : 1) && beside(now.body).friend; return { x: U / 2 + (a < 0 ? 12 : near ? 12 + (a ? near : -near) : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
     function counting(x, U, u) {
       if (u < 0 || u > SELFIE) return; const n = Math.floor((u - COME) / COUNT), f = (u - COME) / COUNT - n;
       if (n >= 0 && n < 3) { const z = 190 * (1 + 0.5 * (1 - Math.min(1, f * 4)) ** 2); x.save(); x.globalAlpha = Math.min(1, f * 6, (1 - f) * 4); x.font = '600 ' + z + "px Fredoka, 'Baloo 2', system-ui, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 22; x.lineJoin = 'round'; x.strokeStyle = '#d6387f'; x.fillStyle = '#fff'; x.strokeText(3 - n, U / 2, 190); x.fillText(3 - n, U / 2, 190); x.restore(); }
@@ -472,10 +483,12 @@
       return [{ g: now, P: idleAt(t, now.arms, waving(t), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
+    // nobody blinks for the photo (an eye that was closing opens at once)
+    const blinks = (t, g) => calm ? 0 : blink(t + (g.g === now ? 0 : g.x)) * clamp(Math.max(1 - (t - shotAt) / 0.1, (t - shotAt - SELFIE + 0.1) / 0.1), 0, 1);
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
       q = q || {}; if (!now) return false; if (q.close) return closeUp(c, w, h); const t = q.at == null ? s : q.at, tt = q.turn != null ? q.turn : q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
-      for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
+      for (const g of list) g.P.blink = blinks(t, g);
       const n = ease(near), size1 = fit(now, 0.98), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
       // close to her: the head in the middle. With the phone up, she goes a little to the side, and a little away if it still does not fit
       const arm = now.body.phone ? (360 - reach(now.body)) * size1 : 0, z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1), arm ? (U - 14) / (arm + 118 * now.body.head * size1) : 9), n), aside = Math.max(0, arm * z + 7 - U / 2);
@@ -556,7 +569,7 @@
     });
   }
 
-  const api = { every: 40, SELFIE, FLASH, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { every: 40, SELFIE, FLASH, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, show: (c, g, P) => compose(c, 720, H, { girls: [{ g: g.g, P, x: 360, y: g.g.sole, s: 1 }], alone: true }), spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

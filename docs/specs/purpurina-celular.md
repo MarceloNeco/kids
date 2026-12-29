@@ -29,8 +29,8 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
   (4) para o outro lado, com a outra mão: o celular passa de uma mão para a outra na frente da barriga; (5) para o lado e um pouco mais alto, com joinha do amigo. Tudo vai e volta em movimento, sem trocar de repente.
   **Os três olham para o celular**, com a cabeça e com os olhos, nunca para quem joga; ninguém pisca nem fica de olho meio fechado enquanto posa (dono, 28/Dez/2026).
   Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
-- **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com o chão da festa atrás (dono, 28/Dez/2026). O braço dela sai da foto
-  do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
+- **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com a festa atrás (folha "vista da cena e foto do celular" do dono, 28/Dez/2026). Ela fica na frente, um pouco maior; o braço dela cresce e sai pelo canto
+  de baixo da foto, do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
   Abre com 💾 Salvar e 📤 Compartilhar, igual à foto e ao GIF. Nada é guardado sozinho.
 - **RN-14 De vez em quando ela tira sozinha** (a cada 40 s de dança, mais ou menos): a foto aparece pequena num canto por uns 9 s, sem interromper; tocar nela abre a foto grande. Nunca com uma janela aberta nem durante o GIF.
 - **RN-15 Menos movimento pedido no aparelho:** sem cena; o botão já entrega a foto.

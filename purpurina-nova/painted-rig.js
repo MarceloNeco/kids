@@ -78,7 +78,6 @@
   const FOLD = { L: [[40, 0], [60, -104], [60, -104], 14], R: [[40, 0], [64, -104], [64, -112], 36] };   // arms crossed: the left one goes under, the right one lies over it. The last number: how far past the other shoulder the finger tips end
   // which hand is seen. all = how much there is of each one ('' = hanging, raised, on the hip, from the side); it turns from one to the other, and changes when it is narrow. Open and closed are the same raised hand: the fingers bend
   const pick = (all, grip) => { const [first, next] = Object.keys(all).sort((a, b) => all[b] - all[a]), w = all[first] - all[next]; return { kind: first === 'palm' && grip > 0.5 ? 'fist' : first, wide: 0.42 + 0.58 * w, long: first ? 1 : 1 - CURL * grip * (1 - w), grip, all }; };
-  const SELFIE = [[30, 60], [60, 80], [60, 80]];   // the photo of the selfie: the arm that goes to the phone, out of the picture
   const withPhone = show => pick({ '': 0, hip: 1 - show, palm: show, clap: 0 }, 1);   // the hand of the phone, on the left of the picture. show = 1: its screen looks at you, the fingers over it; 0: you see its back and the back of the hand
   const hand = kind => pick({ '': 0, hip: 0, palm: 0, clap: 0, [kind]: 1 }, 1);
   // takes a hand to a place of the picture, [x, y] with the arm as straight as it goes, to the front, or [x, y, z] with the elbow down. The hand stands up; lean = how much to the outside
@@ -87,6 +86,11 @@
     for (let i = 0; i < 12; i++) { const s = CAM_D / (CAM_D - z); v = [CX + (to[0] - CX) / s - S[0], CAM_Y + (to[1] - CAM_Y) / s - S[1], z - S[2]]; if (to[2] == null) { v[2] = Math.sqrt(Math.max(0, full * full - v[0] * v[0] - v[1] * v[1])); z = S[2] + v[2]; } }
     const l = Math.hypot(...v), d = Math.min(l, full), u = v.map(c => c / l), a = (up * up - fore * fore + d * d) / (2 * d), h = Math.sqrt(Math.max(0, up * up - a * a)); let f = [sd * 0.3, 1, 0]; const q = f[0] * u[0] + f[1] * u[1]; f = f.map((c, i) => c - q * u[i]); const n = Math.hypot(...f), t = [sd * (lean || 0), -1, 0], m = Math.hypot(...t);
     P['el' + k] = S.map((c, i) => c + u[i] * a + f[i] / n * h); P['wr' + k] = S.map((c, i) => c + u[i] * d); P['tip' + k] = P['wr' + k].map((c, i) => c + t[i] / m * HAND * B.hand);
+  }
+  // as a phone held up in front of her sees the same pose: from above by a, so what is lower is farther and smaller, and what comes to the lens grows. near = how close the lens is
+  function fromAbove(P, a, near) {
+    const c = Math.cos(a), s = Math.sin(a), [, y0, z0] = P.neck, turn = p => [p[0], y0 + (p[1] - y0) * c + (p[2] - z0) * s, z0 + ((p[2] - z0) * c - (p[1] - y0) * s) * near];
+    for (const k in P) if (Array.isArray(P[k]) && P[k].length === 3) P[k] = turn(P[k]); if (P.cloth) for (const k in P.cloth) P.cloth[k] = turn(P.cloth[k]); return P;
   }
   const GRAB = [26, 83];   // the middle of the phone, from the wrist of the hand that shows its back: towards her and up, in the painting
   function phoneAt(P) { const k = P.phoneIn || 'L', sd = k === 'L' ? 1 : -1, w = project(P['wr' + k]), t = project(P['tip' + k]), l = Math.hypot(t[0] - w[0], t[1] - w[1]) || 1, u = [(t[0] - w[0]) / l, (t[1] - w[1]) / l], long = l / HAND, wide = P.body.hand * w[2]; return [w[0] + u[0] * GRAB[1] * long - u[1] * GRAB[0] * sd * wide, w[1] + u[1] * GRAB[1] * long + u[0] * GRAB[0] * sd * wide, wide]; }
@@ -127,7 +131,7 @@
       const add = (o, v, l) => o.map((c, i) => c + v[i] * l);
       // two gestures, each a target the arm glides to: hand on the hip (o.hip) and a wave (o.wave)
       let A = [[a, ab], [a + bend, ab - inw], [a + bend * 0.7, ab - inw * 1.6]]; const to = (B, v) => { A = A.map((q, i) => [mix(q[0], B[i][0] * D2R, v), mix(q[1], B[i][1] * D2R, v)]); };
-      if (k === 'R' && o.hip) to(HIP, o.hip); if (k === 'L' && o.selfieL) to(SELFIE, o.selfieL); else if (k === 'L' && B.phone) { if (!o.free) to(HOLD, o.hold == null ? 1 : o.hold); } else if (k === 'L' && o.hipL) to(HIP, o.hipL); if (o['fold' + k] && !(k === 'L' && B.phone)) {   // the elbow opens as much as it takes for the hand to end at the other arm, whatever the size of the body
+      if (k === 'R' && o.hip) to(HIP, o.hip); if (k === 'L' && B.phone) { if (!o.free) to(HOLD, o.hold == null ? 1 : o.hold); } else if (k === 'L' && o.hipL) to(HIP, o.hipL); if (o['fold' + k] && !(k === 'L' && B.phone)) {   // the elbow opens as much as it takes for the hand to end at the other arm, whatever the size of the body
         const [, f, h, past] = FOLD[k], reach = -FORE * B.arms * Math.sin(f[1] * D2R) - HAND * B.hand * Math.sin(h[1] * D2R); to([[FOLD[k][0][0], Math.asin(Math.max(-0.2, Math.min(0.5, (reach - past - 2 * hw) / (UPPER * B.arms)))) / D2R], f, h], o['fold' + k]); const by = Math.sin(Math.PI * o['fold' + k]) * D2R; A = A.map((q, i) => [q[0] + [0, 34, 34][i] * by, q[1] + [24, 20, 14][i] * by]);   // on the way the elbow opens and the forearm comes up, so the hand goes over the belly and not lower
       }
       if (k === 'L' && o.wave) { const q = Math.sin(s * 7) * 13; to(B.phone ? [[20, 28], [-22, 156 + q * 0.6], [-12, 168 + q]] : [[14, 62], [10, 150 + q], [6, 158 + q * 1.6]], o.wave); }
@@ -307,13 +311,13 @@
 
   const TRUNK = ['body', 'hips', 'skirt', 'front'];
   const VS = 'attribute vec2 p;attribute vec2 q;attribute vec2 r;attribute vec3 m;uniform float k;varying vec3 tint;uniform vec4 view;varying vec2 uv;void main(){uv=mix(q,r,k)/vec2(720.,1280.);tint=mix(vec3(1.),m,k);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
-  const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;varying vec2 uv;varying vec3 tint;void main(){vec4 c=texture2D(t,(uv*vec2(720.,1280.)-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,vec3(c.a)),c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
+  const FS = 'precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;uniform vec4 look;uniform vec3 eyes;varying vec2 uv;varying vec3 tint;void main(){vec2 w=uv*vec2(720.,1280.);if(look.z>0.){vec2 a=(w-eyes.xz)/look.zw,b=(w-eyes.yz)/look.zw;float f=max(0.,1.-dot(a,a)),g=max(0.,1.-dot(b,b));w-=look.xy*(f*f+g*g);}vec4 c=texture2D(t,(w-box.xy)/box.zw);float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,vec3(c.a)),c.a)*(1.-smoothstep(al-.004,al+.004,uv.y));}';
   function create(canvas) {
     const gl = ['webgl2', 'webgl'].reduce((g, k) => g || canvas.getContext(k, { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }), null);
     const mips = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), aR = gl.getAttribLocation(pr, 'r'), aT = gl.getAttribLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box');
+    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), aR = gl.getAttribLocation(pr, 'r'), aT = gl.getAttribLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box'), uW = gl.getUniformLocation(pr, 'look'), uE = gl.getUniformLocation(pr, 'eyes');
     gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aQ); gl.enableVertexAttribArray(aR); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const KEEP = 200, store = new Map();   // pieces already in the video memory, the oldest leaves first (one girl = up to 14, 24 hands and 14 more for her back; three of them dance together)
     // L = { hair, legs, skirt, top (with the head on it), eyes: { key, draw() -> image }; cloth: { waist, hem, follow, swing } }
@@ -421,10 +425,13 @@
     function phoneOf(parts, h, clock) {
       const name = h.kind === 'hold' ? h.k === 'R' ? 'phoneR' : 'phoneH' : h.kind === 'hip' ? 'phoneB' : 'phoneF', o = parts[name], at = Math.round((clock || 0) * 10); if (o && o.live && o.at !== at) { if (o.at != null) { gl.bindTexture(gl.TEXTURE_2D, o.tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o.live(at / 10)); if (mips) gl.generateMipmap(gl.TEXTURE_2D); } o.at = at; } return name;
     }
+    // where the eyes look (P.look, in the painting: to the right, down): the pupil goes there inside the eye, the lids stay
+    function gazeOf(P) { const l = P.look, on = l && (l[0] || l[1]), b = P.body.boy; return name => { if (!on) return; if (name !== 'body') return gl.uniform4f(uW, 0, 0, 0, 0); gl.uniform4f(uW, l[0], l[1], 20, 17); gl.uniform3f(uE, b ? 330 : 322.5, b ? 392 : 392.5, b ? 192.5 : 188); }; }
     // the bones of every point in three plain lists: the turn moves thousands of points in each frame
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
     function drawTurn(parts, P, view) {
+      const gaze = gazeOf(P);
       const M0 = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       // each bone: how far a point moves along the direction the bone looks at (T 0 to 3) and what that is on the screen (T 4 and 5)
       const reach = M => { const T = new Float32Array(NAMES.length * 7); for (let b = 0; b < NAMES.length; b++) { const [ax, ay, nx, ny] = SIDE[b], g = A[2 * b] - 1, m = b * 6; T.set([g * nx, g * ny, -g * (ax * nx + ay * ny), A[2 * b + 1], M[m] * nx + M[m + 1] * ny, M[m + 2] * nx + M[m + 3] * ny], b * 7); } return T; };
@@ -444,7 +451,7 @@
           for (let q = from[i]; q < from[i + 1]; q++) { const k = ix[q] * 7, m = T[k] * wx + T[k + 1] * y + T[k + 2] + T[k + 3] * d, b = ix[q] * 6; X += v[q] * (M[b] * x + M[b + 1] * y + M[b + 4] + m * T[k + 4]); Y += v[q] * (M[b + 2] * x + M[b + 3] * y + M[b + 5] + m * T[k + 5]); }
           o.now[2 * i] = o.drag ? X + o.drag[i] * P.drag : X; o.now[2 * i + 1] = o.tilt ? Y + open * o.tilt[i] * (Math.max(-1, (d * c - (x - CX) * s) / o.wide) - 1) : Y;
         }
-        const p = !z && id === 'back' ? o.p2 : o.p, show = (way, part) => { if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(tx ? { ...o, tx } : o, p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1, open, s > 0, part); };
+        const p = !z && id === 'back' ? o.p2 : o.p, show = (way, part) => { gaze(name); if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(tx ? { ...o, tx } : o, p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1, open, s > 0, part); gaze(''); };
         place(o, p); if (cull == null) return show; show(cull);
       };
       // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
@@ -468,7 +475,7 @@
       const M = matrices(P), fill = P.body.waist; gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       const legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'], arms = P.wrL[2] < P.wrR[2] || P.handR.kind === 'hip' ? ['armL', 'armR'] : ['armR', 'armL'];   // the hand on the hip is over the clothes
       const order = parts.skirt || P['wr' + arms[0][3]][2] > 12 ? ['back', 'hair', ...legs, 'hips', 'skirt', 'body', 'braids', 'neck', 'eyes', 'front', 'face', ...arms] : ['back', 'hair', ...legs, 'hips', arms[0], 'body', 'braids', 'neck', 'eyes', 'front', 'face', arms[1]];   // over a skirt, or with both hands in front of her, the two arms are drawn last
-      const joint = { L: elbow(M, 'L'), R: elbow(M, 'R') };
+      const joint = { L: elbow(M, 'L'), R: elbow(M, 'R') }, gaze = gazeOf(P);
       const one = (name, tx, joints, roll) => {
         const o = parts[name], see = name === 'eyes' ? P.blink || 0 : 1; if (!o || !o.n || !see) return;
         const trunk = fill && TRUNK.includes(name), a = joints && IX['ua' + joints], f = joints && IX['fa' + joints], j = joints && joint[joints];
@@ -480,7 +487,7 @@
           if (round) { const q = j(x, y, w / (u + w)); X += (u + w) * q[0]; Y += (u + w) * q[1]; }
           if (o.drag) { X += o.drag[i] * P.drag; X += (x - CX) * 0.0012 * o.drag[i] * P.flare; } o.now[2 * i] = X; o.now[2 * i + 1] = Y;
         }
-        const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; place(o, o.p); send(tx ? { ...o, tx } : o, o.p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1 + Math.min(0, z) * 0.0011);
+        const z = name.startsWith('leg') ? P['an' + name[3]][2] : 0; place(o, o.p); gaze(name); send(tx ? { ...o, tx } : o, o.p, name === 'eyes' ? (158 + 68 * see) / H : 2, 1 + Math.min(0, z) * 0.0011); gaze('');
       };
       for (const name of order) {
         if (!name.startsWith('arm') || !parts[name] || !parts[name].n) { one(name); continue; }
@@ -495,5 +502,5 @@
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, FOLD, HOLD, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, phoneAt, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HOLD, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
