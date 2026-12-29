@@ -62,6 +62,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-26** Dado menos movimento, quando toca em 🤳, então a foto abre na hora.
 - **CA-27** Dado sem celular, então não há botão e nunca há selfie.
 - **CA-28** Dado as três línguas e as telas pequenas, deitadas e grandes, então os botões da Baladinha cabem, sem corte.
+- **CA-29** Dado a dança com o celular na frente do corpo, então ele é desenhado na frente, nunca atrás dela.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.

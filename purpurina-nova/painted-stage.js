@@ -176,11 +176,23 @@
     let u = 0; for (let q = -1.375; q < 1.5; q += 0.25) u += at(fists[id], Math.round(b * 8 + q)) / 12; return u;
   };
   // ---------- the selfie (spec purpurina-celular.md, RN-11 to RN-16): the friends come close, she lifts the phone, 3, 2, 1, the light, and the dance goes on ----------
-  const COME = 1.1, COUNT = 0.85, FLASH = COME + 3 * COUNT, SMILE = 1.3, LEAVE = 1.1, SELFIE = FLASH + SMILE + LEAVE;
-  // u = seconds since it began; how much of the pose there is
-  const posing = u => u <= 0 || u >= SELFIE ? 0 : ease(Math.min(u / COME, (SELFIE - u) / LEAVE));
-  // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together, one hand of each friend goes up
-  function selfieAt(s, i, body, arms, lens) { const boy = !!body.boy, side = i ? -1 : 1; return R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, lens, selfieL: i < 0 ? 1 : 0, selfieR: i === 1 ? 1 : 0, tilt: i < 0 ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) }); }
+  const COME = 1.6, COUNT = 0.85, FLASH = COME + 3 * COUNT, SMILE = 1.3, LEAVE = 1.5, SELFIE = FLASH + SMILE + LEAVE;
+  // u = seconds since it began; how much of the way to the pose there is
+  const posing = u => u <= 0 || u >= SELFIE ? 0 : Math.min(1, u / COME, (SELFIE - u) / LEAVE);
+  // the 5 poses, one after the other (RN-12). Her arm goes to the front, never up: k = the hand of the phone, beside = the phone goes past the face of the friend of that side, up = how far over the shoulder the hand is; hi = what the friend on the right does
+  const SELFIES = [{ k: 'L', at: 150, up: -12 }, { k: 'L', beside: true, up: 52, hi: 'vee' }, { k: 'L', at: 122, up: -62, hi: 'vee' }, { k: 'R', beside: true, up: 52 }, { k: 'L', beside: true, up: 96, hi: 'thumb' }];
+  // how far from her the friend of the phone stands, so that her arm goes past the face, whatever the size of the body; and how far her hand is
+  const beside = b => { const gap = 66 * b.head + 62 * b.hand, far = 87 * b.chest - 6 + 300 * b.arms - 8; return { friend: Math.min(258 * b.chest, far - gap), hand: Math.min(258 * b.chest, far - gap) + gap }; };
+  // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together. n = which pose; without it, the photo
+  function selfieAt(s, i, body, arms, n) {
+    const S = SELFIES[n == null ? 1 : n], her = i < 0, side = i ? -1 : 1, lens = n == null && her;
+    const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, selfieL: lens ? 1 : 0, selfieR: i === 1 && S.hi === 'vee' ? 1 : 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
+    if (i === 1 && S.hi) { P.handR = R.hand(S.hi); if (S.hi === 'thumb') R.reach(P, 'R', [P.shR[0] - 6 * body.arms, P.shR[1] + 92 * body.arms, 150 * body.arms], -0.1); }
+    if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k]; R.reach(P, S.k, [360 + sd * (S.beside ? beside(body).hand : S.at * body.chest), sh[1] - S.up * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; if (S.k === 'R') P.handL = R.hand(''); }
+    return P;
+  }
+  // on the way to the other hand: the two hands meet in front of the belly, and the phone goes from one to the other
+  function passing(s, body, arms) { const P = selfieAt(s, -1, body, arms); for (const [k, sd] of [['L', -1], ['R', 1]]) { R.reach(P, k, [P.waist[0] + sd * R.GRAB[0] * body.hand * 1.05, P.waist[1] + 8, 130 * body.arms], 0); P['hand' + k] = R.hand('hold'); } return P; }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head
   function danceAt(s, turn, arms, body, plan, round) {   // round: as in the moves that turn, so it can become another pose
     const at = plan || (n => n % MOVES);
@@ -248,10 +260,10 @@
   }
   // the phone in the hand on the left of the picture, from the front (F) and from the back (B). Its size goes with the hand, so with the age
   function phone(e, art) {
-    const m = Phone.MODELS.find(x => x.id === e.phone), open = Phone.open(m), key = ['phone', 'phoneColor', 'phoneCase', 'caseColor', 'stickers', 'wall'].map(k => e[k]).join('/'), [x, y, ux, uy] = R.WRIST.L, a = Math.atan2(ux, -uy), out = {}; art = art || null;
-    for (const side of ['F', 'B']) {
-      const turn = side === 'F' ? 0 : 1, [bx, by, w, h] = Phone.bounds(e, open, turn), k = Math.min(0.9, 142 / h), box = [x - 130, y - 40, 260, 260];
-      const c = sheet(520, 520), g = c.getContext('2d'), live = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 520, 520); g.scale(2, 2); g.translate(130, 40); g.rotate(a); g.translate(0, -24); g.scale(k, k); g.translate(-bx - w / 2, -by - h); Phone.draw(g, e, { t, turn, open, art }); return c; };
+    const m = Phone.MODELS.find(x => x.id === e.phone), open = Phone.open(m), key = ['phone', 'phoneColor', 'phoneCase', 'caseColor', 'stickers', 'wall'].map(k => e[k]).join('/'), out = {}; art = art || null;
+    for (const side of ['F', 'B', 'H', 'R']) {   // H and R: its back in the hand of the selfie, the left one and the right one of the picture
+      const grab = side === 'H' || side === 'R', [x, y, ux, uy] = R.WRIST[side === 'R' ? 'R' : 'L'], hand = Math.atan2(ux, -uy), turn = side === 'F' ? 0 : 1, [bx, by, w, h] = Phone.bounds(e, open, turn), k = Math.min(0.9, 142 / h), box = [x - 130, y - 40, 260, 260];
+      const c = sheet(520, 520), g = c.getContext('2d'), live = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 520, 520); g.scale(2, 2); g.translate(130, 40); g.rotate(hand); if (grab) g.translate(side === 'H' ? R.GRAB[0] : -R.GRAB[0], -R.GRAB[1] + h * k / 2); else g.translate(0, -24); g.scale(k, k); g.translate(-bx - w / 2, -by - h); Phone.draw(g, e, { t, turn, open, art }); return c; };
       out['phone' + side] = { key, box, draw: () => live(0), live };
     }
     return out;
@@ -424,7 +436,7 @@
   function start(canvas, o) {
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
-    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, danced = 0, lonely = false;
+    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, which = 4, danced = 0, lonely = false;
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
@@ -436,16 +448,17 @@
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
-    // v: how much of the selfie; the three glide to their places and one pose becomes the other
+    // v: how much of the way to the selfie; the three glide to their places and one pose becomes the other
     function together3(g, i, t, U, v) {
-      const a = i === 2 ? -1 : i, S = selfieAt(t, a, g.g.body, g.g.arms), jump = (g.P.jump || 0) * (1 - v), P = v === 1 ? S : R.blend(g.P, S, v), q = spot(U, a); P.jump = jump; P.neon = (g.P.neon || 0) * (1 - v); return { g: g.g, P, x: mix(g.x, q.x, v), y: mix(g.y, q.y, v), s: mix(g.s, q.s, v) };
+      const a = i === 2 ? -1 : i, S = selfieAt(t, a, g.g.body, g.g.arms, which), e = ease(v), q = spot(U, a), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
+      if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
     }
     // the photo of the selfie: the three faces, close, with the arm that goes up to the phone, out of the picture
     function closeUp(c, w, h) {
-      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, true); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null } } : g, P, ...spot(1000, a) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / (806 - left);   // the hand that holds the phone stays out of the picture
+      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, ...spot(1000, a, true) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / (806 - left);   // the hand that holds the phone stays out of the picture
       return compose(c, w, h, { scene, girls: all, cam: { z, x: -left * z, y: (30 - top) * z }, behind: (x, u) => lights(x, u, 1.3, 0, 1) });
     }
-    const spot = (U, a) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1); return { x: U / 2 + (a < 0 ? 12 : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
+    const spot = (U, a, photo) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], near = !photo && S.beside && a === (S.k === 'L' ? 0 : 1) && beside(now.body).friend; return { x: U / 2 + (a < 0 ? 12 : near ? 12 + (a ? near : -near) : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
     function counting(x, U, u) {
       if (u < 0 || u > SELFIE) return; const n = Math.floor((u - COME) / COUNT), f = (u - COME) / COUNT - n;
       if (n >= 0 && n < 3) { const z = 190 * (1 + 0.5 * (1 - Math.min(1, f * 4)) ** 2); x.save(); x.globalAlpha = Math.min(1, f * 6, (1 - f) * 4); x.font = '600 ' + z + "px Fredoka, 'Baloo 2', system-ui, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 22; x.lineJoin = 'round'; x.strokeStyle = '#d6387f'; x.fillStyle = '#fff'; x.strokeText(3 - n, U / 2, 190); x.fillText(3 - n, U / 2, 190); x.restore(); }
@@ -494,9 +507,9 @@
     function arrive() { if (arrived) return; arrived = true; if (o.onArrive) setTimeout(() => alive && o.onArrive(), 0); }
     function tap() { if (posingNow()) return; taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
     // takes the selfie. again: without waiting for the end of the last one. Without movement the photo is ready at once
-    function selfie(again, alone) {
+    function selfie(again, alone, n) {
       if (mode !== 'dance' || !me.ready || !now.body.phone || !again && posingNow() && !(lonely && !alone)) return false; if (!again && posingNow()) { lonely = false; return true; }   // she was already taking one alone: now it is the child's
-      danced = 0; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
+      danced = 0; which = n == null ? (which + 1) % SELFIES.length : n; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
       shotAt = s; lonely = !!alone; return true;
     }
     const posingNow = () => s - shotAt < SELFIE;
