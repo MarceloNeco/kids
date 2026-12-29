@@ -218,7 +218,38 @@ put photos of people or children's names in the repository (it is public).
   much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `SELFIES` = the 5 poses of the owner's sheet, one after the other (the arm goes out aside, past the friend of that side: `beside`; `me`, `lo`, `hi` = the signs, `wink`; `R.reach` takes a hand to a place of the picture;
   in the third and fourth `passing` gives the phone from one hand to the other: `P.phoneIn`), three new hands in `painted/hands.webp` (`vee`, `thumb`, `hold`, fourth row), `spot` places the three, `gaze` leans the heads and moves the irises to the phone (`P.look`: the shader moves only the iris). **The face is one painting: turning the head on purpose makes it crooked, lean it instead**; `P.smile` = the open mouth, a painting over the closed one (`painted/smile-*.webp`, cut from the owner's own sheet: use his drawings as they are before trying to imitate them); `P.wink` (0 to 1) = two more paintings of his, `wink-*.webp` (the eye on the left of the picture squeezed shut, brow and cheek with it; the hair of each head stays over it) and `grin-*.webp` (the laugh of that side); the eye shadow is a piece of its own, `shade`, under the wink; `P.posing` draws an arm from the shoulder to the hand, so a folded forearm is over the sleeve; `blinks` = nobody blinks while posing. `close` makes the photo as the phone sees it (`R.fromAbove`: bodies seen from above; the arm grows to the corner on the side of the phone; `P.spin = 0`, or thin lines show on the clothes): **never empty `P.angle`, the engine breaks without a warning and the game falls back to the still painting**,
   `shooting` calls `onCount` and `onFlash`; `PaintedStage.every` = seconds of dancing until she takes one alone (tests change it). A photo never takes the place of an open window: it waits in
-  the corner (`#selfieShot`). Shelf 217. Not tried on a real phone. Next: hear the owner and his daughters.
+  the corner (`#selfieShot`). Shelf 218. Not tried on a real phone. Next: hear the owner and his daughters.
+- Before: 28/Dec/2026, twelfth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.18.0, at the
+  basin the water runs through the hair to the drain** (game PENDENCIAS #51; spec `docs/specs/estudio-fatia-9.md`, RN-1 to
+  RN-11, CA-18 to CA-31; tests `peluqueria/teste/estudio-escorre.test.js`, committed red before the code), the tuning of
+  the wash by the owner's example video (kept in words only: it shows a person). All in `peluqueria/estudio/wash.js`:
+  while the water hits hair, `course` makes its way, a soft curve to the drain of the basin, a point every 16 (`RUN`), as
+  far as there is hair (the first of the 7 curves of `BOWS` that does not cross the face or the towel; a notch of up to
+  `LEAP` points does not stop it); `stream` draws a soft sheet and 7 running threads over the hair only; each point of the way
+  wets and rinses a band of 26 (`R_RUN`), weaker than where the water hits (`flow` of the tool, less towards the tip,
+  `FAR`) and, once the water reached the tip, drops leave it for the drain (`drip`). The hair opens only where the
+  water hits, as before. It comes in 0.35 s and leaves in 0.3 s (`gush`). The drain is data in the client's line
+  (`drain`) and the strength in the tool's line (`flow`), in `clients.js`; without one of them the basin is as before.
+  The test hook gives `run` and `course`. **Points of a way that overlap each give only their share (`THIN`), or the
+  hair gets wet about three times faster than the number says.** **Very little water at a time does not show on a
+  sheet of 256 steps, and a little of the way wetted in every frame makes the whole way be made again in every frame:
+  the way gets its water once in a few frames, all of it in the same frame (`FAINT`, `every` in `tick`).**
+  **Water that rinses along a way makes no white drops: only the place the water hits does** (a rain of them covered
+  the porcelain; CA-22). **"Beside the way" is measured right beside it (50 points), not somewhere far** (a planted
+  error that wet far too wide escaped at first). The frame cost counts the work of the script, not the painting of the
+  browser. One older basin test (CA-4) reads the leaving of the shower head on the edges of its box, beside the way of
+  the water, where the hair now gets wet. One independent review: "pode publicar", 4 findings reproduced (2 medium, 2
+  low), each with its test before the fix: beside the girl's towel the water stopped at the cloth and the drops left
+  from there (**a way that leaves the hair and finds hair again further on crossed the face: try the next curve**,
+  CA-29); the basin was much less fluid on a slow device (the cause above, and hair that parted all along the way,
+  which redrew a wide band: taken out; CA-31 counts the hair made again per frame, `made` in the test hook, and times
+  the script with the processor four times slower); "the way follows the finger" and the half-second times had no
+  test (CA-30, CA-18). On a device four times slower the script still costs twice what it did before this version.
+  23 planted errors bite. No new painting, no credit (4,140 of the ceiling of
+  4,500 spent), no new sound. Shelf 217. Not tried on a real phone. Out of this version: wet hair that loses volume
+  (needs the basin painted without the hair under the hair layer), white splashes where water hits bare porcelain, the
+  shower head turned down as in the video, a sound of running water (SonarONE). Next: game PENDENCIAS #50 with the dye
+  fixes of #45; the other views need more credits than the ceiling (ask the owner).
 - Before: 28/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.0, the body
   reading with the skeleton on** (PENDENCIAS #148; game PENDENCIAS #63; spec `docs/specs/baguncolandia-leitura-do-corpo.md`,
   RN-1 to RN-17, CA-1 to CA-17; tests `baguncolandia/teste/gestures.test.js`, `readers.test.js` and new blocks in `jogo` and
