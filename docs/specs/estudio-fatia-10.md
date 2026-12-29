@@ -15,8 +15,8 @@ a trança" dos números dela. A trança pronta, o pente, a gaveta, a mãozinha, 
 
 Com a trança na mão, a criança põe o dedo no cabelo. A trança não aparece mais num redondo embaixo do dedo: ela
 nasce na raiz, junto da testa, e cresce pelo cabelo até onde o dedo está, como uma mecha. Se o dedo anda, a mecha
-cresce atrás dele. O cabelo solto ao lado continua solto até a vez dele. Com boa parte feita, o resto cresce
-sozinho, também da raiz para as pontas.
+cresce atrás dele. O cabelo solto continua na tela, por baixo e ao lado da trança, até a trança ficar completa.
+Com boa parte feita, o resto cresce sozinho, também da raiz para as pontas, e o cabelo solto sai junto.
 
 ## 2. Quem vê o quê
 
@@ -30,8 +30,9 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 | Caminho | do dedo até a raiz, o caminho mais curto por dentro do cabelo (calculado uma vez por cliente) |
 | Mecha | a trança aparece até 34 pontos para cada lado do caminho, com beirada macia de 16 |
 | Crescimento | 900 pontos por segundo (da testa à ponta mais comprida são uns 540 pontos: 0,6 s) |
-| Cabelo solto | some só onde a trança toma o lugar dele: até 12 pontos da pintura da trança. O resto do cabelo solto sai quando a trança fica completa |
-| Ajuda | com 70 % da trança feita, o resto cresce sozinho da raiz para as pontas em até 1 s |
+| Cabelo solto | fica onde está enquanto as mechas crescem: a trança aparece por cima dele. Sai só com a ajuda |
+| Ajuda | com 70 % da trança feita, o resto cresce sozinho da raiz para as pontas em 0,8 s, com beirada macia de 48 pontos; o cabelo solto sai junto, na mesma ordem |
+| Dedo perto do cabelo | um toque até 24 pontos fora do cabelo vale como no cabelo |
 | Menos movimento | para quem pediu menos movimento no aparelho, a mecha aparece inteira na hora, sem crescer |
 
 ## 4. Regras
@@ -41,14 +42,14 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 - **RN-2. Segue o dedo.** Enquanto o dedo anda pelo mesmo caminho, a mecha cresce atrás dele sem recomeçar da raiz.
   Num caminho novo (outra mecha), cresce da raiz de novo.
 - **RN-3. Mecha, não mancha.** A trança feita por um toque vai inteira da raiz até o dedo. Fora da mecha nada muda.
-- **RN-4. O cabelo solto convive.** O cabelo solto só some onde a trança toma o lugar dele. Cabelo solto longe da
-  pintura da trança fica na tela até a trança ficar completa.
+- **RN-4. O cabelo solto convive.** Enquanto as mechas crescem, nenhum cabelo solto some: a trança aparece por cima
+  dele. Não fica vão claro nem degrau onde havia cabelo.
 - **RN-5. Termina sozinha.** Tirado o dedo antes de a mecha chegar, ela continua crescendo até onde o dedo estava.
 - **RN-6. Um gesto, um passo do desfazer.** Tudo o que cresceu por causa de um toque, inclusive depois de tirar o
   dedo e inclusive o que a ajuda completou, volta com um desfazer. Um toque novo com a mecha anterior ainda
   crescendo não perde nada: a anterior termina na hora e é um passo; a nova é outro.
-- **RN-7. Ajuda que se vê.** Com 70 % feita, o resto cresce da raiz para as pontas; no fim a cliente sorri e toca a
-  comemoração, uma vez. Só então o cabelo solto que sobrou sai.
+- **RN-7. Ajuda que se vê.** Com 70 % feita, o resto cresce da raiz para as pontas, com beirada macia, e o cabelo
+  solto sai junto, na mesma ordem; no fim a cliente sorri e toca a comemoração, uma vez.
 - **RN-8. Dado, não código.** A raiz está na linha do cliente (`roots`). Cliente com pintura de trança e sem `roots`:
   a raiz é o ponto mais alto do cabelo. O motor não nomeia cliente.
 - **RN-9. O resto não muda.** O pente desfaz como na fatia 8; gaveta, mãozinha, som, tinta, água, corte, pia e o
@@ -69,8 +70,8 @@ custa pouco; parado, com nada crescendo, a tela não redesenha).
 - **CA-23.** Dado o dedo descendo devagar pelo lado desde perto da raiz, então a cada parada a trança está no dedo e
   ainda não está 80 pontos adiante no mesmo caminho.
 - **CA-24.** Dado um toque parado embaixo, de um lado, então há trança na tela em três pontos do caminho entre a
-  raiz e o dedo; do outro lado do rosto, na mesma altura, não há trança; e o cabelo solto longe da pintura da trança,
-  na mesma altura do dedo, continua na tela.
+  raiz e o dedo; do outro lado do rosto, na mesma altura, não há trança; e o cabelo solto continua na tela, por
+  baixo da mecha e longe dela.
 - **CA-25.** Dado o dedo tirado logo depois de tocar, então a mecha continua crescendo e chega aonde o dedo estava;
   um desfazer tira a mecha inteira e não sobra trança.
 - **CA-26.** Dados dois toques seguidos, o segundo antes de a primeira mecha chegar, então as duas mechas ficam
@@ -100,4 +101,10 @@ Trança no menino.
 - 29/Dez/2026: ficha escrita, a partir das palavras do dono e do vídeo de exemplo dele (28/Dez/2026, noite). Antes da
   ficha, três jeitos foram desenhados fora do jogo e olhados de perto: o cabelo solto que acompanha a trança mais
   próxima deixava pedaços retos recortados no cabelo (rejeitado); o cabelo solto que some em toda a largura da mecha
-  abria um buraco junto da orelha (rejeitado); o cabelo solto que some só onde a trança toma o lugar dele ficou bom.
+  abria um buraco junto da orelha (rejeitado); o cabelo solto que some só perto da pintura da trança parecia bom de
+  longe.
+- 29/Dez/2026, com o código pronto e os testes verdes: olhando a tela de perto, o cabelo solto que some perto da
+  pintura da trança deixava um vão claro e degraus junto da orelha. Ficha corrigida antes do conserto (RN-4, RN-7,
+  números): o cabelo solto fica por baixo da trança e só sai com a ajuda, com beirada macia. Conhecido e deixado: a
+  pintura da trança tem o cabelo liso das têmporas, que aparece junto com a mecha vizinha, por cima do cabelo solto
+  (uns 12 pontos, junto do alto da orelha); e a trança é de um castanho mais quente que o cabelo solto (próxima fatia).

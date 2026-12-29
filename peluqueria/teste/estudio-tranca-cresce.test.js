@@ -78,7 +78,7 @@ async function chair(who, opts = {}) {
 // the lock on the left of the face: the finger low on it, three places of solid braid paint on its way from the root
 // (near the root, half way, by the finger), the same height on the other side of the face, and loose hair far from
 // the paint of the braid, with the finger on it
-const LOCK = { finger: [375, 760], way: [[372, 465], [375, 590], [375, 740]], other: [675, 600], twin: [675, 760], twinEnd: [675, 740], loose: [305, 600] };
+const LOCK = { finger: [375, 760], way: [[372, 465], [375, 590], [375, 740]], other: [675, 600], twin: [675, 760], twinEnd: [675, 740], loose: [305, 600], under: [375, 560] };
 // touches that make most of the braid without going near the outer braids of the right side, and two places there:
 // near the root and at the tip
 const MOST = [[345, 850], [385, 850], [445, 560], [440, 130], [480, 115], [520, 112], [560, 115], [600, 130], [380, 200], [660, 200], [645, 820], [610, 700], [350, 330], [410, 160], [630, 160], [330, 480],
@@ -93,7 +93,8 @@ const watch = (pg, places) => P(pg, places => {
   const tick = () => { frame++; places.forEach((q, i) => { if (!seen[i] && window.__studio.plait(q[0], q[1]) > 128) seen[i] = frame; }); if (window.__watching) requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }, places);
-const watched = pg => P(pg, () => { window.__watching = false; return window.__seen; });
+// waits until the braid was seen at every place, and gives the frames
+const watched = async (pg, timeout) => { await pg.waitForFunction(() => window.__seen.every(v => v > 0), null, { timeout: timeout || 2000 }); return P(pg, () => { window.__watching = false; return window.__seen; }); };
 
 test('CA-22: with the finger still, low on a lock, the braid is seen near the root first, then half way, then at the finger', async () => {
   const pg = await chair('girl');
@@ -101,8 +102,7 @@ test('CA-22: with the finger still, low on a lock, the braid is seen near the ro
   for (const q of LOCK.way) assert.equal(await plait(pg, q[0], q[1]), 0, 'braid before the finger at ' + q);
   await watch(pg, LOCK.way);
   await press(pg, LOCK.finger);
-  await pg.waitForFunction(q => window.__studio.plait(q[0], q[1]) > 128, LOCK.way[2], { timeout: 1500 });
-  const seen = await watched(pg);
+  const seen = await watched(pg, 1500);
   assert.ok(seen[0] > 0 && seen[0] < seen[1] && seen[1] < seen[2], 'the braid did not grow from the root to the finger: first seen in the frames ' + seen);
   await lift(pg); await still(pg);
   clean(pg); await pg.context().close();
@@ -123,7 +123,7 @@ test('CA-23: the finger goes down a lock from near the root: at each stop the br
   clean(pg); await pg.context().close();
 });
 
-test('CA-24: one touch makes a lock from the root to the finger; the other side stays loose, and so does loose hair far from the paint of the braid', async () => {
+test('CA-24: one touch makes a lock from the root to the finger; the other side stays loose, and the loose hair stays on the screen, under the lock and far from it', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
   await press(pg, LOCK.finger); await still(pg); await lift(pg); await still(pg);
@@ -132,6 +132,8 @@ test('CA-24: one touch makes a lock from the root to the finger; the other side 
   assert.equal(await plait(pg, LOCK.way[1][0], LOCK.finger[1] + 90), 0, 'braid beyond the finger');
   const p = await plait(pg);
   assert.ok(p.done > 0.03 && p.done < 0.4, 'one touch made ' + p.done + ' of the braid');
+  assert.ok(await plait(pg, LOCK.under[0], LOCK.under[1]) > 200, 'the test place is not under the lock');
+  assert.ok(await S(pg, 'alpha', LOCK.under[0], LOCK.under[1]) > 128, 'the loose hair under the lock left the screen before the braid is complete');
   // the finger on loose hair that no braid will cover: that hair stays
   assert.ok(await S(pg, 'alpha', LOCK.loose[0], LOCK.loose[1]) > 128, 'the test place has no loose hair');
   await press(pg, LOCK.loose); await still(pg); await lift(pg); await still(pg);
@@ -200,7 +202,7 @@ test('CA-27: with most of the braid made the rest grows by itself from the root 
   await pg.click('#undo'); await still(pg);
   const p = await plait(pg);
   assert.ok(Math.abs(p.done - before.done) < 0.005, 'the undo did not go back to what there was before the last gesture: ' + p.done + ', it was ' + before.done);
-  assert.equal(await S(pg, 'undoable'), before.steps);
+  assert.equal(await S(pg, 'undoable'), Math.min(before.steps, 9), 'the undo keeps ten gestures: the last one is out, the ones before it stay');
   assert.ok(await S(pg, 'alpha', LOCK.loose[0], LOCK.loose[1]) > 128, 'the loose hair did not come back with the undo');
   clean(pg); await pg.context().close();
 });
@@ -255,8 +257,7 @@ test('CA-31: a client with the painting of the braid and no roots in its line: t
   await take(pg, 'braid');
   await watch(pg, [LOCK.way[0], LOCK.way[2]]);
   await press(pg, LOCK.finger);
-  await pg.waitForFunction(q => window.__studio.plait(q[0], q[1]) > 128, LOCK.way[2], { timeout: 2500 });
-  const seen = await watched(pg);
+  const seen = await watched(pg, 2500);
   assert.ok(seen[0] > 0 && seen[0] < seen[1], 'without roots the braid did not grow down from the top of the hair: first seen in the frames ' + seen);
   await lift(pg); await still(pg);
   clean(pg); await pg.context().close();
