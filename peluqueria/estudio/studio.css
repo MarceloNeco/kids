@@ -48,6 +48,7 @@ body[data-screen="pick"] #pick { display: flex; }
 .dot[aria-pressed="true"] { box-shadow: 0 0 0 4px #7a5cff, 0 4px 12px rgba(90, 50, 30, 0.22); }
 @media (max-width: 430px), (max-height: 430px) { .dot { width: 42px; height: 42px; margin: 2px 3px; } #skins, #shades { margin: 2px 4px; } }
 @media (orientation: portrait) and (max-height: 700px) { #cards.many .client-card { width: 17vh; max-width: 42vw; } }
+@media (orientation: landscape) and (max-height: 430px) { #cards.many .client-card { width: 28vh; min-width: 0; } }
 
 /* ---------- the salon and the reveal ---------- */
 #stage { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; touch-action: none; visibility: hidden;

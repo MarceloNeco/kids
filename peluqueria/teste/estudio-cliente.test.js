@@ -102,7 +102,8 @@ const seen = (pg, box, ask) => P(pg, ([box, ask]) => {
   const Q = {
     painted: (a, b, d) => a > 165 && a - d > 62 && a - b > 40 && b > d,   // light and orange: the skin of the paintings
     shaded: (a, b, d) => a > 120 && a - d > 45 && a - b > 28 && b > d,   // the same skin, in the shade too
-    black: (a, b, d) => a < 60 && b < 60 && d < 60
+    black: (a, b, d) => a < 60 && b < 60 && d < 60,
+    grey: (a, b, d) => a < 130 && a - d < 30   // black hair, or a rim of it: the other colours of hair are never grey
   };
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] < 250) continue;
@@ -252,6 +253,14 @@ test('CA-75: what falls has the colour chosen, and taking the dye off gives that
   for (let k = 0; k < 3; k++) await stroke(pg, [300, 560], [430, 560]);
   await pg.waitForFunction(() => window.__fell, null, { timeout: 5000 });
   const fell = await P(pg, () => window.__fell); assert.equal(shadeOf(L.shades, fell), 'blonde', 'what fell is ' + fell);
+  // the hair above the forehead, black over fair skin: it falls black, and takes no skin with it
+  const fair = await chairAs('girl', 'fair', 'black'); await take(fair, 'scissors');
+  await P(fair, () => { window.__fell = { n: 0, c: [0, 0, 0], skin: 0 }; const look = () => { for (const f of document.querySelectorAll('#client canvas.fx')) { const p = f.getContext('2d').getImageData(0, 0, 1040, 1400).data, r = { n: 0, c: [0, 0, 0], skin: 0 }; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 200) { r.n++; for (let k = 0; k < 3; k++) r.c[k] += p[i + k]; if (p[i] > 170 && p[i] - p[i + 2] > 15) r.skin++; } r.c = r.c.map(v => Math.round(v / (r.n || 1))); r.skin = Math.max(r.skin, window.__fell.skin); if (r.n >= window.__fell.n) window.__fell = r; else window.__fell.skin = r.skin; } requestAnimationFrame(look); }; look(); });
+  for (let y = 190; y <= 270; y += 20) await stroke(fair, [380, y], [660, y]);
+  await fair.waitForTimeout(800); const top = await P(fair, () => window.__fell);
+  assert.ok(top.n > 2000, 'nothing fell from above the forehead: ' + top.n); assert.equal(shadeOf(L.shades, top.c), 'black', 'what fell from above the forehead is ' + top.c);
+  assert.ok(top.skin <= 20, top.skin + ' points of skin fell with the hair of the forehead');
+  clean(fair); await fair.context().close();
   clean(pg); await pg.context().close();
 });
 
@@ -299,6 +308,7 @@ test('CA-77: at the basin the skin and the hair are the chosen ones, dry and wet
       assert.equal(skinOf(L.skins, f, neck), s, as + ': skin of ' + f); assert.equal(shadeOf(L.shades, c), h, as + ': hair of ' + c);
       for (const [k, b] of B.dry.entries()) assert.ok(far((await seen(pg, b)).c, was[k]) <= 2, as + ': the towel or the cape changed: ' + (await seen(pg, b)).c + ', it was ' + was[k]);
       if (s === 'deep') for (const b of EDGE[who]) { const e = await seen(pg, b, 'shaded'); assert.ok(e.n > 5000 && e.ask <= 40, as + ': ' + e.ask + ' points of the old skin, as at ' + JSON.stringify(e.where)); }
+      if (who === 'boy' && s === 'fair') { const e = await seen(pg, [120, 600, 650, 770], 'grey'); assert.ok(e.n > 50000 && e.ask <= 60, as + ': a rim of ' + e.ask + ' points of the black hair, as at ' + JSON.stringify(e.where)); }
       // the shower over the hair: darker, and still of the same family of colour
       const a = await S(pg, 'sink', 260, 800); await pg.mouse.move(a.x, a.y); await pg.mouse.down();
       for (let k = 0; k < 14; k++) { const q = await S(pg, 'sink', 200 + (k % 5) * 45, 830 + (k % 4) * 35); await pg.mouse.move(q.x, q.y, { steps: 4 }); }
