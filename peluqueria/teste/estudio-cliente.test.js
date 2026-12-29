@@ -383,7 +383,7 @@ const soft = (pg, who, key, as, boxes) => P(pg, async ([who, key, as, boxes]) =>
 }, [who, key, as, boxes]);
 test('CA-81: the hair ends softly around the face in any colours, as in the painting: no line cut around it', async () => {
   const pg = await open();
-  const B = { girl: { skin: [480, 270, 560, 310], hair: [470, 175, 570, 200], edge: [[450, 350, 235, 330], [590, 690, 235, 330]] }, boy: { skin: [470, 300, 570, 330], hair: [470, 190, 570, 230], edge: [[430, 350, 290, 390], [610, 690, 290, 390]] } };
+  const B = { girl: { skin: [480, 270, 560, 310], hair: [470, 175, 570, 200], edge: [[450, 350, 235, 330], [590, 690, 235, 330]] }, boy: { skin: [470, 300, 570, 330], hair: [470, 190, 570, 230], edge: [[430, 350, 290, 390], [610, 690, 290, 390]] }, brow: { skin: [470, 300, 570, 330], hair: [470, 190, 570, 230], edge: [[450, 350, 262, 290], [590, 690, 262, 290]] } };
   for (const [who, least] of [['girl', 5], ['boy', 2]]) {
     const own = await soft(pg, who, 'body', null, B[who]); assert.ok(own.lines > 100 && own.wide >= least, who + ', as painted: ' + JSON.stringify(own));
     for (const as of [['deep', 'blonde'], ['fair', 'blonde'], ['dark', 'red'], ['deep', 'red'], ['fair', 'black']]) {
@@ -391,6 +391,7 @@ test('CA-81: the hair ends softly around the face in any colours, as in the pain
       const r = await soft(pg, who, 'body', as, B[who]); assert.ok(r.lines > 100 && r.wide >= least, who + ', ' + as.join(' and ') + ': the hair ends in ' + r.wide + ' points, at least ' + least);
     }
   }
+  for (const [as, least] of [[['fair', 'blonde'], 6], [['dark', 'red'], 18]]) { const r = await soft(pg, 'boy', 'body', as, B.brow); assert.ok(r.lines > 50 && r.wide >= least, 'boy, corner of the forehead, ' + as.join(' and ') + ': ' + JSON.stringify(r)); }
   clean(pg); await pg.context().close();
 });
 
