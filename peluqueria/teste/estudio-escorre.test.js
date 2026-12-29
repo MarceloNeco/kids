@@ -119,7 +119,7 @@ const CHINA = [338, 826, 358, 844];
 // of the hair over the drain (no paint of the hair within 7 points of the box)
 const EDGE = [140, 600], TIP = [350, 845], BESIDE = [350, 842, 358, 850];
 // porcelain below the boy's hair, to the left of the way of the drops that go to the drain
-const SPLASH = [215, 815, 245, 845], LIMIT = 6;   // (a drop or two of the place the water hits: under 1; the rain: over 30)
+const SPLASH = [215, 815, 245, 845], LIMIT = 2;   // (a drop or two of the place the water hits: under 0.5; the rain: over 5)
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const run = async pg => (await wash(pg)).run || 0;
 const course = async pg => (await wash(pg)).course || [];
@@ -253,7 +253,7 @@ test('CA-22: the water that runs takes the foam of its way, on the screen too, a
   const white = await picture(pg, box), china = await picture(pg, SPLASH);
   await flowing(pg, at, 'boy'); await pg.waitForTimeout(500);
   let most = 0;                                              // the foam of the way leaves without a rain of white drops over the porcelain
-  for (let i = 0; i < 6; i++) { most = Math.max(most, (await compare(pg, china, await picture(pg, SPLASH))).diff); await pg.waitForTimeout(150); }
+  for (let i = 0; i < 20; i++) { most = Math.max(most, (await compare(pg, china, await picture(pg, SPLASH))).diff); await pg.waitForTimeout(40); }   // the rain comes in bursts: many pictures
   assert.ok(most <= LIMIT, 'white drops rain on the porcelain while the way is rinsed: ' + most.toFixed(2));
   await pg.waitForTimeout(400);
   const f = (await wash(pg, q[0], q[1])).foam;
@@ -266,7 +266,7 @@ test('CA-22: the water that runs takes the foam of its way, on the screen too, a
   clean(pg); await pg.context().close();
 });
 
-test('CA-23: the hair opens only where the water hits: beside the threads, far from there, it stays in its place', async () => {
+test('CA-23: beside the threads, far from where the water hits, the hair stays in its place (it opens only where the water hits: CA-6 of the basin)', async () => {
   const pg = await basin('girl'), at = SIDE.girl;
   await wetAll(pg, 'girl');
   const way = await flowing(pg, at, 'girl'), q = clear(way, at, 'girl'), i = way.indexOf(q), a = way[Math.max(0, i - 1)], b = way[Math.min(way.length - 1, i + 1)];
@@ -274,11 +274,10 @@ test('CA-23: the hair opens only where the water hits: beside the threads, far f
   assert.ok((await wash(pg, side[0], side[1])).hair, 'there is hair beside the way');
   assert.ok(far(side, at) >= 110, 'and it is far from where the water hits');
   await pg.mouse.up(); await pg.waitForTimeout(1500);
-  const rest = await picture(pg, box), open = around([at[0] + 30, at[1] - 26], 8), shut = await picture(pg, open);
+  const rest = await picture(pg, box);
   await flowing(pg, at, 'girl'); await pg.waitForTimeout(300);
-  const moved = await compare(pg, rest, await picture(pg, box)), parted = await compare(pg, shut, await picture(pg, open));
+  const moved = await compare(pg, rest, await picture(pg, box));
   assert.ok(moved.diff <= 0.3, 'the hair beside the way of the water moves on the screen: ' + moved.diff.toFixed(2));
-  assert.ok(parted.diff >= 2, 'the hair does not open where the water hits: ' + parted.diff.toFixed(2));
   await pg.mouse.up(); await pg.waitForTimeout(1500);
   assert.ok((await wash(pg)).push < 0.5, 'the hair is at rest'); assert.ok(await still(pg), 'and the screen is not drawn again');
   clean(pg); await pg.context().close();
