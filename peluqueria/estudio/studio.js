@@ -48,6 +48,33 @@
     return img;
   }
 
+  // ---------- the music ----------
+  // The songs of the game, by the player all the games share (../../trilha.js). The sound button silences sounds and music
+  // together, so without it there is no music; the music also rests while the page is out of sight and during the tune of
+  // the finished hair.
+  var M = window.Trilha, songs = D.songs || [], TUNE = 5000, on = false, tapped = false, tuning = 0;
+  function still() { return sounds.mudo() || d.hidden || !!tuning; }
+  // without internet only the favourite kept on the device plays (a blob), not the other songs the device may have
+  function lost() { return navigator.onLine === false && !/^blob:/.test(M._audio.src); }
+  function check() { if (still() || lost()) M.parar(); }
+  function begin() {
+    M.iniciar({ jogo: GAME, volume: 0.3, musicas: songs });
+    // the player goes on to another song by itself when one ends or fails, without knowing of our button: it is stopped
+    // before the song has anything to sound
+    M._audio.addEventListener('loadstart', check); M._audio.addEventListener('play', check);
+  }
+  function tune() {
+    if (!M || !sounds || !songs.length || screen === 'load') return;
+    if (on) { if (!M._audio) return; if (still() || lost()) M.parar(); else M.continuar(); return; }
+    if (still() || !tapped && !M.podeTocarJa()) return;    // before the first tap, only where the browser already lets it sound
+    on = true;
+    if (navigator.onLine !== false) begin();
+    else M.offline.guardar([GAME]).then(function (n) { if (n && !still()) begin(); else on = false; });   // without internet it only says whether the favourite is on the device
+  }
+  function alone(yes) { clearTimeout(tuning); tuning = yes ? setTimeout(function () { tuning = 0; tune(); }, TUNE) : 0; tune(); }
+  d.addEventListener('visibilitychange', tune);
+  d.addEventListener('click', function () { tapped = true; if (!on) tune(); });   // after the button that was tapped did its work: the tap that silences starts nothing
+
   // ---------- the sounds ----------
   function play(id, gap) {                                 // one sound, not more often than its gap
     var now = Date.now();
@@ -137,6 +164,7 @@
     if (screen === 'wash' && to !== 'wash') { hair.wet(Math.max(hair.wet(), basin.leave())); quiet(); }   // away from the basin: the hair is as wet as it was made
     if (to === 'pick' && stale) dressed();
     screen = to; if (to !== 'salon') hold(null); else show();
+    alone(to === 'reveal');
   }
   // the basin: its buttons say which tool is in the hand and which one is offered; the way back pulses once the hair is clean
   function lather() {
@@ -247,7 +275,7 @@
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
   $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); play(SND.done); });
-  mute.addEventListener('click', function () { sounds.mudo(!sounds.mudo()); speaker(); });
+  mute.addEventListener('click', function () { sounds.mudo(!sounds.mudo()); speaker(); tune(); });
   if (sounds) speaker();
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
   $('next').addEventListener('click', function () { if (screen === 'reveal') go('pick'); });

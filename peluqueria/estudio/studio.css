@@ -40,6 +40,14 @@ body[data-screen="pick"] #pick { display: flex; }
 @media (orientation: landscape) { .client-card { width: 36vh; } }
 @media (orientation: landscape) and (max-height: 430px) { .client-card { width: 30vh; min-width: 124px; } #draw { width: 64px; height: 64px; } }
 
+/* the song that is playing and who wrote it (the licence asks for the name): a line at the foot of this screen, made from the
+   shared player (../../trilha.js), whose buttons are not used here: the sound button silences the music too */
+body[data-screen] .trilha { display: none; }
+body[data-screen="pick"] .trilha { display: block; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 3px); z-index: 1; max-width: none; padding: 0; border-radius: 0; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; color: #4a3328; font: 500 11px/16px Fredoka, system-ui, sans-serif; text-align: center; pointer-events: none; }
+body[data-screen] .trilha .tr-abrir, body[data-screen] .trilha .tr-som, body[data-screen] .trilha .tr-prox { display: none; }
+body[data-screen] .trilha .tr-nome { display: block; max-width: none; }
+
 /* how the client is: a row of little faces, one for each skin, and a row of locks of hair, one for each colour */
 #looks { display: flex; flex-flow: row wrap; justify-content: center; align-items: center; }
 #skins, #shades { display: flex; justify-content: center; margin: 3px 6px; }

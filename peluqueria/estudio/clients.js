@@ -112,6 +112,24 @@ window.StudioData = {
     { id: 'purple', label: ['Tinta roxa', 'Purple dye', 'Tinte morado'], color: '#9b4dff' }
   ],
   undye: ['Tirar a tinta', 'Take the dye off', 'Quitar el tinte'],
+  // the songs of the game, the same of ../musicas/musicas.json (a test compares them), as the shared player reads them
+  songs: [
+    { a: '../musicas/abertura-show-your-moves.mp3', t: 'Show Your Moves', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/raving-energy-faster.mp3', t: 'Raving Energy (faster)', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/getting-it-done.mp3', t: 'Getting it Done', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/feelin-good.mp3', t: 'Feelin Good', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/disco-con-tutti.mp3', t: 'Disco con Tutti', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/funky-chunk.mp3', t: 'Funky Chunk', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/electro-cabello.mp3', t: 'Electro Cabello', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/beachfront-celebration.mp3', t: 'Beachfront Celebration', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/stringed-disco.mp3', t: 'Stringed Disco', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/digital-lemonade.mp3', t: 'Digital Lemonade', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/voxel-revolution.mp3', t: 'Voxel Revolution', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/enter-the-party.mp3', t: 'Enter the Party', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/aurea-carmina.mp3', t: 'Aurea Carmina', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/brightly-fancy.mp3', t: 'Brightly Fancy', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
+    { a: '../musicas/disco-medusae.mp3', t: 'Disco Medusae', au: 'Kevin MacLeod', lic: 'CC BY 4.0' }
+  ],
   sounds: { fall: 'hair-fall', undo: 'undo', tidy: 'celebration', done: 'finished-tune' },
   wash: {
     tools: [

@@ -101,7 +101,7 @@ Celular, tablet e computador. Na TV o módulo continua sem aparecer. O jogo dos 
 
 ## 7. Fora desta versão
 
-Música de fundo, voz, vibração. Borrifador, secador, chapinha, creme, navalha e tesoura de desbaste (os sons deles já
+Música de fundo (chegou na fatia 15, `estudio-fatia-15.md`), voz, vibração. Borrifador, secador, chapinha, creme, navalha e tesoura de desbaste (os sons deles já
 vêm na pasta; as ferramentas têm ficha própria). Pentes da máquina com alturas. Sons na brincadeira dos itens que caem.
 Ninguém ouviu os sons ainda: foram feitos por programa; o dono ouve e diz o que troca.
 
