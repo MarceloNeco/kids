@@ -103,6 +103,7 @@ const seen = (pg, box, ask) => P(pg, ([box, ask]) => {
     painted: (a, b, d) => a > 165 && a - d > 62 && a - b > 40 && b > d,   // light and orange: the skin of the paintings
     shaded: (a, b, d) => a > 120 && a - d > 45 && a - b > 28 && b > d,   // the same skin, in the shade too
     black: (a, b, d) => a < 60 && b < 60 && d < 60,
+    red: (a, b, d) => a > 125 && a - d > 85 && b < 110,
     grey: (a, b, d) => a < 130 && a - d < 30   // black hair, or a rim of it: the other colours of hair are never grey
   };
   for (let i = 0; i < p.length; i += 4) {
@@ -363,5 +364,52 @@ test('CA-80: a tap on a dot takes less than 400 ms and sitting down less than 70
     assert.ok(a < 400 && b < 400, 'a tap on a dot took ' + a.toFixed(0) + ' and ' + b.toFixed(0) + ' ms'); assert.ok(c < 700, who + ' took ' + c.toFixed(0) + ' ms to sit down');
     await S(pg, 'go', 'pick'); await pg.click(hairDot(h));
   }
+  clean(pg); await pg.context().close();
+});
+
+// how softly the hair ends in a picture of the client: on each line of a box, from the face outwards, how many points there are
+// between the last one that is still skin (a quarter of the way to the colour of the hair) and the first that is already hair (three quarters); the middle one of all the lines
+const soft = (pg, who, key, as, boxes) => P(pg, async ([who, key, as, boxes]) => {
+  const c = window.StudioData.clients.filter(c => c.id === who)[0], L = window.StudioData.looks, img = new Image(), dot = (l, id) => l.filter(o => o.id === id)[0].dot; img.src = c[key] + '.webp'; await img.decode();
+  const s = document.createElement('canvas'), x = s.getContext('2d'); s.width = 1040; s.height = 1400;
+  x.drawImage(as ? window.StudioLooks.dress(img, key, c, dot(L.skins, as[0]), dot(L.shades, as[1]), 1040, 1400) : img, 0, 0, 1040, 1400);
+  const at = b => x.getImageData(b[0], b[1], b[2] - b[0], b[3] - b[1]).data, mean = b => { const p = at(b), m = [0, 0, 0]; for (let i = 0; i < p.length; i += 4) for (let k = 0; k < 3; k++) m[k] += p[i + k] * 4 / p.length; return m; };
+  const skin = mean(boxes.skin), hair = mean(boxes.hair), d = hair.map((v, k) => v - skin[k]), n2 = d.reduce((a, v) => a + v * v, 0), out = [];
+  for (const [x0, x1, y0, y1] of boxes.edge) {
+    const p = at([Math.min(x0, x1), y0, Math.max(x0, x1), y1]), w = Math.abs(x1 - x0);
+    for (let y = 0; y < y1 - y0; y++) { let last = -1, n = -1; for (let k = 0; k < w && n < 0; k++) { const i = (y * w + (x1 > x0 ? k : w - 1 - k)) * 4, t = [0, 1, 2].reduce((a, c) => a + (p[i + c] - skin[c]) * d[c], 0) / n2; if (t < 0.25) last = k; else if (t > 0.75) n = k - last; } if (last >= 0 && n > 0) out.push(n); }
+  }
+  return { lines: out.length, wide: out.sort((a, b) => a - b)[out.length >> 1] };
+}, [who, key, as, boxes]);
+test('CA-81: the hair ends softly around the face in any colours, as in the painting: no line cut around it', async () => {
+  const pg = await open();
+  const B = { girl: { skin: [480, 270, 560, 310], hair: [470, 175, 570, 200], edge: [[450, 350, 235, 330], [590, 690, 235, 330]] }, boy: { skin: [470, 300, 570, 330], hair: [470, 190, 570, 230], edge: [[430, 350, 290, 390], [610, 690, 290, 390]] } };
+  for (const [who, least] of [['girl', 5], ['boy', 2]]) {
+    const own = await soft(pg, who, 'body', null, B[who]); assert.ok(own.lines > 100 && own.wide >= least, who + ', as painted: ' + JSON.stringify(own));
+    for (const as of [['deep', 'blonde'], ['fair', 'blonde'], ['dark', 'red'], ['deep', 'red'], ['fair', 'black']]) {
+      if (who === 'boy' && as[1] === 'black') continue;    // the hair of his painting
+      const r = await soft(pg, who, 'body', as, B[who]); assert.ok(r.lines > 100 && r.wide >= least, who + ', ' + as.join(' and ') + ': the hair ends in ' + r.wide + ' points, at least ' + least);
+    }
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-82: the braid of dyed hair has no line of the old colour of the hair around the face', async () => {
+  const pg = await chairAs('girl', 'deep', 'red'); await take(pg, 'dye'); await S(pg, 'dye', 'blue');
+  for (let y = 60; y <= 900; y += 45) await stroke(pg, [270, y], [780, y]);
+  await away(pg); await take(pg, 'braid'); await braidAll(pg); await away(pg);
+  const r = await seen(pg, [380, 210, 670, 480], 'red'); assert.ok(r.n > 50000 && r.ask <= 60, r.ask + ' points of the red hair, as at ' + JSON.stringify(r.where));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-83: on a device four times slower the client in other colours sits in less than 1.4 s, also from the dice; the smile and the braid wanted at once come in the colours too', async () => {
+  const pg = await open(); await choose(pg, 'deep', 'blonde');
+  const slow = await pg.context().newCDPSession(pg); await slow.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const time = sel => P(pg, sel => { const t = performance.now(); document.querySelector(sel).click(); return performance.now() - t; }, sel);
+  const sat = [await time('.client-card[data-client="girl"]')]; await S(pg, 'go', 'pick'); await pg.waitForTimeout(3000); sat.push(await time('#draw')); await pg.waitForTimeout(5000);
+  assert.ok(Math.max(...sat) < 1400, 'sat down in ' + sat.map(Math.round) + ' ms');
+  await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await S(pg, 'go', 'pick'); await pg.waitForTimeout(600); await choose(pg, 'fair', 'red');
+  const have = await P(pg, () => { document.querySelector('.client-card[data-client="girl"]').click(); window.__studio.tidy(); document.getElementById('done').click(); return [].map.call(document.querySelectorAll('#figure > *'), e => e.className + ' ' + e.tagName); });
+  assert.deepEqual(have, ['body CANVAS', 'blink CANVAS', 'oh CANVAS', 'smile CANVAS'], 'the smile wanted at once: ' + have);
   clean(pg); await pg.context().close();
 });
