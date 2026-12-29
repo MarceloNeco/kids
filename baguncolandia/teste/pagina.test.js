@@ -274,6 +274,40 @@ function ok(msg) { console.log('✓ ' + msg); }
     // CA-14: no more than about 20 readings a second
     const teto = await med.evaluate(async () => { const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').fillRect(0, 0, 480, 270); await new Promise(r => setTimeout(r, 300)); const t = performance.now() + 100000; const a = window.Esqueleto.read(c, t, 1, 50), b = window.Esqueleto.read(c, t + 20, 1, 50), d = window.Esqueleto.read(c, t + 80, 1, 50), e = window.Esqueleto.read(c, t + 90, 1); return { a: !!a, b: !!b, d: !!d, e: !!e }; });
     if (teto.a && !teto.b && teto.d && teto.e) ok('leitor: quadro que chega 20 ms depois da última leitura é pulado; 60 ms depois, lê; sem limite pedido, lê sempre'); else falhou('leitor: limite de leituras ' + JSON.stringify(teto));
+    // findings of the independent review of 0.9.1, each one red before its fix
+    // (2) a second measurement starts with a clean Copy button; (5) the clock moves the step alone, the live count shows, two children are two
+    await med.click('#btMedFechar').catch(() => {}); await med.waitForTimeout(400);
+    await med.evaluate(() => { window.BaguncaApp.CelApp.cel.estado = { cfg: { jogadores: 2, celulares: 1 } }; });
+    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(600);
+    const limpo = await med.evaluate(() => document.getElementById('btMedCopiar').textContent);
+    if (!/✓/.test(limpo) && /Copiar o relatório/.test(limpo)) ok('medição: a segunda medição começa com o botão Copiar limpo'); else falhou('medição: botão Copiar na segunda medição: ' + limpo);
+    await med.evaluate(() => { const m = window.BaguncaApp.CelApp.cel.medida, t = performance.now(), no = { o: 1, w: '', r: 1, j: 0, c: 0 }, yes = { o: 1, w: '', r: 1, j: 1, c: 0 }; m.feed([no, no], t, 30, true); m.feed([no, yes], t + 1, 30, true); m.feed([no, no], t + 2, 30, true); });
+    await med.waitForTimeout(500);
+    const vivo = await med.evaluate(() => document.getElementById('medVisto').textContent);
+    if (/1: ⬆ 0 /.test(vivo) && /2: ⬆ 1 /.test(vivo)) ok('medição: a contagem ao vivo mostra o pulo, e só de quem pulou (duas crianças)'); else falhou('medição: contagem ao vivo ' + JSON.stringify(vivo));
+    const sozinho = await med.waitForFunction(() => /PUL/.test(document.getElementById('medPasso').textContent), null, { timeout: 9000 }).then(() => true, () => false);
+    if (sozinho) ok('medição: o passo muda sozinho quando o tempo acaba'); else falhou('medição: o passo não mudou sozinho em 9 s');
+    for (let i = 0; i < 3; i++) { await med.click('#btMedProximo').catch(() => {}); await med.waitForTimeout(350); }
+    const rel2 = await med.evaluate(() => document.getElementById('medRelatorio').value);
+    if (/2 crianças/.test(rel2) && /Jogador 2/.test(rel2) && /Leituras: [1-9]\d* · /.test(rel2) && /maior pausa/.test(rel2)) ok('medição: com duas crianças o relatório tem as duas, quantas leituras chegaram e a maior pausa'); else falhou('medição: relatório de duas ' + JSON.stringify(rel2.slice(0, 400)));
+    // (2) a copy the browser refuses does not say "copied"
+    await med.evaluate(() => { document.execCommand = () => false; try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('no')) }, configurable: true }); } catch (e) {} });
+    await med.click('#btMedCopiar').catch(() => {}); await med.waitForTimeout(400);
+    const recusada = await med.evaluate(() => { const r = document.getElementById('medRelatorio'); return { txt: document.getElementById('btMedCopiar').textContent, marcado: r.selectionEnd - r.selectionStart === r.value.length }; });
+    if (!/✓/.test(recusada.txt) && recusada.marcado && recusada.txt.trim().length > 12) ok('medição: cópia recusada pelo navegador não diz "Copiado" (' + recusada.txt.trim() + ')'); else falhou('medição: cópia recusada ' + JSON.stringify(recusada));
+    // (1) Back with the measurement open closes the measurement only; 🏠 leaves the room and takes the panel away
+    await med.click('#btMedFechar').catch(() => {}); await med.waitForTimeout(400);
+    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(500);
+    await med.goBack().catch(() => {}); await med.waitForTimeout(500);
+    const volta = await med.evaluate(() => ({ painel: !document.getElementById('medicao').hidden, jogo: document.getElementById('jogo').classList.contains('ativa') }));
+    if (!volta.painel && volta.jogo) ok('medição: o Voltar do celular fecha a medição e fica na sala'); else falhou('medição: Voltar ' + JSON.stringify(volta));
+    if (volta.jogo) { await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(500); }
+    await med.evaluate(() => { const b = document.querySelector('.bolinho-nav .bn-casa'); if (b) b.click(); }); await med.waitForTimeout(700);
+    const casa = await med.evaluate(() => ({ painel: !document.getElementById('medicao').hidden, inicio: document.getElementById('inicio').classList.contains('ativa') }));
+    if (!casa.painel && casa.inicio) ok('medição: o 🏠 sai da sala e leva o painel da medição junto'); else falhou('medição: 🏠 ' + JSON.stringify(casa));
+    // (3) "both on the same picture" is what the reader did, not what it meant to do: nobody in sight is one reading a picture
+    const fez = await med.evaluate(async () => { const c = document.createElement('canvas'); c.width = 480; c.height = 270; c.getContext('2d').fillRect(0, 0, 480, 270); let t = performance.now() + 1e7; window.Esqueleto.read(c, t, 2, 1e6); await new Promise(r => setTimeout(r, 6000)); const out = []; for (let i = 0; i < 3; i++) { t += 1e7; window.Esqueleto.read(c, t, 2, 1e6); out.push(window.Esqueleto.stats().both); } return out; });
+    if (fez.length === 3 && fez.every(b => b === false)) ok('leitor: com ninguém na imagem, "as duas no mesmo quadro" é não'); else falhou('leitor: as duas no mesmo quadro com a imagem vazia: ' + JSON.stringify(fez));
     await med.close();
   }
   // the pose library tries to send a usage log to its maker once a minute (root PENDENCIAS #149). The page's security

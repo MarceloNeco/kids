@@ -88,3 +88,13 @@ test('CA-10: with no reading at all the clock still moves the steps, and the rep
   assert.equal(m.totals().rate, 0); assert.equal(m.totals().players[0].readings, 0);
   assert.match(m.report(INFO, 'pt'), /Leituras: 0/); assert.match(m.report(INFO, 'pt'), /não ficou pronta/); assert.match(m.report(INFO, 'en'), /never got ready/);
 });
+test('RN-5: readings that stop in the middle show in the report (how many came, and the longest pause)', () => {
+  const m = M.create(1, 0); feed(m, 0, 5001, 50); m.tick(38000);
+  const t = m.totals();
+  assert.equal(t.count, 101); assert.equal(t.gap, 33000, 'from the last reading to the end of the measurement');
+  assert.match(m.report(INFO, 'pt'), /Leituras: 101 · 20,0 por segundo · maior pausa 33,0 s/);
+  assert.match(m.report(INFO, 'en'), /Readings: 101 · 20\.0 a second · longest pause 33\.0 s/);
+  assert.match(m.report(INFO, 'es'), /Lecturas: 101 · 20,0 por segundo · mayor pausa 33,0 s/);
+  const late = M.create(1, 0); feed(late, 4000, 6000, 100); assert.equal(late.totals().gap, 4000, 'a late first reading is a pause too');
+  const even = M.create(1, 0); feed(even, 0, 7000, 70); assert.equal(even.totals().gap, 70); assert.match(even.report(INFO, 'pt'), /maior pausa 0,1 s/);
+});
