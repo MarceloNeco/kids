@@ -101,6 +101,33 @@ test('CA-11: when one hides the other, the hidden one\'s avatar does not jump to
   for (let i = 1; i < log.length; i++) assert.ok(Math.abs(log[i].x[0] - log[i - 1].x[0]) < 0.08 || log[i].on[0] === 'small', 'player 0 moved ' + (log[i].x[0] - log[i - 1].x[0]).toFixed(2) + ' at ' + log[i].t);
 });
 
+test('CA-11: one RUNS in front of the other (the whole picture in 1.5 s): the runner keeps her avatar', () => {
+  // found in the lab clips: the reader that loses the person was "the one that moved more", and the one who runs always moves more
+  const runner = { name: 'big', trunk: 0.3, x: t => 0.5 + 0.34 * Math.sin(2 * Math.PI * (t - 0.75) / 3) };
+  for (const both of [true, false]) {
+    const log = run([runner, SMALL], 2, 30, both);
+    assert.ok(longest(log, 0, 'big') <= 0.5 + 1e-9, 'the small one\'s avatar follows the runner for 0.5 s at most: ' + longest(log, 0, 'big'));
+    assert.ok(longest(log, 1, 'small') <= 0.5 + 1e-9, 'the runner\'s avatar follows the small one for 0.5 s at most: ' + longest(log, 1, 'small'));
+    assert.ok(share(log, 1, 'big') > (both ? 0.8 : 0.38), 'the runner keeps her avatar: ' + share(log, 1, 'big'));
+    assert.ok(log.slice(-20).some(r => r.on[0] === 'small') && log.slice(-20).some(r => r.on[1] === 'big'), 'at the end each reader is on its own child');
+  }
+});
+
+test('CA-11: a reader that jumped onto the sister gives her up, even when it then moves less than her own reader', () => {
+  // as in the lab clip: the small one is hidden, her reader lands near the big one who walks by, and closes in on her little by little
+  const big = { name: 'big', trunk: 0.3, x: t => 0.3 + 0.05 * t }, small = { name: 'small', trunk: 0.18, x: t => (t < 6 ? 0.72 : null) };
+  const lib = library([big, small]), trk = G.tracker(2, { aspect: ASPECT }); let wrong = 0, kept = 0;
+  for (let i = 0; i < 100; i++) {
+    const t = i / 10; lib.at(t);
+    trk.step((r, masks) => {
+      if (r !== trk.reader(0) || t < 6 || t >= 7) return lib.detect(r, masks);
+      return t < 6.2 ? null : points(big.x(t) + 0.05 * (7 - t) / 0.8, 0.3);
+    }, t, true);
+    if (t >= 6.2) { if (trk.state(1).points && Math.abs((1 - trk.state(1).view.x) - big.x(t)) < 0.01) kept++; if (trk.state(0).points && Math.abs((1 - trk.state(0).view.x) - big.x(t)) < 0.04) wrong++; }
+  }
+  assert.ok(kept >= 36, 'the big one keeps her reader all the way: ' + kept + ' of 38'); assert.ok(wrong <= 5, 'the small one\'s reader is on the big one for 0.5 s at most: ' + wrong);
+});
+
 test('CA-12: one leaves and comes back on the other side: her reader finds her, the sister\'s does not change', () => {
   const stays = { name: 'big', trunk: 0.3, x: () => 0.45 };
   const leaves = { name: 'small', trunk: 0.18, x: t => (t < 5 ? 0.78 : t < 12 ? null : 0.12) };
