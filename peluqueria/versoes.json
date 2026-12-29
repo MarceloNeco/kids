@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.22.0",
+      "data": "29/Dez/2026",
+      "hora": "12:14:00",
+      "pt": [
+        "🎲 Agora você escolhe como é o cliente: 6 tons de pele e cabelo preto, castanho, loiro ou ruivo. Ou toque no dado e veja quem aparece!"
+      ],
+      "en": [
+        "🎲 Now you choose what the client looks like: 6 skin tones and black, brown, blonde or red hair. Or tap the dice and see who shows up!"
+      ],
+      "es": [
+        "🎲 Ahora eliges cómo es el cliente: 6 tonos de piel y pelo negro, castaño, rubio o pelirrojo. ¡O toca el dado y mira quién aparece!"
+      ]
+    },
+    {
       "versao": "0.21.1",
       "data": "29/Dez/2026",
       "hora": "11:30:00",
