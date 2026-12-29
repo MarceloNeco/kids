@@ -239,7 +239,7 @@
   // the braid beside it
   function rooted(c) {
     var t = performance.now(), span = c.span = new Float32Array(N), stem = c.stem = new Int32Array(N), rank = [], seeds = [], box = [GW, GH, -1, -1];
-    var low = c.hangs ? Math.min(GH, Math.floor(c.hangs / CELL)) : GH, head = c.twine, rest, i, q, gx, gy;
+    var low = c.hangs ? Math.min(GH, Math.floor(c.hangs / CELL)) : GH, head = c.twine, rest, near, i, q, gx, gy;
     for (i = 0; i < N; i++) {
       span[i] = BIG; stem[i] = -1; if (!c.twine[i]) continue;
       gx = i % GW; gy = (i - gx) / GW; if (gx < box[0]) box[0] = gx; if (gy < box[1]) box[1] = gy; if (gx > box[2]) box[2] = gx; if (gy > box[3]) box[3] = gy;
@@ -248,28 +248,31 @@
     if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH); if (q >= 0) seeds.push(q); }
     if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (head[i]) seeds.push(i);
     for (i = 0; i < seeds.length; i++) span[seeds[i]] = 0;
-    ways(c, head, box);
+    ways(c, head, box, span);
     if (c.hangs) {
       fall(c, low);
-      for (rest = new Uint8Array(N), i = 0; i < N; i++) rest[i] = c.twine[i] && span[i] >= BIG ? 1 : 0;
-      ways(c, rest, box);
+      for (rest = new Uint8Array(N), near = new Float32Array(N), i = 0; i < N; i++) { rest[i] = c.twine[i] && span[i] >= BIG ? 1 : 0; near[i] = span[i] < BIG ? 0 : BIG; }
+      ways(c, rest, box, near);
     }
     for (i = 0; i < N; i++) if (c.twine[i] && span[i] < BIG) rank.push(i);
     rank.sort(function (m, n) { return span[m] - span[n]; });
     c.rank = rank; c.tip = rank.length ? span[rank[rank.length - 1]] : 0;
     stats.rooted = performance.now() - t;
   }
-  // the shortest ways go on into the cells of `may`, from the cells beside them that have a way already
-  function ways(c, may, box) {
+  // the shortest ways go on into the cells of `may`, from the cells beside them that have a way already. `far` says
+  // how far each cell is from where these ways start: from the root (then it is span itself) or, for the hair beside
+  // the braids, from the braid, so that such a cell takes the way of the braid nearest to it and never a long way
+  // through the loose hair
+  function ways(c, may, box, far) {
     var span = c.span, stem = c.stem, moved = true, i, j, k, q, gx, gy, v, best, from, pass, a, b;
     while (moved) for (moved = false, pass = 0; pass < 2; pass++) for (a = box[1]; a <= box[3]; a++) for (b = box[0]; b <= box[2]; b++) {
       gy = pass ? box[3] + box[1] - a : a; gx = pass ? box[2] + box[0] - b : b; i = gy * GW + gx; if (!may[i]) continue;
-      for (best = span[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
+      for (best = far[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
         if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || (!j && !k)) continue;
         q = i + j * GW + k;
-        v = span[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
+        v = far[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
       }
-      if (from >= 0) { span[i] = best; stem[i] = from; moved = true; }
+      if (from >= 0) { span[i] = span[from] + best - far[from]; far[i] = best; stem[i] = from; moved = true; }
     }
   }
   // the hair that falls, from the row `low` down: a cell of braid comes from the one right above it; with none there,
@@ -754,9 +757,9 @@
   // stop and the rest makes itself, in order from the root to the tips and with a soft edge: there the loose hair goes;
   // then the client smiles
   function grown(c, ms) {
-    var data = c.plaits.data, gone = c.sheds.data, was = c.done, hit = [GW, GH, -1, -1], any = false, k, o, i, gx, gy, v;
+    var data = c.plaits.data, gone = c.sheds.data, was = c.done, hit = [GW, GH, -1, -1], any = false, live = false, k, o, i, gx, gy, v;
     for (k = locks.length - 1; k >= 0 && sweep < 0; k--) {
-      o = locks[k]; o.len += SWIFT * ms / 1000; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
+      live = true; o = locks[k]; o.len += SWIFT * ms / 1000; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
       while (o.at < o.way.length && c.span[o.way[o.at]] * CELL <= o.len) { i = o.way[o.at++]; gx = i % GW; tie(c, (gx + 0.5) * CELL, ((i - gx) / GW + 0.5) * CELL, 255, LOCK, RIM, hit); }
       if (o.at >= o.way.length) locks.splice(k, 1);
       if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
@@ -774,7 +777,7 @@
       if (sweep >= c.rank.length) { sweep = -1; whole(c, 255); weave(c); paintAll(c); any = true; }
       else if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
     }
-    if (any && on.did) on.did('work');                     // it sounds while it grows
+    if ((any || live) && on.did) on.did('work');           // it sounds while it grows, also where a lock passes through braid already made
     if (c.done === c.strips && was < c.strips) { clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); if (on.did) on.did('tidy'); }   // the braid is complete
     if (any) buttons();
   }
