@@ -3,7 +3,7 @@
    Partes: comum · TVApp (também o modo "só o celular") · CelApp · botões. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.8.56', APP_UPDATED = '24/12/2026';
+  var APP_VERSION = '0.9.0', APP_UPDATED = '28/12/2026';
   // o idioma vem da estante (../idioma.js): pt, en ou es; o jogo não tem botão de idioma próprio
   function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
   function T(pt, en, es) { var l = lingua(); return l === 'en' ? en : l === 'es' ? (es != null ? es : pt) : pt; }
@@ -143,6 +143,8 @@
     }
     /* uma câmera, duas pessoas: o esqueleto de quem está na metade esquerda vira coordenadas da raia 1 (e vice-versa) */
     function reescalar(k, j) { return k.map(function (p) { return [j === 0 ? p[0] * 2 : (p[0] - 0.5) * 2, p[1]]; }); }
+    /* one camera, two children, one reader each: her lane is centred where she stood when she got ready (half a picture each way = the whole lane) */
+    function naRaia(k, h) { return k.map(function (p) { return [0.5 + (p[0] - h) * 2, p[1]]; }); }
     function indiceCelular(id) { return tv.jog.map(function (j) { return j.id; }).indexOf(id); }
 
     /* pontos de movimento que chegam: dirige para a(s) raia(s) certas */
@@ -152,8 +154,14 @@
       if (d.cal) { calRecebida(id, d.cal); return; }
       if (d.bpm && tv.partida) { tv.partida.batida(d.bpm); tv.bpm = d.bpm; }
       if (d.b) Desenho.pulso();
-      if (d.k && tv.partida && tv.fase === 'jogando') {
+      if ((d.k || d.s) && tv.partida && tv.fase === 'jogando') {
         var icK = indiceCelular(id), tsK = performance.now();
+        if (d.s) {   // one reader per child on the phone: it already says who is who, and who jumps and crouches
+          if (tv.cfg.celulares === 1 && tv.cfg.jogadores === 2) { if (icK === 0) d.s.forEach(function (s, i) { var h = s.h == null ? (i === 0 ? 0.25 : 0.75) : s.h, k = s.n >= 0 && d.k ? d.k[s.n] : null; tv.partida.esqueleto(i, k ? naRaia(k, h) : null, tsK, { r: s.r, j: s.j, c: s.c, x: 0.5 + (s.x - h) * 2 }); }); }
+          else if (icK < tv.cfg.jogadores && d.s[0]) tv.partida.esqueleto(icK, d.s[0].n >= 0 && d.k ? d.k[d.s[0].n] : null, tsK, d.s[0]);
+          return;
+        }
+        if (!d.k) return;
         if (tv.cfg.celulares === 1 && tv.cfg.jogadores === 2) { if (icK === 0) d.k.forEach(function (k) { var lane = k[7][0] < 0.5 ? 0 : 1; tv.partida.esqueleto(lane, reescalar(k, lane), tsK); }); }   // a raia é a metade onde está o quadril
         else if (icK < tv.cfg.jogadores && d.k[0]) tv.partida.esqueleto(icK, d.k[0], tsK);
         return;
@@ -279,7 +287,7 @@
         }
         if (item.local || TESTE) {
           if (item.local && tv.toque) { fim({ x: 0.4, y: 0.1, w: 0.2, h: 0.8 }); return; }
-          if (item.local && tv.esqueletoLigado) { Desenho.legenda(T('🦴 Esqueleto ligado: sem calibração. Fique de frente para a câmera.', '🦴 Skeleton on: no calibration. Face the camera.', '🦴 Esqueleto activado: sin calibrar. Ponte de frente a la cámara.'), '#c6ff3d'); setTimeout(function () { fim(null); }, 1800); return; }
+          if (item.local && tv.esqueletoLigado) { Desenho.legenda(T('🦴 Esqueleto ligado: fique parado um instante, de frente para a câmera.', '🦴 Skeleton on: stand still for a moment, facing the camera.', '🦴 Esqueleto activado: quédate quieto un momento, de frente a la cámara.'), '#c6ff3d'); setTimeout(function () { fim(null); }, 1800); return; }
           if (TESTE) { tv.calib = { pular: function () { fim(null); } }; setTimeout(function () { fim({ x: 0.2, y: 0.05, w: 0.6, h: 0.9 }); }, 300); return; }
           tv.calib = Calibrar.iniciar({ visao: tv.visaoLocal, aoPasso: passo, aoFim: fim });
           tv.calib._pular = tv.calib.pular;
@@ -349,7 +357,7 @@
       tv.raf = requestAnimationFrame(quadro);
       if (Desenho.estaLeve() && ts - (tv.ultimoQuadro || 0) < 28) return;   // TV: no máximo ~30 quadros/s, a física soma o tempo que pulou
       var dt = tv.ultimoQuadro ? Math.min(100, ts - tv.ultimoQuadro) : 16; tv.ultimoQuadro = ts;
-      if (tv.local && tv.esqueletoLigado && Esqueleto.pronto() && tv.fase === 'jogando' && ts - (tv.ultimaMedida || 0) > 66) { tv.ultimaMedida = ts; var ks = Esqueleto.detectar(tv.videoLocal, ts); if (ks && ks[0]) tv.partida.esqueleto(0, ks[0], ts); }
+      if (tv.local && tv.esqueletoLigado && Esqueleto.pronto() && tv.fase === 'jogando' && ts - (tv.ultimaMedida || 0) > 66) { tv.ultimaMedida = ts; var lida = Esqueleto.read(tv.videoLocal, ts, 1); if (lida) tv.partida.esqueleto(0, lida.s[0].n >= 0 ? lida.k[0] : null, ts, lida.s[0]); }
       else if (tv.local && tv.visaoLocal && (tv.fase === 'jogando') && ts - (tv.ultimaMedida || 0) > 100) { tv.ultimaMedida = ts; var m = tv.visaoLocal.medir(tv.espelhar !== false); if (m) { tv.partida.movimento(0, m.p, ts); if (tv.visaoLocal.temFundo()) { var cx = tv.visaoLocal.silhueta(m.bruto); if (cx) tv.partida.corpo(0, cx, ts); } } }
       if (tv.toque && tv.partida && tv.fase === 'jogando' && ts - (tv.ultimaMedida || 0) > 100) { tv.ultimaMedida = ts; Object.keys(tv.dedoCorpo).forEach(function (j) { var c = tv.dedoCorpo[j], e = tv.partida.estado().jogadores[+j]; if (!e) return; var pul = ts < c.pulando, ab = !pul && ts < c.abaixado; tv.partida.corpo(+j, { x: Math.max(0, Math.min(0.8, (c.x != null ? c.x : e.corpo.x) - 0.1)), y: pul ? -0.1 : (ab ? 0.45 : 0.1), w: ab ? 0.25 : 0.2, h: ab ? 0.45 : 0.8 }, ts); }); }
       if (TESTE && window.BaguncaTeste && window.BaguncaTeste.corpo && tv.partida && tv.fase === 'jogando') { var cb = window.BaguncaTeste.corpo(ts); if (cb) tv.partida.corpo(0, cb, ts); }
@@ -623,10 +631,7 @@
     $('btEsqueleto').onclick = alternarEsqueleto;
     function medir() {
       if (!cel.visao || cel.calib) return;
-      if (cel.esqueleto && Esqueleto.pronto()) {
-        var ks = Esqueleto.detectar($('cam'), performance.now());
-        if (ks) { var vis = cel.visao.medir(); if (vis) $('energiaBarra').style.width = vis.e + '%'; if (ks.length) cel.sala.enviarDados({ e: vis ? vis.e : 0, p: [], k: ks }); return; }
-      }
+      if (cel.esqueleto && Esqueleto.pronto()) { agendarLeitura(); return; }
       var m = cel.visao.medir(); if (!m) return;
       $('energiaBarra').style.width = m.e + '%';
       if (cel.visao.temFundo()) {
@@ -635,6 +640,35 @@
         else dados.c = cel.visao.silhueta(m.bruto);
         if (!cel.sala.enviarDados(dados)) cel.sala.energia(m.e, m.p);
       } else cel.sala.energia(m.e, m.p);
+    }
+    /* body reading: once for every new picture of the camera (up to 20 a second), not on the 100 ms timer.
+       Where the browser does not tell when a picture arrives, or stops telling, 120 ms later is the turn */
+    function agendarLeitura() {
+      if (cel.lendo) return; cel.lendo = true;
+      var v = $('cam'), feito = false, t = setTimeout(vez, 120);
+      function vez() { if (feito) return; feito = true; clearTimeout(t); cel.lendo = false; lerCorpo(); }
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(vez);
+    }
+    function lerCorpo() {
+      if (!cel.visao || cel.calib || !cel.esqueleto || !Esqueleto.pronto()) return;   // the timer calls again when it can
+      var cfg = cel.estado && cel.estado.cfg, lida = Esqueleto.read($('cam'), performance.now(), cfg && cfg.jogadores === 2 && cfg.celulares === 1 ? 2 : 1, 50);
+      if (lida) {
+        var vis = cel.visao.medir(); if (vis) $('energiaBarra').style.width = vis.e + '%';
+        cel.sala.enviarDados({ e: vis ? vis.e : 0, p: [], k: lida.k, s: lida.s }); mostrarLeitura(lida.s);
+      }
+      agendarLeitura();
+    }
+    /* what the reader sees of each child, in a word, on the phone */
+    function mostrarLeitura(ss) {
+      var bom = true, txt = '🦴 ' + ss.map(function (s, i) {
+        var t = s.o ? (s.r ? '✓' : T('fique parado um instante', 'stand still for a moment', 'quédate quieto un momento'))
+          : s.w === 'cut' ? T('chega para trás', 'step back', 'échate atrás') : s.w === 'far' ? T('chega mais perto', 'come closer', 'acércate')
+          : s.w === 'odd' ? T('fique de frente', 'face the camera', 'ponte de frente') : T('não vejo ninguém', 'I see nobody', 'no veo a nadie');
+        if (!s.o || !s.r) bom = false;
+        return ss.length > 1 ? (i + 1) + ': ' + t : t;
+      }).join(' · ');
+      if (txt === cel.leituraTxt) return; cel.leituraTxt = txt;
+      $('calTxt').textContent = txt; $('calTxt').className = 'cal ' + (bom ? 'ok' : 'espera');
     }
     function daTV(m) {
       if (m.t === 'estado') { cel.estado = m; mostrarEstado(m); if ((m.fase === 'lobby' || m.fase === 'fim' || m.fase === 'capa') && cel.sala && !cel.sala.conectado()) cel.sala.reentrar(); return; }
@@ -645,7 +679,7 @@
     }
     function calibrar(faixaTxt) {
       if (cel.calib) cel.calib.parar();
-      if (cel.esqueleto && Esqueleto.pronto()) { $('calTxt').textContent = '🦴 ' + T('Esqueleto ligado: sem calibração', 'Skeleton on: no calibration', 'Esqueleto activado: sin calibrar'); $('calTxt').className = 'cal ok'; cel.sala.enviarDados({ e: 0, p: [], cal: { passo: 'fim', ok: true, caixa: null } }); return; }
+      if (cel.esqueleto && Esqueleto.pronto()) { Esqueleto.again(); cel.leituraTxt = ''; $('calTxt').textContent = '🦴 ' + T('Esqueleto ligado: fique parado um instante', 'Skeleton on: stand still for a moment', 'Esqueleto activado: quédate quieto un momento'); $('calTxt').className = 'cal ok'; cel.sala.enviarDados({ e: 0, p: [], cal: { passo: 'fim', ok: true, caixa: null } }); return; }
       var faixa = faixaTxt ? faixaTxt.split(',').map(Number) : null;
       $('btPularCal').style.display = '';
       cel.calib = Calibrar.iniciar({ visao: cel.visao, faixa: faixa,

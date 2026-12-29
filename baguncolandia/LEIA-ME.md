@@ -70,8 +70,12 @@ e as bordas da TV pulsam na batida. O som não sai do celular.
    jogo pausa a música no fim da rodada. Ligue também o 🎤 para seguir a batida.
 
 **Esqueleto por IA** (⚙️ Mais → 🦴): mais preciso. O chute só vale com o pé, cada mão corta por conta
-própria, o boneco vira marionete e a calibração não é necessária. Baixa uns 20 MB uma vez (o celular
-pergunta antes; melhor no Wi-Fi) e fica guardado. Pede mais do celular: em aparelho fraco, deixe desligado.
+própria e o boneco vira marionete. Não tem a calibração guiada: basta a criança ficar parada um instante
+(1 segundo) para o jogo saber a altura dela em pé; depois disso valem o pulo e a agachada. Com duas
+crianças na mesma câmera, cada uma tem o seu leitor: a maior não esconde a menor e ninguém troca de boneco
+quando se cruzam. O celular diz numa palavra o que falta (chega para trás, chega mais perto, fique parado
+um instante). Baixa uns 20 MB uma vez (o celular pergunta antes; melhor no Wi-Fi) e fica guardado. Pede
+mais do celular: em aparelho fraco, deixe desligado. Regras e números: `docs/specs/baguncolandia-leitura-do-corpo.md`.
 
 **👗 Meu boneco**: na tela de entrar (ou em "Meu boneco" dentro da sala), monte o seu avatar, como um boneco
 de pano: cabeça (Menino, Menina, Boneco de pano, Elfo, Pequenino, Mago, Cavaleiro, Robô ou qualquer
@@ -124,7 +128,8 @@ Tire uma foto dessa caixa e mande: é o que falta para achar o problema. O desen
 | `voz.js` / `som.js` | fala (speechSynthesis, regras SolverONE), sons sintetizados (WebAudio) e as músicas |
 | `musicas/` | 13 MP3 de domínio público (FreePD, CC0); lista em `TRILHA` no `som.js` |
 | `batida.js` | microfone → batida e BPM (sem IA; `estimarBpm` é pura e testada no Node) |
-| `esqueleto.js` | esqueleto por IA (MediaPipe Pose na pasta comum `../libs/mediapipe/`, carregado só quando a pessoa liga); devolve 13 pontos espelhados |
+| `esqueleto.js` | esqueleto por IA (MediaPipe Pose na pasta comum `../libs/mediapipe/`, carregado só quando a pessoa liga): um leitor por criança, cada um procurando uma pessoa só, com a faixa da outra criança pintada de cinza; devolve os 13 pontos espelhados e a leitura de cada uma |
+| `gestures.js` | as regras da leitura do corpo, sem tela e sem câmera: o que vale como leitura, a altura em pé, pulo, agachada e quem é quem com duas crianças (testes `teste/gestures.test.js` e `teste/readers.test.js`) |
 | `spotify.js` / `config.js` | Spotify como controle remoto (PKCE, sem segredo); `config.js` guarda só o Client ID público |
 | `sw.js` | cache da pasta; `VERSAO` tem de ser igual a `APP_VERSION` |
 | `teste/` | `jogo.test.js`, `figuras.test.js`, `batida.test.js` e `casa.test.js` (Node), `pagina.test.js`, `voltar.test.js`, `som.test.js`, `musica.test.js` e `reacao.test.js` (Chromium) |
