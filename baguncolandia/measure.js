@@ -12,7 +12,7 @@
     title: ['medição da leitura do corpo', 'measurement of the body reading', 'medición de la lectura del cuerpo'],
     device: ['Aparelho', 'Device', 'Dispositivo'], screen: ['tela', 'screen', 'pantalla'], camera: ['câmera', 'camera', 'cámara'],
     child: ['criança', 'child', 'niño'], children: ['crianças', 'children', 'niños'],
-    readings: ['Leituras', 'Readings', 'Lecturas'], rate: ['por segundo', 'a second', 'por segundo'], each: ['ms cada', 'ms each', 'ms cada una'],
+    readings: ['Leituras', 'Readings', 'Lecturas'], rate: ['por segundo', 'a second', 'por segundo'], pause: ['maior pausa', 'longest pause', 'mayor pausa'], each: ['ms cada', 'ms each', 'ms cada una'],
     both: ['das leituras com as duas no mesmo quadro', 'of the readings with both on the same picture', 'de las lecturas con los dos en la misma imagen'],
     player: ['Jogador', 'Player', 'Jugador'], valid: ['vale', 'counts', 'vale'],
     none: ['sem corpo', 'no body', 'sin cuerpo'], cut: ['cortada', 'cut off', 'cortada'], far: ['longe', 'far', 'lejos'], odd: ['torta', 'crooked', 'torcida'],
@@ -25,7 +25,7 @@
 
   /* players: 1 or 2; t0: when the measurement starts (ms) */
   function create(players, t0) {
-    var n = players === 2 ? 2 : 1, at = 0, began = t0, now = t0, first = -1, last = -1, count = 0, msSum = 0, bothCount = 0, P = [], i;
+    var n = players === 2 ? 2 : 1, at = 0, began = t0, now = t0, first = -1, last = -1, count = 0, gap = 0, msSum = 0, bothCount = 0, P = [], i;
     function blank() { return { jumps: 0, crouches: 0 }; }
     for (i = 0; i < n; i++) P.push({ readings: 0, valid: 0, why: { none: 0, cut: 0, far: 0, odd: 0 }, readyAt: -1, steps: STEPS.map(blank), j: 0, c: 0 });
     function over() { return at >= STEPS.length; }
@@ -37,6 +37,7 @@
     /* ss: one entry per child as the reader gives it ({ o, w, r, j, c }); ms: what the reading cost; both: both children on this picture */
     function feed(ss, t, ms, both) {
       tick(t);
+      gap = Math.max(gap, t - (first < 0 ? t0 : last));
       if (first < 0) first = t; last = t; count++; msSum += ms || 0; if (both) bothCount++;
       for (var p = 0; p < n; p++) {
         var s = ss[p] || {}, q = P[p], j = s.j ? 1 : 0, c = s.c ? 1 : 0;
@@ -56,6 +57,7 @@
     }
     function totals() {
       return {
+        count: count, gap: Math.max(gap, now - (first < 0 ? t0 : last)),   // the longest time without a reading, the wait for the first and after the last included
         rate: count > 1 && last > first ? (count - 1) * 1000 / (last - first) : 0, ms: count ? Math.round(msSum / count) : 0, both: count ? Math.round(bothCount * 100 / count) : 0,
         players: P.map(function (q) { return { readings: q.readings, valid: q.valid, why: { none: q.why.none, cut: q.why.cut, far: q.why.far, odd: q.why.odd }, readyAt: q.readyAt, steps: q.steps.map(function (s) { return { jumps: s.jumps, crouches: s.crouches }; }) }; })
       };
@@ -67,7 +69,7 @@
       var pct = function (a, b) { return (b ? Math.round(a * 100 / b) : 0) + ' %'; };
       var lines = ['Bagunçolândia ' + info.version + ' · ' + L('title'),
         L('device') + ': ' + info.device + ' · ' + L('screen') + ' ' + info.screen + ' · ' + L('camera') + ' ' + info.camera + ' · ' + n + ' ' + L(n === 2 ? 'children' : 'child'),
-        L('readings') + ': ' + (count ? num(tot.rate) : '0') + ' ' + L('rate') + ' · ' + tot.ms + ' ' + L('each') + (n === 2 ? ' · ' + tot.both + ' % ' + L('both') : '')];
+        L('readings') + ': ' + count + ' · ' + (count ? num(tot.rate) : '0') + ' ' + L('rate') + ' · ' + L('pause') + ' ' + num(tot.gap / 1000) + ' s · ' + tot.ms + ' ' + L('each') + (n === 2 ? ' · ' + tot.both + ' % ' + L('both') : '')];
       tot.players.forEach(function (q, p) {
         lines.push(L('player') + ' ' + (p + 1) + ': ' + L('valid') + ' ' + pct(q.valid, q.readings) + ' · ' + ['none', 'cut', 'far', 'odd'].map(function (w) { return L(w) + ' ' + pct(q.why[w], q.readings); }).join(' · ') +
           ' · ' + (q.readyAt < 0 ? L('never') : L('ready') + ' ' + num(q.readyAt / 1000) + ' s'));

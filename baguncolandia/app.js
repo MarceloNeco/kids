@@ -664,6 +664,8 @@
     function medirAbrir() {
       var ligado = !!(cel.esqueleto && Esqueleto.pronto());
       $('medicao').hidden = false; $('medAviso').hidden = ligado; $('medRelatorio').hidden = true; $('btMedCopiar').hidden = true;
+      if (!cel.medidaAberta) { cel.medidaAberta = true; Nav.abrir(medirSome); }   // the phone's Back closes the measurement and stays in the room
+      copiarTxt(T('Copiar o relatório', 'Copy the report', 'Copiar el informe'));
       $('btMedProximo').hidden = !ligado; $('medPasso').textContent = ''; $('medResta').textContent = ''; $('medVisto').textContent = '';
       clearInterval(cel.medidaTimer); cel.medida = null;
       if (!ligado) return;
@@ -694,12 +696,17 @@
       $('medRelatorio').value = m.report({ version: APP_VERSION, device: aparelho(), screen: screen.width + 'x' + screen.height, camera: (v.videoWidth || 0) + 'x' + (v.videoHeight || 0) }, lingua());
       $('medRelatorio').hidden = false; $('btMedCopiar').hidden = false;
     }
-    function medirFechar() { clearInterval(cel.medidaTimer); cel.medida = null; $('medicao').hidden = true; }
+    function medirSome() { clearInterval(cel.medidaTimer); cel.medida = null; $('medicao').hidden = true; cel.medidaAberta = false; }
+    function medirFechar() { if (!cel.medidaAberta) return; medirSome(); Nav.fechar(1); }
+    function copiarTxt(t) { $('btMedCopiar').querySelector('span').textContent = t; }
     function medirCopiar() {
-      var r = $('medRelatorio'), sp = $('btMedCopiar').querySelector('span'), feito = function () { sp.textContent = T('Copiado ✓', 'Copied ✓', 'Copiado ✓'); };
+      var r = $('medRelatorio'), foi = false;
+      var feito = function () { copiarTxt(T('Copiado ✓', 'Copied ✓', 'Copiado ✓')); };
+      var falhou = function () { if (!foi) copiarTxt(T('Não copiou: segure o dedo no texto e escolha Copiar', 'Not copied: press and hold the text, then choose Copy', 'No se copió: mantén el dedo en el texto y elige Copiar')); };
       r.focus(); r.select(); r.setSelectionRange(0, r.value.length);
-      try { document.execCommand('copy'); } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.value).then(feito, feito); else feito();
+      try { foi = document.execCommand('copy') === true; } catch (e) {}
+      if (foi) feito();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.value).then(feito, falhou); else falhou();
     }
     $('btMedir').onclick = medirAbrir; $('btMedFechar').onclick = medirFechar; $('btMedCopiar').onclick = medirCopiar;
     $('btMedProximo').onclick = function () { if (cel.medida) { cel.medida.tick(performance.now()); cel.medida.next(); medirPintar(); } };

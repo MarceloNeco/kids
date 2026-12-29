@@ -301,6 +301,11 @@ function ok(msg) { console.log('✓ ' + msg); }
     await med.goBack().catch(() => {}); await med.waitForTimeout(500);
     const volta = await med.evaluate(() => ({ painel: !document.getElementById('medicao').hidden, jogo: document.getElementById('jogo').classList.contains('ativa') }));
     if (!volta.painel && volta.jogo) ok('medição: o Voltar do celular fecha a medição e fica na sala'); else falhou('medição: Voltar ' + JSON.stringify(volta));
+    // ✕ Fechar takes the measurement out of the phone's Back as well: the history is where it was before the panel opened
+    const antesH = await med.evaluate(() => history.state && history.state.bagunca);
+    if (volta.jogo) { await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(400); await med.click('#btMedFechar').catch(() => {}); await med.waitForTimeout(500); }
+    const depoisH = await med.evaluate(() => history.state && history.state.bagunca);
+    if (antesH != null && antesH === depoisH) ok('medição: ✕ Fechar não deixa um Voltar sobrando'); else falhou('medição: histórico depois do ✕ Fechar ' + JSON.stringify({ antesH, depoisH }));
     if (volta.jogo) { await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(500); }
     await med.evaluate(() => { const b = document.querySelector('.bolinho-nav .bn-casa'); if (b) b.click(); }); await med.waitForTimeout(700);
     const casa = await med.evaluate(() => ({ painel: !document.getElementById('medicao').hidden, inicio: document.getElementById('inicio').classList.contains('ativa') }));
