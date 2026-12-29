@@ -101,3 +101,7 @@ sons e a musiquinha do cabelo pronto (SonarONE), guardar o atendimento no aparel
   perto, a mãozinha mostra o alto do cabelo e a trança aparece por onde o dedo passa; com a maior parte feita, o resto
   se faz sozinho. Com trança no cabelo a gaveta fica só com pente (desfaz), trança, desfazer e pronto (borrifador e
   secador com trança ficam para a fatia seguinte). O que busca: uma pintura por cliente, uma vez. Ficha `docs/specs/estudio-fatia-8.md`.
+- 28/Dez/2026, noite (acréscimo, sem mudar o texto acima; dono, item 14, com o vídeo de exemplo dele): **na pia, a
+  água escorre.** Quando a água bate no cabelo, fios claros correm dali pelo cabelo até a ponta, no caminho do ralo;
+  por onde escorre o cabelo molha, a espuma sai e o cabelo se abre um pouco; na ponta, gotas vão para o ralo. Nenhuma
+  tela nova, nenhum botão novo, nada buscado a mais. Ficha `docs/specs/estudio-fatia-9.md`.

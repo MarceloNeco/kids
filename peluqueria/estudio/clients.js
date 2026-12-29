@@ -18,13 +18,16 @@
    768 x 1024 points, and its hair alone on the same sheet) can have the hair washed. wash: the tools of the basin, in the
    order of the steps. water: true = it wets the hair and rinses the foam, and hits `reach` points above the finger, which
    holds its base; foam: true = the finger rubs foam into wet hair; push: how far it moves the hair aside, in points;
-   sound and gap as for the other tools. clean: what the screen plays when the hair is clean. */
+   sound and gap as for the other tools. clean: what the screen plays when the hair is clean.
+   The water runs (spec docs/specs/estudio-fatia-9.md): drain, in the line of a client with a basin, is where the drain of
+   its basin is on that sheet; flow, in the line of the water, is how strong the water still is, 0 to 1, when it goes on
+   from where it hits through the hair towards the drain (without drain or without flow the water does not run). */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
-      basin: 'basin-girl', basinHair: 'basin-girl-hair', braid: 'braids', plait: [500, 112],
+      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', plait: [500, 112],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
       face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],
@@ -40,7 +43,7 @@ window.StudioData = {
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
       front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120],
-      basin: 'basin-boy', basinHair: 'basin-boy-hair' }
+      basin: 'basin-boy', basinHair: 'basin-boy-hair', drain: [380, 856] }
   ],
   tools: [
     { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', plaited: true, view: [190, 16, 850, 880], rub: 'comb-brush' },
@@ -65,7 +68,7 @@ window.StudioData = {
   sounds: { fall: 'hair-fall', undo: 'undo', tidy: 'celebration', done: 'finished-tune' },
   wash: {
     tools: [
-      { id: 'shower', label: ['Chuveirinho', 'Shower head', 'Ducha'], water: true, reach: 150, push: 22, sound: 'water-spray', gap: 250 },
+      { id: 'shower', label: ['Chuveirinho', 'Shower head', 'Ducha'], water: true, reach: 150, push: 22, flow: 0.35, sound: 'water-spray', gap: 250 },
       { id: 'shampoo', label: ['Shampoo', 'Shampoo', 'Champú'], foam: true, push: 10, sound: 'cream-plop', gap: 400 }
     ],
     clean: 'celebration'
