@@ -1,6 +1,6 @@
 /* Controle remoto da TV — estante do Bolinho de Chuva (solverone.com.br/kids).
-   Numa TV de verdade (sem toque, ou com nome de TV no navegador), as setas passam o foco entre os botões "Jogar"
-   dos cartões, OK (Enter) abre, e o jogo abre já no "papel de TV" (?tv=auto, que o cartão guarda em data-tv).
+   Numa TV de verdade (com nome de TV no navegador, ou sem toque e que não é computador) e no computador, as setas passam o foco entre os botões "Jogar"
+   dos cartões, OK (Enter) abre; só na TV o jogo abre já no "papel de TV" (?tv=auto, que o cartão guarda em data-tv).
    No celular e no tablet (ex.: Amazon Fire), nada disso atrapalha: abre no jeito normal, por toque.
    ?debug mostra na tela cada tecla recebida (para diagnosticar numa TV de verdade). */
 (function () {
@@ -8,8 +8,9 @@
   if (!cards.length) return;
   var toque = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
   var tv = /AFT|SMART-?TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|Android TV|GoogleTV|CrKey|HbbTV|AppleTV|Roku|Viera|Philips|Hisense|VIDAA/i.test(navigator.userAgent || '');
-  // TV de verdade = tem nome de TV no navegador, ou não tem toque. Aí os jogos abrem já como TV.
-  if (tv || !toque) cards.forEach(function (c) {
+  // A real TV has a TV name in its browser, or has no touch and is not a computer (docs/specs/tv-de-verdade.md). Only there the games open as a TV.
+  var computer = /Windows NT|Macintosh|X11|CrOS/i.test(navigator.userAgent || '');
+  if (tv || (!toque && !computer)) cards.forEach(function (c) {
     var p = c.closest('.card').getAttribute('data-tv');
     if (p && c.href) c.href = c.href + (c.href.indexOf('?') < 0 ? p : p.replace('?', '&'));
   });
