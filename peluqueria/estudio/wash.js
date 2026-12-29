@@ -33,7 +33,7 @@
   var FAINT = 0.04, WIDE = 56, SLIM = 26;                  // the least water a sheet shows at a time; how wide its threads are at the start and at the tip
   var STRANDS = 7;                                         // the threads of the water that runs
 
-  var stage, sink, view, vc, on = {}, tools = [], clients = {}, body = null;   // body: the client at the basin in other colours, in the place of the painting
+  var stage, sink, view, vc, on = {}, tools = [], clients = {}, dressed = null;   // dressed: the client at the basin in other colours, in the place of the painting
   var cur = null, open = false, calmly = false, tool = null, next = null;
   var wet, foam, soaked, lathered, clean;
   var mask, comp, tmp, suds, brush, bubbles;               // sheets: where it is wet, the hair as it is now, a scratch, the foam; and the stamps
@@ -58,9 +58,9 @@
   function dress(c, skin, hair) {                          // in other colours: the hair is built again from its painting in them
     var look = (skin || '') + (hair || ''), L = window.StudioLooks;
     if (c.look === look) return;
-    c.look = look; c.body = null; c.hairAs = c.hairPic;
+    c.look = look; c.dressed = null; c.hairAs = c.hairPic;
     if (look) {
-      c.body = L.dress(c.pic, 'basin', c.line, skin, hair, W, H, c.hairPic); c.body.className = 'body';
+      c.dressed = L.dress(c.pic, 'basin', c.line, skin, hair, W, H, c.hairPic); c.dressed.className = 'dressed';
       c.hairAs = L.dress(c.hairPic, 'basinHair', c.line, skin, hair, W, H);
     }
     build(c);
@@ -427,9 +427,9 @@
     show: function (id, skin, hair) {
       if (!clients[id]) return false;
       cur = clients[id]; dress(cur, skin, hair); open = true; calmly = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      sink.querySelector('img').src = cur.pic.src; sink.querySelector('img').hidden = !!cur.body;
-      if (body) sink.removeChild(body);
-      body = cur.body; if (body) sink.insertBefore(body, view);
+      sink.querySelector('img').src = cur.pic.src; sink.querySelector('img').hidden = !!cur.dressed;
+      if (dressed) sink.removeChild(dressed);
+      dressed = cur.dressed; if (dressed) sink.insertBefore(dressed, view);
       reset(); draw(); if (on.change) on.change();
       return true;
     },

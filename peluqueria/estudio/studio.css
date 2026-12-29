@@ -162,7 +162,7 @@ body[data-screen="wash"] #sink { display: block; }
 body[data-screen="wash"] #client { display: none; }
 #sink img, #sink canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; -webkit-user-drag: none; }
 #sink canvas { width: 768px; height: 1100px; }
-#sink img, #sink canvas.body { width: 768px; height: 1024px; }
+#sink img, #sink canvas.dressed { width: 768px; height: 1024px; }
 body[data-screen="wash"] #bar { display: flex; }
 body[data-screen="wash"] #tools, body[data-screen="wash"] #bar #undo, body[data-screen="wash"] #bar #done { display: none; }
 #bar #basin { background: #dff1ff; }
