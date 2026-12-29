@@ -211,7 +211,34 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
+- Last delivery: 28/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.0, the body
+  reading with the skeleton on** (PENDENCIAS #148; game PENDENCIAS #63; spec `docs/specs/baguncolandia-leitura-do-corpo.md`,
+  RN-1 to RN-17, CA-1 to CA-17; tests `baguncolandia/teste/gestures.test.js`, `readers.test.js` and new blocks in `jogo` and
+  `pagina`, committed red before the code; 44 planted errors bite). The owner asked for a measured review of the motion
+  detection, thought for his two daughters in front of one camera. New `baguncolandia/gestures.js` = the rules, no screen and
+  no camera: what counts as a reading (`measure`: shoulders and hips in sight, trunk not too small, not lying), the ruler
+  (biggest trunk of the last 3 s), the standing height (1 s still, or the calmest second of the first 5), jump (hip 0.12
+  trunk up, feet too when in sight), crouch (0.28 down), 0.35 s after a landing without crouch, last command held 0.4 s,
+  long jump or crouch = she stepped back or forward (`create`); and who is who (`tracker`). `esqueleto.js` rewritten: **one
+  reader per child, each looking for one person**, with the other child's column painted grey on a small canvas
+  (`Esqueleto.read(video, ms, players, frameMs)`; `detectar` is gone). The library with two people at once saw both in 28 %
+  of the lab readings; never go back to `numPoses: 2` (a test forbids it). When both readers end on one person, the one that
+  came from the sister gives her up (`odd`: a mark for arriving, for a sideways jump, for a body that changed size); the
+  one who runs is not "the one that moved". The phone sends `s` with the skeleton (`validar` in `jogo.js` cleans it); the
+  engine obeys it (`esqueleto(j, k, ts, g)`, `leitura`) and lets go after 0.7 s without news; a phone with the earlier
+  version still plays (the box rule stays for it). On the TV, with one phone and two children, each one's lane is centred
+  where she stood when she got ready (`naRaia` in `app.js`). The phone reads on every new camera picture
+  (`agendarLeitura`) and says in a word what is missing. Lab numbers (public research videos of adults, kept outside
+  every repository; scripts and sums in `frentes/passagens/materiais/baguncolandia-movimento/`): jumps seen at 10 readings
+  a second from 20 % to 67 %; false crouches standing from 1.4 to 0.0 a minute; two people side by side, each seen by her
+  own reader, from 28 % to 86 % of the readings; one walking in front of the other kept her avatar in 63 of 64 passes
+  (before: 0 of 32). Checked in the lab on a Chromium 79 TV page paired with a current phone page. **Not tested: a real
+  phone, a real TV, children, a dark room, home Wi-Fi; nobody has played it.** No independent review yet in this entry: see
+  the pull request. Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
+  minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
+  page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
+  warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.
+- Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
   Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
