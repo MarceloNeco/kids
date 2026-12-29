@@ -4,6 +4,8 @@
 // __studio.plait() (done: how much of the braid is made, 0 to 1; on: there is some braid; full: it is complete) and
 // __studio.plait(x, y) (how solid the braid on the screen is at a point, 0 to 255). What the person sees is read from
 // pictures of the screen.
+// Since the tenth slice (docs/specs/estudio-fatia-10.md, CA-30) the braid grows from the root to the finger, over the
+// loose hair, and goes on growing after the finger lifts: a pass of the finger here ends when the hair is at rest.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -87,7 +89,7 @@ async function stroke(pg, points, o = {}) {
   await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
   for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps: o.steps || 14 });
   if (o.hold) await pg.waitForTimeout(o.hold);
-  if (!o.stay) await pg.mouse.up();
+  if (!o.stay) { await pg.mouse.up(); await still(pg); }
 }
 // row after row, until the braid is complete
 async function braidAll(pg) {
@@ -122,7 +124,7 @@ test('CA-1 and CA-2: the girl with combed hair has the braid button, named in th
   clean(pg); await pg.context().close();
 });
 
-test('CA-3: where the finger passes the braid appears on the screen and the loose hair goes; far from the finger nothing changes', async () => {
+test('CA-3: where the finger passes the braid appears on the screen, over the loose hair; far from the finger nothing changes', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
   assert.equal(await S(pg, 'tool'), 'braid');
@@ -136,7 +138,7 @@ test('CA-3: where the finger passes the braid appears on the screen and the loos
   assert.ok(p.on && p.done > 0.02 && p.done < 0.7, 'one pass made a part of the braid: ' + p.done);
   assert.ok(await plait(pg, BRAID.left, BRAID.mid) > 200, 'no braid on the screen where the finger passed');
   assert.equal(await plait(pg, BRAID.right, BRAID.mid), 0, 'braid on the screen where the finger did not pass');
-  assert.equal(await S(pg, 'alpha', BRAID.left, BRAID.mid), 0, 'the loose hair is still there under the braid');
+  assert.ok(await S(pg, 'alpha', BRAID.left, BRAID.mid) > 128, 'the loose hair under the braid left before the braid is complete');
   assert.ok(await S(pg, 'alpha', BRAID.loose[0], BRAID.loose[1]) > 128, 'the loose hair left where the finger did not pass');
   const a = await compare(pg, before[0], await picture(pg, near)), b = await compare(pg, before[1], await picture(pg, far));
   assert.ok(a.diff >= 6, 'the screen did not change where the finger passed: ' + a.diff.toFixed(1));
@@ -424,7 +426,7 @@ test('CA-16: a move of the finger with the braid costs little, and at rest the s
   clean(pg); await pg.context().close();
 });
 
-test('CA-20: with a braid already in the hair, a touch that only reaches the hair with the soft rim of the finger leaves nothing on the screen and nothing in the undo', async () => {
+test('CA-20: with a braid already in the hair, a touch by the edge of the hair leaves either nothing on the screen and nothing in the undo, or a clear mark and one step', async () => {
   const pg = await chair('girl');
   await take(pg, 'braid');
   await stroke(pg, [[BRAID.right, 420], [BRAID.right, 760]]);
@@ -436,7 +438,7 @@ test('CA-20: with a braid already in the hair, a touch that only reaches the hai
   let edge = 0; for (let x = 200; x < 520 && !edge; x++) if (await S(pg, 'alpha', x, Y) > 0) edge = x;
   assert.ok(edge > 290, 'the test needs the left edge of the hair on that row: ' + edge);
   let was = await look(), first = null;
-  for (let x = edge - 76; x < edge - 30 && !first; x++) {      // the finger comes to the hair one point at a time
+  for (let x = edge - 76; x < edge + 12 && !first; x += 2) {   // the finger comes to the hair two points at a time
     await stroke(pg, [[x, Y], [x, Y + 1]]);
     const now = await look(), ch = change(was, now), grew = await S(pg, 'undoable') - steps;
     assert.equal(grew > 0, ch > 0, 'at x = ' + x + ' the screen changed by ' + ch + ' and the undo grew by ' + grew);
@@ -444,6 +446,37 @@ test('CA-20: with a braid already in the hair, a touch that only reaches the hai
   }
   assert.ok(first, 'the finger never reached the hair');
   assert.ok(first.ch >= 25 && first.grew === 1, 'the first touch that changed the screen left only a faint mark: ' + JSON.stringify(first));
+  // and beside the lock that is there now: a touch that widens it only by places with nothing to see leaves no step
+  let before = await S(pg, 'undoable');
+  for (let x = first.x - 30; x <= first.x + 30; x += 4) for (const y of [Y - 40, Y, Y + 40]) {
+    await stroke(pg, [[x, y], [x, y + 1]]);
+    const now = await look(), ch = change(was, now), after = await S(pg, 'undoable');
+    assert.equal(after > before, ch > 0, 'at ' + x + ', ' + y + ' the screen changed by ' + ch + ' and the undo grew by ' + (after - before));
+    was = now; before = after;
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-20: with all the hair braided, the comb that comes to the hair from beside it leaves either nothing on the screen and nothing in the undo, or a mark and one step', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await braidAll(pg);
+  await away(pg);
+  await take(pg, 'comb');
+  const look = y => P(pg, y => ['back', 'front', 'plait'].map(k => Array.from(document.querySelector('#client canvas.' + k).getContext('2d').getImageData(120, y - 90, 800, 180).data.filter((v, i) => i % 4 === 3))), y);
+  const change = (a, b) => { let m = 0; for (let k = 0; k < a.length; k++) for (let i = 0; i < a[k].length; i++) { const v = Math.abs(a[k][i] - b[k][i]); if (v > m) m = v; } return m; };
+  let seen = 0;
+  for (const Y of [200, 420, 640]) {
+    let was = await look(Y), before = await S(pg, 'undoable');
+    for (let x = 150; x < 420; x += 6) {                    // from the air beside the head towards the hair
+      await stroke(pg, [[x, Y], [x, Y + 1]]);
+      const now = await look(Y), ch = change(was, now), after = await S(pg, 'undoable');
+      assert.equal(after > before, ch > 0, 'at ' + x + ', ' + Y + ' the screen changed by ' + ch + ' and the undo grew by ' + (after - before));
+      if (ch) { seen++; break; }
+      was = now; before = after;
+    }
+  }
+  assert.ok(seen >= 2, 'the comb never reached the braid');
   clean(pg); await pg.context().close();
 });
 

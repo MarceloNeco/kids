@@ -47,7 +47,11 @@
   var DAMP = 0.5, WIDE = 1.5;                              // from this wet on, the comb tidies a band this many times wider
   var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
-  var PLAIT = 60, HEM = 24;                                // half the width of the finger that braids, and the soft rim of what it braids, in points of the painting
+  var HEM = 24;                                            // the soft rim of what the comb unbraids, in points of the painting
+  var LOCK = 34, RIM = 16;                                 // a lock of braid: half its width, and its soft rim, in points of the painting
+  var SWIFT = 900;                                         // a lock grows from the root to the finger this fast, in points a second
+  var HELP = 800;                                          // the rest of the braid makes itself, from the root to the tips, in this long, in ms
+  var BAND = 12, NIGH = 6;                                 // the soft edge of the rest that makes itself, and how close to the hair a finger is on it, in cells
   var WOVEN = 0.7, LOOSE = 0.03;                           // this much of the braid made: the rest makes itself; this little of it left under the comb: the rest goes
   var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
   var DYE = 44, LIFT = 0.35;                               // half the width of the finger with the dye, in points of the painting; how much light of its colour a dye gives the hair (dark hair would stay dark)
@@ -60,7 +64,9 @@
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
   var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
-  var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0 };
+  var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0, grown: 0, growth: 0 };
+  var locks = [], sweep = -1, front = 0, ticking = false, clock = 0, closing = false, last = -1;   // the locks of braid that grow, the rest that makes itself (where it is in the list, how far it went), and a gesture that waits for them to end
+  var gentle = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // less motion asked on the device: a lock is whole at once
 
   // a picture, in WebP; a device that cannot open WebP gets the PNG copy
   // a painting: the WebP, or its PNG copy; one that did not come is asked again, and done(null) says it never came
@@ -203,11 +209,13 @@
 
   // the braid of a client whose line has its painting (braid): the painting on a sheet of the stage, the cells where it
   // has paint (strip), the cells that can be braided (twine: where there is hair or braid, and two cells around), and how
-  // braided each cell is, 0 to 255 (plait), which is also a small sheet (knot) the screen is made through. A client
+  // braided each cell is, 0 to 255 (plait), which is also a small sheet (knot) the braid on the screen is made through.
+  // The loose hair stays under a braid that is being made: how much of it is gone from each cell, never more than the
+  // cell is braided, is a second small sheet (sheds, shorn), which the hair on the screen is made through. A client
   // without the painting has no braid
   function knit(c, ink) {
     var a, i, j, k, gx, gy;
-    c.weave = null; c.done = c.tied = c.some = c.strips = 0;
+    c.weave = null; c.done = c.tied = c.some = c.shed = c.strips = 0;
     if (!c.pics.braid) return;
     c.weave = sheet(c.pics.braid); a = small(c.weave);
     c.strip = new Uint8Array(N); c.twine = new Uint8Array(ink);
@@ -218,6 +226,46 @@
     }
     c.knot = d.createElement('canvas'); c.knot.width = GW; c.knot.height = GH; c.kx = c.knot.getContext('2d');
     c.plaits = c.kx.createImageData(GW, GH);
+    c.shorn = d.createElement('canvas'); c.shorn.width = GW; c.shorn.height = GH; c.sx = c.shorn.getContext('2d');
+    c.sheds = c.sx.createImageData(GW, GH);
+    rooted(c);
+  }
+  // where the braid grows from and which way: how far each cell that can be braided is from the root by the shortest way
+  // through the hair, in cells (span), the cell before it on that way (stem), and the cells in order from the root (rank;
+  // tip: the furthest).
+  // The root is said by the line of the client (roots, points of the painting); without it, the top of the hair
+  function rooted(c) {
+    var span = c.span = new Float32Array(N), stem = c.stem = new Int32Array(N), rank = [], seeds = [], moved = true, x0 = GW, x1 = -1, y0 = GH, y1 = -1;
+    var i, j, k, q, gx, gy, v, best, from, pass, a, b;
+    for (i = 0; i < N; i++) {
+      span[i] = BIG; stem[i] = -1; if (!c.twine[i]) continue;
+      gx = i % GW; gy = (i - gx) / GW; if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy;
+    }
+    if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH); if (q >= 0) seeds.push(q); }
+    if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (c.twine[i]) seeds.push(i);
+    for (i = 0; i < seeds.length; i++) span[seeds[i]] = 0;
+    while (moved) for (moved = false, pass = 0; pass < 2; pass++) for (a = y0; a <= y1; a++) for (b = x0; b <= x1; b++) {
+      gy = pass ? y1 + y0 - a : a; gx = pass ? x1 + x0 - b : b; i = gy * GW + gx; if (!c.twine[i]) continue;
+      for (best = span[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
+        if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || (!j && !k)) continue;
+        q = i + j * GW + k; if (!c.twine[q]) continue;
+        v = span[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
+      }
+      if (from >= 0) { span[i] = best; stem[i] = from; moved = true; }
+    }
+    for (i = 0; i < N; i++) if (c.twine[i] && span[i] < BIG) rank.push(i);
+    rank.sort(function (m, n) { return span[m] - span[n]; });
+    c.rank = rank; c.tip = rank.length ? span[rank[rank.length - 1]] : 0;
+  }
+  // the cell that can be braided at (x, y), or the nearest one up to `far` cells away; -1 when there is none
+  function onHair(c, x, y, far) {
+    var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), at = -1, best = (far + 1) * (far + 1), j, k, r;
+    if (gx >= 0 && gy >= 0 && gx < GW && gy < GH && c.twine[gy * GW + gx]) return gy * GW + gx;
+    for (j = -far; j <= far; j++) for (k = -far; k <= far; k++) {
+      if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || !c.twine[(gy + j) * GW + gx + k]) continue;
+      r = j * j + k * k; if (r < best) { best = r; at = (gy + j) * GW + gx + k; }
+    }
+    return at;
   }
 
   // straight hair: which stretches of hair are still joined to the hair on the head. A stretch is a run of hair down a strand
@@ -339,7 +387,7 @@
       h.clearRect(rx, ry, rw, rh); h.drawImage(on[1], rx, ry, rw, rh, rx, ry, rw, rh);
       h.globalCompositeOperation = 'destination-in';
       h.drawImage(c.mask, sx, sy, sw, sh, sx * CELL, sy * CELL, sw * CELL, sh * CELL);
-      if (c.some) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.knot, sx, sy, sw, sh, sx * CELL, sy * CELL, sw * CELL, sh * CELL); }   // braided hair is not loose hair
+      if (c.shed) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.shorn, sx, sy, sw, sh, sx * CELL, sy * CELL, sw * CELL, sh * CELL); }   // the loose hair that went into a braid
       h.restore();
     });
     stats.paints++;
@@ -351,7 +399,7 @@
       h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, W, H); if (!on[1]) return;
       h.drawImage(on[1], 0, 0);
       h.globalCompositeOperation = 'destination-in'; h.drawImage(c.mask, 0, 0, GW, GH, 0, 0, W, H);
-      if (c.some) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.knot, 0, 0, GW, GH, 0, 0, W, H); }
+      if (c.shed) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.shorn, 0, 0, GW, GH, 0, 0, W, H); }
       h.globalCompositeOperation = 'source-over';
     });
     stats.paints++;
@@ -569,11 +617,11 @@
   // the finger passes from (x0, y0) to (x1, y1), in points of the painting, with the tool in the hand
   function stroke(x0, y0, x1, y1) {
     var c = cur, all = tool === 'clipper', cuts = all || tool === 'scissors', n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 8)), i, k;
-    if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); else if (c.tied) twist(c, x0, y0, x1, y1, 0); return; }   // the comb tidies the mess, and takes braids away
+    if (tool === 'comb') { if (c.tangled) tidy(c, x0, y0, x1, y1); else if (c.tied) twist(c, x0, y0, x1, y1); return; }   // the comb tidies the mess, and takes braids away
     if (tool === 'spray') { if (c.wet < 1 && hairAt(c, x1, y1)) { soak(c, c.wet + WET); if (on.did) on.did('work'); } return; }
     if (tool === 'dryer') { aim = hairAt(c, x1, y1); if (aim && c.wet > 0 && !drying) { drying = true; blown = 0; requestAnimationFrame(blow); } return; }
     if (c.tangled) return;                                 // messy hair is combed first
-    if (tool === 'braid') { if (c.weave) twist(c, x0, y0, x1, y1, 255); return; }
+    if (tool === 'braid') { if (c.weave) for (i = 1; i <= n; i++) lock(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); return; }
     if (c.tied) return;                                    // braided hair is not cut, grown or dyed
     if (tool === 'dye') {
       spot[0] = GW; spot[1] = GH; spot[2] = spot[3] = -1;
@@ -592,36 +640,40 @@
   }
 
   // ---------- the braid ----------
-  // one cell is as braided as v now: noted for the undo (what it was before this gesture), and counted
-  function knotted(c, i, v) {
-    var data = c.plaits.data, old = data[i * 4 + 3];
-    if (gesture && noted[i] !== stamp) { noted[i] = stamp; gesture.knots.push(i); gesture.tied.push(old); }
-    data[i * 4 + 3] = v;
+  // one cell is as braided as v now, and w of its loose hair is gone: noted for the undo (what it was before this
+  // gesture, the two in one number), and counted
+  function knotted(c, i, v, w) {
+    var data = c.plaits.data, gone = c.sheds.data, old = data[i * 4 + 3], bare = gone[i * 4 + 3];
+    if (gesture && noted[i] !== stamp) { noted[i] = stamp; gesture.knots.push(i); gesture.tied.push(old + 256 * bare); }
+    data[i * 4 + 3] = v; gone[i * 4 + 3] = w;
+    if ((bare > 0) !== (w > 0)) c.shed += w > 0 ? 1 : -1;
     if ((old > 0) !== (v > 0)) c.some += v > 0 ? 1 : -1;
     if ((old >= 128) !== (v >= 128)) { c.tied += v >= 128 ? 1 : -1; if (c.strip[i]) c.done += v >= 128 ? 1 : -1; }
   }
-  // the finger that braids (to: 255) or the comb over braids (to: 0) at (x, y): a round around it, with a soft rim; what
-  // was braided stays braided, what was loosened stays loose
-  function tie(c, x, y, to, R, hit) {
-    var data = c.plaits.data, gx0 = Math.max(0, Math.floor((x - R) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + R) / CELL)), gy0 = Math.max(0, Math.floor((y - R) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + R) / CELL));
+  // a lock of braid that grows (to: 255) or the comb over braids (to: 0) at (x, y): a round around it, with a soft rim;
+  // what was braided stays braided, what was loosened stays loose. A lock leaves the loose hair under it; where the comb
+  // unbraids, the loose hair is back
+  function tie(c, x, y, to, R, rim, hit) {
+    var data = c.plaits.data, gone = c.sheds.data, gx0 = Math.max(0, Math.floor((x - R) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + R) / CELL)), gy0 = Math.max(0, Math.floor((y - R) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + R) / CELL));
     var gx, gy, dx, dy, r, v, i, old;
     for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
       i = gy * GW + gx; if (!c.twine[i]) continue;
       dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; r = Math.sqrt(dx * dx + dy * dy);
       if (r >= R) continue;
-      v = r <= R - HEM ? 255 : Math.round(255 * (R - r) / HEM); old = data[i * 4 + 3];
+      v = r <= R - rim ? 255 : Math.round(255 * (R - r) / rim); old = data[i * 4 + 3];
       if (to) { if (v <= old) continue; } else { v = 255 - v; if (v >= old) continue; }
-      knotted(c, i, v);
+      knotted(c, i, v, to ? gone[i * 4 + 3] : Math.min(gone[i * 4 + 3], v));
       if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
     }
   }
-  function whole(c, to) { var data = c.plaits.data, i; for (i = 0; i < N; i++) if (c.twine[i] && data[i * 4 + 3] !== to) knotted(c, i, to); }   // all of it braided, or all of it loose
+  function whole(c, to) { var data = c.plaits.data, gone = c.sheds.data, i; for (i = 0; i < N; i++) if (c.twine[i] && (data[i * 4 + 3] !== to || gone[i * 4 + 3] !== to)) knotted(c, i, to, to); }   // all of it braided and no loose hair, or all of it loose
   // the braid on the screen: its painting as it is (the dye of the hair does not pass to the braid), seen through what is
-  // braided; only the box of cells given, or all of it. The small sheet of what is braided is written here
+  // braided; only the box of cells given, or all of it. The small sheets of what is braided and of the loose hair that is
+  // gone are written here
   function weave(c, x0, y0, x1, y1) {
     var all = x0 === undefined, tx, ty, ex, ey, px, py, pw, ph, l, u, sw, sh;
-    if (all) { pl.clearRect(0, 0, W, H); if (!c.weave) return; x0 = 0; y0 = 0; x1 = GW - 1; y1 = GH - 1; c.kx.putImageData(c.plaits, 0, 0); if (!c.some) return; }
-    else { x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GW - 1, x1 + 1); y1 = Math.min(GH - 1, y1 + 1); c.kx.putImageData(c.plaits, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); }
+    if (all) { pl.clearRect(0, 0, W, H); if (!c.weave) return; x0 = 0; y0 = 0; x1 = GW - 1; y1 = GH - 1; c.kx.putImageData(c.plaits, 0, 0); c.sx.putImageData(c.sheds, 0, 0); if (!c.some) return; }
+    else { x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GW - 1, x1 + 1); y1 = Math.min(GH - 1, y1 + 1); c.kx.putImageData(c.plaits, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); c.sx.putImageData(c.sheds, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1); }
     for (ty = y0; ty <= y1; ty += TILE) for (tx = x0; tx <= x1; tx += TILE) {
       ex = Math.min(x1, tx + TILE - 1); ey = Math.min(y1, ty + TILE - 1);
       px = tx * CELL; py = ty * CELL; pw = (ex - tx + 1) * CELL; ph = (ey - ty + 1) * CELL;
@@ -633,24 +685,73 @@
     }
     stats.paints++;
   }
-  // the finger passes with the braid (to: 255) or with the comb over braids (to: 0). With WOVEN of the braid made the rest
-  // makes itself and the client smiles; with LOOSE of it left the rest goes
-  function twist(c, x0, y0, x1, y1, to) {
-    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], was = c.done, i;
-    for (i = 1; i <= n; i++) tie(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, to, to ? PLAIT : COMB, hit);
+  // the comb passes over braids: they go where it passes; with LOOSE of the braid left the rest goes
+  function twist(c, x0, y0, x1, y1) {
+    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], i;
+    for (i = 1; i <= n; i++) tie(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 0, COMB, HEM, hit);
     if (hit[2] < 0) return;
-    if (to ? c.done >= c.strips * WOVEN : c.done <= c.strips * LOOSE) { whole(c, to); weave(c); paintAll(c); }
+    if (c.done <= c.strips * LOOSE) { whole(c, 0); weave(c); paintAll(c); }
     else { weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
     if (on.did) on.did('work');
-    if (to && c.done === c.strips && was < c.strips) { clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); if (on.did) on.did('tidy'); }   // the braid is complete
     buttons();
+  }
+  // the finger with the braid at (x, y): a lock of braid starts to grow from the root to there, by the way through the
+  // hair (the cells of that way, from the root; it starts where that way is braided already, so a finger that goes down
+  // a lock is followed and the lock does not start again)
+  function lock(c, x, y) {
+    var i = onHair(c, x, y, NIGH), way = [], at = 0, data = c.plaits.data, q;
+    if (i < 0 || i === last || c.span[i] >= BIG || c.done === c.strips || sweep >= 0) return;
+    last = i;
+    for (q = i; q >= 0; q = c.stem[q]) way.push(q);
+    way.reverse();
+    while (at < way.length && data[way[at] * 4 + 3] === 255) at++;
+    if (at >= way.length) return;                          // all of that way is braided already
+    locks.push({ way: way, at: at, len: c.span[way[at]] * CELL });
+    if (on.did) on.did('work');
+    if (gentle) grown(c, Infinity);
+    else if (!ticking) { ticking = true; clock = performance.now(); requestAnimationFrame(grow); }
+  }
+  // the locks grow for `ms` more (Infinity: to their ends), over the loose hair. With WOVEN of the braid made the locks
+  // stop and the rest makes itself, in order from the root to the tips and with a soft edge: there the loose hair goes;
+  // then the client smiles
+  function grown(c, ms) {
+    var data = c.plaits.data, gone = c.sheds.data, was = c.done, hit = [GW, GH, -1, -1], any = false, k, o, i, gx, gy, v;
+    for (k = locks.length - 1; k >= 0 && sweep < 0; k--) {
+      o = locks[k]; o.len += SWIFT * ms / 1000; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
+      while (o.at < o.way.length && c.span[o.way[o.at]] * CELL <= o.len) { i = o.way[o.at++]; gx = i % GW; tie(c, (gx + 0.5) * CELL, ((i - gx) / GW + 0.5) * CELL, 255, LOCK, RIM, hit); }
+      if (o.at >= o.way.length) locks.splice(k, 1);
+      if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
+    }
+    if (sweep < 0 && c.done >= c.strips * WOVEN && c.done < c.strips) { locks.length = 0; sweep = 0; front = 0; }
+    if (sweep >= 0) {
+      front += (c.tip + BAND) * ms / HELP; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
+      for (k = sweep; k < c.rank.length && c.span[c.rank[k]] <= front; k++) {
+        i = c.rank[k]; v = Math.min(255, Math.round(255 * (front - c.span[i]) / BAND));
+        if (v <= data[i * 4 + 3] && v <= gone[i * 4 + 3]) continue;
+        knotted(c, i, Math.max(v, data[i * 4 + 3]), Math.max(v, gone[i * 4 + 3])); gx = i % GW; gy = (i - gx) / GW;
+        if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
+      }
+      while (sweep < c.rank.length && data[c.rank[sweep] * 4 + 3] === 255 && gone[c.rank[sweep] * 4 + 3] === 255) sweep++;
+      if (sweep >= c.rank.length) { sweep = -1; whole(c, 255); weave(c); paintAll(c); any = true; }
+      else if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
+    }
+    if (c.done === c.strips && was < c.strips) { clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); if (on.did) on.did('tidy'); }   // the braid is complete
+    if (any) buttons();
+  }
+  function grow(now) {                                     // the locks grow with time, the finger on the hair or not
+    var t = performance.now();
+    if (locks.length || sweep >= 0) { grown(cur, Math.max(0, Math.min(50, now - clock))); stats.growth += performance.now() - t; stats.grown++; }
+    clock = now;
+    if (locks.length || sweep >= 0) { requestAnimationFrame(grow); return; }
+    ticking = false;
+    if (closing) { closing = false; end(); }               // the gesture that made them ends with them
   }
   // no braid at all, at once and with nothing noted: a client who sits down. True when there was some
   function unbind(c) {
     var had = !!c.some, i;
     if (!c.weave) return false;
-    if (had) for (i = 0; i < N; i++) c.plaits.data[i * 4 + 3] = 0;
-    c.done = c.tied = c.some = 0;
+    if (had) for (i = 0; i < N; i++) c.plaits.data[i * 4 + 3] = c.sheds.data[i * 4 + 3] = 0;
+    c.done = c.tied = c.some = c.shed = 0;
     weave(c);
     return had;
   }
@@ -798,7 +899,7 @@
         h.clearRect(px, py, pw, ph); h.drawImage(from, px, py, pw, ph, px, py, pw, ph);
         if (mix(c, from, i ? c.plain : null, tx, ty, ex, ey)) { h.globalCompositeOperation = 'source-atop'; h.drawImage(tub.canvas, 0, 0, pw, ph, px, py, pw, ph); }
         h.globalCompositeOperation = 'destination-in'; h.drawImage(c.mask, tx - l, ty - u, sw, sh, px - l * CELL, py - u * CELL, sw * CELL, sh * CELL);
-        if (c.some) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.knot, tx - l, ty - u, sw, sh, px - l * CELL, py - u * CELL, sw * CELL, sh * CELL); }
+        if (c.shed) { h.globalCompositeOperation = 'destination-out'; h.drawImage(c.shorn, tx - l, ty - u, sw, sh, px - l * CELL, py - u * CELL, sw * CELL, sh * CELL); }
         h.restore();
       }
     }
@@ -829,24 +930,29 @@
     return true;
   }
 
-  function begin() { stamp++; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
+  function begin() { stamp++; last = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
   function end() {
     var g = gesture, c = cur, s, i, any = false, knots = false, made = false;
-    // a gesture of braid or of comb over braids is one when a cell with something to see (paint of the braid, or loose
-    // hair in sight) became braided or loose; soft rims alone, or cells with nothing in them, leave nothing behind
+    // a gesture of braid or of comb over braids is one when a cell with something to see changed: paint of the braid that
+    // became braided or loose, or loose hair in sight that went or came back; soft rims alone, or cells with nothing in
+    // them, leave nothing behind
     if (g && g.knots.length) {
-      for (s = 0; s < g.knots.length && !made; s++) { i = g.knots[s]; made = (c.strip[i] || c.grid[i]) && (c.plaits.data[i * 4 + 3] >= 128) !== (g.tied[s] >= 128); }
-      if (!made) { for (s = 0; s < g.knots.length; s++) knotted(c, g.knots[s], g.tied[s]); weave(c); paintAll(c); }
+      for (s = 0; s < g.knots.length && !made; s++) { i = g.knots[s]; made = (c.strip[i] && (c.plaits.data[i * 4 + 3] >= 128) !== ((g.tied[s] & 255) >= 128)) || (c.grid[i] && (c.sheds.data[i * 4 + 3] >= 128) !== ((g.tied[s] >> 8) >= 128)); }
+      if (!made) { for (s = 0; s < g.knots.length; s++) knotted(c, g.knots[s], g.tied[s] & 255, g.tied[s] >> 8); weave(c); paintAll(c); }
     }
     gesture = null; rest(c); if (!g) return;
-    for (s = 0; s < g.knots.length && !knots; s++) knots = c.plaits.data[g.knots[s] * 4 + 3] !== g.tied[s];
+    for (s = 0; s < g.knots.length && !knots; s++) knots = c.plaits.data[g.knots[s] * 4 + 3] + 256 * c.sheds.data[g.knots[s] * 4 + 3] !== g.tied[s];
     if (knots) any = true; else g.knots = g.tied = [];
     for (s in g.old) { if (c.cut[s] !== g.old[s]) any = true; else delete g.old[s]; }
     if (g.cells.length) { any = true; stain(c, g.box[0], g.box[1], g.box[2], g.box[3], 0, 2); }   // the finger lifted: the sheets of the dyed hair get the dye of the gesture
     if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was, knots: g.knots, tied: g.tied }); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
   }
-  function stop() { var was = gesture && gesture.scared; if (!down) return; down = false; end(); if (was) startle(); }   // the gesture ends here; the startled face stays a moment after it
+  // the finger lifts: the gesture ends here (the startled face stays a moment after it), or with the locks of braid it
+  // started, when some still grow
+  function lift() { var was = gesture && gesture.scared; if (!down) return; down = false; if (locks.length || sweep >= 0) { closing = true; return; } end(); if (was) startle(); }
+  // the gesture ends now: locks that still grow are whole at once
+  function stop() { lift(); if (!closing) return; closing = false; grown(cur, Infinity); end(); }
   function undo() {
     var c, old, list = [], s, gx, gy, i;
     stop(); c = cur; old = c.undo.pop();
@@ -860,7 +966,7 @@
       if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
     }
     if (spot[2] >= 0) { shades(c, spot[0], spot[1], spot[2], spot[3]); stain(c, spot[0], spot[1], spot[2], spot[3], 0, 2); paint(c, spot[0], spot[1], spot[2], spot[3], true); }
-    if (old.knots.length) { for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i]); weave(c); paintAll(c); }   // the braid of the gesture goes back to what it was
+    if (old.knots.length) { for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i] & 255, old.tied[i] >> 8); weave(c); paintAll(c); }   // the braid of the gesture goes back to what it was
     buttons();
     if (on.did) on.did('undo');
   }
@@ -901,7 +1007,9 @@
   function listen() {
     stage.addEventListener('pointerdown', function (e) {
       if (!ready || !tool || !e.isPrimary || down) return;   // the bare finger changes nothing
-      var p = unit(e); down = true; finger = e.pointerId; px = p.x; py = p.y;
+      var p = unit(e);
+      stop();                                              // locks of the gesture before still grow: they end, and so does it
+      down = true; finger = e.pointerId; px = p.x; py = p.y;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       begin();
       timed(function () { stroke(px, py, px, py); });
@@ -914,7 +1022,7 @@
       px = p.x; py = p.y;
     });
     ['pointerup', 'pointercancel'].forEach(function (n) {
-      stage.addEventListener(n, function (e) { if (down && e.pointerId === finger) stop(); });
+      stage.addEventListener(n, function (e) { if (down && e.pointerId === finger) lift(); });
     });
     window.addEventListener('resize', stop);               // the points of the finger are no longer the same
   }
@@ -982,7 +1090,7 @@
       for (s in g.old) if (cur.cut[s] !== g.old[s]) return true;
       return g.knots.length > 0;
     },
-    busy: function () { return running || ebbing || drying; },
+    busy: function () { return running || ebbing || drying || locks.length > 0 || sweep >= 0; },
     wet: function (v) { if (cur && v !== undefined) soak(cur, v); return cur ? cur.wet : 0; },   // how wet the hair in the chair is, 0 to 1; with a number, it becomes that wet (the basin)
     // the colour the finger with the dye paints: its id in the list, or 'none' (the finger takes the dye off)
     dye: function (id) { var i; if (id !== undefined) { stop(); for (ink = 0, i = 0; i < dyes.length; i++) if (dyes[i].id === id) ink = i + 1; } return ink ? dyes[ink - 1].id : 'none'; },
@@ -1006,6 +1114,6 @@
       return n;
     },
     alpha: function (x, y) { return Math.max(point(bc, x, y), point(fc, x, y)); },
-    stats: function () { return { paints: stats.paints, dropped: stats.dropped, moves: stats.moves, work: stats.work, worst: stats.worst }; }
+    stats: function () { return { paints: stats.paints, dropped: stats.dropped, moves: stats.moves, work: stats.work, worst: stats.worst, grown: stats.grown, growth: stats.growth }; }
   };
 })();
