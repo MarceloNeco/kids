@@ -51,7 +51,7 @@
   var LOCK = 34, RIM = 16;                                 // a lock of braid: half its width, and its soft rim, in points of the painting
   var SWIFT = 900;                                         // a lock grows from the root to the finger this fast, in points a second
   var HELP = 800;                                          // the rest of the braid makes itself, from the root to the tips, in this long, in ms
-  var BAND = 12, NIGH = 6;                                 // the soft edge of the rest that makes itself, and how close to the hair a finger is on it, in cells
+  var EDGE = 12, NIGH = 6;                                 // the soft edge of the rest that makes itself, and how close to the hair a finger is on it, in cells
   var WOVEN = 0.7, LOOSE = 0.03;                           // this much of the braid made: the rest makes itself; this little of it left under the comb: the rest goes
   var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
   var DYE = 44, LIFT = 0.35;                               // half the width of the finger with the dye, in points of the painting; how much light of its colour a dye gives the hair (dark hair would stay dark)
@@ -65,7 +65,7 @@
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
   var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0, grown: 0, growth: 0 };
-  var locks = [], sweep = -1, front = 0, ticking = false, clock = 0, closing = false, last = -1;   // the locks of braid that grow, the rest that makes itself (where it is in the list, how far it went), and a gesture that waits for them to end
+  var locks = [], sweep = -1, front = 0, ticking = false, clock = 0, closing = false, prior = -1;   // the locks of braid that grow, the rest that makes itself (where it is in the list, how far it went), and a gesture that waits for them to end
   var gentle = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // less motion asked on the device: a lock is whole at once
 
   // a picture, in WebP; a device that cannot open WebP gets the PNG copy
@@ -700,8 +700,8 @@
   // a lock is followed and the lock does not start again)
   function lock(c, x, y) {
     var i = onHair(c, x, y, NIGH), way = [], at = 0, data = c.plaits.data, q;
-    if (i < 0 || i === last || c.span[i] >= BIG || c.done === c.strips || sweep >= 0) return;
-    last = i;
+    if (i < 0 || i === prior || c.span[i] >= BIG || c.done === c.strips || sweep >= 0) return;
+    prior = i;
     for (q = i; q >= 0; q = c.stem[q]) way.push(q);
     way.reverse();
     while (at < way.length && data[way[at] * 4 + 3] === 255) at++;
@@ -709,7 +709,7 @@
     locks.push({ way: way, at: at, len: c.span[way[at]] * CELL });
     if (on.did) on.did('work');
     if (gentle) grown(c, Infinity);
-    else if (!ticking) { ticking = true; clock = performance.now(); requestAnimationFrame(grow); }
+    else if (!ticking) { ticking = true; clock = performance.now(); requestAnimationFrame(lengthen); }
   }
   // the locks grow for `ms` more (Infinity: to their ends), over the loose hair. With WOVEN of the braid made the locks
   // stop and the rest makes itself, in order from the root to the tips and with a soft edge: there the loose hair goes;
@@ -724,9 +724,9 @@
     }
     if (sweep < 0 && c.done >= c.strips * WOVEN && c.done < c.strips) { locks.length = 0; sweep = 0; front = 0; }
     if (sweep >= 0) {
-      front += (c.tip + BAND) * ms / HELP; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
+      front += (c.tip + EDGE) * ms / HELP; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
       for (k = sweep; k < c.rank.length && c.span[c.rank[k]] <= front; k++) {
-        i = c.rank[k]; v = Math.min(255, Math.round(255 * (front - c.span[i]) / BAND));
+        i = c.rank[k]; v = Math.min(255, Math.round(255 * (front - c.span[i]) / EDGE));
         if (v <= data[i * 4 + 3] && v <= gone[i * 4 + 3]) continue;
         knotted(c, i, Math.max(v, data[i * 4 + 3]), Math.max(v, gone[i * 4 + 3])); gx = i % GW; gy = (i - gx) / GW;
         if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
@@ -738,11 +738,11 @@
     if (c.done === c.strips && was < c.strips) { clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); if (on.did) on.did('tidy'); }   // the braid is complete
     if (any) buttons();
   }
-  function grow(now) {                                     // the locks grow with time, the finger on the hair or not
+  function lengthen(now) {                                 // the locks grow with time, the finger on the hair or not
     var t = performance.now();
     if (locks.length || sweep >= 0) { grown(cur, Math.max(0, Math.min(50, now - clock))); stats.growth += performance.now() - t; stats.grown++; }
     clock = now;
-    if (locks.length || sweep >= 0) { requestAnimationFrame(grow); return; }
+    if (locks.length || sweep >= 0) { requestAnimationFrame(lengthen); return; }
     ticking = false;
     if (closing) { closing = false; end(); }               // the gesture that made them ends with them
   }
@@ -930,7 +930,7 @@
     return true;
   }
 
-  function begin() { stamp++; last = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
+  function begin() { stamp++; prior = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
   function end() {
     var g = gesture, c = cur, s, i, any = false, knots = false, made = false;
     // a gesture of braid or of comb over braids is one when a cell with something to see changed: paint of the braid that
