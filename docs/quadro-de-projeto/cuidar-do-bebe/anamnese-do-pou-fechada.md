@@ -1,7 +1,8 @@
 # Anamnese do Pou: fechada em 29/Dez/2026
 
 Junta a leitura sobre o Pou (`pesquisa-1-pou.md`) com o jogo jogado de verdade no navegador (`pesquisa-7-pou-jogado.md`, relatório do
-Claude in Chrome trazido pelo dono). A página 0 está congelada: o que está em "Proposto" só entra nela com o "pode" do dono.
+Claude in Chrome trazido pelo dono). O dono aprovou os sete ajustes em 29/Dez/2026 ("Seguir com os dois"); eles estão na
+seção 13 da página 0.
 
 ## O que o jogo jogado confirmou
 
@@ -11,7 +12,7 @@ Claude in Chrome trazido pelo dono). A página 0 está congelada: o que está em
 - O Pou desperdiça o crescimento: só dois tamanhos, e a mudança fica escondida atrás de um quadro de texto.
 - O Baby Adopter tem muitos cuidados (23 contados), mas quase tudo é um toque só, com espera de minutos. Nossa regra de 2 a 4 gestos fica.
 
-## Proposto para a página 0
+## Aprovado e levado para a página 0
 
 | # | Mudança | De onde vem |
 |---|---|---|

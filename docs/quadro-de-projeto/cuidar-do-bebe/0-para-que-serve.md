@@ -1,7 +1,7 @@
 # Cuidar do Bebê · 0 · Para que serve
 
 **Estado:** aprovada pelo dono em 28/Dez/2026 ("Sim para as cinco"). Página congelada: daqui em diante só muda com o "pode"
-dele. Nome provisório: as meninas escolhem o nome (sugestões: Colinho, Meu Bebê, Dengo).
+dele. Em 29/Dez/2026 ele disse "Seguir com os dois": entraram os dois bebês e os sete ajustes da seção 13. Nome provisório: as meninas escolhem o nome (sugestões: Colinho, Meu Bebê, Dengo).
 
 **De onde vem:** o pedido do dono (`PEDIDO.md`) e seis pesquisas desta pasta: Pou, jogabilidade, bebê de verdade, visual,
 usabilidade e som. As pesquisas leram quase tudo por resumo de busca, porque a rede desta sessão bloqueia os sites, e
@@ -119,3 +119,19 @@ fica aflita com o choro.
    Sim.
 5. **Quem constrói:** esta conversa, na conta marceloneco, sendo que hoje quem constrói o Kids é a conta Brazino? Sim,
    só na pasta deste jogo novo.
+
+## 13. Acrescentado com o "pode" do dono (29/Dez/2026: "Seguir com os dois")
+
+**Dois bebês na versão 1.** O de touca, de cabelo escuro (estilo 1 da prova), e o clarinho (estilo 2). A criança escolhe na chegada.
+Cada um cresce sempre no próprio traço. O de touca ganha vida primeiro; com o movimento aprovado, o clarinho segue igual, com o
+recém-nascido refeito mais encolhido.
+
+**Sete ajustes vindos do Pou** (motivos em `anamnese-do-pou-fechada.md`):
+
+1. Os olhos seguem o objeto na mão, e o bebê antecipa: abre a boca, estica os braços.
+2. Cada gesto leva de 2 a 5 segundos; ao chegar a 90%, o cuidado se completa sozinho.
+3. Bebê satisfeito vira o rosto e fecha a boca.
+4. Carinho sem objeto sempre alegra, e isso se vê.
+5. Crescer é festa em tela cheia, sem texto, com foto para o álbum.
+6. O primeiro gesto vem logo na chegada, sem nenhuma palavra: embrulhar o bebê na manta.
+7. Uma plantinha na janela cresce junto com o bebê e nunca encolhe.
