@@ -25,12 +25,15 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **RN-10 Sem celular, tudo fica igual ao que era.** Menos movimento pedido no aparelho = fundo parado e sem zoom.
 - **RN-11 Selfie na Baladinha:** com o celular na mão, aparece o botão "🤳 Selfie" ao lado do 💃. Sem celular, a Baladinha é a de sempre. Nenhum botão a mais em outra tela.
 - **RN-12 A cena (uns 7 s):** os três param de dançar e se juntam devagar, ela (ou ele) estica o braço com o celular **para a frente, nunca para o alto**, 3, 2, 1, flash, um instante parados, e cada um volta ao passo de onde parou.
-  São 5 poses, uma de cada vez (folha de poses do dono, 28/Dez/2026): (1) para a frente, na altura do ombro; (2) para a frente e para o lado, com o amigo fazendo V; (3) na altura do peito, com V;
-  (4) para o outro lado, com a outra mão: o celular passa de uma mão para a outra na frente da barriga; (5) para o lado e um pouco mais alto, com joinha do amigo. Tudo vai e volta em movimento, sem trocar de repente.
-  **Os três olham para o celular**, com a cabeça e com os olhos, nunca para quem joga; ninguém pisca nem fica de olho meio fechado enquanto posa (dono, 28/Dez/2026).
+  São 5 poses, uma de cada vez (guias de poses do dono, 28 e 29/Dez/2026, vista de fora e vista do celular). Em todas **o braço do celular sai esticado em diagonal para o lado, passando por baixo do queixo do amigo; a mão fica perto da altura dos rostos e o celular nunca fica na frente dela**. O braço de uma criança pequena é curto demais para passar o amigo: até 5 anos, ela fica na ponta dos três:
+  (1) V dela, joinha do amigo; (2) V e piscadinha dela, mão aberta do amigo; (3) para o outro lado, V em grupo; (4) para o outro lado, mais alto, V e piscadinha dela, joinha da amiga; (5) mais alto, joinha dela, V e piscadinha do amigo.
+  Nas poses 3 e 4 o celular passa de uma mão para a outra na frente da barriga. Tudo vai e volta em movimento, sem trocar de repente.
+  **Os três sorriem mostrando os dentes** (sorriso recortado da folha do dono, com a pele e o batom de cada um) e **olham para o celular**, com os olhos e a cabeça um pouco inclinada, nunca para quem joga; ninguém pisca nem fica de olho meio fechado enquanto posa (dono, 28/Dez/2026).
+  O rosto não entorta: ele é uma pintura só, então a cabeça inclina e **nunca vira**, e só a íris anda (dono, 29/Dez/2026: "o rosto da menina ainda tá torto"); pálpebra, cílios e pele ficam parados. **Um braço dela estica com o celular e a outra mão faz V ou joinha**, do tamanho certo, com os dedos inteiros e o antebraço na frente da manga ("a mão tá flutuando"), nunca um braço caído;
+  os amigos também fazem V e joinha, e em algumas poses um dos três dá uma piscadinha de um olho só, que aparece na foto (dono, 29/Dez/2026).
   Nenhum braço nem celular tampa o rosto de ninguém, o celular aparece inteiro, nada pula. O menino nunca com uma mão só na cintura.
-- **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com a festa atrás (folha "vista da cena e foto do celular" do dono, 28/Dez/2026). Ela fica na frente, um pouco maior; o braço dela cresce e sai pelo canto
-  de baixo da foto, do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
+- **RN-13 A foto** é o que o celular vê: **bem de perto, só os rostos, os três olhando para a lente, e o corpo visto de cima**, ficando menor para baixo, com a festa atrás (folha "vista da cena e foto do celular" do dono, 28/Dez/2026). Ela fica na frente, um pouco maior; o braço dela sai do ombro, engrossa perto da lente e sai pelo lado
+  da foto, do lado em que o celular estava (o celular não aparece, porque é ele que tira). Moldura branca com o nome do jogo.
   Abre com 💾 Salvar e 📤 Compartilhar, igual à foto e ao GIF. Nada é guardado sozinho.
 - **RN-14 De vez em quando ela tira sozinha** (a cada 40 s de dança, mais ou menos): a foto aparece pequena num canto por uns 9 s, sem interromper; tocar nela abre a foto grande. Nunca com uma janela aberta nem durante o GIF.
 - **RN-15 Menos movimento pedido no aparelho:** sem cena; o botão já entrega a foto.
@@ -57,7 +60,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-19** Dado um celular pequeno de toque (320×568), então a aba "Tela inteira" não cobre nenhuma tecla.
 - **CA-20** Dado o quadradinho do celular em Extras, então mostra o celular como está: depois do ↩ e com as figuras desde o começo.
 - **CA-21** Dado cada uma das 5 poses, começando em qualquer passo (de frente ou de lado, música rápida ou lenta), então o celular não some nem muda de lugar de repente, nenhum osso muda de tamanho e nenhuma mão, cabeça ou pé pula de um quadro para o outro.
-- **CA-22** Dado cada uma das 5 poses, menina ou menino, nas 4 idades, em pé, deitado, iPad e computador, quando chega o flash, então o braço está esticado (cotovelo com 150 graus ou mais), a mão fica abaixo dos olhos dela, o amigo faz V, V e joinha nas poses 2, 3 e 5, o braço e o celular não passam na frente dos rostos, os rostos não se tampam, e tudo cabe na tela.
+- **CA-22** Dado cada uma das 5 poses, menina ou menino, nas 4 idades, em pé, deitado, iPad e computador, quando chega o flash, então o braço está esticado (cotovelo com 150 graus ou mais), a mão fica abaixo dos olhos dela, os amigos fazem os gestos da pose, o celular fica ao lado e nunca na frente dela, o braço e o celular não passam na frente dos rostos, os rostos não se tampam, e tudo cabe na tela.
 - **CA-23** Dado o celular na mão, quando toca em 🤳, então conta 3, 2, 1 e abre a foto com salvar; o look guardado e a lista de looks não mudam. Dado que está contando, tocar de novo não começa outra.
 - **CA-24** Dado a Baladinha com celular, quando passa o tempo, então ela tira sozinha, a foto pequena aparece e some; tocar abre a grande. Dado uma janela aberta, então não tira.
 - **CA-25** Dado a foto, então tem os três, a moldura, e nenhum celular.
@@ -65,9 +68,14 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-27** Dado sem celular, então não há botão e nunca há selfie.
 - **CA-28** Dado as três línguas e as telas pequenas, deitadas e grandes, então os botões da Baladinha cabem, sem corte.
 - **CA-29** Dado a dança com o celular na frente do corpo, então ele é desenhado na frente, nunca atrás dela.
-- **CA-30** Dado cada uma das 5 poses, menina e menino, quando chega o flash, então a cabeça e as pupilas dos três vão para o lado do celular, e a pupila anda de verdade no desenho. Cabeça e olhar não pulam de um quadro para o outro.
+- **CA-30** Dado cada uma das 5 poses, menina e menino, quando chega o flash, então as pupilas dos três vão para o lado do celular, a cabeça dela inclina para lá, nenhuma cabeça vira, os três sorriem, e a pupila anda de verdade no desenho. Cabeça e olhar não pulam de um quadro para o outro.
 - **CA-31** Dado a selfie, do começo da pose até depois do flash, então ninguém pisca nem fica de olho meio fechado, e na foto também não.
 - **CA-32** Dado a foto, nas 5 poses e nas 4 idades, então os três olham para a lente (cabeça e pupila no meio), cada rosto ocupa 18 % da largura ou mais, nenhum rosto sai da foto nem é tampado por outro, e o quadril aparece menor que o ombro (visto de cima).
+- **CA-33** Dado as 5 poses, menina e menino, nas 4 idades, quando chega o flash e na foto, então a mão livre dela está levantada fazendo V ou joinha, dentro da tela e sem tampar rosto nenhum.
+- **CA-34** Dado as 5 poses, então em 3 ou mais alguém dá uma piscadinha: um olho só, fechado de verdade no flash e na foto; nunca mais de uma pessoa.
+- **CA-35** Dado o olhar para o lado, então só o que está dentro do olho muda na pintura, e a cabeça não vira.
+- **CA-36** Dado cada cor de pele, menina e menino, quando chega o flash, então a boca aberta mostra dentes claros, nenhuma emenda aparece em volta dela, e antes da selfie ninguém está com ela.
+- **CA-37** Dado as 5 poses, menina e menino, nas 4 idades, então a mão em V e a joinha estão inteiras (nenhum dedo cortado), do tamanho de uma mão, e o antebraço aparece na frente da manga.
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
