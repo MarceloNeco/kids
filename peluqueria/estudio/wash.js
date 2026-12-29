@@ -9,7 +9,7 @@
    above the finger, which holds its base) or foam: true (the finger rubs foam into wet hair), and how far it pushes the hair.
    The water runs (spec docs/specs/estudio-fatia-9.md): from where it hits the hair it goes on through the hair towards the
    drain of the basin (drain, in the line of the client), as far as there is hair; on its way it wets and rinses, weaker
-   than where it hits (flow, in the line of the tool), parts the hair a little, and at the tip drops go on to the drain.
+   than where it hits (flow, in the line of the tool), and at the tip drops go on to the drain.
    The screen (studio.js) places the sheet, shows the buttons and plays the sounds. Nothing is drawn while nothing happens. */
 (function () {
   'use strict';
@@ -25,10 +25,13 @@
   var FILL = 0.4;                                          // the rest of a step follows in this long (s)
   var DARK = 0.58, RICH = 1.25, GLINT = 90, DEEP = 0.9;    // wet hair: darker, richer in colour, with glints on its lightest strands (more of them on dark hair, which cannot get darker)
   var RUN = 16, R_RUN = 26, FAR = 0.6;                     // the water that runs: a point of its way every so far, how wide it wets, how much weaker it is at the tip than at its start
+  // the curves the water may take to the drain: where their middle is pulled to, as shares of the way across and of the way down. The first goes
+  // almost straight; the others bow more and more to the side away from the drain, around the face and the towel
+  var BOWS = [[0.2, 0.65], [0, 0.65], [-0.25, 0.65], [-0.5, 0.8], [-1, 0.5], [-1.25, 0.3], [-1.5, 0.15]], LEAP = 2;
   var THIN = 3 * RUN / (4 * R_RUN);                        // the points of the way overlap: each gives this share, so that the hair on the way gets what the line of the tool says
   var GUSH = 0.35, EBB = 0.3;                              // it reaches the tip in this long, and is gone in this long once the water leaves the hair (s)
   var FAINT = 0.04, WIDE = 56, SLIM = 26;                  // the least water a sheet shows at a time; how wide its threads are at the start and at the tip
-  var PART = 1.8, GAP = 24, STRANDS = 7;                   // on its way it parts the hair: the push of each point of the way, widest this far from it; its threads
+  var STRANDS = 7;                                         // the threads of the water that runs
 
   var stage, sink, view, vc, on = {}, tools = [], clients = {};
   var cur = null, open = false, calmly = false, tool = null, next = null;
@@ -105,13 +108,12 @@
   // water at a point: the hair near it gets wetter and loses foam
   // (reach: how far around the point, the jet when not said; a point of the way of the water is narrower and is not heard)
   function water(x, y, much, reach) {
-    // (so little water at a time would not show on a sheet of 256 steps: a point of the way is painted once in a few frames, with the water of those frames)
-    var r = (reach || R_WATER) + 8, mx = mask.getContext('2d'), sx = suds.getContext('2d'), did = false, every = reach ? Math.max(1, Math.ceil(FAINT / much)) : 1, a = Math.min(1, much * every);
+    var r = (reach || R_WATER) + 8, mx = mask.getContext('2d'), sx = suds.getContext('2d'), did = false, a = Math.min(1, much);
     near(x, y, reach || R_WATER, function (i, w) {
       if (wet[i] < 1) { wet[i] = Math.min(1, wet[i] + much * w); did = true; }
       if (foam[i] > 0) { foam[i] = Math.max(0, foam[i] - much * w); did = true; if (!calmly && !reach && Math.random() < 0.3) bits.push(drop(x, y, true)); }
     });
-    if (did && !((frames + Math.round(x / RUN)) % every)) {
+    if (did) {
       mx.globalAlpha = a; mx.drawImage(brush, x - r, y - r, 2 * r, 2 * r); mx.globalAlpha = 1;
       sx.globalCompositeOperation = 'destination-out'; sx.globalAlpha = a; sx.drawImage(brush, x - r, y - r, 2 * r, 2 * r); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
       mark(x, y, r);
@@ -120,14 +122,23 @@
     if (hairAt(x, y) && on.work) on.work(tool);            // water on hair is heard
     steps();
   }
-  // the way of the water from where it hits: a soft curve to the drain, as far as there is hair. Each point knows its side
+  // the way of the water from where it hits: a soft curve to the drain, as far as there is hair. Each point knows its side.
+  // The first curve that does not cross the face or the towel is taken: a way that leaves the hair and finds hair again
+  // further on is not a way. A notch in the hair (up to LEAP points in a row) does not stop the water
   function course(h) {
-    var to = cur.drain, out = [], cx = h.x + (to[0] - h.x) * 0.2, cy = h.y + (to[1] - h.y) * 0.65, n = Math.ceil(Math.sqrt((to[0] - h.x) * (to[0] - h.x) + (to[1] - h.y) * (to[1] - h.y)) / RUN), i, t, x, y, a, b, l;
-    for (i = 1; i <= n; i++) {
-      t = i / n; x = (1 - t) * (1 - t) * h.x + 2 * t * (1 - t) * cx + t * t * to[0]; y = (1 - t) * (1 - t) * h.y + 2 * t * (1 - t) * cy + t * t * to[1];
-      if (!hairAt(x, y)) break;
-      out.push({ x: x, y: y, nx: 0, ny: 0 });
+    var to = cur.drain, n = Math.ceil(Math.sqrt((to[0] - h.x) * (to[0] - h.x) + (to[1] - h.y) * (to[1] - h.y)) / RUN), out, cx, cy, last, miss, more, j, i, t, x, y, a, b, l;
+    for (j = 0; j < BOWS.length; j++) {
+      cx = h.x + (to[0] - h.x) * BOWS[j][0]; cy = h.y + (to[1] - h.y) * BOWS[j][1]; out = []; last = 0; miss = 0; more = false;
+      for (i = 1; i <= n && !more; i++) {
+        t = i / n; x = (1 - t) * (1 - t) * h.x + 2 * t * (1 - t) * cx + t * t * to[0]; y = (1 - t) * (1 - t) * h.y + 2 * t * (1 - t) * cy + t * t * to[1];
+        if (miss > LEAP) { more = hairAt(x, y); continue; }
+        out.push({ x: x, y: y, nx: 0, ny: 0 });
+        if (hairAt(x, y)) { last = out.length; miss = 0; } else miss++;
+      }
+      if (!more) break;
     }
+    if (more) return [];
+    out.length = last;
     for (i = 0; i < out.length; i++) {
       a = i ? out[i - 1] : h; b = i < out.length - 1 ? out[i + 1] : out[i]; l = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1;
       out[i].nx = (b.y - a.y) / l; out[i].ny = -(b.x - a.x) / l;
@@ -309,7 +320,7 @@
   // ---------- the loop: only while something happens ----------
   function run() { if (!raf && open) { last = 0; raf = requestAnimationFrame(tick); } }
   function tick(now) {
-    var t0 = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, o = by(tool), p = null, runs = false, rate, n, i, b;
+    var t0 = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, o = by(tool), p = null, runs = false, rate, every, n, i, b;
     raf = 0; last = now; clock += dt; frames++;
     if (!open) return;
     if (finger >= 0 && o) {
@@ -326,8 +337,11 @@
     } else hit = null;
     gush = runs ? Math.min(1, gush + dt / GUSH) : Math.max(0, gush - dt / EBB);
     if (!gush) way = [];
-    if (runs) {                                            // on its way the water wets and rinses, weaker the further it goes, and parts the hair
-      for (n = reached(), i = 0; i < n; i++) { water(way[i].x, way[i].y, rate * o.flow * THIN * (1 - FAR * (i + 1) / way.length), R_RUN); p.push({ x: way[i].x, y: way[i].y, a: PART, s: GAP }); }
+    if (runs) {                                            // on its way the water wets and rinses, weaker the further it goes
+      // (so little water at a time would not show on a sheet of 256 steps, and wetting a little of the way in every frame makes the whole way be
+      // drawn again in every frame: the way gets its water once in a few frames, all of it in the same frame, with the water of those frames)
+      every = Math.max(1, Math.ceil(FAINT / (rate * o.flow * THIN * (1 - FAR))));
+      if (!(frames % every)) for (n = reached(), i = 0; i < n; i++) { water(way[i].x, way[i].y, every * rate * o.flow * THIN * (1 - FAR * (i + 1) / way.length), R_RUN); }
       steps();
       if (gush >= 1 && !calmly && Math.random() < 0.6) bits.push(drip(way[way.length - 1]));
     }
