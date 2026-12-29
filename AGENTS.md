@@ -212,8 +212,9 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.27.0, the selfie at the party** (PENDENCIAS #147; spec
-  `docs/specs/purpurina-celular.md`, RN-11 to RN-15, CA-21 to CA-28; test `selfie.test.js`, committed red before the code). In `painted-stage.js`: `selfie()` starts the scene, `posing(u)` says how
-  much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `spot` places the three, `closeUp` paints the photo (another pose, arm out of the picture, no phone),
+  `docs/specs/purpurina-celular.md`, RN-11 to RN-15, CA-21 to CA-29; test `selfie.test.js`, committed red before the code). In `painted-stage.js`: `selfie()` starts the scene, `posing(u)` says how
+  much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `SELFIES` = the 5 poses of the owner's sheet, one after the other (the arm goes to the front, **never up**; `R.reach` takes a hand to a place of the picture;
+  in the fourth one `passing` gives the phone from one hand to the other: `P.phoneIn`), three new hands in `painted/hands.webp` (`vee`, `thumb`, `hold`, fourth row), `spot` places the three, `closeUp` paints the photo (another pose, arm out of the picture, no phone),
   `shooting` calls `onCount` and `onFlash`; `PaintedStage.every` = seconds of dancing until she takes one alone (tests change it). A photo never takes the place of an open window: it waits in
   the corner (`#selfieShot`). Shelf 215. Not tried on a real phone. Next: hear the owner and his daughters.
 - Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec

@@ -180,19 +180,19 @@
   // u = seconds since it began; how much of the way to the pose there is
   const posing = u => u <= 0 || u >= SELFIE ? 0 : Math.min(1, u / COME, (SELFIE - u) / LEAVE);
   // the 5 poses, one after the other (RN-12). Her arm goes to the front, never up: k = the hand of the phone, beside = the phone goes past the face of the friend of that side, up = how far over the shoulder the hand is; hi = what the friend on the right does
-  const SELFIES = [{ k: 'L', at: 150, up: -12 }, { k: 'L', beside: true, up: 52, hi: 'vee' }, { k: 'L', at: 122, up: -62, hi: 'vee' }, { k: 'R', beside: true, up: 52 }, { k: 'L', beside: true, up: 96, hi: 'thumb' }];
+  const SELFIES = [{ k: 'L', at: 138, up: -12 }, { k: 'L', beside: true, up: 52, hi: 'vee' }, { k: 'L', at: 122, up: -62, hi: 'vee' }, { k: 'R', beside: true, up: 52 }, { k: 'L', beside: true, up: 96, hi: 'thumb' }];
   // how far from her the friend of the phone stands, so that her arm goes past the face, whatever the size of the body; and how far her hand is
-  const beside = b => { const gap = 66 * b.head + 62 * b.hand, far = 87 * b.chest - 6 + 300 * b.arms - 8; return { friend: Math.min(258 * b.chest, far - gap), hand: Math.min(258 * b.chest, far - gap) + gap }; };
-  // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together. n = which pose; without it, the photo
-  function selfieAt(s, i, body, arms, n) {
-    const S = SELFIES[n == null ? 1 : n], her = i < 0, side = i ? -1 : 1, lens = n == null && her;
-    const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, selfieL: lens ? 1 : 0, selfieR: i === 1 && S.hi === 'vee' ? 1 : 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
-    if (i === 1 && S.hi) { P.handR = R.hand(S.hi); if (S.hi === 'thumb') R.reach(P, 'R', [P.shR[0] - 6 * body.arms, P.shR[1] + 92 * body.arms, 150 * body.arms], -0.1); }
-    if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k]; R.reach(P, S.k, [360 + sd * (S.beside ? beside(body).hand : S.at * body.chest), sh[1] - S.up * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; if (S.k === 'R') P.handL = R.hand(''); }
+  const beside = b => { const gap = 66 * b.head + 62 * b.hand, far = 87 * b.chest - 6 + 300 * b.arms - 8; return far - gap < 195 * b.head ? { friend: 236 * b.chest, hand: far, low: -25 } : { friend: Math.min(238 * b.chest, far - gap), hand: Math.min(238 * b.chest, far - gap) + gap }; };   // short arms do not go past the face: the hand stops under the chin of the friend
+  // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together. n = which pose; photo = as the phone sees them: her arm goes out of the picture
+  function selfieAt(s, i, body, arms, n, photo) {
+    const S = SELFIES[n], her = i < 0, side = i ? -1 : 1, lens = photo && her;
+    const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, selfieL: lens ? 1 : 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
+    if (i === 1 && S.hi) { const [x, y, lean] = S.hi === 'vee' ? [30, 20, 0.12] : [-6, 92, -0.1]; P.handR = R.hand(S.hi); R.reach(P, 'R', [P.shR[0] + x * body.arms, P.shR[1] + y * body.arms, 130 * body.arms], lean); }
+    if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k], to = S.beside && beside(body); R.reach(P, S.k, [360 + sd * (to ? to.hand : S.at * body.chest), sh[1] - (to && to.low || S.up) * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; if (S.k === 'R') P.handL = R.hand(''); }
     return P;
   }
   // on the way to the other hand: the two hands meet in front of the belly, and the phone goes from one to the other
-  function passing(s, body, arms) { const P = selfieAt(s, -1, body, arms); for (const [k, sd] of [['L', -1], ['R', 1]]) { R.reach(P, k, [P.waist[0] + sd * R.GRAB[0] * body.hand * 1.05, P.waist[1] + 8, 130 * body.arms], 0); P['hand' + k] = R.hand('hold'); } return P; }
+  function passing(s, body, arms) { const P = selfieAt(s, -1, body, arms, 0); for (const [k, sd] of [['L', -1], ['R', 1]]) { R.reach(P, k, [P.waist[0] + sd * R.GRAB[0] * body.hand * 1.05, P.waist[1] + 8, 130 * body.arms], 0); P['hand' + k] = R.hand('hold'); } return P; }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head
   function danceAt(s, turn, arms, body, plan, round) {   // round: as in the moves that turn, so it can become another pose
     const at = plan || (n => n % MOVES);
@@ -440,7 +440,7 @@
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: at => girls(H * canvas.width / canvas.height, at, turn) };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt) };
     const waving = t => pulse(t - waveAt, 0, 1.9);
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
@@ -455,7 +455,7 @@
     }
     // the photo of the selfie: the three faces, close, with the arm that goes up to the phone, out of the picture
     function closeUp(c, w, h) {
-      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, ...spot(1000, a, true) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / (806 - left);   // the hand that holds the phone stays out of the picture
+      const U = H * w / h, all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => { const body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; return { g: a < 0 ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, ...spot(1000, a, true) }; }), top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), her = all[2], left = Math.max(180, her.x + (R.project(her.P.wrL)[0] - 354) * her.s), z = U / ((SELFIES[which].hi === 'vee' ? 850 : 806) - left);   // the hand that holds the phone stays out of the picture
       return compose(c, w, h, { scene, girls: all, cam: { z, x: -left * z, y: (30 - top) * z }, behind: (x, u) => lights(x, u, 1.3, 0, 1) });
     }
     const spot = (U, a, photo) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], near = !photo && S.beside && a === (S.k === 'L' ? 0 : 1) && beside(now.body).friend; return { x: U / 2 + (a < 0 ? 12 : near ? 12 + (a ? near : -near) : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
@@ -474,7 +474,7 @@
     const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
-      q = q || {}; if (!now) return false; if (q.close) return closeUp(c, w, h); const t = q.at == null ? s : q.at, tt = q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
+      q = q || {}; if (!now) return false; if (q.close) return closeUp(c, w, h); const t = q.at == null ? s : q.at, tt = q.turn != null ? q.turn : q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
       for (const g of list) g.P.blink = calm ? 0 : blink(t + (g.g === now ? 0 : g.x));
       const n = ease(near), size1 = fit(now, 0.98), head = list.length ? [U / 2 + (list[0].P.neck[0] - 360) * 0.5, 1218 - (now.sole - now.chin) * size1] : [U / 2, 250];
       // close to her: the head in the middle. With the phone up, she goes a little to the side, and a little away if it still does not fit
