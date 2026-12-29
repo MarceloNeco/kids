@@ -115,6 +115,11 @@ const compare = (pg, one, two) => P(pg, async ([one, two]) => {
 const SIDE = { girl: [170, 560], boy: [200, 640] };
 // porcelain between the tip of the boy's hair and the drain, on the way of the drops
 const CHINA = [338, 826, 358, 844];
+// the girl: water held on EDGE runs to TIP, and BESIDE is bare metal and porcelain within 9 points of that tip, in the gap
+// of the hair over the drain (no paint of the hair within 7 points of the box)
+const EDGE = [140, 600], TIP = [350, 845], BESIDE = [350, 842, 358, 850];
+// porcelain below the boy's hair, to the left of the way of the drops that go to the drain
+const SPLASH = [215, 815, 245, 845], LIMIT = 6;   // (a drop or two of the place the water hits: under 1; the rain: over 30)
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const run = async pg => (await wash(pg)).run || 0;
 const course = async pg => (await wash(pg)).course || [];
@@ -190,6 +195,11 @@ test('CA-20 and CA-25: with less motion asked on the device the water runs and w
   await girl.waitForTimeout(1500);
   assert.ok((await wash(girl, far1[0], far1[1])).wet >= 0.5, 'the way of the water is not wet with less motion asked');
   assert.equal((await wash(girl)).push, 0);
+  await girl.mouse.up(); await calm(girl);
+  const bare = await picture(girl, BESIDE);                  // the threads and their soft sheet end with the paint of the hair
+  const edge = await flowing(girl, EDGE, 'girl'), end = edge[edge.length - 1];
+  assert.ok(far(end, TIP) <= 4, 'the tip of this way is beside the bare place of the test: ' + JSON.stringify(end));
+  for (let i = 0; i < 3; i++) { const seen = await compare(girl, bare, await picture(girl, BESIDE)); assert.ok(seen.diff <= 0.3, 'the water shows beside the tip of the hair, where there is no hair: ' + seen.diff.toFixed(2)); await girl.waitForTimeout(100); }
   await girl.mouse.up(); clean(girl); await girl.context().close();
 });
 
@@ -238,8 +248,12 @@ test('CA-22: the water that runs takes the foam of its way, on the screen too, a
   assert.ok(off, 'there is hair as far from the water, away from its way');
   await lather(pg, 'boy'); await calm(pg);
   assert.equal((await wash(pg)).tool, 'shower');
-  const white = await picture(pg, box);
-  await flowing(pg, at, 'boy'); await pg.waitForTimeout(1700);
+  const white = await picture(pg, box), china = await picture(pg, SPLASH);
+  await flowing(pg, at, 'boy'); await pg.waitForTimeout(500);
+  let most = 0;                                              // the foam of the way leaves without a rain of white drops over the porcelain
+  for (let i = 0; i < 6; i++) { most = Math.max(most, (await compare(pg, china, await picture(pg, SPLASH))).diff); await pg.waitForTimeout(150); }
+  assert.ok(most <= LIMIT, 'white drops rain on the porcelain while the way is rinsed: ' + most.toFixed(2));
+  await pg.waitForTimeout(400);
   const f = (await wash(pg, q[0], q[1])).foam;
   assert.ok(f < 0.5, 'the foam on the way of the water stays: ' + f);
   assert.ok((await wash(pg, off[0], off[1])).foam >= 0.5, 'the foam beside the way left');
