@@ -39,7 +39,8 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
   volta a ser a da pintura. Desfazer devolve a trança com a cor que ela tinha.
 - **RN-26. Sem furinhos.** A pintura da trança não tem furos no meio das tranças (o recorte tinha deixado uns 530
   pontinhos, que apareciam claros ou castanhos na trança pintada).
-- **RN-26a. Sem borda recortada.** A beirada da trança junto da testa é suave, também pintada.
+- **RN-26a. Sem borda recortada.** A beirada da trança junto da testa e das têmporas é suave, também pintada, e isso
+  não encurta nem parte a trança que passa ao lado da orelha (as regras da fatia 11 continuam valendo).
 - **RN-27. Água na trança.** O borrifador molha quando o dedo passa no cabelo à vista, na trança também, até as pontas,
   e o secador seca do mesmo jeito. Onde só há parede ou camiseta não molham.
 - **RN-28. Sem uma das pinturas.** Se `spare` ou `scalp` não chegar, a trança funciona do mesmo jeito: os anéis pegam a
@@ -70,7 +71,7 @@ embaixo do dedo. O quadro em que a mecha cresce custa o mesmo com e sem tinta: s
   de novo com a mesma tinta não a refaz; e o quadro em que a trança cresce custa no máximo 3 ms a mais com tinta.
 - **CA-64.** Sem a pintura `spare`, ou sem `scalp`, a cliente aparece e a trança pintada se faz sem erro.
 - **CA-65.** As pinturas novas estão na linha da cliente, no aparelho (`sw.js`) e em nenhum outro programa.
-- **CA-66.** Ao longo da testa a pintura da trança acaba aos poucos: em quase todas as colunas (95 %) ela leva ao menos 3
+- **CA-66.** Ao longo da testa, e nas têmporas de lado a lado, a pintura da trança acaba aos poucos: em quase todas as colunas (95 %) ela leva ao menos 3
   pontos para sumir.
 
 ## 7. Fora desta versão
@@ -88,3 +89,6 @@ Tinta no cabelo curtinho depois de raspar.
 - 29/Dez/2026, código: um erro plantado no desfazer não era pego e mostrou um caso real (tinta desfeita com a trança na
   mão: a mecha seguinte saía da cor velha); entrou no CA-59, com o teste antes do conserto. O teste da água achou que o
   motor molhava a parede no lugar de onde o cabelo solto tinha saído (RN-27).
+- 29/Dez/2026, bateria: a borda suave tinha apagado a tirinha de trança ao lado da orelha, e a trança dos lados se partia
+  (CA-40, 41, 49 e 51 da fatia 11 ficaram vermelhos). A borda da testa agora para na têmpora, e dali para baixo o recorte
+  é só alisado, meio para fora e meio para dentro; o CA-66 passou a olhar também as têmporas.

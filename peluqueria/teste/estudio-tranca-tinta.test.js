@@ -243,7 +243,7 @@ test('CA-60: the painting of the braid has no pinhole', async () => {
   clean(pg); await pg.context().close();
 });
 
-test('CA-66: along her forehead the edge of the painting of the braid is soft, never cut', async () => {
+test('CA-66: along her forehead and at the temples the edge of the painting of the braid is soft, never cut', async () => {
   const pg = await open();
   const r = await P(pg, async () => {
     const c = window.StudioData.clients.filter(c => c.braid)[0], img = new Image(); img.src = c.braid + '.webp'; await img.decode();
@@ -254,9 +254,16 @@ test('CA-66: along her forehead the edge of the painting of the braid is soft, n
       let n = 0; while (y > 180 && clear(x, y) < 235) { n++; y--; }
       cols++; if (n < 3) cut++;
     }
-    return { cols, cut };
+    let rows = 0, hard = 0;
+    for (let y = 290; y <= 375; y++) for (const way of [-1, 1]) {   // at the temples, from the face to each side
+      let x = 520; while (x > 340 && x < 700 && clear(x, y) < 20) x += way;
+      let n = 0; while (x > 340 && x < 700 && clear(x, y) < 235) { n++; x += way; }
+      rows++; if (n < 3) hard++;
+    }
+    return { cols, cut, rows, hard };
   });
   assert.ok(r.cut <= r.cols * 0.05, 'the edge by the forehead is cut: ' + JSON.stringify(r));
+  assert.ok(r.hard <= r.rows * 0.05, 'the edge at the temples is cut: ' + JSON.stringify(r));
   clean(pg); await pg.context().close();
 });
 
