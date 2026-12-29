@@ -186,3 +186,13 @@ test('files: the rules are loaded before the reader, kept on the device, and wri
   }
   assert.ok(!/numPoses:\s*2/.test(read('esqueleto.js')), 'each reader looks for one person');
 });
+
+// ---- found by the independent review of 0.9.0 ----
+test('RN-8: with no reading at all for more than 5 s (the reader was off between two rounds), the standing height is measured again', () => {
+  const g = ready();
+  // a minute later she is closer to the camera: bigger and lower in the picture
+  const r = play(g, 10, 62, 63.5, () => ({ trunk: 0.34, hip: 0.72, feet: 0.99 }));
+  assert.equal(r.crouches, 0, 'standing closer is not a crouch');
+  assert.equal(r.views[0].ready, false, 'the old standing height is forgotten');
+  assert.equal(r.last.ready, true, 'and measured again after a second still');
+});

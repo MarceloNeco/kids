@@ -180,3 +180,88 @@ test('a reader that could not read (the second one is still loading) changes not
   const a = trk.state(0), b = trk.state(1);
   assert.ok(a.view.ok !== b.view.ok, 'one child is followed, the other waits'); assert.equal((a.view.ok ? b : a).view.why, 'none');
 });
+
+// ---- found by the independent review of 0.9.0 (each one failed before its fix) ----
+/* a person whose hip height, trunk and feet are her own (the stand-in above puts everybody's hip at the same height) */
+function body(o) {
+  const hy = o.hip - (o.up || 0) * o.trunk, sy = hy - o.trunk, fy = o.feet - (o.up || 0) * o.trunk, seen = o.nofeet ? 0.1 : 0.95;
+  const p = Array.from({ length: 33 }, () => ({ x: o.x, y: hy, visibility: 0.9 }));
+  p[0] = { x: o.x, y: sy - 0.08, visibility: 0.9 };
+  p[11] = { x: o.x - 0.04, y: sy, visibility: 0.95 }; p[12] = { x: o.x + 0.04, y: sy, visibility: 0.95 };
+  p[15] = { x: o.x - 0.06, y: hy, visibility: 0.95 }; p[16] = { x: o.x + 0.06, y: hy, visibility: 0.95 };
+  p[23] = { x: o.x - 0.03, y: hy, visibility: 0.95 }; p[24] = { x: o.x + 0.03, y: hy, visibility: 0.95 };
+  p[27] = { x: o.x - 0.03, y: fy, visibility: seen }; p[28] = { x: o.x + 0.03, y: fy, visibility: seen };
+  return p;
+}
+/* 60 s at 20 readings a second: the small one stays at 0.72 (and jumps `jump` trunks every 1.5 s while in sight); the big
+   one, closer to the camera and with her hip higher in the picture, walks in front of her every 5 s */
+function passing(o) {
+  let now = 0, done = 0, seen = 0, was = false, up0 = 0, falseTime = 0; const follows = [null, null];
+  const big = { x: t => (o.cross ? 0.5 + 0.34 * Math.sin(2 * Math.PI * (t - 2.5) / 10) : 0.16) }, small = { x: () => 0.72 };
+  const inSight = () => overlap(0.72 - HALF, 0.72 + HALF, big.x(now) - HALF, big.x(now) + HALF) <= HALF;
+  const sees = (w, masks) => { const x = w.x(now); for (const m of masks) if (overlap(x - HALF, x + HALF, m[0], m[1]) > HALF) return false; return w === big || inSight(); };
+  const trk = G.tracker(2, { aspect: ASPECT });
+  for (let i = 0; i < 1200; i++) {
+    now = i / 20;
+    const up = now > 3 && o.jump && (now % 1.5) < 0.3 && inSight() ? o.jump : 0;
+    if (up && !up0) done++; up0 = up;
+    trk.step((r, masks) => {
+      let w = follows[r]; if (!w || !sees(w, masks)) w = [big, small].find(p => sees(p, masks)) || null; follows[r] = w;
+      return !w ? null : w === big ? body({ x: big.x(now), trunk: 0.3, hip: 0.55, feet: 0.95, nofeet: o.nofeet }) : body({ x: 0.72, trunk: 0.18, hip: 0.62, feet: 0.85, up: up, nofeet: o.nofeet });
+    }, now, o.both);
+    const v = trk.state(0).view;
+    if (v.jump && !was) seen++; was = v.jump;
+    if ((v.jump || v.crouch) && !up) falseTime += 0.05;
+  }
+  return { done, seen, falseTime };
+}
+test('CA-11: the big sister walking in front leaves no jump and no crouch on the small one who stands still', () => {
+  for (const both of [true, false]) for (const nofeet of [true, false]) {
+    const r = passing({ both, nofeet, cross: true, jump: 0 });
+    assert.equal(r.seen, 0, 'no jump of her own (both ' + both + ', feet hidden ' + nofeet + '): ' + r.seen);
+    assert.ok(r.falseTime < 0.5, 'no command without a move (both ' + both + ', feet hidden ' + nofeet + '): ' + r.falseTime.toFixed(1) + ' s');
+  }
+});
+test('CA-11: the small one\'s jumps are still seen with the big sister walking in front (her size does not stay on the ruler)', () => {
+  for (const both of [true, false]) {
+    const calm = passing({ both, cross: false, jump: 0.18 }), r = passing({ both, cross: true, jump: 0.18 });
+    assert.ok(calm.seen >= calm.done - 1, 'alone, her jumps are seen: ' + calm.seen + ' of ' + calm.done);
+    assert.ok(r.seen >= r.done * 0.85, 'with the sister passing (both ' + both + '): ' + r.seen + ' of ' + r.done);
+  }
+});
+test('RN-9: without a second reader the game still finds the children again (it never looks only through a reader that does not exist)', () => {
+  // the first child found is on the side of player 1; she leaves for 3 s and comes back
+  const kid = { name: 'kid', trunk: 0.25, x: t => (t >= 5 && t < 8 ? null : 0.3) }, lib = library([kid]), trk = G.tracker(2, { aspect: ASPECT });
+  let back = 0;
+  for (let i = 0; i < 300; i++) {
+    const t = i / 10; lib.at(t);
+    trk.step((r, masks) => (r === 1 ? undefined : lib.detect(r, masks)), t, false);
+    if (t >= 9 && (trk.state(0).points || trk.state(1).points)) back++;
+  }
+  assert.ok(back > 150, 'she is read again after coming back: ' + back + ' of 210 readings');
+});
+test('RN-6: when the library fails in the middle of a jump, the jump is let go in 0.4 s (1 and 2 players)', () => {
+  for (const n of [1, 2]) {
+    const trk = G.tracker(n, { aspect: ASPECT }); let fail = false, up = 0;
+    const step = t => trk.step(() => (fail ? undefined : body({ x: 0.3, trunk: 0.25, hip: 0.6, feet: 0.9, up: up })), t, true);
+    let t = 0; for (; t < 3; t += 0.05) step(t);
+    const who = n === 1 ? 0 : 1; assert.equal(trk.state(who).view.ready, true, 'ready (' + n + ')');
+    up = 0.3; step(t); t += 0.05; step(t); t += 0.05;
+    assert.equal(trk.state(who).view.jump, true, 'jumping (' + n + ')');
+    fail = true; for (let k = 0; k < 12; k++) { step(t); t += 0.05; }
+    assert.equal(trk.state(who).view.jump, false, 'let go after 0.6 s without a reading (' + n + ')');
+  }
+});
+test('RN-12: when the match starts the standing place is measured again (again() of the tracker)', () => {
+  let x = 0.95; const trk = G.tracker(2, { aspect: ASPECT });
+  const step = t => trk.step((r, masks) => (masks.length ? null : body({ x: x, trunk: 0.25, hip: 0.6, feet: 0.9 })), t, true);
+  let t = 0; for (; t < 3; t += 0.05) step(t);
+  assert.equal(trk.state(0).view.ready, true); assert.ok(Math.abs(trk.state(0).view.home - 0.05) < 0.01, 'home is where she stood in the waiting room');
+  x = 0.7; for (; t < 6; t += 0.05) step(t);
+  assert.equal(typeof trk.again, 'function', 'the tracker can measure again');
+  trk.again();
+  assert.equal(trk.state(0).view.ready, false, 'not ready until she stands still again'); assert.equal(trk.state(0).view.home, null);
+  for (; t < 8; t += 0.05) step(t);
+  assert.equal(trk.state(0).view.ready, true); assert.ok(Math.abs(trk.state(0).view.home - 0.3) < 0.01, 'home is where she stands when the match starts: ' + trk.state(0).view.home);
+  assert.ok(trk.state(0).points, 'the reader did not let go of her');
+});
