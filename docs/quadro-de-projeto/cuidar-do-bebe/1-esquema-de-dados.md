@@ -83,7 +83,7 @@ O bebê não guarda hora, só **em que dia de vida ele está**. O relógio do ap
 | Sol puxado até a lua | O dia avança um, a cópia da noite é feita, a plantinha cresce um pouco |
 | Velinha soprada | A idade avança uma, entra a foto da festa |
 | Visita a uma idade passada | Nada: é passeio, e o bebê de agora fica como está |
-| Recomeçar | O bebê de agora vai inteiro para o baú, e nasce outro |
+| Recomeçar | Nasce outro num berço vazio. Só com os três berços cheios um deles, escolhido pela criança, vai inteiro para o baú |
 
 ## 6. Tamanho e velocidade
 
@@ -102,3 +102,15 @@ O teste de volume enche o aparelho com 200 bebês, dez vezes o baú, e confere q
 1. **Baú com até 20 bebês antigos**, e nenhum some sozinho? Sim.
 2. **Apagado por engano volta por 30 dias?** Sim.
 3. **Nome:** escolher de uma lista pronta e também poder digitar, sabendo que o nome só fica no aparelho? Sim.
+
+## 8. Acréscimos de 29/Dez/2026, vindos da revisão das páginas 2 e 3
+
+A revisão achou coisas que as telas usam e esta página não guardava. Entram:
+
+| Onde | O que passa a guardar |
+|---|---|
+| **Bebê guardado** | tom de pele, cor da manta, noites desde a última velinha, cuidados já feitos hoje, mamadas desde a última fralda |
+| **Escolhas** (do adulto) | noites até a velinha: 1, 3 ou 5. Sem escolha, vale o número da lista Idade |
+| **Apagados** (novo) | o bebê inteiro e o dia em que foi apagado; sai de vez depois de 30 dias. Não conta nos 20 do baú |
+
+E na linha "Recomeçar" da seção 5: o bebê só vai para o baú se os três berços estiverem cheios.

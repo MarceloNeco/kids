@@ -56,7 +56,8 @@ velinha (depois de umas 3 noites, ou a qualquer hora pelo álbum)
 ```
 
 - Crescer pede **dois gestos**, para ninguém pular uma idade por toque errado.
-- Na versão 1 a velinha leva da idade 1 direto para a 4. Quando as idades do meio entrarem, um bebê que já está na 4 continua nela e
+- Na versão 1 a velinha leva da idade 1 direto para a 4. **Na última idade que existe não há velinha:** ele fica pequeno, os dias
+  seguem e o álbum continua. Quando as idades do meio entrarem, um bebê que já está na 4 continua nela e
   visita as novas pelo álbum.
 - Visitar uma idade passada é um passeio: nada muda no guardado.
 
@@ -64,8 +65,9 @@ velinha (depois de umas 3 noites, ou a qualquer hora pelo álbum)
 
 | Tela | O que busca | Filtro | Máximo de cada vez |
 |---|---|---|---|
-| Berçário | o resumo dos **bebês guardados** (retrato, nome) | os dos berços | 3 |
-| Chegada | **bebê da lista** e **nome sugerido** | em uso; idioma do aparelho | 6 bebês; 12 nomes por vez |
+| Berçário | o resumo dos **bebês guardados** (retrato, e o nome se já tiver) | os dos berços | 3 |
+| Chegada | **bebê da lista** | em uso | 6 |
+| Escolher o nome | **nome sugerido** | idioma do aparelho | 12 por vez |
 | Quarto e cuidados | um **bebê guardado** inteiro; as **pinturas** dele; os **objetos** do cuidado | o bebê aberto e a idade dele | 1 bebê, 8 pinturas, 3 objetos |
 | Boa noite | nada novo | não se aplica | não se aplica |
 | Álbum | as **fotos** do bebê, como receitas de desenho | o bebê aberto, uma página | 4 fotos |
@@ -83,7 +85,9 @@ Só as pinturas de um bebê e de uma idade ficam abertas na memória. As outras 
 | Abrir um bebê estragado | abre a cópia da noite; se as duas falharem, o berço aparece com o bebê da lista, a idade e o nome que der para ler |
 | Abrir um bebê de um formato antigo | converte numa cópia, confere, e só então troca |
 | Adulto pede o cartão | faz uma imagem com o retrato, o nome e um código para trazer de volta |
-| Adulto traz um cartão | confere, mostra o retrato e põe num berço vazio ou no baú; nunca por cima de outro bebê |
+| Adulto traz um cartão | confere, mostra o retrato e põe num berço vazio ou no baú; nunca por cima de outro bebê. Sem lugar nenhum, explica e pede para o adulto escolher quem sai |
+| Adulto traz de volta um apagado | a mesma regra do cartão |
+| Primeira vez no navegador do iPhone, antes do primeiro bebê | cartão discreto para o adulto: "Para o bebê não sumir, ponha o jogo na tela inicial". Dá para fechar e não trava a criança |
 | Duas janelas abertas com o mesmo bebê | vale a gravação mais nova; a outra janela relê antes de gravar |
 
 **Fato:** no iPhone, o navegador pode apagar o que um site guardou depois de sete dias sem uso, e o jogo aberto pelo ícone não enxerga
@@ -121,12 +125,12 @@ O jogo não chama nenhum serviço de fora: nem inteligência artificial, nem voz
 | Parte da versão 1 | Conta | Total |
 |---|---|---|
 | 2 bebês em 2 idades (corpo, carinhas, máscara de cor) | 4 × 320 mil | 1,3 milhão |
-| Corpo sem touca para dormir e colo da mamãe | 6 × 150 mil | 0,9 milhão |
+| Dormindo no berço (3), no colo (4), no ombro (4), no banho (4) | 15 × 150 mil | 2,3 milhões |
 | Fundos | 5 × 110 mil | 0,6 milhão |
 | Objetos e roupas | 40 × 20 mil | 0,8 milhão |
 | Cópias para aparelho sem o formato novo | fora do pacote; baixadas só por quem precisa | 0 |
 | Sons | teto a pedir ao SonarONE | 1,2 milhão |
-| **Soma** | | **4,8 milhões**, dentro dos 8 da página 1 |
+| **Soma** | | **6,2 milhões**, dentro dos 8 da página 1 |
 
 As músicas não entram nesta conta: só a favorita vai para o aparelho, na gaveta comum da casa.
 
@@ -134,7 +138,8 @@ As músicas não entram nesta conta: só a favorita vai para o aparelho, na gave
 
 Tudo mora na pasta do jogo. Fora dela, só o que todo jogo novo pede: a linha no catálogo da estante, a chave em
 `recursos-do-app.json`, a linha nos testes comuns, as músicas usadas no catálogo de músicas e a versão da estante. Nenhum outro jogo
-muda. A página de prova (`prova-bebe/`) sai quando a primeira fatia for publicada.
+muda.
 
 **A pasta é para sempre, porque vira endereço.** Ela recebe o nome do jogo só depois que as meninas escolherem; até lá, o trabalho
-fica fora do ar.
+fica no endereço de prova (`prova-bebe/`), fora da estante: cada fatia toma ali o lugar da anterior, para a família testar. Quando o
+jogo entrar na estante, a página de prova sai. Bebê criado na prova é de teste e não passa para o jogo.
