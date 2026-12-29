@@ -9,7 +9,7 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), dir = path.join(game, 'estudio');
 const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
-const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair', 'braids'];
+const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair', 'braids', 'braids-spare', 'girl-scalp'];
 const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js', 'wash.js'];
 // the sound piece and the sounds: copies of motor-audio (motor-audio-efeitos.js and sons/peluqueria/), never changed here.
 // A new version of the master is copied whole and these fingerprints (sha256) change with it
@@ -214,6 +214,12 @@ test('CA-17 of the eighth slice: the braid is said by the lists; its painting is
     for (const ext of ['.webp', '.png']) { assert.ok(has(c[b.needs] + ext), c.id + ': painting ' + c[b.needs] + ext); assert.ok(sw.includes("'estudio/" + c[b.needs] + ext + "'"), 'sw.js does not keep ' + c[b.needs] + ext); }
     for (const f of ['hair.js', 'studio.js']) assert.ok(!new RegExp("['\"]" + c[b.needs] + "['\"]").test(read(path.join(dir, f))), f + ' names the painting ' + c[b.needs]);
   }
+  // CA-65: what takes no dye in the painting of the braid, and the very short hair under it, are paintings of the line too
+  for (const c of withBraid) for (const key of ['spare', 'scalp']) {
+    assert.ok(c[key], c.id + ': no ' + key + ' in its line');
+    for (const ext of ['.webp', '.png']) { assert.ok(has(c[key] + ext), c.id + ': painting ' + c[key] + ext); assert.ok(sw.includes("'estudio/" + c[key] + ext + "'"), 'sw.js does not keep ' + c[key] + ext); }
+    for (const f of ['hair.js', 'studio.js']) assert.ok(!read(path.join(dir, f)).includes(c[key]), f + ' names the painting ' + c[key]);
+  }
   // what the engine keeps of a client is under names of its own: a name of the client's line written over would lose
   // what the line says (the place of the little hand was lost this way)
   const names = new Set(); for (const c of D.clients) for (const k of Object.keys(c)) names.add(k);
@@ -222,7 +228,7 @@ test('CA-17 of the eighth slice: the braid is said by the lists; its painting is
     assert.deepEqual(over, [], f + ' writes over what the line of a client says');
   }
   const drawer = D.tools.filter(t => t.plaited).map(t => t.id);
-  assert.deepEqual(drawer, ['comb', b.id], 'the tools that stay with braids in the hair');
+  assert.deepEqual(drawer, ['comb', 'spray', 'dryer', b.id], 'the tools that stay with braids in the hair');
 });
 
 test('RN-8 of the ninth slice: where the water runs to is said by the line of the client, and how much of it runs by the line of the tool', () => {
