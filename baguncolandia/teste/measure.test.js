@@ -40,6 +40,16 @@ test('CA-5: Next goes to the following step and, after the last, it is over', ()
   const m = M.create(1, 0), seen = [m.state().step];
   for (let i = 0; i < 5; i++) { m.next(); seen.push(m.state().step); }
   assert.deepEqual(seen, ['still', 'jump', 'crouch', 'rest', 'done', 'done']); assert.equal(m.state().left, 0);
+  const late = M.create(1, 0); feed(late, 0, 3000, 100); late.next();
+  assert.equal(late.state().left, 12, 'the step that Next opens starts when Next is pressed');
+  feed(late, 3000, 14000, 100); assert.equal(late.state().step, 'jump'); feed(late, 14000, 15200, 100); assert.equal(late.state().step, 'crouch');
+});
+test('the clock does not have to start at zero', () => {
+  const m = M.create(1, 50000);
+  feed(m, 50000, 53000, 100, t => ({ r: t < 51400 ? 0 : 1 }));
+  assert.equal(m.state().step, 'still'); assert.equal(m.state().left, 4); assert.equal(m.totals().players[0].readyAt, 1400);
+  m.tick(56100); assert.equal(m.state().step, 'jump');
+  m.tick(40000); assert.equal(m.state().step, 'jump'); assert.equal(m.state().left, 12, 'a clock that goes back changes nothing');
 });
 test('CA-6: the shares of good readings and of each reason are what came in', () => {
   const m = M.create(1, 0), why = i => (i < 80 ? rd() : i < 90 ? rd({ o: 0, w: 'none', r: 0 }) : i < 95 ? rd({ o: 0, w: 'cut' }) : i < 98 ? rd({ o: 0, w: 'far' }) : rd({ o: 0, w: 'odd' }));
@@ -52,7 +62,7 @@ test('CA-6: the shares of good readings and of each reason are what came in', ()
 test('CA-7: readings per second and the time of each one', () => {
   const m = M.create(1, 0); feed(m, 0, 7000, 70);
   const t = m.totals();
-  assert.ok(Math.abs(t.rate - 14.3) < 0.3, 'about 14 a second: ' + t.rate); assert.equal(t.ms, 30); assert.equal(t.both, 100);
+  assert.ok(Math.abs(t.rate - 1000 / 70) < 0.05, 'one every 70 ms is 14.3 a second: ' + t.rate); assert.equal(t.ms, 30); assert.equal(t.both, 100);
   assert.match(m.report(INFO, 'pt'), /14,[0-9] por segundo/); assert.match(m.report(INFO, 'en'), /14\.[0-9] a second/); assert.match(m.report(INFO, 'pt'), /30 ms/);
 });
 test('CA-8: with two children, each one\'s jumps are her own, and the report has both', () => {
@@ -76,5 +86,5 @@ test('CA-10: with no reading at all the clock still moves the steps, and the rep
   m.tick(7000); assert.equal(m.state().step, 'jump');
   m.tick(60000); assert.equal(m.state().step, 'done');
   assert.equal(m.totals().rate, 0); assert.equal(m.totals().players[0].readings, 0);
-  assert.match(m.report(INFO, 'pt'), /Leituras: 0/);
+  assert.match(m.report(INFO, 'pt'), /Leituras: 0/); assert.match(m.report(INFO, 'pt'), /não ficou pronta/); assert.match(m.report(INFO, 'en'), /never got ready/);
 });

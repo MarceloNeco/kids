@@ -258,13 +258,16 @@ function ok(msg) { console.log('✓ ' + msg); }
     if (await med.evaluate(() => { const p = document.getElementById('medicao'); return !!p && p.hidden; })) ok('medição: ✕ Fechar some com o painel'); else falhou('medição: ✕ Fechar não fechou');
     // with the skeleton on: the first big word, Next four times, the report, Copy
     await med.click('#btEsqueleto'); await med.waitForFunction(() => window.Esqueleto.pronto() && document.getElementById('btEsqueleto').classList.contains('ativo'), null, { timeout: 60000 });
-    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(700);
+    await med.evaluate(() => { const a = window.Esqueleto.again; window.__again = 0; window.Esqueleto.again = function () { window.__again++; return a.apply(this, arguments); }; });
+    await med.click('#btMedir').catch(() => {}); await med.waitForTimeout(2500);
     const passo1 = await med.evaluate(() => ({ palavra: (document.getElementById('medPasso') || {}).textContent || '', resta: (document.getElementById('medResta') || {}).textContent || '', rel: !!document.getElementById('medRelatorio') && document.getElementById('medRelatorio').hidden }));
     const passos = [passo1.palavra];
     for (let i = 0; i < 4; i++) { await med.click('#btMedProximo').catch(() => {}); await med.waitForTimeout(350); passos.push(await med.evaluate(() => (document.getElementById('medPasso') || {}).textContent || '')); }
     const fim = await med.evaluate(() => { const r = document.getElementById('medRelatorio'); return r ? { visto: !r.hidden, txt: r.value, copiar: !document.getElementById('btMedCopiar').hidden } : null; });
     if (/PARAD/.test(passos[0]) && /PUL/.test(passos[1]) && /AGACH/.test(passos[2]) && /PARAD/.test(passos[3]) && /\d/.test(passo1.resta) && passo1.rel) ok('medição: quatro passos em letras grandes (' + passos.slice(0, 4).join(' → ') + ')'); else falhou('medição: passos ' + JSON.stringify({ passos, passo1 }));
-    if (fim && fim.visto && fim.copiar && /Bagunçolândia \d+\.\d+\.\d+/.test(fim.txt) && /por segundo/.test(fim.txt) && /pular:/.test(fim.txt) && !/ABCDEF/.test(fim.txt)) ok('medição: relatório na tela com versão, leituras por segundo e os passos, sem o código da sala'); else falhou('medição: relatório ' + JSON.stringify(fim));
+    const denovo = await med.evaluate(() => window.__again);
+    if (denovo === 1) ok('medição: a altura em pé é medida de novo quando a medição começa'); else falhou('medição: medir de novo ' + denovo);
+    if (fim && fim.visto && fim.copiar && /Bagunçolândia \d+\.\d+\.\d+/.test(fim.txt) && /por segundo/.test(fim.txt) && !/Leituras: 0 /.test(fim.txt) && /câmera [1-9]\d+x[1-9]\d+/.test(fim.txt) && /pular:/.test(fim.txt) && !/ABCDEF/.test(fim.txt)) ok('medição: relatório na tela com versão, leituras por segundo e os passos, sem o código da sala'); else falhou('medição: relatório ' + JSON.stringify(fim));
     await med.click('#btMedCopiar').catch(() => {}); await med.waitForTimeout(300);
     const copiou = await med.evaluate(() => { const r = document.getElementById('medRelatorio'), b = document.getElementById('btMedCopiar'); return { marcado: r && r.selectionEnd - r.selectionStart === r.value.length && r.value.length > 50, txt: b ? b.textContent : '' }; });
     if (copiou.marcado && /✓/.test(copiou.txt)) ok('medição: 📋 Copiar marca o texto e avisa'); else falhou('medição: copiar ' + JSON.stringify(copiou));

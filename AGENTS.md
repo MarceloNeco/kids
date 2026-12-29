@@ -211,7 +211,24 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.0, the body
+- Last delivery: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
+  measurement of the body reading** (PENDENCIAS #148; game PENDENCIAS #64 and #68; spec `docs/specs/baguncolandia-medicao.md`,
+  RN-1 to RN-10, CA-1 to CA-17; tests `baguncolandia/teste/measure.test.js` and the block "medição" in `pagina.test.js`,
+  committed red before the code). On the phone, in the room, ⚙️ Mais → 📏 Medir a leitura (skeleton on): four steps in big
+  words with the seconds left (stand still 6 s, jump 5 times 12 s, crouch 5 times 15 s, stand still 5 s), the jumps and
+  crouches the game saw of each child, and at the end a short report to copy: version, device, screen, camera, readings a
+  second, time of each reading, share of readings that count and why not, time to get ready, jumps and crouches seen in each
+  step beside the right number. No name, no room code; nothing is kept or sent. New `baguncolandia/measure.js` = the rules
+  and the text of the report, no screen and no clock of its own (`create(players, t0)`: `feed`, `tick`, `next`, `state`,
+  `totals`, `report`; `STEPS` and `word`); the screen is `#medicao` in `index.html` and `medirAbrir`, `medirPintar`,
+  `medirFim` in `app.js`. `Esqueleto.read(video, ms, players, frameMs)` now reads about once every `frameMs` on average when
+  the camera gives more pictures (a call without `frameMs`, the phone-only mode, is never skipped). Checked in the lab on a
+  Chromium 79 TV page paired with a phone page and a two-person fake camera: the whole measurement with one and with two
+  players, and the TV kept receiving the reading meanwhile. **Not tested: a real phone, a real TV, children; nobody has used
+  the screen.** Out of this version (game #70): big-word warnings and the steps on the TV, phone-to-TV delay and TV frames
+  in the report. Shelf 216. Next: the owner runs the measurement with his daughters and pastes the report; what it shows
+  decides the next change (lite or full model, readings off the page's thread #65, skeleton on by default #66).
+- Before: 28/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.0, the body
   reading with the skeleton on** (PENDENCIAS #148; game PENDENCIAS #63; spec `docs/specs/baguncolandia-leitura-do-corpo.md`,
   RN-1 to RN-17, CA-1 to CA-17; tests `baguncolandia/teste/gestures.test.js`, `readers.test.js` and new blocks in `jogo` and
   `pagina`, committed red before the code; 44 planted errors bite). The owner asked for a measured review of the motion
@@ -240,8 +257,7 @@ put photos of people or children's names in the repository (it is public).
   library lets the command go: `rest`), two left as game #68 (cap of 20 readings a second) and #69 (house modes ignore the new
   jump and crouch). Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
   minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
-  page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
-  warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.
+  page's own thread (game #65). Shelf 215.
 - Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
