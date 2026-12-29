@@ -179,16 +179,19 @@
   const COME = 1.6, COUNT = 0.85, FLASH = COME + 3 * COUNT, SMILE = 1.3, LEAVE = 1.5, SELFIE = FLASH + SMILE + LEAVE;
   // u = seconds since it began; how much of the way to the pose there is
   const posing = u => u <= 0 || u >= SELFIE ? 0 : Math.min(1, u / COME, (SELFIE - u) / LEAVE);
-  // the 5 poses, one after the other (RN-12). Her arm goes to the front, never up: k = the hand of the phone, beside = the phone goes past the face of the friend of that side, up = how far over the shoulder the hand is; hi = what the friend on the right does
-  const SELFIES = [{ k: 'L', at: 138, up: -12 }, { k: 'L', beside: true, up: 52, hi: 'vee' }, { k: 'L', at: 122, up: -62, hi: 'vee' }, { k: 'R', beside: true, up: 52 }, { k: 'L', beside: true, up: 96, hi: 'thumb' }];
-  // how far from her the friend of the phone stands, so that her arm goes past the face, whatever the size of the body; and how far her hand is
-  const beside = b => { const gap = 66 * b.head + 62 * b.hand, far = 87 * b.chest - 6 + 300 * b.arms - 8; return far - gap < 195 * b.head ? { friend: 236 * b.chest, hand: far, low: -25 } : { friend: Math.min(238 * b.chest, far - gap), hand: Math.min(238 * b.chest, far - gap) + gap }; };   // short arms do not go past the face: the hand stops under the chin of the friend
+  // the 5 poses, one after the other (RN-12). Her arm goes aside and to the front, never up, and the phone past the face of the friend of that side. up = how far over the shoulder the hand is
+  // k = the arm with the phone; me, lo, hi = the sign of her free hand, of the friend on the left and of the one on the right; wink = who closes one eye (-1 = her)
+  const SELFIES = [{ k: 'L', up: 92, me: 'vee', hi: 'thumb' }, { k: 'L', up: 100, me: 'vee', hi: 'palm', wink: -1 }, { k: 'R', up: 92, me: 'vee', lo: 'vee' }, { k: 'R', up: 96, me: 'vee', lo: 'thumb', wink: -1 }, { k: 'L', up: 100, me: 'thumb', hi: 'vee', wink: 1 }];
+  const SIGNS = { vee: [30, 20, 0.12], palm: [34, 8, 0.2], thumb: [-6, 92, -0.1] };   // where the hand goes, from the shoulder: aside, down, and how much it leans
+  // the arm of the phone, up = how far over the shoulder: the hand goes past the face of the friend of that side, who stands as close as the arm asks. An arm too short for that (a little child): she stands at the end of the three
+  const beside = (b, up) => { const gap = 66 * b.head + 62 * b.hand, hand = 87 * b.chest - 14 + Math.sqrt(300 * 300 - up * up) * b.arms, friend = Math.min(238 * b.chest, hand - gap); return { hand, friend, end: friend < 195 * b.head }; };
   // i: -1 = her, 0 = the friend on the left, 1 = the one on the right. The heads come together. n = which pose; photo = as the phone sees them: her arm goes out of the picture
   function selfieAt(s, i, body, arms, n, photo) {
     const S = SELFIES[n], her = i < 0, side = i ? -1 : 1, lens = photo && her;
     const P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, tilt: her ? 0 : side * 5, side: Math.sin(s * 2.2 + i) * 3, lean: 0, dip: 3, ...stance({ body }) });
-    if (i === 1 && S.hi) { const [x, y, lean] = S.hi === 'vee' ? [30, 20, 0.12] : [-6, 92, -0.1]; P.handR = R.hand(S.hi); R.reach(P, 'R', [P.shR[0] + x * body.arms, P.shR[1] + y * body.arms, 130 * body.arms], lean); }
-    if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k], to = S.beside && beside(body); R.reach(P, S.k, [360 + sd * (to ? to.hand : S.at * body.chest), sh[1] - (to && to.low || S.up) * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; if (S.k === 'R') P.handL = R.hand(''); }
+    const kind = her ? S.me : i ? S.hi : S.lo, k = her ? S.k === 'L' ? 'R' : 'L' : i ? 'R' : 'L';
+    if (kind) { const [x, y, lean] = her ? kind === 'vee' ? [-2, 48, 0.1] : [-2, 66, -0.1] : SIGNS[kind]; P['hand' + k] = R.hand(kind, 0); R.reach(P, k, [P['sh' + k][0] + (k === 'L' ? -1 : 1) * (her ? x : photo ? x - (kind === 'palm' ? 66 : 52) : i ? x : x - 14) * body.arms, P['sh' + k][1] + y * body.arms, 130 * body.arms], lean); }
+    if (her && !lens) { const sd = S.k === 'L' ? -1 : 1, sh = P['sh' + S.k], to = beside(body, S.up); R.reach(P, S.k, [360 + sd * to.hand, sh[1] - S.up * body.arms], 0.1); P['hand' + S.k] = R.hand('hold'); P.phoneIn = S.k; }
     return P;
   }
   // on the way to the other hand: the two hands meet in front of the belly, and the phone goes from one to the other
@@ -218,6 +221,7 @@
   const colour = (list, id) => { const c = L.by(list, id).color; return c && rgb(c); };
   function area(img, x, w) { const g = sheet(W, H).getContext('2d', { willReadFrequently: true }); g.drawImage(img, x, 0, w, img.naturalHeight || img.height, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; }
   function corner(img, box, n) { const g = sheet(W, H).getContext('2d', { willReadFrequently: true }), h = box[3] / 2; g.drawImage(img, box[2], n * h, box[2] / 2, h, ...box); return g.getImageData(0, 0, W, H).data; }
+  const toSkin = (x, skin, k) => { const t = skin[k] / BASE[k]; return t <= 1 || x < BASE[k] ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9); };
   // paints the skin and the cloth (or hair) of one piece; mask = where each one is
   // box = a picture of the back: the painting is only this part of the sheet, with its two masks at the right of it (skin above, cloth below)
   function dye(name, img, mask, skin, cloth, box) {
@@ -229,7 +233,7 @@
       let v = 0; if (b) { v = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / lum; v = v < 1 ? Math.pow(v, dark) : 1 + (v - 1) * light; }
       for (let k = 0; k < 3; k++) {
         const x = p[i + k]; let out = x;
-        if (a) { const t = skin[k] / BASE[k]; out = x + ((t <= 1 || x < BASE[k] ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9)) - x) * a; }   // what is darker than the skin (lashes, brows) stays dark
+        if (a) out = x + (toSkin(x, skin, k) - x) * a;   // what is darker than the skin (lashes, brows) stays dark
         if (b) out += ((v <= 1 ? cloth[k] * v : 255 - (255 - cloth[k]) * clamp(1 - (v - 1) * 0.8, 0, 1)) - x) * b;
         p[i + k] = out;
       }
@@ -254,9 +258,16 @@
   // the other hands (painted/hands.webp: from the side, back and the 10 of the hand that closes; every one in a square of 180 x 260 with the wrist at 90, 200), placed over the hand of the painting
   function hands(img, e, skin) {
     const out = {}, k = e.who === 'boy' ? 0.53 : 0.5, all = {}, sheetOf = () => all.c || (all.c = dye('hands', img, null, skin, null));
-    R.HANDS.forEach((n, i) => ['L', 'R'].forEach(sd => { const [x, y, ux, uy] = R.WRIST[sd], a = Math.atan2(ux, -uy), box = [x - 70, y - 50, 140, 160];
-      out[n + sd] = { key: 'hands/' + skin + k, box, draw: () => { const z = i > 1 ? 1.5 : 2, c = sheet(140 * z, 160 * z), g = c.getContext('2d'); g.scale(z, z); g.translate(70, 50); g.rotate(a); g.scale(sd === 'L' ? k : -k, k); g.drawImage(sheetOf(), i % 4 * 180, Math.floor(i / 4) * 260, 180, 260, -90, -200, 180, 260); return c; } }; }));
+    R.HANDS.forEach((n, i) => ['L', 'R'].forEach(sd => { const [x, y, ux, uy] = R.WRIST[sd], a = Math.atan2(ux, -uy), big = /vee|thumb/.test(n) ? 1.2 : 1, box = [x - 80, y - 50, 160, big > 1 ? 190 : 160];   // the V and the thumb came smaller in the sheet
+      out[n + sd] = { key: 'hands/' + skin + k, box, draw: () => { const z = i > 1 ? 1.5 : 2, c = sheet(160 * z, box[3] * z), g = c.getContext('2d'); g.scale(z, z); g.translate(80, 50); g.rotate(a); g.scale((sd === 'L' ? k : -k) * big, k * big); g.drawImage(sheetOf(), i % 4 * 180, Math.floor(i / 4) * 260, 180, 260, -90, -200, 180, 260); return c; } }; }));
     return out;
+  }
+  // the open smile (painted/smile-girl.webp and smile-boy.webp: the mouth with the skin around it, and under it where the skin is, in red, and the lips, in green). It covers the closed mouth, and takes the lipstick
+  function smile(img, e, skin) {
+    const box = [312, 222, 96, 48], lips = e.lips !== 'none' && colour(L.MAKEUP, e.lips); return { key: ['smile', e.who, skin, lips].join('/'), box, draw: () => {
+      const w = img.naturalWidth, h = img.naturalHeight / 2, c = sheet(w, h), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, -h); const m = g.getImageData(0, 0, w, h).data; g.clearRect(0, 0, w, h); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
+      for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const a = m[i] / 255, b = lips ? m[i + 1] / 255 : 0, v = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 128; for (let k = 0; k < 3; k++) { let x = p[i + k]; if (skin && a) x = mix(x, toSkin(x, skin, k), a); if (b) x = mix(x, v <= 1 ? lips[k] * v : 255 - (255 - lips[k]) * clamp(1 - (v - 1) * 0.9, 0, 1), b * 0.8); p[i + k] = x; } }
+      g.putImageData(d, 0, 0); return c; } };
   }
   // the phone in the hand on the left of the picture, from the front (F) and from the back (B). Its size goes with the hand, so with the age
   function phone(e, art) {
@@ -333,12 +344,12 @@
   function pieces(e) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor);
     const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + (h.who || e.hair), skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
-    need.push(['hands', skin, null]);
-    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^(eyes|hands)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e), e.phone === 'none' ? null : picture('painted/phone-stickers')]).then(([got, extra, art]) => {
+    need.push(['hands', skin, null], ['smile-' + e.who, skin, null]);
+    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c) && !/^(eyes|hands|smile)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e), e.phone === 'none' ? null : picture('painted/phone-stickers')]).then(([got, extra, art]) => {
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
       const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
       const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) } };   // the head goes over the clothes
-      if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 2); out.hands = hands(got[need.length - 1][0], e, skin); if (e.phone !== 'none') Object.assign(out, phone(e, art));
+      if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 3); out.hands = hands(got[need.length - 2][0], e, skin); out.smile = smile(got[need.length - 1][0], e, skin); if (e.phone !== 'none') Object.assign(out, phone(e, art));
       return out;
     });
   }
@@ -448,28 +459,34 @@
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
-    // where the phone is, in the scene; and somebody looks at it: the head turns, and the eyes go the rest of the way
+    // one eye closes just before the light and opens after it: the eye farther from the phone, the one that shows more
+    const winkAt = t => ease(clamp(Math.min((t - shotAt - FLASH + 0.6) / 0.12, (shotAt + FLASH + 1 - t) / 0.12), 0, 1)), winks = (a, v) => v && SELFIES[which].wink === a ? [SELFIES[which].k === 'L' ? 'R' : 'L', v] : null;
+    // where the phone is, in the scene; and somebody looks at it: the head leans a little and the eyes go there. The head never turns: the face is one painting, and it would come out crooked
     function phoneSpot(t, U) { const P = selfieAt(t, -1, now.body, now.arms, which), q = spot(U, -1), p = R.phoneAt(P); return [q.x + (p[0] - 360) * q.s, q.y + (p[1] - now.sole) * q.s, P['wr' + P.phoneIn][2] * q.s]; }
     function gaze(P, g, q, to) {
-      const n = R.project(P.neck), x = (to[0] - q.x) / q.s - n[0] + 360, y = (to[1] - q.y) / q.s + g.sole - g.chin + 60 * g.body.head, z = Math.max(110, to[2] / q.s - 60), yaw = Math.atan2(x, z), head = clamp(yaw * 0.6, -0.45, 0.45), d = Math.hypot(x, y, z);
-      P.angle.head = head; P.headRoll += head * 0.1; P.headNod = clamp(y / d * 8, -4, 5); P.look = [clamp(Math.sin(yaw - head) * 22, -7, 7), clamp(y / d * 7, -3, 3)]; return P;
+      const n = R.project(P.neck), x = (to[0] - q.x) / q.s - n[0] + 360, y = (to[1] - q.y) / q.s + g.sole - g.chin + 60 * g.body.head, d = Math.hypot(x, y, Math.max(110, to[2] / q.s - 60));
+      P.angle.head = 0; P.headRoll += x / d * 0.09; P.look = [clamp(x / d * 11, -7, 7), clamp(y / d * 7, -3, 3)]; return P;
     }
     // v: how much of the way to the selfie; the three glide to their places and one pose becomes the other
     function together3(g, i, t, U, v) {
       const a = i === 2 ? -1 : i, q = spot(U, a), S = gaze(selfieAt(t, a, g.g.body, g.g.arms, which), g.g, q, phoneSpot(t, U)), e = ease(v), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
-      P.look = S.look.map(c => c * e); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
+      P.posing = true; P.smile = e; P.look = S.look.map(c => c * e); P.wink = winks(a, winkAt(t)); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
     }
     // the photo of the selfie is what the phone sees (RN-13): the three faces close, looking at the lens, she in front, the bodies from above, and her arm growing towards the corner on the side of the phone
     function close(w, h) {
       const U = H * w / h, k = SELFIES[which].k, sd = k === 'L' ? -1 : 1, gap = i => Math.max(212, 1.15 * 66 * (1.12 * now.body.head + 1.08 * friends[i].body.head) + 70), wide = 640 + 2 * (Math.max(gap(0), gap(1)) - 212) + (SELFIES[which].hi === 'vee' ? 30 : 0), all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => {
-        const her = a < 0, body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; P.look = [0, 0];
+        const her = a < 0, body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; P.posing = true; P.smile = 1; P.look = [0, 0]; P.wink = winks(a, 1);
         R.fromAbove(P, 0.6, 630 / (P.hips[1] - P.neck[1])); P.spin = P.angle.head = 0;
-        if (her) { P['hand' + k] = R.hand(''); const sh = P['sh' + k], far = (x, y, z) => { const v = 2300 / (2300 - z); return [360 + (x - 360) / v, 620 + (y - 620) / v, z]; }, goes = u => far(sh[0] + sd * 215 * u, sh[1] + 215 * u, sh[2] + 900 * u); P['el' + k] = goes(0.5); P['wr' + k] = goes(1); P['tip' + k] = goes(1.3); }   // near the lens an arm looks long and thick
+        for (const [j, q] of [['L', -1], ['R', 1]]) if (P['hand' + j].kind && !(her && j === k)) { const w = P['wr' + j]; P['el' + j] = [w[0] + q * 16 * body.arms, w[1] + 138 * body.arms, w[2] - 40]; }   // a hand that makes a sign: its elbow stays low, out of the picture
+        if (her) { P['hand' + k] = R.hand(''); const sh = P['sh' + k], far = (x, y, z) => { const v = 2300 / (2300 - z); return [360 + (x - 360) / v, 620 + (y - 620) / v, z]; }, goes = u => far(sh[0] + sd * 330 * u, sh[1] + 165 * u, sh[2] + 1250 * u); P['el' + k] = goes(0.5); P['wr' + k] = goes(1); P['tip' + k] = goes(1.3); }   // near the lens an arm looks long and thick
         return { g: her ? { ...g, body, pieces: { ...g.pieces, phoneF: null, phoneB: null, phoneH: null, phoneR: null } } : g, P, x: 500 + (her ? 0 : a ? gap(1) : -gap(0)), y: her ? 1224 : 1204, s: her ? 1.12 : 1.08 }; });
       const top = Math.min(...all.map(q => q.y - (q.g.sole - q.g.high) * q.s)), z = U / wide; return { all, cam: { z, x: (Math.max(gap(0), gap(1)) - 392) * z, y: (28 - top) * z }, top };
     }
     function closeUp(c, w, h) { const { all, cam, top } = close(w, h); return compose(c, w, h, { scene, drop: top - 250, girls: all, cam, behind: (x, u) => lights(x, u, 1.3, 0, 1) }); }
-    const spot = (U, a) => { const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], near = S.beside && a === (S.k === 'L' ? 0 : 1) && beside(now.body).friend; return { x: U / 2 + (a < 0 ? 12 : near ? 12 + (a ? near : -near) : a ? 232 : -266 * wide) * s, y: a < 0 ? 1215 : 1200, s: a < 0 ? s : s * 0.96 }; };
+    function spot(U, a) {   // where each one stands
+      const s = Math.min(0.84, U / 880), wide = now.body.chest * (now.body.boy ? 1.06 : 1), S = SELFIES[which], sd = S.k === 'L' ? -1 : 1, near = a === (sd < 0 ? 0 : 1), to = beside(now.body, S.up);
+      const x = to.end ? sd * (a < 0 ? 128 : near ? -72 : -264) : a < 0 ? 12 : near ? 12 + sd * to.friend : a ? 232 : -266 * wide; return { x: U / 2 + x * s, y: a < 0 ? 1215 : near ? 1180 : 1200, s: a < 0 ? s : s * 0.96 };   // the friend of the phone a little behind: her arm goes under the chin
+    }
     function counting(x, U, u) {
       if (u < 0 || u > SELFIE) return; const n = Math.floor((u - COME) / COUNT), f = (u - COME) / COUNT - n;
       if (n >= 0 && n < 3) { const z = 190 * (1 + 0.5 * (1 - Math.min(1, f * 4)) ** 2); x.save(); x.globalAlpha = Math.min(1, f * 6, (1 - f) * 4); x.font = '600 ' + z + "px Fredoka, 'Baloo 2', system-ui, sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 22; x.lineJoin = 'round'; x.strokeStyle = '#d6387f'; x.fillStyle = '#fff'; x.strokeText(3 - n, U / 2, 190); x.fillText(3 - n, U / 2, 190); x.restore(); }
