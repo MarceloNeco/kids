@@ -51,7 +51,7 @@
   var LOCK = 34, RIM = 16;                                 // a lock of braid: half its width, and its soft rim, in points of the painting
   var SWIFT = 900;                                         // a lock grows from the root to the finger this fast, in points a second
   var HELP = 800;                                          // the rest of the braid makes itself, from the root to the tips, in this long, in ms
-  var EDGE = 12, NIGH = 6;                                 // the soft edge of the rest that makes itself, and how close to the hair a finger is on it, in cells
+  var EDGE = 12, NIGH = 6, SLANT = 3;                      // the soft edge of the rest that makes itself, how close to the hair a finger is on it, and how far aside a braid that falls leans in one row, in cells
   var WOVEN = 0.7, LOOSE = 0.03;                           // this much of the braid made: the rest makes itself; this little of it left under the comb: the rest goes
   var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
   var DYE = 44, LIFT = 0.35;                               // half the width of the finger with the dye, in points of the painting; how much light of its colour a dye gives the hair (dark hair would stay dark)
@@ -64,7 +64,7 @@
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
   var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
   var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
-  var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0, grown: 0, growth: 0 };
+  var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0, grown: 0, growth: 0, rooted: 0 };
   var locks = [], sweep = -1, front = 0, ticking = false, clock = 0, closing = false, prior = -1;   // the locks of braid that grow, the rest that makes itself (where it is in the list, how far it went), and a gesture that waits for them to end
   var gentle = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // less motion asked on the device: a lock is whole at once
 
@@ -230,32 +230,65 @@
     c.sheds = c.sx.createImageData(GW, GH);
     rooted(c);
   }
-  // where the braid grows from and which way: how far each cell that can be braided is from the root by the shortest way
-  // through the hair, in cells (span), the cell before it on that way (stem), and the cells in order from the root (rank;
-  // tip: the furthest).
-  // The root is said by the line of the client (roots, points of the painting); without it, the top of the hair
+  // where the braid grows from and which way: how far each cell that can be braided is from the root by its way, in
+  // cells (span), the cell before it on that way (stem), and the cells in order from the root (rank; tip: the furthest).
+  // The root is said by the line of the client (roots, points of the painting); without it, the top of the hair.
+  // The way is the shortest one through the hair. When the line says where the hair falls from (hangs, a height of the
+  // painting), the way follows the braids: above that height it is the shortest one through the paint of the braid;
+  // from there down the hair falls (fall); what is left, the rim of the braids and the hair between them, comes from
+  // the braid beside it
   function rooted(c) {
-    var span = c.span = new Float32Array(N), stem = c.stem = new Int32Array(N), rank = [], seeds = [], moved = true, x0 = GW, x1 = -1, y0 = GH, y1 = -1;
-    var i, j, k, q, gx, gy, v, best, from, pass, a, b;
+    var t = performance.now(), span = c.span = new Float32Array(N), stem = c.stem = new Int32Array(N), rank = [], seeds = [], box = [GW, GH, -1, -1];
+    var low = c.hangs ? Math.min(GH, Math.floor(c.hangs / CELL)) : GH, head = c.twine, rest, near, i, q, gx, gy;
     for (i = 0; i < N; i++) {
       span[i] = BIG; stem[i] = -1; if (!c.twine[i]) continue;
-      gx = i % GW; gy = (i - gx) / GW; if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy;
+      gx = i % GW; gy = (i - gx) / GW; if (gx < box[0]) box[0] = gx; if (gy < box[1]) box[1] = gy; if (gx > box[2]) box[2] = gx; if (gy > box[3]) box[3] = gy;
     }
+    if (c.hangs) { head = new Uint8Array(N); for (i = 0; i < low * GW; i++) head[i] = c.strip[i]; }
     if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH); if (q >= 0) seeds.push(q); }
-    if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (c.twine[i]) seeds.push(i);
+    if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (head[i]) seeds.push(i);
     for (i = 0; i < seeds.length; i++) span[seeds[i]] = 0;
-    while (moved) for (moved = false, pass = 0; pass < 2; pass++) for (a = y0; a <= y1; a++) for (b = x0; b <= x1; b++) {
-      gy = pass ? y1 + y0 - a : a; gx = pass ? x1 + x0 - b : b; i = gy * GW + gx; if (!c.twine[i]) continue;
-      for (best = span[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
-        if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || (!j && !k)) continue;
-        q = i + j * GW + k; if (!c.twine[q]) continue;
-        v = span[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
-      }
-      if (from >= 0) { span[i] = best; stem[i] = from; moved = true; }
+    ways(c, head, box, span);
+    if (c.hangs) {
+      fall(c, low);
+      for (rest = new Uint8Array(N), near = new Float32Array(N), i = 0; i < N; i++) { rest[i] = c.twine[i] && span[i] >= BIG ? 1 : 0; near[i] = span[i] < BIG ? 0 : BIG; }
+      ways(c, rest, box, near);
     }
     for (i = 0; i < N; i++) if (c.twine[i] && span[i] < BIG) rank.push(i);
     rank.sort(function (m, n) { return span[m] - span[n]; });
     c.rank = rank; c.tip = rank.length ? span[rank[rank.length - 1]] : 0;
+    stats.rooted = performance.now() - t;
+  }
+  // the shortest ways go on into the cells of `may`, from the cells beside them that have a way already. `far` says
+  // how far each cell is from where these ways start: from the root (then it is span itself) or, for the hair beside
+  // the braids, from the braid, so that such a cell takes the way of the braid nearest to it and never a long way
+  // through the loose hair
+  function ways(c, may, box, far) {
+    var span = c.span, stem = c.stem, moved = true, i, j, k, q, gx, gy, v, best, from, pass, a, b;
+    while (moved) for (moved = false, pass = 0; pass < 2; pass++) for (a = box[1]; a <= box[3]; a++) for (b = box[0]; b <= box[2]; b++) {
+      gy = pass ? box[3] + box[1] - a : a; gx = pass ? box[2] + box[0] - b : b; i = gy * GW + gx; if (!may[i]) continue;
+      for (best = far[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
+        if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || (!j && !k)) continue;
+        q = i + j * GW + k;
+        v = far[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
+      }
+      if (from >= 0) { span[i] = span[from] + best - far[from]; far[i] = best; stem[i] = from; moved = true; }
+    }
+  }
+  // the hair that falls, from the row `low` down: a cell of braid comes from the one right above it; with none there,
+  // from the nearest one of the row above, up to SLANT cells aside (a braid that leans); and with none, from the
+  // nearest braided cell of the head: there the braid comes from behind the ear or the face, and that takes no time
+  function fall(c, low) {
+    var span = c.span, stem = c.stem, heads = [], gx, gy, i, k, q, up, best, r, hx, hy;
+    for (i = 0; i < low * GW; i++) if (span[i] < BIG) heads.push(i);
+    if (!heads.length) return;
+    for (gy = low; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {
+      i = gy * GW + gx; if (!c.strip[i]) continue;
+      up = span[i - GW] < BIG ? i - GW : -1;
+      for (k = 1; up < 0 && k <= SLANT; k++) up = gx - k >= 0 && span[i - GW - k] < BIG ? i - GW - k : gx + k < GW && span[i - GW + k] < BIG ? i - GW + k : -1;
+      if (up < 0) for (best = Infinity, k = 0; k < heads.length; k++) { q = heads[k]; hx = q % GW - gx; hy = (q - q % GW) / GW - gy; r = hx * hx + hy * hy; if (r < best) { best = r; up = q; } }
+      span[i] = span[up] + 1; stem[i] = up;
+    }
   }
   // the cell that can be braided at (x, y), or the nearest one up to `far` cells away; -1 when there is none
   function onHair(c, x, y, far) {
@@ -724,9 +757,9 @@
   // stop and the rest makes itself, in order from the root to the tips and with a soft edge: there the loose hair goes;
   // then the client smiles
   function grown(c, ms) {
-    var data = c.plaits.data, gone = c.sheds.data, was = c.done, hit = [GW, GH, -1, -1], any = false, k, o, i, gx, gy, v;
+    var data = c.plaits.data, gone = c.sheds.data, was = c.done, hit = [GW, GH, -1, -1], any = false, live = false, k, o, i, gx, gy, v;
     for (k = locks.length - 1; k >= 0 && sweep < 0; k--) {
-      o = locks[k]; o.len += SWIFT * ms / 1000; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
+      live = true; o = locks[k]; o.len += SWIFT * ms / 1000; hit[0] = GW; hit[1] = GH; hit[2] = hit[3] = -1;
       while (o.at < o.way.length && c.span[o.way[o.at]] * CELL <= o.len) { i = o.way[o.at++]; gx = i % GW; tie(c, (gx + 0.5) * CELL, ((i - gx) / GW + 0.5) * CELL, 255, LOCK, RIM, hit); }
       if (o.at >= o.way.length) locks.splice(k, 1);
       if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
@@ -744,6 +777,7 @@
       if (sweep >= c.rank.length) { sweep = -1; whole(c, 255); weave(c); paintAll(c); any = true; }
       else if (hit[2] >= 0) { any = true; weave(c, hit[0], hit[1], hit[2], hit[3]); paint(c, hit[0], hit[1], hit[2], hit[3]); }
     }
+    if ((any || live) && on.did) on.did('work');           // it sounds while it grows, also where a lock passes through braid already made
     if (c.done === c.strips && was < c.strips) { clearTimeout(timer); look('smile'); timer = setTimeout(calm, GLAD); if (on.did) on.did('tidy'); }   // the braid is complete
     if (any) buttons();
   }
@@ -1102,6 +1136,7 @@
       return g.knots.length > 0;
     },
     busy: function () { return running || ebbing || drying || locks.length > 0 || sweep >= 0; },
+    growing: function () { return locks.length > 0 || sweep >= 0; },   // a gesture that goes on by itself after the finger lifts: a lock of braid, or the rest of the braid
     wet: function (v) { if (cur && v !== undefined) soak(cur, v); return cur ? cur.wet : 0; },   // how wet the hair in the chair is, 0 to 1; with a number, it becomes that wet (the basin)
     // the colour the finger with the dye paints: its id in the list, or 'none' (the finger takes the dye off)
     dye: function (id) { var i; if (id !== undefined) { stop(); for (ink = 0, i = 0; i < dyes.length; i++) if (dyes[i].id === id) ink = i + 1; } return ink ? dyes[ink - 1].id : 'none'; },
@@ -1125,6 +1160,6 @@
       return n;
     },
     alpha: function (x, y) { return Math.max(point(bc, x, y), point(fc, x, y)); },
-    stats: function () { return { paints: stats.paints, dropped: stats.dropped, moves: stats.moves, work: stats.work, worst: stats.worst, grown: stats.grown, growth: stats.growth }; }
+    stats: function () { return { paints: stats.paints, dropped: stats.dropped, moves: stats.moves, work: stats.work, worst: stats.worst, grown: stats.grown, growth: stats.growth, rooted: stats.rooted }; }
   };
 })();

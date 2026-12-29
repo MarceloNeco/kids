@@ -396,11 +396,11 @@ test('CA-38: the numbers of the spec, with the clock of the page in the hand of 
   await take(pg, 'braid');
   await pg.clock.install(); await pg.clock.pauseAt(Date.now() + 5000);   // from here time passes only when the test says so
   await press(pg, LOCK.finger);
-  await pg.clock.runFor(300);                               // 270 points of lock: past the middle of the way (250 from the root), not yet by the finger (400)
-  assert.ok(await plait(pg, LOCK.way[1][0], LOCK.way[1][1]) > 128, 'after 0.3 s the lock is not half way: it grows too slowly');
-  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) < 60, 'after 0.3 s the lock is by the finger already: it grows too fast');
+  await pg.clock.runFor(480);                               // 430 points of lock: past the middle of the way (about 360 from the root, by the forehead, since the eleventh slice), not yet by the finger (about 520)
+  assert.ok(await plait(pg, LOCK.way[1][0], LOCK.way[1][1]) > 128, 'after 0.48 s the lock is not half way: it grows too slowly');
+  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) < 60, 'after 0.48 s the lock is by the finger already: it grows too fast');
   await pg.clock.runFor(300);
-  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) > 128, 'after 0.6 s the lock is not by the finger');
+  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) > 128, 'after 0.78 s the lock is not by the finger');
   await lift(pg); await pg.clock.runFor(400);
   let helped = -1, t = 0;
   for (const q of MOST) {
