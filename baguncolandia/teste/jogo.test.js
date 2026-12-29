@@ -315,6 +315,58 @@ test('validar aceita esqueleto compacto e recusa lixo', () => {
   assert.equal(B.validar({ t: 'dados', k: [[[1, 2]]] }).k, undefined);
 });
 
+/* ---------- body reading made on the phone (spec docs/specs/baguncolandia-leitura-do-corpo.md, RN-15, RN-16) ---------- */
+const reading = o => Object.assign({ n: 0, o: 1, w: '', r: 1, j: 0, c: 0, x: 0.5, h: 0.5 }, o || {});
+const body = p => p.estado().jogadores[0].corpo;
+
+test('CA-13: the reading that comes with the skeleton decides jump and crouch; the box of the skeleton does not', () => {
+  const p = partida({ modo: 'pula' }); p.comecar();
+  p.esqueleto(0, pose(), 1000, reading()); p.avancar(100);
+  assert.equal(body(p).pulando, false); assert.equal(body(p).abaixado, false);
+  p.esqueleto(0, pose(), 1100, reading({ j: 1 })); assert.equal(body(p).pulando, true, 'jumping because the phone says so');
+  p.esqueleto(0, pose({ dy: 0.15 }), 1200, reading()); assert.equal(body(p).pulando, false, 'a skeleton higher up is not a jump any more');
+  p.esqueleto(0, pose(), 1300, reading({ c: 1 })); assert.equal(body(p).abaixado, true);
+  p.esqueleto(0, pose({ agacho: 0.5 }), 1400, reading()); assert.equal(body(p).abaixado, false, 'a shorter skeleton is not a crouch any more');
+  p.esqueleto(0, pose(), 1500, reading({ j: 1, c: 1 })); assert.equal(body(p).pulando, true); assert.equal(body(p).abaixado, false, 'never both');
+});
+
+test('CA-13: a reading without a skeleton (held command) still moves the avatar; no reading for 0.7 s lets go', () => {
+  const p = partida({ modo: 'pula' }); p.comecar();
+  p.esqueleto(0, null, 1000, reading({ n: -1, j: 1, x: 0.8 }));
+  assert.equal(body(p).pulando, true); assert.ok(Math.abs(body(p).x - 0.8) < 1e-9, 'the position comes from the reading');
+  p.avancar(600); assert.equal(body(p).pulando, true, '0.6 s without news: still jumping');
+  p.avancar(200); assert.equal(body(p).pulando, false, '0.8 s without news: lets go (the avatar used to stay in the air)');
+  p.esqueleto(0, null, 2000, reading({ n: -1, c: 1 })); assert.equal(body(p).abaixado, true);
+  p.avancar(800); assert.equal(body(p).abaixado, false);
+});
+
+test('CA-13: a reading that does not count or is not ready commands nothing', () => {
+  const p = partida({ modo: 'pula' }); p.comecar();
+  p.esqueleto(0, pose(), 1000, reading({ r: 0, j: 1 })); assert.equal(body(p).pulando, false, 'not ready yet');
+  p.esqueleto(0, pose({ pulsoD: [0.3, 0.5] }), 1100, reading()); p.lancar({ fig: 'melancia', x: 640, y: 360, vx: 0, vy: 0 }, 0);
+  p.esqueleto(0, pose({ pulsoD: [0.7, 0.5] }), 1200, reading());
+  assert.ok(drenar(p).some(e => e.t === 'corte'), 'hands and feet still play as before');
+});
+
+test('CA-15: a phone with the earlier version (skeleton only) plays as before', () => {
+  const p = partida({ modo: 'pula' }); p.comecar();
+  for (let i = 0; i < 12; i++) p.esqueleto(0, pose(), 1000 + i * 100);
+  p.esqueleto(0, pose({ dy: 0.15 }), 2300); assert.equal(body(p).pulando, true);
+  p.esqueleto(0, pose({ agacho: 0.5 }), 2400); assert.equal(body(p).abaixado, true);
+  p.avancar(2000); assert.equal(body(p).abaixado, true, 'and it is not let go by the new rule');
+});
+
+test('CA-14: validar keeps a clean reading and cleans or refuses a crooked one', () => {
+  const ok = B.validar({ t: 'dados', k: [pose(), pose()], s: [{ n: 1, o: 1, w: '', r: 1, j: 1, c: 0, x: 0.31, h: 0.3 }, { n: -1, o: 0, w: 'cut', r: 0, j: 0, c: 0, x: 0.7, h: null }] });
+  assert.deepEqual(ok.s, [{ n: 1, o: 1, w: '', r: 1, j: 1, c: 0, x: 0.31, h: 0.3 }, { n: -1, o: 0, w: 'cut', r: 0, j: 0, c: 0, x: 0.7, h: null }]);
+  const dirty = B.validar({ t: 'dados', k: [pose()], s: [{ n: 5, o: 'yes', w: '<b>', r: {}, j: 7, c: null, x: 'abc', h: 99, extra: 'x'.repeat(5000) }] }).s[0];
+  assert.deepEqual(dirty, { n: -1, o: 1, w: '', r: 1, j: 1, c: 0, x: 0, h: 1.5 }, 'numbers inside limits, flags 0 or 1, unknown fields gone');
+  assert.equal(B.validar({ t: 'dados', s: [{ n: 0, o: 1 }] }).s[0].n, -1, 'points to a skeleton that did not come');
+  assert.equal(B.validar({ t: 'dados', s: new Array(50).fill({ n: -1 }) }).s.length, 2, 'two readings at most');
+  for (const bad of ['x', 7, { a: 1 }, [null], [[1, 2]], ['a']]) assert.equal(B.validar({ t: 'dados', s: bad }).s, undefined, JSON.stringify(bad));
+  assert.equal(B.validar({ t: 'energia', s: [{ n: -1 }] }).s, undefined, 'only on the direct channel');
+});
+
 test('validar: boneco leva "eu" (qual joga quando é 1 pessoa) só se for true', () => {
   assert.strictEqual(B.validar({ t: 'cmd', acao: 'boneco', j: 1, boneco: { cabeca: 'menino' }, eu: true }).eu, true);
   assert.strictEqual(B.validar({ t: 'cmd', acao: 'boneco', j: 1, boneco: { cabeca: 'menino' }, eu: 'sim' }).eu, undefined);

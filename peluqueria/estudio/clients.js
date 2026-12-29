@@ -18,13 +18,24 @@
    768 x 1024 points, and its hair alone on the same sheet) can have the hair washed. wash: the tools of the basin, in the
    order of the steps. water: true = it wets the hair and rinses the foam, and hits `reach` points above the finger, which
    holds its base; foam: true = the finger rubs foam into wet hair; push: how far it moves the hair aside, in points;
-   sound and gap as for the other tools. clean: what the screen plays when the hair is clean. */
+   sound and gap as for the other tools. clean: what the screen plays when the hair is clean.
+   The water runs (spec docs/specs/estudio-fatia-9.md): drain, in the line of a client with a basin, is where the drain of
+   its basin is on that sheet; flow, in the line of the water, is how strong the water still is, 0 to 1, when it goes on
+   from where it hits through the hair towards the drain (without drain or without flow the water does not run).
+   The braid (specs docs/specs/estudio-fatia-8.md, 10 and 11): braid, in the line of a client, is the painting of its braids
+   on the sheet of the stage; plait, where the little hand shows the first touch; roots, the points its braids are born
+   from (the top of the forehead); hangs, the height of the painting from which the hair falls: a lock of braid follows
+   the braids of the head down to there and from there comes straight down (without it, the shortest way through the hair).
+   On dyed hair the braid takes the dye (spec docs/specs/estudio-fatia-12.md): spare is the painting of what takes none (the
+   golden rings, a fold of her ear) and scalp the one of the very short hair of the body, which shows between the braids.
+   plaited: true = the tool stays in the drawer with braids in the hair. */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
       body: 'client-girl-short', blink: 'client-girl-blink', oh: 'face-girl-oh', smile: 'face-girl-smile',
       front: 'long-front', back: 'long-back', under: 'girl-hairline', guide: [350, 600], messy: 'long-messy', comb: [520, 100],
-      basin: 'basin-girl', basinHair: 'basin-girl-hair',
+      basin: 'basin-girl', basinHair: 'basin-girl-hair', drain: [383, 862], braid: 'braids', spare: 'braids-spare', scalp: 'girl-scalp', plait: [500, 112], hangs: 400,
+      roots: [[438, 224], [455, 214], [470, 212], [485, 211], [502, 208], [520, 206], [537, 208], [554, 211], [570, 212], [585, 214], [602, 224]],
       // the outline of the skin of her face and ears on the painting of the body, between the short hair and the jaw (the
       // short hair comes down in front of each ear): inside it, paint of the hair that is as the body is skin, not hair
       face: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [655, 392],
@@ -33,23 +44,24 @@ window.StudioData = {
         [378, 392], [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]],
       // the outline of the paint of the painting of her hair that is skin (the rim of her face, and her ears, which are
       // painted a little beside the ears of the body): the dye does not go inside it
-      plain: [[513, 220], [561, 229], [581, 237], [595, 245], [607, 253], [618, 269], [628, 285], [634, 297], [642, 313], [650, 330], [655, 346], [656, 362],
-        [668, 366], [682, 372], [691, 386], [693, 402], [689, 420], [680, 436], [668, 449], [655, 458], [650, 462], [637, 482], [622, 504],
-        [416, 504], [401, 482], [388, 462], [383, 458], [370, 449], [356, 438], [346, 422], [341, 404], [343, 388], [352, 377], [366, 371], [377, 366],
-        [378, 346], [381, 330], [388, 313], [395, 297], [401, 285], [411, 269], [423, 253], [435, 245], [450, 237], [471, 229]] },
+      plain: [[513, 220], [561, 229], [581, 237], [593, 245], [602, 253], [611, 266], [618, 281], [624, 297], [632, 313], [640, 328], [647, 344], [654, 356], [656, 362],
+        [668, 366], [682, 372], [691, 386], [692, 402], [687, 420], [682, 430], [678, 437], [670, 446], [664, 451], [655, 455], [647, 454], [642, 452], [640, 464], [635, 475], [630, 485], [622, 495], [610, 504],
+        [428, 504], [414, 495], [405, 485], [399, 475], [395, 465], [391, 455], [389, 454], [379, 455], [372, 453], [365, 446], [357, 437], [352, 430], [347, 418], [343, 404], [344, 388], [352, 377], [366, 371], [377, 366],
+        [380, 348], [388, 334], [396, 319], [403, 303], [409, 284], [417, 268], [426, 254], [436, 245], [450, 237], [471, 229]] },
     { id: 'boy', label: ['Menino de cabelo crespo', 'Boy with coily hair', 'Niño de pelo afro'], kind: 'coily',
       body: 'client-boy', blink: 'client-boy-blink', oh: 'face-boy-oh', smile: 'face-boy-smile',
       front: 'coily-front', cx: 520, cy: 330, guide: [480, 120], messy: 'coily-messy', comb: [500, 120],
-      basin: 'basin-boy', basinHair: 'basin-boy-hair' }
+      basin: 'basin-boy', basinHair: 'basin-boy-hair', drain: [380, 856] }
   ],
   tools: [
-    { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', view: [190, 16, 850, 880], rub: 'comb-brush' },
+    { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', plaited: true, view: [190, 16, 850, 880], rub: 'comb-brush' },
     { id: 'scissors', label: ['Tesoura', 'Scissors', 'Tijeras'], sound: 'scissors', gap: 160 },
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },
-    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', sound: 'water-spray', gap: 250 },
-    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', hum: 'dryer' },
-    { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true }
+    { id: 'spray', label: ['Borrifador de água', 'Water spray', 'Pulverizador de agua'], when: 'both', plaited: true, sound: 'water-spray', gap: 250 },
+    { id: 'dryer', label: ['Secador de cabelo', 'Hair dryer', 'Secador de pelo'], when: 'both', plaited: true, hum: 'dryer' },
+    { id: 'dye', label: ['Tinta de cabelo', 'Hair dye', 'Tinte para el pelo'], sound: 'cream-plop', gap: 350, palette: true },
+    { id: 'braid', label: ['Trança', 'Braid', 'Trenza'], needs: 'braid', plaited: true, hand: 'plait', view: [190, 16, 850, 890], rub: 'comb-brush' }
   ],
   dyes: [
     { id: 'pink', label: ['Tinta rosa', 'Pink dye', 'Tinte rosa'], color: '#ff4fa3' },
@@ -64,7 +76,7 @@ window.StudioData = {
   sounds: { fall: 'hair-fall', undo: 'undo', tidy: 'celebration', done: 'finished-tune' },
   wash: {
     tools: [
-      { id: 'shower', label: ['Chuveirinho', 'Shower head', 'Ducha'], water: true, reach: 150, push: 22, sound: 'water-spray', gap: 250 },
+      { id: 'shower', label: ['Chuveirinho', 'Shower head', 'Ducha'], water: true, reach: 150, push: 22, flow: 0.35, sound: 'water-spray', gap: 250 },
       { id: 'shampoo', label: ['Shampoo', 'Shampoo', 'Champú'], foam: true, push: 10, sound: 'cream-plop', gap: 400 }
     ],
     clean: 'celebration'

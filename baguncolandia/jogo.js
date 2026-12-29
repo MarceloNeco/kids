@@ -23,6 +23,7 @@
   var MODOS_MISTURA = ['corta', 'pega', 'chuta', 'pula', 'bolas'];
   var AMBIENTES = ['camera', 'paisagem'], CENAS = ['aleatoria', 'praia', 'floresta', 'espaco', 'cidade'];
   var TROCA_MISTURA = 20000;
+  var SEM_LEITURA = 700;   // ms without a body reading after which jump and crouch are let go
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -53,6 +54,7 @@
         o.e = clamp(+m.e || 0, 0, 100); o.p = pontosOk(m.p); if (m.cal) o.cal = calOk(m.cal); if (m.b) o.b = 1; if (m.bpm) o.bpm = clamp(+m.bpm || 0, 40, 220);
         if (m.c) o.c = caixaOk(m.c); if (Array.isArray(m.cs)) o.cs = m.cs.slice(0, 2).map(caixaOk);
         if (Array.isArray(m.k)) { var ks = m.k.slice(0, 2).map(esqueletoOk).filter(Boolean); if (ks.length) o.k = ks; }
+        if (Array.isArray(m.s)) { var ss = m.s.slice(0, 2).map(function (q) { return leituraOk(q, o.k ? o.k.length : 0); }); if (ss.length && ss.every(Boolean)) o.s = ss; }
         return o;
       case 'cmd':
         if (typeof m.acao !== 'string' || ACOES.indexOf(m.acao) < 0) return null;
@@ -108,6 +110,14 @@
     var o = [];
     for (var i = 0; i < 13; i++) { var q = k[i]; if (!Array.isArray(q) || q.length < 2) return null; o.push([clamp(+q[0] || 0, -0.5, 1.5), clamp(+q[1] || 0, -0.5, 1.5)]); }
     return o;
+  }
+  /* body reading made on the phone, one per player (esqueleto.js): n = which skeleton of k is hers (-1: none this time),
+     o = the reading counts, w = why not, r = ready (standing height taken), j = jumping, c = crouching,
+     x = hip (mirrored), h = where she stood when she got ready */
+  var MOTIVOS = ['', 'none', 'cut', 'far', 'odd'];
+  function leituraOk(q, nk) {
+    if (!q || typeof q !== 'object' || Array.isArray(q)) return null;
+    return { n: (q.n === 0 || q.n === 1) && q.n < nk ? q.n : -1, o: q.o ? 1 : 0, w: MOTIVOS.indexOf(q.w) >= 0 ? q.w : '', r: q.r ? 1 : 0, j: q.j ? 1 : 0, c: q.c ? 1 : 0, x: clamp(+q.x || 0, -0.5, 1.5), h: q.h == null ? null : clamp(+q.h || 0, -0.5, 1.5) };
   }
   var COR = /^#[0-9a-f]{6}$/i, ROUPAS = ['camiseta', 'vestido', 'macacao', 'capa', 'armadura', 'tunica'], ACESSORIOS = ['nenhum', 'laco', 'coroa', 'oculos', 'chapeu', 'asas', 'flor', 'bone', 'tiara'], CABELOS = ['curto', 'espetado', 'franja', 'longo', 'cacheado', 'trancas', 'coque', 'maria', 'careca'];
   function bonecoOk(b) {
@@ -170,7 +180,7 @@
     var seq = 0, eventos = [], coisas = [], fase = 'pronto', tempo = 0, proximoLancamento = 0, modoAtual = modoBase === 'mistura' ? 'corta' : modoBase, proximaTroca = TROCA_MISTURA;
     var bpm = 0, ultimaBatida = 0;
     var jogadores = [];
-    for (var j = 0; j < nJog; j++) jogadores.push({ pontos: 0, vidas: 3, combo: 0, comboAte: 0, poder: null, poderAte: 0, rastro: [], zonaChute: 0.6, lento: 0, ref: null, corpo: { x: 0.5, topo: 0.1, altura: 0.8, pulando: false, abaixado: false, ts: 0 }, invencivelAte: 0, esq: null, esqRef: [], esqAnt: null });
+    for (var j = 0; j < nJog; j++) jogadores.push({ pontos: 0, vidas: 3, combo: 0, comboAte: 0, poder: null, poderAte: 0, rastro: [], zonaChute: 0.6, lento: 0, ref: null, corpo: { x: 0.5, topo: 0.1, altura: 0.8, pulando: false, abaixado: false, ts: 0 }, invencivelAte: 0, esq: null, esqRef: [], esqAnt: null, lida: null, lidaEm: 0 });
     var proximoAviso = 0;
     /* 🧍 "Boneco vai até lá" (no dedo): o dedo marca o alvo, o boneco anda até lá (no máximo 1 tela em 1,5 s),
        pula sozinho se o alvo está alto, e só vale o que ENCOSTA no corpo dele (mãos, pés, tronco) */
@@ -375,6 +385,8 @@
       if (fase !== 'jogando') return;
       var dt = Math.min(dtMs, 100) / 1000;
       tempo += dtMs;
+      // the readings stopped coming (phone gone, picture frozen): the avatar does not stay in the air or on the floor
+      jogadores.forEach(function (jg) { if (jg.lida && tempo - jg.lidaEm > SEM_LEITURA) { jg.lida = null; jg.corpo.pulando = false; jg.corpo.abaixado = false; } });
       if (modoBase === 'mistura' && tempo >= proximaTroca) {
         proximaTroca += TROCA_MISTURA;
         modoAtual = MODOS_MISTURA[(MODOS_MISTURA.indexOf(modoAtual) + 1) % MODOS_MISTURA.length];
@@ -635,9 +647,12 @@
 
     /* esqueleto por IA: 13 pontos [x,y] espelhados (0 nariz, 1-2 ombros, 3-4 cotovelos, 5-6 pulsos, 7-8 quadris,
        9-10 joelhos, 11-12 tornozelos). Vira: pontos de movimento (pulsos = mão, tornozelos = pé, força pela
-       velocidade), caixa do corpo (nariz → tornozelos) e, sem calibração, a referência pelos primeiros 1,2 s parado. */
-    function esqueleto(j, k, ts) {
-      var jg = jogadores[j]; if (!jg || !k || k.length !== 13) return;
+       velocidade), caixa do corpo (nariz → tornozelos) e, sem calibração, a referência pelos primeiros 1,2 s parado.
+       Com g (a leitura feita no celular por gestures.js), pulo, agachada e posição vêm de g e a caixa não decide nada. */
+    function esqueleto(j, k, ts, g) {
+      var jg = jogadores[j]; if (!jg) return;
+      if (g) leitura(jg, g, ts);
+      if (!k || k.length !== 13) return;
       var ant = jg.esqAnt, pts = [];
       if (ant && ts - ant.ts > 0 && ts - ant.ts < 400) {
         var dtS = (ts - ant.ts) / 1000;
@@ -654,12 +669,21 @@
       if (pts.length) movimento(j, pts, ts);
       var xs = k.map(function (q) { return q[0]; }), topo = k[0][1] - 0.08, base = Math.max(k[11][1], k[12][1]) + 0.04;
       var caixa = { x: Math.min.apply(null, xs), y: topo, w: Math.max.apply(null, xs) - Math.min.apply(null, xs), h: base - topo };
+      if (g) { jg.corpo.topo = caixa.y; jg.corpo.altura = caixa.h; return; }   // jump, crouch and place came in the reading
       if (!jg.ref) {   // referência = média dos primeiros quadros parados (até 1,2 s)
         jg.esqRef.push(caixa);
         if (jg.esqRef.length >= 12) { var m = { x: 0, y: 0, w: 0, h: 0 }; jg.esqRef.forEach(function (c) { m.x += c.x; m.y += c.y; m.w += c.w; m.h += c.h; }); var n = jg.esqRef.length; jg.ref = { x: m.x / n, y: m.y / n, w: m.w / n, h: m.h / n }; }
       }
       corpo(j, caixa, ts);
       jg.corpo.x = clamp((k[7][0] + k[8][0]) / 2, 0, 1);   // o quadril é um centro mais estável que a caixa
+    }
+    /* the phone read the body with its own rules (gestures.js) and says: jumping, crouching, where. The avatar obeys;
+       a reading that does not count holds the last command on the phone, and here nothing is decided again */
+    function leitura(jg, g, ts) {
+      var c = jg.corpo, alvo = clamp(+g.x || 0, 0, 1);
+      c.x = (ts && c.ts && ts - c.ts < 250) ? c.x + (alvo - c.x) * 0.6 : alvo; c.ts = ts || 0;
+      c.pulando = !!(g.r && g.j); c.abaixado = !c.pulando && !!(g.r && g.c);
+      jg.lida = g; jg.lidaEm = tempo;
     }
     /* caixa calibrada (referência) e caixa atual da silhueta → posição, pulo e abaixado */
     function calibrar(j, caixa) { if (jogadores[j] && caixa) { jogadores[j].ref = caixa; jogadores[j].corpo.x = caixa.x + caixa.w / 2; } }

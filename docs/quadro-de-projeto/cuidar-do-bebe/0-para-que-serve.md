@@ -5,7 +5,7 @@ dele. Nome provisório: as meninas escolhem o nome (sugestões: Colinho, Meu Beb
 
 **De onde vem:** o pedido do dono (`PEDIDO.md`) e seis pesquisas desta pasta: Pou, jogabilidade, bebê de verdade, visual,
 usabilidade e som. As pesquisas leram quase tudo por resumo de busca, porque a rede desta sessão bloqueia os sites, e
-ninguém jogou nada. O relatório do Claude in Chrome sobre o Pou ainda vai entrar aqui.
+ninguém jogou nada. O Pou jogado no navegador chegou em 29/Dez/2026: `anamnese-do-pou-fechada.md`.
 
 Aprovado não quer dizer conferido: a seção 11 continua valendo.
 

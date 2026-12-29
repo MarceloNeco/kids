@@ -2,6 +2,120 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.21.1",
+      "data": "29/Dez/2026",
+      "hora": "11:30:00",
+      "pt": [
+        "🎨 Pintou o cabelo todo da menina? Agora a cor chega até a beirada do rosto e atrás das orelhas",
+        "✨ As pontas das tranças ficaram limpas, sem risquinhos"
+      ],
+      "en": [
+        "🎨 Dyed all of the girl's hair? Now the color goes right up to her face and behind her ears",
+        "✨ The ends of the braids are clean, with no little scratches"
+      ],
+      "es": [
+        "🎨 ¿Has teñido todo el pelo de la niña? Ahora el color llega hasta el borde de la cara y detrás de las orejas",
+        "✨ Las puntas de las trenzas han quedado limpias, sin rayitas"
+      ]
+    },
+    {
+      "versao": "0.21.0",
+      "data": "29/Dez/2026",
+      "hora": "11:00:00",
+      "pt": [
+        "🎨 A trança do cabelo pintado sai toda da cor da tinta, da raiz às pontas, com os anéis dourados",
+        "💧 Dá para molhar e secar o cabelo com a trança pronta",
+        "✨ A trança ficou mais bonita junto da testa: a borda agora é suave"
+      ],
+      "en": [
+        "🎨 Braids on dyed hair come out all in the color of the dye, from root to tip, with golden rings",
+        "💧 You can wet and dry the hair with the braids in",
+        "✨ The braids look better by the forehead: the edge is soft now"
+      ],
+      "es": [
+        "🎨 La trenza del pelo teñido sale toda del color del tinte, de la raíz a las puntas, con los anillos dorados",
+        "💧 Se puede mojar y secar el pelo con la trenza hecha",
+        "✨ La trenza queda más bonita junto a la frente: el borde ahora es suave"
+      ]
+    },
+    {
+      "versao": "0.20.0",
+      "data": "29/Dez/2026",
+      "hora": "05:10:00",
+      "pt": [
+        "💇 A trança do lado do rosto agora nasce na testa: a mecha desce pela lateral da cabeça, passa por trás da orelha e cai reta até o dedo",
+        "✨ Um toque no lado da cabeça faz um pedaço de trança inteiro, da testa até o dedo",
+        "🔊 O som de trançar dura enquanto a mecha cresce, mesmo num toque rápido"
+      ],
+      "en": [
+        "💇 The braid beside the face is now born at the forehead: the lock goes down the side of the head, behind the ear, and falls straight to the finger",
+        "✨ A touch on the side of the head makes one whole piece of braid, from the forehead to the finger",
+        "🔊 The braiding sound lasts while the lock grows, even after a quick touch"
+      ],
+      "es": [
+        "💇 La trenza del lado de la cara ahora nace en la frente: el mechón baja por el lado de la cabeza, pasa por detrás de la oreja y cae recto hasta el dedo",
+        "✨ Un toque en el lado de la cabeza hace un trozo de trenza entero, de la frente al dedo",
+        "🔊 El sonido de trenzar dura mientras el mechón crece, incluso con un toque rápido"
+      ]
+    },
+    {
+      "versao": "0.19.0",
+      "data": "29/Dez/2026",
+      "hora": "02:15:00",
+      "pt": [
+        "💇 A trança agora cresce da raiz até onde o dedo está: uma mecha de cada vez, com o resto do cabelo solto ao lado",
+        "🎨 A trança tem a cor do cabelo dela: trança e cabelo solto, lado a lado, são o mesmo cabelo; os anéis continuam dourados",
+        "✨ Com a maior parte trançada, o resto se faz sozinho, da raiz para as pontas, e ela sorri"
+      ],
+      "en": [
+        "💇 The braid now grows from the root to where the finger is: one lock at a time, with the rest of the hair loose beside it",
+        "🎨 The braid has the colour of her own hair: braid and loose hair, side by side, are the same hair; the rings stay golden",
+        "✨ With most of it braided, the rest braids itself, from the roots to the tips, and she smiles"
+      ],
+      "es": [
+        "💇 La trenza ahora crece desde la raíz hasta donde está el dedo: un mechón cada vez, con el resto del pelo suelto al lado",
+        "🎨 La trenza tiene el color de su pelo: trenza y pelo suelto, uno al lado del otro, son el mismo pelo; los anillos siguen dorados",
+        "✨ Con casi todo trenzado, el resto se hace solo, de la raíz a las puntas, y ella sonríe"
+      ]
+    },
+    {
+      "versao": "0.18.0",
+      "data": "28/Dez/2026",
+      "hora": "23:45:00",
+      "pt": [
+        "🚿 Na pia do salão a água agora escorre: do ponto onde bate, ela corre pelo cabelo até a ponta, no caminho do ralo",
+        "💧 Por onde a água escorre o cabelo molha e a espuma sai; na ponta, gotinhas vão para o ralo"
+      ],
+      "en": [
+        "🚿 At the salon basin the water now runs: from where it hits, it flows through the hair to the tips, on its way to the drain",
+        "💧 Where the water runs the hair gets wet and the foam washes away; at the tips, little drops go to the drain"
+      ],
+      "es": [
+        "🚿 En el lavacabezas el agua ahora corre: desde donde cae, baja por el pelo hasta las puntas, camino del desagüe",
+        "💧 Por donde corre el agua el pelo se moja y la espuma se va; en las puntas, unas gotitas van al desagüe"
+      ]
+    },
+    {
+      "versao": "0.17.0",
+      "data": "28/Dez/2026",
+      "hora": "19:40:00",
+      "pt": [
+        "💇 Trança com ajuda: com o cabelo penteado, a menina de cabelo comprido ganha o botão da trança",
+        "✨ A trança aparece por onde o dedo passa; com a maior parte feita, o resto se faz sozinho e ela sorri",
+        "↩️ O pente desfaz a trança onde passa, e o botão de desfazer volta um gesto inteiro"
+      ],
+      "en": [
+        "💇 Braids with a helping hand: once the hair is combed, the girl with long hair gets the braid button",
+        "✨ The braids appear where your finger goes; with most of them done, the rest finish themselves and she smiles",
+        "↩️ The comb undoes the braids where it passes, and the undo button takes back a whole gesture"
+      ],
+      "es": [
+        "💇 Trenzas con ayuda: con el pelo peinado, la niña de pelo largo tiene el botón de la trenza",
+        "✨ Las trenzas aparecen por donde pasa el dedo; con la mayor parte hecha, el resto se hace solo y ella sonríe",
+        "↩️ El peine deshace las trenzas por donde pasa, y el botón de deshacer vuelve un gesto entero"
+      ]
+    },
+    {
       "versao": "0.16.0",
       "data": "28/Dez/2026",
       "hora": "16:30:00",

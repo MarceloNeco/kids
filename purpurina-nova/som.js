@@ -275,7 +275,7 @@
   // app escondido (outra aba, tela apagada): silencia; ao voltar, continua
   function dormir(sim) {
     if (!ac) return;
-    if (sim) { ac.suspend(); if (audio) audio.pause(); }
+    if (sim) { unring(); ac.suspend(); if (audio) audio.pause(); }
     else { ac.resume(); if (musicaLigada && atual >= 0 && lista[atual].g && audio) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } }
   }
 
@@ -296,8 +296,53 @@
     fogo: function (t) { tom('sine', 900, t, 0.25, 0.04, 2400); ruido(t + 0.22, 0.35, 0.3, 'lowpass', 900); for (var k = 0; k < 6; k++) ruido(t + 0.3 + k * 0.05 + Math.random() * 0.04, 0.04, 0.12, 'highpass', 5000); },
     tada: function (t) { [523, 659, 784, 1047].forEach(function (f, k) { tom('square', f, t + k * 0.09, k === 3 ? 0.7 : 0.12, 0.11); sino(f * 2, t + k * 0.09, 0.4, 0.06); }); ruido(t + 0.4, 1.2, 0.14, 'highpass', 5500); }
   };
+  // ---------- the phone (spec purpurina-celular.md, RN-8): keys, calls and rings. The song of the game waits while it rings or calls ----------
+  // tunes of our own: [note, length in steps]; 0 = silence. Two rings are the chorus of a song of ours
+  var RING_SONGS = { purpurina: ['musicas/brilha-mais-alto.mp3', 25.4], confetti: ['musicas/confetti-sky.mp3', 30.6] }, RING_TIME = 12;
+  var TUNES = {
+    purpurina: [[79, 1], [81, 1], [83, 2], [79, 1], [76, 1], [78, 2], [74, 1], [76, 1], [79, 2], [83, 1], [86, 3], [0, 2]], confetti: [[74, 1], [78, 1], [81, 1], [86, 2], [85, 1], [81, 2], [78, 1], [83, 1], [81, 3], [0, 2]],
+    box: [[72, 1], [79, 1], [76, 1], [84, 1], [83, 1], [79, 1], [74, 1], [81, 1], [77, 1], [86, 1], [84, 1], [81, 1], [71, 1], [79, 1], [74, 1], [83, 1], [81, 1], [77, 1], [76, 2], [84, 4]],
+    game: [[76, 1], [76, 1], [83, 1], [0, 1], [81, 1], [79, 1], [76, 2], [74, 1], [74, 1], [81, 1], [0, 1], [79, 1], [78, 1], [74, 2]], marimba: [[67, 1], [74, 1], [72, 1], [79, 1], [0, 1], [76, 1], [74, 1], [69, 1], [72, 2], [0, 1], [67, 1], [69, 1], [72, 1], [76, 2], [0, 2]]
+  };
+  function tune(id, at, dest) {   // one turn of the tune; gives back how long it is
+    var step = { box: 0.19, game: 0.12, marimba: 0.14 }[id] || 0.16, w = at;
+    TUNES[id].forEach(function (q) { var f = hz(q[0]), d = q[1] * step; if (q[0]) { if (id === 'game') tom('square', f, w, d * 0.8, 0.12, 0, dest); else if (id === 'marimba') { tom('sine', f, w, 0.35, 0.4, 0, dest); tom('sine', f * 4, w, 0.07, 0.14, 0, dest); } else sino(f, w, id === 'box' ? 0.8 : d * 1.5, 0.26, dest); } w += d; });
+    return w - at;
+  }
+  function chirp(from, to, at, d, dest) { tom('sine', from, at, d, 0.2, to, dest); }
+  var RINGS = {
+    bell: function (at, g) { for (var k = 0; k < 20; k++) { tom('triangle', k % 2 ? 1480 : 1180, at + k * 0.05, 0.07, 0.24, 0, g); tom('sine', k % 2 ? 3700 : 2950, at + k * 0.05, 0.05, 0.07, 0, g); } return 2; },
+    party: function (at, g) { for (var k = 0; k < 16; k++) { var w = at + k * 0.117; if (k % 4 === 0) tom('sine', 150, w, 0.2, 0.7, 42, g); if (k % 8 === 4) ruido(w, 0.12, 0.35, 'bandpass', 1700, g); if (k % 4 === 2) ruido(w, 0.06, 0.14, 'highpass', 7500, g); var f = [0, 69, 0, 72, 76, 0, 74, 72, 0, 69, 0, 76, 79, 0, 76, 74][k]; if (f) { tom('sawtooth', hz(f), w, 0.12, 0.09, 0, g); tom('square', hz(f + 12), w, 0.1, 0.04, 0, g); } } return 16 * 0.117; },
+    frog: function (at, g) { [0, 0.34, 1].forEach(function (q, i) { for (var k = 0; k < 7; k++) tom('sawtooth', (i === 2 ? 210 : 150) + k * 9, at + q + k * 0.028, 0.03, 0.34, 90, g); }); return 1.7; },
+    birds: function (at, g) { [[2300, 3500, 0], [3400, 2500, 0.14], [2300, 3500, 0.28], [3900, 3000, 0.62], [3000, 4100, 0.74], [3900, 3000, 0.86], [2700, 2100, 1.2]].forEach(function (q) { chirp(q[0], q[1], at + q[2], 0.11, g); }); return 1.9; },
+    robot: function (at, g) { [[220, 440], [660, 330], [330, 880], [880, 440], [520, 520], [260, 780]].forEach(function (q, k) { tom('square', q[0], at + k * 0.15, 0.12, 0.13, q[1], g); }); return 1.3; }
+  };
+  var ringing = null;   // { g: its own volume, el: the song, ends, goes on, done }
+  function hush(on) { if (on) { ringing.synth = !!timer; pararTudo(); return; } var it = lista[atual]; if (!musicaLigada || !it) return; if (it.s != null || ringing.synth) sintLigar(); else if (audio && audio.src) { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } }
+  function sounds(done) { iniciar(); unring(); if (!ac) return null; var g = ac.createGain(); g.connect(mestre); ringing = { g: g, done: done }; hush(true); return ringing; }
+  function unring() {
+    var r = ringing; if (!r) return; clearTimeout(r.next); clearTimeout(r.end); r.g.gain.setTargetAtTime(0, ac.currentTime, 0.02); setTimeout(function () { r.g.disconnect(); }, 150); if (r.el) r.el.pause();
+    hush(false); ringing = null; if (r.done) r.done();
+  }
+  function ring(id, done) {
+    var r = sounds(done), song = RING_SONGS[id]; if (!r) return; r.end = setTimeout(unring, (song ? RING_TIME : 8) * 1000);
+    function turns() { if (ringing !== r || !ligado) return; var d = TUNES[id] ? tune(id, ac.currentTime + 0.03, r.g) : RINGS[id](ac.currentTime + 0.03, r.g); r.next = setTimeout(turns, d * 1000); }
+    if (!song || !raiz.Audio) { turns(); return; }
+    r.el = new raiz.Audio(); r.el.muted = !ligado; r.el.volume = 0.85; r.el.src = song[0] + '#t=' + song[1]; var p = r.el.play(); if (p && p.catch) p.catch(turns);   // no internet and the song not kept: the tune made here
+  }
+  // two long tones, somebody answers with a funny little voice made of notes, and hangs up
+  function call(done) {
+    var r = sounds(done), at; if (!r) return; at = ac.currentTime + 0.1; r.end = setTimeout(unring, 6200); if (!ligado) return;
+    [0, 2].forEach(function (q) { tom('sine', 425, at + q, 1, 0.22, 0, r.g); }); [[300, 420], [420, 330], [330, 520], [500, 380], [360, 600]].forEach(function (q, k) { tom('triangle', q[0], at + 4 + k * 0.2, 0.17, 0.3, q[1], r.g); }); [0, 0.25, 0.5].forEach(function (q) { tom('sine', 425, at + 5.3 + q, 0.14, 0.14, 0, r.g); });
+  }
+  // the beep of a key: each one its own. Touch phones: two tones at once; old ones: a small electronic note
+  var ROWS = [697, 770, 852, 941], COLUMNS = [1209, 1336, 1477], PAD = '123456789*0#', OLD_NOTES = [72, 74, 76, 79, 81, 84, 86, 88, 91, 69, 67, 93];
+  function key(id, old) {
+    iniciar(); if (!ac || !ligado) return; var at = ac.currentTime + 0.005, k = PAD.indexOf(id); if (k < 0) { tom('sine', 1050, at, 0.07, 0.16); return; }
+    if (old) { tom('square', hz(OLD_NOTES[k]), at, 0.11, 0.12); return; } tom('sine', ROWS[Math.floor(k / 3)], at, 0.16, 0.16); tom('sine', COLUMNS[k % 3], at, 0.16, 0.16);
+  }
   function tocar(nome) { if (!ac || !ligado || !efeitos[nome]) return; efeitos[nome](ac.currentTime + 0.005); }
-  function alternar() { ligado = !ligado; if (mestre) mestre.gain.setTargetAtTime(ligado ? 0.8 : 0, ac.currentTime, 0.05); if (audio) audio.muted = !ligado; return ligado; }
+  function alternar() { ligado = !ligado; if (mestre) mestre.gain.setTargetAtTime(ligado ? 0.8 : 0, ac.currentTime, 0.05); if (audio) audio.muted = !ligado; if (ringing && ringing.el) ringing.el.muted = !ligado; return ligado; }
 
-  raiz.PurpurinaSom = { iniciar: iniciar, tipo: tipo, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, balada: balada, anterior: anterior, faixaAtual: faixaAtual, bpm: bpm, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
+  raiz.PurpurinaSom = { iniciar: iniciar, tipo: tipo, tocar: tocar, musica: musica, proxima: proxima, desfile: desfile, balada: balada, anterior: anterior, faixaAtual: faixaAtual, bpm: bpm, tocandoMusica: function () { return musicaLigada; }, aoTrocarMusica: function (fn) { aoTrocar = fn; }, GRAVADAS: GRAVADAS, dormir: dormir, alternar: alternar, ring: ring, call: call, key: key, unring: unring, hushed: function () { return !!ringing; }, ligado: function () { return ligado; }, MUSICAS: MUSICAS };
 })(this);

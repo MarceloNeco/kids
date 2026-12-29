@@ -17,12 +17,14 @@
              aparece na janela "✨ Novidades da semana" (novidades.js). Jogo novo = pôr a data do dia.
     atualizado (opcional) { data: 'AAAA-MM-DD', pt, en, es }: a última novidade que a pessoa nota num jogo que já
              existia (dono, 20/Nov/2026). Por 7 dias o jogo aparece em "Jogos atualizados" na mesma janela, com esta
-             frase. Versão nova de jogo com algo que se vê = trocar a data e a frase (uma só, curta, nos três idiomas).
+             frase. Versão nova de jogo com algo que se vê = trocar a data e a frase (uma só, curta, nos três idiomas):
+             é a frase nova que faz a janela voltar para quem já tocou em "Não mostrar mais" (docs/specs/novidades.md).
     instalar true = pode ser instalado e funciona sem internet (o service worker fica em url + 'sw.js')
     soOnline true = precisa de internet (ex.: YouTube e TV); o cartão mostra "🌐 Só com internet"
     tv       { texto, tag, param } = abre na TV com este parâmetro; param vai no fim do endereço
     rec      (opcional) ícones do cartão (dono, 15/Nov/2026): 'tv' joga na TV · 'cam' joga com o corpo (câmera) ·
-             'incl' inclinar o celular · 'dois' dá para jogar em dois. "Funciona sem internet" vem de instalar e
+             'incl' inclinar o celular · 'dois' dá para jogar em dois · 'som' precisa de som (dono, 28/Dez/2026: só
+             para o jogo que sem som não funciona; não é filtro). "Funciona sem internet" vem de instalar e
              "Precisa de internet" de soOnline. Tocar num ícone explica o que é.
 
   Como a página usa: <div class="grid" data-catalogo="estante"></div> (ou "tv") e, logo depois,
@@ -30,17 +32,19 @@
 */
 (function () {
   var JOGOS = [
-    { id: 'descida-3d', rec: ['cam'], novo: '2026-12-28', nomes: { en: '3D Downhill (test)', es: 'Bajada 3D (prueba)' }, nome: 'Descida 3D (teste)', ico: '🛷', cor: '#8fd8ff', url: '/FeatureTesting/descida-3d/',
+    { id: 'descida-3d', rec: ['tv', 'cam', 'dois'], novo: '2026-12-28', nome: 'Slide', ico: '🛷', cor: '#8fd8ff', url: '/FeatureTesting/descida-3d/',
       texto: 'Desça a ladeira de papelão ou de esqui com o corpo: incline, pule, agache e jogue tomate ou bola de neve. Dá para jogar com o dedo também. Ainda é uma versão de teste.',
       en: 'Slide down the hill on cardboard or skis with your whole body: lean, jump, duck and throw tomatoes or snowballs. You can also play with your finger. Still a test version, in Portuguese only.',
       es: 'Baja la cuesta en cartón o con esquís usando el cuerpo: inclínate, salta, agáchate y lanza tomates o bolas de nieve. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
-      tag: '▶ Jogar / Play / Jugar', soOnline: true },
+      tag: '▶ Jogar / Play / Jugar', soOnline: true,
+      atualizado: { data: '2026-12-29', pt: 'Cenário novo: descer a ladeira de skate, jogando balão d’água! E agora dá para jogar em dois, cada um no seu aparelho.', en: 'New scene: ride down the hill on a skateboard, throwing water balloons! And now two can play, each on their own device.', es: 'Escenario nuevo: ¡baja la cuesta en monopatín lanzando globos de agua! Y ahora se puede jugar entre dos, cada uno en su dispositivo.' },
+      tv: { texto: 'Desça a ladeira com o corpo. A TV mostra 4 letras; o celular filma.', tag: '▶ Abrir na TV', param: '?tv' } },
     { id: 'baguncolandia', rec: ['tv', 'cam', 'dois'], nomes: { en: "Mayhemland", es: "Alborotolandia" }, nome: 'Bagunçolândia', ico: '🐶', img: '/kids/baguncolandia/icone.svg', cor: '#c6ff3d', url: '/kids/baguncolandia/',
       texto: 'Frutas, doces e personagens voam na TV e você corta, pega, chuta, pula e abaixa com o corpo. 1 ou 2 pessoas, boneco personalizável, ou no dedo no celular.',
       en: "Fruit, sweets and funny characters fly across the TV, and you slice, catch, kick, jump and duck with your whole body. 1 or 2 players, a character you can dress up, or play with your finger on the phone.",
       es: "Frutas, dulces y personajes vuelan por la tele, y tú los cortas, los atrapas, les das patadas, saltas y te agachas con todo el cuerpo. 1 o 2 jugadores, un muñeco a tu gusto, o con el dedo en el móvil.",
       tag: '▶ Brincar / Play / Jugar', instalar: true,
-      atualizado: { data: '2026-12-24', pt: 'No Corta-corta, as frutas viram suco no liquidificador. Na Bagunça de bolas, tem pinos para derrubar e fazer strike. E, com o celular em pé, a casa ocupa a tela toda.', en: 'In Slice, the fruit turns into juice in the blender. In Ball mayhem, there are pins to knock down for a strike. And with the phone upright, the house fills the whole screen.', es: 'En Corta-corta, la fruta se hace zumo en la batidora. En Alboroto de pelotas, hay bolos para tirar. Y con el móvil en vertical, la casa ocupa toda la pantalla.' },
+      atualizado: { data: '2026-12-29', pt: 'Com o esqueleto ligado, o jogo vê muito mais pulos e agachadas, e duas crianças na mesma câmera têm cada uma o seu leitor. Novo no celular: 📏 Medir a leitura.', en: 'With the skeleton on, the game sees many more jumps and crouches, and two children on the same camera each have their own reader. New on the phone: 📏 Measure the reading.', es: 'Con el esqueleto activado, el juego ve muchos más saltos y agachadas, y dos niñas en la misma cámara tienen cada una su lector. Nuevo en el móvil: 📏 Medir la lectura.' },
       tv: { texto: 'Corte, pegue, chute, pule e abaixe com o corpo. A TV mostra o código; o celular filma.', tag: '▶ Abrir na TV', param: '?tv=auto' } },
     { id: 'meu-amiguinho-3d', novo: '2026-12-24', nomes: { en: 'My Little Buddy 3D', es: 'Mi Pequeño Amiguito 3D' }, nome: 'Meu Pequeno Amiguinho 3D', ico: '🧸', img: '/kids/meu-amiguinho-3d/icone-192.png', cor: '#ffc48a', url: '/kids/meu-amiguinho-3d/',
       texto: 'A oficina de pelúcia com 26 bichinhos em 3D, de pelo fofo como os da loja: escolha a cor, encha de fofura, vista, enfeite, grave uma frase e ganhe a certidão. A coleção é a mesma do Meu Pequeno Amiguinho.',
@@ -54,17 +58,18 @@
       es: 'Arma tu propio peluche: elige el animalito (hay 26, de pie o a 4 patas), el color del pelo, dale un besito al corazón, rellénalo en la máquina, vístelo, ponle accesorios, graba una frase y recibe su certificado de nacimiento. Todo se queda en tu colección.',
       atualizado: { data: '2026-12-25', pt: 'Vozes novas, gravadas: agora o bichinho fala bonito, como menininha, menininho ou urso.', en: 'New recorded voices: your buddy now talks like a little girl, a little boy or a bear.', es: 'Voces nuevas, grabadas: ahora el amiguito habla como niña, niño u oso.' },
       tag: '▶ Criar / Create / Crear', instalar: true },
-    { id: 'contador-de-historias', rec: ['tv'], nomes: { en: "Storyteller", es: "Cuentacuentos" }, nome: 'Contador de Histórias', ico: '📖', cor: '#3ee8ff', url: '/contador-de-historias/',
-      texto: 'Histórias para dormir: um acervo para ler e ouvir, e a criação de histórias novas com os nomes da sua família.',
-      en: "Bedtime stories: a library to read and listen to, and brand-new stories made up with your family's names.",
-      es: "Cuentos para dormir: una biblioteca para leer y escuchar, y cuentos nuevos inventados con los nombres de tu familia.",
+    { id: 'contador-de-historias', rec: ['tv', 'som'], nome: 'Gera Sonhos', ico: '📖', cor: '#3ee8ff', url: '/contador-de-historias/',
+      texto: 'O contador de histórias. Histórias para dormir: um acervo para ler e ouvir, e a criação de histórias novas com os nomes da sua família.',
+      en: "The storyteller. Bedtime stories: a library to read and listen to, and brand-new stories made up with your family's names.",
+      es: "El cuentacuentos. Cuentos para dormir: una biblioteca para leer y escuchar, y cuentos nuevos inventados con los nombres de tu familia.",
+      atualizado: { data: '2026-12-28', pt: 'O Contador de Histórias agora se chama Gera Sonhos.', en: 'Storyteller is now called Gera Sonhos.', es: 'Cuentacuentos ahora se llama Gera Sonhos.' },
       tag: '▶ Ouvir / Listen / Escuchar', instalar: true,
       tv: { texto: 'Histórias para ler e ouvir na tela grande, antes de dormir.', tag: '▶ Abrir', param: '' } },
     { id: 'peluqueria', rec: ['tv', 'cam', 'dois'], nome: 'Peluqueria', ico: '💇', cor: '#ffd166', url: '/kids/peluqueria/',
       texto: 'O salão maluco da família. Corte o cabelo dos clientes com a tesoura, aos pouquinhos, e veja o sorriso no fim. E no provador, uma coroa, um bigode ou uma peruca desce sobre um bicho ou uma pessoa e você toca na hora certa. UHUL!',
       en: "The family's silly salon. Cut the clients' hair with the scissors, little by little, and see the smile at the end. And in the dressing room, a crown, a moustache or a wig comes down onto an animal or a person and you tap at just the right moment. WOOHOO!",
       es: "El salón loco de la familia. Corta el pelo de los clientes con las tijeras, poco a poco, y mira la sonrisa al final. Y en el probador, una corona, un bigote o una peluca baja sobre un animalito o una persona y tú tocas justo a tiempo. ¡YUJU!",
-      atualizado: { data: '2026-12-28', pt: 'No cortar cabelo, agora dá para lavar o cabelo na pia do salão: chuveirinho, shampoo com espuma e enxágue, com o cliente deitado e a toalhinha nos olhos.', en: 'In the haircut, you can now wash the hair at the salon basin: shower head, foamy shampoo and rinse, with the client lying back and a little towel over the eyes.', es: 'En el corte de pelo, ahora se puede lavar el pelo en el lavacabezas del salón: ducha, champú con espuma y aclarado, con el cliente tumbado y una toallita en los ojos.' },
+      atualizado: { data: '2026-12-29', pt: 'No cortar cabelo, a tinta chega até a beirada do rosto da menina e atrás das orelhas. E as pontas das tranças ficaram limpas, sem risquinhos.', en: 'In the haircut, the dye goes right up to the girl\'s face and behind her ears. And the ends of the braids are clean, with no little scratches.', es: 'Al cortar el pelo, el tinte llega hasta el borde de la cara de la niña y detrás de las orejas. Y las puntas de las trenzas han quedado limpias, sin rayitas.' },
       tag: '▶ Brincar / Play / Jugar', instalar: true,
       tv: { texto: 'Um chapéu, um bigode ou uma peruca desce sobre um bicho ou uma pessoa: aperte OK na hora certa.', tag: '▶ Abrir na TV', param: '?tv=auto' } },
     { id: 'danca-na-sala', rec: ['tv', 'cam', 'dois'], nomes: { en: "Living Room Dance", es: "Baile en la Sala" }, nome: 'Dança na Sala', ico: '💃', cor: '#ff4fa3', url: '/kids/danca-na-sala/',
@@ -96,7 +101,7 @@
       tag: '▶ Brilhar / Sparkle / Brillar', instalar: true,
       tv: { texto: 'Maquiagem, roupas e desfile. A TV mostra um código: no celular, toque em 📺 Conectar na TV e brinque com o celular de controle. Música do YouTube e do Spotify.', tag: '▶ Abrir na TV', param: '?tv=auto' } },
     { id: 'purpurina-nova', rec: ['tv'], nomes: { en: 'Purpurina New Age', es: 'Purpurina Nueva Era' }, nome: 'Purpurina Nova Era', ico: '💅', cor: '#ffb3e6', url: '/kids/purpurina-nova/', novo: '2026-11-19',
-      atualizado: { data: '2026-12-28', pt: 'O jogo sempre abre com a música "Purpurina", e a Baladinha tem 26 passos.', en: 'The game always opens with the song "Purpurina", and the party has 26 moves.', es: 'El juego siempre empieza con la canción "Purpurina", y la minidisco tiene 26 pasos.' },
+      atualizado: { data: '2026-12-29', pt: 'Selfie com beijinho na Baladinha! É a pose mais nova do celular, que tem modelo, capinha, adesivos, fundo que mexe e toque para escolher.', en: 'Blow a kiss in the party selfie! It is the newest pose of the phone, with a model, case, stickers, moving wallpaper and ringtone to pick.', es: '¡Selfi con besito en la minidisco! Es la pose más nueva del móvil, con modelo, funda, pegatinas, fondo que se mueve y tono para elegir.' },
       texto: 'Escolha menina ou menino, a idade, e monte o look: blusas, saias, calças, cabelos, acessórios, maquiagem e cenários. Desfile na passarela, dance na Baladinha, faça desafios e leve foto e GIF. A versão antiga é a Purpurina 80’s.',
       en: "Pick a girl or a boy, the age, and make the look: tops, skirts, pants, hairstyles, accessories, makeup and scenes. Walk the runway, dance at the party, take challenges and save photos and GIFs. The old version is Purpurina 80's.",
       es: "Elige niña o niño, la edad, y crea el look: blusas, faldas, pantalones, peinados, accesorios, maquillaje y escenarios. Desfila en la pasarela, baila en la minidisco, haz desafíos y guarda fotos y GIF. La versión antigua es Purpurina 80's.",
@@ -215,6 +220,7 @@
     cam: '<circle cx="13.5" cy="3.8" r="2.1" fill="currentColor" stroke="none"/><path d="M13 7.2l-1.6 6.3M12.6 8.6l4.6 1.6 1.8-3.6M12.6 8.6L8.2 7.4 5.6 9.6M11.4 13.5l3.9 3 1.2 4.6M11.4 13.5l-2.6 3.7-4.3.4"/><path d="M2.5 4.5h3.5M1.5 7.5h3" stroke-width="1.7"/>',
     incl: '<rect x="8.6" y="5.6" width="6.8" height="12.8" rx="1.6" transform="rotate(25 12 12)"/><path d="M3.3 9.7A9 9 0 0 1 8.9 3.5M7.4 5.7l1.5-2.1-2.5-.7M20.7 14.3a9 9 0 0 1-5.6 6.2M16.6 18.3l-1.5 2.1 2.5.7" stroke-width="1.9"/>',
     dois: '<circle cx="8" cy="7.5" r="3"/><circle cx="16.5" cy="7.5" r="3"/><path d="M2.5 20.5c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><path d="M14.5 14.6c.6-.1 1.3-.1 2-.1 3 0 5.5 2.4 5.5 6"/>',
+    som: '<path d="M3.5 9.5v5h3.6l5.4 4.2V5.3L7.1 9.5z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.7 6.4a8 8 0 0 1 0 11.2"/>',
     baixar: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     feito: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     todos: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
@@ -231,6 +237,8 @@
       ['Usa a câmera: você mexe o corpo ou as mãos e o jogo acompanha. Nada é gravado.', 'Uses the camera: move your body or your hands and the game follows you. Nothing is recorded.', 'Usa la cámara: mueves el cuerpo o las manos y el juego te sigue. No se graba nada.']],
     incl: [['Inclinar o celular', 'Tilt the phone', 'Inclinar el móvil'],
       ['Vire o celular para os lados para controlar (usa o sensor de movimento).', 'Tilt the phone from side to side to steer (it uses the motion sensor).', 'Inclina el móvil hacia los lados para controlar (usa el sensor de movimiento).']],
+    som: [['Precisa de som', 'Needs sound', 'Necesita sonido'],
+      ['Este é para ouvir: as histórias são contadas em voz alta. Ligue o som do aparelho.', 'This one is for listening: the stories are told out loud. Turn the sound on.', 'Este es para escuchar: los cuentos se cuentan en voz alta. Sube el sonido del dispositivo.']],
     dois: [['Dá para jogar em dois', 'Two can play', 'Para jugar entre dos'],
       ['Duas pessoas juntas, na mesma tela ou cada uma no seu celular.', 'Two people together, on the same screen or each on their own phone.', 'Dos personas juntas, en la misma pantalla o cada una en su móvil.']]
   };

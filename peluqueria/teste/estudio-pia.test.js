@@ -175,13 +175,16 @@ test('CA-4: the water hits above the finger, wets where it passes, and after all
   for (const who of ['girl', 'boy']) {
     const pg = await basin(who), h = HAIR[who], m = h.mid;
     // the shower head is drawn between the finger and the place the water hits (clear of what gets wet), and leaves with the finger
+    // (since the ninth slice the water runs down from where it hits and wets the middle of that box: that the shower head
+    // left is read on the two edges of the box, beside the way of the water, where the shower head also is)
     const head = [m[0] - 45, m[1] + 62, m[0] + 45, m[1] + 140], rest = await picture(pg, head);
+    const edges = [[head[0], head[1], head[0] + 8, head[3]], [head[2] - 8, head[1], head[2], head[3]]], bare = [await picture(pg, edges[0]), await picture(pg, edges[1])];
     await pass(pg, [m], { water: true, hold: 500, stay: true });   // the finger stays REACH under the middle of the hair
     const held = await compare(pg, rest, await picture(pg, head));
     assert.ok(held.diff >= 20, who + ': no shower head on the screen above the finger: ' + held.diff.toFixed(1));
+    for (let i = 0; i < 2; i++) { const on = await compare(pg, bare[i], await picture(pg, edges[i])); assert.ok(on.diff >= 10, who + ': the shower head does not reach the edge of its box: ' + on.diff.toFixed(1)); }
     await pg.mouse.up(); await calm(pg);
-    const gone = await compare(pg, rest, await picture(pg, head));
-    assert.ok(gone.diff <= 2, who + ': the shower head stays on the screen without the finger: ' + gone.diff.toFixed(1));
+    for (let i = 0; i < 2; i++) { const gone = await compare(pg, bare[i], await picture(pg, edges[i])); assert.ok(gone.diff <= 2, who + ': the shower head stays on the screen without the finger: ' + gone.diff.toFixed(1)); }
     assert.ok((await wash(pg, m[0], m[1])).wet >= 0.5, 'the hair where the water hits is wet');
     assert.ok((await wash(pg, m[0], m[1] + REACH)).wet < 0.5, 'the hair under the finger is not');
     const some = (await wash(pg)).wet;

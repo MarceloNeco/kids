@@ -9,7 +9,7 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), dir = path.join(game, 'estudio');
 const read = f => fs.readFileSync(f, 'utf8');
 const has = f => fs.existsSync(path.join(dir, f));
-const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair'];
+const PAINTINGS = ['client-girl-short', 'client-girl-blink', 'face-girl-oh', 'face-girl-smile', 'long-front', 'long-back', 'girl-hairline', 'client-boy', 'client-boy-blink', 'face-boy-oh', 'face-boy-smile', 'coily-front', 'long-messy', 'coily-messy', 'basin-girl', 'basin-girl-hair', 'basin-boy', 'basin-boy-hair', 'braids', 'braids-spare', 'girl-scalp'];
 const CODE = ['index.html', 'studio.css', 'clients.js', 'hair.js', 'studio.js', 'wash.js'];
 // the sound piece and the sounds: copies of motor-audio (motor-audio-efeitos.js and sons/peluqueria/), never changed here.
 // A new version of the master is copied whole and these fingerprints (sha256) change with it
@@ -82,7 +82,7 @@ test('CA-19: clients and tools are lists; the engine and the screen name no clie
     if (c.kind === 'coily') assert.ok(c.cx > 0 && c.cy > 0, c.id + ': the middle of the head');
   }
   assert.ok(D.clients.some(c => c.kind === 'straight') && D.clients.some(c => c.kind === 'coily'), 'straight and coily hair from the first slice');
-  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid']);
   for (const t of D.tools) assert.ok(Array.isArray(t.label) && t.label.length === 3 && t.label.every(s => s && s.trim()), t.id + ': name in the three languages');
   for (const f of ['hair.js', 'studio.js', 'wash.js']) {
     const text = read(path.join(dir, f));
@@ -137,19 +137,23 @@ test('CA-1 of the third slice: the sound piece and the sounds are the copies of 
 
 test('CA-2 of the third slice: comb, scissors, clipper and tonic, each with its name; every sound the lists name is a sound of the folder, of the right kind; the screen names no tool', () => {
   const D = lists(), S = JSON.parse(read(path.join(dir, 'sons', 'sons.json'))).sons;
-  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye']);
+  assert.deepEqual(D.tools.map(t => t.id), ['comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid']);
   const clipper = D.tools[2];
   assert.deepEqual(clipper.label, ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo']);
   assert.equal(clipper.when, undefined, 'the clipper shows with messy hair');
-  const used = [];
+  const used = [], rubs = [];
   for (const t of D.tools) {
     for (const k of ['sound', 'rub', 'hum']) if (t[k]) {
       assert.ok(S[t[k]], t.id + ': the sound ' + t[k] + ' is not in sons.json');
       assert.equal(!!S[t[k]].laco, k !== 'sound', t.id + ': ' + t[k] + ' is ' + (S[t[k]].laco ? '' : 'not ') + 'a sound that goes on');
-      used.push(t[k]);
+      (k === 'rub' ? rubs : used).push(t[k]);
     }
     assert.ok(t.sound || t.rub || t.hum, t.id + ' has no sound');
   }
+  // the sound of a hand or a comb that rubs the hair may serve more than one tool that rubs it (eighth slice, RN-13:
+  // the braid has no sound of its own yet); every other sound is of one thing only
+  for (const r of rubs) assert.ok(!used.includes(r), 'a rubbing sound is also the sound of another thing: ' + r);
+  used.push(...new Set(rubs));
   assert.ok(D.sounds && typeof D.sounds === 'object', 'clients.js does not say the sounds of the screen');
   for (const k of ['fall', 'undo', 'tidy', 'done']) { assert.ok(S[D.sounds[k]] && !S[D.sounds[k]].laco, 'the sound of ' + k + ': ' + D.sounds[k]); used.push(D.sounds[k]); }
   assert.equal(new Set(used).size, used.length, 'one sound for two things: ' + used.join());
@@ -192,4 +196,94 @@ test('RN-12 of the seventh slice: the basin is said by the lists; the engine of 
     for (const k of ['basin', 'basinHair']) if (c[k]) for (const ext of ['.webp', '.png']) { assert.ok(has(c[k] + ext), c.id + ': painting ' + c[k] + ext); assert.ok(sw.includes("'estudio/" + c[k] + ext + "'"), 'sw.js does not keep ' + c[k] + ext); }
   }
   assert.ok(D.clients.some(c => c.basin), 'no client can go to the basin');
+});
+
+test('CA-17 of the eighth slice: the braid is said by the lists; its painting is kept on the device and the screen names no tool', () => {
+  const D = lists(), sw = read(path.join(game, 'sw.js'));
+  const tool = D.tools.filter(t => t.needs);
+  assert.equal(tool.length, 1, 'one tool asks for a painting of the client: the braid');
+  const b = tool[0];
+  assert.ok(Array.isArray(b.label) && b.label.length === 3 && b.label.every(s => s && s.trim()), b.id + ': name in the three languages');
+  assert.ok(b.plaited && b.hand, b.id + ': it stays in the drawer with braids in the hair, and the little hand has its place');
+  assert.match(read(path.join(dir, 'index.html')), new RegExp('<symbol id="i-' + b.id + '"'), 'no picture of ' + b.id + ' for its button');
+  assert.ok(!new RegExp("['\"]" + b.id + "['\"]").test(read(path.join(dir, 'studio.js'))), 'studio.js names the tool ' + b.id);
+  const withBraid = D.clients.filter(c => c[b.needs]);
+  assert.ok(withBraid.length >= 1, 'no client has the painting of the braid');
+  for (const c of withBraid) {
+    assert.ok(Array.isArray(c[b.hand]) && c[b.hand].length === 2, c.id + ': where the little hand shows the braid');
+    for (const ext of ['.webp', '.png']) { assert.ok(has(c[b.needs] + ext), c.id + ': painting ' + c[b.needs] + ext); assert.ok(sw.includes("'estudio/" + c[b.needs] + ext + "'"), 'sw.js does not keep ' + c[b.needs] + ext); }
+    for (const f of ['hair.js', 'studio.js']) assert.ok(!new RegExp("['\"]" + c[b.needs] + "['\"]").test(read(path.join(dir, f))), f + ' names the painting ' + c[b.needs]);
+  }
+  // CA-65: what takes no dye in the painting of the braid, and the very short hair under it, are paintings of the line too
+  for (const c of withBraid) for (const key of ['spare', 'scalp']) {
+    assert.ok(c[key], c.id + ': no ' + key + ' in its line');
+    for (const ext of ['.webp', '.png']) { assert.ok(has(c[key] + ext), c.id + ': painting ' + c[key] + ext); assert.ok(sw.includes("'estudio/" + c[key] + ext + "'"), 'sw.js does not keep ' + c[key] + ext); }
+    for (const f of ['hair.js', 'studio.js']) assert.ok(!read(path.join(dir, f)).includes(c[key]), f + ' names the painting ' + c[key]);
+  }
+  // what the engine keeps of a client is under names of its own: a name of the client's line written over would lose
+  // what the line says (the place of the little hand was lost this way)
+  const names = new Set(); for (const c of D.clients) for (const k of Object.keys(c)) names.add(k);
+  for (const f of ['hair.js', 'wash.js', 'studio.js']) {
+    const over = []; read(path.join(dir, f)).replace(/\b(?:c|cur|w|o)\.([a-zA-Z]+)\s*=(?!=)/g, (m, k) => { if (names.has(k)) over.push(k); return m; });
+    assert.deepEqual(over, [], f + ' writes over what the line of a client says');
+  }
+  const drawer = D.tools.filter(t => t.plaited).map(t => t.id);
+  assert.deepEqual(drawer, ['comb', 'spray', 'dryer', b.id], 'the tools that stay with braids in the hair');
+});
+
+test('RN-8 of the ninth slice: where the water runs to is said by the line of the client, and how much of it runs by the line of the tool', () => {
+  const D = lists();
+  for (const c of D.clients.filter(c => c.basin)) assert.ok(Array.isArray(c.drain) && c.drain.length === 2 && c.drain[0] > 0 && c.drain[0] < 768 && c.drain[1] > 0 && c.drain[1] < 1024, c.id + ': the line of a client with a basin says where its drain is, on the sheet of the basin');
+  const water = D.wash.tools.filter(t => t.water);
+  assert.ok(water.some(t => t.flow > 0 && t.flow <= 1), 'no water of the basin says how much of it runs through the hair (flow, 0 to 1)');
+  assert.ok(!/drain\s*[:=]\s*\[/.test(read(path.join(dir, 'wash.js'))), 'wash.js says where a drain is');
+});
+
+// the names a file of the module declares at its top (inside the function that wraps it): `var` and `function`.
+// Comments and strings are left out; what is inside brackets of any kind is not the top
+const tops = f => {
+  const src = read(path.join(dir, f)), names = [];
+  let s = '', i = 0, q;
+  while (i < src.length) {
+    const c = src[i], n = src[i + 1];
+    if (c === '/' && n === '/') { while (i < src.length && src[i] !== '\n') i++; }
+    else if (c === '/' && n === '*') { i = src.indexOf('*/', i + 2) + 2; }
+    else if (c === '\'' || c === '"' || c === '`') { q = c; i++; while (i < src.length && src[i] !== q) i += src[i] === '\\' ? 2 : 1; i++; s += '0'; }
+    else { s += c; i++; }
+  }
+  let depth = 0, at = 0, list = false, name = true;
+  const word = /[A-Za-z_$][\w$]*/y;
+  while (at < s.length) {
+    const c = s[at];
+    if (c === '(' || c === '[' || c === '{') { depth++; at++; continue; }
+    if (c === ')' || c === ']' || c === '}') { depth--; at++; continue; }
+    if (depth !== 2) { at++; continue; }                    // the top of the file is inside `(function () {`
+    if (list) {
+      if (c === ';') { list = false; at++; continue; }
+      if (c === ',') { name = true; at++; continue; }
+    }
+    word.lastIndex = at;
+    const m = /[\w$]/.test(s[at - 1] || '') ? null : word.exec(s);
+    if (!m) { at++; continue; }
+    at += m[0].length;
+    if (m[0] === 'var') { list = true; name = true; continue; }
+    if (m[0] === 'function') { word.lastIndex = at + 1; const g = word.exec(s); if (g && s[at] === ' ') { names.push(g[0]); at += 1 + g[0].length; } continue; }
+    if (list && name) { names.push(m[0]); name = false; }
+  }
+  return names;
+};
+
+test('a name is declared once at the top of a file of the module: a second `var` or `function` of the same name takes the place of the first without a word (the tonic lost its work to a function of the braid with the same name)', () => {
+  for (const f of ['hair.js', 'studio.js', 'wash.js', 'clients.js']) {
+    const names = tops(f), twice = names.filter((n, k) => names.indexOf(n) !== k);
+    assert.ok(f === 'clients.js' || names.length > 20, f + ': the names at the top of the file were not found (' + names.length + ')');
+    assert.deepEqual(twice, [], f + ' declares these names more than once at its top');
+  }
+});
+
+test('the .png copy of a painting, which every device keeps and only an old one shows, is small: half the size of the painting, at most 60 KB', () => {
+  for (const p of PAINTINGS) {
+    const b = fs.readFileSync(path.join(__dirname, '..', 'estudio', p + '.png'));
+    assert.ok(b.length <= 60000, p + '.png has ' + b.length + ' bytes'); assert.ok(b.readUInt32BE(16) <= 520, p + '.png is ' + b.readUInt32BE(16) + ' points wide');
+  }
 });
