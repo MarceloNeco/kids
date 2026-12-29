@@ -21,7 +21,7 @@
   Promise.all(names.map(picture)).then(function (list) {
     var im = {}; names.forEach(function (n, i) { im[n] = list[i]; });
     $('#mat').src = im.mat.src; document.querySelectorAll('[data-pic]').forEach(function (e) { e.src = im[e.dataset.pic].src; });
-    art = window.BabyArt.create(canvas, im); layout(); requestAnimationFrame(frame);
+    art = window.BabyArt.create(canvas, im); canvas = art.canvas; layout(); requestAnimationFrame(frame);
   }).catch(function () { setTimeout(function () { location.reload(); }, 4000); });
 
   // --- places ---
@@ -47,15 +47,15 @@
 
   // --- the finger on the baby: looking, tapping, rubbing ---
   $('#stage').addEventListener('pointerdown', function (e) {
-    if (finger || taken) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, from: now, moves: [], far: 0, dir: null, turns: [] }; try { $('#stage').setPointerCapture(e.pointerId); } catch (err) {}
+    if (finger || taken) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, from: now, moves: [], far: 0 }; try { $('#stage').setPointerCapture(e.pointerId); } catch (err) {}
   });
   $('#stage').addEventListener('pointermove', function (e) {
-    if (!finger || e.pointerId !== finger.id) return; var dx = e.clientX - finger.x, dy = e.clientY - finger.y, d = Math.hypot(dx, dy); finger.x = e.clientX; finger.y = e.clientY; if (d < 1) return;
+    if (!finger || e.pointerId !== finger.id) return; var dx = e.clientX - finger.x, dy = e.clientY - finger.y, d = Math.hypot(dx, dy); if (d < 1) return; finger.x = e.clientX; finger.y = e.clientY;
     finger.far += d; var on = e.clientX > size.x && e.clientX < size.x + size.w && e.clientY > size.y && e.clientY < size.y + size.h; if (!on) { finger.moves = []; return; }
-    if (finger.dir && dx * finger.dir[0] + dy * finger.dir[1] < 0) finger.turns.push(now); if (d > 2) finger.dir = [dx, dy];
-    finger.moves.push([now, d]); while (finger.moves.length && now - finger.moves[0][0] > .9) finger.moves.shift(); while (finger.turns.length && now - finger.turns[0] > .9) finger.turns.shift();
-    var way = finger.moves.reduce(function (a, m) { return a + m[1]; }, 0);
-    if (!me.asleep && (way > 110 && finger.turns.length || now < me.laughTill && way > 12)) { me.laughTill = now + LAUGH; me.yawnTill = 0; }
+    finger.moves.push([now, d, finger.x, finger.y]); while (finger.moves.length && now - finger.moves[0][0] > .9) finger.moves.shift();
+    // rubbing = a long way that goes nowhere: back and forth or in circles, fast or slow; a straight line goes somewhere
+    var way = finger.moves.reduce(function (a, m) { return a + m[1]; }, 0), first = finger.moves[0], gone = Math.hypot(finger.x - first[2], finger.y - first[3]);
+    if (!me.asleep && (way > 90 && way > gone * 1.5 || now < me.laughTill && way > 12)) { me.laughTill = now + LAUGH; me.yawnTill = 0; }
   });
   function lift(e) {
     if (!finger || e.pointerId !== finger.id) return;
@@ -66,14 +66,14 @@
 
   // --- the bottle ---
   bottle.addEventListener('pointerdown', function (e) {
-    if (taken || finger) return; e.preventDefault(); try { bottle.setPointerCapture(e.pointerId); } catch (err) {}
+    if (taken) return; finger = null; e.preventDefault(); try { bottle.setPointerCapture(e.pointerId); } catch (err) {}
     taken = { id: e.pointerId, x: e.clientX, y: e.clientY, at: null, held: true }; held.hidden = false; bottle.classList.add('out'); carry();
   });
   bottle.addEventListener('pointermove', function (e) { if (taken && e.pointerId === taken.id) { taken.x = e.clientX; taken.y = e.clientY; carry(); } });
   function drop(e) { if (!taken || e.pointerId !== taken.id) return; taken.held = false; if (!(me.feeding && me.milk <= DONE)) putBack(); }
   bottle.addEventListener('pointerup', drop); bottle.addEventListener('pointercancel', drop);
   function putBack() { taken = null; me.feeding = false; held.hidden = true; bottle.classList.remove('out'); }
-  function hungry() { return !me.asleep && now >= me.fullTill; }
+  function hungry() { return !me.asleep && now >= me.fullTill && now >= me.yawnTill; }
   function teat() { var h = size.h * .34; return { x: taken.x - Math.sin(.16) * h * .62, y: taken.y - h * .66 }; }       // the finger holds the glass; the teat is above it
   function carry() {
     if (!taken) return; var t = teat(), m = place(MAP.mouth[0], MAP.mouth[1]);
@@ -102,7 +102,7 @@
   var pace = { n: 0, sum: 0, worst: 0, fps: 0 };
   function measure(gapMs) {
     if (gapMs > 400) return; pace.n++; pace.sum += gapMs; pace.worst = Math.max(pace.worst, gapMs); if (pace.sum < 1500) return;
-    pace.fps = Math.round(pace.n * 1000 / pace.sum); $('#speed').textContent = pace.fps + ' fps · ' + Math.round(pace.worst) + ' ms';
+    pace.fps = Math.round(pace.n * 1000 / pace.sum); $('#speed').textContent = pace.fps + ' fps\n' + Math.round(pace.worst) + ' ms';
     if (pace.fps < 38 && dpr > 1.25 && !frozen) { dpr = 1.25; sharp(view.pad); } pace.n = pace.sum = pace.worst = 0;
   }
 
@@ -116,8 +116,8 @@
   function step(dt) {
     // the day
     if (!day.drag && day.at !== day.from) { day.at = to(day.at, day.from, dt, 9); if (Math.abs(day.at - day.from) < .01) day.at = day.from; setSun(); }
-    if (!me.asleep && !me.yawned && day.at > .55 && day.from === 0 || !me.asleep && !me.yawned && day.from === 1) { me.yawned = true; me.yawnTill = now + 1.5; me.laughTill = 0; }
-    if (day.at < .3 && !me.asleep) me.yawned = false; if (!me.asleep && day.at === 1 && day.from === 1 && now >= me.yawnTill) goToSleep(); if (me.asleep && day.at <= .1) { day.from = 0; wake(); }
+    if (!me.asleep && !me.feeding && !me.yawned && (day.at > .55 || day.from === 1)) { me.yawned = true; me.yawnTill = now + 1.5; me.laughTill = 0; }
+    if (day.at < .3 && !me.asleep) me.yawned = false; if (!me.asleep && !me.feeding && day.at === 1 && day.from === 1 && now >= me.yawnTill) goToSleep(); if (me.asleep && day.at <= .1) { day.from = 0; wake(); }
     // the milk
     if (me.feeding) { me.milk = Math.max(0, me.milk - dt / SUCK); if (me.milk <= 0) { me.fullTill = now + FULL; me.smileTill = now + 2.2; me.milk = 1; me.hungrySince = me.fullTill; putBack(); } }
     if (!hungry()) me.hungrySince = Math.max(me.hungrySince, now); if (taken) carry(); $('#milk').style.clipPath = 'inset(' + (50 + (1 - me.milk) * 46) + '% 0 0 0)'; if (me.milk === 1) $('#milk').style.clipPath = 'none';
@@ -135,7 +135,7 @@
     var turn = g[0] * .3, nod = g[1] * .25, tilt = 0, near = taken && gap(teat(), rest(MAP.mouth)) < NEAR;
     if (near && !me.asleep && !hungry()) { turn = teat().x < rest(MAP.mouth).x - 4 ? 1 : -1; nod = -.2; tilt = turn * .05; g = [turn * .95, -.25]; }
     else if (f === 'laugh') { tilt = Math.sin(now * 13) * .022; nod = -.25 + Math.sin(now * 13) * .2; } else if (f === 'yawn') nod = -.45;
-    else if (hungry() && !see && wait > ROOT) { turn = Math.sin((wait - ROOT) * 1.85) * .55; } else if (f === 'sleep') { turn = .12; tilt = .03; }
+    else if (hungry() && !see && !calm && wait > ROOT) { turn = Math.sin((wait - ROOT) * 1.85) * .55; } else if (f === 'sleep') { turn = .12; tilt = .03; }
     if (frozen) g = [0, 0]; pose.gaze[0] = to(pose.gaze[0], g[0], dt, 13); pose.gaze[1] = to(pose.gaze[1], g[1], dt, 13);
     if (me.feeding) { turn = 0; nod = Math.sin(now * 11) * .16; } if (frozen) turn = nod = tilt = 0;
     pose.turn = to(pose.turn, turn, dt, 7); pose.nod = to(pose.nod, nod, dt, f === 'laugh' || me.feeding ? 22 : 7); pose.tilt = to(pose.tilt, tilt, dt, f === 'laugh' ? 22 : 6);

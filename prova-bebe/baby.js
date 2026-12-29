@@ -57,7 +57,7 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.tint); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex.faces); gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(U.tex, 0); gl.uniform1i(U.tint, 1); gl.uniform1i(U.faces, 2); gl.uniform4f(U.cell, 1 / 3, 1 / 2, MAP.cell[0], MAP.cell[1]);
     }
-    try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) build(); } catch (e) { gl = null; }
+    try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) build(); } catch (e) { gl = null; var fresh = canvas.cloneNode(false); canvas.parentNode.replaceChild(fresh, canvas); canvas = fresh; }   // a canvas that once gave WebGL never gives the plain drawing
     if (!gl) c2 = canvas.getContext('2d');
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; });
     canvas.addEventListener('webglcontextrestored', function () { try { build(); lost = false; } catch (e) {} });
@@ -88,7 +88,7 @@
       c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, canvas.width, canvas.height); c2.setTransform(v.k, 0, 0, v.k, v.x, v.y); c2.drawImage(im.baby, 0, 0, 770, 1400);
       ORDER.forEach(function (n) { var c = MAP.cells[n], a = s.face[n]; if (n === 'white' || a <= .004) return; c2.globalAlpha = a; c2.drawImage(im.faces, c[0] * im.faces.width / 3, c[1] * im.faces.height / 2, im.faces.width / 3, im.faces.height / 2, MAP.cellAt[0], MAP.cellAt[1], MAP.cell[0], MAP.cell[1]); c2.globalAlpha = 1; });
     }
-    return { draw: draw, look: look, alive: !!gl };
+    return { canvas: canvas, draw: draw, look: look, alive: !!gl };
   }
   root.BabyArt = { MAP: MAP, warp: warp, create: create, CLOTHES: CLOTHES.length, SKINS: SKINS.length };
 })(window);
