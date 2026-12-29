@@ -122,7 +122,7 @@ test('CA-6 and CA-7: past 90 % it ends by itself; let go half way, the milk stay
 test('CA-8: a full baby closes the mouth and turns the face away', { timeout: 60000 }, async () => {
   const pg = await open(), m = await at(pg, 'mouth'); await feed(pg); await wait(1500);
   const b = await at(pg, 'mouth'); await bottleTo(pg, b.x + 30, b.y + 20); await until(pg, () => Math.abs(window.__baby.state().turn) > .6);
-  const s = await state(pg); assert.ok(s.turn < 0, 'it turns towards the bottle'); assert.notEqual(s.face, 'open'); assert.equal(s.feeding, false);
+  const s = await state(pg); assert.ok(s.turn < 0, 'it turns towards the bottle'); await until(pg, () => window.__baby.state().gaze[0] < -.5); assert.notEqual(s.face, 'open'); assert.equal(s.feeding, false);
   await wait(700); assert.equal((await state(pg)).feeding, false); await pg.mouse.up(); assert.ok(m); await pg.context().close();
 });
 

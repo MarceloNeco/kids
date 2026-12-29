@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e6c79b">
+<title>Bebê · prova</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Throwaway test page of the baby care game (spec docs/specs/bebe-prova-viva.md). Not on the shelf. -->
+<main id="stage">
+  <img id="mat" alt="" draggable="false">
+  <div id="shade"></div>
+  <canvas id="baby" role="img" data-name="Bebê|Baby|Bebé"></canvas>
+  <div id="night"></div>
+</main>
+<div id="balloon" hidden><img alt="" draggable="false" data-pic="bottle"></div>
+
+<button type="button" id="gear" data-name="Medir a velocidade|Measure the speed|Medir la velocidad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg></button>
+<output id="speed" hidden></output>
+
+<div id="sky"><i id="path"></i><b id="moon"></b>
+  <button type="button" id="sun" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-name="Puxar o sol até a lua|Pull the sun to the moon|Llevar el sol hasta la luna"></button>
+</div>
+
+<nav id="bar">
+  <button type="button" id="bottle" data-name="Mamadeira|Baby bottle|Biberón"><img alt="" draggable="false" data-pic="bottle"></button>
+  <button type="button" id="clothes" data-name="Cor do macacão|Colour of the clothes|Color del pelele"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8 8 18l6 12 7-4v14l-7 14 12 4 6-12 6 12 12-4-7-14V26l7 4 6-12L42 8c-3 6-17 6-20 0z"/></svg></button>
+  <button type="button" id="skin" data-name="Tom de pele|Skin tone|Tono de piel"><i></i><i></i><i></i></button>
+</nav>
+<div id="held" hidden><img alt="" draggable="false" data-pic="bottle-empty"><img id="milk" alt="" draggable="false" data-pic="bottle"></div>
+
+<script src="../idioma.js"></script>
+<script src="baby.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

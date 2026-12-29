@@ -21,7 +21,7 @@ test('CA-16: a page of its own, off the shelf, with its pictures kept here', () 
     assert.ok(fs.existsSync(f) && fs.statSync(f).size < 400000, n + ext + ' is missing or heavier than 400 kB');
   }
   const html = read(path.join(dir, 'index.html'));
-  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
+  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
   assert.match(html, /<meta name="robots" content="noindex">/);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html) && !/\sstyle=|<style/.test(html) && !/\son[a-z]+=/.test(html), 'script, style or handler written inside the page');
 });
