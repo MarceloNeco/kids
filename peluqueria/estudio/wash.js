@@ -7,6 +7,9 @@
    over when most of the hair has it; the rest follows by itself: wet, then foam, then rinse, then clean.
    No tool is named here: a tool of the list (clients.js) has water: true (it wets and rinses, and hits `reach` points
    above the finger, which holds its base) or foam: true (the finger rubs foam into wet hair), and how far it pushes the hair.
+   The water runs (spec docs/specs/estudio-fatia-9.md): from where it hits the hair it goes on through the hair towards the
+   drain of the basin (drain, in the line of the client), as far as there is hair; on its way it wets and rinses, weaker
+   than where it hits (flow, in the line of the tool), and at the tip drops go on to the drain.
    The screen (studio.js) places the sheet, shows the buttons and plays the sounds. Nothing is drawn while nothing happens. */
 (function () {
   'use strict';
@@ -21,14 +24,24 @@
   var SPREAD = 34, EASE = 0.3, REST = 0.86, WOBBLE = 0.18; // the push: widest at this distance, how fast it comes and goes (per frame of 1/60 s), how much it trembles
   var FILL = 0.4;                                          // the rest of a step follows in this long (s)
   var DARK = 0.58, RICH = 1.25, GLINT = 90, DEEP = 0.9;    // wet hair: darker, richer in colour, with glints on its lightest strands (more of them on dark hair, which cannot get darker)
+  var RUN = 16, R_RUN = 26, FAR = 0.6;                     // the water that runs: a point of its way every so far, how wide it wets, how much weaker it is at the tip than at its start
+  // the curves the water may take to the drain: where their middle is pulled to, as shares of the way across and of the way down. The first goes
+  // almost straight; the others bow more and more to the side away from the drain, around the face and the towel
+  var BOWS = [[0.2, 0.65], [0, 0.65], [-0.25, 0.65], [-0.5, 0.8], [-1, 0.5], [-1.25, 0.3], [-1.5, 0.15]], LEAP = 2;
+  var THIN = 3 * RUN / (4 * R_RUN);                        // the points of the way overlap: each gives this share, so that the hair on the way gets what the line of the tool says
+  var GUSH = 0.35, EBB = 0.3;                              // it reaches the tip in this long, and is gone in this long once the water leaves the hair (s)
+  var FAINT = 0.04, WIDE = 56, SLIM = 26;                  // the least water a sheet shows at a time; how wide its threads are at the start and at the tip
+  var STRANDS = 7;                                         // the threads of the water that runs
 
   var stage, sink, view, vc, on = {}, tools = [], clients = {};
   var cur = null, open = false, calmly = false, tool = null, next = null;
   var wet, foam, soaked, lathered, clean;
   var mask, comp, tmp, suds, brush, bubbles;               // sheets: where it is wet, the hair as it is now, a scratch, the foam; and the stamps
-  var kx, ky, live = null, pushed = 0;                     // the net: how far each knot is from its place, the knots that are away, the furthest
+  var kx, ky, ax, ay, live = null, pushed = 0;             // the net: how far each knot is from its place and where it is pushed to, the knots that are away, the furthest
+  var way = [], spring = null, gush = 0;                   // the water that runs: the points of its way (with the side of each), where it starts, how much of it is there (0 to 1)
   var finger = -1, fx = 0, fy = 0, lx = 0, ly = 0, carry = 0, moved = 0, hit = null;
   var bits = [], fills = [], dirty = null;
+  var made = 0;                                            // how much hair was made again, in points of area, since the page opened (for the tests)
   var raf = 0, last = 0, frames = 0, spent = 0, clock = 0;
 
   function sheet(w, h) { var c = d.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -94,20 +107,46 @@
   }
   function mark(x, y, r) { var b = [x - r, y - r, x + r, y + r]; dirty = dirty ? [Math.min(dirty[0], b[0]), Math.min(dirty[1], b[1]), Math.max(dirty[2], b[2]), Math.max(dirty[3], b[3])] : b; }
   // water at a point: the hair near it gets wetter and loses foam
-  function water(x, y, much) {
-    var r = brush.width / 2, mx = mask.getContext('2d'), sx = suds.getContext('2d'), did = false;
-    near(x, y, R_WATER, function (i, w) {
+  // (reach: how far around the point, the jet when not said; a point of the way of the water is narrower and is not heard)
+  function water(x, y, much, reach) {
+    var r = (reach || R_WATER) + 8, mx = mask.getContext('2d'), sx = suds.getContext('2d'), did = false, a = Math.min(1, much);
+    near(x, y, reach || R_WATER, function (i, w) {
       if (wet[i] < 1) { wet[i] = Math.min(1, wet[i] + much * w); did = true; }
-      if (foam[i] > 0) { foam[i] = Math.max(0, foam[i] - much * w); did = true; if (!calmly && Math.random() < 0.3) bits.push(drop(x, y, true)); }
+      if (foam[i] > 0) { foam[i] = Math.max(0, foam[i] - much * w); did = true; if (!calmly && !reach && Math.random() < 0.3) bits.push(drop(x, y, true)); }
     });
     if (did) {
-      mx.globalAlpha = Math.min(1, much); mx.drawImage(brush, x - r, y - r); mx.globalAlpha = 1;
-      sx.globalCompositeOperation = 'destination-out'; sx.globalAlpha = Math.min(1, much); sx.drawImage(brush, x - r, y - r); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
+      mx.globalAlpha = a; mx.drawImage(brush, x - r, y - r, 2 * r, 2 * r); mx.globalAlpha = 1;
+      sx.globalCompositeOperation = 'destination-out'; sx.globalAlpha = a; sx.drawImage(brush, x - r, y - r, 2 * r, 2 * r); sx.globalAlpha = 1; sx.globalCompositeOperation = 'source-over';
       mark(x, y, r);
     }
+    if (reach) return;
     if (hairAt(x, y) && on.work) on.work(tool);            // water on hair is heard
     steps();
   }
+  // the way of the water from where it hits: a soft curve to the drain, as far as there is hair. Each point knows its side.
+  // The first curve that does not cross the face or the towel is taken: a way that leaves the hair and finds hair again
+  // further on is not a way. A notch in the hair (up to LEAP points in a row) does not stop the water
+  function course(h) {
+    var to = cur.drain, n = Math.ceil(Math.sqrt((to[0] - h.x) * (to[0] - h.x) + (to[1] - h.y) * (to[1] - h.y)) / RUN), out, cx, cy, last, miss, more, j, i, t, x, y, a, b, l;
+    for (j = 0; j < BOWS.length; j++) {
+      cx = h.x + (to[0] - h.x) * BOWS[j][0]; cy = h.y + (to[1] - h.y) * BOWS[j][1]; out = []; last = 0; miss = 0; more = false;
+      for (i = 1; i <= n && !more; i++) {
+        t = i / n; x = (1 - t) * (1 - t) * h.x + 2 * t * (1 - t) * cx + t * t * to[0]; y = (1 - t) * (1 - t) * h.y + 2 * t * (1 - t) * cy + t * t * to[1];
+        if (miss > LEAP) { more = hairAt(x, y); continue; }
+        out.push({ x: x, y: y, nx: 0, ny: 0 });
+        if (hairAt(x, y)) { last = out.length; miss = 0; } else miss++;
+      }
+      if (!more) break;
+    }
+    if (more) return [];
+    out.length = last;
+    for (i = 0; i < out.length; i++) {
+      a = i ? out[i - 1] : h; b = i < out.length - 1 ? out[i + 1] : out[i]; l = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1;
+      out[i].nx = (b.y - a.y) / l; out[i].ny = -(b.x - a.x) / l;
+    }
+    return out;
+  }
+  function reached() { return Math.ceil(way.length * Math.min(1, gush)); }   // how many points of its way the water has reached
   // a dab of rubbing at a point: wet hair near it gets foam
   function rub(x, y) {
     var sx = suds.getContext('2d'), did = false, i, a, r, px, py, b;
@@ -167,22 +206,30 @@
   function compose(b) {
     var x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1])), w = Math.min(W, Math.ceil(b[2])) - x0, h = Math.min(H, Math.ceil(b[3])) - y0, cx = comp.getContext('2d'), tx = tmp.getContext('2d');
     if (w <= 0 || h <= 0) return;
+    made += w * h;
     tx.save(); tx.beginPath(); tx.rect(x0, y0, w, h); tx.clip();
     tx.clearRect(x0, y0, w, h); tx.drawImage(cur.dark, x0, y0, w, h, x0, y0, w, h);
     tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, x0, y0, w, h, x0, y0, w, h); tx.restore();
     cx.clearRect(x0, y0, w, h); cx.drawImage(cur.dry, x0, y0, w, h, x0, y0, w, h); cx.drawImage(tmp, x0, y0, w, h, x0, y0, w, h);
   }
-  // the net: the knots near the push go away from it, the others come back to their places
-  function net(dt, p) {
-    var k = 1 - Math.pow(1 - EASE, dt * 60), back = Math.pow(REST, dt * 60), far = SPREAD * 3, b, qx, qy, i, dx, dy, r2, r, t, tx, ty, most = 0, keep = null;
-    if (p) { b = [Math.max(0, Math.floor((p.x - far) / Q)), Math.max(0, Math.floor((p.y - far) / Q)), Math.min(QW - 1, Math.ceil((p.x + far) / Q)), Math.min(QH - 1, Math.ceil((p.y + far) / Q))]; live = live ? [Math.min(live[0], b[0]), Math.min(live[1], b[1]), Math.max(live[2], b[2]), Math.max(live[3], b[3])] : b; }
+  // the net: the knots near a push go away from it, the others come back to their places. A push has its place, how far
+  // it pushes (a) and how far from it the push is widest (s)
+  function net(dt, list) {
+    var k = 1 - Math.pow(1 - EASE, dt * 60), back = Math.pow(REST, dt * 60), b, qx, qy, i, j, p, far, dx, dy, r2, r, t, tx, ty, most = 0, keep = null;
+    for (j = 0; list && j < list.length; j++) {
+      p = list[j]; far = p.s * 3;
+      b = [Math.max(0, Math.floor((p.x - far) / Q)), Math.max(0, Math.floor((p.y - far) / Q)), Math.min(QW - 1, Math.ceil((p.x + far) / Q)), Math.min(QH - 1, Math.ceil((p.y + far) / Q))];
+      live = live ? [Math.min(live[0], b[0]), Math.min(live[1], b[1]), Math.max(live[2], b[2]), Math.max(live[3], b[3])] : b;
+      for (qy = b[1]; qy <= b[3]; qy++) for (qx = b[0]; qx <= b[2]; qx++) {
+        dx = qx * Q - p.x; dy = qy * Q - p.y; r2 = dx * dx + dy * dy;
+        if (r2 <= 1 || r2 >= far * far) continue;
+        i = qy * QW + qx; r = Math.sqrt(r2); t = p.a * (r / p.s) * Math.exp(0.5 - r2 / (2 * p.s * p.s)) * (1 + WOBBLE * Math.sin(clock * 18 + i * 1.7)) / r;
+        ax[i] += dx * t; ay[i] += dy * t;
+      }
+    }
     if (!live) { pushed = 0; return; }
     for (qy = live[1]; qy <= live[3]; qy++) for (qx = live[0]; qx <= live[2]; qx++) {
-      i = qy * QW + qx; tx = ty = 0;
-      if (p) {
-        dx = qx * Q - p.x; dy = qy * Q - p.y; r2 = dx * dx + dy * dy;
-        if (r2 > 1 && r2 < far * far) { r = Math.sqrt(r2); t = p.a * (r / SPREAD) * Math.exp(0.5 - r2 / (2 * SPREAD * SPREAD)) * (1 + WOBBLE * Math.sin(clock * 18 + i * 1.7)) / r; tx = dx * t; ty = dy * t; }
-      }
+      i = qy * QW + qx; tx = ax[i]; ty = ay[i]; ax[i] = ay[i] = 0;
       if (tx || ty) { kx[i] += (tx - kx[i]) * k; ky[i] += (ty - ky[i]) * k; } else { kx[i] *= back; ky[i] *= back; }
       t = Math.abs(kx[i]) + Math.abs(ky[i]);
       if (t > 0.05) { r = Math.sqrt(kx[i] * kx[i] + ky[i] * ky[i]); if (r > most) most = r; keep = keep ? [Math.min(keep[0], qx), Math.min(keep[1], qy), Math.max(keep[2], qx), Math.max(keep[3], qy)] : [qx, qy, qx, qy]; }
@@ -191,6 +238,10 @@
     live = keep; pushed = most;
   }
   function drop(x, y, white) { return { x: x + (Math.random() - 0.5) * 80, y: y + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 90, vy: 110 + Math.random() * 170, t: 0, life: 0.4 + Math.random() * 0.35, white: white }; }
+  function drip(p) {                                       // a drop that leaves the tip of the hair for the drain
+    var to = cur.drain, dx = to[0] - p.x, dy = to[1] - p.y, l = Math.sqrt(dx * dx + dy * dy) || 1, v = 140 + Math.random() * 90;
+    return { x: p.x + (Math.random() - 0.5) * 16, y: p.y + (Math.random() - 0.5) * 10, vx: dx / l * v + (Math.random() - 0.5) * 30, vy: dy / l * v + (Math.random() - 0.5) * 30, t: 0, life: Math.min(0.7, l / v), drip: true };
+  }
   function star() { var b = cur.box; return { x: b[0] + Math.random() * (b[2] - b[0]), y: b[1] + Math.random() * (b[3] - b[1]), vx: 0, vy: 0, t: -Math.random() * 0.5, life: 0.9, star: true, s: 10 + Math.random() * 14 }; }
   function draw() {
     var x = vc, qx, qy, i, l, r, t, b, p, o = by(tool), u, k;
@@ -209,13 +260,34 @@
       x.fillStyle = p; x.beginPath(); x.arc(hit.x, hit.y, 80, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over';
     }
     x.drawImage(suds, 0, 0);
+    if (gush && way.length) stream(x);
     for (i = 0; i < bits.length; i++) {
       p = bits[i]; if (p.t < 0) continue; k = 1 - p.t / p.life;
       if (p.star) { u = p.s * Math.sin(Math.PI * (1 - k)); x.fillStyle = 'rgba(255,255,255,' + (0.9 * Math.sin(Math.PI * (1 - k))).toFixed(2) + ')'; x.beginPath(); x.moveTo(p.x, p.y - u); x.lineTo(p.x + u * 0.25, p.y - u * 0.25); x.lineTo(p.x + u, p.y); x.lineTo(p.x + u * 0.25, p.y + u * 0.25); x.lineTo(p.x, p.y + u); x.lineTo(p.x - u * 0.25, p.y + u * 0.25); x.lineTo(p.x - u, p.y); x.lineTo(p.x - u * 0.25, p.y - u * 0.25); x.fill(); continue; }
-      x.strokeStyle = p.white ? 'rgba(255,255,255,' + (0.9 * k).toFixed(2) + ')' : 'rgba(214,240,255,' + (0.8 * k).toFixed(2) + ')'; x.lineWidth = p.white ? 7 : 4; x.lineCap = 'round';
+      x.strokeStyle = p.drip ? 'rgba(104,176,236,' + (0.95 * k).toFixed(2) + ')' : p.white ? 'rgba(255,255,255,' + (0.9 * k).toFixed(2) + ')' : 'rgba(214,240,255,' + (0.8 * k).toFixed(2) + ')'; x.lineWidth = p.white ? 7 : p.drip ? 5.5 : 4; x.lineCap = 'round';
       x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06); x.stroke();
     }
     if (finger >= 0 && o && o.water) shower(x, o.reach);
+  }
+  // the water that runs: a soft sheet of it and threads that run along its way, over the hair only
+  function stream(x) {
+    var n = reached(), tip, g, i, j, u, p, w;
+    if (n < 1) return;
+    tip = way[n - 1];
+    x.save(); x.globalCompositeOperation = 'source-atop'; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(214,240,255,' + (0.22 * gush).toFixed(3) + ')'; x.lineWidth = 40;
+    x.beginPath(); x.moveTo(spring.x, spring.y); for (i = 0; i < n; i++) x.lineTo(way[i].x, way[i].y); x.stroke();
+    x.setLineDash([20, 13]);
+    for (j = 0; j < STRANDS; j++) {
+      u = j / (STRANDS - 1) - 0.5;
+      g = x.createLinearGradient(spring.x, spring.y, tip.x, tip.y);
+      g.addColorStop(0, (j % 2 ? 'rgba(255,255,255,' : 'rgba(186,226,255,') + (0.9 * gush).toFixed(3) + ')'); g.addColorStop(1, (j % 2 ? 'rgba(255,255,255,' : 'rgba(186,226,255,') + (0.45 * gush).toFixed(3) + ')');
+      x.strokeStyle = g; x.lineWidth = j % 2 ? 2.5 : 3.5; x.lineDashOffset = -clock * 300 + j * 9;
+      x.beginPath(); x.moveTo(spring.x + way[0].nx * WIDE * u, spring.y + way[0].ny * WIDE * u);
+      for (i = 0; i < n; i++) { p = way[i]; w = (WIDE - (WIDE - SLIM) * (i + 1) / way.length) * u + 2.5 * Math.sin(clock * 6 + j * 2 + i * 0.7); x.lineTo(p.x + p.nx * w, p.y + p.ny * w); }
+      x.stroke();
+    }
+    x.restore();
   }
   // the shower head: the finger holds its base, the head is above the finger and the water goes on up to where it hits
   function shower(x, reach) {
@@ -250,17 +322,31 @@
   // ---------- the loop: only while something happens ----------
   function run() { if (!raf && open) { last = 0; raf = requestAnimationFrame(tick); } }
   function tick(now) {
-    var t0 = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, o = by(tool), p = null, i, b;
+    var t0 = performance.now(), dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60, o = by(tool), p = null, runs = false, rate, every, n, i, b;
     raf = 0; last = now; clock += dt; frames++;
     if (!open) return;
     if (finger >= 0 && o) {
       if (o.water) {
         hit = { x: fx, y: fy - o.reach, hair: hairAt(fx, fy - o.reach) };
-        water(hit.x, hit.y, dt / (lathered && !clean ? RINSE : SOAK));
-        if (hit.hair) { p = { x: hit.x, y: hit.y, a: o.push || 0 }; if (!calmly) { bits.push(drop(hit.x, hit.y, false)); bits.push(drop(hit.x, hit.y, false)); } }
-      } else if (o.foam && moved > 0 && hairAt(fx, fy)) p = { x: fx, y: fy, a: o.push || 0 };
+        rate = dt / (lathered && !clean ? RINSE : SOAK);
+        water(hit.x, hit.y, rate);
+        if (hit.hair) {
+          p = [{ x: hit.x, y: hit.y, a: o.push || 0, s: SPREAD }]; if (!calmly) { bits.push(drop(hit.x, hit.y, false)); bits.push(drop(hit.x, hit.y, false)); }
+          if (o.flow && cur.drain) { way = course(hit); spring = { x: hit.x, y: hit.y }; runs = way.length > 0; }
+        }
+      } else if (o.foam && moved > 0 && hairAt(fx, fy)) p = [{ x: fx, y: fy, a: o.push || 0, s: SPREAD }];
       moved = Math.max(0, moved - dt * 600);               // rubbing moves the hair while the finger goes
     } else hit = null;
+    gush = runs ? Math.min(1, gush + dt / GUSH) : Math.max(0, gush - dt / EBB);
+    if (!gush) way = [];
+    if (runs) {                                            // on its way the water wets and rinses, weaker the further it goes
+      // (so little water at a time would not show on a sheet of 256 steps, and wetting a little of the way in every frame makes the whole way be
+      // drawn again in every frame: the way gets its water once in a few frames, all of it in the same frame, with the water of those frames)
+      every = Math.max(1, Math.ceil(FAINT / (rate * o.flow * THIN * (1 - FAR))));
+      if (!(frames % every)) for (n = reached(), i = 0; i < n; i++) { water(way[i].x, way[i].y, every * rate * o.flow * THIN * (1 - FAR * (i + 1) / way.length), R_RUN); }
+      steps();
+      if (gush >= 1 && !calmly && Math.random() < 0.6) bits.push(drip(way[way.length - 1]));
+    }
     if (calmly) p = null;
     filling(dt);
     net(dt, p);
@@ -268,7 +354,7 @@
     if (dirty) { compose(dirty); dirty = null; }
     draw();
     spent += performance.now() - t0;
-    if (finger >= 0 || live || bits.length || fills.length) raf = requestAnimationFrame(tick);
+    if (finger >= 0 || live || bits.length || fills.length || gush) raf = requestAnimationFrame(tick);
   }
 
   // ---------- the finger ----------
@@ -301,7 +387,8 @@
   function reset() {
     var x;
     wet = new Float32Array(N); foam = new Float32Array(N); soaked = lathered = clean = false;
-    kx = new Float32Array(QW * QH); ky = new Float32Array(QW * QH); live = null; pushed = 0;
+    kx = new Float32Array(QW * QH); ky = new Float32Array(QW * QH); ax = new Float32Array(QW * QH); ay = new Float32Array(QW * QH); live = null; pushed = 0;
+    way = []; spring = null; gush = 0;
     bits = []; fills = []; dirty = null; finger = -1; hit = null; next = null; moved = 0;
     [mask, tmp, suds].forEach(function (c) { c.getContext('2d').clearRect(0, 0, W, H); });
     x = comp.getContext('2d'); x.clearRect(0, 0, W, H); if (cur) x.drawImage(cur.dry, 0, 0);
@@ -319,7 +406,7 @@
       stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
       list.forEach(function (c) {
         if (!c.basin || !c.basinHair) return;
-        var o = { id: c.id }, left = 2;
+        var o = { id: c.id, drain: c.drain }, left = 2;
         function got() { if (--left) return; if (!o.pic || !o.hairPic) return; build(o); if (o.ready) { clients[o.id] = o; if (on.loaded) on.loaded(o.id); } }
         load(c.basin, function (img) { o.pic = img; got(); });
         load(c.basinHair, function (img) { o.hairPic = img; got(); });
@@ -351,7 +438,8 @@
       var i;
       if (x !== undefined) { i = cur ? cellAt(x, y) : -1; return i < 0 || !cur.cells[i] ? { hair: false, wet: 0, foam: 0 } : { hair: true, wet: wet[i], foam: foam[i] }; }
       return { who: open && cur ? cur.id : null, tool: tool, offered: next, step: cur ? step() : null, wet: !cur ? 0 : soaked ? 1 : share(wet), foam: cur ? share(foam) : 0,
-        push: pushed, frames: frames, cost: frames ? spent / frames : 0, running: !!raf };
+        push: pushed, frames: frames, cost: frames ? spent / frames : 0, made: made, running: !!raf,
+        run: reached() * RUN, course: way.slice(0, reached()).map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }) };
     }
   };
 })();
