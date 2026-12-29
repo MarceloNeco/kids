@@ -88,7 +88,8 @@
     if (im.complete && !im.naturalWidth) copia();
   });
   function marcarSom() { $('btSom').textContent = pref.som ? '🔊' : '🔇'; if (som) som.mudo(!pref.som); }
-  $('btSom').addEventListener('click', function () { pref.som = !pref.som; gravar(CHAVE_PREF, pref); marcarSom(); });
+  $('btSom').addEventListener('click', function () { pref.som = !pref.som; gravar(CHAVE_PREF, pref); marcarSom();
+    try { if (pref.som) localStorage.removeItem('sonarone-efeitos-mudo:peluqueria'); else localStorage.setItem('sonarone-efeitos-mudo:peluqueria', '1'); } catch (e) {} });   // the haircut (estudio/) opens the same way: this is where its sound piece remembers
   function marcarMinhas() { $('btMinhas').setAttribute('aria-pressed', String(!!pref.minhas)); }
   $('btMinhas').addEventListener('click', function () { pref.minhas = !pref.minhas; gravar(CHAVE_PREF, pref); marcarMinhas(); });
   $('btJogar').addEventListener('click', jogar);

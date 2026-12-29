@@ -208,7 +208,8 @@ test('CA-95: who turned the sound off in the falling-items game finds the haircu
   await pg.tap('.client-card'); assert.ok(await silent(pg)); assert.deepEqual(pg.songs, []);
   await pg.tap('#sound'); await playing(pg);                // turned on here, it stays on when coming again
   await pg.goto(game); await cut(); await pg.tap('.client-card'); await playing(pg);
-  await pg.goto(game); await press(); await press(); await cut(); await pg.tap('.client-card'); await playing(pg);   // off and on in the game: on
+  await pg.tap('#sound'); await stopped(pg);
+  await pg.goto(game); await press(); await cut(); await pg.tap('.client-card'); await playing(pg);   // turned on again in the game (it was still off there): on here too
   await ctx.close();
 });
 
