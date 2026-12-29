@@ -201,7 +201,9 @@ put photos of people or children's names in the repository (it is public).
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
   feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
-  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. Watchers
+  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. The card
+  icon `som` ("Precisa de som", owner, 28/Dec/2026) is only for a game that does not work without sound (today Gera
+  Sonhos, the former Contador de Histórias) and is not a filter. Watchers
   `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.
 - **Owner's new ideas for the shelf or access**: write them in `PENDENCIAS.md` ("Backlog da estante e do acesso"), with
   the date, before answering (until EaglePlanONE is live; then propose them through its port).
@@ -216,7 +218,38 @@ put photos of people or children's names in the repository (it is public).
   much of the pose there is (`R.blend` from the dance and back, the turn of the moves waits), `SELFIES` = the 5 poses of the owner's sheet, one after the other (the arm goes out aside, past the friend of that side: `beside`; `me`, `lo`, `hi` = the signs, `wink`; `R.reach` takes a hand to a place of the picture;
   in the third and fourth `passing` gives the phone from one hand to the other: `P.phoneIn`), three new hands in `painted/hands.webp` (`vee`, `thumb`, `hold`, fourth row), `spot` places the three, `gaze` leans the heads and moves the irises to the phone (`P.look`: the shader moves only the iris). **The face is one painting: turning the head on purpose makes it crooked, lean it instead**; `P.smile` = the open mouth, a painting over the closed one (`painted/smile-*.webp`, cut from the owner's own sheet: use his drawings as they are before trying to imitate them); `P.wink` (0 to 1) = two more paintings of his, `wink-*.webp` (the eye on the left of the picture squeezed shut, brow and cheek with it; the hair of each head stays over it) and `grin-*.webp` (the laugh of that side); the eye shadow is a piece of its own, `shade`, under the wink; `P.posing` draws an arm from the shoulder to the hand, so a folded forearm is over the sleeve; `blinks` = nobody blinks while posing. `close` makes the photo as the phone sees it (`R.fromAbove`: bodies seen from above; the arm grows to the corner on the side of the phone; `P.spin = 0`, or thin lines show on the clothes): **never empty `P.angle`, the engine breaks without a warning and the game falls back to the still painting**,
   `shooting` calls `onCount` and `onFlash`; `PaintedStage.every` = seconds of dancing until she takes one alone (tests change it). A photo never takes the place of an open window: it waits in
-  the corner (`#selfieShot`). Shelf 215. Not tried on a real phone. Next: hear the owner and his daughters.
+  the corner (`#selfieShot`). Shelf 217. Not tried on a real phone. Next: hear the owner and his daughters.
+- Before: 28/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.0, the body
+  reading with the skeleton on** (PENDENCIAS #148; game PENDENCIAS #63; spec `docs/specs/baguncolandia-leitura-do-corpo.md`,
+  RN-1 to RN-17, CA-1 to CA-17; tests `baguncolandia/teste/gestures.test.js`, `readers.test.js` and new blocks in `jogo` and
+  `pagina`, committed red before the code; 44 planted errors bite). The owner asked for a measured review of the motion
+  detection, thought for his two daughters in front of one camera. New `baguncolandia/gestures.js` = the rules, no screen and
+  no camera: what counts as a reading (`measure`: shoulders and hips in sight, trunk not too small, not lying), the ruler
+  (biggest trunk of the last 3 s), the standing height (1 s still, or the calmest second of the first 5), jump (hip 0.12
+  trunk up, feet too when in sight), crouch (0.28 down), 0.35 s after a landing without crouch, last command held 0.4 s,
+  long jump or crouch = she stepped back or forward (`create`); and who is who (`tracker`). `esqueleto.js` rewritten: **one
+  reader per child, each looking for one person**, with the other child's column painted grey on a small canvas
+  (`Esqueleto.read(video, ms, players, frameMs)`; `detectar` is gone). The library with two people at once saw both in 28 %
+  of the lab readings; never go back to `numPoses: 2` (a test forbids it). When both readers end on one person, the one that
+  came from the sister gives her up (`odd`: a mark for arriving, for a sideways jump, for a body that changed size); the
+  one who runs is not "the one that moved". The phone sends `s` with the skeleton (`validar` in `jogo.js` cleans it); the
+  engine obeys it (`esqueleto(j, k, ts, g)`, `leitura`) and lets go after 0.7 s without news; a phone with the earlier
+  version still plays (the box rule stays for it). On the TV, with one phone and two children, each one's lane is centred
+  where she stood when she got ready (`naRaia` in `app.js`). The phone reads on every new camera picture
+  (`agendarLeitura`) and says in a word what is missing. Lab numbers (public research videos of adults, kept outside
+  every repository; scripts and sums in `frentes/passagens/materiais/baguncolandia-movimento/`): jumps seen at 10 readings
+  a second from 20 % to 67 %; false crouches standing from 1.4 to 0.0 a minute; two people side by side, each seen by her
+  own reader, from 28 % to 87 % of the readings; one walking in front of the other kept her avatar in 63 of 64 passes
+  (before: 0 of 32). Checked in the lab on a Chromium 79 TV page paired with a current phone page. **Not tested: a real
+  phone, a real TV, children, a dark room, home Wi-Fi; nobody has played it.** One independent review: "pode publicar", 7
+  findings reproduced, none critical or high; over the method's limit of 5, so the slice was split: six fixed here, each a red
+  test first (**readings that turn out to be the sister's are undone whole**: `mark`, `keep`, `back`, `safe` in `gestures.js`;
+  the standing place is measured again when the match starts: `again`; the game looks through the reader that exists; a failing
+  library lets the command go: `rest`), two left as game #68 (cap of 20 readings a second) and #69 (house modes ignore the new
+  jump and crouch). Known limits: with one player and two people in the picture the reader still changes person 1.4 times a
+  minute; when both children leave and come back, each becomes the player of the side she is on; the reading runs on the
+  page's own thread (game #65). Shelf 215. Next: the guided measurement screen with a report to paste and the big-word
+  warnings on the TV (game #64); then the owner tries it with his daughters and pastes the report.
 - Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
