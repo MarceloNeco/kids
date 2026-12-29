@@ -331,3 +331,82 @@ test('CA-27: with the water running, still and passing, a frame costs little; at
   assert.ok(await still(pg, 500), 'frames at rest');
   clean(pg); await pg.context().close();
 });
+
+// the findings of the independent review, each with its test
+
+// places beside the towel and the face: straight on, the way to the drain would cross them
+const AROUND = { girl: [[200, 440], [210, 440], [220, 440], [566, 440], [576, 440], [230, 344], [546, 344]], boy: [[204, 484], [564, 484]] };
+const DRAIN = { girl: [383, 862], boy: [380, 856] }, CLOSE = { girl: 90, boy: 130 }, SLOW = 9;   // SLOW: the script of a frame, in ms, with the processor four times slower
+
+test('CA-29: beside the towel and the face the water goes around them and runs to the tip of the hair; it never stops at the cloth', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await basin(who);
+    for (const at of AROUND[who]) {
+      assert.ok((await wash(pg, at[0], at[1])).hair, who + ': no hair at ' + at);
+      const way = await flowing(pg, at, who + ' at ' + at), tip = way[way.length - 1];
+      assert.ok(far(tip, DRAIN[who]) <= CLOSE[who], who + ' at ' + at + ': the water stops at ' + tip + ', ' + Math.round(far(tip, DRAIN[who])) + ' points from the drain');
+      await pg.mouse.up(); await pg.waitForTimeout(450);
+    }
+    clean(pg); await pg.context().close();
+  }
+  // the finger goes from the outside towards the face: the water goes on running to the tip all the way
+  const pg = await basin('girl');
+  await flowing(pg, [180, 440], 'girl');
+  for (const x of [190, 200, 210, 220]) {
+    const p = await sink(pg, x, 440 + REACH); await pg.mouse.move(p.x, p.y); await pg.waitForTimeout(200);
+    assert.ok(await run(pg) >= 300, 'with the water at x = ' + x + ' beside the towel it runs only ' + await run(pg) + ' points');
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-30: the way of the water follows the finger: it starts where the water hits now, not where it hit first', async () => {
+  const pg = await basin('girl'), a = SIDE.girl, b = [600, 560];
+  const first = await flowing(pg, a, 'girl');
+  assert.ok(far(first[0], a) <= 40, 'the way starts at ' + first[0] + ', far from where the water hits');
+  const from = await sink(pg, a[0], a[1] + REACH), to = await sink(pg, b[0], b[1] + REACH);
+  for (let i = 1; i <= 12; i++) { await pg.mouse.move(from.x + (to.x - from.x) * i / 12, from.y + (to.y - from.y) * i / 12); await pg.waitForTimeout(30); }
+  await pg.waitForTimeout(500);
+  const then = await course(pg);
+  assert.ok(then.length >= 6, 'no water runs at the new place: ' + then.length + ' points');
+  assert.ok(far(then[0], b) <= 40, 'the finger went to ' + b + ' and the way still starts at ' + then[0]);
+  assert.ok(then.every(p => p[0] > 384), 'the way is still on the side the finger left: ' + JSON.stringify(then.slice(0, 4)));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-18, the times: the water reaches the tip of the hair in at most half a second, and is gone at most half a second after the finger leaves', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await basin(who);
+    await P(pg, () => {
+      const T = window.__times = { down: 0, up: 0, runs: [] };
+      addEventListener('pointerdown', () => { T.down = performance.now(); }, true);
+      addEventListener('pointerup', () => { T.up = performance.now(); }, true);
+      (function f() { T.runs.push([performance.now(), window.__studio.wash().run || 0]); requestAnimationFrame(f); })();
+    });
+    await hold(pg, SIDE[who]); await pg.waitForTimeout(1200); await pg.mouse.up(); await pg.waitForTimeout(1200);
+    const t = await P(pg, () => {
+      const T = window.__times, full = Math.max.apply(null, T.runs.map(r => r[1]));
+      const tip = T.runs.filter(r => r[0] >= T.down && r[1] === full)[0], gone = T.runs.filter(r => r[0] > T.up && r[1] === 0)[0];
+      return { full: full, came: tip ? tip[0] - T.down : -1, left: gone ? gone[0] - T.up : -1 };
+    });
+    assert.ok(t.full >= 100, who + ': the water did not run: ' + t.full);
+    assert.ok(t.came >= 0 && t.came <= 500, who + ': the water took ' + Math.round(t.came) + ' ms to reach the tip');
+    assert.ok(t.left >= 0 && t.left <= 500, who + ': the water took ' + Math.round(t.left) + ' ms to leave');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-31: on a device four times slower, a frame of water that runs through dry hair and through foam still costs the script little', async () => {
+  const pg = await basin('girl', { viewport: { width: 412, height: 800 } });
+  const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const part = async f => { const a = await wash(pg); await f(); const b = await wash(pg); return (b.cost * b.frames - a.cost * a.frames) / Math.max(1, b.frames - a.frames); };
+  const dry = await part(async () => { await hold(pg, SIDE.girl); await pg.waitForTimeout(2000); });
+  await pg.mouse.up();
+  assert.ok(dry <= SLOW, 'water held on dry hair: ' + dry.toFixed(1) + ' ms a frame on the slow device');
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await soak(pg, 'girl'); await pg.mouse.up(); await lather(pg, 'girl'); await calm(pg);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const foam = await part(async () => { await hold(pg, SIDE.girl); await pg.waitForTimeout(2000); });
+  await pg.mouse.up();
+  assert.ok(foam <= SLOW, 'water held on foam: ' + foam.toFixed(1) + ' ms a frame on the slow device');
+  clean(pg); await pg.context().close();
+});
