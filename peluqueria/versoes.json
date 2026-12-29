@@ -2,6 +2,23 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.18.0",
+      "data": "28/Dez/2026",
+      "hora": "21:40:00",
+      "pt": [
+        "🚿 Na pia do salão a água agora escorre: do ponto onde bate, ela corre pelo cabelo até a ponta, no caminho do ralo",
+        "💧 Por onde a água escorre o cabelo molha, a espuma sai e o cabelo se abre um pouco; na ponta, gotinhas vão para o ralo"
+      ],
+      "en": [
+        "🚿 At the salon basin the water now runs: from where it hits, it flows through the hair to the tips, on its way to the drain",
+        "💧 Where the water runs the hair gets wet, the foam washes away and the hair parts a little; at the tips, little drops go to the drain"
+      ],
+      "es": [
+        "🚿 En el lavacabezas el agua ahora corre: desde donde cae, baja por el pelo hasta las puntas, camino del desagüe",
+        "💧 Por donde corre el agua el pelo se moja, la espuma se va y el pelo se abre un poco; en las puntas, unas gotitas van al desagüe"
+      ]
+    },
+    {
       "versao": "0.17.0",
       "data": "28/Dez/2026",
       "hora": "19:40:00",

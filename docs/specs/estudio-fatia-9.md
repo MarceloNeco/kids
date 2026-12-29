@@ -97,3 +97,10 @@ dedo). Mechas desenhadas no cabelo molhado. Som próprio de água escorrendo (o 
 ## 8. Histórico
 
 - 28/Dez/2026: ficha escrita, a partir do vídeo de exemplo do dono (28/Dez/2026).
+- 28/Dez/2026, noite: código e testes verdes. Vistas de perto as fotos da tela, três acertos antes de publicar, cada um
+  com a sua guarda: os pontos do caminho se sobrepõem e molhavam umas três vezes mais rápido do que o número diz
+  (`THIN`; CA-21 mede o tempo de cada lugar); a água do caminho é pouca por quadro e não aparecia inteira numa folha de
+  256 níveis (`FAINT`: pinta de tempos em tempos a água desses quadros); o enxágue do caminho fazia uma chuva de
+  respingos brancos na louça (CA-22). Fios mais largos (de 40 e 20 para 56 e 26 pontos, 7 fios). O CA-4 da fatia 7
+  mudou de medida (CA-28). 17 erros plantados, um de cada vez, numa cópia à parte: todos pegos (um escapou na primeira
+  vez e mostrou que "fora do caminho" era medido longe demais; agora é medido a 50 pontos do caminho).

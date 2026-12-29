@@ -211,7 +211,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
+- Last delivery: 28/Dec/2026, twelfth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.18.0, at the
+  basin the water runs through the hair to the drain** (game PENDENCIAS #51; spec `docs/specs/estudio-fatia-9.md`, RN-1 to
+  RN-9, CA-18 to CA-28; tests `peluqueria/teste/estudio-escorre.test.js`, committed red before the code), the tuning of
+  the wash by the owner's example video (kept in words only: it shows a person). All in `peluqueria/estudio/wash.js`:
+  while the water hits hair, `course` makes its way, a soft curve to the drain of the basin, a point every 16 (`RUN`), as
+  far as there is hair; `stream` draws a soft sheet and 7 running threads over the hair only; each point of the way
+  wets and rinses a band of 26 (`R_RUN`), weaker than where the water hits (`flow` of the tool, less towards the tip,
+  `FAR`), parts the hair a little (`net` now takes a list of pushes) and, once the water reached the tip, drops leave
+  it for the drain (`drip`). It comes in 0.35 s and leaves in 0.3 s (`gush`). The drain is data in the client's line
+  (`drain`) and the strength in the tool's line (`flow`), in `clients.js`; without one of them the basin is as before.
+  The test hook gives `run` and `course`. **Points of a way that overlap each give only their share (`THIN`), or the
+  hair gets wet about three times faster than the number says.** **Very little water at a time does not show on a
+  sheet of 256 steps: a point of the way is painted once in a few frames with the water of those frames (`FAINT`).**
+  **Water that rinses along a way makes no white drops: only the place the water hits does** (a rain of them covered
+  the porcelain; CA-22). **"Beside the way" is measured right beside it (50 points), not somewhere far** (a planted
+  error that wet far too wide escaped at first). The frame cost counts the work of the script, not the painting of the
+  browser. One older basin test (CA-4) reads the leaving of the shower head on the edges of its box, beside the way of
+  the water, where the hair now gets wet. 17 planted errors bite. No new painting, no credit (4,140 of the ceiling of
+  4,500 spent), no new sound. Shelf 215. Not tried on a real phone. Out of this version: wet hair that loses volume
+  (needs the basin painted without the hair under the hair layer), white splashes where water hits bare porcelain, the
+  shower head turned down as in the video, a sound of running water (SonarONE). Next: game PENDENCIAS #50 with the dye
+  fixes of #45; the other views need more credits than the ceiling (ask the owner).
+- Before: 28/Dec/2026 (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.26.0, the phone** (PENDENCIAS #147; spec
   `docs/specs/purpurina-celular.md`, RN-1 to RN-10, CA-1 to CA-17; tests `celular.test.js` and `celular-tela.test.js`, committed red before the code): the first of
   the accessories. `phone.js` = lists and drawing (canvas; no DOM), `phone-screen.js` = its screen (`#celular`), look and undo stay in `app.js` (a visit is one undo step).
   Look fields `phone phoneColor phoneCase caseColor wall ring stickers`; they belong to the phone, not to the outfit (sets, surprises and challenges keep them). In the hand it is a
