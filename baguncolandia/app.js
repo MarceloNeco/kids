@@ -3,7 +3,7 @@
    Partes: comum · TVApp (também o modo "só o celular") · CelApp · botões. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.9.0', APP_UPDATED = '28/12/2026';
+  var APP_VERSION = '0.9.1', APP_UPDATED = '29/12/2026';
   // o idioma vem da estante (../idioma.js): pt, en ou es; o jogo não tem botão de idioma próprio
   function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
   function T(pt, en, es) { var l = lingua(); return l === 'en' ? en : l === 'es' ? (es != null ? es : pt) : pt; }
@@ -655,9 +655,61 @@
       if (lida) {
         var vis = cel.visao.medir(); if (vis) $('energiaBarra').style.width = vis.e + '%';
         cel.sala.enviarDados({ e: vis ? vis.e : 0, p: [], k: lida.k, s: lida.s }); mostrarLeitura(lida.s);
+        if (cel.medida) { var custo = Esqueleto.stats(); cel.medida.feed(lida.s, performance.now(), custo.ms, custo.both); }
       }
       agendarLeitura();
     }
+    /* 📏 guided measurement (spec docs/specs/baguncolandia-medicao.md): four steps in big words, what the game saw, a report to copy.
+       Nothing is kept and nothing is sent: the report is text on the screen */
+    function medirAbrir() {
+      var ligado = !!(cel.esqueleto && Esqueleto.pronto());
+      $('medicao').hidden = false; $('medAviso').hidden = ligado; $('medRelatorio').hidden = true; $('btMedCopiar').hidden = true;
+      if (!cel.medidaAberta) { cel.medidaAberta = true; Nav.abrir(medirSome); }   // the phone's Back closes the measurement and stays in the room
+      copiarTxt(T('Copiar o relatório', 'Copy the report', 'Copiar el informe'));
+      $('btMedProximo').hidden = !ligado; $('medPasso').textContent = ''; $('medResta').textContent = ''; $('medVisto').textContent = '';
+      clearInterval(cel.medidaTimer); cel.medida = null;
+      if (!ligado) return;
+      var cfg = cel.estado && cel.estado.cfg;
+      Esqueleto.again(); cel.leituraTxt = '';
+      cel.medida = Measure.create(cfg && cfg.jogadores === 2 && cfg.celulares === 1 ? 2 : 1, performance.now());
+      cel.medidaTimer = setInterval(medirPintar, 250); medirPintar();
+    }
+    function medirPintar() {
+      var m = cel.medida; if (!m) return;
+      m.tick(performance.now());
+      var e = m.state(), l = lingua();
+      $('medPasso').textContent = Measure.word(e.step, l);
+      if (e.step === 'done') { medirFim(); return; }
+      $('medResta').textContent = e.left;
+      $('medVisto').textContent = e.seen.map(function (v, i) {
+        return (e.seen.length > 1 ? (i + 1) + ': ' : '') + '⬆ ' + v.jumps + ' ' + T('pulos', 'jumps', 'saltos') + ' · ⬇ ' + v.crouches + ' ' + T('agachadas', 'crouches', 'agachadas');
+      }).join('\n');
+    }
+    function aparelho() {
+      var ua = navigator.userAgent || '', m = ua.match(/\(([^)]*)\)/), b = ua.match(/(?:Chrome|CriOS|Firefox|FxiOS|Version)\/[\d.]+/);
+      return ((m ? m[1] : '') + (b ? ' · ' + b[0] : '')).slice(0, 90) || '?';
+    }
+    function medirFim() {
+      var m = cel.medida, v = $('cam'); if (!m) return;
+      clearInterval(cel.medidaTimer); cel.medida = null;
+      $('medResta').textContent = ''; $('medVisto').textContent = ''; $('btMedProximo').hidden = true;
+      $('medRelatorio').value = m.report({ version: APP_VERSION, device: aparelho(), screen: screen.width + 'x' + screen.height, camera: (v.videoWidth || 0) + 'x' + (v.videoHeight || 0) }, lingua());
+      $('medRelatorio').hidden = false; $('btMedCopiar').hidden = false;
+    }
+    function medirSome() { clearInterval(cel.medidaTimer); cel.medida = null; $('medicao').hidden = true; cel.medidaAberta = false; }
+    function medirFechar() { if (!cel.medidaAberta) return; medirSome(); Nav.fechar(1); }
+    function copiarTxt(t) { $('btMedCopiar').querySelector('span').textContent = t; }
+    function medirCopiar() {
+      var r = $('medRelatorio'), foi = false;
+      var feito = function () { copiarTxt(T('Copiado ✓', 'Copied ✓', 'Copiado ✓')); };
+      var falhou = function () { if (!foi) copiarTxt(T('Não copiou: segure o dedo no texto e escolha Copiar', 'Not copied: press and hold the text, then choose Copy', 'No se copió: mantén el dedo en el texto y elige Copiar')); };
+      r.focus(); r.select(); r.setSelectionRange(0, r.value.length);
+      try { foi = document.execCommand('copy') === true; } catch (e) {}
+      if (foi) feito();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.value).then(feito, falhou); else falhou();
+    }
+    $('btMedir').onclick = medirAbrir; $('btMedFechar').onclick = medirFechar; $('btMedCopiar').onclick = medirCopiar;
+    $('btMedProximo').onclick = function () { if (cel.medida) { cel.medida.tick(performance.now()); cel.medida.next(); medirPintar(); } };
     /* what the reader sees of each child, in a word, on the phone */
     function mostrarLeitura(ss) {
       var bom = true, txt = '🦴 ' + ss.map(function (s, i) {

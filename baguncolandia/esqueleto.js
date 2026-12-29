@@ -14,7 +14,7 @@
   var BASE = '../libs/mediapipe/';
   var IDX = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];   // nose, shoulders, elbows, wrists, hips, knees, ankles
   var MAX_W = 480, GREY = '#808080';
-  var readers = [], make = null, loading = null, second = null, lastTs = [-1, -1], canvases = [], trk = null, trkKey = '', cost = 0, both = true;
+  var readers = [], make = null, loading = null, second = null, lastTs = [-1, -1], canvases = [], trk = null, trkKey = '', cost = 0, both = true, due = 0, made = 0;
   function now() { return typeof performance !== 'undefined' ? performance.now() : Date.now(); }
   function tamanhoMB() { return 20; }
   function carregar(opts) {
@@ -51,6 +51,8 @@
   function read(src, ts, players, frameMs) {
     if (!readers[0] || !src) return null;
     var w = src.videoWidth || src.width, h = src.videoHeight || src.height; if (!w || !h) return null;
+    // RN-9 of the measurement sheet: a camera that gives more pictures than asked is read about once every frameMs, on average
+    if (frameMs) { if (ts < due - 8) return null; due = Math.max(due, ts - 20) + frameMs; }
     var n = players === 2 ? 2 : 1, key = n + ':' + w + 'x' + h;
     if (key !== trkKey) { trk = root.Gestures.tracker(n, { aspect: w / h }); trkKey = key; }
     if (n === 2) another();
@@ -59,6 +61,7 @@
     var spent = 0, count = 0;
     trk.step(function (r, masks) { var t0 = now(), lm = detect(r, src, w, h, masks, Math.round(ts)); if (lm !== undefined) { spent += now() - t0; count++; } return lm; }, ts / 1000, both);
     if (count) cost = cost ? cost + (spent / count - cost) * 0.2 : spent / count;
+    made = count;
     var k = [], s = [];
     for (var i = 0; i < n; i++) {
       var st = trk.state(i), v = st.view, at = -1;
@@ -68,8 +71,8 @@
     return { k: k, s: s };
   }
   function pronto() { return !!readers[0]; }
-  function fechar() { readers.forEach(function (lm) { try { lm && lm.close(); } catch (e) {} }); readers = []; make = null; loading = null; second = null; trk = null; trkKey = ''; cost = 0; }
+  function fechar() { readers.forEach(function (lm) { try { lm && lm.close(); } catch (e) {} }); readers = []; make = null; loading = null; second = null; trk = null; trkKey = ''; cost = 0; due = 0; }
   /* the match starts: each child's standing height and standing place are measured again */
   function again() { if (trk) trk.again(); }
-  root.Esqueleto = { carregar: carregar, read: read, again: again, pronto: pronto, fechar: fechar, tamanhoMB: tamanhoMB, stats: function () { return { ms: cost, both: both }; } };
+  root.Esqueleto = { carregar: carregar, read: read, again: again, pronto: pronto, fechar: fechar, tamanhoMB: tamanhoMB, stats: function () { return { ms: cost, both: made === 2 }; } };   // ms: one child's reading; both: the last picture gave two readings
 })(typeof self !== 'undefined' ? self : this);

@@ -313,3 +313,17 @@ select { font: inherit; width: 100%; padding: .7rem; border-radius: 14px; border
 /* two players in the house: the row of buttons has its own strip, never over the lower child's toys */
 #tv.local.tall.duo.casa #tvPalco { bottom: calc(env(safe-area-inset-bottom) + 48px); }
 #tv.local.tall.duo.casa.jogando #casaNav { bottom: calc(env(safe-area-inset-bottom) + 2px); }
+
+/* 📏 measurement of the body reading, on the phone (spec docs/specs/baguncolandia-medicao.md): the word is read from 2 metres away */
+#medicao { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; padding: 3.6rem 2.2rem 1rem; background: #160c2c; color: #fff; text-align: center; overflow: auto; }
+#medicao[hidden], #medicao [hidden] { display: none; }
+#medicao::before, #medicao::after { content: ''; flex: 1 1 0; }   /* centred when it fits, scrolls from the top when it does not */
+#medAviso { font-size: 1.3rem; font-weight: 700; color: #ffd66e; margin-bottom: 1rem; }
+#medPasso { font-size: 2.6rem; font-size: min(9.5vw, 20vh); font-weight: 700; line-height: 1.1; color: var(--lima); margin-bottom: .4rem; }
+#medResta { font-size: 4.5rem; font-size: min(30vw, 34vh); font-weight: 700; line-height: 1; margin-bottom: .6rem; }
+#medVisto { font-size: 1.15rem; font-weight: 700; white-space: pre-line; margin-bottom: 1rem; min-height: 1.5rem; }
+#medRelatorio { width: 100%; max-width: 36rem; flex: 0 0 auto; height: 15rem; margin-bottom: 1rem; padding: .6rem; border: 0; border-radius: 12px; background: rgba(0, 0, 0, .45); color: #fff; font: .78rem/1.4 ui-monospace, Menlo, Consolas, monospace; text-align: left; resize: none; }
+.medBotoes { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 36rem; }
+.medBotoes button { flex: 1 1 8rem; margin: .25rem; }
+.medBotoes #btMedCopiar { flex-basis: 100%; }
+@media (orientation: landscape) and (max-height: 480px) { #medicao { padding-top: 3.3rem; padding-bottom: .4rem; } #medPasso { font-size: min(9.5vw, 18vh); } #medResta { font-size: min(30vw, 27vh); margin-bottom: .2rem; } #medVisto { margin-bottom: .4rem; } #medRelatorio { height: 6.5rem; margin-bottom: .4rem; } .medBotoes #btMedCopiar { flex-basis: 12rem; } }
