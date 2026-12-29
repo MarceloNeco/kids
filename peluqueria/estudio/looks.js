@@ -1,9 +1,7 @@
 /* Haircut module of the Peluqueria — the colours of a client (spec docs/specs/estudio-fatia-14.md): a painting made again
    with another skin and another colour of hair, point by point, with the light and shade it has. Nothing here is a new
    painting. How much of a point is hair and how much is skin comes from which painting it is, from the outlines in the
-   line of the client (clients.js) and, where the outline is not enough, from the colour of the point. At the edge of
-   black hair, whose points are already a mixture of hair and skin, the two are taken apart, each one gets its colour, and
-   they are mixed again: otherwise a line of the old skin would stay around the hair.
+   line of the client (clients.js) and, where the outline is not enough, from the colour of the point.
    Clothes, eyes, mouth, golden rings, the towel and the basin stay as they are. */
 (function () {
   'use strict';
@@ -68,10 +66,10 @@
         if (!p[i + 3]) continue;
         r = p[i]; g = p[i + 1]; b = p[i + 2]; l = 0.3 * r + 0.59 * g + 0.11 * b;
         mx = Math.max(r, g, b); s = (mx - Math.min(r, g, b)) / Math.max(mx, 1); gx = n % w / q; gy = n / w / q;
-        // ha: how much of the point is hair
+        // ha: how much of the point is hair. At the basin the black hair has a rim, three points wide, out of its painting
         if (body) ha = dark ? m[n] / 255 * clamp((125 - l) / 50) : 1 - m[n] / 255;
         else if (face || bare) ha = 0;
-        else if (key === 'basin' && dark) ha = !only[i + 3] ? 0 : s < 0.2 ? clamp((190 - l) / 115) : clamp((125 - l) / 50);
+        else if (key === 'basin' && dark) ha = !only[i + 3] && !only[i - 9] && !only[i + 15] && !only[i + 3 - w * 12] && !only[i + 3 + w * 12] ? 0 : s < 0.2 ? clamp((190 - l) / 115) : clamp((125 - l) / 50);
         else if (key === 'basin') ha = (1 - m[n] / 255) * Math.max(only[i + 3] / 255, line.gap && gy > line.gap[0] && gy < line.gap[1] && r > g && g > b ? clamp((s - 0.2) / 0.1) : 0);
         else if (dark) ha = Math.max(clamp((125 - l) / 50), clamp((0.45 - s) / 0.2));
         else ha = m ? 1 - m[n] / 255 : 1;
@@ -86,12 +84,6 @@
         if (!ha && !sk) continue;
         for (k = 0; k < 3; k++) {
           v = p[i + k];
-          if (dark && ha > 0 && ha < 1) {                  // hair and skin in one point: apart, each in its colour, and mixed again
-            u = (v - INK[k] * ha) / (1 - ha); u = u < v ? v : u > 255 ? 255 : u;
-            u = tS && s >= 0.2 ? tS[k][u | 0] : u;
-            p[i + k] = u * (1 - ha) + (tH ? tH[(l > top ? top : l | 0) * 3 + k] : INK[k] * Math.min(1, l / INKY)) * ha;
-            continue;
-          }
           u = sk ? v + (tS[k][v] - v) * sk * (1 - ha) : v;
           if (tH && ha) u += (tH[(dark && l > top ? top : l | 0) * 3 + k] - v) * ha;
           else if (dark && tS && ha) u += (INK[k] * l / INKY - v) * clamp((s - 0.35) / 0.2) * ha;   // the warm light of the old skin on black hair

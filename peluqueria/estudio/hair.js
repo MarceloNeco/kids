@@ -126,17 +126,26 @@
     }
     c.hung = n;
   }
+  // What falls is hair: the full hair alone (the hairline under it goes without falling), without the paint that is skin,
+  // which would fall as an ear or an eye. The line of the client gives its outline (`plain`); without one, the points of
+  // the colour of the skin go
+  function loosen(c, front) {
+    var x = again(c.loose, front), a = x.getImageData(0, 0, W, H), i;
+    for (i = 0; i < c.holes.length; i++) a.data[c.holes[i]] = 0;
+    c.tone = mean(a.data);
+    if (!c.plain) { x.putImageData(a, 0, 0); return; }
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); outline(x, c.plain); x.fill(); x.restore();
+  }
+  function again(s, under, over) { var x = s.getContext('2d'); x.clearRect(0, 0, W, H); if (under) x.drawImage(under, 0, 0, W, H); if (over) x.drawImage(over, 0, 0, W, H); return x; }
   function build(c) {
     if (c.pics.messy) tangle(c);
     var body = sheet(c.pics.body), all = sheet(null), x = all.getContext('2d'), a, ink, solid, i, j, k, gx, gy, s, o, dx, dy, r, n, edge, S;
     c.keep = [c.pics.back ? sheet(c.pics.back) : null, sheet(c.pics.under || c.pics.front)];
     if (c.pics.under) c.keep[1].getContext('2d').drawImage(c.pics.front, 0, 0, W, H);   // her hairline goes under the long hair, as part of it
-    // what falls is hair: the full hair alone (the hairline under it goes without falling), and without the paint of the
-    // colour of the skin it has here and there (an ear seen between the strands), which would fall as an ear
     c.holes = []; c.loose = sheet(c.pics.front); a = c.loose.getContext('2d'); ink = a.getImageData(0, 0, W, H); solid = ink.data;
-    for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) { solid[i + 3] = 0; c.holes.push(i + 3); }
-    a.putImageData(ink, 0, 0);
-    c.tone = mean(solid); c.look = ''; c.worn = c.pics;   // as painted
+    for (i = 0; i < solid.length; i += 4) if (solid[i + 3] && solid[i] > 195 && solid[i + 1] > 140 && solid[i] - solid[i + 2] > 40) c.holes.push(i + 3);
+    loosen(c, c.pics.front);
+    c.look = ''; c.worn = c.pics;   // as painted
     if (c.keep[0]) {                                       // hair behind the client is seen where the body does not cover it
       x.drawImage(c.keep[0], 0, 0); x.globalCompositeOperation = 'destination-out';
       [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(function (p) { x.drawImage(body, p[0], p[1]); });   // two points wider: the soft rim of the outline is not hair
@@ -868,16 +877,13 @@
   function dress(c, skin, hair) {
     var look = (skin || '') + (hair || ''), id, x, a, i, t = c.thin;
     function worn(key) { return !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], key, c, skin, hair, W, H) : c.pics[key]; }
-    function again(s, under, over) { var x = s.getContext('2d'); x.clearRect(0, 0, W, H); if (under) x.drawImage(under, 0, 0, W, H); if (over) x.drawImage(over, 0, 0, W, H); return x; }
     if (c.look === look) return;
     for (id in clients) if (clients[id] !== c && clients[id].look) { clients[id].look = '?'; clients[id].worn = clients[id].pics; }
     c.look = look; c.worn = {};
     FACE.concat(['front', 'back', 'under', 'messy', 'braid', 'spare', 'scalp']).forEach(function (key) { c.worn[key] = worn(key); });
     if (c.keep[0]) again(c.keep[0], c.worn.back);
     again(c.keep[1], c.worn.under, c.worn.front);
-    x = again(c.loose, c.worn.front); a = x.getImageData(0, 0, W, H);
-    for (i = 0; i < c.holes.length; i++) a.data[c.holes[i]] = 0;
-    x.putImageData(a, 0, 0); c.tone = mean(a.data);
+    loosen(c, c.worn.front);
     if (c.mess) again(c.mess, c.worn.messy);
     if (c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
     if (c.skin) {
