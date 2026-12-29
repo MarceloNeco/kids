@@ -26,7 +26,7 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
 | Ralo | um ponto da pintura da pia de cada cliente (`drain` na linha do cliente): menina 383, 862; menino 380, 856 |
 | Caminho | uma curva suave do ponto onde a água bate até o ralo; a água escorre só enquanto há cabelo no caminho e para na ponta dele |
 | Tempo | parada no cabelo, a água chega à ponta em até 0,5 s; tirado o dedo (ou saindo do cabelo), os fios somem em até 0,5 s |
-| Fios | 6 fios claros que correm, numa faixa de uns 40 pontos de largura junto de onde a água bate e uns 20 na ponta, só por cima do cabelo |
+| Fios | 7 fios claros que correm, numa faixa de uns 56 pontos de largura junto de onde a água bate e uns 26 na ponta, só por cima do cabelo |
 | Molhar e enxaguar no caminho | numa faixa de uns 50 pontos; 35 % da força de onde a água bate no começo do caminho, caindo para 14 % no fim (`flow: 0.35` na ferramenta) |
 | Cabelo que se abre no caminho | até 30 % do que se afasta onde a água bate (uns 6 pontos), e volta como o resto |
 | Gotas | saem da ponta do cabelo em direção ao ralo enquanto a água chega à ponta; somem em menos de 1 s |
@@ -82,8 +82,10 @@ arquivo novo no aparelho.
   bate como antes e não há erro.
 - **CA-27.** Desempenho: com a água parada escorrendo e com o dedo passando, o custo médio do quadro é de até 12 ms;
   parada, a tela não redesenha.
-- **CA-28.** Os testes da fatia 7 (`estudio-pia`, CA-1 a CA-17) continuam passando sem mudança. Nenhum erro na página
-  e nada pedido de fora, em todos os testes.
+- **CA-28.** Os testes da fatia 7 (`estudio-pia`, CA-1 a CA-17) continuam passando. Um só mudou de medida, sem mudar
+  o que confere: o CA-4 lia "o chuveirinho some com o dedo" numa caixa que fica no caminho da água até o ralo, onde
+  agora o cabelo molha; passou a ler nas duas bordas da mesma caixa, fora do caminho, onde o chuveirinho também
+  aparece. Nenhum erro na página e nada pedido de fora, em todos os testes.
 
 ## 7. Fora desta versão
 

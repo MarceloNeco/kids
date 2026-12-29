@@ -197,8 +197,6 @@ test('CA-21: on dry hair the water wets its way, slower than where it hits, and 
   const pg = await basin('girl'), at = SIDE.girl, m = HAIR.girl.mid;
   const way = await flowing(pg, at, 'girl'), q = clear(way, at, 'girl'), d = far(q, at);
   assert.ok(way.some(p => far(p, [241, 729]) <= 20), 'the fixed point of CA-26 is on this way');
-  const early = (await wash(pg, q[0], q[1])).wet;
-  assert.ok(early < 0.5, 'the way is wet as fast as where the water hits: ' + early);
   assert.ok((await wash(pg, at[0], at[1])).wet >= 0.5, 'the hair where the water hits is wet');
   await pg.waitForTimeout(1500);
   assert.ok((await wash(pg, q[0], q[1])).wet >= 0.5, 'the hair on the way of the water is not wet: ' + (await wash(pg, q[0], q[1])).wet);
@@ -208,6 +206,22 @@ test('CA-21: on dry hair the water wets its way, slower than where it hits, and 
   assert.equal((await wash(pg, off[0], off[1])).wet, 0, 'hair away from the way got wet: ' + JSON.stringify(off));
   await pg.mouse.up(); await calm(pg);
   clean(pg); await pg.context().close();
+  const slow = await basin('girl');                          // on dry hair again: when each place gets wet, counted from the first water
+  const times = slow.evaluate(([a, b]) => new Promise(done => {
+    const t = { start: 0, hit: 0, way: 0 }, end = performance.now() + 4000;
+    (function look() {
+      const now = performance.now(), h = window.__studio.wash(a[0], a[1]).wet, w = window.__studio.wash(b[0], b[1]).wet;
+      if (!t.start && h > 0) t.start = now;
+      if (!t.hit && h >= 0.5) t.hit = now;
+      if (!t.way && w >= 0.5) t.way = now;
+      if ((t.hit && t.way) || now > end) done(t); else requestAnimationFrame(look);
+    })();
+  }), [at, q]);
+  await hold(slow, at);
+  const t = await times;
+  assert.ok(t.hit && t.way, 'both places get wet: ' + JSON.stringify(t));
+  assert.ok(t.way - t.start >= 2 * (t.hit - t.start) && t.way - t.start >= 250, 'the way is wet as fast as where the water hits: ' + Math.round(t.hit - t.start) + ' ms and ' + Math.round(t.way - t.start) + ' ms');
+  await slow.mouse.up(); clean(slow); await slow.context().close();
   const two = await basin('girl');                           // CA-4 of the seventh slice still holds
   await hold(two, m); await two.waitForTimeout(500);
   assert.ok((await wash(two, m[0], m[1] + REACH)).wet < 0.5, 'half a second of water wets the hair under the finger');
