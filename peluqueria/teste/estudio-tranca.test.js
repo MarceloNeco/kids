@@ -195,6 +195,7 @@ test('CA-5: with most of the braid made the rest makes itself, the client smiles
 test('CA-19: with the braid button the drawer of combed hair has two rows at most on a phone held upright, each button whole and big enough, and the face is clear of it', async () => {
   for (const [w, h] of [[320, 480], [320, 568], [360, 640], [390, 844], [412, 800]]) {
     const pg = await chair('girl', { viewport: { width: w, height: h } }), where = w + '×' + h;
+    await camera(pg);                                       // the client is still moving up when the hair has just become tidy
     const bar = await P(pg, () => [].filter.call(document.querySelectorAll('#bar button'), e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden'; }).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.getAttribute('data-tool'), x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; }));
     assert.deepEqual(bar.map(b => b.id), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where);
     const rows = [...new Set(bar.map(b => Math.round(b.y0)))];

@@ -55,6 +55,13 @@ Qualquer pessoa que abre o módulo, sem login. Nada é guardado no aparelho nem 
   solto sai junto, na mesma ordem; no fim a cliente sorri e toca a comemoração, uma vez.
 - **RN-8. Dado, não código.** A raiz está na linha do cliente (`roots`). Cliente com pintura de trança e sem `roots`:
   a raiz é o ponto mais alto do cabelo. O motor não nomeia cliente.
+- **RN-11. Trança completa recolhe o que voltou.** Com a trança completa, o pente passado na beirada do cabelo pode
+  trazer cabelo solto de volta onde não há pintura de trança. Um toque da trança no cabelo faz o resto se completar
+  de novo e esse cabelo solto sai; é um passo do desfazer e não há segunda comemoração.
+- **RN-12. Desfazer no meio.** Desfazer enquanto uma mecha cresce ou enquanto o resto se completa encerra o gesto onde
+  ele está e o tira inteiro: não completa a trança antes, não comemora e a cliente não sorri.
+- **RN-13. Um nome, uma coisa.** No alto de cada arquivo do módulo um nome é declarado uma vez só (`var` ou
+  `function`). Um segundo com o mesmo nome toma o lugar do primeiro sem aviso.
 - **RN-9. O resto não muda.** O pente desfaz como na fatia 8; gaveta, mãozinha, som, tinta, água, corte, pia e o
   Desafio Rápido não mudam. Os testes da fatia 8 continuam passando; os que mediam o redondo embaixo do dedo passam a
   medir a mecha (seção 6, CA-30).
@@ -97,6 +104,18 @@ custa pouco; parado, com nada crescendo, a tela não redesenha).
   até o dedo.
 - **CA-33.** Dado um toque 14 pontos ao lado do cabelo, então nasce uma mecha e o desfazer ganha um passo.
 
+- **CA-35.** Dada a trança completa e o pente passado na beirada do cabelo, de modo que volte cabelo solto e a trança
+  continue completa, quando a trança toca ali, então o cabelo solto sai de novo, o desfazer ganha um passo, não há
+  outra comemoração, e um desfazer traz o cabelo solto de volta.
+- **CA-36.** Dado o resto se completando sozinho, quando se toca em desfazer no meio, então não há comemoração nem
+  sorriso e a trança volta ao que era antes do último gesto.
+- **CA-37.** Dado o resto se completando sozinho, então o cabelo solto perto da raiz sai antes do cabelo solto longe
+  dela (pelo menos 6 quadros antes).
+- **CA-38.** Com o relógio da página na mão do teste: 0,3 s depois do toque a mecha passou da metade do caminho (250
+  pontos da raiz) e ainda não chegou ao dedo (400 pontos); com 0,6 s chegou. O resto se completa em cerca de 0,8 s.
+- **CA-39.** Nenhum arquivo do módulo declara o mesmo nome duas vezes no alto (teste sem navegador, em
+  `estudio-arquivos`).
+
 ## 7. Fora desta versão
 
 Trança da cor da tinta, inteira de uma cor só (pedido do dono na mesma noite; é a próxima fatia, com a pendência 50).
@@ -104,6 +123,15 @@ Cabeça de lado para fazer a trança, sem transição, como no vídeo (pede pint
 no teto de créditos de hoje). O vídeo do dono como apresentação dentro do jogo. Anel dourado posto por último, com um
 toque. Pente que desfaz a trança da ponta para a raiz (hoje desfaz por onde passa). Som próprio de trançar (SonarONE).
 Trança no menino.
+
+**Ficou para a fatia seguinte, pelo freio do método** (a revisão independente reproduziu 6 achados, mais que o limite de
+5; pendência 54 do jogo): **nos lados do rosto a trança ainda não parece nascer na testa.** O caminho mais curto pelo
+cabelo desce pela têmpora, onde a pintura da trança quase não tem trança (as tranças do lado passam por cima da cabeça
+e por trás da orelha), então a mecha aparece embaixo da orelha; com o dedo no lado da cabeça aparece um remendo de
+pedaços de trança no meio do cabelo liso. No alto da cabeça está certo. O conserto é outro desenho: cada trança da
+pintura com o seu próprio caminho, escrito na linha do cliente, e a mecha seguindo esse caminho. Com ele vêm os testes
+que medem a raiz nos lados (o ponto "perto da raiz" dos CA-22, CA-24 e CA-31 fica embaixo da orelha) e o som, que hoje
+para antes de a mecha terminar de crescer.
 
 ## 8. Histórico
 
@@ -122,3 +150,15 @@ Trança no menino.
   todo. Medido: as médias das duas pinturas eram quase iguais, mas os brilhos da trança eram dourados e os do cabelo
   solto, acinzentados. A pintura da trança ganhou a cor que o cabelo solto tem em cada claridade, e ficou com a sua
   própria claridade (RN-10, CA-34). Trança em cabelo pintado continua com as cores da pintura (pendência 50).
+- 29/Dez/2026, testes do jogo inteiros no código novo: `estudio-pagina`, `estudio-sons` e `estudio-tinta` falharam. Causa:
+  o código da trança declarou três nomes que o motor já tinha no mesmo arquivo (`grow`, o trabalho do tônico; `BAND`, o
+  alcance da tesoura; `last`, o relógio do cabelo que cai), e o segundo tomou o lugar do primeiro sem aviso: o tônico não
+  fazia nada e a tesoura alcançava 12 células em vez de 10. Guarda da classe antes do conserto (RN-13, CA-39), depois os
+  três ganharam nome próprio (`lengthen`, `EDGE`, `prior`). A guarda pegou em seguida um quarto nome repetido, no próprio
+  conserto da revisão (`drop`, o cabelo que cai).
+- 29/Dez/2026, revisão independente, uma rodada: "não pode publicar", 6 achados reproduzidos (1 alto, 2 médios, 3
+  baixos). Mais que o limite de 5: a fatia foi partida em vez de consertada inteira. Aqui, cada um com teste antes do
+  conserto: o tufo de cabelo solto que voltava ao lado da trança completa e a trança não recolhia (alto; RN-11, CA-35);
+  desfazer no meio da ajuda comemorava (RN-12, CA-36); duas regras sem teste (a ordem em que o cabelo solto sai, CA-37;
+  os números da seção 3, CA-38). Para a fatia seguinte: a trança dos lados do rosto, os testes da raiz nos lados e o som
+  que para cedo (seção 7).

@@ -319,3 +319,101 @@ test('CA-34: the painting of the braid has the colours of the loose hair of the 
   assert.ok(r.braid.gold > 500, 'the golden rings lost their gold: ' + r.braid.gold + ' points');
   clean(pg); await pg.context().close();
 });
+
+// the loose hair on the screen, in points of the two sheets of the hair
+const loose = pg => P(pg, () => { let s = 0; for (const k of ['front', 'back']) { const d = document.querySelector('#client canvas.' + k).getContext('2d').getImageData(0, 0, 1040, 1400).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) s++; } return s; });
+// touch after touch until the rest makes itself; gives what there was before the touch that started it
+const most = async (pg, each) => {
+  let before = null;
+  for (const q of MOST) {
+    before = { done: (await plait(pg)).done, steps: await S(pg, 'undoable') };
+    await press(pg, q); await lift(pg);
+    if (await each(q)) return before;
+  }
+  assert.fail('the rest of the braid never started to make itself');
+};
+
+test('CA-35: loose hair that the comb brings back beside a complete braid goes away again with the braid, without a second celebration, and it is one step of the undo', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await most(pg, async () => { await pg.waitForFunction(() => !window.__studio.busy() || window.__studio.plait().full, null, { timeout: 4000 }); return (await plait(pg)).full; });
+  await still(pg);
+  assert.equal(await loose(pg), 0, 'loose hair is in sight with the braid complete');
+  const party = (await heard(pg)).filter(s => s === 'celebration').length;
+  await away(pg); await take(pg, 'comb');
+  await press(pg, [278, 370]); await lift(pg); await still(pg);   // the comb by the edge of the hair, where there is loose hair and no paint of the braid
+  const back = await loose(pg);
+  assert.ok(back > 1000 && (await plait(pg)).full, 'the comb of the test did not bring loose hair back beside a braid that stays complete: ' + back + ' points, ' + JSON.stringify(await plait(pg)));
+  await away(pg); await take(pg, 'braid');
+  const steps = await S(pg, 'undoable');
+  await press(pg, [278, 370]); await lift(pg); await still(pg);
+  assert.equal(await loose(pg), 0, 'the braid does not take again the loose hair that the comb brought back');
+  assert.equal(await S(pg, 'undoable'), Math.min(steps + 1, 10), 'taking the loose hair again is not one step of the undo');
+  assert.equal((await heard(pg)).filter(s => s === 'celebration').length, party, 'a braid that was complete all the time was celebrated again');
+  await pg.click('#undo'); await still(pg);
+  assert.equal(await loose(pg), back, 'the undo does not bring back the loose hair of before the touch');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-36: undo while the rest makes itself takes the last gesture back, with no celebration and no smile', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  const n = (await heard(pg)).filter(s => s === 'celebration').length;
+  // in the page, frame by frame: the rest is making itself (over 72 % made and not complete) -> undo, there and then
+  const before = await most(pg, () => P(pg, () => new Promise(done => {
+    const tick = () => { const p = window.__studio.plait(); if (!window.__studio.busy()) return done(false); if (p.done > 0.72 && !p.full) { document.getElementById('undo').click(); return done(true); } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  })));
+  await still(pg);
+  assert.equal((await heard(pg)).filter(s => s === 'celebration').length, n, 'undo in the middle of the help celebrated');
+  assert.notEqual(await S(pg, 'face'), 'smile', 'undo in the middle of the help left the client smiling');
+  const p = await plait(pg);
+  assert.ok(Math.abs(p.done - before.done) < 0.001 && !p.full, 'the undo did not go back to before the last gesture: ' + before.done + ' -> ' + p.done);
+  assert.equal(await S(pg, 'undoable'), Math.min(before.steps, 9));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-37: while the rest makes itself the loose hair leaves in the same order, by the root before the tips, not all at once', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  const ROOT = [520, 220], TIP = [305, 680];              // loose hair near the root and far from it, low beside the face
+  for (const q of [ROOT, TIP]) assert.ok(await S(pg, 'alpha', q[0], q[1]) > 200, 'no loose hair at ' + q);
+  await P(pg, places => {
+    const gone = window.__gone = places.map(() => 0); let frame = 0; window.__watching = true;
+    const tick = () => { frame++; places.forEach((q, i) => { if (!gone[i] && window.__studio.alpha(q[0], q[1]) < 60) gone[i] = frame; }); if (window.__watching) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }, [ROOT, TIP]);
+  await most(pg, async () => { await pg.waitForFunction(() => !window.__studio.busy() || window.__studio.plait().full, null, { timeout: 4000 }); return (await plait(pg)).full; });
+  await still(pg);
+  const gone = await P(pg, () => { window.__watching = false; return window.__gone; });
+  assert.ok(gone[0] > 0 && gone[1] > 0, 'loose hair is left: ' + gone);
+  assert.ok(gone[1] - gone[0] >= 6, 'the loose hair by the root and the loose hair at the tip left together: frames ' + gone);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-38: the numbers of the spec, with the clock of the page in the hand of the test: a lock grows 900 points a second, and the rest makes itself in 0.8 s', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'braid');
+  await pg.clock.install(); await pg.clock.pauseAt(Date.now() + 5000);   // from here time passes only when the test says so
+  await press(pg, LOCK.finger);
+  await pg.clock.runFor(300);                               // 270 points of lock: past the middle of the way (250 from the root), not yet by the finger (400)
+  assert.ok(await plait(pg, LOCK.way[1][0], LOCK.way[1][1]) > 128, 'after 0.3 s the lock is not half way: it grows too slowly');
+  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) < 60, 'after 0.3 s the lock is by the finger already: it grows too fast');
+  await pg.clock.runFor(300);
+  assert.ok(await plait(pg, LOCK.way[2][0], LOCK.way[2][1]) > 128, 'after 0.6 s the lock is not by the finger');
+  await lift(pg); await pg.clock.runFor(400);
+  let helped = -1, t = 0;
+  for (const q of MOST) {
+    await press(pg, q); await lift(pg);
+    for (let k = 0; k < 40 && await S(pg, 'busy'); k++) {
+      await pg.clock.runFor(50); t += 50;
+      const p = await plait(pg);
+      if (helped < 0 && p.done >= 0.7 && !p.full) helped = t;
+      if (p.full) break;
+    }
+    if ((await plait(pg)).full) break;
+  }
+  assert.ok(helped >= 0 && (await plait(pg)).full, 'the rest never made itself');
+  assert.ok(t - helped >= 650 && t - helped <= 850, 'the rest made itself in ' + (t - helped) + ' ms and not in about 800');
+  clean(pg); await pg.context().close();
+});
