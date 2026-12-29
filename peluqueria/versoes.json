@@ -2,6 +2,26 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.20.0",
+      "data": "29/Dez/2026",
+      "hora": "04:30:00",
+      "pt": [
+        "💇 A trança do lado do rosto agora nasce na testa: a mecha desce pela lateral da cabeça, passa por trás da orelha e cai reta até o dedo",
+        "✨ Um toque no lado da cabeça faz um pedaço de trança inteiro, da testa até o dedo",
+        "🔊 O som de trançar dura enquanto a mecha cresce, mesmo num toque rápido"
+      ],
+      "en": [
+        "💇 The braid beside the face is now born at the forehead: the lock goes down the side of the head, behind the ear, and falls straight to the finger",
+        "✨ A touch on the side of the head makes one whole piece of braid, from the forehead to the finger",
+        "🔊 The braiding sound lasts while the lock grows, even after a quick touch"
+      ],
+      "es": [
+        "💇 La trenza del lado de la cara ahora nace en la frente: el mechón baja por el lado de la cabeza, pasa por detrás de la oreja y cae recto hasta el dedo",
+        "✨ Un toque en el lado de la cabeza hace un trozo de trenza entero, de la frente al dedo",
+        "🔊 El sonido de trenzar dura mientras el mechón crece, incluso con un toque rápido"
+      ]
+    },
+    {
       "versao": "0.19.0",
       "data": "29/Dez/2026",
       "hora": "02:15:00",

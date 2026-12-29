@@ -213,7 +213,30 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, thirteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.19.0, the
+- Last delivery: 29/Dec/2026, fourteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.20.0, the
+  braid beside the face is born at the forehead and comes down behind the ear** (game PENDENCIAS #54; spec
+  `docs/specs/estudio-fatia-11.md`, RN-14 to RN-21, CA-40 to CA-50; tests
+  `peluqueria/teste/estudio-tranca-lados.test.js`, committed red before the code). In 0.19.0 the shortest way through
+  the hair went down the temple, where the painting has almost no braid, so a lock beside the face showed under the
+  ear. Now the way follows the braids: the line of the girl in `clients.js` has `roots` on the top of the forehead only
+  and `hangs` (400), the height of the painting from which the hair falls. In `rooted` (`hair.js`): above that height
+  the way is the shortest one through the paint of the braid (`ways` over the cells of `c.strip`); from there down the
+  hair falls (`fall`: a cell of braid comes from the one right above it, or up to `SLANT` cells aside for a braid that
+  leans; the first of a column comes from the nearest braided cell of the head, and that passage behind the ear takes
+  no time); the rim of the braids and the hair between them get their way last,
+  from the braid beside them. A client without `hangs` keeps the way of 0.19.0 (CA-45). `stats().rooted` = time of the
+  work, once per client (17 ms here; limit 60, and 240 on a processor four times slower). Sound: the engine says
+  `did('work')` in every frame in which a lock grew, and the finger that lifts no longer cuts the rubbing sound while
+  the hair goes on by itself (`hair.growing()`, `hush` in `studio.js`; the comb and the other tools stop at the lift as
+  before). One older test changed, said in the spec: CA-38 of the tenth slice times the lock at two places, and the way
+  to them is longer now (same speed, 900). **A planted error that switched off the straight fall left the first seven
+  tests green and changed the pictures: two tests were added for what it changes** (CA-49: the lock stays in the
+  column of the finger; CA-50: a touch on the loose hair beside a braid makes that braid). No new painting, no credit
+  (4,140 of the ceiling of 4,500 spent), no new sound. Shelf 222. Not tried on a real phone. Out of this version: one
+  braid at a time with the exact width of each painted braid, the comb that draws the parting, the head seen from the
+  side (new paintings, over the credit ceiling: asked the owner on 29/Dec/2026, no answer yet), the owner's video as a
+  presentation, a sound of braiding (SonarONE), the braid on the boy. Next: #50 with the dye fixes of #45.
+- Before: 29/Dec/2026, thirteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.19.0, the
   braid grows from the root to the finger and has the colour of her hair** (game PENDENCIAS #52, #53; spec
   `docs/specs/estudio-fatia-10.md`, RN-1 to RN-10, CA-22 to CA-34, which replaces RN-2 of `estudio-fatia-8.md`; tests
   `peluqueria/teste/estudio-tranca-cresce.test.js`, committed red before the code). The owner saw the braid of 0.17.0
