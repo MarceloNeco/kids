@@ -1,10 +1,12 @@
 # Cuidar do Bebê · 1 · Esquema de dados
 
-[← 0 · Para que serve](0-para-que-serve.md) · **estamos aqui: etapa 1**
+[← 0 · Para que serve](0-para-que-serve.md) · **etapa 1** · [2 · Fluxo de dados →](2-fluxo-de-dados.md)
 
-**Estado:** proposta de 29/Dez/2026, esperando o "pode" do dono. Nenhum código do jogo existe.
+**Estado:** aprovada em 29/Dez/2026, **por delegação**. O dono não ia poder acompanhar e pediu, em bloco, que as aprovações
+seguissem ("dá os [...] pod aí, porque eu não vou poder ficar olhando"). Ele não respondeu às três perguntas uma por uma: a seção 7
+vale como sim, e **ele ainda pode mudar**. Nenhum código do jogo existe.
 
-Como ler: tudo aqui é **proposta**, a não ser quando está escrito que já foi decidido na página 0.
+Como ler: tudo aqui nasceu como proposta e passou a valer com a delegação acima.
 
 ---
 
@@ -95,8 +97,8 @@ O bebê não guarda hora, só **em que dia de vida ele está**. O relógio do ap
 
 O teste de volume enche o aparelho com 200 bebês, dez vezes o baú, e confere que tudo abre dentro do limite.
 
-## 7. Perguntas para o dono
+## 7. Perguntas: seguem com sim, e o dono ainda pode mudar
 
-1. **Baú com até 20 bebês antigos**, e nenhum some sozinho? Recomendo sim.
-2. **Apagado por engano volta por 30 dias?** Recomendo sim.
-3. **Nome:** escolher de uma lista pronta e também poder digitar, sabendo que o nome só fica no aparelho? Recomendo sim.
+1. **Baú com até 20 bebês antigos**, e nenhum some sozinho? Sim.
+2. **Apagado por engano volta por 30 dias?** Sim.
+3. **Nome:** escolher de uma lista pronta e também poder digitar, sabendo que o nome só fica no aparelho? Sim.
