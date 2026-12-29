@@ -180,8 +180,8 @@
   // u = seconds since it began; how much of the way to the pose there is
   const posing = u => u <= 0 || u >= SELFIE ? 0 : Math.min(1, u / COME, (SELFIE - u) / LEAVE);
   // the 5 poses, one after the other (RN-12). Her arm goes aside and to the front, never up, and the phone past the face of the friend of that side. up = how far over the shoulder the hand is
-  // k = the arm with the phone; me, lo, hi = the sign of her free hand, of the friend on the left and of the one on the right; wink = who closes one eye (-1 = her)
-  const SELFIES = [{ k: 'L', up: 92, me: 'vee', hi: 'thumb' }, { k: 'L', up: 100, me: 'vee', hi: 'palm', wink: -1 }, { k: 'R', up: 92, me: 'vee', lo: 'vee' }, { k: 'R', up: 96, me: 'vee', lo: 'thumb', wink: -1 }, { k: 'L', up: 100, me: 'thumb', hi: 'vee', wink: 1 }];
+  // k = the arm with the phone; me, lo, hi = the sign of her free hand, of the friend on the left and of the one on the right; wink = who closes one eye (-1 = her), kiss = she blows a kiss; only a girl does, a boy winks there (owner)
+  const SELFIES = [{ k: 'L', up: 92, me: 'vee', hi: 'thumb' }, { k: 'L', up: 100, me: 'vee', hi: 'palm', wink: -1 }, { k: 'R', up: 92, me: 'vee', lo: 'vee' }, { k: 'R', up: 96, me: 'vee', lo: 'thumb', wink: -1 }, { k: 'L', up: 100, me: 'thumb', hi: 'vee', wink: 1 }, { k: 'L', up: 100, me: 'vee', hi: 'vee', kiss: true }], KISS = 5;
   const SIGNS = { vee: [30, 20, 0.12], palm: [34, 8, 0.2], thumb: [-6, 92, -0.1] };   // where the hand goes, from the shoulder: aside, down, and how much it leans
   // the arm of the phone, up = how far over the shoulder: the hand goes past the face of the friend of that side, who stands as close as the arm asks. An arm too short for that (a little child): she stands at the end of the three
   const beside = (b, up) => { const gap = 66 * b.head + 62 * b.hand, hand = 87 * b.chest - 14 + Math.sqrt(300 * 300 - up * up) * b.arms, friend = Math.min(238 * b.chest, hand - gap); return { hand, friend, end: friend < 195 * b.head }; };
@@ -271,10 +271,11 @@
       g.putImageData(d, 0, 0); return c; } };
   }
   // the eye squeezed shut, with its brow and its cheek (painted/wink-girl.webp and wink-boy.webp). The hair stays over it: hair = where the hair of this head is (with a fringe the open brow counts as hair, and it has to go). The lid takes the eye shadow
-  function wink(img, e, skin, hair) {
-    const box = [284, 134, 76, 94], tone = e.shadow !== 'none' && colour(L.MAKEUP, e.shadow); return { key: ['wink', e.who, e.hair, skin, tone].join('/'), box, draw: () => {
+  // the kiss is the same with the two eyes (painted/kiss-girl.webp): lids = the middle of each lid, to = where the brows end
+  function wink(img, e, skin, hair, name = 'wink', box = [284, 134, 76, 94], lids = [[320, 182]], to = 350) {
+    const tone = e.shadow !== 'none' && colour(L.MAKEUP, e.shadow); return { key: [name, e.who, e.hair, skin, tone].join('/'), box, draw: () => {
       const w = img.naturalWidth, h = img.naturalHeight, c = sheet(w, h), g = c.getContext('2d', { willReadFrequently: true }), over = area(hair, hair.naturalWidth / 2, hair.naturalWidth / 2); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
-      for (let i = 0; i < p.length; i += 4) { const x = box[0] + (i / 4 % w + 0.5) * box[2] / w - 0.5, y = box[1] + (Math.floor(i / 4 / w) + 0.5) * box[3] / h - 0.5, a = Math.floor(x), b = Math.floor(y), at = (u, v) => over[(v * W + u) * 4] * (1 - clamp(Math.min((u - 293) / 8, (350 - u) / 8, (v - 148) / 8), 0, 1)); p[i + 3] *= 1 - mix(mix(at(a, b), at(a + 1, b), x - a), mix(at(a, b + 1), at(a + 1, b + 1), x - a), y - b) / 255; const lid = tone && p[i] > 120 ? 0.75 * clamp(1.6 - 1.6 * Math.hypot((x - 320) / 24, (y - 182) / 8), 0, 1) * clamp((p[i] - 120) / 50, 0, 1) : 0, v = p[i] / 215; for (let k = 0; k < 3; k++) { if (skin) p[i + k] = toSkin(p[i + k], skin, k); if (lid) p[i + k] = mix(p[i + k], Math.min(255, tone[k] * v), lid); } }
+      for (let i = 0; i < p.length; i += 4) { const x = box[0] + (i / 4 % w + 0.5) * box[2] / w - 0.5, y = box[1] + (Math.floor(i / 4 / w) + 0.5) * box[3] / h - 0.5, a = Math.floor(x), b = Math.floor(y), at = (u, v) => over[(v * W + u) * 4] * (1 - clamp(Math.min((u - 293) / 8, (to - u) / 8, (v - 148) / 8), 0, 1)); p[i + 3] *= 1 - mix(mix(at(a, b), at(a + 1, b), x - a), mix(at(a, b + 1), at(a + 1, b + 1), x - a), y - b) / 255; const lid = tone && p[i] > 120 ? 0.75 * clamp(1.6 - 1.6 * Math.min(...lids.map(q => Math.hypot((x - q[0]) / 24, (y - q[1]) / 8))), 0, 1) * clamp((p[i] - 120) / 50, 0, 1) : 0, v = p[i] / 215; for (let k = 0; k < 3; k++) { if (skin) p[i + k] = toSkin(p[i + k], skin, k); if (lid) p[i + k] = mix(p[i + k], Math.min(255, tone[k] * v), lid); } }
       g.putImageData(d, 0, 0); return c; } };
   }
   // the phone in the hand on the left of the picture, from the front (F) and from the back (B). Its size goes with the hand, so with the age
@@ -352,12 +353,12 @@
   function pieces(e) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor);
     const need = [['top-' + e.top, skin, top], ['legs-' + e.bottom, skin, b.cloth ? null : low], ['head-' + e.hair, skin, hair], ['eyes-' + (h.who || e.hair), skin, null]]; if (b.cloth) need.push(['skirt-' + e.bottom, null, low]); if (h.back) need.push(['back-' + e.hair, null, hair]);
-    need.push(['hands', skin, null], ['smile-' + e.who, skin, null], ['wink-' + e.who, skin, null], ['grin-' + e.who, skin, null]);
-    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c || name.startsWith('head-')) && !/^(eyes|hands|smile|wink|grin)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e), e.phone === 'none' ? null : picture('painted/phone-stickers')]).then(([got, extra, art]) => {
+    const first = need.length; need.push(['hands', skin, null], ['smile-' + e.who, skin, null], ['wink-' + e.who, skin, null], ['grin-' + e.who, skin, null]); if (e.who !== 'boy') need.push(['kiss-girl', skin, null], ['pout-girl', skin, null]);   // a boy has no kiss
+    return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c || name.startsWith('head-')) && !/^(eyes|hands|smile|wink|grin|kiss|pout)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e), e.phone === 'none' ? null : picture('painted/phone-stickers')]).then(([got, extra, art]) => {
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
       const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
       const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) } };   // the head goes over the clothes
-      if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(need.length - 5); const [hand, open, squeeze, laugh] = got.slice(-4).map(x => x[0]); out.hands = hands(hand, e, skin); out.smile = smile(open, e, skin); out.wink = wink(squeeze, e, skin, got[2][1]); out.grin = smile(laugh, e, skin, 'grin', [308, 218, 100, 54]); if (e.phone !== 'none') Object.assign(out, phone(e, art));
+      if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(first - 1); const [hand, open, squeeze, laugh, eyelids, pout] = got.slice(first).map(x => x[0]); out.hands = hands(hand, e, skin); out.smile = smile(open, e, skin); out.wink = wink(squeeze, e, skin, got[2][1]); out.grin = smile(laugh, e, skin, 'grin', [308, 218, 100, 54]); if (pout) { out.kiss = wink(eyelids, e, skin, got[2][1], 'kiss', [276, 136, 162, 80], [[317, 181], [399, 181]], 423); out.pout = smile(pout, e, skin, 'pout', [314, 219, 86, 48]); } if (e.phone !== 'none') Object.assign(out, phone(e, art));
       return out;
     });
   }
@@ -468,7 +469,7 @@
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
     function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
     // one eye closes just before the light and opens after it: the eye farther from the phone, the one that shows more
-    const winkAt = t => ease(clamp(Math.min((t - shotAt - FLASH + 0.75) / 0.25, (shotAt + FLASH + 1.15 - t) / 0.25), 0, 1)), winks = (a, v) => SELFIES[which].wink === a ? v : 0;
+    const winkAt = t => ease(clamp(Math.min((t - shotAt - FLASH + 0.75) / 0.25, (shotAt + FLASH + 1.15 - t) / 0.25), 0, 1)), kisses = (a, v) => a < 0 && SELFIES[which].kiss && !now.body.boy ? v : 0, winks = (a, v) => SELFIES[which].wink === a || a < 0 && SELFIES[which].kiss && now.body.boy ? v : 0;
     // where the phone is, in the scene; and somebody looks at it: the head leans a little and the eyes go there. The head never turns: the face is one painting, and it would come out crooked
     function phoneSpot(t, U) { const P = selfieAt(t, -1, now.body, now.arms, which), q = spot(U, -1), p = R.phoneAt(P); return [q.x + (p[0] - 360) * q.s, q.y + (p[1] - now.sole) * q.s, P['wr' + P.phoneIn][2] * q.s]; }
     function gaze(P, g, q, to) {
@@ -478,12 +479,12 @@
     // v: how much of the way to the selfie; the three glide to their places and one pose becomes the other
     function together3(g, i, t, U, v) {
       const a = i === 2 ? -1 : i, q = spot(U, a), S = gaze(selfieAt(t, a, g.g.body, g.g.arms, which), g.g, q, phoneSpot(t, U)), e = ease(v), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
-      P.posing = true; P.smile = e; P.look = S.look.map(c => c * e); P.wink = winks(a, winkAt(t)); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
+      P.posing = true; P.smile = e; P.look = S.look.map(c => c * e); P.wink = winks(a, winkAt(t)); P.kiss = kisses(a, winkAt(t)); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); return { g: g.g, P, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
     }
     // the photo of the selfie is what the phone sees (RN-13): the three faces close, looking at the lens, she in front, the bodies from above, and her arm growing towards the corner on the side of the phone
     function close(w, h) {
       const U = H * w / h, k = SELFIES[which].k, sd = k === 'L' ? -1 : 1, gap = i => Math.max(212, 1.15 * 66 * (1.12 * now.body.head + 1.08 * friends[i].body.head) + 70), wide = 640 + 2 * (Math.max(gap(0), gap(1)) - 212) + (SELFIES[which].hi === 'vee' ? 30 : 0), all = friends.map((g, i) => ({ g, a: i })).concat({ g: now, a: -1 }).map(({ g, a }) => {
-        const her = a < 0, body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; P.posing = true; P.smile = 1; P.look = [0, 0]; P.wink = winks(a, 1);
+        const her = a < 0, body = { ...g.body, phone: false }, P = selfieAt(0.4, a, body, g.arms, which, true); P.neon = P.blink = 0; P.posing = true; P.smile = 1; P.look = [0, 0]; P.wink = winks(a, 1); P.kiss = kisses(a, 1);
         R.fromAbove(P, 0.6, 630 / (P.hips[1] - P.neck[1])); P.spin = P.angle.head = 0;
         for (const [j, q] of [['L', -1], ['R', 1]]) if (P['hand' + j].kind && !(her && j === k)) { const w = P['wr' + j]; P['el' + j] = [w[0] + q * 16 * body.arms, w[1] + 138 * body.arms, w[2] - 40]; }   // a hand that makes a sign: its elbow stays low, out of the picture
         if (her) { P['hand' + k] = R.hand(''); const sh = P['sh' + k], far = (x, y, z) => { const v = 2300 / (2300 - z); return [360 + (x - 360) / v, 620 + (y - 620) / v, z]; }, goes = u => far(sh[0] + sd * 330 * u, sh[1] + 165 * u, sh[2] + 1250 * u); P['el' + k] = goes(0.5); P['wr' + k] = goes(1); P['tip' + k] = goes(1.3); }   // near the lens an arm looks long and thick
@@ -594,7 +595,7 @@
     });
   }
 
-  const api = { every: 40, SELFIE, FLASH, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, show: (c, g, P) => compose(c, 720, H, { girls: [{ g: g.g, P, x: 360, y: g.g.sole, s: 1 }], alone: true }), spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { every: 40, SELFIE, FLASH, POSES: SELFIES.length, KISS, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, show: (c, g, P) => compose(c, 720, H, { girls: [{ g: g.g, P, x: 360, y: g.g.sole, s: 1 }], alone: true }), spinAt, HOLD, MOVES, CROP, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
