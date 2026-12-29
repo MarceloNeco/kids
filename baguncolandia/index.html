@@ -249,6 +249,7 @@
         <div class="bloco">
           <button class="sec" id="btEsqueleto" type="button">🦴 <span data-t="Esqueleto por IA (mão e pé de verdade)|AI skeleton (real hands and feet)|Esqueleto por IA (manos y pies de verdad)">Esqueleto por IA (mão e pé de verdade)</span></button>
           <div class="nivel" id="esqBox" style="display:none"><i id="esqBarra"></i><span id="esqTxt"></span></div>
+          <button class="sec" id="btMedir" type="button">📏 <span data-t="Medir a leitura|Measure the reading|Medir la lectura">Medir a leitura</span></button>
           <p class="muted" data-t="Mais preciso: o chute só vale com o pé, o boneco vira marionete e não precisa calibrar. Baixa uns 20 MB uma vez (melhor no Wi-Fi) e pede mais do celular.|More precise: kicks only count with the foot, the avatar becomes a puppet and no calibration is needed. Downloads about 20 MB once (best on Wi-Fi) and asks more of the phone.|Más preciso: la patada solo vale con el pie, el muñeco se vuelve una marioneta y no hace falta calibrar. Descarga unos 20 MB una vez (mejor con wifi) y le pide más al móvil.">Mais preciso: o chute só vale com o pé, o boneco vira marionete e não precisa calibrar. Baixa uns 20 MB uma vez (melhor no Wi-Fi) e pede mais do celular.</p>
         </div>
         <div class="aviso" data-t="Dica: celular deitado, apoiado, apontando para quem joga, a uns 2 metros, com luz boa e o fundo sem gente passando. Se tiver câmera grande-angular (0.5x), ela aparece no botão Trocar a câmera.|Tip: phone in landscape, propped up, facing the players about 2 metres away, in good light, with nobody walking in the background. If the phone has a wide-angle (0.5x) camera, it shows up under Switch camera.|Pista: el móvil en horizontal, apoyado, mirando a quien juega, a unos 2 metros, con buena luz y sin gente pasando por detrás. Si tiene cámara gran angular (0.5x), sale en el botón Cambiar de cámara.">Dica: celular deitado, apoiado, apontando para quem joga, a uns 2 metros, com luz boa e o fundo sem gente passando. Se tiver câmera grande-angular (0.5x), ela aparece no botão Trocar a câmera.</div>
@@ -259,6 +260,18 @@
   </div>
 </section>
 
+<div id="medicao" hidden>
+  <div id="medAviso" hidden data-t="Ligue o 🦴 esqueleto primeiro (em ⚙️ Mais).|Turn the 🦴 skeleton on first (in ⚙️ More).|Enciende primero el 🦴 esqueleto (en ⚙️ Más).">Ligue o 🦴 esqueleto primeiro (em ⚙️ Mais).</div>
+  <div id="medPasso" role="status" aria-live="polite"></div>
+  <div id="medResta"></div>
+  <div id="medVisto"></div>
+  <textarea id="medRelatorio" readonly hidden rows="10" aria-label="Relatório" data-aria="Relatório|Report|Informe"></textarea>
+  <div class="medBotoes">
+    <button class="big" id="btMedCopiar" type="button" hidden>📋 <span data-t="Copiar o relatório|Copy the report|Copiar el informe">Copiar o relatório</span></button>
+    <button class="sec" id="btMedProximo" type="button">⏭ <span data-t="Próximo|Next|Siguiente">Próximo</span></button>
+    <button class="sec" id="btMedFechar" type="button">✕ <span data-t="Fechar|Close|Cerrar">Fechar</span></button>
+  </div>
+</div>
 <div id="avisoSair" role="status" aria-live="polite"></div>
 <script src="../old-browser.js" data-fora-do-arquivo></script>
 <script src="../recursos.js" data-app="kids"></script>
@@ -282,6 +295,7 @@
 <script src="batida.js"></script>
 <script src="spotify.js"></script>
 <script src="gestures.js"></script>
+<script src="measure.js"></script>
 <script src="esqueleto.js"></script>
 <script src="../atualizar.js" data-fora-do-arquivo></script>
 <script src="../telacheia.js" data-fora-do-arquivo></script>

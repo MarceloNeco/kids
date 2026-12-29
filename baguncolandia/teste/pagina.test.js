@@ -243,6 +243,8 @@ function ok(msg) { console.log('✓ ' + msg); }
   {
     const med = await ctx.newPage(); await med.setViewportSize({ width: 390, height: 844 });
     med.on('pageerror', e => erros.push('medição pageerror: ' + e.message));
+    med.on('dialog', d => d.accept());   // "download the skeleton now?"
+    await med.addInitScript(() => { try { localStorage.setItem('bolinho:idioma', 'pt'); } catch (e) {} });   // the test browser speaks English
     await med.goto(base + '?teste'); await med.click('#btPassoTV'); await med.click('#btCel'); await med.fill('#nome', 'Bia'); await med.fill('#codigo', 'ABCDEF'); await med.click('#btEntrar');
     await med.waitForFunction(() => document.getElementById('jogo').classList.contains('ativa'), null, { timeout: 20000 });
     await med.click('#plMais summary');
