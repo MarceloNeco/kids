@@ -251,11 +251,15 @@ put photos of people or children's names in the repository (it is public).
   and a finger on the side of the head gives a patch of braid pieces in the smooth hair (the top of the head is right);
   the fix is another design, the way of each braid of the painting written in the client's line; with it the tests
   that measure the root on the sides and the sound that stops before the lock ends. No new painting, no credit (4,140 of the ceiling of
-  4,500 spent), no new sound. Shelf 220. Not tried on a real phone. Known and left: the braid painting holds the
+  4,500 spent), no new sound. Shelf 221. Not tried on a real phone. Known and left: the braid painting holds the
   straight hair of the temples, which shows with the neighbouring lock over the loose hair (about 12 points by the top
   of the ear). Out of this version: a braid on dyed hair in the colour of the dye (#50), the head seen from the side
   to braid (new paintings, over the credit ceiling: ask the owner), the owner's video as a presentation, a sound of
   braiding (SonarONE), the braid on the boy. Next: game #54 (each braid its own way), then #50 with the dye fixes of #45.
+- Before: 29/Dec/2026, second (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.28.0, the kiss in the selfie, girls only** (PENDENCIAS #147; spec
+  `docs/specs/purpurina-celular.md`, RN-16, CA-39, CA-40; test `selfie.test.js`, committed red before the code). A sixth pose in `SELFIES` (`kiss: true`, index `KISS`; the first one shown): the girl who holds the phone
+  shuts her two eyes and pouts. **No boy ever blows a kiss, in any pose or place (owner, 29/Dec/2026)**: he winks there, and he has neither piece. `P.kiss` (0 to 1) = two paintings cut from the owner's own picture, `painted/kiss-girl.webp`
+  (eyes and brows, under the hair of each head) and `pout-girl.webp`; it takes the place of the smile and of the eye shadow of the open eye. Shelf 220. Not tried on a real phone. Next: hear the owner and his daughters.
 - Before: 29/Dec/2026 (cloud coding session, Bagunçolândia motion conversation) — **Bagunçolândia 0.9.1, the guided
   measurement of the body reading** (PENDENCIAS #148; game PENDENCIAS #64 and #68; spec `docs/specs/baguncolandia-medicao.md`,
   RN-1 to RN-10, CA-1 to CA-17; tests `baguncolandia/teste/measure.test.js` and the block "medição" in `pagina.test.js`,

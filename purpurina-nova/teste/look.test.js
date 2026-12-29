@@ -19,7 +19,7 @@ test('CB-1: nothing of the old doll is left', () => {
 });
 
 test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and (the stickers, 105) 3.9 MB in total', () => {
-  const need = new Set(['thumbs.webp', ...['smile', 'wink', 'grin'].flatMap(n => [n + '-girl.webp', n + '-boy.webp'])]), add = n => { need.add(n + '.webp'); if (!n.startsWith('eyes-')) need.add('mask-' + n + '.webp'); };
+  const need = new Set(['thumbs.webp', ...['smile', 'wink', 'grin'].flatMap(n => [n + '-girl.webp', n + '-boy.webp']), 'kiss-girl.webp', 'pout-girl.webp']), add = n => { need.add(n + '.webp'); if (!n.startsWith('eyes-')) need.add('mask-' + n + '.webp'); };
   for (const t of L.TOPS) add('top-' + t.id);
   for (const b of L.BOTTOMS) { add('legs-' + b.id); if (b.cloth) add('skirt-' + b.id); }
   add('eyes-boy'); for (const h of L.HAIRS) { add('head-' + h.id); if (h.who !== 'boy') add('eyes-' + h.id); if (h.back) add('back-' + h.id); }
