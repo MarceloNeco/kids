@@ -187,3 +187,54 @@ test('CA-15: names of the buttons in three languages; no error, nothing outside,
   }
   assert.equal(names.size, 3);
 });
+
+// a finger of its own, by events: several at once, and slow ones, which the mouse of the browser cannot do
+const finger = (pg, sel, type, id, x, y) => pg.evaluate(([sel, type, id, x, y]) => document.querySelector(sel).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: y })), [sel, type, id, x, y]);
+const rub = (pg, path, ms) => pg.evaluate(async ([path, ms]) => {
+  const s = document.querySelector('#stage'), c = window.__baby.at('belly'), go = (type, p) => s.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: c.x + p[0], clientY: c.y + p[1] }));
+  go('pointerdown', path[0]); const from = performance.now(); let i = 0, laughed = false;
+  await new Promise(ok => { const t = setInterval(() => { const upTo = Math.min(path.length - 1, Math.floor((performance.now() - from) / ms * path.length)); while (i < upTo) go('pointermove', path[++i]); laughed = laughed || window.__baby.state().face === 'laugh'; if (i >= path.length - 1) { clearInterval(t); ok(); } }, 8); });
+  go('pointerup', path[path.length - 1]); return laughed;
+}, [path, ms]);
+
+test('CA-18: circles and slow rubbing make it laugh too; a straight line does not', { timeout: 60000 }, async () => {
+  const pg = await open(), circle = [], slow = [], line = [];
+  for (let i = 0; i < 160; i++) circle.push([Math.cos(i / 40 * 6.283) * 35, Math.sin(i / 40 * 6.283) * 35]);
+  for (let i = 0; i < 380; i++) slow.push([Math.abs((i * 1.8) % 160 - 80) - 40, 0]);
+  for (let i = 0; i < 60; i++) line.push([-120 + i * 4, 0]);
+  assert.equal(await rub(pg, line, 700), false, 'a straight line made it laugh');
+  assert.equal(await rub(pg, circle, 2400), true, 'circles do not make it laugh'); await until(pg, () => window.__baby.state().face !== 'laugh');
+  assert.equal(await rub(pg, slow, 3000), true, 'slow rubbing does not make it laugh'); await pg.context().close();
+});
+
+test('CA-19: a finger resting on the mat does not keep the bottle from the hand', { timeout: 60000 }, async () => {
+  const pg = await open(); await finger(pg, '#stage', 'pointerdown', 3, 8, 500);
+  const b = await pg.locator('#bottle').boundingBox(); await finger(pg, '#bottle', 'pointerdown', 4, b.x + 40, b.y + 50);
+  assert.ok(await pg.locator('#held').isVisible(), 'the bottle did not come'); await finger(pg, '#bottle', 'pointerup', 4, b.x + 40, b.y + 50); assert.ok(!await pg.locator('#held').isVisible()); await pg.context().close();
+});
+
+test('CA-20: with the bottle in the mouth it neither yawns nor sleeps; after the milk, it sleeps', { timeout: 60000 }, async () => {
+  const pg = await open(), m = await at(pg, 'mouth'); await bottleTo(pg, m.x, m.y); await until(pg, () => window.__baby.state().feeding);
+  const s = await pg.locator('#sun').boundingBox(), y = s.y + 24;
+  await finger(pg, '#sun', 'pointerdown', 9, s.x + 24, y); await finger(pg, '#sun', 'pointermove', 9, s.x + 170, y); await finger(pg, '#sun', 'pointerup', 9, s.x + 170, y);
+  const seenThen = await pg.evaluate(async () => { const l = []; while (window.__baby.state().feeding) { const q = window.__baby.state(); l.push(q.asleep ? 'sleep' : q.face); await new Promise(r => setTimeout(r, 40)); } return [...new Set(l)]; });
+  assert.deepEqual(seenThen, ['open']); assert.equal((await state(pg)).full, true, 'the feeding did not end'); await pg.mouse.up();
+  await until(pg, () => window.__baby.state().asleep); await pg.context().close();
+});
+
+test('CA-21: WebGL that fails to start still gives a baby', { timeout: 60000 }, async () => {
+  const pg = await open({ before: p => p.addInitScript(() => { WebGLRenderingContext.prototype.getShaderParameter = () => false; }) });
+  assert.ok((await seen(pg, 'belly', 10)).some(v => v > 0), 'nothing painted'); await feed(pg); assert.deepEqual(pg.errors, []); await pg.context().close();
+});
+
+test('CA-22: with less motion, hunger does not swing the head', { timeout: 60000 }, async () => {
+  const pg = await open({ calm: true });
+  const most = await pg.evaluate(async () => { let m = 0; const t = performance.now(); while (performance.now() - t < 8000) { m = Math.max(m, Math.abs(window.__baby.state().turn)); await new Promise(r => setTimeout(r, 50)); } return m; });
+  assert.ok(most < .1, 'the head turned ' + most); await pg.context().close();
+});
+
+test('CA-23: the speed is readable on the smallest phone', { timeout: 60000 }, async () => {
+  const pg = await open({ viewport: { width: 320, height: 568 } }); await pg.click('#gear'); await until(pg, () => document.querySelector('#speed').textContent.length > 3);
+  const r = await pg.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), o = b('#speed'); return { cut: o.left < 0 || o.right > innerWidth || o.top < 0, over: ['#sky', '#gear', '#bar'].filter(s => { const q = b(s); return !(q.right <= o.left || q.left >= o.right || q.bottom <= o.top || q.top >= o.bottom); }) }; });
+  assert.deepEqual(r, { cut: false, over: [] }); await pg.context().close();
+});

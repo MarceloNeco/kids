@@ -214,7 +214,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, seventeenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.1, the dye
+- Last delivery: 29/Dec/2026 (cloud coding session, baby care game conversation) — **living baby proof** of the new game "Cuidar do Bebê" (PENDENCIAS #153; spec
+  `docs/specs/bebe-prova-viva.md`; tests in `prova-bebe/teste/`, committed red before the code): a throwaway page at `prova-bebe/`, off the shelf and out of every `sw.js`. One painting bent by a
+  mesh (`baby.js`), painted expressions laid over the same face (`faces.webp`, cut by `make.py` in `frentes/passagens/materiais/cuidar-do-bebe/prova-viva/`), only the iris moves on its own; what
+  the baby feels is in `play.js`. **An expression whose jaw drops needs a wider piece, or its border cuts the line of the chin (CA-17).** The game itself has no code: board
+  `docs/quadro-de-projeto/cuidar-do-bebe/`, page 0 approved, page 1 waits for the owner's "pode". No game nor shelf file changed. Not tried on a real phone or tablet. Next: hear the owner and
+  his daughters; then pages 2 and 3.
+- Before: 29/Dec/2026, seventeenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.21.1, the dye
   reaches the edge of the girl's face, and the ends of the braids are clean** (game PENDENCIAS #45, item 2; spec
   `docs/specs/estudio-fatia-13.md`, RN-29, RN-30, CA-67 to CA-69; tests in `estudio-tinta.test.js` and
   `estudio-tranca-tinta.test.js`, committed red before the change). Data only: a new `plain` outline of the girl in
