@@ -2,6 +2,23 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.24.0",
+      "data": "30/Dez/2026",
+      "hora": "00:20:00",
+      "pt": [
+        "💇 Agora a menina vira a cabeça! Com o cabelo penteado, toque no botão da cabecinha e ela aparece de lado.",
+        "✂️ De lado dá para cortar, raspar, fazer crescer, molhar, secar e pintar. O que você faz de lado aparece de frente, e o que faz de frente aparece de lado."
+      ],
+      "en": [
+        "💇 Now the girl turns her head! With the hair combed, tap the little head button and you see her from the side.",
+        "✂️ From the side you can cut, shave, grow, wet, dry and dye the hair. What you do from the side shows from the front, and what you do from the front shows from the side."
+      ],
+      "es": [
+        "💇 ¡Ahora la niña gira la cabeza! Con el pelo peinado, toca el botón de la cabecita y la ves de lado.",
+        "✂️ De lado puedes cortar, rapar, hacer crecer, mojar, secar y teñir el pelo. Lo que haces de lado se ve de frente, y lo que haces de frente se ve de lado."
+      ]
+    },
+    {
       "versao": "0.23.0",
       "data": "29/Dez/2026",
       "hora": "18:36:31",

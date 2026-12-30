@@ -36,7 +36,13 @@
    basin; neck, below this height all of the body that is not clothes is skin; ear, above this height the spare painting
    has a fold of the ear; gap, between these heights of the basin the hair shows beside the jaw, where the painting of
    the hair alone has none; cap, where the very short hair is on the body; rim, the light along the edge of the face is
-   skin left of the first number and right of the second, above the third. */
+   skin left of the first number and right of the second, above the third.
+   The head seen from another side (spec docs/specs/estudio-fatia-16.md): views has one line for each other side of a
+   client, built like a client (its own paintings, on the sheet of the stage, with the eyebrows at the height they have
+   from the front). of: whose view it is; close: what must be whole on the screen with a tool in the hand; fits: which
+   hair of the client it shows: its own columns (across) are the columns `of` of the client, and its own heights (rise:
+   top of the hair, eyebrows, chin, tips) are the heights ofRise of the client. A view has no face piece and no messy
+   hair: the head turns once the hair is tidy. */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
@@ -75,6 +81,18 @@ window.StudioData = {
         [162, 455], [160, 435], [165, 410], [180, 385], [200, 366], [222, 360], [240, 364], [250, 345], [262, 330], [285, 315], [303, 304], [312, 262], [308, 240]],
         [[254, 576], [290, 586], [340, 592], [385, 594], [430, 590], [480, 584], [515, 574], [510, 592], [495, 606], [470, 614], [440, 620], [385, 622], [330, 620],
         [295, 612], [272, 602], [260, 592]]] }
+  ],
+  views: [
+    { id: 'girl-side', of: 'girl', label: ['Menina de lado', 'Girl seen from the side', 'Niña de lado'], kind: 'straight',
+      body: 'side-girl-short', front: 'side-girl-long', guide: [770, 820], close: [230, 60, 910, 1070],
+      fits: { across: [292, 874], of: [520, 745], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] },
+      natural: 'brown', light: [122, 150], neck: 585, ear: 500,
+      // the outline of the skin of her face, her ear and her neck on the painting of the body, 12 points inside it
+      face: [[337, 236], [330, 244], [319, 277], [316, 315], [321, 324], [322, 340], [337, 379], [342, 408], [331, 432], [302, 458], [304, 468], [322, 485], [318, 504],
+        [330, 518], [327, 523], [328, 531], [340, 545], [346, 576], [369, 580], [375, 576], [404, 571], [436, 561], [451, 567], [473, 590], [476, 598], [616, 598],
+        [612, 575], [614, 567], [605, 552], [613, 543], [599, 517], [599, 508], [593, 507], [577, 491], [593, 475], [611, 464], [626, 442], [631, 412], [624, 389],
+        [612, 382], [599, 381], [585, 386], [580, 391], [574, 391], [552, 405], [545, 407], [536, 399], [527, 407], [511, 391], [512, 384], [503, 372], [501, 358],
+        [450, 301], [437, 279], [439, 277], [409, 248], [407, 250], [401, 244], [399, 246], [393, 240], [363, 234], [359, 230], [344, 232]] }
   ],
   looks: {
     skins: [

@@ -162,7 +162,8 @@ body[data-screen="reveal"] #bar #more, body[data-screen="reveal"] #bar #next { d
 /* a phone held upright: the buttons are smaller, so that four tools fit in a row beside undo and done and the drawer keeps to two rows */
 @media (max-width: 430px) { #bar button { width: 52px; height: 52px; margin: 0 2px; border-radius: 18px; } }
 @media (max-width: 340px) { #bar button { width: 46px; height: 46px; padding: 6px; border-radius: 16px; } }
-@media (orientation: landscape) and (max-height: 430px) { #bar { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); } #bar button { width: 52px; height: 52px; } }
+/* a small phone lying down: ten buttons in one row (seven tools, the turn of the head, undo and done), so that the drawer does not cover the chin */
+@media (orientation: landscape) and (max-height: 430px) { #bar { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom)); } #bar button { width: 50px; height: 50px; margin: 0 2px; } }
 
 /* ---------- the basin (spec docs/specs/estudio-fatia-7.md): the sheet with the client seen from above; wash.js places it ---------- */
 body[data-screen="wash"] #stage { visibility: visible; background: radial-gradient(120% 90% at 50% 45%, #f1faff 0%, #cfe6f5 60%, #a9cde6 100%); }
@@ -176,6 +177,9 @@ body[data-screen="wash"] #bar { display: flex; }
 body[data-screen="wash"] #tools, body[data-screen="wash"] #bar #undo, body[data-screen="wash"] #bar #done { display: none; }
 #bar #basin { background: #dff1ff; }
 body.holding #bar #basin { display: none; }
+/* the button that turns the head (spec docs/specs/estudio-fatia-16.md): with the tools, after them, once the hair is tidy */
+#bar #turn { background: #ffeef4; }
+body.holding #bar #turn, body[data-screen="reveal"] #bar #turn, body[data-screen="wash"] #bar #turn { display: none; }
 #suds { display: none; }
 body[data-screen="wash"] #suds { display: flex; }
 #bar .suds[aria-pressed="true"] { box-shadow: 0 0 0 4px #7a5cff, 0 6px 18px rgba(90, 50, 30, 0.22); }

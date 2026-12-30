@@ -217,7 +217,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, second (cloud coding session, Purpurina conversation, now on the owner's other account) — **Purpurina Nova Era 0.29.0, the phone follows the hand** (PENDENCIAS #154,
+- Last delivery: 30/Dec/2026 (cloud coding session, Peluqueria conversation, now on the owner's other account) —
+  **Peluqueria 0.24.0, the head seen from the side** (game PENDENCIAS #58; spec `docs/specs/estudio-fatia-16.md`, RN-43
+  to RN-54, CA-96 to CA-112; tests `peluqueria/teste/estudio-lado.test.js`, committed red before the code). With tidy
+  hair the button `#turn` (with the tools, after them: `studio.js` puts it inside `#tools`) shows the girl from the side, at once, and back. A view is a line
+  of the list `views` of `clients.js`, built by `hair.js` like a client once its paintings have come (`gather`, asked for
+  after the salon is ready): its own paintings and strands, `of` (whose view), `close` (what the camera shows with a tool
+  in the hand) and `fits` (the columns and the heights of the client's hair that it shows: her left half). `swap` turns the
+  head: `carry` takes what changed since the last turn. Hair: where each layer of each strand ends as the screen shows it
+  (`reckon`, kept in `c.kept`: its own cut or the cut pulled from the strands beside it); a strand of the other view that
+  stands for a strand that changed is read again row by row, at the height that matches, and where that column has no
+  hair by nature the nearest column that has answers (**carrying only the numbers of the cuts left a tail of hair after a
+  slanting cut: what falls for lack of support has no number**). Dye: cell by cell, only where it changed (`c.inked`),
+  each cell taking the colour that weighs most around its place (**the nearest cell alone gives an edge in steps**). And
+  the water. `renew` makes a view that was in the chair whole again when a client sits down (`c.used`). Undo is of the
+  view one is in; Done from the side reveals from the front. One independent review: "não pode publicar", 5 findings
+  reproduced (1 high, 2 medium, 2 low), each with its red test before the fix (CA-113 to CA-116); 29 planted errors bite. **A name of the line of a client or of a view must not be a name the
+  engine writes on the same object** (`near` was: the girl vanished with a tool in the hand; guard in CA-109). **A view has
+  no face piece yet**: from the side she does not blink, smile or startle. The two paintings were cut by program from
+  three generated ones (about 10 credits of the image tool of the new account; how: `frentes/passagens/materiais/estudio-lado/`,
+  `side.py` and `longer.py`); the side paintings with braids and smiling exist there and are not in the game. Not tried on
+  a real phone. Shelf 230. Next: braid from the side, then the reveal from several sides; the whole state of this front
+  is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026, second (cloud coding session, Purpurina conversation, now on the owner's other account) — **Purpurina Nova Era 0.29.0, the phone follows the hand** (PENDENCIAS #154,
   requests (b) and (c); spec `docs/specs/purpurina-celular.md`, RN-17 to RN-19, CA-41 to CA-47; test `purpurina-nova/teste/celular-mao.test.js`, committed red before the code). All in `painted-rig.js`: `aim(P)` says where the hand of the phone
   points (+1 up, -1 down or showing the screen in a wave, `P.showing`); the hand up shows the back, the hand down the screen, and the side changes only past `CLEAR`; `facing(P, past, now)` gives the hand as much of each side as there is at
   that moment (`withPhone(v)`), turning in `FLIP` seconds, and `thin(h)` (exported as `flat`) is how wide the phone is drawn (`THIN` in the middle of the turn). A hand that points at you keeps `KEPT` of its length (`handTip`) and goes round
