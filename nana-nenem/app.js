@@ -319,6 +319,13 @@
     fade.at += dt / FADE; if (fade.at < 1) return [fade.from, fade.to, smooth(fade.at)]; settled = fade.to; fade = null; return [settled, settled, 1];
   }
   var mix = [null, null, 1], alphas = {}, drawn = '';
+  // his face in a place, at rest: the centre, the width, the tilt in degrees
+  function faceAt(place) { var P = PLACE[place], f = FACE[P.who === 'mother' ? P.face : 'baby'], o = P.who === 'mother' ? view : P.who === 'bare' ? size.crib : size; return { x: o.x + (f[0] + f[2] / 2) * o.s, y: o.y + (f[1] + f[3] / 2) * o.s, w: f[2] * o.s, a: 0 }; }
+  var told = { kind: null, from: null, to: null, t: 1, baby: null, held: null, bare: null, lift: null };
+  function tell(baby) {
+    var p = PLACE[mix[0]], q = PLACE[mix[1]], one = function (who, alpha) { var n = p.who === who ? mix[0] : q.who === who ? mix[1] : null; return n && screen !== 'start' ? Object.assign(faceAt(n), { alpha: alpha }) : null; };
+    told = { kind: mix[0] === mix[1] ? null : 'fade', from: mix[0], to: mix[1], t: mix[2], baby: one('baby', baby), held: one('mother', 1), bare: one('bare', 1), lift: null };
+  }
   function solid(e, a) { var id = e.id; a = Math.round(a * 1000) / 1000; if (alphas[id] === a) return; alphas[id] = a; e.style.opacity = a; e.style.visibility = a ? 'visible' : 'hidden'; }
   function mother(place, alpha, more, away) {
     var layers = [], all = [0, 0, 900, 1277], uv = [0, 0, 1, 1], cell = function (i) { return [i / 4, 0, .25, 1]; }, lid = place === 'nurse' ? 0 : alive.pose.face.blink, push = [0, 0, 90, 0, 0], q = calm ? .4 : 1, busyBody = run && (run.alone || now - movedAt < STILL && (finger || grab)), high = place === 'shoulder';
@@ -332,7 +339,7 @@
     var p = PLACE[mix[0]], q = PLACE[mix[1]], w = mix[2], i = BACKS.indexOf(p.back), j = BACKS.indexOf(q.back), groups = [], shown = screen !== 'start';
     BACKS.forEach(function (n, k) { if (k) solid($('#' + n), !shown ? (n === 'room' ? 1 : 0) : k === j ? (j > i ? smooth(w * 1.8) : 1) : k === i ? (i > j ? 1 - smooth(w * 1.8 - .4) : 1) : 0); });
     var baby = !shown ? 0 : p.who === 'baby' && q.who === 'baby' ? 1 : q.who === 'baby' ? smooth(w * 1.8 - .4) : p.who === 'baby' ? 1 - smooth(w * 1.8) : 0, floor = !shown ? 0 : q.back === 'mat' ? (p.back === 'mat' ? 1 : w) : p.back === 'mat' ? 1 - w : 0;
-    solid(art.canvas, baby); solid($('#shade'), baby); var f = folding(); solid($('#blanket'), Math.min(floor, tips ? (f.n >= 3 ? 0 : f.n === 2 ? 1 - f.next : 1) : screen === 'colors' ? 0 : 1)); folded(f);
+    tell(baby); solid(art.canvas, baby); solid($('#shade'), baby); var f = folding(); solid($('#blanket'), Math.min(floor, tips ? (f.n >= 3 ? 0 : f.n === 2 ? 1 - f.next : 1) : screen === 'colors' ? 0 : 1)); folded(f);
     if (shown && baby < 1) {
       if (p.who === 'mother' && q.who === 'mother') { if (p.face === q.face) groups.push(mother(mix[0] === 'nurse' || mix[0] === 'suckle' ? mix[0] : mix[0], 1, mix[0] === mix[1] ? null : [mix[1], w])); else groups.push(mother(mix[0], Math.min(1, 2 - 2 * w)), mother(mix[1], Math.min(1, 2 * w))); }
       else { if (p.who === 'mother') groups.push(mother(mix[0], 1, null, smooth(w * 1.25))); if (q.who === 'mother') groups.push(mother(mix[1], 1, null, 1 - smooth(w * 1.25 - .1))); }
@@ -424,6 +431,8 @@
     version: APP_VERSION, date: APP_DATA,
     state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: drawn, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo, music: mood }; },
     fold: function () { var f = folding(); return { n: f.n, angle: f.p ? f.angle : 0, next: f.p ? f.next : 0, flap: f.flap }; },
+    // what is on the stage in a change of scene (spec bebe-fatia-3.md): the kind of change, and where his face is in each drawing of him
+    move: function () { return told; },
     at: function (n) { var one = { goal: goalAt, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox
   };
 })();
