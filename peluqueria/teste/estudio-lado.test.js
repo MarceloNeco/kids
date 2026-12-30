@@ -139,6 +139,12 @@ test('CA-109: the view is a line of the list views; its paintings are kept on th
       for (const k of ['body', 'front']) assert.ok(!text.includes(v[k]), f + ' names the painting ' + v[k]);
     }
   }
+  // what the engine keeps of a view is under names of its own: a name of its line written over loses what the line says
+  const names = new Set(); for (const v of D.views) for (const k of Object.keys(v)) names.add(k);
+  for (const f of ['hair.js', 'wash.js', 'studio.js']) {
+    const over = []; read(path.join(dir, f)).replace(/\b(?:c|cur|w|o|to|from|v)\.([a-zA-Z]+)\s*=(?!=)/g, (m, k) => { if (names.has(k)) over.push(k); return m; });
+    assert.deepEqual(over, [], f + ' writes over what the line of a view says');
+  }
   const pg = await open();
   await viewsIn(pg);
   for (const v of D.views) {
