@@ -2,6 +2,23 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.27.0",
+      "data": "30/Dez/2026",
+      "hora": "17:35:00",
+      "pt": [
+        "📸 No pronto, a menina aparece de frente, de um lado e do outro, e cada lado vira uma fotinho. Toque numa fotinho para ver aquele lado de novo.",
+        "😄 De lado ela também sorri."
+      ],
+      "en": [
+        "📸 When the hair is done, the girl is shown from the front, from one side and from the other, and each side becomes a small photo. Tap a photo to see that side again.",
+        "😄 She smiles from the side too."
+      ],
+      "es": [
+        "📸 Al terminar, la niña aparece de frente, de un lado y del otro, y cada lado se convierte en una fotito. Toca una fotito para ver ese lado otra vez.",
+        "😄 De lado también sonríe."
+      ]
+    },
+    {
       "versao": "0.26.0",
       "data": "30/Dez/2026",
       "hora": "13:56:00",

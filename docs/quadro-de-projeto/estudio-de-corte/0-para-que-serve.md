@@ -282,6 +282,8 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     vista de cada vez, passando sozinha: frente, um lado, costas, o outro lado, e termina de frente; cada vista vira uma
     fotinho pregada no alto, ao lado da foto de como chegou; tocar na fotinho mostra a vista de novo). Resposta dele:
     "Pode sim, seguir em frente." Detalha o item 7. A figura está em `frentes/passagens/materiais/estudio-revelacao/`.
+    **Primeira entrega no jogo (0.27.0, `docs/specs/estudio-fatia-19.md`):** frente, um lado e o outro lado, cada um
+    com sua fotinho; de lado ela sorri. As costas ficam para a segunda entrega (pinturas prontas, ainda fora do jogo).
 
 ## Histórico
 

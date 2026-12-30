@@ -217,7 +217,34 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+- Last delivery: 30/Dec/2026, eleventh (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.27.0, the reveal
+  shows the front and the two sides** (owner, 27/Dec/2026, board page 0, item 7: "mostrar de frente, de um lado, de outro, de trás"; 30/Dec/2026: "Revelar de
+  vários lados" and, on the picture of the proposal, "Pode sim, seguir em frente."; game PENDENCIAS #61; spec `docs/specs/estudio-fatia-19.md`, RN-76 to RN-85,
+  CA-162 to CA-183; tests `peluqueria/teste/estudio-revelacao.test.js`, committed before the code). First of two deliveries; the back is the second (game
+  PENDENCIAS #62: paintings ready in `frentes/passagens/materiais/estudio-costas/`, not in the game). At Done the girl is shown from the front, from one side,
+  from the other side and from the front again, each for `reveal.hold` (1600 ms, `clients.js`); a side that leaves is pinned as a small photo (`#snaps`,
+  `.snap`; at the top on a tall upright phone, bottom left elsewhere) and a tap on a photo stops the walk and shows that side (`stroll`, `advance`, `chosen`,
+  `fill` in `studio.js`). **The other side is one more line of `views` that copies the side (`like`) and is drawn mirrored (`flip`), showing the other half of
+  the hair (`fits.of`): no painting more.** It is built at the first Done (`hair.views`) and scrapped when a client sits (`scrap` in `fresh`); the salon still
+  turns to one side only (`mate` skips `flip`). **The mirror is for what stands directly in `#client` (`#client.flip > canvas, #client.flip > #figure`): a
+  coloured body is a canvas inside `#figure`, and a rule for every canvas mirrored it twice.** From the side she smiles: `smile` of the view is a whole
+  painting of the body (`whole: true`; the stylesheet hides the calm body; made by program from the front smile, no credit; `smile.py` in
+  `frentes/passagens/materiais/estudio-lado/`), coloured as a body with `teeth`, the outline of her teeth, where what has little colour takes no skin colour
+  (`looks.js`, key `whole`). With two views of one client each view has its own memory of the last turn (`c.other`), and from a view to another view the hair
+  passes through the client (`turnTo`, `lend`). The photo (`hair.shot`) is mirrored for a mirrored view, has the smile and the same wet look as the screen
+  (it reads the style of the hair canvas). Older criteria changed, said in the spec (section 6): CA-109 of slice 16 (a view that copies another, a mirrored
+  view is not built before a reveal), CA-132 of slice 17 (the cheek is measured on the calm face). One independent review: "não pode publicar", 5 findings
+  reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (CA-177 to CA-183): with a skin or a hair colour chosen the body of the other
+  side was the wrong way round; teeth took the skin colour in the dark skins; the photos showed dry hair; a tap on a photo before the other side was ready
+  left it out for good; three rules had no test. **A test that delays paintings the page has already seen must switch the cache of the browser off (`late`),
+  or the page does not even ask for them.** Thirty-nine planted errors, one at a time: thirty-eight bite (three escaped at first and made tests tighter: the
+  hair in front in each photo, the lips beside the teeth, the reveal that renews a side); one changed nothing as planted (the next line does the same work).
+  Known and left: on a device four times slower, building the other side with colours chosen stops the page for about 0.9 s; under 320 points wide the
+  third photo passes the edge; startle and blink from the side, the boy from the side. No new sound (a jingle of its own is SonarONE's), no credit. Shelf 243.
+  Not tried on a real phone. **Found in the battery and left open (game PENDENCIAS #63): the older comb test CA-26 of `estudio-pente` fails now and then (3 of 14 runs on
+  the published 0.26.0): with some draws of knots a small faint tuft of mess stays alone beside the hair until one more pass; it is of the comb, not of the
+  reveal.** **Next: that tuft (#63), then the back in the reveal (#62); the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
   more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
   penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
   `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
