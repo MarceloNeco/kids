@@ -1,4 +1,4 @@
-// Hats, glasses, make-up and face painting seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 22 (RN-74 to RN-81, CL-1 to CL-12).
+// Hats, glasses, make-up and face painting seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 22 (RN-74 to RN-81, CL-1 to CL-13).
 // Run from the repository root: node --test purpurina-nova/teste/perfil-acessorios.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -45,8 +45,9 @@ test('CL-1: every thing for the head and every pair of glasses has its drawing o
 test('CL-2: with each thing on the head, sideways the face is the one of the profile and the thing is there', { timeout: 600000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async ([FACE, ABOVE]) => {
-      const g0 = await T.made('girl', 'bun'), a = T.shot(g0, 90), out = { turned: T.turned(g0) };
-      for (const x of PaintedLook.GEAR.head) { const g = await T.made('girl', 'bun', { head: x.id }), b = T.shot(g, 90); out[x.id] = { worn: g.e.head === x.id, face: T.differ(a, b, T.where(g, FACE)).n, above: T.differ(a, b, T.where(g, ABOVE)).n }; }
+      const L = PaintedLook, bare = { girl: await T.made('girl', 'bun'), boy: await T.made('boy', 'short') }, a = { girl: T.shot(bare.girl, 90), boy: T.shot(bare.boy, 90) }, out = { turned: T.turned(bare.girl) };
+      // a thing only he wears is tried on him
+      for (const x of L.GEAR.head) { const who = L.suits(x, { who: 'girl' }) ? 'girl' : 'boy', g = await T.made(who, who === 'boy' ? 'short' : 'bun', { head: x.id }), b = T.shot(g, 90); out[x.id] = { worn: g.e.head === x.id, face: T.differ(a[who], b, T.where(g, FACE)).n, above: T.differ(a[who], b, T.where(g, ABOVE)).n }; }
       return out;
     }, [FACE, ABOVE]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
@@ -58,8 +59,9 @@ test('CL-2: with each thing on the head, sideways the face is the one of the pro
 test('CL-3: each pair of glasses, sideways, is at the eye, from the face to the ear; from the mouth down nothing changes', { timeout: 600000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async ([EYES]) => {
-      const g0 = await T.made('girl', 'bun'), a = T.shot(g0, 90), out = { turned: T.turned(g0) };
-      for (const x of PaintedLook.GEAR.glasses) { const g = await T.made('girl', 'bun', { glasses: x.id }), b = T.shot(g, 90), box = T.where(g, EYES), d = T.differ(a, b, box); out[x.id] = { n: d.n, wide: (d.to - d.from) / g.body.head, front: (d.to - 360) / g.body.head, away: T.differ(a, b, box, { outside: true }).n }; }
+      const L = PaintedLook, bare = { girl: await T.made('girl', 'bun', { head: 'bow' }), boy: await T.made('boy', 'short', { head: 'beanieBlue' }) }, a = { girl: T.shot(bare.girl, 90), boy: T.shot(bare.boy, 90) }, out = { turned: T.turned(bare.girl) };
+      // against the same head with something on it already: a painting with things on is drawn at twice the size, and its edges differ by a hair from the plain one
+      for (const x of L.GEAR.glasses) { const who = L.suits(x, { who: 'girl' }) ? 'girl' : 'boy', g = await T.made(who, bare[who].e.hair, { head: bare[who].e.head, glasses: x.id }), b = T.shot(g, 90), box = T.where(g, EYES), d = T.differ(a[who], b, box); if (g.e.glasses !== x.id) throw new Error(x.id + ' was not put on'); out[x.id] = { n: d.n, wide: (d.to - d.from) / g.body.head, front: (d.to - 360) / g.body.head, away: T.differ(a[who], b, box, { outside: true }).n }; }
       return out;
     }, [EYES]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
@@ -87,8 +89,9 @@ test('CL-5: lipstick, eye shadow and blush show sideways, each one in its place 
   await bench(async pg => {
     const r = await pg.evaluate(async ([MOUTH, LID, CHEEK]) => {
       const out = {}, far = 24;
-      for (const hair of ['bun', 'curly']) { const g0 = await T.made('girl', hair), a = T.shot(g0, 90); out.turned = Math.min(out.turned || 1e9, T.turned(g0));
-        for (const [k, tone, q] of [['lips', 'red', MOUTH], ['shadow', 'blue', LID], ['cheeks', 'pink', CHEEK]]) { const g = await T.made('girl', hair, { [k]: tone }), b = T.shot(g, 90), box = T.where(g, q); out[hair + ' ' + k] = { worn: g.e[k] === tone, in: T.differ(a, b, box, { far }), out: T.differ(a, b, box, { far, outside: true }).n }; } }
+      for (const hair of ['bun', 'curly']) { const g0 = await T.made('girl', hair); out.turned = Math.min(out.turned || 1e9, T.turned(g0));
+        // against the same face with another make-up on already (the reason is in CL-3)
+        for (const [k, tone, q, with0] of [['lips', 'red', MOUTH, { cheeks: 'peach' }], ['shadow', 'blue', LID, { lips: 'pink' }], ['cheeks', 'pink', CHEEK, { lips: 'pink' }]]) { const g1 = await T.made('girl', hair, with0), a = T.shot(g1, 90), g = await T.made('girl', hair, { ...with0, [k]: tone }), b = T.shot(g, 90), box = T.where(g, q); out[hair + ' ' + k] = { worn: g.e[k] === tone, in: T.differ(a, b, box, { far }), out: T.differ(a, b, box, { far, outside: true }).n }; } }
       const b0 = await T.made('boy', 'short'), b1 = await T.made('boy', 'short', { lips: 'red', shadow: 'blue', cheeks: 'pink' }); out.boy = T.differ(T.shot(b0, 90), T.shot(b1, 90), [0, 0, 720, 1280], { far: 0 }).n;
       return out;
     }, [MOUTH, LID, CHEEK]);
@@ -129,7 +132,7 @@ test('CL-7: the size bar makes the hat and the glasses bigger and smaller sidewa
     }, [ABOVE, EYES]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
     assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned);
-    for (const k of ['hat', 'glasses']) { const [small, mid, big] = r[k]; assert.ok(small >= 100, k + ': not there: ' + r[k]); assert.ok(mid >= 1.15 * small && big >= 1.15 * mid, k + ' is to grow with the bar: ' + r[k]); }
+    for (const k of ['hat', 'glasses']) { const [small, mid, big] = r[k]; assert.ok(small >= 100, k + ': not there: ' + r[k]); assert.ok(mid >= 1.08 * small && big >= 1.08 * mid, k + ' is to grow with the bar: ' + r[k]); }
   });
 });
 
@@ -191,5 +194,18 @@ test('CL-12: with nothing on the head or on the face the piece of the side is th
   await bench(async pg => {
     const r = await pg.evaluate(async () => { const g = await T.made('girl', 'bun', { ears: 'pearl', neck: 'pearls' }), s = g.pieces.behind.side, c = s && s.draw(); return { side: !!s, left: !!g.pieces.behind.sideL, box: s && s.box, size: c && [c.width, c.height], key: s && s.key }; });
     assert.ok(r.side); assert.equal(r.left, false, 'a second painting only with a face painting'); assert.deepEqual(r.box, [164, 28, 316, 320]); assert.deepEqual(r.size, [316, 320]); assert.equal(r.key, 'side/bun/s3/own');
+  });
+});
+
+test('CL-13: a beanie holds the hair: no tip of the spiky hair comes out in front of it', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const a = await T.made('boy', 'spiky', { head: 'beanieBlue' }), b = await T.made('boy', 'buzz', { head: 'beanieBlue' }), out = { turned: T.turned(a), side: !!a.pieces.behind.side && !!b.pieces.behind.side };
+      for (const deg of [90, 270]) out[deg] = T.differ(T.shot(a, deg), T.shot(b, deg), T.where(a, [364, -60, 540, 96], deg > 180)).n;
+      return out;
+    });
+    if (process.env.SHOW) console.log(JSON.stringify(r));
+    assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); assert.ok(r.side, 'the side is to be there');
+    for (const deg of [90, 270]) assert.ok(r[deg] <= 15, deg + ': ' + r[deg] + ' points of hair in front of the beanie');
   });
 });

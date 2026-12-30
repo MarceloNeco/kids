@@ -81,7 +81,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 | Data | O que mudou | Quem pediu |
 |---|---|---|
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
-| 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-81, CL-1 a CL-12): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
+| 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-81, CL-1 a CL-13): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -589,7 +589,7 @@ Sem nada disso vestido, o desenho é o da 0.31.0, ponto por ponto.
 | Regra | O que vale |
 |---|---|
 | RN-74 | Cada um dos 11 enfeites de cabeça e dos 6 óculos tem o seu desenho de lado (`painted/acc-<tipo>-<id>-side.webp`), virado para a direita. Na volta, com a cabeça de lado, ele é desenhado sobre a pintura de lado da cabeça, no mesmo lugar em todas as 12 cabeças; olhando para a esquerda aparece virado, junto com ela |
-| RN-75 | Os óculos ficam na frente do olho, com a haste até a orelha, por baixo do chapéu. O chapéu fica por cima do cabelo |
+| RN-75 | Os óculos ficam na frente do olho, com a haste até a orelha, por baixo do chapéu. O chapéu fica por cima do cabelo. O gorro veste a cabeça: o cabelo que passaria pela frente dele, do meio do gorro para cima, não aparece (visto na tela antes de publicar: as pontas do cabelo espetado saíam pela frente do gorro) |
 | RN-76 | A barra de tamanho (seção 16) vale também de lado: maior e menor, com o mesmo fator da frente |
 | RN-77 | Batom, sombra e blush aparecem de lado, na cor escolhida, na boca, na pálpebra e na bochecha da pintura de lado (`painted/side-makeup.webp`: boca e pálpebra de cada cabeça de menina). Menino continua sem maquiagem |
 | RN-78 | A pintura de rosto fica numa bochecha só: de lado ela aparece quando a bochecha pintada é a que se vê, e não aparece do outro lado (como na cabeça redonda logo antes) |
@@ -603,17 +603,20 @@ existe com cada um deles.
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
 | CL-1 | a pasta `painted/` e a lista do modo sem internet | confere | cada enfeite de cabeça e cada óculos tem o seu `-side.webp`, e há o `side-makeup.webp`; todos na lista; juntos pesam no máximo 300 KB |
-| CL-2 | menina de coque, cada um dos 11 enfeites de cabeça, cabeça a 90 graus | compara com a mesma menina sem enfeite | do olho ao queixo o rosto é o mesmo de perfil (no máximo 150 pontos diferentes); acima do olho há enfeite (pelo menos 400 pontos diferentes) |
-| CL-3 | menina de coque, cada um dos 6 óculos, a 90 graus | compara com a mesma menina sem óculos | há óculos (pelo menos 150 pontos diferentes) e eles estão na altura do olho, do rosto até a orelha; da boca para baixo nada muda |
+| CL-2 | menina de coque (menino de cabelo curto para o que só ele usa), cada um dos 11 enfeites de cabeça, cabeça a 90 graus | compara com a mesma cabeça sem enfeite | do olho ao queixo o rosto é o mesmo de perfil (no máximo 150 pontos diferentes); acima do olho há enfeite (pelo menos 400 pontos diferentes) |
+| CL-3 | menina de coque com laço (menino de gorro para os óculos só dele), cada um dos 6 óculos, a 90 graus | compara com a mesma cabeça sem óculos | há óculos (pelo menos 150 pontos diferentes) e eles estão na altura do olho, do rosto até a orelha; da boca para baixo nada muda |
 | CL-4 | chapéu de palha e óculos de sol, a 90 e a 270 graus | mede onde está o meio dos óculos | à direita do meio da cabeça a 90, à esquerda a 270 |
-| CL-5 | menina com batom vermelho, sombra azul e blush, um de cada vez, a 90 graus | compara com ela sem maquiagem | muda só perto da boca, só acima do olho, só na bochecha (pelo menos 25, 25 e 60 pontos), e a cor vai para o lado da cor escolhida; menino com os mesmos pedidos: nada muda |
+| CL-5 | menina com batom vermelho, sombra azul e blush, um de cada vez, a 90 graus | compara com ela sem essa maquiagem (com outra já posta) | muda só perto da boca, só acima do olho, só na bochecha (pelo menos 25, 25 e 60 pontos), e a cor vai para o lado da cor escolhida; menino com os mesmos pedidos: nada muda |
 | CL-6 | cada pintura de rosto, a 90 e a 270 graus | compara com e sem | aparece de um lado só (pelo menos 60 pontos de um lado, no máximo 10 do outro), o mesmo lado em que a cabeça redonda a mostra logo antes de ficar de lado |
-| CL-7 | gorro e óculos, barra de tamanho em -4, 0 e +4, a 90 graus | conta os pontos de cada um | crescem com a barra (pelo menos 15 % entre um e outro) |
+| CL-7 | gorro e óculos, barra de tamanho em -4, 0 e +4, a 90 graus | conta os pontos de cada um | crescem com a barra (pelo menos 8 % entre um e outro; a barra vai de 0,9 a 1,25 do tamanho no chapéu) |
 | CL-8 | chapéu e óculos, do começo ao fim da troca | compara com a volta de antes | logo depois de 0,8 quase nada mudou; nunca fica transparente acima dos ombros (como o CK-7) |
 | CL-9 | um desenho de lado que não chega (o do laço) | prepara a volta com o laço | não há peça de lado: a volta é a de antes, com o laço; com outro enfeite, há |
 | CL-10 | laço na cabeça | prepara a volta | o jogo pede só o desenho de lado do laço, nenhum outro; sem maquiagem não pede o `side-makeup` |
 | CL-11 | menino e menina, as 12 cabeças, com chapéu e óculos | desenha a 90 graus | a volta foi desenhada e há chapéu e óculos em todas |
 | CL-12 | menina de coque sem nada na cabeça nem no rosto | desenha a 90 e a 270 graus | a peça de lado tem o tamanho de antes (316 x 320): nada mudou para quem não usa enfeite |
+| CL-13 | menino de cabelo espetado e menino de cabelo raspado, os dois de gorro azul, a 90 graus | compara os dois na frente e acima do meio do gorro | iguais (no máximo 15 pontos diferentes): nenhuma ponta de cabelo sai pela frente do gorro |
+
+**Por que os testes comparam com uma cabeça que já tem alguma coisa:** a pintura de lado com enfeite é feita no dobro do tamanho, e as bordas dela diferem por um fio da pintura simples; comparar duas pinturas feitas do mesmo jeito mostra só o que o enfeite mudou.
 
 **Fora desta versão:** de lado ela continua sem piscar e sem mudar a boca; a maria-chiquinha continua um rabo só; a haste dos óculos passa
 por cima do cabelo também nas cabeças em que o cabelo cobre a orelha; as tiaras de arco (gatinho, estrelas, unicórnio) mostram uma perna
