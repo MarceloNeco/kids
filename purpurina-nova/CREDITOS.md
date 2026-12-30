@@ -3,6 +3,7 @@
 | O quê | Origem | Licença |
 |---|---|---|
 | Fonte **Fredoka** (variável, `../fontes/fredoka.woff2`) | Google Fonts, The Fredoka Project Authors | SIL Open Font License 1.1 (`../fontes/OFL.txt`) |
+| Fonte **Dancing Script** (variável, `fontes/dancing-script.woff2`): a letra do nome na capinha do celular. O arquivo original inteiro, versão 2.001, sem nenhuma mudança, só compactado em WOFF2 | The Dancing Script Project Authors (github.com/googlefonts/DancingScript), copiado do repositório `google/fonts` em 30/Dez/2026 | SIL Open Font License 1.1 (`fontes/OFL-dancing-script.txt`) |
 | Adesivos do celular (`painted/phone-stickers.webp`) | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial); o resto do celular é desenhado pelo código |
 | Personagem, cabelos, roupas, sapatos, acessórios e pinturas de rosto (`painted/`), capa e tela de carregar | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial) e recortados aqui; personagem e objetos inventados, nenhuma foto | uso no jogo |
 | Ícones 3D das abas e da maquiagem (`icones/`, 11 desenhos) | gerados por IA para este jogo em Dez/2026 (conta do dono, plano com uso comercial) e recortados aqui; objetos inventados, nenhuma foto | uso no jogo |

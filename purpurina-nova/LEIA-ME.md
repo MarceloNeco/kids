@@ -29,6 +29,7 @@ algo foi desfeito: conserte o jogo, não o teste.
 11. **Tela:** o menor número de botões possível e mais espaço para as roupas; bom no celular, no tablet e no computador.
 12. **Desenhos do dono:** quando ele manda a figura, recorte e use a dele em vez de imitar. Foto de criança e folha de referência inteira nunca entram no repositório, que é público.
 13. **Celular na mão** (30/Dez/2026): o lado acompanha a mão. Mão para cima mostra a parte de trás (capinha e adesivos); mão para baixo, ou o tchau, mostra a tela. Para trocar de lado ele gira de verdade, afinando no meio; nunca troca de um quadro para o outro e nunca vira um risco.
+14. **Nome na capinha** (30/Dez/2026): a criança escreve um nome atrás do celular, na letra Dancing Script (a letra "A" que o dono escolheu), e mexe nele dos dois jeitos: arrasta e inclina com a bolinha ↻, e vira o celular. O nome fica só no aparelho (passa pela sala só com a TV ligada) e aparece na foto e no GIF. Nenhum nome de criança entra no repositório: testes e exemplos usam palavra inventada.
 
 O porquê e os testes de cada uma: `docs/specs/purpurina-personagem-pintada.md`, `purpurina-celular.md` e `purpurina-musicas-pop.md`.
 
@@ -59,8 +60,9 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | Arquivo | O que faz |
 |---|---|
 | `index.html`, `estilo.css` | telas e aparência (a capa e a tela "Carregando" rosa também; `loading.webp`) |
-| `phone.js` | o celular: listas (modelos, cores, capinhas, adesivos, fundos, toques) e o desenho dele |
-| `phone-screen.js` | a tela do celular: girar, abrir, enfeitar, tocar nas teclas |
+| `phone.js` | o celular: listas (modelos, cores, capinhas, adesivos, fundos, toques), o nome na capinha (limpeza do texto, lugar e inclinação) e o desenho dele |
+| `phone-screen.js` | a tela do celular: girar, abrir, enfeitar, escrever o nome, tocar nas teclas |
+| `fontes/` | a letra do nome na capinha (Dancing Script, com a licença ao lado); a letra do resto do jogo é a comum, `../fontes/` |
 | `painted-look.js` | **só regras**: listas de roupas, cabelos, peles, cores, cenários e desafios; confere um look, traduz o look antigo, conta estrelas, pinta as cores nas peças |
 | `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar; de que lado o celular aparece e a virada dele (`facing`) |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |

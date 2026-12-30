@@ -4,6 +4,8 @@
    Nothing sits under the camera cut-out or the corners: env(safe-area-inset-*).
    TV browsers of 2021 (Chromium 79) do not know "aspect-ratio", "inset", "dvh" or "gap" in flex: every size here works without them. */
 @font-face { font-family: 'Fredoka'; src: url('../fontes/fredoka.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+/* the letter of the name on the phone case (spec purpurina-celular.md, RN-21): asked for only when a name is drawn */
+@font-face { font-family: 'Dancing Script'; src: url('fontes/dancing-script.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 :root { --bg: #fff6ee; --bg2: #ffe3ef; --card: #ffffff; --card2: #fdeef6; --borda: #ecc8dc; --text: #3d2352; --muted: #7a5b8c;
   --rosa: #e5579a; --rosa2: #ff7ab6; --ouro: #b8862a; --menta: #1f8a72; --fonte: 'Fredoka', system-ui, -apple-system, sans-serif;
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); color-scheme: light; }
@@ -151,7 +153,11 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
 .phone-key:focus-visible { outline: 4px solid var(--ouro); outline-offset: -2px; }
 .phone-bar { grid-area: bar; position: relative; display: flex; justify-content: flex-end; min-height: 46px; pointer-events: none; }
 .phone-bar .mini { pointer-events: auto; width: 46px; height: 46px; min-width: 40px; padding: 0; margin-left: 5px; font-size: 1.35rem; } .phone-bar .done { background: linear-gradient(180deg, #f27ab4, var(--rosa)); color: #fff; }
-#celular .painel { position: relative; } #phoneTabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } #phoneTabs .i { font-size: 1.45rem; } #phoneTabs .grupo-bt { font-size: clamp(.68rem, 3vw, .9rem); }
+#celular .painel { position: relative; } #phoneTabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } #phoneTabs .i { font-size: 1.45rem; } #phoneTabs .grupo-bt { font-size: clamp(.6rem, 2.7vw, .9rem); padding-left: 0; padding-right: 0; }
+/* the Name tab: a field to write in and a bin beside it */
+.options.phone.name { display: block; overflow: visible; padding: 8px 4px 10px; } .name-row { display: flex; gap: 8px; align-items: center; }
+#phoneName { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border: 3px solid #f27ab4; border-radius: 18px; background: #fff; color: #5a2470; font: 600 1.3rem var(--fonte); box-shadow: 0 3px 0 rgba(120, 40, 140, .18); outline: none; } #phoneName:focus { border-color: var(--rosa); box-shadow: 0 0 0 4px rgba(242, 122, 180, .35); } #phoneName::placeholder { color: #c9a3d3; font-weight: 500; }
+.name-row .mini { flex: none; width: 50px; height: 50px; padding: 0; font-size: 1.3rem; } .name-tip { margin: 8px 4px 0; text-align: center; color: #7a3a8c; font-size: .92rem; line-height: 1.25; }
 .options.phone .item { background: #fdf1f8; } .options.phone .item canvas { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; } .options.phone .whole canvas { top: 0; left: 0; width: 100%; height: 100%; }
 .options .item > canvas { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; }
 .options.phone b { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 400; }
@@ -273,7 +279,7 @@ html.bc-carregando::after { color: #fff !important; font-family: var(--fonte) !i
   .acoes .medio { min-height: 54px; font-size: 1.12rem; border-radius: 16px; } #btFerramentas { min-width: 54px; min-height: 50px; height: 50px; } .ferramentas { grid-template-columns: repeat(3, 58px); } .ferramentas .mini { height: 56px; }
   .grupo-bt { font-size: .95rem; } .grupo-bt .i img { width: 46px; height: 46px; } .cor-bt { width: 48px; height: 48px; min-width: 48px; min-height: 48px; } .tamanho { height: 50px; padding: 1px 4px; } .tamanho input { height: 48px; } .tamanho img { width: 46px; height: 46px; } .tamanho .small { width: 26px; height: 26px; } .tamanho span { font-size: 1.1rem; } .options { grid-auto-columns: 112px; } .op-bt .swatch { width: 66px; height: 66px; } .dicas li { font-size: 1.05rem; padding: 5px 14px; }
   .stage-buttons { max-width: 760px; gap: 8px; } .stage-buttons .grande { min-height: 66px; font-size: 1.5rem; } .stage-buttons .medio { min-height: 58px; font-size: 1.08rem; }
-  #phoneTabs .i { font-size: 2.1rem; } #phoneTabs .grupo-bt { font-size: 1.05rem; padding: 5px 1px; } .phone-bar .mini { width: 56px; height: 54px; font-size: 1.6rem; margin-left: 8px; } .options.phone b { font-size: 3.2rem; }
+  #phoneTabs .i { font-size: 2.1rem; } #phoneTabs .grupo-bt { font-size: clamp(.8rem, 1.4vw, 1.05rem); padding: 5px 0; } .phone-bar .mini { width: 56px; height: 54px; font-size: 1.6rem; margin-left: 8px; } .options.phone b { font-size: 3.2rem; }
   .desafio .nome { font-size: 1.3rem; } .desafio .est { font-size: 1.3rem; } .lista-looks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } .janela-caixa { max-width: 640px; }
 }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 600px) { .botoes-menu, .stage-buttons, #balada .stage-buttons { max-width: 580px; } }
