@@ -32,7 +32,7 @@ antes).
 | Colunas do lado que mostram essa metade | 292 (a frente do cabelo, na testa) a 874 (atrás da cabeça) |
 | Alturas que se correspondem (lado ↔ frente) | topo 95 ↔ 114; sobrancelha 320 ↔ 320; queixo 593 ↔ 505; pontas 1038 ↔ 674 |
 | Tempo de virar | até 250 ms de trabalho do programa no computador dos testes; até 1 s com o processador 4 vezes mais lento |
-| Memória a mais | 3 folhas do tamanho do palco, só depois que as pinturas de lado chegam |
+| Memória a mais | 3 folhas do tamanho do palco, só depois que as pinturas de lado chegam (sem teste: o navegador dos testes não diz quanta memória as folhas ocupam; conferido lendo `build`) |
 
 ## 4. Regras
 
@@ -49,18 +49,21 @@ antes).
   tinta e desfazer funcionam de lado como de frente. O cabelo cortado cai. A trança não está na gaveta de lado.
 - **RN-47. O corte acompanha.** O lado mostra a metade esquerda dela. O que se corta ou faz crescer nessa metade numa
   vista aparece na outra, na altura que corresponde (tabela da seção 3). A outra metade, que de lado não se vê, não muda
-  com o que se faz de lado.
+  com o que se faz de lado. Vale para todo cabelo que não está mais à vista: o que foi cortado e o que caiu porque
+  nada mais o segurava (um corte inclinado derruba as mechas de fora sem cortá-las).
 - **RN-48. A tinta e a água acompanham.** O cabelo pintado nessa metade numa vista está pintado na outra, da mesma cor; o
-  cabelo molhado numa está molhado na outra.
+  cabelo molhado numa está molhado na outra. A borda da tinta que chega é tão lisa quanto a da tinta passada na própria
+  vista, e a tinta de uma vista só é refeita onde a outra mudou: nunca por causa da metade que não se vê.
 - **RN-49. Ir e voltar não muda nada.** Virar e desvirar sem mexer no cabelo deixa as duas vistas como estavam.
 - **RN-50. Desfazer é da vista.** O desfazer devolve o último gesto feito na vista em que se está. O que chegou da outra
   vista não se desfaz ali: para isso, desvira-se.
 - **RN-51. Pronto é de frente.** Tocar no pronto estando de lado mostra a revelação de frente, sorrindo, com o que foi
   feito de lado.
 - **RN-52. Cliente novo, cabelo inteiro.** Um cliente que senta, o mesmo ou outro, chega de frente, com o cabelo inteiro
-  e da sua cor nas duas vistas.
+  e da sua cor nas duas vistas, sem nada para desfazer; também quando o cliente de antes saiu estando de lado (pela
+  casinha ou pelo voltar do celular).
 - **RN-53. Sem a pintura, sem o botão.** As pinturas de lado são pedidas depois que o salão está pronto e não atrasam a
-  entrada. Se não chegarem, não há botão e o resto do jogo é o mesmo.
+  entrada. Enquanto não chegam, e se nunca chegarem, não há botão e o resto do jogo é o mesmo.
 - **RN-54. Vista é dado.** A vista é uma linha da lista `views` de `clients.js` (de quem é, as pinturas, o contorno da
   pele, o que ela mostra do cabelo do cliente). O motor e a tela não citam nome de cliente nem de vista.
 
@@ -109,6 +112,17 @@ passa inteira só quando mudou. Nenhum trabalho novo acontece embaixo do dedo.
 - **CA-112.** Dada a menina de lado com o cabelo inteiro, então na tela a pele do rosto, da orelha e do pescoço é a da
   pintura do corpo (nenhum ponto de cabelo por cima dela) e atrás da orelha o cabelo é inteiro, sem buraco.
 
+- **CA-113.** Dado um corte de máquina inclinado feito de frente, que derruba as mechas de fora sem cortá-las, com o
+  dedo rápido e com o dedo devagar, quando se vira, então de lado não há cabelo pendurado abaixo do que sobrou de frente.
+- **CA-114.** Dados corte e tinta feitos só de lado, quando se sai para a escolha estando de lado e a menina senta de
+  novo, então de frente e de lado o cabelo está inteiro, sem tinta, e o desfazer está desligado.
+- **CA-115.** Dada a mesma pincelada inclinada de tinta, uma feita de lado e outra feita de frente e vista de lado, então
+  a borda da que veio não tem mais degraus que a da feita de lado (até 0,3 ponto por linha a mais). Dada tinta feita de
+  lado, quando se pinta de frente só a metade que o lado não mostra, então a tinta de lado é a mesma, célula por célula
+  contada; e quando se pinta de frente um pedaço da metade que o lado mostra, a tinta de lado longe dali continua.
+- **CA-116.** Dadas as pinturas de lado a caminho, então não há botão de virar, um toque nele não vira a cabeça e nada
+  dá erro; quando chegam, o botão aparece e vira.
+
 ## 7. Fora desta versão
 
 Trança de lado. Cara de susto, sorriso e piscar de lado (de lado ela fica calma). O outro lado, as costas e de cima.
@@ -132,4 +146,10 @@ O menino de lado. Cabelo bagunçado de lado. A revelação de vários ângulos c
   botão de virar passou a ficar junto das ferramentas, nas fileiras delas, e no celular deitado pequeno os botões têm 50
   pontos (eram 52) com 2 de folga de cada lado. Os testes que listam os botões da gaveta do cabelo penteado da menina
   (`estudio-tranca.test.js`: CA-19, CA-6, CA-7 e CA-15) esperam o botão novo depois das ferramentas.
+- 30/Dez/2026, revisão independente (uma rodada): "não pode publicar", 5 achados reproduzidos (1 alto, 2 médios, 2
+  baixos), no limite do método. Cada um ganhou teste vermelho antes do conserto: o corte inclinado de frente deixava uma
+  tira de cabelo de lado (RN-47, CA-113); quem saía estando de lado deixava o corte para a cliente seguinte (RN-52,
+  CA-114); a tinta chegava em degraus e a tinta feita de lado era refeita por causa da outra metade (RN-48, CA-115); o
+  botão aparecia antes de as pinturas de lado chegarem (RN-53, CA-116); e faltavam testes do borrifador e do secador
+  de lado, da água do lado para a frente e da altura certa do corte que chega (CA-104, CA-99 e CA-100, mais apertados).
 
