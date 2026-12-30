@@ -238,7 +238,8 @@ put photos of people or children's names in the repository (it is public).
   screens, drawer and finger. A care is a line in `lists.js` (rule) plus a line in `LOOK` of `play.js` (picture); a new line in a list raises `format` (CA-20). Pictures are cut by `make.py` in
   `frentes/passagens/materiais/cuidar-do-bebe/fatia-1/`; 8.25 of the 40 credits spent. **`waitForFunction` with an async question never waits for the answer: use `untilKept` in the tests** (five other test
   files of the site still have it: `frentes/recados/`). One independent review of the screen: 13 findings, the 5 worst fixed after
-  red tests, 8 small ones are part C (section 6 of the spec). Not tried on a real phone or tablet, no sound. Next: part C; hear the owner and his daughters; then slice 2 (board `docs/quadro-de-projeto/cuidar-do-bebe/`, page 3).
+  red tests, the 8 small ones in part C (section 6 of the spec, RN-27 to RN-34; owner: "Fazer os oito acertos"). **Never more than `L.day.cribs` babies: `keep.save(b, most)` refuses a new one inside the same write;
+  a cloth or bottle is chosen only while the step is at its start (`late`); a name is fitted by `whole`, never cut.** Not tried on a real phone or tablet, no sound. Next: hear the owner and his daughters; then slice 2 (board `docs/quadro-de-projeto/cuidar-do-bebe/`, page 3).
 - Before: 29/Dec/2026, eighteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.22.0, choosing how the
   client is, or drawing one** (game PENDENCIAS #56; board page 0, item 22; spec `docs/specs/estudio-fatia-14.md`, RN-31 to RN-35,
   CA-70 to CA-80; test `peluqueria/teste/estudio-cliente.test.js`, committed red before the code). On the choosing screen, six
