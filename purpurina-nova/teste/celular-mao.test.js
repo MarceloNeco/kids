@@ -19,7 +19,7 @@ const each = (b, fn) => { for (const [n, at, end] of scenes(b)) { let was = null
 test('CA-41: the hand that points up shows the back, the hand that points down or waves shows the screen; the party shows both', () => {
   assert.equal(typeof R.flat, 'function', 'R.flat');
   people((b, name) => { let high = 0, low = 0, shown = 0, backs = 0, fronts = 0, scene = '';
-    each(b, (n, s, P, was, end) => { if (n !== scene) { scene = n; high = low = shown = backs = fronts = 0; } const u = up(P), w = n === 'waving' ? waves(s) : 0, v = screen(P), t = [name, n, s.toFixed(2)].join(' ');
+    each(b, (n, s, P, was, end) => { if (n !== scene) { scene = n; high = low = shown = backs = fronts = 0; } const u = up(P), w = P.showing || 0, v = screen(P), t = [name, n, s.toFixed(2)].join(' ');
       assert.ok(Math.abs(P.handL.all.hip + v - 1) < 1e-9 && !P.handL.all.clap && !P.handL.all[''], t + ': only the two sides');
       high = u > 0.3 && w < 0.2 ? high + 1 : 0; low = u < -0.3 ? low + 1 : 0; shown = w > 0.8 ? shown + 1 : 0;
       if (high > 0.4 * FPS) assert.ok(v < 0.02, t + ': the hand is up and the screen is seen ' + v.toFixed(2)); if (low > 0.4 * FPS || shown > 0.4 * FPS) assert.ok(v > 0.98, t + ': the hand is down, or she waves, and the back is seen ' + v.toFixed(2));
@@ -56,11 +56,11 @@ test('CA-45 and CA-46: drawn for real, the phone keeps its size in the moves whe
       const [red, mint, wall, bare] = await Promise.all([look({}), look({ phoneColor: 'mint', caseColor: 'mint' }), look({ wall: 'bolt' }), look({ stickers: '' })].map(e => S.girl(e)));
       const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { willReadFrequently: true }), flat = P => R.flat ? R.flat(P.handL) : 1;
       // the pixels around the hand of the phone, and how many of them are another colour
-      const shot = (g, P) => { S.show(x, { g }, P); const w = R.project(P.wrL); return x.getImageData(Math.round(w[0]) - 170, Math.round(w[1] - (P.jump || 0)) - 170, 340, 340).data; };
+      const shot = (g, P, again) => { if (again) S.show(x, { g }, { ...P, clock: P.clock + 0.3 }); S.show(x, { g }, P); const w = R.project(P.wrL); return x.getImageData(Math.round(w[0]) - 170, Math.round(w[1] - (P.jump || 0)) - 170, 340, 340).data; };
       const differ = (p, q) => { let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++; return n; };
       const sizes = []; for (const k of [11, 13, 14, 18, 19, 21, 22]) for (let i = 0; i < 52; i++) { const s = 3 + i / 20, P = S.danceAt(s, k + 0.1 + (s - 3) / S.HOLD, 0, red.body); sizes.push([k + 1, +s.toFixed(2), differ(shot(red, P), shot(mint, P)), +flat(P).toFixed(3), Math.round(P.wrL[2])]); }
       const sides = {}; for (let s = 0; s < S.HOLD * S.MOVES && !(sides.back && sides.front); s += 0.1) { const P = S.danceAt(s, s / S.HOLD, 0, red.body), v = P.handL.all.palm, u = (P.wrL[1] - P.tipL[1]) / Math.hypot(...P.tipL.map((q, i) => q - P.wrL[i])), side = v < 0.01 && u > 0.6 ? 'back' : v > 0.99 && u < -0.6 ? 'front' : null;
-        if (side && !sides[side] && P.wrL[2] > 20) { const p = shot(red, P); sides[side] = { s: +s.toFixed(1), wall: differ(p, shot(wall, P)), stickers: differ(p, shot(bare, P)) }; } }
+        if (side && !sides[side] && P.wrL[2] > 20) { const p = shot(red, P, true); sides[side] = { s: +s.toFixed(1), wall: differ(p, shot(wall, P, true)), stickers: differ(p, shot(bare, P, true)) }; } }
       return { sizes, sides };
     });
     const whole = out.sizes.filter(q => q[3] >= 0.95 && q[4] > 12), usual = whole.map(q => q[2]).sort((a, b) => a - b)[Math.floor(whole.length / 2)];
