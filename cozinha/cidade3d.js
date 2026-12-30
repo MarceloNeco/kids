@@ -420,7 +420,7 @@ function sight() {
 
 window.Cidade3D = {
   suportado: supported, montar, andar, aVista: () => S && sight(), porNaPorta: (id, now) => { place(id); if (S && now) follow(true); }, medir: measure, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
-  estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, subida: S.liftGoal, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, carro: { x: S.own.position.x, z: S.own.position.z, dentro: S.ride > 0.5 }, gente: S.walkers.map(w => [w.m.position.x, w.m.position.z]), passaro: S.flock.geometry.attributes.position.getX(0), luz: S.late, postes: S.bulbs.visible, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
+  estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, subida: S.liftGoal, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, carro: { x: S.own.position.x, z: S.own.position.z, dentro: S.ride > 0.5 }, carros: S.cars.map(c => [c.m.position.x, c.m.position.z]), gente: S.walkers.map(w => [w.m.position.x, w.m.position.z]), passaro: S.flock.geometry.attributes.position.getX(0), luz: S.late, postes: S.bulbs.visible, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
 };
 window.addEventListener('stage3d-lost', () => { S = null; });
 window.addEventListener('cozinha-look', () => { if (S) { if (isShown(S)) hide(S); dispose(S.scene); S = null; } });   // new clothes, car or house: built again next time

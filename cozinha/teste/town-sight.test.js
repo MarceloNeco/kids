@@ -57,3 +57,26 @@ for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) {
     assert.deepEqual(real(r.erros), []); await r.ctx.close();
   });
 }
+
+// CA-8 (found by the independent review): the cars of the street never stop inside the car of the cook. He walks for real to
+// the door, the cars run at their speed, and for half a minute the distance from his car to every other car is read.
+for (const [w, h, id] of [[1024, 768, 'mercado'], [390, 844, 'galinheiro'], [1024, 768, 'vizinha']]) {
+  test('CA-8 ' + w + '×' + h + ' ' + id + ': os carros da rua não param em cima do carro do cozinheiro', { timeout: 200000 }, async () => {
+    const r = await abrir({ width: w, height: h }, { isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }), pg = r.pg;
+    await pg.goto(pg.url() + '&vila3d&devagar');
+    await comecar(pg, 'medio', 'bolo-cenoura');
+    await pg.waitForFunction(() => window.Cidade3D && Cidade3D.estado(), null, { timeout: 20000 }); await pg.waitForTimeout(1000);
+    await pg.evaluate(i => Cidade3D.andar(i, () => {}), id);
+    await pg.waitForFunction(() => !Cidade3D.estado().andando, null, { timeout: 60000 }); await pg.waitForTimeout(1500);
+    let least = 1e9, n = 0, close = 0; const t0 = Date.now();
+    while (Date.now() - t0 < 30000) {
+      const e = await pg.evaluate(() => Cidade3D.estado()); assert.ok(e.carros.length > 0, 'there are cars in the street');
+      const d = Math.min(...e.carros.map(c => Math.hypot(c[0] - e.carro.x, c[1] - e.carro.z))); least = Math.min(least, d); n++; if (d < 2) close++;
+      await pg.waitForTimeout(400);
+    }
+    if (process.env.TOWN_NUMBERS) console.log(w + '×' + h, id, 'least', least.toFixed(2), 'close', close + '/' + n);
+    assert.ok(n > 30, 'the street was watched (' + n + ' readings)');
+    assert.ok(least >= 2, 'a car of the street came to ' + least.toFixed(2) + ' of the car of the cook (' + close + ' of ' + n + ' readings under 2; a car is 2.9 long and 1.7 wide)');
+    assert.deepEqual(real(r.erros), []); await r.ctx.close();
+  });
+}
