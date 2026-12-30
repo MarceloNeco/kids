@@ -2,7 +2,7 @@
    This file only shows (rule R1): passos.js holds the rules and tells what happened (cortar(2), cair('ovo'), girar(0.4, angle)...).
    The buttons of the step stay on the page, transparent over the scene, so finger, keyboard and tests use the same ones.
    Steps3D.abrir(host, info) opens the counter with the cook behind it. Times come scaled in info.ritmo; info.calmo = no flying things. */
-import { THREE, supported, box, soft, cyl, ball, cone, torus, group, at, glow, picture, bake, dispose, light, frame, show, hide } from './stage3d.js';
+import { THREE, supported, box, soft, cyl, ball, cone, torus, group, at, glow, picture, bake, dispose, light, frame, show, hide, seen } from './stage3d.js';
 import { cook } from './characters3d.js';
 import { loaf, whole, dish, lathe, solid, skewer, DRINKS } from './food3d.js';
 import { vessel, Liquid, pieces } from './vessels3d.js';
@@ -67,7 +67,7 @@ function abrir(host, info) {
 
   // ----- little drops, crumbs and sparks: one mesh for all -----
   const N = 110, grains = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 7, 6), new THREE.MeshLambertMaterial(), N), pool = [], M = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-  for (let i = 0; i < N; i++) { pool.push({ life: 0 }); grains.setMatrixAt(i, hidden); grains.setColorAt(i, new THREE.Color('#ffffff')); } grains.frustumCulled = false; scene.add(grains); let next = 0;
+  for (let i = 0; i < N; i++) { pool.push({ life: 0 }); grains.setMatrixAt(i, hidden); grains.setColorAt(i, new THREE.Color('#ffffff')); } grains.frustumCulled = false; grains.userData.fleeting = true; scene.add(grains); let next = 0;
   function spit(x, y, z, color, n, o) {
     if (calm) return; o = o || {};
     for (let k = 0; k < n; k++) { const d = pool[next], q = Math.random() * 6.283, s = (o.wide == null ? 1 : o.wide) * Math.random(); d.p = new V3(x + (Math.random() - 0.5) * (o.area || 0.1), y, z + (Math.random() - 0.5) * (o.area || 0.1)); d.v = new V3(Math.cos(q) * s, (o.up == null ? 2 : o.up) * (0.6 + Math.random() * 0.5), Math.sin(q) * s); d.life = d.full = o.life || 0.7; d.g = o.g == null ? 7 : o.g; d.s = (o.size || 1) * (0.7 + Math.random() * 0.6); d.floor = o.floor == null ? 0.05 : o.floor; grains.setColorAt(next, new THREE.Color(Array.isArray(color) ? color[k % color.length] : color)); next = (next + 1) % N; }
@@ -188,7 +188,9 @@ function abrir(host, info) {
     servir(ms) { touch(3); const c = serve.lid; tween(ms * 0.8 / R, f => { c.position.y = serve.y + ease(f) * 2.2; c.position.x = ease(f) * 1.3; c.rotation.z = -f * 0.7; if (f >= 1) c.visible = false; }); steam.on = DRINKS[info.receita.id] || info.receita.id === 'salada-frutas' ? 0 : 1; steam.at.set(0, 0.9, 0); spit(0, 1.1, 0, SPARK, 30, { up: 4, wide: 2.4, g: 6, size: 1.3 }); cheer = 1; },
     festa() { cheer = 1; spit(chef.position.x, 1.9, -1.9, SPARK, 14, { up: 2.6, wide: 1.8, g: 5 }); },
     fechar() { if (closed) return; closed = true; timers.forEach(clearTimeout); hide(view); scene.remove(kitchen.room, chef); dispose(scene); grains.dispose(); if (open === T) open = null; window.removeEventListener('resize', reframe); },
-    estado: st
+    estado: st,
+    // for the tests: how much of the cook's head (face, hair and hat) is in sight, and where on the screen
+    rosto: () => seen(chef.userData.head, chef)
   };
 
   // ---------- each step builds its own table ----------
@@ -331,4 +333,4 @@ function medirDespejo(de, para) {
 }
 const pedacosDe = list => list.slice(list.mexido || 0).filter(id => C().jeito(id) === 'pedaco').length;
 window.addEventListener('cozinha-look', () => { kitchen = null; });   // new clothes
-window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), medirDespejo, pedacosDe };
+window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), medirDespejo, pedacosDe };
