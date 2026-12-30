@@ -93,9 +93,11 @@ test('CA-98, CA-110: asked in the room, the whole help comes at once and nothing
   const pg = await withBaby(SECOND); await rest(pg); const before = await saved(pg), was = await state(pg); assert.equal(was.want, 'feed'); assert.equal(was.hand, false);
   await ask(pg); let s = await state(pg); assert.ok(s.balloon, 'the balloon'); assert.ok(s.glow, 'the care glows'); assert.ok(s.hand, 'the little hand');
   assert.ok(await pg.evaluate(() => document.querySelector('#help').classList.contains('on')), 'the button is lit');
-  const way = await trail(pg, 2600), care = await at(pg, 'care-feed'), him = await at(pg, 'baby');
+  // how far he turns his face while the help is shown: turning away is what he does when something is refused
+  const turning = pg.evaluate(() => new Promise(ok => { let most = 0; const t = performance.now(); (function f() { most = Math.max(most, Math.abs(window.__baby.state().turn)); if (performance.now() - t < 1500) requestAnimationFrame(f); else ok(most); })(); }));
+  const way = await trail(pg, 2600), care = await at(pg, 'care-feed'), him = await at(pg, 'baby'), turned = await turning;
   assert.ok(nearest(way, care) < 40, 'the hand starts at the care in the drawer: ' + nearest(way, care)); assert.ok(nearest(way, him) < 60, 'and goes to him: ' + nearest(way, him));
-  s = await state(pg); assert.equal(s.care, null, 'no care began'); assert.deepEqual(s.baby, was.baby); assert.ok(Math.abs(await pg.evaluate(() => window.__baby.state().turn)) < .5, 'he does not turn away');
+  s = await state(pg); assert.equal(s.care, null, 'no care began'); assert.deepEqual(s.baby, was.baby); assert.ok(turned < .5, 'he does not turn away: ' + turned);
   await gone(pg, 9000); await ask(pg); await gone(pg, 9000); await ask(pg); await wait(300); assert.deepEqual(await saved(pg), before, 'nothing kept changed');
   await pg.context().close();
 });
