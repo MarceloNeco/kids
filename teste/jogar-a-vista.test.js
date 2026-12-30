@@ -23,6 +23,7 @@ const JOGOS = {
   enigmas: [[], '.nivel.facil'],
   aqua: [[], '.nivel.facil'],
   'glub-glub': [[], '#btJogar'],
+  'nana-nenem': [[], '#new'],
   'batalha-naval': [[], 'button.grande'],
   'quem-e': [[], '#btBlue'],
   jogoteca: [[], '#btJogar'],

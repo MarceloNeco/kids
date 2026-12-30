@@ -1,5 +1,5 @@
 // Baby care, slice 1: keeping the baby on the device (spec docs/specs/bebe-fatia-1.md, CA-11 to CA-16).
-// Run: node --test prova-bebe/teste/keep.test.js (from the root of the kids repository)
+// Run: node --test nana-nenem/teste/keep.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');

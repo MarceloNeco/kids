@@ -1,5 +1,5 @@
 // Baby care: the living baby in the room (spec docs/specs/bebe-prova-viva.md: CA-1 to CA-3, CA-9, CA-18, CA-22 and CA-23; the rest is in game.test.js).
-// Run: node --test prova-bebe/teste/baby.test.js (from the root of the kids repository)
+// Run: node --test nana-nenem/teste/baby.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -11,13 +11,14 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 let server, browser, base;
 test.before(async () => {
   server = http.createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    // the switches of RootifyONE are answered here: all on
+    let p = decodeURIComponent(req.url.split('?')[0]); if (p.startsWith('/solverone-dados/')) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"recursos":{}}'); return; } if (p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p);
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  base = 'http://localhost:' + server.address().port + '/prova-bebe/';
+  base = 'http://localhost:' + server.address().port + '/nana-nenem/?teste';
   browser = await chromium.launch();
 });
 test.after(async () => { await browser.close(); server.close(); });
