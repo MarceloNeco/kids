@@ -54,7 +54,7 @@ hora: a mãozinha mostra onde tocar e que gesto fazer, e o que é para tocar bri
 | CA-96 | cada tela (berçário, chegada, cores, nome, quarto, noite) em 320×568, 390×844, 844×390, 568×320 e 1024×600 | olho o botão de ajuda | está inteiro na tela, no mesmo lugar em todas, com 48 pontos ou mais, e não encosta em nada da RN-66; é um desenho sem letra; tem nome em português, inglês e espanhol |
 | CA-97 | no quarto, ele em cada lugar (tapete, colo, ombro, braços, trocador) e dormindo no berço, nos mesmos tamanhos | olho o botão e o rosto dele | o botão não cobre o rosto dele em nenhum |
 | CA-98 | no quarto, ele quer mamar, nada foi tocado | toco no botão de ajuda | em até 0,5 s há balão, brilho no cuidado e mãozinha; a ponta da mãozinha passa perto do cuidado na gaveta e perto do neném; nenhum cuidado começou; o neném guardado é o mesmo; ele não virou o rosto |
-| CA-99 | a ajuda pedida está na tela | espero | aos 5 s ainda está; aos 7,5 s sumiu e o botão apagou; a ajuda que vem sozinha continua vindo depois (balão antes do brilho) |
+| CA-99 | ele espera há 6 s e peço a ajuda | espero | aos 5 s ainda está; aos 7,5 s sumiu e o botão apagou; nesse instante o balão e o brilho que vêm sozinhos já estão lá (ele espera há mais de 11 s: a conta deles não voltou ao zero) e a mãozinha sozinha vem em seguida |
 | CA-100 | no meio da troca de fralda, em cada um dos quatro passos | toco no botão de ajuda | a mãozinha aparece em até 0,5 s com o gesto daquele passo, a menos de 60 pontos de onde o gesto é feito (ou no caminho, para arrastar e puxar), e a coisa da gaveta brilha |
 | CA-101 | na chegada, antes de qualquer espera | toco no botão de ajuda | a mãozinha aparece em até 0,5 s e vai da ponta da manta até a barriga dele |
 | CA-102 | no berçário, nas cores, no nome vazio, no nome com um apelido escolhido e na noite | toco no botão de ajuda | a ponta da mãozinha está dentro do botão certo de cada tela (primeiro cartão, pronto, dado, "este é o nome", sol), que brilha; a tela não muda sozinha |
@@ -68,6 +68,33 @@ hora: a mãozinha mostra onde tocar e que gesto fazer, e o que é para tocar bri
 | CA-110 | qualquer tela, ajuda pedida três vezes | olho o que está guardado no aparelho | nada mudou: os mesmos nenéns, com as mesmas revisões |
 | CA-111 | a tela de espera do começo | olho | o botão de ajuda não está lá |
 
+## Revisão independente (30/Dez/2026)
+
+Uma revisão por quem não escreveu o código: "não pode publicar", 5 achados reproduzidos (1 alto, 1 médio, 3 baixos). Cada um com teste
+vermelho antes do conserto.
+
+- **RN-72 (alto).** Na chegada a ajuda vale nas três pontas da manta. Na segunda e na terceira o botão acendia, a mãozinha não vinha e os
+  6 segundos não corriam; a mãozinha que vem sozinha também não vinha ali (defeito antigo, da fatia 2: a conta do descanso entre uma
+  ponta e outra ficava um pouco abaixo de zero e o jogo lia isso como "ainda descansando").
+- **RN-73 (médio).** Pedida enquanto um passo vai sozinho (o neném sendo levado ao colo, a fralda saindo depois de um toque), a ajuda
+  espera o passo seguinte, como diz a RN-69; era jogada fora no desenho seguinte. Só o passo que anda **pelo dedo da criança** tira a
+  ajuda.
+- **RN-74 (baixo).** No berçário, em pé, os cartões começam abaixo do botão de ajuda, e o aviso de "não está guardando" fica ao lado
+  dele, do celular de 320×480 para cima, com nenhum e com três nenéns guardados. O aviso ficava atrás do primeiro cartão.
+- **RN-75 (baixo, testes).** Os testes esperam o descanso por cinco desenhos seguidos (no instante em que um cuidado começa a troca de
+  cena ainda não começou e a página ainda diz "parado"); conferem que apertar outro botão pelo teclado tira a ajuda; conferem que a ajuda
+  pedida não zera a conta da que vem sozinha; conferem onde o botão está em pé e deitado.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-112 | na chegada, em pé e deitado | toco no botão de ajuda em cada uma das três pontas | em cada uma a mãozinha vai da ponta à barriga dele e o tempo corre; sem pedir, na segunda ponta a mãozinha vem sozinha |
+| CA-113 | um passo indo sozinho (a fralda saindo; ele sendo levado ao colo) | toco no botão de ajuda | o pedido fica guardado, sem mãozinha; no passo seguinte a mãozinha aparece com o gesto dele |
+| CA-114 | berçário com nenhum e com três nenéns, em 320×568, 360×520, 320×480 e 568×320 | olho | o botão e o aviso de "não está guardando" não encostam em cartão nenhum, nem um no outro, nem na barra; nenhum cartão cortado |
+| CA-115 | a ajuda pedida está na tela, nas cores | chego a uma cor pelo Tab e aperto Enter | a ajuda some |
+
+Sem teste: com o neném recusado pelo aparelho no meio do quarto (o jogo volta ao berçário) a ajuda não pode dar erro; o revisor leu o
+risco no código e não o reproduziu; o código ganhou a guarda.
+
 ## Fora desta fatia
 
 - Voz explicando o passo (o áudio é do SonarONE).
@@ -78,3 +105,4 @@ hora: a mãozinha mostra onde tocar e que gesto fazer, e o que é para tocar bri
 ## Histórico
 
 - 30/Dez/2026: ficha escrita a partir do pedido do dono; testes `nana-nenem/teste/help.test.js`.
+- 30/Dez/2026: revisão independente, 5 achados, RN-72 a RN-75, CA-112 a CA-115; CA-99 reescrito (a conta da ajuda que vem sozinha).

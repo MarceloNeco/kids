@@ -32,7 +32,11 @@ const boxes = (pg, sels) => pg.evaluate(sels => {
 }, sels);
 const over = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > .5 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > .5;
 const inside = (p, b) => p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3];
-const rest = pg => until(pg, () => { const s = window.__game.state(); return !s.busy && window.__game.mix() === 1; }, null, 9000);
+// at rest for five drawings in a row: in the very moment a care begins the change of scene has not begun yet, and the page still says "at rest"
+const rest = (pg, step) => pg.evaluate(k => new Promise((ok, bad) => { let n = 0; const t = performance.now(); (function f() {
+  const s = window.__game.state(); n = !s.busy && !s.alone && window.__game.mix() === 1 && (k === null || s.step === k) ? n + 1 : 0;
+  if (n >= 5) ok(); else if (performance.now() - t > 15000) bad(new Error('never at rest: ' + JSON.stringify([s.busy, s.alone, s.step, window.__game.mix()]))); else requestAnimationFrame(f);
+})(); }), step === undefined ? null : step);
 const ASLEEP = Object.assign({}, SECOND, { asleep: true, want: null });
 const NAMELESS = { day: 2, nights: 1, plant: 2, asleep: true, want: null };
 const toName = async opts => { const pg = await withBaby(NAMELESS, opts); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await rest(pg); return pg; };
@@ -60,6 +64,7 @@ test('CA-96: the help button is on every screen, in the same place, clear of eve
       assert.ok(h[0] >= 0 && h[1] >= 0 && h[2] <= size[0] && h[3] <= size[1], what + ': whole on the screen ' + h);
       assert.ok(h[2] - h[0] >= 48 && h[3] - h[1] >= 48, what + ': at least 48 points ' + h);
       THINGS.forEach(s => b[s].forEach(o => assert.ok(!over(h, o), what + ': the help button touches ' + s + ' ' + JSON.stringify([h, o]))));
+      if (size[0] < size[1]) assert.ok(h[0] < 20 && h[1] > 56 && h[1] < 72, what + ': upright, right under the home and exit buttons ' + h); else assert.ok(h[0] < 20 && h[3] > size[1] - 20, what + ': lying down, in the lower left corner ' + h);
       const face = await pg.evaluate(() => window.__game.face()); if (face) assert.ok(!over(h, [face.left, face.top, face.right, face.bottom]), what + ': over his face');
       if (place) assert.deepEqual(h.map(Math.round), place, what + ': always in the same place'); else place = h.map(Math.round);
       await pg.context().close();
@@ -79,7 +84,7 @@ test('CA-97: wherever he is, the help button is never over his face', { timeout:
     lap: async opts => withBaby(Object.assign({}, SECOND, { want: 'lap' }), opts),
     shoulder: async opts => { const pg = await withBaby(Object.assign({}, SECOND, { want: 'lap' }), opts); await rest(pg); await tap(pg, await at(pg, 'care-lap')); await until(pg, () => window.__game.state().step === 1, null, 9000); return pg; },
     arms: async opts => withBaby(Object.assign({}, SECOND, { want: 'rock', today: 5 }), opts),
-    changer: async opts => { const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' }), opts); await rest(pg); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper'); return pg; },
+    changer: async opts => { const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' }), opts); await rest(pg); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper'); await rest(pg); return pg; },
     crib: async opts => withBaby(ASLEEP, opts)
   };
   for (const size of SCREENS) for (const name of Object.keys(PLACES)) {
@@ -102,20 +107,21 @@ test('CA-98, CA-110: asked in the room, the whole help comes at once and nothing
   await pg.context().close();
 });
 
-test('CA-99: it stays six seconds, then the help that comes by itself goes on as before', { timeout: 60000 }, async () => {
-  const pg = await withBaby(SECOND); await rest(pg); await ask(pg); const t = Date.now();
+test('CA-99: it stays six seconds, and the help that comes by itself keeps its own count meanwhile', { timeout: 60000 }, async () => {
+  const pg = await withBaby(SECOND); await rest(pg); await wait(6000); assert.equal((await state(pg)).glow, false, 'six seconds of waiting: no glow by itself yet');
+  await ask(pg); const t = Date.now();
   await wait(5000 - (Date.now() - t)); let h = await help(pg); assert.ok(h.on && h.left > 0, 'still there at 5 s');
-  await wait(7500 - (Date.now() - t)); h = await help(pg); assert.equal(h.left, 0, 'over at 7.5 s'); assert.equal((await state(pg)).hand, false);
+  await wait(7500 - (Date.now() - t)); h = await help(pg); assert.equal(h.left, 0, 'over at 7.5 s');
   assert.equal(await pg.evaluate(() => document.querySelector('#help').classList.contains('on')), false, 'the button is no longer lit');
-  const seen = []; while (Date.now() - t < 22000) { const s = await state(pg), k = [s.balloon, s.glow, s.hand].join(); if (seen[seen.length - 1] !== k) seen.push(k); if (s.hand) break; await wait(120); }
-  assert.deepEqual(seen, ['true,false,false', 'true,true,false', 'true,true,true'], 'the balloon, then the glow, then the hand');
-  await pg.context().close();
+  // he has been waiting more than eleven seconds by now: the balloon and the glow are his own, as if the button had not been touched
+  const s = await state(pg); assert.ok(s.balloon && s.glow, 'the balloon and the glow that come by themselves were not put back: ' + JSON.stringify([s.balloon, s.glow, s.hand]));
+  await until(pg, () => window.__game.state().hand && window.__game.help().left === 0, null, 9000); await pg.context().close();
 });
 
 test('CA-100: in the middle of a care the hand makes the gesture of the step, where it is made', { timeout: 90000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })); await rest(pg); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper');
   for (const [n, gesture] of [[0, 'pull'], [1, 'rub'], [2, 'drag'], [3, 'hold']]) {
-    await until(pg, k => { const s = window.__game.state(); return s.step === k && !s.busy && !s.alone && window.__game.mix() === 1; }, n, 12000);
+    await rest(pg, n);
     await ask(pg); const h = await help(pg); assert.equal(h.gesture, gesture, 'step ' + n); assert.ok(await pg.evaluate(() => document.querySelector('#go').classList.contains('glow')), 'the thing glows, step ' + n);
     const way = await trail(pg, 2600), goal = await at(pg, 'goal'), thing = await at(pg, 'thing');
     assert.ok(nearest(way, goal) < 60, gesture + ': the hand is where the gesture is made: ' + nearest(way, goal));
@@ -152,9 +158,10 @@ test('CA-103, CA-104: a finger on the care ends the help; a tap on him does not'
   await pg.context().close();
 });
 
-test('CA-105: another button ends the help', { timeout: 60000 }, async () => {
+test('CA-105, CA-115: another button ends the help, by finger or by keyboard', { timeout: 60000 }, async () => {
   const pg = await SCREEN.colors(); await ask(pg); await pg.click('.blanket >> nth=1'); await gone(pg); assert.equal(await pg.evaluate(() => document.querySelector('#ok').classList.contains('glow')), false);
-  assert.equal((await state(pg)).screen, 'colors'); await pg.context().close();
+  assert.equal((await state(pg)).screen, 'colors');
+  await ask(pg); await tabTo(pg, '.skin'); await pg.keyboard.press('Enter'); await gone(pg); assert.equal((await state(pg)).screen, 'colors'); await pg.context().close();
 });
 
 test('CA-106: asked during a change of scene, the help waits and then stays its whole time', { timeout: 60000 }, async () => {
@@ -169,8 +176,7 @@ test('CA-106: asked during a change of scene, the help waits and then stays its 
 
 test('CA-107: the help goes away as soon as the step moves', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })); await rest(pg); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper');
-  await until(pg, () => { const s = window.__game.state(); return s.step === 0 && !s.busy; }); await tap(pg, await at(pg, 'thing'));
-  await until(pg, () => { const s = window.__game.state(); return s.step === 1 && !s.busy && !s.alone; }, null, 12000); await ask(pg);
+  await rest(pg, 0); await tap(pg, await at(pg, 'thing')); await rest(pg, 1); await ask(pg);
   const goal = await at(pg, 'goal'); await pg.mouse.move(goal.x, goal.y); await pg.mouse.down(); for (let i = 0; i < 8; i++) { await pg.mouse.move(goal.x + (i % 2 ? 30 : -30), goal.y); await wait(60); }
   const s = await state(pg), h = await help(pg); await pg.mouse.up(); assert.equal(s.step, 1, 'still rubbing'); assert.ok(s.at > 0, 'the step moved'); assert.equal(h.left, 0, 'the help is over'); assert.equal(h.on, false);
   await pg.context().close();
@@ -190,4 +196,43 @@ test('CA-111: no help button on the waiting screen', { timeout: 60000 }, async (
   const pg = await open({ before: p => p.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const e = document.querySelector('#help'); window.__first = e ? e.hidden : 'none'; }); }) });
   assert.equal(await pg.evaluate(() => window.__first), true, 'hidden while the game waits'); assert.equal(await pg.evaluate(() => document.querySelector('#help').hidden), false, 'in sight once it is ready');
   await pg.context().close();
+});
+
+// --- after the independent review (spec, "Revisão independente") ---
+
+test('CA-112: on arrival the help comes at each of the three tips, and by itself too', { timeout: 120000 }, async () => {
+  const tipAt = (pg, n) => until(pg, k => { const s = window.__game.state(); return s.screen === 'arrive' && s.tips === k && !s.busy; }, n, 9000);
+  for (const size of [[390, 844], [844, 390]]) {
+    const pg = await toArrive({ viewport: view(size) });
+    for (let n = 0; n < 3; n++) {
+      await tipAt(pg, n); await ask(pg); const way = await trail(pg, 2600), tip = await at(pg, 'tip'), goal = await at(pg, 'goal'), what = size.join('x') + ' tip ' + (n + 1);
+      assert.ok(nearest(way, tip) < 40, what + ': from the tip: ' + nearest(way, tip)); assert.ok(nearest(way, goal) < 40, what + ': to his tummy: ' + nearest(way, goal));
+      assert.ok((await help(pg)).left < 4.5, what + ': its time runs'); await tap(pg, tip);
+    }
+    await pg.context().close();
+  }
+  const pg = await toArrive(); await tap(pg, await at(pg, 'tip')); await tipAt(pg, 1); await until(pg, () => window.__game.state().hand, null, 7000); assert.equal((await help(pg)).left, 0, 'the hand by itself, at the second tip');
+  await pg.context().close();
+});
+
+test('CA-113: asked while a step goes by itself, the help waits for the next step', { timeout: 90000 }, async () => {
+  const waits = async (pg, gesture, what) => {
+    await until(pg, () => window.__game.state().alone, null, 5000); await pg.click('#help'); await wait(150); const h = await help(pg); assert.ok(h.left > 0, what + ': the request is kept'); assert.equal(h.on, false, what + ': no hand while it goes by itself');
+    await rest(pg, 1); await asked(pg, 3000); assert.equal((await help(pg)).gesture, gesture, what);
+  };
+  let pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })); await rest(pg); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper'); await rest(pg, 0);
+  await tap(pg, await at(pg, 'thing')); await waits(pg, 'rub', 'the diaper being taken off'); await pg.context().close();
+  pg = await withBaby(SECOND); await rest(pg); await tap(pg, await at(pg, 'care-feed')); await waits(pg, 'pull', 'carried to her lap'); await pg.context().close();
+});
+
+test('CA-114: on the first screen nothing is under the help button nor under the mark of not keeping, down to a small phone', { timeout: 120000 }, async () => {
+  for (const size of [[320, 568], [360, 520], [320, 480], [568, 320]]) for (const babies of [0, 3]) {
+    const opts = { viewport: view(size) }, pg = babies ? await withBaby([SECOND, SECOND, SECOND], Object.assign({ stay: true }, opts)) : await open(opts), what = size.join('x') + ', ' + babies + ' babies';
+    await pg.evaluate(() => { document.querySelector('#nokeep').hidden = false; }); const b = await boxes(pg, ['#help', '#nokeep', '#start button', '#start .card', '.bolinho-nav']), h = b['#help'][0], m = b['#nokeep'][0];
+    assert.ok(h && m, what + ': both in sight'); assert.ok(b['#start .card'].length >= (babies || 1), what + ': the cards'); assert.ok(!over(h, m), what + ': the mark under the button ' + JSON.stringify([h, m]));
+    assert.ok(m[0] >= 0 && m[1] >= 0 && m[2] <= size[0] && m[3] <= size[1], what + ': the mark is whole on the screen ' + m);
+    b['#start button'].concat(b['.bolinho-nav']).forEach(o => { assert.ok(!over(h, o), what + ': the help button touches ' + JSON.stringify([h, o])); assert.ok(!over(m, o), what + ': the mark touches ' + JSON.stringify([m, o])); });
+    b['#start .card'].forEach(o => assert.ok(o[0] >= 0 && o[1] >= 56 && o[2] <= size[0] && o[3] <= size[1], what + ': a card is cut ' + o));
+    await pg.context().close();
+  }
 });
