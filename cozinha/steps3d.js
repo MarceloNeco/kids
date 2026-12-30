@@ -148,7 +148,7 @@ function abrir(host, info) {
     alimento(id) {
       if (food) { const old = food; tween(260, f => { old.root.position.x = f * 5; old.root.scale.setScalar(Math.max(0.01, 1 - f)); }, () => scene.remove(old.root)); }
       food = loaf(id, info.cortes + 1); st.soltas = 0; const g = food.root; food.bite = food.color; scene.add(g); g.position.set(0, 0.2 + food.r, 0.15); tween(280, f => { g.position.y = 0.2 + food.r + (1 - f) * 1.6; g.scale.setScalar(0.6 + 0.4 * f); });
-      arms = 0.6; blade.x = 1.7; blade.follow = false;
+      arms = 0.6; blade.x = 1.7; blade.follow = false; blocks = null; reframe();
     },
     faca(fx) { blade.x = (clamp(fx) - 0.5) * 3.6; blade.follow = true; touch(0.5); },
     cortar(n) {
@@ -190,7 +190,9 @@ function abrir(host, info) {
     fechar() { if (closed) return; closed = true; timers.forEach(clearTimeout); hide(view); scene.remove(kitchen.room, chef); dispose(scene); grains.dispose(); if (open === T) open = null; window.removeEventListener('resize', reframe); },
     estado: st,
     // for the tests: how much of the cook's head (face, hair and hat) is in sight, and where on the screen
-    rosto: () => seen(chef.userData.head, chef)
+    rosto: () => seen(chef.userData.head, chef),
+    // where the head is on the scene, in points of the page ([left, top, right, bottom]); cheap, for the hint hand of the page
+    cabeca() { const w = host.clientWidth || 300, h = host.clientHeight || 300; chef.updateMatrixWorld(true); cam.updateMatrixWorld(); head.setFromObject(chef.userData.head); const f = flat(head); return [(f[0] + 1) / 2 * w, (1 - f[3]) / 2 * h, (f[2] + 1) / 2 * w, (1 - f[1]) / 2 * h]; }
   };
 
   // ---------- each step builds its own table ----------
@@ -250,7 +252,7 @@ function abrir(host, info) {
 
   function ring3(r, color) { const o = torus(r, 0.05, Math.PI * 2, color, 0, 0, 0); o.rotation.x = Math.PI / 2; return group(o); }
   function turn(o, x, y, z) { o.rotation.set(x, y, z); return group(o); }
-  function chefAside(x) { chef.position.x = x == null ? -1.25 : x; chef.rotation.y = -(chef.position.x) * 0.16; }
+  function chefAside() { /* the place of the cook is found in reframe(), from what is on the counter */ }
   function jarBase(b) { b.v.root.position.y = 0.72; scene.add(bake(group(cyl(0.52, 0.72, 0.72, '#e84a5f', 0, 0, 0, 26), cyl(0.2, 0.2, 0.08, '#ffffff', 0, 0, 0, 16), turn(cyl(0.13, 0.13, 0.12, '#ffffff', 0, 0, 0, 16), 0, 0, 0)))); const k = turn(cyl(0.14, 0.16, 0.14, '#ffffff', 0, 0, 0, 18), 1.4, 0, 0); k.position.set(0, 0.32, 0.62); scene.add(k); }
   function grillFood() { const skins = []; for (let i = 0; i < 3; i++) { const s = bake(group(skewer(['carne', 'tomate', 'carne', 'tomate', 'carne']))); s.position.set(0, 0.84, -0.5 + i * 0.5); main.v.root.add(s); s.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); skins.push(o.material); } }); }
     const raw = new THREE.Color('#ffffff'), done = new THREE.Color('#a8764a'); main.brown = k => skins.forEach(m => m.color.lerpColors(raw, done, k)); if (info.feito('esperar', 'relogio')) main.brown(1); }
@@ -305,11 +307,46 @@ function abrir(host, info) {
     box3 = { w: 1.7, h: tall + 0.4, z0: -1, z1: 1.3 }; return { lid, y: 0.16 };
   }
 
-  // ---------- camera: the table and the cook's face, above the buttons ----------
+  // ---------- camera: the table and the whole head of the cook, with nothing in front of it (spec mao-na-massa-nada-tapa-nada.md, R1 to R4) ----------
+  // What could stand between the camera and the head: every thing on the counter as it is now, and the places the things of
+  // this step move to (the jar that pours, the lid that goes up, the knife, the door of the fridge). Boxes of the world.
+  let blocks = null;
+  function blockers() {
+    const list = [], skip = new Set([kitchen.room, chef, grains].concat(steam.list)), b = new THREE.Box3(); scene.updateMatrixWorld(true);
+    scene.children.forEach(o => { if (skip.has(o) || o.isLight || o.isSprite) return; b.setFromObject(o); if (!b.isEmpty()) list.push(b.clone()); });
+    const span = (x0, y0, z0, x1, y1, z1) => list.push(new THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1)));
+    const above = (v, up, wide) => { const q = v.root.position, r = v.R + (wide || 0); span(q.x - r, q.y, q.z - r, q.x + r, q.y + up, q.z + r); };
+    if (a === 'cortar') span(-2, 0.2, -0.7, 2, 1.35 + (food ? food.r : 0.45) * 2, 1.65);
+    else if (a === 'lavar') span(-1.4, 0.4, -0.7, 1.4, 1.5, 1.1);
+    else if (a === 'por') above(main.v, main.v.rim + 1.5);
+    else if (a === 'mexer') above(main.v, 2.2, 0.5);
+    else if (a === 'virar') above(main.v, 2.5, 0.25);
+    else if (a === 'maos' && info.receita.id !== 'pizza' && info.receita.id !== 'sanduiche') span(-1.3, 0, -0.85, 2.15, 1.95, 1.05);
+    else if (a === 'assar') span(-1.4, 0.28, 0.15, 1.4, 2.1, 0.5);
+    else if (a === 'gelar') span(-2.05, 0, 0.1, 1.25, 2.95, 2.65);
+    else if (a === 'servir') { const l = new THREE.Box3().setFromObject(serve.lid).expandByScalar(0.3); for (const f of [0.25, 0.5, 0.75, 1]) list.push(l.clone().translate(new V3(1.3 * f, 2.2 * f, 0))); }
+    else if (a === 'despejar') { const v = source.v, start = v.root.position.clone(), z = v.root.rotation.z; for (const f of [0.24, 0.38, 0.5, 0.62, 0.74, 0.84, 0.92]) { pourPose(v, main.v, f, start); v.root.updateMatrixWorld(true); list.push(new THREE.Box3().setFromObject(v.root)); } v.root.position.copy(start); v.root.rotation.z = z; v.root.updateMatrixWorld(true); }
+    return list;
+  }
+  const head = new THREE.Box3(), corner = new V3();
+  const corners = b => { const l = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) l.push(new V3(x, y, z)); return l; };
+  const flat = b => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; corners(b).forEach(q => { corner.copy(q).project(cam); x0 = Math.min(x0, corner.x); x1 = Math.max(x1, corner.x); y0 = Math.min(y0, corner.y); y1 = Math.max(y1, corner.y); }); return [x0, y0, x1, y1]; };
   function reframe() {
-    if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300, pts = [], b = box3, taken = info.ocupado(), low = clamp(taken.baixo / h);
-    for (const x of [-b.w, b.w]) for (const z of [b.z0, b.z1]) for (const y of [0, b.h]) pts.push(new V3(x, z === b.z1 ? Math.min(y, 0.5) : y, z));
-    pts.push(new V3(chef.position.x, 2.3, chef.position.z)); frame(cam, pts, 0, w > h * 1.5 ? 0.5 : 0.62, { left: 0.03, right: Math.min(0.4, 0.03 + taken.lado / w), top: Math.min(0.2, 46 / h), bottom: Math.min(0.5, low + 0.02) });
+    if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300, base = [], b = box3, taken = info.ocupado(), low = clamp(taken.baixo / h), el = w > h * 1.5 ? 0.5 : 0.62;
+    for (const x of [-b.w, b.w]) for (const z of [b.z0, b.z1]) for (const y of [0, b.h]) base.push(new V3(x, z === b.z1 ? Math.min(y, 0.5) : y, z));
+    // the instruction of the page sits at the top of the scene: the hat stays below it
+    const room = { left: 0.03, right: Math.min(0.4, 0.03 + taken.lado / w), top: Math.min(0.3, Math.max(46, 2 * (taken.cima || 0) + 14) / h), bottom: Math.min(0.5, low + 0.02) };
+    if (!blocks) blocks = blockers();
+    // the cook at x, the camera at this height: true when no box is in front of the head
+    const stand = (x, up) => {
+      chef.position.x = x; chef.position.y = -1.05; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
+      frame(cam, base.concat(corners(head)), 0, up, room); cam.updateMatrixWorld(); const f = flat(head);
+      const hit = q => Math.min(f[2], q[2]) - Math.max(f[0], q[0]) > -0.02 && Math.min(f[3], q[3]) - Math.max(f[1], q[1]) > -0.02;
+      return !blocks.some(k => hit(flat(k)));
+    };
+    // first behind the counter, with the camera a little higher if that is enough; then beside the things, on the nearer side
+    for (const up of [el, el + 0.1, el + 0.2]) if (stand(0, up)) return;
+    for (let d = 0.8; d <= 6; d += 0.2) for (const side of [-1, 1]) if (stand(side * d, el)) return;
   }
   function update(dt, t) {
     clock = t; st.quadros++;

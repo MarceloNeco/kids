@@ -3,7 +3,7 @@
 const { fazerPasso } = require('./navegador.js');
 const { clean, open3d } = require('./passo3d-abrir.js');
 
-// the smallest set of recipes that goes through every kind of step with every tool (28 kinds), found on 30/Dec/2026;
+// the smallest set of recipes that goes through every kind of step with every tool (27 kinds in the list of recipes), found on 30/Dec/2026;
 // CA-1 checks that it still does
 const COVER = ['gelatina', 'panqueca', 'brigadeiro', 'bolo-cenoura', 'salada-frutas', 'pizza', 'cookies', 'churrasco'];
 const kind = p => p.a + '/' + p.u;
@@ -31,7 +31,8 @@ async function cook(size, rec, motion) {
     const p = await pg.evaluate(() => { const j = Cozinha.jogo(); return j.passos.find(x => x.id === j.cz.atual); });
     const click = pg.click.bind(pg); let first = true, open = null;
     pg.click = async (sel, o) => {   // the first click picks the tool: the step opens, and it is measured before anything is done
-      const x = await click(sel, o); if (!first) return x; first = false;
+      // with the animations on, the button of the tool pulses and never rests: the click does not wait for it
+      const x = await click(sel, motion && motion !== 'reduce' ? Object.assign({ force: true }, o) : o); if (!first) return x; first = false;
       await pg.waitForFunction(() => Cozinha.jogo().cz.fase === 'acao'); const is3d = await pg.evaluate(() => !!(window.Steps3D && Steps3D.estado()));
       if (is3d) { await pg.waitForFunction(() => Steps3D.estado().quadros > 2); await pg.evaluate(() => { window.__least = 1; }); open = await pg.evaluate(look); }
       return x;

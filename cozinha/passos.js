@@ -18,16 +18,28 @@ window.CozinhaPassos = function (K) {
     host.className = 'cena3d'; host.setAttribute('aria-hidden', 'true'); palco.insertBefore(host, palco.firstChild);
     palco.classList.add('p3d'); tela.classList.add('passo3d'); document.body.classList.add('no-passo');
     lista = lista || [];
-    var cena = Steps3D.abrir(host, Object.assign({ passo: p, receita: K.jogo().rec, lista: lista, nivel: nivelDe(lista), cor: corDe(lista), calmo: calmo(), ritmo: VA, dentro: function (u) { var l = dentroDe(u); return { lista: l, nivel: nivelDe(l), cor: corDe(l) }; }, feito: feito, ocupado: function () {
+    var ocupado = function () {
       var r = palco.getBoundingClientRect(), y = r.bottom, x = r.right;   // quanto os botões ocupam embaixo (ou, com o celular deitado, do lado direito)
       Array.prototype.forEach.call(palco.querySelectorAll('.chips, .grande, .bt-alt, .contador'), function (e) { var q = e.getBoundingClientRect(); if (!q.height) return; if (getComputedStyle(e).position === 'absolute') x = Math.min(x, q.left); else y = Math.min(y, q.top); });
-      return { baixo: r.bottom - y, lado: r.right - x }; } }, mais || {}));
+      var faixa = qs(palco, '.instr'), cima = faixa && getComputedStyle(faixa).position === 'absolute' ? faixa.getBoundingClientRect().bottom - r.top : 0;   // a instrução em cima da cena
+      return { baixo: r.bottom - y, lado: r.right - x, cima: cima }; };
+    var cena = Steps3D.abrir(host, Object.assign({ passo: p, receita: K.jogo().rec, lista: lista, nivel: nivelDe(lista), cor: corDe(lista), calmo: calmo(), ritmo: VA, dentro: function (u) { var l = dentroDe(u); return { lista: l, nivel: nivelDe(l), cor: corDe(l) }; }, feito: feito, ocupado: ocupado }, mais || {}));
     T = cena;
     // a mãozinha mostra o gesto só quando a criança fica parada (Fácil e Médio)
     var mao = null, esperar = null;
     if (nv.brilho) {
       var botao = qs(palco, '.chip-ing, .bt-segurar, .bt-timer, .bt-virar');
-      var espera = 0, acenar = function () { if (mao || botao || K.jogo().cz.fase !== 'acao') return; mao = document.createElement('span'); mao.className = 'mao-gesto ' + (GESTO[p.a] || 'toca'); mao.textContent = '👆'; mao.setAttribute('aria-hidden', 'true'); palco.appendChild(mao); };
+      var espera = 0, acenar = function () { if (mao || botao || K.jogo().cz.fase !== 'acao') return; mao = document.createElement('span'); mao.className = 'mao-gesto ' + (GESTO[p.a] || 'toca'); mao.textContent = '👆'; mao.setAttribute('aria-hidden', 'true'); palco.appendChild(mao); foraDoRosto(mao); };
+      // a mãozinha mostra o gesto, não um lugar: se o passeio dela (estilo.css, .mao-gesto) passaria sobre a cabeça do cozinheiro,
+      // ela desce para baixo da cabeça ou, sem espaço, vai para o lado
+      var foraDoRosto = function (m) {
+        var c = cena && cena.cabeca && cena.cabeca(); if (!c) return;
+        var q = palco.getBoundingClientRect(), o = m.getBoundingClientRect(), x0 = q.width * 0.5, y0 = q.height * 0.56, w = o.width || 42, h = o.height || 52;
+        var bate = function (x, y) { return x - 92 < c[2] + 4 && x + 72 + w > c[0] - 4 && y - 54 < c[3] + 4 && y + 54 + h > c[1] - 4; };
+        if (!bate(x0, y0)) return;
+        var chao = q.height - ocupado().baixo, y = c[3] + 60, lado = (c[0] + c[2]) / 2 < q.width / 2 ? c[2] + 98 : c[0] - 78 - w;
+        if (y + 54 + h <= chao) m.style.top = y + 'px'; else m.style.left = Math.max(92, Math.min(q.width - 72 - w, lado)) + 'px';
+      };
       esperar = function () { clearTimeout(espera); espera = setTimeout(acenar, K.paciencia()); };
       esperar(); K.aoSair(function () { clearTimeout(espera); });
     }

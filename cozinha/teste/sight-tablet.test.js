@@ -16,7 +16,7 @@ test('as receitas escolhidas passam por todos os tipos de passo', () => {
   const kinds = l => new Set(l.flatMap(id => D.RECEITAS.find(r => r.id === id).passos.map(kind)));
   const all = kinds(D.RECEITAS.map(r => r.id)), mine = kinds(COVER);
   assert.deepEqual([...all].filter(k => !mine.has(k)), [], 'tipo de passo fora das receitas do teste');
-  assert.ok(all.size >= 28, 'só ' + all.size + ' tipos de passo');
+  assert.ok(all.size >= 27, 'só ' + all.size + ' tipos de passo');
 });
 
 // CA-2, CA-3, CA-4: on every step, at the start and until it ends, the whole head of the cook is in sight

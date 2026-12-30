@@ -24,7 +24,9 @@ for (const [w, h] of [[962, 601], [601, 962], [390, 844], [844, 390]]) test('à 
     m.pessoas.forEach(p => {
       if (p.part < 0.98) bad.push(say + 'só ' + Math.round(p.part * 100) + '% da cabeça de ' + p.id + ' aparece');
       if (p.cut) bad.push(say + 'cabeça de ' + p.id + ' cortada');
-      if (p.comida > 0.06) bad.push(say + 'a comida cobre ' + Math.round(p.comida * 100) + '% de ' + p.id);
+      if (p.comida > 0.06) bad.push(say + 'a comida dos outros cobre ' + Math.round(p.comida * 100) + '% de ' + p.id);
+      // the own helping on its way to the mouth is natural: it is measured while it rests on the table
+      if (p.mao < 0.05 && p.sua > 0.06) bad.push(say + 'a porção de ' + p.id + ', parada na mesa, cobre ' + Math.round(p.sua * 100) + '% dela');
     });
     m.nomes.forEach((r, i) => { if (m.prato && cross(r, m.prato)) bad.push(say + 'o nome de ' + who[i] + ' está em cima do prato do meio'); m.pessoas.forEach(p => { if (p.box && cross(r, p.box)) bad.push(say + 'o nome de ' + who[i] + ' está em cima da cabeça de ' + p.id); }); });
   }

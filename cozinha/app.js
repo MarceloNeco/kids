@@ -1112,7 +1112,10 @@
       aoPedir: function (id, quer) { lugares[id].classList.toggle('pede', quer); },
       aoPosicionar: function (l) {
         l.forEach(function (p) {
-          var b = lugares[p.id].style, larg = Math.max(p.rosto[2] - p.rosto[0], 44); b.left = (p.rosto[0] + p.rosto[2] - larg) / 2 + 'px'; b.width = larg + 'px'; b.top = p.rosto[1] + 'px'; b.height = Math.max(44, p.nome[1] + 8 - p.rosto[1]) + 'px';
+          var b = lugares[p.id].style, larg = Math.max(p.rosto[2] - p.rosto[0], 44); b.left = (p.rosto[0] + p.rosto[2] - larg) / 2 + 'px'; b.width = larg + 'px'; lugares[p.id].classList.toggle('acima', !!p.acima);
+          // o nome fica em cima da cabeça; só o de quem senta na fileira da frente de uma mesa comprida fica na mesa, na frente do prato
+          if (p.acima) { var alto = Math.max(0, p.nome[1] - 22); b.top = alto + 'px'; b.height = Math.max(44, p.rosto[3] - alto) + 'px'; }
+          else { b.top = p.rosto[1] + 'px'; b.height = Math.max(44, p.nome[1] + 8 - p.rosto[1]) + 'px'; }
           b.setProperty('--nx', p.nome[0] - (p.rosto[0] + p.rosto[2]) / 2 + 'px'); });
       } });
     pararMenino = function () { if (mesa) { mesa.fechar(); mesa = null; document.body.classList.remove('no-passo'); } pararMenino = function () {}; };

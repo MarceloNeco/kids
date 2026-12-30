@@ -25,7 +25,7 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 | R3 | Nada da página fica em cima da cabeça: faixa da instrução, botões do passo, bolinha da música, barra 🏠 🚪 e a aba "Tela inteira". | 🟢 |
 | R4 | A cabeça não é cortada pela borda da cena, e o personagem não encolhe para caber: a cabeça com o chapéu tem pelo menos 20 % do lado menor da cena. | 🟡 (o número foi escolhido antes de ver o resultado; se precisar mudar, muda-se aqui primeiro) |
 | R5 | Com as animações ligadas, o que se mexe (jarra que despeja, tampa que sobe, panqueca que vira, bolinhas de massa) não passa na frente da cabeça. Faíscas, vapor e o ingrediente que voa até o recipiente são passageiros e não contam. | 🟡 |
-| R6 | À mesa, o rosto de cada pessoa aparece inteiro, de 1 a 6 pessoas, e a comida (o prato do meio e a porção de cada um) cobre no máximo 6 % de cada pessoa. A própria mesa cobrir as pernas de quem senta atrás dela é natural e não conta. | 🟢 |
+| R6 | À mesa, o rosto de cada pessoa aparece inteiro, de 1 a 6 pessoas, e a comida dos outros (o prato do meio e a porção de cada um dos outros) cobre no máximo 6 % de cada pessoa; a porção da própria pessoa, parada na mesa, também cobre no máximo 6 % dela (levar o próprio copo ou garfo à boca é natural e não conta). A própria mesa cobrir as pernas de quem senta atrás dela é natural e não conta. | 🟢 |
 | R7 | À mesa, o nome de cada pessoa não fica em cima do prato do meio nem da cabeça de ninguém. | 🟢 |
 | R8 | Tudo o que já funcionava continua: os botões do passo, o toque, as regras, as 15 receitas até o fim, sem internet, em pé e deitado. | 🟢 |
 
@@ -33,12 +33,12 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 
 | # | Dado / Quando / Então | Teste |
 |---|---|---|
-| CA-1 | Dado o conjunto de receitas do teste, então ele passa por todos os tipos de passo com todos os utensílios (28 ou mais) | `teste/sight-tablet.test.js` |
+| CA-1 | Dado o conjunto de receitas do teste, então ele passa por todos os tipos de passo com todos os utensílios (27 ou mais, contados na lista de receitas) | `teste/sight-tablet.test.js` |
 | CA-2 | Dado um tablet (962 × 601 e 601 × 962) ou um celular (390 × 844 e 844 × 390), quando cada passo de cada receita do conjunto abre, então pelo menos 98 % da cabeça do cozinheiro aparece, medida na imagem, ela não está cortada e tem pelo menos 20 % do lado menor da cena | `teste/sight-tablet.test.js`, `teste/sight-phone.test.js` |
 | CA-3 | Nas mesmas telas, do começo ao fim de cada passo (a criança despejando, batendo, esperando o forno), então a cabeça nunca fica com menos de 98 % à vista | os mesmos |
 | CA-4 | Nas mesmas telas, quando o passo abre, então nenhuma coisa pintada da página (instrução, botões, música, barra, aba) está em cima da cabeça | os mesmos |
 | CA-5 | Dado o jogo com as animações ligadas, quando se cozinham duas receitas em cada arquivo, então a cabeça nunca fica com menos de 90 % à vista | os mesmos |
-| CA-6 | Dada a mesa com 1 a 6 pessoas e três pratos (um alto, um baixo e uma bebida), nas 4 telas, então cada cabeça aparece 98 % ou mais, sem corte, e a comida cobre no máximo 6 % de cada pessoa | `teste/sight-table.test.js` |
+| CA-6 | Dada a mesa com 1 a 6 pessoas e três pratos (um alto, um baixo e uma bebida), nas 4 telas, então cada cabeça aparece 98 % ou mais, sem corte, a comida dos outros cobre no máximo 6 % de cada pessoa e a porção dela, parada na mesa, também | `teste/sight-table.test.js` |
 | CA-7 | Na mesma mesa, então nenhum nome está em cima do prato do meio nem da cabeça de alguém | `teste/sight-table.test.js` |
 | CA-8 | As outras 7 receitas são cozinhadas uma vez cada, numa das 4 telas, com as mesmas medidas | os dois arquivos dos passos |
 | CA-9 | Tudo de antes continua verde: `passos3d`, `passos3d-receitas`, `mesa3d`, `touch`, `comfort`, `receitas` e os demais | bateria da pasta `cozinha/teste` e `teste/` |
