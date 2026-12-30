@@ -217,7 +217,34 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 241, the Slide card tells the week's news of its version 0.12.0 (spec
+- Last delivery: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+  more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
+  penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
+  `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
+  passes it asks for (`c.asked`, drawn by `knot` when the comb is taken: 2 for most, 3 in knots that are 30 % of the mess, somewhere else each time a
+  client sits) and how many it got (`c.passed`); what is seen is one less the share. A step of the comb gives each cell under it the length of the step
+  over 112 points (`COMB * 2 - SOFT`), times the weight of the cell (1 in the middle, down to 0 at the soft rim): **it is the way of the comb that tidies,
+  not the time**, so a touch, a comb that stands still and a finger that rests and trembles (`STEADY`, 12 points: the way counts from where the comb last
+  was, `restX`, `restY`) comb nothing. The three numbers are in the comb's line of `clients.js` (`asks`, `knots`, `knotted`), which `hair.tool(id, line)`
+  hands to the engine (`gear`). A place counts as combed below a quarter of its mess (`QUIET`); the 80 % rule is as before. **A wisp is never seen more
+  than the mess it hangs from** (`pull` after every gesture: it replaces the wisps that went whole in 0.22 s; `EBB`, `wane` and `hush` are gone): with
+  the hair half combed the old rule left strong wisps held by mess one could hardly see; a wisp lowered this way has the passes it shows. The little
+  hand of the comb leaves after one whole pass with the middle of the comb over mess (`c.swept`, `combed()`), not at the first touch. The comb sounds
+  only while mess that is seen goes away. **The tests of a random thing find their place at each draw and sit the client again when the draw has none
+  (`place`); the screen blends a cell with the ones beside it, so a place of a test is the same all around.** Older tests changed, each said in the spec
+  (section 6 and history): the comb gestures of `estudio-pente`, `estudio-agua`, `estudio-sons` and `estudio-pia` go there and back until the place is
+  tidy (`comb`), the sweeps repeat (`combAll`), CA-27 of slice 2 has a wider limit and its CA-31 is gone. The two rules of the wisp and of the little hand
+  came out of the first whole battery, after the first code: their tests were written then and seen to fail against the code before. One independent
+  review: "pode publicar", 5 findings reproduced (1 medium, 4 low), each with its red test before the fix (CA-154 stronger, CA-157 to CA-160): a wisp
+  made faint through its place ignored the comb right over it; a trembling finger combed; the little hand left with the comb only brushing the edge of
+  the hair; the reader the tests use had the 2 and the 3 written. Twenty-five planted errors, one at a time: twenty-two bit; one escaped and got its test (a client who
+  sits again kept the passes of before: CA-161); two changed nothing as planted (a guard before them did the same work), and one of these, planted another
+  way, bites. No new painting, no credit, no new
+  sound. Shelf 242. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
+  colour). **Next: the reveal from several sides, approved by the owner on 30/Dec/2026 ("Pode sim, seguir em frente."): spec drafted and the smile from
+  the side ready in `frentes/passagens/materiais/` (`estudio-revelacao/`, `estudio-lado/smile.py`), the three paintings of the back in
+  `estudio-costas/`; the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 241, the Slide card tells the week's news of its version 0.12.0 (spec
   `docs/specs/descida-3d-card.md`, RN-1): the track bends, in the three scenes. Only the `atualizado` line of the card in `catalogo.js` changed; the game lives in
   `FeatureTesting/descida-3d/`. Next: hear the owner.
 - Before: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the

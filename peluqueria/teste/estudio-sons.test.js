@@ -89,7 +89,8 @@ const LOCK = [[250, 460], [470, 460]], TOP = [[360, 175], [680, 175]];
 const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 } };
 async function combAll(pg, who) {
   const m = ROWS[who];
-  for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); }
+  // again and again: the hair asks for more than one pass of the comb (spec docs/specs/estudio-fatia-18.md)
+  for (let turn = 0; turn < 6 && await S(pg, 'messy'); turn++) for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); }
 }
 const lang = l => ({ query: '&idioma=' + l, before: p => p.addInitScript(v => { try { localStorage.setItem('bolinho:idioma', v); } catch (e) {} }, l) });
 
