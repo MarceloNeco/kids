@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nana Neném — Bolinho de Chuva · SolverONE</title>
+<link rel="icon" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="../carregando.js" data-fora-do-arquivo></script>
+<link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#e6c79b">
-<title>Cuidar do Bebê</title>
-<link rel="stylesheet" href="style.css">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Nana Neném: cuide de um bebê recém-nascido. Embrulhe na manta, dê de mamar no colo, faça arrotar, troque a fralda e nine até dormir. / Nana Neném: look after a newborn baby. Wrap, feed, burp, change and rock to sleep. / Nana Neném: cuida de un bebé recién nacido. Arrópalo, dale de comer, cámbialo y acúnalo.">
+<link rel="stylesheet" href="estilo.css">
+<!--
+  Nana Neném: the baby care game of Bolinho de Chuva (SolverONE, kids). Specs: docs/specs/bebe-fatia-1.md and bebe-fatia-2.md.
+  Rules of the day without a screen (day.js), keeping on the device (keep.js), drawing (baby.js, alive.js, scene.js), screens (app.js).
+  Music: the shared ../trilha.js. No login, no server: everything stays on the device. No inline script: the CSP above forbids it.
+  Map: LEIA-ME.md. Version: APP_VERSION in app.js, VERSAO in sw.js and versoes.json.
+-->
 </head>
 <body>
-<!-- Baby care game, on trial (spec docs/specs/bebe-fatia-1.md). Not on the shelf. -->
-<main id="stage">
+<main id="stage" data-recurso="nana-nenem">
   <img class="place" id="mat" alt="" draggable="false">
   <canvas class="piece" id="blanket"></canvas>
   <div class="piece" id="shade"></div>
@@ -43,14 +53,22 @@
 <svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M18 30V9a4.500 4.500 0 0 1 9 0v16l12 3c4 1 5 4 4.500 7l-2 12c-.6 4-3 6-7 6H24c-3 0-5-1-7-4L7 35c-2-4 3-7 6-4z"/></svg>
 <div id="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg></div>
 
-<script src="../idioma.js"></script>
-<script src="../navegacao.js" data-fora-do-arquivo></script>
+<section id="desligado" class="tela" hidden>
+  <h2 data-t="O Nana Neném está descansando agora.|Nana Neném is resting right now.|Nana Neném está descansando ahora."></h2>
+</section>
+
 <script src="lists.js"></script>
 <script src="day.js"></script>
 <script src="keep.js"></script>
 <script src="baby.js"></script>
 <script src="alive.js"></script>
 <script src="scene.js"></script>
-<script src="play.js"></script>
+<script src="../recursos.js" data-app="kids" data-fora-do-arquivo></script>
+<script src="../idioma.js" data-fora-do-arquivo></script>
+<script src="../navegacao.js" data-fora-do-arquivo></script>
+<script src="../atualizar.js" data-fora-do-arquivo></script>
+<script src="../telacheia.js" data-fora-do-arquivo></script>
+<script src="../trilha.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

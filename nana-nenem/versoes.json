@@ -1,0 +1,28 @@
+{
+  "app": "nana-nenem",
+  "versoes": [
+    {
+      "versao": "0.1.0",
+      "data": "30/Dez/2026",
+      "hora": "02:00:00",
+      "pt": [
+        "👶 O jogo chega à estante, ainda no começo: o primeiro dia de um bebê recém-nascido",
+        "🍼 Embrulhar na manta, dar de mamar no colo, fazer arrotar, trocar a fralda e ninar até dormir",
+        "🧣 A manta se dobra de verdade: cada ponta levanta, vira e pousa sobre ele",
+        "🎵 Músicas de caixinha de música e harpa: alegres de dia, de ninar quando o sol vira lua"
+      ],
+      "en": [
+        "👶 The game arrives on the shelf, still at its beginning: the first day of a newborn baby",
+        "🍼 Wrap him in the blanket, feed him in the lap, burp him, change his nappy and rock him to sleep",
+        "🧣 The blanket really folds: each tip lifts, turns and lands on him",
+        "🎵 Music box and harp songs: cheerful by day, lullabies when the sun turns into the moon"
+      ],
+      "es": [
+        "👶 El juego llega a la estantería, todavía en sus comienzos: el primer día de un bebé recién nacido",
+        "🍼 Arroparlo con la manta, darle de comer en el regazo, hacerle eructar, cambiarle el pañal y acunarlo hasta dormir",
+        "🧣 La manta se dobla de verdad: cada punta se levanta, gira y se posa sobre él",
+        "🎵 Músicas de cajita de música y arpa: alegres de día, nanas cuando el sol se vuelve luna"
+      ]
+    }
+  ]
+}

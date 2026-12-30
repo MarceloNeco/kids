@@ -1,7 +1,12 @@
-/* Baby care: the page (docs/specs/bebe-fatia-1.md, RN-15 to RN-26): screens, the drawer, the finger, what is on the stage. The
-   rules of the day are in day.js, keeping in keep.js; what he does by himself in alive.js. LOOK says how each care is shown. */
+/* Nana Neném: the page (docs/specs/bebe-fatia-1.md and bebe-fatia-2.md): screens, the drawer, the finger, what is on the stage. The
+   rules of the day are in day.js, keeping in keep.js; what he does by himself in alive.js. LOOK says how each care is shown.
+   Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
+  var APP_VERSION = '0.1.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
+  // the switch of the game in RootifyONE: off, nothing of it opens
+  if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }
   var $ = function (s) { return document.querySelector(s); }, T = window.BolinhoIdioma ? window.BolinhoIdioma.t : function (pt) { return pt; }, say = function (s) { return T.apply(null, s.split('|')); };
   var L = window.BabyLists, D = window.BabyDay, A = window.BabyArt, S = window.BabyScene, MAP = A.MAP, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // each step: `to` = the place it leads to (back again if let go before the end; `stays` = stops where it was let go);
@@ -16,7 +21,7 @@
   var PLACE = { mat: { back: 'mat', who: 'baby' }, changer: { back: 'changer', who: 'baby' }, lap: { back: 'room', who: 'mother', face: 'low' }, nurse: { back: 'room', who: 'mother', face: 'low' }, suckle: { back: 'room', who: 'mother', face: 'low' }, arms: { back: 'room', who: 'mother', face: 'low' }, shoulder: { back: 'room', who: 'mother', face: 'high' }, crib: { back: 'crib', who: 'bare' } };
   var FACE = { low: [94, 559, 247, 247], high: [165, 410, 212, 200], baby: [190, 290, 390, 330] }, POINT = { mouth: [266, 742], head: [209, 668], arms: [330, 830], back: [267, 808] }, EYES = [116.3, 587.2, 209, 186], UP = [197.7, 436, 209, 186], BURP = [328, 565];
   var CROP = { burp: ['shoulder', 110, 330, 440, 440], sleep: ['arms', 0, 470, 430, 430], crib: ['crib', 100, 300, 900, 900] }, BACKS = ['mat', 'changer', 'room', 'crib'];
-  var FADE = .45, FAST = 420, STILL = .35, COVER = [385, 985], TIP_TIME = calm ? .45 : 1.25, TURN = .75, CUT = [1440, 290, 620];   // seconds; FAST in screen points a second; TURN = the part of a fold in which the tip turns; CUT = where the blanket folds, on the sheet of the bundle (850 x 1480): under his feet, how far from his middle beside him, and his shoulders (above them the sides stay open, or a tip would pass over his face)
+  var FADE = .45, FAST = 420, STILL = .35, COVER = [385, 985], TIP_TIME = calm ? .45 : 1.25, TURN = .75, FOLD_FAST = 1.6, CUT = [1440, 290, 690];   // seconds; FAST in screen points a second; TURN = the part of a fold in which the tip turns; FOLD_FAST = how much of a fold the finger can make in a second (a faster finger gets there first and the tip lands by itself); CUT = where the blanket folds, on the sheet of the bundle (850 x 1480): under his feet, how far from his middle beside him, and his shoulders (above them the sides stay open, or a tip would pass over his face)
   var im = {}, art = null, scene = null, alive = window.BabyAlive.create(calm), keep = null, dressed = -1, masks = {};
   var b = null, screen = 'wait', run = null, tips = null, W = 0, H = 0, wide = false, size = null, view = null, dpr = 1, now = 0, last = 0;
   var grab = null, finger = null, moves = [], movedAt = -9, startled = 0, settled = 'mat', fade = null, waited = 0, mistakes = 0, refused = 0, ending = 0, burp = 0, eyes = 0, swing = 0, beat = 0, joy = 9, held = null, byKeys = false;
@@ -26,7 +31,7 @@
   var HANDS = { rub: hand('<path d="M44 12c8 1 8 8 0 9M52 8c12 3 12 15 0 18" fill="none"/>'), pat: hand('<path d="M46 8l5-5M50 16h8M4 14l6 3" fill="none"/>'), hold: hand('<circle cx="30" cy="14" r="11" fill="none"/>'), swing: hand('<path d="M4 58c16 6 40 6 56 0M4 58l7-3M4 58l4 5M60 58l-7-3M60 58l-4 5" fill="none"/>'), fold: hand('<path d="M44 30l12-12M56 28V18H46" fill="none"/>') };
   var smooth = function (v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, to = function (v, goal, dt, speed) { return v + (goal - v) * (1 - Math.exp(-dt * speed)); }, gap = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y); };
   function names(root) { root.querySelectorAll('[data-name]').forEach(function (e) { e.setAttribute('aria-label', say(e.dataset.name)); }); }
-  names(document); document.title = say('Cuidar do Bebê|Baby Care|Cuidar al Bebé');
+  names(document);
 
   // --- pictures: WebP, or the PNG copy where WebP does not open ---
   function picture(name) { return new Promise(function (ok, bad) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { if (/webp$/.test(i.src)) i.src = name + '.png'; else bad(new Error(name)); }; i.src = name + '.webp'; }); }
@@ -34,7 +39,7 @@
   Promise.all([window.BabyKeep.open(), Promise.all(PICTURES.map(picture))]).then(function (r) {
     keep = r[0]; PICTURES.forEach(function (n, i) { im[n] = r[1][i]; }); ['mat', 'room', 'crib'].forEach(function (n) { $('#' + n).src = im[n].src; }); masks.baby = S.skinOf(im.tint);
     art = A.create($('#baby'), im); scene = S.create($('#scene')); paint($('#cover'), im.cloth); sheet($('#changer'), im.changer);
-    if (window.BolinhoNav) window.BolinhoNav.iniciar({ jogo: 'cuidar-do-bebe', noInicio: function () { return screen === 'start' || screen === 'wait'; }, irParaInicio: goStart, cuidarDoVoltar: true });
+    if (window.BolinhoNav) window.BolinhoNav.iniciar({ jogo: 'nana-nenem', noInicio: function () { return screen === 'start' || screen === 'wait'; }, irParaInicio: goStart, cuidarDoVoltar: true });
     return goStart();
   }).then(function () { $('#wait').hidden = true; requestAnimationFrame(frame); }).catch(function () { setTimeout(function () { location.reload(); }, 5000); });
   function sheet(c, i) { c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); }
@@ -191,7 +196,7 @@
   // a tap, or Enter, on something of the drawer or of the stage
   function touched(e) {
     if (locked()) return; waited = 0;
-    if (tips) { tips.alone = true; return; }
+    if (tips) { if (!tips.alone) tips.eased = tips.at === 0; tips.alone = true; return; }        // a tap from the start goes softly; one that takes over a tip in the air goes on as it was
     if (e.dataset.thing === 'care') { var id = e.dataset.care; if (!D.accepts(b, id)) { refuse(); return; } begin(id); if (rule().gesture === 'drag') alone(); return; }
     if (!run || late(e)) return; if (step().other) choose(e.id === 'other'); alone();
   }
@@ -225,8 +230,8 @@
   function over() { var slept = b.asleep; run = null; ending = 0; if (slept) { show('night'); return; } waited = 0; fill(); place($('#balloon'), balloonAt()); }
   function unfold(dt) {
     if (tips.rest > 0) { tips.rest -= dt; if (tips.rest <= 0) { if (tips.n < 3) fill(); else if (!tips.kept) { tips.kept = true; var mine = b = D.wrap(b); store().then(function () { if (b && b.id === mine.id && screen === 'arrive') show('colors'); }); } } return; }        // the colours only once he is kept: with three kept already (another window) there is no fourth
-    if (tips.alone) tips.at += dt / TIP_TIME; else if (grab && grab.moved) { var c = corner(tips.n), g = goalAt(); tips.at = Math.max(0, 1 - gap(grab, g) / gap({ x: c.x + 32, y: c.y + 32 }, g)); } else if (!grab && tips.at > 0) tips.at = Math.max(0, tips.at - dt * 2.5);        // with the finger it goes and comes; let go, it lies down again
-    if (tips.at >= L.day.done) { tips.at = 0; tips.n++; tips.alone = false; tips.rest = .3; grab = null; letFall(); refocus = byKeys && $('#under').contains(document.activeElement); $('#under').textContent = ''; }
+    if (tips.alone) tips.at += dt / TIP_TIME; else if (grab && grab.moved) { var c = corner(tips.n), g = goalAt(), to = Math.max(0, 1 - gap(grab, g) / gap({ x: c.x + 32, y: c.y + 32 }, g)), step = dt * FOLD_FAST; tips.at += Math.max(-step, Math.min(step, to - tips.at)); if (to >= L.day.done) tips.alone = true; } else if (!grab && tips.at > 0) tips.at = Math.max(0, tips.at - dt * 2.5);        // with the finger it goes and comes; let go, it lies down again
+    if (tips.at >= L.day.done) { tips.at = 0; tips.n++; tips.alone = tips.eased = false; tips.rest = .3; grab = null; letFall(); refocus = byKeys && $('#under').contains(document.activeElement); $('#under').textContent = ''; }
   }
   function corner(n) { var d = size.sheet / 2; return { x: Math.min(W - 70, Math.max(6, [size.cx, size.cx - d + 34, size.cx + d - 34][n] - 32)), y: Math.min(H - 70, size.up + (n ? size.tall / 2 : size.tall - 26) - 32) }; }
 
@@ -273,6 +278,30 @@
   ball.addEventListener('pointerup', setDown); ball.addEventListener('pointercancel', setDown);
   ball.addEventListener('keydown', function (e) { var dark = { End: true, ArrowRight: true, ArrowUp: true, Home: false, ArrowLeft: false, ArrowDown: false }[e.key]; if (dark === undefined || !free()) return; e.preventDefault(); if (dark !== night()) turnDay(dark); });
 
+  // --- music (spec bebe-fatia-2.md, RN-46 to RN-50): recorded songs of open licence through the shared ../trilha.js. `g` is when a song
+  // plays: by day, or the lullabies, when the sun has turned into the moon. The favourite, kept on the device, is a lullaby.
+  var RB = '../rabiscolandia/musicas/', BG = '../baguncolandia/musicas/', MUSIC = [
+    { a: 'musicas/merfolk-music-box.mp3', t: 'Merfolk Music Box', au: 'Komiku', lic: 'CC0', g: 'ninar' },
+    { a: 'musicas/tender-lover-poupi.mp3', t: 'Tender Lover Poupi', au: 'Komiku', lic: 'CC0', g: 'ninar' },
+    { a: 'musicas/music-box-cute-tune.mp3', t: 'Music Box: Cute Tune', au: 'Aureolus_Omicron', lic: 'CC0', g: 'ninar' },
+    { a: 'musicas/meadow-thoughts.mp3', t: 'Meadow Thoughts', au: 'Écrivain', lic: 'CC0', g: 'ninar' },
+    { a: RB + 'gymnopedie-1.mp3', t: 'Gymnopédie No. 1 (Erik Satie)', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'ninar' },
+    { a: 'musicas/music-box-happy-polka.mp3', t: 'Music Box: Happy Polka', au: 'Aureolus_Omicron', lic: 'CC0', g: 'dia' },
+    { a: 'musicas/childrens-game-music-home.mp3', t: "Children's Game Music: Home", au: 'heartade', lic: 'CC0', g: 'dia' },
+    { a: 'musicas/pure-morning.mp3', t: 'Pure Morning', au: 'haruta', lic: 'CC0', g: 'dia' },
+    { a: 'musicas/sunflower-valley.mp3', t: 'Sunflower Valley', au: 'isaiah658', lic: 'CC0', g: 'dia' },
+    { a: 'musicas/cozy-puzzle-in-game-2.mp3', t: 'Cozy Puzzle In-Game 2', au: 'MintoDog', lic: 'CC0', g: 'dia' },
+    { a: RB + 'carefree.mp3', t: 'Carefree', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'dia' },
+    { a: BG + 'ukulele-song.mp3', t: 'Ukulele Song', au: 'Rafael Krux', lic: 'CC0', g: 'dia' }
+  ], mood = 'dia', hush = 1;
+  if (window.Trilha && (!TESTE || /[?&]musica\b/.test(location.search))) window.Trilha.iniciar({ jogo: 'nana-nenem', creditos: 'CREDITOS.md', volume: .4, so: mood, musicas: MUSIC });
+  // the songs follow the sky: the one playing fades out, one of the other kind comes in
+  function tune(dt) {
+    var want = night() ? 'ninar' : 'dia', P = window.Trilha; if (!P || !P.so) return;
+    if (want !== mood) { hush = Math.max(0, hush - dt / .7); if (hush === 0) { mood = want; P.so(mood); } } else if (hush < 1) hush = Math.min(1, hush + dt / .9);
+    P.volume(hush < 1 ? hush : null);
+  }
+
   // --- one moment ---
   var pace = { n: 0, sum: 0, worst: 0, fps: 0 };
   function measure(ms) {
@@ -311,7 +340,7 @@
   // where a fold is: n done, p of the one going, the angle of its tip (0 lying, 180 landed), how much of the next drawing shows, how solid the tip is
   function folding() {
     var n = tips ? tips.n : screen === 'colors' ? 3 : 0, p = tips && n < 3 ? Math.min(1, tips.at / L.day.done) : 0, turn = Math.min(1, p / TURN);
-    return { n: n, p: p, turn: turn, angle: calm ? 0 : 180 * (tips && tips.alone ? smooth(turn) : turn), next: calm ? p : smooth((p - TURN) / (1 - TURN)), flap: calm || !p ? 0 : 1 - smooth((p - .82) / .18) };
+    return { n: n, p: p, turn: turn, angle: calm ? 0 : 180 * (tips && tips.eased ? smooth(turn) : turn), next: calm ? p : smooth((p - TURN) / (1 - TURN)), flap: calm || !p ? 0 : 1 - smooth((p - .82) / .18) };
   }
   // the drawing after n folds: what of him is still seen, and what of the painting of the bundle
   function shapes(n) {
@@ -327,9 +356,9 @@
   }
   // the blanket over him. A fold is a tip of the open blanket that turns over its fold line, like a page, and lands on him; only then does the
   // painting of the bundle take its place, fading in. With less motion asked there is no turning, only the fading.
-  var shaped = [-1, null, null], sight = '';
+  var shaped = [-1, null, null], sight = '', EDGE = 'drop-shadow(0 0 2px rgba(110, 78, 52, .9)) drop-shadow(0 4px 7px rgba(90, 60, 40, .28))';        // the outline of a cloth: on each piece, never on one that is fading in (its shadow would show through it, grey)
   function folded(f) {
-    var e = $('#fold'), on = tips || screen === 'colors'; solid(e, on ? 1 : 0); if (!on) { art.canvas.style.clipPath = 'none'; return; }
+    var e = $('#fold'), on = tips || screen === 'colors'; solid(e, on ? 1 : 0); if (!on) { art.canvas.style.clipPath = 'none'; if (sight) { sight = ''; $('#blanket').style.clipPath = 'none'; } return; }        // in the room the open blanket is whole again
     if (shaped[0] !== f.n + ':' + size.base) shaped = [f.n + ':' + size.base, shapes(f.n), shapes(Math.min(3, f.n + 1))];
     var A = shaped[1], B = shaped[2], tip = $('#under .tip'), going = f.p > 0, gone = f.n + (going && (!calm || f.next > .5) ? 1 : 0);
     art.canvas.style.clipPath = (f.next > .6 ? B : A)[0]; $('#wrap').style.clipPath = A[1]; $('#wrap2').style.clipPath = B[1]; solid($('#wrap2'), going ? f.next : 0); if (tip) tip.style.opacity = going ? 0 : 1;
@@ -339,10 +368,10 @@
     var open = 'inset(0 ' + (gone > 2 ? col : 0) + 'px ' + (gone > 0 ? 789 - z : 0) + 'px ' + (gone > 1 ? col : 0) + 'px)'; if (open !== sight) { sight = open; $('#blanket').style.clipPath = open; }        // a side that was folded leaves the mat whole, to the fold line
     [3, 4].forEach(function (k) { var c = $('#flap' + k), side = going && !calm && k - 2 === f.n; solid(c, side ? 1 - smooth(f.turn * 1.6) : 0); if (side) { c.style.clipPath = k === 3 ? 'inset(0 ' + (410 - col) + 'px 0 0)' : 'inset(0 0 0 ' + (410 - col) + 'px)'; c.style.transform = at + 'translate(' + (k === 3 ? 0 : 410) + 'px,0)'; } });
     for (var k = 0; k < 3; k++) {
-      var c = $('#flap' + k), seen = going && k === f.n ? f.flap : 0; solid(c, seen); if (!seen) continue; var deg = f.angle.toFixed(2), mid = (z - a) / 2;
+      var c = $('#flap' + k), seen = going && k === f.n ? f.flap : 0; solid(c, seen); if (!seen) continue; var deg = f.angle.toFixed(2);
       if (k === 0) c.style.transform = at + 'translate(410px,' + z + 'px) perspective(1500px) rotateX(' + deg + 'deg) scaleY(' + long.toFixed(3) + ') translate(-410px,0)';
-      else { var line = k === 1 ? col : 410 - col; c.style.clipPath = k === 1 ? 'inset(0 ' + (410 - col) + 'px 0 0)' : 'inset(0 0 0 ' + (410 - col) + 'px)'; c.style.transform = at + 'translate(' + ((k === 1 ? 0 : 410) + line) + 'px,' + (a + mid) + 'px) perspective(1500px) rotateY(' + (k === 1 ? deg : -deg) + 'deg) scaleX(' + far.toFixed(3) + ') translate(' + -line + 'px,' + -mid + 'px)'; }
-      c.style.filter = 'brightness(' + (1 - .09 * Math.sin(f.angle * Math.PI / 180) - (f.angle > 90 ? .04 : 0)).toFixed(3) + ')';        // edge-on it takes less light, and its other side is a little darker
+      else { var line = k === 1 ? col : 410 - col; c.style.clipPath = k === 1 ? 'inset(0 ' + (410 - col) + 'px 0 0)' : 'inset(0 0 0 ' + (410 - col) + 'px)'; c.style.transform = at + 'translate(' + ((k === 1 ? 0 : 410) + line) + 'px,' + a + 'px) perspective(1500px) rotateY(' + (k === 1 ? deg : -deg) + 'deg) scaleX(' + far.toFixed(3) + ') translate(' + -line + 'px,0)'; }        // seen from its upper edge: coming closer it grows downwards, never up over his chin
+      c.style.filter = 'brightness(' + (1 - .09 * Math.sin(f.angle * Math.PI / 180) - (f.angle > 90 ? .04 : 0)).toFixed(3) + ') ' + EDGE;        // edge-on it takes less light, and its other side is a little darker
     }
   }
   // what lies on him or beside him is in its place from the very moment it appears, never one frame somewhere else
@@ -375,7 +404,7 @@
     // the arms: how much they sway, and his eyes
     var rock = run && run.care === 'rock' && run.step === 0, aim = rock && !ending ? (run.alone ? Math.sin(beat * 2.1) * .035 : p ? Math.max(-.05, Math.min(.05, (p.x - goalAt().x) / W * .22)) : 0) : where() === 'arms' ? Math.sin(beat * 1.2) * .008 : 0; swing = to(swing, aim * (calm ? .4 : 1), dt, 8);
     var shut = now < startled ? 0 : rock ? smooth((run.at - .42) / .2) : run && run.care === 'rock' ? 1 : 0; eyes = to(eyes, shut, dt, now < startled ? 14 : 6);
-    helping(dt);
+    helping(dt); tune(dt);
   }
   function frame(t) {
     var ms = last ? t - last : 16; last = t; measure(ms); requestAnimationFrame(frame); var left = Math.min(.25, ms / 1000); while (left > 0) { tick(Math.min(.05, left)); left -= .05; } if (screen !== 'wait') { pictures(); extras(Math.min(.05, ms / 1000)); }
@@ -388,8 +417,20 @@
     pixels: function (x, y, w, h) { art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr }); var c = S.sheet(Math.round(w), Math.round(h)), g = c.getContext('2d'), k = size.now; g.drawImage(art.canvas, ((x - size.x) / k + size.pad) * dpr, ((y - size.y) / k + size.pad) * dpr, w / k * dpr, h / k * dpr, 0, 0, c.width, c.height); return Array.from(g.getImageData(0, 0, c.width, c.height).data).filter(function (v, i) { return i % 4 !== 3; }); }
   };
   window.__game = {
-    state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: drawn, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo }; },
+    version: APP_VERSION, date: APP_DATA,
+    state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: drawn, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo, music: mood }; },
     fold: function () { var f = folding(); return { n: f.n, angle: f.p ? f.angle : 0, next: f.p ? f.next : 0, flap: f.flap }; },
     at: function (n) { var one = { goal: goalAt, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox
   };
+})();
+
+/* The "Install" button of Bolinho de Chuva: the card opens the game with ?instalar=1 and only then the bar "Instalar o aplicativo"
+   is loaded (instalar.js, at the root of the kids repository). Who only wants to play downloads nothing more. */
+(function () {
+  if (!/[?&]instalar\b/.test(location.search) || location.protocol === 'file:') return;
+  var s = document.createElement('script');
+  s.src = '../instalar.js';
+  s.setAttribute('data-nome', 'Nana Neném'); s.setAttribute('data-icone', 'icone-192.png');
+  s.setAttribute('data-so-com', 'instalar'); s.setAttribute('data-flutuante', ''); s.setAttribute('data-sw', 'nao');
+  document.body.appendChild(s);
 })();

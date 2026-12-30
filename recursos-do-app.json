@@ -209,6 +209,14 @@
         "en": "My Little Buddy 3D (3D plush workshop)"
       },
       "pagina": "meu-amiguinho-3d/"
+    },
+    {
+      "id": "nana-nenem",
+      "nome": {
+        "pt": "Nana Neném (cuidar do bebê)",
+        "en": "Nana Neném (baby care)"
+      },
+      "pagina": "nana-nenem/"
     }
   ]
 }

@@ -1,0 +1,14 @@
+# Nana Neném — pendências do jogo
+
+Os números nunca mudam nem são reaproveitados.
+
+| # | O quê | Estado |
+|---|---|---|
+| 1 | Abrir a página de cada uma das nove músicas no OpenGameArt e conferir a licença CC0 com os próprios olhos (`musicas/LICENCAS.md`) | aberto: o site não abre da sessão de trabalho |
+| 2 | Canções de ninar de verdade (Brahms, Brilha Brilha Estrelinha) com gravação de licença aberta | aberto: os sites que têm não abrem da sessão; há uma do Gregor Quendel (CC BY 4.0) anotada em `docs/quadro-de-projeto/cuidar-do-bebe/pesquisa-6-som.md` |
+| 3 | O dono e as filhas ouvirem as músicas e dizerem quais ficam | aberto: ninguém da equipe ouviu |
+| 4 | Testar em celular, tablet Fire e iPhone de verdade (velocidade, a manta dobrando, o som) | aberto |
+| 5 | Trocas de cena com movimento no colo, no ombro, no trocador e no berço (ficha `bebe-fatia-2.md`, "Fora desta fatia") | aberto: depois de o dono ver a manta |
+| 6 | Conferir fontes de saúde, o ECA Digital e o texto inteiro dos termos do serviço de imagem (quadro, página 0, seção 11) | aberto: o jogo entrou na estante antes, a pedido do dono (30/Dez/2026) |
+| 7 | Vozes, choro, risada e efeitos: pedir ao SonarONE | aberto |
+| 8 | Segunda idade, velinha, banho, papinha, álbum, o bebê clarinho (quadro, página 3, seção 9) | aberto |
