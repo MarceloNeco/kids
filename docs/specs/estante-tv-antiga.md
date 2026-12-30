@@ -1,0 +1,36 @@
+# Ficha: a estante na TV LG de 2021
+
+App: kids (Bolinho de Chuva) · Unidade: estante · Estado: **pronta num ramo separado, sem publicar** (30/Dez/2026)
+Arquivos: `index.html`, `sw.js`, `idioma.js`, `kids.js`, `radio.js`, `ferramentas/tv79.js` (novo) · Teste: `teste/shelf-old-tv.test.js`
+Origem: teste do dono na TV da casa, 30/Dez/2026 · Irmãs: `salas-tv-antiga.md`, `tv-de-verdade.md`, `letra-cantadas.md`
+
+## 1. Para que serve
+Na TV LG do dono (webOS 6.5, navegador Chromium 79) a estante abriu com um quadradinho no lugar da setinha do idioma, os itens
+colados uns nos outros e o botão "Letra" por cima do "Jogar" do Mão na Massa. Os três defeitos se repetem no Chromium 79 de
+computador. A ficha `salas-tv-antiga.md` tinha deixado a estante de fora.
+
+## 2. Regras
+| # | Regra |
+|---|---|
+| RN-1 | A estante carrega a peça `old-browser.js`, antes dos programas, e a guarda no aparelho. Em navegador novo ela sai na primeira linha |
+| RN-2 | A setinha do botão de idioma é um desenho, não uma letra: não depende da fonte do aparelho |
+| RN-3 | Só na TV de verdade (a mesma regra da `tv-de-verdade.md`), o botão "Letra" fica fora da coluna dos jogos, na altura da rádio. No celular, no tablet e no computador fica onde estava |
+| RN-4 | Só na TV de verdade, o jogo escolhido com as setas vai para o meio da tela: nunca fica por baixo da rádio nem do botão "Letra" |
+| RN-5 | `ferramentas/tv79.js` abre a estante e os jogos num Chromium 79, a 1920x1080 e com poucas fontes, e lista erro de programa, quadradinho, botão coberto, itens colados e botão fora da tela. Fica fora da bateria do GitHub (o navegador tem 150 MB) |
+
+## 3. Critérios de aceite
+| # | Dado / Quando / Então | Teste |
+|---|---|---|
+| CA-1 | a página e o `sw.js` lidos: a peça vem antes de todos os programas e está na lista | sim |
+| CA-2 | o botão de idioma: nenhuma letra além da sigla; a setinha é um desenho com tamanho | sim |
+| CA-3 | TV, 1920x1080 e 1280x720: "Letra" não encosta em nenhum cartão nem na rádio e fica inteiro na tela | sim |
+| CA-4 | celular e computador: "Letra" no mesmo lugar de antes, em cima da rádio | sim |
+| CA-5 | TV: descendo com a seta por todos os jogos, o "Jogar" escolhido está sempre à vista, sem nada por cima | sim |
+| CA-6 | computador: a seta não muda a rolagem do jeito novo (só a TV) | sim |
+| CA-7 | modo antigo num navegador novo: botões e nomes dos cartões ficam no mesmo lugar, até 16 px | sim |
+| CA-8 | Chromium 79 de verdade, quando está no computador: a estante sem erro, sem quadradinho, sem botão coberto na abertura e sem itens colados | sim (avisa quando o navegador não está) |
+
+## 4. Fora desta versão
+- As setas não chegam ao botão "Letra" (a tela da letra ainda não obedece ao controle: `letra-cantadas.md`); com o ponteiro do controle funciona.
+- Os jogos que também não carregam a peça: lista e conserto em `frentes/passagens/2026-12-30-guia-tv-lg.md`.
+- Não testado na TV de verdade.
