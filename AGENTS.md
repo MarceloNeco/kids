@@ -217,7 +217,26 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+- Last delivery: 30/Dec/2026, eleventh (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+  playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
+  PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
+  code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing
+  let go on its target ends the step by itself and stays where it was let go, fading (`drop`, `stuck`, `letFall`); the target is all of him (`near`: a round
+  shape inside the box of his drawing, or around him in her arms; never inside the drawer; the used diaper, the basket); the hand counts on all of him too.
+  **Only a thing goes on by itself: what is done with the hand (stroke, pats, hold) and the rocking stop when let go.** To give up, the thing is taken back
+  to the drawer. A quick finger that throws the icon onto him and lets go in the same instant still begins the care (`reach()` at the start of `drop`).
+  Old tests that let go on him and waited for the way back now take the thing back to the drawer first (CA-26, CA-53, CA-56 of `game.test.js`; CA-80, CA-89
+  of `moves.test.js`; each said in the spec). **Every screen test closes the page it opened: pages left open keep drawing and the last tests of a file run
+  too slowly and fail for no reason** (it looked like a defect of the game for an hour). New guard in `files.test.js`: no function declared twice in a file
+  of the game. Seven planted errors bite. One independent review: "can be published", 6 findings reproduced (2 medium, 4 low), over the method's limit of 5,
+  so the slice was split: four fixed here, each a red test first (the basket target had shrunk on big screens; a finger forgotten on the corner of his
+  drawing did the hand steps; the rocking and the stroke begun from the drawer went on by themselves; on small phones the cloth let go inside the drawer
+  counted), one became a written rule (a short touch on him does the step of a thing too, RN-107), one is game PENDENCIAS #20. No new painting, no credit,
+  no sound. Shelf 243. Not tried on a real phone or tablet. **Open question to the owner: take the gear button (speed meter) off the first screen (game
+  PENDENCIAS #19).** **The second age (7 months, owner's "pode" of 30/Dec/2026) is half built on a branch that is not published: spec
+  `bebe-fatia-5.md`, red tests, the 12 paintings (9 credits; 17.25 of 40 spent) and most of the code; state in
+  `frentes/passagens/kids-neco-2026-12-28-cuidar-do-bebe.md`.** Next: finish the second age; then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
   more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
   penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
   `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
