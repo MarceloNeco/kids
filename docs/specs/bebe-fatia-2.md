@@ -60,7 +60,7 @@ Testes: `game.test.js` (CA-57 a CA-61, CA-72 a CA-76). Continuam valendo CA-21, 
 | CA-64 | o jogo já aberto uma vez | fico sem internet e abro | abre inteiro, com as pinturas |
 | CA-65 | um bebê guardado em `prova-bebe/` | abro `nana-nenem/` | o cartão dele está lá; e `prova-bebe/` leva a `nana-nenem/` |
 | CA-66 | o interruptor do jogo desligado | abro | a tela de "desligado", sem jogo |
-| CA-67 | as três línguas, escolhidas na estante | abro | o nome é Nana Neném; os nomes dos botões mudam |
+| CA-67 | as três línguas, escolhidas na estante | abro | o nome é Nana Neném; os nomes dos botões mudam; o inglês é o da casa (en-US: mommy, diaper, crib, color) |
 
 Testes: os vigias da estante (`teste/`), com uma linha nova onde a lista é escrita à mão, e `nana-nenem/teste/` (os da fatia 1, no endereço novo,
 mais `arquivos.test.js`).
@@ -85,6 +85,8 @@ mais `arquivos.test.js`).
 | CA-69 | o jogo aberto pela estante | começo a brincar | a música toca; é uma das do dia |
 | CA-70 | o sol puxado até a lua | espero a troca | passa a tocar uma de ninar; de manhã, volta uma do dia |
 | CA-71 | sem internet | abro | toca a favorita, que é de ninar |
+| CA-77 | uma troca de música pela metade | volto ao começo | em poucos segundos a música está de novo no volume inteiro |
+| CA-78 | as músicas não chegam (sem rede) e a favorita está guardada | a música tenta tocar | toca a favorita, com nome, autor e licença no tocador, que continua à vista quando o sol vira lua |
 
 Testes: vigias de música da estante e `nana-nenem/teste/music.test.js`.
 **Sem teste automático:** se as músicas agradam e combinam (ninguém da equipe ouviu; o dono e as filhas dizem).
@@ -103,3 +105,10 @@ papinha, álbum, o bebê clarinho. Sons e vozes (SonarONE).
 - 30/Dez/2026: partes B e C feitas junto com os testes (os vigias da estante já existiam e falhavam sem o jogo; os testes próprios foram
   escritos na mesma leva do código, e não antes). O jogo passou de `prova-bebe/` para `nana-nenem/`; `play.js` virou `app.js`.
   A peça comum `trilha.js` ganhou `Trilha.so(grupo)`, só acréscimo. Nenhuma canção de ninar tradicional: os sites que têm não abrem da sessão.
+- 30/Dez/2026: revisão independente das partes B e C: "pode publicar", 4 achados médios e 7 baixos. Consertados, com teste antes: o volume que
+  ficava baixo na tela de começo (CA-77), uma de ninar mais alta que as outras (a Gymnopédie passou para o dia; CA-68 vale para toda de ninar),
+  o inglês britânico (CA-67) e a favorita sem nome nem autor no tocador sem internet (CA-78; a peça comum procura a favorita em todas as
+  músicas e mostra o tocador de novo quando o grupo muda). Ficam abertos, em `nana-nenem/PENDENCIAS.md`: as licenças por conferir na origem
+  (1), ninguém ouviu (3), aparelho sem WebP e sem internet (9). 13 erros plantados das partes B e C são pegos.
+- Peso: o jogo ocupa 2,0 MB no aparelho (53 arquivos); as nove músicas, 15,9 MB, só são baixadas quando tocam. Como a peça comum de música
+  mudou, cada jogo da casa é baixado de novo uma vez em cada aparelho (regra de toda mudança em peça comum).
