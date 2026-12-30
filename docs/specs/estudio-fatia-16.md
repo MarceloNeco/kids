@@ -117,7 +117,7 @@ passa inteira só quando mudou. Nenhum trabalho novo acontece embaixo do dedo.
 - **CA-114.** Dados corte e tinta feitos só de lado, quando se sai para a escolha estando de lado e a menina senta de
   novo, então de frente e de lado o cabelo está inteiro, sem tinta, e o desfazer está desligado.
 - **CA-115.** Dada a mesma pincelada inclinada de tinta, uma feita de lado e outra feita de frente e vista de lado, então
-  a borda da que veio não tem mais degraus que a da feita de lado (até 0,3 ponto por linha a mais). Dada tinta feita de
+  a borda da que veio não tem mais degraus que a da feita de lado (até 0,08 ponto por linha a mais). Dada tinta feita de
   lado, quando se pinta de frente só a metade que o lado não mostra, então a tinta de lado é a mesma, célula por célula
   contada; e quando se pinta de frente um pedaço da metade que o lado mostra, a tinta de lado longe dali continua.
 - **CA-116.** Dadas as pinturas de lado a caminho, então não há botão de virar, um toque nele não vira a cabeça e nada

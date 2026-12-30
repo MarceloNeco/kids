@@ -519,7 +519,7 @@ test('CA-115: dye that comes from the other view has an edge as smooth as dye pu
   await dye(pg, 'blue', [565, 200], [715, 640]); await turn(pg);
   const came = await steps(pg, [300, 170, 900, 320]);
   assert.ok(own.rows > 120 && came.rows > 120, 'the test found little blue hair: ' + own.rows + ', ' + came.rows + ' rows');
-  assert.ok(came.jump <= own.jump + 0.3, 'the edge of the dye that came from the front is in steps: ' + came.jump.toFixed(2) + ' points a row, against ' + own.jump.toFixed(2) + ' for dye put from the side');
+  assert.ok(came.jump <= own.jump + 0.08, 'the edge of the dye that came from the front is in steps: ' + came.jump.toFixed(2) + ' points a row, against ' + own.jump.toFixed(2) + ' for dye put from the side');
   await pg.context().close();
   // dye put from the side stays as it is when only the half that the side does not show is dyed from the front
   pg = await chair('girl');

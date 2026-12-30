@@ -220,7 +220,7 @@
     bare(c);
     knit(c, ink);
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
-    c.kept = new Int16Array(c.cut); c.inked = 0; c.used = false;   // for the turns of the head: the cuts and the dye as they were at the last one, and whether anything ever came from another view
+    c.kept = new Int16Array(c.S * L); c.inked = new Uint8Array(N); c.used = false; reckon(c, c.kept);   // for the turns of the head: where each layer of each strand ended and the dye of each cell at the last one, and whether the view was ever in the chair
   }
 
   // the braid of a client whose line has its painting (braid): the painting on a sheet of the stage, the cells where it
@@ -1102,7 +1102,7 @@
     if (was && owner === c) owner = null;                  // the sheets with the dye on them are of no use any more
     for (s = 0; s < c.S; s++) list.push(s);
     c.undo.length = 0; still(); apply(c, list, false); if (was || had) paintAll(c);   // hair that was whole is not painted again by the cut: the dye would stay on the screen
-    c.kept.set(c.cut); c.inked = 0;
+    reckon(c, c.kept); c.inked.fill(0);
     ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
@@ -1117,7 +1117,7 @@
     var id;
     if (!cur) return null;
     if (cur.of) return clients[cur.of] || null;
-    for (id in clients) if (clients[id].of === cur.id) return clients[id];
+    for (id in clients) if (clients[id].of === cur.id && clients[id].kept) return clients[id];   // built: its paintings have come
     return null;
   }
   // a number of one list of knots, where it is in another list of as many knots (straight between two knots, and beyond the last ones)
@@ -1126,54 +1126,96 @@
     while (k < a.length - 1 && v > a[k]) k++;
     return b[k - 1] + (v - a[k - 1]) * (b[k] - b[k - 1]) / (a[k] - a[k - 1]);
   }
-  function tally(c) { var h = 0, i; for (i = 0; i < N; i++) if (c.tint[i]) h = (h * 31 + i * 8 + c.tint[i]) | 0; return h; }   // a number that changes when the dye does
-  // what was done to the hair of `from` since the last turn goes to `to`, one of them a view of the other. The cuts:
-  // every strand of `to` in the columns that match takes, layer by layer, the cut of the strands of `from` it stands for
-  // that changed (the shortest, when they are several), at the height that matches; a strand that did not change leaves
-  // the other view as it was, so that turning and turning back changes nothing. The dye, when it changed: each cell of
-  // `to` takes the colour of the cell that matches, or of the nearest one of its strand that can hold dye. And the water
+  // Where each layer of each strand ends now, into `into` (as many numbers as c.cut). Straight hair: where the screen
+  // shows its end, which is its own cut or the cut of a strand beside it (a cut pulls the ends of the strands around
+  // it: apply); or, when hair of the strand that was not cut is out of sight because nothing holds it any more, the
+  // height where that hair starts
+  function reckon(c, into) {
+    var s, l, k, j, t, v, cell, e, drift;
+    for (s = 0; s < c.S; s++) {
+      if (c.kind === 'coily') { for (l = 0; l < L; l++) into[s * L + l] = c.cut[s * L + l]; continue; }
+      for (k = c.off[s], drift = BIG; k < c.off[s + 1]; k++) { cell = c.list[k]; if (c.start[cell] && c.raw[cell] && !c.m[cell] && c.orderOf[cell] < drift) drift = c.orderOf[cell]; }
+      for (l = 0; l < L; l++) {
+        for (j = -REACH, e = BIG; j <= REACH; j++) { t = s + j; if (t < 0 || t >= c.S) continue; v = level(c, t * L + l) + (j < 0 ? -j : j) * c.slope; if (v < e) e = v; }
+        if (e < BIG) e += c.jit[s * L + l];                // as a cut of this strand would be written
+        if (drift < e) e = drift;
+        into[s * L + l] = e >= BIG ? UNCUT : Math.max(1, Math.min(UNCUT - 1, Math.round(e)));
+      }
+    }
+    return into;
+  }
+  // what was done to the hair of `from` since the last turn goes to `to`, one of them a view of the other. The hair:
+  // every strand of `to` in the columns that match, when a strand of `from` it stands for changed, ends, layer by
+  // layer, at the first height where `from` has no hair of that layer in sight any more (cut, or fallen because
+  // nothing held it); a strand that stands for nothing that changed stays as it was left here, so that turning and
+  // turning back changes nothing. The dye: each cell of `to` whose place
+  // in `from` has a cell that changed takes the colour that weighs most among the four cells around that place (the
+  // edge of a colour is as smooth as one made here); a place with no hair there takes the nearest cell of its strand
+  // that can hold dye. And the water
   function carry(from, to) {
     var v = from.of ? from : to, f = v.fits, down = to === v, xa = down ? f.across : f.of, xb = down ? f.of : f.across, ya = down ? f.ofRise : f.rise, yb = down ? f.rise : f.ofRise;   // xa: the columns of `to`, xb: those of `from`; ya: the heights of `from`, yb: those of `to`
     var t0 = Math.floor(xa[0] / CELL), t1 = Math.min(GW - 1, Math.floor(xa[1] / CELL)), s0 = Math.floor(xb[0] / CELL), s1 = Math.min(GW - 1, Math.floor(xb[1] / CELL)), k = (xb[1] - xb[0]) / (xa[1] - xa[0]);
-    var list = [], t, s, a, b, l, e, any, gy, i, j, n, sum;
+    var now = reckon(from, new Int16Array(from.S * L)), list = [], w = [0, 0, 0, 0], at = [0, 0, 0, 0], first = [0, 0, 0], t, s, a, b, l, e, any, gy, i, j, n, fx, fy, x0, y0, q, hit, best, dyed = false;
     for (t = t0; t <= t1; t++) {
       a = Math.floor((xb[0] + (t * CELL - xa[0]) * k) / CELL); b = Math.floor((xb[0] + ((t + 1) * CELL - 1 - xa[0]) * k) / CELL);
       if (a < s0) a = s0; if (b > s1) b = s1; if (b < a) b = a;
-      for (l = 0, any = false; l < L; l++) {
-        for (s = a, e = -1; s <= b; s++) {
-          i = s * L + l; if (from.cut[i] === from.kept[i]) continue;
-          n = from.cut[i] >= UNCUT ? UNCUT : Math.max(1, Math.min(UNCUT - 1, Math.round(bend(from.cut[i], ya, yb))));
-          if (e < 0 || n < e) e = n;
+      for (l = 0; l < L; l++) first[l] = UNCUT;
+      // down the strand, row by row: at the height that matches, in each column of `from` it stands for (where that
+      // column has no hair by nature, the nearest one that has), is the layer still there? The first row where it is
+      // not is where the layer ends here
+      for (q = to.off[t], hit = false; q < to.off[t + 1]; q++) {
+        i = to.list[q]; if (!to.start[i]) continue;
+        gy = (i - t) / GW; fy = bend((gy + 0.5) * CELL, yb, ya); y0 = Math.max(0, Math.min(GH - 1, Math.floor(fy / CELL))) * GW;
+        for (s = a; s <= b; s++) {
+          for (n = 0, j = -1; n <= s1 - s0 && j < 0; n++) { if (s + n <= s1 && from.start[y0 + s + n]) j = s + n; else if (s - n >= s0 && from.start[y0 + s - n]) j = s - n; }
+          if (j < 0) continue;
+          for (l = 0; l < L; l++) { e = now[j * L + l]; if (e !== from.kept[j * L + l]) hit = true; if (first[l] >= UNCUT && fy >= e) first[l] = Math.round((gy + 0.5) * CELL); }
         }
-        if (e >= 0 && to.cut[t * L + l] !== e) { to.cut[t * L + l] = e; any = true; }
       }
+      if (!hit) continue;                                  // nothing it stands for changed: it stays as it was left here
+      for (l = 0, any = false; l < L; l++) if (to.cut[t * L + l] !== first[l]) { to.cut[t * L + l] = first[l]; any = true; }
       if (any) list.push(t);
     }
-    from.kept.set(from.cut);
+    from.kept.set(now);
     apply(to, list, false);
-    to.kept.set(to.cut);
-    sum = tally(from);
-    if (sum !== from.inked) {
-      for (t = t0, n = 0; t <= t1; t++) {
-        s = Math.max(s0, Math.min(s1, Math.floor((xb[0] + ((t + 0.5) * CELL - xa[0]) * k) / CELL)));
+    reckon(to, to.kept);
+    for (i = 0; i < N && !dyed; i++) if (from.tint[i] !== from.inked[i]) { gy = i % GW; dyed = gy >= s0 && gy <= s1; }   // the dye changed in the columns that match
+    if (dyed) {
+      for (t = t0; t <= t1; t++) {
+        fx = (xb[0] + ((t + 0.5) * CELL - xa[0]) * k) / CELL - 0.5; x0 = Math.floor(fx); fx -= x0;
         for (gy = 0; gy < GH; gy++) {
           i = gy * GW + t; if (!to.can[i]) continue;
-          b = Math.max(0, Math.min(GH - 1, Math.floor(bend((gy + 0.5) * CELL, yb, ya) / CELL)));
-          for (a = 0, e = 0; a < GH; a++) {                // the cell that matches, or the nearest one of that strand, up or down
-            j = (b - a) * GW + s; if (b - a >= 0 && from.can[j]) { e = from.tint[j]; break; }
-            j = (b + a) * GW + s; if (b + a < GH && from.can[j]) { e = from.tint[j]; break; }
+          fy = bend((gy + 0.5) * CELL, yb, ya) / CELL - 0.5; y0 = Math.floor(fy); fy -= y0;
+          for (q = 0, n = 0, hit = false; q < 4; q++) {    // the four cells around the place, each with its weight
+            a = Math.max(s0, Math.min(s1, x0 + (q & 1))); b = Math.max(0, Math.min(GH - 1, y0 + (q >> 1))); j = b * GW + a;
+            if (!from.can[j]) continue;
+            at[n] = j; w[n++] = ((q & 1) ? fx : 1 - fx) * ((q >> 1) ? fy : 1 - fy) + 0.001;
+            if (from.tint[j] !== from.inked[j]) hit = true;
           }
-          to.tint[i] = e; if (e) n++;
+          if (!n) {                                         // no hair there: the nearest cell of that strand, up or down
+            s = Math.max(s0, Math.min(s1, Math.round(x0 + fx))); b = Math.max(0, Math.min(GH - 1, Math.round(y0 + fy)));
+            for (a = 0; a < GH && !n; a++) {
+              j = (b - a) * GW + s; if (b - a >= 0 && from.can[j]) { at[0] = j; w[0] = 1; n = 1; break; }
+              j = (b + a) * GW + s; if (b + a < GH && from.can[j]) { at[0] = j; w[0] = 1; n = 1; }
+            }
+            hit = n > 0 && from.tint[at[0]] !== from.inked[at[0]];
+          }
+          if (!hit) continue;
+          for (q = 0, best = -1, e = 0; q < n; q++) {      // the colour that weighs most
+            for (a = 0, b = 0; a < n; a++) if (from.tint[at[a]] === from.tint[at[q]]) b += w[a];
+            if (b > best) { best = b; e = from.tint[at[q]]; }
+          }
+          to.tint[i] = e;
         }
       }
-      for (i = 0; i < N; i++) { gy = i % GW; if ((gy < t0 || gy > t1) && to.tint[i]) n++; }   // the dye of the half the view does not show stays
-      to.dyed = n; shades(to, 0, 0, GW - 1, GH - 1);
-      from.inked = sum; to.inked = tally(to); list.push(-1);
+      for (i = 0, n = 0; i < N; i++) if (to.tint[i]) n++;
+      to.dyed = n; shades(to, 0, 0, GW - 1, GH - 1); list.push(-1);
     }
+    from.inked.set(from.tint); to.inked.set(to.tint);
     to.wet = from.wet;
-    if (list.length) { to.undo.length = 0; to.used = true; }   // what came from the other view is not undone here
+    if (list.length) to.undo.length = 0;                   // what came from the other view is not undone here
   }
-  // a view whole again, with the colour it came with and nothing to undo; false when nothing had come to it
+  // a view whole again, with the colour it came with and nothing to undo; false when it was never in the chair
   function renew(c) {
     var list = [], s;
     if (!c.used) return false;
@@ -1181,7 +1223,7 @@
     for (s = 0; s < N; s++) c.tint[s] = 0;
     c.dyed = 0; c.hc.clearRect(0, 0, GW, GH); c.lc.clearRect(0, 0, GW, GH); c.undo.length = 0; c.wet = 0;
     for (s = 0; s < c.S; s++) list.push(s);
-    apply(c, list, false); c.kept.set(c.cut); c.inked = 0; c.used = false;
+    apply(c, list, false); reckon(c, c.kept); c.inked.fill(0); c.used = false;
     if (owner === c) owner = null;
     return true;
   }
@@ -1192,6 +1234,7 @@
     stop(); main = from.of ? to : from;
     if (main.as) dress(to, main.as[0], main.as[1]);
     carry(from, to);
+    if (to.of) to.used = true;                             // a view that was in the chair is made whole again when a client sits down
     owner = null;                                          // the sheets with dye on them were of the other one
     if (to.dyed) stain(to, 0, 0, GW - 1, GH - 1, 0, 2);
     show(to.id);
@@ -1297,7 +1340,7 @@
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
-    has: function (id) { return !!clients[id] && !clients[id].gone; },   // the paintings of this client came
+    has: function (id) { return !!clients[id] && !clients[id].gone && !!clients[id].kept; },   // the paintings of this client came, and it is built
     got: function (key) { return !!(cur && cur.pics[key]); },   // the client in the chair has this painting
     plaited: function () { return !!(cur && cur.tied); },   // there is braid in the hair
     // how much of the braid is made (done, 0 to 1), whether there is any (on) and whether it is complete (full); with a point of the painting, how solid the braid on the screen is there
