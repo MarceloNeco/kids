@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.31.0",
+      "data": "30/Dez/2026",
+      "hora": "17:30:00",
+      "pt": [
+        "Na voltinha, o rosto de lado agora aparece direitinho: nariz, boca, queixo e o cabelo de cada penteado, na cor que você escolheu. Vale para as 12 cabeças, de menina e de menino."
+      ],
+      "en": [
+        "In the little turn, her face from the side now looks right: nose, mouth, chin and the hair of each hairstyle, in the colour you picked. It works for all 12 heads, girls and boys."
+      ],
+      "es": [
+        "En la vueltecita, la cara de lado ahora se ve bien: nariz, boca, barbilla y el pelo de cada peinado, del color que elegiste. Vale para las 12 cabezas, de niña y de niño."
+      ]
+    },
+    {
       "versao": "0.30.0",
       "data": "30/Dez/2026",
       "hora": "03:15:00",

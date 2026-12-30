@@ -80,7 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
-| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-11): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
+| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-13): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -531,7 +531,7 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | # | Dado | Quando | Então |
 |---|---|---|---|
 | CK-1 | os arquivos | mede | cada cabeça da lista tem o seu `side-`; cada um até 30 KB, os 12 até 200 KB; todos na lista do modo sem internet |
-| CK-2 | cada uma das 12 cabeças, pele negra e cabelo rosa, sem acessório | desenha a volta com a cabeça a 90 graus | a peça de lado existe e aparece pelo menos 15% mais pele acima dos ombros do que com a cabeça redonda sozinha |
+| CK-2 | cada uma das 12 cabeças, pele negra e cabelo rosa, sem acessório | desenha a volta com a cabeça a 90 graus | a peça de lado existe, a pintura pedida é a daquela cabeça e de nenhuma outra, e aparece pelo menos 15% mais pele acima dos ombros do que com a cabeça redonda sozinha |
 | CK-3 | as mesmas 12 | a 90 e a 270 graus | a 90 o rosto fica à direita do cabelo, a 270 à esquerda (pelo menos 25 pontos entre o meio da pele e o meio do cabelo) |
 | CK-4 | as mesmas 12 | a 90 graus | o cabelo de lado é rosa: pelo menos 60% do rosa que a cabeça redonda mostrava |
 | CK-5 | as mesmas 12 | de frente, a 45 graus e de costas, com e sem a peça de lado | desenho idêntico; a 90 graus, diferente |
@@ -540,6 +540,8 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-8 | a pintura de lado não chega | prepara e desenha a volta | as costas chegam, não há peça de lado, a volta desenha como antes e nenhum erro aparece |
 | CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
 | CK-10 | coque com brinco | a 90 e a 270 graus | o brinco aparece (o desenho muda em relação ao sem brinco) |
+| CK-12 | cachinhos, maria-chiquinha, coque, topete e black power, a 90 e a 270 graus | compara com a cabeça redonda sozinha | a cabeça redonda saiu: pelo menos 2.500, 800, 300, 230 e 150 pontos que ela ocupava ficaram vazios (na maria-chiquinha, os dois rabos de antes) |
+| CK-13 | coque e cabelo curto, logo depois de o seno passar de 0,8 | compara com o instante em que a pintura já está inteira | a pintura de lado ainda é fraca: no máximo 60% da diferença que faz quando inteira |
 | CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
 
 **Dois critérios antigos mudam, e por quê (seção 18):** o CG-2 media o contorno da cabeça e do pescoço dos dois lados, porque um degrau ali

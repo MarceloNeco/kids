@@ -1,4 +1,4 @@
-// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-11).
+// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-13).
 // Run from the repository root: node --test purpurina-nova/teste/perfil.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -7,6 +7,8 @@ require('../painted-look.js');
 const L = globalThis.PaintedLook;
 const { open, game } = require('./apoio/pagina.js');
 const HEADS = L.HAIRS.map(h => [h.who === 'boy' ? 'boy' : 'girl', h.id]);
+// CK-12: how many points of the round head, at least, are empty once the painting of the side took its place (heads whose hair is wider than their side)
+const LEFT = { curly: 2500, pigtails: 800, bun: 300, quiff: 230, afro: 150 };
 
 // what the tests use inside the page: a look made and its back ready, the moment of the turn in which the head is at an angle, one frame drawn, and what is in it above the shoulders
 const TOOLS = () => {
@@ -21,7 +23,10 @@ const TOOLS = () => {
   const skin = (r, g, b) => Math.abs(r - 95) < 45 && Math.abs(g - 56) < 34 && Math.abs(b - 37) < 34, pink = (r, g, b) => r > 150 && b > 110 && g < r - 50;
   const read = d => { let s = 0, sx = 0, h = 0, hx = 0, full = 0; for (let k = 0, i = 0; k < d.length; k += 4, i++) { if (d[k + 3] > 250) full++; if (d[k + 3] <= 200) continue; const px = i % 720; if (skin(d[k], d[k + 1], d[k + 2])) { s++; sx += px; } else if (pink(d[k], d[k + 1], d[k + 2])) { h++; hx += px; } } return { skin: s, hair: h, full, lead: Math.round(sx / Math.max(1, s) - hx / Math.max(1, h)) }; };
   const same = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
-  window.T = { made, pose, head, at, draw, bare, read, same };
+  // points that were full in a and are empty in b; and how far apart two frames are, all colours summed
+  const emptied = (a, b) => { let n = 0; for (let k = 3; k < a.length; k += 4) if (a[k] > 200 && b[k] < 50) n++; return n; };
+  const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += Math.abs(a[i] - b[i]); return n; };
+  window.T = { made, pose, head, at, draw, bare, read, same, emptied, apart };
 };
 const bench = (fn, o) => open({ enter: false, ctx: { viewport: { width: 900, height: 900 } }, ...o }, async pg => { await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()'); await fn(pg); });
 
@@ -36,13 +41,15 @@ test('CK-1: every head has the painting of its side, small, and kept for playing
 
 test('CK-2, CK-3, CK-4 and CK-5: sideways each head shows its side, to the right and to the left, in the colours chosen; elsewhere nothing changes', { timeout: 900000 }, async () => {
   await bench(async pg => {
+    const asked = []; pg.on('request', q => { const m = /painted\/side-(\w+)\.webp/.exec(q.url()); if (m) asked.push(m[1]); });
     for (const [who, hair] of HEADS) {
+      asked.length = 0;
       const r = await pg.evaluate(async ([who, hair]) => {
         const g = await T.made(who, hair), out = { has: !!g.pieces.behind.side };
         for (const deg of [0, 45, 90, 180, 270]) { const P = T.pose(g, T.at(g, deg)), a = T.draw(g, P), b = T.bare(g, P); out[deg] = { ...T.read(a), was: T.read(b), differ: T.same(a, b), head: Math.round(T.head(P)) }; }
         return out;
       }, [who, hair]);
-      assert.ok(r.has, hair + ': no piece of the side');
+      assert.ok(r.has, hair + ': no piece of the side'); assert.deepEqual([...new Set(asked)], [hair], hair + ': the painting asked for is not the one of this head');
       for (const deg of [0, 45, 90, 180, 270]) assert.ok(Math.abs(r[deg].head - deg) <= 3, hair + ': the head was to be at ' + deg + ' and is at ' + r[deg].head);
       for (const deg of [90, 270]) {
         const m = r[deg];
@@ -110,5 +117,28 @@ test('CK-10: the earring of the ear that shows goes on sideways', { timeout: 120
       return out;
     });
     assert.ok(r.has, 'no piece of the side'); for (const deg of [90, 270]) assert.ok(r[deg] > 300, 'no earring at ' + deg + ': ' + r[deg]);
+  });
+});
+
+test('CK-12: sideways the round head goes away: nothing of it is left beside the painting of the side', { timeout: 600000 }, async () => {
+  await bench(async pg => {
+    for (const [who, hair] of HEADS) {
+      const r = await pg.evaluate(async ([who, hair]) => { const g = await T.made(who, hair), out = {}; for (const deg of [90, 270]) { const P = T.pose(g, T.at(g, deg)); out[deg] = T.emptied(T.bare(g, P), T.draw(g, P)); } return out; }, [who, hair]);
+      if (process.env.SHOW) console.log(hair, JSON.stringify(r));
+      const least = LEFT[hair]; if (least) for (const deg of [90, 270]) assert.ok(r[deg] >= least, [hair, deg, 'points of the round head that went away', r[deg], 'of at least', least].join(' '));
+    }
+  });
+});
+
+test('CK-13: the painting of the side comes in little by little, it does not pop', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    for (const [who, hair] of [['girl', 'bun'], ['boy', 'short']]) {
+      const r = await pg.evaluate(async ([who, hair]) => {
+        const g = await T.made(who, hair), far = deg => { const P = T.pose(g, T.at(g, deg)); return { sin: Math.sin(T.head(P) * Math.PI / 180), apart: T.apart(T.draw(g, P), T.bare(g, P)) }; };
+        return { start: far(54.2), whole: far(58.6) };
+      }, [who, hair]);
+      assert.ok(r.start.sin > 0.8 && r.start.sin < 0.825, hair + ': the first moment was to be just past 0.8: ' + r.start.sin); assert.ok(r.whole.sin >= 0.85 && r.whole.sin < 0.87, hair + ': ' + r.whole.sin);
+      assert.ok(r.start.apart > 0, hair + ': nothing of the side just past 0.8'); assert.ok(r.start.apart <= 0.6 * r.whole.apart, [hair, 'just past 0.8 the side is already', (r.start.apart / r.whole.apart).toFixed(2), 'of itself'].join(' '));
+    }
   });
 });
