@@ -126,9 +126,9 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
 - **CA-137** (RN-60). Dada a trança completa feita de frente e parte dela tirada com o pente de lado, quando a menina
   volta a ficar de frente, então a parte de trança é a mesma (folga de 2 pontos) e nos lugares ao lado das tranças, na
   altura das bochechas, não há cabelo solto.
-- **CA-138** (RN-62). Dada metade da cabeça pintada de frente e a trança feita ali (da cor da tinta), quando a menina
-  vira de lado, onde a parte pintada é menos da metade do cabelo, então a trança continua da cor da tinta, também
-  depois de pegar a trança na mão e de passar o pente nas pontas (a trança é desenhada de novo no gesto seguinte).
+- **CA-138** (RN-62). Dada menos da metade da cabeça pintada de frente e a trança feita ali (sem a cor da tinta),
+  quando a menina vira de lado, onde todo o cabelo à vista é pintado, então a trança continua sem a cor da tinta,
+  também depois de passar o pente e desfazer (o desfazer olha a tinta de novo e desenha a trança inteira).
 - **CA-139** (RN-56). Dada a menina de lado, quando o dedo toca o cabelo atrás do ombro com a trança, então, abaixo da
   altura de onde o cabelo cai, a mecha está na coluna do dedo e não numa coluna afastada dela.
 

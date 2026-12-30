@@ -478,24 +478,25 @@ test('CA-137: braid that the comb takes away from the side: from the front the l
   clean(pg); await pg.context().close();
 });
 
-test('CA-138: the colour of the braid stays while there is braid: half a head dyed from the front, the braid has the colour of the dye from the side too, also after the braid was in the hand and the comb passed', async () => {
+test('CA-138: the colour of the braid stays while there is braid: made from the front where less than half of the hair is dyed, it has no dye from the side either, where all the hair in sight is dyed, also after an undo there', async () => {
   const pg = await chair('girl');
   await take(pg, 'dye'); await pg.click('.swatch[data-dye="pink"]');
-  for (let y = 60; y <= 960; y += 50) await stroke(pg, [240, y], [560, y]);
+  for (let y = 60; y <= 960; y += 50) await stroke(pg, [560, y], [800, y]);
   await away(pg);
+  assert.ok(await S(pg, 'dyed') > 500 && await S(pg, 'dyed') < await S(pg, 'count') / 2, 'the test: from the front the dyed part is not less than half of the hair');
   await braidAll(pg, FRONT);
   const front = await colours(pg, HUE.pink);
-  assert.ok(front.hue > front.vivid * 0.8, 'the test: the braid of the front is not of the colour of the dye (' + front.hue + ' of ' + front.vivid + ')');
+  assert.ok(front.hue < front.vivid * 0.2, 'the test: the braid of the front has the colour of the dye (' + front.hue + ' of ' + front.vivid + ')');
   await turn(pg);
-  const dyed = await S(pg, 'dyed'), all = await S(pg, 'count');
-  assert.ok(dyed < all / 2, 'the test: from the side most of the hair is dyed (' + dyed + ' of ' + all + ')');
+  assert.ok(await S(pg, 'dyed') > await S(pg, 'count') / 2, 'the test: from the side most of the hair is not dyed');
   let side = await colours(pg, HUE.pink);
-  assert.ok(side.hue > side.vivid * 0.8, 'from the side the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
-  await take(pg, 'braid'); await away(pg);
-  await take(pg, 'comb'); await stroke(pg, [640, 940], [870, 940]); await away(pg);   // the braid is drawn again at the next gesture
-  assert.ok((await plait(pg)).on && !(await plait(pg)).full, 'the test: the comb did not take a piece of the braid');
+  assert.ok(side.hue < side.vivid * 0.2, 'from the side the braid took the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  await take(pg, 'comb'); await stroke(pg, [640, 940], [870, 940]); await away(pg);
+  assert.ok(!(await plait(pg)).full, 'the test: the comb took nothing');
+  await pg.click('#undo'); await still(pg);                 // undo looks at the dye again and draws the whole braid
+  assert.ok((await plait(pg)).full, 'the test: undo did not bring the braid back');
   side = await colours(pg, HUE.pink);
-  assert.ok(side.hue > side.vivid * 0.8, 'after the braid was in the hand and the comb passed, from the side, the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  assert.ok(side.hue < side.vivid * 0.2, 'after an undo from the side the braid took the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
   clean(pg); await pg.context().close();
 });
 
