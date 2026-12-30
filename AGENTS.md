@@ -217,7 +217,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
+- Last delivery: 30/Dec/2026 (cloud coding session, Slide conversation, now on the owner's other account) — shelf 234, the Slide card tells the week's news of its
+  version 0.11.4 (spec `docs/specs/descida-3d-card.md`, RN-1): a step to the side also moves the girl. Only the `atualizado` line of the card in `catalogo.js` changed; the game
+  itself lives in `FeatureTesting/descida-3d/` and nothing of it is here. Next: hear the owner.
+- Before: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
   for moving it, "Pode com letra A" for the proposal shown in two pictures; spec `docs/specs/purpurina-celular.md`, RN-20 to RN-25, CA-51 to CA-58; test `purpurina-nova/teste/celular-nome.test.js`, committed red before the code).
   Three more fields of the phone in the look: `caseName` (up to 12 letters, cleaned by `Phone.nameOf` wherever it comes from: the field, the device, the room), `nameAt` (four letters: x, y and the tilt in half degrees; `Phone.spot`
   and `Phone.code`) and `nameColor`. `phone.js` draws it in `back()`, over the stickers and under the lenses, cut at the edge of the case (`label(s)` = where it lies and how big, so the whole name fits across the back); `o.naming` adds
