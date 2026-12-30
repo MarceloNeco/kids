@@ -26,6 +26,12 @@ test('CA-41: the hand that points up shows the back, the hand that points down o
       if (v < 0.02) backs++; if (v > 0.98) fronts++;
       if (s >= end - 1.5 / FPS && n.startsWith('party')) assert.ok(backs > 0.15 * end * FPS && fronts > 0.15 * end * FPS, [name, n, 'back', backs, 'screen', fronts, 'of', end * FPS].join(' ')); }); });
 });
+test('CA-41: a pose built by hand, with nothing before it, has the side of that moment (photo, small pictures, the moments the turn looks back at)', () => {
+  const D = globalThis.PurpurinaDances; let backs = 0, fronts = 0;
+  people((b, name) => { assert.equal(S.photo(b, 0).handL.all.palm, 0, name + ': the photo holds it up and shows the back'); assert.equal(R.pose(0, 0, 0, { body: b, hold: 0 }).handL.all.palm, 1, name + ': the arm down shows the screen'); assert.equal(R.pose(0, 0, 0, { body: b, wave: 1 }).handL.all.palm, 1, name + ': the wave shows the screen');
+    for (const dance of ['main', 'free', 'real', 'polly', 'tap', 'dancers', 'astro', 'run2', 'tap2', 'free2']) for (let beat = 0; beat < D.beats(dance); beat += 0.37) { const P = R.follow(D.sample(dance, beat), 1, b), u = up(P); if (Math.abs(u) < 0.2) continue; assert.equal(screen(P), u > 0 ? 0 : 1, [name, dance, beat.toFixed(2), 'points', u.toFixed(2)].join(' ')); if (u > 0) backs++; else fronts++; } });
+  assert.ok(backs > 100 && fronts > 100, 'the dances have both: ' + backs + ' up, ' + fronts + ' down');
+});
 test('CA-42: the phone turns little by little, the picture changes only when it is thin, and it is never thinner than its edge', () => {
   assert.equal(typeof R.flat, 'function', 'R.flat');
   people((b, name) => each(b, (n, s, P, was) => { const v = screen(P), f = flat(P), t = [name, n, s.toFixed(2)].join(' ');
