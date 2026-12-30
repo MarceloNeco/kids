@@ -1128,27 +1128,21 @@
   }
   // Where each layer of each strand ends now, into `into` (as many numbers as c.cut). Straight hair: where the screen
   // shows its end, which is its own cut or the cut of a strand beside it (a cut pulls the ends of the strands around
-  // it: apply); or, when hair of the strand that was not cut is out of sight because nothing holds it any more, the
-  // height where that hair starts
+  // it: apply), written as a cut of this strand would be
   function reckon(c, into) {
-    var s, l, k, j, t, v, cell, e, drift;
-    for (s = 0; s < c.S; s++) {
-      if (c.kind === 'coily') { for (l = 0; l < L; l++) into[s * L + l] = c.cut[s * L + l]; continue; }
-      for (k = c.off[s], drift = BIG; k < c.off[s + 1]; k++) { cell = c.list[k]; if (c.start[cell] && c.raw[cell] && !c.m[cell] && c.orderOf[cell] < drift) drift = c.orderOf[cell]; }
-      for (l = 0; l < L; l++) {
-        for (j = -REACH, e = BIG; j <= REACH; j++) { t = s + j; if (t < 0 || t >= c.S) continue; v = level(c, t * L + l) + (j < 0 ? -j : j) * c.slope; if (v < e) e = v; }
-        if (e < BIG) e += c.jit[s * L + l];                // as a cut of this strand would be written
-        if (drift < e) e = drift;
-        into[s * L + l] = e >= BIG ? UNCUT : Math.max(1, Math.min(UNCUT - 1, Math.round(e)));
-      }
+    var s, l, j, t, v, e;
+    for (s = 0; s < c.S; s++) for (l = 0; l < L; l++) {
+      if (c.kind === 'coily') { into[s * L + l] = c.cut[s * L + l]; continue; }
+      for (j = -REACH, e = BIG; j <= REACH; j++) { t = s + j; if (t < 0 || t >= c.S) continue; v = level(c, t * L + l) + (j < 0 ? -j : j) * c.slope; if (v < e) e = v; }
+      into[s * L + l] = e >= BIG ? UNCUT : Math.max(1, Math.min(UNCUT - 1, Math.round(e + c.jit[s * L + l])));
     }
     return into;
   }
   // what was done to the hair of `from` since the last turn goes to `to`, one of them a view of the other. The hair:
   // every strand of `to` in the columns that match, when a strand of `from` it stands for changed, ends, layer by
-  // layer, at the first height where `from` has no hair of that layer in sight any more (cut, or fallen because
-  // nothing held it); a strand that stands for nothing that changed stays as it was left here, so that turning and
-  // turning back changes nothing. The dye: each cell of `to` whose place
+  // layer, at the first height where `from` has no hair of that layer any more; hair that falls in `from` because
+  // nothing holds it falls here for the same reason, as soon as the strands beside it end. A strand that stands for
+  // nothing that changed stays as it was left here, so that turning and turning back changes nothing. The dye: each cell of `to` whose place
   // in `from` has a cell that changed takes the colour that weighs most among the cells around that place, the nearer
   // the heavier (the edge of a colour that comes is as smooth as one made here, not in steps of the cells of `from`); a place with no hair there takes the nearest cell of its strand
   // that can hold dye. And the water
