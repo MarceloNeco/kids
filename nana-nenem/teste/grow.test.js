@@ -226,9 +226,10 @@ test('CA-135: at 7 months nothing covers his face, in any place, upright and lyi
 test('CA-136: the changes of scene at 7 months: what the game says is what is on the screen, never two of him apart, never a jump', { timeout: 240000 }, async () => {
   for (const size of [[390, 844], [844, 390]]) {
     const o = { viewport: view(size) }, H = size[1], tag = p => p + ' ' + size.join('x');
-    // mat > lap, and back by letting go; lap > shoulder
+    // mat > lap, and back by giving up; lap > shoulder
     let pg = await withBaby(Object.assign({}, BIG, { want: 'feed' }), o); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg); await record(pg); await wait(120);
-    await drag(pg, await at(pg, 'care-feed'), await at(pg, 'baby'), false); await pg.waitForFunction(() => window.__game.state().at > .35 && window.__game.move().kind === 'carry', null, { timeout: 8000 }); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy, null, 8000); await rest(pg);
+    // given up: taken back to the drawer (let go on him, the step would go on by itself: spec bebe-soltar-vale.md)
+    const drawer = await at(pg, 'care-feed'); await drag(pg, drawer, await at(pg, 'baby'), false); await pg.waitForFunction(() => window.__game.state().at > .35 && window.__game.move().kind === 'carry', null, { timeout: 8000 }); await pg.mouse.move(drawer.x, drawer.y); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy, null, 8000); await rest(pg);
     let notes = await stop(pg); assert.ok(notes.filter(n => n.m.kind === 'carry').length > 15, tag('mat > lap and back') + ': hardly any drawing of the way'); honest(notes, tag('mat > lap and back')); together(notes, H, tag('mat > lap and back'));
     await record(pg); await doCare(pg, 'feed', 'tap'); await doCare(pg, 'lap', 'tap'); await rest(pg); notes = await stop(pg);
     for (const k of ['carry', 'morph']) assert.ok(notes.some(n => n.m.kind === k), tag('feed and burp') + ': no ' + k); honest(notes, tag('feed and burp')); together(notes, H, tag('feed and burp')); assert.deepEqual(pg.errors, []); await pg.context().close();

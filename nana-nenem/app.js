@@ -621,7 +621,7 @@
       });
     },
     given: function () { return scene.given(); }, paint: function (groups) { scene.draw(groups); }, canvas: function () { return scene.canvas; },
-    // where his face is in each painting of his age, and the colours of a square of one of them, in his tone of skin
+    // where his face is in each painting of his age, and the colors of a square of one of them, in his tone of skin
     geo: function () { return { face: G.face.baby, low: G.face.low, high: G.face.high, bare: G.face.bare, flat: G.face.flat }; },
     dyed: function (n, r) { var c = tones[n]; if (!c) return null; var d = c.getContext('2d').getImageData(Math.round(r[0]), Math.round(r[1]), Math.round(r[2]), Math.round(r[3])).data, v = [0, 0, 0, 0], i; for (i = 0; i < d.length; i++) v[i % 4] += d[i] / (d.length / 4); return v; },
     at: function (n) { var one = { goal: goalAt, hips: function () { return onPad(G.cover); }, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox

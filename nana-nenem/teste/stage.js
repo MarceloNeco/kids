@@ -21,8 +21,12 @@ async function start() {
 }
 async function stop() { await browser.close(); server.close(); }
 
+// Every page a test opened is closed when the test ends, whatever happened in it: a page left open keeps drawing, and the last tests
+// of a file then run too slowly and fail for no reason (it looked like a defect of the game once)
+let opened = [];
+require('node:test').afterEach(async () => { const all = opened; opened = []; for (const c of all) await c.close().catch(() => {}); });
 async function open(opts = {}) {
-  const ctx = opts.ctx || await browser.newContext({ hasTouch: !!opts.touch, viewport: opts.viewport || { width: 390, height: 844 }, locale: opts.locale || 'pt-BR', reducedMotion: opts.calm ? 'reduce' : 'no-preference' });
+  const ctx = opts.ctx || await browser.newContext({ hasTouch: !!opts.touch, viewport: opts.viewport || { width: 390, height: 844 }, locale: opts.locale || 'pt-BR', reducedMotion: opts.calm ? 'reduce' : 'no-preference' }); if (!opts.ctx) opened.push(ctx);
   const pg = await ctx.newPage(); pg.errors = []; pg.outside = [];
   if (opts.before) await opts.before(pg);
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
