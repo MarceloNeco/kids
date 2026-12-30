@@ -121,3 +121,7 @@ O menino de lado. Cabelo bagunçado de lado. A revelação de vários ângulos c
   ficaria atrás dos botões. O corpo foi estendido até a cintura (uma pintura a mais, emendada por programa:
   `longer.py`, na mesma pasta) e a menina de lado ficou um terço maior, para o corpo ir até embaixo do palco como o de
   frente. Mudaram os números da seção 3 e os lugares medidos nos testes.
+- 30/Dez/2026, na bateria: um teste antigo mudou com a RN-43. O CA-10 da quarta fatia (`estudio-agua.test.js`) lista os
+  botões da gaveta; com o cabelo penteado a menina agora tem também o de virar, e o teste espera por ele (as pinturas de
+  lado chegam depois do salão). As outras conferências dele (inteiro na tela, tamanho, sem cobrir o rosto nem outro
+  botão, nos celulares menores) passam a valer para o botão novo.

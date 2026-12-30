@@ -217,7 +217,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
+- Last delivery: 30/Dec/2026 (cloud coding session, Peluqueria conversation, now on the owner's other account) —
+  **Peluqueria 0.24.0, the head seen from the side** (game PENDENCIAS #58; spec `docs/specs/estudio-fatia-16.md`, RN-43
+  to RN-54, CA-96 to CA-112; tests `peluqueria/teste/estudio-lado.test.js`, committed red before the code). With tidy
+  hair the button `#turn` (in the place of the basin's) shows the girl from the side, at once, and back. A view is a line
+  of the list `views` of `clients.js`, built by `hair.js` like a client once its paintings have come (`gather`, asked for
+  after the salon is ready): its own paintings and strands, `of` (whose view), `close` (what the camera shows with a tool
+  in the hand) and `fits` (the columns and the heights of the client's hair that it shows: her left half). `swap` turns the
+  head: `carry` takes the cuts of the strands that changed since the last turn (`c.kept`), the dye when it changed
+  (`c.inked`, `tally`) and the water; `renew` makes a view whole again when a client sits down. Undo is of the view one is
+  in; Done from the side reveals from the front. **A name of the line of a client or of a view must not be a name the
+  engine writes on the same object** (`near` was: the girl vanished with a tool in the hand; guard in CA-109). **A view has
+  no face piece yet**: from the side she does not blink, smile or startle. The two paintings were cut by program from
+  three generated ones (about 10 credits of the image tool of the new account; how: `frentes/passagens/materiais/estudio-lado/`,
+  `side.py` and `longer.py`); the side paintings with braids and smiling exist there and are not in the game. Not tried on
+  a real phone. Shelf 229. Next: braid from the side, then the reveal from several sides; the whole state of this front
+  is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
   until now spread over many documents, are one short list at the top of `purpurina-nova/LEIA-ME.md`, with a pointer in section 9. No
   version changed. A new decision of his about the game goes into that list in the same pull request. **Next: PENDENCIAS #154, asked by the owner on 30/Dec/2026 and to be built from his other
   account** (a name on the back of the phone case; the phone that vanishes and always shows the same side; the head seen from the side in the turn): measured, nothing built.

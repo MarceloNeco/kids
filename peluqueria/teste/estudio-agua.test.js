@@ -394,6 +394,8 @@ test('CA-10: on the smallest upright and lying phones, in the three languages, e
     const where = w + '×' + h + ' ' + l + ' ' + state;
     // the button of the basin (seventh slice, RN-1) is in the drawer of messy hair; its paintings come after the game is ready
     if (state === 'messy') await pg.waitForSelector('#basin', { state: 'visible', timeout: 15000 });
+    // the button that turns the head (sixteenth slice, RN-43) is in the drawer of tidy hair of a client who has a view: the girl; its paintings come after the game is ready too
+    if (state === 'tidy' && who === 'girl') await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });
     const r = await P(pg, () => {
       const seen = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; };
       const box = e => { const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: e.id || e.getAttribute('data-tool') }; };
@@ -401,7 +403,7 @@ test('CA-10: on the smallest upright and lying phones, in the three languages, e
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
     // the braid (eighth slice, RN-1) is in the drawer of tidy hair of a client who has its painting: the girl
-    const want = state === 'messy' ? ['comb', 'spray', 'dryer', 'basin'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye'].concat(who === 'girl' ? ['braid'] : [], ['undo', 'done']);
+    const want = state === 'messy' ? ['comb', 'spray', 'dryer', 'basin'] : ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye'].concat(who === 'girl' ? ['braid', 'turn'] : [], ['undo', 'done']);
     assert.deepEqual(r.bar.map(b => b.id), want, where + ': the buttons of the drawer');
     const a = await at(pg, FACE[who][0], FACE[who][1]), z = await at(pg, FACE[who][2], FACE[who][3]);
     for (const b of r.bar) {
