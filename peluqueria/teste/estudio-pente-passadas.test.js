@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, slice 18: the comb asks for more than one pass
-// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-160).
+// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-161).
 // Run: node --test peluqueria/teste/estudio-pente-passadas.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -369,5 +369,18 @@ test('CA-160: the comb is silent where the hair is already combed', async () => 
   await swipe(pg, [[320, 450], [340, 450], [320, 450]], 6);
   const more = (await S(pg, 'sound')).heard.slice(n);
   assert.deepEqual(more.filter(x => x === '+comb-brush'), [], 'the comb sounded over hair already combed: ' + more.join());
+  clean(pg); await pg.context().close();
+});
+
+test('CA-161: a client who sits again has the whole mess to comb again: the passes of before do not count', async () => {
+  const pg = await sit('girl'), s = [330, 450];
+  await swipe(pg, [[s[0] - HALF, s[1]], [s[0] + HALF, s[1]], [s[0] - HALF, s[1]], [s[0] + HALF, s[1]]], 10);   // three passes: the place is done, knot or not
+  await rest(pg);
+  assert.ok(await dot(pg, s[0], s[1]) < 0.05, 'three passes left mess at the place: this test needs it combed');
+  await again(pg, 'girl');
+  assert.ok(await dot(pg, s[0], s[1]) > 0.98, 'the client sat again with the place combed');
+  await pass(pg, s);
+  const left = await dot(pg, s[0], s[1]);
+  assert.ok(left > 0.35 && left < 0.75, 'after sitting again, one pass left ' + pct(left) + ' of the mess');   // a half, or two thirds in a knot
   clean(pg); await pg.context().close();
 });

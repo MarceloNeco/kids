@@ -111,6 +111,8 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
   a mãozinha continua na tela.
 - **CA-160 (RN-72).** Dado um pedaço do cabelo já penteado até o fim, com o resto ainda bagunçado, quando o pente passa
   de novo no meio desse pedaço, então o som de pentear não toca.
+- **CA-161 (RN-71).** Dado um lugar penteado até o fim, quando o cliente senta de novo, então o lugar volta todo
+  bagunçado e uma passada deixa de novo metade da bagunça, ou dois terços num nó (as passadas de antes não contam).
 
 Tempo: o CA-15 da fatia 2 (até 8 ms por movimento) continua valendo e não muda.
 
@@ -164,3 +166,7 @@ escova; o pente que risca o partido. O som de pentear é o mesmo de antes (um so
   folga de 12 pontos). (3) A mãozinha saía com o pente só roçando a beirada do cabelo (CA-159). (4) O leitor que os
   testes usam tinha o 2 e o 3 escritos, o CA-154 não mudava o número dos nós, e "passar onde já está penteado não toca"
   não tinha teste (CA-154 mais forte, CA-160). (5) Documentos atrasados em relação à ficha.
+- 30/Dez/2026 (quinta): erros plantados, um de cada vez, numa cópia: 25, dos quais 22 morderam. Um escapou e ganhou teste
+  (o cliente que senta de novo guardava as passadas de antes: CA-161). Dois não mudavam nada do jeito que foram plantados
+  (outra guarda fazia o mesmo serviço antes); um deles, plantado de outro jeito, morde (o pente que toca em cabelo já
+  penteado: CA-160).
