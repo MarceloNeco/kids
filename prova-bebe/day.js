@@ -11,40 +11,45 @@
     return b.album.concat([{ mark: mark, age: b.age, day: b.day, outfit: b.outfit, skin: b.skin }]);
   }
   function cares(b, has) { return L.cares.filter(function (c) { return !c.off && c[has] && c.ages.indexOf(b.age) >= 0; }); }
+  function used(b, id) { var c = line(L.cares, id); return !!c && !c.off && c.ages.indexOf(b.age) >= 0; }
+  function owed(id) { return L.cares.some(function (c) { return c.then === id; }); }        // what follows another care, as the burp follows the milk
   function bed(b) { return cares(b, 'night')[0].id; }
 
   // o: id, who, skin, blanket, at (when he was made; only kept, no rule reads it)
   function born(o) {
-    return { format: 1, rev: 0, id: o.id, who: o.who, skin: o.skin || 0, blanket: o.blanket || 0, name: null, age: L.ages[0].id, outfit: 0,
-      home: false, asleep: false, day: 1, nights: 0, plant: 1, today: 0, feeds: 0, want: null, before: null, album: [], made: o.at || 0, seen: o.at || 0 };
+    return { format: L.format, rev: 0, id: o.id, who: o.who, skin: o.skin || 0, blanket: o.blanket || 0, name: null, age: L.ages[0].id, outfit: 0,
+      home: false, asleep: false, day: 1, nights: 0, plant: 1, today: 0, feeds: 0, want: null, before: null, dusk: false, album: [], made: o.at || 0, seen: o.at || 0 };
   }
   function wrap(b) { return b.home ? b : change(b, { home: true, want: DAY.first, album: photo(b, DAY.arrival) }); }
   function name(b, text) { return change(b, { name: Array.from(String(text || '').trim()).slice(0, DAY.name).join('') || null }); }
 
   function next(b, did, draw) {
     if (b.today >= DAY.asks) return bed(b);
-    if (did.then) return did.then;
+    if (did.then && used(b, did.then)) return did.then;
     var last = b.today === DAY.asks - 1, wet = b.feeds >= DAY.feeds;
     var may = cares(b, 'asked').filter(function (c) { return c.id !== did.id && !(c.then && last) && !(c.fills && wet); });
-    var must = wet ? may.filter(function (c) { return c.clears; }) : []; if (must.length) may = must;
     return may[Math.min(may.length - 1, Math.floor(draw() * may.length))].id;
   }
   function accepts(b, id) {
-    var c = line(L.cares, id); if (!c || c.off || !b.home || b.asleep || c.ages.indexOf(b.age) < 0) return false;
-    return b.want === id || !(c.fills || c.night);
+    var c = line(L.cares, id); if (!c || !b.home || b.asleep) return false;
+    return b.want === id || used(b, id) && !(c.fills || c.night);
   }
   function finish(b, id, draw) {
     if (!accepts(b, id)) return b;
     var c = line(L.cares, id), asked = b.want === id;
-    if (c.night) return change(b, { asleep: true, want: null, before: null, day: b.day + 1, nights: b.nights + 1, plant: b.plant + 1, today: 0, album: photo(b, c.mark) });
+    if (c.night) return change(b, { asleep: true, want: null, before: null, dusk: false, day: b.day + 1, nights: b.nights + 1, plant: b.plant + 1, today: 0, album: photo(b, c.mark) });
     var n = change(b, { feeds: c.clears ? 0 : b.feeds + (c.fills ? 1 : 0), today: b.today + (asked ? 1 : 0), album: photo(b, c.mark) });
     if (asked) n.want = next(n, c, draw);
+    if (asked && b.dusk) { n.dusk = false; n.before = n.want === bed(n) ? null : n.want; n.want = bed(n); }
     return n;
   }
 
   // the sun pulled to the moon, and back
-  function sunset(b) { return !b.home || b.asleep || b.want === bed(b) ? b : change(b, { before: b.want, want: bed(b) }); }
-  function sunrise(b) { return b.before ? change(b, { want: b.before, before: null }) : b; }
+  function sunset(b) {
+    if (!b.home || b.asleep || b.want === bed(b)) return b;
+    return owed(b.want) ? change(b, { dusk: true }) : change(b, { before: b.want, want: bed(b) });
+  }
+  function sunrise(b) { return b.dusk ? change(b, { dusk: false }) : b.before ? change(b, { want: b.before, before: null }) : b; }
   function wake(b) { return b.asleep ? change(b, { asleep: false, want: b.feeds >= DAY.feeds ? cares(b, 'clears')[0].id : DAY.first }) : b; }
 
   // one care being done: which step, how much of it, and whether a tap is doing it

@@ -3,22 +3,24 @@
    left behind finds a higher one and does not write. What cannot be kept stays in memory, and `kept` says so. */
 (function () {
   'use strict';
-  var L = window.BabyLists, D = window.BabyDay, NAME = 'bolinho-baby-trial', FORMAT = 1, WAIT = 3000;
+  var L = window.BabyLists, D = window.BabyDay, NAME = 'bolinho-baby-trial', FORMAT = L.format, WAIT = 3000;
   function whole(n, from) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n && n >= from; }
   function known(list, id) { return typeof id === 'string' && !!D.line(list, id); }
   function care(id) { return id === null || known(L.cares, id); }
   function fit(b) {
     return !!b && b.format === FORMAT && typeof b.id === 'string' && known(L.babies, b.who) && known(L.ages, b.age) && (b.name === null || typeof b.name === 'string' && b.name.length > 0) &&
-      typeof b.home === 'boolean' && typeof b.asleep === 'boolean' && care(b.want) && care(b.before) && (b.want !== null) === (b.home && !b.asleep) &&
+      typeof b.home === 'boolean' && typeof b.asleep === 'boolean' && typeof b.dusk === 'boolean' && care(b.want) && care(b.before) && (b.want !== null) === (b.home && !b.asleep) &&
       whole(b.rev, 0) && whole(b.day, 1) && whole(b.nights, 0) && whole(b.plant, 1) && whole(b.today, 0) && whole(b.feeds, 0) && whole(b.skin, 0) && whole(b.blanket, 0) && whole(b.outfit, 0) &&
       Array.isArray(b.album) && b.album.every(function (p) { return !!p && known(L.marks, p.mark) && known(L.ages, p.age) && whole(p.day, 1); });
   }
   function later(b) { return !!b && whole(b.format, FORMAT + 1); }
   // both copies spoiled: a new baby with what can still be read
-  function rescue(id, b) {
-    b = b || {}; var n = D.wrap(D.born({ id: id, who: known(L.babies, b.who) ? b.who : L.babies[0].id, skin: whole(b.skin, 0) ? b.skin : 0, blanket: whole(b.blanket, 0) ? b.blanket : 0, at: whole(b.made, 0) ? b.made : 0 }));
-    if (typeof b.name === 'string') n = D.name(n, b.name); if (known(L.ages, b.age)) n.age = b.age; return n;
+  function rescue(id, copies) {
+    var pick = function (field, good, or) { var c = copies.filter(function (b) { return b && good(b[field]); })[0]; return c ? c[field] : or; }, zero = function (v) { return whole(v, 0); };
+    var n = D.wrap(D.born({ id: id, who: pick('who', known.bind(null, L.babies), L.babies[0].id), skin: pick('skin', zero, 0), blanket: pick('blanket', zero, 0), at: pick('made', zero, 0) }));
+    n = D.name(n, pick('name', function (v) { return typeof v === 'string'; }, '')); n.age = pick('age', known.bind(null, L.ages), n.age); return n;
   }
+  function count(b) { return b && whole(b.rev, 0) ? b.rev : 0; }
   function connect() {
     return new Promise(function (ok) {
       var over = false, end = function (d) { if (over) { if (d) d.close(); return; } over = true; ok(d); }; setTimeout(function () { end(null); }, WAIT);
@@ -47,18 +49,20 @@
       function load(id) {
         if (memory[id]) return Promise.resolve({ from: 'now', baby: memory[id] });
         return both(id).catch(function () { return {}; }).then(function (r) {
-          if (later(r.babies)) return { from: 'later', baby: null }; if (fit(r.babies)) return { from: 'now', baby: r.babies }; if (fit(r.nights)) return { from: 'night', baby: r.nights };
-          return r.babies || r.nights ? { from: 'rescued', baby: rescue(id, Object.assign({}, r.nights, r.babies)) } : { from: 'none', baby: null };
+          if (later(r.babies)) return { from: 'later', baby: null }; if (fit(r.babies)) return { from: 'now', baby: r.babies }; if (!r.babies && !r.nights) return { from: 'none', baby: null };
+          // it goes on from the number of the spoiled one, or it could never be kept again
+          var good = fit(r.nights), b = Object.assign({}, good ? r.nights : rescue(id, [r.babies, r.nights]), { rev: Math.max(count(r.babies), count(r.nights)) }); return { from: good ? 'night' : 'rescued', baby: b };
         });
       }
-      function numbered(b, old) { return Object.assign({}, b, { rev: Math.max(b.rev, old && whole(old.rev, 0) ? old.rev : 0) + 1, seen: Date.now() }); }
-      function save(b) {
+            function save(b) {
         return inside('readwrite', function (tx, out, guard) {
           var babies = tx.objectStore('babies'), q = babies.get(b.id); q.onsuccess = guard(function () {
-            var old = q.result; if (later(old)) { out.ok = false; out.baby = null; return; } if (fit(old) && old.rev > b.rev) { out.ok = false; out.baby = old; return; }
-            out.ok = true; out.baby = numbered(b, old); babies.put(out.baby); if (b.asleep) tx.objectStore('nights').put(out.baby);
+            var old = q.result; if (later(old)) { out.ok = false; out.baby = null; return; } if (count(old) > b.rev) { out.ok = false; out.baby = fit(old) ? old : null; out.again = !out.baby; return; }
+            out.ok = true; out.baby = Object.assign({}, b, { rev: b.rev + 1, seen: Date.now() }); babies.put(out.baby); if (b.asleep) tx.objectStore('nights').put(out.baby);
           });
-        }).then(function (out) { if (out.ok) { delete memory[b.id]; me.kept = true; } return out; }, function () { me.kept = false; memory[b.id] = numbered(b, memory[b.id]); return { ok: true, baby: memory[b.id] }; });
+        }).then(function (out) {
+          delete memory[b.id]; me.kept = true; return out.again ? load(b.id).then(function (r) { return { ok: false, baby: r.baby }; }) : { ok: out.ok, baby: out.baby };
+        }, function () { me.kept = false; memory[b.id] = Object.assign({}, b, { seen: Date.now() }); return { ok: true, baby: memory[b.id] }; });   // the number stays: only what is written raises it
       }
       // the little that the first screen shows of each one, the last visited first
       function list() {

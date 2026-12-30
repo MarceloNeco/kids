@@ -1,11 +1,13 @@
 /* Baby care: the lists of the game (docs/specs/bebe-fatia-1.md; board docs/quadro-de-projeto/cuidar-do-bebe, page 1). A new
    baby, care or object is one more line here; a line never leaves, it gets `off: true`, so an old baby still opens.
+   A new line raises `format`: an older copy of the game must not open a baby it does not know whole.
    A care: `ages` where it exists; `steps` = [gesture, object, seconds]; `asked` = he asks for it by day; `then` = what comes
    right after it; `fills` = counts as a feed and is only taken when asked; `clears` = the feeds count again from zero;
    `night` = what puts him to sleep; `mark` = the photo of the first time. */
 (function (root) {
   'use strict';
   root.BabyLists = {
+    format: 1,
     babies: [{ id: 'cap', skins: 3 }],
     ages: [{ id: 'newborn', order: 1, nights: 3 }],
     gestures: [{ id: 'hold' }, { id: 'pat' }, { id: 'rub' }, { id: 'drag' }, { id: 'pull' }, { id: 'swing' }],
