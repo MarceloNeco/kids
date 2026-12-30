@@ -217,7 +217,26 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, fifth (cloud coding session, baby care game conversation) — **Nana Neném 0.2.0, the changes of scene with movement** (owner,
+- Last delivery: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
+  30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
+  R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
+  `cozinha/stage3d.js` is the meter of the tests: it draws the object alone, then with everything else black in front of it, and counts the points (`part`, `box`, `cut`); glass counts as "in
+  front"; things marked `userData.fleeting` and sprites do not. In `steps3d.js`, `blockers()` lists the boxes of what is on the counter and of where the things of the step move to, and
+  `reframe()` finds the place of the cook (`stand`): behind the counter, with the camera higher if that is enough, or beside the things; the hat stays below the instruction of the page
+  (`ocupado().cima` in `passos.js`). **A new step with something that moves up or sideways needs its line in `blockers()`.** The hint hand moves away from the head (`foraDoRosto`,
+  `Steps3D.cabeca`). At the table (`dinner3d.js`) a name goes over the head (`nameAt`, `crown`; `acima` in `app.js`), on the table only for the row nearest the camera of a long table; the
+  glass of who faces the camera stands beside them (`ASIDE`). Before: the head showed 14 % to 57 % at the fridge, 19 % to 53 % at the oven; now 98 % or more on every step of the 15 recipes
+  on 4 screen sizes, also with the animations on. What of the page floats over the scene reaches the camera through `ocupado()` of `passos.js`: `cima` (the instruction), `esq` (the
+  "Tela inteira" tab), `sobre` (the waiting dial); **a new piece of the page that floats over the scene goes into `sobre`**. The full battery showed an old defect of 0.17.0, fixed here
+  (CA-11): **on leaving a step, the clock of the hint hand was armed again, so the hand of the old step showed up in the next one** (`saiu` in `passos.js`). One independent review: "não pode
+  publicar", 7 findings reproduced (1 high: on a small upright phone the ingredient cards covered the cook and the blender, worse than before), over the method's limit of 5, so the slice was
+  split: five fixed here, each a red test first (CA-12 to CA-15: more than 6 cards go four to a row on an upright phone; the balloon of who wants more sits below the name; each person at the
+  table has two touch areas in one button, the face and the own plate, `.toque-prato`; **the sight tests keep the "Tela inteira" tab on the page and fail when a step does not open in 3D**),
+  two low ones left as game PENDENCIAS #44 (the helping of jelly covers 8 % to 11 % of who eats; brother and sister are never seated in the test; screens narrower than 360 points).
+  No new painting, no credit, no sound. Shelf 237. Not tried on a real tablet or phone. **The Kids line of `frentes/INDICE.md` says the other
+  account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: second slice (the town, inside the places, the "Cozinhar" button of the
+  menu on an upright tablet: game PENDENCIAS #42), own spec and red tests first.
+- Before: 30/Dec/2026, fifth (cloud coding session, baby care game conversation) — **Nana Neném 0.2.0, the changes of scene with movement** (owner,
   30/Dec/2026: "deixa o jogo mais completo e com transições que fazem mais sentido"; "não precisa esperar meu teste"; game PENDENCIAS #5; spec
   `docs/specs/bebe-fatia-3.md`, RN-52 to RN-64, CA-80 to CA-95; tests `nana-nenem/teste/moves.test.js`, committed red before the code; the helpers of the
   screen tests are now `teste/stage.js`). He is seen going from place to place, with the paintings that existed (no new painting, no credit): mat ↔ her

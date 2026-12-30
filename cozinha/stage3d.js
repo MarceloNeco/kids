@@ -235,4 +235,27 @@ export function still(scene, camera, w, h) {
   const url = renderer.domElement.toDataURL(); renderer.setPixelRatio(old); if (view) view.w = 0; return url;
 }
 
-window.Stage3D = { supported, stats, wake, canvas, still, THREE };
+// for the tests: how much of one object the screen really shows. It is drawn alone, then with everything else in front of it,
+// and the points are counted: { part: 0 to 1 that is in sight, points: its size alone, box: [left, top, right, bottom] in points
+// of the host, cut: it touches the edge of the picture }. What is made of glass counts as something in front.
+// skip: an object, or a list of them, that does not count as something in front (the rest of the body of whoever owns the head).
+const WHITE = new THREE.MeshBasicMaterial({ color: '#ffffff' }), BLACK = new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.DoubleSide });
+export function seen(object, skip) {
+  if (!view || !renderer || !object) return null;
+  measure(); const k = Math.min(1, 512 / Math.max(view.w, view.h)), w = Math.max(8, Math.round(view.w * k)), h = Math.max(8, Math.round(view.h * k));
+  const scene = view.scene, target = new THREE.WebGLRenderTarget(w, h), mine = new Set(), kept = [], data = new Uint8Array(w * h * 4);
+  object.traverse(o => mine.add(o)); const out = new Set(); [].concat(skip || []).forEach(x => x.traverse(o => { if (!mine.has(o)) out.add(o); })); scene.updateMatrixWorld(true);
+  scene.traverse(o => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) kept.push([o, o.material, o.visible]); });
+  const back = scene.background, color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha(); scene.background = null; renderer.setClearColor('#000000', 1);
+  const count = () => { renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, view.camera); renderer.readRenderTargetPixels(target, 0, 0, w, h, data); renderer.setRenderTarget(null); let n = 0, x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4] > 127) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { n, x0, x1, y0, y1 }; };
+  kept.forEach(([o]) => { if (!o.isMesh || o.userData.fleeting) o.visible = false; else if (mine.has(o)) o.material = WHITE; else { o.material = BLACK; o.visible = false; } });
+  const alone = count();
+  kept.forEach(([o, , was]) => { if (o.isMesh && !o.userData.fleeting && !mine.has(o) && !out.has(o)) o.visible = was; });
+  const among = count();
+  kept.forEach(([o, m, was]) => { o.material = m; o.visible = was; }); scene.background = back; renderer.setClearColor(color, alpha); target.dispose(); renderer.shadowMap.needsUpdate = true;
+  if (!alone.n) return { part: 0, points: 0, box: null, cut: true };
+  // the picture is read from the bottom up
+  return { part: among.n / alone.n, points: Math.round(alone.n / k / k), box: [alone.x0 / k, (h - 1 - alone.y1) / k, (alone.x1 + 1) / k, (h - alone.y0) / k], cut: alone.x0 === 0 || alone.y0 === 0 || alone.x1 === w - 1 || alone.y1 === h - 1 };
+}
+
+window.Stage3D = { supported, stats, wake, canvas, still, seen, THREE };
