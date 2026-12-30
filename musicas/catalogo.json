@@ -2368,6 +2368,62 @@
       "favoriteOf": [],
       "durationS": 128,
       "loudnessLufs": -18.4
+    },
+    {
+      "id": "brahms-lullaby",
+      "file": "nana-nenem/musicas/brahms-lullaby.mp3",
+      "title": "Lullaby (Brahms)",
+      "author": "Gregor Quendel",
+      "license": "CC BY 4.0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 76.3,
+      "loudnessLufs": -23.7
+    },
+    {
+      "id": "schumann-distant-lands",
+      "file": "nana-nenem/musicas/schumann-distant-lands.mp3",
+      "title": "A Tale of Distant Lands (Schumann)",
+      "author": "Gregor Quendel",
+      "license": "CC BY 4.0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 78.9,
+      "loudnessLufs": -23.7
+    },
+    {
+      "id": "clair-de-lune",
+      "file": "nana-nenem/musicas/clair-de-lune.mp3",
+      "title": "Clair de Lune (Debussy)",
+      "author": "Gregor Quendel",
+      "license": "CC BY 4.0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 285.9,
+      "loudnessLufs": -23.7
+    },
+    {
+      "id": "ave-maria",
+      "file": "nana-nenem/musicas/ave-maria.mp3",
+      "title": "Ave Maria (Bach / Gounod)",
+      "author": "Gregor Quendel",
+      "license": "CC BY 4.0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 192.1,
+      "loudnessLufs": -23.7
     }
   ]
 }
