@@ -217,7 +217,30 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
+- Last delivery: 30/Dec/2026, sixth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
+  screen at any size, and prettier people** (owner, 30/Dec/2026: "otimiza isso para celular, tablet, televisão (...) widescreen, celular em pé, deitado (...) Para não sumir os comandos
+  da tela, uma coisa não tampar a outra"; "os bonecos estão extremamente rudimentares e simples"; PENDENCIAS #156 and #157; game PENDENCIAS #45 and #46; specs
+  `docs/specs/mao-na-massa-telas.md`, R1 to R10, CA-1 to CA-14, and `docs/specs/mao-na-massa-bonecos.md`; tests `cozinha/teste/layout-phone|tablet|wide|more|edges.test.js` and
+  `characters-look.test.js`, committed red before the code). **Screens:** `cozinha/teste/layout.js` has the meter (`meter`, runs inside the page: a control off the screen, under another
+  thing, small, or loose over a page that scrolls; text tiny, cut, or over other text; a page that scrolls sideways) and the walk (`walk`: plays one recipe from the entry to the table and
+  measures every screen; `LAYOUT_SHOTS=<dir>` keeps the pictures), on 11 sizes from 360 × 640 to 2560 × 1080, three languages and the plain drawing. **What stays put over a page that
+  scrolls lives on a solid strip from side to side** (`.tira-topo`, `.tira-base`, `.barra-base`, and `.menu-jogar` in the menu of tablets and computers; paint `--fundo`): **a new page that
+  scrolls needs its strips**. Above 1280 × 720 the base of the letters grows with the screen (`html { font-size: clamp(...) }`, 24 at 1920 × 1080): **new sizes in `rem`, never `px`**.
+  Names break in two lines instead of "..." (not in the map, where three lines made the top grow over the town). Hand washing in 3D (`#cozinha.lavando`) and the end of the recipe with
+  the 3D table (`.pronto-lado`) have the height of the screen. Lying down, the name of the game fits one line by `--logo-em` of each language. **A screen that is not the one in sight is
+  never on the page** (`.tela:not(.ativa)`). **People:** `characters3d.js` and `family3d.js` rebuilt in code only (no generated image, no credit): big eyes with two shines, lids that
+  blink (never with `html.parado`, never for a photo: `posing`), open mouth with the arms up, hands, shoes, clothes and hair of each one; fewer drawings per frame than before (town 97 →
+  92); at most 12,000 triangles a person (the cook is at the ceiling). Animals and cars as before. First run of the red tests: 1,529 faults of 253 kinds; **the meter was corrected before
+  the code where it accused what is no defect** (what a scrolling box hides, invisible tap areas over the 3D scene, headings only for screen readers). **A comment in the middle of a
+  one-line function cut the rest of the line and the places fell back to the plain drawing**: comments go on the line above. The full battery caught two regressions (the title of the
+  map grew to four lines; the tray of tools vanished on a lying phone), fixed before the review. Planted errors: three bite; two planted before changed nothing on the screen and were
+  replaced. One independent review: "pode publicar", 8 findings reproduced (2 medium, older than the slice; 6 low), over the method's limit of 5, so the slice was split: five fixed here,
+  each a red test first (CA-11 to CA-14 and the photo: the kitchen stayed whole below the town after the back arrow; the river was measured too early with the animations off, no child,
+  fish or hook on wide screens; the family photo could come out with shut eyes; the name of the game under the "Tela inteira" tab in Spanish lying down; a tap went through the bottom
+  strip of the album), three left as game PENDENCIAS #48. No sound, no credit spent. Shelf 238. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the
+  other account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: third slice (the town seen from close and inside the places in
+  3D, the TV remote: game PENDENCIAS #47), own spec and red tests first.
+- Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
   30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
   R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
   `cozinha/stage3d.js` is the meter of the tests: it draws the object alone, then with everything else black in front of it, and counts the points (`part`, `box`, `cut`); glass counts as "in

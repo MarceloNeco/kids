@@ -4,6 +4,7 @@
    aoPosicionar. Nothing is won or lost here: whoever finishes asks for more, and a tap serves. */
 import { THREE, supported, box, soft, cyl, ball, cone, torus, group, glow, bake, dispose, light, frame, show, hide, still, seen } from './stage3d.js';
 import { relative } from './family3d.js';
+import { posing } from './characters3d.js';
 import { dish, lathe, DRINKS } from './food3d.js';
 import { vessel, Liquid } from './vessels3d.js';
 
@@ -155,7 +156,7 @@ function abrir(host, info) {
   const T = {
     servir(id) { const p = people.find(x => x.id === id); if (!p || p.coming) return false; p.asks = false; p.had = p.left; p.coming = 1; if (drink) plates(p); if (info.aoPedir) info.aoPedir(id, false); return true; },
     // everybody with their arms up: the picture that goes to the photo
-    foto(w, h) { const c = new THREE.PerspectiveCamera(30, w / h, 0.1, 80); people.forEach(p => { happy(p, 0); if (p.asks || p.left < 1) { p.had = p.left; p.left = 1; plates(p); fill(p); p.left = p.had; } }); scene.updateMatrixWorld(true); shoot(c); st.fotos++; const url = still(scene, c, w, h); st.shut = shut(); people.forEach(p => { fill(p); p.dirty = true; }); return url; },
+    foto(w, h) { const c = new THREE.PerspectiveCamera(30, w / h, 0.1, 80); people.forEach(p => { happy(p, 0); if (p.asks || p.left < 1) { p.had = p.left; p.left = 1; plates(p); fill(p); p.left = p.had; } }); scene.updateMatrixWorld(true); shoot(c); st.fotos++; posing(true); const url = still(scene, c, w, h); st.shut = shut(); posing(false); people.forEach(p => { fill(p); p.dirty = true; }); return url; },
     estado() { const w = host.clientWidth, h = host.clientHeight; return { quadros: st.quadros, fotos: st.fotos, piscam: shut(), fotoPiscam: st.shut || 0, pessoas: people.map(p => ({ id: p.id, porcao: p.left, pede: p.asks, rosto: faceOf(p, cam, w, h) })) }; },
     // for the tests: how much of each one's head is in sight, how much of each one the food covers (the big dish and the helpings),
     // and where the big dish is on the screen

@@ -1308,7 +1308,8 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 html { font-size: clamp(16px, min(1.25vw, 2.2222vh), 48px); }
 /* R3: on a page that scrolls, what stays put lives on a solid strip from side to side: the bar 🏠 🚪 at the top, the music ball
    and the button of the page at the bottom. The strip has the paint of the page, so it only shows when something scrolls under it. */
-.tira { display: none; position: fixed; left: 0; right: 0; z-index: 4; pointer-events: none; background: var(--fundo) fixed; }
+/* (solid for the finger too: a tap on a strip must not reach the card that scrolled under it) */
+.tira { display: none; position: fixed; left: 0; right: 0; z-index: 4; background: var(--fundo) fixed; }
 .tira-topo { top: 0; height: calc(56px + var(--st)); }
 .tira-base { bottom: 0; height: calc(56px + var(--sb)); }
 #album .tira { display: block; }
@@ -1398,6 +1399,8 @@ html { font-size: clamp(16px, min(1.25vw, 2.2222vh), 48px); }
 #cozinha.lavando .utensilios { display: none; }
 @media (orientation: landscape) { #cozinha.lavando .cz-corpo { grid-template-rows: minmax(0, 1fr); } #cozinha.lavando .ficha { min-height: 0; max-height: 100%; overflow-y: auto; } }
 /* lying down, the name of the game is one line that ends before the "Tela inteira" tab, in the three languages */
-html { --logo-em: 6.8; } html[lang^="en"] { --logo-em: 9.8; } html[lang^="es"] { --logo-em: 9; }
+html { --logo-em: 6.8; } html[lang^="en"] { --logo-em: 9.8; } html[lang^="es"] { --logo-em: 10.4; }
 @media (orientation: landscape) and (min-height: 32.01rem) { #entrada .logo { font-size: min(clamp(2.6rem, 13vw, 5.4rem), calc((100vw - 290px) / var(--logo-em))); } }
 @media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio[data-u="tabua"] { font-size: .5625rem; } }
+/* a screen that is not the one in sight is never on the page, whatever class its last step left on it (the kitchen stayed below the town) */
+.tela:not(.ativa) { display: none !important; }

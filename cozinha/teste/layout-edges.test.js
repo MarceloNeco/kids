@@ -37,6 +37,8 @@ for (const [w, h] of [[1366, 768], [962, 601]]) test('CA-12 ' + w + '×' + h + '
 test('foto da família: tirada no meio de uma piscada, sai com todos de olhos abertos', { timeout: 120000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: 1024, height: 768 }, { reducedMotion: 'no-preference' }); await pg.goto(pg.url() + FLAGS);
   await comecar(pg, 'facil', 'bolo-cenoura');
+  await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); document.querySelector('[data-lugar="casa"]').click(); });
+  await pg.waitForSelector('#cozinha.ativa', { timeout: 30000 }); await pg.waitForFunction(() => window.Cozinha.jogo().cz.fase === 'utensilio');
   await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.familia = ['eu', 'mamae', 'papai', 'vovo-a', 'irmao', 'irma']; window.Cozinha.terminar(); });
   await pg.waitForFunction(() => window.Dinner3D && Dinner3D.estado() && Dinner3D.estado().quadros > 2);
   const r = await pg.evaluate(() => new Promise(done => { const t0 = performance.now(); (function look() {

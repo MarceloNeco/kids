@@ -91,12 +91,15 @@ let calm = false, calmAt = -1;
 const still = now => { if (now - calmAt > 0.3) { calmAt = now; calm = document.documentElement.classList.contains('parado'); } return calm; };
 const raised = a => Math.abs(a.rotation.z) > 2 || a.rotation.x < -2;
 const spot = new THREE.Vector3();
+// for a photo: nobody blinks while the picture is taken
+let posed = false;
+export function posing(on) { posed = !!on; }
 function lively(c, camera) {
   const u = c.userData, f = u.face, now = performance.now() / 1000;
   // another scene may have put its own mouth on this head (the table, where they eat): then it rules
   f.joy.visible = u.head.children.length <= f.own && (raised(u.arms[0]) || raised(u.arms[1]));
   let shut = false;
-  if (!still(now)) {
+  if (!posed && !still(now)) {
     const e = u.head.matrixWorld.elements, r = f.r * Math.hypot(e[0], e[1], e[2]);
     const half = camera.isPerspectiveCamera ? spot.set(e[12], e[13], e[14]).distanceTo(camera.position) * Math.tan(camera.fov * Math.PI / 360) : (camera.top - camera.bottom) / 2 / camera.zoom;
     if (r / half >= 0.03) shut = (now + f.phase) % f.every > f.every - 0.14;   // a head too small on the screen does not blink

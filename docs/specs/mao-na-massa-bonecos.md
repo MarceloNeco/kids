@@ -76,3 +76,8 @@ prêmios; pessoas diferentes para escolher (tom de pele, cabelo); o desenho simp
   e de 5 a 8 mil triângulos para 7,6 a 12 mil (o teto da ficha). Ninguém ficou menor: alturas iguais ou maiores.
   Na mesa a boca de quem come continua a do `dinner3d.js` (não foi mexido): a boca aberta de alegria só aparece quando
   nada de outro arquivo está preso na cabeça.
+- 30/Dez/2026 — a revisão independente da 0.20.0 achou que a foto da família podia sair com alguém de olhos fechados
+  (8 de 60 fotos, com 6 pessoas). Teste vermelho antes (`cozinha/teste/layout-edges.test.js`, "foto da família"); conserto:
+  `posing(true)` de `characters3d.js` segura a piscada enquanto a foto é tirada (`foto` em `dinner3d.js`).
+- 30/Dez/2026 — o teste da piscada falhava por acaso (1 vez na bateria): media logo depois de desligar as animações, e o
+  rosto confere essa chave a cada 0,3 s. O teste agora espera 0,4 s antes de medir; o que ele cobra não mudou.

@@ -100,3 +100,20 @@ desenho a mais por quadro nas cenas 3D.
   o nome do jogo cabe numa linha nos três idiomas; lavar as mãos em 3D cabe na tela sem rolar; o fim da receita não
   rola a página (as palavras, os botões e o cartão rolam na própria caixa); nomes dos produtos em duas linhas.
   Duas frutas iguais encostadas no pomar ficaram aceitas pelo medidor (tocar em qualquer uma colhe a mesma fruta).
+- 30/Dez/2026: erros plantados (CA-10), um de cada vez numa cópia: sem a base maior nas telas grandes, `layout-wide` falha;
+  com a faixa do "Cozinhar" sem tinta, `layout-tablet` falha; com os nomes dos produtos de volta ao "...", `layout-phone`
+  falha. Dois erros plantados antes não mudavam nada na tela e por isso não provavam nada: foram trocados.
+- 30/Dez/2026: **uma revisão independente** (outro modelo, sem contexto): "pode publicar", nada crítico nem alto, 8 achados
+  reproduzidos (2 médios, mais velhos que esta entrega; 6 baixos). Passa do limite de 5 do método, então a entrega foi
+  repartida: cinco consertados aqui, cada um com teste vermelho antes (`cozinha/teste/layout-edges.test.js`), três ficaram
+  anotados (`cozinha/PENDENCIAS.md` 48).
+  - **CA-11** Dado que estou na cozinha escolhendo o utensílio, Quando toco na seta de voltar, Então a cozinha sai da
+    página e a página não fica mais alta que a tela (a cozinha ficava inteira debaixo da vila; uma tela que não é a da
+    vez nunca fica na página: `.tela:not(.ativa)`).
+  - **CA-12** Dado as animações desligadas e uma tela larga, Quando entro no rio, Então a pescaria tem o tamanho da água
+    (era medida cedo demais, com altura 1: sem menino, sem peixe, sem anzol).
+  - **CA-13** Dado o celular deitado em espanhol ou inglês, Quando abro o jogo, Então o nome do jogo não fica debaixo da
+    aba "Tela inteira", mesmo larga como nos primeiros segundos.
+  - **CA-14** Dado o álbum rolado, Quando toco na faixa de baixo, Então nada atrás dela recebe o toque.
+  - A foto da família nunca sai com alguém de olhos fechados (a piscada é nova): ficha `mao-na-massa-bonecos.md`.
+  - Um teste a mais, que a revisão não pediu: nome comprido de receita em 360 × 640, nos três idiomas (`layout-more`).

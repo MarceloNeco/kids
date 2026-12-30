@@ -92,7 +92,8 @@ test('CA-3, CA-4: the cook blinks now and then; never with the animations off, n
   assert.ok(near.blinks.every(b => b < 350), 'a blink lasts under 0.35 s: ' + near.blinks.map(Math.round));
   assert.ok(near.shut / near.frames < 0.15, 'eyes shut ' + near.shut + ' of ' + near.frames + ' frames');
   const far = await watch(pg, 7, true); assert.equal(far.shut, 0, 'far away nobody blinks');
-  await pg.evaluate(() => document.documentElement.classList.add('parado'));
+  // the face looks at the switch of the animations every 0.3 s: the watch starts after that
+  await pg.evaluate(() => document.documentElement.classList.add('parado')); await pg.waitForTimeout(400);
   const calm = await watch(pg, 7, false); assert.equal(calm.shut, 0, 'with the animations off nobody blinks');
   assert.deepEqual(real(erros), []); await ctx.close();
 });
