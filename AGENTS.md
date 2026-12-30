@@ -232,6 +232,11 @@ put photos of people or children's names in the repository (it is public).
   (`setSelectionRange`); the finger could hide the whole name behind the outer screen of the one that folds (`Phone.ceiling(m)`); Enter in the field lost the focus (it goes to a button). `Phone.font()` gives up after 2.5 s, so a letter
   that does not arrive never holds the character. Not tried: a real Android keyboard, the on-screen keyboard that makes the screen shorter, the 2021 TV. Shelf 233 (Peluqueria 0.24.0 took 230 and Nana Neném 231 and 232 on the same day). Not tried on a real phone. Next: (d) the head seen from the side in the turn (new paintings: tell the owner the cost first; he showed a profile picture he likes and
   has image credits).
+- Before: 30/Dec/2026 (cloud coding session, shelf conversation, now on the owner's other account) — tests only, no version: the wait for the
+  3 DJ videos kept on the device in `teste/dj-videos.test.js` (CA-8 of `docs/specs/clipe-dj-videos.md`) really waits now (`kept`). **`waitForFunction` with
+  an async question never waits: it passed even when asked for 99 videos.** The same defect is still in four test files of Aqua, Campo Minado and
+  Peluqueria (`frentes/recados/2026-12-30-de-cuidar-do-bebe-para-kids.md`). The guard `aberta()` the baby care conversation put in `kids.js` was read and
+  agreed. The whole state of the shelf, Bolinho FM and Meu Pequeno Amiguinho is in `frentes/passagens/kids-estante.md`. Next: what the owner asks.
 - Before: 30/Dec/2026 (cloud coding session, baby care game conversation) — **Nana Neném 0.1.0 on the shelf** (owner, 30/Dec/2026: the name, "já
   tem que estar lá no bolinho de chuva", lullabies from open sources, "quando você cobre o neném, parece que é só uma varredura"; PENDENCIAS #153;
   spec `docs/specs/bebe-fatia-2.md`, RN-35 to RN-50, CA-57 to CA-76; board page 0, section 14). The trial page became the game `nana-nenem/`
