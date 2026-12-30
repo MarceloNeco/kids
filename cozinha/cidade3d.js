@@ -7,7 +7,7 @@
    API kept from the first version (window.Cidade3D): suportado(), montar(el, op), andar(id, cb), porNaPorta(id), pausar(),
    continuar(), girar(step), zoom(f), vista('perto' | 'tudo'), estado().
    op = { pos, aoTocar(id), placas: { mercado, padaria }, instantaneo, moedas: [true/false taken], aoPegar(i), estrelas }. */
-import { THREE, supported, box, soft, cyl, ball, cone, leaf, capsule, torus, roof, glow, group, at, bake, sign, light, frame, show, hide, wake, isShown, dispose, stats, canvas } from './stage3d.js';
+import { THREE, supported, box, soft, cyl, ball, cone, leaf, capsule, torus, roof, glow, group, at, bake, sign, light, frame, show, hide, wake, isShown, dispose, stats, canvas, seen } from './stage3d.js';
 import { cook, hen, cow, fish, car, grandma, shopkeeper, walk, idle, waveHand, look, buggy, drive } from './characters3d.js';
 import { relative } from './family3d.js';
 import { tree, pine, bush, flower, fence, lamp, bench, rock, rnd } from './nature3d.js';
@@ -339,8 +339,16 @@ function measure() {
   return { chef: at01(S.chef.position), goal: L ? at01(L.door) : null, empty: out / 144 };
 }
 
+// how well the cook shows (tests): the part of him in sight (seen, of the stage), his box and the box of his head on the page,
+// the box of the scene, and whether the picture cuts him
+function sight() {
+  const s = seen(S.chef), b = S.host.getBoundingClientRect(), k = new THREE.Box3().setFromObject(S.chef.userData.head), h = [1e9, 1e9, -1e9, -1e9];
+  for (const x of [k.min.x, k.max.x]) for (const y of [k.min.y, k.max.y]) for (const z of [k.min.z, k.max.z]) { V.set(x, y, z).project(S.camera); const px = b.left + (V.x + 1) / 2 * b.width, py = b.top + (1 - V.y) / 2 * b.height; h[0] = Math.min(h[0], px); h[1] = Math.min(h[1], py); h[2] = Math.max(h[2], px); h[3] = Math.max(h[3], py); }
+  return { part: s ? s.part : 0, cut: !s || s.cut, box: s && s.box ? [b.left + s.box[0], b.top + s.box[1], b.left + s.box[2], b.top + s.box[3]] : null, head: h, scene: [b.left, b.top, b.right, b.bottom] };
+}
+
 window.Cidade3D = {
-  suportado: supported, montar, andar, porNaPorta: (id, now) => { place(id); if (S && now) follow(true); }, medir: measure, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
+  suportado: supported, montar, andar, aVista: () => S && sight(), porNaPorta: (id, now) => { place(id); if (S && now) follow(true); }, medir: measure, girar, zoom, vista, naTela, pausar: () => { if (S && isShown(S)) hide(S); }, continuar: wake,
   estado: () => S && { pos: S.pos, andando: !!S.walking, az: S.az, zoom: S.wide ? whole().dist / S.distGoal : 1, vista: S.mode, pan: { x: S.eyeGoal.x, y: S.eyeGoal.z }, chef: { x: S.chef.position.x, z: S.chef.position.z }, carro: { x: S.own.position.x, z: S.own.position.z, dentro: S.ride > 0.5 }, gente: S.walkers.map(w => [w.m.position.x, w.m.position.z]), passaro: S.flock.geometry.attributes.position.getX(0), luz: S.late, postes: S.bulbs.visible, moedas: S.coins.filter(c => !c.got).map(c => ({ i: c.i, x: c.m.position.x, z: c.m.position.z })), desenhos: stats.calls }
 };
 window.addEventListener('stage3d-lost', () => { S = null; });
