@@ -227,6 +227,8 @@
   function area(img, x, w) { const g = sheet(W, H).getContext('2d', { willReadFrequently: true }); g.drawImage(img, x, 0, w, img.naturalHeight || img.height, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; }
   function corner(img, box, n) { const g = sheet(W, H).getContext('2d', { willReadFrequently: true }), h = box[3] / 2; g.drawImage(img, box[2], n * h, box[2] / 2, h, ...box); return g.getImageData(0, 0, W, H).data; }
   const toSkin = (x, skin, k) => { const t = skin[k] / BASE[k]; return t <= 1 || x < BASE[k] ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9); };
+  // the head seen from the side (section 21): painted/side-<hair>.webp, in SIDE_BOX of the sheet, facing the right of the picture
+  Object.assign(REF, {'side-loose':[92.8,[190.0,120.9,90.1]],'side-bun':[96.6,[204.4,136.6,104.1]],'side-curly':[35.8,[202.6,133.6,101.1]],'side-pigtails':[94.6,[206.6,138.6,106.9]],'side-bob':[41.9,[199.7,132.0,102.1]],'side-braids':[102.3,[205.0,137.0,105.3]],'side-short':[61.9,[200.5,135.7,101.8]],'side-curls':[39.7,[199.8,135.6,102.2]],'side-buzz':[33.2,[202.4,141.2,108.7]],'side-spiky':[132.0,[202.1,135.2,100.1]],'side-quiff':[51.3,[204.3,141.6,107.6]],'side-afro':[24.3,[197.8,133.7,102.0]]});
   // paints the skin and the cloth (or hair) of one piece; mask = where each one is
   // box = a picture of the back: the painting is only this part of the sheet, with its two masks at the right of it (skin above, cloth below)
   function dye(name, img, mask, skin, cloth, box) {
@@ -339,11 +341,14 @@
   }
   // what is seen from behind (section 13). A hat goes around the head; a bow or a tiara is on the other side: only what is above the head shows
   const BOX = { top: [196, 264, 328, 352], legs: [204, 496, 312, 732], head: [168, 16, 384, 316], skirt: [36, 452, 656, 632], hair: [212, 28, 296, 464] }, OWN_BACK = ['denim', 'gown'], ROUND_HATS = ['beanie', 'beanieBlue', 'beret', 'straw', 'strawBlue', 'flowers'];
+  // the side view has only the head: with a hat, glasses, make-up or a face painting on, the turn stays as it was
+  // low = down to where the painting of the side takes the place of the head (the chin, when it is not said); whole = it has all the long hair
+  const SIDES = { loose: { whole: true, box: [164, 28, 316, 500] }, curly: { low: 326, box: [164, 28, 316, 344] } }, SIDE_BOX = [164, 28, 316, 320], NAPE = [308, 264, 104, 76], sideways = e => ['head', 'glasses', 'lips', 'shadow', 'cheeks', 'paint'].every(k => !e[k] || e[k] === 'none');
   function behind(e, front) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor), on = k => e[k] !== 'none' && L.by(L.GEAR[k], e[k]);
     const need = { top: ['top', e.top, skin, top], head: ['head', e.hair, skin, hair], legs: ['legs', e.bottom, skin, b.cloth ? null : low] }; if (b.cloth && OWN_BACK.includes(e.bottom)) need.skirt = ['skirt', e.bottom, null, low]; if (h.back) need.hair = ['hair', e.hair, null, hair];
-    const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on);
-    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k])))]).then(([got, acc]) => {
+    const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on), flat = sideways(e) ? picture('painted/side-' + e.hair).catch(() => null) : null;
+    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k]))), flat]).then(([got, acc, profile]) => {
       const item = n => { const i = names.indexOf(n), [k, id, s, c] = need[n]; return { key: 'behind/' + need[n].map(String).join('/'), draw: () => dye((k === 'hair' ? 'back' : k) + '-' + id, got[i], null, s, c, BOX[k]) }; }, pic = k => acc[worn.indexOf(k)], out = { legs: item('legs') }, t = item('top'), head = item('head');
       out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) };
       if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair'); if (h.loops) for (const k of ['L', 'R']) out['braid' + k] = braids({ key: front.braids.key, draw: front.braids.from }, k);
@@ -351,6 +356,9 @@
       const round = ROUND_HATS.includes(e.head); if (on('ears')) { const q = spot(L.place('ears', e)); out.earL = layer('earL/' + e.ears + e.earsSize, [put(pic('ears'), q)]); out.earR = layer('earR/' + e.ears + e.earsSize, [put(pic('ears'), [W - q[0] - q[2], q[1], q[2], q[3]], true)]); }
       if (on('head')) { const q = put(pic('head'), spot(L.place('head', e))); if (round) out.hat = { key: 'hat/' + e.head + e.headSize, up: 160, draw: () => { const c = sheet(W, H), x = c.getContext('2d'); x.translate(0, 160); q.paint(x); return c; } }; else out.rise = layer('rise/' + e.head + e.headSize, [q]); }
       if (front.face) out.face = on('ears') || round ? front.bare : front.face;
+      // hair that goes below the chin all around the neck: sideways the neck is a piece of the blouse without the head, under the painting of the side
+      if (profile && SIDES[e.hair] && SIDES[e.hair].low) out.nape = { key: 'nape/' + front.collar.key, box: NAPE, pin: W / 2, draw: () => { const [x0, y0, w, h] = NAPE, c = sheet(w, h), g = c.getContext('2d'); g.drawImage(front.collar.draw(), -x0, -y0); g.globalCompositeOperation = 'destination-in'; const across = g.createLinearGradient(0, 0, w, 0); across.addColorStop(0, 'rgba(0,0,0,0)'); across.addColorStop(0.08, '#000'); across.addColorStop(0.92, '#000'); across.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = across; g.fillRect(0, 0, w, h); const down = g.createLinearGradient(0, 0, 0, h); down.addColorStop(0, '#000'); down.addColorStop(0.85, '#000'); down.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = down; g.fillRect(0, 0, w, h); return c; } };
+      if (profile) { const q = { box: SIDE_BOX, ...SIDES[e.hair] }; out.side = { key: ['side', e.hair, e.skin, e.hairColor].join('/'), pin: W / 2, ...q, draw: () => { const c = sheet(q.box[2], q.box[3]); c.getContext('2d').drawImage(dye('side-' + e.hair, profile, null, skin, hair, q.box), -q.box[0], -q.box[1]); return c; } }; }
       return out;
     });
   }
@@ -362,7 +370,7 @@
     return Promise.all([Promise.all(need.map(([name, s, c]) => Promise.all([picture('painted/' + name), (s || c || name.startsWith('head-')) && !/^(eyes|hands|smile|wink|grin|kiss|pout)/.test(name) ? picture('painted/mask-' + name) : null]))), gear(e), e.phone === 'none' ? null : picture('painted/phone-stickers'), e.phone !== 'none' && e.caseName ? Phone.font() : null]).then(([got, extra, art]) => {   // the letter of her name comes before the phone is drawn
       const item = i => ({ key: need[i].map(String).join('/'), draw: () => dye(need[i][0], got[i][0], got[i][1], need[i][1], need[i][2]) }), [t, legs, head, eyes] = [0, 1, 2, 3].map(item);
       const { eyelid, ...worn } = extra; if (eyelid) { const plain = eyes.draw; eyes.key += '/' + e.shadow; eyes.draw = () => eyelid(plain()); }
-      const out = { ...worn, cloth: b.cloth, legs, eyes, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) } };   // the head goes over the clothes
+      const out = { ...worn, cloth: b.cloth, legs, eyes, collar: t, top: { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) } };   // the head goes over the clothes
       if (h.loops) { out.braids = braids(head); out.braids.from = head.draw; } if (b.cloth) out.skirt = item(4); if (h.back) out.hair = item(first - 1); const [hand, open, squeeze, laugh, eyelids, pout] = got.slice(first).map(x => x[0]); out.hands = hands(hand, e, skin); out.smile = smile(open, e, skin); out.wink = wink(squeeze, e, skin, got[2][1]); out.grin = smile(laugh, e, skin, 'grin', [308, 218, 100, 54]); if (pout) { out.kiss = wink(eyelids, e, skin, got[2][1], 'kiss', [276, 136, 162, 80], [[317, 181], [399, 181]], 423); out.pout = smile(pout, e, skin, 'pout', [314, 219, 86, 48]); } if (e.phone !== 'none') Object.assign(out, phone(e, art));
       return out;
     });
