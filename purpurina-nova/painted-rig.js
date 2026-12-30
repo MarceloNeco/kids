@@ -83,7 +83,7 @@
   // ---------- the phone follows the hand (spec purpurina-celular.md, RN-17 to RN-19) ----------
   // The hand that points up shows the back of the phone (she is looking at its screen); the hand that points down, or the one she turns to you in a wave (P.showing), shows the screen.
   // The side changes only when the hand is clearly on the other side (CLEAR), and then the phone turns around itself in FLIP seconds, thin in the middle (THIN): never a swap from one frame to the next
-  const CLEAR = 0.15, FLIP = 0.28, THIN = 0.18, KEPT = 0.6, FREE = 0.85, SWING = 22, PAST = 0.04, MOST = 24;   // FREE: from which length on the screen the hand is left as the arm puts it; SWING: how fast it goes round, radians in a second
+  const CLEAR = 0.15, FLIP = 0.28, THIN = 0.18, KEPT = 0.6, FREE = 0.85, SWING = 22, PAST = 0.04, MOST = 20;   // FREE: from which length on the screen the hand is left as the arm puts it; SWING: how fast it goes round, radians in a second
   const aim = P => { const k = P.phoneIn || 'L', w = P['wr' + k], t = P['tip' + k], u = (w[1] - t[1]) / (Math.hypot(t[0] - w[0], t[1] - w[1], t[2] - w[2]) || 1), v = sst(0.35, 0.65, P.showing || 0); return u * (1 - v) - v; };   // +1 = the hand points up, -1 = it points down or shows the screen
   const sideOf = (a, was) => a > CLEAR ? 0 : a < -CLEAR ? 1 : was;   // how much of the screen that asks for: 0 = the back. Near the horizontal: what it was
   const snap = P => { const a = aim(P); return sideOf(a, a > 0 ? 0 : 1); };   // a pose alone, with nothing before it
@@ -102,16 +102,16 @@
     const k = P.phoneIn || 'L', h = P['hand' + k]; if (!P.body.phone || !h) return P;
     const since = now == null ? 0 : now - Math.floor(now / PAST) * PAST, ago = j => j ? since + (j - 1) * PAST : 0, got = [P], at = j => got[j] || (got[j] = past(ago(j))), long = j => Math.hypot(...onScreen(at(j), k));
     // the hand that points at you (RN-17): from the last moment it had been whole for a while, it never goes round faster than SWING. So when the arm makes it jump over, it goes round instead
-    let j = 0, whole = 0; while (j < MOST && whole < 3) whole = long(j++) >= FREE ? whole + 1 : 0; P.handTo = null;
+    let j = 0, whole = 0; while (j < 12 && whole < 3) whole = long(j++) >= FREE ? whole + 1 : 0; P.handTo = null;   // half a second back is enough: by then it has caught up
     if (j > 3) { const way = Q => { const q = onScreen(Q, k); return Math.hypot(...q) < 1e-3 ? null : Math.atan2(q[1], q[0]); }, first = whole < 3 ? j - 1 : j - 3; let a = way(at(first)), was = a, then = ago(first);
-      // where it jumps over between two of the moments, it looks in the middle (three times) for when that was
+      // where it jumps over between two of the moments, it looks in the middle (twice) for when that was
       const go = (to, when, deep) => { if (to == null) return; if (a == null) { a = was = to; then = when; return; } const dt = then - when; if (deep && dt > 0.006 && Math.abs(short(to - was)) > SWING * dt) { const mid = (then + when) / 2; go(way(past(mid)), mid, deep - 1); go(to, when, deep - 1); return; } a = chase(a, was, to, dt); was = to; then = when; };
-      for (let i = first - 1; i >= 0; i--) go(way(at(i)), ago(i), 3); P.handTo = a; }
+      for (let i = first - 1; i >= 0; i--) go(way(at(i)), ago(i), 2); P.handTo = a; }
     if (h.all.hold) return P;   // the hand of the selfie: she looks at the screen
     // the side (RN-18, RN-19)
     const a = j => aim(at(j)); let from = -1, want = null;
     for (let j = 1; j <= MOST && from < 0; j++) { const c = sideOf(a(j), null); if (c == null || ago(j) < FLIP) continue; let i = j, calm = true; while (calm && ago(j) - ago(i) < FLIP - 1e-9) { const q = sideOf(a(--i), null); calm = q == null || q === c; } if (calm) { from = i; want = c; } }
-    if (from < 0) { from = MOST; for (let d = ago(MOST) + 0.12; want == null && d < 6; d += 0.12) want = sideOf(aim(past(d)), null); if (want == null) want = a(from) > 0 ? 0 : 1; }   // it did not rest in all that time: the last time it was clearly on one side, however long ago
+    if (from < 0) { from = MOST; for (let d = ago(MOST) + 0.3; want == null && d < 3; d += 0.3) want = sideOf(aim(past(d)), null); if (want == null) want = a(from) > 0 ? 0 : 1; }   // it did not rest in all that time: the last time it was clearly on one side, however long ago
     let v = want; for (let i = from - 1; i >= 0; i--) { const dt = (ago(i + 1) - ago(i)) / FLIP, c = sideOf(a(i), want); if (c === want) { v = nudge(v, want, dt); continue; } const f = Math.min(1, Math.max(0, ((c ? -CLEAR : CLEAR) - a(i + 1)) / (a(i) - a(i + 1)))); v = nudge(nudge(v, want, f * dt), c, (1 - f) * dt); want = c; }
     P['hand' + k] = withPhone(v); return P;
   }

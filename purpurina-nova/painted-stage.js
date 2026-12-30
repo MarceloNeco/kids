@@ -465,14 +465,15 @@
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt).map(g => (g.P.blink = blinks(at, g), g)), close };
-    const waving = t => pulse(t - waveAt, 0, 1.9);
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waves = waves.filter(w => s - w < 4).concat(s); waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt).map(g => (g.P.blink = blinks(at, g), g)), close };
+    let waves = [];   // a wave that comes in the middle of another one goes on from it: nothing starts again from zero, and what the hand was doing a moment ago is not forgotten (CA-49)
+    const waving = t => waves.reduce((v, w) => Math.max(v, pulse(t - w, 0, 1.9)), pulse(t - waveAt, 0, 1.9));
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
     const ready = () => !calm && !broken && !!now && !!now.warm;
     const since = t => turnAt != null && t >= turnAt - 1 ? t - turnAt : mode === 'show' && !missed && ready() ? t - ARRIVE - SPIN_AT : null;
     const busy = () => { const t = since(s); return t != null && t > -0.7 && t < TURN + 0.6; };   // until the arms and feet are back
     // somebody touched her: she waves, the next time she turns. Close to the face she only waves
-    function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else waveAt = s; }
+    function touch() { if (busy() || calm) return; if (next++ % 2 && !goal && !change && !wanted && ready() && !(mode === 'show' && s < ARRIVE + SPIN_AT + TURN)) turnAt = s + 0.6; else me.wave(); }
     // one eye closes just before the light and opens after it: the eye farther from the phone, the one that shows more
     const winkAt = t => ease(clamp(Math.min((t - shotAt - FLASH + 0.75) / 0.25, (shotAt + FLASH + 1.15 - t) / 0.25), 0, 1)), kisses = (a, v) => a < 0 && SELFIES[which].kiss && !now.body.boy ? v : 0, winks = (a, v) => SELFIES[which].wink === a || a < 0 && SELFIES[which].kiss && now.body.boy ? v : 0;
     // where the phone is, in the scene; and somebody looks at it: the head leans a little and the eyes go there. The head never turns: the face is one painting, and it would come out crooked
@@ -562,7 +563,7 @@
       const a = was - shotAt, b = s - shotAt; for (let n = 0; n < 3; n++) if (a < COME + n * COUNT && b >= COME + n * COUNT && a >= 0 && o.onCount) o.onCount(3 - n); if (a >= 0 && a < FLASH && b >= FLASH && o.onFlash) o.onFlash(lonely);
       if (!now.body.phone || posingNow() || o.free && !o.free()) return; danced += dt; if (danced > api.every && !change && !wanted) selfie(false, true);
     }
-    function restart() { s = 0; arrived = false; waveAt = -9; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
+    function restart() { s = 0; arrived = false; waveAt = -9; waves = []; turnAt = null; missed = false; next = 0; if (calm) { frame(); arrive(); } }
     // sends the back to the video memory, one piece per frame, so nothing stops. True = all there. It does not fit: she just never turns
     function heat(g) { if (!g.warm && !g.cold && !calm && !broken && g.pieces.behind && rig && !rig.lost()) { try { g.warm = rig.warm(g.pieces); } catch (e) { g.cold = true; } } return !!g.warm; }
     function run(at) {

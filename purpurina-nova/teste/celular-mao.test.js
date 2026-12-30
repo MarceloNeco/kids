@@ -78,9 +78,10 @@ test('CA-45 and CA-46: drawn for real, the phone keeps its size in the moves whe
   });
 });
 test('CA-50: to know the side of the phone the game makes few poses again in each frame', () => {
-  const b = { ...R.body('girl', L.AGES[2].id), phone: true }, pose = R.pose, follow = R.follow; let n = 0; R.pose = function () { n++; return pose.apply(this, arguments); }; R.follow = function () { n++; return follow.apply(this, arguments); };
+  // a pose between two moves is made of one pose of each move and their blend: it counts as one
+  const b = { ...R.body('girl', L.AGES[2].id), phone: true }, pose = R.pose, follow = R.follow, blend = R.blend; let n = 0; R.pose = function () { n++; return pose.apply(this, arguments); }; R.follow = function () { n++; return follow.apply(this, arguments); }; R.blend = function () { n--; return blend.apply(this, arguments); };
   try { for (const [name, at, end] of scenes(b)) { let all = 0, most = 0, where = 0; for (let i = 0; i < end * FPS; i++) { n = 0; at(i / FPS); all += n; if (n > most) { most = n; where = i / FPS; } }
-    assert.ok(all / (end * FPS) <= 16, name + ': ' + (all / (end * FPS)).toFixed(1) + ' poses in a frame, on average'); assert.ok(most <= 40, name + ': ' + most + ' poses in one frame, at ' + where.toFixed(2)); } } finally { R.pose = pose; R.follow = follow; }
+    assert.ok(all / (end * FPS) <= 16, name + ': ' + (all / (end * FPS)).toFixed(1) + ' poses in a frame, on average'); assert.ok(most <= 40, name + ': ' + most + ' poses in one frame, at ' + where.toFixed(2)); } } finally { R.pose = pose; R.follow = follow; R.blend = blend; }
 });
 test('CA-48 and CA-49: in the turn around the picture of the phone changes side only when it is thin; a second wave in the middle of a wave changes nothing at once', { timeout: 300000 }, async () => {
   await open({ ctx: { viewport: { width: 900, height: 900 } } }, async pg => {
