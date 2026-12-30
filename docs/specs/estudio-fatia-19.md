@@ -103,6 +103,9 @@ tem a revelação de antes: só de frente, com a foto de "como chegou".
 
 - Fatia 16, RN-52 e o critério que diz "Pronto, de lado, revela de frente": continua começando e terminando de frente;
   passa pelos lados no meio.
+- Fatia 16, CA-109: uma vista que copia outra (`like`) tem as pinturas da linha que copia.
+- Fatia 17, CA-132: a bochecha é medida com o rosto calmo, porque agora ela sorri de lado quando a trança fica
+  pronta.
 - Fatia 16: "uma vista não tem peça de rosto": a vista de lado da menina passa a ter o sorriso (RN-78). Susto e
   piscar de lado continuam fora.
 - Fatia 6 (a foto de antes): a foto continua igual e no mesmo canto; ganha as fotinhos ao lado.
