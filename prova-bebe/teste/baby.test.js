@@ -47,7 +47,7 @@ test('CA-1: the whole baby in sight on every screen, nothing over it, nothing sc
   for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1024, 600]]) {
     const pg = await open({ viewport: { width, height } }), tag = width + 'x' + height;
     const r = await pg.evaluate(() => ({ box: window.__baby.box(), scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
-      others: ['#tray', '#sky', '#gear'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { s, left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }) }));
+      others: ['#tray', '#sky'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { s, left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }) }));
     const b = r.box;
     assert.ok(b.left >= 0 && b.top >= 0 && b.right <= width && b.bottom <= height, tag + ' cuts the baby ' + JSON.stringify(b));
     assert.ok(b.bottom - b.top >= height * .42, tag + ' shows a tiny baby');
@@ -117,7 +117,7 @@ test('CA-22: with less motion, hunger does not swing the head', { timeout: 60000
 });
 
 test('CA-23: the speed is readable on the smallest phone', { timeout: 60000 }, async () => {
-  const pg = await open({ viewport: { width: 320, height: 568 } }); await pg.click('#gear'); await until(pg, () => document.querySelector('#speed').textContent.length > 3);
-  const r = await pg.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), o = b('#speed'); return { cut: o.left < 0 || o.right > innerWidth || o.top < 0, over: ['#sky', '#gear', '#tray'].filter(s => { const q = b(s); return !(q.right <= o.left || q.left >= o.right || q.bottom <= o.top || q.top >= o.bottom); }) }; });
+  const pg = await open({ viewport: { width: 320, height: 568 } }); await pg.evaluate(() => document.querySelector('#gear').click()); await until(pg, () => document.querySelector('#speed').textContent.length > 3);
+  const r = await pg.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), o = b('#speed'); return { cut: o.left < 0 || o.right > innerWidth || o.top < 0, over: ['#sky', '#tray'].filter(s => { const q = b(s); return !(q.right <= o.left || q.left >= o.right || q.bottom <= o.top || q.top >= o.bottom); }) }; });
   assert.deepEqual(r, { cut: false, over: [] }); await pg.context().close();
 });

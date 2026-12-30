@@ -54,7 +54,7 @@
           var good = fit(r.nights), b = Object.assign({}, good ? r.nights : rescue(id, [r.babies, r.nights]), { rev: Math.max(count(r.babies), count(r.nights)) }); return { from: good ? 'night' : 'rescued', baby: b };
         });
       }
-            function save(b) {
+      function save(b) {
         return inside('readwrite', function (tx, out, guard) {
           var babies = tx.objectStore('babies'), q = babies.get(b.id); q.onsuccess = guard(function () {
             var old = q.result; if (later(old)) { out.ok = false; out.baby = null; return; } if (count(old) > b.rev) { out.ok = false; out.baby = fit(old) ? old : null; out.again = !out.baby; return; }

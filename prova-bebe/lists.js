@@ -9,6 +9,7 @@
   root.BabyLists = {
     format: 1,
     babies: [{ id: 'cap', skins: 3 }],
+    blankets: [{ id: 'cream', dye: [1, 1, 1] }, { id: 'peach', dye: [1, .84, .75] }, { id: 'sky', dye: [.74, .88, 1] }, { id: 'mint', dye: [.77, .95, .84] }],
     ages: [{ id: 'newborn', order: 1, nights: 3 }],
     gestures: [{ id: 'hold' }, { id: 'pat' }, { id: 'rub' }, { id: 'drag' }, { id: 'pull' }, { id: 'swing' }],
     objects: [{ id: 'lap' }, { id: 'cloth' }, { id: 'shoulder' }, { id: 'diaper' }, { id: 'wipe' }, { id: 'arms' }, { id: 'crib' }],
