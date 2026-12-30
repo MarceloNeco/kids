@@ -4,7 +4,7 @@
    disabled). So the game is the same with and without 3D, and keyboard and screen readers keep working.
    API: window.Places3D = { suportado(), abrir(area, id, op) → function that closes, estado() }.
    op = { calmo, falta(): ids still missing, dica: ms until the pointing hand (0 = never) }. */
-import { THREE, supported, box, soft, cyl, ball, cone, leaf, torus, roof, glow, group, at, bake, picture, light, frame, show, hide, dispose, stats, shadowsChanged } from './stage3d.js';
+import { THREE, supported, box, soft, cyl, ball, cone, leaf, torus, roof, glow, group, at, bake, picture, light, frame, show, hide, dispose, stats, shadowsChanged, seen } from './stage3d.js';
 import { cook, hen, cow, fish, grandma, shopkeeper, walk, idle, reach, waveHand, cheer } from './characters3d.js';
 import { crown, tree, pine, bush, flower, fence, rock, scatter, bench } from './nature3d.js';
 
@@ -252,5 +252,16 @@ function pointing(dt, t) {
 function help() { if (N && N.op.dica) N.quiet = Math.max(N.quiet, N.op.dica - 1000 * (N.op.ritmo || 1)); }
 function party() { if (N) N.party = 1; }
 
-window.Places3D = { suportado: supported, abrir, ajudar: help, festejar: party, estado: () => N && { festa: N.party > 0, quieto: N.op.dica ? N.quiet / N.op.dica : 0, lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
+// for the tests: where the cook is on the screen (seen, of the stage: his real outline), how much of him is in sight, and how much of
+// each tap area his box covers
+function sight() {
+  const n = N, w = n.view.w || 1, h = n.view.h || 1, host = n.host.getBoundingClientRect(), cover = [], me = seen(n.chef), b = me ? me.box : [0, 0, 0, 0];
+  n.hits.forEach(k => {
+    if (k.plain || k.label || k.out || k.el.hidden || (k.shown && !k.shown())) return; const q = k.el.getBoundingClientRect(); if (!q.width || !q.height) return;
+    const x0 = q.left - host.left, y0 = q.top - host.top, ix = Math.min(b[2], x0 + q.width) - Math.max(b[0], x0), iy = Math.min(b[3], y0 + q.height) - Math.max(b[1], y0);
+    cover.push({ what: (k.el.className || '').split(' ').slice(0, 3).join('.') + (k.el.dataset.ing ? '[' + k.el.dataset.ing + ']' : ''), part: ix > 0 && iy > 0 ? ix * iy / (q.width * q.height) : 0 });
+  });
+  return { w, h, cook: b.map(Math.round), part: me ? me.part : 0, cut: !!(me && me.cut), rest: !n.walk && !(n.act > 0) && !n.toHome, fixed: !!n.ctx.fixed, cover };
+}
+window.Places3D = { suportado: supported, abrir, ajudar: help, festejar: party, medir: () => N && sight(), estado: () => N && { festa: N.party > 0, quieto: N.op.dica ? N.quiet / N.op.dica : 0, lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
 window.addEventListener('stage3d-lost', () => { N = null; });
