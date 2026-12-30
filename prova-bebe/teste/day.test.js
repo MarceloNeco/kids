@@ -75,6 +75,7 @@ test('CA-7: five requests and then sleep; the sun may go before, and back', () =
 test('CA-8: the night: day, plant and nights go up one, and he wakes up hungry', () => {
   const { D } = get(), b = D.sunset(home(D)), s = D.finish(b, 'rock', dice(1));
   assert.equal(s.asleep, true); assert.deepEqual([s.day, s.plant, s.nights, s.today], [b.day + 1, b.plant + 1, b.nights + 1, 0]);
+  assert.deepEqual(D.sunset(s), s, 'the sun moves a baby who sleeps');
   assert.ok(s.album.some(p => p.mark === 'first-night')); const w = D.wake(s); assert.equal(w.asleep, false); assert.equal(w.want, 'feed'); assert.equal(w.day, s.day);
   const again = D.finish(D.sunset(w), 'rock', dice(1)); assert.equal(again.album.filter(p => p.mark === 'first-night').length, 1);
   let e = home(D); for (const c of ['feed', 'lap', 'feed', 'lap']) e = D.finish(Object.assign({}, e, { want: c }), c, dice(1));
