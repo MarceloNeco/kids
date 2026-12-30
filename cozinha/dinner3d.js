@@ -159,7 +159,7 @@ function abrir(host, info) {
     // and where the big dish is on the screen
     // how each one is seen: the head (seen), how much of the body the big dish and the helpings of the others cover (comida), how much
     // the own helping covers (sua) and how far the hand is on its way to the mouth (mao: 0 = the helping rests on the table)
-    vista() { const food = [main].concat(people.map(p => p.food)); return { pessoas: people.map(p => { const all = seen(p.c, food).part; return Object.assign({ id: p.id, comida: all - seen(p.c, [p.food]).part, sua: all - seen(p.c, food.filter(f => f !== p.food)).part, mao: p.up || 0 }, seen(p.u.head, p.c)); }), prato: seen(main).box }; },
+    vista() { const food = [main].concat(people.map(p => p.food)); return { pessoas: people.map(p => { const all = seen(p.c, food).part; return Object.assign({ id: p.id, comida: all - seen(p.c, [p.food]).part, sua: all - seen(p.c, food.filter(f => f !== p.food)).part, mao: p.up || 0, lugar: put(p.at, cam, host.clientWidth || 300, host.clientHeight || 300) }, seen(p.u.head, p.c)); }), prato: seen(main).box }; },
     // how far the fork is from the mouth and from the plate at both ends of the way
     medirGarfo() { return people.map(p => { place(p, 0.5); p.c.updateMatrixWorld(true); const m = tip(p).distanceTo(mouthAt(p, new V3())); place(p, 0); p.c.updateMatrixWorld(true); return { id: p.id, boca: m, prato: tip(p).distanceTo(p.at) }; }); },
     fechar() { if (closed) return; closed = true; hide(view); scene.remove(room); dispose(scene); if (open === T) open = null; }

@@ -36,6 +36,6 @@ test('as outras receitas, uma vez cada', { timeout: 300000 }, async () => {
 // CA-5: with the animations on, nothing that moves passes in front of the head either
 test('com as animações ligadas, nada que se mexe passa na frente da cabeça', { timeout: 300000 }, async () => {
   const bad = [], size = SIZES[1];
-  for (const rec of ['panqueca', 'bolo-cenoura']) { const { rows } = await cook(size, rec, 'no-preference'); for (const s of rows) if (s.open && s.least < 0.9) bad.push(rec + ' ' + s.kind + ': ' + Math.round(s.least * 100) + '%'); }
+  for (const rec of ['panqueca', 'bolo-cenoura']) { const { rows } = await cook(size, rec, 'no-preference'); bad.push(...faults(rows, rec, size).filter(x => /não abriu/.test(x))); for (const s of rows) if (s.open && s.least < 0.9) bad.push(rec + ' ' + s.kind + ': ' + Math.round(s.least * 100) + '%'); }
   assert.deepEqual(bad, [], bad.length + ' falhas');
 });

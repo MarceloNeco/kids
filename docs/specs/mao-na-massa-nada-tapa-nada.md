@@ -45,6 +45,10 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 | CA-9 | Tudo de antes continua verde: `passos3d`, `passos3d-receitas`, `mesa3d`, `touch`, `comfort`, `receitas` e os demais | bateria da pasta `cozinha/teste` e `teste/` |
 | CA-10 | Fluidez e aparência no tablet Fire de verdade | sem teste (só com o aparelho na mão) |
 | CA-11 | Dado um passo de cortar seguido de um passo com outro gesto, no celular deitado, quando o segundo passo abre e a criança fica parada, então aparece uma mãozinha só, com o gesto do segundo passo, e ela não está em cima da cabeça | `teste/sight-phone.test.js` |
+| CA-12 | Dado um celular pequeno em pé (360×640 e 375×667) e os passos com mais cartões de ingrediente, então os cartões não ficam em cima da cabeça e a cabeça continua com 20 % ou mais do lado menor da cena. Tela com menos de 360 pontos de largura: fora desta versão | `teste/sight-phone.test.js` |
+| CA-13 | Dada a mesa com todos pedindo mais ao mesmo tempo, então nenhum balão 🙋 fica em cima de um nome | `teste/sight-table.test.js` |
+| CA-14 | Dada a mesa, quando a criança toca no prato de uma pessoa, então é essa pessoa que é servida (a área de toque de cada um cobre o rosto e o prato) | `teste/sight-table.test.js` |
+| CA-15 | Os testes dos passos falham se um passo (fora a lavagem das mãos, o primeiro de toda receita) não abrir em 3D, e medem a aba "Tela inteira" de verdade (ela é escondida nos testes para não receber os toques) | `teste/sight.js` (`faults`, `look`) |
 
 Como se mede: `Stage3D.seen(objeto)` desenha o objeto sozinho e depois com todo o resto na frente, e conta os pontos
 (`Steps3D.rosto()` para a cabeça do cozinheiro, `Dinner3D.vista()` para a mesa). O resto do corpo de quem é dono da cabeça
@@ -73,4 +77,5 @@ mudança de tamanho da tela, sem custo por quadro. Limite de desenhos por quadro
 | 30/Dez/2026 | Criada depois da reclamação do dono; números de hoje medidos antes do conserto |
 | 30/Dez/2026 | Antes do conserto, três acertos na própria ficha e nos testes: CA-1 conta 27 tipos de passo (a lista de receitas tem 27; o 28 vinha de uma contagem no nível Médio); R6 separa a comida dos outros da porção da própria pessoa (o próprio copo a caminho da boca é natural); R2 diz a ordem em que o lugar do cozinheiro é procurado; R3 nomeia a mãozinha de dica |
 | 30/Dez/2026 | R9 e CA-11 acrescentadas: a bateria completa mostrou a mãozinha do passo anterior aparecendo no passo seguinte |
+| 30/Dez/2026 | Revisão independente, uma vez: "não pode publicar", 7 achados reproduzidos (1 alto, 3 médios, 3 baixos), mais que o limite de 5 do método, então a fatia foi quebrada: aqui entram, com teste vermelho antes, CA-12 a CA-15 (celular pequeno em pé, balão sobre o nome, toque no prato, dois testes que não conseguiam falhar); ficam para a segunda fatia a porção de gelatina que cobre 8 % a 11 % de quem come e a mesa com irmão e irmã (cabelo da irmã cortado pela borda): `cozinha/PENDENCIAS.md` 44 |
 | 30/Dez/2026 | Construída na 0.19.0 (estante 234). Testes verdes: tablet 7 de 7, celular 6 de 6, mesa 4 de 4 |
