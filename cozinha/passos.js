@@ -43,9 +43,11 @@ window.CozinhaPassos = function (K) {
       esperar = function () { clearTimeout(espera); espera = setTimeout(acenar, K.paciencia()); };
       esperar(); K.aoSair(function () { clearTimeout(espera); });
     }
-    function comecou() { if (mao) { mao.remove(); mao = null; } if (esperar) esperar(); }
+    // ao sair do passo, a mãozinha some e o relógio dela não é armado de novo (ela aparecia no passo seguinte, com o gesto do passo velho)
+    var saiu = false;
+    function comecou() { if (mao) { mao.remove(); mao = null; } if (esperar && !saiu) esperar(); }
     palco.addEventListener('pointerdown', comecou, true);
-    K.aoSair(function () { palco.removeEventListener('pointerdown', comecou, true); comecou(); tela.classList.remove('passo3d'); document.body.classList.remove('no-passo'); cena.fechar(); if (T === cena) T = null; });
+    K.aoSair(function () { saiu = true; palco.removeEventListener('pointerdown', comecou, true); comecou(); tela.classList.remove('passo3d'); document.body.classList.remove('no-passo'); cena.fechar(); if (T === cena) T = null; });
   }
   function feito(acao, onde) { var j = K.jogo(); return j.passos.some(function (q) { return q.a === acao && (q.u === onde || q.em === onde) && j.cz.feitos.indexOf(q.id) >= 0; }); }
   function fim() { if (T) T.festa(); K.concluir(); }
