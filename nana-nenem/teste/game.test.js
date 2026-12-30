@@ -491,12 +491,26 @@ test('CA-76: the tip really turns on the screen, and at the end only the bundle 
 // --- slice 2, part C: the music follows the sky (CA-69, CA-70) ---
 test('CA-69 and CA-70: songs of the day by day, lullabies when the sun has turned into the moon, and back', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' }), { music: true }), now = () => pg.evaluate(() => { const m = window.Trilha.musica(); return m && [m.g, m.a]; });
-  assert.equal((await now())[0], 'dia'); assert.equal((await state(pg)).music, 'dia'); assert.equal(await pg.locator('.trilha').count(), 1, 'no player of the house');
-  await pg.focus('#sun'); await pg.keyboard.press('End'); await until(pg, () => window.__game.state().want === 'rock'); await until(pg, () => window.Trilha.musica().g === 'ninar', null, 4000); const a = await now(); assert.match(a[1], /musicas\//);
-  await pg.keyboard.press('Home'); await until(pg, () => window.__game.state().want !== 'rock'); await until(pg, () => window.Trilha.musica().g === 'dia', null, 4000);
+  assert.equal((await now())[0], 'day'); assert.equal((await state(pg)).music, 'day'); assert.equal(await pg.locator('.trilha').count(), 1, 'no player of the house');
+  await pg.focus('#sun'); await pg.keyboard.press('End'); await until(pg, () => window.__game.state().want === 'rock'); await until(pg, () => window.Trilha.musica().g === 'night', null, 4000); const a = await now(); assert.match(a[1], /musicas\//);
+  await pg.keyboard.press('Home'); await until(pg, () => window.__game.state().want !== 'rock'); await until(pg, () => window.Trilha.musica().g === 'day', null, 4000);
   await until(pg, () => window.Trilha._audio.volume > .38, null, 5000);        // the song of the day is whole again
   const quiet = await pg.evaluate(() => new Promise(ok => { const list = []; const f = () => { list.push(window.Trilha._audio.volume); if (list.length < 90) requestAnimationFrame(f); else ok(list); }; document.querySelector('#sun').focus(); document.querySelector('#sun').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); f(); }));
   const low = quiet.indexOf(Math.min(...quiet)), top = Math.max(...quiet), mid = l => new Set(l.map(v => v.toFixed(2)).filter(v => v > top * .08 && v < top * .92)).size;
   assert.ok(Math.min(...quiet) < .05 && mid(quiet.slice(0, low)) >= 3 && mid(quiet.slice(low)) >= 3, 'the song does not go down and come up softly: ' + quiet.map(v => v.toFixed(2)).join(' ')); await pg.context().close();
+});
+
+// --- found by the review of the shelf and the music ---
+test('CA-77: back at the start in the middle of a change of song, the song is whole again', { timeout: 60000 }, async () => {
+  const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null, name: 'Lua' }, { music: true, stay: true }); await until(pg, () => window.Trilha._audio.volume > .38, null, 5000);
+  await pg.click('.baby-card'); await until(pg, () => window.__game.state().screen === 'night'); await wait(350); assert.ok(await pg.evaluate(() => window.Trilha._audio.volume) < .38, 'the song is not changing yet'); await pg.click('#bye'); await until(pg, () => window.__game.state().screen === 'start');
+  await until(pg, () => window.Trilha._audio.volume > .38, null, 4000).catch(async () => assert.fail('on the first screen the song stays at ' + await pg.evaluate(() => window.Trilha._audio.volume))); await pg.context().close();
+});
+
+test('CA-78: when the songs do not arrive, the favourite kept on the device plays, with its name and its author', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' }), { music: true }); assert.equal(await pg.evaluate(() => window.Trilha.offline.guardar(['nana-nenem'])), 1, 'the favourite was not kept');
+  await pg.route('**/*.mp3', r => r.abort()); await pg.evaluate(() => { document.querySelector('.trilha .tr-prox').click(); });
+  await until(pg, () => /^blob:/.test(window.Trilha._audio.src), null, 8000); const m = await pg.evaluate(() => { const x = window.Trilha.musica(); return [x.t, x.au, x.lic]; }); assert.deepEqual(m, ['Merfolk Music Box', 'Komiku', 'CC0']);
+  assert.match(await pg.locator('.trilha').innerText(), /Merfolk Music Box · Komiku · CC0/); await pg.focus('#sun'); await pg.keyboard.press('End'); await wait(2500); assert.match(await pg.evaluate(() => window.Trilha._audio.src), /^blob:/); assert.equal(await pg.locator('.trilha:visible').count(), 1); assert.deepEqual(pg.errors.filter(e => !/mp3|ERR_FAILED|Failed to load/i.test(e)), []); await pg.context().close();
 });
 

@@ -51,12 +51,17 @@ test('CA-65: the trial address leads here, and the babies kept there are still f
 });
 
 test('CA-68 and CA-71: every song has its line, its credit and its time; the favourite is a small lullaby', () => {
-  const app = read(path.join(dir, 'app.js')), songs = [...app.matchAll(/\{ a: (?:(RB|BG) \+ )?'([^']+\.mp3)', t: (?:'[^']*'|"[^"]*"), au: '[^']*', lic: '(CC0|CC BY 4\.0)', g: '(dia|ninar)' \}/g)].map(m => ({ file: (m[1] === 'RB' ? 'rabiscolandia/musicas/' : m[1] === 'BG' ? 'baguncolandia/musicas/' : 'nana-nenem/') + m[2], lic: m[3], g: m[4] }));
-  assert.ok(songs.length >= 10, 'only ' + songs.length + ' songs'); assert.ok(songs.filter(s => s.g === 'ninar').length >= 4); assert.ok(songs.filter(s => s.g === 'dia').length >= 4);
+  const app = read(path.join(dir, 'app.js')), songs = [...app.matchAll(/\{ a: (?:(RB|BG) \+ )?'([^']+\.mp3)', t: (?:'[^']*'|"[^"]*"), au: '[^']*', lic: '(CC0|CC BY 4\.0)', g: '(day|night)' \}/g)].map(m => ({ file: (m[1] === 'RB' ? 'rabiscolandia/musicas/' : m[1] === 'BG' ? 'baguncolandia/musicas/' : 'nana-nenem/') + m[2], lic: m[3], g: m[4] }));
+  assert.ok(songs.length >= 10, 'only ' + songs.length + ' songs'); assert.ok(songs.filter(s => s.g === 'night').length >= 4); assert.ok(songs.filter(s => s.g === 'day').length >= 4);
   const cat = JSON.parse(read(path.join(root, 'musicas/catalogo.json'))).songs, credits = read(path.join(dir, 'CREDITOS.md')), origin = read(path.join(dir, 'musicas/LICENCAS.md'));
-  for (const s of songs) { const c = cat.find(x => x.file === s.file); assert.ok(c, 'not in the catalog: ' + s.file); assert.ok(c.games.includes('nana-nenem')); assert.equal(c.license, s.lic); assert.ok(c.durationS >= 40 && c.loudnessLufs < -10); assert.ok(credits.includes(path.basename(s.file)), 'no credit for ' + s.file); if (s.g === 'ninar' && /^nana-nenem\//.test(s.file)) assert.ok(c.loudnessLufs <= -21, s.file + ' is loud for a lullaby: ' + c.loudnessLufs); }
+  for (const s of songs) { const c = cat.find(x => x.file === s.file); assert.ok(c, 'not in the catalog: ' + s.file); assert.ok(c.games.includes('nana-nenem')); assert.equal(c.license, s.lic); assert.ok(c.durationS >= 40 && c.loudnessLufs < -10); assert.ok(credits.includes(path.basename(s.file)), 'no credit for ' + s.file); if (s.g === 'night') assert.ok(c.loudnessLufs <= -21, s.file + ' is loud for a lullaby: ' + c.loudnessLufs); }
   for (const f of fs.readdirSync(path.join(dir, 'musicas')).filter(f => /\.mp3$/.test(f))) { assert.ok(songs.some(s => s.file === 'nana-nenem/musicas/' + f), 'a song nobody plays: ' + f); assert.ok(origin.includes('`' + f + '`'), 'no origin for ' + f); }
-  const fav = require(path.join(root, 'trilha.js')).offline.FAVORITAS['nana-nenem'].replace(/^.*?\/kids\//, ''), mine = songs.find(s => s.file === fav); assert.ok(mine && mine.g === 'ninar', 'the favourite is not a lullaby of the game: ' + fav); assert.ok(fs.statSync(path.join(root, fav)).size < 1.3 * 1048576);
+  const fav = require(path.join(root, 'trilha.js')).offline.FAVORITAS['nana-nenem'].replace(/^.*?\/kids\//, ''), mine = songs.find(s => s.file === fav); assert.ok(mine && mine.g === 'night', 'the favourite is not a lullaby of the game: ' + fav); assert.ok(fs.statSync(path.join(root, fav)).size < 1.3 * 1048576);
+});
+
+test('CA-67: the English is the one of the house (en-US), in the game, on its card and in its news', () => {
+  const card = read(path.join(root, 'catalogo.js')).match(/\{ id: 'nana-nenem',[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\}/)[0], news = JSON.parse(read(path.join(dir, 'versoes.json'))).versoes.map(v => v.en.join(' ')).join(' ');
+  for (const [name, text] of [['app.js', read(path.join(dir, 'app.js'))], ['index.html', read(path.join(dir, 'index.html'))], ['the card', card], ['versoes.json', news], ['manifest', read(path.join(dir, 'manifest.webmanifest'))]]) assert.ok(!/\b(nappy|nappies|mummy|colours?|cot)\b/i.test(text), name + ' has British words: ' + (text.match(/\b(nappy|nappies|mummy|colours?|cot)\b/i) || [])[0]);
 });
 
 test('CA-17: every expression melts into the still face, no seam', { timeout: 60000 }, async t => {
