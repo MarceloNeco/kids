@@ -87,3 +87,16 @@ desenho a mais por quadro nas cenas 3D.
 ## Histórico
 
 - 30/Dez/2026: ficha escrita depois do pedido do dono e de uma varredura em 12 tamanhos de tela.
+- 30/Dez/2026: testes gravados vermelhos (15 testes, 1.529 achados de 253 tipos). Antes do código o medidor foi corrigido
+  em três pontos, porque acusava o que não é defeito: o que um quadro com rolagem esconde, as áreas de toque invisíveis
+  sobre a cena 3D e os títulos só para leitor de tela. R10 foi estreitada: no desenho simples valem os botões (R2) e a
+  rolagem de lado (R5); a página dele continua rolando.
+- 30/Dez/2026: construído na Mão na Massa 0.20.0 (estante 238), em `cozinha/estilo.css`, `cozinha/index.html` e três
+  linhas de código (`passos.js`: a classe `lavando`; `places3d.js`: a área de toque de uma coisa à vista fica inteira
+  dentro da cena; `app.js`: quantas coisas faltam, `--n`). O que mudou: faixas inteiras em cima e embaixo nas páginas
+  que rolam (cardápio de tablet e computador, ficha da receita, álbum), com o "Cozinhar" e o "Vamos buscar" dentro da
+  faixa de baixo; a base das letras cresce com a tela acima de 1280 × 720 (24 em 1920 × 1080); nome da receita e do
+  lugar em duas linhas em vez de "..."; a entrada, em pé, deixa uma faixa livre para a aba "Tela inteira" e, deitada,
+  o nome do jogo cabe numa linha nos três idiomas; lavar as mãos em 3D cabe na tela sem rolar; o fim da receita não
+  rola a página (as palavras, os botões e o cartão rolam na própria caixa); nomes dos produtos em duas linhas.
+  Duas frutas iguais encostadas no pomar ficaram aceitas pelo medidor (tocar em qualquer uma colhe a mesma fruta).

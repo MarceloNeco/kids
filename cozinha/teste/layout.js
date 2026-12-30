@@ -116,6 +116,8 @@ async function walk(size, op) {
     if (far > 2 && !scope) { for (const [k, f] of [['mid', 0.5], ['end', 1]]) { await pg.evaluate(y => scrollTo(0, y), Math.round(far * f)); await pg.waitForTimeout(150); await one(screen + '-' + k); } await pg.evaluate(() => scrollTo(0, 0)); }
   };
   const click = (sel, o) => pg.click(sel, Object.assign({ force: true }, o));
+  // the menu may be scrolled: bring each thing to the middle of the screen before the tap
+  const reach = async sel => { await pg.evaluate(q => { window.scrollTo(0, 0); document.querySelector(q).scrollIntoView({ block: 'center', inline: 'center' }); }, sel); await pg.waitForTimeout(120); await click(sel); };
   let base = 0, cook = 0;
   try {
     if (op.only !== 'kitchen') {
@@ -125,8 +127,6 @@ async function walk(size, op) {
       await click('#btAjuda'); await scan('menu-help', 300, await pg.evaluate(() => getComputedStyle(document.querySelector('#ajuda')).position === 'absolute' ? '#ajuda' : null)); await click('#btAjuda');
       await click('#btPremios'); await scan('rewards', 900); await click('#premios .voltar');
       await click('#btAlbum'); await scan('album'); await click('#album .voltar');
-      // the menu may have been left scrolled: bring each thing to the middle of the screen before the tap
-      const reach = async sel => { await pg.evaluate(q => { window.scrollTo(0, 0); document.querySelector(q).scrollIntoView({ block: 'center', inline: 'center' }); }, sel); await pg.waitForTimeout(120); await click(sel); };
       await reach('[data-nivel="facil"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await scan('recipe');
       await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); await scan('town', 2000);
       for (const id of PLACES) {
@@ -134,7 +134,7 @@ async function walk(size, op) {
         await scan('place-' + id, 1200); await click('#lugar .voltar'); await pg.waitForSelector('#mapa.ativa');
       }
       await scan('town-back', 900);
-    } else { await click('#btEntrar'); await click('[data-nivel="facil"]'); await click('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); }
+    } else { await pg.waitForSelector('#btEntrar', { state: 'visible' }); await click('#btEntrar'); await reach('[data-nivel="facil"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); }
     await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); });
     await pg.evaluate(() => document.querySelector('[data-lugar="casa"]').click()); await pg.waitForSelector('#cozinha.ativa', { timeout: 30000 });
     const n = await pg.evaluate(() => window.Cozinha.jogo().passos.length);
