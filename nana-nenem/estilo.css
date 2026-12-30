@@ -22,8 +22,12 @@ button:focus { outline: none; }
 button:focus-visible, input:focus-visible { outline: 4px solid #7a5cff; }
 button canvas, button svg { pointer-events: none; display: block; }
 
-#speed { position: absolute; left: 8px; top: 104px; pointer-events: none; font: 600 13px/1.4 system-ui, sans-serif; background: #fffaf2; border-radius: 10px; padding: 1px 8px; white-space: pre; }
-#nokeep { position: absolute; left: 12px; top: 60px; width: 48px; height: 36px; pointer-events: none; }        /* upright: under the bar, beside the name; lying down: the corner below, see the end */
+#speed { position: absolute; left: 8px; top: 166px; pointer-events: none; font: 600 13px/1.4 system-ui, sans-serif; background: #fffaf2; border-radius: 10px; padding: 1px 8px; white-space: pre; }
+#nokeep { position: absolute; left: 15px; top: 122px; width: 48px; height: 36px; pointer-events: none; }        /* upright: under the help button; lying down: over it, in the corner below, see the end */
+/* the help button (spec bebe-fatia-4.md): upright, under the home and exit buttons; lying down, in the corner below (his name is above): see the end */
+#help { position: absolute; left: 10px; top: 62px; width: 58px; height: 58px; border-radius: 50%; }
+#help svg { width: 50px; height: 50px; }
+#help.on { background: #fff2b8; box-shadow: 0 0 0 4px #ffd15c, 0 3px 9px rgba(122, 74, 51, .25); }
 #nokeep svg { width: 48px; height: 36px; fill: #fffaf2; stroke: #8a5a40; stroke-width: 3; stroke-linecap: round; }
 #who { position: absolute; left: 50%; top: 66px; max-width: calc(100% - 150px); transform: translateX(-50%); padding: 4px 16px; border-radius: 20px; background: rgba(255, 250, 242, .9); font-size: 20px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 
@@ -88,14 +92,17 @@ body > .trilha { top: 9px; bottom: auto; left: calc(var(--nav-largo, 136px) + 4p
 #wait svg { width: 74px; height: 74px; fill: #ffd15c; animation: beat 1s ease-in-out infinite alternate; }
 @keyframes beat { from { transform: scale(.8); } to { transform: scale(1.05); } }
 
+/* upright, the cards of the first screen begin below the help button, and the mark of "not keeping" sits beside it (it comes after #start in the page) */
+@media (orientation: portrait) { #start { padding-top: 72px; } #start:not([hidden]) ~ #nokeep { left: 76px; top: 73px; } }
 @media (orientation: landscape) {
   #tray { left: auto; right: 12px; transform: none; width: 178px; }
   #tray.colors { width: 214px; grid-template-columns: repeat(4, 1fr); }
   #tray.colors .ok { grid-column: span 4; }
   #tray.name { width: 304px; }
-  #start { flex-wrap: nowrap; }
+  #start { flex-wrap: nowrap; padding-left: 74px; }        /* the help button has the column on the left */
   #who { left: 12px; transform: none; max-width: 27%; padding: 4px 10px; }
-  #nokeep { top: auto; bottom: 12px; }        /* lying down his head is right under the bar: the name goes to the side */
+  #help { top: auto; bottom: 10px; }
+  #nokeep { top: auto; bottom: 74px; }        /* lying down his head is right under the bar: the name goes to the side */
 }
 @media (orientation: landscape) and (max-height: 360px) { #tray { width: 196px; } #tray.colors { width: 214px; } #tray.name { width: 304px; } }        /* low screen: two by two, or the drawer covers the sun */
 @media (prefers-reduced-motion: reduce) { .glow, #balloon, #wait svg { animation: none; } .glow { box-shadow: 0 0 0 5px #ffd15c !important; } .lying.glow { box-shadow: none !important; filter: drop-shadow(0 0 7px #ffc83d); } }

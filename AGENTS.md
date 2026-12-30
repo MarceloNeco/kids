@@ -217,7 +217,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
+- Last delivery: 30/Dec/2026, seventh (cloud coding session, baby care game conversation) — **Nana Neném 0.3.0, the help button** (owner, 30/Dec/2026: "as duas
+  mãos juntas, assim, abertas [...] com uma interrogação no meio [...] clica lá e [...] coloca a mão ali [...] onde que a pessoa tem que clicar"; game
+  PENDENCIAS #15; spec `docs/specs/bebe-fatia-4.md`, RN-65 to RN-71, CA-96 to CA-111; tests `nana-nenem/teste/help.test.js`, committed red before the code).
+  `#help` is a drawing (SVG, no letter, no emoji): two open hands side by side and a question mark. Upright it sits under the home and exit buttons; lying
+  down, in the lower left corner (his name is above). It is on every screen, never over his face. Tapped, the help that only came by waiting (balloon at 7 s,
+  glow at 11, hand at 15) comes whole at once and stays `ASK` (6) seconds of being seen (`asked` in `helping` of `app.js`); on the screens whose next step is
+  one tap (first screen, colours, name, night) the hand taps that button (`nextTap`, `point`). **It only shows: nothing of him changes and nothing is kept.**
+  A finger on a thing of the drawer or on another button, or a step that moves, ends it (`quiet`); a tap on him does not. Asked while nothing can be done, it
+  waits and its time does not run. Test hook `__game.help()`. **"At once" is counted in drawings of the page, not in lab time: the first drawing after a scene
+  opens can take most of a second here.** **A new fixed button takes room from what was there: the battery found the name plate squeezed (lying down) and the
+  mark of "not keeping" on the balloon (upright); run the whole game battery, not only the new file.** No new painting, no credit (8.25 of 40 spent).
+  One independent review: "não pode publicar", 5 findings reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (RN-72 to RN-75,
+  CA-112 to CA-115, CA-99 rewritten): at the second and third tip of the blanket the button lit and no hand came (**`tips.rest` ends a little below zero:
+  ask `> 0`, never `!tips.rest`**; the hand that comes by itself was missing there too, since slice 2); asked while a step went by itself the request was
+  thrown away (only a step moved by the finger ends the help); upright, on the first screen, the mark of "not keeping" was behind the first card (the cards
+  now begin below the button and the mark sits beside it: `#nokeep` comes after `#start` in the page); **a test that waits for "at rest" right after a care
+  begins sees the rest of the moment before the change of scene starts: wait for five drawings in a row (`rest` in `help.test.js`)**; a request must not
+  put back the count of the help that comes by itself. 33 planted errors bite (one escaped and tightened a test: he turned his face away for a second and
+  the test looked too late; one changed nothing and was replaced). Left open: lying down the button is where a hand holding a tablet rests, and each touch
+  starts its six seconds again (game PENDENCIAS #16). Shelf 239. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
+  (game PENDENCIAS #14). Next: the second age (candle, 7 months sitting, first food, play, album: board page 3, section 9; about 11 new paintings, inside the
+  ceiling of 40 credits), then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
   the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-18; test
   `purpurina-nova/teste/perfil.test.js`, committed red before the code). Each of the 12 heads has a painting of its side, `painted/side-<hair>.webp` (182 KB in all; the painting at the left, its skin mask at the top
   right and its hair mask below it, so `dye` gives it the chosen skin and hair; `REF` in `painted-stage.js` is written by the script that cuts them, never by hand). `behind` in `painted-stage.js` asks for it

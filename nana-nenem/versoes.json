@@ -2,6 +2,26 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.3.0",
+      "data": "30/Dez/2026",
+      "hora": "14:30:00",
+      "pt": [
+        "🤲 Botão de ajuda novo, no alto da tela: duas mãos abertas com uma interrogação",
+        "👆 Tocou nele, a mãozinha mostra na hora onde tocar e que gesto fazer, e o que é para tocar brilha",
+        "⏳ Não precisa mais esperar a ajuda aparecer sozinha"
+      ],
+      "en": [
+        "🤲 New help button at the top of the screen: two open hands with a question mark",
+        "👆 Tap it and the little hand shows right away where to tap and which move to make, and the thing to tap glows",
+        "⏳ No more waiting for the help to come by itself"
+      ],
+      "es": [
+        "🤲 Botón de ayuda nuevo, arriba en la pantalla: dos manos abiertas con un signo de interrogación",
+        "👆 Al tocarlo, la manita enseña enseguida dónde tocar y qué gesto hacer, y lo que hay que tocar brilla",
+        "⏳ Ya no hace falta esperar a que la ayuda aparezca sola"
+      ]
+    },
+    {
       "versao": "0.2.0",
       "data": "30/Dez/2026",
       "hora": "12:30:00",
