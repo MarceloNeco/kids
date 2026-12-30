@@ -43,7 +43,7 @@ async function withBaby(news, opts = {}) {
   const pg = await open(opts);
   await pg.evaluate(async news => {
     const D = window.BabyDay, k = await window.BabyKeep.open(), all = Array.isArray(news) ? news : [news];
-    for (const [i, n] of all.entries()) await k.save(Object.assign(D.wrap(D.born({ id: 'b' + i, who: 'cap', at: 1 })), n));
+    for (const [i, n] of all.entries()) { await new Promise(ok => setTimeout(ok, 5)); await k.save(Object.assign(D.wrap(D.born({ id: 'b' + i, who: 'cap', at: 1 })), n)); }        // never two in the same instant: the order is by the last visit
   }, news);
   await pg.reload(); await ready(pg); if (!opts.stay) { await pg.click('.baby-card'); await until(pg, () => window.__game.state().screen !== 'start'); } return pg;
 }
@@ -217,6 +217,15 @@ for (const [width, height] of SIZES) test('CA-37: ' + width + ' x ' + height + '
     for (const id of ['feed', 'lap', 'diaper', 'rock']) { const q = await withBaby(Object.assign({}, SECOND, { want: id, today: id === 'rock' ? 5 : 1 }), v); await q.locator('#care-' + id).focus(); await q.keyboard.press('Enter'); for (let n = 0; n < 4; n++) { await until(q, n => { const s = window.__game.state(); return s.care === null && !s.busy || s.step >= n && !s.alone && !s.busy; }, n, 9000); const s = await state(q); if (!s.care) break; if (s.place !== 'nurse') await check(q, tag + id + ' ' + n); await q.locator('#go').focus(); await q.keyboard.press('Enter'); await wait(200); } if (id === 'rock') { await until(q, () => window.__game.state().screen === 'night'); await check(q, tag + 'night'); } await q.context().close(); }
     await pg.context().close(); pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null }, v); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await check(pg, tag + 'name'); await pg.context().close();
     pg = await withBaby([SECOND, Object.assign({}, SECOND, { name: 'Estrelinha da Manhã ' }), SECOND], Object.assign({ stay: true }, v)); await check(pg, tag + 'three'); await pg.context().close();
+  }
+});
+
+test('CA-37: his name at night never covers his face nor a button, and is whole on the screen', { timeout: 60000 }, async () => {
+  for (const [width, height] of SIZES) for (const name of ['Lua', 'Estrelinha da Manhã']) {
+    const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null, name }, { viewport: { width, height }, calm: true }); await wait(700);
+    const r = await pg.evaluate(() => { const b = e => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }; return { who: b(document.querySelector('#who')), face: window.__game.face(), rest: [...document.querySelectorAll('#tray, #sky, .bn-casa')].map(b), W: innerWidth }; });
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1, tag = width + 'x' + height + ' ' + name;
+    assert.ok(!over(r.who, r.face), tag + ' over the face'); for (const x of r.rest) assert.ok(!over(r.who, x), tag + ' over a button'); assert.ok(r.who.left >= 0 && r.who.right <= r.W && r.who.right - r.who.left > 30, tag + ' cut'); await pg.context().close();
   }
 });
 

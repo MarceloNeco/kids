@@ -85,5 +85,6 @@ button canvas, button svg { pointer-events: none; display: block; }
   #tray.colors .ok { grid-column: span 4; }
   #tray.name { width: 304px; }
   #start { flex-wrap: nowrap; }
+  #who { left: 12px; transform: none; max-width: 22%; }        /* lying down his head is right under the bar: the name goes to the side */
 }
 @media (prefers-reduced-motion: reduce) { .glow, #balloon, #wait svg { animation: none; } .glow { box-shadow: 0 0 0 5px #ffd15c !important; } }

@@ -78,6 +78,8 @@ parte no endereço de prova. A página da prova vira a página do jogo, no mesmo
 - **RN-17.** No quarto, a gaveta mostra um cuidado no começo e mais um a cada pedido atendido, até três. O que ele pede está sempre
   entre eles. De noite só aparece ninar.
 - **RN-18.** Todo passo se faz arrastando, tocando ou pelo teclado. O desenho acompanha o passo: solto no meio, fica onde parou.
+  Exceção: o passo que muda o bebê de lugar (colo, ombro, berço) volta ao começo se for solto antes de 90 %, para ele nunca ficar no ar.
+  Um toque dado enquanto o cenário ainda troca não se perde.
 - **RN-19.** Mamar: colo da mamãe, e a criança escolhe entre o paninho e a mamadeira. O bebê nunca mama deitado reto. Pedindo
   arroto, continua no colo até arrotar.
 - **RN-20.** Fralda: um paninho cobre o bebê do começo ao fim, ele está sempre vestido, e a mão de um adulto fica ao lado.
