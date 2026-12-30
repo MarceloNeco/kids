@@ -80,7 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
-| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-16): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
+| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -546,6 +546,8 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-14 | cachinhos (cabelo escuro) com moletom e com jaqueta, a 90 e a 270 graus | conta o pano da blusa do peito para cima | o capuz e a gola estão lá: pelo menos 900 pontos no moletom e 120 na jaqueta (medido: cerca de 1.240 e 200; com o corte reto, 620 e nenhum) |
 | CK-15 | coque com brinco, cabeça de 66 a 114 graus e de 246 a 294 | mede onde está o brinco | fica na orelha da pintura: anda no máximo 25 pontos (antes escorregava 85, de trás da orelha até a bochecha) |
 | CK-16 | maria-chiquinha, cabelo azul, a 90 e a 270 graus | conta o azul entre o queixo e a gola | no máximo 30 pontos: não sobra tira de cabelo atravessada no pescoço |
+| CK-17 | cachinhos e maria-chiquinha, moletom por dentro da saia jeans, a 90 e a 270 graus | compara com a volta de antes, do peito para baixo | nada muda: no máximo 60 pontos diferentes (a blusa sem a cabeça só é desenhada do peito para cima) |
+| CK-18 | coque com brinco, cabeça de 66 a 114 graus | conta os pontos do brinco | um brinco só: nunca mais de 1,4 vez o que há a 90 graus (o que girava deu lugar ao pendurado) |
 
 **Três achados da revisão independente, consertados com o teste antes (CK-14 a CK-16):** nos cachinhos a blusa era cortada junto com a cabeça
 redonda até abaixo do queixo, e o capuz do moletom e a gola da jaqueta sumiam num corte reto: agora o pescoço e o alto da blusa são uma peça

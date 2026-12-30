@@ -218,7 +218,7 @@ put photos of people or children's names in the repository (it is public).
 ## 10. Handoff (state of the repository)
 
 - Last delivery: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
-  the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-16; test
+  the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-18; test
   `purpurina-nova/teste/perfil.test.js`, committed red before the code). Each of the 12 heads has a painting of its side, `painted/side-<hair>.webp` (182 KB in all; the painting at the left, its skin mask at the top
   right and its hair mask below it, so `dye` gives it the chosen skin and hair; `REF` in `painted-stage.js` is written by the script that cuts them, never by hand). `behind` in `painted-stage.js` asks for it
   with the back pictures, only when nothing is worn on the head or on the face (`sideways`: hat, glasses, lipstick, eye shadow, blush and face painting keep the turn as it was, **until they have a drawing of their side: the next slice**);

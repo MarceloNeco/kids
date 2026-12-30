@@ -1,4 +1,4 @@
-// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-16).
+// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-18).
 // Run from the repository root: node --test purpurina-nova/teste/perfil.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -188,5 +188,33 @@ test('CK-16: with the pigtails, sideways no stripe of hair is left across the bo
       return { out, turned };
     }).then(q => { assert.ok(q.turned > 30000, 'the turn was not drawn: ' + q.turned); return q.out; });
     for (const d in r) { assert.ok(r[d].all > 5000, 'head at ' + d + ': the hair was to be blue: ' + r[d].all); assert.ok(r[d].n <= 30, 'head at ' + d + ': ' + r[d].n + ' points of hair between the chin and the collar (rows ' + r[d].y0 + ' to ' + r[d].y1 + ')'); }
+  });
+});
+
+// CK-17 and CK-18: two planted errors that no test saw
+test('CK-17: below the chest nothing changes: the blouse without the head is drawn only above it', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const out = {};
+      for (const hair of ['curly', 'pigtails']) { const g = await T.made('girl', hair, { top: 'hoodie', bottom: 'denim' }), from = Math.round(PaintedRig.headY(g.body, 380)) * 720 * 4; out.turned = Math.min(out.turned || 1e9, T.turned(g));
+        for (const deg of [90, 270]) { const P = T.pose(g, T.at(g, deg)), a = T.before(g, P).slice(), b = T.frame(g, P); let n = 0, all = 0; for (let k = from; k < a.length; k += 4) { if (a[k + 3] > 128) all++; if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]) > 60) n++; } out[hair + ' ' + deg] = { n, all }; } }
+      return out;
+    });
+    if (process.env.SHOW) console.log(JSON.stringify(r));
+    assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); delete r.turned;
+    for (const k in r) { assert.ok(r[k].all > 50000, k + ': she was to be there: ' + r[k].all); assert.ok(r[k].n <= 60, k + ': points that changed below the chest: ' + r[k].n); }
+  });
+});
+
+test('CK-18: sideways there is one earring, the one that hangs on the painted ear', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made('girl', 'bun'), e = await T.made('girl', 'bun', { ears: PaintedLook.GEAR.ears[0].id }), out = { turned: T.turned(e) };
+      for (const deg of [66, 78, 90, 102, 114]) { const P = T.pose(g, T.at(g, deg)), a = T.frame(g, P).slice(), b = T.frame(e, P); let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 60) n++; out[deg] = n; }
+      return out;
+    });
+    if (process.env.SHOW) console.log(JSON.stringify(r));
+    assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); assert.ok(r[90] > 100, 'no earring at 90');
+    for (const d of [66, 78, 102, 114]) assert.ok(r[d] <= 1.4 * r[90], 'head at ' + d + ': ' + r[d] + ' points of earring, ' + r[90] + ' at 90: two earrings?');
   });
 });
