@@ -17,3 +17,5 @@ Os números nunca mudam nem são reaproveitados.
 | 11 | A caminho do trocador a manta aberta muda de tamanho enquanto sai com o tapete (ela acompanha o tamanho dele). Achado pequeno da revisão das trocas de cena, 30/Dez/2026 | aberto |
 | 12 | Em pé, a caminho dos braços da mamãe o rosto dele passa por trás da gaveta por um instante: ela o espera na beira de baixo da tela. Ou o encontro sobe, ou fica assim (revisão das trocas de cena, 30/Dez/2026) | aberto: decidir vendo no celular |
 | 13 | As mãos da mamãe aparecendo quando ela o pega no tapete (pintura nova: pede crédito de imagem, dentro do teto de 40) | aberto |
+| 14 | TV antiga (pedido da conversa da TV LG, `frentes/recados/2026-12-30-de-tv-lg-para-kids.md`): carregar `../old-browser.js` na página e pôr na lista do `sw.js`; depois, carregar as pinturas por cena e limitar as tentativas de recarregar (ver também o item 9) | aberto: vai num pedido só dele |
+| 15 | Botão de ajuda: duas mãos abertas com a interrogação; tocou, a mãozinha mostra na hora onde tocar (pedido do dono, 30/Dez/2026; ficha `bebe-fatia-4.md`) | em construção |
