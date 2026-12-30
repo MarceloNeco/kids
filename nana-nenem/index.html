@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e6c79b">
+<title>Cuidar do Bebê</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Baby care game, on trial (spec docs/specs/bebe-fatia-1.md). Not on the shelf. -->
+<main id="stage">
+  <img class="place" id="mat" alt="" draggable="false">
+  <canvas class="piece" id="blanket"></canvas>
+  <div class="piece" id="shade"></div>
+  <canvas class="place" id="changer"></canvas>
+  <img class="place" id="room" alt="" draggable="false">
+  <img class="place" id="crib" alt="" draggable="false">
+  <canvas id="baby" role="img" data-name="Bebê|Baby|Bebé"></canvas>
+  <div class="piece" id="fold"><canvas id="wrap"></canvas><canvas id="wrap2"></canvas><canvas class="flap" id="flap0"></canvas><canvas class="flap" id="flap1"></canvas><canvas class="flap" id="flap2"></canvas><canvas class="flap" id="flap3"></canvas><canvas class="flap" id="flap4"></canvas></div>
+  <canvas id="scene"></canvas>
+  <div id="under"></div>
+  <canvas class="piece" id="cover" hidden></canvas>
+  <div id="night"></div>
+  <svg id="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg>
+  <svg id="puff" viewBox="0 0 60 44" aria-hidden="true"><path d="M16 38a11 11 0 0 1-2-22A15 15 0 0 1 42 12a13 13 0 0 1 2 26z"/></svg>
+  <svg id="joy" viewBox="0 0 90 60" aria-hidden="true"><path d="M30 54C6 38 6 20 18 18c7-1 11 5 12 9 1-4 5-10 12-9 12 2 12 20-12 36z"/><path d="M70 30C58 22 58 12 64 11c4 0 6 3 6 5 0-2 2-5 6-5 6 1 6 11-6 19z"/></svg>
+</main>
+<button type="button" id="balloon" hidden data-name="O que ele quer|What he wants|Lo que quiere"></button>
+<output id="who" hidden></output>
+<output id="speed" hidden></output>
+<div id="nokeep" role="img" hidden data-name="Este aparelho não está guardando o bebê|This device is not keeping the baby|Este dispositivo no está guardando al bebé"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 30a9 9 0 0 1-1-18 12 12 0 0 1 23-1 10 10 0 0 1 1 19z"/><path d="M8 33 40 4"/></svg></div>
+
+<div id="sky" hidden><i id="path"></i><b id="moon"></b>
+  <button type="button" id="sun" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-name="Puxar o sol até a lua|Pull the sun to the moon|Llevar el sol hasta la luna"></button>
+</div>
+
+<nav id="tray" hidden></nav>
+<section id="start" hidden></section>
+<div id="held" hidden></div>
+<svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M18 30V9a4.500 4.500 0 0 1 9 0v16l12 3c4 1 5 4 4.500 7l-2 12c-.6 4-3 6-7 6H24c-3 0-5-1-7-4L7 35c-2-4 3-7 6-4z"/></svg>
+<div id="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg></div>
+
+<script src="../idioma.js"></script>
+<script src="../navegacao.js" data-fora-do-arquivo></script>
+<script src="lists.js"></script>
+<script src="day.js"></script>
+<script src="keep.js"></script>
+<script src="baby.js"></script>
+<script src="alive.js"></script>
+<script src="scene.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

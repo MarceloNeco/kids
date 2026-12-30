@@ -1,0 +1,395 @@
+/* Baby care: the page (docs/specs/bebe-fatia-1.md, RN-15 to RN-26): screens, the drawer, the finger, what is on the stage. The
+   rules of the day are in day.js, keeping in keep.js; what he does by himself in alive.js. LOOK says how each care is shown. */
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); }, T = window.BolinhoIdioma ? window.BolinhoIdioma.t : function (pt) { return pt; }, say = function (s) { return T.apply(null, s.split('|')); };
+  var L = window.BabyLists, D = window.BabyDay, A = window.BabyArt, S = window.BabyScene, MAP = A.MAP, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // each step: `to` = the place it leads to (back again if let go before the end; `stays` = stops where it was let go);
+  // `thing` = what is in the drawer (none = a hand); `other` = another thing for the same step, and its place; `goal` = where it goes
+  var LOOK = {
+    feed: { icon: 'bottle', name: 'Mamar|Milk|Leche', steps: [{ to: 'lap', thing: 'bottle', goal: 'baby', name: 'Colo da mamãe|To mummy|Con mamá' }, { to: 'nurse', thing: 'cloth', goal: 'mouth', name: 'Paninho|Cloth|Pañito', other: { thing: 'bottle', to: 'suckle', name: 'Mamadeira|Bottle|Biberón' } }, { goal: 'head', name: 'Carinho|Stroke|Caricia' }] },
+    lap: { icon: 'burp', rest: 'lap', name: 'Arrotar|Burp|Eructar', steps: [{ to: 'shoulder', thing: 'burp', goal: 'baby', name: 'No ombro|On the shoulder|Al hombro' }, { goal: 'back', name: 'Tapinhas nas costas|Pat his back|Palmaditas' }] },
+    diaper: { icon: 'diaper', place: 'changer', name: 'Trocar a fralda|Change the nappy|Cambiar el pañal', steps: [{ thing: 'used', lying: true, goal: 'basket', name: 'Tirar a fralda|Take the nappy off|Quitar el pañal' }, { thing: 'wipe', goal: 'cover', name: 'Lencinho|Wipe|Toallita' }, { thing: 'diaper', goal: 'cover', name: 'Fralda limpa|Clean nappy|Pañal limpio' }, { goal: 'cover', name: 'Segurar|Hold|Sujetar' }] },
+    rock: { icon: 'sleep', rest: 'arms', name: 'Ninar|Rock to sleep|Acunar', steps: [{ goal: 'arms', name: 'Balançar|Rock|Mecer' }, { to: 'crib', thing: 'crib', goal: 'baby', name: 'Berço|Cot|Cuna' }] }
+  };
+  // places: the picture behind, who is there, and points of the painting of mother (900 x 1277) or of him (770 x 1400)
+  var PLACE = { mat: { back: 'mat', who: 'baby' }, changer: { back: 'changer', who: 'baby' }, lap: { back: 'room', who: 'mother', face: 'low' }, nurse: { back: 'room', who: 'mother', face: 'low' }, suckle: { back: 'room', who: 'mother', face: 'low' }, arms: { back: 'room', who: 'mother', face: 'low' }, shoulder: { back: 'room', who: 'mother', face: 'high' }, crib: { back: 'crib', who: 'bare' } };
+  var FACE = { low: [94, 559, 247, 247], high: [165, 410, 212, 200], baby: [190, 290, 390, 330] }, POINT = { mouth: [266, 742], head: [209, 668], arms: [330, 830], back: [267, 808] }, EYES = [116.3, 587.2, 209, 186], UP = [197.7, 436, 209, 186], BURP = [328, 565];
+  var CROP = { burp: ['shoulder', 110, 330, 440, 440], sleep: ['arms', 0, 470, 430, 430], crib: ['crib', 100, 300, 900, 900] }, BACKS = ['mat', 'changer', 'room', 'crib'];
+  var FADE = .45, FAST = 420, STILL = .35, COVER = [385, 985], TIP_TIME = calm ? .45 : 1.25, TURN = .75, CUT = [1440, 290, 620];   // seconds; FAST in screen points a second; TURN = the part of a fold in which the tip turns; CUT = where the blanket folds, on the sheet of the bundle (850 x 1480): under his feet, how far from his middle beside him, and his shoulders (above them the sides stay open, or a tip would pass over his face)
+  var im = {}, art = null, scene = null, alive = window.BabyAlive.create(calm), keep = null, dressed = -1, masks = {};
+  var b = null, screen = 'wait', run = null, tips = null, W = 0, H = 0, wide = false, size = null, view = null, dpr = 1, now = 0, last = 0;
+  var grab = null, finger = null, moves = [], movedAt = -9, startled = 0, settled = 'mat', fade = null, waited = 0, mistakes = 0, refused = 0, ending = 0, burp = 0, eyes = 0, swing = 0, beat = 0, joy = 9, held = null, byKeys = false;
+  var sun = { at: 0, drag: null }, stage = $('#stage'), tray = $('#tray');
+  var SVG = { tick: '<svg viewBox="0 0 40 40"><path d="M7 21l9 9 17-19"/></svg>', basket: '<svg class="basket" viewBox="0 0 100 82"><path d="M10 30h80l-9 46H19z"/><ellipse cx="50" cy="30" rx="42" ry="11" fill="#b98754"/><path d="M15 48h70M18 62h64M34 40l4 35M66 40l-4 35M50 41v35" fill="none"/></svg>' };
+  function hand(extra) { return '<svg class="line" viewBox="0 0 64 64"><g transform="translate(8 6) scale(.95)"><path d="M18 30V9a4.500 4.500 0 0 1 9 0v16l12 3c4 1 5 4 4.500 7l-2 12c-.6 4-3 6-7 6H24c-3 0-5-1-7-4L7 35c-2-4 3-7 6-4z"/></g>' + extra + '</svg>'; }
+  var HANDS = { rub: hand('<path d="M44 12c8 1 8 8 0 9M52 8c12 3 12 15 0 18" fill="none"/>'), pat: hand('<path d="M46 8l5-5M50 16h8M4 14l6 3" fill="none"/>'), hold: hand('<circle cx="30" cy="14" r="11" fill="none"/>'), swing: hand('<path d="M4 58c16 6 40 6 56 0M4 58l7-3M4 58l4 5M60 58l-7-3M60 58l-4 5" fill="none"/>'), fold: hand('<path d="M44 30l12-12M56 28V18H46" fill="none"/>') };
+  var smooth = function (v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }, to = function (v, goal, dt, speed) { return v + (goal - v) * (1 - Math.exp(-dt * speed)); }, gap = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y); };
+  function names(root) { root.querySelectorAll('[data-name]').forEach(function (e) { e.setAttribute('aria-label', say(e.dataset.name)); }); }
+  names(document); document.title = say('Cuidar do Bebê|Baby Care|Cuidar al Bebé');
+
+  // --- pictures: WebP, or the PNG copy where WebP does not open ---
+  function picture(name) { return new Promise(function (ok, bad) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { if (/webp$/.test(i.src)) i.src = name + '.png'; else bad(new Error(name)); }; i.src = name + '.webp'; }); }
+  var MOTHER = ['lap', 'nurse', 'suckle', 'shoulder', 'arms', 'patches'], PICTURES = ['baby', 'faces', 'iris', 'tint', 'mat', 'bare', 'bare-skin', 'wrap', 'blanket', 'cloth', 'used', 'wipe', 'diaper', 'bottle', 'crib', 'changer', 'changer-skin', 'room'].concat(MOTHER, MOTHER.map(function (n) { return n + '-skin'; }));
+  Promise.all([window.BabyKeep.open(), Promise.all(PICTURES.map(picture))]).then(function (r) {
+    keep = r[0]; PICTURES.forEach(function (n, i) { im[n] = r[1][i]; }); ['mat', 'room', 'crib'].forEach(function (n) { $('#' + n).src = im[n].src; }); masks.baby = S.skinOf(im.tint);
+    art = A.create($('#baby'), im); scene = S.create($('#scene')); paint($('#cover'), im.cloth); sheet($('#changer'), im.changer);
+    if (window.BolinhoNav) window.BolinhoNav.iniciar({ jogo: 'cuidar-do-bebe', noInicio: function () { return screen === 'start' || screen === 'wait'; }, irParaInicio: goStart, cuidarDoVoltar: true });
+    return goStart();
+  }).then(function () { $('#wait').hidden = true; requestAnimationFrame(frame); }).catch(function () { setTimeout(function () { location.reload(); }, 5000); });
+  function sheet(c, i) { c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); }
+  function paint(c, i) { sheet(c, i); c.style.width = i.width + 'px'; c.style.height = i.height + 'px'; }
+
+  // --- his colours ---
+  function blanketOf(x) { return (L.blankets[x.blanket] || L.blankets[0]).dye; }
+  function toneOf(x) { return A.SKINS[x.skin] || A.SKINS[0]; }
+  function dress() { art.look.skin = A.SKINS[b.skin] ? b.skin : 0; paint($('#blanket'), S.dye(im.blanket, null, blanketOf(b))); paint($('#wrap'), S.dye(im.wrap, null, blanketOf(b))); paint($('#wrap2'), $('#wrap'));
+    cutAt = ''; if (size) cut();
+  }
+  // the three tips, cut from the open blanket: from below, from the left, from the right; and what is left of each side above his shoulders, which only fades away
+  var cutAt = '';
+  function cut() {
+    var a = size.rows[0], z = size.rows[1]; if (cutAt === a + ':' + z || !$('#blanket').width) return; cutAt = a + ':' + z;
+    [[0, z, 820, 789 - z], [0, a, 410, z - a], [410, a, 410, z - a], [0, 0, 410, a], [410, 0, 410, a]].forEach(function (q, k) { var c = $('#flap' + k); c.width = q[2]; c.height = q[3]; c.style.width = q[2] + 'px'; c.style.height = q[3] + 'px'; c.getContext('2d').drawImage($('#blanket'), q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); });
+  }
+  // the paintings with skin change only when they are needed: it takes a moment
+  function dyeAll() {
+    if (!b || dressed === toneOf(b)) return; dressed = toneOf(b); MOTHER.concat('bare').forEach(function (n) { scene.set(n, S.dye(im[n], im[n + '-skin'], dressed)); im['now-' + n] = null; }); sheet($('#changer'), S.dye(im.changer, im['changer-skin'], dressed));
+  }
+  // a small picture of a thing, or a round one of a scene
+  function icon(name, side) {
+    var c = S.sheet(side * 2, side * 2), x = c.getContext('2d'), r = CROP[name], i; c.style.width = c.style.height = side + 'px';
+    if (!r) { i = im[name]; var k = side * 2 / Math.max(i.width, i.height); x.drawImage(i, side - i.width * k / 2, side - i.height * k / 2, i.width * k, i.height * k); return c; }
+    x.beginPath(); x.arc(side, side, side, 0, 7); x.clip(); x.fillStyle = name === 'burp' ? '#ffe2c6' : '#c9cdec'; x.fillRect(0, 0, side * 2, side * 2); i = im[r[0]]; if (im[r[0] + '-skin'] && b) i = S.dye(i, im[r[0] + '-skin'], toneOf(b)); x.drawImage(i, r[1], r[2], r[3], r[4], 0, 0, side * 2, side * 2); return c;
+  }
+  function portrait(x, side) {
+    var c = S.sheet(side * 2, side * 2), g = c.getContext('2d'), n = x.asleep ? 'bare' : 'baby', d = blanketOf(x); c.style.width = c.style.height = side + 'px';
+    g.beginPath(); g.arc(side, side, side, 0, 7); g.clip(); g.fillStyle = 'rgb(' + d.map(function (v) { return Math.round(v * 236); }).join() + ')'; g.fillRect(0, 0, side * 2, side * 2);
+    g.drawImage(S.dye(im[n], n === 'bare' ? im['bare-skin'] : masks.baby, toneOf(x)), 75, 10, 620, 620, 0, side * .08, side * 2, side * 2); return c;
+  }
+
+  // --- where things are ---
+  function room() { return screen === 'colors' || screen === 'arrive' ? [136, 238] : screen === 'name' ? [228, 328] : [128, 202]; }   // height of the drawer, or its width on a phone lying down
+  function layout() {
+    W = window.innerWidth; H = window.innerHeight; wide = W > H; var r = room(), left = wide ? 70 : 10, right = wide ? W - r[1] : W - 10, top = wide ? 10 : 76, bottom = wide ? H - 10 : H - r[0];
+    var s = Math.min((right - left) / 770, (bottom - top) / 1400), fit = screen === 'arrive' ? Math.min(.8, Math.max(.7, (H - 8 - (top + bottom) / 2) / (1180 * s))) : screen === 'colors' ? .8 : 1; size = { cx: (left + right) / 2, cy: (top + bottom) / 2, base: s, fit: fit, now: fit, h: bottom - top };        // on arrival the open blanket goes well below his feet, or its tip could not reach his tummy; lying down there is less room: he is a little smaller and the tip stretches on its way (`reach`)
+    dpr = Math.min(art && dpr !== 1 ? dpr : 2, window.devicePixelRatio || 1); sharp(); spread();
+    var m = wide ? H * 1.2 / 1277 : Math.min((H - 62) / 1277, W * 1.12 / 900), x = size.cx - 450 * m; if (x < 0) x *= .4; view = { s: m, x: x, y: Math.max(wide ? 8 : 62, H - 1277 * m) };
+    behind('mat', 543, 941, 1400 * s * fit * 1.13 / 1028); behind('changer', 541, 888, 1400 * s * .8 * 1.12 / 1093); behind('room', 540, 1100, 0); var c = behind('crib', 539, 933, 0), h = Math.min(size.h, 973 * c * .72); size.crib = { s: h / 1400, x: size.cx - 385 * h / 1400, y: size.cy - h / 2 };
+    place($('#balloon'), balloonAt()); setSun(); if (!$('#who').hidden) whole($('#who'), 20, 12);
+  }
+  // a picture behind covers the screen with its middle where he lies
+  function behind(n, ax, ay, m) { var x = size.cx, y = size.cy; m = Math.max(m, x / ax, (W - x) / (1080 - ax), y / ay, (H - y) / (1920 - ay)); var e = $('#' + n).style; e.width = '1080px'; e.height = '1920px'; e.transform = 'translate(' + (x - ax * m) + 'px,' + (y - ay * m) + 'px) scale(' + m + ')'; return m; }
+  function sharp() {
+    var pad = 34 * size.base, c = art.canvas; size.pad = pad; c.width = Math.round((770 * size.base + pad * 2) * dpr); c.height = Math.round((1400 * size.base + pad * 2) * dpr); c.style.width = 770 * size.base + pad * 2 + 'px'; c.style.height = 1400 * size.base + pad * 2 + 'px';
+    var q = Math.min(dpr, 1.6), d = scene.canvas; d.width = Math.round(W * q); d.height = Math.round(H * q); d.style.width = W + 'px'; d.style.height = H + 'px'; size.q = q;
+  }
+  function spread() {      // everything that follows him when he gets bigger or smaller
+    var s = size.s = size.base * size.now, x = size.x = size.cx - 385 * s, y = size.y = size.cy - 700 * (size.now > 1 ? size.base : s), k = size.now;        // closer than the screen: his feet go out below, never his head
+    if (art) art.canvas.style.transform = 'translate(' + (x - (size.pad || 0) * k) + 'px,' + (y - (size.pad || 0) * k) + 'px) scale(' + k + ')';
+    var sh = $('#shade').style; sh.width = 816 * s + 'px'; sh.height = 1372 * s + 'px'; sh.transform = 'translate(' + (x - 8 * s) + 'px,' + (y + 56 * s) + 'px)';
+    var open = screen === 'arrive', d = size.sheet = Math.min(1820 * s, open && !wide ? W + 30 : 9999), low = Math.min(1920, 740 + (H - 8 - size.cy) / s), t = size.tall = open ? (low + 80) * s : d * .96, up = size.up = open ? size.cy - 820 * s : size.cy - t / 2 + 20 * s;
+    size.rows = [Math.round((CUT[2] + 80) / (low + 80) * 789), Math.round((CUT[0] + 80) / (low + 80) * 789)]; size.reach = Math.max(1, 480 / (low - CUT[0])); if (open) cut(); $('#blanket').style.transform = 'translate(' + (size.cx - d / 2) + 'px,' + up + 'px) scale(' + d / 820 + ',' + t / 789 + ')';        // rows: of the picture of the blanket, at his shoulders and under his feet
+    $('#fold').style.transform = 'translate(' + (x - 40 * s) + 'px,' + (y - 40 * s) + 'px) scale(' + s + ')';
+  }
+  function body(p) { var q = A.warp(alive.pose, p[0], p[1]); return { x: size.x + q[0] * size.s, y: size.y + q[1] * size.s }; }
+  function ofMother(p) { return { x: view.x + p[0] * view.s, y: view.y + p[1] * view.s }; }
+  function middle(e) { var r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function where() { if (run) return run.place; if (!b || screen === 'arrive' || screen === 'colors' || screen === 'name') return 'mat'; if (b.asleep) return 'crib'; var l = LOOK[b.want]; return l && l.rest || 'mat'; }
+  function babyAt() { var p = where(), w = PLACE[p].who; if (w === 'baby') return body([385, 540]); if (w === 'mother') return ofMother(PLACE[p].face === 'high' ? POINT.back : [260, 740]); return { x: size.crib.x + 385 * size.crib.s, y: size.crib.y + 500 * size.crib.s }; }
+  function goalAt() { if (tips) return body([385, 800]); var g = run && step().goal; if (!g || g === 'baby') return babyAt(); if (g === 'basket') return middle(tray); if (g === 'cover') return body(COVER); return ofMother(POINT[g]); }
+  function balloonAt() { var p = PLACE[where()].who === 'mother' ? ofMother([wide ? -110 : 0, 430]) : body([MAP.cap[0] + 250, 60]); return { x: Math.min(W - 98, Math.max(8, p.x)), y: Math.max(wide ? 58 : 66, p.y - 74) }; }
+  function faceBox() {
+    if (screen === 'start' || screen === 'wait') return null; var p = where(), w = PLACE[p].who, f = FACE[w === 'mother' ? PLACE[p].face : 'baby'], o = w === 'mother' ? view : w === 'bare' ? size.crib : size; return { left: o.x + f[0] * o.s, top: o.y + f[1] * o.s, right: o.x + (f[0] + f[2]) * o.s, bottom: o.y + (f[1] + f[3]) * o.s };
+  }
+  function place(e, p) { e.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; }
+  window.addEventListener('resize', function () { if (art) { layout(); if (screen !== 'name') fill(); } });
+
+  // --- keeping him: one write at a time, always the newest ---
+  var line = Promise.resolve();
+  function store() {
+    line = line.then(function () {
+      if (!b) return; var sent = b; return keep.save(sent, L.day.cribs).then(function (r) {
+        $('#nokeep').hidden = keep.kept; if (!b || b.id !== sent.id) return; if (r.ok) { b = Object.assign({}, b, { rev: r.baby.rev }); return; }
+        if (r.baby) { b = r.baby; run = null; show(b.asleep ? 'night' : 'room'); } else { b = null; goStart(); }          // another window went further: go on from there
+      });
+    }).catch(function () {}); return line;
+  }
+
+  // --- screens ---
+  function show(name) {
+    screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#start').hidden = name !== 'start'; $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
+    if (b) { dress(); if (name !== 'arrive' && name !== 'colors') dyeAll(); } if (name === 'arrive') tips = { n: 0, at: 0, alone: false }; layout(); if (name !== 'room') { settled = where(); fade = null; } fill();
+  }
+  function goStart() {
+    if (keep === null) return Promise.resolve(); run = null; var places = 0; return line.then(function () { return keep.list(); }).then(function (l) { places = l.length; return Promise.all(l.slice(0, 8).map(function (x) { return keep.load(x.id); })); }).then(function (all) {
+      b = null; $('#nokeep').hidden = keep.kept; show('start'); homeAt = now; if (window.BolinhoNav && window.BolinhoNav.atualizar) window.BolinhoNav.atualizar(); var s = $('#start'); s.textContent = ''; all = all.map(function (r) { return r.baby; }).filter(Boolean).slice(0, L.day.cribs);        // one he cannot open has no card, and keeps his place
+      all.forEach(function (x) { var e = button('baby-card card', x.name || say('Bebê|Baby|Bebé'), function () { soon(function () { enter(x.id); }); }), n = document.createElement('span'); e.dataset.id = x.id; e.appendChild(portrait(x, 106)); n.textContent = x.name || ''; e.appendChild(n); s.appendChild(e); whole(n, 17, 10); });
+      if (places < L.day.cribs) { var n = button(all.length ? 'card' : 'card only', say('Um bebê novo|A new baby|Un bebé nuevo'), function () { soon(bundle); }); n.id = 'new'; var c = portrait({ blanket: 0, skin: 0 }, all.length ? 92 : 168); c.style.opacity = .92; n.appendChild(c); var t = document.createElement('span'); t.textContent = '✨'; t.style.fontSize = all.length ? '24px' : '34px'; n.appendChild(t); s.appendChild(n); }
+      if (places >= L.day.cribs && all.length < places) { var again = button('', say('Carregar o jogo de novo|Load the game again|Cargar el juego otra vez'), function () { location.reload(); }); again.id = 'renew'; again.textContent = '↻'; s.appendChild(again); }        // one of them was made by a newer game: the way out
+      var g = button('', say('Medir a velocidade|Measure the speed|Medir la velocidad'), function () { $('#speed').hidden = !$('#speed').hidden; }); g.id = 'gear'; g.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>'; s.appendChild(g);
+    });
+  }
+  // a name is always whole: smaller letters, on two lines at most while the letters can still be read
+  function whole(e, big, small) { var s = big; e.style.fontSize = s + 'px'; while (s > small && e.scrollHeight > Math.ceil(s * 2.3) + 10) { s--; e.style.fontSize = s + 'px'; } }
+  function button(cls, name, does) { var e = document.createElement('button'); e.type = 'button'; e.className = cls; e.setAttribute('aria-label', name); if (does) e.addEventListener('click', does); return e; }
+  // the browser takes a moment to go back to the first screen in its history; a tap in that moment waits for it
+  var opening = false, homeAt = -9, refocus = false;
+  function soon(does) { if (now - homeAt > .5) { does(); return; } if (opening) return; opening = true; setTimeout(function () { opening = false; if (screen === 'start') does(); }, 550); }
+  function enter(id) { if (opening) return; opening = true; keep.load(id).then(function (r) { opening = false; if (!r.baby) { goStart(); return; } b = r.baby; if (!b.asleep) { sun.at = night() ? 1 : 0; } else sun.at = 1; settled = where(); show(b.asleep ? 'night' : 'room'); store(); }, function () { opening = false; }); }
+  function bundle() { b = D.born({ id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), who: L.babies[0].id, at: Date.now() }); sun.at = 0; show('arrive'); }
+  function morning() { b = D.wake(b); store(); alive.yawn(); if (!b.name && b.nights) show('name'); else { fade = { from: 'crib', to: 'mat', at: 0 }; settled = 'crib'; show('room'); } }
+
+  // --- the drawer: what is in it depends only on the screen, the request and the step ---
+  function step() { return LOOK[run.care].steps[run.step]; }
+  function rule() { return D.line(L.cares, run.care).steps[run.step]; }
+  function inDrawer() {
+    if (!b || !b.want) return []; var c = D.line(L.cares, b.want); if (c.night || L.cares.some(function (x) { return x.then === c.id; }) && LOOK[c.id].rest === where()) return [c.id];
+    var day = L.cares.filter(function (x) { return x.asked && !x.off; }).map(function (x) { return x.id; }), n = b.nights ? 3 : Math.min(3, 1 + Math.ceil(b.today / 2)), list = [b.want];        // first day: one more at each visit to the mat; the burp comes with its feed and is no new visit
+    day.forEach(function (id) { if (list.length < n && list.indexOf(id) < 0) list.push(id); });
+    return day.filter(function (id) { return list.indexOf(id) >= 0; });
+  }
+  function thing(id, name, what, big) { var e = button('big', name); e.id = id; e.dataset.thing = id; if (typeof what === 'string' && what[0] === '<') e.innerHTML = what; else e.appendChild(icon(what, big || 66)); e.addEventListener('click', function (ev) { if (ev.detail === 0) { byKeys = true; touched(e); } }); return e; }
+  function fill() {
+    var had = tray.contains(document.activeElement) || $('#under').contains(document.activeElement); tray.textContent = ''; $('#under').textContent = ''; $('#balloon').textContent = ''; tray.className = screen === 'colors' || screen === 'name' ? screen : ''; tray.hidden = screen === 'start' || screen === 'arrive' || screen === 'wait';
+    $('#cover').hidden = !(run && LOOK[run.care].place === 'changer');
+    if (screen === 'arrive') { var t = thing('go', say('Dobrar a manta|Fold the blanket|Doblar la manta'), HANDS.fold); t.className = 'tip glow'; $('#under').appendChild(t); place(t, corner(tips.n)); }
+    if (screen === 'colors') colors(); if (screen === 'name') ask();
+    if (screen === 'night') [['bye', '👋', 'Tchau|Bye|Adiós', goStart], ['more', '☀️', 'Mais um dia|One more day|Un día más', morning]].forEach(function (x) { var e = button('big', say(x[2]), x[3]); e.id = x[0]; e.textContent = x[1]; tray.appendChild(e); });
+    if (screen === 'room' && !run) { inDrawer().forEach(function (id) { var e = thing('care-' + id, say(LOOK[id].name), LOOK[id].icon); e.dataset.thing = 'care'; e.dataset.care = id; tray.appendChild(e); }); if (b.want) $('#balloon').appendChild(icon(LOOK[b.want].icon, 60)); }
+    if (screen === 'room' && run) {
+      if (run.step === 0 && LOOK[run.care].place) run.fell = 0;
+      var s = step(), g = thing('go', say(s.name), s.thing || HANDS[rule().gesture], s.lying ? Math.round(300 * size.s) : 0); g.dataset.thing = 'go';
+      if (s.lying) { g.className = 'lying'; g.style.width = g.style.height = Math.round(300 * size.s) + 'px'; $('#under').appendChild(g); tray.insertAdjacentHTML('beforeend', SVG.basket); } else tray.appendChild(g);
+      if (s.other) { var o = thing('other', say(s.other.name), s.other.thing); tray.appendChild(o); }
+    }
+    if (run && size) settle(0);
+    if (byKeys && (had || refocus)) { var f = tray.querySelector('button') || $('#under button'); if (f) { f.focus(); refocus = false; } }
+  }
+  function colors() {
+    var pick = function (field, i) { return function () { var n = {}; n[field] = i; b = Object.assign({}, b, n); dress(); mark(); store(); }; };
+    var mark = function () { tray.querySelectorAll('.blanket').forEach(function (e, i) { e.classList.toggle('chosen', i === b.blanket); }); tray.querySelectorAll('.skin').forEach(function (e, i) { e.classList.toggle('chosen', i === b.skin); }); };
+    var dots = function (cls, name, i, rgb) { var e = button(cls, say(name) + ' ' + (i + 1), pick(cls, i)), d = document.createElement('i'); d.style.background = 'rgb(' + rgb.join() + ')'; e.appendChild(d); tray.appendChild(e); };
+    L.blankets.forEach(function (x, i) { dots('blanket', 'Cor da manta|Blanket colour|Color de la manta', i, x.dye.map(function (v, j) { return Math.round(v * [250, 240, 224][j]); })); });
+    var dice = button('', say('Sortear|Surprise me|Al azar'), function () { b = Object.assign({}, b, { blanket: Math.floor(Math.random() * L.blankets.length), skin: Math.floor(Math.random() * D.line(L.babies, b.who).skins) }); dress(); mark(); store(); }); dice.id = 'dice'; dice.textContent = '🎲';
+    if (!wide) tray.appendChild(dice); for (var i = 0; i < D.line(L.babies, b.who).skins; i++) dots('skin', 'Tom de pele|Skin tone|Tono de piel', i, A.SKINS[i].map(function (v, j) { return Math.round(v * [245, 199, 162][j]); })); if (wide) tray.appendChild(dice);
+    var ok = button('ok', say('Pronto|Done|Listo'), function () { store(); show('room'); }); ok.id = 'ok'; ok.innerHTML = SVG.tick; tray.appendChild(ok); mark();
+  }
+  function ask() {
+    var nicks = say('Pipoca,Estrelinha,Amora,Feijãozinho,Lua,Mel|Peanut,Starry,Berry,Button,Moon,Honey|Garbancito,Estrellita,Mora,Pulguita,Luna,Miel').split(','), field = document.createElement('input'), since = now, done = function () { if (now - since < .7 && !field.value) return; b = D.name(b, field.value); if (b.name) store(); show('room'); };
+    field.id = 'name'; field.type = 'text'; field.maxLength = L.day.name; field.autocomplete = 'off'; field.spellcheck = false; field.setAttribute('aria-label', say('O nome do bebê|The name of the baby|El nombre del bebé')); field.placeholder = '…'; field.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+    nicks.forEach(function (n) { var e = button('nick', n, function () { field.value = n; }); e.textContent = n; tray.appendChild(e); }); tray.appendChild(field);
+    var luck = button('', say('Sortear um apelido|Any nickname|Un apodo al azar'), function () { field.value = nicks[Math.floor(Math.random() * nicks.length)]; }), later = button('', say('Depois|Later|Después'), function () { if (now - since > .7) show('room'); }), ok = button('ok', say('Este é o nome|This is the name|Este es el nombre'), done);
+    luck.id = 'luck'; luck.textContent = '🎲'; later.id = 'later'; later.textContent = '➡️'; ok.id = 'nameok'; ok.innerHTML = SVG.tick; [luck, later, ok].forEach(function (e) { tray.appendChild(e); });
+  }
+
+  // --- doing a care ---
+  function begin(id) { var l = LOOK[id]; run = Object.assign(D.begin(id), { place: l.place || where(), variant: false }); waited = mistakes = 0; fill(); }
+  function change(r) { run = Object.assign({}, run, r); }
+  function refuse() { refused = now + 1.3; mistakes++; waited = 0; }
+  function alone() { if (!run || ending) return; change(D.tap(run)); }
+  // a tap, or Enter, on something of the drawer or of the stage
+  function touched(e) {
+    if (locked()) return; waited = 0;
+    if (tips) { tips.alone = true; return; }
+    if (e.dataset.thing === 'care') { var id = e.dataset.care; if (!D.accepts(b, id)) { refuse(); return; } begin(id); if (rule().gesture === 'drag') alone(); return; }
+    if (!run || late(e)) return; if (step().other) choose(e.id === 'other'); alone();
+  }
+  // the cloth or the bottle: once the step goes by itself the other one waits; a second finger never gets here; on the way back the other one is taken at once
+  function late(e) { return !!run && !!step().other && run.alone && run.variant !== (e.id === 'other'); }
+  function choose(other) { if (run.variant === other) return; change({ variant: other, at: 0 }); }
+  function leads() { var s = step(); return run.variant ? s.other.to : s.to; }
+  function locked() { return !!ending || !!(tips && tips.rest > 0); }        // a change of scene does not lose a tap
+  function busy() { return locked() || !!fade; }
+  function near(p) {
+    if (tips) return p && gap(p, goalAt()) < 90; if (!p) return false; var g = goalAt(), who = PLACE[where()].who;
+    if (!run || step().goal === 'baby') return who === 'baby' ? p.x > size.x - 8 && p.x < size.x + 770 * size.s + 8 && p.y > size.y - 8 && p.y < size.y + 1400 * size.s + 8 && p.y < (wide ? H : tray.getBoundingClientRect().top) : gap(p, g) < 240 * view.s + 30;
+    return gap(p, g) < Math.max(80, (step().goal === 'arms' ? 520 : 190) * (who === 'baby' ? size.s : view.s));
+  }
+  function doing(dt) {
+    var g = rule().gesture, p = grab && grab.moved ? grab : finger;
+    if (g === 'swing') { if (!p) return false; while (moves.length > 1 && now - moves[0][0] > .3) moves.shift(); var way = 0, i; for (i = 1; i < moves.length; i++) way += Math.abs(moves[i][1] - moves[i - 1][1]); if (moves.length > 2 && way / .3 > FAST) startled = now + 1.2; return near(p) && now - movedAt < STILL; }
+    if (!p || !near(p)) return false; if (g === 'drag' || g === 'pull') return !!grab; return g !== 'rub' || now - movedAt < STILL;
+  }
+  function work(dt) {
+    if (ending) { ending -= dt; if (ending <= 0) over(); return; }
+    var was = run.step, s = step(), before = run, r = D.tick(run, dt, doing(dt)); if (now < startled && rule().gesture === 'swing') r = before;
+    if (r !== before) { waited = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }
+    if (s.to && !run.alone && run.at > 0) { change({ at: Math.max(0, run.at - dt * 2) }); }
+    if (!run.step && !grab && !run.alone && run.at === 0 && s.to) { run = null; fill(); }
+  }
+  function stepDone(s, r) {
+    var place = leads() || run.place; settled = place; run = Object.assign({}, r, { place: place, variant: false }); grab = null; letFall(); startled = 0;
+    if (!r.done) { fill(); return; } ending = run.care === 'lap' ? 1.5 : .9; joy = 0; b = D.finish(b, run.care, Math.random); store(); alive.smile(2.4);
+  }
+  function over() { var slept = b.asleep; run = null; ending = 0; if (slept) { show('night'); return; } waited = 0; fill(); place($('#balloon'), balloonAt()); }
+  function unfold(dt) {
+    if (tips.rest > 0) { tips.rest -= dt; if (tips.rest <= 0) { if (tips.n < 3) fill(); else if (!tips.kept) { tips.kept = true; var mine = b = D.wrap(b); store().then(function () { if (b && b.id === mine.id && screen === 'arrive') show('colors'); }); } } return; }        // the colours only once he is kept: with three kept already (another window) there is no fourth
+    if (tips.alone) tips.at += dt / TIP_TIME; else if (grab && grab.moved) { var c = corner(tips.n), g = goalAt(); tips.at = Math.max(0, 1 - gap(grab, g) / gap({ x: c.x + 32, y: c.y + 32 }, g)); } else if (!grab && tips.at > 0) tips.at = Math.max(0, tips.at - dt * 2.5);        // with the finger it goes and comes; let go, it lies down again
+    if (tips.at >= L.day.done) { tips.at = 0; tips.n++; tips.alone = false; tips.rest = .3; grab = null; letFall(); refocus = byKeys && $('#under').contains(document.activeElement); $('#under').textContent = ''; }
+  }
+  function corner(n) { var d = size.sheet / 2; return { x: Math.min(W - 70, Math.max(6, [size.cx, size.cx - d + 34, size.cx + d - 34][n] - 32)), y: Math.min(H - 70, size.up + (n ? size.tall / 2 : size.tall - 26) - 32) }; }
+
+  // --- the finger: one at a time; the stage follows it even when the drawer changes under it ---
+  function follow(e) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+  function pick(e) {
+    var t = e.target.closest && e.target.closest('[data-thing]'); if (!t || grab) return; byKeys = false; e.preventDefault(); if (locked() || late(t)) return; finger = null; follow(e); var care = t.dataset.care;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, from: now, e: t, care: care, moved: false }; moves = []; if (run && step().other) choose(t.id === 'other');
+  }
+  // a finger or a palm forgotten on the screen counts for nothing: small hands hold the tablet like that
+  function resting() { return !!finger && now - Math.max(movedAt, finger.from) > 2 && !(run && near(finger)); }
+  document.addEventListener('pointerdown', pick);
+  stage.addEventListener('pointerdown', function (e) { if (grab || finger && !resting() || e.target.closest('[data-thing]')) return; byKeys = false; waited = 0; finger = { id: e.pointerId, x: e.clientX, y: e.clientY, from: now, far: 0 }; moves = [[now, e.clientX]]; movedAt = -9; alive.still(); follow(e); });
+  function lift(name) {        // the thing under the finger
+    var c = icon(name, Math.round(PLACE[where()].who === 'mother' ? 260 * view.s : 330 * size.s)); held = $('#held'); held.textContent = ''; held.appendChild(c); held.hidden = false; held.half = c.width / 4;
+  }
+  function letFall() { held = null; $('#held').hidden = true; document.querySelectorAll('.out').forEach(function (e) { e.classList.remove('out'); }); }
+  stage.addEventListener('pointermove', function (e) {
+    var p = grab && grab.id === e.pointerId ? grab : finger && finger.id === e.pointerId ? finger : null; if (!p) return; var d = Math.hypot(e.clientX - p.x, e.clientY - p.y); if (d < 1) return; p.x = e.clientX; p.y = e.clientY; movedAt = now; moves.push([now, p.x]);
+    if (p === grab && !grab.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 10) { grab.moved = true; waited = 0; if (!tips) { var n = grab.care ? LOOK[grab.care].icon : run && (run.variant ? step().other.thing : step().thing); if (n) { lift(n); grab.e.classList.add('out'); } } }
+    if (p === finger) { finger.far += d; if (finger.x > size.x && finger.x < size.x + 770 * size.s && finger.y > size.y && finger.y < size.y + 1400 * size.s) alive.rub(finger.x, finger.y, d); else alive.still(); }
+    if (p === grab && run && rule().gesture === 'rub') alive.rub(p.x, p.y, d);
+  });
+  function drop(e) {
+    var tap; if (grab && grab.id === e.pointerId) { var g = grab; grab = null; letFall(); tap = !g.moved; if (tap && e.type !== 'pointercancel') touched(g.e); else if (g.no) refuse(); return; }
+    if (!finger || finger.id !== e.pointerId) return; var f = finger; finger = null; if (f.far >= 12 || e.type === 'pointercancel') return;
+    if (run) { if (now - f.from < .4 && near(f) && !locked()) alone(); return; } if (PLACE[where()].who !== 'baby') return;
+    var low = f.y > size.y + 868 * size.s; alive.kick(low ? (f.x < size.x + 364 * size.s ? 0 : 1) : -1, f.x < size.cx ? 0 : 1, 1); if (gap(f, body(MAP.nose)) < 34) alive.blink();
+  }
+  stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop); window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
+  $('#balloon').addEventListener('click', function () { var e = b && $('#care-' + b.want); if (e) touched(e); });
+  // a thing of the drawer that reaches him starts its care, or he turns away
+  function reach() { if (!grab || !grab.moved || !grab.care || run || !near(grab)) return; if (D.accepts(b, grab.care)) { var g = grab, n = held; begin(g.care); if (!step().to) { grab = null; letFall(); } else { grab = g; held = n; $('#held').hidden = false; } } else grab.no = true; }
+
+  // --- the sun and the moon ---
+  var sky = $('#sky'), ball = $('#sun');
+  function night() { return !!b && (b.asleep || b.dusk || !!b.want && !!D.line(L.cares, b.want).night); }
+  function free() { return screen === 'room' && !run && !!b; }
+  function setSun() { var far = sky.clientWidth - 52; ball.style.transform = 'translateX(' + far * sun.at + 'px)'; ball.classList.toggle('moon', sun.at > .6); ball.setAttribute('aria-valuenow', Math.round(sun.at * 100)); ball.setAttribute('aria-disabled', String(!free())); sky.classList.toggle('off', !free()); $('#night').style.opacity = (sun.at * (b && b.asleep ? .3 : .38)).toFixed(3); }
+  function turnDay(dark) { var was = b; b = dark ? D.sunset(b) : D.sunrise(b); if (b === was) return; if (dark) alive.yawn(); waited = 0; store(); fill(); place($('#balloon'), balloonAt()); }
+  ball.addEventListener('pointerdown', function (e) { e.preventDefault(); if (!free() || sun.drag) return; try { ball.setPointerCapture(e.pointerId); } catch (err) {} sun.drag = { id: e.pointerId, x: e.clientX, at: sun.at }; });
+  ball.addEventListener('pointermove', function (e) { if (sun.drag && e.pointerId === sun.drag.id) { sun.at = Math.min(1, Math.max(0, sun.drag.at + (e.clientX - sun.drag.x) / (sky.clientWidth - 52))); setSun(); } });
+  function setDown(e) { if (!sun.drag || e.pointerId !== sun.drag.id) return; sun.drag = null; if (!free()) return; if (!night() && sun.at >= .9) turnDay(true); else if (night() && sun.at <= .1) turnDay(false); }
+  ball.addEventListener('pointerup', setDown); ball.addEventListener('pointercancel', setDown);
+  ball.addEventListener('keydown', function (e) { var dark = { End: true, ArrowRight: true, ArrowUp: true, Home: false, ArrowLeft: false, ArrowDown: false }[e.key]; if (dark === undefined || !free()) return; e.preventDefault(); if (dark !== night()) turnDay(dark); });
+
+  // --- one moment ---
+  var pace = { n: 0, sum: 0, worst: 0, fps: 0 };
+  function measure(ms) {
+    if (ms > 400) return; pace.n++; pace.sum += ms; pace.worst = Math.max(pace.worst, ms); if (pace.sum < 1500) return;
+    pace.fps = Math.round(pace.n * 1000 / pace.sum); $('#speed').textContent = pace.fps + ' fps\n' + Math.round(pace.worst) + ' ms'; if (pace.fps < 38 && dpr > 1.25 && !alive.frozen && screen !== 'start') { dpr = 1.25; sharp(); spread(); } pace.n = pace.sum = pace.worst = 0;
+  }
+  // which two places are on the screen, and how much of the second
+  function mixing(dt) {
+    var here = where(); if (run && !ending && leads() && run.at > 0) { fade = null; return [run.place, leads(), smooth(run.at)]; }
+    if (!fade && here !== settled) fade = { from: settled, to: here, at: 0 }; if (!fade) return [settled, settled, 1]; if (fade.to !== here) fade = { from: fade.to, to: here, at: 0 };
+    fade.at += dt / FADE; if (fade.at < 1) return [fade.from, fade.to, smooth(fade.at)]; settled = fade.to; fade = null; return [settled, settled, 1];
+  }
+  var mix = [null, null, 1], alphas = {}, drawn = '';
+  function solid(e, a) { var id = e.id; a = Math.round(a * 1000) / 1000; if (alphas[id] === a) return; alphas[id] = a; e.style.opacity = a; e.style.visibility = a ? 'visible' : 'hidden'; }
+  function mother(place, alpha, more, away) {
+    var layers = [], all = [0, 0, 900, 1277], uv = [0, 0, 1, 1], cell = function (i) { return [i / 4, 0, .25, 1]; }, lid = place === 'nurse' ? 0 : alive.pose.face.blink, push = [0, 0, 90, 0, 0], q = calm ? .4 : 1, busyBody = run && (run.alone || now - movedAt < STILL && (finger || grab)), high = place === 'shoulder';
+    layers.push([place, 1, all, uv]); if (more) layers.push([more[0], more[1], all, uv]);
+    if (place === 'arms') layers.push(['patches', 1 - eyes, EYES, cell(0)], ['patches', lid * (1 - eyes), EYES, cell(1)]); else if (high) layers.push(['patches', burp ? 0 : lid, UP, cell(2)], ['patches', burp, UP, cell(3)]);
+    else if (place !== 'nurse') { var full = place === 'suckle' ? smooth((run ? run.at : 0) * 1.5 - .4) : 0; layers.push(['patches', Math.max(lid, full), EYES, cell(1)]); }
+    if (run && !ending && place === run.place) { if ((place === 'nurse' || place === 'suckle')) push = [266, 742, 70, Math.sin(beat * 9) * 2.6 * q, Math.sin(beat * 9 + 1) * 3 * q]; if (high && busyBody) push = [300, 830, 130, Math.max(0, Math.sin(beat * 11)) * 9 * q, 0]; } if (high && burp) push = [300, 640, 200, 0, -12 * Math.sin(burp * 3.14) * q];
+    return { view: [view.s * size.q, view.x * size.q, (view.y + (away || 0) * (H - view.y)) * size.q], alpha: alpha, swell: [[560, 820, 260, .012 * Math.sin(beat * 1.5)], high ? [270, 800, 140, .016 * Math.sin(beat * 2.7)] : [360, 880, 130, .022 * Math.sin(beat * 2.7)]], push: push, sway: [450, 1330, swing], layers: layers };
+  }
+  function pictures() {
+    var p = PLACE[mix[0]], q = PLACE[mix[1]], w = mix[2], i = BACKS.indexOf(p.back), j = BACKS.indexOf(q.back), groups = [], shown = screen !== 'start';
+    BACKS.forEach(function (n, k) { if (k) solid($('#' + n), !shown ? (n === 'room' ? 1 : 0) : k === j ? (j > i ? smooth(w * 1.8) : 1) : k === i ? (i > j ? 1 - smooth(w * 1.8 - .4) : 1) : 0); });
+    var baby = !shown ? 0 : p.who === 'baby' && q.who === 'baby' ? 1 : q.who === 'baby' ? smooth(w * 1.8 - .4) : p.who === 'baby' ? 1 - smooth(w * 1.8) : 0, floor = !shown ? 0 : q.back === 'mat' ? (p.back === 'mat' ? 1 : w) : p.back === 'mat' ? 1 - w : 0;
+    solid(art.canvas, baby); solid($('#shade'), baby); var f = folding(); solid($('#blanket'), Math.min(floor, tips ? (f.n >= 3 ? 0 : f.n === 2 ? 1 - f.next : 1) : screen === 'colors' ? 0 : 1)); folded(f);
+    if (shown && baby < 1) {
+      if (p.who === 'mother' && q.who === 'mother') { if (p.face === q.face) groups.push(mother(mix[0] === 'nurse' || mix[0] === 'suckle' ? mix[0] : mix[0], 1, mix[0] === mix[1] ? null : [mix[1], w])); else groups.push(mother(mix[0], Math.min(1, 2 - 2 * w)), mother(mix[1], Math.min(1, 2 * w))); }
+      else { if (p.who === 'mother') groups.push(mother(mix[0], 1, null, smooth(w * 1.25))); if (q.who === 'mother') groups.push(mother(mix[1], 1, null, 1 - smooth(w * 1.25 - .1))); }
+      [[p, 1 - w], [q, w]].forEach(function (x, k) { if (x[0].who === 'bare' && !(k === 0 && p === q)) { var c = size.crib; groups.push({ view: [c.s * size.q, c.x * size.q, c.y * size.q], alpha: k && p !== q ? smooth(w * 1.5 - .5) : x[1], swell: [[385, 880, 260, .028 * Math.sin(beat * 1.5)], [385, 400, 260, .004 * Math.sin(beat * 1.5)]], push: [0, 0, 90, 0, 0], sway: [385, 700, 0], layers: [['bare', 1, [0, 0, 770, 1400], [0, 0, 1, 1]]] }); } });
+    }
+    solid(scene.canvas, groups.length ? 1 : 0); if (groups.length) scene.draw(groups); drawn = (baby ? ['baby'] : []).concat(groups.map(function (g) { return g.layers[0][0]; })).join('+'); if (baby) art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr });
+  }
+  // the folded blanket over him: from below, then from the left, then from the right
+  // where a fold is: n done, p of the one going, the angle of its tip (0 lying, 180 landed), how much of the next drawing shows, how solid the tip is
+  function folding() {
+    var n = tips ? tips.n : screen === 'colors' ? 3 : 0, p = tips && n < 3 ? Math.min(1, tips.at / L.day.done) : 0, turn = Math.min(1, p / TURN);
+    return { n: n, p: p, turn: turn, angle: calm ? 0 : 180 * (tips && tips.alone ? smooth(turn) : turn), next: calm ? p : smooth((p - TURN) / (1 - TURN)), flap: calm || !p ? 0 : 1 - smooth((p - .82) / .18) };
+  }
+  // the drawing after n folds: what of him is still seen, and what of the painting of the bundle
+  function shapes(n) {
+    var y = n ? 960 : 1480, a = n > 1 ? 450 : 0, r = n > 2 ? 350 : 850, px = function (v) { return Math.round(v) + 'px'; };
+    var pt = function (x, y) { return Math.round(size.pad + x * size.base) + 'px ' + Math.round(size.pad + y * size.base) + 'px'; }, left = a > 135, right = n >= 3, low = n >= 3 ? 650 : Math.max(650, y + 14), lx = left ? a - 70 : -90, rx = right ? r - 10 : 860;   // what is inside the blanket is not seen beside it; his head and hands always are
+    var him = n > 0 ? 'polygon(' + [pt(-90, -90), pt(860, -90), pt(860, 535), pt(right ? 668 : 860, 535), pt(right ? 668 : 860, 650), pt(rx, 650), pt(rx, low), pt(lx, low), pt(lx, 650), pt(left ? 95 : -90, 650), pt(left ? 95 : -90, 535), pt(-90, 535)].join() + ')' : 'none';
+    // the three edges hang like cloth: the one from below sags in the middle, the ones from the sides lean and swell
+    var hem = function (x) { return y + 46 * Math.sin(3.14 * x / 850); }, lean = function (x, v) { return x + 250 * Math.pow(1 - v, 1.4) + 34 * Math.sin(3.14 * v); }, end = Math.max(a, r), list = [[0, 1480]], v, x;
+    if (a) { list.push([0, 0], [lean(a, 0), 0]); for (v = 0; v <= 1.001; v += .125) list.push([lean(a, v), 560 + (hem(a) - 560) * v]); }
+    for (x = a; x < end; x += 50) list.push([x, hem(x)]); list.push([end, hem(end)]);
+    if (r < 850) { for (v = 1; v >= -.001; v -= .125) list.push([lean(end, v), 560 + (hem(end) - 560) * v]); list.push([lean(end, 0), 0], [850, 0]); } list.push([850, 1480]);
+    return [him, n >= 3 ? 'none' : 'polygon(' + list.map(function (q) { return px(Math.min(850, q[0])) + ' ' + px(q[1]); }).join() + ')'];
+  }
+  // the blanket over him. A fold is a tip of the open blanket that turns over its fold line, like a page, and lands on him; only then does the
+  // painting of the bundle take its place, fading in. With less motion asked there is no turning, only the fading.
+  var shaped = [-1, null, null], sight = '';
+  function folded(f) {
+    var e = $('#fold'), on = tips || screen === 'colors'; solid(e, on ? 1 : 0); if (!on) { art.canvas.style.clipPath = 'none'; return; }
+    if (shaped[0] !== f.n + ':' + size.base) shaped = [f.n + ':' + size.base, shapes(f.n), shapes(Math.min(3, f.n + 1))];
+    var A = shaped[1], B = shaped[2], tip = $('#under .tip'), going = f.p > 0, gone = f.n + (going && (!calm || f.next > .5) ? 1 : 0);
+    art.canvas.style.clipPath = (f.next > .6 ? B : A)[0]; $('#wrap').style.clipPath = A[1]; $('#wrap2').style.clipPath = B[1]; solid($('#wrap2'), going ? f.next : 0); if (tip) tip.style.opacity = going ? 0 : 1;
+    // the fold lines on the picture of the blanket (820 x 789): the rows at his shoulders and under his feet, the column beside him on each side
+    var hw = size.sheet / (2 * size.s), sx = 2 * hw / 820, sy = size.tall / size.s / 789, col = Math.round(Math.max(40, (hw - CUT[1]) / (2 * hw) * 820)), x0 = 425 - hw, y0 = (size.up - (size.y - 40 * size.s)) / size.s, a = size.rows[0], z = size.rows[1];
+    var far = 1 - (1 - Math.min(1, 560 / (hw - CUT[1]))) * f.turn, long = 1 + (size.reach - 1) * f.turn, at = 'translate(' + x0 + 'px,' + y0 + 'px) scale(' + sx + ',' + sy + ') ';
+    var open = 'inset(0 ' + (gone > 2 ? col : 0) + 'px ' + (gone > 0 ? 789 - z : 0) + 'px ' + (gone > 1 ? col : 0) + 'px)'; if (open !== sight) { sight = open; $('#blanket').style.clipPath = open; }        // a side that was folded leaves the mat whole, to the fold line
+    [3, 4].forEach(function (k) { var c = $('#flap' + k), side = going && !calm && k - 2 === f.n; solid(c, side ? 1 - smooth(f.turn * 1.6) : 0); if (side) { c.style.clipPath = k === 3 ? 'inset(0 ' + (410 - col) + 'px 0 0)' : 'inset(0 0 0 ' + (410 - col) + 'px)'; c.style.transform = at + 'translate(' + (k === 3 ? 0 : 410) + 'px,0)'; } });
+    for (var k = 0; k < 3; k++) {
+      var c = $('#flap' + k), seen = going && k === f.n ? f.flap : 0; solid(c, seen); if (!seen) continue; var deg = f.angle.toFixed(2), mid = (z - a) / 2;
+      if (k === 0) c.style.transform = at + 'translate(410px,' + z + 'px) perspective(1500px) rotateX(' + deg + 'deg) scaleY(' + long.toFixed(3) + ') translate(-410px,0)';
+      else { var line = k === 1 ? col : 410 - col; c.style.clipPath = k === 1 ? 'inset(0 ' + (410 - col) + 'px 0 0)' : 'inset(0 0 0 ' + (410 - col) + 'px)'; c.style.transform = at + 'translate(' + ((k === 1 ? 0 : 410) + line) + 'px,' + (a + mid) + 'px) perspective(1500px) rotateY(' + (k === 1 ? deg : -deg) + 'deg) scaleX(' + far.toFixed(3) + ') translate(' + -line + 'px,' + -mid + 'px)'; }
+      c.style.filter = 'brightness(' + (1 - .09 * Math.sin(f.angle * Math.PI / 180) - (f.angle > 90 ? .04 : 0)).toFixed(3) + ')';        // edge-on it takes less light, and its other side is a little darker
+    }
+  }
+  // what lies on him or beside him is in its place from the very moment it appears, never one frame somewhere else
+  function settle(dt) {
+    var lying = $('#under .lying'); if (lying) { var u = run.at, a = body(wide ? [800, 960] : [610, 1290]), z = 150 * size.s, t = goalAt(), k = run.alone || grab ? smooth(u) : smooth(u); lying.style.opacity = grab && grab.moved ? 0 : 1; place(lying, { x: a.x - z + (t.x - a.x) * k, y: a.y - z + (t.y - a.y) * k }); }
+    if (run && LOOK[run.care].place) { var s = 860 / 640 * size.s, inn = Math.min(1, run.fell = (run.fell || 0) + dt * 3); $('#cover').style.transform = 'translate(' + (size.x - 45 * size.s) + 'px,' + (size.y + (690 - 60 * (1 - smooth(inn))) * size.s) + 'px) scale(' + s + ')'; }
+  }
+  function extras(dt) {
+    var g = run && rule().gesture, me = run && !ending && !step().thing || run && !ending && g === 'rub', goal = me ? goalAt() : null, m = $('#mark'); solid(m, me && run.at > .02 ? 1 : 0); if (me) m.style.transform = 'translate(' + (goal.x - 27) + 'px,' + (goal.y - 27 - (PLACE[run.place].who === 'mother' ? 190 * view.s : 250 * size.s)) + 'px) scale(' + (.3 + run.at * .9) + ')';
+    joy += dt; var up = Math.min(1, joy / 1.3), at = babyAt(); solid($('#joy'), joy < 1.3 ? Math.sin(up * 3.14) : 0); if (joy < 1.3) $('#joy').style.transform = 'translate(' + (at.x + 34) + 'px,' + (at.y - 110 - up * 46) + 'px)';
+    burp = ending && run.care === 'lap' ? Math.min(1, Math.max(0, Math.min((1.5 - ending) / .15, (ending - .35) / .3))) : 0; var o = ending && run.care === 'lap' ? (1.5 - ending) / 1.2 : 2, c = ofMother(BURP); solid($('#puff'), o < 1 ? Math.sin(o * 3.14) : 0); if (o < 1) $('#puff').style.transform = 'translate(' + (c.x + 6 + o * 26) + 'px,' + (c.y - 40 - o * 44) + 'px) scale(' + (.5 + o * .7) + ')';
+    if (held && grab) { var hold = run && doing(0) && (g === 'drag' || g === 'pull'); $('#held').style.opacity = hold ? 1 - smooth(run.at * 1.5) : 1; $('#held').style.transform = 'translate(' + (grab.x - held.half) + 'px,' + (grab.y - held.half * 1.25) + 'px)'; }
+    settle(dt);
+  }
+  function helping(dt) {
+    var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g;
+    if (screen === 'room' && !run && b.want && !grab && !fade) level = kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
+    if (run) { e = $('#go'); if (e) e.classList.toggle('glow', !run.alone && !ending && waited > .6); level = !run.alone && !ending && !grab && waited > 3 ? 3 : 0; }
+    if (tips) { waited += grab || tips.alone ? -waited : dt; level = waited > 2.5 && !tips.rest ? 3 : 0; }
+    demo = level > 2 && !!(e || $('#go')); solid(h, demo ? .95 : 0); if (!demo) return; e = $('#go') || e; from = middle(e); target = tips || run ? goalAt() : babyAt(); g = tips ? 'drag' : run ? rule().gesture : 'drag'; var t = now % 2.4 / 2.4, k = smooth(t * 1.5), p;
+    if (g === 'drag' || g === 'pull') p = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k }; else p = { x: target.x + (g === 'pat' || g === 'hold' ? 0 : Math.sin(now * (g === 'swing' ? 2.1 : 5)) * 46), y: target.y + (g === 'pat' ? Math.abs(Math.sin(now * 5)) * -16 : 0) }; h.style.transform = 'translate(' + (p.x - 16) + 'px,' + (p.y - 4) + 'px)';
+  }
+  var demo = false;
+  function tick(dt) {
+    now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); if (!b) { mix = ['mat', 'mat', 1]; return; } mix = mixing(dt);
+    if (!sun.drag) { var goal = night() ? 1 : 0; if (sun.at !== goal) { sun.at = to(sun.at, goal, dt, 5); if (Math.abs(sun.at - goal) < .01) sun.at = goal; setSun(); } }
+    var want = PLACE[where()].back === 'changer' ? (wide ? 1.3 : .8) : screen === 'arrive' || screen === 'colors' ? size.fit : 1; if (size.now !== want) { size.now = Math.abs(size.now - want) < .004 ? want : to(size.now, want, dt, 9); spread(); }
+    var p = grab && grab.moved ? grab : resting() ? null : finger, s = { wrapped: !!tips || screen === 'colors', hungry: !run && !p && screen === 'room' && b.want === 'feed' ? waited : 0, wet: !run && screen === 'room' && b.want === 'diaper' ? waited : 0 };
+    s.see = p ? [(p.x - size.x) / size.s, (p.y - size.y) / size.s] : null; var c = grab && grab.moved && !run && grab.care && D.line(L.cares, grab.care); if (c && c.fills && gap(grab, body(MAP.mouth)) < Math.max(135, 420 * size.s)) s.offer = D.accepts(b, c.id) ? 'yes' : 'no'; if (now < refused) { s.offer = 'no'; s.see = s.see || [700, 700]; } alive.step(dt, s);
+    // the arms: how much they sway, and his eyes
+    var rock = run && run.care === 'rock' && run.step === 0, aim = rock && !ending ? (run.alone ? Math.sin(beat * 2.1) * .035 : p ? Math.max(-.05, Math.min(.05, (p.x - goalAt().x) / W * .22)) : 0) : where() === 'arms' ? Math.sin(beat * 1.2) * .008 : 0; swing = to(swing, aim * (calm ? .4 : 1), dt, 8);
+    var shut = now < startled ? 0 : rock ? smooth((run.at - .42) / .2) : run && run.care === 'rock' ? 1 : 0; eyes = to(eyes, shut, dt, now < startled ? 14 : 6);
+    helping(dt);
+  }
+  function frame(t) {
+    var ms = last ? t - last : 16; last = t; measure(ms); requestAnimationFrame(frame); var left = Math.min(.25, ms / 1000); while (left > 0) { tick(Math.min(.05, left)); left -= .05; } if (screen !== 'wait') { pictures(); extras(Math.min(.05, ms / 1000)); }
+  }
+
+  // --- for the tests ---
+  window.__baby = {
+    state: function () { return { ready: !!art && now > .2, face: alive.face, gaze: alive.pose.gaze.slice(), turn: alive.pose.turn, blinks: alive.blinks, fps: pace.fps }; }, at: function (n) { return body(MAP[n]); }, still: function () { alive.frozen = true; },
+    box: function () { return { left: size.x, top: size.y, right: size.x + 770 * size.s, bottom: size.y + 1400 * size.s }; },
+    pixels: function (x, y, w, h) { art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr }); var c = S.sheet(Math.round(w), Math.round(h)), g = c.getContext('2d'), k = size.now; g.drawImage(art.canvas, ((x - size.x) / k + size.pad) * dpr, ((y - size.y) / k + size.pad) * dpr, w / k * dpr, h / k * dpr, 0, 0, c.width, c.height); return Array.from(g.getImageData(0, 0, c.width, c.height).data).filter(function (v, i) { return i % 4 !== 3; }); }
+  };
+  window.__game = {
+    state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: drawn, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo }; },
+    fold: function () { var f = folding(); return { n: f.n, angle: f.p ? f.angle : 0, next: f.p ? f.next : 0, flap: f.flap }; },
+    at: function (n) { var one = { goal: goalAt, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox
+  };
+})();

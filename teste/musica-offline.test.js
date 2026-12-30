@@ -10,7 +10,7 @@ const raiz = path.join(__dirname, '..');
 const ler = (f) => fs.readFileSync(path.join(raiz, f), 'utf8');
 const Trilha = require('../trilha.js');
 const FAV = Trilha.offline.FAVORITAS;
-const IDS = ['estante', 'baguncolandia', 'peluqueria', 'vruuum', 'purpurina', 'rabiscolandia', 'campo-minado', 'batalha-naval', 'enigmas', 'labirinto', 'cozinha', 'a-garra', 'aqua', 'quem-e', 'glub-glub', 'jogoteca', 'fruta-podre', 'tijolaco', 'meu-amiguinho'];
+const IDS = ['estante', 'baguncolandia', 'peluqueria', 'vruuum', 'purpurina', 'rabiscolandia', 'campo-minado', 'batalha-naval', 'enigmas', 'labirinto', 'cozinha', 'a-garra', 'aqua', 'quem-e', 'glub-glub', 'jogoteca', 'fruta-podre', 'tijolaco', 'meu-amiguinho', 'nana-nenem'];
 const arquivo = (u) => u.replace(/^.*?\/kids\//, '');
 
 test('favoritas: uma por jogo e a da estante, arquivo que existe, até 4 MB', () => {
@@ -34,7 +34,7 @@ test('cada favorita é uma música que o próprio jogo já toca', () => {
   assert.ok(ler('peluqueria/musicas/musicas.json').includes('"' + nome('peluqueria') + '"'), 'peluqueria');
   for (const id of ['vruuum', 'purpurina']) assert.ok(ler(id + '/som.js').includes("'musicas/" + nome(id) + "'"), id);
   assert.ok(ler('rabiscolandia/som.js').includes("gr('" + nome('rabiscolandia').replace('.mp3', '') + "'"), 'rabiscolandia');
-  for (const id of ['campo-minado', 'batalha-naval', 'enigmas', 'labirinto', 'cozinha', 'a-garra', 'aqua', 'quem-e', 'glub-glub', 'jogoteca', 'fruta-podre', 'tijolaco', 'meu-amiguinho']) {
+  for (const id of ['campo-minado', 'batalha-naval', 'enigmas', 'labirinto', 'cozinha', 'a-garra', 'aqua', 'quem-e', 'glub-glub', 'jogoteca', 'fruta-podre', 'tijolaco', 'meu-amiguinho', 'nana-nenem']) {
     assert.ok(ler(id + '/app.js').includes(nome(id).replace('.mp3', '')), id + ': ' + nome(id));
   }
 });
@@ -73,7 +73,7 @@ const VIGIA = () => {
 };
 const tocandoBlob = (pg) => pg.evaluate(() => window.__audios.filter(a => !a.paused && a.currentTime > 0 && !a.error).map(a => a.src.slice(0, 5)).join(','));
 
-test('Guardar todos guarda as 19 favoritas; sem internet a rádio, a Bagunçolândia, o Vruuum! e o Campo Minado tocam a favorita por blob:', { timeout: 420000 }, async () => {
+test('Guardar todos guarda as 20 favoritas; sem internet a rádio, a Bagunçolândia, o Vruuum! e o Campo Minado tocam a favorita por blob:', { timeout: 420000 }, async () => {
   const { chromium } = require('playwright');
   const srv = servidor(); await new Promise(r => srv.listen(0, r));
   const base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
@@ -86,7 +86,7 @@ test('Guardar todos guarda as 19 favoritas; sem internet a rádio, a Bagunçolâ
     await pg.goto(base);
     await pg.evaluate(() => navigator.serviceWorker.ready);
 
-    // (1) ⬇ Guardar todos → as 19 favoritas no cache "bolinho-musicas"
+    // (1) ⬇ Guardar todos → as 20 favoritas no cache "bolinho-musicas"
     await pg.click('#todos button.forte');
     await pg.waitForFunction(() => /músicas favoritas guardadas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 300000 });
     // (25/Dez/2026) o Vruuum! guarda as músicas dele na mesma gaveta: espera as 35 e confere que lá só há as favoritas e elas,
@@ -94,7 +94,7 @@ test('Guardar todos guarda as 19 favoritas; sem internet a rádio, a Bagunçolâ
     const guardadas = () => pg.evaluate(() => caches.open('bolinho-musicas').then(c => c.keys()).then(k => k.map(r => r.url)));
     const esperadas = IDS.map(id => base + arquivo(FAV[id])), doVruuum = [...new Set(ler('vruuum/sw.js').match(/musicas\/[a-z0-9-]+\.mp3/g))].map(m => base + 'vruuum/' + m);
     const jaTem = await guardadas(); for (const u of esperadas) assert.ok(jaTem.includes(u), 'favorita guardada: ' + u);
-    assert.match(await pg.textContent('#todos .st'), /19 de 19 músicas favoritas/);
+    assert.match(await pg.textContent('#todos .st'), /20 de 20 músicas favoritas/);
     assert.strictEqual(doVruuum.length, 35);
     const todas = [...new Set([...esperadas, ...doVruuum])].sort();
     for (let i = 0; i < 240 && (await guardadas()).length < todas.length; i++) await pg.waitForTimeout(500);

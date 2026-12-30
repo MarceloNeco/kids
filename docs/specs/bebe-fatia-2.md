@@ -28,8 +28,13 @@ Hoje a manta "aparece" atrás de uma linha que varre a tela. O dono: "parece que
 | CA-59 | a primeira ponta | arrasto até a metade e paro; depois solto | parada, a ponta fica entre 40° e 140°; solta, volta a 0° em menos de 1 segundo e a dobra não conta |
 | CA-60 | "menos movimento" | toco numa ponta | a ponta não gira, e o desenho novo passa por valores intermediários de transparência (não troca de uma vez) |
 | CA-61 | as três dobras feitas | olho | os três cantos dobrados não estão mais no tapete; o resultado é o mesmo desenho da fatia 1 |
+| CA-72 | a chegada feita e as cores confirmadas | olho o quarto | a manta aberta está inteira, sem recorte nem ponta sobrando |
+| CA-73 | cada dobra, em 320 x 568, 390 x 844, 568 x 320 e 768 x 1024 | acompanho a ponta | ela nunca passa sobre o rosto nem sobre as mãozinhas |
+| CA-74 | a primeira ponta | arrasto depressa (um décimo de segundo) | a ponta ainda gira aos poucos e o desenho novo ainda aparece aos poucos; a dobra leva pelo menos 0,4 s |
+| CA-75 | uma dobra, com e sem "menos movimento" | olho as perninhas enquanto o desenho troca | nada fica mais escuro do que antes e depois |
+| CA-76 | cada dobra | meço a ponta na tela | em pé (perto de 90°) ela tem menos da metade do tamanho de deitada; no fim só fica o embrulho |
 
-Testes: `game.test.js` (CA-57 a CA-61). Continuam valendo CA-21, CA-22, CA-45 e CA-54.
+Testes: `game.test.js` (CA-57 a CA-61, CA-72 a CA-76). Continuam valendo CA-21, CA-22, CA-45 e CA-54.
 **Sem teste automático:** se a dobra parece pano de verdade (olho nas fotos de cada momento, antes de publicar).
 
 ## Parte B · o nome e a estante
