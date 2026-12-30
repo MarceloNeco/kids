@@ -233,7 +233,7 @@ for (const size of [[320, 480], [390, 844], [844, 390], [568, 320], [1024, 768]]
   await done(pg); await over(pg);
   const t = await tour(pg);
   assert.deepEqual(t.pinned, ['girl', 'girl-side', 'girl-far']);
-  const shots = {}; for (const id of t.pinned) { const p = shots[id] = await photo(pg, id); assert.ok(p.skin > 400 && p.hair > 1500, id + ': ' + p.skin + ' points of skin and ' + p.hair + ' of hair in the photo'); }
+  const shots = {}; for (const id of t.pinned) { const p = shots[id] = await photo(pg, id); assert.ok(p.skin > 400 && p.hair > (id === 'girl' ? 6000 : 8500), id + ': ' + p.skin + ' points of skin and ' + p.hair + ' of hair in the photo (whole hair, behind and in front: 6568 from the front, 10779 from a side)'); }
   assert.ok(apart(shots.girl, shots['girl-side']) > 15 && apart(shots.girl, shots['girl-far']) > 15 && apart(shots['girl-side'], shots['girl-far']) > 15, 'two photos are the same');
   for (const id of ['girl', 'girl-side', 'girl-far']) {
     await snap(pg, id); await camera(pg);
@@ -410,6 +410,9 @@ test('CA-178: from the side her teeth stay white in every skin', async () => {
     // and the skin around the mouth did change (the mouth is not left out whole)
     let skinNow = 0, n = 0; for (let i = 0; i < all.length; i += 4) if (wide[i + 3] > 250 && wide[i] > 225 && wide[i] - wide[i + 2] > 60 && wide[i + 1] > 150) { n++; if (Math.abs(all[i] - wide[i]) + Math.abs(all[i + 1] - wide[i + 1]) + Math.abs(all[i + 2] - wide[i + 2]) > 30) skinNow++; }
     if (skin === 'deep' || skin === 'dark') assert.ok(n > 500 && skinNow > n * 0.9, skin + ': the skin around the mouth kept the colour of the painting: ' + skinNow + ' of ' + n);
+    // nor are her lips, right beside the teeth: what has colour there is not tooth
+    let lips = 0, kept = 0; for (let i = 0; i < now.length; i += 4) if (painted[i] > 180 && (painted[i] - painted[i + 2]) / painted[i] > 0.42) { lips++; if (Math.abs(now[i] - painted[i]) + Math.abs(now[i + 1] - painted[i + 1]) + Math.abs(now[i + 2] - painted[i + 2]) <= 30) kept++; }
+    if (skin === 'deep' || skin === 'dark') assert.ok(lips > 300 && kept < lips * 0.1, skin + ': ' + kept + ' of ' + lips + ' points of the lips beside the teeth kept the colour of the painting');
     clean(pg); await pg.context().close();
   }
 });
