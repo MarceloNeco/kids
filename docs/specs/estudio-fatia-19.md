@@ -48,6 +48,8 @@ tem a revelação de antes: só de frente, com a foto de "como chegou".
 - **RN-80. Tocar numa fotinho mostra aquele lado.** O passeio para, o lado tocado aparece grande e fica. A fotinho do
   lado que está grande fica marcada. Se o passeio ainda não tinha terminado, as fotinhos que faltavam são pregadas na
   hora. Tocar na de "como chegou" não faz nada.
+  Uma fotinho que ainda não podia ser feita (o outro lado ainda não estava pronto) é pregada quando o lado fica pronto,
+  sem mudar o lado que está grande.
 - **RN-81. Os botões valem o tempo todo.** "Cortar mais" e "Outro cliente" estão na tela desde o começo do passeio.
   "Cortar mais" volta ao salão de frente, com o cabelo como estava e com o que dava para desfazer; a revelação seguinte
   começa de novo, com fotinhos novas. Nada é guardado no aparelho.
@@ -99,6 +101,18 @@ tem a revelação de antes: só de frente, com a foto de "como chegou".
 - **CA-176 (RN-77).** Dado um corte feito de lado, no salão, quando se faz a revelação, "Cortar mais" e se vira a
   cabeça, então o lado tem a mesma contagem de cabelo de antes (a revelação não muda o cabelo de nenhum lado).
 
+- **CA-177 (RN-77).** Com pele ou cor de cabelo escolhida, no outro lado tudo é desenhado espelhado junto: corpo, rosto
+  e cabelo; de lado e de frente nada está espelhado.
+- **CA-178 (RN-78).** De lado, os dentes dela continuam brancos em toda pele (no máximo 5 % dos pontos dos dentes mudam),
+  e a pele em volta da boca muda de cor.
+- **CA-179 (RN-79).** Com o cabelo molhado, o cabelo de cada fotinho é mais escuro que o da fotinho com o cabelo seco
+  (pelo menos 15 %).
+- **CA-180 (RN-80).** Dado o outro lado ainda não pronto, quando se toca numa fotinho, então o passeio para, e a
+  fotinho do outro lado é pregada quando ele fica pronto, sem mudar o lado que está grande.
+- **CA-181 (RN-85).** Dado o outro lado que leva um segundo para ficar pronto, o passeio espera por ele e o mostra.
+- **CA-182 (RN-83).** Com tranças e sem a pintura das tranças de lado, a revelação é de frente, sem fotinhos, sem erro.
+- **CA-183 (RN-79).** Cada fotinho mostra o rosto sorrindo (é diferente da mesma fotinho feita com o rosto calmo).
+
 ## 6. Critérios antigos que mudam
 
 - Fatia 16, RN-52 e o critério que diz "Pronto, de lado, revela de frente": continua começando e terminando de frente;
@@ -117,6 +131,11 @@ cabeça para o outro lado no salão; o menino e os outros clientes de lado; sust
 entre um lado e o outro; guardar ou
 compartilhar as fotos; uma música própria da revelação (é do SonarONE; o som de "pronto" é o de hoje).
 A trança feita de frente aparece nos lados como hoje ao virar a cabeça (quanto de trança, não qual mecha).
+
+- Conhecido e deixado: num aparelho quatro vezes mais lento, montar o outro lado com pele e cabelo escolhidos trava
+  a página por cerca de 0,9 s (medido pela revisão; no computador do teste, até 0,24 s). Em tela com menos de 320 pontos
+  de largura a terceira fotinho passa da borda. Se só a pintura do sorriso de lado não chegar, a menina fica calma de
+  lado e o outro lado fica de fora.
 
 ## 8. Notas técnicas
 
@@ -141,3 +160,13 @@ A trança feita de frente aparece nos lados como hoje ao virar a cabeça (quanto
   (RN-79, CA-168, agora também em 568 x 320). (3) Com dois lados, corte, tinta e trança só chegavam ao primeiro lado
   visitado, porque a memória da última virada era uma só por cliente: cada lado guarda a sua (CA-164, CA-165). Os
   critérios foram numerados de novo (CA-162 a CA-176), porque a fatia 18 usou até o CA-161.
+- 30/Dez/2026, depois da revisão independente ("não pode publicar", 5 achados reproduzidos: 1 alto, 1 médio, 3 baixos),
+  cada um com teste vermelho antes do conserto. (1) Alto: com pele ou cor de cabelo escolhida, o corpo do outro lado era
+  espelhado duas vezes (ficava ao contrário sob o cabelo espelhado), porque o corpo colorido é uma tela dentro de
+  `#figure`: o espelho vale só para o que está direto em `#client` (CA-177). (2) De lado, os dentes pegavam a cor da pele
+  nas peles escuras: a linha do lado ganhou `teeth`, o contorno dos dentes na pintura do sorriso, e o que tem pouca cor ali
+  dentro não é pele (CA-178). (3) As fotinhos mostravam o cabelo seco: a fotinho usa o mesmo estilo de cabelo molhado da
+  tela (CA-179). (4) Um toque numa fotinho antes de o outro lado ficar pronto deixava esse lado de fora para sempre
+  (CA-180). (5) Regras sem teste: a espera pelo outro lado (CA-181), tranças sem a pintura de lado (CA-182), o sorriso
+  nas fotinhos (CA-183); o CA-174 mede também com pele e cabelo escolhidos. **Um teste que atrasa pinturas já vistas
+  precisa desligar o cache do navegador: sem isso a página nem pede o arquivo.**

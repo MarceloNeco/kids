@@ -330,8 +330,8 @@ test('CA-173: in the salon the head turns to one side only, before and after a r
   clean(pg); await pg.context().close();
 });
 
-test('CA-174: the other side is built at the first Done and goes when a client sits down; the page never stops for long', async () => {
-  const pg = await chair('girl', { lists: QUICK });
+for (const dots of [[], ['.dot[data-skin="deep"]', '.dot[data-shade="black"]']]) test('CA-174: the other side is built at the first Done and goes when a client sits down; the page never stops for long' + (dots.length ? ', with a skin and a colour of hair chosen' : ''), async () => {
+  const pg = await chair('girl', { lists: QUICK, dots });
   assert.deepEqual((await S(pg, 'views')).ids, ['girl-side'], 'before the first Done');
   await pg.evaluate(() => { window.__long.length = 0; });
   await done(pg); await over(pg);
@@ -371,3 +371,122 @@ test('CA-176: the reveal changes the hair of no side', async () => {
   assert.equal(await count(pg), side, 'the side changed with the reveal'); assert.deepEqual(await net(), was, 'the hair of the side is not as it was left');
   clean(pg); await pg.context().close();
 });
+
+// ---------- after the independent review (spec, history): each one failed before its fix ----------
+// which way a painted thing of the client is drawn on the screen: the product of the mirrors from it up to #client
+const way = (pg, sel) => P(pg, sel => [].map.call(document.querySelectorAll(sel), e => { let k = 1; for (let n = e; n && n.id !== 'stage'; n = n.parentElement) { const t = getComputedStyle(n).transform; if (t && t !== 'none') k *= Math.sign(new DOMMatrix(t).a); } return k; }), sel);
+
+test('CA-177: with a skin and a colour of hair chosen, the other side is mirrored whole: body, face and hair the same way', async () => {
+  for (const dots of [['.dot[data-skin="deep"]'], ['.dot[data-shade="blonde"]'], ['.dot[data-skin="fair"]', '.dot[data-shade="red"]']]) {
+    const pg = await chair('girl', { lists: QUICK, dots });
+    await done(pg); await over(pg);
+    await snap(pg, 'girl-side');
+    for (const k of await way(pg, '#client canvas, #figure > *')) assert.equal(k, 1, dots + ': something is mirrored from the side');
+    await snap(pg, 'girl-far');
+    const ways = await way(pg, '#client canvas, #figure > *');
+    assert.ok(ways.length >= 8, 'nothing to measure');
+    assert.deepEqual(ways.filter(k => k !== -1), [], dots + ': from the other side, some things are drawn the other way round: ' + ways.join());
+    await snap(pg, 'girl');
+    for (const k of await way(pg, '#client canvas, #figure > *')) assert.equal(k, 1, dots + ': something is mirrored from the front');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-178: from the side her teeth stay white in every skin', async () => {
+  const mouth = [322, 482, 400, 520], around = [300, 440, 420, 560];   // where her teeth are in the painting, and the mouth with the skin around it
+  const piece = (pg, sel, mouth) => P(pg, ([sel, box]) => { const e = document.querySelector(sel), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1040; c.height = 1400; x.drawImage(e, 0, 0, 1040, 1400); return Array.from(x.getImageData(box[0], box[1], box[2] - box[0], box[3] - box[1]).data); }, [sel, mouth]);
+  let pg = await chair('girl', { lists: QUICK });
+  await done(pg); await over(pg); await snap(pg, 'girl-side');
+  const painted = await piece(pg, '#figure .smile', mouth), wide = await piece(pg, '#figure .smile', around);
+  const teeth = []; for (let i = 0; i < painted.length; i += 4) if (painted[i] > 215 && painted[i + 1] > 200 && painted[i + 2] > 180 && painted[i] - painted[i + 2] < 60) teeth.push(i);
+  assert.ok(teeth.length > 120, 'the teeth of the painting were not found: ' + teeth.length);
+  clean(pg); await pg.context().close();
+  for (const skin of ['fair', 'tan', 'dark', 'deep']) {
+    pg = await chair('girl', { lists: QUICK, dots: ['.dot[data-skin="' + skin + '"]'] });
+    await done(pg); await over(pg); await snap(pg, 'girl-side');
+    const now = await piece(pg, '#figure .smile', mouth), all = await piece(pg, '#figure .smile', around);
+    let changed = 0; for (const i of teeth) if (Math.abs(now[i] - painted[i]) + Math.abs(now[i + 1] - painted[i + 1]) + Math.abs(now[i + 2] - painted[i + 2]) > 30) changed++;
+    assert.ok(changed <= teeth.length * 0.05, skin + ': ' + changed + ' of ' + teeth.length + ' points of the teeth took the colour of the skin');
+    // and the skin around the mouth did change (the mouth is not left out whole)
+    let skinNow = 0, n = 0; for (let i = 0; i < all.length; i += 4) if (wide[i + 3] > 250 && wide[i] > 225 && wide[i] - wide[i + 2] > 60 && wide[i + 1] > 150) { n++; if (Math.abs(all[i] - wide[i]) + Math.abs(all[i + 1] - wide[i + 1]) + Math.abs(all[i + 2] - wide[i + 2]) > 30) skinNow++; }
+    if (skin === 'deep' || skin === 'dark') assert.ok(n > 500 && skinNow > n * 0.9, skin + ': the skin around the mouth kept the colour of the painting: ' + skinNow + ' of ' + n);
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-179: the photos show the hair as wet as it is', async () => {
+  const dark = p => { let l = 0, n = 0; for (let i = 0; i < p.p.length; i += 4) { const r = p.p[i], g = p.p[i + 1], b = p.p[i + 2]; if (p.p[i + 3] > 200 && r - b > 25 && !(r > 200 && g > 130)) { l += 0.3 * r + 0.59 * g + 0.11 * b; n++; } } return l / Math.max(1, n); };
+  const shots = {};
+  for (const wet of [false, true]) {
+    const pg = await chair('girl', { lists: QUICK });
+    if (wet) { await take(pg, 'spray'); for (let k = 0; k < 4 && (await S(pg, 'wet')) < 1; k++) for (const y of [300, 420, 540, 660, 780]) await stroke(pg, [330, y], [720, y + 40], 16); await away(pg); assert.equal(await S(pg, 'wet'), 1, 'the hair did not get wet'); }
+    await done(pg); await over(pg);
+    for (const id of ['girl', 'girl-side', 'girl-far']) (shots[id] = shots[id] || []).push(dark(await photo(pg, id)));
+    clean(pg); await pg.context().close();
+  }
+  for (const id in shots) assert.ok(shots[id][1] < shots[id][0] * 0.85, id + ': the hair of the photo is as light wet (' + shots[id][1].toFixed(0) + ') as dry (' + shots[id][0].toFixed(0) + ')');
+});
+
+// the paintings asked for after Done come late (the other side is built from them). The browser would give them from
+// its memory, without asking: its cache is switched off first
+async function late(pg, ms) {
+  const cdp = await pg.context().newCDPSession(pg); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await pg.route(/side-girl/, async r => { await new Promise(f => setTimeout(f, ms)); try { await r.continue(); } catch (e) {} });
+}
+
+test('CA-180: a tap on a photo before the other side is ready: its photo is pinned when it comes, and the side on the screen stays', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await late(pg, 3000);
+  await done(pg);
+  await pg.waitForFunction(() => window.__studio.tour().pinned.length >= 1, null, { timeout: 5000 });
+  await pg.evaluate(() => document.querySelector('.snap[data-side="girl"]').click());
+  const t = await tour(pg);
+  assert.equal(t.walking, false); assert.ok(!t.pinned.includes('girl-far'), 'the other side was ready too soon for this test: ' + t.pinned);
+  await pg.waitForFunction(() => window.__studio.tour().pinned.length === 3, null, { timeout: 8000 }).catch(() => {});
+  const end = await tour(pg);
+  assert.deepEqual(end.pinned, ['girl', 'girl-side', 'girl-far'], 'the photo of the other side never came');
+  assert.equal(end.at, 'girl', 'the side on the screen changed when the photo came'); assert.deepEqual(end.on, ['girl']);
+  assert.equal(await S(pg, 'who'), 'girl');
+  assert.ok((await photo(pg, 'girl-far')).hair > 1500, 'the photo that came late is empty');
+  await snap(pg, 'girl-far');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-181: the other side takes a second to be ready: the walk waits for it and shows it', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await late(pg, 1000);
+  await done(pg);
+  const seenAt = []; const t0 = Date.now();
+  while (Date.now() - t0 < 9000) { const t = await tour(pg); if (seenAt[seenAt.length - 1] !== t.at) seenAt.push(t.at); if (!t.walking && seenAt.length > 1) break; await pg.waitForTimeout(40); }
+  assert.deepEqual(seenAt, ['girl', 'girl-side', 'girl-far', 'girl'], 'the walk did not wait for the other side');
+  assert.ok(Date.now() - t0 > 1100, 'the other side was not late in this test');
+  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far']);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-182: with braids and without the painting of the braids from the side, the reveal is from the front, without photos', async () => {
+  const block = /side-girl-braids/;
+  const pg = await chair('girl', { lists: QUICK, block });
+  await braidAll(pg, FRONT);
+  await done(pg);
+  await pg.waitForFunction(() => !window.__studio.tour().walking, null, { timeout: 8000 });
+  const t = await tour(pg);
+  assert.equal(t.at, 'girl'); assert.equal(await S(pg, 'who'), 'girl'); assert.deepEqual(t.pinned, [], 'a side that cannot show the braids is in the walk');
+  assert.equal(await pg.locator('.snap').count(), 0);
+  assert.deepEqual(pg.errors.filter(e => !block.test(e)), [], 'errors on the page');
+  await pg.context().close();
+});
+
+test('CA-183: each photo shows her smiling', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  // the same photos, made by the engine with the calm face, to compare
+  const calm = {};
+  const shoot = () => P(pg, () => { const c = document.createElement('canvas'); c.width = 156; c.height = 210; window.StudioHair.shot(c); return { w: 156, h: 210, p: Array.from(c.getContext('2d').getImageData(0, 0, 156, 210).data) }; });
+  await pg.waitForFunction(() => window.__studio.face() === 'calm');
+  calm.girl = await shoot(); await turn(pg); await pg.waitForFunction(() => window.__studio.face() === 'calm'); calm['girl-side'] = await shoot(); await turn(pg);
+  await done(pg); await over(pg);
+  for (const id of ['girl', 'girl-side']) { const d = apart(await photo(pg, id), calm[id]); assert.ok(d > 0.4, id + ': the photo has the calm face (' + d.toFixed(2) + ')'); }
+  const d = apart(await photo(pg, 'girl-far'), calm['girl-side'], true); assert.ok(d > 0.4, 'girl-far: the photo has the calm face (' + d.toFixed(2) + ')');
+  clean(pg); await pg.context().close();
+});
+
