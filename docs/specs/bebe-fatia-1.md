@@ -6,7 +6,7 @@ Item: PENDENCIAS #153. Quadro: `docs/quadro-de-projeto/cuidar-do-bebe/`, página
 coisas? Se sim, faça"). Ele **não** respondeu às três perguntas da página 3. Por isso esta ficha se divide:
 
 - **Parte A, agora:** as regras do dia e o guardar, sem tela. Não gasta crédito, não muda nada no ar e se desfaz fácil.
-- **Parte B, espera o "pode" dele:** as pinturas (créditos), a tela do dia e a publicação no endereço de prova. Não se faz tela com
+- **Parte B, liberada por ele em 30/Dez/2026 (seção 3):** as pinturas (créditos), a tela do dia e a publicação no endereço de prova. Não se faz tela com
   desenho improvisado: o bebê da prova dorme de touca e mama deitado, e isso o jogo não pode ensinar.
 
 O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce sem nome, e um nome cabe em qualquer dia.
@@ -64,17 +64,73 @@ O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce s
 
 Testes: `prova-bebe/teste/day.test.js` (CA-1 a CA-10, CA-17, CA-19 e CA-20, sem navegador) e `prova-bebe/teste/keep.test.js` (CA-11 a CA-16 e CA-18).
 
-## 3. Parte B, ainda sem critérios
+## 3. Parte B: a tela (30/Dez/2026)
 
-Sete pinturas (página 3, seção 9), a tela do dia, os três idiomas, "menos movimento", teclado, e a troca da página de prova. Os
-critérios são escritos quando o dono responder, antes do código.
+O dono respondeu "sim as 3 do bebê" em 30/Dez/2026: nome no segundo dia, até 40 créditos de imagem para a versão 1, e publicar esta
+parte no endereço de prova. A página da prova vira a página do jogo, no mesmo endereço; o bebê vivo dela continua, no quarto.
+
+### Regras
+
+- **RN-15.** Começo: um cartão para cada bebê guardado, o último visitado primeiro, até três, e um cartão ✨ para um novo enquanto
+  houver lugar. Na primeira vez só há o ✨. Nada se apaga.
+- **RN-16.** Chegada: a criança dobra as três pontas da manta, uma de cada vez, arrastando ou tocando. Só depois escolhe a cor da
+  manta e o tom de pele (ou 🎲) e segue com ✓. O bebê já está guardado quando a manta fecha.
+- **RN-17.** No quarto, a gaveta mostra um cuidado no começo e mais um a cada pedido atendido, até três. O que ele pede está sempre
+  entre eles. De noite só aparece ninar.
+- **RN-18.** Todo passo se faz arrastando, tocando ou pelo teclado. O desenho acompanha o passo: solto no meio, fica onde parou.
+- **RN-19.** Mamar: colo da mamãe, e a criança escolhe entre o paninho e a mamadeira. O bebê nunca mama deitado reto. Pedindo
+  arroto, continua no colo até arrotar.
+- **RN-20.** Fralda: um paninho cobre o bebê do começo ao fim, ele está sempre vestido, e a mão de um adulto fica ao lado.
+- **RN-21.** Dormir: sem touca, de barriga para cima, no berço vazio. Balanço depressa só abre os olhos dele.
+- **RN-22.** Boa noite: dois botões do mesmo tamanho, 👋 (volta ao começo) e ☀️ (mais um dia). Nada começa sozinho. Quem fecha a
+  página com ele dormindo encontra a mesma tela ao voltar.
+- **RN-23.** Na manhã do segundo dia ela dá o nome: apelidos prontos, 🎲 ou teclado. Pode pular, e a pergunta volta na manhã
+  seguinte. O nome aparece no cartão e na tela de boa noite, e não sai do aparelho.
+- **RN-24.** Depois de cada cuidado o bebê é guardado sozinho. Se o aparelho não guarda, uma nuvenzinha riscada avisa.
+- **RN-25.** Cuidado que ele não quer: vira o rosto, o objeto volta, nada se perde. O sol pode ser puxado e devolvido a qualquer hora
+  em que não há cuidado acontecendo.
+- **RN-26.** Sem som nesta fatia. Palavras, só os apelidos e o campo do nome. Valem as regras da prova para carinho, olhar, piscar,
+  "menos movimento", PNG no lugar de WebP e aparelho sem WebGL.
+
+### Critérios
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-21 | a primeira visita | abro | só o cartão ✨; depois de criar um bebê e voltar, o cartão dele abre onde estava |
+| CA-22 | a chegada | dobro as três pontas, arrastando ou tocando | a manta fecha, ele fica guardado, e só então aparecem as cores |
+| CA-23 | as cores | escolho manta e pele, ou 🎲, e ✓ | o desenho muda na tela, e o bebê guardado tem a escolha |
+| CA-24 | o quarto no primeiro dia | faço o que ele pede | a gaveta vai de um para dois e três cuidados, e o pedido está sempre nela |
+| CA-25 | cada um dos quatro cuidados | faço com o dedo; depois só com toques; depois só com o teclado | termina nos três jeitos, e o pedido seguinte aparece |
+| CA-26 | um passo no meio | solto | o desenho para onde está, e continua de lá quando volto |
+| CA-27 | a mamada | escolho paninho, ou mamadeira | as duas terminam; o bebê está no colo o tempo todo; em seguida pede arroto, sem sair do colo |
+| CA-28 | a fralda | olho cada passo | o paninho está sobre o bebê do começo ao fim |
+| CA-29 | ninar | balanço devagar; depois depressa | devagar anda; depressa não anda e os olhos ficam abertos |
+| CA-30 | o bebê no berço | olho | desenho sem touca, berço vazio, os dois botões do mesmo tamanho; nada muda sozinho em 5 segundos |
+| CA-31 | ele dorme | fecho e abro a página; toco no cartão | a tela de boa noite de novo; ☀️ traz o dia seguinte |
+| CA-32 | a manhã do segundo dia | escolho um apelido, escrevo um nome, ou pulo | o nome fica guardado e aparece no cartão; pulando, a pergunta volta na manhã seguinte |
+| CA-33 | ele pede uma coisa | espero | corpo, balão, brilho na gaveta e mãozinha, nesta ordem; mais nada depois |
+| CA-34 | ele não quer mamar | ofereço | vira o rosto, o objeto volta, o pedido é o mesmo |
+| CA-35 | o sol | puxo até a lua e devolvo | aparece só ninar; devolvendo, volta o mesmo pedido |
+| CA-36 | um dia inteiro sorteado | jogo do ✨ até a manhã seguinte | dá para chegar ao fim só tocando no que brilha |
+| CA-37 | 320 x 568, 390 x 844, 844 x 390 e 1024 x 600, em cada tela | olho | nada rola, nada fica cortado, botão nenhum cobre outro nem o rosto do bebê, e todos têm 44 pontos ou mais |
+| CA-38 | sem WebP; sem WebGL; sem lugar para guardar | jogo um cuidado | funciona nos três; no último a nuvenzinha aparece |
+| CA-39 | as três línguas | abro em cada uma | nomes dos botões e apelidos mudam; sem erro e nada pedido fora do site |
+| CA-40 | três bebês guardados | abro | três cartões e nenhum ✨ |
+| CA-41 | os arquivos | olho | fora da estante e de `sw.js`; imagens até 400 KB, cada WebP com cópia PNG |
+
+Testes: `prova-bebe/teste/game.test.js` (CA-21 a CA-40), `baby.test.js` (o bebê vivo, no quarto) e `files.test.js` (CA-41).
+**Sem teste automático:** se dá vontade de cuidar; velocidade no tablet de verdade (engrenagem).
+
+**Saem da página, com a prova:** trocar a cor do macacão (volta na fatia da roupinha) e a mamadeira solta no tapete, porque ele mamava
+deitado. Os critérios da prova sobre isso (CA-4 a CA-8, CA-13 na parte da roupa, CA-19 e CA-20 de `bebe-prova-viva.md`) deixam de valer.
 
 ## 4. Fora desta fatia
 
-Velinha, segunda idade, manias, roupas, banho, papinha, três berços, baú, cartão, sons.
+Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú, cartão, álbum, plantinha na janela, sons, aba "Tela inteira".
 
 ## 5. Histórico
 
 - 29/Dez/2026: ficha criada, parte A.
 - 30/Dez/2026: revisão independente ("ainda não"): 5 achados reproduzidos, nenhum alto. Todos consertados, cada um com teste antes
   (CA-17 a CA-20, e casos novos em CA-3, CA-12 e CA-13).
+- 30/Dez/2026: respostas do dono às três perguntas; parte B escrita (RN-15 a RN-26, CA-21 a CA-41).
