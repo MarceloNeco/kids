@@ -28,6 +28,7 @@ algo foi desfeito: conserte o jogo, não o teste.
 10. **Selfie:** o braço vai para a frente, nunca para o alto; todos olham para o celular; o rosto não entorta.
 11. **Tela:** o menor número de botões possível e mais espaço para as roupas; bom no celular, no tablet e no computador.
 12. **Desenhos do dono:** quando ele manda a figura, recorte e use a dele em vez de imitar. Foto de criança e folha de referência inteira nunca entram no repositório, que é público.
+13. **Celular na mão** (30/Dez/2026): o lado acompanha a mão. Mão para cima mostra a parte de trás (capinha e adesivos); mão para baixo, ou o tchau, mostra a tela. Para trocar de lado ele gira de verdade, afinando no meio; nunca troca de um quadro para o outro e nunca vira um risco.
 
 O porquê e os testes de cada uma: `docs/specs/purpurina-personagem-pintada.md`, `purpurina-celular.md` e `purpurina-musicas-pop.md`.
 
@@ -61,7 +62,7 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `phone.js` | o celular: listas (modelos, cores, capinhas, adesivos, fundos, toques) e o desenho dele |
 | `phone-screen.js` | a tela do celular: girar, abrir, enfeitar, tocar nas teclas |
 | `painted-look.js` | **só regras**: listas de roupas, cabelos, peles, cores, cenários e desafios; confere um look, traduz o look antigo, conta estrelas, pinta as cores nas peças |
-| `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar |
+| `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar; de que lado o celular aparece e a virada dele (`facing`) |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |
 | `dances.js` | só números: o movimento do shuffle e das variações da Baladinha (gerado no repositório `frentes`, nunca à mão) |
 | `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`), os acessórios e as pinturas de rosto (`acc-`), as máscaras de cor (`mask-`, `makeup.webp`) e `thumbs.webp` |

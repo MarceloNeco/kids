@@ -86,3 +86,12 @@ test('CA-18: a write that failed once does not pass over what another window kep
   const r = await pg.evaluate(async () => { const before = k.kept, s = await k.save(a2); return { before, ok: s.ok, name: s.baby.name, now: (await k.load('a')).baby.name, kept: k.kept }; });
   assert.deepEqual(r, { before: false, ok: false, name: 'NewerB', now: 'NewerB', kept: true });
 });
+
+test('RN-32: a fourth baby is not kept, and the three stay', { timeout: 30000 }, async t => {
+  const pg = await open(t), r = await pg.evaluate(async () => {
+    const k = await BabyKeep.open(); for (const id of ['a', 'b', 'c']) await k.save(fresh(id));
+    const fourth = await k.save(fresh('d'), 3), old = await k.save((await k.load('b')).baby, 3), free = (await k.save(fresh('e'))).ok, all = await k.list();
+    return { fourth, old: old.ok, free, ids: all.map(x => x.id).sort(), kept: k.kept };
+  });
+  assert.equal(r.fourth.ok, false); assert.equal(r.fourth.baby, null); assert.equal(r.fourth.full, true); assert.equal(r.old, true); assert.equal(r.free, true, 'without a limit asked, the keeper keeps'); assert.deepEqual(r.ids, ['a', 'b', 'c', 'e']); assert.equal(r.kept, true);
+});

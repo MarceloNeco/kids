@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.29.0",
+      "data": "30/Dez/2026",
+      "hora": "01:00:00",
+      "pt": [
+        "O celular acompanha a mão! Mão para cima: você vê a capinha com os adesivos. Mão para baixo ou no tchau: você vê a tela. Para trocar de lado ele gira de verdade, e não some mais enquanto ela dança."
+      ],
+      "en": [
+        "The phone follows her hand! Hand up: you see the case with its stickers. Hand down or waving: you see the screen. It really turns around to change sides, and it no longer vanishes while she dances."
+      ],
+      "es": [
+        "¡El móvil sigue la mano! Mano arriba: ves la funda con sus pegatinas. Mano abajo o saludando: ves la pantalla. Para cambiar de lado gira de verdad, y ya no desaparece mientras baila."
+      ]
+    },
+    {
       "versao": "0.28.0",
       "data": "29/Dez/2026",
       "hora": "00:45:00",
