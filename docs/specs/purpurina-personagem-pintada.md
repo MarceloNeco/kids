@@ -80,6 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -403,9 +404,9 @@ levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o br
 | CB-6 | 4 idades, menina e menino | mão, pé e braço na proporção da RN-47 |
 | CB-7 | cada mão, 4 idades, menina e menino | dedão do lado de dentro; braço e mão sem buraco no punho; cotovelo redondo |
 | CG-1 | começo e fim da volta | nenhuma pele aparece ao lado da gola |
-| CG-2 | volta inteira, cabelo comprido e tranças | nenhum corte reto embaixo do queixo nem farpa |
+| CG-2 | volta inteira, cabelo comprido e tranças | nenhum corte reto embaixo do queixo nem farpa (desde a 0.31.0, com a cabeça de lado o lado do rosto não entra na medida: seção 21) |
 | CG-3 | volta inteira, cabelo comprido, camiseta branca | nenhum ponto de cabelo na barriga |
-| CG-4 | maria-chiquinha, de lado | o laço do lado de lá nunca aparece no meio da cabeça |
+| CG-4 | maria-chiquinha, de lado | o laço do lado de lá nunca aparece no meio da cabeça (desde a 0.31.0 o laço que se vê é o da pintura de lado, maior: seção 21) |
 
 **Fora desta versão:** mãos segurando a saia; passos novos de dança.
 
@@ -503,3 +504,75 @@ cintura de um lado, o outro pezinho se afasta e entorta um pouquinho para fora, 
 Teste: `purpurina-nova/teste/stance.test.js`. A CB-2 passa a valer para a menina.
 
 **Revisão independente (26/Dez):** 4 achados, todos reproduzidos, viraram teste antes do conserto: o menino tocado de braços cruzados não dava tchau (agora solta os braços); a foto tirada no desfile saía de braços cruzados (agora tem a pose da foto; o GIF continua o movimento); a ponta do pé da menina pulava antes de alguns passos; dois toques muito rápidos no fim da volta faziam os pés pular.
+
+## 21. A cabeça vista de lado na volta (0.31.0)
+Pedido do dono, 30/Dez/2026 (PENDENCIAS #154, pedido 4): na volta, a cabeça de perfil não pode ficar espremida. Ele viu uma amostra com a
+menina de cabelo solto e escreveu "Pode fazer as 11" (as outras cabeças; teto de 150 créditos de imagem no total).
+
+**Como é hoje:** na volta a cabeça é uma casca redonda com a pintura da frente de um lado e a de trás do outro. De lado, o rosto pintado de
+frente fica enrolado na borda da casca: sem nariz, sem queixo, espremido. **O que muda:** no instante em que a cabeça está de lado, entra uma
+pintura da cabeça vista de lado. De frente, de costas e nas danças nada muda.
+
+| Regra | O que vale |
+|---|---|
+| RN-66 | Cada uma das 12 cabeças (6 de menina, 6 de menino) tem a sua pintura de lado (`painted/side-<cabelo>.webp`), virada para a direita, do mesmo tamanho da cabeça de frente: olho, queixo e pescoço no mesmo lugar |
+| RN-67 | Na volta, com a cabeça de lado (seno do ângulo da cabeça acima de 0,8), a pintura de lado entra por cima da cabeça redonda; só depois (de 0,85 a 0,9) a cabeça redonda sai, do queixo para cima. Assim nunca se vê através dela. Olhando para a esquerda, a mesma pintura aparece virada |
+| RN-68 | A pintura de lado tem a cor de pele e de cabelo escolhida; laço e elástico ficam da cor deles |
+| RN-69 | O brinco da orelha que aparece continua. O cabelo solto vem inteiro na pintura de lado (o comprido de trás não é desenhado junto) e cai por trás do corpo: só a cabeça fica por cima. A maria-chiquinha aparece como um rabo só, atrás; a trança é a da pintura. Nos cachinhos e na maria-chiquinha, em que o cabelo desce abaixo do queixo em volta do pescoço, a cabeça redonda sai até mais embaixo e o pescoço e o alto da blusa (capuz, gola) são desenhados de novo a partir da blusa sem a cabeça, como uma peça redonda própria |
+| RN-70 | Com chapéu, laço, tiara, óculos, batom, sombra, blush ou pintura de rosto a volta fica como era: a pintura de lado só tem a cabeça. Nada some |
+| RN-71 | De frente, de costas, parada, andando, na selfie e em toda dança o desenho é o de antes, ponto por ponto |
+| RN-72 | A pintura de lado chega junto com as costas, depois que a frente já está na tela, e só a da cabeça vestida. Se não chegar, a volta fica como era; ninguém espera por ela |
+| RN-73 | Cabeça nova no jogo precisa da sua pintura de lado (como já precisa da de trás) |
+
+**Quem vê o quê:** igual para todos, sem login; tudo no aparelho. Dado pessoal: nenhum.
+**Fora desta versão:** chapéu, óculos, maquiagem e pintura de rosto vistos de lado (próxima fatia); piscar, sorrir e mandar beijo de lado (a
+pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; virar com o dedo.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CK-1 | os arquivos | mede | cada cabeça da lista tem o seu `side-`; cada um até 30 KB, os 12 até 200 KB; todos na lista do modo sem internet |
+| CK-2 | cada uma das 12 cabeças, pele negra e cabelo rosa, sem acessório | desenha a volta com a cabeça a 90 graus | a peça de lado existe, a pintura daquela cabeça foi pedida, e aparece pelo menos 15% mais pele acima dos ombros do que com a cabeça redonda sozinha |
+| CK-3 | as mesmas 12 | a 90 e a 270 graus | a 90 o rosto fica à direita do cabelo, a 270 à esquerda (pelo menos 25 pontos entre o meio da pele e o meio do cabelo) |
+| CK-4 | as mesmas 12 | a 90 graus | o cabelo de lado é rosa: pelo menos 60% do rosa que a cabeça redonda mostrava |
+| CK-5 | as mesmas 12 | de frente, a 45 graus e de costas, com e sem a peça de lado | desenho idêntico; a 90 graus, diferente |
+| CK-6 | chapéu, óculos, batom, sombra, blush, pintura de rosto, um de cada vez | prepara a volta | não há peça de lado; com brinco, colar, capa ou bolsa, há |
+| CK-7 | cada cabeça, toda a passagem pelo lado, de 60 em 60 avos de segundo | conta os pontos cheios acima dos ombros | nunca menos de 80% do menor entre o desenho de antes no mesmo instante e o desenho a 90 graus: nada fica transparente no meio da troca |
+| CK-8 | a pintura de lado não chega | prepara e desenha a volta | as costas chegam, não há peça de lado, a volta desenha como antes e nenhum erro aparece |
+| CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
+| CK-10 | coque com brinco | a 90 e a 270 graus | o brinco aparece (o desenho muda em relação ao sem brinco) |
+| CK-12 | cachinhos, maria-chiquinha, coque, topete e black power, a 90 e a 270 graus | compara com a cabeça redonda sozinha | a cabeça redonda saiu: pelo menos 2.500, 800, 300, 230 e 150 pontos que ela ocupava ficaram vazios (na maria-chiquinha, os dois rabos de antes) |
+| CK-13 | coque e cabelo curto, logo depois de o seno passar de 0,8 | compara com o instante em que a pintura já está inteira | a pintura de lado ainda é fraca: no máximo 60% da diferença que faz quando inteira |
+| CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
+| CK-14 | cachinhos (cabelo escuro) com moletom e com jaqueta, a 90 e a 270 graus | conta o pano da blusa do peito para cima | o capuz e a gola estão lá: pelo menos 900 pontos no moletom e 120 na jaqueta (medido: cerca de 1.240 e 200; com o corte reto, 620 e nenhum) |
+| CK-15 | coque com brinco, cabeça de 66 a 114 graus e de 246 a 294 | mede onde está o brinco | fica na orelha da pintura: anda no máximo 25 pontos (antes escorregava 85, de trás da orelha até a bochecha) |
+| CK-16 | maria-chiquinha, cabelo azul, a 90 e a 270 graus | conta o azul entre o queixo e a gola | no máximo 30 pontos: não sobra tira de cabelo atravessada no pescoço |
+| CK-17 | cachinhos e maria-chiquinha, moletom por dentro da saia jeans, a 90 e a 270 graus | compara com a volta de antes, do peito para baixo | nada muda: no máximo 60 pontos diferentes (a blusa sem a cabeça só é desenhada do peito para cima) |
+| CK-18 | coque com brinco, logo depois de o seno passar de 0,8 e com a cabeça de 66 a 114 graus | conta os pontos do brinco | de 66 a 114 graus um brinco só: nunca mais de 1,4 vez o que há a 90 graus; logo depois de 0,8 só os dois que giram estão inteiros (no máximo 2,1 vezes): o pendurado na orelha da pintura entra aos poucos com ela |
+
+**Três achados da revisão independente, consertados com o teste antes (CK-14 a CK-16):** nos cachinhos a blusa era cortada junto com a cabeça
+redonda até abaixo do queixo, e o capuz do moletom e a gola da jaqueta sumiam num corte reto: agora o pescoço e o alto da blusa são uma peça
+redonda própria, feita da blusa sem a cabeça (frente e costas), desenhada só nesse momento. (A primeira tentativa, desenhar a blusa sem cabeça
+sobre a forma da cabeça com cabelo, deixava pontas finas espetadas dos dois lados do pescoço: a forma tem de ser a da blusa.) O brinco continuava girando com a cabeça redonda enquanto a pintura de lado fica parada, e escorregava pelo rosto: de lado ele fica
+pendurado na orelha da pintura (cada cabeça diz onde é) e anda com ela; ele entra aos poucos com a pintura, e o brinco que girava fica por baixo dela. Na maria-chiquinha
+sobrava uma tira de cabelo entre o queixo e a gola: a cabeça redonda dela sai até a mesma altura da dos cachinhos, com a mesma peça do pescoço.
+**Os três testes novos conferem antes que a volta foi mesmo desenhada:** quando o motor desiste por um erro, o palco mostra a pintura parada de
+frente, e um teste que compara dois quadros passaria à toa (aconteceu durante este conserto).
+
+**O teste antigo da lista de pinturas (CB-1, `look.test.js`) passa a esperar as 12 `side-`:** ele confere a pasta inteira, arquivo por arquivo. O total das pinturas vai de 3,1 para 3,3 MB (limite 3,9).
+
+**Dois critérios antigos mudam, e por quê (seção 18):** o CG-2 media o contorno da cabeça e do pescoço dos dois lados, porque um degrau ali
+era sempre defeito da casca redonda. De perfil o queixo avança de verdade sobre o pescoço (até 50 pontos em 3 linhas): com a cabeça de lado
+o lado do rosto não entra na medida; o lado da nuca continua. O CG-4 contava o rosa no meio da cabeça para pegar o laço do lado de lá: de
+lado o laço que se vê agora é o da pintura (cerca de 500 pontos, sempre o mesmo); o limite nesses instantes passa de 160 para 560, e um
+segundo laço continuaria passando dele.
+
+**Desempenho desde o desenho:** uma peça plana a mais (cerca de 120 pontos de malha e uma textura de 316 x 320; a do cabelo solto 316 x 500),
+criada junto com as peças de trás, uma por quadro; o programa de desenho ganhou uma conta por ponto (um corte). Peso: 12 arquivos, 182 KB no
+total; cada aparelho baixa todos (lista do modo sem internet). Limite: a volta continua dentro do limite da seção 13 (CE-4 e o teste de
+velocidade de lá). Não medido no tablet Fire nem em celular de verdade.
+
+**De onde vêm as pinturas:** geradas na ferramenta de imagem do dono a partir das nossas próprias cabeças de frente (21 créditos no total),
+recortadas, postas no tamanho da cabeça de frente e separadas em pele e cabelo por programa. Material e roteiros: repositório `frentes`,
+`passagens/materiais/purpurina-pintada/perfil/`.
+
+Teste: `purpurina-nova/teste/perfil.test.js`.
