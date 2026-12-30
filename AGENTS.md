@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, sixth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+- Last delivery: 30/Dec/2026, ninth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
   more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
   penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
   `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
@@ -240,10 +240,55 @@ put photos of people or children's names in the repository (it is public).
   the hair; the reader the tests use had the 2 and the 3 written. Twenty-five planted errors, one at a time: twenty-two bit; one escaped and got its test (a client who
   sits again kept the passes of before: CA-161); two changed nothing as planted (a guard before them did the same work), and one of these, planted another
   way, bites. No new painting, no credit, no new
-  sound. Shelf 239. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
+  sound. Shelf 241. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
   colour). **Next: the reveal from several sides, approved by the owner on 30/Dec/2026 ("Pode sim, seguir em frente."): spec drafted and the smile from
   the side ready in `frentes/passagens/materiais/` (`estudio-revelacao/`, `estudio-lado/smile.py`), the three paintings of the back in
   `estudio-costas/`; the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
+  screen at any size, and prettier people** (owner, 30/Dec/2026: "otimiza isso para celular, tablet, televisão (...) widescreen, celular em pé, deitado (...) Para não sumir os comandos
+  da tela, uma coisa não tampar a outra"; "os bonecos estão extremamente rudimentares e simples"; PENDENCIAS #156 and #157; game PENDENCIAS #45 and #46; specs
+  `docs/specs/mao-na-massa-telas.md`, R1 to R10, CA-1 to CA-14, and `docs/specs/mao-na-massa-bonecos.md`; tests `cozinha/teste/layout-phone|tablet|wide|more|edges.test.js` and
+  `characters-look.test.js`, committed red before the code). **Screens:** `cozinha/teste/layout.js` has the meter (`meter`, runs inside the page: a control off the screen, under another
+  thing, small, or loose over a page that scrolls; text tiny, cut, or over other text; a page that scrolls sideways) and the walk (`walk`: plays one recipe from the entry to the table and
+  measures every screen; `LAYOUT_SHOTS=<dir>` keeps the pictures), on 11 sizes from 360 × 640 to 2560 × 1080, three languages and the plain drawing. **What stays put over a page that
+  scrolls lives on a solid strip from side to side** (`.tira-topo`, `.tira-base`, `.barra-base`, and `.menu-jogar` in the menu of tablets and computers; paint `--fundo`): **a new page that
+  scrolls needs its strips**. Above 1280 × 720 the base of the letters grows with the screen (`html { font-size: clamp(...) }`, 24 at 1920 × 1080): **new sizes in `rem`, never `px`**.
+  Names break in two lines instead of "..." (not in the map, where three lines made the top grow over the town). Hand washing in 3D (`#cozinha.lavando`) and the end of the recipe with
+  the 3D table (`.pronto-lado`) have the height of the screen. Lying down, the name of the game fits one line by `--logo-em` of each language. **A screen that is not the one in sight is
+  never on the page** (`.tela:not(.ativa)`). **People:** `characters3d.js` and `family3d.js` rebuilt in code only (no generated image, no credit): big eyes with two shines, lids that
+  blink (never with `html.parado`, never for a photo: `posing`), open mouth with the arms up, hands, shoes, clothes and hair of each one; fewer drawings per frame than before (town 97 →
+  92); at most 12,000 triangles a person (the cook is at the ceiling). Animals and cars as before. First run of the red tests: 1,529 faults of 253 kinds; **the meter was corrected before
+  the code where it accused what is no defect** (what a scrolling box hides, invisible tap areas over the 3D scene, headings only for screen readers). **A comment in the middle of a
+  one-line function cut the rest of the line and the places fell back to the plain drawing**: comments go on the line above. The full battery caught two regressions (the title of the
+  map grew to four lines; the tray of tools vanished on a lying phone), fixed before the review. Planted errors: three bite; two planted before changed nothing on the screen and were
+  replaced. One independent review: "pode publicar", 8 findings reproduced (2 medium, older than the slice; 6 low), over the method's limit of 5, so the slice was split: five fixed here,
+  each a red test first (CA-11 to CA-14 and the photo: the kitchen stayed whole below the town after the back arrow; the river was measured too early with the animations off, no child,
+  fish or hook on wide screens; the family photo could come out with shut eyes; the name of the game under the "Tela inteira" tab in Spanish lying down; a tap went through the bottom
+  strip of the album), three left as game PENDENCIAS #48. No sound, no credit spent. Shelf 240. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the
+  other account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: third slice (the town seen from close and inside the places in
+  3D, the TV remote: game PENDENCIAS #47), own spec and red tests first.
+- Before: 30/Dec/2026, seventh (cloud coding session, baby care game conversation) — **Nana Neném 0.3.0, the help button** (owner, 30/Dec/2026: "as duas
+  mãos juntas, assim, abertas [...] com uma interrogação no meio [...] clica lá e [...] coloca a mão ali [...] onde que a pessoa tem que clicar"; game
+  PENDENCIAS #15; spec `docs/specs/bebe-fatia-4.md`, RN-65 to RN-71, CA-96 to CA-111; tests `nana-nenem/teste/help.test.js`, committed red before the code).
+  `#help` is a drawing (SVG, no letter, no emoji): two open hands side by side and a question mark. Upright it sits under the home and exit buttons; lying
+  down, in the lower left corner (his name is above). It is on every screen, never over his face. Tapped, the help that only came by waiting (balloon at 7 s,
+  glow at 11, hand at 15) comes whole at once and stays `ASK` (6) seconds of being seen (`asked` in `helping` of `app.js`); on the screens whose next step is
+  one tap (first screen, colours, name, night) the hand taps that button (`nextTap`, `point`). **It only shows: nothing of him changes and nothing is kept.**
+  A finger on a thing of the drawer or on another button, or a step that moves, ends it (`quiet`); a tap on him does not. Asked while nothing can be done, it
+  waits and its time does not run. Test hook `__game.help()`. **"At once" is counted in drawings of the page, not in lab time: the first drawing after a scene
+  opens can take most of a second here.** **A new fixed button takes room from what was there: the battery found the name plate squeezed (lying down) and the
+  mark of "not keeping" on the balloon (upright); run the whole game battery, not only the new file.** No new painting, no credit (8.25 of 40 spent).
+  One independent review: "não pode publicar", 5 findings reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (RN-72 to RN-75,
+  CA-112 to CA-115, CA-99 rewritten): at the second and third tip of the blanket the button lit and no hand came (**`tips.rest` ends a little below zero:
+  ask `> 0`, never `!tips.rest`**; the hand that comes by itself was missing there too, since slice 2); asked while a step went by itself the request was
+  thrown away (only a step moved by the finger ends the help); upright, on the first screen, the mark of "not keeping" was behind the first card (the cards
+  now begin below the button and the mark sits beside it: `#nokeep` comes after `#start` in the page); **a test that waits for "at rest" right after a care
+  begins sees the rest of the moment before the change of scene starts: wait for five drawings in a row (`rest` in `help.test.js`)**; a request must not
+  put back the count of the help that comes by itself. 33 planted errors bite (one escaped and tightened a test: he turned his face away for a second and
+  the test looked too late; one changed nothing and was replaced). Left open: lying down the button is where a hand holding a tablet rests, and each touch
+  starts its six seconds again (game PENDENCIAS #16). Shelf 239. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
+  (game PENDENCIAS #14). Next: the second age (candle, 7 months sitting, first food, play, album: board page 3, section 9; about 11 new paintings, inside the
+  ceiling of 40 credits), then `nana-nenem/PENDENCIAS.md`.
 - Before: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
   the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-18; test
   `purpurina-nova/teste/perfil.test.js`, committed red before the code). Each of the 12 heads has a painting of its side, `painted/side-<hair>.webp` (182 KB in all; the painting at the left, its skin mask at the top
@@ -261,7 +306,7 @@ put photos of people or children's names in the repository (it is public).
   3 findings reproduced (2 medium, 1 low), each fixed after its red test (CK-14 to CK-16): with the curls the hood and the collar were cut in a straight line, the earring slid from behind the ear to the cheek, a stripe of hair was left across the
   neck of the pigtails. **When the engine throws, the stage shows the still painting of the front and says nothing: a test that compares two frames passes for nothing (it happened here, from a comment at the end of a statement in the middle of a
   line, again); the three new tests check first that the turn was drawn (`T.turned`).** 21 image credits spent of the ceiling of 150 the owner gave;
-  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 238. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
+  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 240. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
 - Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
   30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
   R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in

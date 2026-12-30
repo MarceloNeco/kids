@@ -24,15 +24,18 @@
 <body>
 
 <section id="entrada" class="tela ativa" data-recurso="cozinha">
-  <div class="enfeite" aria-hidden="true">🥕 🍓 🥚 🧀 🍌 🍅 🐟 🥛</div>
-  <div id="iconeEntrada" class="icone-entrada" aria-hidden="true"></div>
+  <div class="entrada-cima"><div class="enfeite" aria-hidden="true">🥕 🍓 🥚 🧀 🍌 🍅 🐟 🥛</div>
+  <div id="iconeEntrada" class="icone-entrada" aria-hidden="true"></div></div>
+  <div class="entrada-baixo">
   <h1 class="logo" aria-label="Mão na Massa" data-logo="Mão na Massa|My Little Big Chef|Manos a la Masa"><span class="palavra"><span>M</span><span>ã</span><span>o</span></span> <span class="palavra"><span>n</span><span>a</span></span> <span class="palavra"><span>M</span><span>a</span><span>s</span><span>s</span><span>a</span></span></h1>
   <p class="sub" data-t="junte os ingredientes pela vila e cozinhe uma receita gostosa|gather the ingredients around the village and cook a yummy recipe|junta los ingredientes por el pueblo y cocina una receta riquísima"></p>
   <button id="btEntrar" class="grande" type="button" data-t="👩‍🍳 Toque para começar!|👩‍🍳 Tap to start!|👩‍🍳 ¡Toca para empezar!"></button>
   <p class="dica" data-t="Aumente o volume para ouvir a música 🎵|Turn the volume up for the music 🎵|Sube el volumen para oír la música 🎵"></p>
+  </div>
 </section>
 
 <section id="menu" class="tela" data-recurso="cozinha">
+  <div class="tira tira-topo" aria-hidden="true"></div>
   <div class="faixa">
     <button id="btVoz" class="mini" type="button" aria-label="Ler em voz alta / Read aloud" data-rotulo="Ler em voz alta|Read aloud|Leer en voz alta">🗣️</button>
     <button id="btMovimento" class="mini" type="button" aria-label="Animações / Animations" data-rotulo="Animações do jogo|Game animations|Animaciones del juego" aria-pressed="true">🎬</button>
@@ -77,7 +80,7 @@
     <p id="recBolsa" class="bolsa"></p>
     <p id="recPassos" class="dica"></p>
   </div>
-  <button id="btBuscar" class="grande" type="button" data-t="🧺 Vamos buscar!|🧺 Let's go get them!|🧺 ¡Vamos a buscarlos!"></button>
+  <div class="barra-base"><button id="btBuscar" class="grande" type="button" data-t="🧺 Vamos buscar!|🧺 Let's go get them!|🧺 ¡Vamos a buscarlos!"></button></div>
 </section>
 
 <section id="mapa" class="tela" data-recurso="cozinha">
@@ -127,6 +130,7 @@
   <div id="prontoMesa" class="mesa3d" role="group" aria-label="Família à mesa / Family at the table" data-rotulo="Família à mesa|Family at the table|Familia a la mesa" hidden></div>
   <div id="prontoPrato" class="prato-final" aria-hidden="true"></div>
   <div id="prontoFamilia" class="mesa-familia" aria-hidden="true" hidden></div>
+  <div class="pronto-lado">
   <h2 id="prontoTitulo" class="titulo-pronto"></h2>
   <p id="prontoEstrelas" class="estrelas"></p>
   <p id="prontoNota" class="dica"></p>
@@ -137,6 +141,7 @@
     <button id="btOutra" class="medio verde" type="button" data-t="📖 Outra receita|📖 Another recipe|📖 Otra receta"></button>
   </div>
   <article id="cartao" class="cartao-receita"></article>
+  </div>
 </section>
 
 <section id="premios" class="tela" data-recurso="cozinha">
@@ -158,6 +163,7 @@
     <div class="carteira"><span id="albumTotal"></span></div>
   </div>
   <div id="albumLista" class="album-lista"></div>
+  <div class="tira tira-base" aria-hidden="true"></div>
 </section>
 
 <section id="desligado" class="tela" hidden>
