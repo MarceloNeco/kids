@@ -108,7 +108,7 @@ async function run(names, o) {
       };
       for (const d of ['Runtime', 'Page', 'Network', 'Inspector']) await send(d + '.enable');
       await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-      await send('Page.addScriptToEvaluateOnNewDocument', { source: 'Object.defineProperty(Navigator.prototype,"deviceMemory",{get:function(){return 1}});window.WebSocket=function(){this.close=this.send=function(){}};' });
+      await send('Page.addScriptToEvaluateOnNewDocument', { source: 'Object.defineProperty(Navigator.prototype,"deviceMemory",{get:function(){return 1}});window.WebSocket=function(){this.close=this.send=function(){}};' + (o.news ? '' : 'try{localStorage.setItem("bolinho:novidades-ocultas","[\\"*\\"]")}catch(e){}') });
       await send('Page.navigate', { url: base + list[id] }); await wait(o.wait || 6000);
       if (o.before) await send('Runtime.evaluate', { expression: o.before, awaitPromise: true });
       const r = await send('Runtime.evaluate', { expression: '(' + look + ')()', returnByValue: true });

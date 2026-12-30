@@ -16,6 +16,7 @@ computador. A ficha `salas-tv-antiga.md` tinha deixado a estante de fora.
 | RN-2 | A setinha do botão de idioma é um desenho, não uma letra: não depende da fonte do aparelho |
 | RN-3 | Só na TV de verdade (a mesma regra da `tv-de-verdade.md`), o botão "Letra" fica fora da coluna dos jogos, na altura da rádio. No celular, no tablet e no computador fica onde estava |
 | RN-4 | Só na TV de verdade, o jogo escolhido com as setas vai para o meio da tela: nunca fica por baixo da rádio nem do botão "Letra" |
+| RN-6 | A janela "Novidades da semana" abre à vista na TV antiga (hoje abre embaixo da página, onde ninguém vê, e trava a rolagem). Com ela aberta, as setas não vão para os jogos de trás; OK fecha. O ✕ dela é um desenho |
 | RN-5 | `ferramentas/tv79.js` abre a estante e os jogos num Chromium 79, a 1920x1080 e com poucas fontes, e lista erro de programa, quadradinho, botão coberto, itens colados e botão fora da tela. Fica fora da bateria do GitHub (o navegador tem 150 MB) |
 
 ## 3. Critérios de aceite
@@ -27,6 +28,7 @@ computador. A ficha `salas-tv-antiga.md` tinha deixado a estante de fora.
 | CA-4 | celular e computador: "Letra" no mesmo lugar de antes, em cima da rádio | sim |
 | CA-5 | TV: descendo com a seta por todos os jogos, o "Jogar" escolhido está sempre à vista, sem nada por cima | sim |
 | CA-6 | computador: a seta não muda a rolagem do jeito novo (só a TV) | sim |
+| CA-9 | TV, com a janela de novidades aberta: as setas não saem dela; OK fecha sem abrir jogo; depois as setas andam pelos jogos | sim |
 | CA-7 | modo antigo num navegador novo: botões e nomes dos cartões ficam no mesmo lugar, até 16 px | sim |
 | CA-8 | Chromium 79 de verdade, quando está no computador: a estante sem erro, sem quadradinho, sem botão coberto na abertura e sem itens colados | sim (avisa quando o navegador não está) |
 

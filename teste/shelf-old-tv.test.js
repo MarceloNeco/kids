@@ -19,7 +19,8 @@ test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(
 const CHROME = ' AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const TV = 'Mozilla/5.0 (Web0S; Linux/SmartTV)' + CHROME, PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' + CHROME, PHONE = 'Mozilla/5.0 (Linux; Android 14; SM-S918B)' + CHROME;
 async function shelf(userAgent, w, h, o, before) {
-  const ctx = await browser.newContext(Object.assign({ userAgent, viewport: { width: w, height: h }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' }, o)); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  const ctx = await browser.newContext(Object.assign({ userAgent, viewport: { width: w, height: h }, locale: 'pt-BR', serviceWorkers: 'block', reducedMotion: 'reduce' }, o && o.news ? {} : o)); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  if (!o || !o.news) await ctx.addInitScript(() => localStorage.setItem('bolinho:novidades-ocultas', '["*"]'));
   if (before) await ctx.addInitScript(before);
   const pg = await ctx.newPage(); await pg.goto(base); await pg.waitForFunction(() => { const b = document.querySelector('.r-letra'); return b && !b.hidden && parseFloat(b.style.bottom) > 0; }); await pg.waitForTimeout(500);
   return pg;
@@ -73,6 +74,19 @@ test('CA-6: on a computer the arrows scroll as before', async () => {
   assert.ok(l.slice(3, 15).every((x) => x.y === 0), 'the first rows do not scroll: ' + l.map((x) => x.y)); await pg.context().close();
 });
 
+// a day with a new game, whatever the day the test runs
+const today = async () => { const src = read('catalogo.js'), d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); return src.replace(/novo: '[\d-]+'/, "novo: '" + day + "'"); };
+test('CA-9: with the news window open the arrows never go to the games behind it; OK closes it and then they walk', async () => {
+  const ctx = await browser.newContext({ userAgent: TV, viewport: { width: 1920, height: 1080 }, locale: 'pt-BR', serviceWorkers: 'block' }); await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+  const body = await today(); await ctx.route('**/kids/catalogo.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
+  const pg = await ctx.newPage(); await pg.goto(base); await pg.waitForSelector('.nov:not([hidden])'); await pg.waitForTimeout(300);
+  const at = () => pg.evaluate(() => document.activeElement.className);
+  assert.equal(await at(), 'ok'); for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight']) { await pg.keyboard.press(k); await pg.waitForTimeout(380); assert.equal(await at(), 'ok', k); }
+  await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); assert.equal(await pg.locator('.nov:not([hidden])').count(), 0); assert.ok(pg.url().endsWith('/kids/'), 'no game opened');
+  const sel = () => pg.evaluate(() => (document.querySelector('.card.sel') || { dataset: {} }).dataset.jogo); await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(380); const one = await sel();
+  await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(380); assert.ok(one && one !== await sel()); await ctx.close();
+});
+
 test('CA-7: with the styles translated for an old browser the cards keep their places', async () => {
   const OLD = () => { const s = CSS.supports.bind(CSS); CSS.supports = (a, b) => (/^inset/.test(a) ? false : b === undefined ? s(a) : s(a, b)); };
   const places = (pg) => pg.evaluate(() => [...document.querySelectorAll('.card .c-jogar,.card .c-nome,.card .c-q,.f-bt,#btBiblioteca,.radio button,.topo-marca h1')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => { const r = e.getBoundingClientRect(); return [(e.id || e.className) + ' ' + ((e.closest('.card') || { dataset: {} }).dataset.jogo || ''), r.left, r.top]; }));
@@ -88,4 +102,6 @@ test('CA-8: in a real Chromium 79 the shelf opens whole', async (t) => {
   const r = (await tv.run(['estante'])).estante;
   assert.deepEqual(r.errors, []); assert.deepEqual(r.squares, []); assert.deepEqual(r.glued, []); assert.deepEqual(r.outside, []);
   assert.deepEqual(r.covered.filter((x) => /r-letra/.test(x)), [], 'nothing under the lyrics button');
+  const n = (await tv.run(['estante'], { news: true, extra: '(function(){var n=document.querySelector(".nov:not([hidden]) .nov-c");if(!n)return "closed";var r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()' })).estante;
+  assert.notEqual(n.extra, false, 'the news window opens on the screen, not under the page'); assert.deepEqual(n.squares, []);
 });
