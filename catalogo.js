@@ -37,7 +37,7 @@
       en: 'Slide down the hill on cardboard or skis with your whole body: lean, jump, duck and throw tomatoes or snowballs. You can also play with your finger. Still a test version, in Portuguese only.',
       es: 'Baja la cuesta en cartón o con esquís usando el cuerpo: inclínate, salta, agáchate y lanza tomates o bolas de nieve. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
       tag: '▶ Jogar / Play / Jugar', soOnline: true,
-      atualizado: { data: '2026-12-29', pt: 'Cenário novo: descer a ladeira de skate, jogando balão d’água! E agora dá para jogar em dois, cada um no seu aparelho.', en: 'New scene: ride down the hill on a skateboard, throwing water balloons! And now two can play, each on their own device.', es: 'Escenario nuevo: ¡baja la cuesta en monopatín lanzando globos de agua! Y ahora se puede jugar entre dos, cada uno en su dispositivo.' },
+      atualizado: { data: '2026-12-30', pt: 'Agora um passo para o lado também move a menina: dá para inclinar o corpo ou andar de lado.', en: 'Now a step to the side also moves the girl: lean your body or step sideways.', es: 'Ahora un paso al lado también mueve a la niña: inclina el cuerpo o da un paso lateral.' },
       tv: { texto: 'Desça a ladeira com o corpo. A TV mostra 4 letras; o celular filma.', tag: '▶ Abrir na TV', param: '?tv' } },
     { id: 'baguncolandia', rec: ['tv', 'cam', 'dois'], nomes: { en: "Mayhemland", es: "Alborotolandia" }, nome: 'Bagunçolândia', ico: '🐶', img: '/kids/baguncolandia/icone.svg', cor: '#c6ff3d', url: '/kids/baguncolandia/',
       texto: 'Frutas, doces e personagens voam na TV e você corta, pega, chuta, pula e abaixa com o corpo. 1 ou 2 pessoas, boneco personalizável, ou no dedo no celular.',
