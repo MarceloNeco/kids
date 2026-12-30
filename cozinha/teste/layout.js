@@ -97,7 +97,7 @@ function meter(opt) {
 const FLAGS = '&vila3d&lugar3d&cozinha3d&lavar3d&passo3d';
 const PLACES = ['rio', 'pomar', 'horta', 'galinheiro', 'vaca', 'mercado', 'vizinha', 'padaria', 'feira'];
 
-// Plays one recipe from the entry to the end of the last page. op = { lang, flat (no 3D), only ('kitchen'), rec }
+// Plays one recipe from the entry to the end of the last page. op = { lang, flat (no 3D), only ('kitchen' or 'entry'), rec, level }
 // Returns { rows: [{ screen, faults }], base (font size of the page), cook (height of the "Cozinhar" button), errors }.
 async function walk(size, op) {
   op = op || {};
@@ -119,6 +119,7 @@ async function walk(size, op) {
   // the menu may be scrolled: bring each thing to the middle of the screen before the tap
   const reach = async sel => { await pg.evaluate(q => { window.scrollTo(0, 0); document.querySelector(q).scrollIntoView({ block: 'center', inline: 'center' }); }, sel); await pg.waitForTimeout(120); await click(sel); };
   let base = 0, cook = 0;
+  if (op.only === 'entry') { await scan('entry', 600); const errors = r.erros.filter(e => !/GL Driver|GPU stall|WebGL|CONTEXT_LOST/i.test(e)); await r.ctx.close(); return { rows, base, cook, errors }; }
   try {
     if (op.only !== 'kitchen') {
       await scan('entry');
@@ -127,15 +128,15 @@ async function walk(size, op) {
       await click('#btAjuda'); await scan('menu-help', 300, await pg.evaluate(() => getComputedStyle(document.querySelector('#ajuda')).position === 'absolute' ? '#ajuda' : null)); await click('#btAjuda');
       await click('#btPremios'); await scan('rewards', 900); await click('#premios .voltar');
       await click('#btAlbum'); await scan('album'); await click('#album .voltar');
-      await reach('[data-nivel="facil"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await scan('recipe');
+      await reach('[data-nivel="' + (op.level || 'facil') + '"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await scan('recipe');
       await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); await scan('town', 2000);
       for (const id of PLACES) {
         await pg.evaluate(i => document.querySelector('[data-lugar="' + i + '"]').click(), id); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });
         await scan('place-' + id, 1200); await click('#lugar .voltar'); await pg.waitForSelector('#mapa.ativa');
       }
       await scan('town-back', 900);
-    } else { await pg.waitForSelector('#btEntrar', { state: 'visible' }); await click('#btEntrar'); await reach('[data-nivel="facil"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); }
-    await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); });
+    } else { await pg.waitForSelector('#btEntrar', { state: 'visible' }); await click('#btEntrar'); await reach('[data-nivel="' + (op.level || 'facil') + '"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); }
+    await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.imprevistoFeito = true; j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); });
     await pg.evaluate(() => document.querySelector('[data-lugar="casa"]').click()); await pg.waitForSelector('#cozinha.ativa', { timeout: 30000 });
     const n = await pg.evaluate(() => window.Cozinha.jogo().passos.length);
     for (let k = 0; k < n; k++) {

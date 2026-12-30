@@ -104,6 +104,8 @@ function abrir(host, info) {
     p.u.arms[0].rotation.set(-0.95, 0, 0.12); p.u.arms[0].scale.y = 1;
     p.mouth.scale.y = up > 0.75 ? 1 : q > 0.58 ? 0.25 + Math.abs(Math.sin(q * 34)) * 0.4 : 0.2;
   }
+  // how many people have their eyelids down at this moment (for the tests)
+  function shut() { return people.filter(p => p.u.face && p.u.face.lids.visible).length; }
   function happy(p, t) {   // both arms up
     p.u.arms.forEach((a, i) => { a.scale.y = 1; a.rotation.set(-0.25, 0, (i ? 1 : -1) * (2.55 + Math.sin(t * 9 + i) * 0.16)); }); p.u.head.rotation.x = -0.12; p.mouth.scale.y = 0.95;
     if (drink) { p.food.position.copy(p.at); p.food.rotation.set(0, 0, 0); }
@@ -153,8 +155,8 @@ function abrir(host, info) {
   const T = {
     servir(id) { const p = people.find(x => x.id === id); if (!p || p.coming) return false; p.asks = false; p.had = p.left; p.coming = 1; if (drink) plates(p); if (info.aoPedir) info.aoPedir(id, false); return true; },
     // everybody with their arms up: the picture that goes to the photo
-    foto(w, h) { const c = new THREE.PerspectiveCamera(30, w / h, 0.1, 80); people.forEach(p => { happy(p, 0); if (p.asks || p.left < 1) { p.had = p.left; p.left = 1; plates(p); fill(p); p.left = p.had; } }); scene.updateMatrixWorld(true); shoot(c); st.fotos++; const url = still(scene, c, w, h); people.forEach(p => { fill(p); p.dirty = true; }); return url; },
-    estado() { const w = host.clientWidth, h = host.clientHeight; return { quadros: st.quadros, fotos: st.fotos, pessoas: people.map(p => ({ id: p.id, porcao: p.left, pede: p.asks, rosto: faceOf(p, cam, w, h) })) }; },
+    foto(w, h) { const c = new THREE.PerspectiveCamera(30, w / h, 0.1, 80); people.forEach(p => { happy(p, 0); if (p.asks || p.left < 1) { p.had = p.left; p.left = 1; plates(p); fill(p); p.left = p.had; } }); scene.updateMatrixWorld(true); shoot(c); st.fotos++; const url = still(scene, c, w, h); st.shut = shut(); people.forEach(p => { fill(p); p.dirty = true; }); return url; },
+    estado() { const w = host.clientWidth, h = host.clientHeight; return { quadros: st.quadros, fotos: st.fotos, piscam: shut(), fotoPiscam: st.shut || 0, pessoas: people.map(p => ({ id: p.id, porcao: p.left, pede: p.asks, rosto: faceOf(p, cam, w, h) })) }; },
     // for the tests: how much of each one's head is in sight, how much of each one the food covers (the big dish and the helpings),
     // and where the big dish is on the screen
     // how each one is seen: the head (seen), how much of the body the big dish and the helpings of the others cover (comida), how much
@@ -168,4 +170,4 @@ function abrir(host, info) {
   view = { host, scene, camera: cam, update, resize: reframe, busy: () => !calm }; open = T; show(view); reframe(); return T;
 }
 window.addEventListener('stage3d-lost', () => { room = null; });
-window.Dinner3D = { suportado: supported, abrir, estado: () => open && open.estado(), vista: () => open && open.vista(), medirGarfo: () => open.medirGarfo() };
+window.Dinner3D = { suportado: supported, abrir, foto: (w, h) => open && open.foto(w, h), estado: () => open && open.estado(), vista: () => open && open.vista(), medirGarfo: () => open.medirGarfo() };

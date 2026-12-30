@@ -24,3 +24,12 @@ for (const size of [{ width: 962, height: 601 }, { width: 390, height: 844 }]) {
     assert.deepEqual(r.errors, [], 'erros no console');
   });
 }
+// R4 with a long name: the name of the recipe at the top of the kitchen is never cut, on the narrowest phone, in the three languages
+for (const lang of ['pt', 'en', 'es']) {
+  test('nome comprido de receita, 360×640, ' + lang + ': o alto da cozinha não corta o nome', { timeout: 240000 }, async () => {
+    const size = { width: 360, height: 640 }, r = await walk(size, { lang, only: 'kitchen', rec: 'peixe-assado' });
+    assert.deepEqual(faults(r.rows, size), [], 'o que o medidor achou');
+    assert.ok(r.rows.length >= 4, 'o medidor passou pelas telas da cozinha (' + r.rows.length + ')');
+    assert.deepEqual(r.errors, [], 'erros no console');
+  });
+}
