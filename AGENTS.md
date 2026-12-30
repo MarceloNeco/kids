@@ -228,8 +228,15 @@ put photos of people or children's names in the repository (it is public).
   waits and its time does not run. Test hook `__game.help()`. **"At once" is counted in drawings of the page, not in lab time: the first drawing after a scene
   opens can take most of a second here.** **A new fixed button takes room from what was there: the battery found the name plate squeezed (lying down) and the
   mark of "not keeping" on the balloon (upright); run the whole game battery, not only the new file.** No new painting, no credit (8.25 of 40 spent).
-  27 planted errors bite (one escaped and tightened a test: he turned his face away for a second and the test looked too late; one changed nothing and was
-  replaced). REVIEW-LINE Shelf 238. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
+  One independent review: "não pode publicar", 5 findings reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (RN-72 to RN-75,
+  CA-112 to CA-115, CA-99 rewritten): at the second and third tip of the blanket the button lit and no hand came (**`tips.rest` ends a little below zero:
+  ask `> 0`, never `!tips.rest`**; the hand that comes by itself was missing there too, since slice 2); asked while a step went by itself the request was
+  thrown away (only a step moved by the finger ends the help); upright, on the first screen, the mark of "not keeping" was behind the first card (the cards
+  now begin below the button and the mark sits beside it: `#nokeep` comes after `#start` in the page); **a test that waits for "at rest" right after a care
+  begins sees the rest of the moment before the change of scene starts: wait for five drawings in a row (`rest` in `help.test.js`)**; a request must not
+  put back the count of the help that comes by itself. 33 planted errors bite (one escaped and tightened a test: he turned his face away for a second and
+  the test looked too late; one changed nothing and was replaced). Left open: lying down the button is where a hand holding a tablet rests, and each touch
+  starts its six seconds again (game PENDENCIAS #16). Shelf 238. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
   (game PENDENCIAS #14). Next: the second age (candle, 7 months sitting, first food, play, album: board page 3, section 9; about 11 new paintings, inside the
   ceiling of 40 credits), then `nana-nenem/PENDENCIAS.md`.
 - Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,

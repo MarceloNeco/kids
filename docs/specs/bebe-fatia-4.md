@@ -95,6 +95,10 @@ vermelho antes do conserto.
 Sem teste: com o neném recusado pelo aparelho no meio do quarto (o jogo volta ao berçário) a ajuda não pode dar erro; o revisor leu o
 risco no código e não o reproduziu; o código ganhou a guarda.
 
+Conhecido e deixado: a regra de que um dedo numa ponta da manta, no sol ou no balão tira a ajuda, a de que um toque no fundo não a tira,
+o Espaço no botão e o toque de dedo de verdade foram conferidos à mão pelo revisor e funcionam, mas não têm teste próprio. Deitado, o
+botão fica onde a mão que segura o tablet descansa (`nana-nenem/PENDENCIAS.md`, item 16).
+
 ## Fora desta fatia
 
 - Voz explicando o passo (o áudio é do SonarONE).
