@@ -7,6 +7,30 @@
 > boneca desenhada em código. Acessórios e maquiagem voltaram pintados na 0.12.0; o menino e as 4 idades, na 0.13.0; a volta de costas, na 0.14.0.
 > Formato de rosto continua só na 80's; o que ainda falta está na ficha `docs/specs/purpurina-personagem-pintada.md` (fatia 5).
 
+## Regras do dono: não desfazer
+
+Leia antes de mexer no jogo, qualquer que seja a conversa, a conta ou a ferramenta. São decisões do dono já no ar; só ele muda.
+Se um pedido novo bater de frente com uma delas, pergunte a ele antes.
+
+**Antes de começar:** parta do `main` mais novo do GitHub, nunca de uma cópia antiga. **Antes de publicar:** rode todos os testes
+do jogo (`node ferramentas/testar.js purpurina-nova/teste teste`); o robô do GitHub só roda os rápidos. Teste vermelho é sinal de que
+algo foi desfeito: conserte o jogo, não o teste.
+
+1. **Só esta pasta evolui.** `purpurina-80s/` e `purpurina/` estão congeladas: não mexer.
+2. **Somar, não trocar.** Passo de dança novo entra ao lado dos que existem (hoje 26); nenhum sai nem é substituído. Não quebrar o que já funciona.
+3. **Beijinho é só de menina**, em qualquer tela, pose ou lugar. O menino pisca.
+4. **Roupa de homem em homem, roupa de mulher em mulher.** O menino tem cara e jeito de menino, sem batom, sombra ou blush; na Baladinha, nunca de super-herói.
+5. **Pose do menino:** nunca uma mão só na cintura nem pernas cruzadas parado; braços cruzados ou as duas mãos na cintura.
+6. **Dança:** o shuffle e a sequência do Astronomia só entram com música rápida (122 batidas por minuto ou mais). Nome de passo não aparece em tela nem em novidade. A palma é só movimento, sem som.
+7. **Música:** o jogo abre sempre com "Purpurina" (menos para quem escolheu só instrumentais ou a desligou). A Baladinha tem a lista dela, só eletrônica, com "Pé de Neon" por último.
+8. **Corpo:** braços, mãos e pés em tamanho normal e proporcionais a cada idade; mãos, pés e joelhos em posição natural.
+9. **Movimento:** toda troca de pose é suave; nada pisca, some ou pula, nem o cabelo na volta.
+10. **Selfie:** o braço vai para a frente, nunca para o alto; todos olham para o celular; o rosto não entorta.
+11. **Tela:** o menor número de botões possível e mais espaço para as roupas; bom no celular, no tablet e no computador.
+12. **Desenhos do dono:** quando ele manda a figura, recorte e use a dele em vez de imitar. Foto de criança e folha de referência inteira nunca entram no repositório, que é público.
+
+O porquê e os testes de cada uma: `docs/specs/purpurina-personagem-pintada.md`, `purpurina-celular.md` e `purpurina-musicas-pop.md`.
+
 Jogo de vestir da família **Bolinho de Chuva**, para meninas de uns 10 anos. Celular em pé ou deitado, tablet, computador e
 TV; sem login; sem internet depois de aberto uma vez. Endereço: https://solverone.com.br/kids/purpurina-nova/
 

@@ -208,13 +208,19 @@ put photos of people or children's names in the repository (it is public).
   `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.
 - **Owner's new ideas for the shelf or access**: write them in `PENDENCIAS.md` ("Backlog da estante e do acesso"), with
   the date, before answering (until EaglePlanONE is live; then propose them through its port).
+- **Purpurina: read the owner's rules first** (owner, 30/Dec/2026: another conversation must not undo what is done). Before touching
+  the game, read "Regras do dono: não desfazer" at the top of `purpurina-nova/LEIA-ME.md`: only `purpurina-nova/` evolves,
+  `purpurina-80s/` and `purpurina/` are frozen, things are added and never taken out, and all its tests run before publishing.
 - **AssistONE** (owner, 26/Nov and 01/Dez/2026): owned by the ASSISTONE conversation (new account, private repository
   `MarceloNeco/assist-one`); ask in the Ponte before touching anything of it. App knowledge goes in `assistone.json` at the
   root (contract 1) and must pass the AssistONE validator; no app builds its own assistant.
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 29/Dec/2026, nineteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.23.0, music in the
+- Last delivery: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
+  until now spread over many documents, are one short list at the top of `purpurina-nova/LEIA-ME.md`, with a pointer in section 9. No
+  version changed. A new decision of his about the game goes into that list in the same pull request. Next: hear the owner and his daughters.
+- Before: 29/Dec/2026, nineteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.23.0, music in the
   haircut module** (owner's request of 29/Dec/2026; game PENDENCIAS #57; spec `docs/specs/estudio-fatia-15.md`, RN-36 to RN-42,
   CA-84 to CA-95; test `peluqueria/teste/estudio-musica.test.js`, committed red before the code). The 15 songs the game already
   has, played by the shared `trilha.js` (its buttons hidden by `studio.css`; the sound button silences sounds and music
