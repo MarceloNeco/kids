@@ -21,8 +21,8 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 | # | Regra | Certeza |
 |---|---|---|
 | R1 | Em todo passo da receita, a cabeça do cozinheiro (rosto, cabelo e chapéu) aparece inteira: quando o passo abre, enquanto a criança faz o passo e quando ele termina. Vidro também conta como "na frente". | 🟢 |
-| R2 | Quando o que está na bancada taparia a cabeça, o cozinheiro fica ao lado do utensílio (do lado que deixar a cena menor), e não atrás. O corpo dele pode ficar atrás da bancada. | 🟢 |
-| R3 | Nada da página fica em cima da cabeça: faixa da instrução, botões do passo, bolinha da música, barra 🏠 🚪 e a aba "Tela inteira". | 🟢 |
+| R2 | Quando o que está na bancada taparia a cabeça, o cozinheiro continua atrás da bancada se bastar a câmera olhar um pouco mais de cima; se não bastar, fica ao lado das coisas, o mais perto possível (primeiro à esquerda). O corpo dele pode ficar atrás da bancada. | 🟢 |
+| R3 | Nada da página fica em cima da cabeça: faixa da instrução, mãozinha de dica (ela desvia da cabeça), botões do passo, bolinha da música, barra 🏠 🚪 e a aba "Tela inteira". | 🟢 |
 | R4 | A cabeça não é cortada pela borda da cena, e o personagem não encolhe para caber: a cabeça com o chapéu tem pelo menos 20 % do lado menor da cena. | 🟡 (o número foi escolhido antes de ver o resultado; se precisar mudar, muda-se aqui primeiro) |
 | R5 | Com as animações ligadas, o que se mexe (jarra que despeja, tampa que sobe, panqueca que vira, bolinhas de massa) não passa na frente da cabeça. Faíscas, vapor e o ingrediente que voa até o recipiente são passageiros e não contam. | 🟡 |
 | R6 | À mesa, o rosto de cada pessoa aparece inteiro, de 1 a 6 pessoas, e a comida dos outros (o prato do meio e a porção de cada um dos outros) cobre no máximo 6 % de cada pessoa; a porção da própria pessoa, parada na mesa, também cobre no máximo 6 % dela (levar o próprio copo ou garfo à boca é natural e não conta). A própria mesa cobrir as pernas de quem senta atrás dela é natural e não conta. | 🟢 |
@@ -69,3 +69,5 @@ mudança de tamanho da tela, sem custo por quadro. Limite de desenhos por quadro
 | Data | Mudança |
 |---|---|
 | 30/Dez/2026 | Criada depois da reclamação do dono; números de hoje medidos antes do conserto |
+| 30/Dez/2026 | Antes do conserto, três acertos na própria ficha e nos testes: CA-1 conta 27 tipos de passo (a lista de receitas tem 27; o 28 vinha de uma contagem no nível Médio); R6 separa a comida dos outros da porção da própria pessoa (o próprio copo a caminho da boca é natural); R2 diz a ordem em que o lugar do cozinheiro é procurado; R3 nomeia a mãozinha de dica |
+| 30/Dez/2026 | Construída na 0.19.0 (estante 234). Testes verdes: tablet 7 de 7, celular 6 de 6, mesa 4 de 4 |

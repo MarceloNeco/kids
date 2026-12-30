@@ -2,6 +2,26 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.19.0",
+      "data": "30/Dez/2026",
+      "hora": "12:15:00",
+      "pt": [
+        "👀 Nada tapa nada: o cozinheiro aparece inteiro em todos os passos da receita, sem forno, geladeira, liquidificador ou aviso na frente do rosto",
+        "🍽️ Na mesa da família, os nomes ficam em cima de cada cabeça, fora da travessa, e o copo fica ao lado, sem esconder ninguém",
+        "👆 A mãozinha de dica desvia do rosto do cozinheiro"
+      ],
+      "en": [
+        "👀 Nothing covers anything: the cook shows whole on every step of the recipe, with no oven, fridge, blender or notice in front of his face",
+        "🍽️ At the family table the names sit above each head, off the big dish, and the glass stands to the side, hiding nobody",
+        "👆 The hint hand keeps away from the cook's face"
+      ],
+      "es": [
+        "👀 Nada tapa nada: el cocinero se ve entero en todos los pasos de la receta, sin horno, nevera, batidora ni aviso delante de la cara",
+        "🍽️ En la mesa de la familia los nombres van encima de cada cabeza, fuera de la fuente, y el vaso queda al lado, sin tapar a nadie",
+        "👆 La manita de pista se aparta de la cara del cocinero"
+      ]
+    },
+    {
       "versao": "0.18.0",
       "data": "24/Dez/2026",
       "hora": "00:57:32",

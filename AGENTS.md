@@ -217,7 +217,19 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
+- Last delivery: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
+  30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
+  R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
+  `cozinha/stage3d.js` is the meter of the tests: it draws the object alone, then with everything else black in front of it, and counts the points (`part`, `box`, `cut`); glass counts as "in
+  front"; things marked `userData.fleeting` and sprites do not. In `steps3d.js`, `blockers()` lists the boxes of what is on the counter and of where the things of the step move to, and
+  `reframe()` finds the place of the cook (`stand`): behind the counter, with the camera higher if that is enough, or beside the things; the hat stays below the instruction of the page
+  (`ocupado().cima` in `passos.js`). **A new step with something that moves up or sideways needs its line in `blockers()`.** The hint hand moves away from the head (`foraDoRosto`,
+  `Steps3D.cabeca`). At the table (`dinner3d.js`) a name goes over the head (`nameAt`, `crown`; `acima` in `app.js`), on the table only for the row nearest the camera of a long table; the
+  glass of who faces the camera stands beside them (`ASIDE`). Before: the head showed 14 % to 57 % at the fridge, 19 % to 53 % at the oven; now 98 % or more on every step of the 15 recipes
+  on 4 screen sizes, also with the animations on. No new painting, no credit, no sound. Shelf 234. Not tried on a real tablet or phone. **The Kids line of `frentes/INDICE.md` says the other
+  account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: second slice (the town, inside the places, the "Cozinhar" button of the
+  menu on an upright tablet: game PENDENCIAS #42), own spec and red tests first.
+- Before: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
   for moving it, "Pode com letra A" for the proposal shown in two pictures; spec `docs/specs/purpurina-celular.md`, RN-20 to RN-25, CA-51 to CA-58; test `purpurina-nova/teste/celular-nome.test.js`, committed red before the code).
   Three more fields of the phone in the look: `caseName` (up to 12 letters, cleaned by `Phone.nameOf` wherever it comes from: the field, the device, the room), `nameAt` (four letters: x, y and the tilt in half degrees; `Phone.spot`
   and `Phone.code`) and `nameColor`. `phone.js` draws it in `back()`, over the stickers and under the lenses, cut at the edge of the case (`label(s)` = where it lies and how big, so the whole name fits across the back); `o.naming` adds
