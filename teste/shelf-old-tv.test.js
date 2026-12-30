@@ -99,9 +99,10 @@ test('CA-7: with the styles translated for an old browser the cards keep their p
 test('CA-8: in a real Chromium 79 the shelf opens whole', async (t) => {
   const tv = require('../ferramentas/tv79.js');
   if (!tv.findBrowser()) return t.skip('the old browser is not on this computer: node ferramentas/tv79.js says how to get it');
-  const r = (await tv.run(['estante'])).estante;
+  const r = (await tv.run(['estante'], { extra: 'getComputedStyle(document.querySelectorAll(".card")[4]).borderTopColor' })).estante;
   assert.deepEqual(r.errors, []); assert.deepEqual(r.squares, []); assert.deepEqual(r.glued, []); assert.deepEqual(r.outside, []);
   assert.deepEqual(r.covered.filter((x) => /r-letra/.test(x)), [], 'nothing under the lyrics button');
+  assert.equal(r.extra, 'rgb(58, 47, 115)', 'the border of the cards has its colour, not white');
   const n = (await tv.run(['estante'], { news: true, extra: '(function(){var n=document.querySelector(".nov:not([hidden]) .nov-c");if(!n)return "closed";var r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()' })).estante;
   assert.notEqual(n.extra, false, 'the news window opens on the screen, not under the page'); assert.deepEqual(n.squares, []);
 });

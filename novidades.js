@@ -46,7 +46,7 @@
     'animation:nov-entra .35s ease-out}' +
     '@keyframes nov-entra{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}' +
     '@media (prefers-reduced-motion:reduce){.nov-c{animation:none}}' +
-    '.nov-x{position:absolute;top:.6rem;right:.6rem;width:44px;height:44px;border-radius:999px;border:1px solid #3a2f73;background:#221b4d;color:#f3f0ff;font-size:1.2rem;cursor:pointer}' +
+    '.nov-x{position:absolute;top:.6rem;right:.6rem;width:44px;height:44px;border-radius:999px;border:1px solid #3a2f73;background:#221b4d;color:#f3f0ff;font-size:1.2rem;cursor:pointer;padding:0}.nov-x svg{display:block;margin:auto}' +
     '.nov h2{margin:0 2.8rem .2rem 0;font-size:1.45rem;line-height:1.15}' +
     '.nov .sub{margin:0 0 1rem;color:#b3acd6}.nov ul+.sub{margin-top:1.2rem}' +
     '.nov ul{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}' +
@@ -72,7 +72,7 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function montar() {
-    var l = lingua(), h = '<div class="nov-c"><button type="button" class="nov-x" aria-label="' + T('Fechar', 'Close', 'Cerrar') + '">✕</button>' +
+    var l = lingua(), h = '<div class="nov-c"><button type="button" class="nov-x" aria-label="' + T('Fechar', 'Close', 'Cerrar') + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
       '<h2 id="novTitulo">' + T('✨ Novidades da semana', '✨ New this week', '✨ Novedades de la semana') + '</h2>';
     function item(j, txt, change) {
       var nome = (j.nomes && j.nomes[l]) || j.nome;
