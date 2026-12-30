@@ -491,6 +491,15 @@ test('CA-113: hair that is gone from the front because nothing holds it any more
     assert.ok(left <= 6, 'a finger that moves in ' + steps + ' steps: ' + left + ' cells of hair hang from the side, below what is left from the front');
     clean(pg); await pg.context().close();
   }
+  // a short cut high up, far from the edge of the hair: the locks further out, which the cut does not reach, fall too
+  const pg = await chair('girl');
+  await turn(pg); const was = await count(pg, 810, 420, 890, 1060); await turn(pg);
+  await clip(pg, [640, 250], [660, 250]);
+  assert.equal(await count(pg, 716, 330, 800, 780), 0, 'the test did not make the locks further out fall from the front');
+  await turn(pg);
+  const left = await count(pg, 810, 420, 890, 1060);
+  assert.ok(was > 500 && left <= 6, 'the locks that fell from the front hang from the side: ' + left + ' cells of ' + was);
+  clean(pg); await pg.context().close();
 });
 
 test('CA-114: a client who sits down again after leaving from the side has the hair whole from the side too', async () => {
@@ -528,7 +537,10 @@ test('CA-115: dye that comes from the other view has an edge as smooth as dye pu
   await turn(pg); await dye(pg, 'blue', [330, 300], [400, 600]); await turn(pg);
   assert.equal(await S(pg, 'dyed'), was, 'the dye put from the side was made again because of the half that the side does not show');
   // and where the front did change it, only there
+  const far = [690, 300, 830, 480], pink = await S(pg, 'dyed', ...far);
+  assert.ok(pink > 300, 'the test found little pink far from the change: ' + pink);
   await turn(pg); await dye(pg, 'blue', [690, 560], [740, 620]); await turn(pg);
+  assert.equal(await S(pg, 'dyed', ...far), pink, 'the dye put from the side was made again far from what the front changed');
   const top = await seen(pg, [730, 330, 790, 420]);
   assert.ok(top.c[0] > top.c[2] + 20, 'the pink put from the side, far from what the front changed, is gone: ' + top.c);
   clean(pg); await pg.context().close();
