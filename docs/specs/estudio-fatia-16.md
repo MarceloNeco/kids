@@ -26,10 +26,11 @@ antes).
 | O quê | Valor |
 |---|---|
 | Vistas a mais | 1: a menina de lado (o menino não tem pintura de lado: sem botão) |
-| Pinturas novas no jogo | 2 (corpo de cabelo curtinho e cabelo comprido, de lado), cada uma em WebP e PNG: 4 arquivos, 264 mil bytes |
-| Tamanho da cabeça de lado | o mesmo da de frente; sobrancelha na altura 320 do palco, como a de frente |
+| Pinturas novas no jogo | 2 (corpo de cabelo curtinho e cabelo comprido, de lado), cada uma em WebP e PNG: 4 arquivos, 479 mil bytes |
+| Tamanho da cabeça de lado | um terço maior que a de frente (ela é vista mais de perto); sobrancelha na altura 320 do palco, como a de frente; o corpo vai até embaixo do palco, como o de frente |
 | O que o lado mostra do cabelo de frente | a metade esquerda dela: na tela de frente, do meio da cabeça (520) até a borda direita do cabelo (745) |
-| Alturas que se correspondem (lado ↔ frente) | topo 149 ↔ 114; sobrancelha 320 ↔ 320; queixo 527 ↔ 505; pontas 863 ↔ 674 |
+| Colunas do lado que mostram essa metade | 292 (a frente do cabelo, na testa) a 874 (atrás da cabeça) |
+| Alturas que se correspondem (lado ↔ frente) | topo 95 ↔ 114; sobrancelha 320 ↔ 320; queixo 593 ↔ 505; pontas 1038 ↔ 674 |
 | Tempo de virar | até 250 ms de trabalho do programa no computador dos testes; até 1 s com o processador 4 vezes mais lento |
 | Memória a mais | 3 folhas do tamanho do palco, só depois que as pinturas de lado chegam |
 
@@ -116,3 +117,7 @@ O menino de lado. Cabelo bagunçado de lado. A revelação de vários ângulos c
 - 30/Dez/2026: ficha escrita. As pinturas foram recortadas para o palco por programa
   (`frentes/passagens/materiais/estudio-lado/side.py`) e conferidas de perto antes da ficha: o cabelo comprido por cima
   da cabeça de cabelo curtinho fica igual à pintura aprovada pelo dono.
+- 30/Dez/2026, antes do código: a pintura de lado acabava na altura do braço, e no celular em pé a ponta do cabelo
+  ficaria atrás dos botões. O corpo foi estendido até a cintura (uma pintura a mais, emendada por programa:
+  `longer.py`, na mesma pasta) e a menina de lado ficou um terço maior, para o corpo ir até embaixo do palco como o de
+  frente. Mudaram os números da seção 3 e os lugares medidos nos testes.

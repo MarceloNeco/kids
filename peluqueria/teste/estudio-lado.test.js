@@ -1,8 +1,8 @@
 // Haircut module of the Peluqueria, sixteenth slice: the head seen from the side (spec docs/specs/estudio-fatia-16.md,
 // CA-96 to CA-112). Run: node --test peluqueria/teste/estudio-lado.test.js (from the root of the kids repository).
 // Places are in points of the painting (1040 x 1400). From the front, her left half is on the right of the screen, from
-// the middle of the head (520) to the edge of the hair (745); the side shows that half. Heights that match, side to
-// front: 149 to 114, 320 to 320, 527 to 505, 863 to 674 (section 3 of the spec).
+// the middle of the head (520) to the edge of the hair (745); the side shows that half in its columns 292 to 874.
+// Heights that match, side to front: 95 to 114, 320 to 320, 593 to 505, 1038 to 674 (section 3 of the spec).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -118,8 +118,8 @@ const body = (pg, box) => P(pg, box => {
 
 // boxes of the painting. From the front: the hair on the right of the screen below a cut at 520, and the left half
 const F_LOW = [600, 570, 780, 720], F_LEFT = [270, 90, 518, 720], F_RIGHT = [522, 90, 790, 720];
-// from the side: the hair below the height that matches 520 (557), the hair above it, the hair behind the ear
-const S_LOW = [500, 600, 800, 880], S_HIGH = [340, 140, 800, 500], S_BACK = [640, 450, 700, 600];
+// from the side: the hair below the height that matches 520 (632), the hair above it, the hair behind the ear
+const S_LOW = [500, 690, 890, 1060], S_HIGH = [280, 90, 890, 560], S_BACK = [680, 495, 755, 690];
 
 test('CA-109: the view is a line of the list views; its paintings are kept on the device; it is not a card, and the engine and the screen do not name it', async () => {
   const D = lists(), sw = read(path.join(root, 'peluqueria', 'sw.js'));
@@ -208,7 +208,7 @@ test('CA-98: from the side she has the skin and the colour of hair that were cho
   const cheek = (await seen(pg, [430, 410, 480, 450])).c;
   assert.ok(cheek[0] < 150, 'the test did not get the dark skin from the front: ' + cheek);
   await turn(pg);
-  const side = await seen(pg, [400, 410, 470, 470]), hair = await seen(pg, S_BACK), shirt = await seen(pg, [440, 700, 520, 780]);
+  const side = await seen(pg, [365, 440, 450, 515]), hair = await seen(pg, S_BACK), shirt = await seen(pg, [420, 830, 510, 920]);
   assert.ok(far(side.c, cheek) < 40, 'the cheek from the side ' + side.c + ' is not the skin of the front ' + cheek);
   assert.ok(Math.max(...hair.c) < 90, 'the hair from the side is not black: ' + hair.c);
   assert.ok(Math.min(...shirt.c) > 195, 'the shirt is not white any more: ' + shirt.c);
@@ -218,7 +218,7 @@ test('CA-98: from the side she has the skin and the colour of hair that were cho
 test('CA-112: from the side, whole: the skin of face, ear and neck is the one of the body, and the hair behind the ear has no hole', async () => {
   const pg = await chair('girl');
   await turn(pg);
-  for (const box of [[400, 400, 470, 480], [575, 385, 600, 425], [500, 560, 560, 600]]) {
+  for (const box of [[365, 430, 450, 530], [595, 410, 622, 455], [500, 620, 560, 660]]) {
     const s = await seen(pg, box), b = await body(pg, box);
     assert.equal(s.n, s.all, 'not solid in ' + box);
     assert.ok(far(s.c, b) < 3, 'hair paint over the skin in ' + box + ': ' + s.c + ' and the body has ' + b);
@@ -252,8 +252,8 @@ test('CA-100: a cut made from the side is there from the front, on the right of 
   const left = await count(pg, ...F_LEFT), box = [660, 610, 760, 720], was = await count(pg, ...box), top = await count(pg, 522, 90, 790, 480);
   assert.ok(was > 40, 'the test found little hair low from the front: ' + was);
   await turn(pg);
-  await clip(pg, [590, 650], [800, 650]);
-  assert.ok(await count(pg, 620, 700, 800, 880) <= 3, 'the clipper did not cut from the side');
+  await clip(pg, [600, 760], [900, 760]);
+  assert.ok(await count(pg, 650, 810, 890, 1060) <= 3, 'the clipper did not cut from the side');
   await turn(pg);
   assert.ok(await count(pg, ...box) <= 3, 'from the front there is still hair below the cut: ' + await count(pg, ...box) + ' cells of ' + was);
   assert.equal(await count(pg, 522, 90, 790, 480), top, 'the hair above the cut changed from the front');
@@ -280,12 +280,12 @@ test('CA-101: turning and turning back without touching the hair changes nothing
 test('CA-102: from the side the scissors cut little by little, and the hair falls', async () => {
   const pg = await chair('girl');
   await turn(pg);
-  const box = [640, 740, 780, 870], was = await count(pg, ...box), dropped = (await S(pg, 'stats')).dropped;
+  const box = [680, 880, 860, 1040], was = await count(pg, ...box), dropped = (await S(pg, 'stats')).dropped;
   await take(pg, 'scissors');
-  await stroke(pg, [600, 700], [800, 700]);
+  await stroke(pg, [620, 820], [895, 820]);
   assert.ok(await count(pg, ...box) > was * 0.8, 'one pass of the scissors cut it all: ' + await count(pg, ...box) + ' cells of ' + was);
-  await stroke(pg, [600, 700], [800, 700]);
-  await stroke(pg, [600, 700], [800, 700]);
+  await stroke(pg, [620, 820], [895, 820]);
+  await stroke(pg, [620, 820], [895, 820]);
   assert.ok(await count(pg, ...box) <= 3, 'three passes did not cut: ' + await count(pg, ...box) + ' cells left');
   assert.ok((await S(pg, 'stats')).dropped > dropped, 'no hair fell');
   clean(pg); await pg.context().close();
@@ -298,7 +298,7 @@ test('CA-103: hair that the tonic grows back from the side has grown from the fr
   await turn(pg);
   const low = await count(pg, ...S_LOW);
   await take(pg, 'tonic');
-  for (let i = 0; i < 4; i++) { await stroke(pg, [560, 560], [780, 600]); await stroke(pg, [780, 640], [600, 600]); }
+  for (let i = 0; i < 4; i++) { await stroke(pg, [520, 640], [880, 700]); await stroke(pg, [880, 760], [560, 700]); }
   await away(pg);
   assert.ok(await count(pg, ...S_LOW) > low + 300, 'the tonic grew nothing from the side');
   await turn(pg);
@@ -316,7 +316,7 @@ test('CA-104: the dye and the water go with the head, for the half that the side
   assert.ok(await S(pg, 'dyed') > 300, 'no dyed hair from the side');
   assert.equal(await S(pg, 'wet'), wet, 'the hair is not as wet from the side');
   await P(pg, () => window.__studio.wet(0));
-  const blue = (await seen(pg, [660, 420, 720, 560])).c;
+  const blue = (await seen(pg, [705, 460, 780, 630])).c;
   assert.ok(blue[2] > blue[0] + 30, 'the hair from the side is not blue: ' + blue);
   clean(pg); await pg.context().close();
 
@@ -325,7 +325,7 @@ test('CA-104: the dye and the water go with the head, for the half that the side
   assert.ok(await S(pg, 'dyed') > 300, 'the dye did not take on the left');
   await turn(pg);
   assert.equal(await S(pg, 'dyed'), 0, 'dye of the half that the side does not show is seen from the side');
-  await dye(pg, 'pink', [660, 420], [740, 700]);
+  await dye(pg, 'pink', [700, 460], [800, 820]);
   assert.ok(await S(pg, 'dyed') > 300, 'the dye did not take from the side');
   await turn(pg);
   assert.ok(await S(pg, 'dyed', ...F_RIGHT) > 150, 'dye put from the side is not there from the front');
@@ -344,7 +344,7 @@ test('CA-105: undo takes back what was done in the view one is in', async () => 
   const carried = await count(pg);
   assert.ok(carried < whole - 300, 'the cut of the front did not come');
   assert.ok(await P(pg, () => document.getElementById('undo').disabled), 'undo is offered from the side with nothing done there');
-  await clip(pg, [600, 400], [790, 400]);
+  await clip(pg, [620, 430], [880, 430]);
   assert.ok(await count(pg) < carried - 300, 'the clipper did not cut from the side');
   await pg.click('#undo'); await still(pg);
   assert.equal(await count(pg), carried, 'undo did not bring back exactly the cut made from the side');
@@ -355,7 +355,7 @@ test('CA-106: Done from the side shows her from the front, smiling, with the cut
   const pg = await chair('girl');
   const box = [660, 610, 760, 720];
   await turn(pg);
-  await clip(pg, [590, 650], [800, 650]);
+  await clip(pg, [600, 760], [900, 760]);
   await pg.click('#done');
   await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   assert.equal(await S(pg, 'who'), 'girl', 'the reveal is not from the front');
@@ -370,7 +370,7 @@ test('CA-107: a client who sits down again has the hair whole and of its colour,
   await turn(pg); const side = await count(pg); await turn(pg);
   await clip(pg, [590, 520], [770, 520]); await dye(pg, 'blue', [330, 300], [400, 600]);
   await turn(pg);
-  await clip(pg, [600, 400], [790, 400]); await dye(pg, 'pink', [660, 250], [740, 380]);
+  await clip(pg, [620, 430], [880, 430]); await dye(pg, 'pink', [700, 240], [800, 400]);
   await pg.click('#done'); await pg.waitForFunction(() => window.__studio.screen() === 'reveal');
   await pg.click('#next'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
   await sit(pg, 'girl');
@@ -398,14 +398,14 @@ test('CA-110: from the side the whole head is on the screen, the painting does n
     const pg = await chair('girl', { viewport });
     const view = (await P(pg, () => window.StudioData.views))[0];
     await turn(pg);
-    const a = await at(pg, 335, 140), b = await at(pg, 800, 545), end = await at(pg, 520, view.tall);
+    const a = await at(pg, 285, 90), b = await at(pg, 880, 600), end = await at(pg, 520, view.tall || 1400);
     const r = await P(pg, () => { const q = s => { const e = document.querySelector(s); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.height ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; }; return { bar: q('#bar'), turn: q('#turn'), nav: q('.bolinho-nav') }; });
     const tag = viewport.width + ' x ' + viewport.height;
     assert.ok(a.x >= 0 && b.x <= viewport.width, tag + ': the head is cut at the sides: ' + a.x + ' to ' + b.x);
     assert.ok(a.y >= (r.nav ? r.nav.b : 0) - 1, tag + ': the top of the head is under the bar of the house');
     assert.ok(b.y <= r.bar.t + 1, tag + ': the chin is behind the buttons');
     assert.ok(end.y >= r.bar.t - 1, tag + ': the painting ends in the air, ' + Math.round(r.bar.t - end.y) + ' points above the buttons');
-    const face = [await at(pg, 340, 240), await at(pg, 620, 535)];
+    const face = [await at(pg, 290, 220), await at(pg, 650, 600)];
     assert.ok(r.turn.r < face[0].x || r.turn.l > face[1].x || r.turn.b < face[0].y || r.turn.t > face[1].y, tag + ': the button is over the face');
     clean(pg); await pg.context().close();
   }
