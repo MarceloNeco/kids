@@ -278,6 +278,7 @@ function view(lift) {
 }
 // Stopped, the cook shows: the lowest camera of LIFTS that sees all of him past roofs and trees (the most of him, if none does).
 // It is worked out once for each place he stops at, never under the finger nor in the middle of a walk.
+const STOP = 3.6;
 const LIFTS = [0, 0.86, 0.92, 0.98, 1.04, 1.1, 1.16, 1.22, 1.28, 1.34];
 function settle() {
   const c = S.chef.position, L = goalLot(), key = [c.x.toFixed(1), c.z.toFixed(1), L ? L.x + ' ' + L.z : '', S.az.toFixed(2), S.close.toFixed(1), S.w, S.h].join(); if (S.settled === key) return; S.settled = key;
@@ -348,7 +349,16 @@ function update(dt, t) {
   S.coins.forEach(c => { c.m.rotation.y = t * 2.4; if (c.got) { c.got += dt * 2.6; c.m.position.y = 0.75 + c.got * 2.2; c.m.scale.setScalar(Math.max(0.01, 1 - c.got)); } else c.m.position.y = 0.75 + Math.sin(t * 3 + c.i) * 0.1; });
   S.coins = S.coins.filter(c => { if (c.got > 1) { c.m.removeFromParent(); return false; } return true; });
   if (S.ring.visible) { S.ring.userData.t += dt; const k = S.ring.userData.t / 0.7; S.ring.scale.setScalar(0.6 + k); S.ring.material.opacity = Math.max(0, 1 - k); if (k > 1) S.ring.visible = false; }
-  S.cars.forEach(c => { let p = along(c.loop, c.d); const near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3.6, wait = near && !before(p, 2.2); c.off = (c.off || 0) + ((near ? 1.35 : 0) - (c.off || 0)) * Math.min(1, dt * 7); if (c.off > 0.02) p = along(c.loop, c.d, 0.78 + c.off); if (!wait && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry; });   // cars pull over and wait for the cook
+  // cars pull over and wait for the cook. His parked car is in their way too: a car that comes up behind it in the same lane stops
+  // STOP before it (from middle to middle), and pulls over only where the kerb is free of it; one that is already beside it drives on.
+  S.cars.forEach(c => {
+    let p = along(c.loop, c.d); const o = S.own.position, near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3.6, wait = near && !before(p, 2.2);
+    const kerb = near && along(c.loop, c.d, 0.78 + 1.35), room = kerb && Math.hypot(kerb.x - o.x, kerb.z - o.z) >= STOP;
+    c.off = (c.off || 0) + ((room ? 1.35 : 0) - (c.off || 0)) * Math.min(1, dt * 7); if (c.off > 0.02) p = along(c.loop, c.d, 0.78 + c.off);
+    const q = along(c.loop, c.d + 0.5, 0.78 + (c.off || 0)), ux = q.x - p.x, uz = q.z - p.z, n = Math.hypot(ux, uz) || 1, ahead = ((o.x - p.x) * ux + (o.z - p.z) * uz) / n, aside = Math.abs((o.x - p.x) * uz - (o.z - p.z) * ux) / n;
+    const held = !(S.ride > 0.5) && ahead > STOP - 1.2 && ahead < STOP && aside < 1.9;
+    if (!wait && !held && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry;
+  });
   S.walkers.forEach(w => {
     const p = along(w.loop, w.d, 0), near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 4.2 && !before(p, 1.5); w.m.position.x = p.x; w.m.position.z = p.z;
     if (near && !S.walking) { idle(w.m, t); waveHand(w.m, t); w.m.rotation.y = Math.atan2(chef.position.x - p.x, chef.position.z - p.z); } else { w.m.rotation.y = p.ry + Math.PI / 2; if (calm) idle(w.m, 0); else { w.d = (w.d + dt * w.v) % length(w.loop); walk(w.m, t * 0.55 * w.v + w.v); } }
