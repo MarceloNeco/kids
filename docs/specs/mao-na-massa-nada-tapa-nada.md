@@ -28,6 +28,7 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 | R6 | À mesa, o rosto de cada pessoa aparece inteiro, de 1 a 6 pessoas, e a comida dos outros (o prato do meio e a porção de cada um dos outros) cobre no máximo 6 % de cada pessoa; a porção da própria pessoa, parada na mesa, também cobre no máximo 6 % dela (levar o próprio copo ou garfo à boca é natural e não conta). A própria mesa cobrir as pernas de quem senta atrás dela é natural e não conta. | 🟢 |
 | R7 | À mesa, o nome de cada pessoa não fica em cima do prato do meio nem da cabeça de ninguém. | 🟢 |
 | R8 | Tudo o que já funcionava continua: os botões do passo, o toque, as regras, as 15 receitas até o fim, sem internet, em pé e deitado. | 🟢 |
+| R9 | A mãozinha de dica que aparece é a do passo da vez, uma só, e nunca fica em cima da cabeça. A mãozinha de um passo que já acabou não aparece no passo seguinte (defeito antigo, da 0.17.0, achado em 30/Dez/2026: ao sair do passo o relógio da mãozinha era armado de novo). | 🟢 |
 
 ## 3. Critérios de aceite
 
@@ -43,6 +44,7 @@ Esta fatia cuida dos **passos da receita** e da **mesa do fim**. A cidade, os lu
 | CA-8 | As outras 7 receitas são cozinhadas uma vez cada, numa das 4 telas, com as mesmas medidas | os dois arquivos dos passos |
 | CA-9 | Tudo de antes continua verde: `passos3d`, `passos3d-receitas`, `mesa3d`, `touch`, `comfort`, `receitas` e os demais | bateria da pasta `cozinha/teste` e `teste/` |
 | CA-10 | Fluidez e aparência no tablet Fire de verdade | sem teste (só com o aparelho na mão) |
+| CA-11 | Dado um passo de cortar seguido de um passo com outro gesto, no celular deitado, quando o segundo passo abre e a criança fica parada, então aparece uma mãozinha só, com o gesto do segundo passo, e ela não está em cima da cabeça | `teste/sight-phone.test.js` |
 
 Como se mede: `Stage3D.seen(objeto)` desenha o objeto sozinho e depois com todo o resto na frente, e conta os pontos
 (`Steps3D.rosto()` para a cabeça do cozinheiro, `Dinner3D.vista()` para a mesa). O resto do corpo de quem é dono da cabeça
@@ -70,4 +72,5 @@ mudança de tamanho da tela, sem custo por quadro. Limite de desenhos por quadro
 |---|---|
 | 30/Dez/2026 | Criada depois da reclamação do dono; números de hoje medidos antes do conserto |
 | 30/Dez/2026 | Antes do conserto, três acertos na própria ficha e nos testes: CA-1 conta 27 tipos de passo (a lista de receitas tem 27; o 28 vinha de uma contagem no nível Médio); R6 separa a comida dos outros da porção da própria pessoa (o próprio copo a caminho da boca é natural); R2 diz a ordem em que o lugar do cozinheiro é procurado; R3 nomeia a mãozinha de dica |
+| 30/Dez/2026 | R9 e CA-11 acrescentadas: a bateria completa mostrou a mãozinha do passo anterior aparecendo no passo seguinte |
 | 30/Dez/2026 | Construída na 0.19.0 (estante 234). Testes verdes: tablet 7 de 7, celular 6 de 6, mesa 4 de 4 |

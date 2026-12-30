@@ -31,3 +31,25 @@ test('com as animações ligadas, nada que se mexe passa na frente da cabeça', 
   for (const rec of ['gelatina', 'pizza']) { const { rows } = await cook(size, rec, 'no-preference'); for (const s of rows) if (s.open && s.least < 0.9) bad.push(rec + ' ' + s.kind + ': ' + Math.round(s.least * 100) + '%'); }
   assert.deepEqual(bad, [], bad.length + ' falhas');
 });
+
+// CA-11: the hint hand is the one of the step in turn, only one, and never over the head (the hand of a step that has ended
+// used to show up in the next step, with the gesture of the old one, at the fixed place of the stylesheet)
+test('a mãozinha de dica é a do passo da vez e não fica em cima da cabeça', { timeout: 240000 }, async () => {
+  const { fazerPasso } = require('./navegador.js'), { open3d, clean } = require('./passo3d-abrir.js');
+  const GESTURE = { lavar: 'gira', mexer: 'gira', cortar: 'desliza' }, { ctx, pg, erros } = await open3d(SIZES[1], 'churrasco', 'medio', 'reduce', 0.5);
+  const now = () => pg.evaluate(() => { const j = Cozinha.jogo(); return j.passos.find(x => x.id === j.cz.atual); });
+  let before = null, step = null, found = false;
+  for (let k = 0; k < 30 && !found; k++) {
+    await pg.waitForFunction(() => Cozinha.atual() === 'cozinha' && Cozinha.jogo().cz.fase === 'utensilio'); step = await now();
+    found = !!before && before.a === 'cortar' && (GESTURE[step.a] || 'toca') !== 'desliza'; if (!found) { before = step; await fazerPasso(pg); }
+  }
+  assert.ok(found, 'a receita não tem mais um passo de cortar seguido de outro gesto');
+  await pg.click('[data-u="' + step.u + '"]'); await pg.waitForFunction(() => Cozinha.jogo().cz.fase === 'acao' && window.Steps3D && Steps3D.estado() && Steps3D.estado().quadros > 2);
+  await pg.waitForSelector('#palco .mao-gesto', { timeout: 20000 });
+  const seen = await pg.evaluate(() => { const host = document.querySelector('#palco .cena3d').getBoundingClientRect(), f = Steps3D.rosto().box, b = [f[0] + host.left, f[1] + host.top, f[2] + host.left, f[3] + host.top];
+    return [...document.querySelectorAll('#palco .mao-gesto')].map(m => { const r = m.getBoundingClientRect(); return { cls: m.className, over: Math.min(b[2], r.right) - Math.max(b[0], r.left) > 1 && Math.min(b[3], r.bottom) - Math.max(b[1], r.top) > 1 }; }); });
+  assert.equal(seen.length, 1, 'mãozinhas na tela: ' + JSON.stringify(seen));
+  assert.match(seen[0].cls, new RegExp(GESTURE[step.a] || 'toca'), 'gesto de outro passo em ' + step.a + '/' + step.u + ': ' + seen[0].cls);
+  assert.equal(seen[0].over, false, 'a mãozinha está em cima da cabeça');
+  assert.deepEqual(clean(erros), []); await ctx.close();
+});
