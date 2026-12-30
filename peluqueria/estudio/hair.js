@@ -54,6 +54,7 @@
   var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
   var HEM = 24;                                            // the soft rim of what the comb unbraids, in points of the painting
+  var MELT = 72;                                           // the soft line above which the braid stays when less of it comes from the other view, in points of the painting
   var LOCK = 34, RIM = 16;                                 // a lock of braid: half its width, and its soft rim, in points of the painting
   var SWIFT = 900;                                         // a lock grows from the root to the finger this fast, in points a second
   var HELP = 800;                                          // the rest of the braid makes itself, from the root to the tips, in this long, in ms
@@ -1103,7 +1104,7 @@
     return true;
   }
 
-  function begin() { stamp++; prior = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
+  function begin() { stamp++; prior = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false, hue: cur ? cur.shade || 0 : 0 }; }   // hue: the colour the braid has when the gesture begins
   function end() {
     var g = gesture, c = cur, s, i, any = false, knots = false, made = false;
     // a gesture of braid or of comb over braids is one when a cell with something to see changed: paint of the braid that
@@ -1118,7 +1119,7 @@
     if (knots) any = true; else g.knots = g.tied = [];
     for (s in g.old) { if (c.cut[s] !== g.old[s]) any = true; else delete g.old[s]; }
     if (g.cells.length) { any = true; stain(c, g.box[0], g.box[1], g.box[2], g.box[3], 0, 2); }   // the finger lifted: the sheets of the dyed hair get the dye of the gesture
-    if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was, knots: g.knots, tied: g.tied }); if (c.undo.length > KEEP) c.undo.shift(); }
+    if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was, knots: g.knots, tied: g.tied, hue: g.hue }); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
   }
   // the finger lifts: the gesture ends here (the startled face stays a moment after it), or with the locks of braid it
@@ -1141,8 +1142,11 @@
       if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
     }
     if (spot[2] >= 0) { shades(c, spot[0], spot[1], spot[2], spot[3]); stain(c, spot[0], spot[1], spot[2], spot[3], 0, 2); paint(c, spot[0], spot[1], spot[2], spot[3], true); }
-    if (old.knots.length || tool === 'braid') colour(c);   // the dye may be another now
-    if (old.knots.length) { for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i] & 255, old.tied[i] >> 8); weave(c); paintAll(c); }   // the braid of the gesture goes back to what it was
+    if (old.knots.length) {                                // the braid of the gesture goes back to what it was, in the colour it had
+      for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i] & 255, old.tied[i] >> 8);
+      if (c.some) tinge(c, old.hue || 0); else colour(c);
+      weave(c); paintAll(c);
+    } else if (tool === 'braid') colour(c);                // the dye may be another now
     buttons();
     if (on.did) on.did('undo');
   }
@@ -1273,26 +1277,41 @@
   // braid: bits of it far from the head would hang in the air). Which lock was made does not pass: how much does. True
   // when something came
   function even(from, to) {
-    var data, gone, rank, span, want, more, lo, hi, mid, n, i, k, q, v, old;
+    var data, gone, rank, span, want, soft, lo, hi, mid, n, i, k, q, v, old;
     if (!from.weave || !to.weave || from.done === from.told) return false;
     from.told = from.done; want = Math.round(from.done / from.strips * to.strips);
     if (from.done === from.strips || want >= to.strips) whole(to, 255);
     else if (want <= 0) whole(to, 0);
-    else if (want !== to.done) {
-      data = to.plaits.data; gone = to.sheds.data; rank = to.rank; span = to.span; more = want > to.done;
+    else if (want > to.done) {                             // more: from the roots along the ways, over the braid this view had
+      data = to.plaits.data; rank = to.rank; span = to.span;
       for (lo = 0, hi = to.tip + EDGE + 1, k = 0; k < 24; k++) {   // how far from the roots the braid goes: the nearest that gives as much
         mid = (lo + hi) / 2;
         for (n = 0, i = 0; i < rank.length; i++) {
           q = rank[i]; if (!to.strip[q]) continue;
           v = Math.max(0, Math.min(255, Math.round(255 * (mid - span[q]) / EDGE))); old = data[q * 4 + 3];
-          if ((more ? (old > v ? old : v) : (old < v ? old : v)) >= 128) n++;
+          if ((old > v ? old : v) >= 128) n++;
         }
         if (n < want) lo = mid; else hi = mid;
       }
       for (i = 0; i < rank.length; i++) {
         q = rank[i]; v = Math.max(0, Math.min(255, Math.round(255 * (hi - span[q]) / EDGE))); old = data[q * 4 + 3];
-        v = more ? Math.max(old, v) : Math.min(old, v);
-        if (v !== old) knotted(to, q, v, to.strip[q] ? Math.min(gone[q * 4 + 3], v) : gone[q * 4 + 3]);   // the loose hair is back under the braid that goes; the loose hair beside the braids, only when all the braid is gone
+        if (v > old) knotted(to, q, v, to.sheds.data[q * 4 + 3]);
+      }
+    } else if (want < to.done) {                           // less: the braid stays above one straight soft line, and the loose hair is all back, as while a braid is being made
+      data = to.plaits.data; gone = to.sheds.data; soft = MELT / CELL;
+      for (lo = 0, hi = GH + soft, k = 0; k < 24; k++) {   // the height of the line: the highest that leaves as much
+        mid = (lo + hi) / 2;
+        for (n = 0, q = 0; q < N; q++) {
+          if (!to.strip[q]) continue;
+          v = Math.max(0, Math.min(255, Math.round(255 * (mid - Math.floor(q / GW)) / soft))); old = data[q * 4 + 3];
+          if ((old < v ? old : v) >= 128) n++;
+        }
+        if (n < want) lo = mid; else hi = mid;
+      }
+      for (q = 0; q < N; q++) {
+        if (!to.twine[q]) continue;
+        v = Math.max(0, Math.min(255, Math.round(255 * (hi - Math.floor(q / GW)) / soft))); old = data[q * 4 + 3];
+        if (v < old || gone[q * 4 + 3]) knotted(to, q, Math.min(old, v), 0);
       }
     }
     to.told = to.done; to.undo.length = 0;                 // what came from the other view is not undone here
@@ -1317,7 +1336,8 @@
     stop(); main = from.of ? to : from;
     if (main.as) dress(to, main.as[0], main.as[1]);
     carry(from, to);
-    if (even(from, to)) { hurry(to); tinge(to, from.shade || 0); }   // and the braid, in the colour it has
+    even(from, to);                                        // and the braid,
+    if (to.some && from.some) { hurry(to); tinge(to, from.shade || 0); }   // in the colour it has here, also when it is as much braid as before
     if (to.of) to.used = true;                             // a view that was in the chair is made whole again when a client sits down
     owner = null;                                          // the sheets with dye on them were of the other one
     if (to.dyed) stain(to, 0, 0, GW - 1, GH - 1, 0, 2);
@@ -1425,7 +1445,7 @@
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
     has: function (id) { return !!clients[id] && !clients[id].gone && !!clients[id].kept; },   // the paintings of this client came, and it is built
-    got: function (key) { return !!(cur && cur.pics[key]); },   // the client in the chair has this painting
+    got: function (key) { var main = cur && cur.of ? clients[cur.of] : null; return !!(cur && cur.pics[key] && (!cur.of || (main && main.pics[key]))); },   // the one in the chair has this painting, and so has the client it is a view of (Done shows the client)
     plaited: function () { return !!(cur && cur.tied); },   // there is braid in the hair
     // how much of the braid is made (done, 0 to 1), whether there is any (on) and whether it is complete (full); with a point of the painting, how solid the braid on the screen is there
     plait: function (x, y) { var c = cur; return x !== undefined ? point(pl, x, y) : { done: c && c.strips ? c.done / c.strips : 0, on: !!(c && c.tied), full: !!(c && c.strips && c.done === c.strips) }; },

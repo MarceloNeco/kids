@@ -217,7 +217,35 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
+- Last delivery: 30/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.25.0, the braid
+  seen from the side** (game PENDENCIAS #59; spec `docs/specs/estudio-fatia-17.md`, RN-55 to RN-67, CA-117 to CA-142;
+  tests `peluqueria/teste/estudio-lado-tranca.test.js`, committed red before the code). The view of the girl has braids:
+  its line in `views` of `clients.js` gained `braid`, `spare`, `plait`, `roots` (13 points where the braid meets the
+  forehead and the temple), `hangs` (470) and `pays` (40). **A way seen from the side pays to leave its painted braid**:
+  the shortest way through the paint cut the cornrows of the top of the head slantwise and the lock came in pieces;
+  `tolls` in `hair.js` prices each cell of braid by how much darker it is than the braid around it (the dark line
+  between two braids), and `priced` finds the ways with a heap (the sweep of `ways` took 120 ms with prices; the front,
+  whose line has no `pays`, still uses `ways`). With 12 the lock still came in pieces; 40 was chosen by looking at four
+  settings side by side on the screen. The head now turns with braids in the hair too (it changes RN-43 of slice 16):
+  `even(from, to)` in `swap` gives the other view as much braid (`c.told` = how much there was at the last turn; only
+  how much passes, not which lock). More braid is made from the roots along the ways, over what the view had. **Less
+  braid: the braid stays above one straight soft line (`MELT`, 72 points) and the loose hair is all back, as while a
+  braid is being made.** Two other ways were tried and seen on the screen first: loose hair back only under the braid
+  that went (pieces with stepped edges) and loose hair back only below the line (a shelf of hair at the height of the
+  line, as the comb leaves in its own view). One colour for the whole head: `colour` does nothing while there is braid,
+  `swap` takes the colour along at every turn (`tinge(c, k)`), and a gesture keeps the colour the braid had when it
+  began (`hue` in the undo), so undo gives the braid back in that colour. **`tinge` only makes the sheet: the braid on
+  the screen changes at the next `weave`.** `got(key)` asks the client a view is of too: without the painting of the
+  braid of the front there is no braid from the side (Done shows the front). The two paintings were cut by program from
+  the one paid in slice 16 (no credit spent; `side.py` in `frentes/passagens/materiais/estudio-lado/`: the braid has the
+  colour of skin in its shade, so it is told from the neck by texture). Sixteen planted errors, one at a time: eleven
+  bit, five escaped and each got a test. Five older tests changed, each said in the spec. One independent review: "não
+  pode publicar", 5 findings reproduced (2 high, 1 medium, 2 low), each of the four in the code with its red test before
+  the fix (CA-137 rewritten, CA-138, CA-140 to CA-142). Known and left: the comb, in its own view, leaves the loose hair
+  with a straight top edge (as since 0.17.0). **The phrase of the news in `catalogo.js` has at most 180 letters in each
+  language** (`teste/novidades.test.js`). Shelf 234. Not tried on a real phone. Next: smile, startle and blink from the
+  side; then the reveal from several sides; the whole state of this front is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
   for moving it, "Pode com letra A" for the proposal shown in two pictures; spec `docs/specs/purpurina-celular.md`, RN-20 to RN-25, CA-51 to CA-58; test `purpurina-nova/teste/celular-nome.test.js`, committed red before the code).
   Three more fields of the phone in the look: `caseName` (up to 12 letters, cleaned by `Phone.nameOf` wherever it comes from: the field, the device, the room), `nameAt` (four letters: x, y and the tilt in half degrees; `Phone.spot`
   and `Phone.code`) and `nameColor`. `phone.js` draws it in `back()`, over the stickers and under the lenses, cut at the edge of the case (`label(s)` = where it lies and how big, so the whole name fits across the back); `o.naming` adds

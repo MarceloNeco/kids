@@ -49,13 +49,15 @@ antes).
   mão. (Muda a RN-43 da fatia 16, que escondia o botão com trança.)
 - **RN-60. A trança é da cabeça inteira.** Depois de virar, a outra vista tem a mesma parte de trança feita: toda,
   nenhuma, ou a mesma fração, com folga de 2 pontos percentuais. O que falta é feito da raiz para as pontas, por cima da
-  trança que a vista já tinha; o que sobra sai das pontas para a raiz, e debaixo da trança que saiu o cabelo solto
-  volta (o cabelo solto ao lado das tranças só volta quando não há mais trança: pedaços dele longe da cabeça ficariam
-  soltos no ar). Qual mecha foi feita não passa de uma vista para a outra: passa quanto.
+  trança que a vista já tinha. O que sobra sai de baixo para cima: a trança fica acima de uma linha reta e macia (72
+  pontos de esfumado) e o cabelo solto volta inteiro, como ele fica enquanto a trança está sendo feita (trança por cima
+  do cabelo solto). Qual mecha foi feita não passa de uma vista para a outra: passa quanto.
 - **RN-61. Ir e voltar não muda nada.** Virar e desvirar sem mexer na trança deixa as duas vistas como estavam, mecha
   por mecha.
 - **RN-62. Uma cor só.** A trança tem a mesma cor nas duas vistas: a que ganhou na vista em que começou a ser feita
-  (a cor da tinta que a maior parte do cabelo à vista tem, ou nenhuma). Enquanto há trança no cabelo a cor não muda.
+  (a cor da tinta que a maior parte do cabelo à vista tem, ou nenhuma). Enquanto há trança no cabelo a cor não muda, e
+  a cada virada a outra vista fica com a cor da vista de onde se veio, também quando a parte de trança é a mesma de
+  antes (trança desfeita, cabelo pintado e trança refeita). O desfazer devolve a trança na cor que ela tinha.
   Os anéis dourados não levam tinta.
 - **RN-63. Desfazer é da vista.** A trança que chegou da outra vista não se desfaz ali; na vista em que foi feita, o
   desfazer continua valendo depois de ir e voltar.
@@ -65,7 +67,8 @@ antes).
   orelha e pescoço nunca são cobertos nem pintados pela trança.
 - **RN-67. Sem a pintura, sem a trança de lado.** Se as pinturas da trança de lado não chegarem, de lado a gaveta não
   tem a trança, o botão de virar some enquanto houver trança no cabelo (ela não teria como aparecer de lado) e o resto
-  do jogo é o mesmo.
+  do jogo é o mesmo. Se a pintura da trança de frente não chegar, não há trança na gaveta nem de frente nem de lado
+  (o pronto mostra de frente, e ela não teria como aparecer ali).
 
 ## 5. Desempenho desde o desenho
 
@@ -123,14 +126,21 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
 - **CA-136** (RN-56). Dada a menina de lado, quando o dedo toca o alto da cabeça com a trança, então a mecha passa pelos
   pontos ao longo da trança pintada em que nasceu e não passa pelos pontos da linha reta entre a testa e o dedo, que
   corta as tranças.
-- **CA-137** (RN-60). Dada a trança completa feita de frente e parte dela tirada com o pente de lado, quando a menina
-  volta a ficar de frente, então a parte de trança é a mesma (folga de 2 pontos) e nos lugares ao lado das tranças, na
-  altura das bochechas, não há cabelo solto.
+- **CA-137** (RN-60). Dada a trança completa feita de frente e a maior parte dela tirada com o pente de lado, quando a
+  menina volta a ficar de frente, então a parte de trança é a mesma (folga de 2 pontos), o cabelo solto está inteiro em
+  todas as linhas de uma rede de pontos sobre o cabelo (nenhum pedaço faltando), e a trança está inteira nas linhas de
+  cima, some em no máximo 9 linhas seguidas (90 pontos) e não existe nas de baixo.
 - **CA-138** (RN-62). Dada menos da metade da cabeça pintada de frente e a trança feita ali (sem a cor da tinta),
   quando a menina vira de lado, onde todo o cabelo à vista é pintado, então a trança continua sem a cor da tinta,
-  também depois de passar o pente e desfazer (o desfazer olha a tinta de novo e desenha a trança inteira).
+  também depois de o pente tirar a trança inteira num gesto só e o desfazer devolvê-la.
 - **CA-139** (RN-56). Dada a menina de lado, quando o dedo toca o cabelo atrás do ombro com a trança, então, abaixo da
   altura de onde o cabelo cai, a mecha está na coluna do dedo e não numa coluna afastada dela.
+- **CA-140** (RN-62). Dada a trança completa feita de frente, quando de lado o pente a tira inteira, o cabelo é pintado,
+  a trança é refeita inteira e a menina vira, então de frente a trança tem a cor da tinta.
+- **CA-141** (RN-60). Dada a trança completa feita de lado e parte dela tirada com o pente de frente, quando a menina
+  volta a ficar de lado, então vale o mesmo do CA-137, de lado.
+- **CA-142** (RN-67). Dada a pintura da trança de frente que nunca chega, então a gaveta não tem a trança nem de frente
+  nem de lado, e nada falha.
 
 Critérios antigos que mudam: com a RN-59, o CA-96 da fatia 16 (`estudio-lado.test.js`) dizia que o botão de virar não
 aparece com trança; passa a dizer que aparece. Com a RN-55, o CA-97 da fatia 16 dizia que de lado a trança não está na
@@ -172,3 +182,18 @@ costas e de cima. O menino de lado e a trança no menino. A revelação de vári
   cada um ganhou teste: a mecha que corta as tranças (CA-136), o cabelo solto que volta ao lado das tranças (CA-137),
   a cor que muda com trança no cabelo (CA-138), a mecha fora da coluna do dedo (CA-139) e a trança que chega numa
   vista que tinha o que desfazer (o CA-128 passou a conferir isso nas duas direções).
+- 30/Dez/2026, revisão independente (uma rodada, conversa nova, sem contexto): "não pode publicar", 5 achados
+  reproduzidos (2 altos, 1 médio, 2 baixos), no limite do método. Cada um de código ganhou teste vermelho antes do
+  conserto. (1) Alto: trança desfeita, cabelo pintado e trança refeita numa vista ficava com a cor antiga na outra,
+  porque a virada só levava a trança quando a quantidade mudava; agora a cor vai a cada virada (RN-62, CA-140).
+  (2) Alto: quando a outra vista ficava com menos trança, o cabelo solto voltava só debaixo da trança que saía, em
+  retalhos com borda em degraus. Duas saídas foram olhadas em foto, com 25 %, 50 % e 75 % de trança: uma linha reta com
+  o cabelo solto só abaixo dela (deixava um degrau de cabelo na altura da linha, como o pente deixa) e a que ficou: a
+  trança acima de uma linha reta com esfumado largo e o cabelo solto inteiro por baixo (RN-60 reescrita; CA-137
+  reescrito, que antes pedia o contrário; CA-141; o CA-127 deixou de medir um ponto de trança no meio do cabelo).
+  (3) Médio: desfazer depois de o pente tirar a trança inteira devolvia a trança na cor da tinta daquela vista; o
+  desfazer agora devolve a cor que a trança tinha (cada gesto guarda a cor; CA-138). (4) Baixo: sem a pintura da
+  trança de frente, a trança feita de lado era revelada de lado no pronto; agora, sem a pintura de frente, não há
+  trança em nenhuma vista (RN-67, CA-142). (5) Baixo: faltava o registro da entrega no `AGENTS.md`; escrito.
+  Fica como estava, conhecido: o pente, na própria vista, deixa o cabelo solto com a borda de cima reta (é o pente
+  desde a 0.17.0; fora desta fatia).
