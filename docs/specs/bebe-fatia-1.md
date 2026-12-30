@@ -144,16 +144,36 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 - 30/Dez/2026: revisão independente da tela (parte B), uma rodada: "ainda não", 13 achados reproduzidos, 1 alto. Passou do limite de 5, então
   a fatia foi quebrada: os cinco mais sérios consertados aqui, cada um com teste vermelho antes (CA-42 a CA-46); os oito menores ficam na parte C.
 
-## 6. Parte C, a fazer (achados menores da revisão)
+## 6. Parte C: os oito achados menores da revisão (30/Dez/2026, "Fazer os oito acertos")
 
-1. As cores escolhidas e não confirmadas com ✓ se perdem, e a tela das cores não volta.
-2. No primeiro dia a gaveta vai de um para três cuidados, sem passar por dois; o CA-24 não pega isso. Decidir: código ou ficha.
-3. Nome comprido aparece cortado com "…" no cartão e, deitado, na boa noite.
-4. Aparelho sem WebGL: no tapete e no trocador o bebê fica sempre com o primeiro tom de pele.
-5. A nuvenzinha "não guarda" fica por cima do balão, ou atrás da gaveta deitado.
-6. Duas abas abertas podem criar um quarto bebê, que fica guardado sem cartão.
-7. Trocar entre paninho e mamadeira no meio zera o passo; paninho solto na metade deixa o rosto duplo.
-8. Só com o teclado, o foco se perde depois de cada dobra e ao chegar nas cores.
+### Regras
 
-Testes a apertar: CA-26 (volta ao começo do passo que muda de lugar), CA-33 (o corpo pede primeiro), CA-36 (tocar só no que brilha),
-CA-37 (pontas da manta, colo com o paninho, balão), CA-25 pelo teclado com Tab.
+- **RN-27.** Cada cor escolhida, da manta ou da pele, é guardada na hora, e o dado também. Sair antes do ✓ não perde a escolha.
+- **RN-28.** (substitui a contagem da RN-17) No primeiro dia, no tapete, a gaveta tem um cuidado, depois dois, depois três. O arroto
+  no colo não conta como pedido novo.
+- **RN-29.** O nome aparece inteiro, sem "…", no cartão e na boa noite: a letra diminui e o nome pode ocupar duas linhas.
+- **RN-30.** Sem WebGL o bebê tem o tom de pele escolhido também no tapete e no trocador.
+- **RN-31.** A nuvenzinha "não guarda" nunca fica sobre o rosto, o balão, a gaveta, o sol, o nome ou os botões 🏠 🚪.
+- **RN-32.** Nunca há mais de três bebês guardados: quem dobra a manta do quarto bebê (duas abas) volta ao começo, sem perder nenhum
+  dos três. Um bebê que esta versão não sabe abrir ocupa o seu lugar: com três guardados não há ✨.
+- **RN-33.** Paninho ou mamadeira se escolhe com o passo parado no começo. Com o passo andando, tocar no outro não muda nada. Solto
+  antes de 90 %, o passo volta ao começo, como os outros passos que mudam o desenho do colo (emenda da RN-18: o `stays` sai).
+- **RN-34.** Só com o teclado, o foco vai sozinho para a ponta seguinte da manta e, no fim, para as cores.
+
+### Critérios
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CA-47 | as cores | escolho manta e pele e saio pelo 🏠 sem o ✓; depois o dado | o bebê guardado tem a escolha, e o cartão dele também |
+| CA-48 | o primeiro dia | faço o que ele pede | no tapete a gaveta mostra 1, depois 2, depois 3 cuidados |
+| CA-49 | nomes "Maria Eduarda", "Estrelinha da Manhã" e vinte letras M, nos quatro tamanhos e em 568 x 320 | olho o cartão e a boa noite | o nome está inteiro, dentro do cartão e da tela, sem cobrir o rosto |
+| CA-50 | sem WebGL, o tom de pele mais escuro | olho o tapete | a bochecha muda de cor com o tom, como com WebGL |
+| CA-51 | o aparelho deixa de guardar, nos mesmos cinco tamanhos | olho o quarto com o balão, e a boa noite com nome comprido | a nuvenzinha não cobre nada do que a RN-31 lista, e está inteira na tela |
+| CA-52 | dois bebês guardados e duas abas no começo | ✨ nas duas e dobro a manta nas duas | três guardados; a segunda aba volta ao começo com três cartões e sem ✨ |
+| CA-53 | a mamada, no passo do paninho | arrasto até a metade e solto; depois toco no paninho e, no meio, na mamadeira | solto, volta ao começo em menos de 1 segundo; o toque na mamadeira não muda a escolha nem zera o passo |
+| CA-54 | a chegada, só com o teclado | Tab até a ponta e Enter, três vezes | depois de cada dobra o foco está na ponta seguinte; no fim, num botão das cores |
+| CA-55 | ele pede a fralda | espero | o que brilha na gaveta é a fralda; dentro do cuidado, brilha a coisa do passo |
+| CA-56 | o passo "no ombro" | arrasto até a metade e solto | volta ao começo e ele continua no colo |
+
+Testes: `prova-bebe/teste/game.test.js` (CA-47 a CA-56; o CA-24 passa a exigir a ordem 1, 2, 3; o CA-26 usa o lencinho; o CA-25 pelo teclado
+anda com Tab) e `keep.test.js` (RN-32). **Sem teste automático:** o corpo que pede primeiro (CA-33).
