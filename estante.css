@@ -129,3 +129,5 @@ html.trava-fundo .tela-inteira-bt{display:none}
 html.old-browser .c-n{margin:-.175rem -.225rem}html.old-browser .c-r{margin:.2rem -.2rem -.2rem}
 /* color-mix() with a var() inside is only refused when it is used, and the border turned white there */
 html.old-browser .card{border-color:var(--border)}
+/* the letters of the language are loose text, which the piece cannot push away from the flag */
+html.old-browser .bolinho-idiomas .bi-atual .bd{margin-right:.45rem}
