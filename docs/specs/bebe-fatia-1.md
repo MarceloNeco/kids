@@ -141,3 +141,19 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 - 30/Dez/2026: revisão independente ("ainda não"): 5 achados reproduzidos, nenhum alto. Todos consertados, cada um com teste antes
   (CA-17 a CA-20, e casos novos em CA-3, CA-12 e CA-13).
 - 30/Dez/2026: respostas do dono às três perguntas; parte B escrita (RN-15 a RN-26, CA-21 a CA-41).
+- 30/Dez/2026: revisão independente da tela (parte B), uma rodada: "ainda não", 13 achados reproduzidos, 1 alto. Passou do limite de 5, então
+  a fatia foi quebrada: os cinco mais sérios consertados aqui, cada um com teste vermelho antes (CA-42 a CA-46); os oito menores ficam na parte C.
+
+## 6. Parte C, a fazer (achados menores da revisão)
+
+1. As cores escolhidas e não confirmadas com ✓ se perdem, e a tela das cores não volta.
+2. No primeiro dia a gaveta vai de um para três cuidados, sem passar por dois; o CA-24 não pega isso. Decidir: código ou ficha.
+3. Nome comprido aparece cortado com "…" no cartão e, deitado, na boa noite.
+4. Aparelho sem WebGL: no tapete e no trocador o bebê fica sempre com o primeiro tom de pele.
+5. A nuvenzinha "não guarda" fica por cima do balão, ou atrás da gaveta deitado.
+6. Duas abas abertas podem criar um quarto bebê, que fica guardado sem cartão.
+7. Trocar entre paninho e mamadeira no meio zera o passo; paninho solto na metade deixa o rosto duplo.
+8. Só com o teclado, o foco se perde depois de cada dobra e ao chegar nas cores.
+
+Testes a apertar: CA-26 (volta ao começo do passo que muda de lugar), CA-33 (o corpo pede primeiro), CA-36 (tocar só no que brilha),
+CA-37 (pontas da manta, colo com o paninho, balão), CA-25 pelo teclado com Tab.

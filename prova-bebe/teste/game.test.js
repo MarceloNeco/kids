@@ -280,8 +280,8 @@ test('CA-44: a finger resting on the screen stops neither the game nor the help'
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' }), { touch: true }), cdp = await pg.context().newCDPSession(pg), rest = { x: 12, y: 500, id: 1 };
   const go = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); await go('touchStart', [rest]);
   await until(pg, () => window.__game.state().balloon, null, 11000); await until(pg, () => window.__game.state().hand, null, 11000);
-  const p = await at(pg, 'care-diaper'); await go('touchStart', [rest, { x: p.x, y: p.y, id: 2 }]); await wait(80); await go('touchEnd', [rest]); await until(pg, () => window.__game.state().care === 'diaper', null, 3000);
-  const t = await at(pg, 'thing'); await go('touchStart', [rest, { x: t.x, y: t.y, id: 3 }]); await wait(80); await go('touchEnd', [rest]); await until(pg, () => window.__game.state().step === 1, null, 5000); await go('touchEnd', []); await pg.context().close();
+  const p = await at(pg, 'care-diaper'); await go('touchStart', [rest, { x: p.x, y: p.y, id: 2 }]); await wait(80); await go('touchEnd', [{ x: p.x, y: p.y, id: 2 }]); await until(pg, () => window.__game.state().care === 'diaper', null, 3000);
+  const t = await at(pg, 'thing'); await go('touchStart', [rest, { x: t.x, y: t.y, id: 3 }]); await wait(80); await go('touchEnd', [{ x: t.x, y: t.y, id: 3 }]); await until(pg, () => window.__game.state().step === 1, null, 5000); await go('touchEnd', []); await pg.context().close();
 });
 
 test('CA-45: each of the three folds shows on him', { timeout: 60000 }, async () => {
