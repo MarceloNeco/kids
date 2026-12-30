@@ -80,6 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-11): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -503,3 +504,51 @@ cintura de um lado, o outro pezinho se afasta e entorta um pouquinho para fora, 
 Teste: `purpurina-nova/teste/stance.test.js`. A CB-2 passa a valer para a menina.
 
 **Revisão independente (26/Dez):** 4 achados, todos reproduzidos, viraram teste antes do conserto: o menino tocado de braços cruzados não dava tchau (agora solta os braços); a foto tirada no desfile saía de braços cruzados (agora tem a pose da foto; o GIF continua o movimento); a ponta do pé da menina pulava antes de alguns passos; dois toques muito rápidos no fim da volta faziam os pés pular.
+
+## 21. A cabeça vista de lado na volta (0.31.0)
+Pedido do dono, 30/Dez/2026 (PENDENCIAS #154, pedido 4): na volta, a cabeça de perfil não pode ficar espremida. Ele viu uma amostra com a
+menina de cabelo solto e escreveu "Pode fazer as 11" (as outras cabeças; teto de 150 créditos de imagem no total).
+
+**Como é hoje:** na volta a cabeça é uma casca redonda com a pintura da frente de um lado e a de trás do outro. De lado, o rosto pintado de
+frente fica enrolado na borda da casca: sem nariz, sem queixo, espremido. **O que muda:** no instante em que a cabeça está de lado, entra uma
+pintura da cabeça vista de lado. De frente, de costas e nas danças nada muda.
+
+| Regra | O que vale |
+|---|---|
+| RN-66 | Cada uma das 12 cabeças (6 de menina, 6 de menino) tem a sua pintura de lado (`painted/side-<cabelo>.webp`), virada para a direita, do mesmo tamanho da cabeça de frente: olho, queixo e pescoço no mesmo lugar |
+| RN-67 | Na volta, com a cabeça de lado (seno do ângulo da cabeça acima de 0,8), a pintura de lado entra por cima da cabeça redonda; só depois (de 0,85 a 0,9) a cabeça redonda sai, do queixo para cima. Assim nunca se vê através dela. Olhando para a esquerda, a mesma pintura aparece virada |
+| RN-68 | A pintura de lado tem a cor de pele e de cabelo escolhida; laço e elástico ficam da cor deles |
+| RN-69 | O brinco da orelha que aparece continua. O cabelo solto vem inteiro na pintura de lado (o comprido de trás não é desenhado junto); a maria-chiquinha aparece como um rabo só, atrás; a trança é a da pintura |
+| RN-70 | Com chapéu, laço, tiara, óculos, batom, sombra, blush ou pintura de rosto a volta fica como era: a pintura de lado só tem a cabeça. Nada some |
+| RN-71 | De frente, de costas, parada, andando, na selfie e em toda dança o desenho é o de antes, ponto por ponto |
+| RN-72 | A pintura de lado chega junto com as costas, depois que a frente já está na tela, e só a da cabeça vestida. Se não chegar, a volta fica como era; ninguém espera por ela |
+| RN-73 | Cabeça nova no jogo precisa da sua pintura de lado (como já precisa da de trás) |
+
+**Quem vê o quê:** igual para todos, sem login; tudo no aparelho. Dado pessoal: nenhum.
+**Fora desta versão:** chapéu, óculos, maquiagem e pintura de rosto vistos de lado (próxima fatia); piscar, sorrir e mandar beijo de lado (a
+pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; virar com o dedo.
+
+| # | Dado | Quando | Então |
+|---|---|---|---|
+| CK-1 | os arquivos | mede | cada cabeça da lista tem o seu `side-`; cada um até 30 KB, os 12 até 200 KB; todos na lista do modo sem internet |
+| CK-2 | cada uma das 12 cabeças, pele negra e cabelo rosa, sem acessório | desenha a volta com a cabeça a 90 graus | a peça de lado existe e aparece pelo menos 15% mais pele acima dos ombros do que com a cabeça redonda sozinha |
+| CK-3 | as mesmas 12 | a 90 e a 270 graus | a 90 o rosto fica à direita do cabelo, a 270 à esquerda (pelo menos 25 pontos entre o meio da pele e o meio do cabelo) |
+| CK-4 | as mesmas 12 | a 90 graus | o cabelo de lado é rosa: pelo menos 60% do rosa que a cabeça redonda mostrava |
+| CK-5 | as mesmas 12 | de frente, a 45 graus e de costas, com e sem a peça de lado | desenho idêntico; a 90 graus, diferente |
+| CK-6 | chapéu, óculos, batom, sombra, blush, pintura de rosto, um de cada vez | prepara a volta | não há peça de lado; com brinco, colar, capa ou bolsa, há |
+| CK-7 | cada cabeça, toda a passagem pelo lado, de 60 em 60 avos de segundo | conta os pontos cheios acima dos ombros | nunca menos de 90% do menor entre antes de entrar e a 90 graus: nada fica transparente no meio da troca |
+| CK-8 | a pintura de lado não chega | prepara e desenha a volta | as costas chegam, não há peça de lado, a volta desenha como antes e nenhum erro aparece |
+| CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
+| CK-10 | coque com brinco | a 90 e a 270 graus | o brinco aparece (o desenho muda em relação ao sem brinco) |
+| CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
+
+**Desempenho desde o desenho:** uma peça plana a mais (cerca de 120 pontos de malha e uma textura de 316 x 320; a do cabelo solto 316 x 500),
+criada junto com as peças de trás, uma por quadro; o programa de desenho ganhou uma conta por ponto (um corte). Peso: 12 arquivos, 182 KB no
+total; cada aparelho baixa todos (lista do modo sem internet). Limite: a volta continua dentro do limite da seção 13 (CE-4 e o teste de
+velocidade de lá). Não medido no tablet Fire nem em celular de verdade.
+
+**De onde vêm as pinturas:** geradas na ferramenta de imagem do dono a partir das nossas próprias cabeças de frente (21 créditos no total),
+recortadas, postas no tamanho da cabeça de frente e separadas em pele e cabelo por programa. Material e roteiros: repositório `frentes`,
+`passagens/materiais/purpurina-pintada/perfil/`.
+
+Teste: `purpurina-nova/teste/perfil.test.js`.
