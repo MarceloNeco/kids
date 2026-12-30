@@ -16,7 +16,7 @@
   const WRITE = ['Escreva o nome', 'Write the name', 'Escribe el nombre'], WIPE = ['Apagar o nome', 'Erase the name', 'Borrar el nombre'], HOW = ['Arraste o nome para mudar de lugar. Gire a bolinha ↻ para inclinar.', 'Drag the name to move it. Turn the little ball ↻ to tilt it.', 'Arrastra el nombre para cambiarlo de sitio. Gira la bolita ↻ para inclinarlo.'], FIRST = ['Escreva um nome: ele aparece atrás do celular.', 'Write a name: it shows on the back of the phone.', 'Escribe un nombre: aparece detrás del móvil.'], PLACES = [[0.5, 0.43], [0.5, 0.62], [0.5, 0.86], [0.31, 0.71], [0.69, 0.3]];
   let O = null, Som = null, art = null, face = null, tab = 'model', playing = false, app = 'home', typed = '', calling = false, ringing = false, down = null, flash = 0;
   // turn: 0 front, 1 back; fold: 0 closed, 1 open; to = where they are going. now = [x, y, scale] of the phone on the screen, that glides to where it should be
-  let turn = 0, turnTo = 0, fold = 1, foldTo = 1, now = null, goal = null, last = 0, clock = 0, run = 0, view = { w: 0, h: 0, d: 1 }, hold = null, keys = '', grab = null;   // grab: the name under the finger ({ kind: 'move' or 'tilt', at: where it is going })
+  let turn = 0, turnTo = 0, fold = 1, foldTo = 1, now = null, goal = null, last = 0, clock = 0, run = 0, view = { w: 0, h: 0, d: 1 }, hold = null, keys = '', grab = null, end = 0;   // grab: the name under the finger ({ kind: 'move' or 'tilt', at: where it is going }); end: at which of its four ends the little ball is
   const e = () => O.look(), model = () => by(T.MODELS, e().phone) || T.MODELS[0], me = () => { const l = e(); return l.phone === 'none' ? { ...l, phone: T.MODELS[0].id } : l; }, N = x => O.N(x), say = n => O.t(...n);
 
   // ---------- where the phone goes: as big as fits, never under the 🏠 🚪 bar ----------
@@ -39,7 +39,7 @@
     // a soft shadow under it
     const [X, Y, W, H] = boxOf(now, b).map(v => v * dpr), cx = X + W / 2, cy = Y + H; g.save(); g.translate(cx, cy - H * 0.02); g.scale(1, 0.09); const q = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.62); q.addColorStop(0, 'rgba(70,25,95,.34)'); q.addColorStop(1, 'rgba(70,25,95,0)'); g.fillStyle = q; g.fillRect(-W, -W, 2 * W, 2 * W); g.restore();
     g.translate(cx, Y + H / 2); g.rotate(shake); g.translate(-cx, -(Y + H / 2)); g.translate(now.x * dpr, now.y * dpr); g.scale(k, k);
-    T.draw(g, hold ? { ...s, stickers: hold.list } : grab ? { ...s, nameAt: grab.at } : s, { turn: soft(turn), open: soft(fold), t: clock + 1.2, app: model().keys ? 'home' : app, typed, down, face, ringing, calling, name: N(by(T.RINGS, s.ring)), flash, art, held: hold ? hold.i : null, naming: naming() });
+    T.draw(g, hold ? { ...s, stickers: hold.list } : grab ? { ...s, nameAt: grab.at } : s, { turn: soft(turn), open: soft(fold), t: clock + 1.2, app: model().keys ? 'home' : app, typed, down, face, ringing, calling, name: N(by(T.RINGS, s.ring)), flash, art, held: hold ? hold.i : null, naming: naming() ? (w => w ? w.local : true)(written()) : null });
     touchables();
   }
   function loop(ms) { if (!O) return; run = root.requestAnimationFrame(loop); if (document.hidden) { last = ms; return; } if (still() && !hold && !grab && ms - last < 30) return; frame(ms); }   // at rest 30 pictures a second are enough
@@ -67,7 +67,14 @@
   const spotOf = (x, y) => [(x - now.x) / now.k, (y - now.y) / now.k], sheet = () => T.sheet(model()), backs = () => turn === 1 && (fold === 1 || model().fold !== 'up');
   const onScreen = q => { const [x, y, w, h] = sheet(); return [now.x + (x + q.x * w) * now.k, now.y + (y + q.y * h) * now.k]; };
   // the name on the back, while its tab is open: where it is on the screen, and its little ball (bx, by, in millimetres; ball, on the screen)
-  const naming = () => !!O && tab === 'name' && !playing, written = () => { if (!naming() || !backs()) return null; const s = grab ? { ...me(), nameAt: grab.at } : me(), n = T.label(s); if (!n) return null; const r = n.w / 2 + T.NAME.ball, bx = n.x + Math.cos(n.a) * r, by = n.y + Math.sin(n.a) * r; return { ...n, bx, by, at: [now.x + n.x * now.k, now.y + n.y * now.k], ball: [now.x + bx * now.k, now.y + by * now.k] }; };
+  // Its ball is at the end of the name, or at the other end, or over or under its middle: the first of them that is within reach (CA-60: never out of the screen nor under the options). It stays where it is while it has room
+  const naming = () => !!O && tab === 'name' && !playing, ENDS = [0, Math.PI, -Math.PI / 2, Math.PI / 2];
+  function written() {
+    if (!naming() || !backs()) return null; const s = grab ? { ...me(), nameAt: grab.at } : me(), n = T.label(s); if (!n) return null; const [ax, ay, aw, ah] = (goal || place()).area;
+    const all = ENDS.map((turn, i) => { const r = (i < 2 ? n.w / 2 : n.size * 0.58) + T.NAME.ball, local = [Math.cos(turn) * r, Math.sin(turn) * r], bx = n.x + Math.cos(n.a + turn) * r, by = n.y + Math.sin(n.a + turn) * r, ball = [now.x + bx * now.k, now.y + by * now.k]; return { turn, local, bx, by, ball, room: Math.min(ball[0] - ax, ax + aw - ball[0], ball[1] - ay, ay + ah - ball[1]) }; });
+    if (!grab && all[end].room < 14) { const free = all.findIndex(q => q.room >= 30); end = free >= 0 ? free : all.indexOf(all.reduce((a, b) => b.room > a.room ? b : a)); }   // it only leaves an end that is almost out, and goes to one with room to spare: it does not hop about
+    return { ...n, ...all[end], at: [now.x + n.x * now.k, now.y + n.y * now.k] };
+  }
   let swipe = null; function start(ev) {
     if (!still()) return; const x = ev.clientX, y = ev.clientY, l = T.read(e().stickers); let i = -1; const n = written();
     if (n) { const dx = x - n.at[0], dy = y - n.at[1], along = (dx * Math.cos(n.a) + dy * Math.sin(n.a)) / now.k, across = (dy * Math.cos(n.a) - dx * Math.sin(n.a)) / now.k, kind = Math.hypot(x - n.ball[0], y - n.ball[1]) < Math.max(22, 8 * now.k) ? 'tilt' : Math.abs(along) < n.w / 2 + 5 && Math.abs(across) < Math.max(n.size * 0.7, 22 / now.k) ? 'move' : ''; if (kind) { $('phoneStage').setPointerCapture(ev.pointerId); grab = { kind, at: e().nameAt, dx, dy }; Som.tocar('aba'); return; } }
@@ -75,7 +82,7 @@
     if (i < 0) { swipe = [x, y]; return; } const q = l.splice(i, 1)[0], [a, b] = onScreen(q); l.push(q); hold = { list: l, i: l.length - 1, dx: a - x, dy: b - y, moved: false }; Som.tocar('aba');   // the one that is held goes to the top
   }
   function drag(ev) {
-    if (grab) { const q = T.spot(grab.at), [sx, sy, sw, sh] = sheet(); if (grab.kind === 'move') { const [a, b] = spotOf(ev.clientX - grab.dx, ev.clientY - grab.dy); q.x = (a - sx) / sw; q.y = (b - sy) / sh; } else { const c = written().at; q.a = Math.atan2(ev.clientY - c[1], ev.clientX - c[0]) * 180 / Math.PI; } grab.at = T.code(q); return; }
+    if (grab) { const q = T.spot(grab.at), [sx, sy, sw, sh] = sheet(); if (grab.kind === 'move') { const [a, b] = spotOf(ev.clientX - grab.dx, ev.clientY - grab.dy); q.x = (a - sx) / sw; q.y = Math.max(T.ceiling(model()), (b - sy) / sh); } else { const w = written(); if (!w) return; q.a = (Math.atan2(ev.clientY - w.at[1], ev.clientX - w.at[0]) - w.turn) * 180 / Math.PI; } grab.at = T.code(q); return; }
     if (!hold) return; const [x, y, w, h] = sheet(), [a, b] = spotOf(ev.clientX + hold.dx, ev.clientY + hold.dy), q = hold.list[hold.i]; q.x = (a - x) / w; q.y = (b - y) / h; hold.moved = true; }
   function drop(ev) {
     if (grab) { const at = grab.at; grab = null; if (at !== e().nameAt) O.change({ nameAt: at }); return; }
@@ -99,9 +106,9 @@
   function drawOptions() {
     const o = by(TABS, tab), box = $('phoneOptions'), dots = $('phoneColors'), at = box.contains(document.activeElement) ? document.activeElement.dataset.id : null, was = box.dataset.tab === tab ? [box.scrollLeft, box.scrollTop] : [0, 0]; box.innerHTML = dots.innerHTML = ''; box.dataset.tab = tab; box.className = 'options phone ' + tab;
     if (tab === 'name') {   // a field to write in, and a bin beside it; the colours above are the colour of the name
-      const row = document.createElement('div'), field = document.createElement('input'), bin = button('mini', 'btNameTrash', say(WIPE)), tip = document.createElement('p'), wrote = () => { const v = T.nameOf(field.value, true); if (v !== field.value) field.value = v; O.change({ caseName: T.nameOf(v) }); mark(); };
+      const row = document.createElement('div'), field = document.createElement('input'), bin = button('mini', 'btNameTrash', say(WIPE)), tip = document.createElement('p'), wrote = ev => { const raw = field.value, v = T.nameOf(raw, true); if (v !== raw && !(ev && ev.isComposing)) { const at = Math.min(v.length, T.nameOf(raw.slice(0, field.selectionStart == null ? raw.length : field.selectionStart), true).length); field.value = v; field.setSelectionRange(at, at); } O.change({ caseName: T.nameOf(v) }); mark(); };   // a word that the keyboard is still building is left alone in the field, and already shows on the phone; the place of writing stays where it was
       row.className = 'name-row'; field.id = 'phoneName'; field.type = 'text'; field.autocomplete = 'off'; field.spellcheck = false; field.enterKeyHint = 'done'; field.setAttribute('autocapitalize', 'words'); field.placeholder = say(WRITE); field.setAttribute('aria-label', say(WRITE)); field.value = e().caseName; bin.id = 'btNameTrash'; bin.textContent = '🗑'; tip.id = 'phoneNameTip'; tip.className = 'name-tip';
-      field.addEventListener('input', ev => { if (!ev.isComposing) wrote(); }); field.addEventListener('compositionend', wrote); field.addEventListener('keydown', ev => { if (ev.key === 'Enter') field.blur(); });
+      field.addEventListener('input', wrote); field.addEventListener('compositionend', () => wrote()); field.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); (bin.hidden ? $('btPhoneDone') : bin).focus(); } });   // Enter: done writing. The focus goes to a button, so the keyboard of a phone closes and the arrows of a remote go on
       bin.addEventListener('click', () => { Som.tocar('desfazer'); field.value = ''; O.change({ caseName: '' }); mark(); field.focus(); }); row.appendChild(field); row.appendChild(bin); box.appendChild(row); box.appendChild(tip);
     } else for (const x of (NONE[tab] ? [{ id: 'none', name: NONE[tab] }] : []).concat(o.list)) {
       const b = button('op-bt', x.id, N(x)), p = document.createElement('span'), s = me(); p.className = 'item'; let c = null;
@@ -136,13 +143,13 @@
   document.addEventListener('keydown', ev => { if (!O || !/^[0-9*#]$/.test(ev.key || '') || ev.ctrlKey || ev.altKey || ev.metaKey || ev.target && ev.target.id === 'phoneName') return; if (turnTo || !foldTo && model().fold) return; if (!model().keys) app = 'dial'; press(ev.key); });   // the numbers of the remote or of the keyboard
 
   function open(o) {
-    O = o; Som = root.PurpurinaSom; tab = 'model'; playing = false; app = 'home'; typed = ''; calling = ringing = false; hold = swipe = down = grab = null; face = null; keys = ''; turn = turnTo = 0; fold = foldTo = T.open(model()); last = root.performance.now(); now = null; $('phoneKeys').innerHTML = '';
+    O = o; Som = root.PurpurinaSom; tab = 'model'; playing = false; app = 'home'; typed = ''; calling = ringing = false; hold = swipe = down = grab = null; end = 0; face = null; keys = ''; turn = turnTo = 0; fold = foldTo = T.open(model()); last = root.performance.now(); now = null; $('phoneKeys').innerHTML = '';
     drawTabs(); drawOptions(); goal = place(); if (o.from && !o.calm) { const b = shape(), k = o.from[3] * 0.9 / b.h; now = { k, x: o.from[0] + o.from[2] / 2 - (b.x + b.w / 2) * k, y: o.from[1] + o.from[3] / 2 - (b.y + b.h / 2) * k }; }   // it grows from the place where it was touched
     frame(last); run = root.requestAnimationFrame(loop); o.art.then(a => { art = a; if (O === o) drawOptions(); }, () => { /* no internet: the stickers do not show, the rest works */ });
   }
   function close() { if (!O) return; quiet(); root.cancelAnimationFrame(run); O = null; $('phoneKeys').innerHTML = ''; keys = ''; }
   root.PurpurinaPhoneScreen = {
     open, close, picture, frame, relang: () => { if (O) { drawTabs(); drawOptions(); } },
-    state: () => O ? { open: true, still: (goal = place(), still()), turn, fold, tab, playing, app, typed, calling, ringing, face: !!face, box: boxOf(now, shape()), area: goal.area, stickers: T.read(e().stickers).map(onScreen), name: (n => n ? { at: n.at, ball: n.ball } : null)(written()) } : { open: false, ringing: false }
+    state: () => O ? { open: true, still: (goal = place(), still()), turn, fold, tab, playing, app, typed, calling, ringing, face: !!face, box: boxOf(now, shape()), area: goal.area, stickers: T.read(e().stickers).map(onScreen), name: (n => n ? { at: n.at, ball: n.ball, end } : null)(written()) } : { open: false, ringing: false }
   };
 })(window);

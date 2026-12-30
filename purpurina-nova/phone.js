@@ -62,9 +62,11 @@
   let ruler = null, asked = null;
   const wide = (text, size) => { if (!ruler && typeof document !== 'undefined') ruler = document.createElement('canvas').getContext('2d'); if (!ruler) return text.length * size * 0.45; ruler.font = lettering(size); return ruler.measureText(text).width; };
   // the letter is asked for once, when a name is going to be drawn; true = it came. Without internet and not kept yet: the letter of the game, and it is asked again the next time
-  const font = () => asked || (asked = typeof document === 'undefined' || !document.fonts ? Promise.resolve(false) : document.fonts.load(lettering(20)).then(l => l.length > 0, () => false).then(ok => { if (!ok) asked = null; return ok; }));
+  const font = () => asked || (asked = typeof document === 'undefined' || !document.fonts ? Promise.resolve(false) : Promise.race([document.fonts.load(lettering(20)).then(l => l.length > 0, () => false), new Promise(done => setTimeout(done, 2500, false))]).then(ok => { if (!ok) asked = null; return ok; }));   // an answer that does not come does not hold her: after a while the phone is drawn with the letter of the game, and the right one enters when it arrives
+  // the highest its middle goes (0 = the top of the part where things go): below the outer screen of the ones that fold and below the lenses of the giant one, where nothing of it would be seen
+  const ceiling = m => { const [, y, , h] = sheet(m); return Math.max(0, ((m.cams === 'cover' ? 68 : m.cams === 'clock' ? 56 : m.cams === 'quad' ? 45 : 0) - y) / h); };
   // the name as it lies on the back, in millimetres: its middle, its size (the whole name always fits across the back), its width and its tilt
-  function label(s) { const text = nameOf(s.caseName), m = by(MODELS, s.phone); if (!text || !m) return null; const [x, y, w, h] = sheet(m), q = spot(s.nameAt), full = wide(text, NAME.size), size = NAME.size * Math.min(1, w * 0.96 / full); return { text, size, w: full * size / NAME.size, x: x + q.x * w, y: y + q.y * h, a: q.a * Math.PI / 180 }; }
+  function label(s) { const text = nameOf(s.caseName), m = by(MODELS, s.phone); if (!text || !m) return null; const [x, y, w, h] = sheet(m), q = spot(s.nameAt), full = wide(text, NAME.size), size = NAME.size * Math.min(1, w * 0.96 / full); return { text, size, w: full * size / NAME.size, x: x + q.x * w, y: y + Math.max(q.y, ceiling(m)) * h, a: q.a * Math.PI / 180 }; }
 
   // ---------- brushes ----------
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -272,7 +274,7 @@
     if (m.cams === 'cover') { small(6, 6, 62, 40, 6); lens(g, 15, 56, 6); lens(g, 31, 56, 6); disc(g, 43, 56, 1.9, '#fff7d6'); } if (m.cams === 'clock') { small(14, 14, 30, 20, 5); lens(g, 29, 44, 4.4); } if (m.fold === 'side') small(m.w / 2 + 3, 3, m.w / 2 - 6, m.h - 6, 6);
     lenses(g, m, on && s.phoneCase !== 'clear' ? by(COLORS, s.caseColor).color : c, y0);
     // in the Name tab: a dotted frame around it, and the little ball that tilts it
-    if (n && o.naming) { const bx = n.w / 2 + NAME.ball; g.save(); g.translate(n.x, n.y); g.rotate(n.a); g.setLineDash([1.6, 1.6]); g.lineWidth = 0.5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeRect(-n.w / 2 - 4, -n.size * 0.58, n.w + 8, n.size * 1.16); g.setLineDash([]); disc(g, bx, 0, 5.2, '#fff'); g.strokeStyle = '#d6387f'; g.beginPath(); g.arc(bx, 0, 5.2, 0, TAU); g.lineWidth = 0.9; g.stroke(); g.beginPath(); g.arc(bx, 0, 2.6, -0.5, 4.3); g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.moveTo(bx + 3.4, -2.6); g.lineTo(bx + 2.3, -0.2); g.lineTo(bx + 0.6, -2.2); g.closePath(); g.fillStyle = '#d6387f'; g.fill(); g.restore(); }
+    if (n && o.naming) { const [bx, by] = Array.isArray(o.naming) ? o.naming : [n.w / 2 + NAME.ball, 0]; g.save(); g.translate(n.x, n.y); g.rotate(n.a); g.setLineDash([1.6, 1.6]); g.lineWidth = 0.5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeRect(-n.w / 2 - 4, -n.size * 0.58, n.w + 8, n.size * 1.16); g.setLineDash([]); g.translate(bx, by); disc(g, 0, 0, 5.2, '#fff'); g.strokeStyle = '#d6387f'; g.beginPath(); g.arc(0, 0, 5.2, 0, TAU); g.lineWidth = 0.9; g.stroke(); g.beginPath(); g.arc(0, 0, 2.6, -0.5, 4.3); g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.moveTo(3.4, -2.6); g.lineTo(2.3, -0.2); g.lineTo(0.6, -2.2); g.closePath(); g.fillStyle = '#d6387f'; g.fill(); g.restore(); }
     if (m.fold === 'up' && o.q > 0.5) { g.fillStyle = grad(g, 0, m.h / 2 - 2.4, 0, m.h / 2 + 2.4, [[0, 'rgba(30,10,45,.05)'], [0.5, 'rgba(30,10,45,.4)'], [1, 'rgba(255,255,255,.3)']]); g.fillRect(-RIM, m.h / 2 - 2.4, m.w + 2 * RIM, 4.8); } if (m.fold === 'side' && o.q > 0.5) { g.fillStyle = grad(g, m.w / 2 - 2.4, 0, m.w / 2 + 2.4, 0, [[0, 'rgba(30,10,45,.05)'], [0.5, 'rgba(30,10,45,.4)'], [1, 'rgba(255,255,255,.3)']]); g.fillRect(m.w / 2 - 2.4, 0, 4.8, m.h); }
     g.restore();
   }
@@ -300,7 +302,7 @@
     if (k < 1) { g.globalAlpha = 0.35 * (1 - k); g.fillStyle = '#1c0f2c'; g.globalCompositeOperation = 'source-atop'; g.fillRect(-FAR, -FAR, m.w + 2 * FAR, m.h + 2 * FAR); }
     g.restore();
   }
-  const api = { MODELS, COLORS, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, NAME, nameOf, spot, code, label, font, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
+  const api = { MODELS, COLORS, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, NAME, nameOf, spot, code, label, font, ceiling, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
   root.PurpurinaPhone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
