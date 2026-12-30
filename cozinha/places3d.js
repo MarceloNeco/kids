@@ -235,7 +235,8 @@ function place() {
   n.hits.forEach(k => {
     if (k.plain) return; V.copy(k.at).applyMatrix4(n.camera.matrixWorldInverse); const unit = h / (2 * -V.z * tan); V.copy(k.at).project(n.camera); const x = (V.x + 1) / 2 * w, y = (1 - V.y) / 2 * h; let s;
     if (k.label) s = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)';
-    else { const bw = Math.max(48, k.w * unit), bh = Math.max(48, k.h * unit); s = 'translate(' + Math.round(x - bw / 2) + 'px,' + Math.round(y - bh / 2) + 'px)'; const z = Math.round(bw) + 'x' + Math.round(bh); if (k.z !== z) { k.z = z; k.el.style.width = Math.round(bw) + 'px'; k.el.style.height = Math.round(bh) + 'px'; } k.px = [x, y, bh]; }
+    // a thing in sight keeps its whole tap area inside the scene
+    else { const bw = Math.max(48, k.w * unit), bh = Math.max(48, k.h * unit); s = 'translate(' + Math.round(x < 0 || x > w ? x - bw / 2 : Math.max(0, Math.min(w - bw, x - bw / 2))) + 'px,' + Math.round(y - bh / 2) + 'px)'; const z = Math.round(bw) + 'x' + Math.round(bh); if (k.z !== z) { k.z = z; k.el.style.width = Math.round(bw) + 'px'; k.el.style.height = Math.round(bh) + 'px'; } k.px = [x, y, bh]; }
     if (k.s !== s) { k.s = s; k.el.style.transform = s; const out = x < -4 || x > w + 4; if (out !== k.out) { k.out = out; k.el.classList.toggle('some3d', out); } }
   });
 }

@@ -2,6 +2,29 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.20.0",
+      "data": "30/Dez/2026",
+      "hora": "15:10:00",
+      "pt": [
+        "📱 Os comandos ficam sempre na tela, em celular em pé ou deitado, tablet, computador e televisão: nada some e nada fica debaixo de outra coisa",
+        "📺 Em tela grande (televisão e monitor largo) as letras e os botões crescem junto com a tela",
+        "🧽 Lavar as mãos cabe inteiro na tela, sem rolar a página, e o nome da receita não é mais cortado com reticências",
+        "🧑‍🍳 Os bonecos ficaram mais bonitos: olhos grandes que piscam, sorriso, mãos, sapatos e roupas com detalhes para o cozinheiro, a família, a vizinha e os vendedores"
+      ],
+      "en": [
+        "📱 The controls always stay on the screen, on a phone upright or lying down, a tablet, a computer and a TV: nothing vanishes and nothing sits under something else",
+        "📺 On a big screen (TV and wide monitor) the letters and the buttons grow with the screen",
+        "🧽 Washing the hands fits the whole screen, with no scrolling, and the name of the recipe is no longer cut with dots",
+        "🧑‍🍳 The characters are prettier: big eyes that blink, a smile, hands, shoes and clothes with details for the cook, the family, the neighbour and the shopkeepers"
+      ],
+      "es": [
+        "📱 Los mandos se quedan siempre en la pantalla, con el móvil de pie o tumbado, en la tableta, el ordenador y la tele: nada desaparece y nada queda debajo de otra cosa",
+        "📺 En pantalla grande (tele y monitor ancho) las letras y los botones crecen con la pantalla",
+        "🧽 Lavarse las manos cabe entero en la pantalla, sin desplazar la página, y el nombre de la receta ya no se corta con puntos",
+        "🧑‍🍳 Los muñecos son más bonitos: ojos grandes que parpadean, sonrisa, manos, zapatos y ropa con detalles para el cocinero, la familia, la vecina y los tenderos"
+      ]
+    },
+    {
       "versao": "0.19.0",
       "data": "30/Dez/2026",
       "hora": "12:15:00",

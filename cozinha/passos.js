@@ -126,6 +126,7 @@ window.CozinhaPassos = function (K) {
     if (a === 'lavar' && !p.ing.length && usaLavar3D()) {
       // v0.12.0: lavar as mãos em 3D (lavar3d.js): a criança sobe no banquinho, abre a torneira, molha, passa sabão,
       // esfrega (círculos com o dedo), enxágua, fecha a torneira e seca na toalha
+      $('cozinha').classList.add('lavando'); K.aoSair(function () { $('cozinha').classList.remove('lavando'); });   // the whole washing fits the screen: the page does not scroll
       var pararL = Lavar3D.montar(palco, { calmo: calmo(), rapido: VA < 1, voltas: 1.5, aoFim: function () { Som.toca('pega'); K.concluir(); }, textos: {
         subir: [t('Suba no banquinho para alcançar a pia', 'Climb onto the stool to reach the sink', 'Súbete al taburete para llegar al lavabo'), t('🪜 Subir', '🪜 Climb up', '🪜 Subir')],
         abrir: [t('Abra a torneira', 'Turn on the tap', 'Abre el grifo'), t('🚰 Abrir a torneira', '🚰 Turn on the tap', '🚰 Abrir el grifo')],
