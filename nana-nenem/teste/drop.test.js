@@ -1,0 +1,81 @@
+// Nana Neném: a thing let go on him counts (spec docs/specs/bebe-soltar-vale.md, CA-141 to CA-149).
+// Run: node --test nana-nenem/teste/drop.test.js (from the root of the kids repository)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const S = require('./stage');
+const { state, until, wait, at, tap, drag, withBaby, SECOND } = S;
+test.before(S.start); test.after(S.stop);
+
+const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+const still = (pg, n) => until(pg, n => { const s = window.__game.state(); return s.step === n && !s.busy && !s.alone; }, n, 12000);
+const shot = pg => pg.evaluate(() => ({ held: !document.querySelector('#held').hidden, out: !!document.querySelector('#go.out'), alone: window.__game.state().alone, at: window.__game.state().at, step: window.__game.state().step }));
+// the diaper change, at the step asked for (0 the used one, 1 the wipe, 2 the clean one), every step before it done by a tap
+async function changing(n, size = [390, 844]) {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper', feeds: 2 }), { viewport: { width: size[0], height: size[1] } }); await until(pg, () => !window.__game.state().busy);
+  await tap(pg, await at(pg, 'care-diaper')); await still(pg, 0); for (let i = 0; i < n; i++) { await tap(pg, await at(pg, 'thing')); await still(pg, i + 1); } return pg;
+}
+// in mother's lap for the milk, at the step asked for (1 the cloth or the bottle, 2 the stroke)
+async function feeding(n) {
+  const pg = await withBaby(SECOND); await until(pg, () => !window.__game.state().busy); await tap(pg, await at(pg, 'care-feed')); await still(pg, 1);
+  if (n > 1) { await tap(pg, await at(pg, 'thing')); await still(pg, 2); } return pg;
+}
+
+for (const size of [[390, 844], [844, 390]]) test('CA-141: the clean diaper let go on his face, far from his hips, ends the step by itself, and stays where it was let go (' + size.join('x') + ')', { timeout: 60000 }, async () => {
+  const pg = await changing(2, size), face = await pg.evaluate(() => window.__baby.at('nose')), goal = await at(pg, 'goal'); assert.ok(gap(face, goal) > 100, 'his face is too close to his hips for this test: ' + gap(face, goal));
+  await drag(pg, await at(pg, 'thing'), face); const s = await shot(pg); assert.equal(s.step, 2); assert.equal(s.alone, true, 'let go on him, the step does not go by itself');
+  assert.equal(s.held, true, 'the diaper is not where it was let go'); assert.equal(s.out, true, 'the diaper went back to the drawer');
+  await until(pg, () => window.__game.state().step === 3, null, 4000); assert.equal((await shot(pg)).held, false, 'the diaper is still in the air after its step'); assert.deepEqual(pg.errors, []);
+});
+
+test('CA-142: taken to him and back to the drawer, the step is at its beginning and the diaper in the drawer', { timeout: 60000 }, async () => {
+  const pg = await changing(2), from = await at(pg, 'thing'), face = await pg.evaluate(() => window.__baby.at('nose'));
+  await drag(pg, from, face, false); await wait(500); assert.ok((await state(pg)).at > .1, 'held on him, the step does not move'); await pg.mouse.move(from.x, from.y, { steps: 6 }); await pg.mouse.up();
+  await until(pg, () => window.__game.state().at === 0, null, 3000); await wait(300); const s = await shot(pg); assert.equal(s.step, 2); assert.equal(s.alone, false); assert.equal(s.held, false); assert.equal(s.out, false);
+});
+
+test('CA-143: the used diaper let go on the basket ends its step by itself', { timeout: 60000 }, async () => {
+  const pg = await changing(0); await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); assert.equal((await shot(pg)).alone, true, 'let go on the basket, the step does not go by itself');
+  await until(pg, () => window.__game.state().step === 1, null, 4000); assert.deepEqual(pg.errors, []);
+});
+
+test('CA-144: the wipe let go on him ends its step by itself', { timeout: 60000 }, async () => {
+  const pg = await changing(1); await drag(pg, await at(pg, 'thing'), await pg.evaluate(() => window.__baby.at('nose'))); assert.equal((await shot(pg)).alone, true);
+  await until(pg, () => window.__game.state().step === 2, null, 5000);
+});
+
+test('CA-145: the milk taken to him and let go at once: mother takes him; taken back to the drawer: nothing began', { timeout: 60000 }, async () => {
+  let pg = await withBaby(SECOND); await until(pg, () => !window.__game.state().busy); let from = await at(pg, 'care-feed');
+  await drag(pg, from, await pg.evaluate(() => window.__baby.at('nose'))); let s = await state(pg); assert.equal(s.care, 'feed', 'let go on him, the care was undone'); assert.equal(s.alone, true);
+  await still(pg, 1); assert.equal((await state(pg)).place, 'lap'); assert.deepEqual(pg.errors, []); await pg.context().close();
+  pg = await withBaby(SECOND); await until(pg, () => !window.__game.state().busy); from = await at(pg, 'care-feed');
+  await drag(pg, from, await pg.evaluate(() => window.__baby.at('nose')), false); await until(pg, () => window.__game.state().at > .2); await pg.mouse.move(from.x, from.y, { steps: 6 }); await pg.mouse.up();
+  await until(pg, () => window.__game.state().care === null && !window.__game.state().busy, null, 6000); assert.equal((await state(pg)).place, 'mat');
+});
+
+test('CA-146: in her lap, the cloth or the bottle let go on him, away from his mouth, ends the step by itself', { timeout: 90000 }, async () => {
+  for (const [thing, place] of [['thing', 'nurse'], ['other', 'suckle']]) {
+    const pg = await feeding(1), goal = await at(pg, 'goal'), on = { x: goal.x + 100, y: goal.y + 66 };        // on his tummy: 120 points from his mouth
+    await drag(pg, await at(pg, thing), on); assert.equal((await shot(pg)).alone, true, thing + ': let go on him, the step does not go by itself');
+    await still(pg, 2); assert.equal((await state(pg)).place, place); await pg.context().close();
+  }
+});
+
+test('CA-147: the stroke: a short touch on him, away from his head, does the step; and rubbing there moves it', { timeout: 90000 }, async () => {
+  let pg = await feeding(2), goal = await at(pg, 'goal'), on = { x: goal.x + 100, y: goal.y + 66 }; assert.equal((await state(pg)).gesture, 'rub');
+  await pg.mouse.click(on.x, on.y); assert.equal((await state(pg)).alone, true, 'a touch on him does not do the step'); await until(pg, () => window.__game.state().want === 'lap', null, 9000); await pg.context().close();
+  pg = await feeding(2); goal = await at(pg, 'goal'); on = { x: goal.x + 100, y: goal.y + 66 }; await pg.mouse.move(on.x, on.y); await pg.mouse.down();
+  for (let i = 0; i < 24; i++) { await pg.mouse.move(on.x + Math.sin(i) * 14, on.y + Math.cos(i) * 8); await wait(40); } const s = await state(pg); await pg.mouse.up();
+  assert.equal(s.alone, false); assert.ok(s.at > .1, 'rubbing on him does not move the step: ' + s.at);
+});
+
+test('CA-148: the clean diaper held on his face moves the step', { timeout: 60000 }, async () => {
+  const pg = await changing(2); await drag(pg, await at(pg, 'thing'), await pg.evaluate(() => window.__baby.at('nose')), false); await until(pg, () => window.__game.state().at > .5, null, 3000);
+  assert.equal((await state(pg)).alone, false); await pg.mouse.up();
+});
+
+test('CA-149: rocked, the crib let go on him takes him to bed', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'rock' })); await until(pg, () => !window.__game.state().busy); await tap(pg, await at(pg, 'care-rock')); await still(pg, 0);
+  await tap(pg, await at(pg, 'thing')); await still(pg, 1); const goal = await at(pg, 'goal');
+  await drag(pg, await at(pg, 'thing'), { x: goal.x + 60, y: goal.y + 40 }); assert.equal((await shot(pg)).alone, true, 'let go on him, the step does not go by itself');
+  await until(pg, () => window.__game.state().screen === 'night', null, 9000); assert.deepEqual(pg.errors, []);
+});
