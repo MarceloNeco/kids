@@ -4,7 +4,7 @@ Pedido do dono (28/Dez/2026): um celular como acessório. Ao escolher, ele cresc
 com e sem antena, todo de toque ou de teclas), cor, capinha, adesivos, fundo que mexe e toque; dá para mexer nele, com barulhinho de tecla; ele
 aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova Era. PENDENCIAS #147.
 
-**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha.
+**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha. **Fatia 3 (0.29.0):** o celular acompanha a mão (PENDENCIAS #154, pedidos de 30/Dez/2026).
 
 ## 1. Regras
 - **RN-1 Só formatos nossos.** Nenhuma marca, nome, logotipo ou toque de celular de verdade: formas genéricas desenhadas aqui e melodias nossas.
@@ -38,6 +38,15 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **RN-14 De vez em quando ela tira sozinha** (a cada 40 s de dança, mais ou menos): a foto aparece pequena num canto por uns 9 s, sem interromper; tocar nela abre a foto grande. Nunca com uma janela aberta nem durante o GIF.
 - **RN-15 Menos movimento pedido no aparelho:** sem cena; o botão já entrega a foto.
 - **RN-16 Beijinho, só de menina** (dono, 29/Dez/2026: "queria que só as meninas mandassem beijinho"; "não gostaria que os meninos mandassem"): a selfie passa a ter 6 poses. Numa delas (a primeira a aparecer), a menina que segura o celular fecha os dois olhos sorrindo e faz bico, com o V da mão; os amigos continuam sorrindo. **Nenhum menino manda beijinho, nunca**, em nenhuma pose e em nenhum lugar: quando quem segura o celular é menino, essa pose tem a piscadinha no lugar. O rosto vem da imagem do próprio dono.
+- **RN-17 O celular nunca vira um risco** (dono, 30/Dez/2026: "às vezes quando a mão mexe, a capinha ela desaparece, aparece"). Ele era desenhado com a mesma deformação da mão; quando a mão apontava para quem olha, os dois
+  encolhiam até virar uma linha (2.048 pontos na tela em geral, 374 no pior momento). Agora a mão que segura o celular, e ele junto, guardam sempre pelo menos 60 % do comprimento, e quando a mão passa apontando para quem olha
+  ela dá a volta por fora em vez de pular de um lado para o outro. Só vale para a mão do celular: sem celular, tudo igual.
+- **RN-18 O lado acompanha a mão** (dono, 30/Dez/2026: "se ela levanta a mão, tem que mostrar o fundo do celular"; "o celular mostra a frente ou atrás, né? E não sempre um mesmo lado"; "mão levantada mostra a parte de trás; quando a mão vira, mostra a frente").
+  Mão apontando para cima: aparece a parte de trás (a capinha, com os adesivos), porque ela está olhando a tela. Mão apontando para baixo: aparece a tela. No tchau ela vira o pulso e mostra a tela, como já era.
+  Uma regra só, em todas as telas (estúdio, menu, desfile, Baladinha, foto, GIF, TV). O lado só muda quando a mão passou claramente para o outro lado (15 % além da horizontal): com a mão parada de lado, ele não fica indeciso.
+  Na selfie nada muda (ela olha a tela, aparece a parte de trás). Antes: na Baladinha a tela aparecia em 300 de 300 momentos.
+- **RN-19 A virada é de verdade** (dono: "A virada tem que ser suave"). Para trocar de lado o celular gira em torno de si em 0,28 s: afina, fica de perfil (18 % da largura, nunca some) e abre mostrando o outro lado. A figura só troca no momento
+  mais fino, a mão gira junto, e nada muda de um quadro para o outro. Vale também para o tchau, que antes trocava de repente. A pose de um instante olha os instantes de antes dela (`R.facing`), então foto, GIF e TV mostram a mesma virada.
 
 ## 2. Critérios de aceite
 - **CA-1** Dado as listas, então 10/10/10/16/10/10, nomes únicos em três línguas, e nenhuma marca conhecida em nome nenhum.
@@ -80,6 +89,13 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-38** Dado menina e menino, com cada cabelo, quando alguém pisca na selfie, então a sobrancelha desce 3 pontos ou mais, a linha do olho faz um arco, a boca abre mais que o sorriso e sobe do lado da piscadinha, nada do olho aberto nem da sobrancelha antiga aparece, e nenhum quadro pula.
 - **CA-39** Dado as 6 poses, quando chega o flash e na foto, então: se quem segura o celular é menina, em exatamente uma pose ela manda beijinho (e não pisca nessa); se é menino, ninguém manda beijinho em pose nenhuma, ele dá a piscadinha no lugar, e a pintura do beijinho nem é carregada para ele. Nenhum amigo manda beijinho.
 - **CA-40** Dado a menina, com cada cabelo e em cada cor de pele, quando manda beijinho, então os dois olhos estão fechados (nada do olho aberto aparece), a linha dos dois faz um arco, a boca é um bico mais estreito que a boca fechada e sem dentes, nada do sorriso nem da boca antiga sobra, nenhuma emenda aparece, o batom e a sombra escolhidos continuam, e nenhum quadro pula.
+- **CA-41** Dado menina e menino nas 4 idades, com celular, parados, acenando, no desfile e na Baladinha inteira (os 26 passos e as trocas entre eles), quando a mão aponta para cima há 0,4 s ou mais, então aparece a parte de trás inteira; para baixo há 0,4 s ou mais, a tela inteira; acenando há 0,4 s ou mais, a tela inteira. Na Baladinha aparecem os dois lados.
+- **CA-42** Dado as mesmas cenas, a 60 quadros por segundo, então o quanto de cada lado aparece nunca anda mais que um quadro da virada (0,28 s para a virada toda); a figura (frente ou costas) só troca com o celular fino (30 % da largura ou menos); e a largura nunca é menor que 18 %.
+- **CA-43** Dado as mesmas cenas, então o celular nunca fica estreito (menos de metade da largura) por mais de 0,2 s seguidos. Dado a mão balançando perto da horizontal, sem passar dos 15 %, então ele não vira.
+- **CA-44** Dado as mesmas cenas, então a mão do celular tem na tela sempre 60 % ou mais do comprimento dela (antes chegava a 2 %), e de um quadro para o outro a ponta dela nunca anda mais que meia mão em volta do pulso.
+- **CA-45** Dado a Baladinha desenhada de verdade, nos passos em que o celular mais encolhia (12, 14, 15, 19, 20, 22 e 23), com a mão fora de trás do corpo e o celular sem estar virando, então ele ocupa na tela pelo menos 45 % do que ocupa em geral (antes: 18 % no pior momento).
+- **CA-46** Dado a Baladinha desenhada de verdade, quando a mão está para cima, então trocar o fundo da tela não muda nada no desenho e trocar os adesivos muda (é a parte de trás); quando a mão está para baixo, é o contrário (é a tela).
+- **CA-47** Dado as mesmas cenas sem celular, então nada muda (é o CA-16). Dado a selfie, então continua como era (CA-21 a CA-40).
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
