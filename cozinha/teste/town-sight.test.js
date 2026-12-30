@@ -27,6 +27,7 @@ async function round(pg, tag) {
     const s = m.s, where = tag + ' ' + id; seenAt[id] = +s.part.toFixed(2);
     if (m.vista !== 'perto') bad.push(where + ': the view is not the close one (' + m.vista + ')');
     if (!(s.part >= 0.9)) bad.push(where + ': ' + Math.round(s.part * 100) + ' % of the cook in sight');
+    if (s.part > 1.02) bad.push(where + ': the meter says ' + Math.round(s.part * 100) + ' % (more than all of him: it counts something that is not the cook)');
     if (!s.box || s.cut) bad.push(where + ': the picture cuts the cook');
     else {
       const floor = Math.min(s.scene[3], m.basket), roof = Math.max(s.scene[1], m.top);
@@ -80,3 +81,25 @@ for (const [w, h, id] of [[1024, 768, 'mercado'], [390, 844, 'galinheiro'], [102
     assert.deepEqual(real(r.erros), []); await r.ctx.close();
   });
 }
+
+// CA-9 (found by the independent review): the meter never says more than all of the cook. Far things in the mist of the town
+// were counted as his: with the town turned, on a tall phone, it said thousands of per cent, and "at least 90 %" passed for nothing.
+test('CA-9 412×915: o medidor nunca diz mais que o cozinheiro inteiro (cidade girada e cidade inteira)', { timeout: 200000 }, async () => {
+  const r = await abrir({ width: 412, height: 915 }, { isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }), pg = r.pg;
+  await pg.goto(pg.url() + '&vila3d&devagar');
+  await comecar(pg, 'medio', 'bolo-cenoura');
+  await pg.waitForFunction(() => window.Cidade3D && Cidade3D.estado(), null, { timeout: 20000 }); await pg.waitForTimeout(1000);
+  const bad = [];
+  for (const turns of [1, 2, 3]) {
+    await pg.evaluate(() => Cidade3D.girar(1)); await pg.waitForTimeout(1200);
+    for (const id of ['casa', 'feira', 'pomar']) {
+      await pg.evaluate(i => Cidade3D.porNaPorta(i, true), id); await pg.waitForTimeout(1500);
+      const s = await pg.evaluate(() => Cidade3D.aVista());
+      if (!(s.part >= 0) || s.part > 1.02) bad.push(turns + ' turns, ' + id + ': ' + Math.round(s.part * 100) + ' %');
+    }
+  }
+  await pg.evaluate(() => Cidade3D.vista('tudo')); await pg.waitForTimeout(1500);
+  const whole = await pg.evaluate(() => Cidade3D.aVista()); if (!(whole.part >= 0) || whole.part > 1.02) bad.push('whole town: ' + Math.round(whole.part * 100) + ' %');
+  assert.deepEqual(bad, []);
+  assert.deepEqual(real(r.erros), []); await r.ctx.close();
+});
