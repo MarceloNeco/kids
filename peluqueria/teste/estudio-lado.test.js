@@ -271,14 +271,18 @@ test('CA-101: turning and turning back without touching the hair changes nothing
   const pg = await chair('girl');
   await clip(pg, [300, 450], [440, 450]);
   await clip(pg, [590, 560], [770, 560]);
+  await turn(pg);
+  await clip(pg, [716, 600], [722, 600]);   // a narrow cut from the side: narrower than what one column of the front stands for
+  const side = [await count(pg), await count(pg, ...S_LOW), await count(pg, ...S_HIGH), await count(pg, 640, 560, 800, 720)];
+  await turn(pg);
   const front = [await count(pg), await count(pg, ...F_LEFT), await count(pg, ...F_RIGHT)];
   await turn(pg);
-  const side = [await count(pg), await count(pg, ...S_LOW), await count(pg, ...S_HIGH)];
+  assert.deepEqual([await count(pg), await count(pg, ...S_LOW), await count(pg, ...S_HIGH), await count(pg, 640, 560, 800, 720)], side, 'the hair from the side changed at the first turn back');
   for (let i = 0; i < 2; i++) {
     await turn(pg);
     assert.deepEqual([await count(pg), await count(pg, ...F_LEFT), await count(pg, ...F_RIGHT)], front, 'the hair from the front changed at turn ' + (i + 1));
     await turn(pg);
-    assert.deepEqual([await count(pg), await count(pg, ...S_LOW), await count(pg, ...S_HIGH)], side, 'the hair from the side changed at turn ' + (i + 1));
+    assert.deepEqual([await count(pg), await count(pg, ...S_LOW), await count(pg, ...S_HIGH), await count(pg, 640, 560, 800, 720)], side, 'the hair from the side changed at turn ' + (i + 1));
   }
   clean(pg); await pg.context().close();
 });
@@ -344,12 +348,24 @@ test('CA-104: the dye and the water go with the head, for the half that the side
 
 test('CA-105: undo takes back what was done in the view one is in', async () => {
   const pg = await chair('girl');
-  const whole = await (async () => { await turn(pg); const n = await count(pg); await turn(pg); return n; })();
+  await turn(pg);
+  await clip(pg, [600, 960], [900, 960]);   // something to undo from the side, before anything comes from the front
+  const whole = await count(pg);
+  assert.equal(await P(pg, () => document.getElementById('undo').disabled), false, 'nothing to undo after a cut from the side');
+  await turn(pg);
+  const before = await count(pg);
   await clip(pg, [590, 560], [770, 560]);
+  const cut = await count(pg);
+  await turn(pg); await turn(pg);           // a look at the side and back
+  assert.equal(await P(pg, () => document.getElementById('undo').disabled), false, 'a look at the side took the undo of the front away');
+  await pg.click('#undo'); await still(pg);
+  assert.equal(await count(pg), before, 'after a look at the side, undo did not bring back the cut made from the front');
+  await clip(pg, [590, 560], [770, 560]);
+  assert.equal(await count(pg), cut, 'the same cut again is not the same');
   await turn(pg);
   const carried = await count(pg);
   assert.ok(carried < whole - 300, 'the cut of the front did not come');
-  assert.ok(await P(pg, () => document.getElementById('undo').disabled), 'undo is offered from the side with nothing done there');
+  assert.ok(await P(pg, () => document.getElementById('undo').disabled), 'undo is offered from the side for what was done there before the cut of the front came');
   await clip(pg, [620, 430], [880, 430]);
   assert.ok(await count(pg) < carried - 300, 'the clipper did not cut from the side');
   await pg.click('#undo'); await still(pg);
