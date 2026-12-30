@@ -243,8 +243,11 @@ put photos of people or children's names in the repository (it is public).
   pode publicar", 5 findings reproduced (2 high, 1 medium, 2 low), each of the four in the code with its red test before
   the fix (CA-137 rewritten, CA-138, CA-140 to CA-142). Known and left: the comb, in its own view, leaves the loose hair
   with a straight top edge (as since 0.17.0). **The phrase of the news in `catalogo.js` has at most 180 letters in each
-  language** (`teste/novidades.test.js`). Shelf 234. Not tried on a real phone. Next: smile, startle and blink from the
+  language** (`teste/novidades.test.js`). Shelf 235. Not tried on a real phone. Next: smile, startle and blink from the
   side; then the reveal from several sides; the whole state of this front is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026 (cloud coding session, Slide conversation, now on the owner's other account) — shelf 234, the Slide card tells the week's news of its
+  version 0.11.4 (spec `docs/specs/descida-3d-card.md`, RN-1): a step to the side also moves the girl. Only the `atualizado` line of the card in `catalogo.js` changed; the game
+  itself lives in `FeatureTesting/descida-3d/` and nothing of it is here. Next: hear the owner.
 - Before: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
   for moving it, "Pode com letra A" for the proposal shown in two pictures; spec `docs/specs/purpurina-celular.md`, RN-20 to RN-25, CA-51 to CA-58; test `purpurina-nova/teste/celular-nome.test.js`, committed red before the code).
   Three more fields of the phone in the look: `caseName` (up to 12 letters, cleaned by `Phone.nameOf` wherever it comes from: the field, the device, the room), `nameAt` (four letters: x, y and the tilt in half degrees; `Phone.spot`
