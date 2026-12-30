@@ -151,10 +151,13 @@ function montar(el, op) {
   for (const [x, z, s] of [[-W / 2 - 34, -D / 2 - 30, 15], [W / 2 + 20, -D / 2 - 38, 19], [0, -D / 2 - 46, 22]]) { const h = ball(s, '#76c257', x, -s * 0.55, z); h.scale.y = 0.9; still.add(h); }
   bake(still, { keep }); scene.add(still); bake(bulbs); bulbs.visible = false; scene.add(bulbs);
   const decor = homeDecor(look().home); decor.g.position.add(new THREE.Vector3(lots.casa.x, 0.28, lots.casa.z)); scene.add(decor.g); if (decor.move) movers.push({ x: lots.casa.x, z: lots.casa.z, move: decor.move });
-  const smoke = []; Object.values(lots).forEach(L => { if (L.smoke) for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true })); b.userData = { from: L.smoke, f: i / 3 }; smoke.push(b); scene.add(b); } });
+  const smoke = []; Object.values(lots).forEach(L => { if (L.smoke) for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true })); b.userData = { from: L.smoke, f: i / 3, fleeting: true }; smoke.push(b); scene.add(b); } });
   const mid = zs[Math.floor(rows / 2)], outside = [[xs[0], zs[0]], [xs[cols], zs[0]], [xs[cols], zs[rows]], [xs[0], zs[rows]]], inside = [[xs[0], mid], [xs[cols], mid], [xs[cols], zs[rows]], [xs[0], zs[rows]]];
   const cars = [['#e84a3c', outside, 0, 5], ['#3aa0e8', outside, 0.5, 5], ['#ffc93c', inside, 0.25, 4.2]].map(([c, loop, f, v]) => { const m = car(c); scene.add(m); return { m, loop, d: f * length(loop), v }; });
   const chef = cook(); chef.userData.baseY = 0.03; chef.scale.setScalar(1.12); scene.add(chef); const own = buggy(look().car); scene.add(own);
+  // the size of the cook and of his head, standing (the camera and the names keep clear of them)
+  chef.updateMatrixWorld(true); const whole3 = new THREE.Box3().setFromObject(chef), head3 = new THREE.Box3().setFromObject(chef.userData.head);
+  const body = { tall: whole3.max.y + 0.1, half: Math.max(whole3.max.x - whole3.min.x, whole3.max.z - whole3.min.z) / 2, head: [head3.min.y, head3.max.y + 0.1, Math.max(head3.max.x - head3.min.x, head3.max.z - head3.min.z) / 2 + 0.08] };
   // people on the sidewalks, each one around a block, and a few birds (one mesh for the flock)
   const walkers = [['mamae', 0, rows - 2, 0.1, 1.25], ['vovo-o', cols - 1, Math.floor(rows / 2), 0.55, 0.9], ['irma', Math.min(1, cols - 1), rows - 1, 0.3, 1.5]].map(([who, c, r, f, v]) => {
     const m = relative(who), k = 2.15, x0 = xs[c] + k, x1 = xs[c + 1] - k, z0 = zs[r] + k, z1 = zs[r + 1] - k, loop = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; m.userData.baseY = 0.05; m.scale.setScalar(1.05); scene.add(m); return { m, loop, d: f * length(loop), v };
@@ -165,7 +168,7 @@ function montar(el, op) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true })); ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
   const sun = light(scene, Math.max(W, D) * 0.72), sky = scene.children.find(o => o.isHemisphereLight);
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
-  S = { el, host, op, upright, scene, camera, lots, xs, zs, W, D, movers, smoke, cars, walkers, flock, bulbs, sun, sky, late: op.tarde || 0, own, ride: 0, chef, pin, ring, coins: [], labels: {}, walking: null, az: 0.05, azGoal: 0.05, mode: 'perto', wide: null, dist: 40, distGoal: 40, close: upright ? 36 : 30, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), free: false, touching: false, shadows: 'static', update, resize, after: names, busy: () => !!(S.walking || S.touching || Math.abs(S.dist - S.distGoal) > 0.1 || S.azGoal !== S.az || S.eye.distanceToSquared(S.eyeGoal) > 0.01), hidden: () => { S.touching = false; } };
+  S = { el, host, op, upright, scene, camera, body, fixed: [still, decor.g], lift: 0, liftGoal: 0, lots, xs, zs, W, D, movers, smoke, cars, walkers, flock, bulbs, sun, sky, late: op.tarde || 0, own, ride: 0, chef, pin, ring, coins: [], labels: {}, walking: null, az: 0.05, azGoal: 0.05, mode: 'perto', wide: null, dist: 40, distGoal: 40, close: upright ? 36 : 30, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), free: false, touching: false, shadows: 'static', update, resize, after: names, busy: () => !!(S.walking || S.touching || Math.abs(S.dist - S.distGoal) > 0.1 || Math.abs(S.lift - S.liftGoal) > 0.002 || S.azGoal !== S.az || S.eye.distanceToSquared(S.eyeGoal) > 0.01), hidden: () => { S.touching = false; } };
   place(op.pos || 'casa'); labels(el); coins(); listen(host); show(S); follow(true);
 }
 function length(loop) { return loop.reduce((s, a, i) => { const b = loop[(i + 1) % loop.length]; return s + Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); }, 0); }
@@ -223,21 +226,77 @@ function whole() { if (S.wideAz !== S.az) { S.wide.f = frame(S.camera, S.wide.pt
 // the next place of the mission (or the one the cook is walking to), and the view that shows it together with the cook
 function nextId() { return Object.keys(S.labels).find(id => S.labels[id].classList.contains('proximo') || S.labels[id].classList.contains('pronta')); }
 function goalLot() { return S.lots[S.walking && S.walking.done ? S.pos : nextId()]; }
-function together(L) {
-  const c = S.chef.position, key = [c.x.toFixed(1), c.z.toFixed(1), L.x, L.z, S.az.toFixed(2), S.close, S.w, S.h].join(); if (S.pair && S.pair.key === key) return S.pair;
-  const p = [], far = whole().dist; for (const dx of [-1.2, 1.2]) for (const y of [0, 2.8]) p.push(new THREE.Vector3(c.x + dx, y, c.z)); for (const dx of [-LOT * 0.42, LOT * 0.42]) for (const [y, dz] of [[0, LOT / 2 + 1], [3.6, -1]]) p.push(new THREE.Vector3(L.x + dx, y, L.z + dz));
-  let k = 0, f; for (let i = 0; i < 3; i++) { f = frame(S.camera, p, S.az, tilt(k), { left: 0.06, right: 0.06, top: 0.07, bottom: 0.06 }); k = Math.max(0, Math.min(1, (f.dist - S.close) / Math.max(1, far - S.close))); }
+function together(L, lift) {
+  lift = lift || 0; const c = S.chef.position, key = [c.x.toFixed(1), c.z.toFixed(1), L.x, L.z, S.az.toFixed(2), S.close, S.w, S.h, lift].join(); if (S.pair && S.pair.key === key) return S.pair;
+  const p = [], far = whole().dist; for (const dx of [-1.2, 1.2]) for (const y of [0, Math.max(2.8, S.body.tall)]) p.push(new THREE.Vector3(c.x + dx, y, c.z)); for (const dx of [-LOT * 0.42, LOT * 0.42]) for (const [y, dz] of [[0, LOT / 2 + 1], [3.6, -1]]) p.push(new THREE.Vector3(L.x + dx, y, L.z + dz));
+  let k = 0, f; for (let i = 0; i < 3; i++) { f = frame(S.camera, p, S.az, Math.max(tilt(k), lift), { left: 0.06, right: 0.06, top: 0.07, bottom: 0.06 }); k = Math.max(0, Math.min(1, (f.dist - S.close) / Math.max(1, far - S.close))); }
   return S.pair = { key, dist: Math.max(S.close, Math.min(far * 1.1, f.dist)), target: f.target };
+}
+
+// ---------- nothing in front of the cook (spec docs/specs/mao-na-massa-cidade-lugares.md, C1 to C3) ----------
+// The height of everything that does not move, on a grid of CELL: one number a cell, the highest point there. Made once a town.
+const CELL = 0.25, LOW = 0.45, EDGE = 12;
+function heights() {
+  const x0 = -S.W / 2 - EDGE, z0 = -S.D / 2 - EDGE, nx = Math.ceil((S.W + 2 * EDGE) / CELL), nz = Math.ceil((S.D + 2 * EDGE) / CELL), h = new Float32Array(nx * nz), v = new THREE.Vector3(); let top = 0;
+  const mark = (x, z, y) => { const i = Math.floor((x - x0) / CELL), k = Math.floor((z - z0) / CELL); if (i >= 0 && k >= 0 && i < nx && k < nz && y > h[k * nx + i]) { h[k * nx + i] = y; if (y > top) top = y; } };
+  S.fixed.forEach(root => { root.updateMatrixWorld(true); root.traverse(o => {
+    const p = o.isMesh && o.geometry.attributes.position; if (!p) return;
+    const w = new Float32Array(p.count * 3), idx = o.geometry.index, n = idx ? idx.count : p.count;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); w[i * 3] = v.x; w[i * 3 + 1] = v.y; w[i * 3 + 2] = v.z; }
+    for (let t = 0; t + 2 < n; t += 3) {
+      const a = (idx ? idx.getX(t) : t) * 3, b = (idx ? idx.getX(t + 1) : t + 1) * 3, c = (idx ? idx.getX(t + 2) : t + 2) * 3, ax = w[a], ay = w[a + 1], az = w[a + 2], bx = w[b], by = w[b + 1], bz = w[b + 2], cx = w[c], cy = w[c + 1], cz = w[c + 2];
+      if (Math.max(ay, by, cy) < LOW) continue;
+      mark(ax, az, ay); mark(bx, bz, by); mark(cx, cz, cy);
+      // seen from above a wall is a line: its corners were marked, and the roof over it does the rest
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-9) continue;
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / CELL)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - x0) / CELL)), k0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - z0) / CELL)), k1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - z0) / CELL));
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) {
+        const px = x0 + (i + 0.5) * CELL, pz = z0 + (k + 0.5) * CELL, u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d, q = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d, r = 1 - u - q;
+        if (u < -0.02 || q < -0.02 || r < -0.02) continue; const y = u * ay + q * by + r * cy; if (y > h[k * nx + i]) { h[k * nx + i] = y; if (y > top) top = y; }
+      }
+    }
+  }); });
+  return { x0, z0, nx, nz, h, top };
+}
+// how much of the cook a camera at (cx, cy, cz) sees past what does not move, from 0 to 1: 40 points of him, each one followed
+// towards the camera over the heights. A row is [how high in him, how far towards the camera]: the shadow under his feet and
+// his belly are the points of him nearest the camera, so the two lowest rows are taken on the side of him that faces it.
+const ROWS = [[0.02, 1], [0.3, 0.55], [0.1, 0], [0.3, 0], [0.5, 0], [0.7, 0], [0.88, 0], [1, 0]], SPARE = 0.1;
+function clear(cx, cy, cz) {
+  const H = S.high || (S.high = heights()), c = S.chef.position, l = Math.hypot(cx - c.x, cz - c.z) || 1, fx = (cx - c.x) / l, fz = (cz - c.z) / l, R = S.body.half; let free = 0;
+  for (let a = -2; a <= 2; a++) for (const [part, front] of ROWS) {
+    const px = c.x + fz * a * R / 2 + fx * front * R, pz = c.z - fx * a * R / 2 + fz * front * R, py = S.body.tall * part, dx = cx - px, dy = cy - py, dz = cz - pz, d = Math.hypot(dx, dy, dz), end = dy > 0.01 ? Math.min(d, (H.top - py) * d / dy) : d; let hit = false;
+    for (let t = 0.3; t < end && !hit; t += CELL * 0.8) { const i = Math.floor((px + dx / d * t - H.x0) / CELL), k = Math.floor((pz + dz / d * t - H.z0) / CELL); hit = i >= 0 && k >= 0 && i < H.nx && k < H.nz && H.h[k * H.nx + i] + SPARE > py + dy / d * t; }
+    if (!hit) free++;
+  }
+  return free / (5 * ROWS.length);
+}
+// The close view of a moment, for a camera at least this high (lift, an angle): { dist, target, el }
+function view(lift) {
+  const L = goalLot(), far = whole().dist, f = L ? together(L, lift) : { dist: S.close, target: S.free ? S.eyeGoal : V.set(S.chef.position.x, 1, S.chef.position.z - (S.upright ? 3.4 : 1.8)).clone() };
+  return { dist: f.dist, target: f.target, el: Math.max(tilt(Math.max(0, Math.min(1, (f.dist - S.close) / Math.max(1, far - S.close)))), lift) };
+}
+// Stopped, the cook shows: the lowest camera of LIFTS that sees all of him past roofs and trees (the most of him, if none does).
+// It is worked out once for each place he stops at, never under the finger nor in the middle of a walk.
+const LIFTS = [0, 0.86, 0.92, 0.98, 1.04, 1.1, 1.16, 1.22, 1.28, 1.34];
+function settle() {
+  const c = S.chef.position, L = goalLot(), key = [c.x.toFixed(1), c.z.toFixed(1), L ? L.x + ' ' + L.z : '', S.az.toFixed(2), S.close.toFixed(1), S.w, S.h].join(); if (S.settled === key) return; S.settled = key;
+  let best = 0, most = -1;
+  for (const lift of LIFTS) { const f = view(lift), co = Math.cos(f.el), part = clear(f.target.x + Math.sin(S.az) * co * f.dist, f.target.y + Math.sin(f.el) * f.dist, f.target.z + Math.cos(S.az) * co * f.dist); if (part > most + 0.001) { most = part; best = lift; } if (part > 0.99) break; }
+  S.liftGoal = best;
 }
 function follow(now) {
   if (!S.wide) return; if (S.op.instantaneo && !S.free) S.mode = 'tudo';
-  if (S.mode === 'tudo') { const f = whole(); S.distGoal = f.dist; S.eyeGoal.copy(f.target); }
-  else if (!S.free && goalLot()) { const f = together(goalLot()); S.distGoal = f.dist; S.eyeGoal.copy(f.target); }
-  else { S.distGoal = S.close; if (!S.free) S.eyeGoal.set(S.chef.position.x, 1, S.chef.position.z - (S.upright ? 3.4 : 1.8)); }
-  if (now) { S.dist = S.distGoal; S.eye.copy(S.eyeGoal); S.az = S.azGoal; aim(); }
+  if (S.mode === 'tudo') { const f = whole(); S.distGoal = f.dist; S.eyeGoal.copy(f.target); S.liftGoal = 0; S.settled = null; }
+  else {
+    if (!S.free && !S.walking && !S.touching) settle();
+    if (!S.free && goalLot()) { const f = together(goalLot(), S.liftGoal); S.distGoal = f.dist; S.eyeGoal.copy(f.target); }
+    else { S.distGoal = S.close; if (!S.free) S.eyeGoal.set(S.chef.position.x, 1, S.chef.position.z - (S.upright ? 3.4 : 1.8)); }
+  }
+  if (now) { S.dist = S.distGoal; S.eye.copy(S.eyeGoal); S.az = S.azGoal; S.lift = S.liftGoal; aim(); }
 }
 function aim() {
-  if (!S.wide) return; const f = whole().dist, k = Math.max(0, Math.min(1, (S.dist - S.close) / Math.max(1, f - S.close))), el = tilt(k);
+  if (!S.wide) return; const f = whole().dist, k = Math.max(0, Math.min(1, (S.dist - S.close) / Math.max(1, f - S.close))), el = Math.max(tilt(k), S.lift);
   S.camera.position.set(S.eye.x + Math.sin(S.az) * Math.cos(el) * S.dist, S.eye.y + Math.sin(el) * S.dist, S.eye.z + Math.cos(S.az) * Math.cos(el) * S.dist); S.camera.lookAt(S.eye); S.camera.updateMatrixWorld();
 }
 function vista(mode) { if (!S) return; S.mode = mode || (S.mode === 'tudo' ? 'perto' : 'tudo'); S.free = false; follow(S.op.instantaneo); wake(); }
@@ -269,6 +328,8 @@ function ground(e) {
 function tap(e) { const g = ground(e); if (g.id) { if (S.op.aoTocar) S.op.aoTocar(g.id); } else if (g.p) walkTo(g.p); }
 
 // ---------- every frame ----------
+// is this point of the ground between the camera and the cook (within `wide` of the line from one to the other)?
+function before(p, wide) { const c = S.chef.position, sn = Math.sin(S.az), cs = Math.cos(S.az), dx = p.x - c.x, dz = p.z - c.z; return dx * sn + dz * cs > 0 && Math.abs(dx * cs - dz * sn) < wide; }
 function update(dt, t) {
   const calm = S.op.instantaneo, chef = S.chef;
   // in the car while going; standing beside it when stopped
@@ -279,13 +340,17 @@ function update(dt, t) {
     S.coins.slice().forEach(c => { if (!c.got && Math.hypot(c.m.position.x - chef.position.x, c.m.position.z - chef.position.z) < 1.1) { c.got = 0.001; if (S.op.aoPegar) { const v = c.m.position.clone().project(S.camera), b = S.host.getBoundingClientRect(); S.op.aoPegar(c.i, b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height); } } });
     if (A.d >= A.total) { S.walking = null; chef.rotation.y = A.done ? Math.PI : chef.rotation.y; if (A.done) setTimeout(A.done, 180); }
   } else if (aboard) drive(chef, t); else idle(chef, t);
-  { const e = S.ride * S.ride * (3 - 2 * S.ride), side = chef.position.x + 2.3 > S.W / 2 + 1.4 ? -2.3 : 2.3; S.own.position.set(chef.position.x + side * (1 - e), 0.03, chef.position.z + 0.15 * (1 - e)); const go = chef.rotation.y - Math.PI / 2, d = Math.atan2(Math.sin(go), Math.cos(go)); S.own.rotation.y = S.walking ? d : S.own.rotation.y * Math.max(0, 1 - dt * 6); if (calm) S.own.rotation.y = 0; }
+  // parked beside him and a little behind him, as the camera sees it, so that his own car never stands in front of him
+  { const e = S.ride * S.ride * (3 - 2 * S.ride), q = Math.round(S.azGoal / (Math.PI / 2)), sn = Math.round(Math.sin(q * Math.PI / 2)), cs = Math.round(Math.cos(q * Math.PI / 2));
+    let side = sn ? -sn * 2.6 : 2.6; if (Math.abs(chef.position.x + side) > S.W / 2 + 1.4) side = -side;
+    const P = S.park || (S.park = { x: side, z: -0.7 * cs }), k = calm ? 1 : Math.min(1, dt * 5); P.x += (side - P.x) * k; P.z += (-0.7 * cs - P.z) * k;
+    S.own.position.set(chef.position.x + P.x * (1 - e), 0.03, chef.position.z + P.z * (1 - e)); const go = chef.rotation.y - Math.PI / 2, d = Math.atan2(Math.sin(go), Math.cos(go)); S.own.rotation.y = S.walking ? d : S.own.rotation.y * Math.max(0, 1 - dt * 6); if (calm) S.own.rotation.y = 0; }
   S.coins.forEach(c => { c.m.rotation.y = t * 2.4; if (c.got) { c.got += dt * 2.6; c.m.position.y = 0.75 + c.got * 2.2; c.m.scale.setScalar(Math.max(0.01, 1 - c.got)); } else c.m.position.y = 0.75 + Math.sin(t * 3 + c.i) * 0.1; });
   S.coins = S.coins.filter(c => { if (c.got > 1) { c.m.removeFromParent(); return false; } return true; });
   if (S.ring.visible) { S.ring.userData.t += dt; const k = S.ring.userData.t / 0.7; S.ring.scale.setScalar(0.6 + k); S.ring.material.opacity = Math.max(0, 1 - k); if (k > 1) S.ring.visible = false; }
-  S.cars.forEach(c => { let p = along(c.loop, c.d); const near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3.6; c.off = (c.off || 0) + ((near ? 1.35 : 0) - (c.off || 0)) * Math.min(1, dt * 7); if (c.off > 0.02) p = along(c.loop, c.d, 0.78 + c.off); if (!near && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry; });   // cars pull over and wait for the cook
+  S.cars.forEach(c => { let p = along(c.loop, c.d); const near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 3.6, wait = near && !before(p, 2.2); c.off = (c.off || 0) + ((near ? 1.35 : 0) - (c.off || 0)) * Math.min(1, dt * 7); if (c.off > 0.02) p = along(c.loop, c.d, 0.78 + c.off); if (!wait && !calm) c.d = (c.d + dt * c.v) % length(c.loop); c.m.position.set(p.x, 0.03, p.z); c.m.rotation.y = p.ry; });   // cars pull over and wait for the cook
   S.walkers.forEach(w => {
-    const p = along(w.loop, w.d, 0), near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 4.2; w.m.position.x = p.x; w.m.position.z = p.z;
+    const p = along(w.loop, w.d, 0), near = Math.hypot(p.x - chef.position.x, p.z - chef.position.z) < 4.2 && !before(p, 1.5); w.m.position.x = p.x; w.m.position.z = p.z;
     if (near && !S.walking) { idle(w.m, t); waveHand(w.m, t); w.m.rotation.y = Math.atan2(chef.position.x - p.x, chef.position.z - p.z); } else { w.m.rotation.y = p.ry + Math.PI / 2; if (calm) idle(w.m, 0); else { w.d = (w.d + dt * w.v) % length(w.loop); walk(w.m, t * 0.55 * w.v + w.v); } }
   });
   evening(dt, calm);
@@ -296,7 +361,7 @@ function update(dt, t) {
   const next = nextId(), N = next && S.lots[next]; S.next = next;
   S.pin.visible = !!N && S.mode !== 'tudo'; if (N) { S.pin.position.set(N.door.x, 2.9 + (calm ? 0 : Math.abs(Math.sin(t * 3)) * 0.5), N.door.z - 1.2); S.pin.rotation.y = t * 1.5; }
   if (S.az !== S.azGoal) { const d = S.azGoal - S.az; S.az = Math.abs(d) < 0.004 ? S.azGoal : S.az + d * Math.min(1, dt * 6); }
-  follow(calm); if (!calm) { const k = Math.min(1, dt * 3.6); S.dist += (S.distGoal - S.dist) * k; S.eye.lerp(S.eyeGoal, S.touching ? 1 : k * 1.2); } aim();
+  follow(calm); if (!calm) { const k = Math.min(1, dt * 3.6); S.dist += (S.distGoal - S.dist) * k; S.lift = Math.abs(S.liftGoal - S.lift) < 0.002 ? S.liftGoal : S.lift + (S.liftGoal - S.lift) * k; S.eye.lerp(S.eyeGoal, S.touching ? 1 : k * 1.2); } aim();
 }
 
 // the light goes from morning to the end of the afternoon as the basket fills (op.tarde, 0 to 1)
@@ -317,12 +382,18 @@ function birds(t) {
 // the names over the buildings; when two would touch, the more important stays
 const V = new THREE.Vector3();
 function names() {
-  const boxes = [], w = S.w, h = S.h;
+  const boxes = [], w = S.w, h = S.h, c = S.chef.position, B = S.body.head, head = [1e9, 1e9, -1e9, -1e9];
+  for (const dx of [-B[2], B[2]]) for (const dz of [-B[2], B[2]]) for (const y of [B[0], B[1]]) { V.set(c.x + dx, y, c.z + dz).project(S.camera); const x = (V.x + 1) / 2 * w, py = (1 - V.y) / 2 * h; head[0] = Math.min(head[0], x - 4); head[1] = Math.min(head[1], py - 4); head[2] = Math.max(head[2], x + 4); head[3] = Math.max(head[3], py + 4); }
   Object.keys(S.labels).forEach(id => {
     const L = S.lots[id], b = S.labels[id]; if (!L) return; if (!b._w) { b._w = b.offsetWidth || 60; b._h = b.offsetHeight || 24; }
     V.set(L.x, 0.4, L.z + LOT / 2).project(S.camera); let x = (V.x + 1) / 2 * w, y = (1 - V.y) / 2 * h; const out = x < b._w / 2 || x > w - b._w / 2 || y < b._h + 4 || y > h - 4, first = id === S.next;
     const far = x < -b._w || x > w + b._w || y < 0 || y > h + b._h;
     if (first && out) { x = Math.max(b._w / 2 + 8, Math.min(w - b._w / 2 - 8, x)); y = Math.max(b._h + 26, Math.min(h - 10, y)); } b.classList.toggle('na-borda', first && far);
+    // a name never stands over the head of the cook: it steps aside (or up) by the shortest way that keeps it on the screen
+    if (x - b._w / 2 < head[2] && x + b._w / 2 > head[0] && y - b._h < head[3] && y > head[1]) {
+      const ways = [[head[0] - b._w / 2 - x, 0], [head[2] + b._w / 2 - x, 0], [0, head[1] - y]].filter(m => x + m[0] >= b._w / 2 + 2 && x + m[0] <= w - b._w / 2 - 2 && y + m[1] >= b._h + 4).sort((m, n) => Math.abs(m[0]) + Math.abs(m[1]) - Math.abs(n[0]) - Math.abs(n[1]));
+      if (ways[0]) { x += ways[0][0]; y += ways[0][1]; }
+    }
     const s = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%, -100%)'; if (b._s !== s) b.style.transform = b._s = s;
     boxes.push({ b, first: first ? 3 : b.classList.contains('util') ? 2 : 1, r: [x - b._w / 2, y - b._h, x + b._w / 2, y], out: out && !first });
   });
