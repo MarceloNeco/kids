@@ -584,6 +584,25 @@ test('CA-26: the passes that left a piece loose in the review leave none', async
   }
 });
 
+// a draw of knots that can be repeated: Math.random gives the same numbers for the same seed
+const seeded = seed => p => p.addInitScript(s => { let a = s >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+// with this draw the wisp beside her temple is a knot: two passes leave a third of it, as faint as the knot it hangs from,
+// joined to the hair by paint that is weaker in the painting itself (docs/specs/estudio-fatia-2.md, CA-32)
+const KNOT = { seed: 2, passes: REVIEW[5], wisp: [272, 380], inside: [330, 378] };
+test('CA-32: a wisp with a knot, left at a third of its paint beside combed hair, is not a loose piece', async () => {
+  const pg = await sit('girl', { before: seeded(KNOT.seed) });
+  await take(pg, 'comb');
+  assert.equal(await S(pg, 'asks', KNOT.wisp[0], KNOT.wisp[1]), 3, 'the draw of knots changed: this test needs a knot on the wisp; find another seed');
+  for (const s of KNOT.passes) await comb(pg, s, 10);
+  await rest(pg);
+  const wisp = await dot(pg, KNOT.wisp[0], KNOT.wisp[1]), inside = await dot(pg, KNOT.inside[0], KNOT.inside[1]);
+  assert.ok(wisp > 60 && wisp < 100, 'the wisp is not at a third of its paint: ' + wisp + ' of 255');
+  assert.ok(inside < 10, 'the hair beside the wisp is not combed: ' + inside + ' of 255');
+  const left = await loose(pg);
+  assert.deepEqual(left, [], left.length + ' piece(s) taken for loose; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+  clean(pg); await pg.context().close();
+});
+
 // the comb inside the hair on the top of the head, and the box above it that the comb never reaches (it is 70 points wide)
 const TOP = {
   girl: { passes: [[[300, 200], [740, 200]], [[300, 130], [740, 130]]], above: [300, 0, 740, 60], far: [740, 300, 1040, 1000] },
