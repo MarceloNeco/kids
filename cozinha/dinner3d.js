@@ -2,13 +2,13 @@
    Dinner3D.abrir(host, info) lays the table: info = { pessoas: [ids], receita, calmo, ritmo, aoPedir(id), aoPosicionar(list) }.
    It returns { servir(id), foto(w, h), fechar }. The names and the touch areas are ordinary buttons of the page (app.js), placed by
    aoPosicionar. Nothing is won or lost here: whoever finishes asks for more, and a tap serves. */
-import { THREE, supported, box, soft, cyl, ball, cone, torus, group, glow, bake, dispose, light, frame, show, hide, still } from './stage3d.js';
+import { THREE, supported, box, soft, cyl, ball, cone, torus, group, glow, bake, dispose, light, frame, show, hide, still, seen } from './stage3d.js';
 import { relative } from './family3d.js';
 import { dish, lathe, DRINKS } from './food3d.js';
 import { vessel, Liquid } from './vessels3d.js';
 
 const V3 = THREE.Vector3, ease = f => f * f * (3 - 2 * f), clamp = f => Math.max(0, Math.min(1, f)), DOWN = new V3(0, -1, 0);
-const TOP = 1, REACH = 0.78, BITES = 6, SIZE = { mamae: 1.02, papai: 1.08, 'vovo-a': 1, 'vovo-o': 1.02, eu: 0.9, irmao: 0.9, irma: 0.88, bebe: 0.76 };
+const TOP = 1, REACH = 0.78, ASIDE = 0.44, BITES = 6, SIZE = { mamae: 1.02, papai: 1.08, 'vovo-a': 1, 'vovo-o': 1.02, eu: 0.9, irmao: 0.9, irma: 0.88, bebe: 0.76 };
 let open = null, room = null;
 
 function dining() {
@@ -33,7 +33,7 @@ function seats(ids) {
   const n = ids.length, back = n % 2 ? 1 : 2, rows = (n - back) / 2, W = rows === 2 || back === 2 ? 3.3 : 3, D = rows === 2 ? 4 : rows === 1 ? 2.5 : 2.4, list = [];
   ids.forEach((id, i) => {
     if (i < back) list.push({ id, x: back === 1 ? 0 : (i ? 0.68 : -0.68), z: -0.32, yaw: 0, head: 0 });
-    else { const k = i - back, s = k % 2 ? 1 : -1, row = Math.floor(k / 2); list.push({ id, x: s * (W / 2 + 0.3 + row * 0.12), z: rows === 1 ? 1.1 : 0.92 + row * 1.85, yaw: -s * 1.2, head: s * 0.72 }); }
+    else { const k = i - back, s = k % 2 ? 1 : -1, row = Math.floor(k / 2); list.push({ id, x: s * (W / 2 + 0.3 + row * 0.12), z: rows === 1 ? 1.1 : 0.92 + row * 1.85, yaw: -s * 1.2, head: s * 0.72, near: rows === 2 && row === 1 }); }
   });
   return { list, W, D };
 }
@@ -63,9 +63,10 @@ function abrir(host, info) {
     c.scale.setScalar(k); c.position.set(p.x, TOP + 0.34 - u.arms[0].position.y * k, p.z); c.rotation.y = p.yaw; u.head.rotation.y = p.head; u.shadow.visible = false;
     u.legs.forEach(l => { if (p.yaw) l.rotation.x = -1.5; else l.visible = false; }); scene.add(c);
     still0.add(chair(p, p.id === 'bebe'));
-    const at = new V3(p.x, TOP + 0.05, p.z).addScaledVector(fwd, REACH), pl = plate(); pl.position.set(at.x, 0, at.z); still0.add(pl);
+    const at = new V3(p.x, TOP + 0.05, p.z).addScaledVector(fwd, REACH); if (drink && !p.yaw) { at.x += (p.x < -0.01 ? -1 : 1) * ASIDE; at.z += 0.2; }   // a glass in front of who faces the camera would hide the chest
+    const pl = plate(); pl.position.set(at.x, 0, at.z); still0.add(pl);
     const mouth = ball(0.075, '#8f2636', 0, p.id === 'bebe' ? -0.14 : -0.13, 0.4); mouth.scale.set(1, 0.2, 0.5); mouth.castShadow = false; u.head.add(mouth);
-    return { id: p.id, c, u, k, at, mouth, yaw: p.yaw, turn: p.head, left: 1, bites: 0, t: -0.4 - i * 0.37, asks: false, coming: 0, cheer: 0, food: null };
+    return { id: p.id, c, u, k, at, mouth, yaw: p.yaw, near: !!p.near, turn: p.head, left: 1, bites: 0, t: -0.4 - i * 0.37, asks: false, coming: 0, cheer: 0, food: null };
   });
   if (S.D > 3 && S.list[1].yaw === 0) still0.add(cyl(0.12, 0.09, 0.26, '#8fd8ff', 0, TOP, 0.62, 14), ...[0, 1, 2, 3, 4].map(i => ball(0.1, ['#ff5e9c', '#ffd34d', '#ffffff', '#ff8a3d', '#8e6bff'][i], Math.cos(i * 1.26) * 0.12, TOP + 0.36 + (i % 2) * 0.07, 0.62 + Math.sin(i * 1.26) * 0.12)));
   bake(still0); scene.add(still0);
@@ -76,7 +77,7 @@ function abrir(host, info) {
   function glass(level) { const v = vessel('copo'), l = new Liquid(v); l.set(level, rec.cor); const g = group(v.root); g.userData.set = n => l.set(n * level, rec.cor); liquids.push(l); return g; }
   const main = new THREE.Group(); main.position.set(0, TOP, mid); scene.add(main);
   let make;   // one helping, standing on y = 0
-  if (DRINKS[rec.id]) { const jug = glass(0.86); jug.scale.setScalar(S.list.length % 2 ? 0.58 : 0.7); jug.position.y = 0.05; main.add(jug); make = () => { const g = glass(0.86); g.scale.setScalar(drink ? 0.36 : 0.34); return g; }; }
+  if (DRINKS[rec.id]) { const jug = glass(0.86); jug.scale.setScalar(S.list.length % 2 ? 0.5 : 0.7); jug.position.y = 0.05; main.add(jug); make = () => { const g = glass(0.86); g.scale.setScalar(drink ? 0.33 : 0.34); return g; }; }
   else {
     const base = dish(rec.id); base.userData.brown(rec.passos.some(p => p.a === 'assar') ? 1 : 0.15); fit(base, 0.62, 0.72); base.position.y = 0.06; main.add(base);
     if (rec.id === 'salada-frutas') { const b = vessel('tigela'); b.root.scale.setScalar(base.scale.x * 1.05); b.root.position.y = 0.05; main.add(b.root); }
@@ -133,21 +134,32 @@ function abrir(host, info) {
   }
 
   // ----- camera, names and touch areas -----
+  const NAME = 24;   // points of the screen a name over a head takes
   const put = (v, c, w, h) => { tmp.copy(v).project(c); return [(tmp.x + 1) / 2 * w, (1 - tmp.y) / 2 * h]; };
   function shoot(c, bar) {
-    const pts = []; people.forEach(p => { const h = p.u.head.getWorldPosition(new V3()), up = (p.id === 'eu' ? 0.98 : 0.55) * p.k; for (const s of [-1, 1]) pts.push(new V3(h.x + s * 0.5 * p.k, h.y + up, h.z)); });
+    const pts = []; people.forEach(p => { const h = p.u.head.getWorldPosition(new V3()), up = crown(p); for (const s of [-1, 1]) pts.push(new V3(h.x + s * 0.5 * p.k, h.y + up, h.z)); });
     for (const x of [-1, 1]) pts.push(new V3(x * S.W / 2, TOP - 0.3, S.D)); frame(c, pts, 0, S.D > 3 ? 0.66 : 0.54, { left: 0.025, right: 0.025, top: bar || 0.03, bottom: 0.03 });
   }
   function faceOf(p, c, w, h) { const o = p.u.head.getWorldPosition(new V3()), m = put(o, c, w, h), r = 0.44 * p.k * h / (2 * Math.tan(c.fov * Math.PI / 360) * c.position.distanceTo(o)); return [m[0] - r, m[1] - r, m[0] + r, m[1] + r]; }
+  // the name of each one goes over the head, where there is only the wall behind. Who sits in the row nearest the camera, at a long
+  // table, has people behind: that name goes on the table, in front of the plate (spec mao-na-massa-nada-tapa-nada.md, R7)
+  // how far the hair or the hat goes above the middle of the head, measured once on the head itself
+  const crown = p => { if (!p.crown) { p.c.updateMatrixWorld(true); p.crown = new THREE.Box3().setFromObject(p.u.head).max.y - p.u.head.getWorldPosition(new V3()).y; } return p.crown; };
+  const nameAt = p => p.near ? new V3(p.at.x - Math.sin(p.yaw) * 0.06, TOP, p.at.z + 0.34) : p.u.head.getWorldPosition(new V3()).add(tmp.set(0, crown(p) + 0.05, 0));
   function reframe() {
-    if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300; scene.updateMatrixWorld(true); shoot(cam, Math.min(0.17, 42 / h)); cam.updateMatrixWorld();
-    if (info.aoPosicionar) info.aoPosicionar(people.map(p => { const f = faceOf(p, cam, w, h), n = put(new V3(p.at.x - Math.sin(p.yaw) * 0.06, TOP, p.at.z + 0.34), cam, w, h); return { id: p.id, rosto: f, nome: n }; }));
+    if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300; scene.updateMatrixWorld(true); shoot(cam, Math.min(0.22, (42 + NAME) / h)); cam.updateMatrixWorld();
+    if (info.aoPosicionar) info.aoPosicionar(people.map(p => ({ id: p.id, rosto: faceOf(p, cam, w, h), nome: put(nameAt(p), cam, w, h), acima: !p.near, prato: put(p.at, cam, w, h) })));
   }
   const T = {
     servir(id) { const p = people.find(x => x.id === id); if (!p || p.coming) return false; p.asks = false; p.had = p.left; p.coming = 1; if (drink) plates(p); if (info.aoPedir) info.aoPedir(id, false); return true; },
     // everybody with their arms up: the picture that goes to the photo
     foto(w, h) { const c = new THREE.PerspectiveCamera(30, w / h, 0.1, 80); people.forEach(p => { happy(p, 0); if (p.asks || p.left < 1) { p.had = p.left; p.left = 1; plates(p); fill(p); p.left = p.had; } }); scene.updateMatrixWorld(true); shoot(c); st.fotos++; const url = still(scene, c, w, h); people.forEach(p => { fill(p); p.dirty = true; }); return url; },
     estado() { const w = host.clientWidth, h = host.clientHeight; return { quadros: st.quadros, fotos: st.fotos, pessoas: people.map(p => ({ id: p.id, porcao: p.left, pede: p.asks, rosto: faceOf(p, cam, w, h) })) }; },
+    // for the tests: how much of each one's head is in sight, how much of each one the food covers (the big dish and the helpings),
+    // and where the big dish is on the screen
+    // how each one is seen: the head (seen), how much of the body the big dish and the helpings of the others cover (comida), how much
+    // the own helping covers (sua) and how far the hand is on its way to the mouth (mao: 0 = the helping rests on the table)
+    vista() { const food = [main].concat(people.map(p => p.food)); return { pessoas: people.map(p => { const all = seen(p.c, food).part; return Object.assign({ id: p.id, comida: all - seen(p.c, [p.food]).part, sua: all - seen(p.c, food.filter(f => f !== p.food)).part, mao: p.up || 0, lugar: put(p.at, cam, host.clientWidth || 300, host.clientHeight || 300) }, seen(p.u.head, p.c)); }), prato: seen(main).box }; },
     // how far the fork is from the mouth and from the plate at both ends of the way
     medirGarfo() { return people.map(p => { place(p, 0.5); p.c.updateMatrixWorld(true); const m = tip(p).distanceTo(mouthAt(p, new V3())); place(p, 0); p.c.updateMatrixWorld(true); return { id: p.id, boca: m, prato: tip(p).distanceTo(p.at) }; }); },
     fechar() { if (closed) return; closed = true; hide(view); scene.remove(room); dispose(scene); if (open === T) open = null; }
@@ -156,4 +168,4 @@ function abrir(host, info) {
   view = { host, scene, camera: cam, update, resize: reframe, busy: () => !calm }; open = T; show(view); reframe(); return T;
 }
 window.addEventListener('stage3d-lost', () => { room = null; });
-window.Dinner3D = { suportado: supported, abrir, estado: () => open && open.estado(), medirGarfo: () => open.medirGarfo() };
+window.Dinner3D = { suportado: supported, abrir, estado: () => open && open.estado(), vista: () => open && open.vista(), medirGarfo: () => open.medirGarfo() };
