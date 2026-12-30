@@ -14,3 +14,6 @@ Os números nunca mudam nem são reaproveitados.
 | 8 | Segunda idade, velinha, banho, papinha, álbum, o bebê clarinho (quadro, página 3, seção 9) | aberto |
 | 9 | Aparelho sem WebP e sem internet não abre: as cópias PNG ficam fora do `sw.js` e a página recarrega a cada 5 s, sem aviso (achado da revisão de 30/Dez/2026) | aberto |
 | 10 | A ponta da manta gira como um cartão duro; cortes retos na manta aberta durante as dobras (revisão da dobra, 30/Dez/2026) | aberto: ficou fora da fatia 3 (que foi só as trocas de cena) |
+| 11 | A caminho do trocador a manta aberta muda de tamanho enquanto sai com o tapete (ela acompanha o tamanho dele). Achado pequeno da revisão das trocas de cena, 30/Dez/2026 | aberto |
+| 12 | Em pé, a caminho dos braços da mamãe o rosto dele passa por trás da gaveta por um instante: ela o espera na beira de baixo da tela. Ou o encontro sobe, ou fica assim (revisão das trocas de cena, 30/Dez/2026) | aberto: decidir vendo no celular |
+| 13 | As mãos da mamãe aparecendo quando ela o pega no tapete (pintura nova: pede crédito de imagem, dentro do teto de 40) | aberto |

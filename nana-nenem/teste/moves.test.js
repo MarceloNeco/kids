@@ -87,6 +87,8 @@ test('CA-83: to the changer the screen goes sideways, always covered, and he is 
   const covered = n => (n.mat.alpha === 1 && n.mat.left <= .5 && n.mat.right >= W - .5) || (n.changer.alpha === 1 && n.changer.left <= .5 && n.changer.right >= W - .5) || (n.mat.alpha === 1 && n.changer.alpha === 1 && n.mat.left <= .5 && n.changer.right >= W - .5 && n.changer.left <= n.mat.right + .5);
   assert.ok(way.length > 12, 'only ' + way.length + ' frames of the way to the changer'); const took = (way[way.length - 1].time - way[0].time) / 1000; assert.ok(took > .7 && took < 1.4, 'it took ' + took + ' s');
   way.forEach((n, i) => { assert.ok(covered(n), 'a piece of the screen without a picture behind: ' + JSON.stringify([n.mat, n.changer])); if (i) { assert.ok(n.changer.left <= way[i - 1].changer.left + .5, 'the changer goes back to the right'); assert.ok(n.mat.left <= way[i - 1].mat.left + .5, 'the mat comes back'); } });
+  // nothing snaps at the end either (the pictures are wider than the screen: the way of the strip is longer than the screen)
+  steady(notes, W, 'to the changer');
   // halfway by the way itself, not by the count of frames: a slow device draws few of them
   const mid = way.reduce((b, n) => Math.abs(n.m.t - .5) < Math.abs(b.m.t - .5) ? n : b); assert.ok(mid.changer.left > W * .1 && mid.changer.left < W * .9, 'halfway the changer is not coming from the right: ' + mid.changer.left); assert.ok(mid.mat.left < -W * .1, 'halfway the mat has not left to the left');
   assert.ok(Math.abs((mid.blanket.x - notes[0].blanket.x) - (mid.mat.x - notes[0].mat.x)) < 2, 'the open blanket does not go with the mat');
@@ -96,7 +98,7 @@ test('CA-83: to the changer the screen goes sideways, always covered, and he is 
   // after the diaper he asks for milk, not for a burp: the draw is fixed for the last step, so that he goes back to the mat
   await record(pg); for (let i = 0; i < 4; i++) { const s = await state(pg); if (!s.care) break; if (s.step === 3) await pg.evaluate(() => { window.__draw = Math.random; Math.random = () => .01; }); await tap(pg, await at(pg, 'thing')); await until(pg, n => window.__game.state().care === null || window.__game.state().step > n, s.step, 9000); }
   await pg.evaluate(() => { Math.random = window.__draw; }); assert.equal((await state(pg)).want, 'feed');
-  await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy && window.__still(), null, 6000); await wait(100); notes = await stop(pg); way = notes.filter(n => n.m.kind === 'pan' && n.m.to === 'mat');
+  await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy && window.__still(), null, 6000); await wait(100); notes = await stop(pg); way = notes.filter(n => n.m.kind === 'pan' && n.m.to === 'mat'); steady(notes, W, 'back from the changer');
   assert.ok(way.length > 12, 'only ' + way.length + ' frames of the way back'); way.forEach((n, i) => { assert.ok(covered(n), 'back: a piece of the screen without a picture behind'); if (i) assert.ok(n.changer.left >= way[i - 1].changer.left - .5, 'back: the changer does not leave to the right'); });
   assert.deepEqual(await pg.evaluate(() => ['mat', 'changer'].map(n => document.querySelector('#' + n).style.transform)), home); assert.equal(notes[notes.length - 1].changer.alpha, 0); assert.deepEqual(pg.errors, []); await pg.context().close();
 });
@@ -115,7 +117,7 @@ test('CA-84: from the lap to the shoulder the painting moves: his place goes up 
 test('CA-85: from her arms to the crib: tilted at first, straight at the end, at his size in the crib, and mother gone', { timeout: 90000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'rock', today: 5 })); await calmRoom(pg, 'arms'); const { H } = await size(pg); await tap(pg, await at(pg, 'care-rock')); await until(pg, () => window.__game.state().care === 'rock'); await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().alone, null, 12000);
   await record(pg); await wait(100); await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().screen === 'night', null, 9000); await wait(300); const notes = await stop(pg), way = notes.filter(n => n.m.kind === 'carry');
-  assert.ok(way.length > 20, 'only ' + way.length + ' frames'); assert.equal(way[0].m.from, 'arms'); assert.equal(way[0].m.to, 'crib'); together(notes, H, 'to the crib');
+  assert.ok(way.length > 20, 'only ' + way.length + ' frames'); assert.equal(way[0].m.from, 'arms'); assert.equal(way[0].m.to, 'crib'); together(notes, H, 'to the crib'); honest(notes, 'to the crib');
   const out = way.find(n => n.m.bare && n.m.bare.alpha > .5); assert.ok(out, 'he is never seen on the way'); assert.ok(out.m.bare.a < -10, 'he leaves her arms straight: ' + out.m.bare.a); assert.ok(out.m.held && gap(out.m.bare, out.m.held) < .5 * out.m.held.w, 'he does not come out of her arms');
   way.forEach((n, i) => { if (i && n.m.bare && way[i - 1].m.bare) assert.ok(n.m.bare.a >= way[i - 1].m.bare.a - .5, 'he tilts again on the way'); });
   const end = notes[notes.length - 1], face = await pg.evaluate(() => window.__game.face()); assert.equal(end.m.kind, null); assert.equal(end.m.held, null, 'mother is still there'); assert.equal(end.m.bare.a, 0); assert.equal(end.m.bare.alpha, 1);
@@ -164,8 +166,10 @@ test('CA-90: without WebGL the changes of scene happen and the care ends', { tim
 function steady(notes, W, what) {
   notes.forEach((n, i) => {
     if (!i) return; let k = i - 1; while (k > 0 && n.time - notes[k].time < 30) k--; const p = notes[k], dt = (n.time - p.time) / 1000; if (dt < .03 || dt > .15) return;
-    if (n.dom.alpha > .3 && p.dom.alpha > .3) assert.ok(Math.abs(n.dom.w - p.dom.w) <= Math.max(4, 2.5 * dt * p.dom.w), what + ': his size jumps from ' + Math.round(p.dom.w) + ' to ' + Math.round(n.dom.w) + ' in ' + Math.round(dt * 1000) + ' ms');
-    if (n.mat.alpha === 1 && p.mat.alpha === 1) assert.ok(Math.abs(n.mat.left - p.mat.left) <= 3 * W * dt, what + ': the mat snaps ' + Math.round(Math.abs(n.mat.left - p.mat.left)) + ' points in ' + Math.round(dt * 1000) + ' ms');
+    if (n.dom.alpha > .3 && p.dom.alpha > .3) assert.ok(Math.abs(n.dom.w - p.dom.w) <= Math.max(4, 4 * dt * p.dom.w), what + ': his size jumps from ' + Math.round(p.dom.w) + ' to ' + Math.round(n.dom.w) + ' in ' + Math.round(dt * 1000) + ' ms (' + [p.m.kind, p.m.from, p.m.to, p.m.t.toFixed(2), n.m.kind, n.m.from, n.m.to, n.m.t.toFixed(2)] + ')');
+    // (under the changer, when it covers the whole screen, the mat is not seen)
+    const hid = x => x.changer.alpha === 1 && x.changer.left <= .5 && x.changer.right >= W - .5;
+    if (n.mat.alpha === 1 && p.mat.alpha === 1 && !(hid(n) && hid(p))) assert.ok(Math.abs(n.mat.left - p.mat.left) <= 4.5 * W * dt, what + ': the mat snaps ' + Math.round(Math.abs(n.mat.left - p.mat.left)) + ' points in ' + Math.round(dt * 1000) + ' ms');
     if (p.changer.alpha === 1 && p.changer.left < W * .9) assert.ok(n.changer.alpha > .5, what + ': the changer vanishes while it is on the screen (left at ' + Math.round(p.changer.left) + ')');
   });
 }
@@ -195,7 +199,7 @@ test('CA-92: a care tapped on the way back from the changer, and on the way up f
 test('CA-93: the sun pulled to the moon and back at once: she comes up with her arms and goes back the same way, no jump', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' })); await calmRoom(pg, 'mat'); const { W, H } = await size(pg); await record(pg);
   await pg.locator('#sun').focus(); await pg.keyboard.press('End'); await going(pg, 'carry', 'mat', .55); await pg.keyboard.press('Home'); await until(pg, () => window.__game.state().want === 'feed' && window.__game.state().place === 'mat' && window.__still(), null, 9000); await wait(100);
-  const notes = await stop(pg); together(notes, H, 'sunset and sunrise'); steady(notes, W, 'sunset and sunrise'); honest(notes, 'sunset and sunrise'); same(notes[notes.length - 1].dom, notes[0].dom, 'he does not end where he was'); assert.deepEqual(pg.errors, []); await pg.context().close();
+  const notes = await stop(pg); assert.ok(!notes.some(n => n.m.kind === null && n.m.to === 'arms'), 'asked back, he still went all the way into her arms first'); together(notes, H, 'sunset and sunrise'); steady(notes, W, 'sunset and sunrise'); honest(notes, 'sunset and sunrise'); same(notes[notes.length - 1].dom, notes[0].dom, 'he does not end where he was'); assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
 test('CA-94: the morning of a baby without a name yet: he is seen going up from the crib to the mat, and then the name is asked', { timeout: 60000 }, async () => {

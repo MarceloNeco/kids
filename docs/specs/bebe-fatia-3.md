@@ -101,3 +101,10 @@ no tapete (pintura nova: pede crédito de imagem). Sons e vozes (SonarONE). Segu
   - Dois testes mudaram a forma de medir, sem mudar a regra: a velocidade do rosto (RN-59) é medida contra o quadro de pelo menos 30 ms
     antes (o relógio de um quadro só é grosseiro demais), e "no meio do caminho" é o quadro mais perto da metade do caminho, não o do
     meio da contagem (um aparelho lento desenha poucos quadros).
+- 30/Dez/2026: revisão independente e consertos (seção "Revisão independente"). O que mudou no código: uma troca que começou termina
+  antes da próxima, e volta pelo mesmo caminho quando se pede a volta (`mixing`; o passo espera em `work`); na manhã do nome ele sobe
+  do berço (`morning`); o tamanho dele é o do lugar onde está, não o do lugar pedido (o zoom do trocador seguia o pedido e dava um
+  salto). Dois defeitos que os testes novos acharam e a revisão não tinha visto: o trocador sumia de uma vez com um pedaço ainda na
+  tela, porque as pinturas de fundo são mais largas que a tela (agora tapete e trocador andam como uma tira só, `strip`); e ele crescia
+  depressa demais ao sair dos braços (o tamanho agora muda pelo tempo do caminho, não pela posição). O caminho sozinho passou de 1,05
+  para 1,2 s: a 1,05 a velocidade do rosto ficava perto demais do limite da RN-59.

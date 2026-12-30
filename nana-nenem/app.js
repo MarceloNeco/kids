@@ -84,9 +84,10 @@
     place($('#balloon'), balloonAt()); setSun(); if (!$('#who').hidden) whole($('#who'), 20, 12);
   }
   // a picture behind covers the screen with its middle where he lies
-  function behind(n, ax, ay, m) { var x = size.cx, y = size.cy; m = Math.max(m, x / ax, (W - x) / (1080 - ax), y / ay, (H - y) / (1920 - ay)); var e = $('#' + n).style; e.width = '1080px'; e.height = '1920px'; home[n] = 'translate(' + (x - ax * m) + 'px,' + (y - ay * m) + 'px) scale(' + m + ')'; put(n, ''); return m; }
-  // where a piece lies (`home`), and what a change of scene adds to it for a while (`extra`: written before it, so it acts on the screen)
-  var home = {}, added = {};
+  function behind(n, ax, ay, m) { var x = size.cx, y = size.cy; m = Math.max(m, x / ax, (W - x) / (1080 - ax), y / ay, (H - y) / (1920 - ay)); var e = $('#' + n).style; e.width = '1080px'; e.height = '1920px'; home[n] = 'translate(' + (x - ax * m) + 'px,' + (y - ay * m) + 'px) scale(' + m + ')'; span[n] = [x - ax * m, x - ax * m + 1080 * m]; put(n, ''); return m; }
+  // where a piece lies (`home`; `span`: its left and right edges on the screen), and what a change of scene adds to it for a while
+  // (`extra`: written before it, so it acts on the screen)
+  var home = {}, added = {}, span = {};
   function put(n, extra) { var t = extra ? extra + ' ' + home[n] : home[n]; if (added[n] === t) return; added[n] = t; $('#' + n).style.transform = t; }
   function sharp() {
     var pad = 34 * size.base, c = art.canvas; size.pad = pad; c.width = Math.round((770 * size.base + pad * 2) * dpr); c.height = Math.round((1400 * size.base + pad * 2) * dpr); c.style.width = 770 * size.base + pad * 2 + 'px'; c.style.height = 1400 * size.base + pad * 2 + 'px';
@@ -146,7 +147,7 @@
   function soon(does) { if (now - homeAt > .5) { does(); return; } if (opening) return; opening = true; setTimeout(function () { opening = false; if (screen === 'start') does(); }, 550); }
   function enter(id) { if (opening) return; opening = true; keep.load(id).then(function (r) { opening = false; if (!r.baby) { goStart(); return; } b = r.baby; if (!b.asleep) { sun.at = night() ? 1 : 0; } else sun.at = 1; settled = where(); show(b.asleep ? 'night' : 'room'); store(); }, function () { opening = false; }); }
   function bundle() { b = D.born({ id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), who: L.babies[0].id, at: Date.now() }); sun.at = 0; show('arrive'); }
-  function morning() { b = D.wake(b); store(); alive.yawn(); if (!b.name && b.nights) show('name'); else { fade = { from: 'crib', to: 'mat', at: 0 }; settled = 'crib'; show('room'); } }
+  function morning() { b = D.wake(b); store(); alive.yawn(); if (!b.name && b.nights) { show('name'); fade = { from: 'crib', to: 'mat', at: 0 }; settled = 'crib'; } else { fade = { from: 'crib', to: 'mat', at: 0 }; settled = 'crib'; show('room'); } }
 
   // --- the drawer: what is in it depends only on the screen, the request and the step ---
   function step() { return LOOK[run.care].steps[run.step]; }
@@ -221,6 +222,7 @@
   }
   function work(dt) {
     if (ending) { ending -= dt; if (ending <= 0) over(); return; }
+    if (fade) return;
     var was = run.step, s = step(), before = run, r = D.tick(run, dt, doing(dt)); if (now < startled && rule().gesture === 'swing') r = before;
     if (r !== before) { waited = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }
     if (s.to && !run.alone && run.at > 0) { change({ at: Math.max(0, run.at - dt * (kindOf(run.place, leads()) === 'carry' ? .85 : 2)) }); }
@@ -317,8 +319,10 @@
   }
   // which two places are on the screen, and how much of the second
   function mixing(dt) {
-    var here = where(), ease = function (a, z, v) { return kindOf(a, z) === 'carry' ? Math.max(0, Math.min(1, v)) : smooth(v); }; if (run && !ending && leads() && run.at > 0) { fade = null; return [run.place, leads(), ease(run.place, leads(), run.at)]; }
-    if (!fade && here !== settled) fade = { from: settled, to: here, at: 0 }; if (!fade) return [settled, settled, 1]; if (fade.to !== here) fade = { from: fade.to, to: here, at: 0 };
+    var here = where(), ease = function (a, z, v) { return kindOf(a, z) === 'carry' ? Math.max(0, Math.min(1, v)) : smooth(v); }; if (!fade && run && !ending && leads() && run.at > 0) return [run.place, leads(), ease(run.place, leads(), run.at)];
+    // a change that has begun goes to its end before the next one begins (the step of a care waits for it: `work`); asked back to where
+    // he came from, it goes back by the same way, from where he is
+    if (!fade && here !== settled) fade = { from: settled, to: here, at: 0 }; if (!fade) return [settled, settled, 1]; if (fade.to !== here && fade.from === here) fade = { from: fade.to, to: here, at: 1 - fade.at };
     fade.at += dt / TIME[kindOf(fade.from, fade.to) || 'fade']; if (fade.at < 1) return [fade.from, fade.to, ease(fade.from, fade.to, fade.at)]; settled = fade.to; fade = null; return [settled, settled, 1];
   }
   var mix = [null, null, 1], alphas = {}, drawn = '';
@@ -329,7 +333,7 @@
   // lifted on the way to the changer, in screen heights. PART: his part of a painting of her, which goes towards where he is in the other
   // one: its middle, how wide, and how much of the way it goes. On her shoulder his head is beside her face: a small part, lower, that
   // goes only half the way, or her face would be pulled with him.
-  var TILT = { lap: -28, nurse: -28, suckle: -28, arms: -24, shoulder: 10 }, TIME = { carry: 1.05, pan: .95, morph: .8, nestle: .45, fade: .45 }, MEET = .5, LIFT = .12, NEST = 14, RISE = .04, PART = { low: [217, 682, 190, 1], high: [240, 600, 150, .55] };
+  var TILT = { lap: -28, nurse: -28, suckle: -28, arms: -24, shoulder: 10 }, TIME = { carry: 1.2, pan: .95, morph: .8, nestle: .45, fade: .45 }, MEET = .5, LIFT = .12, NEST = 14, RISE = .04, PART = { low: [217, 682, 190, 1], high: [240, 600, 150, .55] };
   function kindOf(a, b) { if (a === b) return null; if (calm) return 'fade'; var p = PLACE[a], q = PLACE[b]; if (p.who !== q.who) return 'carry'; if (p.who === 'mother') return p.face === q.face ? 'nestle' : 'morph'; return p.back === q.back ? 'fade' : 'pan'; }
   var mid = function (f) { return [f[0] + f[2] / 2, f[1] + f[3] / 2]; }, lerp = function (a, b, k) { return a + (b - a) * k; };
   // his face in a place, at rest: the centre, the width, the tilt in degrees
@@ -340,7 +344,7 @@
   }
   // him on that way, between his own place and her arms: lifted and bigger at first, then with her size and her tilt; in her arms he is hers
   function onWay(rest, arms, t) {
-    var g = smooth(t / (MEET * .88)), k = smooth((g - .35) / .65), up = 1 + LIFT * Math.sin(Math.PI * g);
+    var g = smooth(t / (MEET * .88)), k = smooth((t / MEET - .3) / .7), up = 1 + LIFT * Math.sin(Math.PI * g);
     return { x: lerp(rest.x, arms.x, g), y: t <= MEET ? lerp(rest.y, arms.meet, g) : arms.y, w: lerp(rest.w, arms.w, k) * up, a: arms.a * g, alpha: t <= MEET ? 1 : 1 - smooth((t - MEET) / .1), g: g };        // he goes straight to where she will be, and is there a little before her
   }
   // his drawing of the mat with his face somewhere else: there, so many times wider, tilted
@@ -365,7 +369,8 @@
     var pan = kind === 'pan' ? (q.back === 'changer' ? w : 1 - w) : null, note = { kind: kind, from: a, to: z, t: w, baby: null, held: null, bare: null, lift: null }, extra = '', ground = 1, top = false, t, f, rest;
     BACKS.forEach(function (n, k) { if (k) solid($('#' + n), !shown ? (n === 'room' ? 1 : 0) : pan !== null && n === 'changer' ? 1 : k === j ? (j > i ? smooth(w * 1.8) : 1) : k === i ? (i > j ? 1 - smooth(w * 1.8 - .4) : 1) : 0); });
     // to the changer the screen goes sideways: the mat leaves to the left, with its blanket, and the changer comes from the right
-    var across = function (v) { return v ? 'translateX(' + v.toFixed(2) + 'px)' : ''; }; put('mat', across(pan ? -pan * W : 0)); put('blanket', across(pan ? -pan * W : 0)); put('changer', across(pan !== null ? (1 - pan) * W : 0));
+    // (one strip: the changer begins where the mat ends; both pictures are wider than the screen, so the way is longer than the screen)
+    var across = function (v) { return v ? 'translateX(' + v.toFixed(2) + 'px)' : ''; }, strip = span.mat[1] - span.changer[0]; put('mat', across(pan ? -pan * strip : 0)); put('blanket', across(pan ? -pan * strip : 0)); put('changer', across(pan !== null ? (1 - pan) * strip : 0));
     var baby = !shown ? 0 : p.who === 'baby' && q.who === 'baby' ? 1 : q.who === 'baby' ? smooth(w * 1.8 - .4) : p.who === 'baby' ? 1 - smooth(w * 1.8) : 0, floor = !shown ? 0 : pan !== null ? 1 : q.back === 'mat' ? (p.back === 'mat' ? 1 : w) : p.back === 'mat' ? 1 - w : 0;
     raise = 0;
     if (!shown) { /* the first screen: nobody */ }
@@ -465,8 +470,9 @@
   function tick(dt) {
     now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); tune(dt); if (!b) { mix = ['mat', 'mat', 1]; return; } mix = mixing(dt);        // the music goes on at the first screen too, by day
     if (!sun.drag) { var goal = night() ? 1 : 0; if (sun.at !== goal) { sun.at = to(sun.at, goal, dt, 5); if (Math.abs(sun.at - goal) < .01) sun.at = goal; setSun(); } }
-    var zoom = function (n) { return PLACE[n].back === 'changer' ? (wide ? 1.3 : .8) : 1; }, want = screen === 'arrive' || screen === 'colors' ? size.fit : zoom(where()), going = kindOf(mix[0], mix[1]) === 'pan';
-    if (going) want = lerp(zoom(mix[0]), zoom(mix[1]), mix[2]); if (size.now !== want) { size.now = going || Math.abs(size.now - want) < .004 ? want : to(size.now, want, dt, 9); spread(); }        // on the way to the changer his size goes with the way
+    // his size is the one of the place he is in, and on a way between two places it goes with the way (never the one of a place he was only asked to go to)
+    var zoom = function (n) { return PLACE[n].back === 'changer' ? (wide ? 1.3 : .8) : 1; }, going = mix[0] && mix[0] !== mix[1], want = screen === 'arrive' || screen === 'colors' ? size.fit : going ? lerp(zoom(mix[0]), zoom(mix[1]), mix[2]) : zoom(mix[0] || where());
+    if (size.now !== want) { size.now = going || Math.abs(size.now - want) < .004 ? want : to(size.now, want, dt, 9); spread(); }
     var p = grab && grab.moved ? grab : resting() ? null : finger, s = { wrapped: !!tips || screen === 'colors', hungry: !run && !p && screen === 'room' && b.want === 'feed' ? waited : 0, wet: !run && screen === 'room' && b.want === 'diaper' ? waited : 0 };
     s.see = p ? [(p.x - size.x) / size.s, (p.y - size.y) / size.s] : null; var c = grab && grab.moved && !run && grab.care && D.line(L.cares, grab.care); if (c && c.fills && gap(grab, body(MAP.mouth)) < Math.max(135, 420 * size.s)) s.offer = D.accepts(b, c.id) ? 'yes' : 'no'; if (now < refused) { s.offer = 'no'; s.see = s.see || [700, 700]; } alive.step(dt, s);
     // the arms: how much they sway, and his eyes
