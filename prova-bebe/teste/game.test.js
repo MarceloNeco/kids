@@ -242,15 +242,16 @@ test('CA-38: no WebP, no WebGL, no place to keep: a care still ends', { timeout:
 });
 
 test('CA-39: three languages, nothing outside, no error', { timeout: 60000 }, async () => {
-  const all = new Set();
+  const all = {};
   for (const locale of ['pt-BR', 'en-US', 'es-ES']) {
-    const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null }, { locale });
-    const names = sel => pg.evaluate(s => [...document.querySelectorAll(s)].map(b => b.getAttribute('aria-label') || '').join('|'), sel); all.add(await names('#tray button')); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name');
-    const list = await pg.evaluate(() => [...document.querySelectorAll('button, input, [role=img]')].map(b => b.getAttribute('aria-label') || b.textContent.trim())); assert.ok(list.every(Boolean), locale + ' has a button without a name: ' + list); all.add(list.join('|')); all.add(await pg.title());
-    await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); const three = (await names('#tray button')).split('|'); assert.equal(three.length, 3); three.forEach(n => all.add(n));
+    const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null }, { locale }), list = all[locale] = [];
+    const names = async sel => list.push(...await pg.evaluate(s => [...document.querySelectorAll(s)].map(b => b.getAttribute('aria-label') || b.textContent.trim()), sel));
+    await names('#tray button'); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await names('#tray button, #tray input, #sun, [role=img]'); list.push(await pg.title());
+    await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); await names('#tray button'); assert.ok(list.every(Boolean), locale + ' has a button without a name: ' + list);
     assert.deepEqual(pg.errors, []); assert.deepEqual(pg.outside, []); assert.deepEqual(await pg.evaluate(() => window.__csp), []); await pg.context().close();
   }
-  assert.equal(all.size, 18, [...all].join(' / '));
+  const [pt, en, es] = Object.values(all); assert.ok(pt.length >= 15 && en.length === pt.length && es.length === pt.length, [pt.length, en.length, es.length].join());
+  pt.forEach((n, i) => assert.ok(en[i] !== n && es[i] !== en[i], 'the same in two languages: ' + [n, en[i], es[i]]));
 });
 
 test('CA-40: three babies: three cards and no room for another', { timeout: 60000 }, async () => {

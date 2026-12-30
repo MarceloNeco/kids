@@ -267,7 +267,7 @@
     if (!fade && here !== settled) fade = { from: settled, to: here, at: 0 }; if (!fade) return [settled, settled, 1]; if (fade.to !== here) fade = { from: fade.to, to: here, at: 0 };
     fade.at += dt / FADE; if (fade.at < 1) return [fade.from, fade.to, smooth(fade.at)]; settled = fade.to; fade = null; return [settled, settled, 1];
   }
-  var mix = [null, null, 1], alphas = {};
+  var mix = [null, null, 1], alphas = {}, drawn = '';
   function solid(e, a) { var id = e.id; a = Math.round(a * 1000) / 1000; if (alphas[id] === a) return; alphas[id] = a; e.style.opacity = a; e.style.visibility = a ? 'visible' : 'hidden'; }
   function mother(place, alpha, more, away) {
     var layers = [], all = [0, 0, 900, 1277], uv = [0, 0, 1, 1], cell = function (i) { return [i / 4, 0, .25, 1]; }, lid = place === 'nurse' ? 0 : alive.pose.face.blink, push = [0, 0, 90, 0, 0], q = calm ? .4 : 1, busyBody = run && (run.alone || now - movedAt < STILL && (finger || grab)), high = place === 'shoulder';
@@ -287,7 +287,7 @@
       else { if (p.who === 'mother') groups.push(mother(mix[0], 1, null, smooth(w * 1.25))); if (q.who === 'mother') groups.push(mother(mix[1], 1, null, 1 - smooth(w * 1.25 - .1))); }
       [[p, 1 - w], [q, w]].forEach(function (x, k) { if (x[0].who === 'bare' && !(k === 0 && p === q)) { var c = size.crib; groups.push({ view: [c.s * size.q, c.x * size.q, c.y * size.q], alpha: k && p !== q ? smooth(w * 1.5 - .5) : x[1], swell: [[385, 880, 260, .028 * Math.sin(beat * 1.5)], [385, 400, 260, .004 * Math.sin(beat * 1.5)]], push: [0, 0, 90, 0, 0], sway: [385, 700, 0], layers: [['bare', 1, [0, 0, 770, 1400], [0, 0, 1, 1]]] }); } });
     }
-    solid(scene.canvas, groups.length ? 1 : 0); if (groups.length) scene.draw(groups); if (baby) art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr });
+    solid(scene.canvas, groups.length ? 1 : 0); if (groups.length) scene.draw(groups); drawn = (baby ? ['baby'] : []).concat(groups.map(function (g) { return g.layers[0][0]; })).join('+'); if (baby) art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr });
   }
   // the folded blanket over him: from below, then from the left, then from the right
   function folded() {
@@ -335,7 +335,7 @@
     pixels: function (x, y, w, h) { art.draw(alive.pose, { k: size.base * dpr, x: size.pad * dpr, y: size.pad * dpr }); var c = S.sheet(Math.round(w), Math.round(h)), g = c.getContext('2d'), k = size.now; g.drawImage(art.canvas, ((x - size.x) / k + size.pad) * dpr, ((y - size.y) / k + size.pad) * dpr, w / k * dpr, h / k * dpr, 0, 0, c.width, c.height); return Array.from(g.getImageData(0, 0, c.width, c.height).data).filter(function (v, i) { return i % 4 !== 3; }); }
   };
   window.__game = {
-    state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: b && where() === 'crib' ? 'bare' : null, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo }; },
+    state: function () { return { ready: screen !== 'wait' && now > .2, screen: screen, tips: tips ? tips.n : null, busy: busy(), baby: b, want: b && b.want, tray: Array.from(tray.querySelectorAll('[data-care]')).map(function (e) { return e.dataset.care; }), care: run ? run.care : null, step: run ? run.step : null, at: run ? run.at : 0, gesture: run ? rule().gesture : null, alone: !!(run && run.alone), place: b ? where() : null, drawn: drawn, burp: burp, eyes: eyes, sun: sun.at, balloon: !$('#balloon').hidden, glow: !!document.querySelector('#tray .glow'), hand: demo }; },
     at: function (n) { var one = { goal: goalAt, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox
   };
 })();
