@@ -1,5 +1,5 @@
 // Baby care, slice 1: the rules of the day, no screen (spec docs/specs/bebe-fatia-1.md, CA-1 to CA-10).
-// Run: node --test prova-bebe/teste/day.test.js (from the root of the kids repository)
+// Run: node --test nana-nenem/teste/day.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

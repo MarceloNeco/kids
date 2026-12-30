@@ -1,14 +1,13 @@
-/* Baby care, on trial (docs/specs/bebe-fatia-1.md). Places and sizes of what moves are set by play.js. */
+/* Nana Neném (docs/specs/bebe-fatia-1.md, bebe-fatia-2.md). Places and sizes of what moves are set by app.js. */
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #e6c79b; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; font-family: system-ui, sans-serif; color: #5b3626; }
 [hidden] { display: none !important; }
 #stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
 #stage > * { position: absolute; left: 0; top: 0; }
-.place, .piece, #baby, #scene, #wrap { transform-origin: 0 0; pointer-events: none; }
+.place, .piece, #baby, #scene, #fold canvas { transform-origin: 0 0; pointer-events: none; }
 .piece > canvas { position: absolute; left: 0; top: 0; }
 #shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(122, 69, 42, .42), rgba(122, 69, 42, .22) 60%, rgba(122, 69, 42, 0)); }
 #blanket { filter: drop-shadow(0 6px 10px rgba(122, 69, 42, .3)); }
-#fold { filter: drop-shadow(0 1px 3px rgba(110, 66, 40, .55)); }
 #cover { filter: drop-shadow(0 4px 8px rgba(90, 60, 40, .35)); }
 #night { width: 100%; height: 100%; opacity: 0; pointer-events: none; background: radial-gradient(circle at 78% 6%, #56619f, #1d2350 62%); }
 #mark, #puff, #joy, #hand { pointer-events: none; opacity: 0; }
@@ -26,14 +25,17 @@ button canvas, button svg { pointer-events: none; display: block; }
 #nokeep svg { width: 48px; height: 36px; fill: #fffaf2; stroke: #8a5a40; stroke-width: 3; stroke-linecap: round; }
 #who { position: absolute; left: 50%; top: 66px; max-width: calc(100% - 150px); transform: translateX(-50%); padding: 4px 16px; border-radius: 20px; background: rgba(255, 250, 242, .9); font-size: 20px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
 
-#sky { position: absolute; right: 12px; top: 6px; width: calc(100vw - 160px); max-width: 178px; height: 52px; border-radius: 26px; background: linear-gradient(90deg, #ffe39a, #ffd9c2 55%, #8d92c9); box-shadow: 0 3px 9px rgba(122, 74, 51, .25); transition: opacity .3s; }
+#sky { position: absolute; right: 12px; top: 6px; width: calc(100vw - var(--nav-largo, 136px) - 66px); max-width: 178px; min-width: 104px; height: 52px; border-radius: 26px; background: linear-gradient(90deg, #ffe39a, #ffd9c2 55%, #8d92c9); box-shadow: 0 3px 9px rgba(122, 74, 51, .25); transition: opacity .3s; }
 #sky.off { opacity: .55; }
 #path { position: absolute; left: 58px; right: 50px; top: 24px; border-top: 4px dotted rgba(255, 255, 255, .85); }
 #moon { position: absolute; right: 11px; top: 10px; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset -9px -3px 0 0 #fff6d8; }
 #sun { position: absolute; left: 2px; top: 2px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3bf, #ffc94d); box-shadow: 0 0 0 3px rgba(255, 255, 255, .6), 0 2px 7px rgba(184, 116, 48, .5); }
 #sun.moon { background: radial-gradient(circle at 60% 40%, #fffdf0, #dfe2f7); }
 
-#fold { filter: drop-shadow(0 0 2px rgba(110, 78, 52, .9)) drop-shadow(0 4px 7px rgba(90, 60, 40, .28)); }
+#wrap { filter: drop-shadow(0 0 2px rgba(110, 78, 52, .9)) drop-shadow(0 4px 7px rgba(90, 60, 40, .28)); }        /* the same outline as the tips (EDGE in app.js); #wrap2 fades in without it */
+
+/* the music player of the house (../trilha.js) sits in the bar at the top, after the home and exit buttons: below there is the drawer */
+body > .trilha { top: 9px; bottom: auto; left: calc(var(--nav-largo, 136px) + 4px); right: auto; max-width: calc(100vw - var(--nav-largo, 136px) - 12px); }
 
 #tray { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: 304px; min-width: 106px; min-height: 104px; padding: 11px; border-radius: 30px; background: rgba(255, 250, 242, .94); box-shadow: 0 4px 14px rgba(122, 74, 51, .25); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; align-content: center; }
 #tray button { background: #ffeedd; box-shadow: none; }

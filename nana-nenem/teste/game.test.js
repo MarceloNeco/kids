@@ -1,5 +1,5 @@
 // Baby care, slice 1, the game on the screen (spec docs/specs/bebe-fatia-1.md, CA-21 to CA-40).
-// Run: node --test prova-bebe/teste/game.test.js (from the root of the kids repository)
+// Run: node --test nana-nenem/teste/game.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -7,17 +7,18 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const SIZES = [[320, 568], [390, 844], [844, 390], [1024, 600]];
 let server, browser, base;
 test.before(async () => {
   server = http.createServer((req, res) => {
-    let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    // the switches of RootifyONE are answered here: all on
+    let p = decodeURIComponent(req.url.split('?')[0]); if (p.startsWith('/solverone-dados/')) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{"recursos":{}}'); return; } if (p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p);
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
-  await new Promise(r => server.listen(0, r)); base = 'http://localhost:' + server.address().port + '/prova-bebe/'; browser = await chromium.launch();
+  await new Promise(r => server.listen(0, r)); base = 'http://localhost:' + server.address().port + '/nana-nenem/?teste'; browser = await chromium.launch();
 });
 test.after(async () => { await browser.close(); server.close(); });
 
@@ -28,7 +29,7 @@ async function open(opts = {}) {
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
   pg.on('console', m => { if (m.type() === 'error') pg.errors.push(m.text()); }); pg.on('pageerror', e => pg.errors.push('pageerror: ' + e.message));
   pg.on('request', r => { if (!/^(http:\/\/localhost:|data:|blob:)/.test(r.url())) pg.outside.push(r.url()); });
-  await pg.goto(base); await ready(pg); return pg;
+  await pg.goto(base + (opts.music ? '&musica' : '')); await ready(pg); return pg;
 }
 const ready = pg => pg.waitForFunction(() => window.__game && window.__game.state().ready, null, { timeout: 9000 });
 const state = pg => pg.evaluate(() => window.__game.state());
@@ -248,7 +249,7 @@ test('CA-39: three languages, nothing outside, no error', { timeout: 60000 }, as
   for (const locale of ['pt-BR', 'en-US', 'es-ES']) {
     const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null }, { locale }), list = all[locale] = [];
     const names = async sel => list.push(...await pg.evaluate(s => [...document.querySelectorAll(s)].map(b => b.getAttribute('aria-label') || b.textContent.trim()), sel));
-    await names('#tray button'); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await names('#tray button, #tray input, #sun, [role=img]'); list.push(await pg.title());
+    await names('#tray button'); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await names('#tray button, #tray input, #sun, [role=img]'); assert.match(await pg.title(), /^Nana Neném — /);
     await wait(800); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); await names('#tray button'); assert.ok(list.every(Boolean), locale + ' has a button without a name: ' + list);
     assert.deepEqual(pg.errors, []); assert.deepEqual(pg.outside, []); assert.deepEqual(await pg.evaluate(() => window.__csp), []); await pg.context().close();
   }
@@ -389,3 +390,127 @@ test('CA-56: to the shoulder, let go halfway: back to the start, still in the la
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'lap' })); await until(pg, () => window.__game.state().place === 'lap' && !window.__game.state().busy); await drag(pg, await at(pg, 'care-lap'), await at(pg, 'goal'), false);
   await until(pg, () => window.__game.state().at > .4); let s = await state(pg); assert.equal(s.care, 'lap'); assert.equal(s.step, 0); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1500); s = await state(pg); assert.equal(s.place, 'lap'); assert.equal(s.want, 'lap'); assert.equal(s.care, null); await pg.context().close();
 });
+
+// --- slice 2, part A: the blanket really folds (spec docs/specs/bebe-fatia-2.md, CA-57 to CA-61) ---
+const fold = pg => pg.evaluate(() => window.__game.fold());
+const toArrive = async opts => { const pg = await open(opts); await pg.click('#new'); await until(pg, () => window.__game.state().screen === 'arrive'); await wait(900); await pg.evaluate(() => { document.head.insertAdjacentHTML('beforeend', '<style>#under, #hand { opacity: 0 !important; }</style>'); }); return pg; };        // out of the pictures, still under the finger
+// how much of a small square of the screen changed between two pictures, and the colour in the middle of another
+const square = async (pg, p, side = 56) => (await pg.screenshot({ clip: { x: Math.round(p.x - side / 2), y: Math.round(p.y - side / 2), width: side, height: side } })).toString('base64');
+const changed = (pg, a, b) => pg.evaluate(async ([a, b]) => { const data = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }; const p = await data(a), q = await data(b); let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 30) n++; return n / (p.length / 4); }, [a, b]);
+const colour = (pg, a) => pg.evaluate(async a => { const i = new Image(); i.src = 'data:image/png;base64,' + a; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 1, 1); return Array.from(g.getImageData(0, 0, 1, 1).data).slice(0, 3); }, a);
+// a point of the corner of the blanket that the tip button sits on, a little towards him
+const inCorner = async pg => { const t = await at(pg, 'tip'), g = await at(pg, 'baby'), d = Math.hypot(g.x - t.x, g.y - t.y); return { x: t.x + (g.x - t.x) / d * 34, y: t.y + (g.y - t.y) / d * 34 }; };
+const legs = async pg => { const q = await pg.evaluate(() => window.__baby.box()); return { x: (q.left + q.right) / 2, y: q.top + (q.bottom - q.top) * 1060 / 1400 }; };
+const green = c => c[1] > c[0] + 12 && c[1] > c[2];
+
+test('CA-57: in the middle of a fold the corner has left the mat and his legs still show; at the end the blanket covers them', { timeout: 60000 }, async () => {
+  const pg = await toArrive(), c = await inCorner(pg), l = await legs(pg), before = await square(pg, c); assert.ok(green(await colour(pg, await square(pg, l, 8))), 'his legs are not green at the start');
+  const t = await at(pg, 'tip'), g = await at(pg, 'baby'); await pg.mouse.move(t.x, t.y); await pg.mouse.down(); await pg.mouse.move(t.x + (g.x - t.x) * .35, t.y + (g.y - t.y) * .35, { steps: 8 }); await wait(250);
+  const f = await fold(pg); assert.ok(f.angle > 60 && f.angle < 115, 'with the tip standing the angle is ' + f.angle); assert.ok(await changed(pg, before, await square(pg, c)) > .02, 'the corner is still lying on the mat'); assert.ok(green(await colour(pg, await square(pg, l, 8))), 'his legs are covered before the tip gets there');
+  await pg.mouse.move(g.x, g.y, { steps: 8 }); await until(pg, () => window.__game.state().tips === 1 && !window.__game.state().busy); await pg.mouse.up(); await wait(200);
+  assert.ok(await changed(pg, before, await square(pg, c)) > .02, 'the corner came back to the mat'); assert.ok(!green(await colour(pg, await square(pg, l, 8))), 'his legs still show after the fold'); await pg.context().close();
+});
+
+test('CA-58: each fold turns the tip from lying to landed, and the new drawing waits for it', { timeout: 60000 }, async () => {
+  const pg = await toArrive();
+  for (let n = 0; n < 3; n++) {
+    await until(pg, k => window.__game.state().tips === k && !window.__game.state().busy, n);
+    const r = await pg.evaluate(k => new Promise(ok => { const list = [], t0 = performance.now(); document.querySelector('#go').click(); const f = () => { const s = window.__game.state(), q = window.__game.fold(); if (s.tips !== k) { ok({ list, ms: performance.now() - t0 }); return; } list.push([q.angle, q.next, q.flap]); requestAnimationFrame(f); }; f(); }), n);
+    const angles = r.list.map(x => x[0]); assert.ok(angles.length > 20, 'only ' + angles.length + ' frames'); assert.ok(angles.every((a, i) => !i || a >= angles[i - 1] - .01), 'fold ' + (n + 1) + ' went back'); assert.ok(Math.max(...angles) > 170, 'fold ' + (n + 1) + ' reached ' + Math.max(...angles));
+    assert.ok(r.list.every(x => x[0] >= 90 || x[1] === 0), 'the new drawing came before the tip was over him'); assert.ok(r.list.some(x => x[2] > .9 && x[0] > 30 && x[0] < 150), 'no tip in the air'); assert.ok(r.ms > 900 && r.ms < 1600, 'fold ' + (n + 1) + ' took ' + Math.round(r.ms) + ' ms');
+  }
+  await pg.context().close();
+});
+
+test('CA-59: the tip follows the finger, stays with it, and lies down again when let go', { timeout: 60000 }, async () => {
+  const pg = await toArrive(), t = await at(pg, 'tip'), g = await at(pg, 'baby'); await pg.mouse.move(t.x, t.y); await pg.mouse.down(); await pg.mouse.move(t.x + (g.x - t.x) * .5, t.y + (g.y - t.y) * .5, { steps: 8 }); await wait(200);
+  const a = (await fold(pg)).angle; await wait(400); const b = (await fold(pg)).angle; assert.ok(a > 40 && a < 140, 'half way: ' + a); assert.ok(Math.abs(a - b) < 2, 'it moved alone: ' + [a, b]);
+  await pg.mouse.move(t.x + (g.x - t.x) * .25, t.y + (g.y - t.y) * .25, { steps: 4 }); await wait(150); assert.ok((await fold(pg)).angle < a - 10, 'it does not come back with the finger');
+  await pg.mouse.up(); await until(pg, () => window.__game.fold().angle === 0, null, 1000); const s = await state(pg); assert.equal(s.tips, 0); assert.equal(s.screen, 'arrive'); assert.deepEqual(await saved(pg), []); await pg.context().close();
+});
+
+test('CA-60: with less motion asked the tip does not turn and the drawing fades in', { timeout: 60000 }, async () => {
+  const pg = await toArrive({ calm: true });
+  const r = await pg.evaluate(() => new Promise(ok => { const list = [], t0 = performance.now(); document.querySelector('#go').click(); const f = () => { const s = window.__game.state(), q = window.__game.fold(); if (s.tips !== 0) { ok({ list, ms: performance.now() - t0 }); return; } list.push([q.angle, q.next, q.flap]); requestAnimationFrame(f); }; f(); }));
+  assert.ok(r.list.every(x => x[0] === 0 && x[2] === 0), 'the tip turned'); assert.ok(new Set(r.list.map(x => x[1]).filter(v => v > .05 && v < .95)).size >= 3, 'no fading: ' + r.list.map(x => x[1].toFixed(2))); assert.ok(r.ms < 500, 'it took ' + Math.round(r.ms)); await pg.context().close();
+});
+
+test('CA-61: a folded corner is no longer on the mat, and the next one still is', { timeout: 60000 }, async () => {
+  const pg = await toArrive(), first = [];
+  for (let n = 0; n < 3; n++) { await until(pg, k => window.__game.state().tips === k && !window.__game.state().busy, n); await wait(350); const c = await inCorner(pg); first.push([c, await square(pg, c)]); if (n) assert.ok(await changed(pg, first[n][1], await square(pg, c)) < .01); await pg.evaluate(() => document.querySelector('#go').click()); if (n < 2) { await until(pg, k => window.__game.state().tips === k && !window.__game.state().busy, n + 1); await wait(350); assert.ok(await changed(pg, first[n][1], await square(pg, first[n][0])) > .02, 'corner ' + (n + 1) + ' is still on the mat'); } }
+  await until(pg, () => window.__game.state().screen === 'colors'); await wait(500); const f = await fold(pg); assert.equal(f.n, 3); assert.equal(f.flap, 0); assert.equal(f.angle, 0); await pg.context().close();
+});
+
+// --- found by the review of the fold ---
+test('CA-72: after the arrival the open blanket of the room is whole', { timeout: 60000 }, async () => {
+  const pg = await open(); await toRoom(pg); await wait(600);
+  const r = await pg.evaluate(() => ({ clip: getComputedStyle(document.querySelector('#blanket')).clipPath, tips: [...document.querySelectorAll('.flap')].filter(e => getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).length, baby: getComputedStyle(document.querySelector('#baby')).clipPath }));
+  assert.deepEqual(r, { clip: 'none', tips: 0, baby: 'none' }); await pg.context().close();
+});
+
+test('CA-73: no tip ever passes over his face or his fists', { timeout: 120000 }, async () => {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [768, 1024]]) {
+    const pg = await toArrive({ viewport: { width, height } });
+    for (let n = 0; n < 3; n++) {
+      await until(pg, k => window.__game.state().tips === k && !window.__game.state().busy, n);
+      const worst = await pg.evaluate(k => new Promise(ok => { let low = 1e9; const face = window.__game.face(); document.querySelector('#go').click(); const f = () => { if (window.__game.state().tips !== k) { ok(low - face.bottom); return; } for (const e of document.querySelectorAll('#flap0, #flap1, #flap2')) if (getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > .05) { const r = e.getBoundingClientRect(); if (r.width > 2 && r.left < face.right + 40 && r.right > face.left - 40) low = Math.min(low, r.top); } requestAnimationFrame(f); }; f(); }), n);
+      assert.ok(worst >= -1, width + 'x' + height + ', fold ' + (n + 1) + ': a tip goes ' + Math.round(-worst) + ' points into his face');
+    }
+    await pg.context().close();
+  }
+});
+
+test('CA-74: dragged fast, the tip still lands and the drawing still fades in', { timeout: 60000 }, async () => {
+  const pg = await toArrive(), t = await at(pg, 'tip'), g = await at(pg, 'baby');
+  await pg.evaluate(() => { window.__f = []; const f = () => { const s = window.__game.state(), q = window.__game.fold(); window.__f.push([performance.now(), s.tips, q.angle, q.next]); if (window.__f.length < 400) requestAnimationFrame(f); }; f(); });
+  await pg.mouse.move(t.x, t.y); await pg.mouse.down(); await pg.mouse.move(g.x, g.y, { steps: 3 }); await until(pg, () => window.__game.state().tips === 1); await pg.mouse.up();
+  const list = (await pg.evaluate(() => window.__f)).filter(x => x[1] === 0 && x[2] > 0), fades = new Set(list.map(x => x[3].toFixed(2)).filter(v => v > .03 && v < .97)), angles = new Set(list.map(x => Math.round(x[2] / 10)));
+  assert.ok(angles.size >= 8, 'the tip jumped: ' + [...angles]); assert.ok(fades.size >= 5, 'the drawing popped in: ' + [...fades]); assert.ok(list[list.length - 1][0] - list[0][0] > 380, 'the fold took ' + Math.round(list[list.length - 1][0] - list[0][0]) + ' ms');
+  assert.ok(list.every((x, i) => !i || x[2] >= list[i - 1][2] - .01), 'the tip went back'); await pg.context().close();
+});
+
+test('CA-75: while the drawing fades in nothing turns darker than before and after', { timeout: 90000 }, async () => {
+  for (const calm of [false, true]) {
+    const pg = await toArrive({ calm }), l = await legs(pg), lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2], before = lum(await colour(pg, await square(pg, l, 8))), seen = [];
+    await pg.evaluate(() => document.querySelector('#go').click()); for (let i = 0; i < 40 && (await state(pg)).tips === 0; i++) seen.push(lum(await colour(pg, await square(pg, l, 8))));
+    await wait(500); const after = lum(await colour(pg, await square(pg, l, 8))); assert.ok(seen.length >= 3, 'only ' + seen.length + ' pictures'); assert.ok(Math.min(...seen) >= Math.min(before, after) - 10, (calm ? 'calm: ' : '') + 'it got dark: ' + seen.map(Math.round) + ' between ' + Math.round(before) + ' and ' + Math.round(after)); await pg.context().close();
+  }
+});
+
+test('CA-76: the tip really turns on the screen, and at the end only the bundle is left', { timeout: 60000 }, async () => {
+  const pg = await toArrive();
+  for (let n = 0; n < 3; n++) {
+    await until(pg, k => window.__game.state().tips === k && !window.__game.state().busy, n);
+    const r = await pg.evaluate(k => new Promise(ok => { const e = document.querySelector('#flap' + k), list = []; document.querySelector('#go').click(); const f = () => { if (window.__game.state().tips !== k) { ok(list); return; } const b = e.getBoundingClientRect(), q = window.__game.fold(); if (q.flap > .9) list.push([q.angle, k ? b.width : b.height]); requestAnimationFrame(f); }; f(); }), n);
+    const flat = r.filter(x => x[0] < 8).map(x => x[1]), edge = r.filter(x => x[0] > 75 && x[0] < 105).map(x => x[1]); assert.ok(flat.length && edge.length, 'fold ' + (n + 1) + ': no pictures of the tip lying and standing'); assert.ok(Math.min(...edge) < Math.max(...flat) * .45, 'fold ' + (n + 1) + ': standing, the tip is as big as lying: ' + [Math.round(Math.max(...flat)), Math.round(Math.min(...edge))]);
+  }
+  await until(pg, () => window.__game.state().screen === 'colors'); await wait(500);
+  assert.deepEqual(await pg.evaluate(() => [[...document.querySelectorAll('.flap, #wrap2')].filter(e => getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0).length, getComputedStyle(document.querySelector('#wrap')).clipPath]), [0, 'none']); await pg.context().close();
+});
+
+// --- slice 2, part C: the music follows the sky (CA-69, CA-70) ---
+test('CA-69 and CA-70: songs of the day by day, lullabies when the sun has turned into the moon, and back', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' }), { music: true }), now = () => pg.evaluate(() => { const m = window.Trilha.musica(); return m && [m.g, m.a]; });
+  assert.equal((await now())[0], 'day'); assert.equal((await state(pg)).music, 'day'); assert.equal(await pg.locator('.trilha').count(), 1, 'no player of the house');
+  await pg.focus('#sun'); await pg.keyboard.press('End'); await until(pg, () => window.__game.state().want === 'rock'); await until(pg, () => window.Trilha.musica().g === 'night', null, 4000); const a = await now(); assert.match(a[1], /musicas\//);
+  await pg.keyboard.press('Home'); await until(pg, () => window.__game.state().want !== 'rock'); await until(pg, () => window.Trilha.musica().g === 'day', null, 4000);
+  await until(pg, () => window.Trilha._audio.volume > .38, null, 5000);        // the song of the day is whole again
+  const quiet = await pg.evaluate(() => new Promise(ok => { const list = []; const f = () => { list.push(window.Trilha._audio.volume); if (list.length < 90) requestAnimationFrame(f); else ok(list); }; document.querySelector('#sun').focus(); document.querySelector('#sun').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); f(); }));
+  const low = quiet.indexOf(Math.min(...quiet)), top = Math.max(...quiet), mid = l => new Set(l.map(v => v.toFixed(2)).filter(v => v > top * .08 && v < top * .92)).size;
+  assert.ok(Math.min(...quiet) < .05 && mid(quiet.slice(0, low)) >= 3 && mid(quiet.slice(low)) >= 3, 'the song does not go down and come up softly: ' + quiet.map(v => v.toFixed(2)).join(' ')); await pg.context().close();
+});
+
+// --- found by the review of the shelf and the music ---
+test('CA-77: back at the start in the middle of a change of song, the song is whole again', { timeout: 60000 }, async () => {
+  const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null, name: 'Lua' }, { music: true, stay: true }); await until(pg, () => window.Trilha._audio.volume > .38, null, 5000);
+  await pg.click('.baby-card'); await until(pg, () => window.__game.state().screen === 'night'); await wait(350); assert.ok(await pg.evaluate(() => window.Trilha._audio.volume) < .38, 'the song is not changing yet'); await pg.click('#bye'); await until(pg, () => window.__game.state().screen === 'start');
+  await until(pg, () => window.Trilha._audio.volume > .38, null, 4000).catch(async () => assert.fail('on the first screen the song stays at ' + await pg.evaluate(() => window.Trilha._audio.volume))); await pg.context().close();
+});
+
+test('CA-78: when the songs do not arrive, the favourite kept on the device plays, with its name and its author', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' }), { music: true }); assert.equal(await pg.evaluate(() => window.Trilha.offline.guardar(['nana-nenem'])), 1, 'the favourite was not kept');
+  await pg.route('**/*.mp3', r => r.abort()); await pg.evaluate(() => { document.querySelector('.trilha .tr-prox').click(); });
+  await until(pg, () => /^blob:/.test(window.Trilha._audio.src), null, 8000); const m = await pg.evaluate(() => { const x = window.Trilha.musica(); return [x.t, x.au, x.lic]; }); assert.deepEqual(m, ['Merfolk Music Box', 'Komiku', 'CC0']);
+  assert.match(await pg.locator('.trilha').innerText(), /Merfolk Music Box · Komiku · CC0/); await pg.focus('#sun'); await pg.keyboard.press('End'); await wait(2500); assert.match(await pg.evaluate(() => window.Trilha._audio.src), /^blob:/); assert.equal(await pg.locator('.trilha:visible').count(), 1); assert.deepEqual(pg.errors.filter(e => !/mp3|ERR_FAILED|Failed to load/i.test(e)), []); await pg.context().close();
+});
+

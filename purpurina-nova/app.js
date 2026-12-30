@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.29.0';
+  var APP_VERSION = '0.30.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -476,7 +476,7 @@
   // ---------- teclado e controle da TV: setas andam entre os botões ----------
   function focaveis() {
     var raiz = janelaAberta ? $('janela') : $(atual); if (!raiz) return [];
-    return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href], input[type=range]'), function (b) { return b.offsetParent !== null && !b.disabled; });
+    return Array.prototype.filter.call(raiz.querySelectorAll('button, a[href], input[type=range], input[type=text]'), function (b) { return b.offsetParent !== null && !b.disabled; });
   }
   function focarPrimeiro() {
     if (!TV) return;
@@ -502,6 +502,7 @@
     if (atual === 'entrada' && (k === 'Enter' || k === ' ' || c === 13)) { e.preventDefault(); entrar(); return; }
     var bar = document.activeElement, step = bar && bar.type === 'range' ? (k === 'ArrowLeft' || c === 37 ? -1 : k === 'ArrowRight' || c === 39 ? 1 : 0) : 0;
     if (step) { e.preventDefault(); bar.value = +bar.value + step; ['input', 'change'].forEach(function (n) { bar.dispatchEvent(new Event(n, { bubbles: true })); }); return; }
+    if (bar && bar.type === 'text' && (k === 'ArrowLeft' || k === 'ArrowRight' || c === 37 || c === 39)) return;   // in a field of text, left and right walk in the text
     if (k === 'ArrowLeft' || c === 37) { e.preventDefault(); moverFoco(-1, 0); }
     else if (k === 'ArrowRight' || c === 39) { e.preventDefault(); moverFoco(1, 0); }
     else if (k === 'ArrowUp' || c === 38) { e.preventDefault(); moverFoco(0, -1); }

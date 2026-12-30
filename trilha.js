@@ -10,6 +10,8 @@
      Trilha.volume(0.3)         // abaixa a música enquanto acontece outra coisa (null volta ao normal)
      Trilha.tocando()           // true ou false
      Trilha.musica()            // a música que toca agora: { t, au, lic } (o 📺 Clipe mostra o nome)
+     Trilha.so('night')         // só as músicas desse grupo (campo g de cada música; sem grupo, todas). Quem tocava outra
+                                // passa para uma do grupo. O jogo pode já começar num grupo: iniciar({ so: 'day', ... })
 
    Como funciona:
    - Toca uma música depois da outra, sem parar, em ordem sorteada (Trilha.embaralhar): a favorita do jogo (a que
@@ -72,6 +74,7 @@
     aqua: 'purpurina/musicas/c-funk.mp3',
     'quem-e': 'rabiscolandia/musicas/fluffing-a-duck.mp3',
     'glub-glub': 'baguncolandia/musicas/spring-chicken.mp3',
+    'nana-nenem': 'nana-nenem/musicas/merfolk-music-box.mp3',
     jogoteca: 'purpurina/musicas/club-seamus.mp3',
     'fruta-podre': 'rabiscolandia/musicas/sneaky-snitch.mp3',
     tijolaco: 'vruuum/musicas/what-you-want.mp3',
@@ -141,6 +144,9 @@
   T.iniciar = function (op) {
     if (typeof document === 'undefined' || !op || !op.musicas || !op.musicas.length) return T;
     var lista = T.embaralhar(op.musicas, op.jogo), CH_MUDO = 'bolinho:' + op.jogo + ':trilha-mudo';
+    // grupo (opcional): só as músicas com esse campo g; sem grupo, ou com um grupo sem músicas, todas
+    var grupo = op.so || null, doGrupo = function () { var l = op.musicas.filter(function (m) { return !grupo || m.g === grupo; }); return T.embaralhar(l.length ? l : op.musicas, op.jogo); };
+    if (grupo) lista = doGrupo();
     var atual = 0, falhas = 0, volBase = op.volume || 0.5, volFator = 1;
     var FAVORITA = O.FAVORITAS[op.jogo], naFavorita = false, guardou = false;
     var audio = new Audio(); audio.preload = 'none'; audio.volume = volBase;
@@ -181,7 +187,7 @@
     }
     function carregar(n) { naFavorita = false; audio.loop = false; atual = (n + lista.length) % lista.length; audio.src = lista[atual].a; pintar(); }
     function favoritaDaLista() {
-      for (var i = 0; i < lista.length; i++) if (new URL(lista[i].a, location.href).href === FAVORITA) return lista[i];
+      for (var i = 0; i < op.musicas.length; i++) if (new URL(op.musicas[i].a, location.href).href === FAVORITA) return op.musicas[i];   // em todas: a favorita pode ser de outro grupo
       return { t: FAVORITA.split('/').pop().replace(/\.mp3$/, ''), au: '', lic: '' };
     }
     // sem internet ou música que não abriu: a favorita guardada no aparelho, em laço
@@ -248,10 +254,12 @@
     T.parar = function () { audio.pause(); };
     // volta a tocar do ponto onde parou (ex.: depois da música de tensão de um jogo); respeita o 🔇 da pessoa
     T.continuar = function () { if (!mudo() && audio.src && audio.paused) tocar(); };
+    // só um grupo de músicas (ex.: as de ninar à noite, Nana Neném, 30/Dez/2026); a favorita sem internet continua valendo
+    T.so = function (g) { g = g || null; if (g === grupo) return; grupo = g; lista = doGrupo(); falhas = 0; atual = 0; bar.hidden = false; if (naFavorita) return; var tocava = !audio.paused; carregar(0); if (tocava) tocar(); };
     T._audio = audio;
     return T;
   };
-  T.volume = function () {}; T.tocando = function () { return false; }; T.parar = function () {}; T.continuar = function () {}; T.musica = function () { return null; };
+  T.volume = function () {}; T.tocando = function () { return false; }; T.parar = function () {}; T.continuar = function () {}; T.musica = function () { return null; }; T.so = function () {};
   // O navegador já deixa tocar som sem toque? (dono, 20/Nov/2026: "como eles vêm do Bolinho, já deixa a musiquinha
   // tocando".) Vindo da estante, o toque em "Jogar" vale também para a página do jogo (Chrome); aberto direto, pelo ícone
   // ou no Safari, não: aí a música espera o primeiro toque, como antes. Os jogos com tocador próprio perguntam isto ao

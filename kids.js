@@ -31,13 +31,15 @@
   // deixa o toque normal — senão um cartão fica "sedado" com borda de foco sem ninguém ter mexido.
   if (!(tv || !toque)) return;
   document.body.tabIndex = -1;
-  foco(0, true); setTimeout(function () { if (document.activeElement !== cards[i]) foco(i, true); }, 300);
-  window.addEventListener('load', function () { foco(i, true); });
+  // a window open over the shelf (Bolinho FM, the clip, a notice) keeps the focus it has: the shelf never takes it back (30/Dec/2026: it took the search of Bolinho FM in the middle of a word)
+  function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta'); }
+  foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== cards[i]) foco(i, true); }, 300);
+  window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)
   function tecla(e) {
     log(e);
     if (e.type === 'keydown' && !e.repeat) alheia = false;
-    if (document.body.classList.contains('bc-modal') || document.body.classList.contains('clipe-aberto') || document.body.classList.contains('bib-aberta')) { if (e.type === 'keydown') alheia = true; return; }   // o telão do clipe cuida das teclas dele; no Bolinho FM, o teclado é da página (busca e botões)
+    if (aberta()) { if (e.type === 'keydown') alheia = true; return; }   // o telão do clipe cuida das teclas dele; no Bolinho FM, o teclado é da página (busca e botões)
     var k = e.key || '', c = e.keyCode || e.which || 0, agora = Date.now();
     var dir = (k === 'ArrowRight' || k === 'Right' || c === 39) ? 1 : (k === 'ArrowDown' || k === 'Down' || c === 40) ? 1 : (k === 'ArrowLeft' || k === 'Left' || c === 37) ? -1 : (k === 'ArrowUp' || k === 'Up' || c === 38) ? -1 : 0;
     var ok = k === 'Enter' || k === 'OK' || k === ' ' || c === 13 || c === 32;

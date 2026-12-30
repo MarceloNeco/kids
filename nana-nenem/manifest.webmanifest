@@ -1,0 +1,26 @@
+{
+  "name": "Nana Neném — Bolinho de Chuva",
+  "short_name": "Nana Neném",
+  "description": "Cuide de um bebê recém-nascido: embrulhe na manta, dê de mamar no colo, faça arrotar, troque a fralda e nine até dormir. / Look after a newborn baby: wrap, feed, burp, change and rock to sleep. / Cuida de un bebé recién nacido: arrópalo, dale de comer, cámbialo y acúnalo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5e3cb",
+  "theme_color": "#e6c79b",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
