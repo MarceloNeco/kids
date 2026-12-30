@@ -377,7 +377,8 @@ test('CA-13: without the paintings of the basin there is no basin button, no err
   assert.ok(!await shown(pg, '#basin'), 'no basin button');
   await pg.click('.tool[data-tool="comb"]');
   const before = await S(pg, 'mess'), a = await S(pg, 'at', 210, 180), b = await S(pg, 'at', 830, 180);
-  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y, { steps: 14 }); await pg.mouse.up();
+  // there, back and there again: a place asks for more than one pass of the comb (spec docs/specs/estudio-fatia-18.md)
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); for (const q of [b, a, b]) await pg.mouse.move(q.x, q.y, { steps: 14 }); await pg.mouse.up();
   assert.ok(await S(pg, 'mess') < before, 'the comb tidies');
   clean(pg); await pg.context().close();
 });

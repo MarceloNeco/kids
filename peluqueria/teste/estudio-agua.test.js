@@ -88,7 +88,8 @@ const LOCK = [[250, 460], [470, 460]], TOP = [[360, 175], [680, 175]];
 const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 } };
 async function combAll(pg, who) {
   const m = ROWS[who];
-  for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); }
+  // again and again: the hair asks for more than one pass of the comb (spec docs/specs/estudio-fatia-18.md)
+  for (let turn = 0; turn < 6 && await S(pg, 'messy'); turn++) for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); }
 }
 const lang = l => ({ query: '&idioma=' + l, before: p => p.addInitScript(v => { try { localStorage.setItem('bolinho:idioma', v); } catch (e) {} }, l) });
 
@@ -286,8 +287,11 @@ test('CA-5: the dryer on dry hair changes nothing and nothing goes on working', 
   clean(pg); await pg.context().close();
 });
 
-test('CA-6: the same pass of the comb takes at least 1.3 times the mess on wet hair, and no piece is left loose', async () => {
-  const PASS = { girl: [[300, 420], [700, 420]], boy: [[330, 200], [480, 200]] };   // short enough for the wet pass not to end the combing
+test('CA-6: the same combing takes at least 1.3 times the mess on wet hair, and no piece is left loose', async () => {
+  // short enough for the wet comb not to end the combing; there and back five times in one gesture, which tidies the
+  // way of the comb whatever it asks for (spec docs/specs/estudio-fatia-18.md)
+  const WAY = { girl: [[300, 420], [700, 420]], boy: [[330, 200], [480, 200]] }, PASS = {};
+  for (const who in WAY) PASS[who] = [0, 1, 0, 1, 0, 1].map(k => WAY[who][k]);
   for (const who of ['girl', 'boy']) {
     const dry = await chair(who, { tidy: false });
     await take(dry, 'comb'); await swipe(dry, PASS[who], 12);
