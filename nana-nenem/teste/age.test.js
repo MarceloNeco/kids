@@ -44,7 +44,8 @@ test('CA-118: growing changes his age, the count and the album, and nothing else
 test('CA-119: every painting of the 7 months is there, light, kept on the device, and none is left unused', () => {
   const sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'), app = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
   for (const n of SEVEN) {
-    for (const ext of ['.webp', '.png']) { const f = path.join(dir, n + ext); assert.ok(fs.existsSync(f) && fs.statSync(f).size < 400000, n + ext + ' is missing or heavier than 400 kB'); assert.ok(sw.includes("'" + n + ext + "'"), n + ext + ' is not in ARQUIVOS of sw.js'); }
+    for (const ext of ['.webp', '.png']) { const f = path.join(dir, n + ext); assert.ok(fs.existsSync(f) && fs.statSync(f).size < 400000, n + ext + ' is missing or heavier than 400 kB'); }
+    assert.ok(sw.includes("'" + n + ".webp'"), n + '.webp is not in ARQUIVOS of sw.js');
     assert.ok(app.includes("'" + n.replace('-skin', '') + "'") || app.includes("'" + n.replace(/7(-skin)?$/, '') + "'"), n + ' is not asked for by the page');
   }
   const here = fs.readdirSync(dir).filter(f => /7(-skin)?\.(webp|png)$/.test(f)).map(f => f.replace(/\.\w+$/, '')); for (const n of here) assert.ok(SEVEN.includes(n), n + ' is not used');

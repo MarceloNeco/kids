@@ -64,7 +64,8 @@ seguintes** (ver "Fora desta versão").
   Uma cópia antiga do jogo continua sem abrir um neném de formato mais novo (regra da fatia 1), e não o apaga.
 - **RN-93.** As pinturas de uma idade só são pedidas quando há um neném dessa idade para mostrar (no berçário, ou ao entrar) ou quando
   a velinha aparece. Quem só tem recém-nascido abre o jogo com o mesmo número de pinturas de antes.
-- **RN-94.** Toda pintura nova tem a cópia em PNG para aparelho sem WebP, está na lista de arquivos de `sw.js`, e pesa menos de 400 kB.
+- **RN-94.** Toda pintura nova tem a cópia em PNG para aparelho sem WebP e pesa menos de 400 kB; a pintura em WebP está na lista de
+  arquivos de `sw.js` (a cópia em PNG não, como nas outras pinturas do jogo: só o aparelho sem WebP a baixa).
 
 ## Critérios de aceite
 
@@ -77,8 +78,8 @@ Regras sem tela (`nana-nenem/teste/age.test.js`):
 - **CA-118.** Dado um neném no ponto, dormindo, quando `D.grow` é chamado, então a idade é `seven`, `aged` é 0, o álbum tem `grew` com o
   dia, e nome, pele, manta, dias, noites, plantinha e as outras fotos são os mesmos; o neném de antes não foi alterado. Dado um neném
   que não está no ponto, ou na última idade, `D.grow` devolve o mesmo neném.
-- **CA-119.** Dadas as pastas do jogo, então cada pintura dos 7 meses existe em WebP e PNG, pesa menos de 400 kB, está em `ARQUIVOS` de
-  `sw.js`, e nenhuma pintura da pasta está sem uso.
+- **CA-119.** Dadas as pastas do jogo, então cada pintura dos 7 meses existe em WebP e PNG, pesa menos de 400 kB, a de WebP está em
+  `ARQUIVOS` de `sw.js`, e nenhuma pintura da pasta está sem uso.
 
 Guardar (`nana-nenem/teste/grow.test.js`, no navegador):
 

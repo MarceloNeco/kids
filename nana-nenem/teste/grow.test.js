@@ -54,7 +54,7 @@ const honest = (notes, what) => notes.forEach(n => {
 
 test('CA-120: a baby kept by the version before opens whole, and is kept in the new format from then on', { timeout: 60000 }, async () => {
   const pg = await open();
-  const old = await pg.evaluate(() => { const D = window.BabyDay, b = D.name(D.wrap(D.born({ id: 'old', who: 'cap', skin: 1, blanket: 2, at: 5 })), 'Bia'); const o = Object.assign({}, b, { format: 1, day: 3, nights: 2, plant: 3, today: 1, feeds: 1, want: 'diaper', album: b.album.concat([{ mark: 'first-feed', day: 1 }, { mark: 'first-night', day: 1 }]) }); delete o.aged; return o; });
+  const old = await pg.evaluate(() => { const D = window.BabyDay, b = D.name(D.wrap(D.born({ id: 'old', who: 'cap', skin: 1, blanket: 2, at: 5 })), 'Bia'); const o = Object.assign({}, b, { format: 1, day: 3, nights: 2, plant: 3, today: 1, feeds: 1, want: 'diaper', album: b.album.concat([{ mark: 'first-feed', age: 'newborn', day: 1, outfit: 0, skin: 1 }, { mark: 'first-night', age: 'newborn', day: 1, outfit: 0, skin: 1 }]) }); delete o.aged; return o; });
   await raw(pg, null, old); await pg.reload(); await ready(pg); assert.equal(await pg.locator('.baby-card').count(), 1, 'the baby of the version before has no card');
   await pg.click('.baby-card'); await until(pg, () => window.__game.state().screen === 'room'); const b = (await state(pg)).baby;
   for (const k of ['id', 'who', 'skin', 'blanket', 'name', 'age', 'day', 'nights', 'plant', 'today', 'feeds', 'want', 'album', 'home', 'asleep', 'made']) assert.deepEqual(b[k], old[k], k + ' was lost');
@@ -174,7 +174,7 @@ test('CA-132: the diaper at 7 months: lying on the changer, covered from the beg
     const s = window.__game.state(), m = window.__game.move(), c = document.querySelector('#cover'), him = window.__game.painted().find(g => g.name === 'lying');
     if (s.care === 'diaper' && m.kind === null && s.place === 'changer') {
       window.__flat++; if (!him || him.alpha < .95) window.__bad.push('he is not lying on the changer (step ' + s.step + ')');
-      const r = c.getBoundingClientRect(), h = window.__game.at('cover'); if (c.hidden || getComputedStyle(c).visibility === 'hidden' || Number(getComputedStyle(c).opacity) < .95) window.__bad.push('no cloth over him (step ' + s.step + ')');
+      const r = c.getBoundingClientRect(), h = window.__game.at('hips'); if (c.hidden || getComputedStyle(c).visibility === 'hidden' || Number(getComputedStyle(c).opacity) < .95) window.__bad.push('no cloth over him (step ' + s.step + ')');
       else if (!(h.x > r.left && h.x < r.right && h.y > r.top && h.y < r.bottom)) window.__bad.push('the cloth is not over his hips (step ' + s.step + ')');
       if (him && !(r.top > him.y + him.w * .45)) window.__bad.push('the cloth is over his face');
     }
