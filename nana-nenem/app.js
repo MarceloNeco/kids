@@ -224,7 +224,7 @@
     if (ending) { ending -= dt; if (ending <= 0) over(); return; }
     if (fade) return;
     var was = run.step, s = step(), before = run, r = D.tick(run, dt, doing(dt)); if (now < startled && rule().gesture === 'swing') r = before;
-    if (r !== before) { waited = asked = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }
+    if (r !== before) { waited = 0; if (!before.alone) asked = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }        // a step moved by his carer's finger ends the help that was asked for; one that goes by itself leaves it waiting
     if (s.to && !run.alone && run.at > 0) { change({ at: Math.max(0, run.at - dt * (kindOf(run.place, leads()) === 'carry' ? .85 : 2)) }); }
     if (!run.step && !grab && !run.alone && run.at === 0 && s.to) { run = null; fill(); }
   }
@@ -469,9 +469,9 @@
   function point(e) { if (lit === e) return; if (lit) lit.classList.remove('glow'); lit = e; if (e) e.classList.add('glow'); }
   function helping(dt) {
     var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g, ask = asked > 0, press = ask ? nextTap() : null;
-    if (screen === 'room' && !run && b.want && !grab && !fade) level = ask ? kinds.length - 1 : kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
+    if (b && screen === 'room' && !run && b.want && !grab && !fade) level = ask ? kinds.length - 1 : kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
     if (run) { e = $('#go'); var can = !run.alone && !ending, wish = ask && !fade; if (e) e.classList.toggle('glow', can && (waited > .6 || wish)); level = can && !grab && (waited > 3 || wish) ? 3 : 0; }
-    if (tips) { waited += grab || tips.alone ? -waited : dt; level = (waited > 2.5 || ask && !grab && !tips.alone) && !tips.rest ? 3 : 0; }
+    if (tips) { waited += grab || tips.alone ? -waited : dt; level = (waited > 2.5 || ask && !grab && !tips.alone) && !(tips.rest > 0) ? 3 : 0; }        // `rest` ends a little below zero: only above zero is it a rest
     point(press); demo = !!press || level > 2 && !!(e || $('#go')); solid(h, demo ? .95 : 0); if (lamp !== ask) { lamp = ask; $('#help').classList.toggle('on', ask); } if (!demo) { shown = null; return; } if (ask) asked = Math.max(0, asked - dt);
     var t = now % 2.4 / 2.4, k = smooth(t * 1.5), p;
     if (press) { target = middle(press); g = 'tap'; p = { x: target.x, y: target.y - Math.abs(Math.sin(now * 4)) * 10 }; shown = { gesture: g, x: p.x, y: p.y }; h.style.transform = 'translate(' + (p.x - 23) + 'px,' + (p.y - 5) + 'px)'; return; }

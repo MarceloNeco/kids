@@ -92,6 +92,8 @@ body > .trilha { top: 9px; bottom: auto; left: calc(var(--nav-largo, 136px) + 4p
 #wait svg { width: 74px; height: 74px; fill: #ffd15c; animation: beat 1s ease-in-out infinite alternate; }
 @keyframes beat { from { transform: scale(.8); } to { transform: scale(1.05); } }
 
+/* upright, the cards of the first screen begin below the help button, and the mark of "not keeping" sits beside it (it comes after #start in the page) */
+@media (orientation: portrait) { #start { padding-top: 72px; } #start:not([hidden]) ~ #nokeep { left: 76px; top: 73px; } }
 @media (orientation: landscape) {
   #tray { left: auto; right: 12px; transform: none; width: 178px; }
   #tray.colors { width: 214px; grid-template-columns: repeat(4, 1fr); }

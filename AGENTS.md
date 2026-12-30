@@ -217,7 +217,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
+- Last delivery: 30/Dec/2026, sixth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.0, the help button** (owner, 30/Dec/2026: "as duas
+  mãos juntas, assim, abertas [...] com uma interrogação no meio [...] clica lá e [...] coloca a mão ali [...] onde que a pessoa tem que clicar"; game
+  PENDENCIAS #15; spec `docs/specs/bebe-fatia-4.md`, RN-65 to RN-71, CA-96 to CA-111; tests `nana-nenem/teste/help.test.js`, committed red before the code).
+  `#help` is a drawing (SVG, no letter, no emoji): two open hands side by side and a question mark. Upright it sits under the home and exit buttons; lying
+  down, in the lower left corner (his name is above). It is on every screen, never over his face. Tapped, the help that only came by waiting (balloon at 7 s,
+  glow at 11, hand at 15) comes whole at once and stays `ASK` (6) seconds of being seen (`asked` in `helping` of `app.js`); on the screens whose next step is
+  one tap (first screen, colours, name, night) the hand taps that button (`nextTap`, `point`). **It only shows: nothing of him changes and nothing is kept.**
+  A finger on a thing of the drawer or on another button, or a step that moves, ends it (`quiet`); a tap on him does not. Asked while nothing can be done, it
+  waits and its time does not run. Test hook `__game.help()`. **"At once" is counted in drawings of the page, not in lab time: the first drawing after a scene
+  opens can take most of a second here.** **A new fixed button takes room from what was there: the battery found the name plate squeezed (lying down) and the
+  mark of "not keeping" on the balloon (upright); run the whole game battery, not only the new file.** No new painting, no credit (8.25 of 40 spent).
+  27 planted errors bite (one escaped and tightened a test: he turned his face away for a second and the test looked too late; one changed nothing and was
+  replaced). REVIEW-LINE Shelf 238. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
+  (game PENDENCIAS #14). Next: the second age (candle, 7 months sitting, first food, play, album: board page 3, section 9; about 11 new paintings, inside the
+  ceiling of 40 credits), then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
   30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
   R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
   `cozinha/stage3d.js` is the meter of the tests: it draws the object alone, then with everything else black in front of it, and counts the points (`part`, `box`, `cut`); glass counts as "in
