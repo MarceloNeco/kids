@@ -43,8 +43,13 @@
    client, built like a client (its own paintings, on the sheet of the stage, with the eyebrows at the height they have
    from the front). of: whose view it is; close: what must be whole on the screen with a tool in the hand; fits: which
    hair of the client it shows: its own columns (across) are the columns `of` of the client, and its own heights (rise:
-   top of the hair, eyebrows, chin, tips) are the heights ofRise of the client. A view has no face piece and no messy
-   hair: the head turns once the hair is tidy. A view may have its braids (braid, spare, plait, roots, hangs, as a
+   top of the hair, eyebrows, chin, tips) are the heights ofRise of the client. A view has no messy hair: the head turns once the
+   hair is tidy. Its smile may be a whole painting of the body with the smiling face (whole: true), which takes the place
+   of the body (teeth: the outline of her teeth in it, which never take the colour of the skin); it has no other face piece. More than one view of a client (spec docs/specs/estudio-fatia-19.md): the
+   salon turns the head to the first one; the reveal shows all of them, in the order of the list, each for reveal.hold
+   thousandths of a second. like: the line it copies, saying only what is its own; flip: true = it is drawn mirrored
+   (the same paintings show the other side of the head, so `of` runs the other way), is seen in the reveal only and is
+   built the first time it is wanted; snap: what of the painting goes into its small photo of the reveal. A view may have its braids (braid, spare, plait, roots, hangs, as a
    client; spec docs/specs/estudio-fatia-17.md): the head turns with braids in the hair too, and the other side has as
    much braid. pays, in a line with braids: how much more a way pays to pass from one braid of the painting to another,
    so that a lock follows the braid it is born in (without it, a lock goes the shortest way). */
@@ -89,7 +94,7 @@ window.StudioData = {
   ],
   views: [
     { id: 'girl-side', of: 'girl', label: ['Menina de lado', 'Girl seen from the side', 'Niña de lado'], kind: 'straight',
-      body: 'side-girl-short', front: 'side-girl-long', guide: [770, 820], close: [230, 60, 910, 1070],
+      body: 'side-girl-short', front: 'side-girl-long', smile: 'side-girl-short-smile', whole: true, teeth: [[324, 498], [345, 494], [365, 489], [385, 485], [397, 484], [398, 499], [385, 506], [365, 512], [347, 517], [328, 518]], guide: [770, 820], close: [230, 60, 910, 1070], snap: [262, 70, 646, 870],
       fits: { across: [292, 874], of: [520, 745], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] },
       natural: 'brown', light: [122, 150], neck: 585, ear: 500,
       // her braids from the side (spec docs/specs/estudio-fatia-17.md): born where the hair meets the forehead and the temple, in front of the ear
@@ -100,8 +105,13 @@ window.StudioData = {
         [330, 518], [327, 523], [328, 531], [340, 545], [346, 576], [369, 580], [375, 576], [404, 571], [436, 561], [451, 567], [473, 590], [476, 598], [616, 598],
         [612, 575], [614, 567], [605, 552], [613, 543], [599, 517], [599, 508], [593, 507], [577, 491], [593, 475], [611, 464], [626, 442], [631, 412], [624, 389],
         [612, 382], [599, 381], [585, 386], [580, 391], [574, 391], [552, 405], [545, 407], [536, 399], [527, 407], [511, 391], [512, 384], [503, 372], [501, 358],
-        [450, 301], [437, 279], [439, 277], [409, 248], [407, 250], [401, 244], [399, 246], [393, 240], [363, 234], [359, 230], [344, 232]] }
+        [450, 301], [437, 279], [439, 277], [409, 248], [407, 250], [401, 244], [399, 246], [393, 240], [363, 234], [359, 230], [344, 232]] },
+    // her other side (spec docs/specs/estudio-fatia-19.md): the same paintings, mirrored, with the other half of her hair. Only the reveal shows it
+    { id: 'girl-far', of: 'girl', like: 'girl-side', flip: true, label: ['Menina do outro lado', 'Girl seen from the other side', 'Niña del otro lado'],
+      fits: { across: [292, 874], of: [520, 295], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] } }
   ],
+  // the reveal: how long each side of the client stays on the screen, in thousandths of a second
+  reveal: { hold: 1600 },
   looks: {
     skins: [
       { id: 'fair', label: ['Pele bem clara', 'Very light skin', 'Piel muy clara'], dot: '#f5cdb4' },
