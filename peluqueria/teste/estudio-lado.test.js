@@ -175,7 +175,7 @@ test('CA-109: the view is a line of the list views; its paintings are kept on th
   clean(pg); await pg.context().close();
 });
 
-test('CA-96: the button to turn the head is there with tidy hair and nothing in the hand, with a name in the three languages; not with messy hair, a tool in the hand, braids, or the boy', async () => {
+test('CA-96: the button to turn the head is there with tidy hair and nothing in the hand, with a name in the three languages; with braids too (seventeenth slice, RN-59); not with messy hair, a tool in the hand, or the boy', async () => {
   let pg = await chair('girl');
   await pg.waitForSelector('#turn:not([hidden])', { timeout: 5000 });
   assert.ok(await shown(pg, '#turn'), 'no button to turn the head');
@@ -185,12 +185,15 @@ test('CA-96: the button to turn the head is there with tidy hair and nothing in 
   assert.equal(await shown(pg, '#turn'), false, 'the button is there with a tool in the hand');
   await away(pg);
   assert.ok(await shown(pg, '#turn'), 'the button did not come back with the drawer');
-  // braids in the hair: no turning
+  // braids in the hair: the head still turns (spec docs/specs/estudio-fatia-17.md, RN-59)
   await take(pg, 'braid');
   for (const y of [130, 215, 300, 385, 470, 555, 640, 725, 810, 880]) { await stroke(pg, [300, y], [750, y]); if ((await S(pg, 'plait')).full) break; }
   await pg.waitForFunction(() => window.__studio.plait().full, null, { timeout: 5000 }); await still(pg);
   await away(pg);
-  assert.equal(await shown(pg, '#turn'), false, 'the button is there with braids in the hair');
+  assert.ok(await shown(pg, '#turn'), 'the button is not there with braids in the hair');
+  await take(pg, 'braid');
+  assert.equal(await shown(pg, '#turn'), false, 'the button is there with the braid in the hand');
+  await away(pg);
   clean(pg); await pg.context().close();
 
   pg = await chair('girl', { messy: true });
