@@ -183,7 +183,7 @@
   }
   function sud(id) { return WASH.tools.filter(function (o) { return o.id === id; })[0]; }
   function hold(id) {                                      // a tool in the hand, or none (null): the drawer is back
-    tool = id; hair.tool(id);
+    tool = id; hair.tool(id, id ? item(id) : null);
     if (id) taken[phase()] = true;
     drop(); show();
   }
@@ -343,7 +343,7 @@
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
     wash: function (x, y) { return basin.state(x, y); }, sink: function (x, y) { return basin.at(x, y); },
     plait: hair.plait,
-    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, tidy: hair.tidy, wet: hair.wet, dye: hair.dye, dyed: hair.dyed,
+    at: hair.at, count: hair.count, alpha: hair.alpha, stats: hair.stats, messy: hair.messy, mess: hair.mess, asks: hair.asks, knots: hair.knots, tidy: hair.tidy, wet: hair.wet, dye: hair.dye, dyed: hair.dyed,
     // what sounded since the page opened (a sound that goes on: '+name' when it starts, '-name' when it stops), what is on, and what the piece says
     sound: function () { return { loaded: loaded, heard: heard.slice(), on: Object.keys(going), muted: !!sounds && sounds.mudo(), info: sounds ? sounds.diagnostico() : null }; }
   };

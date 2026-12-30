@@ -10,6 +10,8 @@
    must be whole on the screen with it in the hand, [left, top, right, bottom] in points of the painting.
    The sound of a tool (names of sons/sons.json): sound = played when the tool changes the hair, at most once every gap
    ms; rub = goes on while the tool is changing the hair; hum = goes on while the finger is on the screen with it.
+   The comb (spec docs/specs/estudio-fatia-18.md): asks = how many passes most of the mess asks for; knots = how many a
+   knot asks for; knotted = how much of the mess is knots, 0 to 1 (drawn each time a client sits messy).
    palette: true = with this tool in the hand the screen shows the colours of dyes, and the finger paints the one chosen.
    A dye: its name, its colour and, when it needs more than the usual, how much light of the colour it gives the hair
    (lift, 0 to 1: yellow on dark hair would be olive). undye: the name of the button that takes the dye off.
@@ -117,7 +119,7 @@ window.StudioData = {
     ]
   },
   tools: [
-    { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', plaited: true, view: [190, 16, 850, 880], rub: 'comb-brush' },
+    { id: 'comb', label: ['Pente', 'Comb', 'Peine'], when: 'messy', plaited: true, view: [190, 16, 850, 880], rub: 'comb-brush', asks: 2, knots: 3, knotted: 0.3 },
     { id: 'scissors', label: ['Tesoura', 'Scissors', 'Tijeras'], sound: 'scissors', gap: 160 },
     { id: 'clipper', label: ['Máquina de cortar', 'Hair clipper', 'Maquinilla de cortar el pelo'], hum: 'clipper' },
     { id: 'tonic', label: ['Tônico que faz o cabelo crescer', 'Tonic that makes the hair grow back', 'Tónico que hace crecer el pelo'], sound: 'grow-tonic', gap: 500 },

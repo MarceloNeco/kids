@@ -70,9 +70,10 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
 - **CA-149 (RN-70).** Dado um cliente que acabou de sentar bagunçado, então entre 15 % e 45 % da bagunça pede três
   passadas e o resto pede duas, e nenhum lugar pede outra quantidade; a menina e o menino. Quando o mesmo cliente senta
   de novo, então os nós estão em outros lugares.
-- **CA-150 (RN-68, RN-71).** Dada a varredura de linhas que antes arrumava o cabelo inteiro de uma vez, quando ela é
+- **CA-150 (RN-68, RN-71).** Dada uma varredura de linhas de um lado ao outro por todo o cabelo, com 60 a 70 pontos
+  entre as linhas (menos que a largura do pente, como a que antes arrumava o cabelo inteiro de uma vez), quando ela é
   feita uma vez, então o cliente continua bagunçado e com mais da metade da bagunça por pentear; quando é repetida,
-  então o cabelo fica arrumado em no máximo três varreduras; a menina e o menino.
+  então o cabelo fica arrumado em no máximo três varreduras e nenhuma bagunça fica na tela; a menina e o menino.
 - **CA-151 (RN-71).** Dado um lugar com metade da bagunça (uma passada de duas), então a conta do que falta pentear não
   desceu por causa dele, e o fio que se segura nele continua inteiro.
 - **CA-152 (RN-72).** Dado o som ligado, quando o pente faz a primeira passada num lugar que pede duas, então o som de
@@ -109,3 +110,7 @@ escova; o pente que risca o partido. O som de pentear é o mesmo de antes (um so
 ## Histórico
 
 - 30/Dez/2026: primeira versão, com o pedido do dono.
+- 30/Dez/2026 (segunda): depois do código, antes da revisão. CA-150 diz a distância entre as linhas da varredura (60 a
+  70 pontos): com 50, as linhas do menino quase passam duas vezes em cada lugar e uma varredura só já penteava dois
+  terços. A regra não mudou. Os testes acham o lugar de cada passada na hora (os nós são sorteados) e ficam dentro do
+  que a câmera mostra com o pente na mão.

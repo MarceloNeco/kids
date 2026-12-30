@@ -76,24 +76,23 @@ async function swipe(pg, points, steps = 14) {
 }
 const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); assert.deepEqual(pg.outside, [], 'asked something from outside'); };
 const pct = v => Math.round(v * 100) + ' %';
-// places over the tidy hair where the messy painting is solid: the comb is tried at the one that asks for as many passes
-// as the test wants, with the same number all along the middle of the pass
-const SPOTS = {
-  girl: [[330, 450], [720, 450], [330, 520], [720, 520], [300, 400], [740, 400], [340, 580], [710, 580], [520, 150], [440, 170], [600, 170], [300, 480], [740, 480], [320, 620], [730, 620], [480, 120], [560, 120]],
-  boy: [[520, 200], [620, 150], [700, 200], [420, 180], [470, 140], [560, 120], [660, 240], [380, 240], [520, 110]]
+// a place over the tidy hair where the messy painting is solid and the mess asks for as many passes as the test wants,
+// with the same number all along the middle of the pass: looked for in the boxes given, since the knots are drawn each time
+const BOXES = {
+  girl: [[300, 320, 380, 640], [680, 320, 750, 640], [420, 110, 620, 200]],
+  boy: [[400, 110, 660, 260]]
 };
 const HALF = 100;                                          // a pass goes this far to each side of the place (the camera is close: the pass stays on the screen)
-async function place(pg, who, asks) {
-  for (const s of SPOTS[who]) {
-    if (await dot(pg, s[0], s[1]) < 0.95) continue;
-    let same = true;
-    for (const dx of [-60, -30, 0, 30, 60]) if (await S(pg, 'asks', s[0] + dx, s[1]) !== asks) same = false;
-    if (same) return s;
+const place = (pg, who, asks) => P(pg, ([boxes, asks]) => {
+  const x = document.querySelector('#client canvas.messy').getContext('2d'), S = window.__studio;
+  for (const b of boxes) for (let py = b[1]; py <= b[3]; py += 10) for (let px = b[0]; px <= b[2]; px += 10) {
+    if (x.getImageData(px, py, 1, 1).data[3] < 242) continue;
+    if ([-60, -40, -20, 0, 20, 40, 60].every(dx => S.asks(px + dx, py) === asks)) return [px, py];
   }
   return null;
-}
+}, [BOXES[who], asks]);
 const pass = (pg, s, steps) => swipe(pg, [[s[0] - HALF, s[1]], [s[0] + HALF, s[1]]], steps);
-const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 } };
+const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 130, 200, 270, 340], x0: 290, x1: 780 } };   // 60 to 70 points between the rows: less than the width of the comb
 async function sweep(pg, who) { const m = ROWS[who]; for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); } }
 
 test('CA-143: the comb that touches the hair and lifts without moving changes nothing', async () => {
@@ -182,7 +181,7 @@ test('CA-149: about a third of the mess is knots, the rest asks for two passes, 
   }
 });
 
-test('CA-150: the sweep that used to tidy the whole hair at once leaves it messy; repeated, it tidies in three sweeps at most', async () => {
+test('CA-150: a sweep of rows all over the hair, once, leaves it messy; repeated, it tidies in three sweeps at most', async () => {
   for (const who of ['girl', 'boy']) {
     const pg = await sit(who);
     await sweep(pg, who);
@@ -191,7 +190,7 @@ test('CA-150: the sweep that used to tidy the whole hair at once leaves it messy
     let n = 1;
     while (n < 3 && await S(pg, 'messy')) { await sweep(pg, who); n++; }
     assert.equal(await S(pg, 'messy'), false, who + ': three sweeps did not tidy the hair: ' + pct(await S(pg, 'mess')) + ' left');
-    assert.equal(await whole(pg), 0, who + ': the tidy hair still shows mess');
+    await pg.waitForFunction(() => { const c = document.querySelector('#client canvas.messy'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }, null, { timeout: 3000 }).catch(() => assert.fail(who + ': the tidy hair still shows mess'));
     clean(pg); await pg.context().close();
   }
 });

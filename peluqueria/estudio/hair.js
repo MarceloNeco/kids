@@ -7,8 +7,9 @@
    falls too. Coily hair: a strand grows outwards from the head, in every direction, so a cut makes the hair smaller.
    The scissors cut one layer at each pass of the finger, the clipper cuts the three at once, the tonic makes the strands it rubs grow back, undo takes the last
    gesture back.
-   A client may arrive messy: one more painting, the messy hair, over the full hair. The comb takes it away where it passes
-   (one number for each cell: how much of the mess is still seen there) and the tidy hair is what was under it; nothing is
+   A client may arrive messy: one more painting, the messy hair, over the full hair. The comb takes it away little by
+   little where it passes (for each cell: how many passes it got and how many it asks for; a knot asks for more; spec
+   docs/specs/estudio-fatia-18.md) and the tidy hair is what was under it; nothing is
    cut and nothing falls. A piece of the mess hangs from the mess over the tidy hair: when the comb passes on its way back
    to the head the whole piece goes, so no wisp is left loose in the air. While the hair is messy the scissors and the tonic do nothing; once it is tidy, the comb does nothing.
    The dye is one more number for each cell: no colour, or one of the colours of the list. The finger writes it, undo takes
@@ -47,6 +48,7 @@
   var SKIN = 40;                                           // coily hair: how far along a strand the outline of the head is
   var COMB = 70, SOFT = 28;                                // half the width of the comb, and the soft rim of what it tidies, in points of the painting
   var TIDY = 0.8;                                          // this much of the mess combed: the rest tidies by itself
+  var QUIET = 64;                                          // less than this much of its mess left (of 255): a place is combed
   var GLAD = 1300;                                         // how long the smile of a tidy hair stays, in ms
   var WET = 0.04;                                          // how much one move of the spray wets the hair (all wet is 1)
   var DRY = 1500;                                          // the dryer takes all wet hair to dry in this long, in ms
@@ -71,7 +73,7 @@
   var shape = d.createElement('canvas');
   var down = false, finger = -1, px = 0, py = 0, pieces = [], running = false, last = 0, ebbs = [], ebbing = false, before = 0, drying = false, aim = false, blown = 0;
   var step = 0, armed = [];                                // the count of places the finger was at, and the strands under a pass
-  var cur = null, name = '', tool = null, gesture = null, face = 'calm', timer = 0;
+  var cur = null, name = '', tool = null, gear = null, gesture = null, face = 'calm', timer = 0;   // gear: the line of the tool in the hand (clients.js)
   var dyes = [], ink = 0, tub = null, tinted = null, owner = null, spot = [0, 0, 0, 0], noted = new Int32Array(N), stamp = 0;   // the colours of dye (clients.js), the one the finger paints (its place in the list, from 1; 0 takes the dye off), the small sheet where dyed hair is made, the hair with the dye on it and whose it is, the cells a pass changed, and the gesture that last wrote each cell down for the undo
   var stats = { paints: 0, dropped: 0, moves: 0, work: 0, worst: 0, grown: 0, growth: 0, rooted: 0, woven: 0 };
   var locks = [], sweep = -1, front = 0, ticking = false, clock = 0, closing = false, prior = -1;   // the locks of braid that grow, the rest that makes itself (where it is in the list, how far it went), and a gesture that waits for them to end
@@ -109,6 +111,7 @@
     for (i = 0; i < N; i++) if (seen[i] > 60) { c.hairy[i] = 1; c.total++; }
     c.veil = d.createElement('canvas'); c.veil.width = GW; c.veil.height = GH; c.vc = c.veil.getContext('2d');
     c.wild = c.vc.createImageData(GW, GH);
+    c.passed = new Float32Array(N); c.asked = null;       // the passes of the comb each cell got, and how many it asks for (knot, when the comb comes)
     c.left = 0; c.tangled = false;
   }
   // each cell hangs from a cell beside it, on its way back to the mess that is over the tidy hair: c.from. That mess hangs
@@ -639,7 +642,8 @@
     clearTimeout(fading); hush();
     if (!c.mess) { box.classList.add('tidy'); plain(); return; }
     data = c.wild.data;
-    for (i = 0; i < N; i++) data[i * 4 + 3] = 255;
+    for (i = 0; i < N; i++) { data[i * 4 + 3] = 255; c.passed[i] = 0; }
+    c.asked = null;                                        // the knots are somewhere else each time
     c.left = c.total; c.tangled = true;
     box.classList.remove('tidy'); veil(c);
   }
@@ -656,19 +660,41 @@
     if (on.tidy) on.tidy(glad);
     buttons();
   }
-  // the comb at (x, y): the mess goes away in a round around it, with a soft rim; what was combed stays combed
-  function comb(c, x, y, hit) {
+  // where the knots are, drawn when the comb comes to a messy client: most of the mess asks for `asks` passes of the comb,
+  // and patches of it (`knotted` of the mess, soft waves with phases drawn now) ask for `knots` (the line of the comb)
+  function knot(c) {
+    var g = gear || {}, few = g.asks || 1, many = g.knots || few, share = many !== few ? g.knotted || 0 : 0, f = new Float32Array(N), p = [], v, cut = Infinity, i, gx, gy, n = 0;
+    c.asked = new Uint8Array(N);
+    if (share > 0) {
+      for (i = 0; i < 4; i++) p.push(Math.random() * 6.2832);
+      v = new Float32Array(c.total);
+      for (i = 0; i < N; i++) {
+        gx = i % GW; gy = (i - gx) / GW;
+        f[i] = Math.sin(gx * 0.085 + p[0]) * Math.cos(gy * 0.07 + p[1]) + 0.6 * Math.sin((gx + gy) * 0.06 + p[2]) + 0.6 * Math.cos((gx - gy) * 0.05 + p[3]);
+        if (c.hairy[i]) v[n++] = f[i];
+      }
+      v.sort(); cut = v[Math.min(n - 1, Math.floor(n * (1 - share)))];
+    }
+    for (i = 0; i < N; i++) c.asked[i] = f[i] >= cut ? many : few;
+  }
+  // the comb at (x, y), after a step of its way: under it the mess goes away little by little, by the way the comb makes
+  // over each place (`gain`: the step, in passes; less on the soft rim). A comb that stands still takes nothing
+  function comb(c, x, y, hit, gain) {
     var R = c.wet >= DAMP ? COMB * WIDE : COMB;             // wet hair is easier to comb
     var data = c.wild.data, gx0 = Math.max(0, Math.floor((x - R) / CELL)), gx1 = Math.min(GW - 1, Math.floor((x + R) / CELL)), gy0 = Math.max(0, Math.floor((y - R) / CELL)), gy1 = Math.min(GH - 1, Math.floor((y + R) / CELL));
     var gx, gy, dx, dy, r, v, i, old;
+    if (!gain) return;
     for (gy = gy0; gy <= gy1; gy++) for (gx = gx0; gx <= gx1; gx++) {
       dx = (gx + 0.5) * CELL - x; dy = (gy + 0.5) * CELL - y; r = Math.sqrt(dx * dx + dy * dy);
       if (r >= R) continue;
-      v = r <= R - SOFT ? 0 : Math.round(255 * (r - (R - SOFT)) / SOFT);
       i = gy * GW + gx; old = data[i * 4 + 3];
+      if (!old) continue;
+      c.passed[i] += gain * (r <= R - SOFT ? 1 : (R - r) / SOFT);
+      v = Math.round(255 * (1 - c.passed[i] / c.asked[i]));
+      if (v < 0) v = 0;
       if (v >= old) continue;
       data[i * 4 + 3] = v;
-      if (c.hairy[i] && old >= 128 && v < 128) c.left--;
+      if (c.hairy[i] && old >= QUIET && v < QUIET) c.left--;
       if (gx < hit[0]) hit[0] = gx; if (gy < hit[1]) hit[1] = gy; if (gx > hit[2]) hit[2] = gx; if (gy > hit[3]) hit[3] = gy;
     }
   }
@@ -679,9 +705,10 @@
     for (k = c.rooted; k < c.hung; k++) {
       i = order[k];
       a = data[i * 4 + 3];
-      if (!a || c.going[i] || data[from[i] * 4 + 3] >= 128) continue;
+      if (!a || c.going[i] || data[from[i] * 4 + 3] >= QUIET) continue;
       if (!c.paint[i]) { data[i * 4 + 3] = 0; continue; }
-      if (a >= 128) { data[i * 4 + 3] = 127; if (c.hairy[i]) c.left--; }   // the soft rim of the comb goes with it
+      if (a >= QUIET && c.hairy[i]) c.left--;              // what goes this way counts as combed
+      if (a > 127) data[i * 4 + 3] = 127;                  // the soft rim of the comb goes with it
       c.going[i] = 1; cells.push(i);
       gx = i % GW; gy = (i - gx) / GW;
       if (gx < box[0]) box[0] = gx; if (gy < box[1]) box[1] = gy; if (gx > box[2]) box[2] = gx; if (gy > box[3]) box[3] = gy;
@@ -702,12 +729,14 @@
     if (ebbs.length) requestAnimationFrame(wane); else ebbing = false;
   }
   function tidy(c, x0, y0, x1, y1) {
-    var n = Math.max(1, Math.ceil(Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 16)), hit = [GW, GH, -1, -1], was = c.left, i;
-    for (i = 1; i <= n; i++) comb(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, hit);
+    var far = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), n = Math.max(1, Math.ceil(far / 16)), hit = [GW, GH, -1, -1], i;
+    var gain = far / n / ((c.wet >= DAMP ? COMB * WIDE : COMB) * 2 - SOFT);   // a pass: the comb goes across a place, through its middle
+    if (!c.asked) knot(c);
+    for (i = 1; i <= n; i++) comb(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, hit, gain);
     if (hit[2] < 0) return;
     veil(c, hit[0], hit[1], hit[2], hit[3]);
     pull(c);
-    if (c.left < was && on.did) on.did('work');            // some mess went away
+    if (on.did) on.did('work');                            // some mess went away
     if (c.left <= c.total * (1 - TIDY)) settle(c, true);
   }
 
@@ -1439,9 +1468,12 @@
     },
     fresh: fresh,
     undo: undo,
-    tool: function (t) { if (t !== undefined && t !== tool) { stop(); tool = t; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) { hurry(cur); colour(cur); } } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
+    tool: function (t, line) { if (t !== undefined && t !== tool) { stop(); tool = t; gear = line || null; if (tool === 'dye') prime(cur); if (tool === 'braid' && cur) { hurry(cur); colour(cur); } if (tool === 'comb' && cur && cur.tangled && !cur.asked) knot(cur); } return tool; },   // 'comb', 'scissors', 'clipper', 'tonic', 'spray', 'dryer', 'braid', 'dye' or null: nothing in the hand
     messy: function () { return !!(cur && cur.tangled); },
     mess: function () { return cur && cur.tangled && cur.total ? cur.left / cur.total : 0; },   // how much of the mess is still to comb, 0 to 1
+    // for the tests: how many passes of the comb the mess asks for at a point of the painting (0: no mess there, or no comb yet), and how much of the mess asks for what
+    asks: function (x, y) { var i = Math.floor(y / CELL) * GW + Math.floor(x / CELL); return cur && cur.tangled && cur.asked && cur.hairy[i] ? cur.asked[i] : 0; },
+    knots: function () { var o = { two: 0, three: 0, other: 0, mark: 0 }, i, a; if (!cur || !cur.tangled || !cur.asked) return o; for (i = 0; i < N; i++) if (cur.hairy[i]) { a = cur.asked[i]; if (a === 2) o.two++; else if (a === 3) { o.three++; o.mark = (o.mark * 31 + i) % 1000000007; } else if (a !== 1) o.other++; } return o; },
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
     has: function (id) { return !!clients[id] && !clients[id].gone && !!clients[id].kept; },   // the paintings of this client came, and it is built
