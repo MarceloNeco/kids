@@ -234,7 +234,72 @@ put photos of people or children's names in the repository (it is public).
   3 findings reproduced (2 medium, 1 low), each fixed after its red test (CK-14 to CK-16): with the curls the hood and the collar were cut in a straight line, the earring slid from behind the ear to the cheek, a stripe of hair was left across the
   neck of the pigtails. **When the engine throws, the stage shows the still painting of the front and says nothing: a test that compares two frames passes for nothing (it happened here, from a comment at the end of a statement in the middle of a
   line, again); the three new tests check first that the turn was drawn (`T.turned`).** 21 image credits spent of the ceiling of 150 the owner gave;
-  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 235. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
+  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 238. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
+- Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
+  30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
+  R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
+  `cozinha/stage3d.js` is the meter of the tests: it draws the object alone, then with everything else black in front of it, and counts the points (`part`, `box`, `cut`); glass counts as "in
+  front"; things marked `userData.fleeting` and sprites do not. In `steps3d.js`, `blockers()` lists the boxes of what is on the counter and of where the things of the step move to, and
+  `reframe()` finds the place of the cook (`stand`): behind the counter, with the camera higher if that is enough, or beside the things; the hat stays below the instruction of the page
+  (`ocupado().cima` in `passos.js`). **A new step with something that moves up or sideways needs its line in `blockers()`.** The hint hand moves away from the head (`foraDoRosto`,
+  `Steps3D.cabeca`). At the table (`dinner3d.js`) a name goes over the head (`nameAt`, `crown`; `acima` in `app.js`), on the table only for the row nearest the camera of a long table; the
+  glass of who faces the camera stands beside them (`ASIDE`). Before: the head showed 14 % to 57 % at the fridge, 19 % to 53 % at the oven; now 98 % or more on every step of the 15 recipes
+  on 4 screen sizes, also with the animations on. What of the page floats over the scene reaches the camera through `ocupado()` of `passos.js`: `cima` (the instruction), `esq` (the
+  "Tela inteira" tab), `sobre` (the waiting dial); **a new piece of the page that floats over the scene goes into `sobre`**. The full battery showed an old defect of 0.17.0, fixed here
+  (CA-11): **on leaving a step, the clock of the hint hand was armed again, so the hand of the old step showed up in the next one** (`saiu` in `passos.js`). One independent review: "não pode
+  publicar", 7 findings reproduced (1 high: on a small upright phone the ingredient cards covered the cook and the blender, worse than before), over the method's limit of 5, so the slice was
+  split: five fixed here, each a red test first (CA-12 to CA-15: more than 6 cards go four to a row on an upright phone; the balloon of who wants more sits below the name; each person at the
+  table has two touch areas in one button, the face and the own plate, `.toque-prato`; **the sight tests keep the "Tela inteira" tab on the page and fail when a step does not open in 3D**),
+  two low ones left as game PENDENCIAS #44 (the helping of jelly covers 8 % to 11 % of who eats; brother and sister are never seated in the test; screens narrower than 360 points).
+  No new painting, no credit, no sound. Shelf 237. Not tried on a real tablet or phone. **The Kids line of `frentes/INDICE.md` says the other
+  account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: second slice (the town, inside the places, the "Cozinhar" button of the
+  menu on an upright tablet: game PENDENCIAS #42), own spec and red tests first.
+- Before: 30/Dec/2026, fifth (cloud coding session, baby care game conversation) — **Nana Neném 0.2.0, the changes of scene with movement** (owner,
+  30/Dec/2026: "deixa o jogo mais completo e com transições que fazem mais sentido"; "não precisa esperar meu teste"; game PENDENCIAS #5; spec
+  `docs/specs/bebe-fatia-3.md`, RN-52 to RN-64, CA-80 to CA-95; tests `nana-nenem/teste/moves.test.js`, committed red before the code; the helpers of the
+  screen tests are now `teste/stage.js`). He is seen going from place to place, with the paintings that existed (no new painting, no credit): mat ↔ her
+  arms (his drawing of the mat travels, over her painting, to where she waits at the lower edge of the screen, then she lifts him: `inArms`, `onWay`,
+  `carried`), her arms → crib and crib → mat (`asleep(alpha, face)`), mat ↔ changer sideways as one strip (`strip`: **the pictures behind are wider than the
+  screen, so the way is longer than the screen**), lap → shoulder inside the painting (`scene.js` got `group.carry`: a part of a painting taken somewhere
+  else; `PART`), a small nestle for cloth or bottle. `kindOf(a, b)` names the change; `pictures()` puts on the stage; the numbers are `TILT`, `TIME`, `MEET`,
+  `LIFT`, `NEST`, `RISE`, `PART`. Pieces keep their place in `home` and a change adds to it with `put` (at rest the style is exactly the one from before).
+  **A change that began ends before the next begins, and goes back by the same way when asked back (`mixing`); the step of a care waits for it (`work`).**
+  **His size is the one of the place he is in (`mix`), never of the place he was asked to go to.** The test hook `__game.move()` tells what is on the stage and
+  `__game.painted()` what the painter of the whole paintings was really given: the tests compare both in every frame (`honest`), look for two of him apart
+  or a jump (`together`) and for a snap (`steady`). **A test of speed measured against a single frame is too rough: compare with the frame of at least 30 ms
+  before.** One independent review: "não pode publicar", 6 findings reproduced (3 medium, 3 low), over the method's limit of 5, so the slice was split: the
+  three medium ones fixed here, red tests first (CA-91 to CA-95: a care tapped in the middle of a change made him jump; no way up from the crib on the morning
+  of the name; the tests did not see what the painter got); left as game PENDENCIAS #11 (the open blanket changes size on its way out) and #12 (upright, his
+  face passes behind the drawer for a moment on the way to her arms). 30 planted errors bite. Nobody has seen it on a real phone or tablet. Shelf 236. Next:
+  the owner and his daughters play; then the blanket tip as cloth (#10), mother's hands at the pick-up (#13, a new painting) and `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.25.0, the braid
+  seen from the side** (game PENDENCIAS #59; spec `docs/specs/estudio-fatia-17.md`, RN-55 to RN-67, CA-117 to CA-142;
+  tests `peluqueria/teste/estudio-lado-tranca.test.js`, committed red before the code). The view of the girl has braids:
+  its line in `views` of `clients.js` gained `braid`, `spare`, `plait`, `roots` (13 points where the braid meets the
+  forehead and the temple), `hangs` (470) and `pays` (40). **A way seen from the side pays to leave its painted braid**:
+  the shortest way through the paint cut the cornrows of the top of the head slantwise and the lock came in pieces;
+  `tolls` in `hair.js` prices each cell of braid by how much darker it is than the braid around it (the dark line
+  between two braids), and `priced` finds the ways with a heap (the sweep of `ways` took 120 ms with prices; the front,
+  whose line has no `pays`, still uses `ways`). With 12 the lock still came in pieces; 40 was chosen by looking at four
+  settings side by side on the screen. The head now turns with braids in the hair too (it changes RN-43 of slice 16):
+  `even(from, to)` in `swap` gives the other view as much braid (`c.told` = how much there was at the last turn; only
+  how much passes, not which lock). More braid is made from the roots along the ways, over what the view had. **Less
+  braid: the braid stays above one straight soft line (`MELT`, 72 points) and the loose hair is all back, as while a
+  braid is being made.** Two other ways were tried and seen on the screen first: loose hair back only under the braid
+  that went (pieces with stepped edges) and loose hair back only below the line (a shelf of hair at the height of the
+  line, as the comb leaves in its own view). One colour for the whole head: `colour` does nothing while there is braid,
+  `swap` takes the colour along at every turn (`tinge(c, k)`), and a gesture keeps the colour the braid had when it
+  began (`hue` in the undo), so undo gives the braid back in that colour. **`tinge` only makes the sheet: the braid on
+  the screen changes at the next `weave`.** `got(key)` asks the client a view is of too: without the painting of the
+  braid of the front there is no braid from the side (Done shows the front). The two paintings were cut by program from
+  the one paid in slice 16 (no credit spent; `side.py` in `frentes/passagens/materiais/estudio-lado/`: the braid has the
+  colour of skin in its shade, so it is told from the neck by texture). Sixteen planted errors, one at a time: eleven
+  bit, five escaped and each got a test. Five older tests changed, each said in the spec. One independent review: "não
+  pode publicar", 5 findings reproduced (2 high, 1 medium, 2 low), each of the four in the code with its red test before
+  the fix (CA-137 rewritten, CA-138, CA-140 to CA-142). Known and left: the comb, in its own view, leaves the loose hair
+  with a straight top edge (as since 0.17.0). **The phrase of the news in `catalogo.js` has at most 180 letters in each
+  language** (`teste/novidades.test.js`). Shelf 235. Not tried on a real phone. Next: smile, startle and blink from the
+  side; then the reveal from several sides; the whole state of this front is in `frentes/passagens/kids-peluqueria.md`.
 - Before: 30/Dec/2026 (cloud coding session, Slide conversation, now on the owner's other account) — shelf 234, the Slide card tells the week's news of its
   version 0.11.4 (spec `docs/specs/descida-3d-card.md`, RN-1): a step to the side also moves the girl. Only the `atualizado` line of the card in `catalogo.js` changed; the game
   itself lives in `FeatureTesting/descida-3d/` and nothing of it is here. Next: hear the owner.

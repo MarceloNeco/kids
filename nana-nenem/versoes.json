@@ -2,6 +2,26 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.2.0",
+      "data": "30/Dez/2026",
+      "hora": "12:30:00",
+      "pt": [
+        "👶 Agora dá para ver o neném indo de um lugar ao outro: do tapete para o colo da mamãe, do colo para o ombro, dos braços para o berço",
+        "🧺 Na hora da fralda a tela anda para o lado até o trocador, e ele é levantado no caminho",
+        "🌅 De manhã ele sobe do berço e pousa no tapete"
+      ],
+      "en": [
+        "👶 Now you can see the baby going from one place to another: from the mat to mommy's lap, from her lap to her shoulder, from her arms to the crib",
+        "🧺 At diaper time the screen slides sideways to the changing table, and he is lifted on the way",
+        "🌅 In the morning he comes up from the crib and lands on the mat"
+      ],
+      "es": [
+        "👶 Ahora se ve al bebé yendo de un sitio a otro: de la alfombra al regazo de mamá, del regazo al hombro, de los brazos a la cuna",
+        "🧺 A la hora del pañal la pantalla se desliza hacia un lado hasta el cambiador, y lo levantan por el camino",
+        "🌅 Por la mañana sube de la cuna y se posa en la alfombra"
+      ]
+    },
+    {
       "versao": "0.1.1",
       "data": "30/Dez/2026",
       "hora": "05:10:00",

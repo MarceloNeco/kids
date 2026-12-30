@@ -21,7 +21,8 @@
    of clients.js), with its own paintings and its own strands, built like a client once its paintings have come. Its line
    says whose view it is (of) and which hair of that client it shows (fits): the columns and the heights that match. When
    the head turns, the cuts of the strands that changed since the last turn, the dye when it changed, and how wet the hair
-   is go from the one in the chair to the other.
+   is go from the one in the chair to the other. A view may have its braids (spec docs/specs/estudio-fatia-17.md): the head
+   turns with braids in the hair too, and the other one gets as much braid as this one has (even), in the same colour.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
@@ -53,9 +54,11 @@
   var EBB = 220;                                           // how long a loose piece of the mess takes to go away, in ms
   var FADE = 450;                                          // how long the rest of the mess takes to go away, in ms
   var HEM = 24;                                            // the soft rim of what the comb unbraids, in points of the painting
+  var MELT = 72;                                           // the soft line above which the braid stays when less of it comes from the other view, in points of the painting
   var LOCK = 34, RIM = 16;                                 // a lock of braid: half its width, and its soft rim, in points of the painting
   var SWIFT = 900;                                         // a lock grows from the root to the finger this fast, in points a second
   var HELP = 800;                                          // the rest of the braid makes itself, from the root to the tips, in this long, in ms
+  var GAP = 4, AROUND = 3;                                 // a way that pays to pass from one braid to another: how much darker than the braid around it (the cells up to AROUND away) a cell is counts GAP times, up to the whole price
   var EDGE = 12, NIGH = 6, SLANT = 3;                      // the soft edge of the rest that makes itself, how close to the hair a finger is on it, and how far aside a braid that falls leans in one row, in cells
   var WOVEN = 0.7, LOOSE = 0.03;                           // this much of the braid made: the rest makes itself; this little of it left under the comb: the rest goes
   var TILE = 64;                                           // the dye is put on the hair in squares of this many cells
@@ -88,11 +91,11 @@
     ask();
   }
   function sheet(pic) { var c = d.createElement('canvas'); c.width = W; c.height = H; if (pic) c.getContext('2d').drawImage(pic, 0, 0, W, H); return c; }
-  function small(c) {                                      // how solid the picture is in each cell: halved twice, each cell gets the mean of its 16 points
+  function small(c, light) {                               // how solid the picture is in each cell: halved twice, each cell gets the mean of its 16 points (light, when given: how light each cell is, too)
     var w = W, h = H, half, data, out = new Uint8Array(N), i;
     while (w > GW) { half = d.createElement('canvas'); half.width = w / 2; half.height = h / 2; half.getContext('2d').drawImage(c, 0, 0, w, h, 0, 0, w / 2, h / 2); c = half; w /= 2; h /= 2; }
     data = c.getContext('2d').getImageData(0, 0, GW, GH).data;
-    for (i = 0; i < N; i++) out[i] = data[i * 4 + 3];
+    for (i = 0; i < N; i++) { out[i] = data[i * 4 + 3]; if (light) light[i] = 0.3 * data[i * 4] + 0.59 * data[i * 4 + 1] + 0.11 * data[i * 4 + 2]; }
     return out;
   }
 
@@ -230,10 +233,10 @@
   // cell is braided, is a second small sheet (sheds, shorn), which the hair on the screen is made through. A client
   // without the painting has no braid
   function knit(c, ink) {
-    var a, i, j, k, gx, gy;
-    c.weave = null; c.done = c.tied = c.some = c.shed = c.strips = 0;
+    var a, i, j, k, gx, gy, light;
+    c.weave = null; c.done = c.tied = c.some = c.shed = c.strips = c.told = 0;   // told: how much of the braid was made at the last turn of the head
     if (!c.pics.braid) return;
-    c.weave = sheet(c.pics.braid); a = small(c.weave);
+    c.weave = sheet(c.pics.braid); light = c.pays ? new Float32Array(N) : null; a = small(c.weave, light);
     c.strip = new Uint8Array(N); c.twine = new Uint8Array(ink);
     for (i = 0; i < N; i++) {
       if (!a[i]) continue; gx = i % GW; gy = (i - gx) / GW;
@@ -244,7 +247,26 @@
     c.plaits = c.kx.createImageData(GW, GH);
     c.shorn = d.createElement('canvas'); c.shorn.width = GW; c.shorn.height = GH; c.sx = c.shorn.getContext('2d');
     c.sheds = c.sx.createImageData(GW, GH);
+    c.toll = light ? tolls(c, light) : null;
     rooted(c);
+  }
+  // Where the line of the client says so (pays), a way through the braids pays to pass from one braid to another, so that
+  // a lock follows the braid it was born in and does not cut across the braids: a cell of the painting of the braid that
+  // is darker than the braid around it (the dark line between two braids) costs up to 1 + pays; any other cell costs 1
+  function tolls(c, light) {
+    var toll = new Float32Array(N), w = GW + 1, sum = new Float64Array(w * (GH + 1)), many = new Int32Array(w * (GH + 1)), gx, gy, i, x0, y0, x1, y1, n, mean;
+    for (gy = 0; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {   // how light the braid is, and how many cells of it there are, above and to the left of each cell
+      i = gy * GW + gx; n = (gy + 1) * w + gx + 1;
+      sum[n] = sum[n - 1] + sum[n - w] - sum[n - w - 1] + (c.strip[i] ? light[i] : 0); many[n] = many[n - 1] + many[n - w] - many[n - w - 1] + c.strip[i];
+    }
+    for (gy = 0; gy < GH; gy++) for (gx = 0; gx < GW; gx++) {
+      i = gy * GW + gx; toll[i] = 1; if (!c.strip[i]) continue;
+      x0 = Math.max(0, gx - AROUND); y0 = Math.max(0, gy - AROUND); x1 = Math.min(GW, gx + AROUND + 1); y1 = Math.min(GH, gy + AROUND + 1);
+      n = many[y1 * w + x1] - many[y0 * w + x1] - many[y1 * w + x0] + many[y0 * w + x0];
+      mean = (sum[y1 * w + x1] - sum[y0 * w + x1] - sum[y1 * w + x0] + sum[y0 * w + x0]) / n;
+      toll[i] = 1 + c.pays * Math.max(0, Math.min(1, GAP * (mean - light[i]) / Math.max(mean, 1)));
+    }
+    return toll;
   }
   // where the braid grows from and which way: how far each cell that can be braided is from the root by its way, in
   // cells (span), the cell before it on that way (stem), and the cells in order from the root (rank; tip: the furthest).
@@ -264,7 +286,7 @@
     if (c.roots) for (i = 0; i < c.roots.length; i++) { q = onHair(c, c.roots[i][0], c.roots[i][1], 2 * NIGH); if (q >= 0) seeds.push(q); }
     if (!seeds.length) for (i = 0; i < N && !seeds.length; i++) if (head[i]) seeds.push(i);
     for (i = 0; i < seeds.length; i++) span[seeds[i]] = 0;
-    ways(c, head, box, span);
+    ways(c, head, box, c.toll ? new Float32Array(span) : span);   // with a price to pass from a braid to another, the price of a way is not its length
     if (c.hangs) {
       fall(c, low);
       for (rest = new Uint8Array(N), near = new Float32Array(N), i = 0; i < N; i++) { rest[i] = c.twine[i] && span[i] >= BIG ? 1 : 0; near[i] = span[i] < BIG ? 0 : BIG; }
@@ -276,11 +298,13 @@
     stats.rooted = performance.now() - t;
   }
   // the shortest ways go on into the cells of `may`, from the cells beside them that have a way already. `far` says
-  // how far each cell is from where these ways start: from the root (then it is span itself) or, for the hair beside
+  // how far each cell is from where these ways start: from the root (then it is span itself, or the price of the way where
+  // ways have a price: tolls) or, for the hair beside
   // the braids, from the braid, so that such a cell takes the way of the braid nearest to it and never a long way
   // through the loose hair
   function ways(c, may, box, far) {
     var span = c.span, stem = c.stem, moved = true, i, j, k, q, gx, gy, v, best, from, pass, a, b;
+    if (c.toll) { priced(c, may, far); return; }
     while (moved) for (moved = false, pass = 0; pass < 2; pass++) for (a = box[1]; a <= box[3]; a++) for (b = box[0]; b <= box[2]; b++) {
       gy = pass ? box[3] + box[1] - a : a; gx = pass ? box[2] + box[0] - b : b; i = gy * GW + gx; if (!may[i]) continue;
       for (best = far[i], from = -1, j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
@@ -289,6 +313,30 @@
         v = far[q] + (j && k ? 1.4142 : 1); if (v < best - 0.001) { best = v; from = q; }
       }
       if (from >= 0) { span[i] = span[from] + best - far[from]; far[i] = best; stem[i] = from; moved = true; }
+    }
+  }
+  // the same where ways have a price (tolls): `far` is the price of the way to each cell, span its length. The cheapest
+  // cell that has a way gives its neighbours theirs, one after the other (a heap keeps the cheapest on top): the ways
+  // wind along the braids, and going over the cells row by row until nothing moves would take many rounds
+  function priced(c, may, far) {
+    var span = c.span, stem = c.stem, toll = c.toll, cell = [], cost = [], n = 0, i, j, k, q, gx, gy, v, step, at, up, down, key, id;
+    function push(key, id) {
+      for (at = n++; at > 0; at = up) { up = (at - 1) >> 1; if (cost[up] <= key) break; cost[at] = cost[up]; cell[at] = cell[up]; }
+      cost[at] = key; cell[at] = id;
+    }
+    for (i = 0; i < N; i++) if (far[i] < BIG) push(far[i], i);
+    while (n) {
+      i = cell[0]; v = cost[0]; key = cost[--n]; id = cell[n];
+      for (at = 0; (down = 2 * at + 1) < n; at = down) { if (down + 1 < n && cost[down + 1] < cost[down]) down++; if (cost[down] >= key) break; cost[at] = cost[down]; cell[at] = cell[down]; }
+      if (n) { cost[at] = key; cell[at] = id; }
+      if (v > far[i]) continue;                            // a cheaper way came to it meanwhile
+      gx = i % GW; gy = (i - gx) / GW;
+      for (j = -1; j <= 1; j++) for (k = -1; k <= 1; k++) {
+        if (gx + k < 0 || gx + k >= GW || gy + j < 0 || gy + j >= GH || (!j && !k)) continue;
+        q = i + j * GW + k; if (!may[q]) continue;
+        step = j && k ? 1.4142 : 1; v = far[i] + step * (toll[i] + toll[q]) / 2;
+        if (v < far[q] - 0.001) { far[q] = v; span[q] = span[i] + step; stem[q] = i; push(v, q); }
+      }
     }
   }
   // the hair that falls, from the row `low` down: a cell of braid comes from the one right above it; with none there,
@@ -740,12 +788,16 @@
   // very short hair of the body (scalp), which shows between the braids; what takes no dye (spare: golden rings, a fold of
   // the ear) is put back over it as it came
   function colour(c) {
-    var n = [0], i, k = 0, s, x, o;
-    if (!c.weave) return;
+    var n = [0], i, k = 0;
+    if (!c.weave || c.some) return;                        // while there is braid in the hair its colour stays: it is the same from every side
     dyes.forEach(function () { n.push(0); });
     if (c.dyed) for (i = 0; i < N; i++) if (c.grid[i]) n[c.tint[i]]++;
     for (i = 1; i < n.length; i++) if (n[i] > n[k]) k = i;
-    if (k === (c.shade || 0)) return;
+    tinge(c, k);
+  }
+  function tinge(c, k) {                                   // the braid in the colour of the dye k (0: as painted)
+    var s, x, o;
+    if (!c.weave || k === (c.shade || 0)) return;
     c.shade = k; c.woven = null;
     if (!k) return;
     o = dyes[k - 1]; s = sheet(c.worn.scalp); s.getContext('2d').drawImage(c.weave, 0, 0);   // what is to be dyed
@@ -830,11 +882,15 @@
   }
   // no braid at all, at once and with nothing noted: a client who sits down. True when there was some
   function unbind(c) {
+    var had = slack(c);
+    if (c.weave) weave(c);
+    return had;
+  }
+  function slack(c) {                                      // the same, without the screen: also for one that is not in the chair
     var had = !!c.some, i;
     if (!c.weave) return false;
     if (had) for (i = 0; i < N; i++) c.plaits.data[i * 4 + 3] = c.sheds.data[i * 4 + 3] = 0;
-    c.done = c.tied = c.some = c.shed = 0;
-    weave(c);
+    c.done = c.tied = c.some = c.shed = c.told = 0;
     return had;
   }
 
@@ -1048,7 +1104,7 @@
     return true;
   }
 
-  function begin() { stamp++; prior = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false }; }
+  function begin() { stamp++; prior = -1; gesture = { old: {}, cells: [], was: [], knots: [], tied: [], box: [GW, GH, -1, -1], scare: 0, scared: false, hue: cur ? cur.shade || 0 : 0 }; }   // hue: the colour the braid has when the gesture begins
   function end() {
     var g = gesture, c = cur, s, i, any = false, knots = false, made = false;
     // a gesture of braid or of comb over braids is one when a cell with something to see changed: paint of the braid that
@@ -1063,7 +1119,7 @@
     if (knots) any = true; else g.knots = g.tied = [];
     for (s in g.old) { if (c.cut[s] !== g.old[s]) any = true; else delete g.old[s]; }
     if (g.cells.length) { any = true; stain(c, g.box[0], g.box[1], g.box[2], g.box[3], 0, 2); }   // the finger lifted: the sheets of the dyed hair get the dye of the gesture
-    if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was, knots: g.knots, tied: g.tied }); if (c.undo.length > KEEP) c.undo.shift(); }
+    if (any) { c.undo.push({ cut: g.old, cells: g.cells, was: g.was, knots: g.knots, tied: g.tied, hue: g.hue }); if (c.undo.length > KEEP) c.undo.shift(); }
     buttons();
   }
   // the finger lifts: the gesture ends here (the startled face stays a moment after it), or with the locks of braid it
@@ -1086,8 +1142,11 @@
       if (gx < spot[0]) spot[0] = gx; if (gy < spot[1]) spot[1] = gy; if (gx > spot[2]) spot[2] = gx; if (gy > spot[3]) spot[3] = gy;
     }
     if (spot[2] >= 0) { shades(c, spot[0], spot[1], spot[2], spot[3]); stain(c, spot[0], spot[1], spot[2], spot[3], 0, 2); paint(c, spot[0], spot[1], spot[2], spot[3], true); }
-    if (old.knots.length || tool === 'braid') colour(c);   // the dye may be another now
-    if (old.knots.length) { for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i] & 255, old.tied[i] >> 8); weave(c); paintAll(c); }   // the braid of the gesture goes back to what it was
+    if (old.knots.length) {                                // the braid of the gesture goes back to what it was, in the colour it had
+      for (i = 0; i < old.knots.length; i++) knotted(c, old.knots[i], old.tied[i] & 255, old.tied[i] >> 8);
+      if (c.some) tinge(c, old.hue || 0); else colour(c);
+      weave(c); paintAll(c);
+    } else if (tool === 'braid') colour(c);                // the dye may be another now
     buttons();
     if (on.did) on.did('undo');
   }
@@ -1114,11 +1173,11 @@
   function kin(a, b) { return a !== b && (a.of === b.id || b.of === a.id); }
   // who the head turns to: the view of the client in the chair, or the client of the view in the chair; null when there is none
   function mate() {
-    var id;
+    var id, to = null;
     if (!cur) return null;
-    if (cur.of) return clients[cur.of] || null;
-    for (id in clients) if (clients[id].of === cur.id && clients[id].kept) return clients[id];   // built: its paintings have come
-    return null;
+    if (cur.of) to = clients[cur.of] || null;
+    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept) to = clients[id];   // built: its paintings have come
+    return to && cur.some && !to.weave ? null : to;        // with braids in the hair the head turns only to a side that has its braids
   }
   // a number of one list of knots, where it is in another list of as many knots (straight between two knots, and beyond the last ones)
   function bend(v, a, b) {
@@ -1211,6 +1270,53 @@
     to.wet = from.wet;
     if (list.length) to.undo.length = 0;                   // what came from the other view is not undone here
   }
+  // The braid goes with the head (spec docs/specs/estudio-fatia-17.md): when how much of it is made in `from` changed
+  // since the last turn, `to` gets as much, as a share of its own braid. What is missing is made in order from the roots
+  // to the tips, with the soft edge of the rest that makes itself, over the braid `to` had; what is too much goes from
+  // the tips to the roots, and under it the loose hair is back (the loose hair beside the braids stays away while there is
+  // braid: bits of it far from the head would hang in the air). Which lock was made does not pass: how much does. True
+  // when something came
+  function even(from, to) {
+    var data, gone, rank, span, want, soft, lo, hi, mid, n, i, k, q, v, old;
+    if (!from.weave || !to.weave || from.done === from.told) return false;
+    from.told = from.done; want = Math.round(from.done / from.strips * to.strips);
+    if (from.done === from.strips || want >= to.strips) whole(to, 255);
+    else if (want <= 0) whole(to, 0);
+    else if (want > to.done) {                             // more: from the roots along the ways, over the braid this view had
+      data = to.plaits.data; rank = to.rank; span = to.span;
+      for (lo = 0, hi = to.tip + EDGE + 1, k = 0; k < 24; k++) {   // how far from the roots the braid goes: the nearest that gives as much
+        mid = (lo + hi) / 2;
+        for (n = 0, i = 0; i < rank.length; i++) {
+          q = rank[i]; if (!to.strip[q]) continue;
+          v = Math.max(0, Math.min(255, Math.round(255 * (mid - span[q]) / EDGE))); old = data[q * 4 + 3];
+          if ((old > v ? old : v) >= 128) n++;
+        }
+        if (n < want) lo = mid; else hi = mid;
+      }
+      for (i = 0; i < rank.length; i++) {
+        q = rank[i]; v = Math.max(0, Math.min(255, Math.round(255 * (hi - span[q]) / EDGE))); old = data[q * 4 + 3];
+        if (v > old) knotted(to, q, v, to.sheds.data[q * 4 + 3]);
+      }
+    } else if (want < to.done) {                           // less: the braid stays above one straight soft line, and the loose hair is all back, as while a braid is being made
+      data = to.plaits.data; gone = to.sheds.data; soft = MELT / CELL;
+      for (lo = 0, hi = GH + soft, k = 0; k < 24; k++) {   // the height of the line: the highest that leaves as much
+        mid = (lo + hi) / 2;
+        for (n = 0, q = 0; q < N; q++) {
+          if (!to.strip[q]) continue;
+          v = Math.max(0, Math.min(255, Math.round(255 * (mid - Math.floor(q / GW)) / soft))); old = data[q * 4 + 3];
+          if ((old < v ? old : v) >= 128) n++;
+        }
+        if (n < want) lo = mid; else hi = mid;
+      }
+      for (q = 0; q < N; q++) {
+        if (!to.twine[q]) continue;
+        v = Math.max(0, Math.min(255, Math.round(255 * (hi - Math.floor(q / GW)) / soft))); old = data[q * 4 + 3];
+        if (v < old || gone[q * 4 + 3]) knotted(to, q, Math.min(old, v), 0);
+      }
+    }
+    to.told = to.done; to.undo.length = 0;                 // what came from the other view is not undone here
+    return true;
+  }
   // a view whole again, with the colour it came with and nothing to undo; false when it was never in the chair
   function renew(c) {
     var list = [], s;
@@ -1219,7 +1325,7 @@
     for (s = 0; s < N; s++) c.tint[s] = 0;
     c.dyed = 0; c.hc.clearRect(0, 0, GW, GH); c.lc.clearRect(0, 0, GW, GH); c.undo.length = 0; c.wet = 0;
     for (s = 0; s < c.S; s++) list.push(s);
-    apply(c, list, false); reckon(c, c.kept); c.inked.fill(0); c.used = false;
+    apply(c, list, false); reckon(c, c.kept); c.inked.fill(0); c.used = false; slack(c);
     if (owner === c) owner = null;
     return true;
   }
@@ -1230,6 +1336,8 @@
     stop(); main = from.of ? to : from;
     if (main.as) dress(to, main.as[0], main.as[1]);
     carry(from, to);
+    even(from, to);                                        // and the braid,
+    if (to.some && from.some) { hurry(to); tinge(to, from.shade || 0); }   // in the colour it has here, also when it is as much braid as before
     if (to.of) to.used = true;                             // a view that was in the chair is made whole again when a client sits down
     owner = null;                                          // the sheets with dye on them were of the other one
     if (to.dyed) stain(to, 0, 0, GW - 1, GH - 1, 0, 2);
@@ -1337,7 +1445,7 @@
     tidy: function () { if (cur) settle(cur, false); },    // tidy at once, without the smile
     smile: function (yes) { stop(); if (yes) { clearTimeout(timer); look('smile'); } else calm(); },
     has: function (id) { return !!clients[id] && !clients[id].gone && !!clients[id].kept; },   // the paintings of this client came, and it is built
-    got: function (key) { return !!(cur && cur.pics[key]); },   // the client in the chair has this painting
+    got: function (key) { var main = cur && cur.of ? clients[cur.of] : null; return !!(cur && cur.pics[key] && (!cur.of || (main && main.pics[key]))); },   // the one in the chair has this painting, and so has the client it is a view of (Done shows the client)
     plaited: function () { return !!(cur && cur.tied); },   // there is braid in the hair
     // how much of the braid is made (done, 0 to 1), whether there is any (on) and whether it is complete (full); with a point of the painting, how solid the braid on the screen is there
     plait: function (x, y) { var c = cur; return x !== undefined ? point(pl, x, y) : { done: c && c.strips ? c.done / c.strips : 0, on: !!(c && c.tied), full: !!(c && c.strips && c.done === c.strips) }; },
