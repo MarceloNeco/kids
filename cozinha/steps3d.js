@@ -342,6 +342,8 @@ function abrir(host, info) {
       chef.position.x = x; chef.position.y = -1.05; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
       frame(cam, base.concat(corners(head)), 0, up, room); cam.updateMatrixWorld(); const f = flat(head);
       const hit = q => Math.min(f[2], q[2]) - Math.max(f[0], q[0]) > -0.02 && Math.min(f[3], q[3]) - Math.max(f[1], q[1]) > -0.02;
+      // things of the page that float over the scene (points of the scene, y down) must not be over the head either
+      if ((taken.sobre || []).some(q => hit([q[0] / w * 2 - 1, 1 - q[3] / h * 2, q[2] / w * 2 - 1, 1 - q[1] / h * 2]))) return false;
       return !blocks.some(k => hit(flat(k)));
     };
     // first behind the counter, with the camera a little higher if that is enough; then beside the things, on the nearer side

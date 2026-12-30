@@ -25,7 +25,9 @@ window.CozinhaPassos = function (K) {
       // a aba "Tela inteira" (peça comum, no meio da borda esquerda): quanto ela entra na cena, já pequena como fica durante o jogo
       var aba = document.querySelector('.tela-inteira-bt'), qa = aba && getComputedStyle(aba).display !== 'none' ? aba.getBoundingClientRect() : null;
       var esq = qa && qa.bottom > r.top && qa.top < r.bottom ? Math.max(0, Math.min(qa.right, qa.left + 30) - r.left) : 0;
-      return { baixo: r.bottom - y, lado: r.right - x, cima: cima, esq: esq }; };
+      // o que da página flutua em cima da cena (o relógio de esperar): a cabeça do cozinheiro não fica embaixo
+      var sobre = Array.prototype.map.call(palco.querySelectorAll('.timer-cena'), function (e) { var q = e.getBoundingClientRect(); return [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top]; }).filter(function (q) { return q[2] > q[0]; });
+      return { baixo: r.bottom - y, lado: r.right - x, cima: cima, esq: esq, sobre: sobre }; };
     var cena = Steps3D.abrir(host, Object.assign({ passo: p, receita: K.jogo().rec, lista: lista, nivel: nivelDe(lista), cor: corDe(lista), calmo: calmo(), ritmo: VA, dentro: function (u) { var l = dentroDe(u); return { lista: l, nivel: nivelDe(l), cor: corDe(l) }; }, feito: feito, ocupado: ocupado }, mais || {}));
     T = cena;
     // a mãozinha mostra o gesto só quando a criança fica parada (Fácil e Médio)
