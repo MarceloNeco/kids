@@ -24,7 +24,7 @@
   var FAST = 420, STILL = .35, COVER = [385, 985], TIP_TIME = calm ? .45 : 1.25, TURN = .75, FOLD_FAST = 1.6, CUT = [1440, 290, 690];   // seconds; FAST in screen points a second; TURN = the part of a fold in which the tip turns; FOLD_FAST = how much of a fold the finger can make in a second (a faster finger gets there first and the tip lands by itself); CUT = where the blanket folds, on the sheet of the bundle (850 x 1480): under his feet, how far from his middle beside him, and his shoulders (above them the sides stay open, or a tip would pass over his face)
   var im = {}, art = null, scene = null, alive = window.BabyAlive.create(calm), keep = null, dressed = -1, masks = {};
   var b = null, screen = 'wait', run = null, tips = null, W = 0, H = 0, wide = false, size = null, view = null, dpr = 1, now = 0, last = 0;
-  var grab = null, finger = null, moves = [], movedAt = -9, startled = 0, settled = 'mat', fade = null, waited = 0, mistakes = 0, refused = 0, ending = 0, burp = 0, eyes = 0, swing = 0, beat = 0, joy = 9, held = null, byKeys = false;
+  var grab = null, finger = null, stuck = null, moves = [], movedAt = -9, startled = 0, settled = 'mat', fade = null, waited = 0, mistakes = 0, refused = 0, ending = 0, burp = 0, eyes = 0, swing = 0, beat = 0, joy = 9, held = null, byKeys = false;
   var sun = { at: 0, drag: null }, stage = $('#stage'), tray = $('#tray');
   var SVG = { tick: '<svg viewBox="0 0 40 40"><path d="M7 21l9 9 17-19"/></svg>', basket: '<svg class="basket" viewBox="0 0 100 82"><path d="M10 30h80l-9 46H19z"/><ellipse cx="50" cy="30" rx="42" ry="11" fill="#b98754"/><path d="M15 48h70M18 62h64M34 40l4 35M66 40l-4 35M50 41v35" fill="none"/></svg>' };
   function hand(extra) { return '<svg class="line" viewBox="0 0 64 64"><g transform="translate(8 6) scale(.95)"><path d="M18 30V9a4.500 4.500 0 0 1 9 0v16l12 3c4 1 5 4 4.500 7l-2 12c-.6 4-3 6-7 6H24c-3 0-5-1-7-4L7 35c-2-4 3-7 6-4z"/></g>' + extra + '</svg>'; }
@@ -210,10 +210,13 @@
   function leads() { var s = step(); return run.variant ? s.other.to : s.to; }
   function locked() { return !!ending || !!(tips && tips.rest > 0); }        // a change of scene does not lose a tap
   function busy() { return locked() || !!fade; }
+  // where a thing, or the hand, counts (spec bebe-soltar-vale.md, RN-96, RN-99): on all of him, his whole drawing above the drawer, or
+  // around him in her arms; the used diaper, on the basket; the rocking, in a wide round about her arms
   function near(p) {
-    if (tips) return p && gap(p, goalAt()) < 90; if (!p) return false; var g = goalAt(), who = PLACE[where()].who;
-    if (!run || step().goal === 'baby') return who === 'baby' ? p.x > size.x - 8 && p.x < size.x + 770 * size.s + 8 && p.y > size.y - 8 && p.y < size.y + 1400 * size.s + 8 && p.y < (wide ? H : tray.getBoundingClientRect().top) : gap(p, g) < 240 * view.s + 30;
-    return gap(p, g) < Math.max(80, (step().goal === 'arms' ? 520 : 190) * (who === 'baby' ? size.s : view.s));
+    if (tips) return p && gap(p, goalAt()) < 90; if (!p) return false; var g = goalAt(), who = PLACE[where()].who, goal = run && step().goal;
+    var him = who === 'baby' ? p.x > size.x - 8 && p.x < size.x + 770 * size.s + 8 && p.y > size.y - 8 && p.y < size.y + 1400 * size.s + 8 && p.y < (wide ? H : tray.getBoundingClientRect().top) : gap(p, babyAt()) < 240 * view.s + 30;
+    if (!goal || goal === 'baby') return him; if (goal === 'basket') return gap(p, g) < 80; if (goal === 'arms') return gap(p, g) < Math.max(80, 520 * view.s);
+    return him || gap(p, g) < Math.max(80, 190 * (who === 'baby' ? size.s : view.s));
   }
   function doing(dt) {
     var g = rule().gesture, p = grab && grab.moved ? grab : finger;
@@ -253,7 +256,7 @@
   function lift(name) {        // the thing under the finger
     var c = icon(name, Math.round(PLACE[where()].who === 'mother' ? 260 * view.s : 330 * size.s)); held = $('#held'); held.textContent = ''; held.appendChild(c); held.hidden = false; held.half = c.width / 4;
   }
-  function letFall() { held = null; $('#held').hidden = true; document.querySelectorAll('.out').forEach(function (e) { e.classList.remove('out'); }); }
+  function letFall() { held = stuck = null; $('#held').hidden = true; document.querySelectorAll('.out').forEach(function (e) { e.classList.remove('out'); }); }
   stage.addEventListener('pointermove', function (e) {
     var p = grab && grab.id === e.pointerId ? grab : finger && finger.id === e.pointerId ? finger : null; if (!p) return; var d = Math.hypot(e.clientX - p.x, e.clientY - p.y); if (d < 1) return; p.x = e.clientX; p.y = e.clientY; movedAt = now; moves.push([now, p.x]);
     if (p === grab && !grab.moved && Math.hypot(p.x - p.sx, p.y - p.sy) > 10) { grab.moved = true; waited = 0; if (!tips) { var n = grab.care ? LOOK[grab.care].icon : run && (run.variant ? step().other.thing : step().thing); if (n) { lift(n); grab.e.classList.add('out'); } } }
@@ -261,7 +264,12 @@
     if (p === grab && run && rule().gesture === 'rub') alive.rub(p.x, p.y, d);
   });
   function drop(e) {
-    var tap; if (grab && grab.id === e.pointerId) { var g = grab; grab = null; letFall(); tap = !g.moved; if (tap && e.type !== 'pointercancel') touched(g.e); else if (g.no) refuse(); return; }
+    var tap; if (grab && grab.id === e.pointerId) {
+      if (e.type !== 'pointercancel') reach(); var g = grab; if (!g) return; grab = null; tap = !g.moved;        // a quick finger lets go before the moment in which the care would begin: it begins here
+      // let go on its target, the step goes on by itself, and the thing stays where it was let go (spec bebe-soltar-vale.md, RN-95, RN-100)
+      if (!tap && e.type !== 'pointercancel' && run && !run.alone && !locked() && near(g)) { if (held) stuck = { x: g.x, y: g.y }; else letFall(); alone(); return; }
+      letFall(); if (tap && e.type !== 'pointercancel') touched(g.e); else if (g.no) refuse(); return;
+    }
     if (!finger || finger.id !== e.pointerId) return; var f = finger; finger = null; if (f.far >= 12 || e.type === 'pointercancel') return;
     if (run) { if (now - f.from < .4 && near(f) && !locked()) alone(); return; } if (PLACE[where()].who !== 'baby') return;
     var low = f.y > size.y + 868 * size.s; alive.kick(low ? (f.x < size.x + 364 * size.s ? 0 : 1) : -1, f.x < size.cx ? 0 : 1, 1); if (gap(f, body(MAP.nose)) < 34) alive.blink();
@@ -448,14 +456,14 @@
   }
   // what lies on him or beside him is in its place from the very moment it appears, never one frame somewhere else
   function settle(dt) {
-    var lying = $('#under .lying'); if (lying) { var u = run.at, a = body(wide ? [800, 960] : [610, 1290]), z = 150 * size.s, t = goalAt(), k = run.alone || grab ? smooth(u) : smooth(u); lying.style.opacity = grab && grab.moved ? 0 : 1; place(lying, { x: a.x - z + (t.x - a.x) * k, y: a.y - z + (t.y - a.y) * k - raise }); }
+    var lying = $('#under .lying'); if (lying) { var u = run.at, a = body(wide ? [800, 960] : [610, 1290]), z = 150 * size.s, t = goalAt(), k = run.alone || grab ? smooth(u) : smooth(u); lying.style.opacity = grab && grab.moved || stuck ? 0 : 1; place(lying, { x: a.x - z + (t.x - a.x) * k, y: a.y - z + (t.y - a.y) * k - raise }); }
     if (run && LOOK[run.care].place) { var s = 860 / 640 * size.s, inn = Math.min(1, run.fell = (run.fell || 0) + dt * 3); $('#cover').style.transform = 'translate(' + (size.x - 45 * size.s) + 'px,' + (size.y + (690 - 60 * (1 - smooth(inn))) * size.s - raise) + 'px) scale(' + s + ')'; }
   }
   function extras(dt) {
     var g = run && rule().gesture, me = run && !ending && !step().thing || run && !ending && g === 'rub', goal = me ? goalAt() : null, m = $('#mark'); solid(m, me && run.at > .02 ? 1 : 0); if (me) m.style.transform = 'translate(' + (goal.x - 27) + 'px,' + (goal.y - 27 - (PLACE[run.place].who === 'mother' ? 190 * view.s : 250 * size.s)) + 'px) scale(' + (.3 + run.at * .9) + ')';
     joy += dt; var up = Math.min(1, joy / 1.3), at = babyAt(); solid($('#joy'), joy < 1.3 ? Math.sin(up * 3.14) : 0); if (joy < 1.3) $('#joy').style.transform = 'translate(' + (at.x + 34) + 'px,' + (at.y - 110 - up * 46) + 'px)';
     burp = ending && run.care === 'lap' ? Math.min(1, Math.max(0, Math.min((1.5 - ending) / .15, (ending - .35) / .3))) : 0; var o = ending && run.care === 'lap' ? (1.5 - ending) / 1.2 : 2, c = ofMother(BURP); solid($('#puff'), o < 1 ? Math.sin(o * 3.14) : 0); if (o < 1) $('#puff').style.transform = 'translate(' + (c.x + 6 + o * 26) + 'px,' + (c.y - 40 - o * 44) + 'px) scale(' + (.5 + o * .7) + ')';
-    if (held && grab) { var hold = run && doing(0) && (g === 'drag' || g === 'pull'); $('#held').style.opacity = hold ? 1 - smooth(run.at * 1.5) : 1; $('#held').style.transform = 'translate(' + (grab.x - held.half) + 'px,' + (grab.y - held.half * 1.25) + 'px)'; }
+    var by = grab || stuck; if (held && by) { var hold = run && (stuck || doing(0) && (g === 'drag' || g === 'pull')); $('#held').style.opacity = hold ? 1 - smooth(run.at * (stuck ? 1.1 : 1.5)) : 1; $('#held').style.transform = 'translate(' + (by.x - held.half) + 'px,' + (by.y - held.half * 1.25) + 'px)'; }
     settle(dt);
   }
   // --- the help button (spec bebe-fatia-4.md): tapped, the whole help comes at once and stays ASK seconds of being seen. It only shows:

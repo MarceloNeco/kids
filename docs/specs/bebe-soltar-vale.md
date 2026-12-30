@@ -21,8 +21,8 @@ o passo volta ao começo (RN-5 e RN-18 de `bebe-fatia-1.md`). Um toque na coisa,
   colo da mamãe, ao redor dele nos braços dela (o mesmo lugar onde hoje um cuidado começa). O alvo da fralda usada continua sendo o
   cesto, na gaveta.
 - **RN-97.** Segurar a coisa em cima do alvo continua fazendo o passo andar, agora nele inteiro.
-- **RN-98.** Solta **fora** do alvo, a coisa volta para a gaveta e o passo volta, como hoje. Levar a coisa de volta à gaveta é o jeito
-  de desistir.
+- **RN-98.** Solta **fora** do alvo, a coisa volta para a gaveta e o passo não anda sozinho: volta, ou fica onde parou, como hoje
+  (RN-18 da fatia 1). Levar a coisa de volta à gaveta é o jeito de desistir.
 - **RN-99.** Os gestos da mão (carinho, tapinhas, segurar) valem nele inteiro, e um toque curto em qualquer lugar dele faz o passo
   sozinho. Balançar (ninar) não muda: já vale numa área grande.
 - **RN-100.** Enquanto o passo anda sozinho depois de solta, a coisa fica onde foi solta e some aos poucos; não pula de volta para a
@@ -40,8 +40,8 @@ Testes em `nana-nenem/teste/drop.test.js`, escritos antes do código.
 
 - **CA-141.** Dado o passo da fralda limpa, quando ela é arrastada até o rosto dele (longe do quadril) e solta na hora, então o passo
   termina sozinho; enquanto anda, a fralda está onde foi solta e não na gaveta. Em pé e deitado.
-- **CA-142.** Dado o mesmo passo, quando a fralda é levada até ele e depois de volta à gaveta e solta lá, então o passo está no começo,
-  nada anda sozinho e a fralda está na gaveta.
+- **CA-142.** Dado o mesmo passo, quando a fralda é levada até ele e depois de volta à gaveta e solta lá, então nada anda sozinho
+  e a fralda está na gaveta.
 - **CA-143.** Dado o passo de tirar a fralda usada, quando ela é arrastada até o cesto e solta na hora, então o passo termina sozinho.
 - **CA-144.** Dado o passo do lencinho, quando ele é arrastado até ele e solto na hora, então o passo termina sozinho.
 - **CA-145.** Dado o neném no tapete pedindo mamar, quando o ícone é arrastado até ele e solto na hora, então a mamãe o pega e o
