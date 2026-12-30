@@ -217,9 +217,27 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 238, the Slide card tells the week's news of its version 0.12.0 (spec
+- Last delivery: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 239, the Slide card tells the week's news of its version 0.12.0 (spec
   `docs/specs/descida-3d-card.md`, RN-1): the track bends, in the three scenes. Only the `atualizado` line of the card in `catalogo.js` changed; the game lives in
   `FeatureTesting/descida-3d/`. Next: hear the owner.
+- Before: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
+  the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-18; test
+  `purpurina-nova/teste/perfil.test.js`, committed red before the code). Each of the 12 heads has a painting of its side, `painted/side-<hair>.webp` (182 KB in all; the painting at the left, its skin mask at the top
+  right and its hair mask below it, so `dye` gives it the chosen skin and hair; `REF` in `painted-stage.js` is written by the script that cuts them, never by hand). `behind` in `painted-stage.js` asks for it
+  with the back pictures, only when nothing is worn on the head or on the face (`sideways`: hat, glasses, lipstick, eye shadow, blush and face painting keep the turn as it was, **until they have a drawing of their side: the next slice**);
+  a painting that does not arrive leaves the turn as it was. In `drawTurn` of `painted-rig.js`: with |sin of the angle of the head| from 0.8 to 0.85 the flat piece `side` fades in over the round head, mirrored when she looks to the left
+  (`grow = sin`); from 0.85 to 0.9 the round head leaves above the chin (`HEADY`, uniform `cut` of the shader: a row of the painting above which a piece is hidden; `CHIN`, or `low` of the head in `SIDES`), **in two steps so nothing is ever see-through**;
+  the earring of the ear that shows is drawn over it; a dance never takes it (`P.dance`). Long loose hair (`whole`) is drawn twice: first behind the body, then the head alone, cut at `SHOULDER`, over it (**drawn once over the body it covered her chest:
+  the older test CG-3 caught it**). The curls and the pigtails go below the chin all around the neck, so their round head leaves down to `low` (`SIDES` in `painted-stage.js`) and the neck and the top of the blouse (a hood, a collar) are drawn again
+  as a round piece of their own, built from the blouse without the head, front and back (`hood`, `hoodB` in `rear` and `drawTurn`; `collar` in `pieces`). **Drawing the blouse without the head over the shape of the head with hair left thin
+  spikes beside the neck: the shape must be the one of the blouse.** The earring hangs on the ear of the painting (`ear` of each head in `SIDES`, `hang` in `drawTurn`) and comes in with it (`veil`); the one that turns with the round head ends under the painting.
+  Two older criteria changed, spec first (section 21): CG-2 does not measure the outline on the side of the face while the head is sideways (the chin of a profile really juts out), CG-4 allows the bigger bow of the side painting.
+  **A new head needs its `side-` painting (CK-1 fails without it) and its line in `REF`.** From the side she does not blink, smile or wink. The pigtails show as one tail behind. Twenty-five planted errors, one at a time, in two rounds (before the review and after its fixes): nineteen bit; of the other six, two came after the review (the blouse without the head drawn all the way down, the hanging earring coming at once: CK-17, CK-18) and four before it
+  (the side popping in at once, the side painting of another head, the round head never cut, the far tail left) got tests of their own (CK-12, CK-13 and one more check in CK-2) and bite now. One independent review: "pode publicar",
+  3 findings reproduced (2 medium, 1 low), each fixed after its red test (CK-14 to CK-16): with the curls the hood and the collar were cut in a straight line, the earring slid from behind the ear to the cheek, a stripe of hair was left across the
+  neck of the pigtails. **When the engine throws, the stage shows the still painting of the front and says nothing: a test that compares two frames passes for nothing (it happened here, from a comment at the end of a statement in the middle of a
+  line, again); the three new tests check first that the turn was drawn (`T.turned`).** 21 image credits spent of the ceiling of 150 the owner gave;
+  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 238. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
 - Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
   30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
   R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in

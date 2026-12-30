@@ -25,6 +25,7 @@ test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB
   add('eyes-boy'); for (const h of L.HAIRS) { add('head-' + h.id); if (h.who !== 'boy') add('eyes-' + h.id); if (h.back) add('back-' + h.id); }
   need.add('phone-stickers.webp'); need.add('makeup.webp'); need.add('hands.webp'); for (const k of GEAR) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}.webp`); for (const x of L.PAINTS) need.add(`acc-paint-${x.id}.webp`);
   for (const t of L.TOPS) need.add(`behind-top-${t.id}.webp`); for (const b of L.BOTTOMS) need.add(`behind-legs-${b.id}.webp`); for (const h of L.HAIRS) need.add(`behind-head-${h.id}.webp`); for (const b of ['denim', 'gown']) need.add(`behind-skirt-${b}.webp`); need.add('behind-hair-loose.webp');
+  for (const h of L.HAIRS) need.add(`side-${h.id}.webp`);   // each head seen from its side (spec section 21)
   const have = fs.readdirSync(path.join(game, 'painted')); assert.deepEqual(have.slice().sort(), [...need].sort());
   const list = kept(); let total = 0;
   for (const f of have) { assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); const n = fs.statSync(path.join(game, 'painted', f)).size; total += n; assert.ok(n <= (f === 'thumbs.webp' ? 340 : f === 'phone-stickers.webp' ? 105 : f.startsWith('acc-') ? 25 : 60) * 1024, f + ' ' + n); }

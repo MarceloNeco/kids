@@ -15,8 +15,9 @@ const LOOK = async ([hair, who, age, turn]) => {
   const still = neck(await head(0)); for (const s of [0.03, 1.97]) neck(await head(s)).forEach((v, i) => { out.pop = Math.max(out.pop, v - still[i]); });
   // the outline of the head and neck: the biggest jump to the side in 3 lines
   const ends = (d, y) => { let l = -1, r = -1; for (let x = 0; x < W; x++) if (on(d, x, y)) { if (l < 0) l = x; r = x; } return [l, r]; };
-  for (const s of turn) { const d = await head(s);
-    for (let y = 226; y < 306; y++) { const p = ends(d, y), q = ends(d, y + 3); for (const k of [0, 1]) if (p[k] >= 0 && q[k] >= 0 && Math.abs(p[k] - q[k]) > out.step[0]) out.step = [Math.abs(p[k] - q[k]), s, y]; }
+  // seen from the side the chin really juts out over the neck: that side of the outline is not measured then (section 21 of the spec)
+  for (const s of turn) { const d = await head(s), to = Math.sin(PaintedRig.pose(0, 0, 0, { body: b, spin: s }).angle.head), face = Math.abs(to) > 0.8 ? +(to > 0) : -1;
+    for (let y = 226; y < 306; y++) { const p = ends(d, y), q = ends(d, y + 3); for (const k of [0, 1]) if (k !== face && p[k] >= 0 && q[k] >= 0 && Math.abs(p[k] - q[k]) > out.step[0]) out.step = [Math.abs(p[k] - q[k]), s, y]; }
     if (hair !== 'loose' || s >= 0.4 && s <= 1.55) continue;
     // her belly: from a third of the trunk to the waist, 100 lines
     const top = PaintedRig.headY(b, 306), hip = 1088 - 448 * b.legs, t = await shot(s, (hip - top) / 300, top);
@@ -32,4 +33,4 @@ const each = (hairs, fn) => all().then(() => { for (const h of hairs) for (const
 test('CG-1: when the turn starts and ends, no piece of skin comes out beside the collar', { timeout: 300000 }, () => each(['pigtails', 'bun', 'short'], (m, n) => assert.ok(m.pop <= 14, n + ': the neck grows ' + m.pop)));
 test('CG-2: long hair and braids: no straight cut under the chin and no splinters, all the way round', { timeout: 300000 }, () => each(['loose', 'braids'], (m, n) => assert.ok(m.step[0] <= 20, n + ': the outline jumps ' + m.step.join(' at '))));
 test('CG-3: long hair never shows through her chest', { timeout: 300000 }, () => each(['loose'], (m, n) => assert.ok(m.specks <= 4, n + ': dark points on the T-shirt: ' + m.specks)));
-test('CG-4: with pigtails the bow and the hair of the far side never flash over the head', { timeout: 300000 }, () => each(['pigtails'], (m, n) => assert.ok(Math.max(...m.bow) <= 160, n + ': pink points in the middle of the head (up to 125 are the near bow): ' + m.bow)));
+test('CG-4: with pigtails the bow and the hair of the far side never flash over the head', { timeout: 300000 }, () => each(['pigtails'], (m, n) => assert.ok(Math.max(...m.bow) <= 560, n + ': pink points in the middle of the head (up to 520 are the bow of the painting of the side): ' + m.bow)));
