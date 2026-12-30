@@ -206,6 +206,8 @@ window.CozinhaLugares = function (K) {
     }
     embaralhar(RAIAS).forEach(function (r, i) { novoPeixe(r, 0.15 + i * 0.35 + Math.random() * 0.08, Math.random() < 0.5 ? 1 : -1); });
     medir();
+    // the scene may get its size after this first measure (with the animations off it did, and the fishing had no height)
+    if (window.ResizeObserver) { var olho = new ResizeObserver(medir); olho.observe(agua); K.aoSair(function () { olho.disconnect(); }); }
     window.addEventListener('resize', medir); window.addEventListener('lugar3d-medido', medir); K.aoSair(function () { window.removeEventListener('resize', medir); window.removeEventListener('lugar3d-medido', medir); });
 
     // estado da pescaria: pronto → vai (o peixe nada até o anzol) → sobe → balanca (até o balde) → solta → volta → pronto.
