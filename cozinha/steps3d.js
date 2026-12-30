@@ -335,7 +335,7 @@ function abrir(host, info) {
     if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300, base = [], b = box3, taken = info.ocupado(), low = clamp(taken.baixo / h), el = w > h * 1.5 ? 0.5 : 0.62;
     for (const x of [-b.w, b.w]) for (const z of [b.z0, b.z1]) for (const y of [0, b.h]) base.push(new V3(x, z === b.z1 ? Math.min(y, 0.5) : y, z));
     // the instruction of the page sits at the top of the scene: the hat stays below it
-    const room = { left: 0.03, right: Math.min(0.4, 0.03 + taken.lado / w), top: Math.min(0.3, Math.max(46, 2 * (taken.cima || 0) + 14) / h), bottom: Math.min(0.5, low + 0.02) };
+    const room = { left: 0.03 + Math.min(0.1, (taken.esq || 0) / w), right: Math.min(0.4, 0.03 + taken.lado / w), top: Math.min(0.3, Math.max(46, (taken.cima || 0) + 10) / h), bottom: Math.min(0.5, low + 0.02) };
     if (!blocks) blocks = blockers();
     // the cook at x, the camera at this height: true when no box is in front of the head
     const stand = (x, up) => {

@@ -1100,7 +1100,7 @@
     var lugares = {};
     jogo.familia.forEach(function (id) {
       var b = document.createElement('button'), n = tx(D.pessoa[id]); b.type = 'button'; b.className = 'lugar-mesa'; b.setAttribute('data-quem', id);
-      b.setAttribute('aria-label', t('Servir mais: ', 'Serve more: ', 'Servir más: ') + n); b.innerHTML = '<span class="pedido" aria-hidden="true">🙋</span><span class="nome">' + n + '</span>';
+      b.setAttribute('aria-label', t('Servir mais: ', 'Serve more: ', 'Servir más: ') + n); b.innerHTML = '<span class="toque-prato" aria-hidden="true"></span><span class="pedido" aria-hidden="true">🙋</span><span class="nome">' + n + '</span>';
       b.addEventListener('click', function () {
         if (!mesa || !mesa.servir(id)) return; Som.toca('pega');
         if (!calmo()) { var r = b.getBoundingClientRect(); C.faiscas(r.left + r.width / 2, r.top + r.height * 0.3, 8); }
@@ -1112,11 +1112,15 @@
       aoPedir: function (id, quer) { lugares[id].classList.toggle('pede', quer); },
       aoPosicionar: function (l) {
         l.forEach(function (p) {
-          var b = lugares[p.id].style, larg = Math.max(p.rosto[2] - p.rosto[0], 44); b.left = (p.rosto[0] + p.rosto[2] - larg) / 2 + 'px'; b.width = larg + 'px'; lugares[p.id].classList.toggle('acima', !!p.acima);
-          // o nome fica em cima da cabeça; só o de quem senta na fileira da frente de uma mesa comprida fica na mesa, na frente do prato
-          if (p.acima) { var alto = Math.max(0, p.nome[1] - 22); b.top = alto + 'px'; b.height = Math.max(44, p.rosto[3] - alto) + 'px'; }
-          else { b.top = p.rosto[1] + 'px'; b.height = Math.max(44, p.nome[1] + 8 - p.rosto[1]) + 'px'; }
-          b.setProperty('--nx', p.nome[0] - (p.rosto[0] + p.rosto[2]) / 2 + 'px'); });
+          // cada um tem duas áreas de toque: o rosto (com o nome) e o próprio prato (`.toque-prato`, um pedaço do mesmo botão). O nome fica
+          // em cima da cabeça; só o de quem senta na fileira da frente de uma mesa comprida fica na mesa, na frente do prato. O balão de
+          // quem quer mais fica no canto do rosto, abaixo do nome
+          var b = lugares[p.id].style, meio = (p.rosto[0] + p.rosto[2]) / 2, larg = Math.max(p.rosto[2] - p.rosto[0], 44), px = p.prato || [meio, p.rosto[3]];
+          var esq = meio - larg / 2, alto = p.acima ? Math.max(0, p.nome[1] - 22) : p.rosto[1], baixo = Math.max(alto + 44, p.acima ? p.rosto[3] : p.nome[1] + 8);
+          lugares[p.id].classList.toggle('acima', !!p.acima); b.left = esq + 'px'; b.width = larg + 'px'; b.top = alto + 'px'; b.height = baixo - alto + 'px';
+          b.setProperty('--nx', p.nome[0] - meio + 'px'); b.setProperty('--ny', (p.acima ? 0 : p.nome[1] - 10 - alto) + 'px');
+          b.setProperty('--tx', px[0] - esq + 'px'); b.setProperty('--ty', px[1] - alto + 'px');
+          b.setProperty('--px', p.rosto[2] - 16 - esq + 'px'); b.setProperty('--py', Math.max(p.rosto[1] - 6, p.acima ? p.nome[1] : 0) - alto + 'px'); });
       } });
     pararMenino = function () { if (mesa) { mesa.fechar(); mesa = null; document.body.classList.remove('no-passo'); } pararMenino = function () {}; };
   }

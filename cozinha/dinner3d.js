@@ -148,7 +148,7 @@ function abrir(host, info) {
   const nameAt = p => p.near ? new V3(p.at.x - Math.sin(p.yaw) * 0.06, TOP, p.at.z + 0.34) : p.u.head.getWorldPosition(new V3()).add(tmp.set(0, crown(p) + 0.05, 0));
   function reframe() {
     if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300; scene.updateMatrixWorld(true); shoot(cam, Math.min(0.22, (42 + NAME) / h)); cam.updateMatrixWorld();
-    if (info.aoPosicionar) info.aoPosicionar(people.map(p => ({ id: p.id, rosto: faceOf(p, cam, w, h), nome: put(nameAt(p), cam, w, h), acima: !p.near })));
+    if (info.aoPosicionar) info.aoPosicionar(people.map(p => ({ id: p.id, rosto: faceOf(p, cam, w, h), nome: put(nameAt(p), cam, w, h), acima: !p.near, prato: put(p.at, cam, w, h) })));
   }
   const T = {
     servir(id) { const p = people.find(x => x.id === id); if (!p || p.coming) return false; p.asks = false; p.had = p.left; p.coming = 1; if (drink) plates(p); if (info.aoPedir) info.aoPedir(id, false); return true; },
