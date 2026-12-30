@@ -7,7 +7,7 @@
    the same in silence. The basin (spec docs/specs/estudio-fatia-7.md) is one more screen, 'wash': wash.js does the washing;
    here are its button in the drawer, its two tools and the way back to the chair. The head seen from another side (spec
    docs/specs/estudio-fatia-16.md): the views are a list of clients.js, asked for once the salon is ready; here is the
-   button that turns the head, in the place of the basin's once the hair is tidy. */
+   button that turns the head, with the tools and after them, once the hair is tidy. */
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
@@ -154,7 +154,7 @@
     d.body.classList.toggle('messy', now === 'messy');
     d.body.classList.toggle('painting', !!(tool && item(tool).palette));   // the colours of the dye take the place of the drawer
     guide.hidden = !(screen === 'salon' && what && !taught[what]);   // only with the first tool of the turn (the comb, then the scissors) or a tool with its own place
-    [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
+    [].forEach.call(tools.querySelectorAll('.tool'), function (b, i) {   // the drawer: the tools for the hair as it is; the first one pulses until one is taken
       var mine = fits(D.tools[i], now);
       b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now] && now !== 'plaited');   // with braids in the hair nothing is asked for
       if (mine) first = false;
@@ -255,6 +255,7 @@
     tools.appendChild(b); named.push([b, o.label]);
     b.addEventListener('click', function () { if (screen === 'salon') hold(o.id); });
   });
+  tools.appendChild($('turn'));                            // the button that turns the head goes with the tools, after them: on a narrow screen it takes its place in their rows
   // the colours of the dye and the button that takes it off: the one chosen is marked, and the brush at the finger has its colour
   function choose(id) {
     var c = (D.dyes || []).filter(function (o) { return o.id === id; })[0];

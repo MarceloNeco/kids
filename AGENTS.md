@@ -220,7 +220,7 @@ put photos of people or children's names in the repository (it is public).
 - Last delivery: 30/Dec/2026 (cloud coding session, Peluqueria conversation, now on the owner's other account) —
   **Peluqueria 0.24.0, the head seen from the side** (game PENDENCIAS #58; spec `docs/specs/estudio-fatia-16.md`, RN-43
   to RN-54, CA-96 to CA-112; tests `peluqueria/teste/estudio-lado.test.js`, committed red before the code). With tidy
-  hair the button `#turn` (in the place of the basin's) shows the girl from the side, at once, and back. A view is a line
+  hair the button `#turn` (with the tools, after them: `studio.js` puts it inside `#tools`) shows the girl from the side, at once, and back. A view is a line
   of the list `views` of `clients.js`, built by `hair.js` like a client once its paintings have come (`gather`, asked for
   after the salon is ready): its own paintings and strands, `of` (whose view), `close` (what the camera shows with a tool
   in the hand) and `fits` (the columns and the heights of the client's hair that it shows: her left half). `swap` turns the

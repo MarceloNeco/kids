@@ -37,8 +37,10 @@ antes).
 ## 4. Regras
 
 - **RN-43. O botão de virar.** Aparece no salão quando o cabelo está penteado, sem trança, sem ferramenta na mão, o
-  cliente tem pintura de lado e ela já chegou ao aparelho. Fica onde fica o botão da pia (que só aparece com o cabelo
-  bagunçado: os dois nunca aparecem juntos). Tem desenho, sem texto, e nome nos três idiomas para quem usa leitor de tela.
+  cliente tem pintura de lado e ela já chegou ao aparelho. Fica junto das ferramentas, depois delas, e entra nas fileiras
+  delas: no celular em pé a gaveta continua com duas fileiras no máximo, e no celular deitado pequeno, com uma. O botão
+  da pia só aparece com o cabelo bagunçado: os dois nunca aparecem juntos. Tem desenho, sem texto, e nome nos três
+  idiomas para quem usa leitor de tela.
 - **RN-44. Virar é trocar de pintura.** Um toque e o cliente aparece de lado; outro toque, de frente. Não há animação
   de giro. A gaveta de ferramentas, o desfazer e o pronto continuam no lugar.
 - **RN-45. É a mesma menina.** De lado ela tem a cor de pele e a cor de cabelo escolhidas na entrada. Rosto, orelha e
@@ -125,3 +127,9 @@ O menino de lado. Cabelo bagunçado de lado. A revelação de vários ângulos c
   botões da gaveta; com o cabelo penteado a menina agora tem também o de virar, e o teste espera por ele (as pinturas de
   lado chegam depois do salão). As outras conferências dele (inteiro na tela, tamanho, sem cobrir o rosto nem outro
   botão, nos celulares menores) passam a valer para o botão novo.
+- 30/Dez/2026, na bateria: com o botão novo, a gaveta do cabelo penteado passava a ter três fileiras no celular de 320
+  pontos (CA-19 da oitava fatia) e duas no celular deitado de 568 por 320, tampando o queixo (CA-20 da segunda fatia). O
+  botão de virar passou a ficar junto das ferramentas, nas fileiras delas, e no celular deitado pequeno os botões têm 50
+  pontos (eram 52) com 2 de folga de cada lado. Os testes que listam os botões da gaveta do cabelo penteado da menina
+  (`estudio-tranca.test.js`: CA-19, CA-6, CA-7 e CA-15) esperam o botão novo depois das ferramentas.
+

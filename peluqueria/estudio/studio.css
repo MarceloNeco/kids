@@ -177,7 +177,7 @@ body[data-screen="wash"] #bar { display: flex; }
 body[data-screen="wash"] #tools, body[data-screen="wash"] #bar #undo, body[data-screen="wash"] #bar #done { display: none; }
 #bar #basin { background: #dff1ff; }
 body.holding #bar #basin { display: none; }
-/* the button that turns the head (spec docs/specs/estudio-fatia-16.md): in the place of the basin's, once the hair is tidy */
+/* the button that turns the head (spec docs/specs/estudio-fatia-16.md): with the tools, after them, once the hair is tidy */
 #bar #turn { background: #ffeef4; }
 body.holding #bar #turn, body[data-screen="reveal"] #bar #turn, body[data-screen="wash"] #bar #turn { display: none; }
 #suds { display: none; }
