@@ -152,4 +152,9 @@ O menino de lado. Cabelo bagunçado de lado. A revelação de vários ângulos c
   CA-114); a tinta chegava em degraus e a tinta feita de lado era refeita por causa da outra metade (RN-48, CA-115); o
   botão aparecia antes de as pinturas de lado chegarem (RN-53, CA-116); e faltavam testes do borrifador e do secador
   de lado, da água do lado para a frente e da altura certa do corte que chega (CA-104, CA-99 e CA-100, mais apertados).
+- 30/Dez/2026, consertos da revisão: o que passa de uma vista para a outra é onde cada mecha acaba na tela (o corte
+  dela ou o corte puxado das mechas ao lado), lido de novo linha por linha na altura que corresponde; a tinta passa
+  célula por célula, só onde mudou, com a borda lisa; a vista que esteve na cadeira fica inteira quando alguém senta; o
+  botão espera a vista estar montada. 29 erros plantados, um de cada vez numa cópia, são pegos pelos testes (um deles
+  só pelos testes da gaveta de outras fatias); um trecho que nenhum teste conseguia provar foi tirado.
 

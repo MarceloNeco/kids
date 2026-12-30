@@ -224,9 +224,15 @@ put photos of people or children's names in the repository (it is public).
   of the list `views` of `clients.js`, built by `hair.js` like a client once its paintings have come (`gather`, asked for
   after the salon is ready): its own paintings and strands, `of` (whose view), `close` (what the camera shows with a tool
   in the hand) and `fits` (the columns and the heights of the client's hair that it shows: her left half). `swap` turns the
-  head: `carry` takes the cuts of the strands that changed since the last turn (`c.kept`), the dye when it changed
-  (`c.inked`, `tally`) and the water; `renew` makes a view whole again when a client sits down. Undo is of the view one is
-  in; Done from the side reveals from the front. **A name of the line of a client or of a view must not be a name the
+  head: `carry` takes what changed since the last turn. Hair: where each layer of each strand ends as the screen shows it
+  (`reckon`, kept in `c.kept`: its own cut or the cut pulled from the strands beside it); a strand of the other view that
+  stands for a strand that changed is read again row by row, at the height that matches, and where that column has no
+  hair by nature the nearest column that has answers (**carrying only the numbers of the cuts left a tail of hair after a
+  slanting cut: what falls for lack of support has no number**). Dye: cell by cell, only where it changed (`c.inked`),
+  each cell taking the colour that weighs most around its place (**the nearest cell alone gives an edge in steps**). And
+  the water. `renew` makes a view that was in the chair whole again when a client sits down (`c.used`). Undo is of the
+  view one is in; Done from the side reveals from the front. One independent review: "não pode publicar", 5 findings
+  reproduced (1 high, 2 medium, 2 low), each with its red test before the fix (CA-113 to CA-116); 29 planted errors bite. **A name of the line of a client or of a view must not be a name the
   engine writes on the same object** (`near` was: the girl vanished with a tool in the hand; guard in CA-109). **A view has
   no face piece yet**: from the side she does not blink, smile or startle. The two paintings were cut by program from
   three generated ones (about 10 credits of the image tool of the new account; how: `frentes/passagens/materiais/estudio-lado/`,
