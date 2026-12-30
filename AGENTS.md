@@ -232,7 +232,10 @@ put photos of people or children's names in the repository (it is public).
   blanket of the room stayed cut after the arrival); the four worst fixed after red tests (CA-72 to CA-76); left for slice 3, with the other
   changes of scene: the tip turns like a stiff card, not like cloth, and its straight cuts. Nobody listened to the songs. Not tried on a real
   phone or tablet. **A comment at the end of a line that goes on comments the rest of the line out: it happened three times here; put it on its
-  own line.** Next: the owner and his daughters play and listen; then slice 3 (the other changes of scene with movement) and `nana-nenem/PENDENCIAS.md`.
+  own line.** **0.1.1, the same day** (the owner allowed opengameart.org in the session's network): four real lullabies on a music box by Gregor Quendel,
+  CC BY 4.0 (Brahms' Lullaby, Clair de Lune, Schumann, Ave Maria; RN-51, CA-79), and the licence of each of the nine CC0 songs read on its own page, the
+  files equal byte for byte to the ones of the site. The favourite kept on the device is still the Merfolk music box: changing it means changing `trilha.js`,
+  and every game downloads again. Shelf 232. Next: the owner and his daughters play and listen; then slice 3 (the other changes of scene with movement) and `nana-nenem/PENDENCIAS.md`.
 - Before: 30/Dec/2026 (cloud coding session, Peluqueria conversation, now on the owner's other account) —
   **Peluqueria 0.24.0, the head seen from the side** (game PENDENCIAS #58; spec `docs/specs/estudio-fatia-16.md`, RN-43
   to RN-54, CA-96 to CA-112; tests `peluqueria/teste/estudio-lado.test.js`, committed red before the code). With tidy

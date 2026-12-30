@@ -120,3 +120,6 @@ papinha, álbum, o bebê clarinho. Sons e vozes (SonarONE).
   depois. (2) A estante devolvia o foco a um cartão 0,3 s depois de abrir, mesmo com o Bolinho FM aberto; com o jogo novo esse instante passou
   a cair no meio de uma palavra digitada na busca (`teste/bolinho-fm.test.js`, CA-14). Guarda de uma linha em `kids.js` (`aberta()`): com uma
   janela aberta, a estante não toma o foco de volta. Recado para a conversa da estante em `frentes/recados/`.
+- 30/Dez/2026, versão 0.1.1: o dono liberou o opengameart.org na rede da sessão. As nove músicas CC0 tiveram a licença lida na própria página e
+  os arquivos comparados com os do site (idênticos). Entraram quatro canções de ninar de verdade, de Gregor Quendel, CC BY 4.0 (RN-51, CA-79,
+  teste vermelho antes). A favorita guardada no aparelho continua a Merfolk Music Box, para não mexer de novo na peça comum. Estante 232.
