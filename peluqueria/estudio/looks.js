@@ -49,13 +49,13 @@
 
   window.StudioLooks = {
     // a sheet of w x h points with the painting pic in other colours. key: which painting of the client it is (its name in
-    // the line of the client); line: that line; skin, hair: the colours, or null for as painted; hairPic: for the painting
+    // the line of the client; 'whole' = a body that smiles, whose teeth, inside the outline teeth of the line, stay white); line: that line; skin, hair: the colours, or null for as painted; hairPic: for the painting
     // of the client at the basin, the one of the hair alone
     dress: function (pic, key, line, skin, hair, w, h, hairPic) {
       var c = sheet(w, h), x = c.getContext('2d', { willReadFrequently: true });
       var wash = key === 'basin' || key === 'basinHair', q = w / (wash ? WASH : W), dark = line.kind === 'coily';
-      var face = key === 'blink' || key === 'oh' || key === 'smile', bare = key === 'spare', body = key === 'body', short = body || key === 'scalp';
-      var m = null, only = null, top = body ? 60 : 45, rim = !wash && line.rim, tS, tH, a, p, i, n, k, l, s, mx, r, g, b, ha, sk, thin, lit, u, v, z, gx, gy;
+      var whole = key === 'whole', face = key === 'blink' || key === 'oh' || key === 'smile', bare = key === 'spare', body = key === 'body' || whole, short = body || key === 'scalp';
+      var m = null, only = null, white = null, top = body ? 60 : 45, rim = !wash && line.rim, tS, tH, a, p, i, n, k, l, s, mx, r, g, b, ha, sk, thin, lit, u, v, z, gx, gy;
       x.drawImage(pic, 0, 0, w, h);
       if (!skin && !hair) return c;
       a = x.getImageData(0, 0, w, h); p = a.data;
@@ -64,6 +64,7 @@
       else if (body && dark) m = inside(line.id + 'cap', line.cap, w, h, q, 0, 8);
       else if (body || bare) m = inside(line.id + (bare ? 'spare' : 'body'), [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q, bare ? 0 : 26, bare ? 0 : 16);
       else if (line.plain && (key === 'front' || key === 'under' || key === 'messy')) m = inside(line.id + 'plain', [line.plain], w, h, q);
+      if (whole && line.teeth && tS) white = inside(line.id + 'teeth', [line.teeth], w, h, q, 6);   // a body that smiles: her teeth are not skin
       if (key === 'basin') { only = sheet(w, h).getContext('2d'); only.drawImage(hairPic, 0, 0, w, h); only = only.getImageData(0, 0, w, h).data; }
       for (i = 0, n = 0; i < p.length; i += 4, n++) {
         if (!p[i + 3]) continue;
@@ -90,6 +91,7 @@
           if (wash) sk *= m[n] / 255 * clamp((r - g - 28) / 12) * clamp((g - b - 2) / 8);
           if (rim && l > 100 && gy < rim[2] && (gx < rim[0] || gx > rim[1])) sk = 1;
           if (bare) sk *= gy < line.ear ? m[n] / 255 : 0;
+          if (white && white[n]) sk *= 1 - white[n] / 255 * clamp((0.34 - s) / 0.08);   // inside the outline of the teeth, what has little colour is tooth
         }
         if (!ha && !sk) continue;
         for (k = 0; k < 3; k++) {

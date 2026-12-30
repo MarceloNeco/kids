@@ -443,6 +443,7 @@ test('CA-132: with black hair chosen the braid from the side is dark and its rin
   assert.ok(brown.light > 80 && black.light < brown.light * 0.5, 'the braid is not dark: ' + black.light + ' (as painted: ' + brown.light + ')');
   assert.ok(black.rings > 300 && black.gold >= black.rings * 0.7, 'the rings are not golden: ' + JSON.stringify(black));
   for (const q of SIDE.skin) assert.equal(await plait(pg, q[0], q[1]), 0, 'braid over the skin at ' + q);
+  await pg.waitForFunction(() => window.__studio.face() === 'calm' && !+getComputedStyle(document.querySelector('#figure .smile')).opacity, null, { timeout: 8000 });   // she smiles from the side when the braid is complete (spec estudio-fatia-19.md, RN-78): the cheek is measured on the calm face
   const cheek = await seen(pg, [365, 440, 450, 515]);
   assert.ok(cheek.skin > cheek.all * 0.9, 'the cheek is not skin any more: ' + JSON.stringify(cheek));
   clean(pg); await pg.context().close();

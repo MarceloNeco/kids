@@ -217,7 +217,104 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
+- Last delivery: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+  playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
+  PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
+  code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing
+  let go on its target ends the step by itself and stays where it was let go, fading (`drop`, `stuck`, `letFall`); the target is all of him (`near`: a round
+  shape inside the box of his drawing, or around him in her arms; never inside the drawer; the used diaper, the basket); the hand counts on all of him too.
+  **Only a thing goes on by itself: what is done with the hand (stroke, pats, hold) and the rocking stop when let go.** To give up, the thing is taken back
+  to the drawer. A quick finger that throws the icon onto him and lets go in the same instant still begins the care (`reach()` at the start of `drop`).
+  Old tests that let go on him and waited for the way back now take the thing back to the drawer first (CA-26, CA-53, CA-56 of `game.test.js`; CA-80, CA-89
+  of `moves.test.js`; each said in the spec). **Every screen test closes the page it opened: pages left open keep drawing and the last tests of a file run
+  too slowly and fail for no reason** (it looked like a defect of the game for an hour). New guard in `files.test.js`: no function declared twice in a file
+  of the game. Seven planted errors bite. One independent review: "can be published", 6 findings reproduced (2 medium, 4 low), over the method's limit of 5,
+  so the slice was split: four fixed here, each a red test first (the basket target had shrunk on big screens; a finger forgotten on the corner of his
+  drawing did the hand steps; the rocking and the stroke begun from the drawer went on by themselves; on small phones the cloth let go inside the drawer
+  counted), one became a written rule (a short touch on him does the step of a thing too, RN-107), one is game PENDENCIAS #20. No new painting, no credit,
+  no sound. Shelf 245. Not tried on a real phone or tablet. **Open question to the owner: take the gear button (speed meter) off the first screen (game
+  PENDENCIAS #19).** **The second age (7 months, owner's "pode" of 30/Dec/2026) is half built on a branch that is not published: spec
+  `bebe-fatia-5.md`, red tests, the 12 paintings (9 credits; 17.25 of 40 spent) and most of the code; state in
+  `frentes/passagens/kids-neco-2026-12-28-cuidar-do-bebe.md`.** Next: finish the second age; then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, twelfth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.21.0, nothing covers anything in the town
+  seen from close and inside the places** (owner, 30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; "faço a segunda parte, cidade,
+  lugares e cardápio. Sim, pode fazer"; PENDENCIAS #158; game PENDENCIAS #47; spec `docs/specs/mao-na-massa-cidade-lugares.md`, L1 to L4, C1 to C6, CA-1 to CA-9; tests
+  `cozinha/teste/places-sight.test.js` and `town-sight.test.js`, committed red before the code). **Places** (`places3d.js`): each scene gives the corner of the cook in `chef: [x, z]` and,
+  where he stands a step further from the camera, `size` (never under 1.05: nobody gets smaller); at rest his outline covers at most 10 % of the tap area of each thing, and after picking he
+  walks back to that corner (`c.home`, `h.back`). Before: he covered 50 % to 100 % of a vegetable, the strawberry bed or a hen. `Places3D.medir()` is the test measure (his real outline,
+  through `seen` of `stage3d.js`). **A new scene or a new thing to tap: the corner of the cook must pass `places-sight`.** The farm and the river are the written exception (he is part of
+  the scene there). **Town** (`cidade3d.js`, built by a helper in parallel): stopped at a door in the close view, the camera rises only as much as needed for the cook to show over roofs
+  and trees (`heights`: a grid with the height of what does not move, made once a town; `settle`, `LIFTS`, `S.lift`), his own car parks beside and behind him (`S.park`), cars and people do
+  not stop between the camera and him (`before`), and a name that would cover his head steps aside (`names`). Worst door before: 25 % of him in sight; now 98 %; at most 97 drawings a
+  frame. `Cidade3D.aVista()` is the test measure; `estado()` gained `subida` and `carros`. **A new tall fixed thing in the town must be inside `still` or `decor.g` (`S.fixed`), or the
+  camera does not see it as an obstacle.** **A fake click (`el.click()`) does not make the cook walk: the first "he comes back" test proved nothing; tests tap for real and require that
+  he left his corner first.** Planted errors, one at a time, all caught (the cook back in the middle of the beds; no way back; the camera as it was; names not moved; the car in front; feet
+  not measured). One independent review: "pode publicar", 7 findings reproduced (2 medium, 5 low), over the method's limit of 5, so the slice was split. Fixed here, each a red test first:
+  **the cars of the street stopped inside the parked car of the cook, a regression of this very slice** (they stop `STOP` before it in the same lane and pull over only where the kerb is
+  free; CA-8); **`seen` said up to 227,102 %: the mist of the town turned far black things light and they counted as the object** (the two materials of the meter take no fog; tests refuse
+  more than 102 %; CA-9); the "comes back" test gained the orchard and the lying phone; the exception of farm and river is written in the spec and in the name of the test. Left as game
+  PENDENCIAS #50: with the town turned by ⟳ the cook shows under 90 % at some doors; at the river he is cut by the edge (older); with a full basket far from home the camera goes almost
+  top-down and he gets smaller; the tap area of a garden bed is 19 % narrower lying down; a false "cut" in the orchard on big screens; the cost of the height grid on the Fire tablet. No
+  sound, no generated image, no credit. Shelf 244. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the other account builds Mão na Massa: this work is
+  noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: hear the owner (he has not played 0.18.0 to 0.21.0 yet); then game PENDENCIAS #50, #49 and #48.
+- Before: 30/Dec/2026, eleventh (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.27.0, the reveal
+  shows the front and the two sides** (owner, 27/Dec/2026, board page 0, item 7: "mostrar de frente, de um lado, de outro, de trás"; 30/Dec/2026: "Revelar de
+  vários lados" and, on the picture of the proposal, "Pode sim, seguir em frente."; game PENDENCIAS #61; spec `docs/specs/estudio-fatia-19.md`, RN-76 to RN-85,
+  CA-162 to CA-183; tests `peluqueria/teste/estudio-revelacao.test.js`, committed before the code). First of two deliveries; the back is the second (game
+  PENDENCIAS #62: paintings ready in `frentes/passagens/materiais/estudio-costas/`, not in the game). At Done the girl is shown from the front, from one side,
+  from the other side and from the front again, each for `reveal.hold` (1600 ms, `clients.js`); a side that leaves is pinned as a small photo (`#snaps`,
+  `.snap`; at the top on a tall upright phone, bottom left elsewhere) and a tap on a photo stops the walk and shows that side (`stroll`, `advance`, `chosen`,
+  `fill` in `studio.js`). **The other side is one more line of `views` that copies the side (`like`) and is drawn mirrored (`flip`), showing the other half of
+  the hair (`fits.of`): no painting more.** It is built at the first Done (`hair.views`) and scrapped when a client sits (`scrap` in `fresh`); the salon still
+  turns to one side only (`mate` skips `flip`). **The mirror is for what stands directly in `#client` (`#client.flip > canvas, #client.flip > #figure`): a
+  coloured body is a canvas inside `#figure`, and a rule for every canvas mirrored it twice.** From the side she smiles: `smile` of the view is a whole
+  painting of the body (`whole: true`; the stylesheet hides the calm body; made by program from the front smile, no credit; `smile.py` in
+  `frentes/passagens/materiais/estudio-lado/`), coloured as a body with `teeth`, the outline of her teeth, where what has little colour takes no skin colour
+  (`looks.js`, key `whole`). With two views of one client each view has its own memory of the last turn (`c.other`), and from a view to another view the hair
+  passes through the client (`turnTo`, `lend`). The photo (`hair.shot`) is mirrored for a mirrored view, has the smile and the same wet look as the screen
+  (it reads the style of the hair canvas). Older criteria changed, said in the spec (section 6): CA-109 of slice 16 (a view that copies another, a mirrored
+  view is not built before a reveal), CA-132 of slice 17 (the cheek is measured on the calm face). One independent review: "não pode publicar", 5 findings
+  reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (CA-177 to CA-183): with a skin or a hair colour chosen the body of the other
+  side was the wrong way round; teeth took the skin colour in the dark skins; the photos showed dry hair; a tap on a photo before the other side was ready
+  left it out for good; three rules had no test. **A test that delays paintings the page has already seen must switch the cache of the browser off (`late`),
+  or the page does not even ask for them.** Thirty-nine planted errors, one at a time: thirty-eight bite (three escaped at first and made tests tighter: the
+  hair in front in each photo, the lips beside the teeth, the reveal that renews a side); one changed nothing as planted (the next line does the same work).
+  Known and left: on a device four times slower, building the other side with colours chosen stops the page for about 0.9 s; under 320 points wide the
+  third photo passes the edge; startle and blink from the side, the boy from the side. No new sound (a jingle of its own is SonarONE's), no credit. Shelf 243.
+  Not tried on a real phone. **Found in the battery and left open (game PENDENCIAS #63): the older comb test CA-26 of `estudio-pente` fails now and then (3 of 14 runs on
+  the published 0.26.0): with some draws of knots a small faint tuft of mess stays alone beside the hair until one more pass; it is of the comb, not of the
+  reveal.** **Next: that tuft (#63), then the back in the reveal (#62); the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+  more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
+  penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
+  `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
+  passes it asks for (`c.asked`, drawn by `knot` when the comb is taken: 2 for most, 3 in knots that are 30 % of the mess, somewhere else each time a
+  client sits) and how many it got (`c.passed`); what is seen is one less the share. A step of the comb gives each cell under it the length of the step
+  over 112 points (`COMB * 2 - SOFT`), times the weight of the cell (1 in the middle, down to 0 at the soft rim): **it is the way of the comb that tidies,
+  not the time**, so a touch, a comb that stands still and a finger that rests and trembles (`STEADY`, 12 points: the way counts from where the comb last
+  was, `restX`, `restY`) comb nothing. The three numbers are in the comb's line of `clients.js` (`asks`, `knots`, `knotted`), which `hair.tool(id, line)`
+  hands to the engine (`gear`). A place counts as combed below a quarter of its mess (`QUIET`); the 80 % rule is as before. **A wisp is never seen more
+  than the mess it hangs from** (`pull` after every gesture: it replaces the wisps that went whole in 0.22 s; `EBB`, `wane` and `hush` are gone): with
+  the hair half combed the old rule left strong wisps held by mess one could hardly see; a wisp lowered this way has the passes it shows. The little
+  hand of the comb leaves after one whole pass with the middle of the comb over mess (`c.swept`, `combed()`), not at the first touch. The comb sounds
+  only while mess that is seen goes away. **The tests of a random thing find their place at each draw and sit the client again when the draw has none
+  (`place`); the screen blends a cell with the ones beside it, so a place of a test is the same all around.** Older tests changed, each said in the spec
+  (section 6 and history): the comb gestures of `estudio-pente`, `estudio-agua`, `estudio-sons` and `estudio-pia` go there and back until the place is
+  tidy (`comb`), the sweeps repeat (`combAll`), CA-27 of slice 2 has a wider limit and its CA-31 is gone. The two rules of the wisp and of the little hand
+  came out of the first whole battery, after the first code: their tests were written then and seen to fail against the code before. One independent
+  review: "pode publicar", 5 findings reproduced (1 medium, 4 low), each with its red test before the fix (CA-154 stronger, CA-157 to CA-160): a wisp
+  made faint through its place ignored the comb right over it; a trembling finger combed; the little hand left with the comb only brushing the edge of
+  the hair; the reader the tests use had the 2 and the 3 written. Twenty-five planted errors, one at a time: twenty-two bit; one escaped and got its test (a client who
+  sits again kept the passes of before: CA-161); two changed nothing as planted (a guard before them did the same work), and one of these, planted another
+  way, bites. No new painting, no credit, no new
+  sound. Shelf 242. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
+  colour). **Next: the reveal from several sides, approved by the owner on 30/Dec/2026 ("Pode sim, seguir em frente."): spec drafted and the smile from
+  the side ready in `frentes/passagens/materiais/` (`estudio-revelacao/`, `estudio-lado/smile.py`), the three paintings of the back in
+  `estudio-costas/`; the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 241, the Slide card tells the week's news of its version 0.12.0 (spec
+  `docs/specs/descida-3d-card.md`, RN-1): the track bends, in the three scenes. Only the `atualizado` line of the card in `catalogo.js` changed; the game lives in
+  `FeatureTesting/descida-3d/`. Next: hear the owner.
+- Before: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
   screen at any size, and prettier people** (owner, 30/Dec/2026: "otimiza isso para celular, tablet, televisão (...) widescreen, celular em pé, deitado (...) Para não sumir os comandos
   da tela, uma coisa não tampar a outra"; "os bonecos estão extremamente rudimentares e simples"; PENDENCIAS #156 and #157; game PENDENCIAS #45 and #46; specs
   `docs/specs/mao-na-massa-telas.md`, R1 to R10, CA-1 to CA-14, and `docs/specs/mao-na-massa-bonecos.md`; tests `cozinha/teste/layout-phone|tablet|wide|more|edges.test.js` and

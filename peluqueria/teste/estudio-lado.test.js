@@ -144,7 +144,9 @@ const S_NEAR = [640, 560, 890, 600], F_NEAR = [640, 500, 760, 540];
 test('CA-109: the view is a line of the list views; its paintings are kept on the device; it is not a card, and the engine and the screen do not name it', async () => {
   const D = lists(), sw = read(path.join(root, 'peluqueria', 'sw.js'));
   assert.ok(Array.isArray(D.views) && D.views.length >= 1, 'clients.js has no list of views');
-  for (const v of D.views) {
+  for (const own of D.views) {
+    const v = own.like ? Object.assign({}, D.views.filter(w => w.id === own.like)[0], own) : own;   // a view may copy another one (spec estudio-fatia-19.md)
+    assert.ok(!own.like || D.views.some(w => w.id === own.like && !w.like), own.id + ': copies a view that is not there');
     assert.ok(D.clients.some(c => c.id === v.of), v.id + ': the view is of nobody');
     assert.ok(!D.clients.some(c => c.id === v.id), v.id + ' is also in the list of clients');
     assert.ok(Array.isArray(v.label) && v.label.length === 3 && v.label.every(s => s && s.trim()), v.id + ': name in the three languages');
@@ -170,7 +172,8 @@ test('CA-109: the view is a line of the list views; its paintings are kept on th
   for (const v of D.views) {
     assert.equal(await pg.locator('.client-card[data-client="' + v.id + '"]').count(), 0, v.id + ' is a card of the choice');
     assert.ok(!(await S(pg, 'clients')).includes(v.id), v.id + ' is offered as a client');
-    assert.ok((await S(pg, 'views')).ids.includes(v.id), 'the paintings of ' + v.id + ' did not come');
+    if (!v.flip) assert.ok((await S(pg, 'views')).ids.includes(v.id), 'the paintings of ' + v.id + ' did not come');   // a mirrored view is built at the reveal (spec estudio-fatia-19.md, RN-85)
+    else assert.ok(!(await S(pg, 'views')).ids.includes(v.id), v.id + ' is built before any reveal');
   }
   clean(pg); await pg.context().close();
 });
