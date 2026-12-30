@@ -195,9 +195,10 @@ test('CA-5: with most of the braid made the rest makes itself, the client smiles
 test('CA-19: with the braid button the drawer of combed hair has two rows at most on a phone held upright, each button whole and big enough, and the face is clear of it', async () => {
   for (const [w, h] of [[320, 480], [320, 568], [360, 640], [390, 844], [412, 800]]) {
     const pg = await chair('girl', { viewport: { width: w, height: h } }), where = w + '×' + h;
+    await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });   // the button that turns the head (sixteenth slice, RN-43): its paintings come after the game is ready
     await camera(pg);                                       // the client is still moving up when the hair has just become tidy
     const bar = await P(pg, () => [].filter.call(document.querySelectorAll('#bar button'), e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden'; }).map(e => { const b = e.getBoundingClientRect(); return { id: e.id || e.getAttribute('data-tool'), x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; }));
-    assert.deepEqual(bar.map(b => b.id), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where);
+    assert.deepEqual(bar.map(b => b.id), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'turn', 'undo', 'done'], where);
     const rows = [...new Set(bar.map(b => Math.round(b.y0)))];
     assert.ok(rows.length <= 2, where + ': the drawer has ' + rows.length + ' rows');
     for (const b of bar) {
@@ -214,7 +215,8 @@ test('CA-19: with the braid button the drawer of combed hair has two rows at mos
 test('CA-6 (CA-61 of the twelfth slice): with braids the drawer has the comb, the spray, the dryer, the braid, undo and done, each whole on small phones in three languages', async () => {
   for (const [w, h, l] of [[320, 568, 'pt'], [568, 320, 'es'], [360, 640, 'en'], [844, 390, 'pt']]) {
     const pg = await chair('girl', Object.assign({ viewport: { width: w, height: h } }, lang(l))), where = w + '×' + h + ' ' + l;
-    assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], where + ': the drawer of combed hair');
+    await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });   // the button that turns the head (sixteenth slice, RN-43): its paintings come after the game is ready
+    assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'turn', 'undo', 'done'], where + ': the drawer of combed hair');
     await take(pg, 'braid');
     await stroke(pg, [[BRAID.left, 420], [BRAID.left, 760]]);
     await away(pg);
@@ -255,7 +257,8 @@ test('CA-7: the comb takes the braid away where it passes and the loose hair is 
   p = await plait(pg);
   assert.equal(p.on, false, 'with a crumb of braid left (the very ends), the rest did not go: ' + p.done);
   assert.equal(await S(pg, 'tool'), null, 'the comb is still in the hand with nothing left to comb');
-  assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'undo', 'done'], 'the drawer of combed hair is not back');
+  await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });   // the button that turns the head (sixteenth slice, RN-43): its paintings come after the game is ready
+  assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'turn', 'undo', 'done'], 'the drawer of combed hair is not back');
   clean(pg); await pg.context().close();
 });
 
@@ -367,7 +370,8 @@ test('CA-14: the finger that braids sounds; nothing goes on sounding; with the s
 
 test('CA-15: without the painting of the braid there is no braid button, no error, and the scissors cut', async () => {
   const pg = await chair('girl', { braid: false });
-  assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'undo', 'done']);
+  await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });   // the button that turns the head (sixteenth slice, RN-43): its paintings come after the game is ready
+  assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'turn', 'undo', 'done']);
   const n = await S(pg, 'count');
   await take(pg, 'scissors');
   for (let i = 0; i < 3; i++) await stroke(pg, [[300, 620], [420, 620]]);

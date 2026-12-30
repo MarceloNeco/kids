@@ -5,7 +5,9 @@
    with what is said by the lists, and they are played by the sound piece of the audio engine (motor-audio-efeitos.js, a
    copy), which also remembers on the device that the sound was turned off. Without the piece or the sounds, the play is
    the same in silence. The basin (spec docs/specs/estudio-fatia-7.md) is one more screen, 'wash': wash.js does the washing;
-   here are its button in the drawer, its two tools and the way back to the chair. */
+   here are its button in the drawer, its two tools and the way back to the chair. The head seen from another side (spec
+   docs/specs/estudio-fatia-16.md): the views are a list of clients.js, asked for once the salon is ready; here is the
+   button that turns the head, with the tools and after them, once the hair is tidy. */
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
@@ -15,7 +17,8 @@
 
   // what must be whole on the screen, in points of the painting: with a tool in the hand, the hair from close; without, the client from further away
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
-  var TALL = 1400;                                         // the height of a painting, in its own points
+  var TALL = 1400;                                         // the height of a painting, in its own points (a view may be shorter: tall, in its line)
+  var VIEWS = D.views || [], settled = false;              // the views, and whether their paintings have come or were given up
   var CARD = [150, 70, 740, 790];                          // the piece of the painting a card shows: from here, this wide and this tall (studio.css)
   var LOOKS = D.looks, skin = LOOKS.skins.filter(function (o) { return o.asPainted; })[0], shade = null;   // how the client is: the skin and the colour of hair chosen (null: the hair of each painting)
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
@@ -104,19 +107,21 @@
 
   // ---------- the camera ----------
   function layout() {
-    var o = tool && item(tool), v = o && o.view, f = screen !== 'salon' || !tool ? FAR : v ? { x0: v[0], y0: v[1], x1: v[2], y1: v[3] } : NEAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;
+    var c = hair.who() && client(hair.who()), tall = c && c.tall || TALL;
+    var o = tool && item(tool), v = o && o.view || c && c.close, f = screen !== 'salon' || !tool ? FAR : v ? { x0: v[0], y0: v[1], x1: v[2], y1: v[3] } : NEAR, nav = d.querySelector('.bolinho-nav'), r = nav && !nav.hidden ? nav.getBoundingClientRect() : null;   // a view may say what it shows from close
     var top = r && r.height ? r.bottom + 4 : 0, sw = stage.clientWidth, sh = stage.clientHeight - bar.offsetHeight - top;
-    var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh), c = hair.who() && client(hair.who());
+    if (f.y1 > tall) f = { x0: f.x0, y0: f.y0, x1: f.x1, y1: tall };   // nothing to show below the end of the painting
+    var fw = f.x1 - f.x0, fh = f.y1 - f.y0, s = Math.min(sw / fw, sh / fh);
     var x = sw / 2 - (f.x0 + fw / 2) * s, y = top + (sh - fh * s) / 2 - f.y0 * s;
     // the painting never ends in the air: it goes down until its end is at the bottom of the screen. On a short screen its chest goes behind the buttons; the hair ends well above them
-    y = Math.max(y, stage.clientHeight - TALL * s);
+    y = Math.max(y, stage.clientHeight - tall * s);
     box.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
     if (basin && screen === 'wash') basin.layout(sw, stage.clientHeight - bar.offsetHeight);   // the basin has the room above its buttons
     var own = tool && item(tool).hand;
     c = c && (own ? c[own] : hair.messy() ? c.comb : c.guide);   // where the little hand is: the place of a tool that has its own, the first pass of the comb, or the first cut
     if (c) { guide.style.left = (x + c[0] * s) + 'px'; guide.style.top = (y + c[1] * s) + 'px'; }
   }
-  function client(id) { return D.clients.filter(function (c) { return c.id === id; })[0]; }
+  function client(id) { return D.clients.concat(VIEWS).filter(function (c) { return c.id === id; })[0]; }   // the line of a client, or of a view
   function item(id) { return D.tools.filter(function (o) { return o.id === id; })[0]; }
   function phase() { return hair.messy() ? 'messy' : hair.plaited() ? 'plaited' : 'tidy'; }
   // is this tool in the drawer with the hair as it is? A tool may ask for a painting of the client (needs); with braids
@@ -149,13 +154,14 @@
     d.body.classList.toggle('messy', now === 'messy');
     d.body.classList.toggle('painting', !!(tool && item(tool).palette));   // the colours of the dye take the place of the drawer
     guide.hidden = !(screen === 'salon' && what && !taught[what]);   // only with the first tool of the turn (the comb, then the scissors) or a tool with its own place
-    [].forEach.call(tools.children, function (b, i) {      // the drawer: the tools for the hair as it is; the first one pulses until one is taken
+    [].forEach.call(tools.querySelectorAll('.tool'), function (b, i) {   // the drawer: the tools for the hair as it is; the first one pulses until one is taken
       var mine = fits(D.tools[i], now);
       b.hidden = !mine; b.classList.toggle('nudge', mine && first && !taken[now] && now !== 'plaited');   // with braids in the hair nothing is asked for
       if (mine) first = false;
     });
     $('undo').disabled = !hair.undoable();
     $('basin').hidden = !(screen === 'salon' && now === 'messy' && !tool && basin && basin.has(hair.who()));   // the basin: for a client who has just arrived
+    $('turn').hidden = !(screen === 'salon' && now === 'tidy' && !tool && hair.side());   // the head turns once the hair is tidy, for a client who has a view
     lather();
     if (window.BolinhoNav) window.BolinhoNav.atualizar();   // the house is in sight outside the choice: the camera leaves room for it
     layout();
@@ -249,6 +255,7 @@
     tools.appendChild(b); named.push([b, o.label]);
     b.addEventListener('click', function () { if (screen === 'salon') hold(o.id); });
   });
+  tools.appendChild($('turn'));                            // the button that turns the head goes with the tools, after them: on a narrow screen it takes its place in their rows
   // the colours of the dye and the button that takes it off: the one chosen is marked, and the brush at the finger has its colour
   function choose(id) {
     var c = (D.dyes || []).filter(function (o) { return o.id === id; })[0];
@@ -271,10 +278,11 @@
   });
   $('basin').addEventListener('click', function () { if (screen === 'salon' && !tool && basin && lay(hair.who())) go('wash'); });
   $('chair').addEventListener('click', function () { if (screen === 'wash') go('salon'); });
+  $('turn').addEventListener('click', function () { if (screen === 'salon' && !tool && hair.side()) { hair.turn(); show(); } });
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
-  $('done').addEventListener('click', function () { if (screen !== 'salon') return; hair.smile(true); go('reveal'); play(SND.done); });
+  $('done').addEventListener('click', function () { if (screen !== 'salon') return; if (hair.of()) hair.turn(); hair.smile(true); go('reveal'); play(SND.done); });   // the reveal is from the front
   mute.addEventListener('click', function () { sounds.mudo(!sounds.mudo()); speaker(); tune(); });
   if (sounds) speaker();
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
@@ -311,6 +319,7 @@
         work: function (id) { var o = sud(id); if (o) play(o.sound, o.gap); },
         clean: function () { play(WASH.clean); }
       });
+      hair.views(VIEWS, function () { settled = true; if (screen === 'salon') show(); });   // and the other sides of the clients: the button that turns the head waits for them
     },
     change: function () {
       var now = phase();
@@ -330,6 +339,7 @@
     screen: function () { return screen; },
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
+    views: function () { return { settled: settled, ids: VIEWS.filter(function (v) { return hair.has(v.id); }).map(function (v) { return v.id; }) }; },
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
     wash: function (x, y) { return basin.state(x, y); }, sink: function (x, y) { return basin.at(x, y); },
     plait: hair.plait,
