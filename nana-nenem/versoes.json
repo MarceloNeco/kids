@@ -2,6 +2,26 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.3.1",
+      "data": "30/Dez/2026",
+      "hora": "19:30:00",
+      "pt": [
+        "👆 Arrastou a fralda, o paninho ou a mamadeira até o neném e soltou: agora vale. O cuidado segue sozinho",
+        "🤱 Vale em qualquer lugar dele, não só num pontinho; o carinho e os tapinhas também",
+        "↩️ Para desistir, é só levar a coisa de volta à gaveta"
+      ],
+      "en": [
+        "👆 Drag the diaper, the cloth or the bottle to the baby and let go: now it counts. The care goes on by itself",
+        "🤱 It counts anywhere on him, not only on one small spot; the stroking and the pats too",
+        "↩️ To give up, just take the thing back to the drawer"
+      ],
+      "es": [
+        "👆 Arrastra el pañal, el pañito o el biberón hasta el bebé y suelta: ahora vale. El cuidado sigue solo",
+        "🤱 Vale en cualquier parte de él, no solo en un puntito; las caricias y las palmaditas también",
+        "↩️ Para dejarlo, basta con llevar la cosa de vuelta al cajón"
+      ]
+    },
+    {
       "versao": "0.3.0",
       "data": "30/Dez/2026",
       "hora": "14:30:00",

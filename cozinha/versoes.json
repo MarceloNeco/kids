@@ -2,6 +2,29 @@
   "app": "cozinha",
   "versoes": [
     {
+      "versao": "0.21.0",
+      "data": "30/Dez/2026",
+      "hora": "18:10:00",
+      "pt": [
+        "🏘️ Na cidade, parado na porta de um lugar, o cozinheiro aparece inteiro: a câmera sobe quando um telhado ou uma árvore fica na frente, o carro dele estaciona atrás e o nome do lugar sai de cima da cabeça dele",
+        "🥕 Na horta, no pomar e no galinheiro o cozinheiro espera num cantinho, sem ficar na frente da verdura, da fruta ou da galinha que você quer tocar",
+        "🚶 Depois de colher, ele volta para o cantinho dele",
+        "🚗 Os carros da rua param antes do carro do cozinheiro, em vez de parar em cima dele"
+      ],
+      "en": [
+        "🏘️ In the town, stopped at the door of a place, the cook shows whole: the camera rises when a roof or a tree gets in front, his car parks behind him and the name of the place steps off his head",
+        "🥕 In the garden, the orchard and the hen house the cook waits in a corner, never in front of the vegetable, fruit or hen you want to tap",
+        "🚶 After picking, he goes back to his corner",
+        "🚗 The cars of the street stop before the cook's car instead of stopping on top of it"
+      ],
+      "es": [
+        "🏘️ En la ciudad, parado en la puerta de un lugar, el cocinero se ve entero: la cámara sube cuando un tejado o un árbol se pone delante, su coche aparca detrás y el nombre del lugar se aparta de su cabeza",
+        "🥕 En el huerto, en el pomar y en el gallinero el cocinero espera en un rincón, sin ponerse delante de la verdura, la fruta o la gallina que quieres tocar",
+        "🚶 Después de coger algo, vuelve a su rincón",
+        "🚗 Los coches de la calle paran antes del coche del cocinero, en vez de parar encima de él"
+      ]
+    },
+    {
       "versao": "0.20.0",
       "data": "30/Dez/2026",
       "hora": "15:10:00",
