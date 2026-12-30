@@ -61,3 +61,13 @@ no tapete (pintura nova: pede crédito de imagem). Sons e vozes (SonarONE). Segu
 ## Histórico
 
 - 30/Dez/2026: ficha escrita, testes vermelhos antes do código (`nana-nenem/teste/moves.test.js`).
+- 30/Dez/2026: código (Nana Neném 0.2.0). Como ficou, visto quadro a quadro na tela antes de publicar:
+  - Aos braços: ele vai direto ao lugar onde ela o espera, na beira de baixo da tela, e chega um pouco antes dela; dali ela o levanta. O
+    desenho dele do tapete passa por cima da pintura dela até o encontro e some em um décimo do caminho, já no lugar. O tempo desse caminho
+    anda reto (a suavidade está no próprio caminho); solto no meio, ele volta um pouco mais devagar do que foi.
+  - Do colo ao ombro: a pintura nova fica inteira antes de a antiga sair, para a mamãe nunca ficar transparente. No ombro a cabeça dele
+    fica ao lado do rosto dela, então o pedaço dele que anda é menor e vai só meio caminho (`PART` em `app.js`), ou o rosto dela era puxado
+    junto.
+  - Dois testes mudaram a forma de medir, sem mudar a regra: a velocidade do rosto (RN-59) é medida contra o quadro de pelo menos 30 ms
+    antes (o relógio de um quadro só é grosseiro demais), e "no meio do caminho" é o quadro mais perto da metade do caminho, não o do
+    meio da contagem (um aparelho lento desenha poucos quadros).

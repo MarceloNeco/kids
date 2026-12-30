@@ -16,7 +16,7 @@ const record = pg => pg.evaluate(() => {
     const c = document.querySelector('#baby'), cs = getComputedStyle(c), M = new DOMMatrix(cs.transform === 'none' ? '' : cs.transform), k = c.clientWidth / 838, p = M.transformPoint(new DOMPoint(419 * k, 489 * k));
     return { x: p.x, y: p.y, w: 390 * k * Math.hypot(M.a, M.b), a: Math.atan2(M.b, M.a) * 180 / Math.PI, alpha: cs.visibility === 'hidden' ? 0 : Number(cs.opacity) };
   };
-  const behind = n => { const e = document.querySelector('#' + n), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, alpha: cs.visibility === 'hidden' ? 0 : Number(cs.opacity) }; };
+  const behind = n => { const e = document.querySelector('#' + n), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, x: (r.left + r.right) / 2, alpha: cs.visibility === 'hidden' ? 0 : Number(cs.opacity) }; };
   const loop = () => {
     if (!window.__recOn) return; const s = window.__game.state();
     window.__rec.push({ time: performance.now(), m: window.__game.move(), dom: face(), mat: behind('mat'), changer: behind('changer'), blanket: behind('blanket'), place: s.place, at: s.at, care: s.care, busy: s.busy, drawn: s.drawn }); requestAnimationFrame(loop);
@@ -33,7 +33,8 @@ function together(notes, H, what) {
   const seen = n => [['mat', n.dom], ['held', n.m.held], ['crib', n.m.bare]].filter(x => x[1] && x[1].alpha > .6 && x[1].y - x[1].w / 2 < H && x[1].y + x[1].w / 2 > 0);
   notes.forEach((n, i) => {
     const v = seen(n); for (let a = 0; a < v.length; a++) for (let b = a + 1; b < v.length; b++) assert.ok(gap(v[a][1], v[b][1]) < .5 * Math.max(v[a][1].w, v[b][1].w), what + ': two of him apart (' + v[a][0] + ' and ' + v[b][0] + ', ' + Math.round(gap(v[a][1], v[b][1])) + ' points, t = ' + n.m.t + ')');
-    if (!i) return; const p = notes[i - 1], dt = (n.time - p.time) / 1000; if (dt < .004 || dt > .1) return;
+    // against the note of at least 30 ms before: the clock of a single frame is too rough to measure a speed
+    if (!i) return; let k = i - 1; while (k > 0 && n.time - notes[k].time < 30) k--; const p = notes[k], dt = (n.time - p.time) / 1000; if (dt < .03 || dt > .15) return;
     [['dom', n.dom, p.dom], ['held', n.m.held, p.m.held], ['bare', n.m.bare, p.m.bare]].forEach(x => { if (x[1] && x[2] && x[1].alpha > .3 && x[2].alpha > .3) assert.ok(gap(x[1], x[2]) / dt <= 3 * H, what + ': ' + x[0] + ' jumps ' + Math.round(gap(x[1], x[2])) + ' points in ' + Math.round(dt * 1000) + ' ms'); });
   });
 }
@@ -72,12 +73,15 @@ test('CA-83: to the changer the screen goes sideways, always covered, and he is 
   const covered = n => (n.mat.alpha === 1 && n.mat.left <= .5 && n.mat.right >= W - .5) || (n.changer.alpha === 1 && n.changer.left <= .5 && n.changer.right >= W - .5) || (n.mat.alpha === 1 && n.changer.alpha === 1 && n.mat.left <= .5 && n.changer.right >= W - .5 && n.changer.left <= n.mat.right + .5);
   assert.ok(way.length > 12, 'only ' + way.length + ' frames of the way to the changer'); const took = (way[way.length - 1].time - way[0].time) / 1000; assert.ok(took > .7 && took < 1.4, 'it took ' + took + ' s');
   way.forEach((n, i) => { assert.ok(covered(n), 'a piece of the screen without a picture behind: ' + JSON.stringify([n.mat, n.changer])); if (i) { assert.ok(n.changer.left <= way[i - 1].changer.left + .5, 'the changer goes back to the right'); assert.ok(n.mat.left <= way[i - 1].mat.left + .5, 'the mat comes back'); } });
-  const mid = way[Math.round(way.length / 2)]; assert.ok(mid.changer.left > W * .1 && mid.changer.left < W * .9, 'halfway the changer is not coming from the right: ' + mid.changer.left); assert.ok(mid.mat.left < -W * .1, 'halfway the mat has not left to the left');
-  assert.ok(Math.abs((mid.blanket.left - notes[0].blanket.left) - (mid.mat.left - notes[0].mat.left)) < 2, 'the open blanket does not go with the mat');
+  // halfway by the way itself, not by the count of frames: a slow device draws few of them
+  const mid = way.reduce((b, n) => Math.abs(n.m.t - .5) < Math.abs(b.m.t - .5) ? n : b); assert.ok(mid.changer.left > W * .1 && mid.changer.left < W * .9, 'halfway the changer is not coming from the right: ' + mid.changer.left); assert.ok(mid.mat.left < -W * .1, 'halfway the mat has not left to the left');
+  assert.ok(Math.abs((mid.blanket.x - notes[0].blanket.x) - (mid.mat.x - notes[0].mat.x)) < 2, 'the open blanket does not go with the mat');
   const flat = way.map((n, i) => notes[0].dom.y + (notes[notes.length - 1].dom.y - notes[0].dom.y) * i / (way.length - 1)); assert.ok(way.some((n, i) => n.dom.y < flat[i] - .012 * H), 'he is never lifted on the way'); honest(way, 'to the changer'); together(way, H, 'to the changer');
   assert.deepEqual(await pg.evaluate(() => ['mat', 'changer'].map(n => document.querySelector('#' + n).style.transform)), home, 'the pictures behind are not in their places');
 
-  await record(pg); for (let i = 0; i < 4; i++) { const s = await state(pg); if (!s.care) break; await tap(pg, await at(pg, 'thing')); await until(pg, n => window.__game.state().care === null || window.__game.state().step > n, s.step, 9000); }
+  // after the diaper he asks for milk, not for a burp: the draw is fixed for the last step, so that he goes back to the mat
+  await record(pg); for (let i = 0; i < 4; i++) { const s = await state(pg); if (!s.care) break; if (s.step === 3) await pg.evaluate(() => { window.__draw = Math.random; Math.random = () => .01; }); await tap(pg, await at(pg, 'thing')); await until(pg, n => window.__game.state().care === null || window.__game.state().step > n, s.step, 9000); }
+  await pg.evaluate(() => { Math.random = window.__draw; }); assert.equal((await state(pg)).want, 'feed');
   await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy && window.__still(), null, 6000); await wait(100); notes = await stop(pg); way = notes.filter(n => n.m.kind === 'pan' && n.m.to === 'mat');
   assert.ok(way.length > 12, 'only ' + way.length + ' frames of the way back'); way.forEach((n, i) => { assert.ok(covered(n), 'back: a piece of the screen without a picture behind'); if (i) assert.ok(n.changer.left >= way[i - 1].changer.left - .5, 'back: the changer does not leave to the right'); });
   assert.deepEqual(await pg.evaluate(() => ['mat', 'changer'].map(n => document.querySelector('#' + n).style.transform)), home); assert.equal(notes[notes.length - 1].changer.alpha, 0); assert.deepEqual(pg.errors, []); await pg.context().close();
@@ -90,7 +94,7 @@ test('CA-84: from the lap to the shoulder the painting moves: his place goes up 
   const low = notes[0].m.held, high = notes[notes.length - 1].m.held; assert.ok(low && high && low.y - high.y > .05 * H, 'on the shoulder he is not higher than in the lap');
   way.forEach((n, i) => { assert.ok(n.m.lift && n.m.lift.length === 2, 'no lift in the painting'); if (i) assert.ok(n.m.held.y <= way[i - 1].m.held.y + 1, 'he goes down again on the way up'); });
   const a = way[0].m, z = way[way.length - 1].m; assert.ok(Math.hypot(a.lift[0][0], a.lift[0][1]) < 6 && Math.hypot(z.lift[1][0], z.lift[1][1]) < 6, 'a painting is bent at rest');
-  const mid = way[Math.round(way.length / 2)].m; assert.ok(mid.lift[0][1] < -.02 * H, 'the painting of the lap does not lift him: ' + mid.lift[0]); assert.ok(mid.lift[1][1] > .02 * H, 'on the painting of the shoulder he does not come from below: ' + mid.lift[1]);
+  const mid = way.reduce((b, n) => Math.abs(n.m.t - .5) < Math.abs(b.m.t - .5) ? n : b).m; assert.ok(mid.lift[0][1] < -.02 * H, 'the painting of the lap does not lift him: ' + mid.lift[0]); assert.ok(mid.lift[1][1] > .02 * H, 'on the painting of the shoulder he does not come from below: ' + mid.lift[1]);
   together(notes, H, 'to the shoulder'); assert.equal(notes[notes.length - 1].m.lift, null); assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
