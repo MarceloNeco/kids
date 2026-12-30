@@ -239,7 +239,8 @@ export function still(scene, camera, w, h) {
 // and the points are counted: { part: 0 to 1 that is in sight, points: its size alone, box: [left, top, right, bottom] in points
 // of the host, cut: it touches the edge of the picture }. What is made of glass counts as something in front.
 // skip: an object, or a list of them, that does not count as something in front (the rest of the body of whoever owns the head).
-const WHITE = new THREE.MeshBasicMaterial({ color: '#ffffff' }), BLACK = new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.DoubleSide });
+// no mist on them: in the mist of the town a far black thing turned light and was counted as the object
+const WHITE = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }), BLACK = new THREE.MeshBasicMaterial({ color: '#000000', side: THREE.DoubleSide, fog: false });
 export function seen(object, skip) {
   if (!view || !renderer || !object) return null;
   measure(); const k = Math.min(1, 512 / Math.max(view.w, view.h)), w = Math.max(8, Math.round(view.w * k)), h = Math.max(8, Math.round(view.h * k));

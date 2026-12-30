@@ -23,13 +23,20 @@ nada." E depois: "faço a segunda parte, cidade, lugares e cardápio. Sim, pode 
   do cozinheiro na tela cobre no máximo 10 % da área de toque de cada coisa do lugar (verdura, fruta, ninho, produto).
 - **L2. Ele volta para o seu canto.** Depois de colher ou pegar, o cozinheiro volta ao lugar de repouso, onde vale L1.
 - **L3. Inteiro na cena.** Em repouso, o cozinheiro aparece inteiro dentro da cena do lugar (nada dele cortado pela borda).
+- **Exceção de L1 e L3: fazenda e rio.** Ali o cozinheiro faz parte da cena (ordenha a vaca, pesca no píer) e não espera
+  num canto: só se mede que ele aparece pelo menos 90 % e que não ficou menor. No rio ele já era cortado pela borda antes
+  desta fatia (`cozinha/PENDENCIAS.md` 50). Na vizinha e no rio não há coisa para tocar em 3D: L1 não tem o que medir.
 - **L4. Ninguém fica menor.** O tamanho do cozinheiro dentro dos lugares não diminui.
-- **C1. Na cidade, parado numa porta, o cozinheiro aparece.** Com a vista de perto, parado na porta de cada um dos 10
+- **C1. Na cidade, parado numa porta, o cozinheiro aparece.** Com a vista de perto e a cidade sem girar (com a cidade
+  girada pelo botão ⟳ ainda não vale em todas as portas: `cozinha/PENDENCIAS.md` 50), parado na porta de cada um dos 10
   lugares, pelo menos 90 % do cozinheiro está à vista: nem telhado, nem árvore, nem o carro dele na frente (medido com
   `seen` de `stage3d.js`, o medidor dos testes da primeira fatia).
 - **C2. Inteiro acima da cesta.** Parado numa porta, o cozinheiro está inteiro dentro da cena, acima da barra da cesta e
   abaixo da faixa do alto.
 - **C3. O nome do lugar não fica em cima dele.** Parado numa porta, nenhum nome de lugar cobre a cabeça do cozinheiro.
+- **C5. Os carros da rua não param em cima do carro do cozinheiro** (achado da revisão): param antes dele, na mesma faixa,
+  e só encostam onde a guia está livre.
+- **C6. O medidor não mente:** `seen` nunca diz mais que 100 % do cozinheiro (a névoa da cidade não conta como ele).
 - **C4. Nada muda nas regras do jogo:** as mesmas portas, os mesmos caminhos, as mesmas moedas; no máximo 120 desenhos por
   quadro na cidade; a vista da cidade inteira e os botões de girar continuam como são.
 - **G1.** Sem som novo, sem imagem gerada, sem arquivo novo no jogo (só testes). Desenho simples (sem 3D) não muda.
@@ -49,6 +56,11 @@ nada." E depois: "faço a segunda parte, cidade, lugares e cardápio. Sim, pode 
 - **CA-7** Um erro plantado em cada regra (o cozinheiro de volta ao meio dos canteiros; a câmera da cidade como era) faz
   o teste correspondente falhar.
 
+- **CA-8** Dado a cidade de perto, Quando o cozinheiro chega andando a uma porta e os carros rodam por meio minuto, Então
+  nenhum carro da rua fica a menos de 2 (de meio a meio) do carro dele (C5).
+- **CA-9** Dado a cidade girada uma, duas e três vezes e a cidade inteira, Quando se mede o cozinheiro, Então o medidor
+  nunca passa de 102 % (C6).
+
 ## Desempenho desde o desenho
 
 Nenhuma consulta, nenhum dado novo. A medida `seen` desenha a cena duas vezes e só roda nos testes. Na cidade, qualquer
@@ -63,3 +75,33 @@ troca de câmera é uma conta por quadro, sem desenho a mais (teto de 120 desenh
 ## Histórico
 
 - 30/Dez/2026: ficha escrita depois das fotos da cidade de perto e dos 9 lugares em três tamanhos.
+- 30/Dez/2026: testes gravados vermelhos antes do código. Lugares (`cozinha/teste/places-sight.test.js`): na horta em
+  1024 × 768 o cozinheiro cobria 50 % a 83 % de uma verdura, no pomar 100 % do pé de morango, no galinheiro 20 % a 37 % de
+  uma galinha; na padaria deitada ele era cortado pela borda. **O primeiro teste de "volta ao seu canto" não provava nada:
+  o clique de mentira (`el.click()`) não faz o cozinheiro andar; trocado por um toque de verdade no meio da coisa, e o
+  teste exige que ele saia do lugar antes de medir a volta.** Cidade (`cozinha/teste/town-sight.test.js`): na pior porta o
+  cozinheiro aparecia 25 % a 28 % (atrás do próprio carro ou de um telhado), e um nome cobria até 67 % da cabeça.
+- 30/Dez/2026: código. Lugares: o canto do cozinheiro mudou na horta deitada (corredor entre os canteiros), no pomar (à
+  esquerda) e no galinheiro deitado (à esquerda dos ninhos); nas lojas deitadas ele fica um pouco mais perto das
+  prateleiras, fora da borda; em todo lugar ele volta ao canto depois de colher. Onde ele ficou um passo mais longe da
+  câmera (horta deitada, pomar) o tamanho dele subiu de 1,05 para 1,09, para não aparecer menor na tela (L4); a área de
+  toque de cada canteiro, deitado, passou de 2,1 para 1,7 de largura (continua bem maior que o dedo), para caber o corredor.
+  Cidade: a câmera sobe só o quanto precisa para o cozinheiro aparecer (grade de alturas do que não se mexe, feita uma vez
+  por cidade), o carro dele estaciona atrás dele, carros e pessoas não param entre a câmera e ele, o nome que cobriria a
+  cabeça dá um passo para o lado. Depois: 98 % à vista na pior porta, nos três tamanhos; no máximo 95 desenhos por quadro.
+  **Preço escrito:** com a cesta vazia a câmera sobe no máximo até perto do ângulo da cidade inteira; com a cesta cheia e
+  longe de casa ela chega quase à vista de cima (anotado em `cozinha/PENDENCIAS.md` 49).
+- 30/Dez/2026: erros plantados, um de cada vez, todos pegos: o cozinheiro de volta ao meio dos canteiros (CA-1 falha:
+  62 % da alface); sem a volta ao canto (CA-2 falha); a câmera da cidade como era, os nomes sem desviar, o carro na frente e
+  os pés sem medir (CA-4 e CA-5 falham). Bateria completa do jogo e da estante: 86 arquivos, 540 testes, nenhuma falha.
+- 30/Dez/2026: revisão independente, uma rodada (outro modelo, sem contexto): "pode publicar", sem achado crítico nem
+  alto; 7 achados reproduzidos (2 médios, 5 baixos), acima do limite de 5 do método, então a fatia foi dividida.
+  Consertados aqui, cada um com teste vermelho antes: (1) **regressão desta fatia:** o carro do cozinheiro passou a
+  estacionar na faixa onde os carros da rua esperam, e eles paravam em cima dele (a 0,86 de meio a meio); agora param
+  antes, na mesma faixa (`STOP`), e só encostam onde a guia está livre (C5, CA-8: 2,8 ou mais); (2) **o medidor `seen`
+  dizia até 227.102 %**: a névoa da cidade clareava o preto das coisas de longe, que contavam como o cozinheiro; os dois
+  materiais do medidor não recebem mais névoa, e os testes recusam mais de 102 % (C6, CA-9); (3) o teste de "volta ao
+  canto" ganhou o pomar e o celular deitado (12 casos); (4) a exceção da fazenda e do rio, que o teste pulava calado, está
+  escrita em L1/L3 e no nome do teste. Ficou para depois (`cozinha/PENDENCIAS.md` 50): cidade girada, rio cortado pela
+  borda, cozinheiro menor com a cesta cheia, área de toque da horta, falso "cortado" no pomar em telas grandes, custo da
+  grade de alturas no tablet.

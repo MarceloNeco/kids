@@ -1,4 +1,6 @@
 // Inside a place, at rest, the cook does not cover what the child taps, is whole in the scene and is not smaller than before.
+// At the farm and at the river he is part of the scene (he milks the cow, he fishes from the pier: `fixed`): there only "he shows"
+// and "not smaller" are measured (the exception is written in the spec, L1 and L3).
 // Spec docs/specs/mao-na-massa-cidade-lugares.md (L1 to L4, CA-1 to CA-3). node --test cozinha/teste/places-sight.test.js (from the root)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -20,7 +22,7 @@ const check = (m, where, base) => {
   if (base) assert.ok(m.cook[3] - m.cook[1] >= base - 2, where + ': o cozinheiro não ficou menor (' + (m.cook[3] - m.cook[1]) + ' de ' + base + ')');
 };
 
-for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) test('CA-1, CA-3 ' + w + '×' + h + ': nos 9 lugares, em repouso, o cozinheiro não tapa o que se toca, está inteiro e não ficou menor', { timeout: 240000 }, async () => {
+for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) test('CA-1, CA-3 ' + w + '×' + h + ': nos 7 lugares em que ele espera, o cozinheiro não tapa o que se toca e está inteiro; nos 9, aparece e não ficou menor', { timeout: 240000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: w, height: h }, { hasTouch: true }); await pg.goto(pg.url() + '&vila3d&lugar3d');
   await comecar(pg, 'medio', 'bolo-cenoura');
   for (const id of PLACES) {
@@ -32,7 +34,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) test('CA-1, CA-3 ' +
 });
 
 // CA-2: after picking something, the cook goes back to his corner
-for (const [w, h] of [[390, 844], [1024, 768]]) for (const [id, sel] of [['horta', '.planta.hit:not([disabled])'], ['galinheiro', '.galinha.hit']]) test('CA-2 ' + w + '×' + h + ' ' + id + ': depois de colher, o cozinheiro volta ao seu canto', { timeout: 120000 }, async () => {
+for (const [w, h] of [[390, 844], [844, 390], [1024, 768]]) for (const [id, sel] of [['horta', '.planta.hit:not([disabled])'], ['pomar', '.fruta.madura:not([disabled])'], ['galinheiro', '.galinha.hit']]) test('CA-2 ' + w + '×' + h + ' ' + id + ': depois de colher, o cozinheiro volta ao seu canto', { timeout: 120000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: w, height: h }, { hasTouch: true }); await pg.goto(pg.url() + '&vila3d&lugar3d');
   await comecar(pg, 'medio', 'bolo-cenoura');
   await pg.evaluate(i => document.querySelector('[data-lugar="' + i + '"]').click(), id); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });
