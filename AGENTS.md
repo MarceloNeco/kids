@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, ninth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
+- Last delivery: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
   more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
   penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
   `peluqueria/teste/estudio-pente-passadas.test.js`, the first twelve committed red before the code). In `hair.js` each cell of the mess has how many
@@ -240,10 +240,13 @@ put photos of people or children's names in the repository (it is public).
   the hair; the reader the tests use had the 2 and the 3 written. Twenty-five planted errors, one at a time: twenty-two bit; one escaped and got its test (a client who
   sits again kept the passes of before: CA-161); two changed nothing as planted (a guard before them did the same work), and one of these, planted another
   way, bites. No new painting, no credit, no new
-  sound. Shelf 241. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
+  sound. Shelf 242. Not tried on a real phone. For the owner's eye: the first pass shows little on the girl (half of the mess over hair of the same
   colour). **Next: the reveal from several sides, approved by the owner on 30/Dec/2026 ("Pode sim, seguir em frente."): spec drafted and the smile from
   the side ready in `frentes/passagens/materiais/` (`estudio-revelacao/`, `estudio-lado/smile.py`), the three paintings of the back in
   `estudio-costas/`; the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+- Before: 30/Dec/2026 (cloud coding session, Slide conversation) — shelf 241, the Slide card tells the week's news of its version 0.12.0 (spec
+  `docs/specs/descida-3d-card.md`, RN-1): the track bends, in the three scenes. Only the `atualizado` line of the card in `catalogo.js` changed; the game lives in
+  `FeatureTesting/descida-3d/`. Next: hear the owner.
 - Before: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
   screen at any size, and prettier people** (owner, 30/Dec/2026: "otimiza isso para celular, tablet, televisão (...) widescreen, celular em pé, deitado (...) Para não sumir os comandos
   da tela, uma coisa não tampar a outra"; "os bonecos estão extremamente rudimentares e simples"; PENDENCIAS #156 and #157; game PENDENCIAS #45 and #46; specs
