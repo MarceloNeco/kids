@@ -66,9 +66,11 @@ test('CA-80: from the mat to the lap he is seen going: bigger at first, then whe
   const end = notes[notes.length - 1]; assert.equal(end.dom.alpha, 0); assert.equal(end.drawn, 'lap'); assert.equal(end.over, false, 'he is left over her painting'); assert.ok(way.some(n => gap(n.dom, rest) > .2 * H), 'he hardly moved'); await pg.context().close();
 
   pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' })); await calmRoom(pg, 'mat'); await record(pg); await wait(120);
-  await drag(pg, await at(pg, 'care-feed'), await at(pg, 'baby'), false); await until(pg, () => window.__game.state().at > .5); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy, null, 4000); await wait(150);
+  // given up: taken back to the drawer (let go on him, the step would go on by itself: spec bebe-soltar-vale.md)
+  const drawer = await at(pg, 'care-feed'); await drag(pg, drawer, await at(pg, 'baby'), false); await until(pg, () => window.__game.state().at > .5); await pg.mouse.move(drawer.x, drawer.y); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy, null, 4000); await wait(150);
   notes = await stop(pg); honest(notes, 'back to the mat'); together(notes, H, 'back to the mat'); const top = notes.reduce((a, n) => Math.max(a, n.at), 0), back = notes.slice(notes.findIndex(n => n.at === top));
-  back.forEach((n, i) => { if (i) assert.ok(gap(n.dom, notes[0].dom) <= gap(back[i - 1].dom, notes[0].dom) + 2, 'on the way back he goes away again'); });
+  // from where she met him at the lower edge of the screen (half of the way) back to the mat; above that she was lifting him towards her arms
+  back.forEach((n, i) => { if (i && back[i - 1].at <= .5) assert.ok(gap(n.dom, notes[0].dom) <= gap(back[i - 1].dom, notes[0].dom) + 2, 'on the way back he goes away again'); });
   const last = notes[notes.length - 1]; same(last.dom, notes[0].dom, 'he does not end where he was'); assert.equal(last.dom.alpha, 1); assert.equal(last.m.kind, null); assert.equal(last.place, 'mat'); assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
@@ -149,7 +151,8 @@ test('CA-88: the cloth or the bottle: she holds him closer while the painting ch
 
 for (const [width, height] of SIZES) test('CA-89: ' + width + ' x ' + height + ': to the lap and back, the drawing that travels is never wholly out of the screen while it shows', { timeout: 90000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' }), { viewport: { width, height } }); await calmRoom(pg, 'mat'); await record(pg); await wait(100);
-  await drag(pg, await at(pg, 'care-feed'), await at(pg, 'baby'), false); await until(pg, () => window.__game.state().at > .8, null, 6000); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy && window.__still(), null, 5000); await wait(100);
+  // back to the drawer before 90 % of the way, from where the step would end by itself
+  const drawer = await at(pg, 'care-feed'); await drag(pg, drawer, await at(pg, 'baby'), false); await until(pg, () => window.__game.state().at > .72, null, 6000); await pg.mouse.move(drawer.x, drawer.y); await pg.mouse.up(); await until(pg, () => window.__game.state().care === null && !window.__game.state().busy && window.__still(), null, 5000); await wait(100);
   const notes = await stop(pg), way = notes.filter(n => n.m.kind === 'carry'); assert.ok(way.length > 20, 'only ' + way.length + ' frames'); honest(notes, width + ' x ' + height); together(notes, height, width + ' x ' + height);
   way.forEach(n => { if (n.dom.alpha > .5) assert.ok(n.dom.x + n.dom.w > 0 && n.dom.x - n.dom.w < width && n.dom.y - n.dom.w < height && n.dom.y + n.dom.w > 0, 'his head is out of the screen: ' + JSON.stringify(n.dom)); });
   same(notes[notes.length - 1].dom, notes[0].dom, 'he does not end where he was'); assert.deepEqual(pg.errors, []); await pg.context().close();
