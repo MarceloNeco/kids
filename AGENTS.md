@@ -241,7 +241,9 @@ put photos of people or children's names in the repository (it is public).
   hair in front in each photo, the lips beside the teeth, the reveal that renews a side); one changed nothing as planted (the next line does the same work).
   Known and left: on a device four times slower, building the other side with colours chosen stops the page for about 0.9 s; under 320 points wide the
   third photo passes the edge; startle and blink from the side, the boy from the side. No new sound (a jingle of its own is SonarONE's), no credit. Shelf 243.
-  Not tried on a real phone. **Next: the back in the reveal (game PENDENCIAS #62); the whole state is in `frentes/passagens/kids-peluqueria.md`.**
+  Not tried on a real phone. **Found in the battery and left open (game PENDENCIAS #63): the older comb test CA-26 of `estudio-pente` fails now and then (3 of 14 runs on
+  the published 0.26.0): with some draws of knots a small faint tuft of mess stays alone beside the hair until one more pass; it is of the comb, not of the
+  reveal.** **Next: that tuft (#63), then the back in the reveal (#62); the whole state is in `frentes/passagens/kids-peluqueria.md`.**
 - Before: 30/Dec/2026, tenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.26.0, the comb asks for
   more than one pass** (owner, 30/Dec/2026: "estava muito fácil [...] Às vezes tem que passar várias vezes [...] Como se fosse um movimento natural do
   penteado"; game PENDENCIAS #60; spec `docs/specs/estudio-fatia-18.md`, RN-68 to RN-75, CA-143 to CA-161; tests
