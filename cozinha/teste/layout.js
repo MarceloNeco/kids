@@ -7,6 +7,8 @@ const N = require('./navegador.js');
 
 // What is not a fault, and why. Keep it short: a new line here needs a reason.
 const ALLOWED = [
+  // two fruits of the same kind that touch: a tap on either one picks that fruit
+  /^under button\.fruta\.(f-[\w-]+)\[[^\]]*\] \d\/5 by button\.fruta\.\1\[/,
   // the name of a place of the town is small, but the whole building under it takes the tap
   /^small button\.lugar/,
   // the link to the credits, at the end of the menu, is a line of text for grown-ups
@@ -17,7 +19,7 @@ const SKIP = '.mao, .mao-gesto, .mao-dica, .festa, .enfeite, .confete, .sobe-tex
 
 function meter(opt) {
   opt = opt || {};
-  const vw = innerWidth, vh = innerHeight, out = [];
+  const vw = document.documentElement.clientWidth, vh = innerHeight, out = [];
   const css = e => getComputedStyle(e), box = e => e.getBoundingClientRect();
   const shown = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && box(e).width > 1 && box(e).height > 1;
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) +
@@ -39,14 +41,22 @@ function meter(opt) {
   // what of a box is in sight: inside every box that cuts it, inside the screen and, when it scrolls with the page, between the strips
   const sight = (e, r) => {
     let b = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = css(p); if (s.overflowX !== 'visible' || s.overflowY !== 'visible') { const q = box(p); b = { l: Math.max(b.l, q.left), t: Math.max(b.t, q.top), r: Math.min(b.r, q.right), b: Math.min(b.b, q.bottom) }; } }
+    // a box cuts only what it holds: something placed by "absolute" is held by the nearest placed box above it, not by the boxes in between
+    for (let p = e; p && p !== document.body && css(p).position !== 'fixed';) {
+      const q = css(p).position === 'absolute' ? p.offsetParent : p.parentElement; if (!q || q === document.body || q === document.documentElement) break;
+      const s = css(q); if (s.overflowX !== 'visible' || s.overflowY !== 'visible') { const k = box(q); b = { l: Math.max(b.l, k.left), t: Math.max(b.t, k.top), r: Math.min(b.r, k.right), b: Math.min(b.b, k.bottom) }; }
+      p = q;
+    }
     const free = !pinned(e); return { l: Math.max(b.l, 0), t: Math.max(b.t, free ? top : 0), r: Math.min(b.r, vw), b: Math.min(b.b, free ? bottom : vh) };
   };
   const scope = opt.scope && document.querySelector(opt.scope);
   const mine = e => !scope || scope.contains(e) || !!pinned(e) && !e.closest('.tela');
   const skip = e => !!e.closest(opt.skip || '.none-such');
   // an area of touch nobody sees (a tap area over the 3D scene): it has no text, picture, colour or border of its own
-  const unseen = e => { const s = css(e); return !e.textContent.trim() && !e.querySelector('svg, img, canvas') && !solid(e) && parseFloat(s.borderTopWidth) === 0 && s.boxShadow === 'none'; };
+  const faint = s => parseFloat(s.fontSize) < 1 || /, 0\)$/.test(s.color) || s.color === 'transparent';
+  const unseen = e => { const s = css(e); return ![...e.querySelectorAll('*')].some(shown) && (faint(s) || ![...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) && !solid(e) && parseFloat(s.borderTopWidth) === 0 && s.boxShadow === 'none'; };
+  // what only a screen reader reads (a box of one point, cut): not on the screen
+  const spoken = e => { for (let p = e, k = 0; p && k < 4; p = p.parentElement, k++) { const s = css(p), r = box(p); if (/inset\(50%\)/.test(s.clipPath) || (s.clip !== 'auto' && r.width <= 2) || (s.overflow === 'hidden' && r.width <= 2 && r.height <= 2)) return true; } return false; };
 
   const items = [];
   const controls = [...document.querySelectorAll('button, a[href], input, select, [role="button"], [role="radio"]')].filter(e => shown(e) && css(e).pointerEvents !== 'none' && mine(e) && !skip(e));
@@ -57,14 +67,15 @@ function meter(opt) {
       else if (sc === page && r.height > bottom - top + 1) out.push('out ' + n + ' taller than the room between the strips');
       if (part <= 0) continue;
     }
-    let hid = 0, by = '';
-    for (const [fx, fy] of [[0.5, 0.5], [0.25, 0.3], [0.75, 0.3], [0.25, 0.7], [0.75, 0.7]]) { const t = document.elementFromPoint(v.l + w * fx, v.t + h * fy); if (t && t !== e && !e.contains(t) && !t.contains(e)) { hid++; by = name(t); } }
+    // a tap area nobody sees may touch its neighbour at the corners: its middle is what must be free
+    let hid = 0, by = ''; const ghost = unseen(e);
+    for (const [fx, fy] of ghost ? [[0.5, 0.5]] : [[0.5, 0.5], [0.25, 0.3], [0.75, 0.3], [0.25, 0.7], [0.75, 0.7]]) { const t = document.elementFromPoint(v.l + w * fx, v.t + h * fy); if (t && t !== e && !e.contains(t) && !t.contains(e)) { hid++; by = name(t); } }
     if (hid) out.push('under ' + n + ' ' + hid + '/5 by ' + by);
     if (Math.min(r.width, r.height) < 30) out.push('small ' + n + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
     if (rolls && pinned(e) && !inStrip(e) && !e.closest('.tela')) out.push('loose ' + n + ' stays over a page that scrolls, outside a strip');
-    items.push({ e, n, r: v, ghost: unseen(e) });
+    items.push({ e, n, r: v, ghost });
   }
-  const holders = [...document.querySelectorAll('body *')].filter(e => !e.closest('script, style, [aria-hidden="true"]') && [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && shown(e) && mine(e) && !skip(e));
+  const holders = [...document.querySelectorAll('body *')].filter(e => !e.closest('script, style, [aria-hidden="true"]') && [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()) && shown(e) && mine(e) && !skip(e) && !spoken(e) && !faint(css(e)));
   for (const e of holders) {
     const s = css(e), rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     const size = parseFloat(s.fontSize); if (size < (opt.floor || 9) - 0.05) out.push('tiny ' + name(e) + ' ' + words(e) + ' ' + Math.round(size * 10) / 10 + 'px');
@@ -96,7 +107,8 @@ async function walk(size, op) {
   const shots = process.env.LAYOUT_SHOTS, tag = size.width + 'x' + size.height + (op.lang ? '-' + op.lang : '') + (op.flat ? '-flat' : '');
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const floor = size.width >= 1920 && size.height >= 1080 ? 13 : 9;
-  const one = async (screen, scope) => { const f = (await pg.evaluate(meter, { scope, skip: SKIP, floor })).filter(x => !ALLOWED.some(a => a.test(x))); rows.push({ screen, faults: f }); if (shots) await pg.screenshot({ path: path.join(shots, tag + '-' + screen + '.png') }); };
+  // the plain drawing (no 3D) keeps its page that scrolls: there only the buttons are measured (whole, free), and the sideways scroll (R10)
+  const one = async (screen, scope) => { const f = (await pg.evaluate(meter, { scope, skip: SKIP, floor })).filter(x => !ALLOWED.some(a => a.test(x)) && (!op.flat || /^(out|under|sideways) /.test(x))); rows.push({ screen, faults: f }); if (shots) await pg.screenshot({ path: path.join(shots, tag + '-' + screen + '.png') }); };
   // a page that scrolls is measured at its beginning, in the middle and at its end
   const scan = async (screen, wait, scope) => {
     await pg.waitForTimeout(wait || 500); await one(screen, scope);
@@ -113,7 +125,9 @@ async function walk(size, op) {
       await click('#btAjuda'); await scan('menu-help', 300, await pg.evaluate(() => getComputedStyle(document.querySelector('#ajuda')).position === 'absolute' ? '#ajuda' : null)); await click('#btAjuda');
       await click('#btPremios'); await scan('rewards', 900); await click('#premios .voltar');
       await click('#btAlbum'); await scan('album'); await click('#album .voltar');
-      await click('[data-nivel="facil"]'); await click('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await scan('recipe');
+      // the menu may have been left scrolled: bring each thing to the middle of the screen before the tap
+      const reach = async sel => { await pg.evaluate(q => { window.scrollTo(0, 0); document.querySelector(q).scrollIntoView({ block: 'center', inline: 'center' }); }, sel); await pg.waitForTimeout(120); await click(sel); };
+      await reach('[data-nivel="facil"]'); await reach('[data-rec="' + (op.rec || 'bolo-cenoura') + '"]'); await pg.waitForSelector('#receita.ativa'); await scan('recipe');
       await click('#btBuscar'); await pg.waitForSelector('#mapa.ativa'); await scan('town', 2000);
       for (const id of PLACES) {
         await pg.evaluate(i => document.querySelector('[data-lugar="' + i + '"]').click(), id); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });

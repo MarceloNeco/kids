@@ -829,7 +829,7 @@
     if (!jogo || !lugarAtual) return;
     var u = L.lugaresUteis(jogo.precisa, jogo.cesta)[lugarAtual] || [];
     var falt = L.faltando(jogo.precisa, jogo.cesta);
-    $('lugarPrecisa').classList.toggle('muitos', u.length > 2);
+    $('lugarPrecisa').classList.toggle('muitos', u.length > 2); $('lugarPrecisa').style.setProperty('--n', u.length);
     $('lugarPrecisa').innerHTML = u.length ? '<span class="lbl">' + t('Daqui ainda falta: ', 'Still needed from here: ', 'De aquí todavía falta: ') + '</span>' + u.map(function (id) {
       var f = falt.filter(function (r) { return r.id === id; })[0]; return '<span class="pq" data-ing="' + id + '" role="button" tabindex="0">' + icone(id) + ' ' + f.falta + '</span>';
     }).join(' ') : (falt.length ? t('Daqui não falta nada. Tente outro lugar! 🗺️', 'Nothing needed from here. Try another place! 🗺️', 'De aquí no falta nada. ¡Prueba en otro sitio! 🗺️') : t('🧺 Tudo na cesta! Vá para 🏠 Casa.', '🧺 Everything is in the basket! Head 🏠 Home.', '🧺 ¡Todo está en la cesta! Ve a 🏠 Casa.'));

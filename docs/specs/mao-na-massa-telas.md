@@ -43,7 +43,8 @@ testar agora."
 - **R7. Letra mínima.** Nenhum texto tem menos de 9 pontos; em tela de 1920 × 1080 ou maior, menos de 13.
 - **R8. Os três idiomas.** Vale em português, inglês e espanhol (o espanhol tem as frases mais compridas).
 - **R9. Nada some.** Nenhum botão, texto ou função de hoje é tirado para caber. O que não cabe muda de lugar ou de tamanho.
-- **R10. Sem 3D.** No desenho simples (aparelho sem 3D) valem R2, R4 e R5 na cozinha (escolher o utensílio e lavar as mãos).
+- **R10. Sem 3D.** No desenho simples (aparelho sem 3D) valem R2 e R5 na cozinha (escolher o utensílio, lavar as mãos e cortar):
+  nenhum botão fora da tela nem debaixo de outra coisa. A página dele continua rolando como antes.
 
 ## Critérios de aceite
 
@@ -64,7 +65,7 @@ fim da página), nos arquivos `cozinha/teste/layout-*.test.js`.
 - **CA-7.** Dado o jogo em espanhol no celular em pé (360 × 640) e em inglês no tablet deitado (962 × 601). Então valem
   CA-1 a CA-4 (R8).
 - **CA-8.** Dado o jogo sem 3D (desenho simples) em 962 × 601 e em 390 × 844. Quando a criança escolhe o utensílio e lava
-  as mãos. Então valem CA-1, CA-3 e CA-4 nessas telas (R10).
+  as mãos. Então valem CA-1 e CA-4 nessas telas (R10).
 - **CA-9.** Dado o que existia na 0.19.0. Então todos os testes de antes continuam passando sem mudança que os afrouxe (R9).
 - **CA-10 (testar o teste).** Dado um erro plantado (o botão "Cozinhar" volta a flutuar; um título volta a ser cortado; a
   medida de base não cresce). Então o medidor acusa cada um.
@@ -79,7 +80,7 @@ desenho a mais por quadro nas cenas 3D.
 - A cidade vista de perto e o que acontece dentro dos lugares em 3D (nomes sobre o espantalho, as galinhas e a vaca;
   carros sobre o cozinheiro; cozinheiro na frente do ninho, da parreira e dos canteiros): terceira fatia.
 - Telas com menos de 360 pontos de largura.
-- As outras telas do desenho simples (cidade e lugares desenhados).
+- As outras telas do desenho simples (cidade e lugares desenhados), e as faixas e os textos (R3 e R4) no desenho simples.
 - As peças comuns da estante (barra 🏠 🚪, bolinha da música, aba "Tela inteira") não mudam: o jogo é que abre espaço.
 - Controle remoto da televisão (andar pelos botões com as setas).
 

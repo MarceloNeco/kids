@@ -6,10 +6,11 @@
   --tomate: #e84a3c; --laranja: #ff8a3d; --ouro: #ffc93c; --verde: #2bb673; --azul: #3aa0e8; --rosa: #ff5e9c; --roxo: #8e6bff;
   --fonte: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  --fundo: radial-gradient(ellipse at 50% -10%, #fff, var(--bg) 45%, var(--bg2));
   color-scheme: light; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { min-height: 100%; }
-body { background: radial-gradient(ellipse at 50% -10%, #fff, var(--bg) 45%, var(--bg2)) fixed; color: var(--tinta); font-family: var(--fonte); font-size: 1rem;
+body { background: var(--fundo) fixed; color: var(--tinta); font-family: var(--fonte); font-size: 1rem;
   overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; min-height: 44px; min-width: 44px; touch-action: manipulation; background: none; }
@@ -597,7 +598,7 @@ html.parado *, html.parado *::before, html.parado *::after { animation-duration:
   .fichas { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 6px; } .ficha-bt { font-size: .85rem; padding: 4px 8px; } .ficha-bt .ic { font-size: 1.4rem; }
   /* pronto: o menininho à esquerda; título, estrelas, botões e a receita da família à direita */
   #pronto.ativa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 18px; row-gap: 6px; align-items: start; align-content: start; padding-bottom: calc(14px + var(--sb)); }
-  #pronto > * { grid-column: 2; }
+  #pronto > *, #pronto .pronto-lado > * { grid-column: 2; }
   #pronto > .festa { grid-column: 1 / -1; }
   #pronto > .prato-final { grid-column: 1; grid-row: 1 / span 6; justify-self: center; width: min(40vw, calc(100dvh - 2rem)); position: sticky; top: 8px; }
   .titulo-pronto { font-size: 1.4rem; } .estrelas { font-size: 1.8rem; }
@@ -1190,7 +1191,7 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 .mesa-dica { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); margin: 0; padding: 2px 12px; border-radius: 999px; background: rgba(255, 255, 255, .9); font-size: .82rem; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s; }
 .lugar-mesa.pede ~ .mesa-dica { opacity: 1; }
 #pronto.com-mesa .linha-botoes { gap: 8px; } #pronto.com-mesa .linha-botoes .medio { padding: 8px 14px; font-size: .98rem; }
-#pronto.com-mesa > .estrelas { font-size: 1.9rem; line-height: 1.1; } #pronto.com-mesa > .titulo-pronto { font-size: clamp(1.2rem, 5.4vw, 2rem); }
+#pronto.com-mesa .estrelas { font-size: 1.9rem; line-height: 1.1; } #pronto.com-mesa .titulo-pronto { font-size: clamp(1.2rem, 5.4vw, 2rem); }
 #pronto.com-mesa > .prato-final, #pronto.com-mesa > .mesa-familia { display: none; }
 @media (orientation: landscape) {
   #pronto.com-mesa.ativa { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 18px; row-gap: 6px; align-items: start; align-content: start; justify-items: center; }
@@ -1301,3 +1302,97 @@ body.no-passo .trilha:not(.mini) { padding: 0; }
 /* small phone: one row of recipes, with a photo that can be seen */
 @media (orientation: portrait) and (max-width: 37.4rem) and (max-height: 700px) { .receitas { grid-template-rows: minmax(0, 1fr); } #menu .t-rec { display: none; } }
 @media (max-width: 24rem) { #premios .cabeca h2, #album .cabeca h2 { font-size: .95rem; } }
+
+/* ---------- the commands always on the screen, at any size (v0.20.0, spec docs/specs/mao-na-massa-telas.md) ---------- */
+/* R6: above 1280 × 720 everything grows with the screen (the base of the letters is 16 up to there, 24 at 1920 × 1080) */
+html { font-size: clamp(16px, min(1.25vw, 2.2222vh), 48px); }
+/* R3: on a page that scrolls, what stays put lives on a solid strip from side to side: the bar 🏠 🚪 at the top, the music ball
+   and the button of the page at the bottom. The strip has the paint of the page, so it only shows when something scrolls under it. */
+.tira { display: none; position: fixed; left: 0; right: 0; z-index: 4; pointer-events: none; background: var(--fundo) fixed; }
+.tira-topo { top: 0; height: calc(56px + var(--st)); }
+.tira-base { bottom: 0; height: calc(56px + var(--sb)); }
+#album .tira { display: block; }
+#album, #receita { padding-top: 0; }
+#album .cabeca, #receita .cabeca { position: sticky; top: 0; z-index: 5; align-self: stretch; width: auto; max-width: none; min-height: calc(56px + var(--st));
+  margin: 0 calc(-12px - var(--sr)) 0 calc(-12px - var(--sl)); padding: calc(6px + var(--st)) calc(12px + var(--sr)) 6px calc(12px + var(--sl)); background: var(--fundo) fixed; }
+.bn-nav #album .cabeca, .bn-nav #receita .cabeca { padding-left: var(--nav-largo); }
+/* the sheet of the recipe: its button is the strip at the bottom, as tall as its words need */
+#receita, #receita.ativa { padding-bottom: 0; }
+.barra-base { position: sticky; bottom: 0; z-index: 5; align-self: stretch; display: flex; justify-content: center; margin: auto calc(-12px - var(--sr)) 0 calc(-12px - var(--sl));
+  padding: 8px 60px calc(10px + var(--sb)); background: var(--fundo) fixed; }
+#btBuscar { position: static; max-width: 100%; }
+/* the menu of tablets and computers (the one that scrolls): the settings stay at the top, "Cozinhar" is the strip at the bottom */
+@media (orientation: portrait) and (min-width: 37.41rem), (orientation: landscape) and (min-height: 32.01rem) {
+  #menu { padding-bottom: 0; }
+  #menu .tira-topo { display: block; }
+  #menu .faixa { position: fixed; z-index: 6; }
+  #menu .versao { order: 1; padding-bottom: 10px; }
+  #menu .menu-jogar { order: 2; bottom: 0; z-index: 5; align-self: stretch; width: auto; margin: 0 calc(-12px - var(--sr)) 0 calc(-12px - var(--sl));
+    padding: 8px 64px calc(14px + var(--sb)); background: var(--fundo) fixed; }
+}
+/* R4: the name of the recipe or of the place is never cut: it breaks in two lines */
+.cabeca h2 { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.05; overflow-wrap: anywhere; text-wrap: balance; }
+@media (orientation: portrait) and (max-width: 30rem) { .cabeca h2 { font-size: clamp(.82rem, 3.9vw, 1.05rem); } }
+/* the end of the recipe with the table in 3D: the page does not scroll; the words, the buttons and the family's card scroll in their own box */
+.pronto-lado { display: contents; }
+#pronto.com-mesa { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: calc(56px + var(--sb)); }
+#pronto.com-mesa .pronto-lado { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: 1 1 0; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 10px; }
+@media (orientation: landscape) {
+  #pronto.com-mesa { padding-bottom: calc(14px + var(--sb)); }
+  #pronto.com-mesa > .pronto-lado { grid-column: 2; grid-row: 1; align-self: stretch; margin-bottom: 44px; }
+  #pronto.com-mesa.ativa { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  #pronto.com-mesa > .mesa3d { grid-row: 1; position: relative; top: 0; height: 100%; }
+}
+/* the entry: upright, the picture stays above the middle of the screen and the name below it, with a free band between them, where the
+   "Tela inteira" tab of the shelf sits; nothing scrolls */
+.entrada-cima, .entrada-baixo { display: contents; }
+.logo { line-height: 1.14; }
+#entrada { padding-bottom: calc(30px + var(--sb)); }
+.icone-entrada svg { width: min(46vw, 200px, 30vh); }
+#entrada .versao-rodape { font-size: max(11px, .62rem) !important; }
+@media (orientation: portrait) {
+  #entrada.ativa { display: grid; grid-template-rows: minmax(0, 1fr) 56px minmax(0, 1fr); gap: 0; height: 100vh; height: 100dvh; min-height: 0; padding-top: calc(30px + var(--sb)); justify-items: center; }
+  .entrada-cima, .entrada-baixo { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; }
+  .entrada-cima { grid-row: 1; align-self: end; } .entrada-baixo { grid-row: 3; align-self: start; }
+  #entrada .dica { max-width: calc(100vw - 124px); }
+  #entrada .logo { font-size: clamp(2.2rem, min(13vw, 7.2vh), 5.4rem); }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .icone-entrada svg { width: min(22vh, 100px); }
+  #entrada .sub { max-width: none; font-size: 1rem; }
+  #entrada { padding-bottom: calc(26px + var(--sb)); }
+  #entrada .enfeite { font-size: 1.2rem; }
+  /* the menu lying down: the name of the game between the bar 🏠 🚪 and the settings; the cards end above the music ball */
+  #menu .logo.pequeno { justify-self: start; margin-left: calc(var(--nav-largo, 0px) - 4px); font-size: 1.45rem; }
+  #menu .receitas, #menu.com-partida .receitas { margin-right: 52px; }
+  #menu .ajuda { max-height: calc(100dvh - 122px - var(--st)); }
+  /* inside a place, lying down: the name keeps to its own room beside what is still missing */
+  #lugar.p3d .cabeca h2 { flex: 0 0 9rem; width: 9rem; font-size: .85rem; }
+  #lugar.p3d .cabeca .carteira { margin-left: auto; }
+  #lugar.p3d #lugarPrecisa { left: calc(var(--nav-largo, 0px) + 46px + 9rem); right: 5.8rem; top: 4px; height: 46px; justify-content: flex-start; align-content: center; flex-wrap: wrap; font-size: .72rem; line-height: 1.05; text-align: left; }
+  #lugar.p3d #lugarPrecisa .pq { min-height: 30px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  #entrada .logo { font-size: min(12vw, 16vh, calc((100vw - 290px) / var(--logo-em))); }
+  #menu .rec-n { -webkit-line-clamp: 3; font-size: .78rem; }
+}
+/* the names on the shelves break in two lines instead of ending in "..." */
+.l3d .hit.produto > .pn { white-space: normal; text-overflow: clip; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; text-align: center; font-size: .68rem; line-height: 1.02; }
+@media (orientation: landscape) and (max-height: 32rem) { .l3d .hit.produto > .pn { font-size: .62rem; } }
+/* while a step is being done the tray of tools is away, lying down too (it covered the button of the sink) */
+@media (orientation: landscape) { #cozinha.fazendo .utensilios { display: none; } }
+/* small things that touched the music ball or were too small to read */
+.p3d .bt-segurar { max-width: calc(100% - 108px); }
+@media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio { font-size: .5625rem; } }
+.cartao-receita { line-height: 1.75rem; background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.75rem - 1px), #cde3f5 calc(1.75rem - 1px) 1.75rem); }
+/* washing the hands in 3D: everything fits the screen (the scene takes the room that is left), so the page does not scroll */
+#cozinha.lavando { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: calc(6px + var(--sb)); display: flex; flex-direction: column; overflow: hidden; }
+#cozinha.lavando .cz-corpo { flex: 1 1 0; min-height: 0; }
+#cozinha.lavando .bancada { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+#cozinha.lavando .palco { flex: 1 1 0; min-height: 0; }
+#cozinha.lavando .lavar3d { flex: 1 1 0; min-height: 0; }
+#cozinha.lavando .lavar3d .lv-cena { flex: 1 1 0; min-height: 5rem; height: auto; }
+#cozinha.lavando .utensilios { display: none; }
+@media (orientation: landscape) { #cozinha.lavando .cz-corpo { grid-template-rows: minmax(0, 1fr); } #cozinha.lavando .ficha { min-height: 0; max-height: 100%; overflow-y: auto; } }
+/* lying down, the name of the game is one line that ends before the "Tela inteira" tab, in the three languages */
+html { --logo-em: 6.3; } html[lang="en"] { --logo-em: 8.8; } html[lang="es"] { --logo-em: 8.4; }
+@media (orientation: landscape) and (min-height: 32.01rem) { #entrada .logo { font-size: min(clamp(2.6rem, 13vw, 5.4rem), calc((100vw - 290px) / var(--logo-em))); } }
+@media (max-width: 40rem) and (orientation: portrait) { #cozinha.escolhe3d .utensilio[data-u="tabua"] { font-size: .5625rem; } }
