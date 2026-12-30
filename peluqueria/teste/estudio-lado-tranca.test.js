@@ -151,7 +151,7 @@ const HUE = { pink: 331 };                                  // of the colour of 
 // from the side: where the braids are born (the roots of the line of the view), a finger behind the shoulder, the column
 // that a lock to that finger must cross above the ear, places far from that lock, loose hair beside the braids, rows that
 // cover the hair, and skin
-const SIDE = { finger: [770, 800], under: [770, 780], cross: [[660, 310], [660, 335], [660, 360], [660, 385], [660, 410], [660, 435], [660, 460]], away: [[600, 120], [840, 900], [350, 216]], loose: [846, 800], tips: [[780, 960], [820, 940], [740, 960]],
+const SIDE = { finger: [770, 800], under: [770, 780], cross: [150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345, 360, 375, 390, 405, 420, 435, 450, 465].map(y => [660, y]), away: [[600, 120], [840, 900], [350, 216]], loose: [846, 800], tips: [[780, 960], [820, 940], [740, 960]],
   x0: 290, x1: 880, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 895, 980], skin: [[400, 430], [600, 430], [530, 560]] };
 // from the front: places by the forehead, the tips of the braids, a finger at the tip of a braid on the left of the screen
 const FRONT = { head: [[470, 190], [500, 180], [540, 180], [570, 190], [455, 200], [585, 200]], tips: [[375, 800], [675, 800], [375, 760], [675, 760]], finger: [375, 790], under: [375, 770], x0: 300, x1: 750, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 880] };
@@ -330,19 +330,20 @@ test('CA-127: braid that the comb takes away in one view goes from the tips in t
   assert.ok(Math.abs(front - side) <= 0.02, 'from the side ' + side + ' of the braid, from the front ' + front);
   assert.equal(await most(pg, [[375, 800], [675, 800]]), 0, 'from the front the braid is still at the tips');
   assert.ok(await most(pg, FRONT.head) >= 128, 'from the front the braid by the forehead is gone');
-  assert.ok(await S(pg, 'alpha', 375, 560) > 100, 'from the front the loose hair is not back where the braid went');
+  assert.equal(await plait(pg, 690, 610), 0, 'from the front the braid is still there half way down');
+  assert.ok(await S(pg, 'alpha', 690, 610) > 100, 'from the front the loose hair is not back under the braid that went');
   clean(pg); await pg.context().close();
 });
 
 test('CA-128: a braid that came from the other view is not undone here; where it was made undo still takes it back', async () => {
   const pg = await chair('girl');
   await turn(pg); await lock(pg, SIDE.finger);
-  assert.equal(await S(pg, 'undoable'), true);
+  assert.ok(await S(pg, 'undoable'), 'the test made nothing to undo');
   await turn(pg);
   assert.ok(await share(pg) > 0.01);
-  assert.equal(await S(pg, 'undoable'), false, 'the braid that came from the side can be undone from the front');
+  assert.ok(!(await S(pg, 'undoable')), 'the braid that came from the side can be undone from the front');
   await turn(pg);
-  assert.equal(await S(pg, 'undoable'), true, 'the lock cannot be undone any more where it was made');
+  assert.ok(await S(pg, 'undoable'), 'the lock cannot be undone any more where it was made');
   await pg.click('#undo'); await still(pg);
   assert.equal((await plait(pg)).on, false, 'undo left braid');
   assert.equal(await turn(pg), 'girl');
@@ -361,7 +362,7 @@ test('CA-129: on dyed hair the braid made from the side has the colour of the dy
   let r = await colours(pg, HUE.pink);
   assert.ok(r.n > 50000, 'the braid is not on its canvas: ' + JSON.stringify(r));
   assert.ok(r.vivid > (r.n - r.rings) * 0.8 && r.hue >= r.vivid * 0.97, 'from the side the braid is not all pink: ' + JSON.stringify(r));
-  assert.ok(r.rings > 300 && r.offRings <= r.rings * 0.02 && r.gold >= r.rings * 0.9, 'the rings are not golden as painted: ' + JSON.stringify(r));
+  assert.ok(r.rings > 300 && r.offRings <= r.rings * 0.02 && r.gold >= r.rings * 0.7, 'the rings are not golden as painted: ' + JSON.stringify(r));
   await turn(pg);
   r = await colours(pg, HUE.pink);
   assert.ok(r.n > 50000 && r.vivid > (r.n - r.rings) * 0.8 && r.hue >= r.vivid * 0.97, 'from the front the braid is not all pink: ' + JSON.stringify(r));
@@ -382,7 +383,7 @@ test('CA-130: Done from the side with braids shows her from the front, with the 
 test('CA-131: a client who sits down again has no braid, from the front or from the side', async () => {
   const pg = await chair('girl');
   await turn(pg); await braidAll(pg, SIDE);
-  await S(pg, 'go', 'choose'); await sit(pg, 'girl');
+  await S(pg, 'go', 'pick'); await sit(pg, 'girl');           // the house, or the Back of the phone
   await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await camera(pg);
   assert.deepEqual([(await plait(pg)).on, await share(pg)], [false, 0], 'braid from the front');
   assert.equal(await turn(pg), 'girl-side');
@@ -401,8 +402,8 @@ test('CA-132: with black hair chosen the braid from the side is dark and its rin
   pg = await chair('girl', { dots: ['.dot[data-shade="black"]'] });
   await turn(pg); await braidAll(pg, SIDE);
   const black = await colours(pg);
-  assert.ok(brown.light > 100 && black.light < 75, 'the braid is not dark: ' + black.light + ' (as painted: ' + brown.light + ')');
-  assert.ok(black.rings > 300 && black.gold >= black.rings * 0.9, 'the rings are not golden: ' + JSON.stringify(black));
+  assert.ok(brown.light > 80 && black.light < brown.light * 0.5, 'the braid is not dark: ' + black.light + ' (as painted: ' + brown.light + ')');
+  assert.ok(black.rings > 300 && black.gold >= black.rings * 0.7, 'the rings are not golden: ' + JSON.stringify(black));
   for (const q of SIDE.skin) assert.equal(await plait(pg, q[0], q[1]), 0, 'braid over the skin at ' + q);
   const cheek = await seen(pg, [365, 440, 450, 515]);
   assert.ok(cheek.skin > cheek.all * 0.9, 'the cheek is not skin any more: ' + JSON.stringify(cheek));

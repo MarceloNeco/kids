@@ -26,6 +26,7 @@ antes).
 | Pinturas novas no jogo | 2 (a trança de lado e os anéis dourados dela, que não levam tinta), cada uma em WebP e PNG: 4 arquivos, 234 mil bytes |
 | Onde nascem as tranças de lado | 13 pontos na linha onde o cabelo encontra a testa e a têmpora, na frente da orelha (de 322, 226 a 528, 378, no palco de 1040 × 1400) |
 | Altura de onde a trança de lado cai | 470 (abaixo da orelha) |
+| Quanto custa a mais, para o caminho de uma mecha de lado, passar de uma trança pintada para outra | 12 vezes |
 | Velocidade da mecha, quanto falta para o resto se fazer, tempo da ajuda | os da trança de frente: 900 pontos por segundo, 70 %, 0,8 s |
 | Quanto de trança a outra vista tem depois de virar | a mesma parte do total, com folga de 2 pontos percentuais |
 | Virar com trança, corte e tinta para levar | até 250 ms; até 1 s num aparelho 4 vezes mais lento (como na fatia 16) |
@@ -36,7 +37,8 @@ antes).
 - **RN-55. De lado tem trança.** Com a menina de lado, o cabelo penteado e nada na mão, a gaveta tem o botão da trança,
   como de frente. O menino não tem pintura de lado nem de trança: nada muda para ele.
 - **RN-56. A trança de lado nasce na testa.** Um toque no cabelo faz uma mecha de trança que nasce na linha da testa ou
-  da têmpora, segue para trás pela cabeça e, da altura 470 para baixo, desce reta até o dedo. Cresce na mesma
+  da têmpora, segue para trás pela cabeça acompanhando as tranças pintadas (não as corta na diagonal) e, da altura 470
+  para baixo, desce reta até o dedo. Cresce na mesma
   velocidade que de frente, continua de onde estava quando o dedo desce mais, e termina sozinha depois que o dedo sai.
 - **RN-57. O resto se faz sozinho.** Com 70 % da trança de lado feita, o resto se faz da raiz para as pontas, o cabelo
   solto vai embora e toca o som de cabelo pronto, uma vez. (De lado ela ainda não sorri: fatia 16, "Fora desta versão".)
@@ -47,8 +49,9 @@ antes).
   mão. (Muda a RN-43 da fatia 16, que escondia o botão com trança.)
 - **RN-60. A trança é da cabeça inteira.** Depois de virar, a outra vista tem a mesma parte de trança feita: toda,
   nenhuma, ou a mesma fração, com folga de 2 pontos percentuais. O que falta é feito da raiz para as pontas, por cima da
-  trança que a vista já tinha; o que sobra sai das pontas para a raiz, e ali o cabelo solto volta. Qual mecha foi feita
-  não passa de uma vista para a outra: passa quanto.
+  trança que a vista já tinha; o que sobra sai das pontas para a raiz, e debaixo da trança que saiu o cabelo solto
+  volta (o cabelo solto ao lado das tranças só volta quando não há mais trança: pedaços dele longe da cabeça ficariam
+  soltos no ar). Qual mecha foi feita não passa de uma vista para a outra: passa quanto.
 - **RN-61. Ir e voltar não muda nada.** Virar e desvirar sem mexer na trança deixa as duas vistas como estavam, mecha
   por mecha.
 - **RN-62. Uma cor só.** A trança tem a mesma cor nas duas vistas: a que ganhou na vista em que começou a ser feita
@@ -98,7 +101,8 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
 - **CA-126** (RN-60). Dada uma mecha feita de frente até a ponta, quando se vira, se faz mais trança de lado e se
   desvira, então a mecha de frente continua lá até a ponta e de frente há a parte de trança que há de lado.
 - **CA-127** (RN-60). Dada a trança completa, quando de lado o pente desfaz uma parte e se vira, então de frente falta a
-  mesma parte, tirada das pontas: nas pontas há cabelo solto e não há trança; junto da testa a trança continua.
+  mesma parte, tirada das pontas: nas pontas não há trança, a meio caminho o cabelo solto voltou debaixo da trança
+  que saiu, e junto da testa a trança continua.
 - **CA-128** (RN-63). Dada uma mecha feita de lado, quando se vira, então de frente não há o que desfazer; de volta ao
   lado, o desfazer tira a mecha, e virando de novo não há trança de frente.
 - **CA-129** (RN-62). Dado o cabelo pintado de rosa de lado e a trança completa feita de lado, então a trança de lado é
