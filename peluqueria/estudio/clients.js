@@ -45,7 +45,7 @@
    hair of the client it shows: its own columns (across) are the columns `of` of the client, and its own heights (rise:
    top of the hair, eyebrows, chin, tips) are the heights ofRise of the client. A view has no messy hair: the head turns once the
    hair is tidy. Its smile may be a whole painting of the body with the smiling face (whole: true), which takes the place
-   of the body; it has no other face piece. More than one view of a client (spec docs/specs/estudio-fatia-19.md): the
+   of the body (teeth: the outline of her teeth in it, which never take the colour of the skin); it has no other face piece. More than one view of a client (spec docs/specs/estudio-fatia-19.md): the
    salon turns the head to the first one; the reveal shows all of them, in the order of the list, each for reveal.hold
    thousandths of a second. like: the line it copies, saying only what is its own; flip: true = it is drawn mirrored
    (the same paintings show the other side of the head, so `of` runs the other way), is seen in the reveal only and is
@@ -94,7 +94,7 @@ window.StudioData = {
   ],
   views: [
     { id: 'girl-side', of: 'girl', label: ['Menina de lado', 'Girl seen from the side', 'Niña de lado'], kind: 'straight',
-      body: 'side-girl-short', front: 'side-girl-long', smile: 'side-girl-short-smile', whole: true, guide: [770, 820], close: [230, 60, 910, 1070], snap: [262, 70, 646, 870],
+      body: 'side-girl-short', front: 'side-girl-long', smile: 'side-girl-short-smile', whole: true, teeth: [[324, 498], [345, 494], [365, 489], [385, 485], [397, 484], [398, 499], [385, 506], [365, 512], [347, 517], [328, 518]], guide: [770, 820], close: [230, 60, 910, 1070], snap: [262, 70, 646, 870],
       fits: { across: [292, 874], of: [520, 745], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] },
       natural: 'brown', light: [122, 150], neck: 585, ear: 500,
       // her braids from the side (spec docs/specs/estudio-fatia-17.md): born where the hair meets the forehead and the temple, in front of the ear

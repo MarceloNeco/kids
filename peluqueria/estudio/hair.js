@@ -970,7 +970,7 @@
     for (id in clients) if (clients[id].look && !kin(clients[id], c)) { x = clients[id]; for (i in x.worn) bin(x.worn[i]); x.look = '?'; x.worn = x.pics; x.late = []; }   // a client and its views stay dressed together
     c.look = look; c.worn = {}; c.late = look ? LATE.slice() : [];
     c.wear = function (key) {
-      c.worn[key] = !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], c.whole && key === 'smile' ? 'body' : key, c, skin, hair, W, H) : c.pics[key];   // a smile that is the whole body with another face is coloured as a body
+      c.worn[key] = !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], c.whole && key === 'smile' ? 'whole' : key, c, skin, hair, W, H) : c.pics[key];   // a smile that is the whole body with another face is coloured as a body
       if (key === 'braid' && c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
       if (cur === c && FACE.indexOf(key) > 0) wearing(c, key);
     };
@@ -1508,14 +1508,17 @@
     plait: function (x, y) { var c = cur; return x !== undefined ? point(pl, x, y) : { done: c && c.strips ? c.done / c.strips : 0, on: !!(c && c.tied), full: !!(c && c.strips && c.done === c.strips) }; },
     who: function () { return name; },
     shot: function (into) {                                // the one in the chair as it is now, small, on a canvas of the page: hair behind, body (with the face it has), hair in front, the mess; a mirrored view, mirrored
-      var x = into.getContext('2d'), w = into.width, h = into.height, B = cur && cur.snap || SHOT, b = cur && (box.classList.contains('whole') ? cur.worn.smile : cur.worn.body), k;
+      var x = into.getContext('2d'), w = into.width, h = into.height, B = cur && cur.snap || SHOT, b = cur && (box.classList.contains('whole') ? cur.worn.smile : cur.worn.body), k, damp;
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
       if (!cur) return;
       if (cur.flip) x.setTransform(-1, 0, 0, 1, w, 0);
-      x.drawImage(bc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
+      damp = getComputedStyle(fc.canvas).filter; if (!damp || x.filter === undefined) damp = 'none';   // wet hair is darker on the screen by its style: the photo takes the same
+      x.filter = damp; x.drawImage(bc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.filter = 'none';
       [b, face === 'smile' && b !== cur.worn.smile ? cur.worn.smile : null].forEach(function (b) { if (b && (b.naturalWidth || b.width)) { k = (b.naturalWidth || b.width) / W; x.drawImage(b, B[0] * k, B[1] * k, B[2] * k, B[3] * k, 0, 0, w, h); } });   // the smile, when it is a piece over the face
-      x.drawImage(fc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.drawImage(pl.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.drawImage(mx.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
-      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.filter = damp; x.drawImage(fc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
+      if (damp !== 'none') { x.filter = 'none'; x.drawImage(kc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.filter = damp; }   // the paint of the hair that is skin, as on the screen
+      x.drawImage(pl.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.drawImage(mx.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
+      x.filter = 'none'; x.setTransform(1, 0, 0, 1, 0, 0);
     },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },

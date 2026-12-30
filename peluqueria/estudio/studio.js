@@ -235,14 +235,17 @@
     if (!sides.length || !HOLD) return;
     tour.list = [last].concat(sides.map(function (v) { return v.id; }), [last]);
     tour.waits = far.length ? 12 : 0;
-    if (far.length) setTimeout(function () { if (screen === 'reveal') hair.views(far, function () { tour.waits = Math.min(tour.waits, 1); }); else tour.waits = 0; }, 120);   // after the first picture of the reveal is on the screen
+    if (far.length) setTimeout(function () { if (screen === 'reveal') hair.views(far, function () { tour.waits = Math.min(tour.waits, 1); if (screen === 'reveal' && !tour.timer && tour.list.length) fill(facing()); }); else tour.waits = 0; }, 120);   // built after the walk was stopped by a tap: its photo comes now   // after the first picture of the reveal is on the screen
     tour.timer = setTimeout(advance, HOLD);
+  }
+  function fill(id) {                                      // the photos that are missing and can be made are pinned, and the side id is the one on the screen
+    tour.list.forEach(function (k, n) { if (n < tour.list.length - 1 && able(k) && !snaps.querySelector('[data-side="' + k + '"]')) { turned(k); pin(); } });
+    turned(id); mark();
   }
   function chosen(id) {                                    // a tap on a photo: the walk stops, the photos that were missing are pinned, and that side stays
     if (!able(id)) return;
-    halt();
-    tour.list.forEach(function (k, n) { if (n < tour.list.length - 1 && able(k) && !snaps.querySelector('[data-side="' + k + '"]')) { turned(k); pin(); } });
-    turned(id); tour.at = tour.list.length - 1; mark();
+    halt(); tour.at = tour.list.length - 1;
+    fill(id);
   }
   function draw() {                                        // any client, but not the one who has just left the chair
     var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });

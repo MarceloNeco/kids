@@ -106,7 +106,7 @@ body[data-screen="reveal"] #snaps { display: flex; }
 @media (orientation: portrait) and (max-aspect-ratio: 10/18) {
   #snaps { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 70px); left: calc(env(safe-area-inset-left, 0px) + 10px + min(max(24vw, 72px), 150px) + 24px); }
 }
-#client.flip canvas, #client.flip #figure { transform: scaleX(-1); }
+#client.flip > canvas, #client.flip > #figure { transform: scaleX(-1); }
 #client.whole #figure .smile { transition: none; }
 #client.whole #figure .body, #client.whole #figure .blink { opacity: 0; }
 
