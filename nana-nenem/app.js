@@ -3,7 +3,7 @@
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.1', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  var APP_VERSION = '0.2.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
   // the switch of the game in RootifyONE: off, nothing of it opens
   if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }
@@ -348,7 +348,7 @@
   // him asleep, without his cap: in the crib, or with his face somewhere else
   function asleep(alpha, f) {
     var c = size.crib, k = f ? f.w / (FACE.baby[2] * c.s) : 1, m = mid(FACE.baby), s = c.s * k, x = f ? f.x - m[0] * s : c.x, y = f ? f.y - m[1] * s : c.y;
-    return { view: [s * size.q, x * size.q, y * size.q], alpha: alpha, swell: [[385, 880, 260, .028 * Math.sin(beat * 1.5)], [385, 400, 260, .004 * Math.sin(beat * 1.5)]], push: [0, 0, 90, 0, 0], sway: [m[0], m[1], f ? f.a * Math.PI / 180 : 0], layers: [['bare', 1, [0, 0, 770, 1400], [0, 0, 1, 1]]] };
+    return { view: [s * size.q, x * size.q, y * size.q], face: FACE.baby, alpha: alpha, swell: [[385, 880, 260, .028 * Math.sin(beat * 1.5)], [385, 400, 260, .004 * Math.sin(beat * 1.5)]], push: [0, 0, 90, 0, 0], sway: [m[0], m[1], f ? f.a * Math.PI / 180 : 0], layers: [['bare', 1, [0, 0, 770, 1400], [0, 0, 1, 1]]] };
   }
   var told = { kind: null, from: null, to: null, t: 1, baby: null, held: null, bare: null, lift: null }, raise = 0, above = false;
   function solid(e, a) { var id = e.id; a = Math.round(a * 1000) / 1000; if (alphas[id] === a) return; alphas[id] = a; e.style.opacity = a; e.style.visibility = a ? 'visible' : 'hidden'; }
@@ -358,7 +358,7 @@
     if (place === 'arms') layers.push(['patches', 1 - eyes, EYES, cell(0)], ['patches', lid * (1 - eyes), EYES, cell(1)]); else if (high) layers.push(['patches', burp ? 0 : lid, UP, cell(2)], ['patches', burp, UP, cell(3)]);
     else if (place !== 'nurse') { var full = place === 'suckle' ? smooth((run ? run.at : 0) * 1.5 - .4) : 0; layers.push(['patches', Math.max(lid, full), EYES, cell(1)]); }
     if (run && !ending && place === run.place) { if ((place === 'nurse' || place === 'suckle')) push = [266, 742, 70, Math.sin(beat * 9) * 2.6 * q, Math.sin(beat * 9 + 1) * 3 * q]; if (high && busyBody) push = [300, 830, 130, Math.max(0, Math.sin(beat * 11)) * 9 * q, 0]; } if (high && burp) push = [300, 640, 200, 0, -12 * Math.sin(burp * 3.14) * q];
-    return { view: [view.s * size.q, view.x * size.q, (view.y + (drop || 0)) * size.q], carry: carry, alpha: alpha, swell: [[560, 820, 260, .012 * Math.sin(beat * 1.5)], high ? [270, 800, 140, .016 * Math.sin(beat * 2.7)] : [360, 880, 130, .022 * Math.sin(beat * 2.7)]], push: push, sway: [450, 1330, swing], layers: layers };
+    return { view: [view.s * size.q, view.x * size.q, (view.y + (drop || 0)) * size.q], face: FACE[PLACE[place].face], carry: carry, alpha: alpha, swell: [[560, 820, 260, .012 * Math.sin(beat * 1.5)], high ? [270, 800, 140, .016 * Math.sin(beat * 2.7)] : [360, 880, 130, .022 * Math.sin(beat * 2.7)]], push: push, sway: [450, 1330, swing], layers: layers };
   }
   function pictures() {
     var a = mix[0], z = mix[1], w = mix[2], p = PLACE[a], q = PLACE[z], i = BACKS.indexOf(p.back), j = BACKS.indexOf(q.back), groups = [], shown = screen !== 'start', kind = shown ? kindOf(a, z) : null;
@@ -490,6 +490,15 @@
     fold: function () { var f = folding(); return { n: f.n, angle: f.p ? f.angle : 0, next: f.p ? f.next : 0, flap: f.flap }; },
     // what is on the stage in a change of scene (spec bebe-fatia-3.md): the kind of change, and where his face is in each drawing of him
     move: function () { return told; },
+    // what the painter of the whole paintings was given in the last drawing: where his face is in each of them, on the screen
+    painted: function () {
+      if (!alphas[scene.canvas.id]) return [];
+      return scene.given().filter(function (g) { return g.alpha > .003; }).map(function (g) {
+        var c = mid(g.face), s = g.sway, v = g.view, x = c[0] - s[0], y = c[1] - s[1], cos = Math.cos(s[2]), sin = Math.sin(s[2]);
+        return { name: g.layers[0][0], alpha: g.alpha, x: (v[1] + (s[0] + x * cos - y * sin) * v[0]) / size.q, y: (v[2] + (s[1] + x * sin + y * cos) * v[0]) / size.q, w: g.face[2] * v[0] / size.q, a: s[2] * 180 / Math.PI };
+      });
+    },
+    given: function () { return scene.given(); }, paint: function (groups) { scene.draw(groups); }, canvas: function () { return scene.canvas; },
     at: function (n) { var one = { goal: goalAt, baby: function () { return tips ? body([385, 800]) : babyAt(); } }[n]; if (one) return one(); var e = $({ thing: '#go', tip: '#go', other: '#other', balloon: '#balloon' }[n] || '#' + n); return e ? middle(e) : null; }, mix: function () { return mix[2]; }, face: faceBox
   };
 })();

@@ -23,7 +23,7 @@
   }
 
   function create(canvas) {
-    var N = 26, NONE = [0, 0, 90, 0, 0], gl = null, U = {}, tex = {}, from = {}, count = 0, flat = null, lost = false;
+    var N = 26, NONE = [0, 0, 90, 0, 0], given = [], gl = null, U = {}, tex = {}, from = {}, count = 0, flat = null, lost = false;
     function build() {
       var sh = function (type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader'); return s; };
       var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(p);
@@ -42,7 +42,7 @@
     // groups: { view: [scale, x, y] in canvas pixels, alpha, swell: [[x, y, reach, how much], ...], push: [x, y, reach, dx, dy], carry: the same, for a part
     // of the painting that goes somewhere else in a change of scene (none = nothing), sway: [x, y, angle], layers: [[name, alpha, [x, y, w, h], [u, v, w, h]], ...] }
     function draw(groups) {
-      if (lost) return; if (flat) { flat.setTransform(1, 0, 0, 1, 0, 0); flat.clearRect(0, 0, canvas.width, canvas.height); } else { gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size, canvas.width, canvas.height); }
+      given = groups; if (lost) return; if (flat) { flat.setTransform(1, 0, 0, 1, 0, 0); flat.clearRect(0, 0, canvas.width, canvas.height); } else { gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform2f(U.size, canvas.width, canvas.height); }
       groups.forEach(function (g) {
         if (g.alpha <= .003) return; var v = g.view, s = g.sway;
         if (flat) { flat.setTransform(v[0], 0, 0, v[0], v[1], v[2]); flat.translate(s[0], s[1]); flat.rotate(s[2]); flat.translate(-s[0], -s[1]); }
@@ -54,7 +54,8 @@
         });
       });
     }
-    return { canvas: canvas, draw: draw, has: function (n) { return !!from[n]; }, set: function (n, im) { if (gl && tex[n]) gl.deleteTexture(tex[n]); delete tex[n]; from[n] = im; } };
+    // given: the groups of the last drawing, as they came (the tests compare them with what the game tells)
+    return { canvas: canvas, draw: draw, given: function () { return given; }, has: function (n) { return !!from[n]; }, set: function (n, im) { if (gl && tex[n]) gl.deleteTexture(tex[n]); delete tex[n]; from[n] = im; } };
   }
   root.BabyScene = { create: create, dye: dye, skinOf: skinOf, sheet: sheet };
 })(window);
