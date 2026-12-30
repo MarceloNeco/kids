@@ -33,6 +33,7 @@ test('CA-3: 300 days: never the same twice, lap after milk, a diaper within two 
       if (b.want === 'feed') assert.ok(++feeds <= 2, 'three feeds and no diaper'); if (b.want === 'diaper') feeds = 0;
       last = b.want; seen.add(last); b = D.finish(b, b.want, rnd);
     }
+    assert.notEqual(last, 'feed', 'went to sleep without the burp');
     b = D.wake(D.finish(b, 'rock', rnd)); last = 'rock';
   }
   assert.equal(b.day, 301); assert.deepEqual([...seen].sort(), ['diaper', 'feed', 'lap']);
@@ -75,6 +76,8 @@ test('CA-8: the night: day, plant and nights go up one, and he wakes up hungry',
   assert.equal(s.asleep, true); assert.deepEqual([s.day, s.plant, s.nights, s.today], [b.day + 1, b.plant + 1, b.nights + 1, 0]);
   assert.ok(s.album.some(p => p.mark === 'first-night')); const w = D.wake(s); assert.equal(w.asleep, false); assert.equal(w.want, 'feed'); assert.equal(w.day, s.day);
   const again = D.finish(D.sunset(w), 'rock', dice(1)); assert.equal(again.album.filter(p => p.mark === 'first-night').length, 1);
+  let e = home(D); for (const c of ['feed', 'lap', 'feed']) e = D.finish(Object.assign({}, e, { want: c }), c, dice(1));
+  assert.equal(D.wake(D.finish(D.sunset(e), 'rock', dice(1))).want, 'diaper', 'two feeds, an early night and no diaper');
   assert.equal(D.name(w, '  Lia  ').name, 'Lia'); assert.equal(D.name(w, '   ').name, null); assert.ok(D.name(w, 'x'.repeat(90)).name.length <= 20);
 });
 

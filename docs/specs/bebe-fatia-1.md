@@ -18,12 +18,13 @@ O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce s
 - **RN-2.** Cuidado, idade, tempos e ajudas são linhas de lista (`lists.js`). As regras (`day.js`) não citam cuidado pelo nome.
 - **RN-3.** O bebê chega embrulhado: embrulhar é o primeiro gesto, rende a primeira foto, e o primeiro pedido é mamar.
 - **RN-4.** Um pedido por vez, nunca o mesmo duas vezes seguidas. Depois de mamar vem o colo com arroto. Depois de duas mamadas, a
-  fralda vem antes de outra mamada.
+  fralda vem antes de outra mamada. Mamar nunca é o último pedido do dia, para o arroto não ficar sem vez.
 - **RN-5.** Cada cuidado tem passos de 2 a 5 segundos. O passo anda com o dedo; a partir de 90% anda sozinho; solto antes, para onde
   está. Um toque simples faz o passo andar sozinho até o fim.
 - **RN-6.** Mamar fora de hora: ele vira o rosto e o pedido continua. Colo e fralda ele aceita sempre, e o pedido também continua.
 - **RN-7.** Depois de 5 pedidos atendidos ele pede para dormir. A criança pode puxar o sol antes disso, e pode puxar de volta.
-- **RN-8.** De noite ele é ninado e dorme: o dia avança um, a plantinha cresce um, a contagem do dia zera. Acorda com fome.
+- **RN-8.** De noite ele é ninado e dorme: o dia avança um, a plantinha cresce um, a contagem do dia zera. Acorda com
+  fome; se já mamou duas vezes sem troca, porque o sol foi puxado cedo, acorda pedindo a fralda.
 - **RN-9.** Ajuda em degraus, pelo tempo de espera: corpo, balão, objeto que brilha, mãozinha. Dois erros já fazem brilhar; três
   chamam a mãozinha. Depois da mãozinha não há mais nada: ele espera calmo.
 - **RN-10.** O bebê é guardado inteiro no aparelho, num banco do navegador. Ao dormir fica uma cópia da noite. Se o bebê estiver
@@ -44,7 +45,7 @@ O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce s
 | CA-5 | um bebê que não pediu para mamar | ofereço o leite | vira o rosto, e nada muda nele |
 | CA-6 | um bebê que pediu para mamar | faço a fralda | ele aceita, continua pedindo para mamar, e a conta do dia não anda |
 | CA-7 | 5 pedidos atendidos | olho o pedido | é dormir; antes de 5, puxar o sol também leva à noite, e puxar de volta traz o mesmo pedido |
-| CA-8 | um bebê de noite | é ninado | dorme; dia, plantinha e noites sobem um; a conta zera; ao acordar pede para mamar |
+| CA-8 | um bebê de noite | é ninado | dorme; dia, plantinha e noites sobem um; a conta zera; ao acordar pede para mamar, ou a fralda se já mamou duas vezes |
 | CA-9 | um pedido esperando | passam os segundos, ou há erros | a ajuda sobe um degrau de cada vez e para na mãozinha |
 | CA-10 | as listas | leio | todo cuidado tem passos de 2 a 5 segundos, gesto e objeto que existem; `day.js` não cita cuidado pelo nome; nada ali fala em hora |
 | CA-11 | um bebê guardado | fecho e abro a página | volta igual |
