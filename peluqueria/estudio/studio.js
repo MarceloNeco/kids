@@ -7,7 +7,9 @@
    the same in silence. The basin (spec docs/specs/estudio-fatia-7.md) is one more screen, 'wash': wash.js does the washing;
    here are its button in the drawer, its two tools and the way back to the chair. The head seen from another side (spec
    docs/specs/estudio-fatia-16.md): the views are a list of clients.js, asked for once the salon is ready; here is the
-   button that turns the head, with the tools and after them, once the hair is tidy. */
+   button that turns the head, with the tools and after them, once the hair is tidy. The reveal from several sides (spec
+   docs/specs/estudio-fatia-19.md): after Done the client is shown from the front, from each side and from the front again;
+   each side that leaves is pinned as a small photo (#snaps), and a tap on a photo shows that side. */
 (function () {
   'use strict';
   var d = document, $ = function (id) { return d.getElementById(id); };
@@ -18,11 +20,18 @@
   // what must be whole on the screen, in points of the painting: with a tool in the hand, the hair from close; without, the client from further away
   var NEAR = { x0: 200, y0: 60, x1: 840, y1: 880 }, FAR = { x0: 40, y0: 20, x1: 1000, y1: 1180 };
   var TALL = 1400;                                         // the height of a painting, in its own points (a view may be shorter: tall, in its line)
-  var VIEWS = D.views || [], settled = false;              // the views, and whether their paintings have come or were given up
+  // the views, and whether their paintings have come or were given up. A view may copy another one (like) and say only what is its own
+  var VIEWS = (D.views || []).map(function (v) {
+    var base = v.like && D.views.filter(function (w) { return w.id === v.like; })[0], o = {}, k;
+    if (!base) return v;
+    for (k in base) o[k] = base[k]; for (k in v) o[k] = v[k];
+    return o;
+  }), settled = false;
+  var HOLD = D.reveal ? D.reveal.hold : 0, tour = { list: [], at: 0, timer: 0, waits: 0 };   // the reveal: how long a side stays, and the walk through the sides
   var CARD = [150, 70, 740, 790];                          // the piece of the painting a card shows: from here, this wide and this tall (studio.css)
   var LOOKS = D.looks, skin = LOOKS.skins.filter(function (o) { return o.asPainted; })[0], shade = null;   // how the client is: the skin and the colour of hair chosen (null: the hair of each painting)
   var TIP = 24;                                            // where the finger is inside the picture of the tool, from its corner
-  var stage = $('stage'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild, suds = $('suds');
+  var stage = $('stage'), snaps = $('snaps'), box = $('client'), bar = $('bar'), hand = $('hand'), guide = $('guide'), cards = $('cards'), tools = $('tools'), palette = $('palette'), before = $('before').firstChild, suds = $('suds');
   var screen = 'load', tool = null, taken = {}, taught = {}, last = '', finger = -1, snip = 0;   // taken, taught: once for messy hair, once for tidy hair
   var mode = '';                                           // how the hair was when the drawer was last made: messy, tidy or plaited (with braids)
   var named = [];                                          // what has a name in the three languages: [element, names]
@@ -169,6 +178,7 @@
   function go(to) {
     if (screen === 'wash' && to !== 'wash') { hair.wet(Math.max(hair.wet(), basin.leave())); quiet(); }   // away from the basin: the hair is as wet as it was made
     if (to === 'pick' && stale) dressed();
+    if (screen === 'reveal' && to !== 'reveal') { halt(); hair.toward(''); unpin(); }   // away from the reveal: the client is seen from the front again, and the photos of the sides go
     screen = to; if (to !== 'salon') hold(null); else show();
     alone(to === 'reveal');
   }
@@ -188,6 +198,52 @@
     drop(); show();
   }
   function sit(id) { var as = colours(client(id)); last = id; hair.dress(id, as[0], as[1]); hair.show(id); hair.fresh(); hair.shot(before); go('salon'); }   // a client sits down, with the hair whole; the portrait of the arrival is for the reveal
+  // ---------- the reveal from several sides (spec docs/specs/estudio-fatia-19.md) ----------
+  // The client is shown from the front, then from each of its sides, one at a time, and from the front again, where it
+  // stays. A side that leaves the screen is pinned as a small photo beside the photo of the arrival; a tap on a photo
+  // stops the walk and shows that side. A mirrored side (flip) is built now, the first time it is wanted
+  function facing() { return hair.of() ? hair.who() : last; }   // who is on the screen: the client, or one of its views
+  function mark() { var now = facing(); [].forEach.call(snaps.children, function (b) { b.classList.toggle('on', b.getAttribute('data-side') === now); }); }
+  function pin() {                                         // the photo of who is on the screen
+    var id = facing(), b, pic;
+    if (snaps.querySelector('[data-side="' + id + '"]')) return;
+    b = d.createElement('button'); b.type = 'button'; b.className = 'snap'; b.setAttribute('data-side', id); b.setAttribute('aria-label', t(client(id).label));
+    pic = d.createElement('canvas'); pic.width = 156; pic.height = 210; hair.shot(pic);
+    b.appendChild(pic); snaps.appendChild(b);
+  }
+  function unpin() { while (snaps.firstChild) snaps.removeChild(snaps.firstChild); tour.list = []; tour.at = 0; }
+  function halt() { clearTimeout(tour.timer); tour.timer = 0; tour.waits = 0; }
+  function turned(id) { hair.toward(id === last ? '' : id); hair.smile(true); }
+  function able(id) { return id === last || hair.sides().indexOf(id) >= 0; }
+  function advance() {                                     // the side on the screen is pinned, and the next one comes
+    var next = tour.list[tour.at + 1];
+    tour.timer = 0;
+    if (screen !== 'reveal') return;
+    if (!able(next)) {                                     // not built yet: a little patience; never built, or no braids on that side: left out
+      if (tour.waits-- > 0 && client(next).flip) { tour.timer = setTimeout(advance, 150); return; }
+      tour.list.splice(tour.at + 1, 1);
+      if (tour.list.length < 3) { unpin(); return; }       // no side to show: the reveal is from the front only
+      advance(); return;
+    }
+    pin(); tour.at++; turned(next);
+    if (tour.at < tour.list.length - 1) tour.timer = setTimeout(advance, HOLD);
+    mark();
+  }
+  function stroll() {                                      // the walk starts: from the front, on the screen now
+    var sides = VIEWS.filter(function (v) { return v.of === last; }), far = sides.filter(function (v) { return v.flip && !hair.has(v.id); });
+    halt(); unpin();
+    if (!sides.length || !HOLD) return;
+    tour.list = [last].concat(sides.map(function (v) { return v.id; }), [last]);
+    tour.waits = far.length ? 12 : 0;
+    if (far.length) setTimeout(function () { if (screen === 'reveal') hair.views(far, function () { tour.waits = Math.min(tour.waits, 1); }); else tour.waits = 0; }, 120);   // after the first picture of the reveal is on the screen
+    tour.timer = setTimeout(advance, HOLD);
+  }
+  function chosen(id) {                                    // a tap on a photo: the walk stops, the photos that were missing are pinned, and that side stays
+    if (!able(id)) return;
+    halt();
+    tour.list.forEach(function (k, n) { if (n < tour.list.length - 1 && able(k) && !snaps.querySelector('[data-side="' + k + '"]')) { turned(k); pin(); } });
+    turned(id); tour.at = tour.list.length - 1; mark();
+  }
   function draw() {                                        // any client, but not the one who has just left the chair
     var all = D.clients.filter(function (c) { return hair.has(c.id); }), list = all.filter(function (c) { return c.id !== last; });
     if (!list.length) list = all;
@@ -282,7 +338,8 @@
   $('draw').addEventListener('click', function () { if (screen === 'pick') draw(); });
   $('putaway').addEventListener('click', function () { hold(null); });
   $('undo').addEventListener('click', function () { if (screen === 'salon') hair.undo(); });
-  $('done').addEventListener('click', function () { if (screen !== 'salon') return; if (hair.of()) hair.turn(); hair.smile(true); go('reveal'); play(SND.done); });   // the reveal is from the front
+  $('done').addEventListener('click', function () { if (screen !== 'salon') return; if (hair.of()) hair.turn(); hair.smile(true); go('reveal'); play(SND.done); stroll(); });   // the reveal starts from the front
+  snaps.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('.snap') : null; if (b && screen === 'reveal') chosen(b.getAttribute('data-side')); });
   mute.addEventListener('click', function () { sounds.mudo(!sounds.mudo()); speaker(); tune(); });
   if (sounds) speaker();
   $('more').addEventListener('click', function () { if (screen !== 'reveal') return; hair.smile(false); go('salon'); });
@@ -319,7 +376,7 @@
         work: function (id) { var o = sud(id); if (o) play(o.sound, o.gap); },
         clean: function () { play(WASH.clean); }
       });
-      hair.views(VIEWS, function () { settled = true; if (screen === 'salon') show(); });   // and the other sides of the clients: the button that turns the head waits for them
+      hair.views(VIEWS.filter(function (v) { return !v.flip; }), function () { settled = true; if (screen === 'salon') show(); });   // and the other sides of the clients: the button that turns the head waits for them
     },
     change: function () {
       var now = phase();
@@ -340,6 +397,9 @@
     go: go,
     clients: function () { return D.clients.map(function (c) { return c.id; }); },
     views: function () { return { settled: settled, ids: VIEWS.filter(function (v) { return hair.has(v.id); }).map(function (v) { return v.id; }) }; },
+    // the reveal: who is on the screen, the sides of the walk, whether it still walks, and the photos pinned
+    tour: function () { return { at: facing(), list: tour.list.slice(), walking: !!tour.timer, pinned: [].map.call(snaps.children, function (b) { return b.getAttribute('data-side'); }), on: [].filter.call(snaps.children, function (b) { return b.classList.contains('on'); }).map(function (b) { return b.getAttribute('data-side'); }) }; },
+    toward: hair.toward, sides: hair.sides,
     who: hair.who, tool: function () { return tool; }, face: hair.face, undoable: hair.undoable, busy: hair.busy,
     wash: function (x, y) { return basin.state(x, y); }, sink: function (x, y) { return basin.at(x, y); },
     plait: hair.plait,

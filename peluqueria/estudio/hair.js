@@ -24,6 +24,11 @@
    the head turns, the cuts of the strands that changed since the last turn, the dye when it changed, and how wet the hair
    is go from the one in the chair to the other. A view may have its braids (spec docs/specs/estudio-fatia-17.md): the head
    turns with braids in the hair too, and the other one gets as much braid as this one has (even), in the same colour.
+   A client may have more than one view (spec docs/specs/estudio-fatia-19.md): each keeps its own last turn (other). The
+   wheel of the salon goes to the first one; the reveal asks for each by name (sides, toward), and from a view to another
+   the hair passes through the client, unseen. A view may be mirrored (flip: its columns run the other way, the screen
+   draws it the other way round, and it is built when it is first wanted and given back when a client sits down), and its
+   smile may be a whole body with another face (whole), which takes the place of the body while it shows.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
@@ -226,7 +231,10 @@
     bare(c);
     knit(c, ink);
     if (c.kind === 'straight') { for (s = 0, a = []; s < S; s++) a.push(s); apply(c, a, false); }   // bits that hang from nothing are not shown
-    c.kept = new Int16Array(c.S * L); c.inked = new Uint8Array(N); c.used = false; reckon(c, c.kept);   // for the turns of the head: where each layer of each strand ended and the dye of each cell at the last one, and whether the view was ever in the chair
+    // for the turns of the head: where each layer of each strand ended and the dye of each cell at the last one, and whether the view was ever in the chair; asNew: the same with the hair whole
+    c.kept = new Int16Array(c.S * L); c.inked = new Uint8Array(N); c.used = false; reckon(c, c.kept); c.asNew = new Int16Array(c.kept);
+    // and, for a view, the same of its client as this view last saw it: a client may have more than one view, each with its own last turn
+    if (c.of) c.other = { kept: new Int16Array(clients[c.of].asNew), inked: new Uint8Array(N), told: 0 };
   }
 
   // the braid of a client whose line has its painting (braid): the painting on a sheet of the stage, the cells where it
@@ -962,7 +970,7 @@
     for (id in clients) if (clients[id].look && !kin(clients[id], c)) { x = clients[id]; for (i in x.worn) bin(x.worn[i]); x.look = '?'; x.worn = x.pics; x.late = []; }   // a client and its views stay dressed together
     c.look = look; c.worn = {}; c.late = look ? LATE.slice() : [];
     c.wear = function (key) {
-      c.worn[key] = !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], key, c, skin, hair, W, H) : c.pics[key];
+      c.worn[key] = !c.pics[key] ? null : look ? window.StudioLooks.dress(c.pics[key], c.whole && key === 'smile' ? 'body' : key, c, skin, hair, W, H) : c.pics[key];   // a smile that is the whole body with another face is coloured as a body
       if (key === 'braid' && c.weave) { again(c.weave, c.worn.braid, look ? c.worn.spare : null); c.shade = 0; c.woven = null; }
       if (cur === c && FACE.indexOf(key) > 0) wearing(c, key);
     };
@@ -1171,6 +1179,7 @@
   function fresh() {                                       // the hair whole again, with nothing to undo: a client who sits down
     var c = cur, list = [], s, was, had, id;
     stop(); calm(); had = unbind(c);
+    for (id in clients) if (clients[id].flip) scrap(clients[id]);   // a mirrored view was built for a reveal: it goes
     for (id in clients) if (clients[id].of === c.id && renew(clients[id])) had = true;   // its views too: what they left on the sheets of the screen is painted over
     for (s = 0; s < c.S * L; s++) c.cut[s] = UNCUT;
     was = c.dyed;
@@ -1183,18 +1192,18 @@
     ruffle(c); soak(c, 0); buttons();
   }
   // the face: calm, startled for a moment (a cut on top of the head), or smiling (the reveal). A smile is not startled
-  function look(f) { if (f !== 'calm') hurry(cur); face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); if (on.face) on.face(f); }
+  function look(f) { if (f !== 'calm') hurry(cur); face = f; box.classList.toggle('oh', f === 'oh'); box.classList.toggle('smile', f === 'smile'); box.classList.toggle('whole', f === 'smile' && !!(cur && cur.whole && cur.worn.smile)); if (on.face) on.face(f); }
   function startle() { if (face === 'smile') return; clearTimeout(timer); look('oh'); timer = setTimeout(calm, OH); }
   function calm() { clearTimeout(timer); look('calm'); }
   function buttons() { if (on.change) on.change(); }
   // ---------- the head seen from another side ----------
-  function kin(a, b) { return a !== b && (a.of === b.id || b.of === a.id); }
+  function kin(a, b) { return a !== b && (a.of === b.id || b.of === a.id || (!!a.of && a.of === b.of)); }   // a client and its views, and the views of one client
   // who the head turns to: the view of the client in the chair, or the client of the view in the chair; null when there is none
   function mate() {
     var id, to = null;
     if (!cur) return null;
     if (cur.of) to = clients[cur.of] || null;
-    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept) to = clients[id];   // built: its paintings have come
+    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept && !clients[id].flip) to = clients[id];   // built: its paintings have come (a mirrored view is of the reveal only)
     return to && cur.some && !to.weave ? null : to;        // with braids in the hair the head turns only to a side that has its braids
   }
   // a number of one list of knots, where it is in another list of as many knots (straight between two knots, and beyond the last ones)
@@ -1224,11 +1233,12 @@
   // the heavier (the edge of a colour that comes is as smooth as one made here, not in steps of the cells of `from`); a place with no hair there takes the nearest cell of its strand
   // that can hold dye. And the water
   function carry(from, to) {
-    var v = from.of ? from : to, f = v.fits, down = to === v, xa = down ? f.across : f.of, xb = down ? f.of : f.across, ya = down ? f.ofRise : f.rise, yb = down ? f.rise : f.ofRise;   // xa: the columns of `to`, xb: those of `from`; ya: the heights of `from`, yb: those of `to`
-    var t0 = Math.floor(xa[0] / CELL), t1 = Math.min(GW - 1, Math.floor(xa[1] / CELL)), s0 = Math.floor(xb[0] / CELL), s1 = Math.min(GW - 1, Math.floor(xb[1] / CELL)), k = (xb[1] - xb[0]) / (xa[1] - xa[0]);
+    var v = from.of ? from : to, f = v.fits, down = to === v, xa = down ? f.across : f.of, xb = down ? f.of : f.across, ya = down ? f.ofRise : f.rise, yb = down ? f.rise : f.ofRise, F = from.of ? from : v.other, T = to.of ? to : v.other;   // xa: the columns of `to`, xb: those of `from`; ya: the heights of `from`, yb: those of `to`
+    var t0 = Math.floor(Math.min(xa[0], xa[1]) / CELL), t1 = Math.min(GW - 1, Math.floor(Math.max(xa[0], xa[1]) / CELL)), s0 = Math.floor(Math.min(xb[0], xb[1]) / CELL), s1 = Math.min(GW - 1, Math.floor(Math.max(xb[0], xb[1]) / CELL)), k = (xb[1] - xb[0]) / (xa[1] - xa[0]);   // the columns of a mirrored view run the other way: k is below zero
     var now = reckon(from, new Int16Array(from.S * L)), list = [], w = new Float32Array(16), at = new Int32Array(16), first = [0, 0, 0], t, s, a, b, l, e, any, gy, i, j, n, fx, fy, x0, y0, q, hit, best, dyed = false;
     for (t = t0; t <= t1; t++) {
       a = Math.floor((xb[0] + (t * CELL - xa[0]) * k) / CELL); b = Math.floor((xb[0] + ((t + 1) * CELL - 1 - xa[0]) * k) / CELL);
+      if (b < a) { e = a; a = b; b = e; }
       if (a < s0) a = s0; if (b > s1) b = s1; if (b < a) b = a;
       for (l = 0; l < L; l++) first[l] = UNCUT;
       // down the strand, row by row: at the height that matches, in each column of `from` it stands for (where that
@@ -1240,17 +1250,17 @@
         for (s = a; s <= b; s++) {
           for (n = 0, j = -1; n <= s1 - s0 && j < 0; n++) { if (s + n <= s1 && from.start[y0 + s + n]) j = s + n; else if (s - n >= s0 && from.start[y0 + s - n]) j = s - n; }
           if (j < 0) continue;
-          for (l = 0; l < L; l++) { e = now[j * L + l]; if (e !== from.kept[j * L + l]) hit = true; if (first[l] >= UNCUT && fy >= e) first[l] = Math.round((gy + 0.5) * CELL); }
+          for (l = 0; l < L; l++) { e = now[j * L + l]; if (e !== F.kept[j * L + l]) hit = true; if (first[l] >= UNCUT && fy >= e) first[l] = Math.round((gy + 0.5) * CELL); }
         }
       }
       if (!hit) continue;                                  // nothing it stands for changed: it stays as it was left here
       for (l = 0, any = false; l < L; l++) if (to.cut[t * L + l] !== first[l]) { to.cut[t * L + l] = first[l]; any = true; }
       if (any) list.push(t);
     }
-    from.kept.set(now);
+    F.kept.set(now);
     apply(to, list, false);
-    reckon(to, to.kept);
-    for (i = 0; i < N && !dyed; i++) if (from.tint[i] !== from.inked[i]) { gy = i % GW; dyed = gy >= s0 && gy <= s1; }   // the dye changed in the columns that match
+    reckon(to, T.kept);
+    for (i = 0; i < N && !dyed; i++) if (from.tint[i] !== F.inked[i]) { gy = i % GW; dyed = gy >= s0 && gy <= s1; }   // the dye changed in the columns that match
     if (dyed) {
       for (t = t0; t <= t1; t++) {
         fx = (xb[0] + ((t + 0.5) * CELL - xa[0]) * k) / CELL - 0.5; x0 = Math.floor(fx); fx -= x0;
@@ -1263,7 +1273,7 @@
             if (e <= 0 || a < s0 || a > s1 || b < 0 || b >= GH) continue;
             j = b * GW + a; if (!from.can[j]) continue;
             at[n] = j; w[n++] = e;
-            if (from.tint[j] !== from.inked[j]) hit = true;
+            if (from.tint[j] !== F.inked[j]) hit = true;
           }
           if (!n) {                                         // no hair there: the nearest cell of that strand, up or down
             s = Math.max(s0, Math.min(s1, Math.round(x0 + fx))); b = Math.max(0, Math.min(GH - 1, Math.round(y0 + fy)));
@@ -1271,7 +1281,7 @@
               j = (b - a) * GW + s; if (b - a >= 0 && from.can[j]) { at[0] = j; w[0] = 1; n = 1; break; }
               j = (b + a) * GW + s; if (b + a < GH && from.can[j]) { at[0] = j; w[0] = 1; n = 1; }
             }
-            hit = n > 0 && from.tint[at[0]] !== from.inked[at[0]];
+            hit = n > 0 && from.tint[at[0]] !== F.inked[at[0]];
           }
           if (!hit) continue;
           for (q = 0, best = -1, e = 0; q < n; q++) {      // the colour that weighs most
@@ -1284,7 +1294,7 @@
       for (i = 0, n = 0; i < N; i++) if (to.tint[i]) n++;
       to.dyed = n; shades(to, 0, 0, GW - 1, GH - 1); list.push(-1);
     }
-    from.inked.set(from.tint); to.inked.set(to.tint);
+    F.inked.set(from.tint); T.inked.set(to.tint);
     to.wet = from.wet;
     if (list.length) to.undo.length = 0;                   // what came from the other view is not undone here
   }
@@ -1295,9 +1305,9 @@
   // braid: bits of it far from the head would hang in the air). Which lock was made does not pass: how much does. True
   // when something came
   function even(from, to) {
-    var data, gone, rank, span, want, soft, lo, hi, mid, n, i, k, q, v, old;
-    if (!from.weave || !to.weave || from.done === from.told) return false;
-    from.told = from.done; want = Math.round(from.done / from.strips * to.strips);
+    var data, gone, rank, span, want, soft, lo, hi, mid, n, i, k, q, v, old, pair = from.of ? from : to, F = from.of ? from : pair.other, T = to.of ? to : pair.other;   // the last turn of these two
+    if (!from.weave || !to.weave || from.done === F.told) return false;
+    F.told = from.done; want = Math.round(from.done / from.strips * to.strips);
     if (from.done === from.strips || want >= to.strips) whole(to, 255);
     else if (want <= 0) whole(to, 0);
     else if (want > to.done) {                             // more: from the roots along the ways, over the braid this view had
@@ -1332,7 +1342,7 @@
         if (v < old || gone[q * 4 + 3]) knotted(to, q, Math.min(old, v), 0);
       }
     }
-    to.told = to.done; to.undo.length = 0;                 // what came from the other view is not undone here
+    T.told = to.done; to.undo.length = 0;                  // what came from the other view is not undone here
     return true;
   }
   // a view whole again, with the colour it came with and nothing to undo; false when it was never in the chair
@@ -1344,30 +1354,47 @@
     c.dyed = 0; c.hc.clearRect(0, 0, GW, GH); c.lc.clearRect(0, 0, GW, GH); c.undo.length = 0; c.wet = 0;
     for (s = 0; s < c.S; s++) list.push(s);
     apply(c, list, false); reckon(c, c.kept); c.inked.fill(0); c.used = false; slack(c);
+    c.other.kept.set(clients[c.of].asNew); c.other.inked.fill(0); c.other.told = 0;
     if (owner === c) owner = null;
     return true;
   }
   // the head turns: the other one of the two is in the chair, in the same colours, with what was done to the hair
-  function swap() {
-    var from = cur, to = mate(), main;
-    if (!to) return;
-    stop(); main = from.of ? to : from;
+  // what was done here goes to `to`, a view of `from` or the client `from` is a view of: colours, cut, dye, water, braid
+  function lend(from, to) {
+    var main = from.of ? to : from;
     if (main.as) dress(to, main.as[0], main.as[1]);
     carry(from, to);
     even(from, to);                                        // and the braid,
     if (to.some && from.some) { hurry(to); tinge(to, from.shade || 0); }   // in the colour it has here, also when it is as much braid as before
     if (to.of) to.used = true;                             // a view that was in the chair is made whole again when a client sits down
     owner = null;                                          // the sheets with dye on them were of the other one
+  }
+  // the head turns to `to`: the client, or one of its views. From a view to another view the hair passes through the
+  // client, which is not shown
+  function turnTo(to) {
+    var from = cur, main;
+    if (!to || !from || to === from || !kin(from, to)) return;
+    stop();
+    if (from.of && to.of) { main = clients[from.of]; if (!main) return; lend(from, main); from = main; }
+    lend(from, to);
     if (to.dyed) stain(to, 0, 0, GW - 1, GH - 1, 0, 2);
     show(to.id);
   }
-
-  // the client in the chair: its pictures and its hair, as it was left
+  function swap() { turnTo(mate()); }
+  // a view that is built when it is wanted (a mirrored one) gives its sheets back when a client sits down
+  function scrap(c) {
+    var k, v, i;
+    for (k in c.worn) if (c.worn !== c.pics) bin(c.worn[k]);
+    for (k in c) { v = c[k]; if (v && v.getContext) bin(v); else if (v && v.length && typeof v !== 'string' && !v.BYTES_PER_ELEMENT) for (i = 0; i < v.length; i++) if (v[i] && v[i].getContext) bin(v[i]); }
+    if (owner === c) owner = null;
+    delete clients[c.id];
+  }
   function show(who) {
     var c = clients[who]; if (!c) return;
     stop(); name = who; cur = c;
     while (figure.firstChild) figure.removeChild(figure.firstChild);
     FACE.forEach(function (key) { wearing(c, key); });
+    box.classList.toggle('flip', !!c.flip);                // a mirrored view is drawn the other way round
     calm(); pieces.length = 0; xc.clearRect(0, 0, W, H); xb.clearRect(0, 0, W, H);
     weave(cur); paintAll(cur);
     clearTimeout(fading); box.classList.toggle('tidy', !c.tangled);   // the mess of this client, as it was left
@@ -1415,7 +1442,7 @@
     }
     function arrived() { if (--waiting) return; list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); }); then(); }
     list.forEach(function (c) {
-      clients[c.id] = c; c.pics = {};
+      clients[c.id] = c; c.pics = {}; c.gone = false;
       FACE.forEach(function (key) { var img; if (!c[key]) return; img = new Image(); img.className = key; img.alt = ''; img.draggable = false; want(c, key, img); });
       want(c, 'front'); if (c.back) want(c, 'back'); if (c.under) want(c, 'under'); if (c.messy) want(c, 'messy'); ['braid', 'spare', 'scalp'].forEach(function (key) { if (c[key]) want(c, key); });
     });
@@ -1447,6 +1474,14 @@
     side: function () { var to = ready && cur && mate(); return to ? to.id : ''; },   // who the head can turn to now ('': nobody)
     of: function () { return cur && cur.of || ''; },       // whose view is in the chair ('': the client itself is)
     turn: swap,
+    // the reveal (spec docs/specs/estudio-fatia-19.md): the views of the client in the chair that can be shown now, in
+    // the order of the list; and the head turned to one of them, or to the client itself ('')
+    sides: function () {
+      var main = cur ? (cur.of ? clients[cur.of] : cur) : null, out = [], id;
+      if (ready && main) for (id in clients) if (clients[id].of === main.id && clients[id].kept && (clients[id].weave || !(cur.some || main.some))) out.push(id);
+      return out;
+    },
+    toward: function (id) { var main = cur ? (cur.of ? clients[cur.of] : cur) : null; if (main) turnTo(id ? clients[id] : main); },
     show: show,
     dress: function (id, skin, hair) { if (clients[id]) dress(clients[id], skin, hair); },   // before show(): the colours of a client, '#rrggbb' or null for as painted
     // a client as it arrives, in some colours, on a canvas: the piece of the painting from (x, y), the canvas as wide as w points of it
@@ -1472,13 +1507,15 @@
     // how much of the braid is made (done, 0 to 1), whether there is any (on) and whether it is complete (full); with a point of the painting, how solid the braid on the screen is there
     plait: function (x, y) { var c = cur; return x !== undefined ? point(pl, x, y) : { done: c && c.strips ? c.done / c.strips : 0, on: !!(c && c.tied), full: !!(c && c.strips && c.done === c.strips) }; },
     who: function () { return name; },
-    shot: function (into) {                                // the client as it is now, small, on a canvas of the page: hair behind, body, hair in front, the mess
-      var x = into.getContext('2d'), w = into.width, h = into.height, b = cur && cur.worn.body, k;
-      x.clearRect(0, 0, w, h);
+    shot: function (into) {                                // the one in the chair as it is now, small, on a canvas of the page: hair behind, body (with the face it has), hair in front, the mess; a mirrored view, mirrored
+      var x = into.getContext('2d'), w = into.width, h = into.height, B = cur && cur.snap || SHOT, b = cur && (box.classList.contains('whole') ? cur.worn.smile : cur.worn.body), k;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
       if (!cur) return;
-      x.drawImage(bc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
-      if (b && (b.naturalWidth || b.width)) { k = (b.naturalWidth || b.width) / W; x.drawImage(b, SHOT[0] * k, SHOT[1] * k, SHOT[2] * k, SHOT[3] * k, 0, 0, w, h); }
-      x.drawImage(fc.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h); x.drawImage(mx.canvas, SHOT[0], SHOT[1], SHOT[2], SHOT[3], 0, 0, w, h);
+      if (cur.flip) x.setTransform(-1, 0, 0, 1, w, 0);
+      x.drawImage(bc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
+      [b, face === 'smile' && b !== cur.worn.smile ? cur.worn.smile : null].forEach(function (b) { if (b && (b.naturalWidth || b.width)) { k = (b.naturalWidth || b.width) / W; x.drawImage(b, B[0] * k, B[1] * k, B[2] * k, B[3] * k, 0, 0, w, h); } });   // the smile, when it is a piece over the face
+      x.drawImage(fc.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.drawImage(pl.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h); x.drawImage(mx.canvas, B[0], B[1], B[2], B[3], 0, 0, w, h);
+      x.setTransform(1, 0, 0, 1, 0, 0);
     },
     face: function () { return face; },
     undoable: function () { return cur ? cur.undo.length : 0; },
