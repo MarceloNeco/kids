@@ -1,4 +1,4 @@
-/* Nana Neném: the page (docs/specs/bebe-fatia-1.md and bebe-fatia-2.md): screens, the drawer, the finger, what is on the stage. The
+/* Nana Neném: the page (docs/specs/bebe-fatia-1.md to bebe-fatia-4.md): screens, the drawer, the finger, what is on the stage. The
    rules of the day are in day.js, keeping in keep.js; what he does by himself in alive.js. LOOK says how each care is shown.
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
@@ -127,7 +127,7 @@
 
   // --- screens ---
   function show(name) {
-    screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#start').hidden = name !== 'start'; $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
+    screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#help').hidden = false; $('#start').hidden = name !== 'start'; $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
     if (b) { dress(); if (name !== 'arrive' && name !== 'colors') dyeAll(); } if (name === 'arrive') tips = { n: 0, at: 0, alone: false }; layout(); if (name !== 'room') { settled = where(); fade = null; } fill();
   }
   function goStart() {
@@ -224,7 +224,7 @@
     if (ending) { ending -= dt; if (ending <= 0) over(); return; }
     if (fade) return;
     var was = run.step, s = step(), before = run, r = D.tick(run, dt, doing(dt)); if (now < startled && rule().gesture === 'swing') r = before;
-    if (r !== before) { waited = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }
+    if (r !== before) { waited = asked = 0; if (r.step !== was || r.done) { stepDone(s, r); return; } run = r; return; }
     if (s.to && !run.alone && run.at > 0) { change({ at: Math.max(0, run.at - dt * (kindOf(run.place, leads()) === 'carry' ? .85 : 2)) }); }
     if (!run.step && !grab && !run.alone && run.at === 0 && s.to) { run = null; fill(); }
   }
@@ -458,17 +458,29 @@
     if (held && grab) { var hold = run && doing(0) && (g === 'drag' || g === 'pull'); $('#held').style.opacity = hold ? 1 - smooth(run.at * 1.5) : 1; $('#held').style.transform = 'translate(' + (grab.x - held.half) + 'px,' + (grab.y - held.half * 1.25) + 'px)'; }
     settle(dt);
   }
+  // --- the help button (spec bebe-fatia-4.md): tapped, the whole help comes at once and stays ASK seconds of being seen. It only shows:
+  // nothing of him changes. `asked` = seconds left; a finger on a thing or on another button, or a step that moves, ends it. ---
+  var ASK = 6, asked = 0, lit = null, shown = null, lamp = false;
+  $('#help').addEventListener('click', function () { asked = ASK; });
+  function quiet(e) { var t = e.target.closest && e.target.closest('button, input'); if (t && t.id !== 'help') asked = 0; }
+  document.addEventListener('pointerdown', quiet, true); document.addEventListener('click', quiet, true);
+  // the screens whose next step is one tap: which button
+  function nextTap() { return screen === 'start' ? $('#start .card') || $('#renew') : screen === 'colors' ? $('#ok') : screen === 'name' ? $($('#name').value.trim() ? '#nameok' : '#luck') : screen === 'night' ? $('#more') : null; }
+  function point(e) { if (lit === e) return; if (lit) lit.classList.remove('glow'); lit = e; if (e) e.classList.add('glow'); }
   function helping(dt) {
-    var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g;
-    if (screen === 'room' && !run && b.want && !grab && !fade) level = kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
-    if (run) { e = $('#go'); if (e) e.classList.toggle('glow', !run.alone && !ending && waited > .6); level = !run.alone && !ending && !grab && waited > 3 ? 3 : 0; }
-    if (tips) { waited += grab || tips.alone ? -waited : dt; level = waited > 2.5 && !tips.rest ? 3 : 0; }
-    demo = level > 2 && !!(e || $('#go')); solid(h, demo ? .95 : 0); if (!demo) return; e = $('#go') || e; from = middle(e); target = tips || run ? goalAt() : babyAt(); g = tips ? 'drag' : run ? rule().gesture : 'drag'; var t = now % 2.4 / 2.4, k = smooth(t * 1.5), p;
-    if (g === 'drag' || g === 'pull') p = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k }; else p = { x: target.x + (g === 'pat' || g === 'hold' ? 0 : Math.sin(now * (g === 'swing' ? 2.1 : 5)) * 46), y: target.y + (g === 'pat' ? Math.abs(Math.sin(now * 5)) * -16 : 0) }; h.style.transform = 'translate(' + (p.x - 16) + 'px,' + (p.y - 4) + 'px)';
+    var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g, ask = asked > 0, press = ask ? nextTap() : null;
+    if (screen === 'room' && !run && b.want && !grab && !fade) level = ask ? kinds.length - 1 : kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
+    if (run) { e = $('#go'); var can = !run.alone && !ending, wish = ask && !fade; if (e) e.classList.toggle('glow', can && (waited > .6 || wish)); level = can && !grab && (waited > 3 || wish) ? 3 : 0; }
+    if (tips) { waited += grab || tips.alone ? -waited : dt; level = (waited > 2.5 || ask && !grab && !tips.alone) && !tips.rest ? 3 : 0; }
+    point(press); demo = !!press || level > 2 && !!(e || $('#go')); solid(h, demo ? .95 : 0); if (lamp !== ask) { lamp = ask; $('#help').classList.toggle('on', ask); } if (!demo) { shown = null; return; } if (ask) asked = Math.max(0, asked - dt);
+    var t = now % 2.4 / 2.4, k = smooth(t * 1.5), p;
+    if (press) { target = middle(press); g = 'tap'; p = { x: target.x, y: target.y - Math.abs(Math.sin(now * 4)) * 10 }; shown = { gesture: g, x: p.x, y: p.y }; h.style.transform = 'translate(' + (p.x - 23) + 'px,' + (p.y - 5) + 'px)'; return; }
+    e = $('#go') || e; from = middle(e); target = tips || run ? goalAt() : babyAt(); g = tips ? 'drag' : run ? rule().gesture : 'drag';
+    if (g === 'drag' || g === 'pull') p = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k }; else p = { x: target.x + (g === 'pat' || g === 'hold' ? 0 : Math.sin(now * (g === 'swing' ? 2.1 : 5)) * 46), y: target.y + (g === 'pat' ? Math.abs(Math.sin(now * 5)) * -16 : 0) }; shown = { gesture: g, x: p.x, y: p.y }; h.style.transform = 'translate(' + (p.x - 16) + 'px,' + (p.y - 4) + 'px)';
   }
   var demo = false;
   function tick(dt) {
-    now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); tune(dt); if (!b) { mix = ['mat', 'mat', 1]; return; } mix = mixing(dt);        // the music goes on at the first screen too, by day
+    now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); tune(dt); if (!b) { mix = ['mat', 'mat', 1]; helping(dt); return; } mix = mixing(dt);        // the music goes on at the first screen too, by day
     if (!sun.drag) { var goal = night() ? 1 : 0; if (sun.at !== goal) { sun.at = to(sun.at, goal, dt, 5); if (Math.abs(sun.at - goal) < .01) sun.at = goal; setSun(); } }
     // his size is the one of the place he is in, and on a way between two places it goes with the way (never the one of a place he was only asked to go to)
     var zoom = function (n) { return PLACE[n].back === 'changer' ? (wide ? 1.3 : .8) : 1; }, going = mix[0] && mix[0] !== mix[1], want = screen === 'arrive' || screen === 'colors' ? size.fit : going ? lerp(zoom(mix[0]), zoom(mix[1]), mix[2]) : zoom(mix[0] || where());
@@ -496,6 +508,8 @@
     fold: function () { var f = folding(); return { n: f.n, angle: f.p ? f.angle : 0, next: f.p ? f.next : 0, flap: f.flap }; },
     // what is on the stage in a change of scene (spec bebe-fatia-3.md): the kind of change, and where his face is in each drawing of him
     move: function () { return told; },
+    // the help button: seconds left of the help that was asked for, whether the little hand is shown, its gesture and where its tip is
+    help: function () { return { left: asked, on: demo, gesture: shown ? shown.gesture : null, x: shown ? shown.x : null, y: shown ? shown.y : null }; },
     // what the painter of the whole paintings was given in the last drawing: where his face is in each of them, on the screen
     painted: function () {
       if (!alphas[scene.canvas.id]) return [];

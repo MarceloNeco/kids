@@ -13,7 +13,15 @@ const help = pg => pg.evaluate(() => window.__game.help());
 // the help that was asked for is on the screen (the one that comes by itself has no seconds left)
 const asked = (pg, ms = 500) => until(pg, () => { const h = window.__game.help && window.__game.help(); return !!h && h.on && h.left > 0; }, null, ms);
 const gone = (pg, ms = 500) => until(pg, () => { const h = window.__game.help(); return !h.on && h.left === 0; }, null, ms);
-const ask = async pg => { await pg.click('#help'); await asked(pg); };
+// a real tap on the button; the half second is measured inside the page, from the click to the first drawing with the hand
+const ask = async pg => {
+  await pg.evaluate(() => {
+    if (window.__timed) return; window.__timed = true;
+    document.querySelector('#help').addEventListener('click', () => { const t = performance.now(); window.__took = -1; (function f() { const h = window.__game.help(); if (h.on && h.left > 0) window.__took = performance.now() - t; else requestAnimationFrame(f); })(); });
+  });
+  await pg.evaluate(() => { window.__took = -1; }); await pg.click('#help'); await until(pg, () => window.__took >= 0, null, 3000);
+  const ms = await pg.evaluate(() => window.__took); assert.ok(ms < 500, 'the help took ' + ms + ' ms'); await asked(pg, 1500);
+};
 // where the tip of the little hand goes while it is shown, for some time
 const trail = (pg, ms) => pg.evaluate(ms => new Promise(ok => { const out = [], t = performance.now(); (function f() { const h = window.__game.help(); if (h.on) out.push({ x: h.x, y: h.y }); if (performance.now() - t < ms) requestAnimationFrame(f); else ok(out); })(); }), ms);
 const nearest = (points, p) => Math.min.apply(null, points.map(q => gap(p, q)));
