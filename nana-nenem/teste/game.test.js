@@ -494,7 +494,9 @@ test('CA-69 and CA-70: songs of the day by day, lullabies when the sun has turne
   assert.equal((await now())[0], 'dia'); assert.equal((await state(pg)).music, 'dia'); assert.equal(await pg.locator('.trilha').count(), 1, 'no player of the house');
   await pg.focus('#sun'); await pg.keyboard.press('End'); await until(pg, () => window.__game.state().want === 'rock'); await until(pg, () => window.Trilha.musica().g === 'ninar', null, 4000); const a = await now(); assert.match(a[1], /musicas\//);
   await pg.keyboard.press('Home'); await until(pg, () => window.__game.state().want !== 'rock'); await until(pg, () => window.Trilha.musica().g === 'dia', null, 4000);
+  await until(pg, () => window.Trilha._audio.volume > .38, null, 5000);        // the song of the day is whole again
   const quiet = await pg.evaluate(() => new Promise(ok => { const list = []; const f = () => { list.push(window.Trilha._audio.volume); if (list.length < 90) requestAnimationFrame(f); else ok(list); }; document.querySelector('#sun').focus(); document.querySelector('#sun').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); f(); }));
-  assert.ok(Math.min(...quiet) < .05 && new Set(quiet.map(v => v.toFixed(2))).size > 5, 'the change is not soft: ' + quiet.map(v => v.toFixed(2)).join(' ')); await pg.context().close();
+  const low = quiet.indexOf(Math.min(...quiet)), top = Math.max(...quiet), mid = l => new Set(l.map(v => v.toFixed(2)).filter(v => v > top * .08 && v < top * .92)).size;
+  assert.ok(Math.min(...quiet) < .05 && mid(quiet.slice(0, low)) >= 3 && mid(quiet.slice(low)) >= 3, 'the song does not go down and come up softly: ' + quiet.map(v => v.toFixed(2)).join(' ')); await pg.context().close();
 });
 
