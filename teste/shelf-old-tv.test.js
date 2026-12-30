@@ -50,6 +50,13 @@ test('CA-3: on a TV the lyrics button touches no game and not the radio, and is 
   }
 });
 
+test('CA-3: on a TV with a small screen the lyrics button stays over the radio, whole on the screen, even with its longest text', async () => {
+  for (const [ua, w, h] of [[TV, 960, 540], [PHONE.replace('SM-S918B', 'Hisense A9'), 390, 844]]) {
+    const pg = await shelf(ua, w, h); await pg.evaluate(() => { const b = document.querySelector('.r-letra'); (b.querySelector('span') || b.lastChild).textContent = 'Músicas com letra'; });
+    const v = await lyrics(pg); assert.ok(v.me.l >= 0 && v.me.r <= w && v.me.b <= h, w + ': whole on the screen ' + JSON.stringify(v.me)); assert.equal(v.onRadio, false); await pg.context().close();
+  }
+});
+
 test('CA-4: on a phone and on a computer the lyrics button stays over the radio, where it was', async () => {
   for (const [ua, w, h, left, o] of [[PHONE, 390, 844, 1.4 * 16, { hasTouch: true, isMobile: true }], [PC, 1366, 768, 1366 / 2 - 19.9 * 16, {}]]) {
     const pg = await shelf(ua, w, h, o), v = await lyrics(pg);
@@ -104,5 +111,5 @@ test('CA-8: in a real Chromium 79 the shelf opens whole', async (t) => {
   assert.deepEqual(r.covered.filter((x) => /r-letra/.test(x)), [], 'nothing under the lyrics button');
   assert.equal(r.extra, 'rgb(58, 47, 115)', 'the border of the cards has its colour, not white');
   const n = (await tv.run(['estante'], { news: true, extra: '(function(){var n=document.querySelector(".nov:not([hidden]) .nov-c");if(!n)return "closed";var r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()' })).estante;
-  assert.notEqual(n.extra, false, 'the news window opens on the screen, not under the page'); assert.deepEqual(n.squares, []);
+  if (n.extra === 'closed') t.diagnostic('no news this week: the news window was not checked in the old browser'); else assert.equal(n.extra, true, 'the news window opens on the screen, not under the page'); assert.deepEqual(n.squares, []);
 });

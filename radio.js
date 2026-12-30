@@ -103,8 +103,8 @@
     // the lyrics are always within reach, over the bar (owner, 25/Dec/2026; spec letra-cantadas.md, RN-13)
     '.r-letra{position:fixed;left:1.4rem;z-index:15;display:inline-flex;align-items:center;cursor:pointer;color:#f3f0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:44px;padding:0 1.1rem 0 .8rem;gap:.4rem;border-radius:999px;font-weight:800;font-size:.95rem;white-space:nowrap;background:#1a1446;border:1.5px solid #5a4db0;box-shadow:0 6px 18px rgba(0,0,0,.45)}' +
     '.r-letra[hidden]{display:none}.r-letra svg{width:22px;height:22px;fill:currentColor}.r-letra:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (min-width:36rem){.r-letra{left:calc(50% - 16.9rem)}}@media (min-width:48rem){.r-letra{left:calc(50% - 19.9rem)}}' +
-    // on a real TV (kids.js): out of the column of the games, at the height of the radio; the TV has no touch to scroll what is below (docs/specs/estante-tv-antiga.md, RN-3)
-    'html.real-tv .r-letra{bottom:1.6rem!important;left:calc(50% + 21.6rem)}@media (min-width:100rem){html.real-tv .r-letra{left:calc(50% + 36rem)}}' +
+    // on a real TV (kids.js) with room for it: out of the column of the games, at the height of the radio; the TV has no touch to scroll what is below (docs/specs/estante-tv-antiga.md, RN-3)
+    '@media (min-width:70rem){html.real-tv .r-letra{bottom:1.6rem!important;left:calc(50% + 21.6rem)}}@media (min-width:100rem){html.real-tv .r-letra{left:calc(50% + 36rem)}}' +
     '.r-letra.tem{background:#c6ff3d;border-color:#c6ff3d;color:#1a1446}.r-letra b{font-weight:800}' +
     '@media (prefers-reduced-motion:reduce){.radio.tocando .r-disco{animation:none}.r-titulo{transition:none}}';
   var estilo = document.createElement('style');
