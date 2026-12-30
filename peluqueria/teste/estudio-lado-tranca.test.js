@@ -478,7 +478,7 @@ test('CA-137: braid that the comb takes away from the side: from the front the l
   clean(pg); await pg.context().close();
 });
 
-test('CA-138: the colour of the braid stays while there is braid: half a head dyed from the front, the braid has the colour of the dye from the side too, also with the braid in the hand', async () => {
+test('CA-138: the colour of the braid stays while there is braid: half a head dyed from the front, the braid has the colour of the dye from the side too, also after the braid was in the hand and the comb passed', async () => {
   const pg = await chair('girl');
   await take(pg, 'dye'); await pg.click('.swatch[data-dye="pink"]');
   for (let y = 60; y <= 960; y += 50) await stroke(pg, [240, y], [560, y]);
@@ -492,8 +492,10 @@ test('CA-138: the colour of the braid stays while there is braid: half a head dy
   let side = await colours(pg, HUE.pink);
   assert.ok(side.hue > side.vivid * 0.8, 'from the side the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
   await take(pg, 'braid'); await away(pg);
+  await take(pg, 'comb'); await stroke(pg, [640, 940], [870, 940]); await away(pg);   // the braid is drawn again at the next gesture
+  assert.ok((await plait(pg)).on && !(await plait(pg)).full, 'the test: the comb did not take a piece of the braid');
   side = await colours(pg, HUE.pink);
-  assert.ok(side.hue > side.vivid * 0.8, 'with the braid in the hand, from the side, the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  assert.ok(side.hue > side.vivid * 0.8, 'after the braid was in the hand and the comb passed, from the side, the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
   clean(pg); await pg.context().close();
 });
 

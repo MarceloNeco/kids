@@ -128,7 +128,7 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
   altura das bochechas, não há cabelo solto.
 - **CA-138** (RN-62). Dada metade da cabeça pintada de frente e a trança feita ali (da cor da tinta), quando a menina
   vira de lado, onde a parte pintada é menos da metade do cabelo, então a trança continua da cor da tinta, também
-  depois de pegar a trança na mão.
+  depois de pegar a trança na mão e de passar o pente nas pontas (a trança é desenhada de novo no gesto seguinte).
 - **CA-139** (RN-56). Dada a menina de lado, quando o dedo toca o cabelo atrás do ombro com a trança, então, abaixo da
   altura de onde o cabelo cai, a mecha está na coluna do dedo e não numa coluna afastada dela.
 
