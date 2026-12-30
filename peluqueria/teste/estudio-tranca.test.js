@@ -212,7 +212,7 @@ test('CA-19: with the braid button the drawer of combed hair has two rows at mos
   }
 });
 
-test('CA-6 (CA-61 of the twelfth slice): with braids the drawer has the comb, the spray, the dryer, the braid, undo and done, each whole on small phones in three languages', async () => {
+test('CA-6 (CA-61 of the twelfth slice): with braids the drawer has the comb, the spray, the dryer, the braid, the turn, undo and done, each whole on small phones in three languages', async () => {
   for (const [w, h, l] of [[320, 568, 'pt'], [568, 320, 'es'], [360, 640, 'en'], [844, 390, 'pt']]) {
     const pg = await chair('girl', Object.assign({ viewport: { width: w, height: h } }, lang(l))), where = w + '×' + h + ' ' + l;
     await pg.waitForSelector('#turn', { state: 'visible', timeout: 15000 });   // the button that turns the head (sixteenth slice, RN-43): its paintings come after the game is ready
@@ -220,13 +220,14 @@ test('CA-6 (CA-61 of the twelfth slice): with braids the drawer has the comb, th
     await take(pg, 'braid');
     await stroke(pg, [[BRAID.left, 420], [BRAID.left, 760]]);
     await away(pg);
+    await pg.waitForSelector('#turn:not([hidden])', { timeout: 15000 });   // with braids the head still turns (seventeenth slice, RN-59): the button comes with the paintings of the side
     const r = await P(pg, () => {
       const seen = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 0 && b.height > 0 && c.visibility !== 'hidden' && +c.opacity > 0.05; };
       const box = e => { const b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, id: e.id || e.getAttribute('data-tool') }; };
       return { bar: [].filter.call(document.querySelectorAll('#bar button'), seen).map(box), top: [].filter.call(document.querySelectorAll('.bolinho-nav button, #sound'), seen).map(box),
         scroll: document.documentElement.scrollHeight - innerHeight > 1 || document.documentElement.scrollWidth - innerWidth > 1 };
     });
-    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'spray', 'dryer', 'braid', 'undo', 'done'], where + ': the drawer with braids');
+    assert.deepEqual(r.bar.map(b => b.id), ['comb', 'spray', 'dryer', 'braid', 'turn', 'undo', 'done'], where + ': the drawer with braids');
     const a = await at(pg, BRAID.face[0], BRAID.face[1]), z = await at(pg, BRAID.face[2], BRAID.face[3]);
     for (const b of r.bar) {
       assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w + 0.5 && b.y1 <= h + 0.5, where + ': ' + b.id + ' is cut by the screen');
