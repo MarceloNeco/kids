@@ -19,14 +19,16 @@ hora: a mãozinha mostra onde tocar e que gesto fazer, e o que é para tocar bri
 ## Regras
 
 - **RN-65.** O botão de ajuda está em todas as telas do jogo (berçário, chegada, cores, nome, quarto e noite), sempre no mesmo lugar:
-  no alto, à esquerda, logo abaixo dos botões Início e Saída. Não está na tela de espera do começo. Tem pelo menos 48 pontos de lado, e
+  com o aparelho em pé, no alto, à esquerda, logo abaixo dos botões Início e Saída; deitado, no canto de baixo, à esquerda (no alto fica
+  o nome do neném). Não está na tela de espera do começo. Tem pelo menos 48 pontos de lado, e
   o desenho dele é um desenho (duas mãos abertas, lado a lado, com a interrogação em cima), nunca letra nem figurinha. Tem nome nos três
   idiomas para quem usa leitor de tela.
 - **RN-66.** O botão não cobre e não é coberto por nada em que se toca ou que se precisa ver: a barra de Início e Saída, o sol e a lua,
   a gaveta, o balão, o nome do neném, o aviso de que o aparelho não está guardando, os cartões do berçário, as pontas da manta, e o
   rosto do neném em qualquer lugar em que ele esteja (tapete, trocador, colo, ombro, braços, berço), em pé e deitado, do celular menor
   ao tablet.
-- **RN-67.** Tocou no botão, em até meio segundo a mãozinha aparece mostrando o próximo passo, e o que é para tocar brilha:
+- **RN-67.** Tocou no botão, em até meio segundo a mãozinha aparece mostrando o próximo passo, e o que é para tocar brilha (nos testes:
+  até o terceiro desenho da tela depois do toque, para um laboratório lento não contar como atraso da ajuda):
   - no quarto, sem cuidado começado: o balão aparece, o cuidado que ele quer brilha na gaveta e a mãozinha vai dele até o neném;
   - no meio de um cuidado: a coisa da gaveta brilha e a mãozinha faz o gesto do passo, no lugar certo (arrastar, puxar, esfregar, dar
     tapinhas, segurar, balançar);

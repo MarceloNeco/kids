@@ -3,7 +3,7 @@
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  var APP_VERSION = '0.3.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
   // the switch of the game in RootifyONE: off, nothing of it opens
   if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }
@@ -107,7 +107,7 @@
   function where() { if (run) return run.place; if (!b || screen === 'arrive' || screen === 'colors' || screen === 'name') return 'mat'; if (b.asleep) return 'crib'; var l = LOOK[b.want]; return l && l.rest || 'mat'; }
   function babyAt() { var p = where(), w = PLACE[p].who; if (w === 'baby') return body([385, 540]); if (w === 'mother') return ofMother(PLACE[p].face === 'high' ? POINT.back : [260, 740]); return { x: size.crib.x + 385 * size.crib.s, y: size.crib.y + 500 * size.crib.s }; }
   function goalAt() { if (tips) return body([385, 800]); var g = run && step().goal; if (!g || g === 'baby') return babyAt(); if (g === 'basket') return middle(tray); if (g === 'cover') return body(COVER); return ofMother(POINT[g]); }
-  function balloonAt() { var p = PLACE[where()].who === 'mother' ? ofMother([wide ? -110 : 0, 430]) : body([MAP.cap[0] + 250, 60]); return { x: Math.min(W - 98, Math.max(8, p.x)), y: Math.max(wide ? 58 : 66, p.y - 74) }; }
+  function balloonAt() { var p = PLACE[where()].who === 'mother' ? ofMother([wide ? -110 : 0, 430]) : body([MAP.cap[0] + 250, 60]); return { x: Math.min(W - 98, Math.max(8, p.x)), y: Math.max(wide ? 58 : p.x < 72 ? 162 : 66, p.y - 74) }; }        // upright, at the left it stays below the help button and the mark of "not keeping"
   function faceBox() {
     if (screen === 'start' || screen === 'wait') return null; var p = where(), w = PLACE[p].who, f = FACE[w === 'mother' ? PLACE[p].face : 'baby'], o = w === 'mother' ? view : w === 'bare' ? size.crib : size; return { left: o.x + f[0] * o.s, top: o.y + f[1] * o.s, right: o.x + (f[0] + f[2]) * o.s, bottom: o.y + (f[1] + f[3]) * o.s };
   }
