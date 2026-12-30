@@ -35,6 +35,18 @@ o passo volta ao começo (RN-5 e RN-18 de `bebe-fatia-1.md`). Um toque na coisa,
 
 No computador vale o mesmo com o mouse: arrastar e soltar em cima dele, ou um clique na coisa.
 
+Da revisão independente (30/Dez/2026):
+
+- **RN-103.** O cesto vale tão longe quanto antes: 80 pontos ou 190 pontos do desenho dele, o que for maior (em telas grandes o
+  alvo tinha encolhido para 80 fixos).
+- **RN-104.** "Ele inteiro" é uma forma redonda dentro do retângulo do desenho dele, não o retângulo: os cantos, onde só há
+  trocador ou tapete, não valem. Um dedo esquecido ali não faz o passo.
+- **RN-105.** Só o que é feito com uma coisa segue sozinho ao soltar. O que é feito com a mão (carinho, tapinhas, segurar) e o
+  embalo continuam como eram: soltou, para.
+- **RN-106.** Solta ainda dentro da gaveta, a coisa não vale, em nenhum tamanho de tela e em nenhum lugar (tapete, trocador, colo).
+- **RN-107.** Um toque curto nele faz também o passo de uma coisa, como o toque na própria coisa já fazia (antes valia só perto do
+  ponto certo; agora, nele inteiro). Decidido assim de propósito: nada se perde e a criança pequena não trava.
+
 ## Critérios de aceite
 
 Testes em `nana-nenem/teste/drop.test.js`, escritos antes do código.
@@ -57,6 +69,18 @@ Testes em `nana-nenem/teste/drop.test.js`, escritos antes do código.
 - **CA-150.** As baterias antigas do jogo passam, com as mudanças escritas abaixo.
 - **CA-151.** Dado o neném no tapete pedindo mamar, quando o ícone é jogado em cima dele e solto no mesmo instante (antes de a tela
   se desenhar de novo), então o cuidado começa e segue sozinho. E no CA-143: a fralda usada solta no cesto não aparece duas vezes.
+- **CA-152.** Dado uma tela grande (1280 × 800 e 1920 × 1080) e a fralda usada, quando ela é segurada a 110 pontos do meio do cesto,
+  então o passo anda.
+- **CA-153.** Dado o passo de segurar, quando um dedo fica parado no canto do desenho dele, sobre o trocador vazio, então o passo
+  não anda; parado em cima da barriga dele, anda.
+- **CA-154.** Dado o embalo, quando a mão da gaveta é levada até ele e solta, então ele não embala sozinho. Dado o carinho começado
+  pela mão da gaveta, quando é solto, então para.
+- **CA-155.** Dado o colo num celular pequeno (320 × 568 e 360 × 640), quando o paninho é solto ainda dentro da gaveta, então o
+  passo não segue.
+- **CA-156.** Dado o passo da fralda limpa, quando o rosto dele recebe um toque curto, então o passo segue sozinho.
+- **CA-157.** Dado a fralda usada, quando é solta em cima dele, longe do cesto, então não vale e volta à gaveta. Quando o aparelho
+  tira o toque (uma ligação, um gesto do sistema) com a fralda sobre o cesto, então nada segue e nada fica no ar.
+- CA-141 mede também onde a coisa ficou (perto de onde foi solta), e CA-143 espera a tela se desenhar antes de olhar a fralda.
 
 ### Testes antigos que mudam (a regra deles mudou: "solto no meio, volta" passou a ser "solto fora dele, volta")
 
@@ -78,3 +102,7 @@ ainda. Sons. Vibração ao aceitar.
 ## Histórico
 
 - 30/Dez/2026: ficha escrita a partir do pedido do dono.
+- 30/Dez/2026: revisão independente, uma rodada: "pode publicar", 6 achados reproduzidos (2 médios, 4 baixos), acima do limite
+  de 5 do método, então a fatia foi partida: quatro consertados aqui, cada um com o teste vermelho antes (RN-103 a RN-106, CA-152 a
+  CA-155), um virou regra escrita (RN-107, CA-156) e um ficou na pendência 20 do jogo (a coisa solta e a janela que muda de tamanho;
+  o toque na coisa da gaveta enquanto o passo segue). Três testes fracos apontados por ela ficaram mais firmes (CA-141, CA-143, CA-157).

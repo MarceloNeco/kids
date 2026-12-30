@@ -21,15 +21,16 @@ async function changing(n, size = [390, 844]) {
   await tap(pg, await at(pg, 'care-diaper')); await still(pg, 0); for (let i = 0; i < n; i++) { await tap(pg, await at(pg, 'thing')); await still(pg, i + 1); } return pg;
 }
 // in mother's lap for the milk, at the step asked for (1 the cloth or the bottle, 2 the stroke)
-async function feeding(n) {
-  const pg = await withBaby(SECOND); await until(pg, () => !window.__game.state().busy); await tap(pg, await at(pg, 'care-feed')); await still(pg, 1);
+async function feeding(n, size = [390, 844]) {
+  const pg = await withBaby(SECOND, { viewport: { width: size[0], height: size[1] } }); await until(pg, () => !window.__game.state().busy); await tap(pg, await at(pg, 'care-feed')); await still(pg, 1);
   if (n > 1) { await tap(pg, await at(pg, 'thing')); await still(pg, 2); } return pg;
 }
 
 for (const size of [[390, 844], [844, 390]]) test('CA-141: the clean diaper let go on his face, far from his hips, ends the step by itself, and stays where it was let go (' + size.join('x') + ')', { timeout: 60000 }, async () => {
   const pg = await changing(2, size), face = await pg.evaluate(() => window.__baby.at('nose')), goal = await at(pg, 'goal'); assert.ok(gap(face, goal) > 100, 'his face is too close to his hips for this test: ' + gap(face, goal));
   await drag(pg, await at(pg, 'thing'), face); const s = await shot(pg); goes(s, 2, 'let go on him, the step does not go by itself');
-  if (s.step === 2) { assert.equal(s.held, true, 'the diaper is not where it was let go'); assert.equal(s.out, true, 'the diaper went back to the drawer'); }
+  if (s.step === 2) { assert.equal(s.held, true, 'the diaper is not where it was let go'); assert.equal(s.out, true, 'the diaper went back to the drawer');
+    const h = await pg.evaluate(() => { const r = document.querySelector('#held').getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, half: r.height }; }); assert.ok(gap(h, face) < h.half, 'the diaper is ' + Math.round(gap(h, face)) + ' points from where it was let go'); }
   await until(pg, () => window.__game.state().step === 3, null, 4000); assert.equal((await shot(pg)).held, false, 'the diaper is still in the air after its step'); assert.deepEqual(pg.errors, []);
 });
 
@@ -41,7 +42,7 @@ test('CA-142: taken to him and back to the drawer, nothing goes by itself and th
 });
 
 test('CA-143: the used diaper let go on the basket ends its step by itself', { timeout: 60000 }, async () => {
-  const pg = await changing(0); await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); const s = await pg.evaluate(() => { const e = document.querySelector('#under .lying'), g = window.__game.state(); return { step: g.step, alone: g.alone, seen: e ? Number(getComputedStyle(e).opacity) : 0 }; });
+  const pg = await changing(0); await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); await pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); const s = await pg.evaluate(() => { const e = document.querySelector('#under .lying'), g = window.__game.state(); return { step: g.step, alone: g.alone, seen: e ? Number(getComputedStyle(e).opacity) : 0 }; });
   goes(s, 0, 'let go on the basket, the step does not go by itself'); if (s.step === 0) assert.equal(s.seen, 0, 'two used diapers: the one let go on the basket and the one beside him');
   await until(pg, () => window.__game.state().step === 1, null, 4000); assert.deepEqual(pg.errors, []);
 });
@@ -94,4 +95,39 @@ test('CA-151: a quick finger: the milk thrown onto him and let go before the nex
   await pg.evaluate(([a, b]) => { const ev = (t, p) => new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: p.x, clientY: p.y }), stage = document.querySelector('#stage');
     document.querySelector('#care-feed').dispatchEvent(ev('pointerdown', a)); stage.dispatchEvent(ev('pointermove', b)); stage.dispatchEvent(ev('pointerup', b)); }, [from, to]);
   const s = await state(pg); assert.equal(s.care, 'feed', 'thrown onto him, nothing began'); await still(pg, 1); assert.equal((await state(pg)).place, 'lap');
+});
+
+// from the independent review (spec bebe-soltar-vale.md, RN-103 to RN-106)
+for (const size of [[1280, 800], [1920, 1080]]) test('CA-152: on a big screen the used diaper held beside the basket, as far as before, still moves the step (' + size.join('x') + ')', { timeout: 60000 }, async () => {
+  const pg = await changing(0, size), goal = await at(pg, 'goal'); await drag(pg, await at(pg, 'thing'), { x: goal.x - 110, y: goal.y }, false); await wait(600); const s = await state(pg); await pg.mouse.up();
+  assert.ok(s.step > 0 || s.at > .05, 'held 110 points beside the middle of the basket, nothing moved (' + s.at + ')');
+});
+test('CA-153: a finger left still on the corner of his drawing, on the empty changer, does not do the step of the hand', { timeout: 60000 }, async () => {
+  const pg = await changing(3), box = await pg.evaluate(() => window.__baby.box()); await pg.mouse.move(box.left + 6, box.top + 6); await pg.mouse.down(); await wait(1500); const s = await state(pg); await pg.mouse.up();
+  assert.equal(s.step, 3); assert.ok(s.at < .02, 'the step moved to ' + s.at);
+  // and on him, the same still finger does it
+  const mid = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }; await pg.mouse.move(mid.x, mid.y); await pg.mouse.down(); await wait(900); const t = await state(pg); await pg.mouse.up(); assert.ok(t.step !== 3 || t.at > .2, 'held on his belly, nothing moved (' + t.at + ')');
+});
+test('CA-154: what is done with the hand does not go on by itself: the rocking let go stops, and the stroke begun from the hand of the drawer too', { timeout: 60000 }, async () => {
+  let pg = await withBaby(Object.assign({}, SECOND, { want: 'rock' })); await until(pg, () => !window.__game.state().busy); await tap(pg, await at(pg, 'care-rock')); await still(pg, 0);
+  await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); await wait(150); let a = await state(pg); await wait(900); let b = await state(pg);
+  assert.equal(a.alone, false, 'the rocking goes by itself'); assert.equal(b.step, 0); assert.ok(b.at <= a.at + .01, 'rocked alone from ' + a.at + ' to ' + b.at);
+  pg = await feeding(2); const goal = await at(pg, 'goal'); await drag(pg, await at(pg, 'thing'), goal, false); for (let i = 0; i < 6; i++) { await pg.mouse.move(goal.x + (i % 2 ? 14 : -14), goal.y); await wait(40); } await pg.mouse.up();
+  await wait(150); a = await state(pg); await wait(900); b = await state(pg); assert.equal(a.alone, false, 'the stroke goes by itself'); assert.equal(b.step, 2); assert.ok(b.at <= a.at + .01, 'stroked alone from ' + a.at + ' to ' + b.at);
+});
+for (const size of [[320, 568], [360, 640]]) test('CA-155: in her lap, on a small phone, the cloth let go still inside the drawer does not go by itself (' + size.join('x') + ')', { timeout: 60000 }, async () => {
+  const pg = await feeding(1, size), tray = await pg.evaluate(() => { const r = document.querySelector('#tray').getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right }; }), thing = await at(pg, 'thing'), baby = await at(pg, 'baby');
+  const to = { x: Math.min(tray.right - 6, Math.max(tray.left + 6, baby.x)), y: tray.top + 6 }; await pg.mouse.move(thing.x, thing.y); await pg.mouse.down(); await pg.mouse.move(to.x, to.y, { steps: 5 }); await wait(60); await pg.mouse.up();
+  await wait(700); const s = await state(pg); assert.equal(s.step, 1, 'let go inside the drawer, the step went on'); assert.equal(s.alone, false); assert.ok(s.at < .02, 'the step moved to ' + s.at);
+});
+test('CA-156: a short touch on his face does the step of a thing too, like a touch on the thing', { timeout: 60000 }, async () => {
+  const pg = await changing(2), face = await pg.evaluate(() => window.__baby.at('nose')); await pg.mouse.click(face.x, face.y); await wait(60); goes(await shot(pg), 2, 'touched on his face, the clean diaper does not go');
+});
+test('CA-157: the used diaper let go on him, away from the basket, does not count; and a touch taken away by the phone lets the thing fall', { timeout: 60000 }, async () => {
+  const pg = await changing(0), face = await pg.evaluate(() => window.__baby.at('nose')), goal = await at(pg, 'goal'); assert.ok(gap(face, goal) > 120, 'the basket is too close to his face for this test');
+  await drag(pg, await at(pg, 'thing'), face); await wait(300); let s = await shot(pg); assert.equal(s.step, 0); assert.equal(s.alone, false, 'let go on him, the used diaper went by itself'); assert.equal(s.held, false);
+  // the phone takes the touch away (a call, a gesture of the system) with the diaper over the basket: nothing goes, nothing is left in the air
+  const from = await at(pg, 'thing'); await pg.evaluate(([a, b]) => { const ev = (t, p) => new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: p.x, clientY: p.y }), stage = document.querySelector('#stage');
+    document.querySelector('#go').dispatchEvent(ev('pointerdown', a)); stage.dispatchEvent(ev('pointermove', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })); stage.dispatchEvent(ev('pointermove', b)); stage.dispatchEvent(ev('pointercancel', b)); }, [from, goal]);
+  await wait(200); s = await shot(pg); assert.equal(s.step, 0); assert.equal(s.alone, false, 'the touch was taken away and the step went on'); assert.equal(s.held, false, 'the diaper was left in the air');
 });
