@@ -161,7 +161,7 @@
     });
     $('undo').disabled = !hair.undoable();
     $('basin').hidden = !(screen === 'salon' && now === 'messy' && !tool && basin && basin.has(hair.who()));   // the basin: for a client who has just arrived
-    $('turn').hidden = !(screen === 'salon' && now === 'tidy' && !tool && hair.side());   // the head turns once the hair is tidy, for a client who has a view
+    $('turn').hidden = !(screen === 'salon' && now !== 'messy' && !tool && hair.side());   // the head turns once the hair is tidy, with braids too, for a client who has a view
     lather();
     if (window.BolinhoNav) window.BolinhoNav.atualizar();   // the house is in sight outside the choice: the camera leaves room for it
     layout();

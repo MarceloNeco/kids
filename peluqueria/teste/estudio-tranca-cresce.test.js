@@ -260,7 +260,7 @@ test('CA-31: a client with the painting of the braid and no roots in its line: t
   const text = fs.readFileSync(path.join(root, 'peluqueria', 'estudio', 'clients.js'), 'utf8');
   const out = text.replace(/\n\s*roots: \[[^\n]*\],?[ \t]*(?=\n)/, '');
   assert.ok(/roots:/.test(text), 'the line of the girl has no roots');
-  assert.ok(!/roots:/.test(out), 'the test did not take the roots out of the line');
+  assert.ok(!/roots:/.test(out.split('views: [')[0]), 'the test did not take the roots out of the line');   // the views have their own roots (seventeenth slice): the line of the client is before them
   const pg = await chair('girl', { before: p => p.route('**/estudio/clients.js', r => r.fulfill({ contentType: 'text/javascript', body: out })) });
   await take(pg, 'braid');
   await watch(pg, [LOCK.way[0], LOCK.way[2]]);
