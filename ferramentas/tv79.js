@@ -50,9 +50,11 @@ function fewFonts(dir) {
 function look() {
   const W = innerWidth, H = innerHeight, out = { squares: [], covered: [], glued: [], outside: [], small: 0, buttons: 0, scroll: document.documentElement.scrollWidth > W + 2 };
   const name = (e) => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '')) + ' "' + (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"';
-  const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; };
+  // this browser measures what is inside a box with "zoom" in the pixels of that box: back to the pixels of the screen
+  const box = (e) => { let z = 1; for (let u = e; u && u.nodeType === 1; u = u.parentElement) z *= parseFloat(getComputedStyle(u).zoom) || 1; const r = e.getBoundingClientRect(); return { left: r.left * z, right: r.right * z, top: r.top * z, bottom: r.bottom * z, width: r.width * z, height: r.height * z }; };
+  const shown = (e) => { const r = box(e), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && +s.opacity > 0.05 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W; };
   // is this point of the element cut off by a box around it (a closed drawer, a list that scrolls)?
-  const cut = (e, a, b) => { for (let u = e.parentElement; u && u !== document.body; u = u.parentElement) if (getComputedStyle(u).overflow !== 'visible') { const r = u.getBoundingClientRect(); if (a < r.left || a > r.right || b < r.top || b > r.bottom) return true; } return false; };
+  const cut = (e, a, b) => { for (let u = e.parentElement; u && u !== document.body; u = u.parentElement) if (getComputedStyle(u).overflow !== 'visible') { const r = box(u); if (a < r.left || a > r.right || b < r.top || b > r.bottom) return true; } return false; };
   // squares: the drawing of the sign is equal to the drawing of a code no font has
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.textBaseline = 'top'; const known = {};
   const mark = (ch) => { x.font = '40px sans-serif'; x.clearRect(0, 0, 64, 64); x.fillText(ch, 2, 6); const d = x.getImageData(0, 0, 64, 64).data; let h = 7, n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) { n++; h = (h * 31 + d[i] + i) | 0; } return n ? h : 0; };
@@ -66,7 +68,7 @@ function look() {
   // buttons with something else on top of their middle
   document.querySelectorAll('button,a[href],[role=button],input,select').forEach((e) => {
     if (!shown(e) || e.disabled) return;
-    const r = e.getBoundingClientRect(), a = Math.max(0, Math.min(W - 1, r.left + r.width / 2)), b = Math.max(0, Math.min(H - 1, r.top + r.height / 2)), top = document.elementFromPoint(a, b);
+    const r = box(e), a = Math.max(0, Math.min(W - 1, r.left + r.width / 2)), b = Math.max(0, Math.min(H - 1, r.top + r.height / 2)), top = document.elementFromPoint(a, b);
     if (cut(e, a, b)) return; out.buttons++;
     if (r.left < -2 || r.right > W + 2) out.outside.push(name(e));
     if (top && top !== e && !e.contains(top) && !top.contains(e)) { const own = top.closest('button,a[href],[role=button]'); out.covered.push(name(e) + ' under ' + name(own || top)); }
@@ -75,7 +77,7 @@ function look() {
   document.querySelectorAll('body *').forEach((e) => {
     const s = getComputedStyle(e); if (!/flex/.test(s.display) || !shown(e)) return;
     const col = /^column/.test(s.flexDirection), g = parseFloat(col ? s.rowGap : s.columnGap); if (!(g >= 4)) return;
-    const k = [].filter.call(e.children, (c) => shown(c) && !/absolute|fixed/.test(getComputedStyle(c).position)).map((c) => c.getBoundingClientRect());
+    const k = [].filter.call(e.children, (c) => shown(c) && !/absolute|fixed/.test(getComputedStyle(c).position)).map(box);
     for (let i = 1; i < k.length; i++) { const d = col ? k[i].top - k[i - 1].bottom : k[i].left - k[i - 1].right; if (d > -1 && d < 1) { out.glued.push(name(e)); return; } }
   });
   const uniq = (l) => l.filter((v, i) => l.indexOf(v) === i); ['squares', 'covered', 'glued', 'outside'].forEach((k) => { out[k] = uniq(out[k]); });
