@@ -1,4 +1,4 @@
-// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-13).
+// The head seen from the side in the turn. Spec: docs/specs/purpurina-personagem-pintada.md, section 21 (RN-66 to RN-73, CK-1 to CK-16).
 // Run from the repository root: node --test purpurina-nova/teste/perfil.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -26,7 +26,11 @@ const TOOLS = () => {
   // points that were full in a and are empty in b; and how far apart two frames are, all colours summed
   const emptied = (a, b) => { let n = 0; for (let k = 3; k < a.length; k += 4) if (a[k] > 200 && b[k] < 50) n++; return n; };
   const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += Math.abs(a[i] - b[i]); return n; };
-  window.T = { made, pose, head, at, draw, bare, read, same, emptied, apart };
+  // one whole frame (720 x 1280), with the painting of the side and as it was before it
+  const wide = document.createElement('canvas'); wide.width = 720; wide.height = 1280; const wx = wide.getContext('2d', { willReadFrequently: true });
+  const frame = (g, P) => { for (const k of [0.3, 0]) { wx.clearRect(0, 0, 720, 1280); S.show(wx, { g }, k ? { ...P, clock: (P.clock || 0) + k } : P); } return wx.getImageData(0, 0, 720, 1280).data; };
+  const before = (g, P) => { const b = g.pieces.behind, keep = b.side; delete b.side; try { return frame(g, P); } finally { if (keep) b.side = keep; } };
+  window.T = { made, pose, head, at, draw, bare, read, same, emptied, apart, frame, before };
 };
 const bench = (fn, o) => open({ enter: false, ctx: { viewport: { width: 900, height: 900 } }, ...o }, async pg => { await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()'); await fn(pg); });
 
@@ -140,5 +144,41 @@ test('CK-13: the painting of the side comes in little by little, it does not pop
       assert.ok(r.start.sin > 0.8 && r.start.sin < 0.825, hair + ': the first moment was to be just past 0.8: ' + r.start.sin); assert.ok(r.whole.sin >= 0.85 && r.whole.sin < 0.87, hair + ': ' + r.whole.sin);
       assert.ok(r.start.apart > 0, hair + ': nothing of the side just past 0.8'); assert.ok(r.start.apart <= 0.6 * r.whole.apart, [hair, 'just past 0.8 the side is already', (r.start.apart / r.whole.apart).toFixed(2), 'of itself'].join(' '));
     }
+  });
+});
+
+// CK-14 to CK-16: the three findings of the independent review, each one red before its fix
+test('CK-14: with the curls, sideways no piece of the blouse is cut away (hood, collar)', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const cloth = { hoodie: (r, g, b) => r > 200 && g > 70 && g < 160 && b > 70 && b < 170, jacket: (r, g, b) => r > 130 && r < 215 && b > 150 && b - g > 25 && r - g > 5 }, out = {};
+      for (const top in cloth) { const g = await T.made('girl', 'curly', { top }); for (const deg of [90, 270]) { const P = T.pose(g, T.at(g, deg)), a = T.before(g, P).slice(), b = T.frame(g, P); let n = 0, all = 0; for (let k = 0; k < a.length; k += 4) if (a[k + 3] > 200 && cloth[top](a[k], a[k + 1], a[k + 2])) { all++; if (b[k + 3] < 50) n++; } out[top + ' ' + deg] = { n, all }; } }
+      return out;
+    });
+    for (const k in r) { assert.ok(r[k].all > 20000, k + ': the blouse was to be on the screen: ' + r[k].all); assert.ok(r[k].n <= 20, k + ': points of the blouse that were on the screen and are now empty: ' + r[k].n); }
+  });
+});
+
+test('CK-15: sideways the earring stays at the ear of the painting, it does not slide over the cheek', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made('girl', 'bun'), e = await T.made('girl', 'bun', { ears: PaintedLook.GEAR.ears[0].id }), out = {};
+      for (const deg of [66, 90, 114, 246, 270, 294]) { const P = T.pose(g, T.at(g, deg)), a = T.frame(g, P).slice(), b = T.frame(e, P); let n = 0, sx = 0; for (let k = 0, i = 0; k < a.length; k += 4, i++) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 60) { n++; sx += i % 720; } out[deg] = { n, x: Math.round(sx / Math.max(1, n)), sin: Math.abs(Math.sin(T.head(P) * Math.PI / 180)) }; }
+      return out;
+    });
+    for (const d in r) { assert.ok(r[d].sin >= 0.9, 'at ' + d + ' the painting of the side was to be alone'); assert.ok(r[d].n > 100, 'no earring at ' + d); }
+    // the painted head does not turn between these moments (it only gets up to 10% narrower), so its ear moves a few points; the earring stays with it
+    for (const [a, b] of [[66, 114], [246, 294]]) assert.ok(Math.abs(r[a].x - r[b].x) <= 25, 'the earring goes from x ' + r[a].x + ' (head at ' + a + ') to x ' + r[b].x + ' (head at ' + b + ') while the painted ear stays where it is');
+  });
+});
+
+test('CK-16: with the pigtails, sideways no stripe of hair is left across the bottom of the neck', { timeout: 300000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made('girl', 'pigtails', { skin: 's2', hairColor: 'blue' }), blue = (r, g, b) => b > 150 && b - r > 60 && b - g > 25, out = {};
+      for (const deg of [90, 270]) { const P = T.pose(g, T.at(g, deg)), d = T.frame(g, P); let n = 0, y0 = 1e9, y1 = 0, all = 0; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200 && blue(d[k], d[k + 1], d[k + 2])) all++; for (let y = 245; y < 290; y++) for (let x = deg === 270 ? 270 : 330; x < (deg === 270 ? 390 : 450); x++) { const k = (y * 720 + x) * 4; if (d[k + 3] > 200 && blue(d[k], d[k + 1], d[k + 2])) { n++; y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } out[deg] = { n, y0, y1, all }; }
+      return out;
+    });
+    for (const d in r) { assert.ok(r[d].all > 5000, 'head at ' + d + ': the hair was to be blue: ' + r[d].all); assert.ok(r[d].n <= 30, 'head at ' + d + ': ' + r[d].n + ' points of hair between the chin and the collar (rows ' + r[d].y0 + ' to ' + r[d].y1 + ')'); }
   });
 });

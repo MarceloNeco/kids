@@ -80,7 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
-| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-13): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
+| 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-16): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -543,6 +543,15 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-12 | cachinhos, maria-chiquinha, coque, topete e black power, a 90 e a 270 graus | compara com a cabeça redonda sozinha | a cabeça redonda saiu: pelo menos 2.500, 800, 300, 230 e 150 pontos que ela ocupava ficaram vazios (na maria-chiquinha, os dois rabos de antes) |
 | CK-13 | coque e cabelo curto, logo depois de o seno passar de 0,8 | compara com o instante em que a pintura já está inteira | a pintura de lado ainda é fraca: no máximo 60% da diferença que faz quando inteira |
 | CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
+| CK-14 | cachinhos com moletom e com jaqueta, a 90 e a 270 graus | compara com a volta de antes | nenhum pedaço da blusa some: no máximo 20 pontos de pano que estavam na tela ficam vazios (o capuz e a gola continuam) |
+| CK-15 | coque com brinco, cabeça de 66 a 114 graus e de 246 a 294 | mede onde está o brinco | fica na orelha da pintura: anda no máximo 25 pontos (antes escorregava 85, de trás da orelha até a bochecha) |
+| CK-16 | maria-chiquinha, cabelo azul, a 90 e a 270 graus | conta o azul entre o queixo e a gola | no máximo 30 pontos: não sobra tira de cabelo atravessada no pescoço |
+
+**Três achados da revisão independente, consertados com o teste antes (CK-14 a CK-16):** nos cachinhos a blusa era cortada junto com a cabeça
+redonda até abaixo do queixo, e o capuz do moletom e a gola da jaqueta sumiam num corte reto: agora o que a blusa tem ali é desenhado de novo, sem
+a cabeça. O brinco continuava girando com a cabeça redonda enquanto a pintura de lado fica parada, e escorregava pelo rosto: de lado ele fica
+pendurado na orelha da pintura (cada cabeça diz onde é) e anda com ela. Na maria-chiquinha sobrava uma tira de cabelo entre o queixo e a gola: a
+cabeça redonda dela sai até um pouco mais embaixo.
 
 **Dois critérios antigos mudam, e por quê (seção 18):** o CG-2 media o contorno da cabeça e do pescoço dos dois lados, porque um degrau ali
 era sempre defeito da casca redonda. De perfil o queixo avança de verdade sobre o pescoço (até 50 pontos em 3 linhas): com a cabeça de lado
