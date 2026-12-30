@@ -123,7 +123,7 @@ parte no endereço de prova. A página da prova vira a página do jogo, no mesmo
 | CA-43 | tela deitada e baixa (568 x 320, 740 x 300, 844 x 340, 667 x 375), três cuidados | olho | a gaveta não cobre o sol nem o rosto |
 | CA-44 | um dedo parado na tela | espero; toco no que ele pede com outro dedo | a ajuda aparece, o cuidado começa e anda |
 | CA-45 | as três pontas da manta | dobro uma de cada vez | cada uma muda o desenho sobre ele (mais de 10 % dos pontos) |
-| CA-46 | a boa noite antes do nome | toco duas vezes depressa no ☀️ | a tela do nome fica |
+| CA-46 | a boa noite antes do nome | toco duas vezes depressa no ☀️ | a tela do nome fica (o ✓ vazio e o "depois" só valem 0,7 segundo depois de a tela aparecer) |
 
 Testes: `prova-bebe/teste/game.test.js` (CA-21 a CA-40, CA-42 a CA-46), `baby.test.js` (o bebê vivo, no quarto) e `files.test.js` (CA-41).
 **Sem teste automático:** se dá vontade de cuidar; velocidade no tablet de verdade (engrenagem).

@@ -150,6 +150,7 @@
       if (s.lying) { g.className = 'lying'; g.style.width = g.style.height = Math.round(300 * size.s) + 'px'; $('#under').appendChild(g); tray.insertAdjacentHTML('beforeend', SVG.basket); } else tray.appendChild(g);
       if (s.other) { var o = thing('other', say(s.other.name), s.other.thing); tray.appendChild(o); }
     }
+    if (run && size) settle(0);
     if (byKeys && had) { var f = tray.querySelector('button') || $('#under button'); if (f) f.focus(); }
   }
   function colors() {
@@ -303,13 +304,17 @@
     if (r < 850) { for (v = 1; v >= -.001; v -= .125) list.push([lean(end, v), 560 + (hem(end) - 560) * v]); list.push([lean(end, 0), 0], [850, 0]); } list.push([850, 1480]);
     $('#wrap').style.clipPath = n >= 3 ? 'none' : 'polygon(' + list.map(function (q) { return px(Math.min(850, q[0])) + ' ' + px(q[1]); }).join() + ')';
   }
+  // what lies on him or beside him is in its place from the very moment it appears, never one frame somewhere else
+  function settle(dt) {
+    var lying = $('#under .lying'); if (lying) { var u = run.at, a = body(wide ? [800, 960] : [610, 1290]), z = 150 * size.s, t = goalAt(), k = run.alone || grab ? smooth(u) : smooth(u); lying.style.opacity = grab && grab.moved ? 0 : 1; place(lying, { x: a.x - z + (t.x - a.x) * k, y: a.y - z + (t.y - a.y) * k }); }
+    if (run && LOOK[run.care].place) { var s = 860 / 640 * size.s, inn = Math.min(1, run.fell = (run.fell || 0) + dt * 3); $('#cover').style.transform = 'translate(' + (size.x - 45 * size.s) + 'px,' + (size.y + (690 - 60 * (1 - smooth(inn))) * size.s) + 'px) scale(' + s + ')'; }
+  }
   function extras(dt) {
     var g = run && rule().gesture, me = run && !ending && !step().thing || run && !ending && g === 'rub', goal = me ? goalAt() : null, m = $('#mark'); solid(m, me && run.at > .02 ? 1 : 0); if (me) m.style.transform = 'translate(' + (goal.x - 27) + 'px,' + (goal.y - 27 - (PLACE[run.place].who === 'mother' ? 190 * view.s : 250 * size.s)) + 'px) scale(' + (.3 + run.at * .9) + ')';
     joy += dt; var up = Math.min(1, joy / 1.3), at = babyAt(); solid($('#joy'), joy < 1.3 ? Math.sin(up * 3.14) : 0); if (joy < 1.3) $('#joy').style.transform = 'translate(' + (at.x + 34) + 'px,' + (at.y - 110 - up * 46) + 'px)';
     burp = ending && run.care === 'lap' ? Math.min(1, Math.max(0, Math.min((1.5 - ending) / .15, (ending - .35) / .3))) : 0; var o = ending && run.care === 'lap' ? (1.5 - ending) / 1.2 : 2, c = ofMother(BURP); solid($('#puff'), o < 1 ? Math.sin(o * 3.14) : 0); if (o < 1) $('#puff').style.transform = 'translate(' + (c.x + 6 + o * 26) + 'px,' + (c.y - 40 - o * 44) + 'px) scale(' + (.5 + o * .7) + ')';
     if (held && grab) { var hold = run && doing(0) && (g === 'drag' || g === 'pull'); $('#held').style.opacity = hold ? 1 - smooth(run.at * 1.5) : 1; $('#held').style.transform = 'translate(' + (grab.x - held.half) + 'px,' + (grab.y - held.half * 1.25) + 'px)'; }
-    var lying = $('#under .lying'); if (lying) { var u = run.at, a = body(wide ? [800, 960] : [610, 1290]), z = 150 * size.s, t = goalAt(), k = run.alone || grab ? smooth(u) : smooth(u); lying.style.opacity = grab && grab.moved ? 0 : 1; place(lying, { x: a.x - z + (t.x - a.x) * k, y: a.y - z + (t.y - a.y) * k }); }
-    if (run && LOOK[run.care].place) { var s = 860 / 640 * size.s, inn = Math.min(1, run.fell = (run.fell || 0) + dt * 3); $('#cover').style.transform = 'translate(' + (size.x - 45 * size.s) + 'px,' + (size.y + (690 - 60 * (1 - smooth(inn))) * size.s) + 'px) scale(' + s + ')'; }
+    settle(dt);
   }
   function helping(dt) {
     var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g;

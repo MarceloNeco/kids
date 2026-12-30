@@ -109,7 +109,7 @@ test('CA-24 and CA-36: a whole day by touching only what is asked, from the bund
   s = await state(pg); assert.equal(s.want, 'rock'); assert.deepEqual(s.tray, ['rock']); assert.ok(s.sun > .9 || await until(pg, () => window.__game.state().sun > .9), 'the night did not come');
   assert.ok(Math.max(...sizes) <= 3 && sizes[2] >= 1 && sizes.includes(2) || sizes.includes(3), 'the drawer went ' + sizes);
   await doCare(pg, 'rock', 'tap'); await until(pg, () => window.__game.state().screen === 'night'); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); assert.equal((await state(pg)).baby.day, 2);
-  await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).tray.length, 3); assert.deepEqual(pg.errors, []); await pg.context().close();
+  await wait(800); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).tray.length, 3); assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
 for (const how of ['finger', 'tap', 'keys']) test('CA-25: every care, by ' + how, { timeout: 120000 }, async () => {
@@ -173,7 +173,7 @@ test('CA-32: the name on the second morning: a nickname, a typed name, or later'
   let pg = await morning(); const nick = await pg.locator('.nick >> nth=1').innerText(); await pg.click('.nick >> nth=1'); await pg.click('#nameok'); await until(pg, () => window.__game.state().screen === 'room'); await kept(pg, nick);
   await pg.reload(); await ready(pg); assert.match(await pg.locator('.baby-card').innerText(), new RegExp(nick)); await pg.context().close();
   pg = await morning(); await pg.fill('#name', '  Zuzu <b>x</b> '); await pg.keyboard.press('Enter'); await until(pg, () => window.__game.state().screen === 'room'); await kept(pg, 'Zuzu <b>x</b>'); await pg.reload(); await ready(pg); assert.match(await pg.locator('.baby-card').innerText(), /Zuzu <b>x<\/b>/); assert.equal(await pg.locator('.baby-card b').count(), 0); await pg.context().close();
-  pg = await morning(); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).baby.name, null); await pg.context().close();
+  pg = await morning(); await wait(800); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).baby.name, null); await pg.context().close();
   pg = await withBaby({ day: 3, nights: 2, plant: 3, asleep: true, want: null }); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await pg.context().close();
   pg = await withBaby(Object.assign({}, SECOND, { asleep: true, want: null })); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'room'); await pg.context().close();
 });
@@ -247,7 +247,7 @@ test('CA-39: three languages, nothing outside, no error', { timeout: 60000 }, as
     const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null }, { locale }), list = all[locale] = [];
     const names = async sel => list.push(...await pg.evaluate(s => [...document.querySelectorAll(s)].map(b => b.getAttribute('aria-label') || b.textContent.trim()), sel));
     await names('#tray button'); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await names('#tray button, #tray input, #sun, [role=img]'); list.push(await pg.title());
-    await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); await names('#tray button'); assert.ok(list.every(Boolean), locale + ' has a button without a name: ' + list);
+    await wait(800); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); await names('#tray button'); assert.ok(list.every(Boolean), locale + ' has a button without a name: ' + list);
     assert.deepEqual(pg.errors, []); assert.deepEqual(pg.outside, []); assert.deepEqual(await pg.evaluate(() => window.__csp), []); await pg.context().close();
   }
   const [pt, en, es] = Object.values(all); assert.ok(pt.length >= 15 && en.length === pt.length && es.length === pt.length, [pt.length, en.length, es.length].join());
@@ -281,7 +281,7 @@ test('CA-44: a finger resting on the screen stops neither the game nor the help'
   const go = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); await go('touchStart', [rest]);
   await until(pg, () => window.__game.state().balloon, null, 11000); await until(pg, () => window.__game.state().hand, null, 11000);
   const p = await at(pg, 'care-diaper'); await go('touchStart', [rest, { x: p.x, y: p.y, id: 2 }]); await wait(80); await go('touchEnd', [{ x: p.x, y: p.y, id: 2 }]); await until(pg, () => window.__game.state().care === 'diaper', null, 3000);
-  const t = await at(pg, 'thing'); await go('touchStart', [rest, { x: t.x, y: t.y, id: 3 }]); await wait(80); await go('touchEnd', [{ x: t.x, y: t.y, id: 3 }]); await until(pg, () => window.__game.state().step === 1, null, 5000); await go('touchEnd', []); await pg.context().close();
+  await until(pg, () => !window.__game.state().busy); const t = await at(pg, 'thing'); await go('touchStart', [rest, { x: t.x, y: t.y, id: 3 }]); await wait(80); await go('touchEnd', [{ x: t.x, y: t.y, id: 3 }]); await until(pg, () => window.__game.state().step === 1, null, 5000); await go('touchEnd', []); await pg.context().close();
 });
 
 test('CA-45: each of the three folds shows on him', { timeout: 60000 }, async () => {
