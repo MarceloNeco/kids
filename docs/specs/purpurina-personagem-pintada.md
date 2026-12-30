@@ -547,13 +547,13 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-15 | coque com brinco, cabeça de 66 a 114 graus e de 246 a 294 | mede onde está o brinco | fica na orelha da pintura: anda no máximo 25 pontos (antes escorregava 85, de trás da orelha até a bochecha) |
 | CK-16 | maria-chiquinha, cabelo azul, a 90 e a 270 graus | conta o azul entre o queixo e a gola | no máximo 30 pontos: não sobra tira de cabelo atravessada no pescoço |
 | CK-17 | cachinhos e maria-chiquinha, moletom por dentro da saia jeans, a 90 e a 270 graus | compara com a volta de antes, do peito para baixo | nada muda: no máximo 60 pontos diferentes (a blusa sem a cabeça só é desenhada do peito para cima) |
-| CK-18 | coque com brinco, cabeça de 66 a 114 graus | conta os pontos do brinco | um brinco só: nunca mais de 1,4 vez o que há a 90 graus (o que girava deu lugar ao pendurado) |
+| CK-18 | coque com brinco, logo depois de o seno passar de 0,8 e com a cabeça de 66 a 114 graus | conta os pontos do brinco | de 66 a 114 graus um brinco só: nunca mais de 1,4 vez o que há a 90 graus; logo depois de 0,8 só os dois que giram estão inteiros (no máximo 2,1 vezes): o pendurado na orelha da pintura entra aos poucos com ela |
 
 **Três achados da revisão independente, consertados com o teste antes (CK-14 a CK-16):** nos cachinhos a blusa era cortada junto com a cabeça
 redonda até abaixo do queixo, e o capuz do moletom e a gola da jaqueta sumiam num corte reto: agora o pescoço e o alto da blusa são uma peça
 redonda própria, feita da blusa sem a cabeça (frente e costas), desenhada só nesse momento. (A primeira tentativa, desenhar a blusa sem cabeça
 sobre a forma da cabeça com cabelo, deixava pontas finas espetadas dos dois lados do pescoço: a forma tem de ser a da blusa.) O brinco continuava girando com a cabeça redonda enquanto a pintura de lado fica parada, e escorregava pelo rosto: de lado ele fica
-pendurado na orelha da pintura (cada cabeça diz onde é) e anda com ela; o brinco que girava some enquanto o outro aparece. Na maria-chiquinha
+pendurado na orelha da pintura (cada cabeça diz onde é) e anda com ela; ele entra aos poucos com a pintura, e o brinco que girava fica por baixo dela. Na maria-chiquinha
 sobrava uma tira de cabelo entre o queixo e a gola: a cabeça redonda dela sai até a mesma altura da dos cachinhos, com a mesma peça do pescoço.
 **Os três testes novos conferem antes que a volta foi mesmo desenhada:** quando o motor desiste por um erro, o palco mostra a pintura parada de
 frente, e um teste que compara dois quadros passaria à toa (aconteceu durante este conserto).

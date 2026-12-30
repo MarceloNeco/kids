@@ -210,11 +210,13 @@ test('CK-18: sideways there is one earring, the one that hangs on the painted ea
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
       const g = await T.made('girl', 'bun'), e = await T.made('girl', 'bun', { ears: PaintedLook.GEAR.ears[0].id }), out = { turned: T.turned(e) };
-      for (const deg of [66, 78, 90, 102, 114]) { const P = T.pose(g, T.at(g, deg)), a = T.frame(g, P).slice(), b = T.frame(e, P); let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 60) n++; out[deg] = n; }
+      for (const deg of [54.2, 66, 78, 90, 102, 114]) { const P = T.pose(g, T.at(g, deg)), a = T.frame(g, P).slice(), b = T.frame(e, P); let n = 0; for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 60) n++; out[deg] = n; if (deg < 60) out.sin = Math.sin(T.head(P) * Math.PI / 180); }
       return out;
     });
     if (process.env.SHOW) console.log(JSON.stringify(r));
     assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); assert.ok(r[90] > 100, 'no earring at 90');
+    // just past 0.8 the painting of the side is still faint, and so is the earring that hangs on it: the two that turn with the round head are the only whole ones (measured: 512 points; 741 with a third one)
+    assert.ok(r.sin > 0.8 && r.sin < 0.825, 'the first moment was to be just past 0.8: ' + r.sin); assert.ok(r[54.2] <= 2.1 * r[90], 'just past 0.8: ' + r[54.2] + ' points of earring, ' + r[90] + ' at 90: the one that hangs came at once?');
     for (const d of [66, 78, 102, 114]) assert.ok(r[d] <= 1.4 * r[90], 'head at ' + d + ': ' + r[d] + ' points of earring, ' + r[90] + ' at 90: two earrings?');
   });
 });
