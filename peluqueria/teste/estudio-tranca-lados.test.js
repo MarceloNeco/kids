@@ -161,7 +161,7 @@ test('CA-45: a client whose line has no height for the hair that falls, and root
   const OLD = 'roots: [[379, 340], [392, 305], [406, 274], [427, 247], [453, 225], [485, 211], [520, 206], [554, 211], [585, 227], [610, 249], [629, 276], [645, 306], [651, 339]]';
   const out = text.replace(/roots: \[[^\n]*\]\]/, OLD).replace(/,?\s*hangs: \d+/, '');
   assert.ok(/hangs: \d+/.test(text), 'the line of the girl does not say where her hair falls from');
-  assert.ok(out.indexOf(OLD) >= 0 && !/hangs:/.test(out), 'the test did not change the line of the girl');
+  assert.ok(out.indexOf(OLD) >= 0 && !/hangs:/.test(out.split('views: [')[0]), 'the test did not change the line of the girl');   // the views have their own height (seventeenth slice): the line of the client is before them
   const pg = await chair('girl', { before: p => p.route('**/estudio/clients.js', r => r.fulfill({ contentType: 'text/javascript', body: out })) });
   await take(pg, 'braid');
   const s = SIDES[0];

@@ -121,8 +121,11 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
   do cliente ou da vista usa (`estudio-lado.test.js`, CA-109, e `estudio-arquivos.test.js`), e não há segundo nome
   igual no arquivo (CA-39).
 
-Critérios antigos que mudam com a RN-59: o CA-96 da fatia 16 (`estudio-lado.test.js`) dizia que o botão de virar não
-aparece com trança; passa a dizer que aparece. Os testes da trança de frente que listam os botões da gaveta com trança
+Critérios antigos que mudam: com a RN-59, o CA-96 da fatia 16 (`estudio-lado.test.js`) dizia que o botão de virar não
+aparece com trança; passa a dizer que aparece. Com a RN-55, o CA-97 da fatia 16 dizia que de lado a trança não está na
+gaveta (RN-46 daquela ficha); passa a dizer que está. Dois testes da trança de frente que tiram dados da linha da
+menina (CA-31 da fatia 10 e CA-45 da fatia 11) conferiam o arquivo inteiro de listas; passam a conferir só a linha dela,
+porque a vista agora tem as suas raízes e a sua altura. Os testes da trança de frente que listam os botões da gaveta com trança
 ganham o botão de virar na lista.
 
 ## 7. Fora desta versão

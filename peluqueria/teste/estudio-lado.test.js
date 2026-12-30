@@ -225,7 +225,7 @@ test('CA-97: one tap and she is seen from the side, at once; another tap and she
   assert.ok((await P(pg, () => document.querySelector('#figure .body').currentSrc)).includes(view.body), 'the body on the page is not the one from the side');
   assert.ok(await count(pg, ...S_BACK) > 150, 'no hair behind the ear');
   for (const sel of ['.tool[data-tool="scissors"]', '.tool[data-tool="clipper"]', '.tool[data-tool="tonic"]', '.tool[data-tool="dye"]', '#undo', '#done', '#turn']) assert.ok(await shown(pg, sel), sel + ' is not in sight from the side');
-  assert.equal(await shown(pg, '.tool[data-tool="braid"]'), false, 'the braid is in the drawer from the side');
+  assert.ok(await shown(pg, '.tool[data-tool="braid"]'), 'the braid is not in the drawer from the side (seventeenth slice, RN-55)');
   const back = await P(pg, () => { document.getElementById('turn').click(); return window.__studio.who(); });
   assert.equal(back, 'girl', 'the second tap did not turn her back');
   assert.equal(await P(pg, () => document.querySelector('#figure .body').currentSrc), front);
