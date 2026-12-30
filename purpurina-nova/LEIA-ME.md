@@ -30,6 +30,7 @@ algo foi desfeito: conserte o jogo, não o teste.
 12. **Desenhos do dono:** quando ele manda a figura, recorte e use a dele em vez de imitar. Foto de criança e folha de referência inteira nunca entram no repositório, que é público.
 13. **Celular na mão** (30/Dez/2026): o lado acompanha a mão. Mão para cima mostra a parte de trás (capinha e adesivos); mão para baixo, ou o tchau, mostra a tela. Para trocar de lado ele gira de verdade, afinando no meio; nunca troca de um quadro para o outro e nunca vira um risco.
 14. **Nome na capinha** (30/Dez/2026): a criança escreve um nome atrás do celular, na letra Dancing Script (a letra "A" que o dono escolheu), e mexe nele dos dois jeitos: arrasta e inclina com a bolinha ↻, e vira o celular. O nome fica só no aparelho (passa pela sala só com a TV ligada) e aparece na foto e no GIF. Nenhum nome de criança entra no repositório: testes e exemplos usam palavra inventada.
+15. **Cabeça de lado na volta** (30/Dez/2026): de perfil o rosto não pode ficar espremido. Cada cabeça tem a sua pintura de lado (`painted/side-<cabelo>.webp`); cabeça nova precisa da dela. Com chapéu, óculos ou maquiagem a volta fica como era, até eles terem o seu desenho de lado.
 
 O porquê e os testes de cada uma: `docs/specs/purpurina-personagem-pintada.md`, `purpurina-celular.md` e `purpurina-musicas-pop.md`.
 
@@ -67,7 +68,7 @@ pela sala só o visual, os comandos e o nome que a criança digita, sempre confe
 | `painted-rig.js` | as medidas do corpo por idade (`body`) e o esqueleto de 15 ossos em WebGL: corta a pintura em partes, dobra e desenha; andar, parar, dançar; de que lado o celular aparece e a virada dele (`facing`) |
 | `painted-stage.js` | o palco de cada tela: cenário, sombra, câmera, troca de roupa, foto parada; um motor só para todas as telas |
 | `dances.js` | só números: o movimento do shuffle e das variações da Baladinha (gerado no repositório `frentes`, nunca à mão) |
-| `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`), os acessórios e as pinturas de rosto (`acc-`), as máscaras de cor (`mask-`, `makeup.webp`) e `thumbs.webp` |
+| `painted/` | as pinturas em WebP (`top-`, `legs-`, `skirt-`, `head-`, `back-`, `eyes-`; `side-` = a cabeça vista de lado, uma por cabelo, com as duas máscaras de cor ao lado), os acessórios e as pinturas de rosto (`acc-`), as máscaras de cor (`mask-`, `makeup.webp`) e `thumbs.webp` |
 | `app.js` | telas, botões, desfazer, looks, foto, GIF, instalar. `APP_VERSION` aqui |
 | `gif.js` · `viajar.js` | gera o GIF · leva a personagem para os outros jogos |
 | `tv.js`, `sala.js`, `musica.js`, `som.js` | TV e celular-controle, sala, YouTube/Spotify, música e efeitos |
