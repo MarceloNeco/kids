@@ -192,7 +192,7 @@
   }
   function doing(dt) {
     var g = rule().gesture, p = grab && grab.moved ? grab : finger;
-    if (g === 'swing') { if (!p) return false; while (moves.length > 1 && now - moves[0][0] > .3) moves.shift(); var way = 0, i; for (i = 1; i < moves.length; i++) way += Math.abs(moves[i][1] - moves[i - 1][1]); if (moves.length > 2 && way / .3 > FAST) startled = now + 1.2; return near(p) && now - movedAt < STILL && now > startled; }
+    if (g === 'swing') { if (!p) return false; while (moves.length > 1 && now - moves[0][0] > .3) moves.shift(); var way = 0, i; for (i = 1; i < moves.length; i++) way += Math.abs(moves[i][1] - moves[i - 1][1]); if (moves.length > 2 && way / .3 > FAST) startled = now + 1.2; return near(p) && now - movedAt < STILL; }
     if (!p || !near(p)) return false; if (g === 'drag' || g === 'pull') return !!grab; return g !== 'rub' || now - movedAt < STILL;
   }
   function work(dt) {
