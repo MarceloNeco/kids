@@ -118,6 +118,11 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-56** Dado o teclado ou o controle, então as setas chegam ao campo, à lixeira, ao nome e à bolinha; Enter no nome muda de lugar e na bolinha inclina 15 graus; dentro do campo, esquerda e direita não tiram o foco dele.
 - **CA-57** Dado o estúdio com o celular na mão para cima, então o desenho com nome é diferente do sem nome só no celular; a foto leva o nome. Dado um ↩ depois da visita, então o nome volta a ser o de antes da visita.
 - **CA-58** Dado sem internet, então a letra e a licença dela estão na lista do `sw.js`, e a letra pesa 80 KB ou menos.
+- **CA-59** Dado um teclado de celular que monta a palavra antes de confirmar (o comum no Android), quando ela digita, então cada letra já aparece no celular e no look, e a lixeira aparece; o campo só é arrumado quando a palavra é confirmada. Achado da revisão: o nome só aparecia depois do espaço.
+- **CA-60** Dado um nome de 12 letras levado para qualquer canto da parte de trás, em pé, deitado e no computador, nos modelos redondinho, gigante e de dobrar, então a bolinha ↻ fica à vista e ao alcance do dedo (nunca fora da tela nem debaixo das opções: ela passa para a outra ponta do nome), e girar por ela continua acompanhando o dedo. Achado da revisão.
+- **CA-61** Dado um nome escrito, quando ela escreve no meio dele, então as letras entram onde ela estava escrevendo, também quando o nome passa de 12 letras ou ganha dois espaços seguidos. Achado da revisão: o lugar de escrever pulava para o fim.
+- **CA-62** Dado cada um dos 10 modelos, quando o nome é levado para o alto da parte de trás, então ele continua aparecendo: o meio dele não sobe além da telinha de fora do que dobra nem das câmeras do gigante. Achado da revisão: no de dobrar o nome sumia inteiro.
+- **CA-63** Dado o teclado ou o controle da TV, quando aperta Enter no campo, então o foco vai para um botão da tela do celular e as setas continuam andando dali. Achado da revisão: o foco se perdia.
 - **CA-47** Dado as mesmas cenas sem celular, então nada muda (é o CA-16). Dado a selfie, então continua como era (CA-21 a CA-40).
 
 ## 3. Quem vê o quê, dados e segurança
