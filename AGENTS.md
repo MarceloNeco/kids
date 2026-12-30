@@ -219,7 +219,8 @@ put photos of people or children's names in the repository (it is public).
 
 - Last delivery: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
   until now spread over many documents, are one short list at the top of `purpurina-nova/LEIA-ME.md`, with a pointer in section 9. No
-  version changed. A new decision of his about the game goes into that list in the same pull request. Next: hear the owner and his daughters.
+  version changed. A new decision of his about the game goes into that list in the same pull request. **Next: PENDENCIAS #154, asked by the owner on 30/Dec/2026 and to be built from his other
+  account** (a name on the back of the phone case; the phone that vanishes and always shows the same side; the head seen from the side in the turn): measured, nothing built.
 - Before: 29/Dec/2026, nineteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.23.0, music in the
   haircut module** (owner's request of 29/Dec/2026; game PENDENCIAS #57; spec `docs/specs/estudio-fatia-15.md`, RN-36 to RN-42,
   CA-84 to CA-95; test `peluqueria/teste/estudio-musica.test.js`, committed red before the code). The 15 songs the game already
