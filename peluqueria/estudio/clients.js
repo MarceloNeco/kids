@@ -91,7 +91,7 @@ window.StudioData = {
       fits: { across: [292, 874], of: [520, 745], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] },
       natural: 'brown', light: [122, 150], neck: 585, ear: 500,
       // her braids from the side (spec docs/specs/estudio-fatia-17.md): born where the hair meets the forehead and the temple, in front of the ear
-      braid: 'side-girl-braids', spare: 'side-girl-braids-spare', plait: [640, 190], hangs: 470, pays: 12,
+      braid: 'side-girl-braids', spare: 'side-girl-braids-spare', plait: [640, 190], hangs: 470, pays: 40,
       roots: [[322, 226], [341, 211], [365, 211], [388, 218], [410, 228], [431, 240], [446, 259], [459, 280], [472, 301], [489, 318], [505, 336], [520, 355], [528, 378]],
       // the outline of the skin of her face, her ear and her neck on the painting of the body, 12 points inside it
       face: [[337, 236], [330, 244], [319, 277], [316, 315], [321, 324], [322, 340], [337, 379], [342, 408], [331, 432], [302, 458], [304, 468], [322, 485], [318, 504],

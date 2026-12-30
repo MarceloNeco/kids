@@ -26,7 +26,7 @@ antes).
 | Pinturas novas no jogo | 2 (a trança de lado e os anéis dourados dela, que não levam tinta), cada uma em WebP e PNG: 4 arquivos, 234 mil bytes |
 | Onde nascem as tranças de lado | 13 pontos na linha onde o cabelo encontra a testa e a têmpora, na frente da orelha (de 322, 226 a 528, 378, no palco de 1040 × 1400) |
 | Altura de onde a trança de lado cai | 470 (abaixo da orelha) |
-| Quanto custa a mais, para o caminho de uma mecha de lado, passar de uma trança pintada para outra | 12 vezes |
+| Quanto custa a mais, para o caminho de uma mecha de lado, passar de uma trança pintada para outra | 40 vezes |
 | Velocidade da mecha, quanto falta para o resto se fazer, tempo da ajuda | os da trança de frente: 900 pontos por segundo, 70 %, 0,8 s |
 | Quanto de trança a outra vista tem depois de virar | a mesma parte do total, com folga de 2 pontos percentuais |
 | Virar com trança, corte e tinta para levar | até 250 ms; até 1 s num aparelho 4 vezes mais lento (como na fatia 16) |
