@@ -153,12 +153,15 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 - **RN-27.** Cada cor escolhida, da manta ou da pele, é guardada na hora, e o dado também. Sair antes do ✓ não perde a escolha.
 - **RN-28.** (substitui a contagem da RN-17) No primeiro dia, no tapete, a gaveta tem um cuidado, depois dois, depois três. O arroto
   no colo não conta como pedido novo.
-- **RN-29.** O nome aparece inteiro, sem "…", no cartão e na boa noite: a letra diminui e o nome pode ocupar duas linhas.
+- **RN-29.** O nome aparece inteiro, sem "…", no cartão e na boa noite: a letra diminui (até 10 pontos no cartão e 12 na boa noite) e o
+  nome pode ocupar duas linhas. Três linhas só com vinte letras muito largas no cartão, ou com emojis.
 - **RN-30.** Sem WebGL o bebê tem o tom de pele escolhido também no tapete e no trocador.
 - **RN-31.** A nuvenzinha "não guarda" nunca fica sobre o rosto, o balão, a gaveta, o sol, o nome ou os botões 🏠 🚪.
 - **RN-32.** Nunca há mais de três bebês guardados: quem dobra a manta do quarto bebê (duas abas) volta ao começo, sem perder nenhum
-  dos três. Um bebê que esta versão não sabe abrir ocupa o seu lugar: com três guardados não há ✨.
-- **RN-33.** Paninho ou mamadeira se escolhe com o passo parado no começo. Com o passo andando, tocar no outro não muda nada. Solto
+  dos três. Um bebê que esta versão não sabe abrir ocupa o seu lugar: com três guardados não há ✨, e nesse caso aparece o botão ↻,
+  que carrega o jogo de novo. As cores só aparecem depois de o bebê estar guardado.
+- **RN-33.** Paninho ou mamadeira se escolhe com o passo parado no começo. Com o passo andando (sozinho ou no dedo), tocar no outro
+  não muda nada; enquanto ele volta ao começo, o toque no outro já vale. Solto
   antes de 90 %, o passo volta ao começo, como os outros passos que mudam o desenho do colo (emenda da RN-18: o `stays` sai).
 - **RN-34.** Só com o teclado, o foco vai sozinho para a ponta seguinte da manta e, no fim, para as cores.
 
@@ -166,7 +169,7 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
-| CA-47 | as cores | escolho manta e pele e saio pelo 🏠 sem o ✓; depois o dado | o bebê guardado tem a escolha, e o cartão dele também |
+| CA-47 | as cores | escolho a manta, depois a pele, e saio pelo 🏠 sem o ✓; depois o dado | cada escolha fica guardada na hora, e o cartão dele está no começo |
 | CA-48 | o primeiro dia | faço o que ele pede | no tapete a gaveta mostra 1, depois 2, depois 3 cuidados |
 | CA-49 | nomes "Maria Eduarda", "Estrelinha da Manhã" e vinte letras M, nos quatro tamanhos e em 568 x 320 | olho o cartão e a boa noite | o nome está inteiro, dentro do cartão e da tela, sem cobrir o rosto |
 | CA-50 | sem WebGL, o tom de pele mais escuro | olho o tapete | a bochecha muda de cor com o tom, como com WebGL |
@@ -174,7 +177,7 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 | CA-52 | dois bebês guardados e duas abas no começo | ✨ nas duas e dobro a manta nas duas | três guardados; a segunda aba volta ao começo com três cartões e sem ✨ |
 | CA-53 | a mamada, no passo do paninho | arrasto até a metade e solto; depois toco no paninho e, no meio, na mamadeira | solto, volta ao começo em menos de 1 segundo; o toque na mamadeira não muda a escolha nem zera o passo |
 | CA-54 | a chegada, só com o teclado | Tab até a ponta e Enter, três vezes | depois de cada dobra o foco está na ponta seguinte; no fim, num botão das cores |
-| CA-55 | ele pede a fralda | espero | o que brilha na gaveta é a fralda; dentro do cuidado, brilha a coisa do passo |
+| CA-55 | ele pede a fralda | espero | o que brilha na gaveta é a fralda; dentro do cuidado, brilha a coisa do passo, também a fralda usada (sem quadrado amarelo atrás) |
 | CA-56 | o passo "no ombro" | arrasto até a metade e solto | volta ao começo e ele continua no colo |
 
 Testes: `prova-bebe/teste/game.test.js` (CA-47 a CA-56; o CA-24 passa a exigir a ordem 1, 2, 3; o CA-26 usa o lencinho; o CA-25 pelo teclado

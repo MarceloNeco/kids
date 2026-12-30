@@ -304,20 +304,26 @@ test('CA-46: two quick taps on the sun of the morning do not skip the name', { t
 
 // --- part C: the small findings of the review ---
 test('CA-47: every colour is kept at once, the dice too', { timeout: 60000 }, async () => {
-  const pg = await open(); await arrive(pg); await pg.click('.blanket >> nth=2'); await pg.click('.skin >> nth=1');
+  const pg = await open(); await arrive(pg); await pg.click('.blanket >> nth=2'); await untilKept(pg, async () => { const k = await window.BabyKeep.open(), l = await k.list(), b = (await k.load(l[0].id)).baby; return b.blanket === 2 && b.skin === 0; }); await pg.click('.skin >> nth=1');
   const kept = want => untilKept(pg, async w => { const k = await window.BabyKeep.open(), l = await k.list(), b = (await k.load(l[0].id)).baby; return w ? b.blanket === w[0] && b.skin === w[1] : b.blanket + '.' + b.skin; }, want); await kept([2, 1]);
   await pg.click('.bn-casa'); await until(pg, () => window.__game.state().screen === 'start'); assert.equal(await pg.locator('.baby-card').count(), 1); await pg.context().close();
   const two = await open(); await arrive(two); let seen = null; for (let i = 0; i < 12 && !seen; i++) { await two.click('#dice'); const s = await state(two); if (s.baby.blanket + s.baby.skin > 0) seen = [s.baby.blanket, s.baby.skin]; } assert.ok(seen);
   await untilKept(two, async w => { const k = await window.BabyKeep.open(), l = await k.list(), b = (await k.load(l[0].id)).baby; return b.blanket === w[0] && b.skin === w[1]; }, seen); await two.context().close();
 });
 
+test('CA-48: on the first day the drawer has 1, 2, 3 cares on the mat, whatever he asks', { timeout: 60000 }, async () => {
+  for (const [today, want, feeds, size] of [[0, 'feed', 0, 1], [2, 'feed', 1, 2], [2, 'diaper', 1, 2], [3, 'feed', 0, 3], [3, 'diaper', 2, 3], [4, 'feed', 1, 3], [4, 'diaper', 2, 3]]) {
+    const pg = await withBaby({ today, want, feeds }), s = await state(pg); assert.equal(s.place, 'mat'); assert.equal(s.tray.length, size, 'asks ' + today + ', wants ' + want + ': ' + s.tray); assert.ok(s.tray.includes(want)); await pg.context().close();
+  }
+});
+
 test('CA-49: a long name is whole on the card and at night', { timeout: 120000 }, async () => {
-  const whole = () => { const e = [...document.querySelectorAll('.baby-card span, #who')].filter(x => x.getBoundingClientRect().width > 0)[0], b = e.getBoundingClientRect(), c = (e.closest('.baby-card') || document.documentElement).getBoundingClientRect(), s = getComputedStyle(e); return { fits: e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1, dots: s.textOverflow === 'ellipsis' && s.whiteSpace === 'nowrap', inside: b.left >= c.left - 1 && b.right <= c.right + 1 && b.top >= c.top - 1 && b.bottom <= c.bottom + 1, size: parseFloat(s.fontSize), box: { left: b.left, top: b.top, right: b.right, bottom: b.bottom }, text: e.textContent }; };
-  for (const [width, height] of SIZES.concat([[568, 320]])) for (const name of ['Maria Eduarda', 'Estrelinha da Manhã', 'M'.repeat(20)]) {
+  const whole = () => { const e = [...document.querySelectorAll('.baby-card span, #who')].filter(x => x.getBoundingClientRect().width > 0)[0], b = e.getBoundingClientRect(), c = (e.closest('.baby-card') || document.documentElement).getBoundingClientRect(), s = getComputedStyle(e); return { fits: e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1, dots: s.textOverflow === 'ellipsis' && s.whiteSpace === 'nowrap', inside: b.left >= c.left - 1 && b.right <= c.right + 1 && b.top >= c.top - 1 && b.bottom <= c.bottom + 1, size: parseFloat(s.fontSize), lines: Math.round((e.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / (parseFloat(s.fontSize) * 1.15)), box: { left: b.left, top: b.top, right: b.right, bottom: b.bottom }, text: e.textContent }; };
+  for (const [width, height] of SIZES.concat([[568, 320]])) for (const name of ['Maria Eduarda', 'Estrelinha da Manhã', 'M'.repeat(20), '🦄'.repeat(10)]) {
     const pg = await withBaby({ day: 2, nights: 1, asleep: true, want: null, name }, { viewport: { width, height }, calm: true, stay: true }), tag = width + 'x' + height + ' ' + name + ': '; await wait(300);
-    let r = await pg.evaluate(whole); assert.equal(r.text, name); assert.ok(r.fits && !r.dots && r.inside && r.size >= 10, tag + 'card ' + JSON.stringify(r));
+    let r = await pg.evaluate(whole); assert.equal(r.text, name); assert.ok(r.fits && !r.dots && r.inside && r.size >= 10 && r.lines <= (/^[M🦄]/u.test(name) ? 3 : 2), tag + 'card ' + JSON.stringify(r));
     await pg.click('.baby-card'); await until(pg, () => window.__game.state().screen === 'night'); await wait(600); r = await pg.evaluate(whole); const f = await pg.evaluate(() => window.__game.face());
-    assert.equal(r.text, name); assert.ok(r.fits && !r.dots && r.inside && r.size >= 11, tag + 'night ' + JSON.stringify(r)); assert.ok(!(Math.min(r.box.right, f.right) - Math.max(r.box.left, f.left) > 1 && Math.min(r.box.bottom, f.bottom) - Math.max(r.box.top, f.top) > 1), tag + 'over the face'); await pg.context().close();
+    assert.equal(r.text, name); assert.ok(r.fits && !r.dots && r.inside && r.size >= 12 && r.lines <= (/^🦄/u.test(name) ? 3 : 2), tag + 'night ' + JSON.stringify(r)); assert.ok(!(Math.min(r.box.right, f.right) - Math.max(r.box.left, f.left) > 1 && Math.min(r.box.bottom, f.bottom) - Math.max(r.box.top, f.top) > 1), tag + 'over the face'); await pg.context().close();
   }
 });
 
@@ -326,6 +332,9 @@ test('CA-50: without WebGL the skin chosen shows on the mat', { timeout: 60000 }
   const cheek = async () => { const f = await pg.evaluate(() => window.__game.face()), x = f.left + (f.right - f.left) * .3, y = f.top + (f.bottom - f.top) * .72, png = (await pg.screenshot({ clip: { x: x - 4, y: y - 4, width: 8, height: 8 } })).toString('base64'); return pg.evaluate(async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 1, 1); return Array.from(g.getImageData(0, 0, 1, 1).data).slice(0, 3); }, png); };
   const a = await cheek(); await pg.click('.skin >> nth=2'); await wait(300); const b = await cheek(); assert.ok(a.reduce((t, v, i) => t + Math.abs(v - b[i]), 0) > 60, 'the cheek: ' + JSON.stringify([a, b]));
   await pg.click('#ok'); await until(pg, () => window.__game.state().screen === 'room'); await wait(700); const c = await cheek(); assert.ok(b.reduce((t, v, i) => t + Math.abs(v - c[i]), 0) < 40, 'in the room: ' + JSON.stringify([b, c])); await pg.context().close();
+  const two = await withBaby(Object.assign({}, SECOND, { want: 'diaper', skin: 2 }), { calm: true, before: p => p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k) { return /webgl/.test(k) ? null : g.apply(this, arguments); }; }) });
+  await tap(two, await at(two, 'care-diaper')); await until(two, () => window.__game.state().care === 'diaper' && !window.__game.state().busy); await wait(900); const f = await two.evaluate(() => window.__game.face()), x = f.left + (f.right - f.left) * .3, y = f.top + (f.bottom - f.top) * .72, png = (await two.screenshot({ clip: { x: x - 4, y: y - 4, width: 8, height: 8 } })).toString('base64');
+  const d = await two.evaluate(async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 1, 1); return Array.from(g.getImageData(0, 0, 1, 1).data).slice(0, 3); }, png); assert.ok(d[0] < 190 && d[0] > d[2], 'on the changer the cheek is ' + d); await two.context().close();
 });
 
 for (const [width, height] of SIZES.concat([[568, 320]])) test('CA-51: ' + width + ' x ' + height + ': the cloud of "not keeping" covers nothing', { timeout: 120000 }, async () => {
@@ -345,11 +354,11 @@ test('CA-52: two windows never make a fourth baby', { timeout: 60000 }, async ()
   const one = await withBaby([SECOND, SECOND], { stay: true }), two = await open({ ctx: one.context() }); assert.equal(await two.locator('.baby-card').count(), 2);
   for (const pg of [one, two]) { await pg.bringToFront(); await pg.click('#new'); await until(pg, () => window.__game.state().screen === 'arrive'); }
   await one.bringToFront(); for (let i = 0; i < 3; i++) { await until(one, n => window.__game.state().tips === n && !window.__game.state().busy, i); await tap(one, await at(one, 'tip')); } await until(one, () => window.__game.state().screen === 'colors'); await untilKept(one, async () => (await (await window.BabyKeep.open()).list()).length === 3);
-  await two.bringToFront(); for (let i = 0; i < 3; i++) { await until(two, n => window.__game.state().tips === n && !window.__game.state().busy, i); await tap(two, await at(two, 'tip')); } await until(two, () => window.__game.state().screen === 'start');
-  assert.equal((await saved(two)).length, 3); assert.equal(await two.locator('.baby-card').count(), 3); assert.equal(await two.locator('#new').count(), 0); await one.context().close();
+  await two.bringToFront(); await two.evaluate(() => { window.__seen = []; setInterval(() => { const s = window.__game.state().screen; if (window.__seen.indexOf(s) < 0) window.__seen.push(s); }, 10); }); for (let i = 0; i < 3; i++) { await until(two, n => window.__game.state().tips === n && !window.__game.state().busy, i); await tap(two, await at(two, 'tip')); } await until(two, () => window.__game.state().screen === 'start');
+  assert.ok(!(await two.evaluate(() => window.__seen)).includes('colors'), 'the colours of a baby that was not kept'); assert.equal((await saved(two)).length, 3); assert.equal(await two.locator('.baby-card').count(), 3); assert.equal(await two.locator('#new').count(), 0); await one.context().close();
   // a baby of a newer game has his place too
   const pg = await withBaby([SECOND, SECOND], { stay: true }); await pg.evaluate(() => new Promise((ok, bad) => { const r = indexedDB.open(window.BabyKeep.NAME); r.onsuccess = () => { const d = r.result, tx = d.transaction('babies', 'readwrite'); tx.objectStore('babies').put({ id: 'new', format: 99, seen: 1 }); tx.oncomplete = () => { d.close(); ok(); }; tx.onerror = bad; }; }));
-  await pg.reload(); await ready(pg); assert.equal(await pg.locator('.baby-card').count(), 2); assert.equal(await pg.locator('#new').count(), 0); await pg.context().close();
+  await pg.reload(); await ready(pg); assert.equal(await pg.locator('.baby-card').count(), 2); assert.equal(await pg.locator('#new').count(), 0); assert.equal(await pg.locator('#renew:visible').count(), 1, 'no way out'); await pg.context().close();
 });
 
 test('CA-53: cloth or bottle is chosen at the start of the step; let go, the step goes back', { timeout: 60000 }, async () => {
@@ -357,6 +366,10 @@ test('CA-53: cloth or bottle is chosen at the start of the step; let go, the ste
   await drag(pg, await at(pg, 'thing'), await at(pg, 'goal'), false); await until(pg, () => window.__game.state().at > .45); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1000); let s = await state(pg); assert.equal(s.step, 1); assert.equal(s.place, 'lap');
   await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().at > .3); const o = await at(pg, 'other'); await pg.mouse.move(o.x, o.y); await pg.mouse.down(); await wait(60); s = await state(pg); await pg.mouse.up();
   assert.ok(s.at > .3, 'the step went back to ' + s.at); await until(pg, () => window.__game.state().step === 2); assert.equal((await state(pg)).place, 'nurse'); await pg.context().close();
+  const feed = async () => { const q = await withBaby(Object.assign({}, SECOND, { want: 'feed' })); await tap(q, await at(q, 'care-feed')); await until(q, () => window.__game.state().step === 1 && !window.__game.state().busy); return q; };
+  let q = await feed(); await tap(q, await at(q, 'other')); await until(q, () => window.__game.state().at > .3); const c = await at(q, 'thing'); await q.mouse.move(c.x, c.y); await q.mouse.down(); await wait(60); await q.mouse.up(); await until(q, () => window.__game.state().step === 2); assert.equal((await state(q)).place, 'suckle', 'the bottle was chosen first'); await q.context().close();
+  q = await feed(); await q.evaluate(() => { document.querySelector('#go').click(); document.querySelector('#other').click(); }); await until(q, () => window.__game.state().step === 2); assert.equal((await state(q)).place, 'nurse', 'both in the same instant: the first one'); await q.context().close();
+  q = await feed(); await drag(q, await at(q, 'other'), await at(q, 'goal'), false); await until(q, () => window.__game.state().at > .5); await q.mouse.up(); await wait(120); assert.ok((await state(q)).at > 0, 'it is not on its way back'); await tap(q, await at(q, 'thing')); await until(q, () => window.__game.state().step === 2, null, 5000); assert.equal((await state(q)).place, 'nurse', 'the tap on the way back'); await q.context().close();
 });
 
 test('CA-54: by keys alone the focus follows the folds to the colours', { timeout: 60000 }, async () => {
@@ -367,7 +380,8 @@ test('CA-54: by keys alone the focus follows the folds to the colours', { timeou
 
 test('CA-55: what glows is what he asks for, and then the thing of the step', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })); await until(pg, () => window.__game.state().glow, null, 16000); assert.deepEqual(await pg.evaluate(() => [...document.querySelectorAll('#tray .glow')].map(e => e.id)), ['care-diaper']);
-  await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper' && !window.__game.state().busy); await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().busy);
+  await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper' && !window.__game.state().busy); await until(pg, () => !!document.querySelector('#go.glow'), null, 4000); assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector('#go')).backgroundColor), 'rgba(0, 0, 0, 0)', 'a yellow square behind the nappy');
+  await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().busy);
   await until(pg, () => !!document.querySelector('#go.glow'), null, 4000); assert.equal(await pg.locator('.glow').count(), 1); await pg.context().close();
 });
 
