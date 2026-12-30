@@ -24,7 +24,7 @@ as "do dia"; quando o sol vira lua, só as "de ninar". Origem, endereço e ajust
 | “Pure Morning” | `musicas/pure-morning.mp3` | do dia | haruta — OpenGameArt, domínio público (CC0 1.0) |
 | “Sunflower Valley” | `musicas/sunflower-valley.mp3` | do dia | isaiah658 — OpenGameArt, domínio público (CC0 1.0) |
 | “Cozy Puzzle In-Game 2” | `musicas/cozy-puzzle-in-game-2.mp3` | do dia | MintoDog — OpenGameArt, domínio público (CC0 1.0) |
-| “Gymnopédie No. 1” (Erik Satie) | `../rabiscolandia/musicas/gymnopedie-1.mp3` | de ninar | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
+| “Gymnopédie No. 1” (Erik Satie) | `../rabiscolandia/musicas/gymnopedie-1.mp3` | do dia (calma, mas com o volume das do dia: não serve de ninar) | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | “Carefree” | `../rabiscolandia/musicas/carefree.mp3` | do dia | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | “Ukulele Song” | `../baguncolandia/musicas/ukulele-song.mp3` | do dia | Rafael Krux — FreePD, domínio público (CC0 1.0); origem em `../baguncolandia/CREDITOS.md` |
 

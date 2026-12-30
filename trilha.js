@@ -10,8 +10,8 @@
      Trilha.volume(0.3)         // abaixa a música enquanto acontece outra coisa (null volta ao normal)
      Trilha.tocando()           // true ou false
      Trilha.musica()            // a música que toca agora: { t, au, lic } (o 📺 Clipe mostra o nome)
-     Trilha.so('ninar')         // só as músicas desse grupo (campo g de cada música; sem grupo, todas). Quem tocava outra
-                                // passa para uma do grupo. O jogo pode já começar num grupo: iniciar({ so: 'dia', ... })
+     Trilha.so('night')         // só as músicas desse grupo (campo g de cada música; sem grupo, todas). Quem tocava outra
+                                // passa para uma do grupo. O jogo pode já começar num grupo: iniciar({ so: 'day', ... })
 
    Como funciona:
    - Toca uma música depois da outra, sem parar, em ordem sorteada (Trilha.embaralhar): a favorita do jogo (a que
@@ -185,7 +185,7 @@
     }
     function carregar(n) { naFavorita = false; audio.loop = false; atual = (n + lista.length) % lista.length; audio.src = lista[atual].a; pintar(); }
     function favoritaDaLista() {
-      for (var i = 0; i < lista.length; i++) if (new URL(lista[i].a, location.href).href === FAVORITA) return lista[i];
+      for (var i = 0; i < op.musicas.length; i++) if (new URL(op.musicas[i].a, location.href).href === FAVORITA) return op.musicas[i];   // em todas: a favorita pode ser de outro grupo
       return { t: FAVORITA.split('/').pop().replace(/\.mp3$/, ''), au: '', lic: '' };
     }
     // sem internet ou música que não abriu: a favorita guardada no aparelho, em laço
@@ -253,7 +253,7 @@
     // volta a tocar do ponto onde parou (ex.: depois da música de tensão de um jogo); respeita o 🔇 da pessoa
     T.continuar = function () { if (!mudo() && audio.src && audio.paused) tocar(); };
     // só um grupo de músicas (ex.: as de ninar à noite, Nana Neném, 30/Dez/2026); a favorita sem internet continua valendo
-    T.so = function (g) { g = g || null; if (g === grupo) return; grupo = g; lista = doGrupo(); falhas = 0; if (naFavorita) return; var tocava = !audio.paused; carregar(0); if (tocava) tocar(); };
+    T.so = function (g) { g = g || null; if (g === grupo) return; grupo = g; lista = doGrupo(); falhas = 0; atual = 0; bar.hidden = false; if (naFavorita) return; var tocava = !audio.paused; carregar(0); if (tocava) tocar(); };
     T._audio = audio;
     return T;
   };

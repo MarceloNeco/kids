@@ -12,10 +12,10 @@
   // each step: `to` = the place it leads to (back again if let go before the end; `stays` = stops where it was let go);
   // `thing` = what is in the drawer (none = a hand); `other` = another thing for the same step, and its place; `goal` = where it goes
   var LOOK = {
-    feed: { icon: 'bottle', name: 'Mamar|Milk|Leche', steps: [{ to: 'lap', thing: 'bottle', goal: 'baby', name: 'Colo da mamãe|To mummy|Con mamá' }, { to: 'nurse', thing: 'cloth', goal: 'mouth', name: 'Paninho|Cloth|Pañito', other: { thing: 'bottle', to: 'suckle', name: 'Mamadeira|Bottle|Biberón' } }, { goal: 'head', name: 'Carinho|Stroke|Caricia' }] },
+    feed: { icon: 'bottle', name: 'Mamar|Milk|Leche', steps: [{ to: 'lap', thing: 'bottle', goal: 'baby', name: 'Colo da mamãe|To mommy|Con mamá' }, { to: 'nurse', thing: 'cloth', goal: 'mouth', name: 'Paninho|Cloth|Pañito', other: { thing: 'bottle', to: 'suckle', name: 'Mamadeira|Bottle|Biberón' } }, { goal: 'head', name: 'Carinho|Stroke|Caricia' }] },
     lap: { icon: 'burp', rest: 'lap', name: 'Arrotar|Burp|Eructar', steps: [{ to: 'shoulder', thing: 'burp', goal: 'baby', name: 'No ombro|On the shoulder|Al hombro' }, { goal: 'back', name: 'Tapinhas nas costas|Pat his back|Palmaditas' }] },
-    diaper: { icon: 'diaper', place: 'changer', name: 'Trocar a fralda|Change the nappy|Cambiar el pañal', steps: [{ thing: 'used', lying: true, goal: 'basket', name: 'Tirar a fralda|Take the nappy off|Quitar el pañal' }, { thing: 'wipe', goal: 'cover', name: 'Lencinho|Wipe|Toallita' }, { thing: 'diaper', goal: 'cover', name: 'Fralda limpa|Clean nappy|Pañal limpio' }, { goal: 'cover', name: 'Segurar|Hold|Sujetar' }] },
-    rock: { icon: 'sleep', rest: 'arms', name: 'Ninar|Rock to sleep|Acunar', steps: [{ goal: 'arms', name: 'Balançar|Rock|Mecer' }, { to: 'crib', thing: 'crib', goal: 'baby', name: 'Berço|Cot|Cuna' }] }
+    diaper: { icon: 'diaper', place: 'changer', name: 'Trocar a fralda|Change the diaper|Cambiar el pañal', steps: [{ thing: 'used', lying: true, goal: 'basket', name: 'Tirar a fralda|Take the diaper off|Quitar el pañal' }, { thing: 'wipe', goal: 'cover', name: 'Lencinho|Wipe|Toallita' }, { thing: 'diaper', goal: 'cover', name: 'Fralda limpa|Clean diaper|Pañal limpio' }, { goal: 'cover', name: 'Segurar|Hold|Sujetar' }] },
+    rock: { icon: 'sleep', rest: 'arms', name: 'Ninar|Rock to sleep|Acunar', steps: [{ goal: 'arms', name: 'Balançar|Rock|Mecer' }, { to: 'crib', thing: 'crib', goal: 'baby', name: 'Berço|Crib|Cuna' }] }
   };
   // places: the picture behind, who is there, and points of the painting of mother (900 x 1277) or of him (770 x 1400)
   var PLACE = { mat: { back: 'mat', who: 'baby' }, changer: { back: 'changer', who: 'baby' }, lap: { back: 'room', who: 'mother', face: 'low' }, nurse: { back: 'room', who: 'mother', face: 'low' }, suckle: { back: 'room', who: 'mother', face: 'low' }, arms: { back: 'room', who: 'mother', face: 'low' }, shoulder: { back: 'room', who: 'mother', face: 'high' }, crib: { back: 'crib', who: 'bare' } };
@@ -45,7 +45,7 @@
   function sheet(c, i) { c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); }
   function paint(c, i) { sheet(c, i); c.style.width = i.width + 'px'; c.style.height = i.height + 'px'; }
 
-  // --- his colours ---
+  // --- his colors ---
   function blanketOf(x) { return (L.blankets[x.blanket] || L.blankets[0]).dye; }
   function toneOf(x) { return A.SKINS[x.skin] || A.SKINS[0]; }
   function dress() { art.look.skin = A.SKINS[b.skin] ? b.skin : 0; paint($('#blanket'), S.dye(im.blanket, null, blanketOf(b))); paint($('#wrap'), S.dye(im.wrap, null, blanketOf(b))); paint($('#wrap2'), $('#wrap'));
@@ -175,7 +175,7 @@
     var pick = function (field, i) { return function () { var n = {}; n[field] = i; b = Object.assign({}, b, n); dress(); mark(); store(); }; };
     var mark = function () { tray.querySelectorAll('.blanket').forEach(function (e, i) { e.classList.toggle('chosen', i === b.blanket); }); tray.querySelectorAll('.skin').forEach(function (e, i) { e.classList.toggle('chosen', i === b.skin); }); };
     var dots = function (cls, name, i, rgb) { var e = button(cls, say(name) + ' ' + (i + 1), pick(cls, i)), d = document.createElement('i'); d.style.background = 'rgb(' + rgb.join() + ')'; e.appendChild(d); tray.appendChild(e); };
-    L.blankets.forEach(function (x, i) { dots('blanket', 'Cor da manta|Blanket colour|Color de la manta', i, x.dye.map(function (v, j) { return Math.round(v * [250, 240, 224][j]); })); });
+    L.blankets.forEach(function (x, i) { dots('blanket', 'Cor da manta|Blanket color|Color de la manta', i, x.dye.map(function (v, j) { return Math.round(v * [250, 240, 224][j]); })); });
     var dice = button('', say('Sortear|Surprise me|Al azar'), function () { b = Object.assign({}, b, { blanket: Math.floor(Math.random() * L.blankets.length), skin: Math.floor(Math.random() * D.line(L.babies, b.who).skins) }); dress(); mark(); store(); }); dice.id = 'dice'; dice.textContent = '🎲';
     if (!wide) tray.appendChild(dice); for (var i = 0; i < D.line(L.babies, b.who).skins; i++) dots('skin', 'Tom de pele|Skin tone|Tono de piel', i, A.SKINS[i].map(function (v, j) { return Math.round(v * [245, 199, 162][j]); })); if (wide) tray.appendChild(dice);
     var ok = button('ok', say('Pronto|Done|Listo'), function () { store(); show('room'); }); ok.id = 'ok'; ok.innerHTML = SVG.tick; tray.appendChild(ok); mark();
@@ -229,7 +229,7 @@
   }
   function over() { var slept = b.asleep; run = null; ending = 0; if (slept) { show('night'); return; } waited = 0; fill(); place($('#balloon'), balloonAt()); }
   function unfold(dt) {
-    if (tips.rest > 0) { tips.rest -= dt; if (tips.rest <= 0) { if (tips.n < 3) fill(); else if (!tips.kept) { tips.kept = true; var mine = b = D.wrap(b); store().then(function () { if (b && b.id === mine.id && screen === 'arrive') show('colors'); }); } } return; }        // the colours only once he is kept: with three kept already (another window) there is no fourth
+    if (tips.rest > 0) { tips.rest -= dt; if (tips.rest <= 0) { if (tips.n < 3) fill(); else if (!tips.kept) { tips.kept = true; var mine = b = D.wrap(b); store().then(function () { if (b && b.id === mine.id && screen === 'arrive') show('colors'); }); } } return; }        // the colors only once he is kept: with three kept already (another window) there is no fourth
     if (tips.alone) tips.at += dt / TIP_TIME; else if (grab && grab.moved) { var c = corner(tips.n), g = goalAt(), to = Math.max(0, 1 - gap(grab, g) / gap({ x: c.x + 32, y: c.y + 32 }, g)), step = dt * FOLD_FAST; tips.at += Math.max(-step, Math.min(step, to - tips.at)); if (to >= L.day.done) tips.alone = true; } else if (!grab && tips.at > 0) tips.at = Math.max(0, tips.at - dt * 2.5);        // with the finger it goes and comes; let go, it lies down again
     if (tips.at >= L.day.done) { tips.at = 0; tips.n++; tips.alone = tips.eased = false; tips.rest = .3; grab = null; letFall(); refocus = byKeys && $('#under').contains(document.activeElement); $('#under').textContent = ''; }
   }
@@ -281,25 +281,25 @@
   // --- music (spec bebe-fatia-2.md, RN-46 to RN-50): recorded songs of open licence through the shared ../trilha.js. `g` is when a song
   // plays: by day, or the lullabies, when the sun has turned into the moon. The favourite, kept on the device, is a lullaby.
   var RB = '../rabiscolandia/musicas/', BG = '../baguncolandia/musicas/', MUSIC = [
-    { a: 'musicas/merfolk-music-box.mp3', t: 'Merfolk Music Box', au: 'Komiku', lic: 'CC0', g: 'ninar' },
-    { a: 'musicas/tender-lover-poupi.mp3', t: 'Tender Lover Poupi', au: 'Komiku', lic: 'CC0', g: 'ninar' },
-    { a: 'musicas/music-box-cute-tune.mp3', t: 'Music Box: Cute Tune', au: 'Aureolus_Omicron', lic: 'CC0', g: 'ninar' },
-    { a: 'musicas/meadow-thoughts.mp3', t: 'Meadow Thoughts', au: 'Écrivain', lic: 'CC0', g: 'ninar' },
-    { a: RB + 'gymnopedie-1.mp3', t: 'Gymnopédie No. 1 (Erik Satie)', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'ninar' },
-    { a: 'musicas/music-box-happy-polka.mp3', t: 'Music Box: Happy Polka', au: 'Aureolus_Omicron', lic: 'CC0', g: 'dia' },
-    { a: 'musicas/childrens-game-music-home.mp3', t: "Children's Game Music: Home", au: 'heartade', lic: 'CC0', g: 'dia' },
-    { a: 'musicas/pure-morning.mp3', t: 'Pure Morning', au: 'haruta', lic: 'CC0', g: 'dia' },
-    { a: 'musicas/sunflower-valley.mp3', t: 'Sunflower Valley', au: 'isaiah658', lic: 'CC0', g: 'dia' },
-    { a: 'musicas/cozy-puzzle-in-game-2.mp3', t: 'Cozy Puzzle In-Game 2', au: 'MintoDog', lic: 'CC0', g: 'dia' },
-    { a: RB + 'carefree.mp3', t: 'Carefree', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'dia' },
-    { a: BG + 'ukulele-song.mp3', t: 'Ukulele Song', au: 'Rafael Krux', lic: 'CC0', g: 'dia' }
-  ], mood = 'dia', hush = 1;
+    { a: 'musicas/merfolk-music-box.mp3', t: 'Merfolk Music Box', au: 'Komiku', lic: 'CC0', g: 'night' },
+    { a: 'musicas/tender-lover-poupi.mp3', t: 'Tender Lover Poupi', au: 'Komiku', lic: 'CC0', g: 'night' },
+    { a: 'musicas/music-box-cute-tune.mp3', t: 'Music Box: Cute Tune', au: 'Aureolus_Omicron', lic: 'CC0', g: 'night' },
+    { a: 'musicas/meadow-thoughts.mp3', t: 'Meadow Thoughts', au: 'Écrivain', lic: 'CC0', g: 'night' },
+    { a: RB + 'gymnopedie-1.mp3', t: 'Gymnopédie No. 1 (Erik Satie)', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'day' },
+    { a: 'musicas/music-box-happy-polka.mp3', t: 'Music Box: Happy Polka', au: 'Aureolus_Omicron', lic: 'CC0', g: 'day' },
+    { a: 'musicas/childrens-game-music-home.mp3', t: "Children's Game Music: Home", au: 'heartade', lic: 'CC0', g: 'day' },
+    { a: 'musicas/pure-morning.mp3', t: 'Pure Morning', au: 'haruta', lic: 'CC0', g: 'day' },
+    { a: 'musicas/sunflower-valley.mp3', t: 'Sunflower Valley', au: 'isaiah658', lic: 'CC0', g: 'day' },
+    { a: 'musicas/cozy-puzzle-in-game-2.mp3', t: 'Cozy Puzzle In-Game 2', au: 'MintoDog', lic: 'CC0', g: 'day' },
+    { a: RB + 'carefree.mp3', t: 'Carefree', au: 'Kevin MacLeod', lic: 'CC BY 4.0', g: 'day' },
+    { a: BG + 'ukulele-song.mp3', t: 'Ukulele Song', au: 'Rafael Krux', lic: 'CC0', g: 'day' }
+  ], mood = 'day', hush = 1, loud = null;
   if (window.Trilha && (!TESTE || /[?&]musica\b/.test(location.search))) window.Trilha.iniciar({ jogo: 'nana-nenem', creditos: 'CREDITOS.md', volume: .4, so: mood, musicas: MUSIC });
   // the songs follow the sky: the one playing fades out, one of the other kind comes in
   function tune(dt) {
-    var want = night() ? 'ninar' : 'dia', P = window.Trilha; if (!P || !P.so) return;
+    var want = night() ? 'night' : 'day', P = window.Trilha, v; if (!P || !P.so) return;
     if (want !== mood) { hush = Math.max(0, hush - dt / .7); if (hush === 0) { mood = want; P.so(mood); } } else if (hush < 1) hush = Math.min(1, hush + dt / .9);
-    P.volume(hush < 1 ? hush : null);
+    v = hush < 1 ? hush : null; if (v !== loud) { loud = v; P.volume(v); }
   }
 
   // --- one moment ---
@@ -396,7 +396,7 @@
   }
   var demo = false;
   function tick(dt) {
-    now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); if (!b) { mix = ['mat', 'mat', 1]; return; } mix = mixing(dt);
+    now += dt; beat += dt; if (tips) unfold(dt); reach(); if (run) work(dt); tune(dt); if (!b) { mix = ['mat', 'mat', 1]; return; } mix = mixing(dt);        // the music goes on at the first screen too, by day
     if (!sun.drag) { var goal = night() ? 1 : 0; if (sun.at !== goal) { sun.at = to(sun.at, goal, dt, 5); if (Math.abs(sun.at - goal) < .01) sun.at = goal; setSun(); } }
     var want = PLACE[where()].back === 'changer' ? (wide ? 1.3 : .8) : screen === 'arrive' || screen === 'colors' ? size.fit : 1; if (size.now !== want) { size.now = Math.abs(size.now - want) < .004 ? want : to(size.now, want, dt, 9); spread(); }
     var p = grab && grab.moved ? grab : resting() ? null : finger, s = { wrapped: !!tips || screen === 'colors', hungry: !run && !p && screen === 'room' && b.want === 'feed' ? waited : 0, wet: !run && screen === 'room' && b.want === 'diaper' ? waited : 0 };
@@ -404,7 +404,7 @@
     // the arms: how much they sway, and his eyes
     var rock = run && run.care === 'rock' && run.step === 0, aim = rock && !ending ? (run.alone ? Math.sin(beat * 2.1) * .035 : p ? Math.max(-.05, Math.min(.05, (p.x - goalAt().x) / W * .22)) : 0) : where() === 'arms' ? Math.sin(beat * 1.2) * .008 : 0; swing = to(swing, aim * (calm ? .4 : 1), dt, 8);
     var shut = now < startled ? 0 : rock ? smooth((run.at - .42) / .2) : run && run.care === 'rock' ? 1 : 0; eyes = to(eyes, shut, dt, now < startled ? 14 : 6);
-    helping(dt); tune(dt);
+    helping(dt);
   }
   function frame(t) {
     var ms = last ? t - last : 16; last = t; measure(ms); requestAnimationFrame(frame); var left = Math.min(.25, ms / 1000); while (left > 0) { tick(Math.min(.05, left)); left -= .05; } if (screen !== 'wait') { pictures(); extras(Math.min(.05, ms / 1000)); }

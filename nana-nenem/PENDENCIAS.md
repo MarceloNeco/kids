@@ -12,3 +12,5 @@ Os números nunca mudam nem são reaproveitados.
 | 6 | Conferir fontes de saúde, o ECA Digital e o texto inteiro dos termos do serviço de imagem (quadro, página 0, seção 11) | aberto: o jogo entrou na estante antes, a pedido do dono (30/Dez/2026) |
 | 7 | Vozes, choro, risada e efeitos: pedir ao SonarONE | aberto |
 | 8 | Segunda idade, velinha, banho, papinha, álbum, o bebê clarinho (quadro, página 3, seção 9) | aberto |
+| 9 | Aparelho sem WebP e sem internet não abre: as cópias PNG ficam fora do `sw.js` e a página recarrega a cada 5 s, sem aviso (achado da revisão de 30/Dez/2026) | aberto |
+| 10 | A ponta da manta gira como um cartão duro; cortes retos na manta aberta durante as dobras (revisão da dobra, 30/Dez/2026) | aberto: fatia 3 |
