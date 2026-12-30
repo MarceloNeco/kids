@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, slice 18: the comb asks for more than one pass
-// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-154).
+// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-156).
 // Run: node --test peluqueria/teste/estudio-pente-passadas.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -83,14 +83,20 @@ const BOXES = {
   boy: [[400, 110, 660, 260]]
 };
 const HALF = 100;                                          // a pass goes this far to each side of the place (the camera is close: the pass stays on the screen)
-const place = (pg, who, asks) => P(pg, ([boxes, asks]) => {
+const spot = (pg, who, asks) => P(pg, ([boxes, asks]) => {
   const x = document.querySelector('#client canvas.messy').getContext('2d'), S = window.__studio;
   for (const b of boxes) for (let py = b[1]; py <= b[3]; py += 10) for (let px = b[0]; px <= b[2]; px += 10) {
     if (x.getImageData(px, py, 1, 1).data[3] < 242) continue;
-    if ([-60, -40, -20, 0, 20, 40, 60].every(dx => S.asks(px + dx, py) === asks)) return [px, py];
+    if ([-60, -40, -20, 0, 20, 40, 60].every(dx => [-12, 0, 12].every(dy => S.asks(px + dx, py + dy) === asks))) return [px, py];   // the same all around: the screen blends a cell with the ones beside it
   }
   return null;
 }, [BOXES[who], asks]);
+// the knots are drawn each time a client sits: when this draw has no such place among the places of the test, the
+// client sits again, messy, for another draw
+async function place(pg, who, asks) {
+  for (let k = 0; k < 8; k++) { const s = await spot(pg, who, asks); if (s) return s; await again(pg, who); }
+  return null;
+}
 const pass = (pg, s, steps) => swipe(pg, [[s[0] - HALF, s[1]], [s[0] + HALF, s[1]]], steps);
 const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 130, 200, 270, 340], x0: 290, x1: 780 } };   // 60 to 70 points between the rows: less than the width of the comb
 async function sweep(pg, who) { const m = ROWS[who]; for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); } }
@@ -195,14 +201,16 @@ test('CA-150: a sweep of rows all over the hair, once, leaves it messy; repeated
   }
 });
 
-test('CA-151: a place with half of its mess does not count as combed, and the wisps that hang from it stay whole', async () => {
+test('CA-151: a place with half of its mess does not count as combed, and the wisps that hang from it are fainter, not gone', async () => {
   // one pass inside the hair on the top of the head: the wisps above it hang from there
   const pg = await sit('girl'), above = [300, 0, 740, 60], was = await inBox(pg, above);
   assert.ok(was > 100000, 'no wisps above the top of the head: ' + was);
-  await swipe(pg, [[300, 200], [740, 200]], 12);
-  assert.ok(await dot(pg, 520, 200) < 0.85, 'the pass took nothing on the top of the head');
+  await swipe(pg, [[300, 110], [740, 110]], 12);
+  assert.ok(await dot(pg, 520, 110) < 0.85, 'the pass took nothing on the top of the head');
   assert.equal(await S(pg, 'mess'), 1, 'a place with mess left counts as combed');
-  assert.equal(await inBox(pg, above), was, 'the wisps above went with a place that is not combed yet');
+  const now = await inBox(pg, above) / was;
+  assert.ok(now > 0.25, 'the wisps above went whole with a place that is not combed yet: ' + now.toFixed(2) + ' of their paint is left');
+  assert.ok(now < 0.8, 'the wisps above stay as strong as before over a place half combed: ' + now.toFixed(2) + ' of their paint is left');
   clean(pg); await pg.context().close();
 });
 
@@ -243,5 +251,62 @@ test('CA-154: the numbers of the comb are in its line of the lists, not in the e
   assert.equal(k.two + k.three, 0, 'the engine did not read the line: ' + JSON.stringify(k));
   await pass(pg, [330, 450]);
   assert.ok(await dot(pg, 330, 450) < 0.08, 'with one pass asked, one pass left ' + pct(await dot(pg, 330, 450)));
+  clean(pg); await pg.context().close();
+});
+
+// the pieces of mess on the screen that touch no tidy hair and have 40 points of clear paint (above 60 of 255) or more.
+// What makes one piece is paint above 20 that touches: the faint paint the eye still sees between two clear parts
+const loose = pg => P(pg, () => {
+  const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
+  const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
+  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
+  const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
+  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > 20) mess[i] = m[i * 4 + 3] > 60 ? 2 : 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
+  for (let i = 0; i < N; i++) {
+    if (!mess[i] || seen[i]) continue;
+    let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
+    while (top) {
+      const j = stack[--top], x = j % W, y = (j - x) / W; if (mess[j] === 2) n++; if (hair[j]) held = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
+    }
+    if (!held && n >= 40) big.push({ n, at });
+  }
+  return big.sort((a, b) => b.n - a.n);
+});
+test('CA-155: after single passes drawn at random, with the hair half combed, no piece of mess is left without paint that joins it to the hair', async () => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // always the same passes
+  const BOX = { girl: [208, 31, 828, 751], boy: [292, 46, 778, 367] }, ROUNDS = 10;   // where the mess of each one is
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), b = BOX[who];
+    assert.deepEqual(await loose(pg), [], who + ': the painting itself has a loose piece as the client arrives');
+    for (let t = 0; t < ROUNDS; t++) {
+      if (t) await again(pg, who);
+      const passes = [], pt = () => [Math.round(b[0] + rnd() * (b[2] - b[0])), Math.round(b[1] + rnd() * (b[3] - b[1]))];
+      for (let k = 1 + Math.floor(rnd() * 4); k > 0 && await S(pg, 'messy'); k--) {   // one to four passes: a short one near where it starts, or a long one across; now and then the same way twice
+        const a = pt(), z = rnd() < 0.5 ? [a[0] + Math.round(rnd() * 200 - 100), a[1] + Math.round(rnd() * 300 - 50)] : pt();
+        passes.push([a, z]); await swipe(pg, [a, z], 10);
+        if (rnd() < 0.3) { passes.push([z, a]); await swipe(pg, [z, a], 10); }
+      }
+      if (!await S(pg, 'messy')) continue;                 // all tidy: nothing is left to be loose
+      const left = await loose(pg);
+      assert.deepEqual(left, [], who + ', round ' + t + ', passes ' + JSON.stringify(passes) + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+    }
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-156: the little hand of the comb stays after a short move over the mess and leaves after a whole pass, with the finger still down', async () => {
+  const pg = await sit('girl');
+  const seen = () => P(pg, () => { const e = document.getElementById('guide'), r = e.getBoundingClientRect(); return !e.hidden && r.width > 0 && +getComputedStyle(e).opacity > 0.05; });
+  assert.equal(await seen(), true, 'no little hand with the comb in the hand');
+  const a = await at(pg, 300, 450), b = await at(pg, 340, 450), z = await at(pg, 440, 450);
+  await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y, { steps: 4 });
+  assert.ok(await dot(pg, 320, 450) < 0.98, 'the short move took no mess: this test needs it to');
+  assert.equal(await seen(), true, 'the little hand left with a move of 40 points');
+  await pg.mouse.up();
+  assert.equal(await seen(), true, 'the little hand left when the finger lifted after a move of 40 points');
+  await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.mouse.move(z.x, z.y, { steps: 8 });
+  assert.equal(await seen(), false, 'the little hand stayed after a whole pass of the comb');
+  await pg.mouse.up();
   clean(pg); await pg.context().close();
 });

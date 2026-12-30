@@ -141,7 +141,7 @@
   // the little hand has taught: the comb took some mess away, or the scissors cut (the finger may still be down). A touch beside the hair teaches nothing
   function learnt() {
     var what = lesson();
-    if (!what || taught[what] || !(what === 'messy' ? hair.mess() < 1 : what === 'tidy' ? hair.undoable() || hair.cutting() : hair.cutting())) return;
+    if (!what || taught[what] || !(what === 'messy' ? hair.combed() || hair.mess() < 1 : what === 'tidy' ? hair.undoable() || hair.cutting() : hair.cutting())) return;
     taught[what] = true; guide.hidden = true;
   }
 
