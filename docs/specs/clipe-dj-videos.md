@@ -56,3 +56,4 @@ Nenhuma.
 |---|---|---|---|
 | 08/Dez/2026 | estante 116 | Ficha criada; 3 vídeos 3D ligados na tela do DJ e no telão | Dono |
 | 26/Dez/2026 | estante 198 | Foto 3D enquanto o vídeo não chega e os vídeos guardados no aparelho (#144). No 4G fraco do dono aparecia só o desenho | Dono |
+| 30/Dez/2026 | sem versão (só teste) | O teste do CA-8 passou a esperar de verdade os 3 vídeos guardados no aparelho: a espera antiga seguia sem conferir (passava até pedindo 99 vídeos). Nenhuma regra nem código do jogo mudou | Recado da conversa do bebê |

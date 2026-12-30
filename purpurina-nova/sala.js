@@ -17,8 +17,8 @@
     var r = { t: m.t, id: texto(m.id, 12).replace(/[^a-z0-9]/gi, '') };
     if (m.nome != null) r.nome = texto(m.nome, 16).replace(/[<>]/g, '');
     if (m.e && typeof m.e === 'object' && !Array.isArray(m.e)) {
-      var e = {}; Object.keys(m.e).slice(0, 80).forEach(function (k) { if (/^[a-zA-Z]{2,20}$/.test(k) && typeof m.e[k] === 'string') e[k] = m.e[k].slice(0, 24); else if (/Size$/.test(k) && typeof m.e[k] === 'number' && [1, 2, 3, 4].indexOf(Math.abs(m.e[k])) >= 0) e[k] = m.e[k]; });   // size of a piece: -4 to 4
-      r.e = e;
+      var e = {}; Object.keys(m.e).slice(0, 80).forEach(function (k) { if (/^[a-zA-Z]{2,20}$/.test(k) && typeof m.e[k] === 'string') e[k] = k === 'caseName' ? m.e[k].slice(0, 48).replace(/[^\p{L}\p{N} .!'-]/gu, '').slice(0, 24) : m.e[k].slice(0, 24); else if (/Size$/.test(k) && typeof m.e[k] === 'number' && [1, 2, 3, 4].indexOf(Math.abs(m.e[k])) >= 0) e[k] = m.e[k]; });   // size of a piece: -4 to 4
+      r.e = e;   // caseName, the name on the phone case, comes with only what may be written there
     }
     if (typeof m.ang === 'number' && isFinite(m.ang)) r.ang = ((m.ang % 360) + 360) % 360;
     if (m.d != null) r.d = texto(m.d, 20).replace(/[^a-z]/gi, '');

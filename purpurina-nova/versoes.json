@@ -2,6 +2,20 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.30.0",
+      "data": "30/Dez/2026",
+      "hora": "03:15:00",
+      "pt": [
+        "Escreva o seu nome atrás do celular! Na tela do celular tem a aba nova Nome: escolha a cor, arraste o nome para onde quiser e gire a bolinha para inclinar. Ele aparece na mão dela, na foto e no GIF."
+      ],
+      "en": [
+        "Write your name on the back of the phone! The phone screen has a new Name tab: pick the colour, drag the name wherever you like and turn the little ball to tilt it. It shows in her hand, in the photo and in the GIF."
+      ],
+      "es": [
+        "¡Escribe tu nombre detrás del móvil! En la pantalla del móvil está la pestaña nueva Nombre: elige el color, arrastra el nombre adonde quieras y gira la bolita para inclinarlo. Aparece en su mano, en la foto y en el GIF."
+      ]
+    },
+    {
       "versao": "0.29.0",
       "data": "30/Dez/2026",
       "hora": "01:00:00",

@@ -33,6 +33,8 @@ const fm = async (pg) => { await pg.click('#btBiblioteca'); await pg.waitForSele
 const photo = (pg, sel) => pg.waitForFunction((sel) => { const v = document.querySelector(sel + ' video'); return v && /clipes\/dj-\w+\.webp$/.test(v.poster) && v.poster.split('.webp')[0] === v.src.split('.mp4')[0] && getComputedStyle(v).opacity === '1'; }, sel, { timeout: 5000 });
 const plays = (pg, sel) => pg.waitForFunction((sel) => { const v = document.querySelector(sel + ' video'); return v && !v.paused && v.currentTime > 0.3; }, sel, { timeout: 20000 });
 const scenes = ['clipes/dj-piscina.mp4', 'clipes/dj-discoteca.mp4', 'clipes/dj-luau.mp4'];
+// how many videos the device keeps. Asked in a loop: waitForFunction takes the promise of an async question for a yes
+const kept = async (pg, n) => { const t = Date.now(), ask = () => pg.evaluate(async () => (await (await caches.open('bolinho-clipes-v1')).keys()).length); let got; while ((got = await ask()) !== n) { assert.ok(Date.now() - t < 20000, 'videos kept on the device: ' + got + ', expected ' + n); await new Promise((r) => setTimeout(r, 100)); } };
 
 test('CA-7 and CA-10 slow internet: the 3D picture first, then the video; the lyrics buttons stay over it', async () => {
   for (const s of scenes) assert.ok(fs.statSync(path.join(root, s.replace('.mp4', '.webp'))).size < 130000, s + ': light picture');
@@ -50,7 +52,7 @@ test('CA-7 and CA-10 slow internet: the 3D picture first, then the video; the ly
 });
 test('CA-8 seen once, they play from the device and are never downloaded again', async () => {
   const pg = await shelf(); await fm(pg); await plays(pg, '.bib-tela');
-  await pg.waitForFunction(async (l) => { const c = await caches.open('bolinho-clipes-v1'); return (await c.keys()).length === l; }, scenes.length, { timeout: 20000 });
+  await kept(pg, scenes.length);
   assert.deepStrictEqual(pg.net.asked.slice().sort(), scenes.slice().sort(), 'each one once');
   pg.net.asked.length = 0; pg.net.off = true;
   await pg.enter(); await fm(pg); await plays(pg, '.bib-tela'); await pg.click('.bib-tela'); await plays(pg, '.clp');
