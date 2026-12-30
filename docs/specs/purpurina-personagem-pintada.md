@@ -81,6 +81,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 | Data | O que mudou | Quem pediu |
 |---|---|---|
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
+| 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-81, CL-1 a CL-12): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -519,7 +520,7 @@ pintura da cabeça vista de lado. De frente, de costas e nas danças nada muda.
 | RN-67 | Na volta, com a cabeça de lado (seno do ângulo da cabeça acima de 0,8), a pintura de lado entra por cima da cabeça redonda; só depois (de 0,85 a 0,9) a cabeça redonda sai, do queixo para cima. Assim nunca se vê através dela. Olhando para a esquerda, a mesma pintura aparece virada |
 | RN-68 | A pintura de lado tem a cor de pele e de cabelo escolhida; laço e elástico ficam da cor deles |
 | RN-69 | O brinco da orelha que aparece continua. O cabelo solto vem inteiro na pintura de lado (o comprido de trás não é desenhado junto) e cai por trás do corpo: só a cabeça fica por cima. A maria-chiquinha aparece como um rabo só, atrás; a trança é a da pintura. Nos cachinhos e na maria-chiquinha, em que o cabelo desce abaixo do queixo em volta do pescoço, a cabeça redonda sai até mais embaixo e o pescoço e o alto da blusa (capuz, gola) são desenhados de novo a partir da blusa sem a cabeça, como uma peça redonda própria |
-| RN-70 | Com chapéu, laço, tiara, óculos, batom, sombra, blush ou pintura de rosto a volta fica como era: a pintura de lado só tem a cabeça. Nada some |
+| RN-70 | (Até a 0.31.0: com chapéu, laço, tiara, óculos, batom, sombra, blush ou pintura de rosto a volta ficava como era.) Desde a 0.32.0 eles têm desenho de lado: seção 22 |
 | RN-71 | De frente, de costas, parada, andando, na selfie e em toda dança o desenho é o de antes, ponto por ponto |
 | RN-72 | A pintura de lado chega junto com as costas, depois que a frente já está na tela, e só a da cabeça vestida. Se não chegar, a volta fica como era; ninguém espera por ela |
 | RN-73 | Cabeça nova no jogo precisa da sua pintura de lado (como já precisa da de trás) |
@@ -535,7 +536,7 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-3 | as mesmas 12 | a 90 e a 270 graus | a 90 o rosto fica à direita do cabelo, a 270 à esquerda (pelo menos 25 pontos entre o meio da pele e o meio do cabelo) |
 | CK-4 | as mesmas 12 | a 90 graus | o cabelo de lado é rosa: pelo menos 60% do rosa que a cabeça redonda mostrava |
 | CK-5 | as mesmas 12 | de frente, a 45 graus e de costas, com e sem a peça de lado | desenho idêntico; a 90 graus, diferente |
-| CK-6 | chapéu, óculos, batom, sombra, blush, pintura de rosto, um de cada vez | prepara a volta | não há peça de lado; com brinco, colar, capa ou bolsa, há |
+| CK-6 | chapéu, óculos, batom, sombra, blush, pintura de rosto, brinco, colar, capa, bolsa, um de cada vez | prepara a volta | há peça de lado com cada um (desde a 0.32.0, seção 22; antes, com algo na cabeça ou no rosto não havia) |
 | CK-7 | cada cabeça, toda a passagem pelo lado, de 60 em 60 avos de segundo | conta os pontos cheios acima dos ombros | nunca menos de 80% do menor entre o desenho de antes no mesmo instante e o desenho a 90 graus: nada fica transparente no meio da troca |
 | CK-8 | a pintura de lado não chega | prepara e desenha a volta | as costas chegam, não há peça de lado, a volta desenha como antes e nenhum erro aparece |
 | CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
@@ -576,3 +577,53 @@ recortadas, postas no tamanho da cabeça de frente e separadas em pele e cabelo 
 `passagens/materiais/purpurina-pintada/perfil/`.
 
 Teste: `purpurina-nova/teste/perfil.test.js`.
+
+## 22. Chapéu, óculos, maquiagem e pintura de rosto vistos de lado (0.32.0)
+Pedido do dono, 30/Dez/2026, depois de ver a 0.31.0 no ar: perguntado se queria o que ficou de fora, respondeu "Pode fazer direto, vai em
+frente." (PENDENCIAS #154, continuação do pedido 4).
+
+**Como é hoje (0.31.0):** com qualquer coisa na cabeça ou no rosto (chapéu, laço, tiara, óculos, batom, sombra, blush, pintura de rosto) a
+volta é a antiga, com a cabeça espremida (RN-70). **O que muda:** tudo isso ganha o seu desenho de lado, e a cabeça de perfil vale sempre.
+Sem nada disso vestido, o desenho é o da 0.31.0, ponto por ponto.
+
+| Regra | O que vale |
+|---|---|
+| RN-74 | Cada um dos 11 enfeites de cabeça e dos 6 óculos tem o seu desenho de lado (`painted/acc-<tipo>-<id>-side.webp`), virado para a direita. Na volta, com a cabeça de lado, ele é desenhado sobre a pintura de lado da cabeça, no mesmo lugar em todas as 12 cabeças; olhando para a esquerda aparece virado, junto com ela |
+| RN-75 | Os óculos ficam na frente do olho, com a haste até a orelha, por baixo do chapéu. O chapéu fica por cima do cabelo |
+| RN-76 | A barra de tamanho (seção 16) vale também de lado: maior e menor, com o mesmo fator da frente |
+| RN-77 | Batom, sombra e blush aparecem de lado, na cor escolhida, na boca, na pálpebra e na bochecha da pintura de lado (`painted/side-makeup.webp`: boca e pálpebra de cada cabeça de menina). Menino continua sem maquiagem |
+| RN-78 | A pintura de rosto fica numa bochecha só: de lado ela aparece quando a bochecha pintada é a que se vê, e não aparece do outro lado (como na cabeça redonda logo antes) |
+| RN-79 | Brinco, colar, asas, capa e bolsa continuam como na 0.31.0 |
+| RN-80 | Os desenhos de lado chegam junto com as costas, e só os do que está vestido. Se um deles não chegar, a volta fica como era antes da 0.31.0 (cabeça redonda, com tudo vestido): nada some e ninguém espera |
+| RN-81 | Enfeite de cabeça ou óculos novo no jogo precisa do seu desenho de lado e do seu lugar (`SIDE_GEAR` em `painted-stage.js`) |
+
+Isto troca a RN-70 e o CK-6 da seção 21 (com algo na cabeça ou no rosto a volta ficava como era): o CK-6 passa a dizer que a peça de lado
+existe com cada um deles.
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| CL-1 | a pasta `painted/` e a lista do modo sem internet | confere | cada enfeite de cabeça e cada óculos tem o seu `-side.webp`, e há o `side-makeup.webp`; todos na lista; juntos pesam no máximo 300 KB |
+| CL-2 | menina de coque, cada um dos 11 enfeites de cabeça, cabeça a 90 graus | compara com a mesma menina sem enfeite | do olho ao queixo o rosto é o mesmo de perfil (no máximo 150 pontos diferentes); acima do olho há enfeite (pelo menos 400 pontos diferentes) |
+| CL-3 | menina de coque, cada um dos 6 óculos, a 90 graus | compara com a mesma menina sem óculos | há óculos (pelo menos 150 pontos diferentes) e eles estão na altura do olho, do rosto até a orelha; da boca para baixo nada muda |
+| CL-4 | chapéu de palha e óculos de sol, a 90 e a 270 graus | mede onde está o meio dos óculos | à direita do meio da cabeça a 90, à esquerda a 270 |
+| CL-5 | menina com batom vermelho, sombra azul e blush, um de cada vez, a 90 graus | compara com ela sem maquiagem | muda só perto da boca, só acima do olho, só na bochecha (pelo menos 25, 25 e 60 pontos), e a cor vai para o lado da cor escolhida; menino com os mesmos pedidos: nada muda |
+| CL-6 | cada pintura de rosto, a 90 e a 270 graus | compara com e sem | aparece de um lado só (pelo menos 60 pontos de um lado, no máximo 10 do outro), o mesmo lado em que a cabeça redonda a mostra logo antes de ficar de lado |
+| CL-7 | gorro e óculos, barra de tamanho em -4, 0 e +4, a 90 graus | conta os pontos de cada um | crescem com a barra (pelo menos 15 % entre um e outro) |
+| CL-8 | chapéu e óculos, do começo ao fim da troca | compara com a volta de antes | logo depois de 0,8 quase nada mudou; nunca fica transparente acima dos ombros (como o CK-7) |
+| CL-9 | um desenho de lado que não chega (o do laço) | prepara a volta com o laço | não há peça de lado: a volta é a de antes, com o laço; com outro enfeite, há |
+| CL-10 | laço na cabeça | prepara a volta | o jogo pede só o desenho de lado do laço, nenhum outro; sem maquiagem não pede o `side-makeup` |
+| CL-11 | menino e menina, as 12 cabeças, com chapéu e óculos | desenha a 90 graus | a volta foi desenhada e há chapéu e óculos em todas |
+| CL-12 | menina de coque sem nada na cabeça nem no rosto | desenha a 90 e a 270 graus | a peça de lado tem o tamanho de antes (316 x 320): nada mudou para quem não usa enfeite |
+
+**Fora desta versão:** de lado ela continua sem piscar e sem mudar a boca; a maria-chiquinha continua um rabo só; a haste dos óculos passa
+por cima do cabelo também nas cabeças em que o cabelo cobre a orelha; as tiaras de arco (gatinho, estrelas, unicórnio) mostram uma perna
+só do arco, a de perto.
+
+**Desempenho desde o desenho:** nenhuma peça nova no motor para chapéu, óculos e maquiagem: eles são pintados dentro da própria pintura de
+lado (uma textura, no dobro do tamanho quando há enfeite, para ficar nítida). A pintura de rosto pede uma segunda textura (o lado pintado).
+Peso: 18 arquivos, cerca de 250 KB; cada aparelho baixa todos (lista do modo sem internet), mas a tela só pede os do que está vestido.
+Limite: a volta continua dentro do limite da seção 13.
+
+**De onde vêm os desenhos:** os 17 de chapéu e óculos foram gerados na ferramenta de imagem do dono a partir dos nossos próprios desenhos
+de frente (0,75 crédito cada, 12,75 no total) e recortados por programa; boca e pálpebra saem por programa das pinturas de lado; a pintura
+de rosto é o mesmo adesivo da frente. Material e roteiros: repositório `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`.
