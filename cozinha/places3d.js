@@ -58,10 +58,10 @@ const BUILD = {
       const [x, z] = spots[i], bed = ball(1.12, '#7d4e2b', x, 0.02, z); bed.scale.set(1.05, 0.36, 0.86); still.add(bed); for (let k = 0; k < 7; k++) still.add(ball(0.12, '#6b4124', x + Math.cos(k * 0.9) * 0.98, 0.14, z + Math.sin(k * 0.9) * 0.8));
       const type = el.dataset.ing, v = bake((VEG[type] || VEG.alface)()), root = el.classList.contains('f-raiz'), g = group(v), s = spring(1), up = spring(0); g.position.set(x, 0.38, z); g.scale.setScalar(1.2); keep.push(g); still.add(g);
       el.addEventListener('pointerup', () => { g.userData.shake = 1; });
-      hits.push({ el, on: [x, 0.95, z], w: 2.1, h: 1.9, stand: [x + (x > 0 ? -1.25 : 1.25), z + 0.55], ready: () => !el.disabled });
+      hits.push({ el, on: [x, 0.95, z], w: c.tall ? 2.1 : 1.7, h: 1.9, stand: [x + (x > 0 ? -1.25 : 1.25), z + 0.55], ready: () => !el.disabled });
       moves.push((t, dt) => { const gone = el.classList.contains('saiu'), pulls = +el.style.getPropertyValue('--sobe') || 0; g.userData.shake = Math.max(0, (g.userData.shake || 0) - dt * 3); if (gone) { g.userData.fly = (g.userData.fly || 0) + dt * 4.5; } else g.userData.fly = 0; const f = Math.min(1, g.userData.fly); v.scale.setScalar(Math.max(0.001, gone ? 1 - f : s.to(1, dt))); if (gone) { s.x = 0.05; s.v = 0; } v.position.y = up.to(root ? pulls * 0.16 : 0, dt) + f * 1.1; v.rotation.z = Math.sin(t * 34) * 0.16 * g.userData.shake + (c.calm ? 0 : Math.sin(t * 1.4 + i) * 0.03); });
     });
-    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(w, d, 1.2), tilt: c.tall ? 0.95 : 0.8, chef: [0, d / 2 - 0.2] };
+    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(w, d, 1.2), tilt: c.tall ? 0.95 : 0.8, chef: [c.tall ? 0 : 1.45, d / 2 - (c.tall ? 0.2 : 0.9)], size: c.tall ? 0 : 1.09 };
   },
   pomar(c) {
     const trees = qa(c.area, '.pe'), n = trees.length, cols = c.tall ? (n > 2 ? 2 : 1) : Math.min(n, 5), cw = 4.6, cd = 6.6, spots = grid(n, cols, cw, cd), rows = Math.ceil(n / cols), w = cols * cw + 0.4, d = rows * cd - 0.6, still = lawn(w, d, 5), keep = [], hits = [], moves = [];
@@ -80,7 +80,7 @@ const BUILD = {
       const name = q(pe, '.pe-nome'); if (name) hits.push({ el: name, on: [x, 0, z + 1.9], label: true });
       if (top) moves.push(t => { if (!c.calm) top.rotation.z = Math.sin(t * 1.1 + i) * 0.018; });
     });
-    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(cols === 1 && n > 1 ? 6.6 : w, d + 1.2, 4.4), tilt: rows > 1 ? 0.8 : 0.4, chef: [c.tall ? (cols === 1 && n > 1 ? -1.9 : w / 2 - 0.7) : n % 2 ? cw / 2 : 0, d / 2 + 0.6] };
+    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(cols === 1 && n > 1 ? 6.6 : w, d + 1.2, 4.4), tilt: rows > 1 ? 0.8 : 0.4, chef: [c.tall ? (cols === 1 && n > 1 ? -1.9 : w / 2 - 0.7) : -w / 2 + 0.45, d / 2 + 0.15], size: c.tall ? 0 : 1.09 };
   },
   galinheiro(c) {
     const nests = qa(c.area, '.ninho'), spots = c.tall ? [[-1.75, -1.5], [1.75, -1.5], [0, 1.6]] : [[-3.5, 0], [0, 0.4], [3.5, 0]], w = c.tall ? 7 : 11, d = c.tall ? 7 : 4.6, still = lawn(w, d, 21), keep = [], hits = [], moves = [];
@@ -97,7 +97,7 @@ const BUILD = {
     });
     const chicks = [0, 1, 2].map(i => { const k = hen('#ffe066'); k.scale.setScalar(0.62); still.add(k); keep.push(k); return k; });
     moves.push(t => chicks.forEach((k, i) => { const a = (c.calm ? 1 : t * 0.35) + i * 2.1; k.position.set(Math.sin(a) * w * 0.42, 0, d * 0.42 + Math.cos(a * 1.3) * 0.5); k.rotation.y = Math.cos(a) > 0 ? 1.4 : -1.4; }));
-    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(w, d + 1, 2.2), tilt: 0.62, chef: [c.tall ? 2.4 : -1.75, d / 2 - 0.3] };
+    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(w, d + 1, 2.2), tilt: 0.62, chef: [c.tall ? 2.4 : -4.95, d / 2 - 0.3] };
   },
   vaca(c) {
     const bt = q(c.area, '.bt-segurar'), pasture = q(c.area, '.pasto'), level = q(c.area, '.leite-nivel'), still = lawn(7, 5, 31), m = cow(), kid = c.chef, keep = [m]; woods(still, 9, 7);
@@ -141,7 +141,7 @@ const BUILD = {
   },
   loja(c) {   // mercadinho, padaria e feira
     const id = c.id, sectors = qa(c.area, '.setor'), single = !sectors.length, shelf = q(c.area, '.prateleira'), lists = single ? [shelf] : sectors, still = new THREE.Group(), hits = [], keep = [], stops = [];
-    const cw = 1.62, rh = 1.62, base = c.tall ? 1.15 : 0.42, side = c.tall ? 0 : 1.15, zc = c.tall ? 3.5 : 1.5, spotX = (s, k) => s.x + k * (c.tall ? Math.min(s.w / 2 - 0.6, 1.75) : s.w / 2 + side * 0.55); let x0 = 0; const colors = { hortifruti: '#7ccf66', geladeira: '#8fd0f5', acougue: '#f08a80', padaria: '#f3b97e', mercearia: '#ffcf5a', feira: '#7ccf66' };
+    const cw = 1.62, rh = 1.62, base = c.tall ? 1.15 : 0.42, side = c.tall ? 0 : 1.15, zc = c.tall ? 3.5 : 1.5, spotX = (s, k) => s.x + k * (c.tall ? Math.min(s.w / 2 - 0.6, 1.75) : s.w / 2 + side * (k < 0 ? 0.3 : 0.55)); let x0 = 0; const colors = { hortifruti: '#7ccf66', geladeira: '#8fd0f5', acougue: '#f08a80', padaria: '#f3b97e', mercearia: '#ffcf5a', feira: '#7ccf66' };
     lists.forEach(sec => {
       const els = qa(sec, '.produto'), n = els.length, cols = c.tall ? 3 : n > 10 ? 7 : n > 4 ? 5 : Math.max(3, n), rows = Math.max(c.tall ? 2 : 1, Math.ceil(n / cols)), w = cols * cw + 0.5, cx = x0 + w / 2, kind = sec.dataset.setor || id, color = colors[kind] || '#ffcf5a', crate = kind === 'hortifruti' || kind === 'feira';
       still.add(soft(w + 0.2, rows * rh + base + 0.6, 0.3, color, cx, 0.1, -0.62, 0.1)); if (c.tall) still.add(soft(w + 0.1, base - 0.1, 1.3, '#fff3dc', cx, 0, 0, 0.08), soft(w - 0.4, base - 0.45, 0.08, color, cx, 0.16, 0.66, 0.05)); for (const s of [-1, 1]) still.add(soft(0.18, rows * rh + base + 0.5, 0.7, '#ffffff', cx + s * (w / 2 + 0.02), 0.1, -0.35, 0.06));
@@ -195,8 +195,11 @@ function build() {
   n.tall = n.host.clientHeight > n.host.clientWidth * 0.95; n.scene = scene; n.camera = camera; n.chef = cook(); n.quiet = 0; n.walk = null; n.act = 0;
   const c = n.ctx = { area: n.area, id: n.id, op: n.op, calm: n.op.calmo, tall: n.tall, scene, chef: n.chef, extra: [], fixed: null, moved: true, go: (x, z) => n.go(x, z), reframe: () => { n.glide = true; aim(); }, onPlane(px, py, z) { const w = n.view.w || 1, h = n.view.h || 1; V.set(px / w * 2 - 1, 1 - py / h * 2, 0.5).unproject(camera).sub(camera.position); return camera.position.clone().addScaledVector(V, (z - camera.position.z) / V.z); } };
   n.go = (x, z, h) => { if (c.fixed) return; const from = n.chef.position; n.walk = { x0: from.x, z0: from.z, x, z, k: 0, time: n.op.calmo ? 0.01 : Math.min(0.75, 0.12 + Math.hypot(x - from.x, z - from.z) / 9), look: h ? Math.atan2(h.on[0] - x, h.on[2] - z) : null, back: h && h.back }; };
-  const P = n.P = BUILD[n.id](c); n.hits = P.hits; P.hits.forEach(h => { h.el.classList.remove('hit', 'rotulo3d', 'some3d'); if (!h.plain) h.el.classList.add(h.label ? 'rotulo3d' : 'hit'); if (h.ghost) h.el.classList.add('fantasma'); if (h.tag) h.el.classList.add('com-desenho'); if (h.front) h.el.classList.add('na-frente'); h.at = new THREE.Vector3().fromArray(h.on || [0, 0, 0]); });
-  bake(P.still, { keep: P.keep, ground: !P.shop && !P.plane, cast: !P.shop }); scene.add(P.still); n.chef.position.set(P.chef[0], 0, P.chef[1]); n.chef.scale.setScalar(P.shop ? 1 : 1.05); scene.add(n.chef);
+  const P = n.P = BUILD[n.id](c); n.hits = P.hits;
+  // after picking, the cook goes back to his corner, where he covers nothing
+  if (!c.home && !c.fixed && !P.plane && P.chef && P.hits) { c.home = P.chef; P.hits.forEach(h => { if (h.stand) h.back = true; }); }
+  P.hits.forEach(h => { h.el.classList.remove('hit', 'rotulo3d', 'some3d'); if (!h.plain) h.el.classList.add(h.label ? 'rotulo3d' : 'hit'); if (h.ghost) h.el.classList.add('fantasma'); if (h.tag) h.el.classList.add('com-desenho'); if (h.front) h.el.classList.add('na-frente'); h.at = new THREE.Vector3().fromArray(h.on || [0, 0, 0]); });
+  bake(P.still, { keep: P.keep, ground: !P.shop && !P.plane, cast: !P.shop }); scene.add(P.still); n.chef.position.set(P.chef[0], 0, P.chef[1]); n.chef.scale.setScalar(P.shop ? 1 : P.size || 1.05); scene.add(n.chef);
   window.dispatchEvent(new Event('lugar3d-medido'));
   const sun = light(scene, P.shop ? 12 : 11, P.shop ? { floor: '#fff0dc', sky: '#ffffff' } : null); n.sun = sun; n.sunAt = sun.position.clone();
   n.view = { host: n.host, scene, camera, shadows: 'static', update, after: null, busy: null, resize() { if ((n.host.clientHeight > n.host.clientWidth * 0.95) !== n.tall) { setTimeout(() => { if (N === n) build(); }, 0); return; } c.moved = true; aim(true); } };
@@ -255,13 +258,13 @@ function party() { if (N) N.party = 1; }
 // for the tests: where the cook is on the screen (seen, of the stage: his real outline), how much of him is in sight, and how much of
 // each tap area his box covers
 function sight() {
-  const n = N, w = n.view.w || 1, h = n.view.h || 1, host = n.host.getBoundingClientRect(), cover = [], me = seen(n.chef), b = me ? me.box : [0, 0, 0, 0];
+  const n = N, w = n.view.w || 1, h = n.view.h || 1, host = n.host.getBoundingClientRect(), cover = [], me = seen(n.chef), b = me && me.box ? me.box : [0, 0, 0, 0];
   n.hits.forEach(k => {
     if (k.plain || k.label || k.out || k.el.hidden || (k.shown && !k.shown())) return; const q = k.el.getBoundingClientRect(); if (!q.width || !q.height) return;
     const x0 = q.left - host.left, y0 = q.top - host.top, ix = Math.min(b[2], x0 + q.width) - Math.max(b[0], x0), iy = Math.min(b[3], y0 + q.height) - Math.max(b[1], y0);
     cover.push({ what: (k.el.className || '').split(' ').slice(0, 3).join('.') + (k.el.dataset.ing ? '[' + k.el.dataset.ing + ']' : ''), part: ix > 0 && iy > 0 ? ix * iy / (q.width * q.height) : 0 });
   });
-  return { w, h, cook: b.map(Math.round), part: me ? me.part : 0, cut: !!(me && me.cut), rest: !n.walk && !(n.act > 0) && !n.toHome, fixed: !!n.ctx.fixed, cover };
+  return { w, h, cook: b.map(Math.round), part: me ? me.part : 0, cut: !!(me && me.cut), rest: !!(me && me.box) && !n.walk && !(n.act > 0) && !n.toHome, fixed: !!n.ctx.fixed, cover };
 }
 window.Places3D = { suportado: supported, abrir, ajudar: help, festejar: party, medir: () => N && sight(), estado: () => N && { festa: N.party > 0, quieto: N.op.dica ? N.quiet / N.op.dica : 0, lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
 window.addEventListener('stage3d-lost', () => { N = null; });
