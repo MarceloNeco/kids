@@ -41,7 +41,8 @@ test('CA-142: taken to him and back to the drawer, nothing goes by itself and th
 });
 
 test('CA-143: the used diaper let go on the basket ends its step by itself', { timeout: 60000 }, async () => {
-  const pg = await changing(0); await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); goes(await shot(pg), 0, 'let go on the basket, the step does not go by itself');
+  const pg = await changing(0); await drag(pg, await at(pg, 'thing'), await at(pg, 'goal')); const s = await pg.evaluate(() => { const e = document.querySelector('#under .lying'), g = window.__game.state(); return { step: g.step, alone: g.alone, seen: e ? Number(getComputedStyle(e).opacity) : 0 }; });
+  goes(s, 0, 'let go on the basket, the step does not go by itself'); if (s.step === 0) assert.equal(s.seen, 0, 'two used diapers: the one let go on the basket and the one beside him');
   await until(pg, () => window.__game.state().step === 1, null, 4000); assert.deepEqual(pg.errors, []);
 });
 
@@ -85,4 +86,12 @@ test('CA-149: rocked, the crib let go on him takes him to bed', { timeout: 60000
   await tap(pg, await at(pg, 'thing')); await still(pg, 1); const goal = await at(pg, 'goal');
   await drag(pg, await at(pg, 'thing'), { x: goal.x + 60, y: goal.y + 40 }); goes(await shot(pg), 1, 'let go on him, the step does not go by itself');
   await until(pg, () => window.__game.state().screen === 'night', null, 9000); assert.deepEqual(pg.errors, []);
+});
+
+test('CA-151: a quick finger: the milk thrown onto him and let go before the next drawing of the page still begins the care', { timeout: 60000 }, async () => {
+  const pg = await withBaby(SECOND); await until(pg, () => !window.__game.state().busy); const from = await at(pg, 'care-feed'), to = await pg.evaluate(() => window.__baby.at('nose'));
+  // down, one move and up in the same moment of the page
+  await pg.evaluate(([a, b]) => { const ev = (t, p) => new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: p.x, clientY: p.y }), stage = document.querySelector('#stage');
+    document.querySelector('#care-feed').dispatchEvent(ev('pointerdown', a)); stage.dispatchEvent(ev('pointermove', b)); stage.dispatchEvent(ev('pointerup', b)); }, [from, to]);
+  const s = await state(pg); assert.equal(s.care, 'feed', 'thrown onto him, nothing began'); await still(pg, 1); assert.equal((await state(pg)).place, 'lap');
 });
