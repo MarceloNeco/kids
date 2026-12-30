@@ -90,6 +90,26 @@ body[data-screen="reveal"] #before { display: block; animation: pinned 0.4s ease
 @keyframes pinned { 0% { opacity: 0; transform: rotate(-14deg) scale(0.5); } 70% { opacity: 1; transform: rotate(-3deg) scale(1.08); } 100% { opacity: 1; transform: rotate(-5deg) scale(1); } }
 @media (orientation: landscape) and (max-height: 430px) { #before { width: 16vw; } }
 
+/* the reveal from several sides (spec docs/specs/estudio-fatia-19.md): the photos of the sides, pinned beside the photo of
+   the arrival; the one whose side is on the screen is marked. A mirrored view is drawn the other way round, and a smile
+   that is a whole body takes the place of the body */
+#snaps { display: none; position: fixed; z-index: 4; left: calc(env(safe-area-inset-left, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); gap: 8px; }
+body[data-screen="reveal"] #snaps { display: flex; }
+.snap { box-sizing: border-box; width: 15vw; min-width: 56px; max-width: min(92px, 18vh); margin: 0; padding: 3px 3px 8px; border: 0; background: #fffaf5; border-radius: 5px; box-shadow: 0 5px 12px rgba(60, 30, 20, 0.26);
+  transform: rotate(3deg); animation: snapped 0.35s ease-out; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.snap:nth-child(2n) { transform: rotate(-3deg); }
+.snap canvas { display: block; width: 100%; background: linear-gradient(180deg, #ffe9f1, #e6dcff); border-radius: 2px; pointer-events: none; }
+.snap.on { box-shadow: 0 0 0 3px #ff5fa2, 0 5px 12px rgba(60, 30, 20, 0.26); }
+@keyframes snapped { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.1); } }
+/* on a tall phone held upright the head is low on the screen: the photos go to the top, beside the photo of the arrival.
+   On any other screen they stay at the bottom, on the left, clear of the face and of the buttons */
+@media (orientation: portrait) and (max-aspect-ratio: 10/18) {
+  #snaps { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 70px); left: calc(env(safe-area-inset-left, 0px) + 10px + min(max(24vw, 72px), 150px) + 24px); }
+}
+#client.flip > canvas, #client.flip > #figure { transform: scaleX(-1); }
+#client.whole #figure .smile { transition: none; }
+#client.whole #figure .body, #client.whole #figure .blink { opacity: 0; }
+
 /* the reveal: sparkles around the hair */
 #sparkles { visibility: hidden; }
 body[data-screen="reveal"] #sparkles { visibility: visible; }
@@ -204,5 +224,6 @@ body.failed[data-screen="load"]::after { display: none; }
   #figure .oh, #figure .smile { transition: none; }
   body[data-screen="reveal"] #sparkles i { animation: none; opacity: 1; }
   body[data-screen="reveal"] #before { animation: none; }
+  .snap { animation: none; }
   body[data-screen="load"]::after { background-image: url('../loading-still.svg'); }
 }
