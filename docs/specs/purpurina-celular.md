@@ -4,7 +4,7 @@ Pedido do dono (28/Dez/2026): um celular como acessório. Ao escolher, ele cresc
 com e sem antena, todo de toque ou de teclas), cor, capinha, adesivos, fundo que mexe e toque; dá para mexer nele, com barulhinho de tecla; ele
 aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova Era. PENDENCIAS #147.
 
-**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha. **Fatia 3 (0.29.0):** o celular acompanha a mão (PENDENCIAS #154, pedidos de 30/Dez/2026).
+**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha. **Fatia 3 (0.29.0):** o celular acompanha a mão (PENDENCIAS #154, pedidos de 30/Dez/2026). **Fatia 4 (0.30.0):** o nome na capinha (PENDENCIAS #154, pedido (a)).
 
 ## 1. Regras
 - **RN-1 Só formatos nossos.** Nenhuma marca, nome, logotipo ou toque de celular de verdade: formas genéricas desenhadas aqui e melodias nossas.
@@ -13,7 +13,7 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **RN-3 Faz parte do look:** `phone` (`none` = sem), `phoneColor`, `phoneCase`, `caseColor`, `wall`, `ring` e `stickers` (até 8; cada um são 3 letras: qual, x, y).
   O celular é dela: conjunto, 🎲 surpresa, trocar menina e menino e começar um desafio não tiram nem mudam o celular. Começar de novo guarda o jeito dele, mas tira da mão.
 - **RN-4 Um quadradinho só, o primeiro da aba Extras,** com o desenho do celular dela. Toque: põe o celular na mão e abre a tela dele, crescendo do quadradinho até ocupar a tela.
-- **RN-5 A tela do celular:** 5 abas (Modelo, Capinha, Adesivos, Fundo, Toque), cores em bolinhas, e no alto só: virar, abrir ou fechar (só nos que dobram ou deslizam), brincar e pronto.
+- **RN-5 A tela do celular:** 6 abas (Modelo, Capinha, Nome, Adesivos, Fundo, Toque; eram 5 até a 0.29.0, a aba Nome é da RN-20), cores em bolinhas, e no alto só: virar, abrir ou fechar (só nos que dobram ou deslizam), brincar e pronto.
   Cada aba mostra o lado que está mudando. "Sem celular" é o primeiro da aba Modelo. Toda a visita vale um passo do ↩.
 - **RN-6 Adesivos com o dedo:** tocar num adesivo cola; arrastar muda de lugar; arrastar para fora ou 🗑 tira. Passou de 8: um recado, nada some.
 - **RN-7 Brincar:** as opções somem e o celular ocupa a tela. Teclas fazem "pi" (cada uma o seu) e mostram o número; ligar chama; os de toque têm telefone, música e câmera com o rosto dela.
@@ -47,6 +47,17 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
   Na selfie nada muda (ela olha a tela, aparece a parte de trás). Antes: na Baladinha a tela aparecia em 300 de 300 momentos.
 - **RN-19 A virada é de verdade** (dono: "A virada tem que ser suave"). Para trocar de lado o celular gira em torno de si em 0,28 s: afina, fica de perfil (18 % da largura, nunca some) e abre mostrando o outro lado. A figura só troca no momento
   mais fino, a mão gira junto, e nada muda de um quadro para o outro. Vale também para o tchau, que antes trocava de repente. A pose de um instante olha os instantes de antes dela (`R.facing`), então foto, GIF e TV mostram a mesma virada.
+- **RN-20 Nome na capinha** (dono, 30/Dez/2026: "personalizar a capinha, a parte de trás, escrever o nome, alguma coisa assim, com uma letra itálica bonitinha (...) E poder girar isso no fundo"; sobre girar: "Os dois jeitos"; sobre a proposta com as duas imagens: "Pode com letra A").
+  Aba nova **Nome** (✍️) na tela do celular, entre Capinha e Adesivos; ao abrir, o celular mostra a parte de trás. Nela: um campo de texto, as bolinhas de cor (a cor do nome; branco de fábrica) e 🗑 ao lado do campo para apagar. Nenhum botão novo em outra tela.
+- **RN-21 A letra** é a Dancing Script (a letra A da amostra de seis), de licença livre (SIL OFL 1.1), o arquivo inteiro e sem mudança, só compactado (60 KB), guardado em `purpurina-nova/fontes/` com a licença ao lado, para funcionar sem internet; nada é buscado em outro site.
+  O nome tem um contorno escuro ou claro, conforme a cor, para ler em qualquer capinha, e o tamanho se ajusta: o nome inteiro sempre cabe na largura da parte de trás, em qualquer um dos 10 modelos. Nada dele é desenhado fora do celular.
+- **RN-22 Com o dedo, dos dois jeitos.** Na aba Nome: arrastar o nome muda de lugar (o meio dele nunca sai da parte de trás); girar a bolinha ↻ que fica ao lado dele inclina, a volta inteira. Virar o celular é o 🔄 e o deslize que já existiam. Fora da aba Nome o nome não se mexe (na aba Adesivos o dedo continua pegando os adesivos).
+  Teclado e controle da TV: as setas chegam ao campo, à lixeira e a dois botões invisíveis, um sobre o nome (Enter leva ao próximo de 5 lugares) e um sobre a bolinha (Enter inclina mais 15 graus). Dentro do campo, esquerda e direita andam no texto.
+- **RN-23 Faz parte do celular** (do look): `caseName` (o texto), `nameAt` (lugar e inclinação, 4 letras: x, y e o ângulo em meios graus) e `nameColor`. Como o resto do celular, é dela: conjunto, 🎲 surpresa, trocar menina e menino, desafio e look guardado não mudam; começar de novo guarda; a visita inteira à tela do celular vale um passo do ↩.
+  Aparece onde a parte de trás aparece: na tela do celular, no quadradinho de Extras, na mão (em todas as telas, quando a mão mostra as costas do celular, RN-18), na foto, no GIF e na TV.
+- **RN-24 Texto limpo.** Só letras (com acento), números, espaço, hífen, apóstrofo, ponto e exclamação; no máximo 12; espaços repetidos viram um. É limpo ao digitar, ao ler do aparelho e ao chegar pela sala (`Phone.nameOf`, `L.clean`, `sala.js`). O nome só é desenhado e posto no campo de texto: nunca vira HTML.
+- **RN-25 Privacidade.** O nome fica só no aparelho, dentro do look; passa pela sala só quando a TV está ligada, para a TV desenhar; não viaja para os outros jogos (a personagem viaja sem o celular). A foto e o GIF mostram o nome, e quem compartilha a foto compartilha o nome (decisão do dono, 30/Dez/2026).
+  O repositório é público: nenhum nome de criança em código, teste ou documento; os testes usam palavras inventadas.
 
 ## 2. Critérios de aceite
 - **CA-1** Dado as listas, então 10/10/10/16/10/10, nomes únicos em três línguas, e nenhuma marca conhecida em nome nenhum.
@@ -98,13 +109,21 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-48** Dado a volta de costas desenhada de verdade (parada e no desfile), então o lado do celular que aparece só troca com ele fino: 30 % ou menos do tamanho que tem de frente (o corpo virou de lado, e ele junto). Achado da revisão: já era assim, faltava o teste que mede o desenho.
 - **CA-49** Dado que ela está mostrando a tela num tchau, quando a criança toca de novo (outro tchau no meio do primeiro), então a tela continua aparecendo e nem o celular nem o braço mudam de um quadro para o outro (antes o tchau recomeçava do zero e o lado trocava de repente). Achado da revisão.
 - **CA-50** Dado as mesmas cenas do CA-41, então para saber o lado do celular o jogo refaz em média até 16 poses por quadro e nunca mais de 40 (uma pose custa cerca de 0,02 ms no computador de teste, o dobro na troca de um passo para outro). Achado da revisão: chegava a 81 contas num quadro.
+- **CA-51** Dado lixo, HTML, emoji, texto comprido ou look antigo, quando passa pela limpeza, então o nome fica vazio ou só com o que a RN-24 deixa, com 12 ou menos; lugar errado vira o de fábrica; cor errada vira branco; limpar duas vezes dá o mesmo; a mensagem para a TV leva o nome inteiro e limpo.
+- **CA-52** Dado um look com nome, quando troca conjunto, 🎲, menina ou menino, começa um desafio ou veste um look guardado, então nome, lugar e cor são os mesmos; começar de novo guarda os três.
+- **CA-53** Dado cada um dos 10 modelos, com e sem capinha, nome curto e nome de 12 letras com acento, em 5 inclinações, então o nome aparece na parte de trás e não na frente, nada dele sai da medida do celular, e a letra usada é a Dancing Script. Dado o nome vazio, então o desenho é, ponto por ponto, o de antes.
+- **CA-54** Dado a tela do celular nas três línguas, então há 6 abas e a terceira é Nome; quando abre, o celular mostra as costas; digitar escreve no celular e no look; a cor muda; 🗑 apaga; o que não pode é tirado na hora. Em celular pequeno (320×568), em pé, deitado, iPad e computador, o campo, a lixeira e as 6 abas cabem, sem corte.
+- **CA-55** Dado um nome escrito, na aba Nome, quando arrasta o nome, então ele vai com o dedo e fica lá depois de recarregar; arrastado para fora, o meio dele fica dentro da parte de trás; quando gira a bolinha, a inclinação acompanha o dedo, a volta inteira. Dado outra aba, então o dedo sobre o nome não o move.
+- **CA-56** Dado o teclado ou o controle, então as setas chegam ao campo, à lixeira, ao nome e à bolinha; Enter no nome muda de lugar e na bolinha inclina 15 graus; dentro do campo, esquerda e direita não tiram o foco dele.
+- **CA-57** Dado o estúdio com o celular na mão para cima, então o desenho com nome é diferente do sem nome só no celular; a foto leva o nome. Dado um ↩ depois da visita, então o nome volta a ser o de antes da visita.
+- **CA-58** Dado sem internet, então a letra e a licença dela estão na lista do `sw.js`, e a letra pesa 80 KB ou menos.
 - **CA-47** Dado as mesmas cenas sem celular, então nada muda (é o CA-16). Dado a selfie, então continua como era (CA-21 a CA-40).
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
 
 ## 4. Desempenho desde o desenho
-O lado do celular (fatia 3): a pose de cada quadro refaz as poses dos instantes de antes, em média 9 a 15 e no máximo 40 por quadro (CA-50), só para quem tem celular na mão; nada é guardado de um quadro para o outro. Um arquivo novo de imagem (adesivos, 102 KB), três mãos a mais na folha das mãos (16 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
+O nome (fatia 4): um arquivo de letra, 60 KB, pedido só quando há nome escrito ou a aba Nome abre; o nome é desenhado junto com a parte de trás, sem quadro a mais. O lado do celular (fatia 3): a pose de cada quadro refaz as poses dos instantes de antes, em média 9 a 15 e no máximo 40 por quadro (CA-50), só para quem tem celular na mão; nada é guardado de um quadro para o outro. Um arquivo novo de imagem (adesivos, 102 KB), três mãos a mais na folha das mãos (16 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
 
 ## 5. Fora desta versão
 Mandar mensagem, foto da câmera de verdade, jogos dentro do celular, celular nas outras Purpurinas, dois celulares.
