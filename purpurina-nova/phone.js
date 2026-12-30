@@ -2,7 +2,7 @@
    The lists (models, colours, cases, stickers, wallpapers, rings) and the drawing, all made by code but the stickers (painted/phone-stickers.webp).
    No brand, no logo, no ring of a real phone: only shapes of our own. No screen of the game here: that is phone-screen.js.
    Measures in millimetres. Every phone is drawn open, in the box 0, 0, w, h of its model; what folds or slides is moved from there.
-   s = the phone part of a look { phone, phoneColor, phoneCase, caseColor, stickers, wall, ring }.
+   s = the phone part of a look { phone, phoneColor, phoneCase, caseColor, stickers, wall, ring, caseName, nameAt, nameColor }.
    PurpurinaPhone.draw(ctx, s, { turn: 0 = front to 1 = back, open: 0 to 1, t: seconds, app, typed, down, face, ringing, art }) draws it; spots(s, o) = what can be touched there. */
 (function (root) {
   'use strict';
@@ -49,6 +49,22 @@
   // stickers = up to 8 of [letter, x, y], each place from 0 to 35 in base 36: a short text that fits in the look and in the message to the TV
   const read = v => Array.isArray(v) ? v : (CODE.test(v || '') ? (v || '').match(/.../g) || [] : []).map(q => ({ n: q.charCodeAt(0) - 97, x: parseInt(q[1], 36) / 35, y: parseInt(q[2], 36) / 35 }));
   const write = l => l.slice(0, MOST).map(q => String.fromCharCode(97 + q.n) + [q.x, q.y].map(v => Math.round(clamp(v, 0, 1) * 35).toString(36)).join('')).join('');
+
+  // ---------- the name on the back of the case (spec RN-20 to RN-25) ----------
+  // caseName = up to 12 letters, cleaned wherever it comes from. nameAt = four letters: where its middle is on the part of the back where things go (x and y, each from 0 to 35 in base 36)
+  // and how tilted it is (two letters: half degrees, clockwise). The letter is Dancing Script (fontes/, with its license); until it comes, the letter of the game.
+  // A new phone has it a little above the middle: in her hand the fingers cover the lower half of the back
+  const NAME = { most: 12, at: 'hfji', size: 21, font: 'Dancing Script', ball: 11 }, AT = /^[0-9a-z]{4}$/;
+  const nameOf = (v, typing) => { if (typeof v !== 'string') return ''; const t = [...v.normalize('NFKC').replace(/[^\p{L}\p{N} .!'-]/gu, '').replace(/ +/g, ' ').replace(/^ /, '')].slice(0, NAME.most).join(''); return typing ? t : t.trim(); };   // typing: the field while she writes, where a space at the end is the beginning of the next word
+  const spot = v => { const q = typeof v === 'string' && AT.test(v) && parseInt(v.slice(2), 36) < 720 ? v : NAME.at; return { x: parseInt(q[0], 36) / 35, y: parseInt(q[1], 36) / 35, a: parseInt(q.slice(2), 36) / 2 }; };
+  const code = q => [q.x, q.y].map(v => Math.round(clamp(v, 0, 1) * 35).toString(36)).join('') + ('0' + (Math.round(((q.a % 360) + 360) % 360 * 2) % 720).toString(36)).slice(-2);
+  const lettering = size => '700 ' + size + 'px "' + NAME.font + '", Fredoka, cursive';
+  let ruler = null, asked = null;
+  const wide = (text, size) => { if (!ruler && typeof document !== 'undefined') ruler = document.createElement('canvas').getContext('2d'); if (!ruler) return text.length * size * 0.45; ruler.font = lettering(size); return ruler.measureText(text).width; };
+  // the letter is asked for once, when a name is going to be drawn; true = it came. Without internet and not kept yet: the letter of the game, and it is asked again the next time
+  const font = () => asked || (asked = typeof document === 'undefined' || !document.fonts ? Promise.resolve(false) : document.fonts.load(lettering(20)).then(l => l.length > 0, () => false).then(ok => { if (!ok) asked = null; return ok; }));
+  // the name as it lies on the back, in millimetres: its middle, its size (the whole name always fits across the back), its width and its tilt
+  function label(s) { const text = nameOf(s.caseName), m = by(MODELS, s.phone); if (!text || !m) return null; const [x, y, w, h] = sheet(m), q = spot(s.nameAt), full = wide(text, NAME.size), size = NAME.size * Math.min(1, w * 0.96 / full); return { text, size, w: full * size / NAME.size, x: x + q.x * w, y: y + q.y * h, a: q.a * Math.PI / 180 }; }
 
   // ---------- brushes ----------
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
@@ -249,10 +265,14 @@
     g.fillStyle = grad(g, 0, y0, m.w, y0 + H * 0.8, [[0, 'rgba(255,255,255,.34)'], [0.3, 'rgba(255,255,255,.05)'], [0.32, 'rgba(255,255,255,0)']]); g.fillRect(-9, y0 - 9, m.w + 18, H + 18); g.restore();
     if (on) { box(g, -k + 0.5, y0 - k + 0.5, m.w + 2 * k - 1, H + 2 * k - 1, m.r + k); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 0.9; g.stroke(); }
     const [x, y, w, h] = sheet(m); read(s.stickers).forEach((q, i) => { const lift = o.held === i ? 1.18 : 1; sticker(g, o.art, q.n, x + q.x * w, y + q.y * h, SIZE * lift, (rnd(i * 5 + q.n) - 0.5) * 0.5); });
+    // her name, over the stickers and under the lenses; nothing of it is drawn out of the case (of the one that opens like a book: out of the cover where things go)
+    const n = label(s); if (n) { const e = Math.max(k, 0), ink = by(COLORS, s.nameColor) ? by(COLORS, s.nameColor).color : '#f4f1f4'; g.save(); box(g, -e, y0 - e, m.fold === 'side' ? m.w / 2 + e : m.w + 2 * e, H + 2 * e, m.r + e); g.clip(); g.translate(n.x, n.y); g.rotate(n.a); g.font = lettering(n.size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = n.size * 0.16; g.strokeStyle = light(ink) < 140 ? 'rgba(255,255,255,.82)' : 'rgba(70,20,90,.55)'; g.strokeText(n.text, 0, 0); g.fillStyle = ink; g.fillText(n.text, 0, 0); g.restore(); }
     // the outer screens of the ones that fold
     const small = (x, y, w, h, r) => { box(g, x - 1.6, y - 1.6, w + 3.2, h + 3.2, r + 1.4); fill(g, '#17131f'); g.save(); box(g, x, y, w, h, r); g.clip(); if (o.dark) { g.fillStyle = '#14101f'; g.fillRect(x, y, w, h); } else { g.save(); g.translate(x, y); PAINT[s.wall](g, w, h, o.t || 0, o.art); g.restore(); clock(g, x + w / 2, y + h * (h > 90 ? 0.2 : 0.55), Math.min(w * 0.27, 17)); } glass(g, x, y, w, h); g.restore(); };
     if (m.cams === 'cover') { small(6, 6, 62, 40, 6); lens(g, 15, 56, 6); lens(g, 31, 56, 6); disc(g, 43, 56, 1.9, '#fff7d6'); } if (m.cams === 'clock') { small(14, 14, 30, 20, 5); lens(g, 29, 44, 4.4); } if (m.fold === 'side') small(m.w / 2 + 3, 3, m.w / 2 - 6, m.h - 6, 6);
     lenses(g, m, on && s.phoneCase !== 'clear' ? by(COLORS, s.caseColor).color : c, y0);
+    // in the Name tab: a dotted frame around it, and the little ball that tilts it
+    if (n && o.naming) { const bx = n.w / 2 + NAME.ball; g.save(); g.translate(n.x, n.y); g.rotate(n.a); g.setLineDash([1.6, 1.6]); g.lineWidth = 0.5; g.strokeStyle = 'rgba(255,255,255,.95)'; g.strokeRect(-n.w / 2 - 4, -n.size * 0.58, n.w + 8, n.size * 1.16); g.setLineDash([]); disc(g, bx, 0, 5.2, '#fff'); g.strokeStyle = '#d6387f'; g.beginPath(); g.arc(bx, 0, 5.2, 0, TAU); g.lineWidth = 0.9; g.stroke(); g.beginPath(); g.arc(bx, 0, 2.6, -0.5, 4.3); g.lineWidth = 0.8; g.stroke(); g.beginPath(); g.moveTo(bx + 3.4, -2.6); g.lineTo(bx + 2.3, -0.2); g.lineTo(bx + 0.6, -2.2); g.closePath(); g.fillStyle = '#d6387f'; g.fill(); g.restore(); }
     if (m.fold === 'up' && o.q > 0.5) { g.fillStyle = grad(g, 0, m.h / 2 - 2.4, 0, m.h / 2 + 2.4, [[0, 'rgba(30,10,45,.05)'], [0.5, 'rgba(30,10,45,.4)'], [1, 'rgba(255,255,255,.3)']]); g.fillRect(-RIM, m.h / 2 - 2.4, m.w + 2 * RIM, 4.8); } if (m.fold === 'side' && o.q > 0.5) { g.fillStyle = grad(g, m.w / 2 - 2.4, 0, m.w / 2 + 2.4, 0, [[0, 'rgba(30,10,45,.05)'], [0.5, 'rgba(30,10,45,.4)'], [1, 'rgba(255,255,255,.3)']]); g.fillRect(m.w / 2 - 2.4, 0, 4.8, m.h); }
     g.restore();
   }
@@ -280,7 +300,7 @@
     if (k < 1) { g.globalAlpha = 0.35 * (1 - k); g.fillStyle = '#1c0f2c'; g.globalCompositeOperation = 'source-atop'; g.fillRect(-FAR, -FAR, m.w + 2 * FAR, m.h + 2 * FAR); }
     g.restore();
   }
-  const api = { MODELS, COLORS, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
+  const api = { MODELS, COLORS, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, NAME, nameOf, spot, code, label, font, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
   root.PurpurinaPhone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

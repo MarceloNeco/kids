@@ -217,7 +217,17 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, second (cloud coding session, Purpurina conversation, now on the owner's other account) — **Purpurina Nova Era 0.29.0, the phone follows the hand** (PENDENCIAS #154,
+- Last delivery: 30/Dec/2026, third (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.30.0, a name on the back of the phone case** (PENDENCIAS #154, request (a); the owner: "Os dois jeitos"
+  for moving it, "Pode com letra A" for the proposal shown in two pictures; spec `docs/specs/purpurina-celular.md`, RN-20 to RN-25, CA-51 to CA-58; test `purpurina-nova/teste/celular-nome.test.js`, committed red before the code).
+  Three more fields of the phone in the look: `caseName` (up to 12 letters, cleaned by `Phone.nameOf` wherever it comes from: the field, the device, the room), `nameAt` (four letters: x, y and the tilt in half degrees; `Phone.spot`
+  and `Phone.code`) and `nameColor`. `phone.js` draws it in `back()`, over the stickers and under the lenses, cut at the edge of the case (`label(s)` = where it lies and how big, so the whole name fits across the back); `o.naming` adds
+  the dotted frame and the little ball. The sixth tab of `phone-screen.js`, `name`: a field, a bin, the colours; the finger drags the name or turns its ball (`grab`, `written()`), only in that tab; two see-through buttons over them are
+  for the keyboard and the TV remote (the finger goes through them). The letter is Dancing Script, the whole file unchanged and only compressed (`purpurina-nova/fontes/`, license beside it, credit in `CREDITOS.md`, `arquitetura.json`);
+  it is asked for by `Phone.font()` before a name is drawn (`pieces` in `painted-stage.js`). **No name of a child in the repository: tests use made-up words.** **The name is not on the tile of Extras (it shows the front) and does not
+  travel to the other games (the character travels without the phone).** **A comment at the end of a statement in the middle of a one-line function cuts the rest of the line** (it broke `sala.js`). `app.js`: a text field takes the focus
+  with the arrows, and left and right walk in its text. Shelf 230. Not tried on a real phone. Next: (d) the head seen from the side in the turn (new paintings: tell the owner the cost first; he showed a profile picture he likes and
+  has image credits).
+- Before: 30/Dec/2026, second (cloud coding session, Purpurina conversation, now on the owner's other account) — **Purpurina Nova Era 0.29.0, the phone follows the hand** (PENDENCIAS #154,
   requests (b) and (c); spec `docs/specs/purpurina-celular.md`, RN-17 to RN-19, CA-41 to CA-47; test `purpurina-nova/teste/celular-mao.test.js`, committed red before the code). All in `painted-rig.js`: `aim(P)` says where the hand of the phone
   points (+1 up, -1 down or showing the screen in a wave, `P.showing`); the hand up shows the back, the hand down the screen, and the side changes only past `CLEAR`; `facing(P, past, now)` gives the hand as much of each side as there is at
   that moment (`withPhone(v)`), turning in `FLIP` seconds, and `thin(h)` (exported as `flat`) is how wide the phone is drawn (`THIN` in the middle of the turn). A hand that points at you keeps `KEPT` of its length (`handTip`) and goes round
