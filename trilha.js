@@ -143,8 +143,10 @@
 
   T.iniciar = function (op) {
     if (typeof document === 'undefined' || !op || !op.musicas || !op.musicas.length) return T;
+    var lista = T.embaralhar(op.musicas, op.jogo), CH_MUDO = 'bolinho:' + op.jogo + ':trilha-mudo';
+    // grupo (opcional): só as músicas com esse campo g; sem grupo, ou com um grupo sem músicas, todas
     var grupo = op.so || null, doGrupo = function () { var l = op.musicas.filter(function (m) { return !grupo || m.g === grupo; }); return T.embaralhar(l.length ? l : op.musicas, op.jogo); };
-    var lista = doGrupo(), CH_MUDO = 'bolinho:' + op.jogo + ':trilha-mudo';
+    if (grupo) lista = doGrupo();
     var atual = 0, falhas = 0, volBase = op.volume || 0.5, volFator = 1;
     var FAVORITA = O.FAVORITAS[op.jogo], naFavorita = false, guardou = false;
     var audio = new Audio(); audio.preload = 'none'; audio.volume = volBase;

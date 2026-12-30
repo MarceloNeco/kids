@@ -112,3 +112,8 @@ papinha, álbum, o bebê clarinho. Sons e vozes (SonarONE).
   (1), ninguém ouviu (3), aparelho sem WebP e sem internet (9). 13 erros plantados das partes B e C são pegos.
 - Peso: o jogo ocupa 2,0 MB no aparelho (53 arquivos); as nove músicas, 15,9 MB, só são baixadas quando tocam. Como a peça comum de música
   mudou, cada jogo da casa é baixado de novo uma vez em cada aparelho (regra de toda mudança em peça comum).
+- 30/Dez/2026, na junção com o ramo principal (estante 230): dois vigias da estante falharam e mostraram duas coisas. (1) O vigia da regra de
+  música exige a linha `var lista = T.embaralhar(op.musicas, op.jogo)` do `trilha.js` escrita como era: restaurada, com o grupo aplicado logo
+  depois. (2) A estante devolvia o foco a um cartão 0,3 s depois de abrir, mesmo com o Bolinho FM aberto; com o jogo novo esse instante passou
+  a cair no meio de uma palavra digitada na busca (`teste/bolinho-fm.test.js`, CA-14). Guarda de uma linha em `kids.js` (`aberta()`): com uma
+  janela aberta, a estante não toma o foco de volta. Recado para a conversa da estante em `frentes/recados/`.
