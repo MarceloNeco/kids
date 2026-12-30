@@ -210,12 +210,14 @@
   function leads() { var s = step(); return run.variant ? s.other.to : s.to; }
   function locked() { return !!ending || !!(tips && tips.rest > 0); }        // a change of scene does not lose a tap
   function busy() { return locked() || !!fade; }
-  // where a thing, or the hand, counts (spec bebe-soltar-vale.md, RN-96, RN-99): on all of him, his whole drawing above the drawer, or
-  // around him in her arms; the used diaper, on the basket; the rocking, in a wide round about her arms
+  // where a thing, or the hand, counts (spec bebe-soltar-vale.md, RN-96, RN-99, RN-103 to RN-106): on all of him, or around him in her
+  // arms, never inside the drawer; the used diaper, on the basket; the rocking, in a wide round about her arms. "All of him" is a
+  // round shape inside the box of his drawing: its corners are empty mat or changer, where a forgotten finger must count for nothing
   function near(p) {
     if (tips) return p && gap(p, goalAt()) < 90; if (!p) return false; var g = goalAt(), who = PLACE[where()].who, goal = run && step().goal;
-    var him = who === 'baby' ? p.x > size.x - 8 && p.x < size.x + 770 * size.s + 8 && p.y > size.y - 8 && p.y < size.y + 1400 * size.s + 8 && p.y < (wide ? H : tray.getBoundingClientRect().top) : gap(p, babyAt()) < 240 * view.s + 30;
-    if (!goal || goal === 'baby') return him; if (goal === 'basket') return gap(p, g) < 80; if (goal === 'arms') return gap(p, g) < Math.max(80, 520 * view.s);
+    var r = tray.getBoundingClientRect(), dx = (p.x - size.x - 385 * size.s) / (385 * size.s + 8), dy = (p.y - size.y - 700 * size.s) / (700 * size.s + 8);
+    var him = !(p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom) && (who === 'baby' ? dx * dx + dy * dy < 1 : gap(p, babyAt()) < 240 * view.s + 30);
+    if (!goal || goal === 'baby') return him; if (goal === 'basket') return gap(p, g) < Math.max(80, 190 * size.s); if (goal === 'arms') return gap(p, g) < Math.max(80, 520 * view.s);
     return him || gap(p, g) < Math.max(80, 190 * (who === 'baby' ? size.s : view.s));
   }
   function doing(dt) {
@@ -266,8 +268,9 @@
   function drop(e) {
     var tap; if (grab && grab.id === e.pointerId) {
       if (e.type !== 'pointercancel') reach(); var g = grab; if (!g) return; grab = null; tap = !g.moved;        // a quick finger lets go before the moment in which the care would begin: it begins here
-      // let go on its target, the step goes on by itself, and the thing stays where it was let go (spec bebe-soltar-vale.md, RN-95, RN-100)
-      if (!tap && e.type !== 'pointercancel' && run && !run.alone && !locked() && near(g)) { if (held) stuck = { x: g.x, y: g.y }; else letFall(); alone(); return; }
+      // a thing let go on its target: the step goes on by itself, and the thing stays where it was let go (spec bebe-soltar-vale.md,
+      // RN-95, RN-100). Not what is done with the hand, nor the rocking: let go, those stop (RN-105)
+      if (!tap && e.type !== 'pointercancel' && run && !run.alone && !locked() && held && rule().gesture !== 'swing' && near(g)) { stuck = { x: g.x, y: g.y }; alone(); return; }
       letFall(); if (tap && e.type !== 'pointercancel') touched(g.e); else if (g.no) refuse(); return;
     }
     if (!finger || finger.id !== e.pointerId) return; var f = finger; finger = null; if (f.far >= 12 || e.type === 'pointercancel') return;

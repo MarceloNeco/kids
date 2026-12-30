@@ -99,8 +99,10 @@ test('CA-151: a quick finger: the milk thrown onto him and let go before the nex
 
 // from the independent review (spec bebe-soltar-vale.md, RN-103 to RN-106)
 for (const size of [[1280, 800], [1920, 1080]]) test('CA-152: on a big screen the used diaper held beside the basket, as far as before, still moves the step (' + size.join('x') + ')', { timeout: 60000 }, async () => {
-  const pg = await changing(0, size), goal = await at(pg, 'goal'); await drag(pg, await at(pg, 'thing'), { x: goal.x - 110, y: goal.y }, false); await wait(600); const s = await state(pg); await pg.mouse.up();
-  assert.ok(s.step > 0 || s.at > .05, 'held 110 points beside the middle of the basket, nothing moved (' + s.at + ')');
+  const pg = await changing(0, size), goal = await at(pg, 'goal'); await drag(pg, await at(pg, 'thing'), { x: goal.x - 110, y: goal.y }, false);
+  // a big page draws slowly here: the step is given time to move, not one fixed moment
+  const moved = await until(pg, () => { const s = window.__game.state(); return s.step > 0 || s.at > .15; }, null, 2500).then(() => true, () => false), s = await state(pg); await pg.mouse.up();
+  assert.ok(moved, 'held 110 points beside the middle of the basket, nothing moved (' + s.at + ')');
 });
 test('CA-153: a finger left still on the corner of his drawing, on the empty changer, does not do the step of the hand', { timeout: 60000 }, async () => {
   const pg = await changing(3), box = await pg.evaluate(() => window.__baby.box()); await pg.mouse.move(box.left + 6, box.top + 6); await pg.mouse.down(); await wait(1500); const s = await state(pg); await pg.mouse.up();
