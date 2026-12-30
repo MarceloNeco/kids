@@ -117,6 +117,7 @@
       b = null; $('#nokeep').hidden = keep.kept; show('start'); homeAt = now; if (window.BolinhoNav && window.BolinhoNav.atualizar) window.BolinhoNav.atualizar(); var s = $('#start'); s.textContent = ''; all = all.map(function (r) { return r.baby; }).filter(Boolean).slice(0, L.day.cribs);        // one he cannot open has no card, and keeps his place
       all.forEach(function (x) { var e = button('baby-card card', x.name || say('Bebê|Baby|Bebé'), function () { soon(function () { enter(x.id); }); }), n = document.createElement('span'); e.dataset.id = x.id; e.appendChild(portrait(x, 106)); n.textContent = x.name || ''; e.appendChild(n); s.appendChild(e); whole(n, 17, 10); });
       if (places < L.day.cribs) { var n = button(all.length ? 'card' : 'card only', say('Um bebê novo|A new baby|Un bebé nuevo'), function () { soon(bundle); }); n.id = 'new'; var c = portrait({ blanket: 0, skin: 0 }, all.length ? 92 : 168); c.style.opacity = .92; n.appendChild(c); var t = document.createElement('span'); t.textContent = '✨'; t.style.fontSize = all.length ? '24px' : '34px'; n.appendChild(t); s.appendChild(n); }
+      if (places >= L.day.cribs && all.length < places) { var again = button('', say('Carregar o jogo de novo|Load the game again|Cargar el juego otra vez'), function () { location.reload(); }); again.id = 'renew'; again.textContent = '↻'; s.appendChild(again); }        // one of them was made by a newer game: the way out
       var g = button('', say('Medir a velocidade|Measure the speed|Medir la velocidad'), function () { $('#speed').hidden = !$('#speed').hidden; }); g.id = 'gear'; g.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>'; s.appendChild(g);
     });
   }
@@ -185,8 +186,8 @@
     if (e.dataset.thing === 'care') { var id = e.dataset.care; if (!D.accepts(b, id)) { refuse(); return; } begin(id); if (rule().gesture === 'drag') alone(); return; }
     if (!run || late(e)) return; if (step().other) choose(e.id === 'other'); alone();
   }
-  // the cloth or the bottle is chosen while the step is at its start; once it goes, the other one waits
-  function late(e) { return !!run && !!step().other && run.at > 0 && run.variant !== (e.id === 'other'); }
+  // the cloth or the bottle: once the step goes by itself the other one waits; a second finger never gets here; on the way back the other one is taken at once
+  function late(e) { return !!run && !!step().other && run.alone && run.variant !== (e.id === 'other'); }
   function choose(other) { if (run.variant === other) return; change({ variant: other, at: 0 }); }
   function leads() { var s = step(); return run.variant ? s.other.to : s.to; }
   function locked() { return !!ending || !!(tips && tips.rest > 0); }        // a change of scene does not lose a tap
@@ -324,7 +325,7 @@
   function helping(dt) {
     var calmNow = screen === 'room' && !busy() && !grab && (!finger || resting()) && !sun.drag; if (calmNow && !(run && run.alone)) waited += dt; var h = $('#hand'), kinds = L.help.map(function (x) { return x.id; }), level = 0, from, target, g;
     if (screen === 'room' && !run && b.want && !grab && !fade) level = kinds.indexOf(D.help(waited, mistakes)); $('#balloon').hidden = level < 1; var e = b && screen === 'room' && !run && $('#care-' + b.want); if (e) e.classList.toggle('glow', level > 1);
-    if (run) { e = $('#go'); if (e) e.classList.toggle('glow', !e.classList.contains('lying') && !run.alone && !ending && waited > .6); level = !run.alone && !ending && !grab && waited > 3 ? 3 : 0; }
+    if (run) { e = $('#go'); if (e) e.classList.toggle('glow', !run.alone && !ending && waited > .6); level = !run.alone && !ending && !grab && waited > 3 ? 3 : 0; }
     if (tips) { waited += grab || tips.alone ? -waited : dt; level = waited > 2.5 && !tips.rest ? 3 : 0; }
     demo = level > 2 && !!(e || $('#go')); solid(h, demo ? .95 : 0); if (!demo) return; e = $('#go') || e; from = middle(e); target = tips || run ? goalAt() : babyAt(); g = tips ? 'drag' : run ? rule().gesture : 'drag'; var t = now % 2.4 / 2.4, k = smooth(t * 1.5), p;
     if (g === 'drag' || g === 'pull') p = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k }; else p = { x: target.x + (g === 'pat' || g === 'hold' ? 0 : Math.sin(now * (g === 'swing' ? 2.1 : 5)) * 46), y: target.y + (g === 'pat' ? Math.abs(Math.sin(now * 5)) * -16 : 0) }; h.style.transform = 'translate(' + (p.x - 16) + 'px,' + (p.y - 4) + 'px)';
