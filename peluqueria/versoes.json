@@ -2,6 +2,23 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.25.0",
+      "data": "30/Dez/2026",
+      "hora": "04:15:00",
+      "pt": [
+        "💇 Trança de lado! Com a menina de lado, pegue a trança e toque no cabelo: ela nasce na testa, passa por cima da orelha e desce até o seu dedo.",
+        "🔄 Agora dá para virar a cabeça com trança no cabelo. A trança feita de lado aparece de frente, e a feita de frente aparece de lado."
+      ],
+      "en": [
+        "💇 Braids from the side! With the girl seen from the side, pick the braid and touch her hair: it starts at the forehead, goes over the ear and comes down to your finger.",
+        "🔄 Now the head turns with braids in the hair. A braid made from the side shows from the front, and one made from the front shows from the side."
+      ],
+      "es": [
+        "💇 ¡Trenzas de lado! Con la niña de lado, coge la trenza y toca el pelo: nace en la frente, pasa por encima de la oreja y baja hasta tu dedo.",
+        "🔄 Ahora la cabeza gira con trenzas en el pelo. La trenza hecha de lado se ve de frente, y la hecha de frente se ve de lado."
+      ]
+    },
+    {
       "versao": "0.24.0",
       "data": "30/Dez/2026",
       "hora": "00:20:00",
