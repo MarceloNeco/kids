@@ -27,8 +27,10 @@ const TOOLS = () => {
   const differ = (a, b, box, o) => { o = o || {}; const far = o.far || 60, out = { n: 0, x: 0, y: 0, from: 1e9, to: -1, top: 1e9, low: -1, r: 0, g: 0, b: 0 }, [x0, y0, x1, y1] = box, top = o.rows ? o.rows[0] : 0, low = o.rows ? o.rows[1] : 1280;
     for (let y = top; y < low; y++) for (let x = 0; x < 720; x++) { const inside = x >= x0 && x < x1 && y >= y0 && y < y1; if (inside === !!o.outside) continue; const k = (y * 720 + x) * 4; if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]) <= far) continue; out.n++; out.x += x; out.y += y; out.from = Math.min(out.from, x); out.to = Math.max(out.to, x); out.top = Math.min(out.top, y); out.low = Math.max(out.low, y); out.r += b[k] - a[k]; out.g += b[k + 1] - a[k + 1]; out.b += b[k + 2] - a[k + 2]; }
     for (const k of ['x', 'y', 'r', 'g', 'b']) out[k] = out.n ? Math.round(out[k] / out.n) : 0; return out; };
+  // the points that differ, one by one (1 = it differs)
+  const marks = (a, b, far) => { const m = new Uint8Array(720 * 1280); for (let i = 0, k = 0; i < m.length; i++, k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]) > (far || 60)) m[i] = 1; return m; };
   const full = (d, to) => { let n = 0; for (let k = 3; k < to * 720 * 4; k += 4) if (d[k] > 250) n++; return n; };
-  window.T = { made, pose, head, at, frame, shot, before, turned, where, differ, full };
+  window.T = { made, pose, head, at, frame, shot, before, turned, where, differ, full, marks };
 };
 const bench = (fn, o) => open({ enter: false, ctx: { viewport: { width: 900, height: 900 } }, ...o }, async pg => { await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()'); await fn(pg); });
 // boxes of the painting of the head seen from the side, looking to the right (the sheet of 720: eye at 432, 185; mouth at 445, 236; chin at 271; ear near 330, 215)
@@ -48,9 +50,13 @@ test('CL-2: with each thing on the head, sideways the face is the one of the pro
       const L = PaintedLook, bare = { girl: await T.made('girl', 'bun'), boy: await T.made('boy', 'short') }, a = { girl: T.shot(bare.girl, 90), boy: T.shot(bare.boy, 90) }, out = { turned: T.turned(bare.girl) }, last = {};
       // a thing only he wears is tried on him
       for (const x of L.GEAR.head) { const who = L.suits(x, { who: 'girl' }) ? 'girl' : 'boy', g = await T.made(who, who === 'boy' ? 'short' : 'bun', { head: x.id }), b = T.shot(g, 90); out[x.id] = { worn: g.e.head === x.id, face: T.differ(a[who], b, T.where(g, FACE)).n, above: T.differ(a[who], b, T.where(g, ABOVE)).n, other: last[who] ? T.differ(last[who], b, T.where(g, ABOVE)).n : null }; last[who] = b; }
+      // a thing goes beyond the painting of the head (above its top at 28, in front of it at 480) and is not cut there. On the littlest girl, whose whole hat is inside the frame
+      const small = await T.made('girl', 'bun', { age: 'little', glasses: 'sun' }), s0 = T.shot(small, 90); out.beyond = {};
+      for (const [id, box] of [['beanie', [150, -90, 570, 24]], ['unicorn', [150, -90, 570, 24]], ['stars', [150, -90, 570, 24]], ['bow', [150, -90, 570, 24]], ['straw', [484, -90, 570, 200]]]) { const g = await T.made('girl', 'bun', { age: 'little', glasses: 'sun', head: id }); out.beyond[id] = T.differ(s0, T.shot(g, 90), T.where(g, box)).n; }
       return out;
     }, [FACE, ABOVE]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
+    for (const k in r.beyond) assert.ok(r.beyond[k] >= 120, k + ' is cut at the edge of the painting of the head: ' + r.beyond[k] + ' points beyond it'); delete r.beyond;
     assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); delete r.turned; assert.equal(Object.keys(r).length, 11);
     for (const k in r) { assert.ok(r[k].worn, k + ' was not put on'); assert.ok(r[k].face <= 150, k + ': the face is not the one of the profile: ' + r[k].face + ' points differ'); assert.ok(r[k].above >= 400, k + ': it is not there: ' + r[k].above + ' points'); assert.ok(r[k].other == null || r[k].other >= 300, k + ': it is the drawing of the thing before it: ' + r[k].other); }
   });
@@ -139,9 +145,9 @@ test('CL-6: a face painting is on one cheek: sideways it shows on that side only
 test('CL-7: the size bar makes the hat and the glasses bigger and smaller sideways too', { timeout: 300000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async ([ABOVE, EYES]) => {
-      const g0 = await T.made('girl', 'bun'), a = T.shot(g0, 90), out = { turned: T.turned(g0), hat: [], glasses: [], low: [], front: [] }, all = [0, 0, 720, 1280];
-      // far: 150 = only what is clearly another thing, not the edge of the painting made at another size
-      for (const s of [-4, 0, 4]) { const g = await T.made('girl', 'bun', { head: 'beanie', headSize: s }), h = await T.made('girl', 'bun', { glasses: 'sun', glassesSize: s }), d = T.differ(a, T.shot(g, 90), all, { far: 150 }), k = T.differ(a, T.shot(h, 90), all, { far: 150 }); out.hat.push(d.n); out.glasses.push(k.n); out.low.push(d.low / g.body.head); out.front.push(k.to / g.body.head); }
+      // on the littlest girl (all of the hat is inside the frame), each thing against the same head with the other thing on (the reason is in CL-3)
+      const little = { age: 'little' }, g0 = await T.made('girl', 'bun', { ...little, glasses: 'sun' }), a = T.shot(g0, 90), h0 = await T.made('girl', 'bun', { ...little, head: 'bow' }), c = T.shot(h0, 90), out = { turned: T.turned(g0), hat: [], glasses: [], low: [], top: [], front: [] }, all = [0, 0, 720, 1280];
+      for (const s of [-4, 0, 4]) { const g = await T.made('girl', 'bun', { ...little, glasses: 'sun', head: 'beanie', headSize: s }), h = await T.made('girl', 'bun', { ...little, head: 'bow', glasses: 'sun', glassesSize: s }), d = T.differ(a, T.shot(g, 90), T.where(g, [150, -200, 570, 240]), { far: 150 }), k = T.differ(c, T.shot(h, 90), T.where(h, [300, 140, 500, 230]), { far: 150 }); out.hat.push(d.n); out.glasses.push(k.n); out.low.push(d.low); out.top.push(d.top); out.front.push(k.to); }
       return out;
     }, [ABOVE, EYES]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
@@ -149,6 +155,7 @@ test('CL-7: the size bar makes the hat and the glasses bigger and smaller sidewa
     for (const k of ['hat', 'glasses']) { const [small, mid, big] = r[k]; assert.ok(small >= 100, k + ': not there: ' + r[k]); assert.ok(mid >= 1.08 * small && big >= 1.08 * mid, k + ' is to grow with the bar: ' + r[k]); }
     // the hat grows up from where it sits, the glasses from the lens: neither walks away
     for (const [k, what] of [['low', 'the foot of the hat'], ['front', 'the lens']]) assert.ok(Math.max(...r[k]) - Math.min(...r[k]) <= 8, what + ' moved with the bar: ' + r[k].map(v => v.toFixed(0)));
+    assert.ok(r.top[0] - r.top[1] >= 10 && r.top[1] - r.top[2] >= 10, 'the top of the hat goes up with the bar: ' + r.top);
   });
 });
 
@@ -243,12 +250,17 @@ test('CL-14: sideways the hat and the bow of the round head are gone: nothing of
 test('CL-15: the arm of the glasses goes under the hat', { timeout: 300000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
-      const g1 = await T.made('girl', 'bun', { head: 'beanie' }), g2 = await T.made('girl', 'bun', { head: 'beanie', glasses: 'sun' }), a = T.shot(g1, 90), b = T.shot(g2, 90);
-      // the cuff of the beanie, behind the eye: the arm passes there
-      return { turned: T.turned(g2), cuff: T.differ(a, b, T.where(g2, [270, 110, 392, 186])).n, lens: T.differ(a, b, T.where(g2, [420, 150, 480, 222])).n };
+      const out = {};
+      for (const head of ['beanie', 'straw', 'beret']) {
+        const g0 = await T.made('girl', 'bun', { age: 'little', lips: 'pink' }), g1 = await T.made('girl', 'bun', { age: 'little', lips: 'pink', head }), g2 = await T.made('girl', 'bun', { age: 'little', lips: 'pink', head, glasses: 'sun' }), a = T.shot(g1, 90), b = T.shot(g2, 90);
+        // the points of the hat itself (what it changed on the bare head): with the glasses on, they are as they were
+        const hat = T.marks(T.shot(g0, 90), a), now = T.marks(a, b); let n = 0, over = 0; for (let i = 0; i < hat.length; i++) if (hat[i]) { n++; if (now[i]) over++; }
+        out[head] = { turned: T.turned(g2), hat: n, over, lens: T.differ(a, b, T.where(g2, [420, 150, 480, 222])).n };
+      }
+      return out;
     });
     if (process.env.SHOW) console.log(JSON.stringify(r));
-    assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); assert.ok(r.lens >= 150, 'the glasses are to be there: ' + r.lens); assert.ok(r.cuff <= 10, r.cuff + ' points of the arm over the hat');
+    for (const k in r) { const o = r[k]; assert.ok(o.turned > 30000, k + ': the turn was not drawn: ' + o.turned); assert.ok(o.hat >= 3000, k + ': no hat: ' + o.hat); assert.ok(o.lens >= 150, k + ': the glasses are to be there: ' + o.lens); assert.ok(o.over <= 40, k + ': ' + o.over + ' points of the glasses over the hat'); }
   });
 });
 
