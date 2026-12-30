@@ -240,12 +240,14 @@ put photos of people or children's names in the repository (it is public).
   independent review: "pode publicar", 1 medium and 4 low, all fixed with the red test first. No credit spent, nothing generated. Shelf 228.
   Nobody has listened to it on a phone. **The owner is moving this front to another account: the whole state, his requests and
   rules are in `frentes/passagens/kids-peluqueria.md`.** Next: game PENDENCIAS #45, items 4 and 5; then flat iron and curls.
-- Before: 29/Dec/2026 (cloud coding session, baby care game conversation) — **living baby proof** of the new game "Cuidar do Bebê" (PENDENCIAS #153; spec
-  `docs/specs/bebe-prova-viva.md`; tests in `prova-bebe/teste/`, committed red before the code): a throwaway page at `prova-bebe/`, off the shelf and out of every `sw.js`. One painting bent by a
-  mesh (`baby.js`), painted expressions laid over the same face (`faces.webp`, cut by `make.py` in `frentes/passagens/materiais/cuidar-do-bebe/prova-viva/`), only the iris moves on its own; what
-  the baby feels is in `play.js`. **An expression whose jaw drops needs a wider piece, or its border cuts the line of the chin (CA-17).** The game itself has no code: board
-  `docs/quadro-de-projeto/cuidar-do-bebe/`, page 0 approved, page 1 waits for the owner's "pode". No game nor shelf file changed. Not tried on a real phone or tablet. Next: hear the owner and
-  his daughters; then pages 2 and 3.
+- Before: 30/Dec/2026 (cloud coding session, baby care game conversation) — **baby care, slice 1: the first day, playable at the test address**
+  (PENDENCIAS #153; spec `docs/specs/bebe-fatia-1.md`, CA-1 to CA-41; the owner's three yeses of 30/Dec/2026: name on the second day, up to 40 image credits
+  for version 1, publish at the proof address). `prova-bebe/` is off the shelf and out of every `sw.js`. `lists.js` = lists, `day.js` = rules of the day (no screen, clock or draw of its own),
+  `keep.js` = the baby kept on the device, `alive.js` = what he feels, `baby.js` = him awake (mesh and expressions), `scene.js` = whole paintings that breathe (WebGL, plain canvas without it), `play.js` =
+  screens, drawer and finger. A care is a line in `lists.js` (rule) plus a line in `LOOK` of `play.js` (picture); a new line in a list raises `format` (CA-20). Pictures are cut by `make.py` in
+  `frentes/passagens/materiais/cuidar-do-bebe/fatia-1/`; 8.25 of the 40 credits spent. **`waitForFunction` with an async question never waits for the answer: use `untilKept` in the tests** (five other test
+  files of the site still have it: `frentes/recados/`). One independent review of the screen: 13 findings, the 5 worst fixed after
+  red tests, 8 small ones are part C (section 6 of the spec). Not tried on a real phone or tablet, no sound. Next: part C; hear the owner and his daughters; then slice 2 (board `docs/quadro-de-projeto/cuidar-do-bebe/`, page 3).
 - Before: 29/Dec/2026, eighteenth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.22.0, choosing how the
   client is, or drawing one** (game PENDENCIAS #56; board page 0, item 22; spec `docs/specs/estudio-fatia-14.md`, RN-31 to RN-35,
   CA-70 to CA-80; test `peluqueria/teste/estudio-cliente.test.js`, committed red before the code). On the choosing screen, six
