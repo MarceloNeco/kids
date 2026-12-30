@@ -14,7 +14,7 @@
 <meta name="description" content="Nana Neném: cuide de um bebê recém-nascido. Embrulhe na manta, dê de mamar no colo, faça arrotar, troque a fralda e nine até dormir. / Nana Neném: look after a newborn baby. Wrap, feed, burp, change and rock to sleep. / Nana Neném: cuida de un bebé recién nacido. Arrópalo, dale de comer, cámbialo y acúnalo.">
 <link rel="stylesheet" href="estilo.css">
 <!--
-  Nana Neném: the baby care game of Bolinho de Chuva (SolverONE, kids). Specs: docs/specs/bebe-fatia-1.md and bebe-fatia-2.md.
+  Nana Neném: the baby care game of Bolinho de Chuva (SolverONE, kids). Specs: docs/specs/bebe-fatia-1.md to bebe-fatia-4.md.
   Rules of the day without a screen (day.js), keeping on the device (keep.js), drawing (baby.js, alive.js, scene.js), screens (app.js).
   Music: the shared ../trilha.js. No login, no server: everything stays on the device. No inline script: the CSP above forbids it.
   Map: LEIA-ME.md. Version: APP_VERSION in app.js, VERSAO in sw.js and versoes.json.
@@ -41,7 +41,6 @@
 <button type="button" id="balloon" hidden data-name="O que ele quer|What he wants|Lo que quiere"></button>
 <output id="who" hidden></output>
 <output id="speed" hidden></output>
-<div id="nokeep" role="img" hidden data-name="Este aparelho não está guardando o bebê|This device is not keeping the baby|Este dispositivo no está guardando al bebé"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 30a9 9 0 0 1-1-18 12 12 0 0 1 23-1 10 10 0 0 1 1 19z"/><path d="M8 33 40 4"/></svg></div>
 
 <div id="sky" hidden><i id="path"></i><b id="moon"></b>
   <button type="button" id="sun" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-name="Puxar o sol até a lua|Pull the sun to the moon|Llevar el sol hasta la luna"></button>
@@ -49,6 +48,11 @@
 
 <nav id="tray" hidden></nav>
 <section id="start" hidden></section>
+<div id="nokeep" role="img" hidden data-name="Este aparelho não está guardando o bebê|This device is not keeping the baby|Este dispositivo no está guardando al bebé"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M13 30a9 9 0 0 1-1-18 12 12 0 0 1 23-1 10 10 0 0 1 1 19z"/><path d="M8 33 40 4"/></svg></div>
+<!-- the help button (docs/specs/bebe-fatia-4.md): two open hands and a question mark, drawn; tapped, the little hand shows the next step at once -->
+<button type="button" id="help" hidden data-name="Ajuda: o que fazer agora?|Help: what to do now?|Ayuda: ¿qué hago ahora?"><svg viewBox="-44.3 -71.2 88.5 88.5" aria-hidden="true"><defs><g id="palm"><rect x=".3" y="1.5" width="4.6" height="19" rx="2.3"/><rect x="5.2" y="-1.8" width="4.6" height="22" rx="2.3"/><rect x="10.1" y="-.6" width="4.6" height="21" rx="2.3"/><rect x="15" y="3.2" width="4.6" height="17.5" rx="2.3"/><rect x=".3" y="14" width="19.3" height="20" rx="6.5"/><rect x="-2.4" y="15" width="5.6" height="13" rx="2.8" transform="rotate(-34 .5 28)"/></g><g id="palms"><use href="#palm" transform="rotate(-20) translate(-21.5 -34)"/><use href="#palm" transform="scale(-1 1) rotate(-20) translate(-21.5 -34)"/></g><g id="ask"><path d="M-6.200 -9.500a6.200 6.200 0 1 1 9.400 5.300c-2 1.200-3.200 2.400-3.200 4.700"/><circle cx="0" cy="7.200" r="1"/></g></defs>
+  <use href="#palms" fill="#7a4a33" stroke="#7a4a33" stroke-width="4.400" stroke-linejoin="round"/><use href="#palms" fill="#fff1e2"/>
+  <g transform="translate(0 -41.5) scale(1.45)" fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#ask" stroke="#7a4a33" stroke-width="8.200"/><use href="#ask" stroke="#e8756b" stroke-width="4.400"/></g></svg></button>
 <div id="held" hidden></div>
 <svg id="hand" viewBox="0 0 48 56" aria-hidden="true"><path d="M18 30V9a4.500 4.500 0 0 1 9 0v16l12 3c4 1 5 4 4.500 7l-2 12c-.6 4-3 6-7 6H24c-3 0-5-1-7-4L7 35c-2-4 3-7 6-4z"/></svg>
 <div id="wait"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg></div>

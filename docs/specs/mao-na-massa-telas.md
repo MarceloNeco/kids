@@ -91,7 +91,7 @@ desenho a mais por quadro nas cenas 3D.
   em três pontos, porque acusava o que não é defeito: o que um quadro com rolagem esconde, as áreas de toque invisíveis
   sobre a cena 3D e os títulos só para leitor de tela. R10 foi estreitada: no desenho simples valem os botões (R2) e a
   rolagem de lado (R5); a página dele continua rolando.
-- 30/Dez/2026: construído na Mão na Massa 0.20.0 (estante 238), em `cozinha/estilo.css`, `cozinha/index.html` e três
+- 30/Dez/2026: construído na Mão na Massa 0.20.0 (estante 240), em `cozinha/estilo.css`, `cozinha/index.html` e três
   linhas de código (`passos.js`: a classe `lavando`; `places3d.js`: a área de toque de uma coisa à vista fica inteira
   dentro da cena; `app.js`: quantas coisas faltam, `--n`). O que mudou: faixas inteiras em cima e embaixo nas páginas
   que rolam (cardápio de tablet e computador, ficha da receita, álbum), com o "Cozinhar" e o "Vamos buscar" dentro da

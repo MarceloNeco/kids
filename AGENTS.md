@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, sixth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
+- Last delivery: 30/Dec/2026, eighth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.20.0, the commands always on the
   screen at any size, and prettier people** (owner, 30/Dec/2026: "otimiza isso para celular, tablet, televisão (...) widescreen, celular em pé, deitado (...) Para não sumir os comandos
   da tela, uma coisa não tampar a outra"; "os bonecos estão extremamente rudimentares e simples"; PENDENCIAS #156 and #157; game PENDENCIAS #45 and #46; specs
   `docs/specs/mao-na-massa-telas.md`, R1 to R10, CA-1 to CA-14, and `docs/specs/mao-na-massa-bonecos.md`; tests `cozinha/teste/layout-phone|tablet|wide|more|edges.test.js` and
@@ -237,9 +237,49 @@ put photos of people or children's names in the repository (it is public).
   replaced. One independent review: "pode publicar", 8 findings reproduced (2 medium, older than the slice; 6 low), over the method's limit of 5, so the slice was split: five fixed here,
   each a red test first (CA-11 to CA-14 and the photo: the kitchen stayed whole below the town after the back arrow; the river was measured too early with the animations off, no child,
   fish or hook on wide screens; the family photo could come out with shut eyes; the name of the game under the "Tela inteira" tab in Spanish lying down; a tap went through the bottom
-  strip of the album), three left as game PENDENCIAS #48. No sound, no credit spent. Shelf 238. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the
+  strip of the album), three left as game PENDENCIAS #48. No sound, no credit spent. Shelf 240. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the
   other account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: third slice (the town seen from close and inside the places in
   3D, the TV remote: game PENDENCIAS #47), own spec and red tests first.
+- Before: 30/Dec/2026, seventh (cloud coding session, baby care game conversation) — **Nana Neném 0.3.0, the help button** (owner, 30/Dec/2026: "as duas
+  mãos juntas, assim, abertas [...] com uma interrogação no meio [...] clica lá e [...] coloca a mão ali [...] onde que a pessoa tem que clicar"; game
+  PENDENCIAS #15; spec `docs/specs/bebe-fatia-4.md`, RN-65 to RN-71, CA-96 to CA-111; tests `nana-nenem/teste/help.test.js`, committed red before the code).
+  `#help` is a drawing (SVG, no letter, no emoji): two open hands side by side and a question mark. Upright it sits under the home and exit buttons; lying
+  down, in the lower left corner (his name is above). It is on every screen, never over his face. Tapped, the help that only came by waiting (balloon at 7 s,
+  glow at 11, hand at 15) comes whole at once and stays `ASK` (6) seconds of being seen (`asked` in `helping` of `app.js`); on the screens whose next step is
+  one tap (first screen, colours, name, night) the hand taps that button (`nextTap`, `point`). **It only shows: nothing of him changes and nothing is kept.**
+  A finger on a thing of the drawer or on another button, or a step that moves, ends it (`quiet`); a tap on him does not. Asked while nothing can be done, it
+  waits and its time does not run. Test hook `__game.help()`. **"At once" is counted in drawings of the page, not in lab time: the first drawing after a scene
+  opens can take most of a second here.** **A new fixed button takes room from what was there: the battery found the name plate squeezed (lying down) and the
+  mark of "not keeping" on the balloon (upright); run the whole game battery, not only the new file.** No new painting, no credit (8.25 of 40 spent).
+  One independent review: "não pode publicar", 5 findings reproduced (1 high, 1 medium, 3 low), each with its red test before the fix (RN-72 to RN-75,
+  CA-112 to CA-115, CA-99 rewritten): at the second and third tip of the blanket the button lit and no hand came (**`tips.rest` ends a little below zero:
+  ask `> 0`, never `!tips.rest`**; the hand that comes by itself was missing there too, since slice 2); asked while a step went by itself the request was
+  thrown away (only a step moved by the finger ends the help); upright, on the first screen, the mark of "not keeping" was behind the first card (the cards
+  now begin below the button and the mark sits beside it: `#nokeep` comes after `#start` in the page); **a test that waits for "at rest" right after a care
+  begins sees the rest of the moment before the change of scene starts: wait for five drawings in a row (`rest` in `help.test.js`)**; a request must not
+  put back the count of the help that comes by itself. 33 planted errors bite (one escaped and tightened a test: he turned his face away for a second and
+  the test looked too late; one changed nothing and was replaced). Left open: lying down the button is where a hand holding a tablet rests, and each touch
+  starts its six seconds again (game PENDENCIAS #16). Shelf 239. Not tried on a real phone or tablet. Left for its own pull request: the two lines for old TVs asked by the TV conversation
+  (game PENDENCIAS #14). Next: the second age (candle, 7 months sitting, first food, play, album: board page 3, section 9; about 11 new paintings, inside the
+  ceiling of 40 credits), then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, fourth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.31.0, the head seen from the side in the turn** (PENDENCIAS #154, request (d),
+  the last of the four; the owner: "Pode fazer a amostra", then "Pode fazer as 11"; spec `docs/specs/purpurina-personagem-pintada.md`, section 21, RN-66 to RN-73, CK-1 to CK-18; test
+  `purpurina-nova/teste/perfil.test.js`, committed red before the code). Each of the 12 heads has a painting of its side, `painted/side-<hair>.webp` (182 KB in all; the painting at the left, its skin mask at the top
+  right and its hair mask below it, so `dye` gives it the chosen skin and hair; `REF` in `painted-stage.js` is written by the script that cuts them, never by hand). `behind` in `painted-stage.js` asks for it
+  with the back pictures, only when nothing is worn on the head or on the face (`sideways`: hat, glasses, lipstick, eye shadow, blush and face painting keep the turn as it was, **until they have a drawing of their side: the next slice**);
+  a painting that does not arrive leaves the turn as it was. In `drawTurn` of `painted-rig.js`: with |sin of the angle of the head| from 0.8 to 0.85 the flat piece `side` fades in over the round head, mirrored when she looks to the left
+  (`grow = sin`); from 0.85 to 0.9 the round head leaves above the chin (`HEADY`, uniform `cut` of the shader: a row of the painting above which a piece is hidden; `CHIN`, or `low` of the head in `SIDES`), **in two steps so nothing is ever see-through**;
+  the earring of the ear that shows is drawn over it; a dance never takes it (`P.dance`). Long loose hair (`whole`) is drawn twice: first behind the body, then the head alone, cut at `SHOULDER`, over it (**drawn once over the body it covered her chest:
+  the older test CG-3 caught it**). The curls and the pigtails go below the chin all around the neck, so their round head leaves down to `low` (`SIDES` in `painted-stage.js`) and the neck and the top of the blouse (a hood, a collar) are drawn again
+  as a round piece of their own, built from the blouse without the head, front and back (`hood`, `hoodB` in `rear` and `drawTurn`; `collar` in `pieces`). **Drawing the blouse without the head over the shape of the head with hair left thin
+  spikes beside the neck: the shape must be the one of the blouse.** The earring hangs on the ear of the painting (`ear` of each head in `SIDES`, `hang` in `drawTurn`) and comes in with it (`veil`); the one that turns with the round head ends under the painting.
+  Two older criteria changed, spec first (section 21): CG-2 does not measure the outline on the side of the face while the head is sideways (the chin of a profile really juts out), CG-4 allows the bigger bow of the side painting.
+  **A new head needs its `side-` painting (CK-1 fails without it) and its line in `REF`.** From the side she does not blink, smile or wink. The pigtails show as one tail behind. Twenty-five planted errors, one at a time, in two rounds (before the review and after its fixes): nineteen bit; of the other six, two came after the review (the blouse without the head drawn all the way down, the hanging earring coming at once: CK-17, CK-18) and four before it
+  (the side popping in at once, the side painting of another head, the round head never cut, the far tail left) got tests of their own (CK-12, CK-13 and one more check in CK-2) and bite now. One independent review: "pode publicar",
+  3 findings reproduced (2 medium, 1 low), each fixed after its red test (CK-14 to CK-16): with the curls the hood and the collar were cut in a straight line, the earring slid from behind the ear to the cheek, a stripe of hair was left across the
+  neck of the pigtails. **When the engine throws, the stage shows the still painting of the front and says nothing: a test that compares two frames passes for nothing (it happened here, from a comment at the end of a statement in the middle of a
+  line, again); the three new tests check first that the turn was drawn (`T.turned`).** 21 image credits spent of the ceiling of 150 the owner gave;
+  how the paintings were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/`. Shelf 240. Not tried on a real phone, tablet or TV. Next: hats, glasses, make-up and face painting seen from the side (to propose to the owner, with the cost).
 - Before: 30/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.19.0, nothing covers anything, first slice** (owner,
   30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; PENDENCIAS #155; game PENDENCIAS #41; spec `docs/specs/mao-na-massa-nada-tapa-nada.md`,
   R1 to R8, CA-1 to CA-10; tests `cozinha/teste/sight-tablet|sight-phone|sight-table.test.js`, committed red before the code). Recipe steps and the family table only. `seen(object, skip)` in
