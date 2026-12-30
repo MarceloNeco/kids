@@ -1,0 +1,248 @@
+// Haircut module of the Peluqueria, slice 18: the comb asks for more than one pass
+// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-154).
+// Run: node --test peluqueria/teste/estudio-pente-passadas.test.js (from the root of the kids repository)
+// Places are in points of the paintings (1040 x 1400).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..', '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
+let server, browser, base;
+
+test.before(async () => {
+  server = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    const f = path.join(root, p);
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(r => server.listen(0, r));
+  base = 'http://localhost:' + server.address().port + '/peluqueria/estudio/';
+  browser = await chromium.launch();
+});
+test.after(async () => { await browser.close(); server.close(); });
+
+async function open(opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: 'pt-BR', serviceWorkers: 'block' });
+  const pg = await ctx.newPage(); const errors = [], outside = [];
+  if (opts.before) await opts.before(pg);
+  if (opts.lists) await pg.route(/estudio\/clients\.js/, async r => { const res = await r.fetch(); await r.fulfill({ response: res, body: opts.lists(await res.text()) }); });
+  // the platform switches (recursos.js) are asked from a folder beside the site, which the test server does not have
+  pg.on('console', m => { if (m.type() === 'error' && !/\/solverone-dados\/recursos\//.test(m.location().url)) errors.push(m.text()); });
+  pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  pg.on('request', r => { if (!r.url().startsWith('http://localhost:')) outside.push(r.url()); });
+  pg.errors = errors; pg.outside = outside;
+  await pg.goto(base + 'index.html?teste' + (opts.query || ''));
+  await pg.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout: 15000 });
+  return pg;
+}
+const P = (pg, f, a) => pg.evaluate(f, a);
+const S = (pg, name, ...args) => P(pg, ([n, a]) => window.__studio[n].apply(null, a), [name, args]);
+const at = (pg, x, y) => S(pg, 'at', x, y);
+const still = async pg => {
+  await pg.evaluate(() => { window.__k = null; });
+  await pg.waitForFunction(() => { const r = document.getElementById('client').getBoundingClientRect(), k = [r.left, r.top, r.width].map(v => v.toFixed(2)).join(); const same = window.__k === k; window.__k = k; return same; }, null, { polling: 120, timeout: 5000 });
+};
+const rest = pg => pg.waitForFunction(() => !window.__studio.busy());
+// the client in the chair, as it arrives, with the comb in the hand
+async function sit(who, opts) {
+  const pg = await open(opts);
+  if (opts && opts.sounds) await pg.waitForFunction(() => window.__studio.sound().loaded, null, { timeout: 15000 });
+  await pg.click('.client-card[data-client="' + who + '"]');
+  await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who);
+  await still(pg);
+  await pg.click('.tool[data-tool="comb"]'); await still(pg);
+  return pg;
+}
+async function again(pg, who) {
+  await S(pg, 'go', 'pick'); await pg.waitForFunction(() => window.__studio.screen() === 'pick');
+  await pg.click('.client-card[data-client="' + who + '"]');
+  await pg.waitForFunction(w => window.__studio.screen() === 'salon' && window.__studio.who() === w, who); await still(pg); await rest(pg);
+  await pg.click('.tool[data-tool="comb"]'); await still(pg);
+}
+// how much of the mess is seen at a point of the painting, 0 to 1 (the messy painting is solid at the places of these tests)
+const dot = (pg, x, y) => P(pg, ([x, y]) => document.querySelector('#client canvas.messy').getContext('2d').getImageData(x, y, 1, 1).data[3] / 255, [x, y]);
+const whole = pg => P(pg, () => { const c = document.querySelector('#client canvas.messy'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let t = 0; for (let i = 3; i < d.length; i += 4) t += d[i]; return t; });
+const inBox = (pg, r) => P(pg, r => { const d = document.querySelector('#client canvas.messy').getContext('2d').getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]).data; let t = 0; for (let i = 3; i < d.length; i += 4) t += d[i]; return t; }, r);
+async function swipe(pg, points, steps = 14) {
+  const p = []; for (const q of points) p.push(await at(pg, q[0], q[1]));
+  await pg.mouse.move(p[0].x, p[0].y); await pg.mouse.down();
+  for (let i = 1; i < p.length; i++) await pg.mouse.move(p[i].x, p[i].y, { steps });
+  await pg.mouse.up(); await rest(pg);
+}
+const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); assert.deepEqual(pg.outside, [], 'asked something from outside'); };
+const pct = v => Math.round(v * 100) + ' %';
+// places over the tidy hair where the messy painting is solid: the comb is tried at the one that asks for as many passes
+// as the test wants, with the same number all along the middle of the pass
+const SPOTS = {
+  girl: [[330, 450], [720, 450], [330, 520], [720, 520], [300, 400], [740, 400], [340, 580], [710, 580], [520, 150], [440, 170], [600, 170], [300, 480], [740, 480], [320, 620], [730, 620], [480, 120], [560, 120]],
+  boy: [[520, 200], [620, 150], [700, 200], [420, 180], [470, 140], [560, 120], [660, 240], [380, 240], [520, 110]]
+};
+const HALF = 100;                                          // a pass goes this far to each side of the place (the camera is close: the pass stays on the screen)
+async function place(pg, who, asks) {
+  for (const s of SPOTS[who]) {
+    if (await dot(pg, s[0], s[1]) < 0.95) continue;
+    let same = true;
+    for (const dx of [-60, -30, 0, 30, 60]) if (await S(pg, 'asks', s[0] + dx, s[1]) !== asks) same = false;
+    if (same) return s;
+  }
+  return null;
+}
+const pass = (pg, s, steps) => swipe(pg, [[s[0] - HALF, s[1]], [s[0] + HALF, s[1]]], steps);
+const ROWS = { girl: { rows: [60, 120, 180, 240, 300, 360, 420, 480, 540, 600, 660, 720], x0: 210, x1: 830 }, boy: { rows: [60, 110, 160, 210, 260, 310, 360], x0: 290, x1: 780 } };
+async function sweep(pg, who) { const m = ROWS[who]; for (const y of m.rows) { if (!await S(pg, 'messy')) break; await swipe(pg, [[m.x0, y], [m.x1, y]], 10); } }
+
+test('CA-143: the comb that touches the hair and lifts without moving changes nothing', async () => {
+  const pg = await sit('girl'), was = await whole(pg);
+  for (const s of [[330, 450], [520, 150], [720, 450]]) { const p = await at(pg, s[0], s[1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.mouse.up(); }
+  await rest(pg);
+  assert.equal(await whole(pg), was, 'a touch without a move took mess away');
+  assert.equal(await S(pg, 'mess'), 1);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-144: a place that asks for two passes keeps about half of its mess after one, and none after two', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), s = await place(pg, who, 2);
+    assert.ok(s, who + ': no place that asks for two passes among the places of the test');
+    await pass(pg, s);
+    let v = await dot(pg, s[0], s[1]);
+    assert.ok(v > 0.35 && v < 0.65, who + ': after one pass ' + pct(v) + ' of the mess is left there');
+    assert.equal(await S(pg, 'messy'), true);
+    await pass(pg, s);
+    v = await dot(pg, s[0], s[1]);
+    assert.ok(v < 0.08, who + ': after two passes ' + pct(v) + ' of the mess is left there');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-145: a knot asks for three passes: two thirds, one third, nothing', async () => {
+  const pg = await sit('girl'), s = await place(pg, 'girl', 3);
+  assert.ok(s, 'no knot among the places of the test');
+  const want = [[0.52, 0.80], [0.20, 0.47], [-1, 0.08]];
+  for (let n = 0; n < 3; n++) {
+    await pass(pg, s);
+    const v = await dot(pg, s[0], s[1]);
+    assert.ok(v > want[n][0] && v < want[n][1], 'after ' + (n + 1) + ' pass(es) ' + pct(v) + ' of the knot is left');
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-146: going and coming back over a place in one gesture counts twice', async () => {
+  const pg = await sit('girl'), s = await place(pg, 'girl', 2);
+  assert.ok(s, 'no place that asks for two passes');
+  await swipe(pg, [[s[0] - HALF, s[1]], [s[0] + HALF, s[1]], [s[0] - HALF, s[1]]]);
+  const v = await dot(pg, s[0], s[1]);
+  assert.ok(v < 0.08, 'there and back left ' + pct(v) + ' of the mess');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-147: the comb that stands still on a place does not go on tidying it', async () => {
+  const pg = await sit('girl'), s = await place(pg, 'girl', 2);
+  assert.ok(s, 'no place that asks for two passes');
+  await pass(pg, s);
+  const was = await dot(pg, s[0], s[1]), all = await whole(pg), p = await at(pg, s[0], s[1]);
+  assert.ok(was > 0.35, 'one pass left only ' + pct(was));
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+  for (let i = 0; i < 12; i++) { await pg.mouse.move(p.x, p.y); await pg.waitForTimeout(20); }
+  await pg.mouse.up(); await rest(pg);
+  assert.equal(await dot(pg, s[0], s[1]), was, 'the comb standing still tidied the place');
+  assert.equal(await whole(pg), all, 'the comb standing still took mess away');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-148: the same pass, slow or fast, takes the same mess', async () => {
+  const left = [];
+  for (const steps of [3, 30]) {
+    const pg = await sit('girl'), s = await place(pg, 'girl', 2);
+    assert.ok(s, 'no place that asks for two passes');
+    await pass(pg, s, steps);
+    left.push(await dot(pg, s[0], s[1]));
+    clean(pg); await pg.context().close();
+  }
+  assert.ok(left[0] > 0.35 && left[0] < 0.65, 'the fast pass left ' + pct(left[0]));
+  assert.ok(Math.abs(left[0] - left[1]) <= 0.04, 'fast left ' + pct(left[0]) + ', slow left ' + pct(left[1]));
+});
+
+test('CA-149: about a third of the mess is knots, the rest asks for two passes, and the knots are somewhere else when the client sits again', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who), k = await S(pg, 'knots');
+    assert.ok(k && k.two > 0 && k.three > 0, who + ': ' + JSON.stringify(k));
+    assert.equal(k.other, 0, who + ': places that ask for another number of passes');
+    const share = k.three / (k.two + k.three);
+    assert.ok(share >= 0.15 && share <= 0.45, who + ': ' + pct(share) + ' of the mess is knots');
+    await again(pg, who);
+    const k2 = await S(pg, 'knots');
+    assert.notEqual(k2.mark, k.mark, who + ': the knots are in the same places when the client sits again');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-150: the sweep that used to tidy the whole hair at once leaves it messy; repeated, it tidies in three sweeps at most', async () => {
+  for (const who of ['girl', 'boy']) {
+    const pg = await sit(who);
+    await sweep(pg, who);
+    assert.equal(await S(pg, 'messy'), true, who + ': one sweep tidied the hair');
+    assert.ok(await S(pg, 'mess') > 0.5, who + ': one sweep left only ' + pct(await S(pg, 'mess')) + ' of the mess to comb');
+    let n = 1;
+    while (n < 3 && await S(pg, 'messy')) { await sweep(pg, who); n++; }
+    assert.equal(await S(pg, 'messy'), false, who + ': three sweeps did not tidy the hair: ' + pct(await S(pg, 'mess')) + ' left');
+    assert.equal(await whole(pg), 0, who + ': the tidy hair still shows mess');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-151: a place with half of its mess does not count as combed, and the wisps that hang from it stay whole', async () => {
+  // one pass inside the hair on the top of the head: the wisps above it hang from there
+  const pg = await sit('girl'), above = [300, 0, 740, 60], was = await inBox(pg, above);
+  assert.ok(was > 100000, 'no wisps above the top of the head: ' + was);
+  await swipe(pg, [[300, 200], [740, 200]], 12);
+  assert.ok(await dot(pg, 520, 200) < 0.85, 'the pass took nothing on the top of the head');
+  assert.equal(await S(pg, 'mess'), 1, 'a place with mess left counts as combed');
+  assert.equal(await inBox(pg, above), was, 'the wisps above went with a place that is not combed yet');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-152: the comb sounds while it takes mess away, also when no place is done yet; a touch without a move is silent', async () => {
+  const pg = await sit('girl', { sounds: true });
+  const p = await at(pg, 330, 450);
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.mouse.up(); await rest(pg);
+  assert.deepEqual((await S(pg, 'sound')).heard, [], 'a touch without a move sounded');
+  const s = await place(pg, 'girl', 2);
+  assert.ok(s, 'no place that asks for two passes');
+  await pass(pg, s);
+  assert.equal(await S(pg, 'mess'), 1, 'one pass finished a place');
+  assert.ok((await S(pg, 'sound')).heard.includes('+comb-brush'), 'the first pass was silent: ' + (await S(pg, 'sound')).heard.join());
+  clean(pg); await pg.context().close();
+});
+
+test('CA-153: wet hair is combed in a wider band', async () => {
+  const drop = {};
+  for (const wet of [0, 0.6]) {
+    const pg = await sit('girl');
+    await S(pg, 'wet', wet);
+    const s = [330, 450], off = [s[0], s[1] + 85], was = await dot(pg, off[0], off[1]);
+    await pass(pg, s);
+    drop[wet] = was - await dot(pg, off[0], off[1]);
+    clean(pg); await pg.context().close();
+  }
+  assert.ok(drop[0] < 0.01, 'dry hair lost mess 85 points beside the pass: ' + pct(drop[0]));
+  assert.ok(drop[0.6] > 0.04, 'wet hair lost only ' + pct(drop[0.6]) + ' of its mess 85 points beside the pass');
+});
+
+test('CA-154: the numbers of the comb are in its line of the lists, not in the engine', async () => {
+  const lists = fs.readFileSync(path.join(root, 'peluqueria', 'estudio', 'clients.js'), 'utf8');
+  const line = lists.split('\n').filter(l => /id: 'comb'/.test(l))[0] || '';
+  assert.match(line, /asks: 2\b/); assert.match(line, /knots: 3\b/); assert.match(line, /knotted: 0\.3\b/);
+  // with other numbers in the line, the comb obeys them: one pass everywhere, no knots
+  const pg = await sit('girl', { lists: t => t.replace(/asks: 2\b/, 'asks: 1').replace(/knotted: 0\.3\b/, 'knotted: 0') });
+  const k = await S(pg, 'knots');
+  assert.equal(k.two + k.three, 0, 'the engine did not read the line: ' + JSON.stringify(k));
+  await pass(pg, [330, 450]);
+  assert.ok(await dot(pg, 330, 450) < 0.08, 'with one pass asked, one pass left ' + pct(await dot(pg, 330, 450)));
+  clean(pg); await pg.context().close();
+});

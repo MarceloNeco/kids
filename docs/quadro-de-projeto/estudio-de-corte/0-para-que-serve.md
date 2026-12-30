@@ -274,6 +274,14 @@ O resto da página continua como foi aprovado. Estes pontos entram no desenho da
     leitura. **Na primeira fatia jogável** existem dois clientes (menina de cabelo liso comprido, menino de cabelo
     crespo): a tela mostra os dois e o botão de sortear. As outras escolhas entram quando entrarem os personagens da
     Purpurina Nova Era (item 17), que já têm tom de pele e cabelo para escolher.
+23. **O pente estava fácil demais (30/Dez/2026):** "quando você está penteando o cabelo, estava muito fácil. Você
+    simplesmente passa onde o cabelo está se penteando, ele penteia na hora. Às vezes tem que passar várias vezes, assim,
+    né? Como se fosse um movimento natural do penteado. Você não simplesmente passa e o cabelo tá limpo". Entra: o cabelo
+    desembaraça aos poucos, duas passadas na maior parte, três onde há nó (`docs/specs/estudio-fatia-18.md`).
+24. **Revelação de vários lados, a tela (30/Dez/2026):** mostrada ao dono uma figura da proposta (a menina grande, uma
+    vista de cada vez, passando sozinha: frente, um lado, costas, o outro lado, e termina de frente; cada vista vira uma
+    fotinho pregada no alto, ao lado da foto de como chegou; tocar na fotinho mostra a vista de novo). Resposta dele:
+    "Pode sim, seguir em frente." Detalha o item 7. A figura está em `frentes/passagens/materiais/estudio-revelacao/`.
 
 ## Histórico
 
