@@ -21,7 +21,8 @@
    of clients.js), with its own paintings and its own strands, built like a client once its paintings have come. Its line
    says whose view it is (of) and which hair of that client it shows (fits): the columns and the heights that match. When
    the head turns, the cuts of the strands that changed since the last turn, the dye when it changed, and how wet the hair
-   is go from the one in the chair to the other.
+   is go from the one in the chair to the other. A view may have its braids (spec docs/specs/estudio-fatia-17.md): the head
+   turns with braids in the hair too, and the other one gets as much braid as this one has (even), in the same colour.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
 (function () {
