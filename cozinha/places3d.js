@@ -80,7 +80,7 @@ const BUILD = {
       const name = q(pe, '.pe-nome'); if (name) hits.push({ el: name, on: [x, 0, z + 1.9], label: true });
       if (top) moves.push(t => { if (!c.calm) top.rotation.z = Math.sin(t * 1.1 + i) * 0.018; });
     });
-    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(cols === 1 && n > 1 ? 6.6 : w, d + 1.2, 4.4), tilt: rows > 1 ? 0.8 : 0.4, chef: [c.tall ? (cols === 1 && n > 1 ? -1.9 : w / 2 - 0.7) : -w / 2 + 0.45, d / 2 + 0.15], size: c.tall ? 0 : 1.09 };
+    return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(cols === 1 && n > 1 ? 6.6 : w, d + 1.2, 4.4), tilt: rows > 1 ? 0.8 : 0.4, chef: [c.tall ? (cols === 1 && n > 1 ? -1.9 : w / 2 - 0.7) : -w / 2 + 0.45, d / 2 + 0.15], size: 1.09 };
   },
   galinheiro(c) {
     const nests = qa(c.area, '.ninho'), spots = c.tall ? [[-1.75, -1.5], [1.75, -1.5], [0, 1.6]] : [[-3.5, 0], [0, 0.4], [3.5, 0]], w = c.tall ? 7 : 11, d = c.tall ? 7 : 4.6, still = lawn(w, d, 21), keep = [], hits = [], moves = [];
