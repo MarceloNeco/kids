@@ -80,6 +80,43 @@
   const pick = (all, grip) => { const [first, next] = Object.keys(all).sort((a, b) => all[b] - all[a]), w = all[first] - all[next]; return { kind: first === 'palm' && grip > 0.5 ? 'fist' : first, wide: 0.42 + 0.58 * w, long: first ? 1 : 1 - CURL * grip * (1 - w), grip, all }; };
   const withPhone = show => pick({ '': 0, hip: 1 - show, palm: show, clap: 0 }, 1);   // the hand of the phone, on the left of the picture. show = 1: its screen looks at you, the fingers over it; 0: you see its back and the back of the hand
   const hand = (kind, grip) => pick({ '': 0, hip: 0, palm: 0, clap: 0, [kind]: 1 }, grip == null ? 1 : grip);
+  // ---------- the phone follows the hand (spec purpurina-celular.md, RN-17 to RN-19) ----------
+  // The hand that points up shows the back of the phone (she is looking at its screen); the hand that points down, or the one she turns to you in a wave (P.showing), shows the screen.
+  // The side changes only when the hand is clearly on the other side (CLEAR), and then the phone turns around itself in FLIP seconds, thin in the middle (THIN): never a swap from one frame to the next
+  const CLEAR = 0.15, FLIP = 0.28, THIN = 0.18, KEPT = 0.6, FREE = 0.85, SWING = 22, PAST = 0.04, MOST = 20;   // FREE: from which length on the screen the hand is left as the arm puts it; SWING: how fast it goes round, radians in a second
+  const aim = P => { const k = P.phoneIn || 'L', w = P['wr' + k], t = P['tip' + k], u = (w[1] - t[1]) / (Math.hypot(t[0] - w[0], t[1] - w[1], t[2] - w[2]) || 1), v = sst(0.35, 0.65, P.showing || 0); return u * (1 - v) - v; };   // +1 = the hand points up, -1 = it points down or shows the screen
+  const sideOf = (a, was) => a > CLEAR ? 0 : a < -CLEAR ? 1 : was;   // how much of the screen that asks for: 0 = the back. Near the horizontal: what it was
+  const snap = P => { const a = aim(P); return sideOf(a, a > 0 ? 0 : 1); };   // a pose alone, with nothing before it
+  // an angle that follows another one (from a to b, by the shortest way, in dt seconds) and never turns faster than SWING: on it, it stays on it; behind it, it catches up
+  const short = d => Math.atan2(Math.sin(d), Math.cos(d));
+  function chase(x, a, b, dt) {
+    if (dt <= 0) return x; const w = short(b - a) / dt, e = short(a - x), s = e < 0 ? -1 : 1, close = SWING - w * s;   // close: how fast the gap shrinks
+    if (Math.abs(e) < 1e-9) return Math.abs(w) <= SWING ? x + w * dt : x + Math.sign(w) * SWING * dt;
+    const t = close > 0 ? Math.abs(e) / close : Infinity; if (t >= dt) return x + s * SWING * dt;
+    return Math.abs(w) <= SWING ? x + e + w * dt : x + s * SWING * t + Math.sign(w) * SWING * (dt - t);
+  }
+  const nudge = (v, to, by) => v < to ? Math.min(to, v + by) : Math.max(to, v - by);
+  // past(d) = the pose of the same person d seconds before, now = the clock. The hand of the phone gets as much of each side as there is at this moment: it looks back until the side was the same one for a whole turn, and comes from there.
+  // It looks at the same moments in every frame (every PAST of the clock), so what was decided at one of them is decided the same way in the next frame
+  function facing(P, past, now) {
+    const k = P.phoneIn || 'L', h = P['hand' + k]; if (!P.body.phone || !h) return P;
+    const since = now == null ? 0 : now - Math.floor(now / PAST) * PAST, ago = j => j ? since + (j - 1) * PAST : 0, got = [P], at = j => got[j] || (got[j] = past(ago(j))), long = j => Math.hypot(...onScreen(at(j), k));
+    // the hand that points at you (RN-17): from the last moment it had been whole for a while, it never goes round faster than SWING. So when the arm makes it jump over, it goes round instead
+    let j = 0, whole = 0; while (j < 12 && whole < 3) whole = long(j++) >= FREE ? whole + 1 : 0; P.handTo = null;   // half a second back is enough: by then it has caught up
+    if (j > 3) { const way = Q => { const q = onScreen(Q, k); return Math.hypot(...q) < 1e-3 ? null : Math.atan2(q[1], q[0]); }, first = whole < 3 ? j - 1 : j - 3; let a = way(at(first)), was = a, then = ago(first);
+      // where it jumps over between two of the moments, it looks in the middle (twice) for when that was
+      const go = (to, when, deep) => { if (to == null) return; if (a == null) { a = was = to; then = when; return; } const dt = then - when; if (deep && dt > 0.006 && Math.abs(short(to - was)) > SWING * dt) { const mid = (then + when) / 2; go(way(past(mid)), mid, deep - 1); go(to, when, deep - 1); return; } a = chase(a, was, to, dt); was = to; then = when; };
+      for (let i = first - 1; i >= 0; i--) go(way(at(i)), ago(i), 2); P.handTo = a; }
+    if (h.all.hold) return P;   // the hand of the selfie: she looks at the screen
+    // the side (RN-18, RN-19)
+    const a = j => aim(at(j)); let from = -1, want = null;
+    for (let j = 1; j <= MOST && from < 0; j++) { const c = sideOf(a(j), null); if (c == null || ago(j) < FLIP) continue; let i = j, calm = true; while (calm && ago(j) - ago(i) < FLIP - 1e-9) { const q = sideOf(a(--i), null); calm = q == null || q === c; } if (calm) { from = i; want = c; } }
+    if (from < 0) { from = MOST; for (let d = ago(MOST) + 0.3; want == null && d < 3; d += 0.3) want = sideOf(aim(past(d)), null); if (want == null) want = a(from) > 0 ? 0 : 1; }   // it did not rest in all that time: the last time it was clearly on one side, however long ago
+    let v = want; for (let i = from - 1; i >= 0; i--) { const dt = (ago(i + 1) - ago(i)) / FLIP, c = sideOf(a(i), want); if (c === want) { v = nudge(v, want, dt); continue; } const f = Math.min(1, Math.max(0, ((c ? -CLEAR : CLEAR) - a(i + 1)) / (a(i) - a(i + 1)))); v = nudge(nudge(v, want, f * dt), c, (1 - f) * dt); want = c; }
+    P['hand' + k] = withPhone(v); return P;
+  }
+  // how wide the phone is seen: whole from the front and from the back, its edge in the middle of the turn. In the hand of the selfie it does what the hand does
+  const thin = h => { const f = h.all.palm || 0, b = h.all.hip || 0; return mix(Math.max(THIN, Math.abs(Math.cos(Math.PI * f / (f + b || 1)))), h.wide, Math.min(1, Math.max(0, (1 - f - b) / 0.15))); };
   // takes a hand to a place of the picture, [x, y] with the arm as straight as it goes, to the front, or [x, y, z] with the elbow down. The hand stands up; lean = how much to the outside
   function reach(P, k, to, lean) {
     const B = P.body, sd = k === 'L' ? -1 : 1, up = UPPER * B.arms, fore = FORE * B.arms, full = (up + fore) * 0.985, S = P['sh' + k]; let z = to[2] == null ? S[2] : to[2], v;
@@ -93,7 +130,7 @@
     for (const k in P) if (Array.isArray(P[k]) && P[k].length === 3) P[k] = turn(P[k]); if (P.cloth) for (const k in P.cloth) P.cloth[k] = turn(P.cloth[k]); return P;
   }
   const GRAB = [26, 83];   // the middle of the phone, from the wrist of the hand that shows its back: towards her and up, in the painting
-  function phoneAt(P) { const k = P.phoneIn || 'L', sd = k === 'L' ? 1 : -1, w = project(P['wr' + k]), t = project(P['tip' + k]), l = Math.hypot(t[0] - w[0], t[1] - w[1]) || 1, u = [(t[0] - w[0]) / l, (t[1] - w[1]) / l], long = l / HAND, wide = P.body.hand * w[2]; return [w[0] + u[0] * GRAB[1] * long - u[1] * GRAB[0] * sd * wide, w[1] + u[1] * GRAB[1] * long + u[0] * GRAB[0] * sd * wide, wide]; }
+  function phoneAt(P) { const k = P.phoneIn || 'L', sd = k === 'L' ? 1 : -1, w = project(P['wr' + k]), t = handTip(P, k), l = Math.hypot(t[0] - w[0], t[1] - w[1]) || 1, u = [(t[0] - w[0]) / l, (t[1] - w[1]) / l], long = l / HAND, wide = P.body.hand * w[2]; return [w[0] + u[0] * GRAB[1] * long - u[1] * GRAB[0] * sd * wide, w[1] + u[1] * GRAB[1] * long + u[0] * GRAB[0] * sd * wide, wide]; }
   function pose(t, w, s, o) {
     o = o || {}; const n0 = k => o[k] || 0;
     const B = o.body || KID, spin = (o.spin || 0) % 2, face = n0('face') * D2R, P = { body: B, clock: s, spin: spin || (o.face == null ? 0 : 1e-6), dance: o.face != null && !spin }, TAU = Math.PI * 2, stand = 1 - w, breath = Math.sin(s * 1.5);
@@ -143,7 +180,7 @@
       // the hand: hanging, palm to you (a raised arm), from the side (clapping) or on the hip. When the wrist rolls the hand gets narrow, and there it changes. o.fist = how closed it is (grip): one of the 10 pictures from the open hand to the fist
       const up = sst(25, 125, Math.max(A[1][1], Math.acos(Math.cos(A[1][1]) * Math.cos(A[1][0]))) / D2R), rest = o.free ? sst(0, 0.6, k === 'R' && o.onHip || 0) : k === 'R' && o.hip || k === 'L' && o.hipL || 0, fold = sst(0.25, 0.75, n0('fold' + k)), all = { '': (1 - up) * (1 - rest), hip: (1 - up) * rest + up * n0('onHead' + k), palm: up * (1 - n0('clap')) * (1 - n0('onHead' + k)), clap: up * n0('clap') }, grip = n0('fist');
       if (fold) { for (const h in all) all[h] *= 1 - fold; all.hip += fold; }
-      P['hand' + k] = k === 'L' && B.phone ? withPhone(o.free ? 1 : n0('wave')) : pick(all, grip);
+      if (k === 'L' && B.phone) { P.showing = o.free ? 0 : n0('wave'); P.handL = withPhone(snap(P)); } else P['hand' + k] = pick(all, grip);
     }
     if (o.face != null && !spin) {   // dancing turned to one side: everything was placed from the front, now it goes round
       const move = n0('side'), at = (p, a) => { const q = turned([p[0] - move, p[1], p[2]], a); q[0] += move; return q; }; P.angle = { hips: face, chest: face * 0.9 + n0('shoulders') * D2R, head: face * 0.42 };
@@ -175,7 +212,7 @@
     const sh = go(P.neck, up, -40 * B.trunk); for (const [k, sd] of [['L', -1], ['R', 1]]) {
       const w = 87 * B.chest, r = m.shoulderRoll * D2R; P['sh' + k] = [sh[0] + sd * w * Math.cos(chest) * Math.cos(r), sh[1] + sd * w * Math.sin(r) - breath, -sd * w * Math.sin(chest)];
       P['el' + k] = go(P['sh' + k], m['ua' + k], UPPER * B.arms); P['wr' + k] = go(P['el' + k], m['fa' + k], FORE * B.arms); P['tip' + k] = go(P['wr' + k], m['fa' + k], HAND * B.hand);
-      const u = m['fist' + k] == null ? sst(25, 75, high(m, k)) : m['fist' + k]; P['hand' + k] = k === 'L' && B.phone ? withPhone(1) : pick({ '': 1 - u, hip: 0, palm: u, clap: 0 }, 0.8 + 0.2 * Math.max(0, 2 * u - 1));
+      const u = m['fist' + k] == null ? sst(25, 75, high(m, k)) : m['fist' + k]; P['hand' + k] = k === 'L' && B.phone ? withPhone(snap(P)) : pick({ '': 1 - u, hip: 0, palm: u, clap: 0 }, 0.8 + 0.2 * Math.max(0, 2 * u - 1));
     }
     return P;
   }
@@ -196,6 +233,13 @@
     return P;
   }
   const project = p => { const s = CAM_D / (CAM_D - p[2]); return [CX + (p[0] - CX) * s, CAM_Y + (p[1] - CAM_Y) * s, s]; };
+  // the hand as the arm puts it on the screen, from the wrist, in hand lengths
+  const onScreen = (P, k) => { const w = project(P['wr' + k]), t = project(P['tip' + k]), n = HAND * P.body.hand * w[2]; return [(t[0] - w[0]) / n, (t[1] - w[1]) / n]; };
+  // where the hand ends on the screen. The hand of the phone never points at you so much that it becomes a line (RN-17): it keeps KEPT of its length, and points where it was pointing (P.handTo, from facing) instead of jumping over
+  function handTip(P, k) {
+    const t = project(P['tip' + k]); if (!P.body.phone || k !== (P.phoneIn || 'L')) return t; const q = onScreen(P, k), r = Math.hypot(...q); if (r >= FREE && P.handTo == null) return t;
+    const w = project(P['wr' + k]), n = HAND * P.body.hand * w[2], a = P.handTo != null ? P.handTo : r > 1e-3 ? Math.atan2(q[1], q[0]) : -Math.PI / 2, l = r >= FREE ? r : Math.sqrt(r * r + KEPT * KEPT * (1 - (r / FREE) ** 2) ** 2); return [w[0] + Math.cos(a) * l * n, w[1] + Math.sin(a) * l * n, t[2]];
+  }
   // 2D affine of each bone: rest segment -> projected segment (length may shrink with depth, width follows the camera)
   function matrices(P) {
     const out = new Float32Array(NAMES.length * 6), B = P.body;
@@ -208,7 +252,7 @@
     seg('pelvis', q('hips'), q('waist'), B.hip); seg('chest', q('waist'), q('neck'), B.chest);
     const n = q('neck'), hl = len('neck', 'head') * B.head, ny = n[1] + P.headNod + B.drop; put('head', [n[0], ny], [n[0] + Math.sin(P.headRoll) * hl, ny - Math.cos(P.headRoll) * hl], n[2] * B.head);
     for (const k of ['L', 'R']) {
-      const arm = B.limb * (B.thin || 1); seg('ua' + k, q('sh' + k), q('el' + k), arm); seg('fa' + k, q('el' + k), q('wr' + k), arm); seg('ha' + k, q('wr' + k), q('tip' + k), B.hand);
+      const arm = B.limb * (B.thin || 1); seg('ua' + k, q('sh' + k), q('el' + k), arm); seg('fa' + k, q('el' + k), q('wr' + k), arm); seg('ha' + k, q('wr' + k), handTip(P, k), B.hand);
       seg('th' + k, q('hip' + k), q('kn' + k), B.limb); seg('si' + k, q('kn' + k), q('an' + k), B.limb);
       const a = q('an' + k), pt = P['pitch' + k], fl = FOOT * B.foot * a[2] * (pt > 0 ? 1 + 0.2 * pt : 1 + 0.32 * pt), r = P['turn' + k] - (k === 'L' ? 0 : 0);
       const rest = (J['sol' + k][0] - J['an' + k][0]) / FOOT; if (P.dance) { const v = pt * Math.sin(P['foot' + k]), x = (rest * 0.4 + r) * Math.cos(P['foot' + k]) * fl, h = fl * (1 - LOW * Math.abs(Math.sin(P['foot' + k]))), c = Math.cos(v), s = Math.sin(v); put('fo' + k, a, [a[0] + x * c - h * s, a[1] + x * s + h * c], a[2] * B.foot); } else
@@ -467,7 +511,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       };
       // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
       const shell = n => { const f = parts[n]; if (!f || !f.n) return; const g = parts[n + 'B'], held = n === 'arm' + (P.phoneIn || 'L') && parts.phoneF, h = (P.dance || held) && n.startsWith('arm') ? held && c < 0 && !P.dance ? { ...P.handL, kind: P.handL.kind === 'hip' ? 'palm' : 'hip', k: 'L' } : { ...P['hand' + n[3]], k: n[3] } : null, bare = h && h.kind && f.tx2 && (!g || g.tx2), back = one(g ? n + 'B' : n, 'back', null, undefined, bare && (g || f).tx2, bare ? null : h), front = one(n, 'front', null, undefined, bare && f.tx2, bare ? null : h); if (!back || !front) return;
-        for (const p of f.round && f.round.tail ? [0, 1, 2] : [undefined]) { if (!P.dance || /^(leg|body)/.test(n)) back(1, p); if (!P.dance) front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } if (bare) { if (held) one(phoneOf(parts, h, P.clock), 'side', () => 0, 0, null, h); one(pic(h) + h.k, 'side', () => 0, 0, null, h); } };
+        for (const p of f.round && f.round.tail ? [0, 1, 2] : [undefined]) { if (!P.dance || /^(leg|body)/.test(n)) back(1, p); if (!P.dance) front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } if (bare) { if (held) one(phoneOf(parts, h, P.clock), 'side', () => 0, 0, null, { ...h, wide: thin(h) }); one(pic(h) + h.k, 'side', () => 0, 0, null, h); } };
       const far = P.shL[2] < P.shR[2] ? 'armL' : 'armR', close = far === 'armL' ? 'armR' : 'armL', wrist = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'], legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'];
       const behindHer = () => one('backS', 'back', (x, y) => parts.backS.flap ? -60 - 0.25 * Math.abs(x - CX) : -70 + 56 * Math.min(1, ((x - CX) / 170) ** 2), 0), bag = () => one('bag', 'side', () => 0, 0), bagLast = side && !P.dance ? s < 0 : c > 0;   // in a dance the bag stays in front: it never goes away and comes back
       if (c >= 0) { behindHer(); one('hair', 'back', null, 0); } else one('rise', 'back', () => 0, 0);
@@ -502,7 +546,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       };
       for (const name of order) {
         if (!name.startsWith('arm') || !parts[name] || !parts[name].n) { one(name); continue; }
-        const k = name[3], h = P['hand' + k], other = h.kind && parts[name].tx2; one(name, other, k, other ? null : h); if (other) { if (k === (P.phoneIn || 'L') && parts.phoneF) one(phoneOf(parts, { ...h, k }, P.clock), null, k, h); one(pic(h) + k, null, k, h); }
+        const k = name[3], h = P['hand' + k], other = h.kind && parts[name].tx2; one(name, other, k, other ? null : h); if (other) { if (k === (P.phoneIn || 'L') && parts.phoneF) one(phoneOf(parts, { ...h, k }, P.clock), null, k, { ...h, wide: thin(h) }); one(pic(h) + k, null, k, h); }
       }
     }
     // around the elbow a point goes along an arc, so a bent elbow is round and keeps the width of the arm (a mean of two bones would make it sharp)
@@ -513,5 +557,5 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, FOLD, HOLD, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HOLD, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, facing, flat: thin, handTip, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);
