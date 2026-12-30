@@ -22,7 +22,7 @@ test.before(async () => {
 test.after(async () => { await browser.close(); server.close(); });
 
 async function open(opts = {}) {
-  const ctx = opts.ctx || await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, locale: opts.locale || 'pt-BR', reducedMotion: opts.calm ? 'reduce' : 'no-preference' });
+  const ctx = opts.ctx || await browser.newContext({ hasTouch: !!opts.touch, viewport: opts.viewport || { width: 390, height: 844 }, locale: opts.locale || 'pt-BR', reducedMotion: opts.calm ? 'reduce' : 'no-preference' });
   const pg = await ctx.newPage(); pg.errors = []; pg.outside = [];
   if (opts.before) await opts.before(pg);
   await pg.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
@@ -144,7 +144,7 @@ test('CA-27: the cloth or the bottle, always in the lap; then the burp, still in
 
 test('CA-28: the diaper: a cloth over him from the first step to the last', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })), covers = []; await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper');
-  await pg.evaluate(() => { window.__c = []; const f = () => { const s = window.__game.state(); if (s.care) { const c = document.querySelector('#cover'), r = c.getBoundingClientRect(); window.__c.push([s.step, s.at, Number(getComputedStyle(c).opacity), r.width > 60 && !c.hidden, s.place]); requestAnimationFrame(f); } }; f(); });
+  await pg.evaluate(() => { window.__c = []; const f = () => { const s = window.__game.state(); if (s.care) { const c = document.querySelector('#cover'), r = c.getBoundingClientRect(); const q = window.__baby.box(), h = q.bottom - q.top, x = (q.left + q.right) / 2, over = r.left < x - h * .15 && r.right > x + h * .15 && r.top < q.top + h * .6 && r.bottom > Math.min(innerHeight, q.top + h * .8); window.__c.push([s.step, s.at, Number(getComputedStyle(c).opacity), over && !c.hidden, s.place]); requestAnimationFrame(f); } }; f(); });
   for (let i = 0; i < 4; i++) { const s = await state(pg); if (!s.care) break; await tap(pg, await at(pg, 'thing')); await until(pg, n => window.__game.state().care === null || window.__game.state().step > n, s.step); }
   await until(pg, () => window.__game.state().care === null); const list = await pg.evaluate(() => window.__c); assert.ok(list.length > 60); assert.ok(new Set(list.map(l => l[0])).size === 4);
   const bad = list.find(l => l[2] < .99 || !l[3] || l[4] !== 'changer'); assert.equal(bad, undefined, 'not covered: ' + JSON.stringify(bad)); assert.equal(covers.length, 0); await pg.context().close();
@@ -257,4 +257,45 @@ test('CA-39: three languages, nothing outside, no error', { timeout: 60000 }, as
 test('CA-40: three babies: three cards and no room for another', { timeout: 60000 }, async () => {
   const pg = await withBaby([SECOND, SECOND, Object.assign({}, SECOND, { want: 'diaper' })], { stay: true }); assert.equal(await pg.locator('.baby-card').count(), 3); assert.equal(await pg.locator('#new:visible').count(), 0);
   await pg.click('.baby-card >> nth=0'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).baby.id, 'b2', 'the last visited is not the first'); await pg.context().close();
+});
+
+// --- found by the review of the screen ---
+test('CA-42: the name being written survives the keyboard and the turning of the device', { timeout: 60000 }, async () => {
+  const pg = await withBaby({ day: 2, nights: 1, plant: 2, asleep: true, want: null }); await pg.click('#more'); await until(pg, () => window.__game.state().screen === 'name'); await wait(800);
+  await pg.click('#name'); await pg.keyboard.type('Zu'); await pg.setViewportSize({ width: 390, height: 520 }); await wait(300); await pg.keyboard.type('zu'); assert.equal(await pg.inputValue('#name'), 'Zuzu');
+  const cut = () => pg.evaluate(() => ['#name', '#nameok'].some(q => { const b = document.querySelector(q).getBoundingClientRect(); return b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth; })); assert.equal(await cut(), false, 'the field is out of the screen');
+  await pg.setViewportSize({ width: 844, height: 390 }); await wait(300); assert.equal(await pg.inputValue('#name'), 'Zuzu'); assert.equal(await cut(), false); await pg.click('#nameok'); await until(pg, () => window.__game.state().baby.name === 'Zuzu'); await pg.context().close();
+});
+
+test('CA-43: on a low screen lying down the drawer never covers the sun nor his face', { timeout: 90000 }, async () => {
+  for (const [width, height] of [[568, 320], [740, 300], [844, 340], [667, 375]]) {
+    const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' }), { viewport: { width, height }, calm: true }); await wait(500);
+    const q = await pg.evaluate(() => { const b = e => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }; return { sky: b(document.querySelector('#sky')), tray: b(document.querySelector('#tray')), face: window.__game.face(), all: [...document.querySelectorAll('#tray button')].map(b), H: innerHeight }; });
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0, tag = width + 'x' + height; assert.equal(q.all.length, 3);
+    assert.ok(!over(q.sky, q.tray), tag + ' the drawer is over the sun'); assert.ok(!over(q.face, q.tray), tag + ' the drawer is over his face'); assert.ok(q.tray.bottom <= q.H); for (const b of q.all) assert.ok(b.right - b.left >= 60 && b.bottom - b.top >= 60 && b.bottom <= q.tray.bottom && b.top >= q.tray.top, tag + ' button'); await pg.context().close();
+  }
+});
+
+test('CA-44: a finger resting on the screen stops neither the game nor the help', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' }), { touch: true }), cdp = await pg.context().newCDPSession(pg), rest = { x: 12, y: 500, id: 1 };
+  const go = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints }); await go('touchStart', [rest]);
+  await until(pg, () => window.__game.state().balloon, null, 11000); await until(pg, () => window.__game.state().hand, null, 11000);
+  const p = await at(pg, 'care-diaper'); await go('touchStart', [rest, { x: p.x, y: p.y, id: 2 }]); await wait(80); await go('touchEnd', [rest]); await until(pg, () => window.__game.state().care === 'diaper', null, 3000);
+  const t = await at(pg, 'thing'); await go('touchStart', [rest, { x: t.x, y: t.y, id: 3 }]); await wait(80); await go('touchEnd', [rest]); await until(pg, () => window.__game.state().step === 1, null, 5000); await go('touchEnd', []); await pg.context().close();
+});
+
+test('CA-45: each of the three folds shows on him', { timeout: 60000 }, async () => {
+  const pg = await open({ calm: true }); await pg.click('#new'); await until(pg, () => window.__game.state().screen === 'arrive'); await wait(900); const shots = [];
+  const shot = async () => { const q = await pg.evaluate(() => window.__baby.box()); shots.push((await pg.screenshot({ clip: { x: q.left, y: q.top, width: q.right - q.left, height: q.bottom - q.top } })).toString('base64')); };
+  await pg.evaluate(() => { document.head.insertAdjacentHTML('beforeend', '<style>#under, #hand, #tray { visibility: hidden !important; }</style>'); }); await shot();
+  for (let i = 0; i < 3; i++) { await pg.evaluate(() => document.querySelector('#go').click()); await until(pg, n => window.__game.state().tips === n || window.__game.state().screen === 'colors', i + 1); await wait(700); await shot(); }
+  const part = await pg.evaluate(async list => {
+    const all = []; for (const s of list) { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = 100; c.height = 180; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 100, 180); all.push(g.getImageData(0, 0, 100, 180).data); }
+    return [1, 2, 3].map(k => { let n = 0; for (let i = 0; i < all[k].length; i += 4) if (Math.abs(all[k][i] - all[k - 1][i]) + Math.abs(all[k][i + 1] - all[k - 1][i + 1]) + Math.abs(all[k][i + 2] - all[k - 1][i + 2]) > 24) n++; return n / 18000; });
+  }, shots);
+  assert.ok(part.every(v => v > .1), 'how much of him changes at each fold: ' + part.map(v => v.toFixed(3))); await pg.context().close();
+});
+
+test('CA-46: two quick taps on the sun of the morning do not skip the name', { timeout: 60000 }, async () => {
+  for (const [width, height] of SIZES) { const pg = await withBaby({ day: 2, nights: 1, plant: 2, asleep: true, want: null }, { viewport: { width, height } }), p = await at(pg, 'more'); await tap(pg, p); await wait(120); await tap(pg, p); await wait(500); assert.equal((await state(pg)).screen, 'name', width + 'x' + height); await wait(400); await pg.click('#later'); await until(pg, () => window.__game.state().screen === 'room'); await pg.context().close(); }
 });

@@ -119,8 +119,13 @@ parte no endereço de prova. A página da prova vira a página do jogo, no mesmo
 | CA-39 | as três línguas | abro em cada uma | nomes dos botões e apelidos mudam; sem erro e nada pedido fora do site |
 | CA-40 | três bebês guardados | abro | três cartões e nenhum ✨ |
 | CA-41 | os arquivos | olho | fora da estante e de `sw.js`; imagens até 400 KB, cada WebP com cópia PNG |
+| CA-42 | o nome pela metade | abre o teclado do aparelho, ou viro o aparelho | o que escrevi continua lá, e o campo e o ✓ ficam à vista |
+| CA-43 | tela deitada e baixa (568 x 320, 740 x 300, 844 x 340, 667 x 375), três cuidados | olho | a gaveta não cobre o sol nem o rosto |
+| CA-44 | um dedo parado na tela | espero; toco no que ele pede com outro dedo | a ajuda aparece, o cuidado começa e anda |
+| CA-45 | as três pontas da manta | dobro uma de cada vez | cada uma muda o desenho sobre ele (mais de 10 % dos pontos) |
+| CA-46 | a boa noite antes do nome | toco duas vezes depressa no ☀️ | a tela do nome fica |
 
-Testes: `prova-bebe/teste/game.test.js` (CA-21 a CA-40), `baby.test.js` (o bebê vivo, no quarto) e `files.test.js` (CA-41).
+Testes: `prova-bebe/teste/game.test.js` (CA-21 a CA-40, CA-42 a CA-46), `baby.test.js` (o bebê vivo, no quarto) e `files.test.js` (CA-41).
 **Sem teste automático:** se dá vontade de cuidar; velocidade no tablet de verdade (engrenagem).
 
 **Saem da página, com a prova:** trocar a cor do macacão (volta na fatia da roupinha) e a mamadeira solta no tapete, porque ele mamava

@@ -2,7 +2,7 @@
 
 [← 1 · Esquema de dados](1-esquema-de-dados.md) · **etapa 2** · [3 · Telas →](3-telas.md)
 
-**Estado:** proposta de 29/Dez/2026, esperando o "pode" do dono. Nenhum código do jogo existe.
+**Estado:** proposta de 29/Dez/2026, liberada para a fatia 1 em 30/Dez/2026 (ver a página 3). O código da fatia 1 está em `prova-bebe/`.
 
 Como ler: **Fato** é o que já existe ou foi medido. **Proposta** é o que sugiro. **Aposta** é o que ainda precisa ser provado. Sem
 marca, é proposta. Os nomes são os da página 1.

@@ -2,11 +2,11 @@
 
 [← 2 · Fluxo de dados](2-fluxo-de-dados.md) · **etapa 3**
 
-**Estado:** proposta de 29/Dez/2026, esperando o "pode" do dono. As palavras dos desenhos abaixo são para o dono: na tela há figuras.
+**Estado:** proposta de 29/Dez/2026; em 30/Dez/2026 o dono disse sim às três perguntas da seção 10, o que libera a fatia 1. As palavras dos desenhos abaixo são para o dono: na tela há figuras.
 
 | Pedaço em validação | A pergunta | Situação |
 |---|---|---|
-| Página de prova, solverone.com.br/kids/prova-bebe/ (29/Dez/2026) | O bebê parece vivo? O tablet aguenta? | **em validação**, esperando o dono e as meninas |
+| Fatia 1, o primeiro dia inteiro, no lugar da prova, solverone.com.br/kids/prova-bebe/ (30/Dez/2026) | O bebê parece vivo? O tablet aguenta? | **em validação**, esperando o dono e as meninas |
 
 Não há protótipo do jogo inteiro. Proposta: a primeira fatia da seção 9 faz esse papel, como no Estúdio de Corte.
 
