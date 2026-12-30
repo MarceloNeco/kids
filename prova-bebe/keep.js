@@ -54,14 +54,16 @@
           var good = fit(r.nights), b = Object.assign({}, good ? r.nights : rescue(id, [r.babies, r.nights]), { rev: Math.max(count(r.babies), count(r.nights)) }); return { from: good ? 'night' : 'rescued', baby: b };
         });
       }
-      function save(b) {
+      // `most`: a baby not kept yet is only kept while fewer than this many are (none = no limit)
+      function save(b, most) {
         return inside('readwrite', function (tx, out, guard) {
           var babies = tx.objectStore('babies'), q = babies.get(b.id); q.onsuccess = guard(function () {
             var old = q.result; if (later(old)) { out.ok = false; out.baby = null; return; } if (count(old) > b.rev) { out.ok = false; out.baby = fit(old) ? old : null; out.again = !out.baby; return; }
-            out.ok = true; out.baby = Object.assign({}, b, { rev: b.rev + 1, seen: Date.now() }); babies.put(out.baby); if (b.asleep) tx.objectStore('nights').put(out.baby);
+            var write = function () { out.ok = true; out.baby = Object.assign({}, b, { rev: b.rev + 1, seen: Date.now() }); babies.put(out.baby); if (b.asleep) tx.objectStore('nights').put(out.baby); };
+            if (old) { write(); return; } var n = babies.count(); n.onsuccess = guard(function () { if (most && n.result >= most) { out.ok = false; out.baby = null; out.full = true; } else write(); });        // a new one only while there is a crib
           });
         }).then(function (out) {
-          delete memory[b.id]; me.kept = true; return out.again ? load(b.id).then(function (r) { return { ok: false, baby: r.baby }; }) : { ok: out.ok, baby: out.baby };
+          delete memory[b.id]; me.kept = true; return out.again ? load(b.id).then(function (r) { return { ok: false, baby: r.baby }; }) : { ok: out.ok, baby: out.baby, full: !!out.full };
         }, function () { me.kept = false; memory[b.id] = Object.assign({}, b, { seen: Date.now() }); return { ok: true, baby: memory[b.id] }; });   // the number stays: only what is written raises it
       }
       // the little that the first screen shows of each one, the last visited first

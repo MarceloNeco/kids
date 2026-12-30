@@ -135,3 +135,22 @@ recém-nascido refeito mais encolhido.
 5. Crescer é festa em tela cheia, sem texto, com foto para o álbum.
 6. O primeiro gesto vem logo na chegada, sem nenhuma palavra: embrulhar o bebê na manta.
 7. Uma plantinha na janela cresce junto com o bebê e nunca encolhe.
+
+## 14. Pedidos do dono depois de ver a fatia 1 (30/Dez/2026)
+
+Palavras dele: "Podia colocar umas musiquinhas de niná aí, né? E umas musiquinhas bonitinhas e tal. Mesmo fora do Eleven Labs, não
+precisa esperar até o 25 de janeiro. Pode colocar algumas de outras fontes abertas. E o desenho tá bonito (...). Mas, por exemplo,
+quando você cobre o neném, parece que é só uma varredura. Não tem um movimento, não tem uma transição. (...) deixa o jogo mais
+completo e com transições que fazem mais sentido (...). Também gostaria que já tivesse no bolinho de chuva, mesmo que ainda não
+tivesse na sua versão final. Eu acho que o nome tem que ser Nana Neném".
+
+| # | Pedido | O que muda no que estava combinado |
+|---|---|---|
+| 1 | O jogo se chama **Nana Neném** | Fecha a pergunta do nome (antes "a escolher") |
+| 2 | Entra **já** na estante do Bolinho de Chuva, mesmo sem ser a versão final | A seção 9 e a página 3 deixavam a estante para a última fatia. Passa a ser agora; o que a seção 11 manda conferir (saúde, lei, licenças, termos das imagens) segue em aberto e é conferido com o jogo já no ar |
+| 3 | Músicas de ninar e outras bonitinhas, de **fontes abertas**, sem esperar o ElevenLabs nem 25/Jan | A seção 6 deixava o som para a fatia 6, com o SonarONE. A música entra agora, pela peça comum `trilha.js`, só com gravações de licença aberta e crédito. Vozes, sons de bebê e efeitos continuam do SonarONE |
+| 4 | **Transições com movimento**: cobrir o neném não pode parecer uma varredura; as passagens precisam fazer sentido | Vale para a manta e para as outras trocas de cena (colo, ombro, trocador, berço) |
+
+Créditos de imagem: no mesmo dia ele disse que tem bastante crédito no Higgsfield, "caso você precise de algo mais sofisticado". Não é
+teto novo: vale o de 40 da versão 1; pedir com o quê e quanto antes de passar disso.
+

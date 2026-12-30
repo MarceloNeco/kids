@@ -22,8 +22,8 @@
         steps: [{ gesture: 'pull', object: 'diaper', seconds: 2 }, { gesture: 'rub', object: 'wipe', seconds: 3 }, { gesture: 'drag', object: 'diaper', seconds: 2 }, { gesture: 'hold', object: 'diaper', seconds: 2 }] },
       { id: 'rock', ages: ['newborn'], night: true, mark: 'first-night', steps: [{ gesture: 'swing', object: 'arms', seconds: 5 }, { gesture: 'drag', object: 'crib', seconds: 2 }] }
     ],
-    // asks = requests in a day; feeds = feeds before a diaper; done = from here a step ends by itself; name = longest name
-    day: { asks: 5, feeds: 2, first: 'feed', arrival: 'arrival', done: .9, name: 20 },
+    // asks = requests in a day; feeds = feeds before a diaper; done = from here a step ends by itself; name = longest name; cribs = babies kept at most
+    day: { asks: 5, feeds: 2, first: 'feed', arrival: 'arrival', done: .9, name: 20, cribs: 3 },
     // seconds waiting, or mistakes made, for each kind of help
     help: [{ id: 'body', after: 0, mistakes: 0 }, { id: 'balloon', after: 7, mistakes: Infinity }, { id: 'shine', after: 11, mistakes: 2 }, { id: 'hand', after: 15, mistakes: 3 }]
   };
