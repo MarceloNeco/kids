@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, slice 18: the comb asks for more than one pass
-// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-156).
+// (spec docs/specs/estudio-fatia-18.md, CA-143 to CA-160).
 // Run: node --test peluqueria/teste/estudio-pente-passadas.test.js (from the root of the kids repository)
 // Places are in points of the paintings (1040 x 1400).
 const test = require('node:test');
@@ -176,9 +176,9 @@ test('CA-148: the same pass, slow or fast, takes the same mess', async () => {
 test('CA-149: about a third of the mess is knots, the rest asks for two passes, and the knots are somewhere else when the client sits again', async () => {
   for (const who of ['girl', 'boy']) {
     const pg = await sit(who), k = await S(pg, 'knots');
-    assert.ok(k && k.two > 0 && k.three > 0, who + ': ' + JSON.stringify(k));
+    assert.ok(k && k.few > 0 && k.many > 0, who + ': ' + JSON.stringify(k));
     assert.equal(k.other, 0, who + ': places that ask for another number of passes');
-    const share = k.three / (k.two + k.three);
+    const share = k.many / (k.few + k.many);
     assert.ok(share >= 0.15 && share <= 0.45, who + ': ' + pct(share) + ' of the mess is knots');
     await again(pg, who);
     const k2 = await S(pg, 'knots');
@@ -246,11 +246,22 @@ test('CA-154: the numbers of the comb are in its line of the lists, not in the e
   const line = lists.split('\n').filter(l => /id: 'comb'/.test(l))[0] || '';
   assert.match(line, /asks: 2\b/); assert.match(line, /knots: 3\b/); assert.match(line, /knotted: 0\.3\b/);
   // with other numbers in the line, the comb obeys them: one pass everywhere, no knots
-  const pg = await sit('girl', { lists: t => t.replace(/asks: 2\b/, 'asks: 1').replace(/knotted: 0\.3\b/, 'knotted: 0') });
-  const k = await S(pg, 'knots');
-  assert.equal(k.two + k.three, 0, 'the engine did not read the line: ' + JSON.stringify(k));
+  let pg = await sit('girl', { lists: t => t.replace(/asks: 2\b/, 'asks: 1').replace(/knotted: 0\.3\b/, 'knotted: 0') });
+  let k = await S(pg, 'knots');
+  assert.ok(k.few > 0 && k.many === 0 && k.other === 0, 'the engine did not read the line: ' + JSON.stringify(k));
   await pass(pg, [330, 450]);
   assert.ok(await dot(pg, 330, 450) < 0.08, 'with one pass asked, one pass left ' + pct(await dot(pg, 330, 450)));
+  clean(pg); await pg.context().close();
+  // four passes, five in a knot, half of the mess in knots
+  pg = await sit('girl', { lists: t => t.replace(/asks: 2\b/, 'asks: 4').replace(/knots: 3\b/, 'knots: 5').replace(/knotted: 0\.3\b/, 'knotted: 0.5') });
+  k = await S(pg, 'knots');
+  assert.ok(k.few > 0 && k.many > 0 && k.other === 0, 'four and five passes asked: ' + JSON.stringify(k));
+  assert.ok(Math.abs(k.many / (k.few + k.many) - 0.5) < 0.15, pct(k.many / (k.few + k.many)) + ' of the mess is knots, with half asked');
+  const s = await place(pg, 'girl', 5);
+  assert.ok(s, 'no knot that asks for five passes');
+  await pass(pg, s);
+  const left = await dot(pg, s[0], s[1]);
+  assert.ok(left > 0.72 && left < 0.88, 'one pass of five left ' + pct(left));
   clean(pg); await pg.context().close();
 });
 
@@ -308,5 +319,55 @@ test('CA-156: the little hand of the comb stays after a short move over the mess
   await pg.mouse.move(b.x, b.y); await pg.mouse.down(); await pg.mouse.move(z.x, z.y, { steps: 8 });
   assert.equal(await seen(), false, 'the little hand stayed after a whole pass of the comb');
   await pg.mouse.up();
+  clean(pg); await pg.context().close();
+});
+
+test('CA-157: wisps made fainter through the place they hang from answer the comb that passes over them', async () => {
+  const pg = await sit('girl'), above = [300, 0, 740, 36], was = await inBox(pg, above);
+  await swipe(pg, [[300, 110], [740, 110]], 12);          // the pass the little hand teaches: the wisps above get fainter
+  const faint = await inBox(pg, above) / was;
+  assert.ok(faint > 0.25 && faint < 0.8, 'this test needs the wisps above fainter, not gone: ' + faint.toFixed(2));
+  await swipe(pg, [[300, 4], [740, 4]], 12);              // and a pass right over them, clear of the hair they hang from
+  const now = await inBox(pg, above) / was;
+  assert.ok(now < faint - 0.2, 'a pass right over the faint wisps took ' + pct(faint - now) + ' of their paint: ' + faint.toFixed(2) + ' -> ' + now.toFixed(2));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-158: a finger that rests on a place and trembles does not comb it', async () => {
+  const pg = await sit('girl'), s = await place(pg, 'girl', 2);
+  assert.ok(s, 'no place that asks for two passes');
+  await pass(pg, s);
+  const was = await dot(pg, s[0], s[1]), all = await whole(pg), p = await at(pg, s[0], s[1]);
+  assert.ok(was > 0.35, 'one pass left only ' + pct(was));
+  await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+  for (let i = 0; i < 120; i++) await pg.mouse.move(p.x + (i % 2 ? 1 : -1), p.y + (i % 4 < 2 ? 1 : -1));   // two points of the screen, to and fro
+  await pg.mouse.up(); await rest(pg);
+  assert.equal(await dot(pg, s[0], s[1]), was, 'the trembling finger tidied the place');
+  assert.equal(await whole(pg), all, 'the trembling finger took mess away');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-159: the little hand stays while the comb only brushes the edge of the hair', async () => {
+  const pg = await sit('girl');
+  const seen = () => P(pg, () => { const e = document.getElementById('guide'), r = e.getBoundingClientRect(); return !e.hidden && r.width > 0 && +getComputedStyle(e).opacity > 0.05; });
+  for (let y = 370; y <= 500; y += 10) assert.equal(await dot(pg, 442, y), 0, 'there is mess under the middle of the comb at 442,' + y + ': choose another way');
+  const was = await whole(pg);
+  await swipe(pg, [[442, 370], [442, 500]], 20);
+  assert.ok(await whole(pg) < was, 'the rim of the comb took no mess at all: this test needs it to');
+  assert.equal(await seen(), true, 'the little hand left with the comb beside the hair');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-160: the comb is silent where the hair is already combed', async () => {
+  const pg = await sit('girl', { sounds: true, lists: t => t.replace(/asks: 2\b/, 'asks: 1').replace(/knotted: 0\.3\b/, 'knotted: 0') });
+  for (const y of [370, 410, 450, 490, 530]) await swipe(pg, [[220, y], [440, y], [220, y], [440, y], [220, y]], 10);   // a piece of the hair combed to the end
+  await rest(pg);
+  assert.equal(await S(pg, 'messy'), true, 'the whole hair is tidy: this test needs the rest messy');
+  for (const q of [[330, 450], [300, 430], [360, 470]]) assert.ok(await dot(pg, q[0], q[1]) < 0.02, 'mess left at ' + q);
+  await pg.waitForFunction(() => !window.__studio.sound().on.length, null, { timeout: 3000 });
+  const n = (await S(pg, 'sound')).heard.length;
+  await swipe(pg, [[320, 450], [340, 450], [320, 450]], 6);
+  const more = (await S(pg, 'sound')).heard.slice(n);
+  assert.deepEqual(more.filter(x => x === '+comb-brush'), [], 'the comb sounded over hair already combed: ' + more.join());
   clean(pg); await pg.context().close();
 });

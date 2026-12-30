@@ -39,7 +39,8 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
   bagunça; com a segunda, fica penteado. Muda a RN-4 da fatia 2 (o pente arrumava na hora).
 - **RN-69. É o movimento que penteia.** Encostar o pente sem mover não muda nada, e ficar com ele parado depois de uma
   passada também não. Ir e voltar por cima do mesmo lugar, sem levantar o dedo, conta cada ida e cada volta. A pressa
-  não muda nada: a mesma passada, devagar ou depressa, tira a mesma bagunça.
+  não muda nada: a mesma passada, devagar ou depressa, tira a mesma bagunça. Um dedo parado que treme não é movimento:
+  o caminho só conta quando o pente sai mais de 12 pontos de onde estava.
 - **RN-70. Tem nó.** Cada vez que um cliente senta bagunçado, parte da bagunça (cerca de 30 %) é nó, em manchas
   sorteadas na hora, e pede três passadas. O resto pede duas. Não há aviso de onde está o nó: a criança vê que ali ainda
   está bagunçado e passa de novo.
@@ -55,10 +56,12 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
   ele se segura no caminho até a cabeça: quando o pente arruma esse lugar aos poucos, o fio vai sumindo junto, e some
   quando o lugar fica penteado. Nenhum fio fica solto no ar e nenhum some de uma vez. O que vai embora assim conta
   como penteado. Muda a RN-18 da fatia 2 (o fio esperava o lugar ficar penteado e sumia inteiro em 0,22 s): com o
-  cabelo meio penteado, isso deixava fios fortes presos a uma bagunça quase invisível.
+  cabelo meio penteado, isso deixava fios fortes presos a uma bagunça quase invisível. Um fio que ficou mais fraco
+  desse jeito responde ao pente como qualquer lugar: a passada por cima dele tira dele a parte que lhe cabe.
 - **RN-75. A mãozinha sai depois de uma passada de verdade.** A mãozinha do pente fica na tela até o pente ter andado
-  por cima da bagunça o tamanho de uma passada (112 pontos), somando os gestos. Um toque, ou um movimento curtinho, não
-  ensina nada. Muda a RN-3 da fatia 2 (saía no primeiro toque que mexia no cabelo).
+  por cima da bagunça o tamanho de uma passada (112 pontos), somando os gestos. Só conta o caminho em que o meio do
+  pente está em cima de bagunça; roçar a beirada do cabelo não conta. Um toque, ou um movimento curtinho, não ensina
+  nada. Muda a RN-3 da fatia 2 (saía no primeiro toque que mexia no cabelo).
 
 ## 5. Critérios de aceite
 
@@ -90,13 +93,24 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
 - **CA-153 (RN-73).** Dado o cabelo molhado da metade para cima, quando o pente passa, então a faixa que perde bagunça
   é mais larga que a do cabelo seco, na mesma passada.
 - **CA-154 (RN-70).** Os números do pente (`asks`, `knots`, `knotted`) estão na linha do pente em `clients.js`, e o
-  motor não tem esses números escritos.
+  motor não tem esses números escritos: com 4, 5 e metade na linha, metade da bagunça pede 5 passadas, o resto pede 4,
+  e uma passada num nó deixa cerca de quatro quintos da bagunça.
 
 - **CA-155 (RN-74).** Dadas passadas simples sorteadas pelo cabelo, uma a quatro de cada vez, em várias rodadas, com a
   menina e com o menino, então nenhum pedaço de bagunça bem visível fica sem tinta que o ligue ao cabelo (a mesma
   medida do CA-29 da fatia 2, que penteava cada lugar até arrumar).
 - **CA-156 (RN-75).** Dado o pente na mão e a mãozinha na tela, quando o pente anda 40 pontos por cima da bagunça,
   então a mãozinha continua; quando anda mais 100, então ela sai, com o dedo ainda na tela.
+
+- **CA-157 (RN-74).** Dada a passada que a mãozinha ensina, no alto da cabeça, que deixa os fios de cima mais fracos,
+  quando o pente passa uma vez por cima desses fios, então eles perdem pelo menos mais 20 pontos percentuais da tinta
+  que tinham ao chegar.
+- **CA-158 (RN-69).** Dado um lugar que levou uma passada, quando o dedo desce ali e treme no lugar (120 movimentos de
+  2 pontos da tela, indo e voltando), então a bagunça dali e a do cabelo todo não mudam.
+- **CA-159 (RN-75).** Dado o pente descendo 130 pontos pelo rosto, só com a beirada macia roçando a mecha ao lado, então
+  a mãozinha continua na tela.
+- **CA-160 (RN-72).** Dado um pedaço do cabelo já penteado até o fim, com o resto ainda bagunçado, quando o pente passa
+  de novo no meio desse pedaço, então o som de pentear não toca.
 
 Tempo: o CA-15 da fatia 2 (até 8 ms por movimento) continua valendo e não muda.
 
@@ -144,3 +158,9 @@ escova; o pente que risca o partido. O som de pentear é o mesmo de antes (um so
   mãozinha não saía mais na primeira passada, porque nenhum lugar ficava pronto: nasceu a RN-75 e o CA-156. Testes
   antigos que mudaram: fatia 2, CA-5, CA-6, CA-8, CA-11, CA-16, CA-19, CA-24 a CA-30 (o gesto de pentear vai e volta até
   arrumar; a varredura se repete; CA-27 com o limite novo) e CA-31 (saiu).
+- 30/Dez/2026 (quarta): revisão independente, uma rodada: "pode publicar", 5 achados reproduzidos (1 médio, 4 baixos),
+  cada um com teste vermelho antes do conserto. (1) Um fio que ficou fraco por causa do lugar de onde pende ignorava o
+  pente que passava bem em cima dele (CA-157). (2) Um dedo parado que treme penteava o lugar (CA-158; a RN-69 ganhou a
+  folga de 12 pontos). (3) A mãozinha saía com o pente só roçando a beirada do cabelo (CA-159). (4) O leitor que os
+  testes usam tinha o 2 e o 3 escritos, o CA-154 não mudava o número dos nós, e "passar onde já está penteado não toca"
+  não tinha teste (CA-154 mais forte, CA-160). (5) Documentos atrasados em relação à ficha.
