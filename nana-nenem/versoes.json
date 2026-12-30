@@ -2,6 +2,20 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.1.1",
+      "data": "30/Dez/2026",
+      "hora": "05:10:00",
+      "pt": [
+        "🌙 Chegaram canções de ninar de verdade, em caixinha de música: a de Brahms, Clair de Lune, Schumann e Ave Maria"
+      ],
+      "en": [
+        "🌙 Real lullabies have arrived, on a music box: Brahms' Lullaby, Clair de Lune, Schumann and Ave Maria"
+      ],
+      "es": [
+        "🌙 Han llegado nanas de verdad, en cajita de música: la de Brahms, Clair de Lune, Schumann y Ave María"
+      ]
+    },
+    {
       "versao": "0.1.0",
       "data": "30/Dez/2026",
       "hora": "02:00:00",

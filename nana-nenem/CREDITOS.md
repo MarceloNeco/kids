@@ -15,6 +15,10 @@ as "do dia"; quando o sol vira lua, só as "de ninar". Origem, endereço e ajust
 
 | Música | Arquivo | Quando | Crédito |
 |---|---|---|---|
+| “Lullaby (Brahms)” | `musicas/brahms-lullaby.mp3` | de ninar | Gregor Quendel — “Classical Music Box - Collection” (arranjo para caixinha de música de Brahms, Wiegenlied op. 49 n.º 4 (canção de ninar)), CC BY 4.0 |
+| “A Tale of Distant Lands (Schumann)” | `musicas/schumann-distant-lands.mp3` | de ninar | Gregor Quendel — “Classical Music Box - Collection” (arranjo para caixinha de música de Schumann, Cenas Infantis op. 15, "De terras e gentes distantes"), CC BY 4.0 |
+| “Clair de Lune (Debussy)” | `musicas/clair-de-lune.mp3` | de ninar | Gregor Quendel — “Classical Music Box - Collection” (arranjo para caixinha de música de Debussy, Clair de Lune), CC BY 4.0 |
+| “Ave Maria (Bach / Gounod)” | `musicas/ave-maria.mp3` | de ninar | Gregor Quendel — “Classical Music Box - Collection” (arranjo para caixinha de música de Bach / Gounod, Ave Maria), CC BY 4.0 |
 | “Merfolk Music Box” | `musicas/merfolk-music-box.mp3` | de ninar (a favorita: toca sem internet) | Komiku — OpenGameArt, domínio público (CC0 1.0) |
 | “Tender Lover Poupi” | `musicas/tender-lover-poupi.mp3` | de ninar | Komiku — OpenGameArt, domínio público (CC0 1.0) |
 | “Music Box: Cute Tune” | `musicas/music-box-cute-tune.mp3` | de ninar | Aureolus_Omicron — OpenGameArt, domínio público (CC0 1.0) |
@@ -27,6 +31,10 @@ as "do dia"; quando o sol vira lua, só as "de ninar". Origem, endereço e ajust
 | “Gymnopédie No. 1” (Erik Satie) | `../rabiscolandia/musicas/gymnopedie-1.mp3` | do dia (calma, mas com o volume das do dia: não serve de ninar) | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | “Carefree” | `../rabiscolandia/musicas/carefree.mp3` | do dia | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | “Ukulele Song” | `../baguncolandia/musicas/ukulele-song.mp3` | do dia | Rafael Krux — FreePD, domínio público (CC0 1.0); origem em `../baguncolandia/CREDITOS.md` |
+
+As quatro gravações de Gregor Quendel vêm de https://opengameart.org/content/classical-music-box-collection e são usadas sob a
+licença Creative Commons Atribuição 4.0 (https://creativecommons.org/licenses/by/4.0/); aqui o volume foi abaixado e o arquivo
+convertido para 128 kbps, sem cortes.
 
 "Gymnopedie No 1" e "Carefree": Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0,
 https://creativecommons.org/licenses/by/4.0/

@@ -76,6 +76,8 @@ mais `arquivos.test.js`).
 - **RN-48.** As de ninar são baixas no próprio arquivo (o iPhone não obedece ao volume da página).
 - **RN-49.** A favorita, que toca sem internet, é uma de ninar e pesa menos de 1,3 MB.
 - **RN-50.** Vozes, choro, risada e efeitos continuam sendo do SonarONE: nada disso entra aqui.
+- **RN-51.** (30/Dez/2026, depois de o dono liberar o site de origem) Entre as de ninar há canções de ninar de verdade, em caixinha de
+  música: a de Brahms, e mais três peças calmas do mesmo autor da gravação, com o crédito que a licença CC BY 4.0 pede.
 
 ### Critérios
 
@@ -87,6 +89,7 @@ mais `arquivos.test.js`).
 | CA-71 | sem internet | abro | toca a favorita, que é de ninar |
 | CA-77 | uma troca de música pela metade | volto ao começo | em poucos segundos a música está de novo no volume inteiro |
 | CA-78 | as músicas não chegam (sem rede) e a favorita está guardada | a música tenta tocar | toca a favorita, com nome, autor e licença no tocador, que continua à vista quando o sol vira lua |
+| CA-79 | as músicas da noite | confiro | estão lá a canção de ninar de Brahms, Clair de Lune, Schumann e Ave Maria em caixinha de música, do Gregor Quendel, CC BY 4.0, com o crédito e o endereço da licença; as licenças das outras nove foram lidas na própria página |
 
 Testes: vigias de música da estante e `nana-nenem/teste/music.test.js`.
 **Sem teste automático:** se as músicas agradam e combinam (ninguém da equipe ouviu; o dono e as filhas dizem).
@@ -117,3 +120,6 @@ papinha, álbum, o bebê clarinho. Sons e vozes (SonarONE).
   depois. (2) A estante devolvia o foco a um cartão 0,3 s depois de abrir, mesmo com o Bolinho FM aberto; com o jogo novo esse instante passou
   a cair no meio de uma palavra digitada na busca (`teste/bolinho-fm.test.js`, CA-14). Guarda de uma linha em `kids.js` (`aberta()`): com uma
   janela aberta, a estante não toma o foco de volta. Recado para a conversa da estante em `frentes/recados/`.
+- 30/Dez/2026, versão 0.1.1: o dono liberou o opengameart.org na rede da sessão. As nove músicas CC0 tiveram a licença lida na própria página e
+  os arquivos comparados com os do site (idênticos). Entraram quatro canções de ninar de verdade, de Gregor Quendel, CC BY 4.0 (RN-51, CA-79,
+  teste vermelho antes). A favorita guardada no aparelho continua a Merfolk Music Box, para não mexer de novo na peça comum. Estante 232.

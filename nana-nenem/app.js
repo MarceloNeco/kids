@@ -3,7 +3,7 @@
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  var APP_VERSION = '0.1.1', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
   // the switch of the game in RootifyONE: off, nothing of it opens
   if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }
@@ -281,6 +281,10 @@
   // --- music (spec bebe-fatia-2.md, RN-46 to RN-50): recorded songs of open licence through the shared ../trilha.js. `g` is when a song
   // plays: by day, or the lullabies, when the sun has turned into the moon. The favourite, kept on the device, is a lullaby.
   var RB = '../rabiscolandia/musicas/', BG = '../baguncolandia/musicas/', MUSIC = [
+    { a: 'musicas/brahms-lullaby.mp3', t: 'Lullaby (Brahms)', au: 'Gregor Quendel', lic: 'CC BY 4.0', g: 'night' },
+    { a: 'musicas/schumann-distant-lands.mp3', t: 'A Tale of Distant Lands (Schumann)', au: 'Gregor Quendel', lic: 'CC BY 4.0', g: 'night' },
+    { a: 'musicas/clair-de-lune.mp3', t: 'Clair de Lune (Debussy)', au: 'Gregor Quendel', lic: 'CC BY 4.0', g: 'night' },
+    { a: 'musicas/ave-maria.mp3', t: 'Ave Maria (Bach / Gounod)', au: 'Gregor Quendel', lic: 'CC BY 4.0', g: 'night' },
     { a: 'musicas/merfolk-music-box.mp3', t: 'Merfolk Music Box', au: 'Komiku', lic: 'CC0', g: 'night' },
     { a: 'musicas/tender-lover-poupi.mp3', t: 'Tender Lover Poupi', au: 'Komiku', lic: 'CC0', g: 'night' },
     { a: 'musicas/music-box-cute-tune.mp3', t: 'Music Box: Cute Tune', au: 'Aureolus_Omicron', lic: 'CC0', g: 'night' },

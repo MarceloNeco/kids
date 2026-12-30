@@ -59,6 +59,13 @@ test('CA-68 and CA-71: every song has its line, its credit and its time; the fav
   const fav = require(path.join(root, 'trilha.js')).offline.FAVORITAS['nana-nenem'].replace(/^.*?\/kids\//, ''), mine = songs.find(s => s.file === fav); assert.ok(mine && mine.g === 'night', 'the favourite is not a lullaby of the game: ' + fav); assert.ok(fs.statSync(path.join(root, fav)).size < 1.3 * 1048576);
 });
 
+test('CA-79: real lullabies among the songs of the night, with the credit their licence asks for', () => {
+  const app = read(path.join(dir, 'app.js')), credits = read(path.join(dir, 'CREDITOS.md')), origin = read(path.join(dir, 'musicas/LICENCAS.md'));
+  for (const f of ['brahms-lullaby', 'schumann-distant-lands', 'clair-de-lune', 'ave-maria']) assert.match(app, new RegExp("\\{ a: 'musicas/" + f + "\\.mp3', t: [^}]*au: 'Gregor Quendel', lic: 'CC BY 4\\.0', g: 'night' \\}"), f + ' is not a song of the night by its author');
+  assert.match(app, /t: 'Lullaby \(Brahms\)'/); assert.match(credits, /Gregor Quendel/); assert.match(credits, /creativecommons\.org\/licenses\/by\/4\.0/); assert.match(credits, /opengameart\.org\/content\/classical-music-box-collection/);
+  assert.ok(!/Falta: abrir cada página/.test(origin), 'the licences were read on the pages: say so'); assert.match(origin, /lida na própria página/);
+});
+
 test('CA-67: the English is the one of the house (en-US), in the game, on its card and in its news', () => {
   const card = read(path.join(root, 'catalogo.js')).match(/\{ id: 'nana-nenem',[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\}/)[0], news = JSON.parse(read(path.join(dir, 'versoes.json'))).versoes.map(v => v.en.join(' ')).join(' ');
   for (const [name, text] of [['app.js', read(path.join(dir, 'app.js'))], ['index.html', read(path.join(dir, 'index.html'))], ['the card', card], ['versoes.json', news], ['manifest', read(path.join(dir, 'manifest.webmanifest'))]]) assert.ok(!/\b(nappy|nappies|mummy|colours?|cot)\b/i.test(text), name + ' has British words: ' + (text.match(/\b(nappy|nappies|mummy|colours?|cot)\b/i) || [])[0]);
