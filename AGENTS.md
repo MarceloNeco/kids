@@ -217,7 +217,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
+- Last delivery: 30/Dec/2026, second (cloud coding session, Purpurina conversation, now on the owner's other account) — **Purpurina Nova Era 0.29.0, the phone follows the hand** (PENDENCIAS #154,
+  requests (b) and (c); spec `docs/specs/purpurina-celular.md`, RN-17 to RN-19, CA-41 to CA-47; test `purpurina-nova/teste/celular-mao.test.js`, committed red before the code). All in `painted-rig.js`: `aim(P)` says where the hand of the phone
+  points (+1 up, -1 down or showing the screen in a wave, `P.showing`); the hand up shows the back, the hand down the screen, and the side changes only past `CLEAR`; `facing(P, past, now)` gives the hand as much of each side as there is at
+  that moment (`withPhone(v)`), turning in `FLIP` seconds, and `thin(h)` (exported as `flat`) is how wide the phone is drawn (`THIN` in the middle of the turn). A hand that points at you keeps `KEPT` of its length (`handTip`) and goes round
+  no faster than `SWING` (`P.handTo`) instead of jumping over. **The pose of a moment looks at the moments before it**: `idleAt`, `poseAt` and `danceAt` of `painted-stage.js` are wrappers over `idle`, `walk` and `dance` that call `R.facing`
+  with `past(d)` = the same pose d seconds before; it samples the same moments in every frame (every `PAST` of the clock), so nothing is kept between frames and photo, GIF and TV show the same turn. **A pose built by hand (`R.pose`, `R.follow`,
+  `dance`) has the side of that moment only: on a screen, go through the wrappers.** A wave passed to `idleAt` or `poseAt` may be a number or a function of how long ago. **A second top-level name the file already has breaks the whole file:
+  `SIDE` was taken in `painted-rig.js`** (the new constant is `CLEAR`). Ten planted errors, one at a time: nine bit, the tenth changed nothing on the screen and got a test of its own (the side of a pose built by hand). One independent
+  review: "can be published", 3 findings (2 medium, 1 low), each with its test first: in the turn around the picture already changes side with the phone thin, because the body is seen from the side (no code changed; guard CA-48 measures
+  the drawing, **each side against its own size: the back is all case, the screen shows only its rim**); a second wave in the middle of a wave started again from zero and the side changed at once (`waves` in the stage: a wave goes on from
+  the one before, CA-49); up to 81 pose calculations in one frame (now 40 poses at most, 9 to 15 on average, CA-50; nothing is kept between frames on purpose). Left, not reproduced as defects: on a device that draws 30 frames a second the
+  steps are twice as big as the limits written for 60. Shelf 229. Without a phone every pose and drawing is the one from before (CA-16). Not tried on a real phone. Next: (a) the name on the back of the case, after the owner says what
+  "girar" means; then (d) the head seen from the side in the turn (new paintings: tell him the cost first).
+- Before: 30/Dec/2026 (cloud coding session, Purpurina conversation) — documents only: the owner's decisions on Purpurina Nova Era,
   until now spread over many documents, are one short list at the top of `purpurina-nova/LEIA-ME.md`, with a pointer in section 9. No
   version changed. A new decision of his about the game goes into that list in the same pull request. **Next: PENDENCIAS #154, asked by the owner on 30/Dec/2026 and to be built from his other
   account** (a name on the back of the phone case; the phone that vanishes and always shows the same side; the head seen from the side in the turn): measured, nothing built.
