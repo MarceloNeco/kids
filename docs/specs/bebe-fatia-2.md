@@ -1,7 +1,8 @@
 # Nana Neném · fatia 2: movimento na manta, o nome, a estante e as músicas
 
 Pedido do dono em 30/Dez/2026, depois de ver a fatia 1 (as palavras dele estão no quadro, `docs/quadro-de-projeto/cuidar-do-bebe/0-para-que-serve.md`,
-seção 14). Vale tudo o que está em `bebe-fatia-1.md`; aqui só o que muda. Três partes, uma publicação cada.
+seção 14). Vale tudo o que está em `bebe-fatia-1.md`; aqui só o que muda. Três partes; saíram numa publicação só, para o jogo
+chegar logo à estante.
 
 ## Parte A · a manta se dobra de verdade
 
@@ -96,3 +97,9 @@ papinha, álbum, o bebê clarinho. Sons e vozes (SonarONE).
 ## Histórico
 
 - 30/Dez/2026: ficha criada com o pedido do dono.
+- 30/Dez/2026: parte A feita com teste vermelho antes; 10 erros plantados pegos. Revisão independente da dobra: "não pode publicar", 6 achados
+  (1 alto: a manta do quarto ficava recortada depois da chegada). Passou do limite de 5: consertados os quatro piores, cada um com teste antes
+  (CA-72 a CA-76); ficam para a fatia 3, com as outras trocas de cena: a ponta gira como um cartão duro, não como pano, e os cortes retos dela.
+- 30/Dez/2026: partes B e C feitas junto com os testes (os vigias da estante já existiam e falhavam sem o jogo; os testes próprios foram
+  escritos na mesma leva do código, e não antes). O jogo passou de `prova-bebe/` para `nana-nenem/`; `play.js` virou `app.js`.
+  A peça comum `trilha.js` ganhou `Trilha.so(grupo)`, só acréscimo. Nenhuma canção de ninar tradicional: os sites que têm não abrem da sessão.
