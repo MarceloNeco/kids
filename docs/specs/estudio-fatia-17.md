@@ -120,12 +120,24 @@ Testes em `peluqueria/teste/estudio-lado-tranca.test.js`, salvo onde se diz outr
 - **CA-135** (RN-60, guarda). No motor, o que ele guarda de um cliente para a trança de lado não usa nome que a linha
   do cliente ou da vista usa (`estudio-lado.test.js`, CA-109, e `estudio-arquivos.test.js`), e não há segundo nome
   igual no arquivo (CA-39).
+- **CA-136** (RN-56). Dada a menina de lado, quando o dedo toca o alto da cabeça com a trança, então a mecha passa pelos
+  pontos ao longo da trança pintada em que nasceu e não passa pelos pontos da linha reta entre a testa e o dedo, que
+  corta as tranças.
+- **CA-137** (RN-60). Dada a trança completa feita de frente e parte dela tirada com o pente de lado, quando a menina
+  volta a ficar de frente, então a parte de trança é a mesma (folga de 2 pontos) e nos lugares ao lado das tranças, na
+  altura das bochechas, não há cabelo solto.
+- **CA-138** (RN-62). Dada metade da cabeça pintada de frente e a trança feita ali (da cor da tinta), quando a menina
+  vira de lado, onde a parte pintada é menos da metade do cabelo, então a trança continua da cor da tinta, também
+  depois de pegar a trança na mão.
+- **CA-139** (RN-56). Dada a menina de lado, quando o dedo toca o cabelo atrás do ombro com a trança, então, abaixo da
+  altura de onde o cabelo cai, a mecha está na coluna do dedo e não numa coluna afastada dela.
 
 Critérios antigos que mudam: com a RN-59, o CA-96 da fatia 16 (`estudio-lado.test.js`) dizia que o botão de virar não
 aparece com trança; passa a dizer que aparece. Com a RN-55, o CA-97 da fatia 16 dizia que de lado a trança não está na
 gaveta (RN-46 daquela ficha); passa a dizer que está. Dois testes da trança de frente que tiram dados da linha da
 menina (CA-31 da fatia 10 e CA-45 da fatia 11) conferiam o arquivo inteiro de listas; passam a conferir só a linha dela,
-porque a vista agora tem as suas raízes e a sua altura. Os testes da trança de frente que listam os botões da gaveta com trança
+porque a vista agora tem as suas raízes e a sua altura. O CA-6 da fatia 8 (CA-61 da fatia 12, `estudio-tranca.test.js`) listava os botões
+da gaveta com trança; a lista ganha o botão de virar (RN-59). Os testes da trança de frente que listam os botões da gaveta com trança
 ganham o botão de virar na lista.
 
 ## 7. Fora desta versão
@@ -141,3 +153,22 @@ costas e de cima. O menino de lado e a trança no menino. A revelação de vári
   sombra, então é separada pela textura, e todo o cabelo curtinho da cabeça fica debaixo dela) e conferida de perto por
   cima da cabeça de cabelo curtinho: nenhuma pele grudada na borda, nenhum furo, 4 anéis dourados. A cor foi comparada
   com a do cabelo solto de lado, claridade por claridade: é a mesma, não precisou de acerto. Nenhum crédito gasto.
+- 30/Dez/2026, lugares dos testes medidos na tela: os pontos do CA-119, do CA-127, do CA-129 e do CA-132 foram medidos
+  com o jogo aberto depois do código (a coluna que a mecha cruza, o ponto de trança tirada pelo pente, os limites de
+  claridade e de dourado); nenhuma regra mudou.
+- 30/Dez/2026, a mecha segue a trança pintada: o caminho mais curto pelo cabelo cortava as tranças do alto da cabeça
+  na diagonal e a mecha saía em pedaços feios. Agora o caminho de lado "paga" para atravessar a linha escura entre duas
+  tranças pintadas (`pays` na linha da vista, e `tolls` e `priced` no motor; de frente nada mudou, a linha da menina
+  não tem `pays`). Com 12 vezes a mecha do alto da cabeça ainda descia cortando três tranças; olhando quatro ajustes
+  lado a lado na tela ficou 40 vezes. A conta dos caminhos, que passava de 120 ms com o preço, foi refeita com uma
+  fila de prioridade e fica em cerca de 20 ms.
+- 30/Dez/2026, cabelo solto que volta: na primeira versão, quando a outra vista ficava com menos trança, o cabelo solto
+  voltava em todo lugar em que a trança saía, e sobravam manchas de cabelo no ar perto das pontas. Passou a voltar só
+  debaixo da trança que saiu (RN-60).
+- 30/Dez/2026, bateria inteira do jogo: quatro testes antigos mudaram, todos ditos em "Critérios antigos que mudam"
+  (o botão de virar aparece com trança; de lado a gaveta tem a trança; a gaveta com trança ganhou o botão de virar no
+  CA-6 da fatia 8; dois testes que liam o arquivo de listas inteiro passam a ler só a linha da menina).
+- 30/Dez/2026, erros plantados: 16 erros, um por vez, numa cópia. Onze foram pegos de primeira. Cinco escaparam e
+  cada um ganhou teste: a mecha que corta as tranças (CA-136), o cabelo solto que volta ao lado das tranças (CA-137),
+  a cor que muda com trança no cabelo (CA-138), a mecha fora da coluna do dedo (CA-139) e a trança que chega numa
+  vista que tinha o que desfazer (o CA-128 passou a conferir isso nas duas direções).

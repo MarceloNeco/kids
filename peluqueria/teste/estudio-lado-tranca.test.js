@@ -152,9 +152,15 @@ const HUE = { pink: 331 };                                  // of the colour of 
 // that a lock to that finger must cross above the ear, places far from that lock, loose hair beside the braids, rows that
 // cover the hair, and skin
 const SIDE = { finger: [770, 800], under: [770, 780], cross: [150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300, 315, 330, 345, 360, 375, 390, 405, 420, 435, 450, 465].map(y => [660, y]), away: [[600, 120], [840, 900], [350, 216]], loose: [846, 800], tips: [[780, 960], [820, 940], [740, 960]],
-  x0: 290, x1: 880, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 895, 980], skin: [[400, 430], [600, 430], [530, 560]] };
+  x0: 290, x1: 880, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 895, 980], skin: [[400, 430], [600, 430], [530, 560]],
+  // a finger on the top of the head, places along the painted braid a lock to it is born in, and places on the straight line from the forehead to it, across the braids
+  top: [600, 140], along: [[510, 140], [500, 160], [440, 220], [420, 220]], across: [[470, 270], [480, 270], [470, 280]],
+  // heights below the one the hair falls from, and a column far from the one of the finger
+  falls: [460, 520, 580], aside: 700 };
 // from the front: places by the forehead, the tips of the braids, a finger at the tip of a braid on the left of the screen
-const FRONT = { head: [[470, 190], [500, 180], [540, 180], [570, 190], [455, 200], [585, 200]], tips: [[375, 800], [675, 800], [375, 760], [675, 760]], finger: [375, 790], under: [375, 770], x0: 300, x1: 750, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 880] };
+const FRONT = { head: [[470, 190], [500, 180], [540, 180], [570, 190], [455, 200], [585, 200]], tips: [[375, 800], [675, 800], [375, 760], [675, 760]], finger: [375, 790], under: [375, 770], x0: 300, x1: 750, rows: [130, 215, 300, 385, 470, 555, 640, 725, 810, 880],
+  // loose hair beside the braids, on the left and on the right of the screen, at the height of the cheeks
+  beside: [[310, 620], [320, 640], [320, 660], [310, 670], [720, 600]] };
 const roots = () => lists().views.filter(v => v.id === 'girl-side')[0].roots;
 const share = async pg => (await plait(pg)).done;
 // row after row with the braid in the hand, until the braid is complete; the tool goes back
@@ -349,6 +355,15 @@ test('CA-128: a braid that came from the other view is not undone here; where it
   assert.equal(await turn(pg), 'girl');
   assert.equal(await share(pg), 0, 'the braid that was undone from the side is still there from the front');
   assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'braid', 'turn', 'undo', 'done']);
+  // a view that had something of its own to undo loses it when braid comes from the other one
+  await lock(pg, FRONT.finger);
+  assert.ok(await S(pg, 'undoable'), 'the lock made from the front cannot be undone there');
+  await turn(pg);
+  assert.ok(!(await S(pg, 'undoable')), 'the braid that came from the front can be undone from the side');
+  await lock(pg, SIDE.top);
+  assert.ok(await S(pg, 'undoable'), 'the lock made from the side cannot be undone there');
+  await turn(pg);
+  assert.ok(!(await S(pg, 'undoable')), 'after more braid came from the side, the front still undoes its older lock');
   clean(pg); await pg.context().close();
 });
 
@@ -437,6 +452,58 @@ test('CA-134: paintings of the braid of the side that never come: no braid in th
   assert.ok((await plait(pg)).on);
   assert.ok(!(await drawer(pg)).includes('turn'), 'the head turns to a side that cannot show the braid');
   assert.equal(await P(pg, () => { document.getElementById('turn').click(); return window.__studio.who(); }), 'girl', 'the head turned');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-136: a lock to the top of the head, from the side, follows the painted braid it is born in and does not cut across the braids', async () => {
+  const pg = await chair('girl');
+  await turn(pg); await lock(pg, SIDE.top);
+  for (const q of SIDE.along) assert.ok(await plait(pg, q[0], q[1]) >= 250, 'no braid at ' + q + ', along the painted braid');
+  for (const q of SIDE.across) assert.ok(await plait(pg, q[0], q[1]) < 64, 'braid at ' + q + ': the lock cut across the braids');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-137: braid that the comb takes away from the side: from the front the loose hair beside the braids stays away while there is braid', async () => {
+  const pg = await chair('girl');
+  await braidAll(pg, FRONT);
+  for (const q of FRONT.beside) assert.equal(await S(pg, 'alpha', q[0], q[1]), 0, 'the test: loose hair at ' + q + ' with the braid complete');
+  await turn(pg); await take(pg, 'comb');
+  for (const y of [640, 700, 760, 820, 880, 940]) await stroke(pg, [640, y], [870, y]);
+  await away(pg);
+  const side = await share(pg);
+  assert.ok(side > 0.2 && side < 0.95, 'the test: the comb took away ' + (1 - side) + ' of the braid of the side');
+  assert.equal(await turn(pg), 'girl');
+  assert.ok(Math.abs(await share(pg) - side) <= 0.02, 'the front has another share of braid');
+  for (const q of FRONT.beside) assert.equal(await S(pg, 'alpha', q[0], q[1]), 0, 'loose hair is back at ' + q + ', beside the braids, with braid still in the hair');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-138: the colour of the braid stays while there is braid: half a head dyed from the front, the braid has the colour of the dye from the side too, also with the braid in the hand', async () => {
+  const pg = await chair('girl');
+  await take(pg, 'dye'); await pg.click('.swatch[data-dye="pink"]');
+  for (let y = 60; y <= 960; y += 50) await stroke(pg, [240, y], [560, y]);
+  await away(pg);
+  await braidAll(pg, FRONT);
+  const front = await colours(pg, HUE.pink);
+  assert.ok(front.hue > front.vivid * 0.8, 'the test: the braid of the front is not of the colour of the dye (' + front.hue + ' of ' + front.vivid + ')');
+  await turn(pg);
+  const dyed = await S(pg, 'dyed'), all = await S(pg, 'count');
+  assert.ok(dyed < all / 2, 'the test: from the side most of the hair is dyed (' + dyed + ' of ' + all + ')');
+  let side = await colours(pg, HUE.pink);
+  assert.ok(side.hue > side.vivid * 0.8, 'from the side the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  await take(pg, 'braid'); await away(pg);
+  side = await colours(pg, HUE.pink);
+  assert.ok(side.hue > side.vivid * 0.8, 'with the braid in the hand, from the side, the braid lost the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-139: from the height the hair falls from, a lock seen from the side stays in the column of the finger', async () => {
+  const pg = await chair('girl');
+  await turn(pg); await lock(pg, SIDE.finger);
+  for (const y of SIDE.falls) {
+    assert.ok(await plait(pg, SIDE.finger[0], y) >= 250, 'no braid in the column of the finger at the height ' + y);
+    assert.ok(await plait(pg, SIDE.aside, y) < 64, 'braid at the height ' + y + ', far from the column of the finger');
+  }
   clean(pg); await pg.context().close();
 });
 
