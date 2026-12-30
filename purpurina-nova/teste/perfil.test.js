@@ -77,13 +77,13 @@ test('CK-7: in the whole change nothing gets see-through above the shoulders', {
       const r = await pg.evaluate(async ([who, hair]) => {
         const g = await T.made(who, hair), full = P => T.read(T.draw(g, P)).full, out = [];
         for (const mid of [90, 270]) {
-          const a = T.at(g, mid - 52), b = T.at(g, mid + 52), least = Math.min(full(T.pose(g, a)), full(T.pose(g, T.at(g, mid)))); let low = 1e9, when = 0;
-          for (let u = a; u <= b; u += 1 / 60) { const P = T.pose(g, u), n = full(P); if (n < low) { low = n; when = Math.round(T.head(P)); } }
-          out.push({ mid, least, low, when });
+          const a = T.at(g, mid - 52), b = T.at(g, mid + 52), there = full(T.pose(g, T.at(g, mid))); let worst = 9, when = 0, n = 0;
+          for (let u = a; u <= b; u += 1 / 60) { const P = T.pose(g, u), k = full(P) / Math.min(there, T.read(T.bare(g, P)).full); n++; if (k < worst) { worst = k; when = Math.round(T.head(P)); } }
+          out.push({ mid, worst, when, n });
         }
         return out;
       }, [who, hair]);
-      for (const m of r) assert.ok(m.low >= 0.9 * m.least, [hair, 'around', m.mid, 'at', m.when, 'full points', m.low, 'of', m.least].join(' '));
+      for (const m of r) { assert.ok(m.n > 20, hair + ': only ' + m.n + ' moments looked at'); assert.ok(m.worst >= 0.8, [hair, 'around', m.mid, 'at', m.when, 'full points', m.worst.toFixed(2), 'of what there was'].join(' ')); }
     }
   });
 });

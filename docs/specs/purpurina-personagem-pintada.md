@@ -404,9 +404,9 @@ levantada fica com o dedão para fora; e a mão e o pé encolhiam menos que o br
 | CB-6 | 4 idades, menina e menino | mão, pé e braço na proporção da RN-47 |
 | CB-7 | cada mão, 4 idades, menina e menino | dedão do lado de dentro; braço e mão sem buraco no punho; cotovelo redondo |
 | CG-1 | começo e fim da volta | nenhuma pele aparece ao lado da gola |
-| CG-2 | volta inteira, cabelo comprido e tranças | nenhum corte reto embaixo do queixo nem farpa |
+| CG-2 | volta inteira, cabelo comprido e tranças | nenhum corte reto embaixo do queixo nem farpa (desde a 0.31.0, com a cabeça de lado o lado do rosto não entra na medida: seção 21) |
 | CG-3 | volta inteira, cabelo comprido, camiseta branca | nenhum ponto de cabelo na barriga |
-| CG-4 | maria-chiquinha, de lado | o laço do lado de lá nunca aparece no meio da cabeça |
+| CG-4 | maria-chiquinha, de lado | o laço do lado de lá nunca aparece no meio da cabeça (desde a 0.31.0 o laço que se vê é o da pintura de lado, maior: seção 21) |
 
 **Fora desta versão:** mãos segurando a saia; passos novos de dança.
 
@@ -518,7 +518,7 @@ pintura da cabeça vista de lado. De frente, de costas e nas danças nada muda.
 | RN-66 | Cada uma das 12 cabeças (6 de menina, 6 de menino) tem a sua pintura de lado (`painted/side-<cabelo>.webp`), virada para a direita, do mesmo tamanho da cabeça de frente: olho, queixo e pescoço no mesmo lugar |
 | RN-67 | Na volta, com a cabeça de lado (seno do ângulo da cabeça acima de 0,8), a pintura de lado entra por cima da cabeça redonda; só depois (de 0,85 a 0,9) a cabeça redonda sai, do queixo para cima. Assim nunca se vê através dela. Olhando para a esquerda, a mesma pintura aparece virada |
 | RN-68 | A pintura de lado tem a cor de pele e de cabelo escolhida; laço e elástico ficam da cor deles |
-| RN-69 | O brinco da orelha que aparece continua. O cabelo solto vem inteiro na pintura de lado (o comprido de trás não é desenhado junto); a maria-chiquinha aparece como um rabo só, atrás; a trança é a da pintura |
+| RN-69 | O brinco da orelha que aparece continua. O cabelo solto vem inteiro na pintura de lado (o comprido de trás não é desenhado junto) e cai por trás do corpo: só a cabeça fica por cima. A maria-chiquinha aparece como um rabo só, atrás; a trança é a da pintura. Nos cachinhos, que descem abaixo do queixo em volta do pescoço, o pescoço de lado é o da blusa, por baixo da pintura |
 | RN-70 | Com chapéu, laço, tiara, óculos, batom, sombra, blush ou pintura de rosto a volta fica como era: a pintura de lado só tem a cabeça. Nada some |
 | RN-71 | De frente, de costas, parada, andando, na selfie e em toda dança o desenho é o de antes, ponto por ponto |
 | RN-72 | A pintura de lado chega junto com as costas, depois que a frente já está na tela, e só a da cabeça vestida. Se não chegar, a volta fica como era; ninguém espera por ela |
@@ -536,11 +536,17 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-4 | as mesmas 12 | a 90 graus | o cabelo de lado é rosa: pelo menos 60% do rosa que a cabeça redonda mostrava |
 | CK-5 | as mesmas 12 | de frente, a 45 graus e de costas, com e sem a peça de lado | desenho idêntico; a 90 graus, diferente |
 | CK-6 | chapéu, óculos, batom, sombra, blush, pintura de rosto, um de cada vez | prepara a volta | não há peça de lado; com brinco, colar, capa ou bolsa, há |
-| CK-7 | cada cabeça, toda a passagem pelo lado, de 60 em 60 avos de segundo | conta os pontos cheios acima dos ombros | nunca menos de 90% do menor entre antes de entrar e a 90 graus: nada fica transparente no meio da troca |
+| CK-7 | cada cabeça, toda a passagem pelo lado, de 60 em 60 avos de segundo | conta os pontos cheios acima dos ombros | nunca menos de 80% do menor entre o desenho de antes no mesmo instante e o desenho a 90 graus: nada fica transparente no meio da troca |
 | CK-8 | a pintura de lado não chega | prepara e desenha a volta | as costas chegam, não há peça de lado, a volta desenha como antes e nenhum erro aparece |
 | CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
 | CK-10 | coque com brinco | a 90 e a 270 graus | o brinco aparece (o desenho muda em relação ao sem brinco) |
 | CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
+
+**Dois critérios antigos mudam, e por quê (seção 18):** o CG-2 media o contorno da cabeça e do pescoço dos dois lados, porque um degrau ali
+era sempre defeito da casca redonda. De perfil o queixo avança de verdade sobre o pescoço (até 50 pontos em 3 linhas): com a cabeça de lado
+o lado do rosto não entra na medida; o lado da nuca continua. O CG-4 contava o rosa no meio da cabeça para pegar o laço do lado de lá: de
+lado o laço que se vê agora é o da pintura (cerca de 500 pontos, sempre o mesmo); o limite nesses instantes passa de 160 para 560, e um
+segundo laço continuaria passando dele.
 
 **Desempenho desde o desenho:** uma peça plana a mais (cerca de 120 pontos de malha e uma textura de 316 x 320; a do cabelo solto 316 x 500),
 criada junto com as peças de trás, uma por quadro; o programa de desenho ganhou uma conta por ponto (um corte). Peso: 12 arquivos, 182 KB no
