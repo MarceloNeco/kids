@@ -95,13 +95,16 @@ aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova 
 - **CA-44** Dado as mesmas cenas, então a mão do celular tem na tela sempre 60 % ou mais do comprimento dela (antes chegava a 2 %), e de um quadro para o outro a ponta dela nunca anda mais que meia mão em volta do pulso.
 - **CA-45** Dado a Baladinha desenhada de verdade, nos passos em que o celular mais encolhia (12, 14, 15, 19, 20, 22 e 23), com a mão fora de trás do corpo e o celular sem estar virando, então ele ocupa na tela pelo menos 45 % do que ocupa em geral (antes: 18 % no pior momento).
 - **CA-46** Dado a Baladinha desenhada de verdade, quando a mão está para cima, então trocar o fundo da tela não muda nada no desenho e trocar os adesivos muda (é a parte de trás); quando a mão está para baixo, é o contrário (é a tela).
+- **CA-48** Dado a volta de costas desenhada de verdade (parada e no desfile), então o lado do celular que aparece só troca com ele fino: 30 % ou menos do tamanho que tem de frente (o corpo virou de lado, e ele junto). Achado da revisão: já era assim, faltava o teste que mede o desenho.
+- **CA-49** Dado que ela está mostrando a tela num tchau, quando a criança toca de novo (outro tchau no meio do primeiro), então a tela continua aparecendo e nem o celular nem o braço mudam de um quadro para o outro (antes o tchau recomeçava do zero e o lado trocava de repente). Achado da revisão.
+- **CA-50** Dado as mesmas cenas do CA-41, então para saber o lado do celular o jogo refaz em média até 16 poses por quadro e nunca mais de 40 (uma pose custa cerca de 0,02 ms no computador de teste). Achado da revisão: chegava a 81.
 - **CA-47** Dado as mesmas cenas sem celular, então nada muda (é o CA-16). Dado a selfie, então continua como era (CA-21 a CA-40).
 
 ## 3. Quem vê o quê, dados e segurança
 Todo mundo vê igual. Fica só no aparelho, dentro do look que o jogo já guarda. A câmera do celular é de mentira: mostra o desenho dela, nunca pede a câmera do aparelho. Ligar é de mentira. Nenhum dado pessoal.
 
 ## 4. Desempenho desde o desenho
-Um arquivo novo de imagem (adesivos, 102 KB), três mãos a mais na folha das mãos (16 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
+O lado do celular (fatia 3): a pose de cada quadro refaz as poses dos instantes de antes, em média 9 a 15 e no máximo 40 por quadro (CA-50), só para quem tem celular na mão; nada é guardado de um quadro para o outro. Um arquivo novo de imagem (adesivos, 102 KB), três mãos a mais na folha das mãos (16 KB), dois de código. Na mão: o desenho dele é refeito 10 vezes por segundo, 520×520. Na tela dele: um quadro em até 8 ms no computador de teste, no tamanho de celular.
 
 ## 5. Fora desta versão
 Mandar mensagem, foto da câmera de verdade, jogos dentro do celular, celular nas outras Purpurinas, dois celulares.

@@ -1,5 +1,5 @@
 // The phone follows the hand: it never becomes a line, the side that is seen goes with the hand, and it turns around little by little.
-// Spec: docs/specs/purpurina-celular.md (RN-17 to RN-19, CA-41 to CA-47). Run from the repository root: node --test purpurina-nova/teste/celular-mao.test.js
+// Spec: docs/specs/purpurina-celular.md (RN-17 to RN-19, CA-41 to CA-50). Run from the repository root: node --test purpurina-nova/teste/celular-mao.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../painted-rig.js'); require('../painted-look.js'); require('../dances.js');
@@ -75,5 +75,32 @@ test('CA-45 and CA-46: drawn for real, the phone keeps its size in the moves whe
     for (const [move, s, size, wide, z] of out.sizes) if (z > 12) assert.ok(size >= 0.07 * usual, 'CA-45: move ' + move + ' at ' + s + ': the phone is gone (' + size + ' points, ' + wide + ' wide)');
     assert.ok(out.sides.back && out.sides.front, 'CA-46: a moment with the back and one with the screen ' + JSON.stringify(out.sides));
     assert.ok(out.sides.back.wall < 30 && out.sides.back.stickers > 120, 'CA-46: the back ' + JSON.stringify(out.sides.back)); assert.ok(out.sides.front.wall > 120 && out.sides.front.stickers < 30, 'CA-46: the screen ' + JSON.stringify(out.sides.front));
+  });
+});
+test('CA-50: to know the side of the phone the game makes few poses again in each frame', () => {
+  const b = { ...R.body('girl', L.AGES[2].id), phone: true }, pose = R.pose, follow = R.follow; let n = 0; R.pose = function () { n++; return pose.apply(this, arguments); }; R.follow = function () { n++; return follow.apply(this, arguments); };
+  try { for (const [name, at, end] of scenes(b)) { let all = 0, most = 0, where = 0; for (let i = 0; i < end * FPS; i++) { n = 0; at(i / FPS); all += n; if (n > most) { most = n; where = i / FPS; } }
+    assert.ok(all / (end * FPS) <= 16, name + ': ' + (all / (end * FPS)).toFixed(1) + ' poses in a frame, on average'); assert.ok(most <= 40, name + ': ' + most + ' poses in one frame, at ' + where.toFixed(2)); } } finally { R.pose = pose; R.follow = follow; }
+});
+test('CA-48 and CA-49: in the turn around the picture of the phone changes side only when it is thin; a second wave in the middle of a wave changes nothing at once', { timeout: 300000 }, async () => {
+  await open({ ctx: { viewport: { width: 900, height: 900 } } }, async pg => {
+    const out = await pg.evaluate(async () => {
+      const L = PaintedLook, S = PaintedStage, R = PaintedRig, look = more => L.clean({ ...L.fresh({ who: 'girl', age: L.AGES[2].id }), phone: 'smooth', phoneColor: 'red', phoneCase: 'bunny', caseColor: 'red', wall: 'sea', stickers: 'a0zdhhpz0', ...more });
+      const [red, mint, wall, bare] = await Promise.all([look({}), look({ phoneColor: 'mint', caseColor: 'mint' }), look({ wall: 'bolt' }), look({ stickers: '' })].map(e => S.girl(e))); await Promise.all([red, mint, wall, bare].map(g => S.backs(g)));
+      const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { willReadFrequently: true });
+      const shot = (g, P) => { S.show(x, { g }, { ...P, clock: P.clock + 0.3 }); S.show(x, { g }, P); return x.getImageData(0, 0, 720, 1280).data; };
+      const differ = (p, q) => { let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++; return n; };
+      // the turn: how big the phone is on the screen, and which side of it is seen (the wallpaper is on the screen, the stickers on the back)
+      const turn = []; for (const [name, at] of [['standing', u => S.idleAt(5 + u, red.arms, 0, red.body, u)], ['runway', u => S.poseAt(S.ARRIVE + S.SPIN_AT + u, red.arms, 0, red.body)]]) for (const [from, to] of [[-0.02, 0.02], [0.55, 1.15], [1.6, 1.64], [3.05, 3.75]]) for (let u = from; u < to; u += 1 / 60) { const P = at(u), p = shot(red, P), w = differ(p, shot(wall, P)), k = differ(p, shot(bare, P)); turn.push([name, +u.toFixed(3), differ(p, shot(mint, P)), w > 12 || k > 12 ? w > k ? 'screen' : 'back' : '']); }
+      // the wave, on a stage that runs
+      const box = document.createElement('canvas'); box.style.cssText = 'position:fixed;left:0;top:0;width:360px;height:640px'; document.body.appendChild(box); const st = S.start(box, { look: look({}), mode: 'idle' }), wait = ok => new Promise((done, fail) => { const t0 = Date.now(), go = () => ok() ? done() : Date.now() - t0 > 20000 ? fail(new Error('waited too long')) : setTimeout(go, 30); go(); });
+      await wait(() => st.ready); const hand = t => { const P = st.people(t)[0].P; return [P.handL.all.palm, ...P.wrL]; }; st.wave(); await wait(() => hand(st.time())[0] > 0.98 && st.people(st.time())[0].P.showing > 0.9);
+      const t = st.time(), before = hand(t); st.wave(); const after = []; for (let i = 1; i <= 150; i++) after.push(hand(t + i / 60)); st.stop(); box.remove(); return { turn, before, after }; });
+    // each side against its own size when it is whole: the back is all case, on the screen only the rim has the colour of the case
+    const usual = {}; for (const side of ['screen', 'back']) { usual[side] = Math.max(...out.turn.filter(q => q[3] === side).map(q => q[2])); assert.ok(usual[side] > 1500, 'the ' + side + ' whole: ' + usual[side] + ' points'); } let swaps = 0;
+    for (const name of ['standing', 'runway']) { const l = out.turn.filter(q => q[0] === name && q[3]); for (let i = 1; i < l.length; i++) if (l[i][3] !== l[i - 1][3] && l[i][1] - l[i - 1][1] < 0.2) { swaps++; for (const q of [l[i - 1], l[i]]) assert.ok(q[2] <= 0.3 * usual[q[3]], 'CA-48: ' + name + ' at ' + q[1] + ': the side changed with the ' + q[3] + ' ' + q[2] + ' points, whole ' + usual[q[3]]); } }
+    assert.ok(swaps >= 4, 'CA-48: the two sides are seen in the turn, ' + swaps + ' changes');
+    assert.ok(out.before[0] > 0.98, 'she was showing the screen'); let was = out.before; for (const [i, h] of out.after.entries()) { const t = 'CA-49: ' + (i + 1) + ' frames after the second wave';
+      assert.ok(Math.abs(h[0] - was[0]) <= 1.2 / (FPS * FLIP) + 0.004, t + ': the side from ' + was[0].toFixed(2) + ' to ' + h[0].toFixed(2)); assert.ok(Math.hypot(h[1] - was[1], h[2] - was[2], h[3] - was[3]) < 9, t + ': the hand jumped ' + Math.hypot(h[1] - was[1], h[2] - was[2], h[3] - was[3]).toFixed(1)); if (i < 60) assert.ok(h[0] > 0.98, t + ': the screen went away ' + h[0].toFixed(2)); was = h; }
   });
 });
