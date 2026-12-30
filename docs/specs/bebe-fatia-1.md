@@ -76,10 +76,10 @@ parte no endereço de prova. A página da prova vira a página do jogo, no mesmo
 - **RN-16.** Chegada: a criança dobra as três pontas da manta, uma de cada vez, arrastando ou tocando. Só depois escolhe a cor da
   manta e o tom de pele (ou 🎲) e segue com ✓. O bebê já está guardado quando a manta fecha.
 - **RN-17.** No quarto, a gaveta mostra um cuidado no começo e mais um a cada pedido atendido, até três. O que ele pede está sempre
-  entre eles. De noite só aparece ninar.
+  entre eles. De noite só aparece ninar. (A contagem do primeiro dia é a da RN-28.)
 - **RN-18.** Todo passo se faz arrastando, tocando ou pelo teclado. O desenho acompanha o passo: solto no meio, fica onde parou.
   Exceção: o passo que muda o bebê de lugar (colo, ombro, berço) volta ao começo se for solto antes de 90 %, para ele nunca ficar no ar.
-  Um toque dado enquanto o cenário ainda troca não se perde.
+  Um toque dado enquanto o cenário ainda troca não se perde. (O passo do paninho ou da mamadeira também volta: RN-33.)
 - **RN-19.** Mamar: colo da mamãe, e a criança escolhe entre o paninho e a mamadeira. O bebê nunca mama deitado reto. Pedindo
   arroto, continua no colo até arrotar.
 - **RN-20.** Fralda: um paninho cobre o bebê do começo ao fim, ele está sempre vestido, e a mão de um adulto fica ao lado.
@@ -143,6 +143,8 @@ Velinha, segunda idade, manias, roupas, banho, papinha, berçário pintado, baú
 - 30/Dez/2026: respostas do dono às três perguntas; parte B escrita (RN-15 a RN-26, CA-21 a CA-41).
 - 30/Dez/2026: revisão independente da tela (parte B), uma rodada: "ainda não", 13 achados reproduzidos, 1 alto. Passou do limite de 5, então
   a fatia foi quebrada: os cinco mais sérios consertados aqui, cada um com teste vermelho antes (CA-42 a CA-46); os oito menores ficam na parte C.
+- 30/Dez/2026: parte C ("Fazer os oito acertos", dono): os oito achados menores viraram regras (RN-27 a RN-34) e critérios (CA-47 a CA-56),
+  com teste vermelho antes; 12 erros plantados são pegos. O CA-24 passou a exigir 1, 2, 3; o CA-26 usa o lencinho.
 
 ## 6. Parte C: os oito achados menores da revisão (30/Dez/2026, "Fazer os oito acertos")
 
