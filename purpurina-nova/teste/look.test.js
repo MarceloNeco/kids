@@ -7,7 +7,7 @@ const path = require('path');
 const game = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(game, f), 'utf8');
 const L = require('../painted-look.js');
 const GEAR = ['head', 'glasses', 'ears', 'neck', 'back', 'bag'], MAKEUP = ['lips', 'shadow', 'cheeks'], NONE = Object.fromEntries([...GEAR, ...MAKEUP, 'paint'].map(k => [k, 'none'])), SIZES = Object.fromEntries(GEAR.map(k => [k + 'Size', 0]));   // sizes: section 16
-const PHONE = ['phone', 'phoneColor', 'phoneCase', 'caseColor', 'wall', 'ring', 'stickers'], only = e => Object.fromEntries(Object.keys(e).filter(k => !PHONE.includes(k)).map(k => [k, e[k]]));   // the phone: celular.test.js
+const PHONE = ['phone', 'phoneColor', 'phoneCase', 'caseColor', 'wall', 'ring', 'stickers', 'caseName', 'nameAt', 'nameColor'], only = e => Object.fromEntries(Object.keys(e).filter(k => !PHONE.includes(k)).map(k => [k, e[k]]));   // the phone: celular.test.js; the name on its case: celular-nome.test.js
 const KEYS = ['who', 'age', 'top', 'bottom', 'hair', 'scene', 'skin', 'hairColor', 'topColor', 'bottomColor', ...Object.keys(NONE), ...Object.keys(SIZES)];
 const LISTS = { who: L.WHO, age: L.AGES, top: L.TOPS, bottom: L.BOTTOMS, hair: L.HAIRS, scene: L.SCENES, skin: L.SKINS, hairColor: L.HAIR_COLORS, topColor: L.COLORS, bottomColor: L.COLORS, ...L.GEAR, lips: L.MAKEUP, shadow: L.MAKEUP, cheeks: L.MAKEUP, paint: L.PAINTS };
 const valid = x => { assert.deepEqual(PHONE.filter(k => !(k in x)), []); const e = only(x); assert.deepEqual(Object.keys(e).sort(), KEYS.slice().sort()); for (const k of KEYS) assert.ok((k in NONE && e[k] === 'none') || (k in SIZES && Number.isInteger(e[k]) && Math.abs(e[k]) <= 4) || LISTS[k].some(x => x.id === e[k]), k + '=' + e[k]); };
