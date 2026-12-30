@@ -42,7 +42,10 @@
    from the front). of: whose view it is; close: what must be whole on the screen with a tool in the hand; fits: which
    hair of the client it shows: its own columns (across) are the columns `of` of the client, and its own heights (rise:
    top of the hair, eyebrows, chin, tips) are the heights ofRise of the client. A view has no face piece and no messy
-   hair: the head turns once the hair is tidy. */
+   hair: the head turns once the hair is tidy. A view may have its braids (braid, spare, plait, roots, hangs, as a
+   client; spec docs/specs/estudio-fatia-17.md): the head turns with braids in the hair too, and the other side has as
+   much braid. pays, in a line with braids: how much more a way pays to pass from one braid of the painting to another,
+   so that a lock follows the braid it is born in (without it, a lock goes the shortest way). */
 window.StudioData = {
   clients: [
     { id: 'girl', label: ['Menina de cabelo liso e comprido', 'Girl with long straight hair', 'Niña de pelo liso y largo'], kind: 'straight',
@@ -87,6 +90,9 @@ window.StudioData = {
       body: 'side-girl-short', front: 'side-girl-long', guide: [770, 820], close: [230, 60, 910, 1070],
       fits: { across: [292, 874], of: [520, 745], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] },
       natural: 'brown', light: [122, 150], neck: 585, ear: 500,
+      // her braids from the side (spec docs/specs/estudio-fatia-17.md): born where the hair meets the forehead and the temple, in front of the ear
+      braid: 'side-girl-braids', spare: 'side-girl-braids-spare', plait: [640, 190], hangs: 470, pays: 12,
+      roots: [[322, 226], [341, 211], [365, 211], [388, 218], [410, 228], [431, 240], [446, 259], [459, 280], [472, 301], [489, 318], [505, 336], [520, 355], [528, 378]],
       // the outline of the skin of her face, her ear and her neck on the painting of the body, 12 points inside it
       face: [[337, 236], [330, 244], [319, 277], [316, 315], [321, 324], [322, 340], [337, 379], [342, 408], [331, 432], [302, 458], [304, 468], [322, 485], [318, 504],
         [330, 518], [327, 523], [328, 531], [340, 545], [346, 576], [369, 580], [375, 576], [404, 571], [436, 561], [451, 567], [473, 590], [476, 598], [616, 598],
