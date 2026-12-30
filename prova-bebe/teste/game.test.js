@@ -328,10 +328,10 @@ test('CA-50: without WebGL the skin chosen shows on the mat', { timeout: 60000 }
   await pg.click('#ok'); await until(pg, () => window.__game.state().screen === 'room'); await wait(700); const c = await cheek(); assert.ok(b.reduce((t, v, i) => t + Math.abs(v - c[i]), 0) < 40, 'in the room: ' + JSON.stringify([b, c])); await pg.context().close();
 });
 
-test('CA-51: the cloud of "not keeping" covers nothing', { timeout: 180000 }, async () => {
+for (const [width, height] of SIZES.concat([[568, 320]])) test('CA-51: ' + width + ' x ' + height + ': the cloud of "not keeping" covers nothing', { timeout: 120000 }, async () => {
   const boxes = () => { const b = e => { const r = e.getBoundingClientRect(); return { n: e.id || e.className, left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }, seen = e => e && !e.hidden && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden'; const f = window.__game.face(); return { cloud: b(document.querySelector('#nokeep')), shown: seen(document.querySelector('#nokeep')), rest: ['#tray', '#sky', '#balloon', '#who', '.bn-casa', '.bn-sair', '.bolinho-nav'].map(q => document.querySelector(q)).filter(seen).map(b).concat(f ? [Object.assign({ n: 'face' }, f)] : []), W: innerWidth, H: innerHeight }; };
   const check = (r, tag) => { assert.ok(r.shown, tag + 'no cloud'); const c = r.cloud; assert.ok(c.left >= 0 && c.top >= 0 && c.right <= r.W && c.bottom <= r.H, tag + 'cut'); for (const x of r.rest) assert.ok(!(Math.min(c.right, x.right) - Math.max(c.left, x.left) > 0 && Math.min(c.bottom, x.bottom) - Math.max(c.top, x.top) > 0), tag + 'over ' + x.n); return r.rest.map(x => x.n); };
-  for (const [width, height] of SIZES.concat([[568, 320]])) {
+  {
     const tag = width + 'x' + height + ' ', v = { viewport: { width, height }, calm: true }; let pg = await withBaby(Object.assign({}, SECOND, { want: 'feed', name: 'Estrelinha da Manhã' }), v);
     await pg.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; }); await doCare(pg, 'feed', 'tap'); await pg.waitForSelector('#nokeep', { state: 'visible', timeout: 5000 });
     await until(pg, () => window.__game.state().balloon, null, 12000); let seen = check(await pg.evaluate(boxes), tag + 'lap: '); assert.ok(seen.includes('balloon') && seen.includes('tray') && seen.includes('face'), tag + seen);

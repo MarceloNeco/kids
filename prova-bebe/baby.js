@@ -84,9 +84,11 @@
       });
     }
     // no graphics chip: the painting without bending, with the painted expressions
+    var toned = { skin: -1 };       // the paintings in his tone of skin, made again only when the tone changes
     function flat(s, v) {
-      c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, canvas.width, canvas.height); c2.setTransform(v.k, 0, 0, v.k, v.x, v.y); c2.drawImage(im.baby, 0, 0, 770, 1400);
-      ORDER.forEach(function (n) { var c = MAP.cells[n], a = s.face[n]; if (n === 'white' || a <= .004) return; c2.globalAlpha = a; c2.drawImage(im.faces, c[0] * im.faces.width / 3, c[1] * im.faces.height / 2, im.faces.width / 3, im.faces.height / 2, MAP.cellAt[0], MAP.cellAt[1], MAP.cell[0], MAP.cell[1]); c2.globalAlpha = 1; });
+      if (toned.skin !== look.skin) { var S = root.BabyScene; toned = { skin: look.skin, baby: S.dye(im.baby, toned.mask || S.skinOf(im.tint), SKINS[look.skin]), faces: S.dye(im.faces, null, SKINS[look.skin]), mask: toned.mask || S.skinOf(im.tint) }; }
+      c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, canvas.width, canvas.height); c2.setTransform(v.k, 0, 0, v.k, v.x, v.y); c2.drawImage(toned.baby, 0, 0, 770, 1400);
+      ORDER.forEach(function (n) { var c = MAP.cells[n], a = s.face[n]; if (n === 'white' || a <= .004) return; c2.globalAlpha = a; c2.drawImage(toned.faces, c[0] * im.faces.width / 3, c[1] * im.faces.height / 2, im.faces.width / 3, im.faces.height / 2, MAP.cellAt[0], MAP.cellAt[1], MAP.cell[0], MAP.cell[1]); c2.globalAlpha = 1; });
     }
     return { canvas: canvas, draw: draw, look: look, alive: !!gl };
   }
