@@ -1149,13 +1149,13 @@
   // layer, at the first height where `from` has no hair of that layer in sight any more (cut, or fallen because
   // nothing held it); a strand that stands for nothing that changed stays as it was left here, so that turning and
   // turning back changes nothing. The dye: each cell of `to` whose place
-  // in `from` has a cell that changed takes the colour that weighs most among the four cells around that place (the
-  // edge of a colour is as smooth as one made here); a place with no hair there takes the nearest cell of its strand
+  // in `from` has a cell that changed takes the colour that weighs most among the cells around that place, the nearer
+  // the heavier (the edge of a colour that comes is as smooth as one made here, not in steps of the cells of `from`); a place with no hair there takes the nearest cell of its strand
   // that can hold dye. And the water
   function carry(from, to) {
     var v = from.of ? from : to, f = v.fits, down = to === v, xa = down ? f.across : f.of, xb = down ? f.of : f.across, ya = down ? f.ofRise : f.rise, yb = down ? f.rise : f.ofRise;   // xa: the columns of `to`, xb: those of `from`; ya: the heights of `from`, yb: those of `to`
     var t0 = Math.floor(xa[0] / CELL), t1 = Math.min(GW - 1, Math.floor(xa[1] / CELL)), s0 = Math.floor(xb[0] / CELL), s1 = Math.min(GW - 1, Math.floor(xb[1] / CELL)), k = (xb[1] - xb[0]) / (xa[1] - xa[0]);
-    var now = reckon(from, new Int16Array(from.S * L)), list = [], w = [0, 0, 0, 0], at = [0, 0, 0, 0], first = [0, 0, 0], t, s, a, b, l, e, any, gy, i, j, n, fx, fy, x0, y0, q, hit, best, dyed = false;
+    var now = reckon(from, new Int16Array(from.S * L)), list = [], w = new Float32Array(16), at = new Int32Array(16), first = [0, 0, 0], t, s, a, b, l, e, any, gy, i, j, n, fx, fy, x0, y0, q, hit, best, dyed = false;
     for (t = t0; t <= t1; t++) {
       a = Math.floor((xb[0] + (t * CELL - xa[0]) * k) / CELL); b = Math.floor((xb[0] + ((t + 1) * CELL - 1 - xa[0]) * k) / CELL);
       if (a < s0) a = s0; if (b > s1) b = s1; if (b < a) b = a;
@@ -1186,10 +1186,12 @@
         for (gy = 0; gy < GH; gy++) {
           i = gy * GW + t; if (!to.can[i]) continue;
           fy = bend((gy + 0.5) * CELL, yb, ya) / CELL - 0.5; y0 = Math.floor(fy); fy -= y0;
-          for (q = 0, n = 0, hit = false; q < 4; q++) {    // the four cells around the place, each with its weight
-            a = Math.max(s0, Math.min(s1, x0 + (q & 1))); b = Math.max(0, Math.min(GH - 1, y0 + (q >> 1))); j = b * GW + a;
-            if (!from.can[j]) continue;
-            at[n] = j; w[n++] = ((q & 1) ? fx : 1 - fx) * ((q >> 1) ? fy : 1 - fy) + 0.001;
+          for (q = 0, n = 0, hit = false; q < 16; q++) {   // the cells around the place, each with its weight: the nearer the heavier, to nothing at two cells away
+            a = x0 - 1 + (q & 3); b = y0 - 1 + (q >> 2);
+            e = (1 - Math.abs(a - x0 - fx) / 2) * (1 - Math.abs(b - y0 - fy) / 2);
+            if (e <= 0 || a < s0 || a > s1 || b < 0 || b >= GH) continue;
+            j = b * GW + a; if (!from.can[j]) continue;
+            at[n] = j; w[n++] = e;
             if (from.tint[j] !== from.inked[j]) hit = true;
           }
           if (!n) {                                         // no hair there: the nearest cell of that strand, up or down
