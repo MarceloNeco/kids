@@ -70,3 +70,9 @@ prêmios; pessoas diferentes para escolher (tom de pele, cabelo); o desenho simp
 ## Histórico
 
 - 30/Dez/2026 — ficha criada a pedido do dono; testes gravados vermelhos antes do código.
+- 30/Dez/2026 — construído em `cozinha/characters3d.js` e `cozinha/family3d.js` (nenhum arquivo novo no jogo). Medido
+  antes e depois, com as mesmas telas: cidade 97 → 92 desenhos por quadro, feira 29 → 27, um passo de receita 15 → 14,
+  mesa com 6 pessoas 55 → 49, prêmios 23 → 22. Cada pessoa parada passou de 8 para 7 desenhos (9 piscando e sorrindo)
+  e de 5 a 8 mil triângulos para 7,6 a 12 mil (o teto da ficha). Ninguém ficou menor: alturas iguais ou maiores.
+  Na mesa a boca de quem come continua a do `dinner3d.js` (não foi mexido): a boca aberta de alegria só aparece quando
+  nada de outro arquivo está preso na cabeça.
