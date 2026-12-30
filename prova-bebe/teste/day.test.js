@@ -26,16 +26,17 @@ test('CA-2: a rule never changes the baby it was given', () => {
 });
 
 test('CA-3: 300 days: never the same twice, lap after milk, a diaper within two feeds', () => {
-  const { D } = get(), rnd = dice(11), seen = new Set(); let b = home(D, rnd), feeds = 0, last = null;
+  const { D } = get(), rnd = dice(11), seen = new Set(); let b = home(D, rnd), feeds = 0, last = null, all = 0;
   for (let d = 0; d < 300; d++) {
     while (b.want !== 'rock') {
       assert.notEqual(b.want, last, 'day ' + d + ' asks the same twice'); if (last === 'feed') assert.equal(b.want, 'lap');
-      if (b.want === 'feed') assert.ok(++feeds <= 2, 'three feeds and no diaper'); if (b.want === 'diaper') feeds = 0;
+      if (b.want === 'feed') assert.ok(++feeds <= 2, 'three feeds and no diaper'); if (b.want === 'diaper') feeds = 0; if (b.want === 'feed') all++;
       last = b.want; seen.add(last); b = D.finish(b, b.want, rnd);
     }
     assert.notEqual(last, 'feed', 'went to sleep without the burp');
     b = D.wake(D.finish(b, 'rock', rnd)); last = 'rock';
   }
+  assert.ok(all >= 300, 'only ' + all + ' feeds in 300 days');
   assert.equal(b.day, 301); assert.deepEqual([...seen].sort(), ['diaper', 'feed', 'lap']);
 });
 
@@ -57,7 +58,7 @@ test('CA-5 and CA-6: milk he did not ask for is turned down; lap and diaper are 
   const { D } = get(), b = home(D), lap = D.finish(b, 'feed', dice(1));
   assert.equal(D.accepts(lap, 'feed'), false); assert.deepEqual(D.finish(lap, 'feed', dice(1)), lap);
   assert.equal(D.accepts(b, 'feed'), true); assert.equal(D.accepts(b, 'diaper'), true);
-  const d = D.finish(b, 'diaper', dice(1)); assert.equal(d.want, 'feed'); assert.equal(d.today, b.today);
+  const d = D.finish(b, 'diaper', dice(1)); assert.equal(d.want, 'feed'); assert.equal(d.today, b.today); assert.equal(D.finish(Object.assign({}, b, { feeds: 2 }), 'diaper', dice(1)).feeds, 0, 'a diaper out of turn does not count');
   assert.equal(D.accepts(b, 'rock'), false, 'sleeps in the middle of the day'); assert.equal(D.accepts(b, 'nothing'), false);
   const n = D.finish(D.sunset(b), 'rock', dice(1)); for (const c of ['feed', 'lap', 'diaper', 'rock']) assert.equal(D.accepts(n, c), false, 'asleep and takes ' + c);
 });
@@ -66,7 +67,7 @@ test('CA-7: five requests and then sleep; the sun may go before, and back', () =
   const { L, D } = get(), rnd = dice(3); let b = home(D, rnd);
   for (let i = 0; i < L.day.asks; i++) { assert.notEqual(b.want, 'rock', 'only ' + i + ' requests'); b = D.finish(b, b.want, rnd); }
   assert.equal(L.day.asks, 5); assert.equal(b.want, 'rock');
-  const c = until(D, home(D), 'lap'), n = D.sunset(c); assert.equal(n.want, 'rock'); assert.equal(D.accepts(n, 'rock'), true); assert.deepEqual(D.sunrise(n), c);
+  const c = until(D, home(D), 'diaper'), n = D.sunset(c); assert.equal(n.want, 'rock'); assert.equal(D.accepts(n, 'rock'), true); assert.deepEqual(D.sunrise(n), c);
   assert.equal(D.sunset(D.born({ id: 'x', who: 'cap', at: 0 })).want, null, 'night before the arrival');
   assert.equal(D.sunrise(b).want, 'rock', 'the tired baby forgot the sleep');
 });
@@ -76,7 +77,7 @@ test('CA-8: the night: day, plant and nights go up one, and he wakes up hungry',
   assert.equal(s.asleep, true); assert.deepEqual([s.day, s.plant, s.nights, s.today], [b.day + 1, b.plant + 1, b.nights + 1, 0]);
   assert.ok(s.album.some(p => p.mark === 'first-night')); const w = D.wake(s); assert.equal(w.asleep, false); assert.equal(w.want, 'feed'); assert.equal(w.day, s.day);
   const again = D.finish(D.sunset(w), 'rock', dice(1)); assert.equal(again.album.filter(p => p.mark === 'first-night').length, 1);
-  let e = home(D); for (const c of ['feed', 'lap', 'feed']) e = D.finish(Object.assign({}, e, { want: c }), c, dice(1));
+  let e = home(D); for (const c of ['feed', 'lap', 'feed', 'lap']) e = D.finish(Object.assign({}, e, { want: c }), c, dice(1));
   assert.equal(D.wake(D.finish(D.sunset(e), 'rock', dice(1))).want, 'diaper', 'two feeds, an early night and no diaper');
   assert.equal(D.name(w, '  Lia  ').name, 'Lia'); assert.equal(D.name(w, '   ').name, null); assert.ok(D.name(w, 'x'.repeat(90)).name.length <= 20);
 });
@@ -98,4 +99,25 @@ test('CA-10: the lists are whole, and the rules name no care and no clock', () =
   const code = fs.readFileSync(path.join(dir, 'day.js'), 'utf8');
   for (const c of L.cares) assert.ok(!new RegExp("['\"]" + c.id + "['\"]").test(code), 'day.js names ' + c.id);
   assert.ok(!/Date|performance|setTimeout|Math\.random|document|window\./.test(code.replace(/\/\*[\s\S]*?\*\//g, '')), 'the rules know a clock, a draw or a screen');
+});
+
+test('CA-17: the sun right after the milk: the burp first, then sleep; and back', () => {
+  const { D } = get(), b = D.finish(home(D), 'feed', dice(1)), n = D.sunset(b);
+  assert.equal(n.want, 'lap'); assert.equal(D.accepts(n, 'rock'), false); assert.deepEqual(D.sunrise(n), b);
+  const r = D.finish(n, 'lap', dice(1)); assert.equal(r.want, 'rock'); const back = D.sunrise(r); assert.notEqual(back.want, 'rock'); assert.notEqual(back.want, 'lap');
+  assert.equal(D.wake(D.finish(r, 'rock', dice(1))).want, 'feed'); assert.equal(D.finish(D.sunrise(n), 'lap', dice(1)).want !== 'rock', true, 'the sun went back and he still sleeps');
+});
+
+test('CA-19: a care out of use is not asked again, and who was asking for it can finish', () => {
+  const { L, D } = get(), lap = D.line(L.cares, 'lap'), waiting = D.finish(home(D), 'feed', dice(1)); lap.off = true;
+  try {
+    const b = D.finish(home(D), 'feed', dice(1)); assert.equal(b.want, 'diaper'); assert.equal(D.accepts(b, 'lap'), false);
+    assert.equal(D.accepts(waiting, 'lap'), true); assert.notEqual(D.finish(waiting, 'lap', dice(1)).want, 'lap');
+  } finally { delete lap.off; }
+});
+
+test('CA-20: a new line in a list asks for a new format', () => {
+  const { L, D } = get(), seen = ['babies', 'ages', 'cares', 'marks'].map(k => L[k].map(x => x.id).join(' ')).join(' | ');
+  assert.deepEqual([L.format, seen], [1, 'cap | newborn | feed lap diaper rock | arrival first-feed first-night'], 'a list changed: raise `format` in lists.js, teach keep.js to open the earlier one, and only then change this line');
+  assert.equal(D.born({ id: 'x', who: 'cap' }).format, L.format);
 });

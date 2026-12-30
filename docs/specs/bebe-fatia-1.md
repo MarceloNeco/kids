@@ -23,14 +23,17 @@ O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce s
   está. Um toque simples faz o passo andar sozinho até o fim.
 - **RN-6.** Mamar fora de hora: ele vira o rosto e o pedido continua. Colo e fralda ele aceita sempre, e o pedido também continua.
 - **RN-7.** Depois de 5 pedidos atendidos ele pede para dormir. A criança pode puxar o sol antes disso, e pode puxar de volta.
+  Se ele estava pedindo colo, por exemplo para arrotar, isso vem antes de ninar, com o sol já baixo.
 - **RN-8.** De noite ele é ninado e dorme: o dia avança um, a plantinha cresce um, a contagem do dia zera. Acorda com
   fome; se já mamou duas vezes sem troca, porque o sol foi puxado cedo, acorda pedindo a fralda.
 - **RN-9.** Ajuda em degraus, pelo tempo de espera: corpo, balão, objeto que brilha, mãozinha. Dois erros já fazem brilhar; três
   chamam a mãozinha. Depois da mãozinha não há mais nada: ele espera calmo.
 - **RN-10.** O bebê é guardado inteiro no aparelho, num banco do navegador. Ao dormir fica uma cópia da noite. Se o bebê estiver
-  estragado, vale a cópia; se as duas falharem, volta um bebê novo com quem ele é, o nome e a idade que der para ler.
+  estragado, vale a cópia; se as duas falharem, volta um bebê novo com quem ele é, o nome e a idade que der para ler
+  em qualquer uma das duas.
 - **RN-11.** Com duas janelas abertas, vale a gravação mais nova: a janela atrasada não grava por cima e recebe o bebê novo.
-- **RN-12.** Um bebê de versão mais nova do que o jogo conhece não é aberto nem regravado.
+- **RN-12.** Um bebê de versão mais nova do que o jogo conhece não é aberto nem regravado. Por isso **toda linha nova em lista
+  sobe o número do formato** (`format` em `lists.js`). Linha que sai de uso não é mais pedida, mas quem já a pedia termina.
 - **RN-13.** Se o aparelho não deixa guardar, tudo funciona na memória e o jogo sabe que não está guardando.
 - **RN-14.** Nenhuma hora entra nas regras. Duas datas ficam guardadas (criado e última visita) e não mudam nada no bebê.
 
@@ -51,11 +54,15 @@ O nome no segundo dia entra como escolha provisória: na parte A o bebê nasce s
 | CA-11 | um bebê guardado | fecho e abro a página | volta igual |
 | CA-12 | o bebê guardado estragado, com cópia da noite | abro | vem o da noite; sem cópia boa, vem um novo com quem é, nome e idade |
 | CA-13 | duas janelas com o mesmo bebê | a atrasada grava | não grava por cima, e recebe o mais novo |
+| CA-17 | ele acabou de mamar | puxo o sol | arrota primeiro, depois é ninado; puxar de volta desfaz |
+| CA-18 | uma gravação que falhou uma vez, e outra janela que gravou depois | a primeira grava de novo | não passa por cima da outra |
+| CA-19 | um cuidado tirado de uso | jogo, e abro quem o pedia | ninguém mais pede; quem já pedia consegue terminar |
+| CA-20 | uma lista com linha nova | rodo os testes | falham enquanto o formato não subir |
 | CA-14 | um bebê de formato mais novo | abro e tento gravar | não abre, e o que estava guardado continua intacto |
 | CA-15 | um aparelho que não deixa guardar | jogo | funciona, e avisa que não está guardando |
 | CA-16 | 200 bebês guardados, com 60 dias cada | abro um | leva menos de 1 segundo, e cada um tem menos de 20 mil bytes |
 
-Testes: `prova-bebe/teste/day.test.js` (CA-1 a CA-10, sem navegador) e `prova-bebe/teste/keep.test.js` (CA-11 a CA-16).
+Testes: `prova-bebe/teste/day.test.js` (CA-1 a CA-10, CA-17, CA-19 e CA-20, sem navegador) e `prova-bebe/teste/keep.test.js` (CA-11 a CA-16 e CA-18).
 
 ## 3. Parte B, ainda sem critérios
 
@@ -69,3 +76,5 @@ Velinha, segunda idade, manias, roupas, banho, papinha, três berços, baú, car
 ## 5. Histórico
 
 - 29/Dez/2026: ficha criada, parte A.
+- 30/Dez/2026: revisão independente ("ainda não"): 5 achados reproduzidos, nenhum alto. Todos consertados, cada um com teste antes
+  (CA-17 a CA-20, e casos novos em CA-3, CA-12 e CA-13).
