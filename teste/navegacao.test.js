@@ -67,6 +67,8 @@ const JOGOS = [
     entrar: async (pg) => { await pg.click('#btFacil'); await pg.waitForTimeout(500); } },
   { id: 'quem-e', url: 'quem-e/?teste', inicio: '#btPink',
     entrar: async (pg) => { await pg.click('#btPink'); await pg.click('#btMeleca'); await pg.click('#btFacil'); await pg.click('#segredo .carta[data-id="0"]'); await pg.click('#btConfirmarSegredo'); await pg.waitForTimeout(500); } },
+  { id: 'nana-nenem', url: 'nana-nenem/?teste', inicio: '#new',
+    entrar: async (pg) => { await pg.click('#new'); await pg.waitForTimeout(900); } },
   { id: 'glub-glub', url: 'glub-glub/?teste', inicio: '#btSozinho',
     entrar: async (pg) => { await pg.click('#btSozinho'); await pg.click('#btJogar'); await pg.waitForTimeout(600); } },
   { id: 'jogoteca', url: 'jogoteca/?teste', inicio: '#btJogar',

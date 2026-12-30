@@ -165,18 +165,18 @@ test('CA-16 "Guardar todos" keeps the sung songs too, in the drawer the game alr
   assert.ok(fs.readFileSync(path.join(root, 'purpurina-nova/sw.js'), 'utf8').includes("CACHE_NOVAS = '" + DRAWER + "'"), 'same drawer as the game');
   const pg = await shelf(); await pg.click('#todos button.forte');
   await pg.waitForFunction(() => /10 de 10 cantadas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 90000 });
-  assert.match(await pg.textContent('#todos .st'), /19 de 19 músicas favoritas guardadas/);
+  assert.match(await pg.textContent('#todos .st'), /20 de 20 músicas favoritas guardadas/);
   assert.deepStrictEqual((await kept(pg, DRAWER)).sort(), sungFiles); assert.strictEqual(sungFiles.length, 10);
-  assert.strictEqual((await kept(pg, 'bolinho-musicas')).length, 19, 'no second copy of the sung ones');
+  assert.strictEqual((await kept(pg, 'bolinho-musicas')).length, 20, 'no second copy of the sung ones');
   // opening again: the panel says how many songs play without internet (the games are made to look saved)
   await pg.addInitScript(() => { navigator.serviceWorker.getRegistrations = () => Promise.resolve([...document.querySelectorAll('.card[data-sw]')].map((c) => ({ scope: new URL(c.getAttribute('data-sw').replace(/[^\/]*$/, ''), location.href).href }))); });
-  await pg.reload(); await pg.waitForFunction(() => /29 músicas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 10000 });
+  await pg.reload(); await pg.waitForFunction(() => /30 músicas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 10000 });
   await pg.done();
 });
 test('CA-17 on mobile data the sung songs do not download by themselves', async () => {
   for (const type of ['cellular', 'wifi']) {
     const pg = await shelf(); await pg.addInitScript((type) => { localStorage.setItem('bolinho:guardar-todos', '1'); Object.defineProperty(navigator, 'connection', { value: { type, saveData: false } }); }, type);
-    await pg.reload(); await keptAll(pg, 'bolinho-musicas', 19);
+    await pg.reload(); await keptAll(pg, 'bolinho-musicas', 20);
     if (type === 'wifi') await keptAll(pg, DRAWER, 10);
     else { await pg.waitForTimeout(3000); assert.deepStrictEqual(await kept(pg, DRAWER), []); }
     await pg.done();

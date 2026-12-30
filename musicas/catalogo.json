@@ -221,6 +221,7 @@
         "fruta-podre",
         "glub-glub",
         "meu-amiguinho",
+        "nana-nenem",
         "quem-e"
       ],
       "favoriteOf": [],
@@ -1401,6 +1402,7 @@
       "games": [
         "cozinha",
         "jogoteca",
+        "nana-nenem",
         "quem-e",
         "rabiscolandia"
       ],
@@ -1469,6 +1471,7 @@
       "use": "shared",
       "games": [
         "jogoteca",
+        "nana-nenem",
         "rabiscolandia"
       ],
       "favoriteOf": [],
@@ -2237,6 +2240,134 @@
       "favoriteOf": [],
       "durationS": 117.6,
       "loudnessLufs": -12.6
+    },
+    {
+      "id": "merfolk-music-box",
+      "file": "nana-nenem/musicas/merfolk-music-box.mp3",
+      "title": "Merfolk Music Box",
+      "author": "Komiku",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [
+        "nana-nenem"
+      ],
+      "durationS": 63.5,
+      "loudnessLufs": -23.4
+    },
+    {
+      "id": "tender-lover-poupi",
+      "file": "nana-nenem/musicas/tender-lover-poupi.mp3",
+      "title": "Tender Lover Poupi",
+      "author": "Komiku",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 64,
+      "loudnessLufs": -23.4
+    },
+    {
+      "id": "music-box-cute-tune",
+      "file": "nana-nenem/musicas/music-box-cute-tune.mp3",
+      "title": "Music Box: Cute Tune",
+      "author": "Aureolus_Omicron",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 137.2,
+      "loudnessLufs": -23.4
+    },
+    {
+      "id": "meadow-thoughts",
+      "file": "nana-nenem/musicas/meadow-thoughts.mp3",
+      "title": "Meadow Thoughts",
+      "author": "Écrivain",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 149.8,
+      "loudnessLufs": -23.4
+    },
+    {
+      "id": "music-box-happy-polka",
+      "file": "nana-nenem/musicas/music-box-happy-polka.mp3",
+      "title": "Music Box: Happy Polka",
+      "author": "Aureolus_Omicron",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 171.5,
+      "loudnessLufs": -18.5
+    },
+    {
+      "id": "childrens-game-music-home",
+      "file": "nana-nenem/musicas/childrens-game-music-home.mp3",
+      "title": "Children's Game Music: Home",
+      "author": "heartade",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 85.5,
+      "loudnessLufs": -18.4
+    },
+    {
+      "id": "pure-morning",
+      "file": "nana-nenem/musicas/pure-morning.mp3",
+      "title": "Pure Morning",
+      "author": "haruta",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 102.1,
+      "loudnessLufs": -18.4
+    },
+    {
+      "id": "sunflower-valley",
+      "file": "nana-nenem/musicas/sunflower-valley.mp3",
+      "title": "Sunflower Valley",
+      "author": "isaiah658",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 142.1,
+      "loudnessLufs": -20.9
+    },
+    {
+      "id": "cozy-puzzle-in-game-2",
+      "file": "nana-nenem/musicas/cozy-puzzle-in-game-2.mp3",
+      "title": "Cozy Puzzle In-Game 2",
+      "author": "MintoDog",
+      "license": "CC0",
+      "use": "one-game",
+      "games": [
+        "nana-nenem"
+      ],
+      "favoriteOf": [],
+      "durationS": 128,
+      "loudnessLufs": -18.4
     }
   ]
 }
