@@ -310,9 +310,9 @@ test('CA-156: the little hand of the comb stays after a short move over the mess
   const pg = await sit('girl');
   const seen = () => P(pg, () => { const e = document.getElementById('guide'), r = e.getBoundingClientRect(); return !e.hidden && r.width > 0 && +getComputedStyle(e).opacity > 0.05; });
   assert.equal(await seen(), true, 'no little hand with the comb in the hand');
-  const a = await at(pg, 300, 450), b = await at(pg, 340, 450), z = await at(pg, 440, 450);
+  const a = await at(pg, 340, 380), b = await at(pg, 340, 420), z = await at(pg, 340, 540);   // down the lock beside the face: mess all the way
   await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(b.x, b.y, { steps: 4 });
-  assert.ok(await dot(pg, 320, 450) < 0.98, 'the short move took no mess: this test needs it to');
+  assert.ok(await dot(pg, 340, 400) < 0.98, 'the short move took no mess: this test needs it to');
   assert.equal(await seen(), true, 'the little hand left with a move of 40 points');
   await pg.mouse.up();
   assert.equal(await seen(), true, 'the little hand left when the finger lifted after a move of 40 points');

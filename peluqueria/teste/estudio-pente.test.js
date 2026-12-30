@@ -190,7 +190,7 @@ test('CA-6: the little hand shows where to comb until the first pass, and the co
   const g = await P(pg, () => { const q = document.getElementById('guide').getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
   const b = MESS.girl.box, a = await at(pg, b[0], b[1]), z = await at(pg, b[2], b[3]);
   assert.ok(g.x > a.x && g.x < z.x && g.y > a.y && g.y < z.y, 'the little hand is not over the messy hair');
-  const p = await at(pg, 300, 450), q = await at(pg, 440, 450);   // a whole pass of the comb (spec estudio-fatia-18.md, RN-75)
+  const p = await at(pg, 340, 380), q = await at(pg, 340, 540);   // a whole pass of the comb, down the lock, with mess under its middle all the way (spec estudio-fatia-18.md, RN-75)
   await pg.mouse.move(p.x, p.y); await pg.mouse.down(); await pg.mouse.move(q.x, q.y, { steps: 10 });
   assert.equal(await shown(pg, '#guide'), false, 'the little hand stayed after the first pass');
   assert.ok(await shown(pg, '#hand .comb'), 'the comb is not drawn at the finger');

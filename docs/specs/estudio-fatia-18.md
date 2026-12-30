@@ -100,7 +100,7 @@ Pinturas novas: nenhuma. Crédito de pintura: nenhum. Som novo: nenhum.
   menina e com o menino, então nenhum pedaço de bagunça bem visível fica sem tinta que o ligue ao cabelo (a mesma
   medida do CA-29 da fatia 2, que penteava cada lugar até arrumar).
 - **CA-156 (RN-75).** Dado o pente na mão e a mãozinha na tela, quando o pente anda 40 pontos por cima da bagunça,
-  então a mãozinha continua; quando anda mais 100, então ela sai, com o dedo ainda na tela.
+  então a mãozinha continua; quando anda mais 120, então ela sai, com o dedo ainda na tela.
 
 - **CA-157 (RN-74).** Dada a passada que a mãozinha ensina, no alto da cabeça, que deixa os fios de cima mais fracos,
   quando o pente passa uma vez por cima desses fios, então eles perdem pelo menos mais 20 pontos percentuais da tinta
