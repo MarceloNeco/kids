@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, twelfth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+- Last delivery: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
   playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
   PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
   code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing
@@ -232,10 +232,31 @@ put photos of people or children's names in the repository (it is public).
   so the slice was split: four fixed here, each a red test first (the basket target had shrunk on big screens; a finger forgotten on the corner of his
   drawing did the hand steps; the rocking and the stroke begun from the drawer went on by themselves; on small phones the cloth let go inside the drawer
   counted), one became a written rule (a short touch on him does the step of a thing too, RN-107), one is game PENDENCIAS #20. No new painting, no credit,
-  no sound. Shelf 244. Not tried on a real phone or tablet. **Open question to the owner: take the gear button (speed meter) off the first screen (game
+  no sound. Shelf 245. Not tried on a real phone or tablet. **Open question to the owner: take the gear button (speed meter) off the first screen (game
   PENDENCIAS #19).** **The second age (7 months, owner's "pode" of 30/Dec/2026) is half built on a branch that is not published: spec
   `bebe-fatia-5.md`, red tests, the 12 paintings (9 credits; 17.25 of 40 spent) and most of the code; state in
   `frentes/passagens/kids-neco-2026-12-28-cuidar-do-bebe.md`.** Next: finish the second age; then `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, twelfth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.21.0, nothing covers anything in the town
+  seen from close and inside the places** (owner, 30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; "faço a segunda parte, cidade,
+  lugares e cardápio. Sim, pode fazer"; PENDENCIAS #158; game PENDENCIAS #47; spec `docs/specs/mao-na-massa-cidade-lugares.md`, L1 to L4, C1 to C6, CA-1 to CA-9; tests
+  `cozinha/teste/places-sight.test.js` and `town-sight.test.js`, committed red before the code). **Places** (`places3d.js`): each scene gives the corner of the cook in `chef: [x, z]` and,
+  where he stands a step further from the camera, `size` (never under 1.05: nobody gets smaller); at rest his outline covers at most 10 % of the tap area of each thing, and after picking he
+  walks back to that corner (`c.home`, `h.back`). Before: he covered 50 % to 100 % of a vegetable, the strawberry bed or a hen. `Places3D.medir()` is the test measure (his real outline,
+  through `seen` of `stage3d.js`). **A new scene or a new thing to tap: the corner of the cook must pass `places-sight`.** The farm and the river are the written exception (he is part of
+  the scene there). **Town** (`cidade3d.js`, built by a helper in parallel): stopped at a door in the close view, the camera rises only as much as needed for the cook to show over roofs
+  and trees (`heights`: a grid with the height of what does not move, made once a town; `settle`, `LIFTS`, `S.lift`), his own car parks beside and behind him (`S.park`), cars and people do
+  not stop between the camera and him (`before`), and a name that would cover his head steps aside (`names`). Worst door before: 25 % of him in sight; now 98 %; at most 97 drawings a
+  frame. `Cidade3D.aVista()` is the test measure; `estado()` gained `subida` and `carros`. **A new tall fixed thing in the town must be inside `still` or `decor.g` (`S.fixed`), or the
+  camera does not see it as an obstacle.** **A fake click (`el.click()`) does not make the cook walk: the first "he comes back" test proved nothing; tests tap for real and require that
+  he left his corner first.** Planted errors, one at a time, all caught (the cook back in the middle of the beds; no way back; the camera as it was; names not moved; the car in front; feet
+  not measured). One independent review: "pode publicar", 7 findings reproduced (2 medium, 5 low), over the method's limit of 5, so the slice was split. Fixed here, each a red test first:
+  **the cars of the street stopped inside the parked car of the cook, a regression of this very slice** (they stop `STOP` before it in the same lane and pull over only where the kerb is
+  free; CA-8); **`seen` said up to 227,102 %: the mist of the town turned far black things light and they counted as the object** (the two materials of the meter take no fog; tests refuse
+  more than 102 %; CA-9); the "comes back" test gained the orchard and the lying phone; the exception of farm and river is written in the spec and in the name of the test. Left as game
+  PENDENCIAS #50: with the town turned by ⟳ the cook shows under 90 % at some doors; at the river he is cut by the edge (older); with a full basket far from home the camera goes almost
+  top-down and he gets smaller; the tap area of a garden bed is 19 % narrower lying down; a false "cut" in the orchard on big screens; the cost of the height grid on the Fire tablet. No
+  sound, no generated image, no credit. Shelf 244. Not tried on a real phone, tablet or TV. **The Kids line of `frentes/INDICE.md` says the other account builds Mão na Massa: this work is
+  noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: hear the owner (he has not played 0.18.0 to 0.21.0 yet); then game PENDENCIAS #50, #49 and #48.
 - Before: 30/Dec/2026, eleventh (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.27.0, the reveal
   shows the front and the two sides** (owner, 27/Dec/2026, board page 0, item 7: "mostrar de frente, de um lado, de outro, de trás"; 30/Dec/2026: "Revelar de
   vários lados" and, on the picture of the proposal, "Pode sim, seguir em frente."; game PENDENCIAS #61; spec `docs/specs/estudio-fatia-19.md`, RN-76 to RN-85,
