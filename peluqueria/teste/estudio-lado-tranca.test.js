@@ -171,6 +171,30 @@ async function braidAll(pg, o) {
   await still(pg); await away(pg);
 }
 async function lock(pg, q) { await take(pg, 'braid'); await touch(pg, q); await away(pg); }
+// the comb over the whole hair in one gesture, row after row, until no braid is left; the tool goes back
+async function combAll(pg, o) {
+  await take(pg, 'comb');
+  let p = await at(pg, o.x0, o.rows[0]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
+  for (let k = 0; k < o.rows.length; k++) { p = await at(pg, k % 2 ? o.x0 : o.x1, o.rows[k]); await pg.mouse.move(p.x, p.y, { steps: 14 }); if (k + 1 < o.rows.length) { p = await at(pg, k % 2 ? o.x0 : o.x1, o.rows[k + 1]); await pg.mouse.move(p.x, p.y, { steps: 4 }); } }
+  await pg.mouse.up(); await still(pg);
+  if (await shown(pg, '#putaway')) await away(pg); else await camera(pg);   // with no braid left the comb goes back by itself
+}
+// the loose hair in sight at the points of a net over a box of the painting, row by row (0 to 255)
+const net = (pg, b) => P(pg, b => { const r = []; for (let y = b[1]; y <= b[3]; y += 10) { const row = []; for (let x = b[0]; x <= b[2]; x += 20) row.push(window.__studio.alpha(x, y)); r.push(row); } return r; }, b);
+// against the hair as it was with no braid, each row of the net: 'none' (the loose hair is gone), 'loose' (it is all there),
+// 'mixed' (neither), or 'empty' (the row has almost no hair)
+const kinds = (was, now) => was.map((row, k) => {
+  const solid = row.map((v, i) => v >= 250 ? i : -1).filter(i => i >= 0); if (solid.length < 3) return 'empty';
+  const back = solid.filter(i => now[k][i] >= 250).length, gone = solid.filter(i => now[k][i] === 0).length;
+  return back >= solid.length * 0.95 ? 'loose' : gone >= solid.length * 0.95 ? 'none' : 'mixed';
+}).filter(k => k !== 'empty');
+// braid above and loose hair below one straight soft line: rows with no loose hair, a few rows of both, rows with all of it
+function lined(k, what) {
+  const first = k.findIndex(v => v !== 'none'), last = k.length - 1 - k.slice().reverse().findIndex(v => v !== 'loose');
+  assert.ok(first >= 5, what + ': loose hair shows in the rows of the top (' + k.slice(0, 12).join() + ')');
+  assert.ok(k.length - 1 - last >= 5, what + ': the loose hair is not whole in the rows of the bottom (' + k.slice(-12).join() + ')');
+  assert.ok(last - first + 1 <= 5, what + ': ' + (last - first + 1) + ' rows are neither braid nor whole loose hair (' + k.slice(first, last + 1).join() + ')');
+}
 
 test('CA-117: the line of the view has the braid, its rings, the place of the little hand, the roots and the height the hair falls from; the files are kept on the device', async () => {
   const view = lists().views.filter(v => v.id === 'girl-side')[0], sw = read(path.join(root, 'peluqueria', 'sw.js'));
@@ -463,18 +487,19 @@ test('CA-136: a lock to the top of the head, from the side, follows the painted 
   clean(pg); await pg.context().close();
 });
 
-test('CA-137: braid that the comb takes away from the side: from the front the loose hair beside the braids stays away while there is braid', async () => {
+test('CA-137: braid that the comb takes away from the side: from the front it goes from below along one straight soft line, with the loose hair whole below it and none above', async () => {
   const pg = await chair('girl');
+  const box = [240, 150, 800, 1000], was = await net(pg, box);
   await braidAll(pg, FRONT);
-  for (const q of FRONT.beside) assert.equal(await S(pg, 'alpha', q[0], q[1]), 0, 'the test: loose hair at ' + q + ' with the braid complete');
+  assert.ok(kinds(was, await net(pg, box)).every(k => k === 'none'), 'the test: loose hair in sight with the braid complete');
   await turn(pg); await take(pg, 'comb');
-  for (const y of [640, 700, 760, 820, 880, 940]) await stroke(pg, [640, y], [870, y]);
+  for (const y of [300, 385, 470, 555, 640, 725, 810, 895, 980, 1040]) await stroke(pg, [290, y], [880, y]);
   await away(pg);
   const side = await share(pg);
-  assert.ok(side > 0.2 && side < 0.95, 'the test: the comb took away ' + (1 - side) + ' of the braid of the side');
+  assert.ok(side > 0.1 && side < 0.5, 'the test: the comb left ' + side + ' of the braid of the side');
   assert.equal(await turn(pg), 'girl');
   assert.ok(Math.abs(await share(pg) - side) <= 0.02, 'the front has another share of braid');
-  for (const q of FRONT.beside) assert.equal(await S(pg, 'alpha', q[0], q[1]), 0, 'loose hair is back at ' + q + ', beside the braids, with braid still in the hair');
+  lined(kinds(was, await net(pg, box)), 'from the front');
   clean(pg); await pg.context().close();
 });
 
@@ -491,9 +516,9 @@ test('CA-138: the colour of the braid stays while there is braid: made from the 
   assert.ok(await S(pg, 'dyed') > await S(pg, 'count') / 2, 'the test: from the side most of the hair is not dyed');
   let side = await colours(pg, HUE.pink);
   assert.ok(side.hue < side.vivid * 0.2, 'from the side the braid took the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
-  await take(pg, 'comb'); await stroke(pg, [640, 940], [870, 940]); await away(pg);
-  assert.ok(!(await plait(pg)).full, 'the test: the comb took nothing');
-  await pg.click('#undo'); await still(pg);                 // undo looks at the dye again and draws the whole braid
+  await combAll(pg, SIDE);                                  // the whole braid in one gesture
+  assert.ok(!(await plait(pg)).on, 'the test: the comb left braid');
+  await pg.click('#undo'); await still(pg);                 // undo draws the whole braid again
   assert.ok((await plait(pg)).full, 'the test: undo did not bring the braid back');
   side = await colours(pg, HUE.pink);
   assert.ok(side.hue < side.vivid * 0.2, 'after an undo from the side the braid took the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
@@ -507,6 +532,49 @@ test('CA-139: from the height the hair falls from, a lock seen from the side sta
     assert.ok(await plait(pg, SIDE.finger[0], y) >= 250, 'no braid in the column of the finger at the height ' + y);
     assert.ok(await plait(pg, SIDE.aside, y) < 64, 'braid at the height ' + y + ', far from the column of the finger');
   }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-140: a braid combed away, dyed and made again from the side has the colour of the dye from the front too, though it is as much braid as before', async () => {
+  const pg = await chair('girl');
+  await braidAll(pg, FRONT); await turn(pg);
+  await combAll(pg, SIDE);
+  assert.ok(!(await plait(pg)).on, 'the test: the comb left braid');
+  await take(pg, 'dye'); await pg.click('.swatch[data-dye="pink"]');
+  for (const y of SIDE.rows) await stroke(pg, [SIDE.x0, y], [SIDE.x1, y]);
+  await away(pg);
+  await braidAll(pg, SIDE);
+  const side = await colours(pg, HUE.pink);
+  assert.ok(side.hue > side.vivid * 0.8, 'the test: the braid of the side is not of the colour of the dye (' + side.hue + ' of ' + side.vivid + ')');
+  assert.equal(await turn(pg), 'girl');
+  assert.ok((await plait(pg)).full, 'the test: the braid of the front is not complete');
+  const front = await colours(pg, HUE.pink);
+  assert.ok(front.hue > front.vivid * 0.8, 'from the front the braid is not of the colour of the dye (' + front.hue + ' of ' + front.vivid + ')');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-141: braid that the comb takes away from the front: from the side it goes from below along one straight soft line, with the loose hair whole below it and none above', async () => {
+  const pg = await chair('girl');
+  await turn(pg);
+  const box = [300, 150, 900, 1000], was = await net(pg, box);
+  await braidAll(pg, SIDE);
+  assert.equal(await turn(pg), 'girl');
+  await take(pg, 'comb');
+  for (const y of [560, 640, 720, 800]) await stroke(pg, [300, y], [750, y]);
+  await away(pg);
+  const front = await share(pg);
+  assert.ok(front > 0.3 && front < 0.95, 'the test: the comb left ' + front + ' of the braid of the front');
+  await turn(pg);
+  assert.ok(Math.abs(await share(pg) - front) <= 0.02, 'the side has another share of braid');
+  lined(kinds(was, await net(pg, box)), 'from the side');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-142: the painting of the braid of the front that never comes: no braid in the drawer from the front or from the side, and nothing fails', async () => {
+  const pg = await chair('girl', { block: /estudio\/braids\./ });
+  assert.ok(!(await drawer(pg)).includes('braid'), 'the braid is in the drawer from the front');
+  assert.equal(await turn(pg), 'girl-side');
+  assert.deepEqual(await drawer(pg), ['scissors', 'clipper', 'tonic', 'spray', 'dryer', 'dye', 'turn', 'undo', 'done'], 'from the side');
   clean(pg); await pg.context().close();
 });
 
