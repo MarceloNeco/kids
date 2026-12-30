@@ -233,9 +233,27 @@ put photos of people or children's names in the repository (it is public).
   split: five fixed here, each a red test first (CA-12 to CA-15: more than 6 cards go four to a row on an upright phone; the balloon of who wants more sits below the name; each person at the
   table has two touch areas in one button, the face and the own plate, `.toque-prato`; **the sight tests keep the "Tela inteira" tab on the page and fail when a step does not open in 3D**),
   two low ones left as game PENDENCIAS #44 (the helping of jelly covers 8 % to 11 % of who eats; brother and sister are never seated in the test; screens narrower than 360 points).
-  No new painting, no credit, no sound. Shelf 236. Not tried on a real tablet or phone. **The Kids line of `frentes/INDICE.md` says the other
+  No new painting, no credit, no sound. Shelf 237. Not tried on a real tablet or phone. **The Kids line of `frentes/INDICE.md` says the other
   account builds Mão na Massa: this work is noted in `frentes/passagens/kids-neco-2026-12-30-mao-na-massa.md`.** Next: second slice (the town, inside the places, the "Cozinhar" button of the
   menu on an upright tablet: game PENDENCIAS #42), own spec and red tests first.
+- Before: 30/Dec/2026, fifth (cloud coding session, baby care game conversation) — **Nana Neném 0.2.0, the changes of scene with movement** (owner,
+  30/Dec/2026: "deixa o jogo mais completo e com transições que fazem mais sentido"; "não precisa esperar meu teste"; game PENDENCIAS #5; spec
+  `docs/specs/bebe-fatia-3.md`, RN-52 to RN-64, CA-80 to CA-95; tests `nana-nenem/teste/moves.test.js`, committed red before the code; the helpers of the
+  screen tests are now `teste/stage.js`). He is seen going from place to place, with the paintings that existed (no new painting, no credit): mat ↔ her
+  arms (his drawing of the mat travels, over her painting, to where she waits at the lower edge of the screen, then she lifts him: `inArms`, `onWay`,
+  `carried`), her arms → crib and crib → mat (`asleep(alpha, face)`), mat ↔ changer sideways as one strip (`strip`: **the pictures behind are wider than the
+  screen, so the way is longer than the screen**), lap → shoulder inside the painting (`scene.js` got `group.carry`: a part of a painting taken somewhere
+  else; `PART`), a small nestle for cloth or bottle. `kindOf(a, b)` names the change; `pictures()` puts on the stage; the numbers are `TILT`, `TIME`, `MEET`,
+  `LIFT`, `NEST`, `RISE`, `PART`. Pieces keep their place in `home` and a change adds to it with `put` (at rest the style is exactly the one from before).
+  **A change that began ends before the next begins, and goes back by the same way when asked back (`mixing`); the step of a care waits for it (`work`).**
+  **His size is the one of the place he is in (`mix`), never of the place he was asked to go to.** The test hook `__game.move()` tells what is on the stage and
+  `__game.painted()` what the painter of the whole paintings was really given: the tests compare both in every frame (`honest`), look for two of him apart
+  or a jump (`together`) and for a snap (`steady`). **A test of speed measured against a single frame is too rough: compare with the frame of at least 30 ms
+  before.** One independent review: "não pode publicar", 6 findings reproduced (3 medium, 3 low), over the method's limit of 5, so the slice was split: the
+  three medium ones fixed here, red tests first (CA-91 to CA-95: a care tapped in the middle of a change made him jump; no way up from the crib on the morning
+  of the name; the tests did not see what the painter got); left as game PENDENCIAS #11 (the open blanket changes size on its way out) and #12 (upright, his
+  face passes behind the drawer for a moment on the way to her arms). 30 planted errors bite. Nobody has seen it on a real phone or tablet. Shelf 236. Next:
+  the owner and his daughters play; then the blanket tip as cloth (#10), mother's hands at the pick-up (#13, a new painting) and `nana-nenem/PENDENCIAS.md`.
 - Before: 30/Dec/2026, fourth (cloud coding session, Peluqueria conversation) — **Peluqueria 0.25.0, the braid
   seen from the side** (game PENDENCIAS #59; spec `docs/specs/estudio-fatia-17.md`, RN-55 to RN-67, CA-117 to CA-142;
   tests `peluqueria/teste/estudio-lado-tranca.test.js`, committed red before the code). The view of the girl has braids:

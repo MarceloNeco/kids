@@ -8,9 +8,12 @@ Os números nunca mudam nem são reaproveitados.
 | 2 | Canções de ninar de verdade (Brahms, Brilha Brilha Estrelinha) com gravação de licença aberta | ✅ em parte, 30/Dez/2026 (0.1.1): a de Brahms, Clair de Lune, Schumann e Ave Maria em caixinha de música, de Gregor Quendel, CC BY 4.0. Falta uma "Brilha Brilha Estrelinha" e uma "Nana Neném" brasileira com licença aberta |
 | 3 | O dono e as filhas ouvirem as músicas e dizerem quais ficam | aberto: ninguém da equipe ouviu |
 | 4 | Testar em celular, tablet Fire e iPhone de verdade (velocidade, a manta dobrando, o som) | aberto |
-| 5 | Trocas de cena com movimento no colo, no ombro, no trocador e no berço (ficha `bebe-fatia-2.md`, "Fora desta fatia") | aberto: depois de o dono ver a manta |
+| 5 | Trocas de cena com movimento no colo, no ombro, no trocador e no berço (ficha `bebe-fatia-3.md`) | ✅ 0.2.0, 30/Dez/2026 (o dono: "não precisa esperar meu teste"). Fica de fora: as mãos da mamãe quando ela o pega no tapete (pintura nova) |
 | 6 | Conferir fontes de saúde, o ECA Digital e o texto inteiro dos termos do serviço de imagem (quadro, página 0, seção 11) | aberto: o jogo entrou na estante antes, a pedido do dono (30/Dez/2026) |
 | 7 | Vozes, choro, risada e efeitos: pedir ao SonarONE | aberto |
 | 8 | Segunda idade, velinha, banho, papinha, álbum, o bebê clarinho (quadro, página 3, seção 9) | aberto |
 | 9 | Aparelho sem WebP e sem internet não abre: as cópias PNG ficam fora do `sw.js` e a página recarrega a cada 5 s, sem aviso (achado da revisão de 30/Dez/2026) | aberto |
-| 10 | A ponta da manta gira como um cartão duro; cortes retos na manta aberta durante as dobras (revisão da dobra, 30/Dez/2026) | aberto: fatia 3 |
+| 10 | A ponta da manta gira como um cartão duro; cortes retos na manta aberta durante as dobras (revisão da dobra, 30/Dez/2026) | aberto: ficou fora da fatia 3 (que foi só as trocas de cena) |
+| 11 | A caminho do trocador a manta aberta muda de tamanho enquanto sai com o tapete (ela acompanha o tamanho dele). Achado pequeno da revisão das trocas de cena, 30/Dez/2026 | aberto |
+| 12 | Em pé, a caminho dos braços da mamãe o rosto dele passa por trás da gaveta por um instante: ela o espera na beira de baixo da tela. Ou o encontro sobe, ou fica assim (revisão das trocas de cena, 30/Dez/2026) | aberto: decidir vendo no celular |
+| 13 | As mãos da mamãe aparecendo quando ela o pega no tapete (pintura nova: pede crédito de imagem, dentro do teto de 40) | aberto |
