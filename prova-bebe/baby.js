@@ -1,4 +1,4 @@
-/* Living baby proof: the drawing (docs/specs/bebe-prova-viva.md). One painting bent by a mesh in the graphics chip; the
+/* Baby care: the drawing of the living baby (docs/specs/bebe-prova-viva.md). One painting bent by a mesh in the graphics chip; the
    expressions are painted pieces laid over the same face; only the iris moves on its own. Places are in points of the painting
    (770 x 1400). Numbers of MAP come from make.py (repository frentes, passagens/materiais/cuidar-do-bebe/prova-viva). */
 (function (root) {
@@ -90,5 +90,5 @@
     }
     return { canvas: canvas, draw: draw, look: look, alive: !!gl };
   }
-  root.BabyArt = { MAP: MAP, warp: warp, create: create, CLOTHES: CLOTHES.length, SKINS: SKINS.length };
+  root.BabyArt = { MAP: MAP, warp: warp, create: create, CLOTHES: CLOTHES.length, SKINS: SKINS };
 })(window);

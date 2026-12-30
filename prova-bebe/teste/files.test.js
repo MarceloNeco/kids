@@ -1,4 +1,4 @@
-// Living baby proof, files (spec docs/specs/bebe-prova-viva.md, CA-16 and CA-17).
+// Baby care, files (specs docs/specs/bebe-fatia-1.md, CA-41, and docs/specs/bebe-prova-viva.md, CA-17).
 // Run: node --test prova-bebe/teste/files.test.js (from the root of the kids repository)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,20 +6,21 @@ const fs = require('fs');
 const path = require('path');
 const dir = path.resolve(__dirname, '..'), root = path.resolve(dir, '..');
 const read = f => fs.readFileSync(f, 'utf8');
-const PICTURES = ['baby', 'faces', 'iris', 'tint', 'bottle', 'bottle-empty', 'mat'];
+const PICTURES = ['baby', 'faces', 'iris', 'tint', 'mat', 'bare', 'bare-skin', 'wrap', 'lap', 'lap-skin', 'arms', 'arms-skin', 'nurse', 'nurse-skin', 'suckle', 'suckle-skin', 'shoulder', 'shoulder-skin', 'patches', 'patches-skin', 'blanket', 'cloth', 'used', 'wipe', 'diaper', 'bottle', 'crib', 'changer', 'changer-skin', 'room'];
 
-test('CA-16: a page of its own, off the shelf, with its pictures kept here', () => {
-  for (const f of ['index.html', 'baby.js', 'play.js', 'style.css']) {
+test('CA-41: a page of its own, off the shelf, with its pictures kept here', () => {
+  for (const f of ['index.html', 'baby.js', 'alive.js', 'scene.js', 'play.js', 'style.css', 'lists.js', 'day.js', 'keep.js']) {
     assert.ok(fs.existsSync(path.join(dir, f)), 'missing prova-bebe/' + f);
     const text = read(path.join(dir, f));
     for (const game of ['purpurina', 'glub-glub', 'peluqueria', 'meu-amiguinho']) assert.ok(!text.includes(game + '/'), f + ' uses a file of ' + game);
-    assert.ok(!/localStorage|sessionStorage|indexedDB|https?:\/\/(?!www\.w3\.org)/.test(text), f + ' keeps something or calls outside');
+    if (f !== 'keep.js') assert.ok(!/localStorage|sessionStorage|indexedDB|https?:\/\/(?!www\.w3\.org)/.test(text), f + ' keeps something or calls outside');
   }
   for (const f of ['catalogo.js', 'sw.js', 'index.html']) assert.ok(!/prova-bebe/.test(read(path.join(root, f))), 'the proof is on the shelf: ' + f);
   for (const n of PICTURES) for (const ext of ['.webp', '.png']) {
     const f = path.join(dir, n + ext);
     assert.ok(fs.existsSync(f) && fs.statSync(f).size < 400000, n + ext + ' is missing or heavier than 400 kB');
   }
+  const here = fs.readdirSync(dir).filter(f => /\.(webp|png)$/.test(f)).map(f => f.replace(/\.\w+$/, '')); for (const n of here) assert.ok(PICTURES.includes(n), n + ' is not used');
   const html = read(path.join(dir, 'index.html'));
   assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">/);
   assert.match(html, /<meta name="robots" content="noindex">/);
