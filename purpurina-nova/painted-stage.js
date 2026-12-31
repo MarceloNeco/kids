@@ -257,8 +257,8 @@
   const SHARP = 2;   // drawn at twice the size of the painting, she is seen from close
   const FACE = [270, 110, 180];   // painted/makeup.webp: lips, open eyelid and closed eyelid, side by side, each one this square of the painting
   // grey = light and shade of the painting there (128 = middle), so the colour keeps them; alpha = how much colour it takes
-  function tint(img, n, c) {
-    const s = FACE[2], k = sheet(s, s), g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(img, n * s, 0, s, s, 0, 0, s, s); const d = g.getImageData(0, 0, s, s), p = d.data;
+  function tint(img, n, c, s, row) {   // s, row: the square and the row of another sheet (the one of the side)
+    s = s || FACE[2]; const k = sheet(s, s), g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(img, n * s, (row || 0) * s, s, s, 0, 0, s, s); const d = g.getImageData(0, 0, s, s), p = d.data;
     for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = p[i] / 128; for (let j = 0; j < 3; j++) p[i + j] = v <= 1 ? c[j] * v : 255 - (255 - c[j]) * clamp(1 - (v - 1) * 0.9, 0, 1); }
     g.putImageData(d, 0, 0); return k;
   }
@@ -341,15 +341,40 @@
   }
   // what is seen from behind (section 13). A hat goes around the head; a bow or a tiara is on the other side: only what is above the head shows
   const BOX = { top: [196, 264, 328, 352], legs: [204, 496, 312, 732], head: [168, 16, 384, 316], skirt: [36, 452, 656, 632], hair: [212, 28, 296, 464] }, OWN_BACK = ['denim', 'gown'], ROUND_HATS = ['beanie', 'beanieBlue', 'beret', 'straw', 'strawBlue', 'flowers'];
-  // the side view has only the head: with a hat, glasses, make-up or a face painting on, the turn stays as it was
   // low = down to where the painting of the side takes the place of the head (the chin, when it is not said); whole = it has all the long hair
   // each head seen from its side: ear = where an earring hangs on the painting; low = the round head leaves down to this row (hair that goes below the chin all around the neck); whole = long hair, all of it in the painting
-  const SIDES = { loose: { whole: true, box: [164, 28, 316, 500], ear: [335, 223] }, bun: { ear: [328, 231] }, curly: { low: 326, box: [164, 28, 316, 344], ear: [346, 224] }, pigtails: { low: 326, ear: [322, 227] }, bob: { ear: [330, 228] }, braids: { ear: [329, 231] }, short: { ear: [327, 229] }, curls: { ear: [333, 236] }, buzz: { ear: [334, 232] }, spiky: { ear: [334, 226] }, quiff: { ear: [337, 231] }, afro: { ear: [333, 223] } }, SIDE_BOX = [164, 28, 316, 320], sideways = e => ['head', 'glasses', 'lips', 'shadow', 'cheeks', 'paint'].every(k => !e[k] || e[k] === 'none');
+  const SIDES = { loose: { whole: true, box: [164, 28, 316, 500], ear: [335, 223] }, bun: { ear: [328, 231] }, curly: { low: 326, box: [164, 28, 316, 344], ear: [346, 224] }, pigtails: { low: 326, ear: [322, 227] }, bob: { ear: [330, 228] }, braids: { ear: [329, 231] }, short: { ear: [327, 229] }, curls: { ear: [333, 236] }, buzz: { ear: [334, 232] }, spiky: { ear: [334, 226] }, quiff: { ear: [337, 231] }, afro: { ear: [333, 223] } }, SIDE_BOX = [164, 28, 316, 320];
+  // what she wears on the head and on the face, seen from the side (section 22). Each drawing lies on the painting of the side, she looking to the right: left, top, width, height / width (written by the script that cuts them)
+  const SIDE_GEAR = { head: { beanie: [258, -24, 212, 1.156], beanieBlue: [262, -24, 203, 1.153], beret: [262, 18, 215, 0.635], bow: [331, 22, 44, 2.371], cat: [297, 21, 71, 2.52], flowers: [268, 50, 200, 0.527], stars: [325, -6, 46, 3.567], straw: [213, 38, 300, 0.363], strawBlue: [213, 38, 300, 0.43], tiara: [285, 28, 165, 0.639], unicorn: [324, -12, 72, 2.644] }, glasses: { heart: [322, 158, 140, 0.4], cateye: [322, 160, 140, 0.368], red: [322, 160, 140, 0.371], round: [322, 158, 140, 0.411], star: [322, 154, 140, 0.475], sun: [322, 156, 140, 0.429] } };
+  // SNUG: hats that hold the hair (what would come out in front of them, from their middle up, is not drawn); STILL: the part of the width that stays where it is when the size bar changes a thing (a hat by its middle, glasses by the lens); SIDE_FACE: painted/side-makeup.webp, one row for each head of a girl, lips and eyelid, squares of 64 that lie here; CHEEK: the middle of the cheek, for the blush and the face painting
+  const STILL = { head: 0.5, glasses: 0.78 }, SNUG = ['beanie', 'beanieBlue'], SIDE_FACE = { lips: [416, 208], shadow: [392, 150], cell: 64 }, CHEEK = [402, 214];
+  const lies = (kind, e) => { const at = SIDE_GEAR[kind][e[kind]], now = L.place(kind, e), was = L.by(L.GEAR[kind], e[kind]).at, f = now[2] / was[2], h = at[2] * at[3]; return [at[0] + at[2] * (1 - f) * STILL[kind], at[1] + h * (now[1] - was[1]) / (was[2] * was[3]), at[2] * f, h * f]; };
+  // the head seen from its side with all she wears on it, in one painting. got = the pictures that arrived; left = the side with the painted cheek (the painting is turned over when she looks to the left, so the face painting is drawn turned over here)
+  function profile(e, q, got, skin, hair, left) {
+    const on = k => e[k] && e[k] !== 'none', tone = k => colour(L.MAKEUP, e[k]), row = L.HAIRS.filter(h => h.who !== 'boy').findIndex(h => h.id === e.hair), made = ['lips', 'shadow', 'cheeks'].filter(k => on(k) && (k === 'cheeks' || row >= 0 && got.makeup)), paint = left && on('paint') && L.by(L.PAINTS, e.paint);
+    const worn = ['glasses', 'head'].filter(on).map(k => put(got[k], lies(k, e))), snug = SNUG.includes(e.head) && lies('head', e), base = () => dye('side-' + e.hair, got.head0, null, skin, hair, q.box), key = ['side', e.hair, e.skin, e.hairColor];
+    if (!worn.length && !made.length && !paint) return { key: key.join('/'), box: q.box, draw: () => { const c = sheet(q.box[2], q.box[3]); c.getContext('2d').drawImage(base(), -q.box[0], -q.box[1]); return c; } };
+    // lipstick, eye shadow, blush and the face painting stay on her skin: they take the skin outline of the painting
+    const face = () => {
+      const c = sheet(W, H), g = c.getContext('2d', { willReadFrequently: true }), n = SIDE_FACE.cell;
+      if (made.includes('cheeks')) { g.save(); g.translate(CHEEK[0], CHEEK[1]); g.scale(1, 0.8); const r = g.createRadialGradient(0, 0, 0, 0, 0, 27); r.addColorStop(0, `rgba(${tone('cheeks')},.5)`); r.addColorStop(0.5, `rgba(${tone('cheeks')},.24)`); r.addColorStop(1, `rgba(${tone('cheeks')},0)`); g.fillStyle = r; g.fillRect(-28, -28, 56, 56); g.restore(); }
+      if (made.includes('shadow')) g.drawImage(tint(got.makeup, 1, tone('shadow'), n, row), ...SIDE_FACE.shadow); if (made.includes('lips')) g.drawImage(tint(got.makeup, 0, tone('lips'), n, row), ...SIDE_FACE.lips);
+      if (paint) { const at = paint.ats[0], w = at[2], h = w * at[3]; g.save(); g.translate(2 * CHEEK[0], 0); g.scale(-1, 1); g.drawImage(got.paint, CHEEK[0] - w / 2, at[1], w, h); g.restore(); }
+      const [x, y, w, h] = [352, 140, 136, 140], d = g.getImageData(x, y, w, h), p = d.data, own = corner(got.head0, q.box, 0); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p[(j * w + i) * 4 + 3] *= own[((y + j) * W + x + i) * 4] / 255;
+      const out = sheet(W, H); out.getContext('2d').putImageData(d, x, y); return out;
+    };
+    const all = [{ box: q.box }, ...worn], x = Math.floor(Math.min(...all.map(i => i.box[0]))), y = Math.floor(Math.min(...all.map(i => i.box[1]))), w = Math.ceil(Math.max(...all.map(i => i.box[0] + i.box[2]))) - x, h = Math.ceil(Math.max(...all.map(i => i.box[1] + i.box[3]))) - y;
+    key.push(...['head', 'headSize', 'glasses', 'glassesSize', ...made].map(k => k + ':' + e[k])); if (paint) key.push('paint:' + e.paint);
+    return { key: key.join('/'), box: [x, y, w, h], draw: () => { const c = sheet(w * SHARP, h * SHARP), g = c.getContext('2d'); g.scale(SHARP, SHARP); g.translate(-x, -y); g.drawImage(base(), 0, 0); if (made.length || paint) g.drawImage(face(), 0, 0); if (snug) g.clearRect(snug[0] + snug[2] / 2, y, w, snug[1] + snug[3] * 0.6 - y); for (const i of worn) { g.save(); i.paint(g); g.restore(); } return c; } };
+  }
   function behind(e, front) {
     const b = L.by(L.BOTTOMS, e.bottom), h = L.by(L.HAIRS, e.hair), skin = colour(L.SKINS, e.skin), hair = colour(L.HAIR_COLORS, e.hairColor), top = colour(L.COLORS, e.topColor), low = colour(L.COLORS, e.bottomColor), on = k => e[k] !== 'none' && L.by(L.GEAR[k], e[k]);
     const need = { top: ['top', e.top, skin, top], head: ['head', e.hair, skin, hair], legs: ['legs', e.bottom, skin, b.cloth ? null : low] }; if (b.cloth && OWN_BACK.includes(e.bottom)) need.skirt = ['skirt', e.bottom, null, low]; if (h.back) need.hair = ['hair', e.hair, null, hair];
-    const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on), flat = sideways(e) ? picture('painted/side-' + e.hair).catch(() => null) : null;
-    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k]))), flat]).then(([got, acc, profile]) => {
+    const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on);
+    // the head seen from its side, and the drawing of the side of each thing she wears on it: if one of them does not arrive, the turn stays as it was
+    const side = { head0: picture('painted/side-' + e.hair) }; for (const k of ['head', 'glasses']) if (on(k)) side[k] = SIDE_GEAR[k][e[k]] ? picture('painted/acc-' + k + '-' + e[k] + '-side') : Promise.reject(new Error(e[k])); if (e.who !== 'boy' && (e.lips !== 'none' || e.shadow !== 'none')) side.makeup = picture('painted/side-makeup'); if (e.paint !== 'none') side.paint = picture('painted/acc-paint-' + e.paint);
+    const flat = Promise.all(Object.values(side)).then(l => { const o = {}; Object.keys(side).forEach((k, i) => { o[k] = l[i]; }); return o; }).catch(() => null);
+    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k]))), flat]).then(([got, acc, seen]) => {
       const item = n => { const i = names.indexOf(n), [k, id, s, c] = need[n]; return { key: 'behind/' + need[n].map(String).join('/'), draw: () => dye((k === 'hair' ? 'back' : k) + '-' + id, got[i], null, s, c, BOX[k]) }; }, pic = k => acc[worn.indexOf(k)], out = { legs: item('legs') }, t = item('top'), head = item('head');
       out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) };
       if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair'); if (h.loops) for (const k of ['L', 'R']) out['braid' + k] = braids({ key: front.braids.key, draw: front.braids.from }, k);
@@ -358,8 +383,8 @@
       if (on('head')) { const q = put(pic('head'), spot(L.place('head', e))); if (round) out.hat = { key: 'hat/' + e.head + e.headSize, up: 160, draw: () => { const c = sheet(W, H), x = c.getContext('2d'); x.translate(0, 160); q.paint(x); return c; } }; else out.rise = layer('rise/' + e.head + e.headSize, [q]); }
       if (front.face) out.face = on('ears') || round ? front.bare : front.face;
       // hair that goes below the chin all around the neck: sideways the engine draws the neck and the top of the blouse again, from the blouse without the head, front and back
-      if (profile && SIDES[e.hair] && SIDES[e.hair].low) { out.hood = front.collar; out.hoodB = t; }
-      if (profile) { const q = { box: SIDE_BOX, ...SIDES[e.hair] }; out.side = { key: ['side', e.hair, e.skin, e.hairColor].join('/'), pin: W / 2, ...q, draw: () => { const c = sheet(q.box[2], q.box[3]); c.getContext('2d').drawImage(dye('side-' + e.hair, profile, null, skin, hair, q.box), -q.box[0], -q.box[1]); return c; } }; }
+      if (seen && SIDES[e.hair] && SIDES[e.hair].low) { out.hood = front.collar; out.hoodB = t; }
+      if (seen) { const q = { box: SIDE_BOX, ...SIDES[e.hair] }; out.side = { pin: W / 2, ...q, ...profile(e, q, seen, skin, hair) }; if (seen.paint) out.sideL = { pin: W / 2, ...q, ...profile(e, q, seen, skin, hair, true) }; }
       return out;
     });
   }

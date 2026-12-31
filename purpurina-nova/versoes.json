@@ -2,6 +2,23 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.32.0",
+      "data": "30/Dez/2026",
+      "hora": "21:00:00",
+      "pt": [
+        "Na voltinha, de lado, ela continua com tudo o que você pôs: chapéu, laço, tiara, óculos, batom, sombra, blush e pintura no rosto. Antes, com qualquer um deles, o rosto de lado voltava a ficar espremido.",
+        "A barra de tamanho do chapéu e dos óculos vale também de lado."
+      ],
+      "en": [
+        "In the little turn, from the side she keeps everything you put on her: hat, bow, tiara, glasses, lipstick, eye shadow, blush and face painting. Before, with any of them on, her face from the side was squashed again.",
+        "The size bar of the hat and of the glasses works from the side too."
+      ],
+      "es": [
+        "En la vueltecita, de lado, sigue con todo lo que le has puesto: sombrero, lazo, tiara, gafas, pintalabios, sombra, colorete y pintura en la cara. Antes, con cualquiera de ellos, la cara de lado volvía a quedar aplastada.",
+        "La barra de tamaño del sombrero y de las gafas vale también de lado."
+      ]
+    },
+    {
       "versao": "0.31.0",
       "data": "30/Dez/2026",
       "hora": "17:30:00",

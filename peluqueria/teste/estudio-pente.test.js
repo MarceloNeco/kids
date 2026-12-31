@@ -519,26 +519,8 @@ test('CA-25: the comb pulses and its little hand shows once in a visit: the next
   clean(pg); await pg.context().close();
 });
 
-// the pieces of mess on the screen that touch no tidy hair: how many have 40 points of clear paint (above 60 of 255) or
-// more, and the biggest. What makes one piece is paint above `link` that touches: 60, only paint as clear as the piece
-// itself; 20, also the faint paint that the eye still sees between two clear parts
-const loose = (pg, link = 60) => P(pg, link => {
-  const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
-  const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
-  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
-  const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
-  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > link) mess[i] = m[i * 4 + 3] > 60 ? 2 : 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
-  for (let i = 0; i < N; i++) {
-    if (!mess[i] || seen[i]) continue;
-    let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
-    while (top) {
-      const j = stack[--top], x = j % W, y = (j - x) / W; if (mess[j] === 2) n++; if (hair[j]) held = true;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
-    }
-    if (!held && n >= 40) big.push({ n, at });
-  }
-  return big.sort((a, b) => b.n - a.n);
-}, link);
+// the pieces of mess on the screen that touch no tidy hair (40 points of clear paint or more), the biggest first
+const { loose } = require('./mess-pieces.js');
 // the paint of the messy canvas inside a box, in points of the painting
 const inBox = (pg, r) => P(pg, r => { const d = document.querySelector('#client canvas.messy').getContext('2d').getImageData(r[0], r[1], r[2] - r[0], r[3] - r[1]).data; let t = 0; for (let i = 3; i < d.length; i += 4) t += d[i]; return t; }, r);
 const rest = pg => pg.waitForFunction(() => !window.__studio.busy());
@@ -582,6 +564,25 @@ test('CA-26: the passes that left a piece loose in the review leave none', async
     assert.deepEqual(left, [], JSON.stringify(passes) + ': ' + left.length + ' loose piece(s) of mess; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
     clean(pg); await pg.context().close();
   }
+});
+
+// a draw of knots that can be repeated: Math.random gives the same numbers for the same seed
+const seeded = seed => p => p.addInitScript(s => { let a = s >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, seed);
+// with this draw the wisp beside her temple is a knot: two passes leave a third of it, as faint as the knot it hangs from,
+// joined to the hair by paint that is weaker in the painting itself (docs/specs/estudio-fatia-2.md, CA-32)
+const KNOT = { seed: 2, passes: REVIEW[5], wisp: [272, 380], inside: [330, 378] };
+test('CA-32: a wisp with a knot, left at a third of its paint beside combed hair, is not a loose piece', async () => {
+  const pg = await sit('girl', { before: seeded(KNOT.seed) });
+  await take(pg, 'comb');
+  assert.equal(await S(pg, 'asks', KNOT.wisp[0], KNOT.wisp[1]), 3, 'the draw of knots changed: this test needs a knot on the wisp; find another seed');
+  for (const s of KNOT.passes) await comb(pg, s, 10);
+  await rest(pg);
+  const wisp = await dot(pg, KNOT.wisp[0], KNOT.wisp[1]), inside = await dot(pg, KNOT.inside[0], KNOT.inside[1]);
+  assert.ok(wisp > 60 && wisp < 100, 'the wisp is not at a third of its paint: ' + wisp + ' of 255');
+  assert.ok(inside < 10, 'the hair beside the wisp is not combed: ' + inside + ' of 255');
+  const left = await loose(pg);
+  assert.deepEqual(left, [], left.length + ' piece(s) taken for loose; the biggest has ' + (left[0] || {}).n + ' points, at ' + (left[0] || {}).at);
+  clean(pg); await pg.context().close();
 });
 
 // the comb inside the hair on the top of the head, and the box above it that the comb never reaches (it is 70 points wide)

@@ -142,6 +142,19 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   pontos percentuais de diferença: o que some sozinho conta como penteado.
 - **CA-31** Dado um passe só do pente no alto da cabeça do menino, então os fios acima dele ainda estão inteiros no
   primeiro quadro e somem em 4 a 20 quadros (0,22 s são 14 quadros numa tela de 60 por segundo).
+- **CA-32** Dado um sorteio de nós em que o fio ao lado da têmpora da menina é nó (sorteio fixo no teste), quando
+  penteio ali até arrumar o cabelo ao lado, então o fio fica a um terço da tinta dele, o cabelo ao lado fica limpo e o
+  fio não é contado como pedaço solto.
+
+**Como se mede o pedaço solto (CA-26, CA-29 e CA-32; arquivo `peluqueria/teste/mess-pieces.js`).** Um pedaço é tinta da
+bagunça que encosta. Conta como ligação a tinta acima da linha do critério (40 no CA-26 e no CA-32, 20 no CA-29) e
+também a tinta que é bem visível na pintura da bagunça (acima de 60) e que o pente ainda não tirou: sobra dela pelo
+menos 60/255 do que a pintura tem. Abaixo disso nenhuma bagunça é bem visível, então uma ligação mais fraca que isso
+conta como penteada. O motivo: desde a fatia 18 um lugar pede mais de uma passada, o fio e o caminho dele até o cabelo
+enfraquecem juntos, e um fio forte a um terço fica ligado por tinta mais fraca a um terço, que uma linha fixa tomava
+por ar. A linha da ligação é 40, dois terços da linha do que é bem visível (60): o pente tem borda macia e o que ele
+deixa some aos poucos, e com as duas linhas iguais uma mancha a 61 ao lado de tinta a 58 virava "pedaço solto" (achado
+no menino com cabelo molhado, uma vez em setenta sorteios de nós; teste da água, CA-6 de `estudio-fatia-4.md`).
 
 ## 6. Desempenho desde o desenho
 
@@ -198,3 +211,10 @@ por `messy.py`, em `frentes/passagens/materiais/estudio-bagunca/` (960 créditos
   nem o tempo de sumir (CA-31).
 - 28/Dez/2026 (sexta): com a terceira fatia (`estudio-fatia-3.md`) a gaveta do cabelo arrumado tem tesoura, máquina e tônico
   (os testes daqui que conferem a gaveta ganharam a máquina) e o pente tem som (a RN-11 dizia "sem som").
+- 30/Dez/2026 (décima segunda): o teste CA-26 das passadas da revisão falhava de vez em quando desde a 0.26.0 (3 de 14
+  rodadas; pendência do jogo 63). Não era defeito do jogo: com um sorteio em que o fio da beirada é nó, duas passadas
+  deixam o fio a um terço, ligado ao cabelo por tinta que na própria pintura é mais fraca, e a linha fixa de 60 tomava
+  a ligação por ar. O sorteio foi achado e fixado (CA-32, vermelho antes da mudança), a medida passou a contar a tinta
+  da pintura que o pente ainda não tirou e foi para um arquivo só, usado pelos três testes do pente. Três erros
+  plantados no motor (o fio não acompanha; o fio acompanha nada; o caminho pelo ar) continuam pegos pela medida nova.
+  Nenhum arquivo do jogo mudou.

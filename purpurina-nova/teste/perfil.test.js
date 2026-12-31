@@ -70,7 +70,7 @@ test('CK-2, CK-3, CK-4 and CK-5: sideways each head shows its side, to the right
   }, { route: pg => pg.on('request', q => { const m = /painted\/side-(\w+)\.webp/.exec(q.url()); if (m) asked.add(m[1]); }) });
 });
 
-test('CK-6: with something on the head or on the face the turn stays as it was; earrings, necklace, cape and bag go with the side', { timeout: 240000 }, async () => {
+test('CK-6: with anything she wears the side is there (since 0.32.0, section 22, also with something on the head or on the face)', { timeout: 240000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
       const L = PaintedLook, out = {}, first = k => L.GEAR[k][0].id, col = L.MAKEUP[0].id;
@@ -79,8 +79,7 @@ test('CK-6: with something on the head or on the face the turn stays as it was; 
       return out;
     });
     for (const k in r) assert.ok(r[k].worn, k + ' was not put on');
-    for (const k of ['hat', 'glasses', 'lips', 'shadow', 'cheeks', 'paint']) assert.equal(r[k].side, false, 'with ' + k + ' the turn is to stay as it was');
-    for (const k of ['ears', 'neck', 'back', 'bag']) assert.equal(r[k].side, true, 'with ' + k + ' the side is to be there');
+    assert.equal(Object.keys(r).length, 10); for (const k in r) assert.equal(r[k].side, true, 'with ' + k + ' the side is to be there');
   });
 });
 

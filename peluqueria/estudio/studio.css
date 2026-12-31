@@ -98,6 +98,7 @@ body[data-screen="reveal"] #snaps { display: flex; }
 .snap { box-sizing: border-box; width: 15vw; min-width: 56px; max-width: min(92px, 18vh); margin: 0; padding: 3px 3px 8px; border: 0; background: #fffaf5; border-radius: 5px; box-shadow: 0 5px 12px rgba(60, 30, 20, 0.26);
   transform: rotate(3deg); animation: snapped 0.35s ease-out; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .snap:nth-child(2n) { transform: rotate(-3deg); }
+#snaps.many .snap { width: 12vw; min-width: 44px; }   /* four photos (spec estudio-fatia-20.md): a little smaller, so that they fit beside the photo of before */
 .snap canvas { display: block; width: 100%; background: linear-gradient(180deg, #ffe9f1, #e6dcff); border-radius: 2px; pointer-events: none; }
 .snap.on { box-shadow: 0 0 0 3px #ff5fa2, 0 5px 12px rgba(60, 30, 20, 0.26); }
 @keyframes snapped { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.1); } }

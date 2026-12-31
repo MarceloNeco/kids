@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, fourteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
+- Last delivery: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
   30/Dec/2026: "Baby: pode 7 meses"; game PENDENCIAS #22; spec `docs/specs/bebe-fatia-5.md`, RN-76 to RN-111, CA-116 to CA-161; tests
   `nana-nenem/teste/age.test.js` and `grow.test.js`, committed red before the code). After three nights slept a candle shows in the drawer of the night;
   tapped, the child chooses: he stays as he is or grows (never by himself, one age at a time); a short party in the dark and he wakes at 7 months, sitting on
@@ -235,10 +235,65 @@ put photos of people or children's names in the repository (it is public).
   come, the cut on lying screens: RN-108 to RN-111, CA-158 to CA-161); three were of paper (the version not raised yet, a rule of the spec that said
   another party, British spelling in a test). Left as game PENDENCIAS #23: weak tests, rules without a test, and **upright he hardly opens his mouth for
   the coming milk any more, in both ages, since 0.3.1** (the thing counts on all of him, so the care begins before it is near his mouth). 12 new paintings
-  (9 image credits; 17.25 of the 40 approved spent); +1.4 MB kept on each device. No sound. Shelf 246. Not tried on a real phone or tablet. **Open question
+  (9 image credits; 17.25 of the 40 approved spent); +1.4 MB kept on each device. No sound. Shelf 248. Not tried on a real phone or tablet. **Open question
   to the owner: take the gear button (speed meter) off the first screen (game PENDENCIAS #19).** Next: hear the owner and his daughters; then first food,
   play, the album screen (board page 3, section 9) and `nana-nenem/PENDENCIAS.md`.
-- Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+- Before: 30/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.28.0, the
+  back in the reveal, and the comb's loose-piece test measures right** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #62 and #63; spec
+  `docs/specs/estudio-fatia-20.md`, RN-86 to RN-93, CA-184 to CA-202; tests `peluqueria/teste/estudio-costas.test.js`, committed red before the code). At
+  Done the girl turns all the way round: front, side, **back**, other side, front; the back is pinned as a photo too (four photos are smaller: `#snaps.many`,
+  `sized` in `studio.js`; three keep the size of before). The back is one more line of `views` in `clients.js` (`girl-back`): `only: 'reveal'` (the wheel of
+  the salon never goes to it: `mate` in `hair.js`), its columns run against those of the front (`fits.of` from 745 to 295: seen from behind her left is on
+  the left), no face; `cap` is the outline of the very short hair of its body and `nape` the height from which that hair ends in skin (`looks.js`: inside
+  `cap` it is hair; from `nape` down, near the rim, only the dark points are hair and the light ones take the skin chosen). Cut, dye, water and the colours
+  chosen show from behind on the right half. With braids, or when its paintings do not come, the back is left out and the walk is the one of before. Two
+  paintings cut by program from the ones paid before (`back.py` in `frentes/passagens/materiais/estudio-costas/`): no credit, nothing generated. **The screen
+  asks for each view by itself (`studio.js`, one `hair.views` call a view), so each waits for its own paintings only; building a view paints on the sheets
+  of the screen, so who is in the chair is painted again in that same turn (`views` in `hair.js`).** Older criteria changed, each said in the spec (section 6): slice 19 (order and number of
+  photos), slice 16 CA-108. **Game PENDENCIAS #63 was no defect of the game:** with some draws of knots a wisp left at a third of its paint beside combed
+  hair hangs by paint that is fainter in the painting itself, and the fixed line of the test took that joint for air. The measure of the loose piece is now
+  one file, `peluqueria/teste/mess-pieces.js` (paint not yet combed away is a joint; the joint line is 40, two thirds of the clear line, because what the
+  comb leaves fades little by little); 240 runs with 40 fixed draws of knots: none loose; three planted errors of the engine still caught. **A fixed line on
+  a screen that fades by shares makes islands: measure with the two lines apart.** One independent review: "não pode publicar", 4 findings reproduced
+  (2 high, 1 medium, 1 low), each a red test before the fix (CA-197 to CA-200): while the views were built the hair of the side view showed for an instant
+  on who was in the chair, even the boy (**it came from this very slice: building one view a turn inside the engine, without painting the chair again in each turn; that
+  queue was taken out, no test proved it was needed: the two views stop the page for about 190 ms each here**); a
+  light band on the nape with dark skin and short hair (**the first fix, looked at on the screen before going on, left the top sides of the head in skin
+  colour: the rim rule is only from the ears down**); the wheel and the side waited for the painting of the back; three photos kept the size of four after
+  a tap. Twenty-five planted errors, one at a time, in two rounds: nineteen bit at once; five escaped and got tests that now bite (very short hair without
+  colour, photo of the back with the frame of the front, a side still being built that does not count for the size, the screen asking for all the views in
+  one call, the wheel not shown when a view comes: CA-192 one more case, CA-199 rewritten, CA-201, CA-202); one changed nothing on the screen (the outline
+  taking the ears in: the rule of the nape does the same work). **Do not run the battery and the planted errors at the same time: the tests that time the
+  page (CA-195, CA-174) fail under the load.** Known and left: braids seen from behind (the painting exists, not cut for the stage: game PENDENCIAS #62,
+  rest); cutting or dyeing from behind in the salon; under 320 points wide the fourth photo passes the edge; startle and blink from the side; the boy from
+  the side and from behind. No new sound. Shelf 247. Not tried on a real phone. Next: hear the owner; then the rest of `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026, fourteenth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.32.0, hats, glasses, make-up and face painting
+  seen from the side in the turn** (PENDENCIAS #154, continuation of request (d); the owner: "Pode fazer direto, vai em frente."; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 22, RN-74 to RN-82, CL-1 to CL-17; test `purpurina-nova/teste/perfil-acessorios.test.js`, committed red
+  before the code). Until 0.31.0 anything worn on the head or on the face switched the side painting of the head off. Now each of the 11 things for the head and
+  of the 6 glasses has a drawing of its side (`painted/acc-head-<id>-side.webp`, `acc-glasses-<id>-side.webp`, at most 24 KB each; 263 KB in all with
+  `side-makeup.webp`), and everything worn is painted in 2D into the side painting itself by `profile` in `painted-stage.js`: the dyed head, then the make-up
+  cut to her skin (blush at `CHEEK`; eye shadow and lips from `side-makeup.webp`, one row a girl head, made by program from the side paintings; never on the
+  boy), the face painting, the glasses and the hat over them (a beanie first clears the hair in front of it: `SNUG`). Places and sizes are `SIDE_GEAR` (written
+  from `lugares.json` of the script that cuts, never by eye in the code); the size bar works through `lies` (the hat grows up from its foot, the glasses from
+  the lens: `STILL`). **A face painting is on one cheek only**: it goes into a second texture, `sideL`, that the engine uses when she looks to the left of the
+  picture (`flat` in `drawTurn` of `painted-rig.js`), drawn turned over so that the mirror of the head shows it as from the front. The round hat and the bow of
+  the round head leave whole while the round head is gone (`HEADY` gained `hat|rise`). Only the drawings of what she wears are asked for; if one does not arrive
+  there is no side piece and the turn is the one from before 0.31.0, with everything on. **A new thing for the head or new glasses needs its `-side` drawing and
+  its line in `SIDE_GEAR`** (CB-1 and CL-1 fail without it), **and sideways its top must not pass its top from the front (CL-17)**. **A side painting composed
+  at 2x differs by a hair at its edges from the plain one at 1x: tests compare against a head that already wears something.** **`HOLD` was already a name of
+  `painted-stage.js`: the new table is `STILL`.** Older criteria changed, spec first: RN-70 and CK-6 of section 21 (the side painting is there with a hat on),
+  CB-1 of `look.test.js` (18 more files; an accessory up to 25 KB). Thirty-two planted errors, one at a time: twenty-seven bit at once; five escaped: three made
+  tests tighter (a thing cut at the edge of the painting of the head, the arm of the glasses over the hat, the hat that walks with the bar: CL-2, CL-15, CL-7)
+  and bite now; two change almost nothing on the screen and were left (the cut of the round hat is the same either way; the make-up not cut to the skin colours
+  about 20 points of lashes). One independent review: "cannot be published", 1 finding reproduced (medium), fixed after its red test (CL-17, RN-82): **sideways
+  the bow was almost twice as tall as from the front and was cut at the top of the stage; unicorn, stars, cat ears and the blue beanie were also above their
+  front top** (six places of `SIDE_GEAR` redone). 12.75 image credits (17 drawings at 0.75; with the 21 of the heads, 33.75 of the ceiling of 150); how they
+  were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`. Left out, written in the spec: the arm of the glasses passes over
+  the hair on heads whose hair covers the ear; arc headbands show one leg; the straw hat is lower sideways than from the front (the front drawing is seen from
+  below); from the side she still does not blink or change her mouth. Shelf 246. Not tried on a real phone, tablet or TV (the checklist of
+  `frentes/passagens/2026-12-30-guia-tv-lg.md` was read; this slice adds no screen, key, letter or 3D context). Next: hear the owner and his daughters.
+ Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
   playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
   PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
   code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing
