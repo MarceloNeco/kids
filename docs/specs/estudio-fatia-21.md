@@ -22,8 +22,8 @@ Quem brinca de cortar cabelo, no salão e na revelação. Nenhuma tela nova, nen
 
 - `INSET` = 1 passo de 2 pontos da pintura: a faixa, para dentro do contorno `plain`, em que a pele vai ficando "como
   é" aos poucos. Com 6 passos sobrava um fio escuro em volta do rosto com o cabelo pintado; com 1, olhado na tela, não.
-- Limite dos testes: menos de 2 % dos pontos de pele do rosto inteiro e menos de 10 % dos de cada orelha mudam de cor
-  com a água (medido: 0,3 % a 1,3 % e até 6 %; antes, 5 % a 12 % e 40 % a 78 %). O que sobra é o fio fino onde o
+- Limite dos testes: menos de 3 % dos pontos de pele do rosto inteiro e menos de 10 % dos de cada orelha mudam de cor
+  com a água (medido: 0,3 % a 2,2 % e até 6 %; antes, 5 % a 12 % e 40 % a 78 %). O que sobra é o fio fino onde o
   cabelo acaba.
 
 ## 4. Regras
@@ -36,6 +36,8 @@ Quem brinca de cortar cabelo, no salão e na revelação. Nenhuma tela nova, nen
 - RN-97: cabelo pintado e molhado fica mais escuro e continua do tom da tinta.
 - RN-98: o cabelo de verdade (acima da testa, ao lado das orelhas) continua escurecendo com a água.
 - RN-99: cabelo cortado junto da orelha, com o cabelo molhado, não deixa tinta de pele no ar.
+- RN-99b: com o cabelo molhado, a cara de susto, o sorriso e a piscada aparecem inteiros: onde uma peça do rosto pode
+  estar por baixo do cabelo, a folha de pele leva só a tinta (não o corpo calmo por baixo).
 
 ## 5. Desempenho desde o desenho
 
@@ -46,7 +48,7 @@ dedo. Os testes de travada que já existem (sentar, montar as vistas) valem como
 
 - CA-203: Dado cabelo pintado de azul (menina e menino), quando molha, então o cabelo fica pelo menos 20 % mais escuro,
   do mesmo tom (menos de 15 graus) e ainda azul. Não pode: voltar à cor natural. (Já passava: é o teste que faltava.)
-- CA-204: Dado todo o cabelo da menina azul, quando molha, então menos de 2 % da pele do rosto inteiro (testa, têmporas,
+- CA-204: Dado todo o cabelo da menina azul, quando molha, então menos de 3 % da pele do rosto inteiro (testa, têmporas,
   queixo) e menos de 10 % da de cada orelha muda de cor, na pele da pintura, na mais escura e na mais clara. Não pode:
   orelha ou faixa marrom.
 - CA-205: Dado o cabelo da pintura, quando molha, então valem os mesmos limites do CA-204, na pele da pintura.
@@ -55,6 +57,10 @@ dedo. Os testes de travada que já existem (sentar, montar as vistas) valem como
 - CA-207: Dado o cabelo molhado, quando a máquina corta o cabelo junto da orelha, então o que se vê ali é a cliente sem
   aquele cabelo (menos de 2 % dos pontos diferentes).
 
+- CA-218 (RN-99b): Dado o cabelo molhado, quando a cara de susto ou o sorriso está na tela, então no máximo 4 pontos do
+  rosto são mais claros do que no mesmo instante com a aparência de cabelo seco, em três peles. Não pode: pedaço de pele
+  cobrindo a ponta da sobrancelha.
+
 Os dois testes que não esperavam a resposta (`estudio-musica.test.js`, CA-92; `estudio-pagina.test.js`, CA-24) agora
 esperam de verdade (`until`): `waitForFunction` com pergunta assíncrona nunca espera.
 
@@ -62,9 +68,20 @@ esperam de verdade (`until`): `waitForFunction` com pergunta assíncrona nunca e
 
 - O menino e as vistas de lado e de costas: não têm `plain` nem tinta de pele que apareça; ficam como estão.
 - A trança molhada: usa as suas próprias folhas (`spare`), sem mudança.
+- Conhecido e deixado (revisão, achado 2, baixo): o alto da orelha esquerda dela, que na pintura do cabelo é orelha na
+  sombra com um fio de cabelo por cima, fica da cor de seco com o cabelo molhado (uma cunha de uns 8 pontos no celular).
+  Separar pela cor tirava as orelhas inteiras da pele (testado: 8,3 % do rosto mudava). Pendência 64 do jogo.
 
 ## 8. Histórico
 
 - 31/Dez/2026: primeira versão. Testes vermelhos antes do código: CA-204 e CA-205. A primeira medida do teste
   contava como pele o cabelo curtinho de baixo; foi trocada pela cor (com o cabelo azul, o que não é azul é pele) antes do
   código entrar, e conferida contra o código antigo: 10,6 % do rosto e 75 % de uma orelha.
+- 31/Dez/2026 (segunda): bateria do jogo: 2 achados, consertados (o nome `RIM` já existia no motor: a guarda de nomes
+  repetidos pegou; a tinta quase invisível ficava com pele sólida: CA-7 da água). Revisão independente, uma rodada: "pode
+  publicar", 4 achados reproduzidos (1 baixo a médio, 1 baixo, 2 de teste). (1) Com o cabelo molhado a cara de susto perdia
+  a ponta de uma sobrancelha debaixo de pele: consertado com teste vermelho antes (RN-99b, CA-218). (2) O alto da orelha
+  esquerda fica da cor de seco: deixado, com o motivo (seção 7). (3) e (4) CA-206 e CA-207 olhavam fora de onde a tinta de
+  pele está: as caixas mudaram, e os dois erros plantados pela revisão agora são pegos (mais o do CA-218). O limite do
+  rosto no CA-204 passou de 2 % para 3 %: onde há peça de rosto a folha leva só a tinta, que deixa passar um pouco do
+  escuro (até 2,2 %).
