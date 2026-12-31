@@ -92,6 +92,9 @@ test('CA-10 1024×768: ao aparecer de uma vez na porta, nenhum carro da rua fica
   const bad = []; let n = 0;
   for (let turn = 0; turn < 4; turn++) for (const id of PLACES) {
     await pg.evaluate(i => Cidade3D.porNaPorta(i, true), id);
+    // parked past its own lane, towards the kerb: a car that drives by in the other lane (0.78 from the middle of the street) passes 2 away
+    const e0 = await pg.evaluate(() => Cidade3D.estado()), across = Math.abs(e0.carro.z - e0.chef.z);
+    if (across + 0.78 < 2) bad.push(id + ': his car is parked ' + across.toFixed(2) + ' from the middle of the street, the other lane passes at ' + (across + 0.78).toFixed(2));
     for (let k = 0; k < 8; k++) {
       await pg.waitForTimeout(300); const e = await pg.evaluate(() => Cidade3D.estado()); n++;
       const d = Math.min(...e.carros.map(c => Math.hypot(c[0] - e.carro.x, c[1] - e.carro.z)));
