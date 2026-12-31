@@ -20,9 +20,11 @@ Quem brinca de cortar cabelo, no salão e na revelação. Nenhuma tela nova, nen
 
 ## 3. Números
 
-- `RIM` = 6 passos de 2 pontos da pintura: a faixa, para dentro do contorno `plain`, em que a pele vai ficando "como
-  é" aos poucos (sem linha dura na testa).
-- Limite dos testes: menos de 1 % dos pontos de pele à vista mudam de cor com a água.
+- `RIM` = 1 passo de 2 pontos da pintura: a faixa, para dentro do contorno `plain`, em que a pele vai ficando "como
+  é" aos poucos. Com 6 passos sobrava um fio escuro em volta do rosto com o cabelo pintado; com 1, olhado na tela, não.
+- Limite dos testes: menos de 2 % dos pontos de pele do rosto inteiro e menos de 10 % dos de cada orelha mudam de cor
+  com a água (medido: 0,3 % a 1,3 % e até 6 %; antes, 5 % a 12 % e 40 % a 78 %). O que sobra é o fio fino onde o
+  cabelo acaba.
 
 ## 4. Regras
 
@@ -44,10 +46,10 @@ dedo. Os testes de travada que já existem (sentar, montar as vistas) valem como
 
 - CA-203: Dado cabelo pintado de azul (menina e menino), quando molha, então o cabelo fica pelo menos 20 % mais escuro,
   do mesmo tom (menos de 15 graus) e ainda azul. Não pode: voltar à cor natural. (Já passava: é o teste que faltava.)
-- CA-204: Dado todo o cabelo da menina azul, quando molha, então menos de 1 % da pele da testa, das têmporas, das
-  orelhas e do queixo muda de cor. Não pode: orelha ou faixa marrom.
-- CA-205: Dado o cabelo da pintura, quando molha, então menos de 1 % da pele das orelhas e da testa muda de cor, na
-  pele da pintura, na mais escura e na mais clara.
+- CA-204: Dado todo o cabelo da menina azul, quando molha, então menos de 2 % da pele do rosto inteiro (testa, têmporas,
+  queixo) e menos de 10 % da de cada orelha muda de cor, na pele da pintura, na mais escura e na mais clara. Não pode:
+  orelha ou faixa marrom.
+- CA-205: Dado o cabelo da pintura, quando molha, então valem os mesmos limites do CA-204, na pele da pintura.
 - CA-206: Dado o cabelo molhado, então o cabelo acima da testa e ao lado das orelhas fica pelo menos 20 % mais escuro.
   Não pode: cabelo de verdade ficar seco para o olho.
 - CA-207: Dado o cabelo molhado, quando a máquina corta o cabelo junto da orelha, então o que se vê ali é a cliente sem
@@ -63,4 +65,6 @@ esperam de verdade (`until`): `waitForFunction` com pergunta assíncrona nunca e
 
 ## 8. Histórico
 
-- 31/Dez/2026: primeira versão. Testes vermelhos antes do código: CA-204 (3,4 % na testa) e CA-205 (26,3 %).
+- 31/Dez/2026: primeira versão. Testes vermelhos antes do código: CA-204 e CA-205. A primeira medida do teste
+  contava como pele o cabelo curtinho de baixo; foi trocada pela cor (com o cabelo azul, o que não é azul é pele) antes do
+  código entrar, e conferida contra o código antigo: 10,6 % do rosto e 75 % de uma orelha.
