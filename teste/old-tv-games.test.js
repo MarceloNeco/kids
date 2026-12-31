@@ -26,10 +26,16 @@ test('CA-2: the phone takes the six letters of the code of Rabiscolândia', asyn
   } finally { await b.close(); srv.close(); }
 });
 
+test('CA-5: the star of the levels and the arrow of "start over" are drawings, not letters', () => {
+  assert.ok(!/>★</.test(read('tijolaco/app.js')), 'tijolaco: the star'); assert.match(read('tijolaco/app.js'), /class="st"[^\n]*STAR/);
+  const b = /<button id="btZerar"[\s\S]*?<\/button>/.exec(read('enigmas/index.html'))[0];
+  assert.ok(!b.includes('↺'), 'enigmas: the arrow'); assert.match(b, /<svg [^>]*aria-hidden="true"[\s\S]*<\/svg><span data-t="Começar do zero\|Start over\|Empezar de cero">/);
+});
+
 test('CA-3 and CA-4: in a real Chromium 79 the first screens are whole, and the maze appears', async (t) => {
   if (!tv.findBrowser()) return t.skip('the old browser is not on this computer: node ferramentas/tv79.js says how to get it');
   const all = await tv.run(GAMES);
-  for (const g of GAMES) { assert.deepEqual(all[g].covered, [], g + ': covered'); assert.deepEqual(all[g].glued, [], g + ': glued'); }
+  for (const g of GAMES) { assert.deepEqual(all[g].covered, [], g + ': covered'); assert.deepEqual(all[g].glued, [], g + ': glued'); assert.deepEqual(all[g].squares, [], g + ': squares'); }
   const m = await tv.run(['labirinto'], { extra: '(async function(){var b=document.querySelector("#btJogar,.bt-jogar,#jogar");if(b)b.click();await new Promise(function(r){setTimeout(r,2500)});return Math.max.apply(0,[].map.call(document.querySelectorAll("canvas,svg"),function(c){var r=c.getBoundingClientRect();return Math.min(r.width,r.height)}))})()' });
   assert.ok(m.labirinto.extra > 400, 'the maze has a size: ' + m.labirinto.extra);
 });
