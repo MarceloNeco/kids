@@ -18,7 +18,7 @@
   // o: id, who, skin, blanket, at (when he was made; only kept, no rule reads it)
   function born(o) {
     return { format: L.format, rev: 0, id: o.id, who: o.who, skin: o.skin || 0, blanket: o.blanket || 0, name: null, age: L.ages[0].id, outfit: 0,
-      home: false, asleep: false, day: 1, nights: 0, plant: 1, today: 0, feeds: 0, want: null, before: null, dusk: false, album: [], made: o.at || 0, seen: o.at || 0 };
+      home: false, asleep: false, day: 1, nights: 0, aged: 0, plant: 1, today: 0, feeds: 0, want: null, before: null, dusk: false, album: [], made: o.at || 0, seen: o.at || 0 };
   }
   function wrap(b) { return b.home ? b : change(b, { home: true, want: DAY.first, album: photo(b, DAY.arrival) }); }
   function name(b, text) { return change(b, { name: Array.from(String(text || '').trim()).slice(0, DAY.name).join('') || null }); }
@@ -37,7 +37,7 @@
   function finish(b, id, draw) {
     if (!accepts(b, id)) return b;
     var c = line(L.cares, id), asked = b.want === id;
-    if (c.night) return change(b, { asleep: true, want: null, before: null, dusk: false, day: b.day + 1, nights: b.nights + 1, plant: b.plant + 1, today: 0, album: photo(b, c.mark) });
+    if (c.night) return change(b, { asleep: true, want: null, before: null, dusk: false, day: b.day + 1, nights: b.nights + 1, aged: b.aged + 1, plant: b.plant + 1, today: 0, album: photo(b, c.mark) });
     var n = change(b, { feeds: c.clears ? 0 : b.feeds + (c.fills ? 1 : 0), today: b.today + (asked ? 1 : 0), album: photo(b, c.mark) });
     if (asked) n.want = next(n, c, draw);
     if (asked && b.dusk) { n.dusk = false; n.before = n.want === bed(n) ? null : n.want; n.want = bed(n); }
@@ -52,6 +52,12 @@
   function sunrise(b) { return b.dusk ? change(b, { dusk: false }) : b.before ? change(b, { want: b.before, before: null }) : b; }
   function wake(b) { return b.asleep ? change(b, { asleep: false, want: b.feeds >= DAY.feeds ? cares(b, 'clears')[0].id : DAY.first }) : b; }
 
+  // growing up (docs/specs/bebe-fatia-5.md, RN-76 to RN-83): `aged` = nights slept at his age. The age after his, or none; whether the
+  // candle is due; and him one age older, with its photo. Never by itself: only who calls `grow` makes him grow, one age at a time.
+  function older(b) { var a = line(L.ages, b.age), n = a && L.ages.filter(function (x) { return x.order === a.order + 1; })[0]; return n ? n.id : null; }
+  function ripe(b) { var a = line(L.ages, b.age); return !!a && !!older(b) && a.nights > 0 && b.aged >= a.nights; }
+  function grow(b) { if (!ripe(b)) return b; var n = change(b, { age: older(b), aged: 0 }); n.album = photo(n, DAY.grew); return n; }
+
   // one care being done: which step, how much of it, and whether a tap is doing it
   function begin(id) { return { care: id, step: 0, at: 0, alone: false, done: false }; }
   function tap(r) { return change(r, { alone: true }); }
@@ -63,5 +69,5 @@
   }
   function help(waited, mistakes) { return L.help.filter(function (h) { return waited >= h.after || mistakes >= h.mistakes; }).pop().id; }
 
-  root.BabyDay = { born: born, wrap: wrap, name: name, accepts: accepts, finish: finish, sunset: sunset, sunrise: sunrise, wake: wake, begin: begin, tap: tap, tick: tick, help: help, line: line };
+  root.BabyDay = { born: born, wrap: wrap, name: name, accepts: accepts, finish: finish, sunset: sunset, sunrise: sunrise, wake: wake, begin: begin, tap: tap, tick: tick, help: help, line: line, older: older, ripe: ripe, grow: grow };
 })(typeof window !== 'undefined' ? window : module.exports);

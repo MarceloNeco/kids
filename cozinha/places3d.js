@@ -99,17 +99,19 @@ const BUILD = {
     moves.push(t => chicks.forEach((k, i) => { const a = (c.calm ? 1 : t * 0.35) + i * 2.1; k.position.set(Math.sin(a) * w * 0.42, 0, d * 0.42 + Math.cos(a * 1.3) * 0.5); k.rotation.y = Math.cos(a) > 0 ? 1.4 : -1.4; }));
     return { still, keep, hits, move: (t, dt) => moves.forEach(m => m(t, dt)), points: corners(w, d + 1, 2.2), tilt: 0.62, chef: [c.tall ? 2.4 : -4.95, d / 2 - 0.3] };
   },
+  // the modelled cook sits lower (longer legs), so he is a little bigger here and his stool taller: seated, he is as tall
+  // on the screen as before; his round shadow, which would be under the stool, is not drawn
   vaca(c) {
-    const bt = q(c.area, '.bt-segurar'), pasture = q(c.area, '.pasto'), level = q(c.area, '.leite-nivel'), still = lawn(7, 5, 31), m = cow(), kid = c.chef, keep = [m]; woods(still, 9, 7);
+    const bt = q(c.area, '.bt-segurar'), pasture = q(c.area, '.pasto'), level = q(c.area, '.leite-nivel'), still = lawn(7, 5, 31), m = cow(), kid = c.chef, tall = !!kid.userData.model, keep = [m]; woods(still, 9, 7);
     still.add(at(group(soft(5.4, 3, 2.4, '#d8483f', 0, 0, 0, 0.12), at(roof(6.4, 2, 3.2, '#6a4a40', 0, 0, 0), 0, 3, 0), soft(2.2, 2.3, 0.1, '#ffffff', 0, 0, 1.2, 0.04), soft(1.95, 2.15, 0.12, '#b5352e', 0, 0, 1.22, 0.04)), -2.4, 0, -4.4), fence(-7, -2.8, 7, -2.8)); for (const [x, z] of [[3.6, -1.7], [4.2, -0.6]]) { const h = cyl(0.6, 0.6, 1, '#f0c95a', 0, 0, 0, 18); h.rotation.z = Math.PI / 2; h.position.set(x, 0.6, z); still.add(h); }
     m.scale.setScalar(1.6); m.position.set(0.1, 0, -0.35); m.rotation.y = Math.PI / 2 - 0.35; still.add(m);   // side view, looking right, milk side near us
     const bx = -0.62, bz = 0.42, milk = cyl(0.36, 0.36, 0.05, '#ffffff', bx, 0.1, bz, 18), jet = cyl(0.03, 0.045, 0.72, '#ffffff', bx, 0.32, bz, 8); keep.push(milk, jet);
-    still.add(torus(0.45, 0.035, 6.283, '#dfe8f0', bx, 0.52, bz).rotateX(Math.PI / 2), milk, jet, cyl(0.38, 0.3, 0.42, '#c98a4b', -1.75, 0, 0.95, 14));
+    still.add(torus(0.45, 0.035, 6.283, '#dfe8f0', bx, 0.52, bz).rotateX(Math.PI / 2), milk, jet, cyl(0.38, 0.3, tall ? 0.62 : 0.42, '#c98a4b', -1.75, 0, 0.95, 14));
     const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 0.52, 20, 1, true), new THREE.MeshLambertMaterial({ color: '#a9bccd', side: THREE.DoubleSide })); pail.position.set(bx, 0.26, bz); pail.castShadow = true; still.add(pail);
     c.fixed = [-1.75, 0.95, Math.PI / 2 - 0.1]; let nod = 0; q(c.area, '.mimosa').addEventListener('click', () => { nod = 1; });
-    return { still, keep, points: [new THREE.Vector3(-3, 0, 1.6), new THREE.Vector3(3.1, 0, 1.6), new THREE.Vector3(-3, 3.6, 0), new THREE.Vector3(3.1, 3.6, 0)], tilt: 0.3, chef: [-1.75, 0.95],
+    return { still, keep, points: [new THREE.Vector3(-3, 0, 1.6), new THREE.Vector3(3.1, 0, 1.6), new THREE.Vector3(-3, 3.6, 0), new THREE.Vector3(3.1, 3.6, 0)], tilt: 0.3, chef: [-1.75, 0.95], size: tall ? 1.3 : 0,
       hits: [{ el: q(c.area, '.mimosa'), on: [0.6, 1.9, 0], w: 3.8, h: 2.6, stay: true }, { el: q(c.area, '.jarra'), on: [bx, 0.4, bz], w: 0.9, h: 0.7, ghost: true }, { el: bt, plain: true, ready: () => !pasture.classList.contains('ordenhando') }],
-      move(t, dt) { const on = pasture.classList.contains('ordenhando'), p = (parseFloat(level.style.height) || 0) / 100; milk.position.y = 0.06 + p * 0.4; milk.scale.setScalar(0.8 + p * 0.2); milk.visible = p > 0.02; jet.visible = on && (c.calm || Math.sin(t * 22) > -0.55); jet.scale.y = 1 - p * 0.3; nod = Math.max(0, nod - dt); m.userData.head.rotation.z = Math.sin(t * 9) * 0.16 * nod; m.userData.head.rotation.x = c.calm ? 0 : Math.sin(t * 0.9) * 0.1; m.rotation.y = Math.PI / 2 - 0.35; const u = kid.userData; kid.position.y = 0.06; u.legs.forEach(l => { l.rotation.x = -1.45; }); u.arms.forEach((a, i) => { a.rotation.x = -1.15 + (on ? Math.sin(t * 16 + i * Math.PI) * 0.3 : 0); }); u.head.rotation.z = Math.sin(t * 1.5) * 0.05; } };
+      move(t, dt) { const on = pasture.classList.contains('ordenhando'), p = (parseFloat(level.style.height) || 0) / 100; milk.position.y = 0.06 + p * 0.4; milk.scale.setScalar(0.8 + p * 0.2); milk.visible = p > 0.02; jet.visible = on && (c.calm || Math.sin(t * 22) > -0.55); jet.scale.y = 1 - p * 0.3; nod = Math.max(0, nod - dt); m.userData.head.rotation.z = Math.sin(t * 9) * 0.16 * nod; m.userData.head.rotation.x = c.calm ? 0 : Math.sin(t * 0.9) * 0.1; m.rotation.y = Math.PI / 2 - 0.35; const u = kid.userData; kid.position.y = 0.06 - (u.drop || 0) * kid.scale.y; u.shadow.visible = !u.drop; u.legs.forEach(l => { l.rotation.x = -1.45; }); u.arms.forEach((a, i) => { a.rotation.x = -1.15 + (on ? Math.sin(t * 16 + i * Math.PI) * 0.3 : 0); }); u.head.rotation.z = Math.sin(t * 1.5) * 0.05; } };
   },
   rio(c) {
     const pond = q(c.area, '.agua'), still = new THREE.Group(), keep = [], fishes = [], colors = ['#ff9f43', '#f2645a', '#4fb8a8', '#ffc93c'], P = (x, y, z) => c.onPlane(x, y, z || 0);
@@ -151,7 +153,10 @@ const BUILD = {
       stops.push({ x: cx, w: w + 0.3, h: roofY + 0.75, sec }); x0 += w + 0.9 + side * 2.2;
     });
     const total = x0; still.add(box(total + 40, 0.1, 30, id === 'feira' ? '#e6d2a4' : '#f1dfc2', total / 2, -0.1, 4)); if (id !== 'feira') { still.add(box(total + 40, 14, 0.2, id === 'mercado' ? '#d9f0ea' : '#fbe6cf', total / 2, 0, -1.4)); for (let i = -4; i < total / 1.5 + 5; i++) for (let k = 0; k < 5; k++) if ((i + k) % 2) still.add(box(1.5, 0.02, 1.5, id === 'mercado' ? '#dcc9a6' : '#e8c9a0', i * 1.5, -0.005, 1.3 + k * 1.5)); } else { still.add(box(80, 0.1, 40, '#8ed46b', total / 2, -0.16, -22)); for (let i = 0; i < 12; i++) still.add(at(tree(['#5cbf4a', '#6cc653'][i % 2], 2.6, 1.8), total / 2 - 14 + i * 2.6, 0, -5 - (i % 3))); }
-    const boss = shopkeeper(id); boss.position.set(spotX(stops[0], 1), 0, zc); keep.push(boss); still.add(boss);
+    const boss = shopkeeper(id); boss.position.set(spotX(stops[0], 1), 0, zc);
+    // upright, the keeper stands in front of the lowest shelf: a modelled one, taller, is here as tall as the one built in
+    // code was, so that the name of a product is not over the face
+    if (boss.userData.model && c.tall) { boss.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(boss); boss.scale.setScalar(Math.min(1, KEEPER[id] / (b.max.y - b.min.y))); } keep.push(boss); still.add(boss);
     let now = Math.max(0, stops.findIndex(s => s.sec.classList.contains('tem-falta'))), tabs = null; if (c.op.lojaEm && c.op.lojaEm.i != null && stops[c.op.lojaEm.i]) now = c.op.lojaEm.i;
     function goto(i) { i = Math.max(0, Math.min(stops.length - 1, i)); now = i; if (c.op.lojaEm) c.op.lojaEm.i = i; P.points = view(i); c.reframe(); c.home = [spotX(stops[i], -1), zc]; c.go(c.home[0], c.home[1]); if (tabs) qa(tabs, 'button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); }
     const view = i => { const s = stops[i]; const m = s.w / 2 + side * 1.4; return [new THREE.Vector3(s.x - m, 0, side ? zc : 0.6), new THREE.Vector3(s.x + m, 0, side ? zc : 0.6), new THREE.Vector3(s.x - s.w / 2, s.h, 0), new THREE.Vector3(s.x + s.w / 2, s.h, 0), new THREE.Vector3(s.x, -0.1, zc + 0.3)]; };
@@ -160,15 +165,16 @@ const BUILD = {
       let sx = null; c.area.addEventListener('pointerdown', c.down = e => { sx = e.clientX; }); c.area.addEventListener('pointerup', c.up = e => { if (sx != null && Math.abs(e.clientX - sx) > 60) { goto(now + (e.clientX < sx ? 1 : -1)); c.swiped = performance.now(); } sx = null; });
       c.area.addEventListener('click', c.noTap = e => { if (c.swiped && performance.now() - c.swiped < 350) { e.stopPropagation(); e.preventDefault(); } }, true); c.area.addEventListener('focusin', c.seen = e => { const h = hits.find(k => k.el === e.target); if (h && h.stop !== now && !c.pressing) goto(h.stop); });
     }
-    const P = { still, keep, hits, points: view(now), tilt: c.tall ? 0.3 : 0.14, chef: (c.home = [spotX(stops[now], -1), zc]), shop: true, move(t, dt) { hits.forEach(h => h.move(t, dt)); const goal = spotX(stops[now], 1), d = goal - boss.position.x; if (Math.abs(d) > 0.06) { boss.position.x += Math.sign(d) * Math.min(Math.abs(d), dt * 7); boss.rotation.y = Math.sign(d) * 1.2; walk(boss, t); } else { boss.rotation.y = -0.25; idle(boss, t + 1); } } };
+    const P = { still, keep, hits, points: view(now), tilt: c.tall ? 0.3 : 0.14, chef: (c.home = [spotX(stops[now], -1), zc]), shop: true, face: boss, move(t, dt) { hits.forEach(h => h.move(t, dt)); const goal = spotX(stops[now], 1), d = goal - boss.position.x; if (Math.abs(d) > 0.06) { boss.position.x += Math.sign(d) * Math.min(Math.abs(d), dt * 7); boss.rotation.y = Math.sign(d) * 1.2; walk(boss, t); } else { boss.rotation.y = -0.25; idle(boss, t + 1); } } };
     return P;
   },
+  // the modelled neighbour is taller than the one built in code: here she stands as tall as before, below her balloon
   vizinha(c) {
     const still = lawn(8, 4, 41), cida = grandma(), keep = [cida]; let hello = c.calm ? 0 : 2.4; woods(still, 12, 6);
     still.add(at(group(soft(7.4, 3.6, 2.4, '#ffb3cb', 0, 0, 0, 0.14), at(roof(8.6, 2.3, 3.6, '#c9527a', 0, 0, 0), 0, 3.6, 0), soft(1.5, 2.4, 0.12, '#ffffff', 1.7, 0.2, 1.2, 0.05), soft(1.24, 2.2, 0.12, '#8a5bb0', 1.7, 0.2, 1.26, 0.05), ball(0.08, '#ffd23f', 1.3, 1.25, 1.36), soft(1.9, 1.5, 0.12, '#ffffff', -1.7, 1.1, 1.2, 0.06), glow(box(1.6, 1.2, 0.06, '#a8def5', -1.7, 1.25, 1.26)), box(0.08, 1.2, 0.06, '#ffffff', -1.7, 1.25, 1.3), soft(2, 0.34, 0.4, '#c98a4b', -1.7, 0.72, 1.4, 0.06)), 0, 0, -2.6), soft(8.4, 0.2, 2.6, '#e8d3ae', 0, 0, -0.5, 0.06), at(bench(), -2.5, 0.2, -0.5, 0.2));
     ['#ff5e9c', '#ffd23f', '#8e6bff', '#ff7a4d', '#ffffff'].forEach((k, i) => still.add(at(flower(k, 0.3), -2.4 + i * 0.36, 1, -1.15))); for (const x of [-4.4, 4.4]) still.add(at(bush(0.7), x, 0, -1), at(flower('#ff7fa8', 0.6), x * 0.94, 0, 0.6), at(flower('#ffd23f', 0.5), x * 0.86, 0, 0.9));
-    cida.position.set(0.55, 0.2, 0.1); cida.userData.baseY = 0.2; cida.scale.setScalar(1.55); cida.rotation.y = -0.12; still.add(cida); const talk = q(c.area, '.cida');
-    return { still, keep, points: [new THREE.Vector3(-2.5, 0, 1.4), new THREE.Vector3(2.5, 0, 1.4), new THREE.Vector3(-2.5, 3.5, 0), new THREE.Vector3(2.5, 3.5, 0)], tilt: 0.16, aside: true, chef: [-1.35, 1.2], hits: [{ el: q(c.area, '.na-mao'), on: [-0.25, 1.35, 0.9], label: true }].concat(qa(c.area, '.pedido').map(el => ({ el, plain: true, ready: () => !el.disabled && c.op.falta().indexOf(el.dataset.ing) >= 0 }))),
+    cida.position.set(0.55, 0.2, 0.1); cida.userData.baseY = 0.2; cida.scale.setScalar(cida.userData.model ? 1.32 : 1.55); cida.rotation.y = -0.12; still.add(cida); const talk = q(c.area, '.cida');
+    return { still, keep, points: [new THREE.Vector3(-2.5, 0, 1.4), new THREE.Vector3(2.5, 0, 1.4), new THREE.Vector3(-2.5, 3.5, 0), new THREE.Vector3(2.5, 3.5, 0)], tilt: 0.16, aside: true, chef: [-1.35, 1.2], face: cida, hits: [{ el: q(c.area, '.na-mao'), on: [-0.25, 1.35, 0.9], label: true }].concat(qa(c.area, '.pedido').map(el => ({ el, plain: true, ready: () => !el.disabled && c.op.falta().indexOf(el.dataset.ing) >= 0 }))),
       move(t, dt) { const giving = q(c.area, '.na-mao').innerHTML !== ''; idle(cida, t); hello = Math.max(0, hello - dt); if (giving) { cida.userData.arms.forEach(a => { a.rotation.x = -1.3; }); } else if (hello) waveHand(cida, t); else cida.userData.arms[0].rotation.z = -0.28; if (talk.classList.contains('falando') && !c.calm) { cida.userData.head.rotation.x = Math.sin(t * 9) * 0.07; cida.userData.head.rotation.z = Math.sin(t * 4) * 0.07; } } };
   }
 };
@@ -205,12 +211,16 @@ function build() {
   n.view = { host: n.host, scene, camera, shadows: 'static', update, after: null, busy: null, resize() { if ((n.host.clientHeight > n.host.clientWidth * 0.95) !== n.tall) { setTimeout(() => { if (N === n) build(); }, 0); return; } c.moved = true; aim(true); } };
   n.zoomIn = n.op.calmo ? 0 : 1; show(n.view);
 }
+// how tall each keeper built in code is
+const KEEPER = { mercado: 2.065, padaria: 2.34, feira: 2.11 };
 function aim(now) {
   const n = N, P = n.P, h = n.view.h || 1;
   if (P.plane) { const far = n.tall ? 19 : 12.4; n.camera.position.set(0, far * 0.12, far); n.camera.lookAt(0, 0, 0); n.camera.updateMatrixWorld(); return; }
   const room = { left: 0.02, right: 0.02, top: (n.ctx.extra.length ? 66 : 10) / h, bottom: ((n.foot.offsetHeight || 0) + 10) / h };
   if (P.shop) { room.left = room.right = 0.01; if (!n.tall) room.bottom = 10 / h; }   // lying down: helping happens over the floor, the shelves keep their size
   if (P.aside && !n.tall) room.right = 0.42;
+  // upright, the balloon of who talks lies across the top of the scene: the heads stay below it
+  if (P.aside && n.tall) { const bl = q(n.ctx.area, '.balao'), r = bl && bl.getBoundingClientRect(), top = n.host.getBoundingClientRect().top; if (r && r.height) room.top = Math.min(0.5, Math.max(room.top, (r.bottom - top + 6) / h)); }
   const f = frame(n.camera, P.points, 0, P.tilt, room); n.goal = f; if (now || !n.cam) n.cam = { target: f.target.clone(), dist: f.dist, dir: f.dir.clone() };
   if (P.shop) { n.sun.target.position.set(f.target.x, 0, 0); n.sun.position.copy(n.sunAt).setX(n.sunAt.x + f.target.x); n.scene.add(n.sun.target); shadowsChanged(); }
 }
@@ -264,7 +274,9 @@ function sight() {
     const x0 = q.left - host.left, y0 = q.top - host.top, ix = Math.min(b[2], x0 + q.width) - Math.max(b[0], x0), iy = Math.min(b[3], y0 + q.height) - Math.max(b[1], y0);
     cover.push({ what: (k.el.className || '').split(' ').slice(0, 3).join('.') + (k.el.dataset.ing ? '[' + k.el.dataset.ing + ']' : ''), part: ix > 0 && iy > 0 ? ix * iy / (q.width * q.height) : 0 });
   });
-  return { w, h, cook: b.map(Math.round), part: me ? me.part : 0, cut: !!(me && me.cut), rest: !!(me && me.box) && !n.walk && !(n.act > 0) && !n.toHome, fixed: !!n.ctx.fixed, cover };
+  // who else is in the scene (the neighbour): how much of the head shows, and where it is on the screen
+  const other = n.P.face ? seen(n.P.face.userData.head) : null;
+  return { w, h, cook: b.map(Math.round), other: other && other.box ? { part: other.part, box: other.box.map(Math.round) } : null, part: me ? me.part : 0, cut: !!(me && me.cut), rest: !!(me && me.box) && !n.walk && !(n.act > 0) && !n.toHome, fixed: !!n.ctx.fixed, cover };
 }
 window.Places3D = { suportado: supported, abrir, ajudar: help, festejar: party, medir: () => N && sight(), estado: () => N && { festa: N.party > 0, quieto: N.op.dica ? N.quiet / N.op.dica : 0, lugar: N.id, desenhos: stats.calls, chef: { x: N.chef.position.x, z: N.chef.position.z }, mao: !N.hand.hidden } };
 window.addEventListener('stage3d-lost', () => { N = null; });

@@ -26,7 +26,7 @@
       F.open = to(F.open, f === 'open' ? 1 : 0, dt, q); F.laugh = to(F.laugh, f === 'laugh' ? 1 : 0, dt, q); F.yawn = to(F.yawn, f === 'yawn' ? 1 : 0, dt, 9); F.smile = to(F.smile, f === 'smile' ? 1 : 0, dt, 10);
       var lid = 0, b = now - blinkAt; if (!frozen) { if (b > .3) { me.blinks++; blinkAt = now + 1.8 + Math.random() * 3.2; } else if (b > 0) lid = b < .07 ? b / .07 : b < .13 ? 1 : 1 - (b - .13) / .17; }
       F.blink = lid > 0 ? lid : to(F.blink, 0, dt, 12);
-      var g; if (s.see) g = [clamp((s.see[0] - 376) / 323), clamp((s.see[1] - 400) / 323)];
+      var g, eye = root.BabyArt.MAP.look; if (s.see) g = [clamp((s.see[0] - eye[0]) / eye[2]), clamp((s.see[1] - eye[1]) / eye[2])];
       else { if (now > idle.next && !calm) { idle.next = now + 1.4 + Math.random() * 2.6; idle.look = Math.random() < .45 ? [0, 0] : [Math.random() * 1.5 - .75, Math.random() - .5]; } g = idle.look; }
       var turn = g[0] * .3, nod = g[1] * .25, tilt = 0;
       if (s.offer === 'no') { turn = s.see && s.see[0] < root.BabyArt.MAP.mouth[0] - 9 ? 1 : -1; nod = -.2; tilt = turn * .05; g = [turn * .95, -.25]; }

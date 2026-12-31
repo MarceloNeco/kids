@@ -217,7 +217,55 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.28.0, the
+- Last delivery: 31/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's Brazino account; the work was begun on the marceloneco account
+  and handed over through `frentes/passagens/kids-mao-na-massa-tarefa-2026-12-31.md`) — **Mão na Massa 0.22.0, the people are modelled 3D characters**
+  (owner, 30 and 31/Dec/2026, with two reference pictures: "Seus bonecos redondos irreais e ridículos nao tem nada a ver com as referências que passei";
+  "Sim aprovado"; PENDENCIAS #159; game PENDENCIAS #51 to #53; spec `docs/specs/mao-na-massa-bonecos-modelados.md`, M1 to M9, CA-1 to CA-19; test
+  `cozinha/teste/people-model.test.js`, committed red before the code). Each of the 12 people (and the cook without a hat, for the prize hats) is a pair of
+  files in `cozinha/people/`: `<name>.glb` (shape and skeleton) and `<name>.webp` (painting: **the page does not let a picture inside a model be opened, so the
+  painting is a file apart**). `cozinha/people3d.js` reads the 13 when the page opens and builds each person with **the same handles as before**
+  (`userData.legs`, `arms`, `head`, `body`, `shadow`): the scenes turn the handles and the skeleton follows them before each drawing (`follow`). A model that
+  does not arrive = that person built in code (`characters3d.js`, `family3d.js`); the entry button waits up to 5 s, showing three dots. `?teste&semmodelos`
+  opens with the people built in code only. The models have long legs: to sit, the body goes down (`userData.drop`), feet never under the floor. The face of a
+  model is paint: it does not blink or open the mouth (at the table the mouth of who eats opens over it). **Recipe steps (`steps3d.js`):** the modelled cook
+  stands behind the counter (`COUNTER_BACK`, `BEHIND`, `behind()`; he went through its top and looked like a bust on it), grows around the height of his head
+  where it would be under a fifth of the scene (`HEAD_SHARE`; **the box of a head with a skeleton is about twice the head: the real size is counted once on the
+  picture with `seen`**), and the wall of that kitchen stands 0.7 further back and, like the counter, is wide enough for a lying phone (`WALL_W`, `COUNTER_W`).
+  **Town (`cidade3d.js`):** his car parks past its own lane, towards the kerb (`PARKED`), and when he appears at a door at once the street cars back along
+  their lane to `STOP` from it (`place`, `parking`). **Places (`places3d.js`):** upright, a modelled shopkeeper is as tall as the one built in code was
+  (`KEEPER`), and at the neighbour's the heads stay below her balloon (`aim`). The game went from 2.9 to 9.2 MB; town 92 to 68 drawings a frame. Full battery
+  of the game and the shelf. Thirteen planted errors, one at a time: eleven bit at once; one escaped and tightened its test (the parked car too near the other
+  lane was caught only by chance); one changes nothing on the screen of the tests. One independent review: "não pode publicar", 5 findings reproduced (1 high,
+  2 medium, 2 low), each of the three seen on the screen a red test before the fix (CA-18: upright, the name of a product covered the face of the shopkeeper,
+  **a regression of this slice that no test saw**; CA-14 on 360 × 640; CA-19: the ends of the wall and of the counter on a lying phone); two low ones and what
+  the fixes left are game PENDENCIAS #53 (driving, his knees go through the bonnet; skin-coloured pockets on the back of the cook with the hat; small heads at
+  the neighbour's on 360 × 640). **A test that clicks with `force: true` right after the entry button must wait for the menu: the button now waits for the
+  models** (`lavar3d.test.js`). 595 generation credits spent on the models before (owner's "pode"); none in this conversation. No sound. Shelf 249. Not tried
+  on a real phone, tablet or TV; **the memory of the Fire tablet with the 13 paintings of 1024 × 1024 is the biggest doubt**. Next: hear the owner (he has not
+  played 0.18.0 to 0.22.0 yet); then game PENDENCIAS #53, #52, #50.
+- Before: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
+  30/Dec/2026: "Baby: pode 7 meses"; game PENDENCIAS #22; spec `docs/specs/bebe-fatia-5.md`, RN-76 to RN-111, CA-116 to CA-161; tests
+  `nana-nenem/teste/age.test.js` and `grow.test.js`, committed red before the code). After three nights slept a candle shows in the drawer of the night;
+  tapped, the child chooses: he stays as he is or grows (never by himself, one age at a time); a short party in the dark and he wakes at 7 months, sitting on
+  the rug by himself, bareheaded, with the same cares. **An age is one line of data**: `ages` in `lists.js` (how many nights it lasts), `AGES` in `app.js`
+  (paintings, places, sizes; `G` = the age on the stage, set by `wear`), `MAPS` in `baby.js` (the living drawing); its paintings have a 7 in the name and are
+  asked for only when there is a baby of that age (`need(age)`); how they were cut: `frentes/passagens/materiais/cuidar-do-bebe/fatia-5/make.py`. Rules in
+  `day.js`: `aged`, `older`, `ripe`, `grow`. **What is kept changed format (`format: 2`): `RAISE` in `keep.js` lifts an older baby when it is opened, saved or
+  listed; a new field of the kept baby needs a new step there.** `candle()`, `bigger()`, `feast()` in `app.js` are the candle, the choice and the party.
+  **A tone multiplied over a painting also lays itself on its see-through edges: `dye` in `scene.js` makes the soft edges solid first** (a light line crossed
+  his forehead in the darker tones). **A painting that does not come is asked for again by itself and the screen says it is waiting** (the nursery shows
+  `#renew`; the candle gets `aria-busy`). Lying down and on big screens the whole painting of him fits the height (crib and changer). Two new guards in
+  `files.test.js`: no comment in the middle of a line swallows the code after it (it had hidden the sun bar), no function declared twice; `stage.js` closes
+  the pages of every screen test. **Joining `main`, a script of mine ate the first letter of a line of the root `sw.js` and the quick tests stayed green:
+  `teste/shelf-syntax.test.js` (quick) now parses every script of the root; after a merge always run `teste/sw-estante.test.js` too.** 17 planted errors bite (3 made tests tighter). One independent review: "cannot be published as it stands", 6 findings
+  reproduced, over the method's limit of 5: three were defects of the game, fixed here with red tests first (the light line, the painting that does not
+  come, the cut on lying screens: RN-108 to RN-111, CA-158 to CA-161); three were of paper (the version not raised yet, a rule of the spec that said
+  another party, British spelling in a test). Left as game PENDENCIAS #23: weak tests, rules without a test, and **upright he hardly opens his mouth for
+  the coming milk any more, in both ages, since 0.3.1** (the thing counts on all of him, so the care begins before it is near his mouth). 12 new paintings
+  (9 image credits; 17.25 of the 40 approved spent); +1.4 MB kept on each device. No sound. Shelf 248. Not tried on a real phone or tablet. **Open question
+  to the owner: take the gear button (speed meter) off the first screen (game PENDENCIAS #19).** Next: hear the owner and his daughters; then first food,
+  play, the album screen (board page 3, section 9) and `nana-nenem/PENDENCIAS.md`.
+- Before: 30/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.28.0, the
   back in the reveal, and the comb's loose-piece test measures right** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #62 and #63; spec
   `docs/specs/estudio-fatia-20.md`, RN-86 to RN-93, CA-184 to CA-202; tests `peluqueria/teste/estudio-costas.test.js`, committed red before the code). At
   Done the girl turns all the way round: front, side, **back**, other side, front; the back is pinned as a photo too (four photos are smaller: `#snaps.many`,
@@ -288,9 +336,7 @@ put photos of people or children's names in the repository (it is public).
   drawing did the hand steps; the rocking and the stroke begun from the drawer went on by themselves; on small phones the cloth let go inside the drawer
   counted), one became a written rule (a short touch on him does the step of a thing too, RN-107), one is game PENDENCIAS #20. No new painting, no credit,
   no sound. Shelf 245. Not tried on a real phone or tablet. **Open question to the owner: take the gear button (speed meter) off the first screen (game
-  PENDENCIAS #19).** **The second age (7 months, owner's "pode" of 30/Dec/2026) is half built on a branch that is not published: spec
-  `bebe-fatia-5.md`, red tests, the 12 paintings (9 credits; 17.25 of 40 spent) and most of the code; state in
-  `frentes/passagens/kids-neco-2026-12-28-cuidar-do-bebe.md`.** Next: finish the second age; then `nana-nenem/PENDENCIAS.md`.
+  PENDENCIAS #19).** Next: the second age (done in 0.4.0, the entry above).
 - Before: 30/Dec/2026, twelfth (cloud coding session, Mão na Massa conversation, on the owner's marceloneco account) — **Mão na Massa 0.21.0, nothing covers anything in the town
   seen from close and inside the places** (owner, 30/Dec/2026: "uma coisa aparece em frente da outra (...) Tem que fazer o teste pra se nada sobrepõe nada"; "faço a segunda parte, cidade,
   lugares e cardápio. Sim, pode fazer"; PENDENCIAS #158; game PENDENCIAS #47; spec `docs/specs/mao-na-massa-cidade-lugares.md`, L1 to L4, C1 to C6, CA-1 to CA-9; tests

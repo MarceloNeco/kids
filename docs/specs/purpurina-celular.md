@@ -4,7 +4,7 @@ Pedido do dono (28/Dez/2026): um celular como acessório. Ao escolher, ele cresc
 com e sem antena, todo de toque ou de teclas), cor, capinha, adesivos, fundo que mexe e toque; dá para mexer nele, com barulhinho de tecla; ele
 aparece na mão dela, e na Baladinha ela tira selfie com as amigas. Só na Nova Era. PENDENCIAS #147.
 
-**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha. **Fatia 3 (0.29.0):** o celular acompanha a mão (PENDENCIAS #154, pedidos de 30/Dez/2026). **Fatia 4 (0.30.0):** o nome na capinha (PENDENCIAS #154, pedido (a)). **Fatia 5 (0.33.0):** desfile sem celular e o celular deitado nos dedos (PENDENCIAS #159, pedidos de 30/Dez/2026).
+**Fatia 1 (0.26.0):** o celular, a tela de montar e ele na mão. **Fatia 2 (0.27.0):** a selfie na Baladinha. **Fatia 3 (0.29.0):** o celular acompanha a mão (PENDENCIAS #154, pedidos de 30/Dez/2026). **Fatia 4 (0.30.0):** o nome na capinha (PENDENCIAS #154, pedido (a)). **Fatia 5 (0.33.0):** desfile sem celular e o celular deitado nos dedos (PENDENCIAS #160, pedidos de 30/Dez/2026).
 
 ## 1. Regras
 - **RN-1 Só formatos nossos.** Nenhuma marca, nome, logotipo ou toque de celular de verdade: formas genéricas desenhadas aqui e melodias nossas.

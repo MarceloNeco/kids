@@ -60,6 +60,9 @@ nada." E depois: "faço a segunda parte, cidade, lugares e cardápio. Sim, pode 
   nenhum carro da rua fica a menos de 2 (de meio a meio) do carro dele (C5).
 - **CA-9** Dado a cidade girada uma, duas e três vezes e a cidade inteira, Quando se mede o cozinheiro, Então o medidor
   nunca passa de 102 % (C6).
+- **CA-10** Dado a cidade de perto, Quando o cozinheiro aparece de uma vez na porta de um lugar (como ao sair dele) e os
+  carros rodam, Então nenhum carro da rua fica a menos de 2 do carro dele, de meio a meio. Não pode: um carro que já
+  estava ali atravessar o carro estacionado. Teste: `town-sight.test.js`.
 
 ## Desempenho desde o desenho
 
@@ -105,3 +108,8 @@ troca de câmera é uma conta por quadro, sem desenho a mais (teto de 120 desenh
   escrita em L1/L3 e no nome do teste. Ficou para depois (`cozinha/PENDENCIAS.md` 50): cidade girada, rio cortado pela
   borda, cozinheiro menor com a cesta cheia, área de toque da horta, falso "cortado" no pomar em telas grandes, custo da
   grade de alturas no tablet.
+- 31/Dez/2026: achado nas fotos da 0.22.0 (o carro azul da rua dentro do carro vermelho do cozinheiro, na porta da
+  padaria e da feira): o CA-8 só media a chegada andando; ao sair de um lugar o cozinheiro aparece de uma vez na porta,
+  e um carro que já estava naquele trecho seguia por dentro do carro estacionado. Agora, nessa hora, o carro da rua
+  recua na própria faixa até ficar a `STOP` do carro dele (a tela está trocando, ninguém vê o recuo). CA-10, teste
+  vermelho antes do conserto.
