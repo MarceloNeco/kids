@@ -233,15 +233,15 @@ put photos of people or children's names in the repository (it is public).
   its line in `SIDE_GEAR`** (CB-1 and CL-1 fail without it), **and sideways its top must not pass its top from the front (CL-17)**. **A side painting composed
   at 2x differs by a hair at its edges from the plain one at 1x: tests compare against a head that already wears something.** **`HOLD` was already a name of
   `painted-stage.js`: the new table is `STILL`.** Older criteria changed, spec first: RN-70 and CK-6 of section 21 (the side painting is there with a hat on),
-  CB-1 of `look.test.js` (18 more files; an accessory up to 25 KB). Thirty planted errors, one at a time: twenty-three bit at once; five escaped and made tests
-  tighter or new (a thing cut at the edge of the painting of the head, the arm of the glasses over the hat, the hat that walks with the bar: now in CL-2, CL-15,
-  CL-7), and bite now; two change almost nothing on the screen and were left (the cut of the round hat is the same either way; the make-up not cut to the skin
-  colours about 20 points of lashes). One independent review: "cannot be published", 1 finding reproduced (medium), fixed after its red test (CL-17, RN-82):
-  **sideways the bow was almost twice as tall as from the front and was cut at the top of the stage; unicorn, stars, cat ears and the blue beanie were also
-  above their front top** (six places of `SIDE_GEAR` redone). 12.75 image credits (17 drawings at 0.75; with the 21 of the heads, 33.75 of the ceiling of 150);
-  how they were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`. Left out, written in the spec: the arm of the glasses
-  passes over the hair on heads whose hair covers the ear; arc headbands show one leg; the straw hat is lower sideways than from the front (the front drawing is
-  seen from below); from the side she still does not blink or change her mouth. Shelf 246. Not tried on a real phone, tablet or TV (the checklist of
+  CB-1 of `look.test.js` (18 more files; an accessory up to 25 KB). Thirty-two planted errors, one at a time: twenty-seven bit at once; five escaped: three made
+  tests tighter (a thing cut at the edge of the painting of the head, the arm of the glasses over the hat, the hat that walks with the bar: CL-2, CL-15, CL-7)
+  and bite now; two change almost nothing on the screen and were left (the cut of the round hat is the same either way; the make-up not cut to the skin colours
+  about 20 points of lashes). One independent review: "cannot be published", 1 finding reproduced (medium), fixed after its red test (CL-17, RN-82): **sideways
+  the bow was almost twice as tall as from the front and was cut at the top of the stage; unicorn, stars, cat ears and the blue beanie were also above their
+  front top** (six places of `SIDE_GEAR` redone). 12.75 image credits (17 drawings at 0.75; with the 21 of the heads, 33.75 of the ceiling of 150); how they
+  were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`. Left out, written in the spec: the arm of the glasses passes over
+  the hair on heads whose hair covers the ear; arc headbands show one leg; the straw hat is lower sideways than from the front (the front drawing is seen from
+  below); from the side she still does not blink or change her mouth. Shelf 246. Not tried on a real phone, tablet or TV (the checklist of
   `frentes/passagens/2026-12-30-guia-tv-lg.md` was read; this slice adds no screen, key, letter or 3D context). Next: hear the owner and his daughters.
 - Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
   playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
