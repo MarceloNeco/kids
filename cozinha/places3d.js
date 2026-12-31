@@ -153,7 +153,10 @@ const BUILD = {
       stops.push({ x: cx, w: w + 0.3, h: roofY + 0.75, sec }); x0 += w + 0.9 + side * 2.2;
     });
     const total = x0; still.add(box(total + 40, 0.1, 30, id === 'feira' ? '#e6d2a4' : '#f1dfc2', total / 2, -0.1, 4)); if (id !== 'feira') { still.add(box(total + 40, 14, 0.2, id === 'mercado' ? '#d9f0ea' : '#fbe6cf', total / 2, 0, -1.4)); for (let i = -4; i < total / 1.5 + 5; i++) for (let k = 0; k < 5; k++) if ((i + k) % 2) still.add(box(1.5, 0.02, 1.5, id === 'mercado' ? '#dcc9a6' : '#e8c9a0', i * 1.5, -0.005, 1.3 + k * 1.5)); } else { still.add(box(80, 0.1, 40, '#8ed46b', total / 2, -0.16, -22)); for (let i = 0; i < 12; i++) still.add(at(tree(['#5cbf4a', '#6cc653'][i % 2], 2.6, 1.8), total / 2 - 14 + i * 2.6, 0, -5 - (i % 3))); }
-    const boss = shopkeeper(id); boss.position.set(spotX(stops[0], 1), 0, zc); keep.push(boss); still.add(boss);
+    const boss = shopkeeper(id); boss.position.set(spotX(stops[0], 1), 0, zc);
+    // upright, the keeper stands in front of the lowest shelf: a modelled one, taller, is here as tall as the one built in
+    // code was, so that the name of a product is not over the face
+    if (boss.userData.model && c.tall) { boss.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(boss); boss.scale.setScalar(Math.min(1, KEEPER[id] / (b.max.y - b.min.y))); } keep.push(boss); still.add(boss);
     let now = Math.max(0, stops.findIndex(s => s.sec.classList.contains('tem-falta'))), tabs = null; if (c.op.lojaEm && c.op.lojaEm.i != null && stops[c.op.lojaEm.i]) now = c.op.lojaEm.i;
     function goto(i) { i = Math.max(0, Math.min(stops.length - 1, i)); now = i; if (c.op.lojaEm) c.op.lojaEm.i = i; P.points = view(i); c.reframe(); c.home = [spotX(stops[i], -1), zc]; c.go(c.home[0], c.home[1]); if (tabs) qa(tabs, 'button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); }
     const view = i => { const s = stops[i]; const m = s.w / 2 + side * 1.4; return [new THREE.Vector3(s.x - m, 0, side ? zc : 0.6), new THREE.Vector3(s.x + m, 0, side ? zc : 0.6), new THREE.Vector3(s.x - s.w / 2, s.h, 0), new THREE.Vector3(s.x + s.w / 2, s.h, 0), new THREE.Vector3(s.x, -0.1, zc + 0.3)]; };
@@ -208,12 +211,16 @@ function build() {
   n.view = { host: n.host, scene, camera, shadows: 'static', update, after: null, busy: null, resize() { if ((n.host.clientHeight > n.host.clientWidth * 0.95) !== n.tall) { setTimeout(() => { if (N === n) build(); }, 0); return; } c.moved = true; aim(true); } };
   n.zoomIn = n.op.calmo ? 0 : 1; show(n.view);
 }
+// how tall each keeper built in code is
+const KEEPER = { mercado: 2.065, padaria: 2.34, feira: 2.11 };
 function aim(now) {
   const n = N, P = n.P, h = n.view.h || 1;
   if (P.plane) { const far = n.tall ? 19 : 12.4; n.camera.position.set(0, far * 0.12, far); n.camera.lookAt(0, 0, 0); n.camera.updateMatrixWorld(); return; }
   const room = { left: 0.02, right: 0.02, top: (n.ctx.extra.length ? 66 : 10) / h, bottom: ((n.foot.offsetHeight || 0) + 10) / h };
   if (P.shop) { room.left = room.right = 0.01; if (!n.tall) room.bottom = 10 / h; }   // lying down: helping happens over the floor, the shelves keep their size
   if (P.aside && !n.tall) room.right = 0.42;
+  // upright, the balloon of who talks lies across the top of the scene: the heads stay below it
+  if (P.aside && n.tall) { const bl = q(n.ctx.area, '.balao'), r = bl && bl.getBoundingClientRect(), top = n.host.getBoundingClientRect().top; if (r && r.height) room.top = Math.min(0.5, Math.max(room.top, (r.bottom - top + 6) / h)); }
   const f = frame(n.camera, P.points, 0, P.tilt, room); n.goal = f; if (now || !n.cam) n.cam = { target: f.target.clone(), dist: f.dist, dir: f.dir.clone() };
   if (P.shop) { n.sun.target.position.set(f.target.x, 0, 0); n.sun.position.copy(n.sunAt).setX(n.sunAt.x + f.target.x); n.scene.add(n.sun.target); shadowsChanged(); }
 }
