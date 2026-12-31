@@ -53,7 +53,7 @@
       tilt: { lap: -35, nurse: -35, suckle: -30, arms: -35, shoulder: -14 }, part: { low: [215.6, 697.2, 190, 1], high: [273.8, 536.5, 150, .55] }, crop: { burp: ['shoulder', 124, 362, 440, 440], sleep: ['arms', 9, 488, 430, 430] },
       floor: 'room', lies: 'flat', middle: [400, 640], shade: null, seat: { at: 1150, wide: 850, shade: [60, 1040, 680, 300] }, bare: { size: [802, 1400], chest: [387.5, 836, 260], head: [387.5, 297.8, 260], at: [387.5, 560], fill: .84 },
       flat: { size: [1018, 1400], chest: [511.4, 834.4, 260], head: [511.4, 306.4, 260], at: [511.4, 700] },
-      cover: [511.4, 1098.5], cloth: [201, 880, 620], used: [[790, 1290], [960, 1000]], round: { baby: [90, 60, 620], bare: [77, 38, 620] }
+      cover: [511.4, 1098.5], cloth: [201, 880, 620], used: [[885, 1300], [960, 1000]], round: { baby: [90, 60, 620], bare: [77, 38, 620] }
     }
   };
   // the age on the stage: always this same object (`worn` says which); it changes in `wear`
