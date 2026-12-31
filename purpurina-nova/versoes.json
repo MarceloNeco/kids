@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.33.0",
+      "data": "30/Dez/2026",
+      "hora": "23:55:00",
+      "pt": [
+        "Com o braço para baixo, ela segura o celular deitado nos dedos, com os dedos passando na frente. Antes ele ficava pendurado embaixo da mão fechada.",
+        "O celular encaixa no limite dos dedos em todos os modelos, do pequeno à telona.",
+        "Os que dobram ou deslizam ficam fechados enquanto ela carrega, e abrem quando ela levanta para olhar.",
+        "No desfile ela anda de mãos livres: o celular fica para o estúdio, o menu e a Baladinha."
+      ],
+      "en": [
+        "With her arm down, she holds the phone lying in her fingers, with the fingers passing in front. Before, it hung under her closed hand.",
+        "The phone fits at the limit of her fingers in every model, from the small one to the giant screen.",
+        "The ones that fold or slide stay closed while she carries them, and open when she lifts them to look.",
+        "On the runway she walks hands free: the phone is for the studio, the menu and the party."
+      ],
+      "es": [
+        "Con el brazo bajado, sujeta el móvil tumbado en los dedos, con los dedos pasando por delante. Antes colgaba debajo de la mano cerrada.",
+        "El móvil encaja en el límite de los dedos en todos los modelos, del pequeño a la pantalla gigante.",
+        "Los que se doblan o se deslizan van cerrados mientras los lleva, y se abren cuando los levanta para mirar.",
+        "En el desfile camina con las manos libres: el móvil queda para el estudio, el menú y la fiesta."
+      ]
+    },
+    {
       "versao": "0.32.0",
       "data": "30/Dez/2026",
       "hora": "21:00:00",
