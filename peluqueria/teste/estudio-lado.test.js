@@ -445,7 +445,7 @@ test('CA-107: a client who sits down again has the hair whole and of its colour,
 test('CA-108: paintings of the side that never come: the salon opens, there is no button, nothing fails', async () => {
   const view = lists().views[0];
   const pg = await chair('girl', { block: new RegExp(view.body.replace(/[^a-z]+/g, '.') + '|' + view.front.replace(/[^a-z]+/g, '.')) });
-  assert.deepEqual((await S(pg, 'views')).ids, [], 'a view whose paintings did not come is offered');
+  assert.deepEqual((await S(pg, 'views')).ids, ['girl-back'], 'a view whose paintings did not come is offered');   // the back has its own paintings, and is of the reveal only (docs/specs/estudio-fatia-20.md): no button comes with it
   assert.equal(await shown(pg, '#turn'), false, 'the button is there without the paintings');
   await clip(pg, [590, 520], [770, 520]);
   assert.ok(await count(pg, ...F_LOW) <= 3, 'the salon does not work without the paintings of the side');

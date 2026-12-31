@@ -217,7 +217,36 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, fourteenth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.32.0, hats, glasses, make-up and face painting
+- Last delivery: 30/Dec/2026, fifteenth (cloud coding session, Peluqueria conversation, on the owner's marceloneco account) — **Peluqueria 0.28.0, the
+  back in the reveal, and the comb's loose-piece test measures right** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #62 and #63; spec
+  `docs/specs/estudio-fatia-20.md`, RN-86 to RN-93, CA-184 to CA-202; tests `peluqueria/teste/estudio-costas.test.js`, committed red before the code). At
+  Done the girl turns all the way round: front, side, **back**, other side, front; the back is pinned as a photo too (four photos are smaller: `#snaps.many`,
+  `sized` in `studio.js`; three keep the size of before). The back is one more line of `views` in `clients.js` (`girl-back`): `only: 'reveal'` (the wheel of
+  the salon never goes to it: `mate` in `hair.js`), its columns run against those of the front (`fits.of` from 745 to 295: seen from behind her left is on
+  the left), no face; `cap` is the outline of the very short hair of its body and `nape` the height from which that hair ends in skin (`looks.js`: inside
+  `cap` it is hair; from `nape` down, near the rim, only the dark points are hair and the light ones take the skin chosen). Cut, dye, water and the colours
+  chosen show from behind on the right half. With braids, or when its paintings do not come, the back is left out and the walk is the one of before. Two
+  paintings cut by program from the ones paid before (`back.py` in `frentes/passagens/materiais/estudio-costas/`): no credit, nothing generated. **The screen
+  asks for each view by itself (`studio.js`, one `hair.views` call a view), so each waits for its own paintings only; building a view paints on the sheets
+  of the screen, so who is in the chair is painted again in that same turn (`views` in `hair.js`).** Older criteria changed, each said in the spec (section 6): slice 19 (order and number of
+  photos), slice 16 CA-108. **Game PENDENCIAS #63 was no defect of the game:** with some draws of knots a wisp left at a third of its paint beside combed
+  hair hangs by paint that is fainter in the painting itself, and the fixed line of the test took that joint for air. The measure of the loose piece is now
+  one file, `peluqueria/teste/mess-pieces.js` (paint not yet combed away is a joint; the joint line is 40, two thirds of the clear line, because what the
+  comb leaves fades little by little); 240 runs with 40 fixed draws of knots: none loose; three planted errors of the engine still caught. **A fixed line on
+  a screen that fades by shares makes islands: measure with the two lines apart.** One independent review: "não pode publicar", 4 findings reproduced
+  (2 high, 1 medium, 1 low), each a red test before the fix (CA-197 to CA-200): while the views were built the hair of the side view showed for an instant
+  on who was in the chair, even the boy (**it came from this very slice: building one view a turn inside the engine, without painting the chair again in each turn; that
+  queue was taken out, no test proved it was needed: the two views stop the page for about 190 ms each here**); a
+  light band on the nape with dark skin and short hair (**the first fix, looked at on the screen before going on, left the top sides of the head in skin
+  colour: the rim rule is only from the ears down**); the wheel and the side waited for the painting of the back; three photos kept the size of four after
+  a tap. Twenty-five planted errors, one at a time, in two rounds: nineteen bit at once; five escaped and got tests that now bite (very short hair without
+  colour, photo of the back with the frame of the front, a side still being built that does not count for the size, the screen asking for all the views in
+  one call, the wheel not shown when a view comes: CA-192 one more case, CA-199 rewritten, CA-201, CA-202); one changed nothing on the screen (the outline
+  taking the ears in: the rule of the nape does the same work). **Do not run the battery and the planted errors at the same time: the tests that time the
+  page (CA-195, CA-174) fail under the load.** Known and left: braids seen from behind (the painting exists, not cut for the stage: game PENDENCIAS #62,
+  rest); cutting or dyeing from behind in the salon; under 320 points wide the fourth photo passes the edge; startle and blink from the side; the boy from
+  the side and from behind. No new sound. Shelf 247. Not tried on a real phone. Next: hear the owner; then the rest of `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026, fourteenth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.32.0, hats, glasses, make-up and face painting
   seen from the side in the turn** (PENDENCIAS #154, continuation of request (d); the owner: "Pode fazer direto, vai em frente."; spec
   `docs/specs/purpurina-personagem-pintada.md`, section 22, RN-74 to RN-82, CL-1 to CL-17; test `purpurina-nova/teste/perfil-acessorios.test.js`, committed red
   before the code). Until 0.31.0 anything worn on the head or on the face switched the side painting of the head off. Now each of the 11 things for the head and
