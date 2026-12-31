@@ -13,7 +13,7 @@ test('lavar as mãos em 3D: as 8 etapas na ordem, esfregar com círculos do dedo
   const pg = r.pg;
   await pg.goto(pg.url() + '&lavar3d');
   await pg.addStyleTag({ content: '.tela-inteira-bt{display:none!important}' });
-  const click0 = pg.click.bind(pg); pg.click = (s, o) => click0(s, Object.assign({ force: true }, o));   // com animação, os botões pulsam
+  const click0 = pg.click.bind(pg); pg.click = async (s, o) => { await pg.waitForSelector(s, { state: 'visible' }); return click0(s, Object.assign({ force: true }, o)); };   // com animação, os botões pulsam
   await comecar(pg, 'facil', 'vitamina');
   await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); });
   await pg.click('[data-lugar="casa"]'); await pg.waitForSelector('#cozinha.ativa');

@@ -94,3 +94,16 @@ na tabela. A foto do *pacotinho de gelatina* é uma gelatina pronta (não havia 
 
 Prédios, carros, árvores, a vaca, as galinhas e o cozinheirinho da cidade 3D, a cozinha 3D (`cozinha3d.js`) e o banheiro com a criança lavando as mãos (`lavar3d.js`): **originais, montados em código** com o three.js. Ícones 3D: 50 imagens (30 ingredientes e 20 utensílios), uma por item, geradas para este jogo em 14/Nov/2026.
 
+## Bonecos modelados (v0.22.0)
+
+| O quê | De onde | Licença |
+|---|---|---|
+| As 12 pessoas do jogo e o cozinheiro sem chapéu: 13 modelos com esqueleto (`people/*.glb`) e a pintura de cada um (`people/*.webp`) | Gerados para este jogo no **Higgsfield**, com os créditos da conta do dono (30 e 31/Dez/2026): primeiro um desenho de cada pessoa, descrita com as nossas palavras, depois o modelo 3D com esqueleto feito a partir do desenho. Enxugados aqui (12.000 triângulos, pintura de 1024 × 1024 em WebP, à parte do modelo) | Termos de uso do serviço na conta do dono. **Não foram lidos nesta entrega**: conferir antes de qualquer uso fora do jogo (`PENDENCIAS.md` 52) |
+| Mapas do avental do cozinheiro (`people/cook-apron.webp`, `people/cook-bare-apron.webp`) | Feitos aqui, por programa, a partir da pintura do próprio modelo | originais |
+| Leitor de modelos do three.js (`GLTFLoader.js`, `BufferGeometryUtils.js`, `SkeletonUtils.js`), do motor de imagem (`/motor-pixel/1.0/libs/three-addons/`) | https://threejs.org (pacote npm `three@0.187.0`, guardado no repositório `motor-pixel`) | **MIT** |
+
+Ferramentas usadas só para enxugar os modelos, fora do jogo (nada delas vai para o aparelho): glTF Transform (MIT),
+meshoptimizer (MIT) e sharp (Apache 2.0). Os roteiros estão em `frentes`, `passagens/materiais/mao-na-massa-bonecos-modelados/`.
+
+As duas imagens de referência que o dono mostrou não estão em nenhum repositório: delas ficou só o jeito (proporção do
+corpo, cabelo em mechas, olhos grandes, roupa em camadas). Nenhum personagem, roupa, cena ou cor de outra empresa.
