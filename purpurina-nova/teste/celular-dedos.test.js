@@ -112,8 +112,10 @@ test('CA-68: going down, lying, coming up, into a wave and dancing, the phone is
 test('CA-69: what folds or slides is closed while it lies in the fingers and open when she looks at it; the others have the same size both ways', { timeout: 600000 }, async () => {
   await open({ enter: false }, async pg => { const out = await pg.evaluate(async ([tools, models]) => { const T = (0, eval)(tools), { S } = T, res = [];
     for (const model of models) { const e = T.look('girl', 'kid', model), g = await S.girl(e), q = T.pieces(g), m = PurpurinaPhone.MODELS.find(x => x.id === model), area = open => { const b = PurpurinaPhone.bounds(e, open, 0); return b[2] * b[3]; };
-      const size = P => { const h = T.hand(P); return T.diff(T.shot(q.arm, P), T.shot(q.phone, P)).length / h.long / h.wide; }, down = S.idleAt(14.5, g.arms, 0, g.body), high = S.idleAt(5, g.arms, 0, g.body);
-      res.push({ model, fold: m.fold || '', down: size(down), up: size(high), lie: [down.handL.lie, high.handL.lie], shut: area(0) / area(1), flat: [T.R.flat(down.handL), T.R.flat(high.handL)] }); }
+      const size = P => { const h = T.hand(P); return T.diff(T.shot(q.arm, P), T.shot(q.phone, P)).length / h.long / h.wide; }, at = s => S.idleAt(s, g.arms, 0, g.body), down = at(14.5), high = at(29);
+      // as on the screen: the arm goes down, stays, and comes up again, frame by frame, so each picture of the phone has been through its closing and its opening
+      const go = (from, to) => { for (let s = from; s < to; s += 1 / 30) T.shot(q.phone, at(s)); }; go(11.8, 14.5); const low = size(down); go(14.5, 19); const up = size(high);
+      res.push({ model, fold: m.fold || '', down: low, up, lie: [down.handL.lie, high.handL.lie], shut: area(0) / area(1), flat: [T.R.flat(down.handL), T.R.flat(high.handL)] }); }
     return res; }, [TOOLS, MODELS]);
     for (const o of out) { const t = JSON.stringify(o), want = o.fold === 'up' || o.fold === 'slide' ? o.shut : 1; assert.ok(o.lie[0] > 0.98 && o.lie[1] < 0.02 && o.flat[0] > 0.98 && o.flat[1] > 0.98, t + ': not lying, or not up');
       assert.ok(o.up > 3000, t + ': the phone is not seen'); if (o.fold === 'up' || o.fold === 'slide') assert.ok(o.shut < 0.8, t + ': closed is not smaller');
