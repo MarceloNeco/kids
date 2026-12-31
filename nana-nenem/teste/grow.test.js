@@ -301,12 +301,12 @@ test('CA-159: a painting of his age that does not come: the nursery says so with
   const pg = await withBaby([BIG], { stay: true, before: p => p.route(lap7, cut) }); await pg.waitForSelector('#renew', { timeout: 6000 }); assert.equal(await pg.locator('.baby-card').count(), 0);
   const b = await boxes(pg, ['#renew', '#new', '#help', '.bolinho-nav', '#gear']); assert.equal(b['#renew'].length, 1); for (const s of ['#new', '#help', '.bolinho-nav', '#gear']) b[s].forEach(o => assert.ok(!over(b['#renew'][0], o), s + ' is over the button to load again'));
   assert.ok((await pg.getAttribute('#renew', 'aria-label')).length > 4); assert.equal((await saved(pg)).length, 1, 'he is no longer kept');
-  await pg.unroute(lap7); await pg.waitForSelector('.baby-card', { timeout: 9000 }); assert.equal(await pg.locator('#renew').count(), 0, 'the button to load again stays when nothing is missing'); assert.deepEqual(pg.errors, []);
+  await pg.unroute(lap7); await pg.waitForSelector('.baby-card', { timeout: 9000 }); assert.equal(await pg.locator('#renew').count(), 0, 'the button to load again stays when nothing is missing'); assert.deepEqual(pg.errors.filter(e => !/Failed to load resource/.test(e)), []);
 });
 test('CA-160: the candle tapped while the paintings of the next age do not come: it says it is waiting, and the choice opens when they come', { timeout: 60000 }, async () => {
   const pg = await withBaby(RIPE, { before: p => p.route(lap7, cut) }); await until(pg, () => window.__game.state().screen === 'night'); await rest(pg); await pg.click('#candle'); await wait(900);
   assert.equal((await state(pg)).screen, 'night'); assert.equal(await pg.getAttribute('#candle', 'aria-busy'), 'true', 'the candle does not say it is waiting'); assert.ok(Number(await pg.evaluate(() => getComputedStyle(document.querySelector('#candle')).opacity)) < .8, 'the candle looks as before');
-  await pg.unroute(lap7); await until(pg, () => window.__game.state().screen === 'grow', null, 8000); assert.deepEqual(pg.errors, []);
+  await pg.unroute(lap7); await until(pg, () => window.__game.state().screen === 'grow', null, 8000); assert.deepEqual(pg.errors.filter(e => !/Failed to load resource/.test(e)), []);
 });
 for (const size of [[844, 390], [1024, 600], [1920, 1080]]) test('CA-161: lying down and on a big screen, at 7 months he is whole in the crib, and on the changer his hips and the cloth are in sight (' + size.join('x') + ')', { timeout: 90000 }, async () => {
   const o = { viewport: view(size) }, H = size[1];

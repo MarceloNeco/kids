@@ -132,8 +132,9 @@
     dpr = Math.min(art && dpr !== 1 ? dpr : 2, window.devicePixelRatio || 1); sharp(); spread();
     var m = wide ? H * 1.2 / 1277 : Math.min((H - 62) / 1277, W * 1.12 / 900), x = size.cx - 450 * m; if (x < 0) x *= .4; view = { s: m, x: x, y: Math.max(wide ? 8 : 62, H - 1277 * m) };
     behind('mat', 543, 941, 1400 * s * fit * 1.13 / 1028); behind('changer', 541, 888, 1400 * s * .8 * 1.12 / 1093); if (G.seat) behind('room', 540, 1470, G.seat.wide * s / 720, size.cy + (G.seat.at - 700) * s); else behind('room', 540, 1100, 0);        // sitting, the rug of the room is under him
-    var c = behind('crib', 539, 933, 0), h = Math.min(size.h, 973 * c * .72) * G.bare.fill / .72; size.crib = { s: h / 1400, x: size.cx - G.bare.size[0] / 2 * h / 1400, y: size.cy - h / 2 };
-    var zc = wide ? 1.3 : .8, fs = s * zc; size.flat = G.flat ? { s: fs, x: size.cx - G.flat.size[0] / 2 * fs, y: size.cy - 700 * (zc > 1 ? s : fs) } : null;        // lying on the changer he is as big as the one who is changed in his living drawing
+    var c = behind('crib', 539, 933, 0), h = Math.min(size.h, 973 * c * G.bare.fill); size.crib = { s: h / 1400, x: size.cx - G.bare.size[0] / 2 * h / 1400, y: size.cy - h / 2 };
+    // lying on the changer: upright he is as big as the one who is changed in his living drawing; on a lying screen the whole painting fits the height (his hips and the cloth stay in sight)
+    var fs = Math.min(s * (wide ? 1 : .8), size.h / 1400); size.flat = G.flat ? { s: fs, x: size.cx - G.flat.size[0] / 2 * fs, y: size.cy - 700 * fs } : null;
     place($('#balloon'), balloonAt()); setSun(); if (!$('#who').hidden) whole($('#who'), 20, 12);
   }
   // a picture behind covers the screen with its middle where he lies (or its point at the row `at` of the screen)
@@ -188,15 +189,18 @@
     screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#help').hidden = false; $('#start').hidden = name !== 'start'; if (b && name !== 'party') wear(b.age); $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
     if (b) { dress(); if (name !== 'arrive' && name !== 'colors') dyeAll(); } if (name === 'arrive') tips = { n: 0, at: 0, alone: false }; layout(); if (name !== 'room') { settled = where(); fade = null; } fill();
   }
+  var starts = 0;
   function goStart() {
-    if (keep === null) return Promise.resolve(); run = null; var places = 0; return line.then(function () { return keep.list(); }).then(function (l) { places = l.length; return Promise.all(l.slice(0, 8).map(function (x) { return keep.load(x.id); })); }).then(function (all) {
+    if (keep === null) return Promise.resolve(); run = null; var places = 0, late = [], turn = ++starts; return line.then(function () { return keep.list(); }).then(function (l) { places = l.length; return Promise.all(l.slice(0, 8).map(function (x) { return keep.load(x.id); })); }).then(function (all) {
       // one he cannot open has no card, and keeps his place; nor one whose paintings did not come
-      return Promise.all(all.map(function (r) { return r.baby; }).filter(Boolean).slice(0, L.day.cribs).map(function (x) { return need(x.age).then(function () { return x; }, function () { return null; }); }));
+      return Promise.all(all.map(function (r) { return r.baby; }).filter(Boolean).slice(0, L.day.cribs).map(function (x) { return need(x.age).then(function () { return x; }, function () { late.push(x.age); return null; }); }));
     }).then(function (all) {
       b = null; $('#nokeep').hidden = keep.kept; show('start'); homeAt = now; if (window.BolinhoNav && window.BolinhoNav.atualizar) window.BolinhoNav.atualizar(); var s = $('#start'); s.textContent = ''; all = all.filter(Boolean);
       all.forEach(function (x) { var e = button('baby-card card', x.name || say('Bebê|Baby|Bebé'), function () { soon(function () { enter(x.id); }); }), n = document.createElement('span'); e.dataset.id = x.id; e.appendChild(portrait(x, 106)); n.textContent = x.name || ''; e.appendChild(n); s.appendChild(e); whole(n, 17, 10); });
       if (places < L.day.cribs) { var n = button(all.length ? 'card' : 'card only', say('Um bebê novo|A new baby|Un bebé nuevo'), function () { soon(bundle); }); n.id = 'new'; var c = portrait({ blanket: 0, skin: 0 }, all.length ? 92 : 168); c.style.opacity = .92; n.appendChild(c); var t = document.createElement('span'); t.textContent = '✨'; t.style.fontSize = all.length ? '24px' : '34px'; n.appendChild(t); s.appendChild(n); }
-      if (places >= L.day.cribs && all.length < places) { var again = button('', say('Carregar o jogo de novo|Load the game again|Cargar el juego otra vez'), function () { location.reload(); }); again.id = 'renew'; again.textContent = '↻'; s.appendChild(again); }        // one of them was made by a newer game: the way out
+      // the paintings of somebody's age did not come: they are asked for again, and the nursery is made again when they come
+      late.forEach(function (age) { (function again() { setTimeout(function () { if (turn !== starts || screen !== 'start') return; need(age).then(function () { if (turn === starts && screen === 'start') goStart(); }, again); }, 2500); })(); });
+      if (late.length || places >= L.day.cribs && all.length < places) { var again = button('', say('Carregar o jogo de novo|Load the game again|Cargar el juego otra vez'), function () { location.reload(); }); again.id = 'renew'; again.textContent = '↻'; s.appendChild(again); }        // one of them was made by a newer game: the way out
       var g = button('', say('Medir a velocidade|Measure the speed|Medir la velocidad'), function () { $('#speed').hidden = !$('#speed').hidden; }); g.id = 'gear'; g.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>'; s.appendChild(g);
     });
   }
@@ -206,12 +210,16 @@
   // the browser takes a moment to go back to the first screen in its history; a tap in that moment waits for it
   var opening = false, homeAt = -9, refocus = false;
   function soon(does) { if (now - homeAt > .5) { does(); return; } if (opening) return; opening = true; setTimeout(function () { opening = false; if (screen === 'start') does(); }, 550); }
-  function enter(id) { if (opening) return; opening = true; keep.load(id).then(function (r) { return r.baby ? need(r.baby.age).then(function () { return r; }) : r; }).then(function (r) { opening = false; if (!r.baby) { goStart(); return; } b = r.baby; if (!b.asleep) { sun.at = night() ? 1 : 0; } else sun.at = 1; settled = where(); show(b.asleep ? 'night' : 'room'); store(); }, function () { opening = false; }); }
+  function enter(id) { if (opening) return; opening = true; keep.load(id).then(function (r) { return r.baby ? need(r.baby.age).then(function () { return r; }) : r; }).then(function (r) { opening = false; if (!r.baby) { goStart(); return; } b = r.baby; if (!b.asleep) { sun.at = night() ? 1 : 0; } else sun.at = 1; settled = where(); show(b.asleep ? 'night' : 'room'); store(); }, function () { opening = false; goStart(); }); }
   function bundle() { b = D.born({ id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), who: L.babies[0].id, at: Date.now() }); sun.at = 0; show('arrive'); }
   // --- growing up (spec bebe-fatia-5.md): the candle on the night screen, the choice, and a short party while he changes. PARTY = how
   // long it lasts, WAKE = when the morning comes, both in seconds; `party.at` = seconds since it began ---
   var PARTY = 3.2, WAKE = 2.4, party = null;
-  function candle() { var next = D.older(b); if (next) need(next).then(function () { if (screen === 'night' && b && D.ripe(b)) show('grow'); }, function () {}); }
+  // the paintings of the next age may be late: the candle says it is waiting and asks again by itself
+  function candle() {
+    var next = D.older(b), e = $('#candle'), who = b.id; if (!next || !e || e.getAttribute('aria-busy') === 'true') return; e.setAttribute('aria-busy', 'true');
+    (function ask() { need(next).then(function () { e.removeAttribute('aria-busy'); if (screen === 'night' && b && b.id === who && D.ripe(b)) show('grow'); }, function () { setTimeout(function () { if (screen === 'night' && b && b.id === who && e.isConnected) ask(); }, 2500); }); })();
+  }
   // he is kept bigger at once: closing the game in the middle of the party does not undo it
   function bigger() {
     if (!b || !D.ripe(b)) return; b = D.grow(b); store(); party = { at: 0, woke: false }; var p = $('#party'), i, l; p.textContent = '';

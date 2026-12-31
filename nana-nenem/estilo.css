@@ -63,6 +63,7 @@ body > .trilha { top: 9px; bottom: auto; left: calc(var(--nav-largo, 136px) + 4p
 .skin i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(122, 74, 51, .3); }
 /* growing up (docs/specs/bebe-fatia-5.md): the candle, the two round pictures of the choice (he as he is, and bigger), the party */
 #tray #candle { background: #fff2b8; }
+#tray #candle[aria-busy="true"] { opacity: .55; }
 #tray.grow { width: max-content; max-width: 304px; gap: 12px; padding: 11px 14px; }
 #tray.grow button { width: 104px; height: 104px; border-radius: 50%; background: #fff; }
 #tray.grow #bigger { width: 126px; height: 126px; box-shadow: 0 0 0 4px #ffd15c; }
