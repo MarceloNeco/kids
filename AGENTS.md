@@ -217,7 +217,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
+- Last delivery: 31/Dec/2026 (cloud coding session, Peluqueria conversation, back on the owner's Brazino account) — **Peluqueria 0.28.1, with wet hair the
+  skin of the girl stays skin, with dyed hair too** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #45, items 4 and 5; spec
+  `docs/specs/estudio-fatia-21.md`, RN-94 to RN-99b, CA-203 to CA-207 and CA-218; tests `peluqueria/teste/estudio-molhado-tinta.test.js`, committed red before
+  the code). Item 5 was more than a faint ring: with dyed and wet hair her ears and a band of the forehead went brown (the paint of skin the hair painting
+  holds was darkened by the water; with brown hair it passed for hair). In `hair.js`: `bare` counts as skin all the paint of the hair painting inside the
+  outline `plain` (the same that takes no dye), and `flesh` writes the sheet of skin (`canvas.skin`) as what the dry client shows there, the paint over the
+  body in the skin chosen (`dress` calls it again). **Paint laid over its own darkened self lets the dark through at its soft edges: the sheet holds the
+  dry picture, not the paint.** Where a piece of the face may be under the hair (`c.thin.over`: startled face, smile, shut eyes; all of a view whose smile is
+  a whole body) the sheet has the paint alone, or the calm face would cover the piece. The faintest paint has as little skin (`k * 4`). The two tests that
+  did not wait for the answer now wait (`until` in `estudio-musica.test.js` and `estudio-pagina.test.js`). The game battery found two things, fixed: the
+  name `RIM` was already taken in `hair.js` (the guard of repeated names bit; it is `INSET`) and skin left where faint hair was cut. One independent review:
+  "can be published", 4 findings reproduced (the eyebrow of the startled face under a patch of skin with wet hair: fixed, red test first, CA-218; two tests
+  that looked beside the place: CA-206 and CA-207 moved, the reviewer's planted errors bite now; the top of her left ear stays dry-coloured: left, game
+  PENDENCIAS #64). **A test that measures "skin" by comparing with the client without hair counts her very short hair as skin: with all the hair blue, what
+  is not blue is skin.** No painting, no credit, no sound. Shelf 249. Not tried on a real phone. Next: her braids seen from behind in the reveal (spec
+  `docs/specs/estudio-fatia-22.md`, branch `peluqueria-back-braids`, built on this one); the whole state is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
   30/Dec/2026: "Baby: pode 7 meses"; game PENDENCIAS #22; spec `docs/specs/bebe-fatia-5.md`, RN-76 to RN-111, CA-116 to CA-161; tests
   `nana-nenem/teste/age.test.js` and `grow.test.js`, committed red before the code). After three nights slept a candle shows in the drawer of the night;
   tapped, the child chooses: he stays as he is or grows (never by himself, one age at a time); a short party in the dark and he wakes at 7 months, sitting on

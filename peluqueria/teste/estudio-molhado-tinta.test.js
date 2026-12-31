@@ -107,7 +107,8 @@ const NOT_BLUE = 'blue';
 const PAINTED = 'painted';
 // the face of the girl with its rim: the forehead up to the hairline, the temples, the two ears, the jaw
 // Measured: the whole face, 0.3 % to 1.3 % (5 % to 12 % when the water darkened the paint of skin); an ear, up to 6 % (the
-// thin rim where the hair ends; 40 % to 78 % before). The limits are 2 % and 10 %
+// thin rim where the hair ends; 40 % to 78 % before). Where a piece of the face may be under the hair the sheet has the
+// paint alone, which lets a little of the dark through: up to 2.2 % of the face. The limits are 3 % and 10 %
 const FACE = [296, 215, 744, 640], EARS = [[340, 360, 392, 455], [638, 360, 692, 455]];
 const LOCK = { girl: [310, 420, 365, 600], boy: [420, 115, 620, 145] };
 
@@ -135,7 +136,7 @@ test('CA-204: all the hair of the girl dyed blue and wet, the skin of her forehe
     for (let i = 0; i < parts.length; i++) {
       const v = await changed(pg, dry[i], await picture(pg, parts[i]), NOT_BLUE);
       assert.ok(v.skin > 100, name + ': there is almost no skin at ' + parts[i] + ': the test looks at the wrong place: ' + v.skin);
-      assert.ok(v.share < (i ? 0.1 : 0.02), name + ': ' + (100 * v.share).toFixed(1) + ' % of the skin at ' + parts[i] + ' has another colour with the dyed hair wet (' + v.off + ' of ' + v.skin + ' points)');
+      assert.ok(v.share < (i ? 0.1 : 0.03), name + ': ' + (100 * v.share).toFixed(1) + ' % of the skin at ' + parts[i] + ' has another colour with the dyed hair wet (' + v.off + ' of ' + v.skin + ' points)');
     }
     assert.deepEqual(pg.errors, []); await pg.context().close();
   }
@@ -149,13 +150,13 @@ test('CA-205: with the hair of its painting, wet, the skin of the forehead, of t
   for (let i = 0; i < parts.length; i++) {
     const v = await changed(pg, dry[i], await picture(pg, parts[i]), PAINTED);
     assert.ok(v.skin > 100, 'there is almost no skin at ' + parts[i] + ': ' + v.skin);
-    assert.ok(v.share < (i ? 0.1 : 0.02), (100 * v.share).toFixed(1) + ' % of the skin at ' + parts[i] + ' has another colour with wet hair (' + v.off + ' of ' + v.skin + ' points)');
+    assert.ok(v.share < (i ? 0.1 : 0.03), (100 * v.share).toFixed(1) + ' % of the skin at ' + parts[i] + ' has another colour with wet hair (' + v.off + ' of ' + v.skin + ' points)');
   }
   assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
 test('CA-206: the hair above the forehead and beside the ears still gets darker with the water: the paint that stays as it is is only the one of the skin', async () => {
-  const pg = await chair('girl'), hair = [[400, 150, 660, 200], [300, 540, 360, 640], [690, 540, 740, 640]], dry = [];
+  const pg = await chair('girl'), hair = [[400, 150, 660, 200], [300, 540, 360, 640], [690, 540, 740, 640], [340, 250, 375, 330], [665, 250, 700, 330]], dry = [];   // the last two: the hair over the temples, inside the box the paint of skin may be in
   for (const box of hair) dry.push(await mean(pg, await picture(pg, box)));
   await soak(pg, 'girl');
   for (let i = 0; i < hair.length; i++) {
@@ -165,11 +166,11 @@ test('CA-206: the hair above the forehead and beside the ears still gets darker 
   assert.deepEqual(pg.errors, []); await pg.context().close();
 });
 
-test('CA-207: the hair cut away beside the ear with wet hair leaves no paint of skin in the air: what is seen there is the client without that hair', async () => {
-  const pg = await chair('girl'), box = [296, 395, 345, 520];
+test('CA-207: the hair cut away around the ear with wet hair leaves no paint of skin in the air: what is seen there is the client without that hair', async () => {
+  const pg = await chair('girl'), box = [337, 340, 400, 470];   // over her ear, where the paint of skin of the hair painting is
   await soak(pg, 'girl');
   await take(pg, 'clipper');
-  for (let y = 380; y <= 540; y += 30) await swipe(pg, [[250, y], [372, y]], 12);
+  for (let y = 200; y <= 540; y += 30) await swipe(pg, [[250, y], [420, y]], 12);
   await away(pg);
   const v = await P(pg, async ([seen, none]) => {
     const px = async data => { const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
@@ -178,6 +179,37 @@ test('CA-207: the hair cut away beside the ear with wet hair leaves no paint of 
     for (let i = 0; i < a.length; i += 4) { n++; if (Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]) > 60) off++; }
     return { n, off };
   }, [await picture(pg, box), await bald(pg, box)]);
-  assert.ok(v.off < v.n * 0.02, v.off + ' of ' + v.n + ' points beside the ear are not the client without hair after the cut');
+  assert.ok(v.n > 300 && v.off < v.n * 0.05, v.off + ' of ' + v.n + ' points over the ear are not the client without hair after the cut');
   assert.deepEqual(pg.errors, []); await pg.context().close();
+});
+
+// the startled face or the smile held still on the screen, with wet hair: how many points are clearly lighter than at the
+// same moment with the look of dry hair (the paint of skin hidden, the hair not darkened). Water makes nothing lighter
+async function lighter(pg, piece) {
+  await pg.addStyleTag({ content: '#figure .oh, #figure .smile { transition: none !important; }' });
+  await pg.evaluate(k => document.getElementById('client').classList.add(k), piece);
+  const box = [330, 100, 710, 620], wet = await picture(pg, box);
+  const style = await pg.addStyleTag({ content: '#client canvas.skin { visibility: hidden !important; } #client canvas.hair { filter: none !important; }' });
+  const dry = await picture(pg, box);
+  await style.evaluate(e => e.remove());
+  await pg.evaluate(k => document.getElementById('client').classList.remove(k), piece);
+  return P(pg, async ([A, B]) => {
+    const px = async data => { const img = await createImageBitmap(new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], { type: 'image/png' }));
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+    const d = await px(A), w = await px(B); let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (w[i] + w[i + 1] + w[i + 2] - d[i] - d[i + 1] - d[i + 2] > 60) n++;
+    return n;
+  }, [dry, wet]);
+}
+
+test('CA-218: with wet hair the startled face and the smile are whole: no paint of skin covers an eyebrow, an eye or the mouth, in three skins', async () => {
+  for (const skin of [null, 'fair', 'deep']) {
+    const pg = await chair('girl', skin);
+    await soak(pg, 'girl');
+    for (const piece of ['oh', 'smile']) {
+      const n = await lighter(pg, piece);
+      assert.ok(n <= 4, (skin || 'painted') + ', ' + piece + ': ' + n + ' points of the face are lighter with wet hair than with the look of dry hair: paint of skin covers the face piece');
+    }
+    assert.deepEqual(pg.errors, []); await pg.context().close();
+  }
 });
