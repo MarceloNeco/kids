@@ -92,6 +92,9 @@ test('CA-123: the choice: he as he is and he bigger, side by side, whole, with n
     assert.equal(b['#tray button'].length, 2, what + ': something else to tap on the choice screen');
     // each is a picture of him, not a blank disc: many colours in it
     for (const id of ['#stay', '#bigger']) assert.ok(await pg.evaluate(q => { const c = document.querySelector(q + ' canvas'); if (!c) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return seen.size; }, id) > 12, what + ': ' + id + ' is not a picture of him');
+    // he as he is wears the cap of the newborn; the bigger one is bareheaded, with his hair
+    const top = id => pg.evaluate(q => { const c = document.querySelector(q + ' canvas'), w = c.width, h = c.height, d = c.getContext('2d').getImageData(Math.round(w * .4), Math.round(h * .14), Math.round(w * .2), Math.round(h * .1)).data, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) m[k] += d[i + k] / (d.length / 4); return m; }, id);
+    const cap = await top('#stay'), head = await top('#bigger'); assert.ok(!hair(cap), what + ': he as he is has no cap (' + cap.map(Math.round) + ')'); assert.ok(hair(head), what + ': the bigger one is not the baby of 7 months, bareheaded (' + head.map(Math.round) + ')');
     names[locale] = [await pg.getAttribute('#stay', 'aria-label'), await pg.getAttribute('#bigger', 'aria-label'), await pg.getAttribute('#candle', 'aria-label').catch(() => null)]; await pg.context().close();
   }
   assert.notEqual(names['pt-BR'][0], names['pt-BR'][1]); assert.notEqual(names['pt-BR'][0], names['en-US'][0]); assert.notEqual(names['en-US'][1], names['es-ES'][1]); assert.notEqual(names['pt-BR'][1], names['es-ES'][1]);
@@ -106,13 +109,13 @@ test('CA-124: he as he is: everything goes on, nothing of him changed', { timeou
 test('CA-125 and CA-126: he bigger: kept at once, a short party, then the morning of a baby of 7 months', { timeout: 90000 }, async () => {
   let pg = await withBaby(RIPE); await until(pg, () => window.__game.state().screen === 'night'); const before = await raw(pg, 'b0');
   await pg.click('#candle'); await until(pg, () => window.__game.state().screen === 'grow'); await rest(pg);
-  await pg.evaluate(() => { window.__party = { dark: 0, lights: 0, screens: [] }; (function f() { const s = window.__game.state().screen, p = document.querySelector('#party'), q = window.__party; if (q.screens[q.screens.length - 1] !== s) q.screens.push(s); if (p && !p.hidden) { q.dark = Math.max(q.dark, Number(getComputedStyle(p).opacity)); q.lights = Math.max(q.lights, p.querySelectorAll('i').length); } requestAnimationFrame(f); })(); });
+  await pg.evaluate(() => { window.__party = { dark: 0, lights: 0, screens: [] }; (function f() { const s = window.__game.state().screen, p = document.querySelector('#party'), q = window.__party; if (q.screens[q.screens.length - 1] !== s) q.screens.push(s); if (p && !p.hidden) { q.dark = Math.max(q.dark, Number(getComputedStyle(p).opacity)); q.lights = Math.max(q.lights, p.querySelectorAll('i').length); if (s === 'party' && window.__game.state().shown === 'seven') q.changed = Math.max(q.changed || 0, Number(getComputedStyle(p).opacity)); } requestAnimationFrame(f); })(); });
   const t = Date.now(); await pg.click('#bigger');
   await untilKept(pg, async () => { const k = await window.BabyKeep.open(), r = await k.load('b0'); return !!r.baby && r.baby.age === 'seven'; }); assert.equal((await state(pg)).screen, 'party', 'he was only kept after the party');
   const kept = await raw(pg, 'b0'); assert.equal(kept.aged, 0); assert.equal(kept.album[kept.album.length - 1].mark, 'grew'); assert.equal(kept.album.length, before.album.length + 1);
   for (const k of ['name', 'skin', 'blanket', 'day', 'nights', 'plant']) assert.deepEqual(kept[k], before[k], k);
   await until(pg, () => window.__game.state().screen === 'room', null, 6500); assert.ok(Date.now() - t < 6500, 'the party is long'); const s = await state(pg), p = await pg.evaluate(() => window.__party);
-  assert.deepEqual(p.screens.slice(-3), ['grow', 'party', 'room']); assert.ok(p.dark > .5, 'the screen never got dark (' + p.dark + ')'); assert.ok(p.lights >= 6, 'no little lights');
+  assert.deepEqual(p.screens.slice(-3), ['grow', 'party', 'room']); assert.ok(p.dark > .5, 'the screen never got dark (' + p.dark + ')'); assert.ok(p.changed > .8, 'he did not change while the screen was dark: he would be seen changing (' + p.changed + ')'); assert.ok(p.lights >= 6, 'no little lights');
   assert.equal(s.baby.age, 'seven'); assert.equal(s.baby.asleep, false); assert.equal(s.baby.day, before.day); assert.ok(s.want, 'he asks for nothing in the morning'); await rest(pg); assert.equal((await state(pg)).place, 'mat'); assert.equal(await pg.locator('#party:not([hidden])').count(), 0, 'the party is still there');
   assert.deepEqual(pg.errors, []); await pg.context().close();
   // closing the game in the middle of the party does not undo it
