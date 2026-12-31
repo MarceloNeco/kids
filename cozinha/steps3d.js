@@ -57,14 +57,14 @@ const POUR = [0.4, 0.8];
 // stands closer (bigger) and lower, so that his face is as easy to see as before (spec nada-tapa-nada, R4)
 const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5, HEAD_SHARE = 0.215;
 // the top of the counter goes from this z to the front
-const COUNTER_BACK = -0.2 - 4.6 / 2;
+const COUNTER_BACK = -0.2 - 4.6 / 2, BEHIND = 0.42;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
   const sun = light(scene, 5, { floor: '#e8c9a0' }); sun.shadow.mapSize.set(1024, 1024);
   if (!kitchen) kitchen = { room: room(), chef: cook({ basket: false }) };
   scene.add(kitchen.room); const chef = kitchen.chef; chef.rotation.y = 0; const FLOOR0 = chef.userData.model ? MODEL_FLOOR : -1.05, SIZE0 = chef.userData.model ? MODEL_SIZE : 1.5; let FLOOR = FLOOR0; chef.scale.setScalar(SIZE0); chef.position.set(0, FLOOR, -2.35); chef.userData.legs.forEach(l => { l.visible = false; }); chef.userData.shadow.visible = false; scene.add(chef);
-  let view, closed = false, clock = 0, arms = 0.25, armsNow = 0, cheer = 0, busyUntil = 0, box3 = { w: 2, h: 1.5, z0: -0.9, z1: 1.3 };
+  let back = -2.35, view, closed = false, clock = 0, arms = 0.25, armsNow = 0, cheer = 0, busyUntil = 0, box3 = { w: 2, h: 1.5, z0: -0.9, z1: 1.3 };
   const jobs = [], each = [], timers = [];
   const touch = s => { busyUntil = clock + (s || 1); };
   function tween(ms, step, done, always) { const dur = calm && !always ? 0 : ms * R / 1000; if (!dur) { step(1); if (done) done(); return; } jobs.push({ t: 0, dur, step, done }); }
@@ -346,7 +346,7 @@ function abrir(host, info) {
     if (!blocks) blocks = blockers();
     // the cook at x, the camera at this height: true when no box is in front of the head
     const stand = (x, up) => {
-      chef.position.x = x; chef.position.y = FLOOR; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
+      chef.position.x = x; chef.position.y = FLOOR; chef.position.z = back; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
       frame(cam, base.concat(corners(head)), 0, up, room); cam.updateMatrixWorld(); const f = flat(head);
       const hit = q => Math.min(f[2], q[2]) - Math.max(f[0], q[0]) > -0.02 && Math.min(f[3], q[3]) - Math.max(f[1], q[1]) > -0.02;
       // things of the page that float over the scene (points of the scene, y down) must not be over the head either
@@ -358,10 +358,17 @@ function abrir(host, info) {
     // the head of a modelled cook is smaller than the head of the toy one: where the picture leaves it under a fifth of the
     // smaller side of the scene, he grows around the height of his head (never shrinks), and the place is found again
     chef.scale.setScalar(SIZE0); chef.position.y = FLOOR = FLOOR0; chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); const eye = (head.min.y + head.max.y) / 2;
+    // a modelled cook stands behind the counter: the middle of his body (hips, chest, head) stays clear of the back edge of its
+    // top, or he looks like a bust resting on it. The cook built in code stays where he always was.
+    const mid = new V3(), behind = () => {
+      if (!chef.userData.model) return; chef.position.set(0, FLOOR, -2.35); chef.rotation.y = 0; chef.updateMatrixWorld(true); let z = -9;
+      chef.userData.bones.forEach(b => { if (b.name === 'Hips' || b.name === 'Spine01' || b.name === 'Head') z = Math.max(z, b.getWorldPosition(mid).z); });
+      back = COUNTER_BACK - BEHIND - (z + 2.35);
+    };
     // the box of a head with a skeleton is looser than the head itself: how much is counted once, on the picture
     let share = 1;
     for (let g = 1; ; g += 0.06) {
-      chef.scale.setScalar(SIZE0 * g); FLOOR = eye - g * (eye - FLOOR0); place(); if (!chef.userData.model || open !== T) break;
+      chef.scale.setScalar(SIZE0 * g); FLOOR = eye - g * (eye - FLOOR0); behind(); place(); if (!chef.userData.model || open !== T) break;
       head.setFromObject(chef.userData.head); const f = flat(head), boxed = (f[3] - f[1]) / 2 * h;
       if (g === 1) { const real = seen(chef.userData.head, chef); if (!real || !real.box || real.cut) break; share = (real.box[3] - real.box[1]) / boxed; }
       if (g >= 1.5 || boxed * share >= Math.min(w, h) * HEAD_SHARE) break;
