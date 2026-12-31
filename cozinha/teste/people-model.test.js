@@ -338,7 +338,7 @@ for (const [w, h] of [[390, 844], [360, 640], [412, 915], [768, 1024], [844, 390
 
 // CA-19 (found by the independent review): on a lying phone the end of the wall of the kitchen showed at the side of the picture
 // in some steps, since the wall stands further back. In every step the wall goes past both sides of the picture.
-for (const rec of ['pizza', 'vitamina']) test('CA-19 844×390 ' + rec + ': the wall of the kitchen goes past both sides of the picture in every step', { timeout: 240000 }, async () => {
+for (const rec of ['pizza', 'vitamina']) test('CA-19 844×390 ' + rec + ': the wall and the counter of the kitchen go past both sides of the picture in every step', { timeout: 240000 }, async () => {
   const { open3d } = require('./passo3d-abrir.js'), { fazerPasso } = require('./navegador.js');
   const r = await open3d({ width: 844, height: 390 }, rec, 'medio', 'reduce', 1), pg = r.pg, bad = []; let seen = 0;
   const n = await pg.evaluate(() => Cozinha.jogo().passos.length);
@@ -347,8 +347,9 @@ for (const rec of ['pizza', 'vitamina']) test('CA-19 844×390 ' + rec + ': the w
     const click = pg.click.bind(pg); let first = true, m = null;
     pg.click = async (sel, o) => { const x = await click(sel, o); if (!first) return x; first = false; await pg.waitForFunction(() => Cozinha.jogo().cz.fase === 'acao'); if (await pg.evaluate(() => !!(window.Steps3D && Steps3D.estado()))) { await pg.waitForFunction(() => Steps3D.estado().quadros > 2); m = await pg.evaluate(() => ({ ends: Steps3D.parede(), kind: Steps3D.estado().acao })); } return x; };
     await fazerPasso(pg); pg.click = click; if (!m) continue; seen++;
-    assert.equal(m.ends.length, 6);
-    m.ends.forEach((x, i) => { if (i < 3 ? x > -1.02 : x < 1.02) bad.push('step ' + k + ' (' + m.kind + '): the ' + (i < 3 ? 'left' : 'right') + ' end of the wall is at ' + x.toFixed(2) + ' of the picture'); });
+    // six points of the wall, then six of the top of the counter: three at the left end, three at the right end
+    assert.equal(m.ends.length, 12);
+    m.ends.forEach((x, i) => { const left = i % 6 < 3; if (left ? x > -1.02 : x < 1.02) bad.push('step ' + k + ' (' + m.kind + '): the ' + (left ? 'left' : 'right') + ' end of the ' + (i < 6 ? 'wall' : 'counter') + ' is at ' + x.toFixed(2) + ' of the picture'); });
   }
   assert.ok(seen >= n - 1, 'steps measured: ' + seen + ' of ' + n); assert.deepEqual(bad, []); assert.deepEqual(clean(r.erros), []); await r.ctx.close();
 });
