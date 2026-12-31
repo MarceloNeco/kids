@@ -8,6 +8,7 @@ html, body { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overfl
 #stage > * { position: absolute; left: 0; top: 0; }
 .place, .piece, #baby, #scene, #fold canvas { transform-origin: 0 0; pointer-events: none; }
 .piece > canvas { position: absolute; left: 0; top: 0; }
+#seat { border-radius: 50%; background: radial-gradient(closest-side, rgba(96, 62, 40, .4), rgba(96, 62, 40, .2) 58%, rgba(96, 62, 40, 0)); }        /* the shadow under him sitting on the rug */
 #shade { border-radius: 50%; background: radial-gradient(closest-side, rgba(122, 69, 42, .42), rgba(122, 69, 42, .22) 60%, rgba(122, 69, 42, 0)); }
 #blanket { filter: drop-shadow(0 6px 10px rgba(122, 69, 42, .3)); }
 #cover { filter: drop-shadow(0 4px 8px rgba(90, 60, 40, .35)); }
@@ -60,6 +61,15 @@ body > .trilha { top: 9px; bottom: auto; left: calc(var(--nav-largo, 136px) + 4p
 #tray.colors .ok { grid-column: span 2; width: 104px; }
 .blanket i { width: 32px; height: 32px; border-radius: 7px; transform: rotate(45deg); border: 2px solid rgba(122, 74, 51, .3); }
 .skin i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(122, 74, 51, .3); }
+/* growing up (docs/specs/bebe-fatia-5.md): the candle, the two round pictures of the choice (he as he is, and bigger), the party */
+#tray #candle { background: #fff2b8; }
+#tray #candle[aria-busy="true"] { opacity: .55; }
+#tray.grow { width: max-content; max-width: 304px; gap: 12px; padding: 11px 14px; }
+#tray.grow button { width: 104px; height: 104px; border-radius: 50%; background: #fff; }
+#tray.grow #bigger { width: 126px; height: 126px; box-shadow: 0 0 0 4px #ffd15c; }
+#party { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 42%, #4d54a0, #191d47 72%); }
+#party i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #fff0b8; box-shadow: 0 0 12px 5px rgba(255, 222, 130, .8); animation: twinkle 1.1s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .15; transform: scale(.6); } to { opacity: 1; transform: scale(1.25); } }
 #tray .chosen { background: #fff; box-shadow: 0 0 0 4px #7bb594; }
 .ok { background: #8fcbaa !important; }
 .ok svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }

@@ -26,6 +26,7 @@ os atalhos da TV LG (`tv-lg*/`). Agora cada uma tem o seu vigia. Nenhum jogo mud
 | CA-6 | um jogo guardado no aparelho | abre o diagnóstico e toca em "Consertar" | some só a cópia daquele jogo (gavetas e service worker); os recordes ficam; aparece o link para abrir o jogo | `teste/diagnostico.test.js` |
 | CA-7 | o idioma da estante | abre o diagnóstico | a página fala esse idioma | `teste/diagnostico.test.js` |
 | CA-8 | cada atalho da TV LG | é lido | é um app válido da LG (id único, página e ícones existem) e abre uma página que existe no site | `teste/tv-lg.test.js` |
+| CA-9 | os arquivos da raiz, depois de juntar versões | são lidos | todo `.js` da raiz é código válido, toda etiqueta de script do `index.html` está inteira e não sobrou marca de junção | `teste/shelf-syntax.test.js` (rápido, sem navegador) |
 
 ## 4. Telas e fluxo
 Nenhuma tela muda.
@@ -48,3 +49,4 @@ Definição de pronto: (1) testes; (8) registro do item; (12) documentos. Os out
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 09/Dez/2026 | estante 126 (sem mudar) | Ficha criada; 4 vigias novos | Dono (09/Dez/2026) |
+| 31/Dez/2026 | estante 248 | CA-9: ao juntar duas versões, uma letra sumiu do `sw.js` e os testes rápidos não viram | Defeito achado antes de publicar |

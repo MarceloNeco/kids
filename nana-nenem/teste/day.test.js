@@ -119,6 +119,6 @@ test('CA-19: a care out of use is not asked again, and who was asking for it can
 
 test('CA-20: a new line in a list asks for a new format', () => {
   const { L, D } = get(), seen = ['babies', 'ages', 'cares', 'marks'].map(k => L[k].map(x => x.id).join(' ')).join(' | ');
-  assert.deepEqual([L.format, seen], [1, 'cap | newborn | feed lap diaper rock | arrival first-feed first-night'], 'a list changed: raise `format` in lists.js, teach keep.js to open the earlier one, and only then change this line');
+  assert.deepEqual([L.format, seen], [2, 'cap | newborn seven | feed lap diaper rock | arrival first-feed first-night grew'], 'a list changed: raise `format` in lists.js, teach keep.js to open the earlier one, and only then change this line');
   assert.equal(D.born({ id: 'x', who: 'cap' }).format, L.format);
 });

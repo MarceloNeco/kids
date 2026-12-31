@@ -6,7 +6,9 @@ const fs = require('fs');
 const path = require('path');
 const dir = path.resolve(__dirname, '..'), root = path.resolve(dir, '..');
 const read = f => fs.readFileSync(f, 'utf8');
-const PICTURES = ['baby', 'faces', 'iris', 'tint', 'mat', 'bare', 'bare-skin', 'wrap', 'lap', 'lap-skin', 'arms', 'arms-skin', 'nurse', 'nurse-skin', 'suckle', 'suckle-skin', 'shoulder', 'shoulder-skin', 'patches', 'patches-skin', 'blanket', 'cloth', 'used', 'wipe', 'diaper', 'bottle', 'crib', 'changer', 'changer-skin', 'room'];
+const PICTURES = ['baby', 'faces', 'iris', 'tint', 'mat', 'bare', 'bare-skin', 'wrap', 'lap', 'lap-skin', 'arms', 'arms-skin', 'nurse', 'nurse-skin', 'suckle', 'suckle-skin', 'shoulder', 'shoulder-skin', 'patches', 'patches-skin', 'blanket', 'cloth', 'used', 'wipe', 'diaper', 'bottle', 'crib', 'changer', 'changer-skin', 'room',
+  // the baby of 7 months (spec docs/specs/bebe-fatia-5.md; each one is checked in age.test.js, CA-119)
+  'baby7', 'faces7', 'faces7-skin', 'tint7', 'bare7', 'bare7-skin', 'lying7', 'lying7-skin', 'lap7', 'lap7-skin', 'arms7', 'arms7-skin', 'nurse7', 'nurse7-skin', 'suckle7', 'suckle7-skin', 'shoulder7', 'shoulder7-skin', 'patches7', 'patches7-skin'];
 
 test('CA-41 and CA-62: a game of the shelf, with its pictures and everything the shelf asks for', () => {
   for (const f of ['index.html', 'baby.js', 'alive.js', 'scene.js', 'app.js', 'estilo.css', 'lists.js', 'day.js', 'keep.js', 'sw.js', 'versoes.json', 'manifest.webmanifest', 'CREDITOS.md', 'LEIA-ME.md', 'musicas/LICENCAS.md']) assert.ok(fs.existsSync(path.join(dir, f)), 'missing nana-nenem/' + f);
@@ -104,4 +106,16 @@ test('no function is declared twice in a file of the game', () => {
     read(path.join(dir, f)).split('\n').forEach((line, i) => { const m = /^(\s*)(?:async )?function (\w+)\s*\(/.exec(line); if (!m) return; const key = m[1].length + ':' + m[2];
       assert.ok(!seen.has(key), f + ': function ' + m[2] + ' is declared at lines ' + seen.get(key) + ' and ' + (i + 1)); seen.set(key, i + 1); });
   }
+});
+
+// a `//` comment in the middle of a line comments out the statements after it: it hid the sun bar once, and broke the game three
+// times before. After a comment that follows code, nothing that looks like code may come on the same line
+test('no comment in the middle of a line swallows the code after it', () => {
+  for (const f of ['baby.js', 'alive.js', 'scene.js', 'app.js', 'lists.js', 'day.js', 'keep.js', 'sw.js']) read(path.join(dir, f)).split('\n').forEach((line, i) => {
+    // strings and regular expressions out of the way, roughly: what is between quotes
+    const bare = line.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''"), at = bare.search(/[;{})]\s*\/\/ /); if (at < 0) return;
+    const tail = bare.slice(bare.indexOf('//', at) + 2);
+    // what only code has: a call that ends in `;`, something put into a property, `$(`, `var x =`, `if (`
+    assert.ok(!/\$\(|\w\.\w+\s*=[^=]|\w\([^()]*\)\s*;|\bvar \w+\s*=|\bif \(/.test(tail), f + ':' + (i + 1) + ': code after a comment in the same line: ' + tail.trim().slice(0, 90));
+  });
 });

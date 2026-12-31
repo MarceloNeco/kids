@@ -3,12 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const S = require('./stage');
-const { state, until, wait, at, tap, drag, SECOND } = S;
+const { state, until, wait, at, tap, drag, withBaby, SECOND } = S;
 test.before(S.start); test.after(S.stop);
-// a page left open keeps drawing: with the pages of the tests before still there, the last tests of the file ran too slowly
-let opened = [];
-const withBaby = async (...a) => { const pg = await S.withBaby(...a); opened.push(pg); return pg; };
-test.afterEach(async () => { for (const pg of opened) await pg.context().close().catch(() => {}); opened = []; });
 
 const gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const still = (pg, n) => until(pg, n => { const s = window.__game.state(); return s.step === n && !s.busy && !s.alone; }, n, 12000);

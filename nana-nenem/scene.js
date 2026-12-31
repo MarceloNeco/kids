@@ -14,6 +14,8 @@
   // mask: a picture whose solidness says where the colour goes; none = everywhere
   function dye(im, mask, rgb) {
     var c = sheet(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0); if (rgb[0] === 1 && rgb[1] === 1 && rgb[2] === 1) return c;
+    // its soft edges are made solid first: a color multiplied over a see-through point lays itself there too, and a light line showed around a painted face
+    for (var i = 0; i < 6; i++) x.drawImage(c, 0, 0);
     var t = sheet(im.width, im.height), y = t.getContext('2d'); y.drawImage(mask || im, 0, 0, t.width, t.height); y.globalCompositeOperation = 'source-in'; y.fillStyle = 'rgb(' + rgb.map(function (v) { return Math.round(v * 255); }).join() + ')'; y.fillRect(0, 0, t.width, t.height);
     x.globalCompositeOperation = 'multiply'; x.drawImage(t, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0); return c;
   }
