@@ -238,7 +238,14 @@ test('M5: the button of the entry waits for the models before the game goes on',
   await r.ctx.route('**/people/*.glb', async q => { await new Promise(ok => setTimeout(ok, 1500)); q.continue(); });
   await pg.reload(); await pg.waitForFunction(() => window.People3D && document.getElementById('btEntrar'));
   assert.equal(await pg.evaluate(() => People3D.estado()), 'loading', 'the models are still on their way');
-  await pg.click('#btEntrar'); await pg.waitForSelector('#menu.ativa', { timeout: 8000 });
+  await pg.click('#btEntrar');
+  // CA-16: while it waits the button shows a drawn sign of work (no new text), still when less motion is asked (the tests ask for it)
+  const sign = await pg.evaluate(() => { const b = document.getElementById('btEntrar'), s = getComputedStyle(b, '::after'); return { waits: b.classList.contains('esperando'), content: s.content, w: parseFloat(s.width), h: parseFloat(s.height), shown: s.display !== 'none' && +s.opacity > 0.5, paint: s.backgroundImage, moves: s.animationName }; });
+  assert.ok(sign.waits, 'the button waits');
+  assert.ok(sign.content !== 'none' && sign.shown && sign.w >= 30 && sign.h >= 8 && sign.paint !== 'none', 'the waiting button shows a sign of work: ' + JSON.stringify(sign));
+  assert.equal(sign.moves, 'none', 'with less motion asked the sign stands still');
+  await pg.waitForSelector('#menu.ativa', { timeout: 8000 });
+  assert.equal(await pg.evaluate(() => getComputedStyle(document.getElementById('btEntrar'), '::after').content), 'none', 'the sign leaves with the wait');
   assert.equal(await pg.evaluate(() => People3D.estado()), 'ready', 'the menu comes with the models ready');
   assert.equal((await pg.evaluate(() => People3D.nomes())).length, 13);
   await r.ctx.close();
@@ -275,4 +282,22 @@ for (const [w, h] of [[390, 844], [844, 390], [1024, 768], [1920, 1080]]) test('
   assert.ok(m.face[3] - m.face[1] >= Math.min(m.w, m.h) * 0.06, 'her head is not tiny: ' + (m.face[3] - m.face[1]));
   assert.deepEqual(m.over.filter(o => +o.split(' ').pop() > 0.1), [], 'over her face');
   assert.deepEqual(clean(erros), []); await ctx.close();
+});
+
+// CA-15 (seen in the pictures of the first build): at the counter the modelled cook stands behind it. His body went through
+// the top of the counter and he looked like a bust resting on it.
+for (const [w, h] of [[1024, 768], [390, 844]]) test('CA-15 ' + w + '×' + h + ': in a recipe step the modelled cook stands behind the counter, not through its top', { timeout: 120000 }, async () => {
+  const { open3d } = require('./passo3d-abrir.js'), { fazerPasso } = require('./navegador.js');
+  const r = await open3d({ width: w, height: h }, 'panqueca', 'medio', 'reduce', 1), pg = r.pg; let seen = 0;
+  for (let k = 0; k < 4; k++) {
+    await pg.waitForFunction(() => { const j = Cozinha.jogo(); return Cozinha.atual() === 'cozinha' && j.cz.fase === 'utensilio'; });
+    const click = pg.click.bind(pg); let first = true, m = null;
+    pg.click = async (sel, o) => { const x = await click(sel, o); if (!first) return x; first = false; await pg.waitForFunction(() => Cozinha.jogo().cz.fase === 'acao'); if (await pg.evaluate(() => !!(window.Steps3D && Steps3D.estado()))) { await pg.waitForFunction(() => Steps3D.estado().quadros > 2); m = await pg.evaluate(() => Steps3D.corpo()); } return x; };
+    await fazerPasso(pg); pg.click = click; if (!m) continue; seen++;
+    assert.ok(m.modelo, 'the cook of the step is the modelled one');
+    assert.ok(m.bancada < -2 && m.bancada > -3, 'the back edge of the counter top: ' + m.bancada);
+    for (const [name, z] of m.ossos) assert.ok(z <= m.bancada - 0.3, 'step ' + k + ': ' + name + ' at z ' + z.toFixed(2) + ' is over the counter (its back edge is at ' + m.bancada + ')');
+    assert.equal(m.ossos.length, 3);
+  }
+  assert.ok(seen >= 3, 'steps measured: ' + seen); assert.deepEqual(clean(r.erros), []); await r.ctx.close();
 });

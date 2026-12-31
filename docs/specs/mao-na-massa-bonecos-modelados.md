@@ -81,6 +81,15 @@ modelados, as regras R2 a R7 de `mao-na-massa-bonecos.md` (o que muda está na s
   aparece inteira, dentro da cena, e o balão da fala não fica em cima do rosto (no tablet deitado e na tela larga o
   balão fica ao lado da cabeça). Teste: `people-model.test.js`. Achado olhando as fotos da primeira montagem: como
   modelo ela é mais alta e a cabeça é menor, e ficava atrás do próprio balão; nessa cena ela tem a altura de antes.
+- **CA-15** · Dado um passo da receita em 3D com o cozinheiro modelado, Então ele está de pé atrás da bancada: quadril,
+  peito e cabeça ficam para trás da borda de trás do tampo, com folga de 0,3. Não pode: o corpo atravessar o tampo e
+  parecer um busto pousado nele. Teste: `people-model.test.js`. Achado nas fotos da primeira montagem.
+- **CA-16** · Dado o botão de entrar esperando os modelos, Então ele mostra um sinal de espera desenhado (três bolinhas,
+  sem texto novo), parado quando o aparelho pede menos movimento. Não pode: só ficar mais claro, sem dizer que está
+  trabalhando. Teste: `people-model.test.js`.
+- **CA-17** · Dado um passo em que a cabeça do cozinheiro modelado ficaria com menos de um quinto do lado menor da cena,
+  Então ele cresce em volta da altura da cabeça até cumprir a regra (nunca encolhe). Teste: `sight-tablet.test.js` (o de
+  antes: panqueca, bolo de cenoura e pizza em 962 × 601).
 - **CA-13** · Bonito de ver e parecido com o que o dono aprovou. Sem teste: conferido em fotos tiradas dentro do jogo
   (cidade, lugares, passos, lavar as mãos, mesa, prêmios).
 
@@ -121,3 +130,8 @@ pele e cabelo; modelo mais leve para quem está longe; bichos e carros; o desenh
 ## Histórico
 
 - 31/Dez/2026 — ficha criada depois do "Sim aprovado" do dono; testes gravados vermelhos antes do código.
+- 31/Dez/2026 (segunda conversa, a que publicou) — olhando de perto as fotos da primeira montagem: CA-15 (o busto em
+  cima da bancada), CA-16 (o botão que espera sem dizer nada) e CA-17 (a cabeça um fio menor que a regra em três passos
+  do tablet deitado), cada um com teste vermelho antes do conserto; o carro da rua dentro do carro do cozinheiro está na
+  ficha `mao-na-massa-cidade-lugares.md` (CA-10). O vovô andando foi fotografado de lado: está reto (quadril, peito e
+  cabeça na mesma linha); o que parece inclinação é a barriga do desenho dele. Sem mudança.

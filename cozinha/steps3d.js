@@ -13,7 +13,7 @@ let open = null, kitchen = null;   // the kitchen and the cook are built once an
 // ---------- the kitchen around the counter ----------
 function room() {
   const g = new THREE.Group();
-  g.add(soft(26, 0.34, 4.6, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(26, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
+  g.add(soft(26, 0.34, (-0.2 - COUNTER_BACK) * 2, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(26, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
   for (let i = -5; i <= 5; i++) g.add(soft(2, 1.6, 0.08, '#6cbab0', i * 2.2, -2.2, 1.84, 0.04), soft(0.5, 0.08, 0.1, '#f7e3b2', i * 2.2, -0.85, 1.92, 0.03));
   g.add(box(30, 10, 0.2, '#fbe8cf', 0, -3, -4.1));
   for (let y = 0; y < 3; y++) for (let x = -14; x < 14; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -3.98));
@@ -56,6 +56,8 @@ const POUR = [0.4, 0.8];
 // the modelled cook has the head of a real child, smaller than the head of the toy built in code: at the counter he
 // stands closer (bigger) and lower, so that his face is as easy to see as before (spec nada-tapa-nada, R4)
 const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5, HEAD_SHARE = 0.215;
+// the top of the counter goes from this z to the front
+const COUNTER_BACK = -0.2 - 4.6 / 2;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
@@ -194,6 +196,8 @@ function abrir(host, info) {
     estado: st,
     // for the tests: how much of the cook's head (face, hair and hat) is in sight, and where on the screen
     rosto: () => seen(chef.userData.head, chef),
+    // for the tests: where the middle of the body of a modelled cook is, and the back edge of the top of the counter
+    corpo: () => { chef.updateMatrixWorld(true); const v = new V3(); return { modelo: !!chef.userData.model, bancada: COUNTER_BACK, ossos: (chef.userData.bones || []).filter(b => ['Hips', 'Spine01', 'Head'].includes(b.name)).map(b => [b.name, b.getWorldPosition(v).z]) }; },
     // where the head is on the scene, in points of the page ([left, top, right, bottom]); cheap, for the hint hand of the page
     cabeca() { const w = host.clientWidth || 300, h = host.clientHeight || 300; chef.updateMatrixWorld(true); cam.updateMatrixWorld(); head.setFromObject(chef.userData.head); const f = flat(head); return [(f[0] + 1) / 2 * w, (1 - f[3]) / 2 * h, (f[2] + 1) / 2 * w, (1 - f[1]) / 2 * h]; }
   };
@@ -385,4 +389,4 @@ function medirDespejo(de, para) {
 }
 const pedacosDe = list => list.slice(list.mexido || 0).filter(id => C().jeito(id) === 'pedaco').length;
 window.addEventListener('cozinha-look', () => { kitchen = null; });   // new clothes
-window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), medirDespejo, pedacosDe };
+window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), corpo: () => open && open.corpo(), medirDespejo, pedacosDe };
