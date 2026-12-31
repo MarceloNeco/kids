@@ -2,6 +2,20 @@
   "app": "rabiscolandia",
   "versoes": [
     {
+      "versao": "0.1.31",
+      "data": "31/Dez/2026",
+      "hora": "16:32:56",
+      "pt": [
+        "📱 O celular entra na TV de novo: o campo do código aceita as 6 letras"
+      ],
+      "en": [
+        "📱 The phone joins the TV again: the code box takes all 6 letters"
+      ],
+      "es": [
+        "📱 El móvil vuelve a entrar en la tele: la casilla del código admite las 6 letras"
+      ]
+    },
+    {
       "versao": "0.1.30",
       "data": "24/Dez/2026",
       "hora": "10:20:00",

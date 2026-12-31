@@ -4,7 +4,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.2', APP_DATA = '09/Dez/2026';
+  var APP_VERSION = '0.1.3', APP_DATA = '09/Dez/2026';
   var R = window.TijolacoRegras, F = window.TijolacoFases, A = window.TijolacoArte, Som = window.TijolacoSom;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
@@ -69,6 +69,7 @@
   }
   var faseSel = Math.min(pref.fase || 0, destravadas() - 1);
   function montarFases() {
+    var STAR = '<svg viewBox="0 0 20 19" aria-hidden="true"><path d="M10 0l3 6.3 7 .9-5.1 4.8L16.2 19 10 15.6 3.8 19l1.3-7L0 7.2l7-.9z" fill="currentColor"/></svg>';   // a drawing: old TVs do not have the letter
     var box = $('fases'), lib = destravadas();
     box.textContent = '';
     F.forEach(function (f, i) {
@@ -76,8 +77,8 @@
       b.type = 'button'; b.className = 'fase'; b.setAttribute('role', 'radio'); b.dataset.fase = String(i);
       b.setAttribute('aria-checked', String(i === faseSel));
       var est = prog.estrelas[i] || 0;
-      if (i >= lib) { b.disabled = true; b.innerHTML = '<b>🔒</b><span class="st"><i>★</i><i>★</i><i>★</i></span>'; }
-      else b.innerHTML = '<b>' + (i + 1) + '</b><span class="st"><i' + (est > 0 ? ' class="on"' : '') + '>★</i><i' + (est > 1 ? ' class="on"' : '') + '>★</i><i' + (est > 2 ? ' class="on"' : '') + '>★</i></span>';
+      if (i >= lib) { b.disabled = true; b.innerHTML = '<b>🔒</b><span class="st"><i>' + STAR + '</i><i>' + STAR + '</i><i>' + STAR + '</i></span>'; }
+      else b.innerHTML = '<b>' + (i + 1) + '</b><span class="st"><i' + (est > 0 ? ' class="on"' : '') + '>' + STAR + '</i><i' + (est > 1 ? ' class="on"' : '') + '>' + STAR + '</i><i' + (est > 2 ? ' class="on"' : '') + '>' + STAR + '</i></span>';
       b.setAttribute('aria-label', t('Fase ', 'Level ', 'Fase ') + (i + 1) + ': ' + nomeFase(i) + (i >= lib ? t(' (trancada)', ' (locked)', ' (bloqueada)') : ' · ' + est + ' ★'));
       b.title = (i + 1) + ' · ' + nomeFase(i);
       b.addEventListener('click', function () { if (b.disabled) return; faseSel = i; pref.fase = i; salvarPref(); Som.toque(); montarFases(); pintarMenu(); });

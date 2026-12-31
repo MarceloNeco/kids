@@ -80,7 +80,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   background: linear-gradient(180deg, #f6f1e8, #d9d1c3); color: #2a2f35; box-shadow: 0 3px 0 #8c8172, inset 0 1px 0 #fff; }
 .fase b { font-size: 19px; line-height: 1; }
 .fase .st { font-size: 9px; letter-spacing: -1px; color: #b9ad9a; line-height: 1; }
-.fase .st i { font-style: normal; } .fase .st i.on { color: #f0a800; text-shadow: 0 0 1px #7a5200; }
+.fase .st i { font-style: normal; } .fase .st svg { width: 1em; height: 1em; vertical-align: -.1em; } .fase .st i.on { color: #f0a800; text-shadow: 0 0 1px #7a5200; }
 .fase[aria-checked="true"] { background: linear-gradient(180deg, #ffe066, #ffbd1a); box-shadow: 0 3px 0 #a86f00, 0 0 0 2px #fff; }
 .fase:disabled { background: linear-gradient(180deg, #59616a, #434a52); color: rgba(255, 255, 255, .45); box-shadow: 0 3px 0 #2a2f34; cursor: default; }
 .fase:disabled b { font-size: 14px; }

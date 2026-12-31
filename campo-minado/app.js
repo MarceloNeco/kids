@@ -4,7 +4,7 @@
    na estante (../idioma.js: português, inglês ou espanhol). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.7';
+  var APP_VERSION = '0.2.8';
   var APP_DATA = '09/Dez/2026';
   var CM = window.CampoMinado;
   var $ = function (id) { return document.getElementById(id); };
