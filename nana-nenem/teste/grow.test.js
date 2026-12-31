@@ -151,7 +151,7 @@ test('CA-129 and CA-130: at 7 months he sits bareheaded and is alive: blinks, lo
   // the milk near his mouth: he opens it; let go away from him, nothing began
   const mouth = await pg.evaluate(() => window.__baby.at('mouth')), far = { x: mouth.x + (mouth.x > 200 ? -150 : 150), y: mouth.y - 60 };
   await drag(pg, await at(pg, 'care-feed'), { x: far.x, y: far.y }, false); await pg.mouse.move(mouth.x + 70, mouth.y - 30, { steps: 4 }); s = await state(pg);
-  if (s.care === null) { await until(pg, () => window.__baby.state().face === 'open', null, 3000); await pg.mouse.move(far.x, box.top - 40 > 70 ? box.top - 40 : 70, { steps: 4 }); }
+  await until(pg, () => window.__baby.state().face === 'open', null, 3000); if (s.care === null) await pg.mouse.move(far.x, box.top - 40 > 70 ? box.top - 40 : 70, { steps: 4 });        // the open mouth is asked for always (it was only looked at when no care had begun: spec bebe-boca-para-o-leite.md)
   await pg.mouse.up(); await until(pg, () => !window.__game.state().busy); await pg.context().close();
   // what he does not want: he turns his face away
   // the milk offered when he wants the diaper: he sees it near his mouth and turns away while it is still in the hand
