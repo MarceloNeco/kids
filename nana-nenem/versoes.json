@@ -2,6 +2,20 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.4.1",
+      "data": "31/Dez/2026",
+      "hora": "16:45:00",
+      "pt": [
+        "🍼 Com fome, ele abre a boquinha assim que o leite vem chegando, também com o celular em pé"
+      ],
+      "en": [
+        "🍼 When he is hungry he opens his little mouth as soon as the milk comes, also with the phone held upright"
+      ],
+      "es": [
+        "🍼 Cuando tiene hambre abre la boquita en cuanto llega la leche, también con el móvil en vertical"
+      ]
+    },
+    {
       "versao": "0.4.0",
       "data": "30/Dez/2026",
       "hora": "22:30:00",

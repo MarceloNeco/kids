@@ -3,7 +3,7 @@
 Jogo de cuidar de um bebê que cresce (Bolinho de Chuva). Na estante desde 30/Dez/2026, **ainda no começo**: por enquanto, o primeiro
 dia de um recém-nascido. Quadro do projeto: `docs/quadro-de-projeto/cuidar-do-bebe/`. Fichas: `docs/specs/bebe-fatia-1.md` (o dia, o
 guardar, a tela), `docs/specs/bebe-fatia-2.md` (a manta que dobra, o nome, a estante, as músicas) `docs/specs/bebe-fatia-3.md` (as
-trocas de cena com movimento), `docs/specs/bebe-fatia-4.md` (o botão de ajuda) e `docs/specs/bebe-soltar-vale.md` (a coisa solta em cima dele vale). Pendências: `PENDENCIAS.md`
+trocas de cena com movimento), `docs/specs/bebe-fatia-4.md` (o botão de ajuda) `docs/specs/bebe-soltar-vale.md` (a coisa solta em cima dele vale) e `docs/specs/bebe-boca-para-o-leite.md` (a boca abre para o leite que vem chegando; `COMING` e `round` no `app.js`; teste `mouth.test.js`). Pendências: `PENDENCIAS.md`
 desta pasta e o item 153 do `PENDENCIAS.md` da raiz.
 
 | Arquivo | O que faz |

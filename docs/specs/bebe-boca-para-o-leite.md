@@ -67,3 +67,4 @@ Reverter o commit da junção na `main` do `kids`. Nada fica guardado no aparelh
 ## Histórico
 
 - 31/Dez/2026: ficha escrita; medição da 0.4.0 acima.
+- 31/Dez/2026: testes vermelhos (12 de 32 falhando, pelos CA-162, CA-163 e CA-166); conserto no `app.js` (`round`, `COMING`); 32 de 32.

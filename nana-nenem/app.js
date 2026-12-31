@@ -3,7 +3,7 @@
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  var APP_VERSION = '0.4.1', APP_DATA = '31/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
   // the switch of the game in RootifyONE: off, nothing of it opens
   if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }
@@ -305,11 +305,15 @@
   // where a thing, or the hand, counts (spec bebe-soltar-vale.md, RN-96, RN-99, RN-103 to RN-106): on all of him, or around him in her
   // arms, never inside the drawer; the used diaper, on the basket; the rocking, in a wide round about her arms. "All of him" is a
   // round shape inside the box of his drawing: its corners are empty mat or changer, where a forgotten finger must count for nothing
+  // the round shape of him, k times as wide and as tall (1 = himself), never inside the drawer
+  function round(p, k) {
+    var r = tray.getBoundingClientRect(), who = PLACE[where()].who, o = frameOf(who), box = who === 'baby' ? [770, 1400] : who === 'mother' ? null : G[who].size, dx = box && (p.x - o.x - box[0] / 2 * o.s) / (box[0] / 2 * o.s + 8), dy = box && (p.y - o.y - box[1] / 2 * o.s) / (box[1] / 2 * o.s + 8);
+    return !(p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom) && (box ? dx * dx + dy * dy < k * k : gap(p, babyAt()) < (240 * view.s + 30) * k);
+  }
   function near(p) {
     if (tips) return p && gap(p, goalAt()) < 90; if (!p) return false; var g = goalAt(), who = PLACE[where()].who, goal = run && step().goal;
     // the box of his drawing in the place he is in: sitting or wrapped, lying on the changer, or none in her arms
-    var r = tray.getBoundingClientRect(), o = frameOf(who), box = who === 'baby' ? [770, 1400] : who === 'mother' ? null : G[who].size, dx = box && (p.x - o.x - box[0] / 2 * o.s) / (box[0] / 2 * o.s + 8), dy = box && (p.y - o.y - box[1] / 2 * o.s) / (box[1] / 2 * o.s + 8);
-    var him = !(p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom) && (box ? dx * dx + dy * dy < 1 : gap(p, babyAt()) < 240 * view.s + 30);
+    var o = frameOf(who), him = round(p, 1);
     if (!goal || goal === 'baby') return him; if (goal === 'basket') return gap(p, g) < Math.max(80, 190 * o.s); if (goal === 'arms') return gap(p, g) < Math.max(80, 520 * view.s);
     return him || gap(p, g) < Math.max(80, 190 * o.s);
   }
@@ -438,6 +442,7 @@
   // other one (`part` of AGES: its middle, how wide, and how much of the way it goes). On her shoulder his head is beside her face: a small part, lower, that
   // goes only half the way, or her face would be pulled with him.
   // (the tilt and the part are of each age: `tilt` and `part` of AGES)
+  var COMING = 1.5;                    // how far around him the milk that comes is seen: one and a half times himself
   var TIME = { carry: 1.2, pan: .95, morph: .8, nestle: .45, fade: .45 }, MEET = .5, LIFT = .12, NEST = 14, RISE = .04;
   function kindOf(a, b) { if (a === b) return null; if (calm) return 'fade'; var p = PLACE[a], q = PLACE[b]; if (p.who !== q.who) return 'carry'; if (p.who === 'mother') return p.face === q.face ? 'nestle' : 'morph'; return p.back === q.back ? 'fade' : 'pan'; }
   var mid = function (f) { return [f[0] + f[2] / 2, f[1] + f[3] / 2]; }, lerp = function (a, b, k) { return a + (b - a) * k; };
@@ -601,7 +606,9 @@
     var zoom = function (n) { return PLACE[n].back === 'changer' && PLACE[n].who === 'baby' ? (wide ? 1.3 : .8) : 1; }, going = mix[0] && mix[0] !== mix[1], want = screen === 'arrive' || screen === 'colors' ? size.fit : going ? lerp(zoom(mix[0]), zoom(mix[1]), mix[2]) : zoom(mix[0] || where());
     if (size.now !== want) { size.now = going || Math.abs(size.now - want) < .004 ? want : to(size.now, want, dt, 9); spread(); }
     var p = grab && grab.moved ? grab : resting() ? null : finger, s = { wrapped: !!tips || screen === 'colors', hungry: !run && !p && screen === 'room' && b.want === 'feed' ? waited : 0, wet: !run && screen === 'room' && b.want === 'diaper' ? waited : 0 };
-    s.see = p ? [(p.x - size.x) / size.s, (p.y - size.y) / size.s] : null; var c = grab && grab.moved && !run && grab.care && D.line(L.cares, grab.care); if (c && c.fills && gap(grab, body(MAP.mouth)) < Math.max(135, 420 * size.s)) s.offer = D.accepts(b, c.id) ? 'yes' : 'no'; if (now < refused) { s.offer = 'no'; s.see = s.see || [700, 700]; } alive.step(dt, s);
+    s.see = p ? [(p.x - size.x) / size.s, (p.y - size.y) / size.s] : null; var c = grab && grab.moved && grab.care && D.line(L.cares, grab.care), mine = run && c && run.care === c.id && run.step === 0;
+    // the milk that comes (spec bebe-boca-para-o-leite.md, RN-112 to RN-115): he sees it before it is on him, and his mouth stays open while it is in the hand
+    if (c && c.fills && (!run || mine) && (gap(grab, body(MAP.mouth)) < Math.max(135, 420 * size.s) || round(grab, COMING))) s.offer = mine || D.accepts(b, c.id) ? 'yes' : 'no'; if (now < refused) { s.offer = 'no'; s.see = s.see || [700, 700]; } alive.step(dt, s);
     // the arms: how much they sway, and his eyes
     var rock = run && run.care === 'rock' && run.step === 0, aim = rock && !ending ? (run.alone ? Math.sin(beat * 2.1) * .035 : p ? Math.max(-.05, Math.min(.05, (p.x - goalAt().x) / W * .22)) : 0) : where() === 'arms' ? Math.sin(beat * 1.2) * .008 : 0; swing = to(swing, aim * (calm ? .4 : 1), dt, 8);
     var shut = now < startled ? 0 : rock ? smooth((run.at - .42) / .2) : run && run.care === 'rock' ? 1 : 0; eyes = to(eyes, shut, dt, now < startled ? 14 : 6);
