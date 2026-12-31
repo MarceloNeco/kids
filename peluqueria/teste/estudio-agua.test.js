@@ -97,23 +97,7 @@ const lang = l => ({ query: '&idioma=' + l, before: p => p.addInitScript(v => { 
 /* ---------- what is on the screen ---------- */
 
 // the pieces of mess that touch no tidy hair, the same measure as in the second slice (estudio-pente.test.js, CA-26)
-const loose = (pg, link = 60) => P(pg, link => {
-  const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
-  const m = al(q('#client canvas.messy')), f = al(q('#client canvas.hair.front')), b = al(q('#client canvas.hair.back'));
-  const t = document.createElement('canvas'); t.width = W; t.height = H; t.getContext('2d').drawImage(q('#figure img'), 0, 0, W, H); const body = al(t);
-  const N = W * H, mess = new Uint8Array(N), hair = new Uint8Array(N), seen = new Uint8Array(N), stack = new Int32Array(N), big = [];
-  for (let i = 0; i < N; i++) { if (m[i * 4 + 3] > link) mess[i] = m[i * 4 + 3] > 60 ? 2 : 1; if (f[i * 4 + 3] > 128 || (b[i * 4 + 3] > 128 && body[i * 4 + 3] < 128)) hair[i] = 1; }
-  for (let i = 0; i < N; i++) {
-    if (!mess[i] || seen[i]) continue;
-    let n = 0, top = 0, held = false, at = [i % W, Math.floor(i / W)]; stack[top++] = i; seen[i] = 1;
-    while (top) {
-      const j = stack[--top], x = j % W, y = (j - x) / W; if (mess[j] === 2) n++; if (hair[j]) held = true;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy, k = yy * W + xx; if (xx >= 0 && yy >= 0 && xx < W && yy < H && mess[k] && !seen[k]) { seen[k] = 1; stack[top++] = k; } }
-    }
-    if (!held && n >= 40) big.push({ n, at });
-  }
-  return big.sort((a, b) => b.n - a.n);
-}, link);
+const { loose } = require('./mess-pieces.js');
 
 // the mean colour of a part of the screen, [left, top, right, bottom] in points of the painting, as the person sees it
 async function seen(pg, box) {

@@ -126,6 +126,9 @@ Tempo: o CA-15 da fatia 2 (até 8 ms por movimento) continua valendo e não muda
 - Fatia 2, CA-6 e CA-19 (a mãozinha): o gesto que tira a mãozinha passa a ser uma passada inteira (RN-75).
 - Fatia 2, CA-27 (os fios acima do pente vão junto): o limite do que sobra acima passa de 1 % para 10 %, porque a
   beirada macia do caminho do pente fica meio penteada e os fios dali ficam fracos em vez de sumir (RN-74).
+- Fatia 2, CA-26 e CA-29 (o pedaço solto), desde 30/Dez/2026: a medida conta como ligação também a tinta da
+  pintura que o pente ainda não tirou, porque o fio e o caminho dele enfraquecem juntos (RN-74). A medida e o motivo
+  estão na ficha da fatia 2, depois do CA-32.
 - Fatia 2, CA-31 (os fios somem em 0,22 s): deixa de existir; no lugar dele valem a RN-74 e os CA-151 e CA-155.
 - Fatia 3, CA-5 e CA-8 (o som do pente), fatia 4, CA-6 (a passada no cabelo molhado) e fatia 7, CA-13 (o pente sem a
   pia): o gesto passa a ser o de pentear até arrumar; o que se exige é o mesmo.
