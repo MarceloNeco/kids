@@ -6,12 +6,12 @@ const path = require('path');
 const pasta = path.resolve(__dirname, '..');
 const ler = f => fs.readFileSync(path.join(pasta, f), 'utf8');
 
-test('versão 0.21.0 igual nos três lugares (app.js, sw.js e versoes.json), de 30/Dez/2026', () => {
+test('versão 0.22.0 igual nos três lugares (app.js, sw.js e versoes.json), de 31/Dez/2026', () => {
   const a = ler('app.js').match(/APP_VERSION = '([\d.]+)'/)[1];
   const s = ler('sw.js').match(/VERSAO = '([\d.]+)'/)[1];
   const v = JSON.parse(ler('versoes.json')).versoes[0];
-  assert.equal(a, '0.21.0'); assert.equal(s, a); assert.equal(v.versao, a);
-  assert.equal(v.data, '30/Dez/2026'); assert.match(ler('app.js'), /APP_UPDATED = '30\/Dez\/2026'/);
+  assert.equal(a, '0.22.0'); assert.equal(s, a); assert.equal(v.versao, a);
+  assert.equal(v.data, '31/Dez/2026'); assert.match(ler('app.js'), /APP_UPDATED = '31\/Dez\/2026'/);
   for (const k of ['hora', 'pt', 'en', 'es']) assert.ok(v[k], 'versoes.json sem ' + k);
   assert.equal(v.pt.length, v.en.length, 'PT e EN com o mesmo número de itens');
   assert.equal(v.pt.length, v.es.length, 'PT e ES com o mesmo número de itens');
@@ -27,6 +27,22 @@ test('sw.js: cache com o nome da pasta e guarda todos os arquivos publicados', (
   const publicados = fs.readdirSync(pasta).filter(f => /\.(js|css|html|json|png|webmanifest)$/.test(f) && f !== 'sw.js');
   for (const f of publicados) assert.ok(lista.includes(f), 'sw.js não guarda: ' + f);
   for (const f of ['../recursos.js', '../atualizar.js', '../telacheia.js', '../trilha.js', '../fontes/fredoka.woff2']) assert.ok(lista.includes(f), 'sw.js não guarda ' + f);
+});
+
+// spec docs/specs/mao-na-massa-bonecos-modelados.md, CA-10 (M8): the modelled people work without internet
+test('sw.js guarda todos os bonecos modelados e o leitor de modelos do motor', () => {
+  const sw = ler('sw.js'), lista = JSON.parse(sw.match(/var ARQUIVOS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  const people = fs.readdirSync(path.join(pasta, 'people'));
+  assert.equal(people.filter(f => /\.glb$/.test(f)).length, 13, '13 modelos');
+  for (const f of people) assert.ok(lista.includes('people/' + f), 'sw.js não guarda: people/' + f);
+  assert.equal(lista.filter(a => a.startsWith('people/')).length, people.length, 'nada a mais na lista');
+  for (const f of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js']) {
+    assert.ok(sw.includes("'/motor-pixel/1.0/libs/three-addons/" + f + "'"), 'o motor guardado não tem ' + f);
+    assert.ok(fs.existsSync(path.join(pasta, '..', 'motor-pixel', '1.0', 'libs', 'three-addons', f)), 'o motor não tem ' + f);
+  }
+  assert.match(sw, /motor: MOTOR_PIXEL_3D\.concat\(/);
+  // the page lets a model in only from the game's own folder: nothing inside a model asks for another address
+  for (const f of people.filter(f => /\.glb$/.test(f))) { const b = fs.readFileSync(path.join(pasta, 'people', f)), n = b.readUInt32LE(12), j = JSON.parse(b.slice(20, 20 + n).toString('utf8')); assert.ok(!j.images || !j.images.length, f + ' traz imagem dentro'); assert.ok((j.buffers || []).every(x => !x.uri), f + ' pede outro arquivo'); }
 });
 
 test('index.html: CSP sem script inline, peças comuns, interruptor cozinha e textos PT|EN|ES', () => {

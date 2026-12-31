@@ -2,6 +2,7 @@
    Same way of building as characters3d.js: standing on y = 0, looking at +z. relative(id, { hold }) uses the ids of dados.FAMILIA;
    hold(arm) adds what the right hand carries. teste/personagens3d.test.js checks each one. */
 import { soft, cyl, torus, box } from './stage3d.js';
+import * as People from './people3d.js';
 import { person, skull, cook, grandma, BUILD, orb, dome, turned, pill, locks, hoop, wide, onto, cloth, buttons, bow, shirtOf, dressOf, spectacles, moustache } from './characters3d.js';
 
 const SKIN = '#f3c19a', BROWN = '#6b3e1f', DARK = '#3b2412', GREY = '#eceaf2';
@@ -61,6 +62,6 @@ export function relative(id, opts) {
   opts = opts || {};
   if (id === 'eu') return cook({ basket: false, hold: opts.hold });
   if (id === 'vovo-a') return grandma({ dress: '#8e6bff', apron: '#efe6ff', shawl: '#ffc93c', hold: opts.hold });   // not to be taken for Dona Cida
-  return person(Object.assign({ hold: opts.hold }, LOOK[id] || LOOK.irmao));
+  return People.make(id, { hold: opts.hold }) || person(Object.assign({ hold: opts.hold }, LOOK[id] || LOOK.irmao));
 }
 ['mamae', 'papai', 'vovo-a', 'vovo-o', 'irmao', 'irma', 'bebe'].forEach(id => { BUILD[id] = () => relative(id); });

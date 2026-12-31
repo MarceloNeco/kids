@@ -23,7 +23,7 @@ async function abrirMov(viewport, extra, antes) {
   // forçado (sem esperar) acertava nela. No celular de verdade ela some na tela cheia.
   await r.pg.addStyleTag({ content: '.tela-inteira-bt{display:none!important}' });
   const click0 = r.pg.click.bind(r.pg);
-  r.pg.click = (s, o) => click0(s, Object.assign({ force: true }, o));
+  r.pg.click = async (s, o) => { await r.pg.waitForSelector(s, { state: 'visible' }); return click0(s, Object.assign({ force: true }, o)); };
   return r;
 }
 async function naCozinha(pg, nivel, rec) {

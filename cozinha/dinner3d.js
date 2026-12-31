@@ -45,6 +45,8 @@ function chair(p, baby) {
 }
 const fork = a => { a.add(cyl(0.022, 0.022, 0.26, '#b9c6d6', 0, -0.66, 0, 8), soft(0.12, 0.05, 0.035, '#b9c6d6', 0, -0.69, 0, 0.01)); for (const x of [-0.045, 0, 0.045]) a.add(box(0.018, 0.12, 0.02, '#b9c6d6', x, -0.79, 0)); };
 const FORK = 0.78, HAND = 0.44;
+// a modelled person is already of its own size (the father taller than the baby): one measure for all of them at the table
+const MODELLED = 0.9;
 
 function abrir(host, info) {
   if (open) open.fechar();
@@ -60,13 +62,15 @@ function abrir(host, info) {
   for (const x of [-1, 1]) for (const z of [0.25, S.D - 0.25]) still0.add(cyl(0.1, 0.08, TOP - 0.3, '#a8692f', x * (S.W / 2 - 0.25), 0, z, 12));
   const flat = (r, y, c) => cyl(r, r * 0.86, 0.035, c, 0, y, 0, 26), plate = () => { const e = torus(0.31, 0.018, Math.PI * 2, '#7fc6ee', 0, TOP + 0.04, 0); e.rotation.x = Math.PI / 2; return group(flat(0.32, TOP + 0.004, '#f4f8fc'), e); };
   const people = S.list.map((p, i) => {
-    const k = SIZE[p.id] || 1, arms = drink ? null : fork, c = relative(p.id, { hold: arms }), u = c.userData, fwd = new V3(Math.sin(p.yaw), 0, Math.cos(p.yaw));
+    const arms = drink ? null : fork, c = relative(p.id, { hold: arms }), u = c.userData, k = u.model ? MODELLED : SIZE[p.id] || 1, fwd = new V3(Math.sin(p.yaw), 0, Math.cos(p.yaw));
     c.scale.setScalar(k); c.position.set(p.x, TOP + 0.34 - u.arms[0].position.y * k, p.z); c.rotation.y = p.yaw; u.head.rotation.y = p.head; u.shadow.visible = false;
     u.legs.forEach(l => { if (p.yaw) l.rotation.x = -1.5; else l.visible = false; }); scene.add(c);
     still0.add(chair(p, p.id === 'bebe'));
     const at = new V3(p.x, TOP + 0.05, p.z).addScaledVector(fwd, REACH); if (drink && !p.yaw) { at.x += (p.x < -0.01 ? -1 : 1) * ASIDE; at.z += 0.2; }   // a glass in front of who faces the camera would hide the chest
     const pl = plate(); pl.position.set(at.x, 0, at.z); still0.add(pl);
     const mouth = ball(0.075, '#8f2636', 0, p.id === 'bebe' ? -0.14 : -0.13, 0.4); mouth.scale.set(1, 0.2, 0.5); mouth.castShadow = false; u.head.add(mouth);
+    // a modelled face has its own mouth, painted: the mouth of the table opens over it, of its size
+    if (u.mouth) { mouth.position.copy(u.mouth); mouth.position.z -= 0.035; mouth.scale.set(u.r / 0.42, 0.2, 0.5); }
     return { id: p.id, c, u, k, at, mouth, yaw: p.yaw, near: !!p.near, turn: p.head, left: 1, bites: 0, t: -0.4 - i * 0.37, asks: false, coming: 0, cheer: 0, food: null };
   });
   if (S.D > 3 && S.list[1].yaw === 0) still0.add(cyl(0.12, 0.09, 0.26, '#8fd8ff', 0, TOP, 0.62, 14), ...[0, 1, 2, 3, 4].map(i => ball(0.1, ['#ff5e9c', '#ffd34d', '#ffffff', '#ff8a3d', '#8e6bff'][i], Math.cos(i * 1.26) * 0.12, TOP + 0.36 + (i % 2) * 0.07, 0.62 + Math.sin(i * 1.26) * 0.12)));
@@ -89,10 +93,10 @@ function abrir(host, info) {
 
   // ----- moving -----
   const tmp = new V3(), dir = new V3();
-  function mouthAt(p, out) { return p.u.head.localToWorld(out.set(0, -0.13, 0.44)); }
+  function mouthAt(p, out) { return p.u.head.localToWorld(p.u.mouth ? out.copy(p.u.mouth) : out.set(0, -0.13, 0.44)); }
   // point the right arm to a place of the scene; the arm grows a little to get there, as in cartoons
-  function aim(p, where, long) { const a = p.u.arms[1]; dir.copy(where); p.c.worldToLocal(dir); dir.sub(a.position); const d = dir.length(); a.quaternion.setFromUnitVectors(DOWN, dir.normalize()); a.scale.set(1, d / long, 1); }
-  function tip(p) { return p.u.arms[1].localToWorld(new V3(0, -FORK - 0.07, 0)); }
+  function aim(p, where, long) { const a = p.u.arms[1]; dir.copy(where); p.c.worldToLocal(dir); dir.sub(a.position); const d = dir.length(); a.quaternion.setFromUnitVectors(DOWN, dir.normalize()); a.scale.set(1, d / (long + (p.u.more || 0)), 1); }
+  function tip(p) { return p.u.arms[1].localToWorld(new V3(0, -FORK - 0.07 - (p.u.more || 0), 0)); }
   const dig = p => new V3(p.at.x - Math.sin(p.yaw) * 0.08, p.at.y + 0.08, p.at.z - Math.cos(p.yaw) * 0.08);
   function place(p, q) {   // q: moment of the bite (0 to 1)
     const up = q < 0.18 ? 0 : q < 0.42 ? ease((q - 0.18) / 0.24) : q < 0.58 ? 1 : q < 0.84 ? 1 - ease((q - 0.58) / 0.26) : 0; p.up = up;
@@ -143,12 +147,13 @@ function abrir(host, info) {
     const pts = []; people.forEach(p => { const h = p.u.head.getWorldPosition(new V3()), up = crown(p); for (const s of [-1, 1]) pts.push(new V3(h.x + s * 0.5 * p.k, h.y + up, h.z)); });
     for (const x of [-1, 1]) pts.push(new V3(x * S.W / 2, TOP - 0.3, S.D)); frame(c, pts, 0, S.D > 3 ? 0.66 : 0.54, { left: 0.025, right: 0.025, top: bar || 0.03, bottom: 0.03 });
   }
-  function faceOf(p, c, w, h) { const o = p.u.head.getWorldPosition(new V3()), m = put(o, c, w, h), r = 0.44 * p.k * h / (2 * Math.tan(c.fov * Math.PI / 360) * c.position.distanceTo(o)); return [m[0] - r, m[1] - r, m[0] + r, m[1] + r]; }
+  function faceOf(p, c, w, h) { const o = p.u.head.getWorldPosition(new V3()), m = put(o, c, w, h), r = (p.u.r ? p.u.r * 1.2 : 0.44) * p.k * h / (2 * Math.tan(c.fov * Math.PI / 360) * c.position.distanceTo(o)); return [m[0] - r, m[1] - r, m[0] + r, m[1] + r]; }
   // the name of each one goes over the head, where there is only the wall behind. Who sits in the row nearest the camera, at a long
   // table, has people behind: that name goes on the table, in front of the plate (spec mao-na-massa-nada-tapa-nada.md, R7)
   // how far the hair or the hat goes above the middle of the head, measured once on the head itself
   const crown = p => { if (!p.crown) { p.c.updateMatrixWorld(true); p.crown = new THREE.Box3().setFromObject(p.u.head).max.y - p.u.head.getWorldPosition(new V3()).y; } return p.crown; };
-  const nameAt = p => p.near ? new V3(p.at.x - Math.sin(p.yaw) * 0.06, TOP, p.at.z + 0.34) : p.u.head.getWorldPosition(new V3()).add(tmp.set(0, crown(p) + 0.05, 0));
+  // over the head: above the top of the head and, for a modelled face, above the round of the face that the page is told about
+  const nameAt = p => p.near ? new V3(p.at.x - Math.sin(p.yaw) * 0.06, TOP, p.at.z + 0.34) : p.u.head.getWorldPosition(new V3()).add(tmp.set(0, Math.max(crown(p), p.u.r ? p.u.r * 1.2 * p.k : 0) + 0.05, 0));
   function reframe() {
     if (closed) return; const w = host.clientWidth || 300, h = host.clientHeight || 300; scene.updateMatrixWorld(true); shoot(cam, Math.min(0.22, (42 + NAME) / h)); cam.updateMatrixWorld();
     if (info.aoPosicionar) info.aoPosicionar(people.map(p => ({ id: p.id, rosto: faceOf(p, cam, w, h), nome: put(nameAt(p), cam, w, h), acima: !p.near, prato: put(p.at, cam, w, h) })));
