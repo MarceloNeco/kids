@@ -341,8 +341,17 @@ test('CA-194: a tap on the photo of the back shows the back, and marks its photo
 
 test('CA-195: getting the back ready never stops the page for long', async () => {
   for (const dots of [[], ['.dot[data-skin="deep"]', '.dot[data-shade="black"]']]) {
-    const pg = await chair('girl', { lists: QUICK, dots });
-    assert.ok((await S(pg, 'views')).ids.includes(BACK), 'the back is not built');
+    // the paintings of the views are held until the salon is open, so that what is timed is the building of the views
+    // and the reveal, not the opening of the page
+    const hold = [];
+    const pg = await open({ wait: 'domcontentloaded', lists: QUICK, before: p => p.route(/(side|back)-girl/, async r => { await new Promise(f => hold.push(f)); try { await r.continue(); } catch (e) {} }) });
+    for (const d of dots) await pg.click(d);
+    await sit(pg, 'girl'); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await camera(pg);
+    await pg.waitForTimeout(300);
+    await pg.evaluate(() => { window.__long.length = 0; });
+    hold.forEach(f => f()); hold.push = f => f();
+    await viewsIn(pg);
+    assert.deepEqual((await S(pg, 'views')).ids, ['girl-side', 'girl-back'], 'the views are not built');
     await done(pg); await over(pg);
     const long = await pg.evaluate(() => window.__long);
     assert.ok(Math.max(0, ...long) <= 400, dots + ': the page stopped for ' + Math.max(0, ...long) + ' ms: ' + long.join());
@@ -403,16 +412,36 @@ for (const dots of [['.dot[data-skin="deep"]'], ['.dot[data-skin="deep"]', '.dot
   clean(pg); await pg.context().close();
 });
 
-test('CA-199: the painting of the back is on its way and never comes: the wheel is there with the side, and the walk is the one of before', async () => {
-  const pg = await open({ wait: 'domcontentloaded', lists: QUICK, before: p => p.route(/back-girl-/, () => {}) });   // asked for, never answered
-  await sit(pg, 'girl'); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy());
+test('CA-199: the painting of the back is on its way and never comes: the wheel is there as soon as the side comes, and the walk is the one of before', async () => {
+  // the paintings of the side are held until the rest of the page is quiet, so that nothing else shows the wheel
+  const hold = [];
+  const pg = await open({ wait: 'domcontentloaded', lists: QUICK, before: async p => { await p.route(/back-girl-/, () => {}); await p.route(/side-girl-/, async r => { await new Promise(f => hold.push(f)); try { await r.continue(); } catch (e) {} }); } });
+  await sit(pg, 'girl'); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await camera(pg);
+  await pg.waitForTimeout(1500);
+  assert.equal(await shown(pg, '#turn'), false, 'this test needs the side still on its way');
+  hold.forEach(f => f()); hold.push = f => f();
   await pg.waitForFunction(() => window.__studio.views().ids.includes('girl-side'), null, { timeout: 8000 }).catch(() => {});
   assert.deepEqual((await S(pg, 'views')).ids, ['girl-side'], 'the side waits for the painting of the back');
-  await camera(pg);
+  await pg.waitForTimeout(300);
   assert.equal(await shown(pg, '#turn'), true, 'no wheel: it waits for the painting of the back');
   assert.equal(await turn(pg), 'girl-side'); assert.equal(await turn(pg), 'girl');
   await done(pg); await over(pg);
   assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far']);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-202: the other side takes a second to be ready: the photos have the size of four from the first one', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  const cdp = await pg.context().newCDPSession(pg); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await pg.route(/side-girl/, async r => { await new Promise(f => setTimeout(f, 1000)); try { await r.continue(); } catch (e) {} });
+  await done(pg); await pg.waitForSelector('.snap');
+  const early = await tour(pg);
+  assert.ok(!early.pinned.includes('girl-far') && !(await S(pg, 'views')).ids.includes('girl-far'), 'the other side was ready too soon for this test');
+  await pg.waitForTimeout(450);
+  const first = await P(pg, () => [].map.call(document.querySelectorAll('.snap'), e => e.getBoundingClientRect().width));
+  assert.ok(first.length >= 1 && first[0] < 52, 'the first photo of four is ' + first.map(w => w.toFixed(1)) + ' wide: it will get smaller when the other side comes');
+  await over(pg);
+  assert.deepEqual((await tour(pg)).pinned, ALL);
   clean(pg); await pg.context().close();
 });
 
@@ -439,6 +468,7 @@ test('CA-201: the photo of the back shows her from the top of the head to below 
   const row = fy => { let hair = 0, light = 0; const y = Math.round(p.h * fy); for (let x = 0; x < p.w; x++) { const i = (y * p.w + x) * 4, r = p.p[i], g = p.p[i + 1], b = p.p[i + 2]; if (p.p[i + 3] > 200 && r - b > 30 && r < 200) hair++; if (p.p[i + 3] > 200 && r > 215 && g > 205 && b > 205) light++; } return { hair: hair / p.w, light: light / p.w }; };
   assert.ok(row(0.03).hair < 0.05, 'the hair touches the top of the photo of the back: the head is cut');
   assert.ok(row(0.2).hair > 0.3 && row(0.2).hair < 0.75, 'at a fifth of the photo of the back the head takes ' + row(0.2).hair.toFixed(2) + ' of the width');
+  assert.ok(row(0.985).hair < 0.1, 'the hair goes on below the photo of the back (' + row(0.985).hair.toFixed(2) + ' of the last rows): its end is out of the photo');
   assert.ok(row(0.93).light > 0.15, 'near the bottom of the photo of the back there is no shirt beside the hair (' + row(0.93).light.toFixed(2) + ' of the width): her shoulders are out of the photo');
   clean(pg); await pg.context().close();
 });

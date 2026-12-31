@@ -147,12 +147,14 @@ Site aberto, sem cadastro. Todo mundo vê igual. Nada é guardado nem enviado.
   fio não é contado como pedaço solto.
 
 **Como se mede o pedaço solto (CA-26, CA-29 e CA-32; arquivo `peluqueria/teste/mess-pieces.js`).** Um pedaço é tinta da
-bagunça que encosta. Conta como ligação a tinta acima da linha do critério (60 no CA-26 e no CA-32, 20 no CA-29) e
+bagunça que encosta. Conta como ligação a tinta acima da linha do critério (40 no CA-26 e no CA-32, 20 no CA-29) e
 também a tinta que é bem visível na pintura da bagunça (acima de 60) e que o pente ainda não tirou: sobra dela pelo
 menos 60/255 do que a pintura tem. Abaixo disso nenhuma bagunça é bem visível, então uma ligação mais fraca que isso
 conta como penteada. O motivo: desde a fatia 18 um lugar pede mais de uma passada, o fio e o caminho dele até o cabelo
 enfraquecem juntos, e um fio forte a um terço fica ligado por tinta mais fraca a um terço, que uma linha fixa tomava
-por ar.
+por ar. A linha da ligação é 40, dois terços da linha do que é bem visível (60): o pente tem borda macia e o que ele
+deixa some aos poucos, e com as duas linhas iguais uma mancha a 61 ao lado de tinta a 58 virava "pedaço solto" (achado
+no menino com cabelo molhado, uma vez em setenta sorteios de nós; teste da água, CA-6 de `estudio-fatia-4.md`).
 
 ## 6. Desempenho desde o desenho
 

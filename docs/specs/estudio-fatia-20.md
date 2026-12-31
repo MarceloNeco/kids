@@ -84,6 +84,21 @@ Testes em `peluqueria/teste/estudio-costas.test.js`.
 Os arquivos (pinturas com cópia PNG, lista do `sw.js`, nomes que não se repetem) já são conferidos por
 `estudio-arquivos.test.js`.
 
+Depois da revisão independente e dos erros plantados (cada um falhou antes do conserto ou do aperto):
+
+- **CA-197 (RN-87).** As pinturas das vistas chegam com um cliente já sentado (a menina ou o menino): em nenhum quadro
+  da tela o cabelo de quem está sentado vira o cabelo de uma vista.
+- **CA-198 (RN-91).** De costas, com o cabelo cortado curtinho e a pele escolhida, não sobra faixa clara entre o cabelo
+  curtinho e o pescoço, em quatro combinações de pele e cor; e o cabelo dos lados da cabeça, bem acima das orelhas, tem
+  o tom do meio da cabeça.
+- **CA-199 (RN-92).** A pintura das costas foi pedida e nunca chega: a roda de virar aparece assim que o lado chega, e a
+  volta é a de antes, com três fotinhos.
+- **CA-200 (RN-89).** Com três fotinhos (com tranças, ou sem a pintura das costas), elas têm o tamanho de três desde a
+  primeira, também depois de um toque no meio da volta.
+- **CA-201 (RN-88).** A fotinho das costas mostra do alto da cabeça até abaixo dos ombros: cabelo e camiseta.
+- **CA-192, mais um caso (RN-91).** Pele clara com cabelo preto e pele escura com cabelo loiro: o cabelo curtinho tem a
+  cor do cabelo e as duas orelhas a cor da pele.
+
 ## 6. Critérios antigos que mudam
 
 - Ficha 19, CA-162, CA-163, CA-169 a CA-172, CA-176, CA-180 e CA-181 (a ordem e o número de fotinhos): a volta passa
@@ -92,6 +107,13 @@ Os arquivos (pinturas com cópia PNG, lista do `sw.js`, nomes que não se repete
 - Ficha 19, RN-79 e CA-168 (o tamanho das fotinhos): com quatro fotinhos o mínimo passa de 56 para 44 pontos.
 - Ficha 14 (`looks.js`): um corpo que não é de cabelo crespo pode dizer onde está o cabelo curtinho por contorno
   (`cap`), como o do menino; ali dentro é cabelo, fora é pele ou roupa. Os corpos que já existiam não mudam.
+- Ficha 19, CA-165 e CA-168: com tranças as costas ficam de fora (três fotinhos, como antes); o CA-168 mede as três
+  fotinhos sem a pintura das costas, e as quatro são medidas no CA-190 desta ficha. CA-172: a volta sem fotinhos é a de
+  quem não recebe nem a pintura de lado nem a de costas. CA-174: as vistas montadas passam a incluir a de costas.
+- Ficha 16, CA-108 (as pinturas de lado nunca chegam): a vista de costas existe mesmo assim, porque tem as pinturas
+  dela, mas a roda de virar continua sem aparecer.
+- Ficha 4 (água), CA-6, e ficha 2, CA-26 e CA-32: a medida do pedaço solto passa a contar como ligação a tinta acima de
+  40 (era 60). Está explicado na ficha 2, "Como se mede o pedaço solto".
 
 ## 7. Fora desta versão
 
@@ -111,7 +133,28 @@ Os arquivos (pinturas com cópia PNG, lista do `sw.js`, nomes que não se repete
   da vista de lado, comprimento do cabelo encurtado para terminar onde termina de lado. Nenhum crédito gasto.
 - De costas não há contorno de rosto: a linha diz `cap`, o contorno do cabelo curtinho, e `looks.js` troca a cor do
   cabelo ali dentro e a da pele fora.
+- Na nuca e junto das orelhas o cabelo curtinho da pintura vai sumindo na pele aos poucos. Da altura `nape` para baixo,
+  perto da borda do contorno, só os pontos escuros contam como cabelo; os claros são pele e tomam a pele escolhida. No
+  alto da cabeça não há pele: ali tudo dentro do contorno é cabelo.
+- A tela pede cada vista sozinha (`studio.js`, uma chamada de `hair.views` por vista): cada uma espera só as pinturas
+  dela, e a roda do salão não espera a pintura das costas. Montar uma vista pinta nas folhas da tela: quem está sentado
+  é pintado de novo na mesma vez, antes de a tela ser desenhada (`views` em `hair.js`).
+- Montar as duas vistas para a página por cerca de 190 ms de cada vez nesta máquina (limite do CA-195: 400 ms). Uma
+  primeira tentativa de montar uma vista por vez dentro do motor foi tirada: ela é que causava a falha 1 da revisão, e
+  nenhum teste provava que era precisa.
+- As fotinhos são menores quando são quatro: contam os lados da volta que dá para mostrar e o outro lado enquanto ele
+  ainda está sendo montado (`sized` em `studio.js`).
 
 ## Histórico
 
 - 30/Dez/2026: primeira versão.
+- 30/Dez/2026 (segunda): revisão independente, uma rodada: "não pode publicar", 4 falhas reproduzidas (2 altas, 1 média,
+  1 baixa), cada uma com teste vermelho antes do conserto (CA-197 a CA-200). (1) Enquanto as vistas eram montadas, o
+  cabelo da vista de lado aparecia por um instante em quem estava sentado, até no menino: vinha de montar uma vista por
+  vez sem pintar de novo quem está sentado em cada vez. (2) De costas, com pele escura e cabelo curtinho, ficava uma
+  faixa clara na nuca. O primeiro conserto, olhado na tela antes de seguir, deixou os lados do alto da cabeça com cor
+  de pele: a regra da borda passou a valer só da orelha para baixo (`nape`), e o teste ganhou a medida dos lados.
+  (3) A roda de virar e o lado esperavam a pintura das costas. (4) Três fotinhos ficavam do tamanho de quatro depois de
+  um toque. Erros plantados, um de cada vez: dos 16 da primeira rodada 13 pegos; os três que escaparam ganharam teste
+  (cabelo curtinho sem cor e contorno que engole as orelhas: mais um caso em CA-192; fotinho das costas com o quadro da
+  frente: CA-201).

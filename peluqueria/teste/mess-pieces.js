@@ -1,15 +1,17 @@
 // The pieces of mess on the screen that touch no tidy hair (docs/specs/estudio-fatia-2.md, CA-26, CA-29, CA-32): the
 // ones with 40 points of clear paint (above 60 of 255) or more, the biggest first. Used by the tests of the comb.
 //
-// What makes one piece is paint that touches. Paint counts as a joint when it is above `link` (60: only paint as clear
-// as the piece itself; 20: also the faint paint the eye still sees between two clear parts), or when it is paint that
+// What makes one piece is paint that touches. Paint counts as a joint when it is above `link` (40: two thirds of the
+// clear line. The comb has a soft rim and a place asks for more than one pass, so what it leaves fades little by little:
+// with the joint at the clear line itself, a smudge at 61 of 255 beside paint at 58 was "a loose piece", once in some
+// seventy draws of knots; 20: also the faint paint the eye still sees between two clear parts), or when it is paint that
 // is clear in the painting of the mess and has not been combed away: since a place asks for more than one pass
 // (docs/specs/estudio-fatia-18.md), a wisp and its way back to the hair get fainter together, and a clear wisp at a
 // third of its paint hangs by a joint at a third of its own, which a fixed line would take for air. A joint that was
 // combed away (less than `KEPT` of its paint is left: below that no mess is clear) is no joint.
 'use strict';
 const KEPT = 60 / 255;
-module.exports.loose = (pg, link = 60) => pg.evaluate(async ([link, kept]) => {
+module.exports.loose = (pg, link = 40) => pg.evaluate(async ([link, kept]) => {
   const W = 1040, H = 1400, q = s => document.querySelector(s), al = cv => cv.getContext('2d').getImageData(0, 0, W, H).data;
   const who = window.__studio.who(), line = window.StudioData.clients.filter(c => c.id === who)[0];
   if (!line || !line.messy) throw new Error('no messy painting for ' + who);

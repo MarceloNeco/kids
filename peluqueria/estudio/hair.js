@@ -1435,18 +1435,13 @@
   // A face piece that never came is left out, and so are the messy hair (the client arrives tidy) and the braid (the
   // client has none) or what is painted with it; without its body or its hair the client cannot be shown. A line may
   // have no face piece but the body
-  // what is built one thing in a turn of the page, so that the page never stops for the time of two
-  var lot = [];
-  function dealt() { lot.shift()(); if (lot.length) setTimeout(dealt, 0); }
-  function soon(work) { lot.push(work); if (lot.length === 1) setTimeout(dealt, 0); }
-  function gather(list, then, apart) {
+  function gather(list, then) {
     var waiting = 1;
     function want(c, key, into) {
       waiting++;
       load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (['messy', 'braid', 'spare', 'scalp'].indexOf(key) < 0 && FACE.indexOf(key) < 1) c.gone = true; arrived(); });
     }
-    function made() { list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); }); then(); }
-    function arrived() { if (--waiting) return; if (apart) soon(made); else made(); }
+    function arrived() { if (--waiting) return; list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); }); then(); }
     list.forEach(function (c) {
       clients[c.id] = c; c.pics = {}; c.gone = false;
       FACE.forEach(function (key) { var img; if (!c[key]) return; img = new Image(); img.className = key; img.alt = ''; img.draggable = false; want(c, key, img); });
@@ -1476,13 +1471,9 @@
       gather(list, done);
     },
     // the views (clients.js), asked for after the salon is ready: then() when their paintings have come or were given up
-    // Each view waits for its own paintings only, and is built in a turn of its own (the page never stops for the time of
-    // two). Building one paints on the sheets of the screen: who is in the chair is painted again in that same turn
-    views: function (list, then) {
-      var left = list.length;
-      if (!left) { then(); return; }
-      list.forEach(function (c) { gather([c], function () { if (cur) paintAll(cur); if (!--left) then(); }, true); });
-    },
+    // Building one paints on the sheets of the screen: who is in the chair is painted again in that same turn, before the
+    // screen is drawn. The views of one call wait for the paintings of each other: the screen asks for each one by itself
+    views: function (list, then) { gather(list, function () { if (cur) paintAll(cur); then(); }); },
     side: function () { var to = ready && cur && mate(); return to ? to.id : ''; },   // who the head can turn to now ('': nobody)
     of: function () { return cur && cur.of || ''; },       // whose view is in the chair ('': the client itself is)
     turn: swap,
