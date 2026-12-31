@@ -36,8 +36,9 @@
    In the line of a client, for looks.js: natural, the shade its paintings have; light, how light the hair of the paintings
    is, 0 to 255 (the full hair, the very short hair of the body); washed, the outlines of its skin on the sheet of the
    basin; neck, below this height all of the body that is not clothes is skin; ear, above this height the spare painting
-   has a fold of the ear; gap, between these heights of the basin the hair shows beside the jaw, where the painting of
-   the hair alone has none; cap, where the very short hair is on the body; rim, the light along the edge of the face is
+   has a fold of the ear (0: the painting shows no forehead); gap, between these heights of the basin the hair shows beside the jaw, where the painting of
+   the hair alone has none; cap, where the very short hair is on the body (a body with cap needs no outline of the face; nape, with it, is the height
+   from which that hair ends in skin, by the ears and on the nape); rim, the light along the edge of the face is
    skin left of the first number and right of the second, above the third.
    The head seen from another side (spec docs/specs/estudio-fatia-16.md): views has one line for each other side of a
    client, built like a client (its own paintings, on the sheet of the stage, with the eyebrows at the height they have
@@ -106,6 +107,14 @@ window.StudioData = {
         [612, 575], [614, 567], [605, 552], [613, 543], [599, 517], [599, 508], [593, 507], [577, 491], [593, 475], [611, 464], [626, 442], [631, 412], [624, 389],
         [612, 382], [599, 381], [585, 386], [580, 391], [574, 391], [552, 405], [545, 407], [536, 399], [527, 407], [511, 391], [512, 384], [503, 372], [501, 358],
         [450, 301], [437, 279], [439, 277], [409, 248], [407, 250], [401, 244], [399, 246], [393, 240], [363, 234], [359, 230], [344, 232]] },
+    // her back (spec docs/specs/estudio-fatia-20.md): the whole hair seen from behind. Her left is on the left there, so its
+    // columns run against those of the front. Only the reveal shows it; no face: cap says where the very short hair is
+    { id: 'girl-back', of: 'girl', only: 'reveal', label: ['Menina de costas', 'Girl seen from behind', 'Niña de espaldas'], kind: 'straight',
+      body: 'back-girl-short', front: 'back-girl-long', snap: [148, 60, 743, 1000],
+      fits: { across: [271, 773], of: [745, 295], rise: [113, 329, 530, 1042], ofRise: [114, 320, 505, 674] },
+      natural: 'brown', light: [113, 150], ear: 0, nape: 400,
+      cap: [[[473, 124], [435, 141], [411, 161], [387, 187], [366, 225], [353, 271], [349, 312], [354, 370], [372, 392], [382, 410], [386, 440], [390, 470], [415, 482], [442, 513], [465, 520], [487, 516], [500, 518], [524, 526],
+        [552, 518], [583, 521], [605, 509], [629, 480], [651, 470], [655, 440], [659, 410], [669, 392], [687, 370], [692, 342], [691, 287], [685, 250], [678, 229], [648, 177], [627, 156], [606, 141], [582, 129], [538, 118], [502, 118]]] },
     // her other side (spec docs/specs/estudio-fatia-19.md): the same paintings, mirrored, with the other half of her hair. Only the reveal shows it
     { id: 'girl-far', of: 'girl', like: 'girl-side', flip: true, label: ['Menina do outro lado', 'Girl seen from the other side', 'Niña del otro lado'],
       fits: { across: [292, 874], of: [520, 295], rise: [95, 320, 593, 1038], ofRise: [114, 320, 505, 674] } }
