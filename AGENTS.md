@@ -217,7 +217,14 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
+- Last delivery: 31/Dec/2026 (cloud coding session, baby care game conversation, second account) — **Nana Neném 0.4.1, his mouth opens for the milk that comes**
+  (game PENDENCIAS #23a; spec `docs/specs/bebe-boca-para-o-leite.md`, RN-112 to RN-115, CA-162 to CA-166; test `nana-nenem/teste/mouth.test.js`, committed red
+  before the code). Since 0.3.1 a care begins as soon as the thing touches him anywhere, so the old rule (mouth open only near the mouth and only while no care
+  ran) never fired with the phone upright. Now `round(p, k)` in `app.js` is the round shape of him k times as big (`near` uses k = 1), and the frame loop opens
+  his mouth when a feeding thing is in the hand inside `round(grab, COMING)` (1.5) or near the mouth, and keeps it open while that care is at step 0 with the thing
+  still in the hand. Not on a real device yet; branch `claude/nana-nenem-milk-mouth`, **not merged: waiting for the owner's "pode"**. Still open in #23: the rest
+  of (b), (c), (d). Next: the album screen.
+- Before: 30/Dec/2026, sixteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.4.0, the second age: 7 months** (owner,
   30/Dec/2026: "Baby: pode 7 meses"; game PENDENCIAS #22; spec `docs/specs/bebe-fatia-5.md`, RN-76 to RN-111, CA-116 to CA-161; tests
   `nana-nenem/teste/age.test.js` and `grow.test.js`, committed red before the code). After three nights slept a candle shows in the drawer of the night;
   tapped, the child chooses: he stays as he is or grows (never by himself, one age at a time); a short party in the dark and he wakes at 7 months, sitting on

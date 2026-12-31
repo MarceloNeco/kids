@@ -68,3 +68,10 @@ Reverter o commit da junção na `main` do `kids`. Nada fica guardado no aparelh
 
 - 31/Dez/2026: ficha escrita; medição da 0.4.0 acima.
 - 31/Dez/2026: testes vermelhos (12 de 32 falhando, pelos CA-162, CA-163 e CA-166); conserto no `app.js` (`round`, `COMING`); 32 de 32.
+- 31/Dez/2026: revisão independente, uma rodada: "pode publicar", nenhum defeito no código. Três testes fortalecidos por ela: o CA-164 não
+  levantava o leite de verdade (menos de 10 pontos); o CA-165 chegava perto da boca, onde a regra antiga já valia (agora para antes);
+  os quadros passam a contar só depois de o dedo descer. No código antigo, 20 de 32 falham; com o conserto, 32 de 32. Bateria do jogo:
+  age 4, baby 7, day 12, keep 8, grow 22, help 17, moves 18, game 56, mouth 32, files 9, drop 19; nenhuma falha.
+- Notas da revisão que ficam para ver no aparelho: em pé ele ocupa quase a tela toda, então a boca abre assim que o leite sai da gaveta
+  (ajuste: `COMING`); a boca fica aberta até a mamãe terminar de pegá-lo; o primeiro dia do recém-nascido (leite sozinho na gaveta) não
+  tem teste próprio.

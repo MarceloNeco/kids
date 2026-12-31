@@ -1,5 +1,5 @@
 // Nana Neném: what the tests of the screen share: the little server, the browser, the page, the finger and a baby put on the device.
-// Used by game.test.js and moves.test.js: `test.before(S.start); test.after(S.stop);`
+// Used by every test of the screen (game, moves, help, drop, grow, mouth): `test.before(S.start); test.after(S.stop);`
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const http = require('http');
