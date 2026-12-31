@@ -53,9 +53,9 @@ test('CA-25: a tap while the scene is still changing is not lost', { timeout: 60
   assert.deepEqual(r, [true, true]); await pg.context().close();
 });
 
-test('CA-26: let go in the middle, it stays, and goes on from there', { timeout: 60000 }, async () => {
+test('CA-26: taken back to the drawer in the middle, the step stays, and goes on from there', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'diaper' })); await tap(pg, await at(pg, 'care-diaper')); await until(pg, () => window.__game.state().care === 'diaper' && !window.__game.state().busy);
-  await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().busy); const rub = async stop => { const a = await at(pg, 'thing'), g = await at(pg, 'goal'); await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(g.x, g.y, { steps: 6 }); for (let i = 0; i < 80 && !await stop(); i++) await pg.mouse.move(g.x + (i % 2 ? 14 : -14), g.y, { steps: 2 }); await pg.mouse.up(); };
+  await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().busy); const rub = async stop => { const a = await at(pg, 'thing'), g = await at(pg, 'goal'); await pg.mouse.move(a.x, a.y); await pg.mouse.down(); await pg.mouse.move(g.x, g.y, { steps: 6 }); for (let i = 0; i < 80 && !await stop(); i++) await pg.mouse.move(g.x + (i % 2 ? 14 : -14), g.y, { steps: 2 }); await pg.mouse.move(a.x, a.y); await pg.mouse.up(); };        // back to the drawer: let go on him, the step would go on by itself (spec bebe-soltar-vale.md)
   await rub(async () => (await state(pg)).at > .35); await wait(100); const s = await state(pg); assert.ok(s.step === 1 && s.at > .3 && s.at < .9, 'stopped at ' + s.at); await wait(900); const t = await state(pg); assert.ok(Math.abs(t.at - s.at) < .001, 'it moved by itself');
   await rub(async () => { const q = await state(pg); return q.step === 2 || q.at > s.at + .1; }); const u = await state(pg); assert.ok(u.step === 2 || u.at > s.at + .1); await pg.context().close();
 });
@@ -286,15 +286,15 @@ test('CA-52: two windows never make a fourth baby', { timeout: 60000 }, async ()
   await pg.reload(); await ready(pg); assert.equal(await pg.locator('.baby-card').count(), 2); assert.equal(await pg.locator('#new').count(), 0); assert.equal(await pg.locator('#renew:visible').count(), 1, 'no way out'); await pg.context().close();
 });
 
-test('CA-53: cloth or bottle is chosen at the start of the step; let go, the step goes back', { timeout: 60000 }, async () => {
+test('CA-53: cloth or bottle is chosen at the start of the step; taken back to the drawer, the step goes back (spec bebe-soltar-vale.md: let go on him it goes on)', { timeout: 60000 }, async () => {
   const pg = await withBaby(Object.assign({}, SECOND, { want: 'feed' })); await tap(pg, await at(pg, 'care-feed')); await until(pg, () => window.__game.state().step === 1 && !window.__game.state().busy);
-  await drag(pg, await at(pg, 'thing'), await at(pg, 'goal'), false); await until(pg, () => window.__game.state().at > .45); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1000); let s = await state(pg); assert.equal(s.step, 1); assert.equal(s.place, 'lap');
+  const cloth = await at(pg, 'thing'); await drag(pg, cloth, await at(pg, 'goal'), false); await until(pg, () => window.__game.state().at > .45); await pg.mouse.move(cloth.x, cloth.y); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1000); let s = await state(pg); assert.equal(s.step, 1); assert.equal(s.place, 'lap');
   await tap(pg, await at(pg, 'thing')); await until(pg, () => window.__game.state().at > .3); const o = await at(pg, 'other'); await pg.mouse.move(o.x, o.y); await pg.mouse.down(); await wait(60); s = await state(pg); await pg.mouse.up();
   assert.ok(s.at > .3, 'the step went back to ' + s.at); await until(pg, () => window.__game.state().step === 2); assert.equal((await state(pg)).place, 'nurse'); await pg.context().close();
   const feed = async () => { const q = await withBaby(Object.assign({}, SECOND, { want: 'feed' })); await tap(q, await at(q, 'care-feed')); await until(q, () => window.__game.state().step === 1 && !window.__game.state().busy); return q; };
   let q = await feed(); await tap(q, await at(q, 'other')); await until(q, () => window.__game.state().at > .3); const c = await at(q, 'thing'); await q.mouse.move(c.x, c.y); await q.mouse.down(); await wait(60); await q.mouse.up(); await until(q, () => window.__game.state().step === 2); assert.equal((await state(q)).place, 'suckle', 'the bottle was chosen first'); await q.context().close();
   q = await feed(); await q.evaluate(() => { document.querySelector('#go').click(); document.querySelector('#other').click(); }); await until(q, () => window.__game.state().step === 2); assert.equal((await state(q)).place, 'nurse', 'both in the same instant: the first one'); await q.context().close();
-  q = await feed(); await drag(q, await at(q, 'other'), await at(q, 'goal'), false); await until(q, () => window.__game.state().at > .5); await q.mouse.up(); await wait(120); assert.ok((await state(q)).at > 0, 'it is not on its way back'); await tap(q, await at(q, 'thing')); await until(q, () => window.__game.state().step === 2, null, 5000); assert.equal((await state(q)).place, 'nurse', 'the tap on the way back'); await q.context().close();
+  q = await feed(); const bottle = await at(q, 'other'); await drag(q, bottle, await at(q, 'goal'), false); await until(q, () => window.__game.state().at > .5); await q.mouse.move(bottle.x, bottle.y); await q.mouse.up(); await wait(120); assert.ok((await state(q)).at > 0, 'it is not on its way back'); await tap(q, await at(q, 'thing')); await until(q, () => window.__game.state().step === 2, null, 5000); assert.equal((await state(q)).place, 'nurse', 'the tap on the way back'); await q.context().close();
 });
 
 test('CA-54: by keys alone the focus follows the folds to the colours', { timeout: 60000 }, async () => {
@@ -310,9 +310,9 @@ test('CA-55: what glows is what he asks for, and then the thing of the step', { 
   await until(pg, () => !!document.querySelector('#go.glow'), null, 4000); assert.equal(await pg.locator('.glow').count(), 1); await pg.context().close();
 });
 
-test('CA-56: to the shoulder, let go halfway: back to the start, still in the lap', { timeout: 60000 }, async () => {
-  const pg = await withBaby(Object.assign({}, SECOND, { want: 'lap' })); await until(pg, () => window.__game.state().place === 'lap' && !window.__game.state().busy); await drag(pg, await at(pg, 'care-lap'), await at(pg, 'goal'), false);
-  await until(pg, () => window.__game.state().at > .4); let s = await state(pg); assert.equal(s.care, 'lap'); assert.equal(s.step, 0); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1500); s = await state(pg); assert.equal(s.place, 'lap'); assert.equal(s.want, 'lap'); assert.equal(s.care, null); await pg.context().close();
+test('CA-56: to the shoulder, taken back to the drawer halfway: back to the start, still in the lap', { timeout: 60000 }, async () => {
+  const pg = await withBaby(Object.assign({}, SECOND, { want: 'lap' })); await until(pg, () => window.__game.state().place === 'lap' && !window.__game.state().busy); const drawer = await at(pg, 'care-lap'); await drag(pg, drawer, await at(pg, 'goal'), false);
+  await until(pg, () => window.__game.state().at > .4); let s = await state(pg); assert.equal(s.care, 'lap'); assert.equal(s.step, 0); await pg.mouse.move(drawer.x, drawer.y); await pg.mouse.up(); await until(pg, () => window.__game.state().at === 0, null, 1500); s = await state(pg); assert.equal(s.place, 'lap'); assert.equal(s.want, 'lap'); assert.equal(s.care, null); await pg.context().close();
 });
 
 // --- slice 2, part A: the blanket really folds (spec docs/specs/bebe-fatia-2.md, CA-57 to CA-61) ---

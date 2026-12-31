@@ -95,3 +95,13 @@ test('CA-17: every expression melts into the still face, no seam', { timeout: 60
   }, [url('baby'), url('faces')]);
   for (const [name, [n, mean]] of Object.entries(worst)) { assert.ok(n > 200, name + ' has no soft border (' + n + ')'); assert.ok(mean < 14, name + ' shows its border: ' + mean.toFixed(1) + ' of 255 away from the face'); }
 });
+
+// a second function with a name the file already has takes the place of the first without a word: it stopped the game once (a helper
+// named like the drawing loop). Functions that begin a line, at the same depth of the same file
+test('no function is declared twice in a file of the game', () => {
+  for (const f of ['baby.js', 'alive.js', 'scene.js', 'app.js', 'lists.js', 'day.js', 'keep.js']) {
+    const seen = new Map();
+    read(path.join(dir, f)).split('\n').forEach((line, i) => { const m = /^(\s*)(?:async )?function (\w+)\s*\(/.exec(line); if (!m) return; const key = m[1].length + ':' + m[2];
+      assert.ok(!seen.has(key), f + ': function ' + m[2] + ' is declared at lines ' + seen.get(key) + ' and ' + (i + 1)); seen.set(key, i + 1); });
+  }
+});
