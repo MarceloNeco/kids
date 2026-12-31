@@ -16,9 +16,9 @@ function room() {
   g.add(soft(26, 0.34, (-0.2 - COUNTER_BACK) * 2, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(26, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
   for (let i = -5; i <= 5; i++) g.add(soft(2, 1.6, 0.08, '#6cbab0', i * 2.2, -2.2, 1.84, 0.04), soft(0.5, 0.08, 0.1, '#f7e3b2', i * 2.2, -0.85, 1.92, 0.03));
   // the wall stands 0.7 further back than it did until 0.21.0: a modelled cook stands between it and the counter
-  g.add(box(30, 10, 0.2, '#fbe8cf', 0, -3, -4.8));
-  for (let y = 0; y < 3; y++) for (let x = -14; x < 14; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -4.68));
-  g.add(box(30, 0.12, 0.14, '#5aa9a0', 0, 1.56, -4.65));
+  g.add(box(WALL_W, 10, 0.2, '#fbe8cf', 0, -3, -4.8));
+  for (let y = 0; y < 3; y++) for (let x = -WALL_W / 2 + 1; x < WALL_W / 2 - 1; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -4.68));
+  g.add(box(WALL_W, 0.12, 0.14, '#5aa9a0', 0, 1.56, -4.65));
   // window with the sky, and shelves with jars
   g.add(soft(2.5, 2.1, 0.16, '#ffffff', 2.4, 2.1, -4.65, 0.06), glow(box(2.16, 1.76, 0.04, '#aee3ff', 2.4, 2.27, -4.56)), glow(ball(0.3, '#fff3b0', 3.05, 3.5, -4.65)), box(0.09, 1.76, 0.08, '#ffffff', 2.4, 2.27, -4.52), box(2.16, 0.09, 0.08, '#ffffff', 2.4, 3.1, -4.52));
   g.add(soft(3.2, 0.12, 0.7, '#c98a4b', -2.4, 2.35, -4.3, 0.04));
@@ -59,6 +59,8 @@ const POUR = [0.4, 0.8];
 const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5, HEAD_SHARE = 0.215;
 // the top of the counter goes from this z to the front
 const COUNTER_BACK = -0.2 - 4.6 / 2, BEHIND = 0.42;
+// how wide the wall behind the counter is
+const WALL_W = 30;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
@@ -197,6 +199,8 @@ function abrir(host, info) {
     estado: st,
     // for the tests: how much of the cook's head (face, hair and hat) is in sight, and where on the screen
     rosto: () => seen(chef.userData.head, chef),
+    // for the tests: where the two ends of the wall are on the picture (-1 = left edge, 1 = right edge), at the counter and at the top
+    parede: () => { const v = new V3(), out = []; for (const x of [-WALL_W / 2, WALL_W / 2]) for (const y of [0, 2, 4]) out.push(v.set(x, y, -4.7).project(cam).x); return out; },
     // for the tests: where the middle of the body of a modelled cook is, and the back edge of the top of the counter
     corpo: () => { chef.updateMatrixWorld(true); const v = new V3(); return { modelo: !!chef.userData.model, bancada: COUNTER_BACK, ossos: (chef.userData.bones || []).filter(b => ['Hips', 'Spine01', 'Head'].includes(b.name)).map(b => [b.name, b.getWorldPosition(v).z]) }; },
     // where the head is on the scene, in points of the page ([left, top, right, bottom]); cheap, for the hint hand of the page
@@ -397,4 +401,4 @@ function medirDespejo(de, para) {
 }
 const pedacosDe = list => list.slice(list.mexido || 0).filter(id => C().jeito(id) === 'pedaco').length;
 window.addEventListener('cozinha-look', () => { kitchen = null; });   // new clothes
-window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), corpo: () => open && open.corpo(), medirDespejo, pedacosDe };
+window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), corpo: () => open && open.corpo(), parede: () => open && open.parede(), medirDespejo, pedacosDe };
