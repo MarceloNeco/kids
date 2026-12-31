@@ -75,6 +75,9 @@ Limite: nenhuma tarefa da página acima de 400 ms ao montar as vistas e ao revel
 - **CA-216.** As duas pinturas estão na lista que o aparelho guarda, em WebP com cópia PNG, dentro do peso; a linha da
   vista diz `braid`, `spare`, `roots`, `hangs`, `pays` e continua `only: 'reveal'`.
 - **CA-217.** Montar as costas com tranças e revelar com trança: nenhuma tarefa acima de 400 ms.
+- **CA-165 e CA-182 da ficha 19 mudam:** com trança as costas também são pregadas e mostram a trança (CA-165); a
+  revelação só de frente, sem fotinhos, acontece quando falta a pintura das tranças de lado **e** de costas; faltando só
+  a de lado, a volta é frente, costas, frente, com duas fotinhos (CA-182, dois testes).
 - **CA-193 e CA-200 da ficha 20 mudam:** o caso "com trança" passa a ser "com trança e sem a pintura das tranças de
   costas" (RN-106).
 
