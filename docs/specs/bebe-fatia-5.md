@@ -178,4 +178,16 @@ costas sem touca, deitado acordado. Como foram pedidas e recortadas: repositóri
   17 erros plantados, um de cada vez: 14 pegos de primeira; os 3 que escaparam apertaram testes (CA-120 já pegava, eu é que tinha rodado
   o arquivo errado; CA-125 agora confere que ele muda de desenho com a tela ainda escura; CA-123 agora olha os dois retratos: touca num,
   cabelo no outro). Bateria inteira do jogo verde: 186 testes em 10 arquivos.
+- 30/Dez/2026 (noite): uma revisão independente, por uma conversa nova: "não pode publicar como está". Seis achados reproduzidos
+  (acima do limite de 5 do método; três são defeitos do jogo, consertados aqui, cada um com o teste vermelho antes; três são de
+  papel). (1) A versão ainda não tinha sido marcada: era o passo seguinte, feito agora (0.4.0). (2) Nos dois tons de pele mais
+  escuros, uma linha clara na testa quando ele ria ou bocejava: a cor era multiplicada por cima da beirada meio transparente da
+  peça e ficava ali também; agora a beirada é firmada antes (RN-108, CA-158, `dye` em `scene.js`; vale para todas as pinturas
+  tingidas). (3) Pintura dos 7 meses que não chega: o neném sumia do berçário sem aviso e a velinha não fazia nada; agora o
+  berçário mostra o botão de carregar de novo e pede outra vez sozinho, e a velinha fica marcada como esperando (RN-109, RN-110,
+  CA-159, CA-160). (4) Deitado e em tela grande ele passava da tela no berço e o quadril ficava fora no trocador (RN-111, CA-161).
+  (5) A RN-82 dizia "luzinhas sobem" e "sentado e rindo": a ficha foi acertada com o que a festa mostra. (6) Grafia britânica em
+  `grow.test.js`. O teste do nome da velinha passou a conferir as três línguas e deixou de esperar por um botão que não está na
+  tela da escolha. As sobras (testes fracos, regras sem teste, e ele quase não abrir mais a boca para o leite com o celular em
+  pé, que vem da 0.3.1) são a pendência 23 do jogo.
 

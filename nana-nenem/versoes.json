@@ -2,6 +2,29 @@
   "app": "nana-nenem",
   "versoes": [
     {
+      "versao": "0.4.0",
+      "data": "30/Dez/2026",
+      "hora": "22:30:00",
+      "pt": [
+        "🎂 O neném cresce! Depois de três noites dormidas aparece a velinha: tocou, você escolhe se ele fica pequenininho ou cresce",
+        "👶 Com 7 meses ele senta sozinho no tapete, sem touca, ri, boceja e continua mamando, arrotando, trocando a fralda e dormindo",
+        "✨ Na hora de crescer o quarto escurece, as luzinhas acendem e ele acorda maior",
+        "💛 Quem já tinha um neném guardado não perde nada: ele continua lá, do jeitinho que estava"
+      ],
+      "en": [
+        "🎂 The baby grows! After three nights of sleep the candle shows up: tap it and you choose whether he stays tiny or grows",
+        "👶 At 7 months he sits by himself on the rug, no cap, laughs, yawns and still has his milk, his burp, his diaper change and his sleep",
+        "✨ When he grows the room gets dark, the little lights come on and he wakes up bigger",
+        "💛 A baby you had already kept loses nothing: he is still there, just as he was"
+      ],
+      "es": [
+        "🎂 ¡El bebé crece! Después de tres noches dormidas aparece la velita: al tocarla, eliges si se queda pequeñito o crece",
+        "👶 Con 7 meses se sienta solo en la alfombra, sin gorrito, se ríe, bosteza y sigue tomando su leche, echando el aire, cambiando el pañal y durmiendo",
+        "✨ A la hora de crecer el cuarto se oscurece, las lucecitas se encienden y se despierta más grande",
+        "💛 Quien ya tenía un bebé guardado no pierde nada: sigue ahí, tal como estaba"
+      ]
+    },
+    {
       "versao": "0.3.1",
       "data": "30/Dez/2026",
       "hora": "19:30:00",

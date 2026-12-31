@@ -3,7 +3,7 @@
    Version: APP_VERSION here = VERSAO in sw.js = the first entry of versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.1', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
+  var APP_VERSION = '0.4.0', APP_DATA = '30/Dez/2026', TESTE = /[?&]teste\b/.test(location.search);
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !TESTE) navigator.serviceWorker.register('sw.js').catch(function () { /* no offline mode */ });
   // the switch of the game in RootifyONE: off, nothing of it opens
   if (window.SolverRecursos && !window.SolverRecursos.ligado('nana-nenem', true)) { document.querySelector('#stage').hidden = true; document.querySelector('#wait').hidden = true; var off = document.querySelector('#desligado'); off.hidden = false; off.querySelector('h2').textContent = (window.BolinhoIdioma ? window.BolinhoIdioma.t : function (a) { return a; }).apply(null, off.querySelector('h2').dataset.t.split('|')); return; }

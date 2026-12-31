@@ -27,6 +27,9 @@ desta pasta e o item 153 do `PENDENCIAS.md` da raiz.
 (`need`). Os arquivos da segunda idade têm um 7 no nome; `make.py` da pasta `fatia-5` do `frentes` os recorta e imprime os números.
 Uma idade nova: linha em `lists.js` (e `nights` na anterior), em `AGES`, em `MAPS`, as pinturas com cópia PNG, e os arquivos em `sw.js`.
 A velinha aparece na gaveta da noite quando `D.ripe`; a escolha é a tela `grow`; a festa, `feast` (a tela `party`).
+Pintura de uma idade que não chega: o berçário mostra o botão de carregar de novo (`#renew`) e pede outra vez sozinho; a velinha
+fica marcada como esperando (`aria-busy`) e também pede de novo. Tom de pele: `dye` (em `scene.js`) firma as beiradas macias da
+pintura antes de multiplicar a cor, senão a cor fica também na beirada e aparece uma linha clara.
 
 Regras que não podem quebrar: bebê sempre vestido e coberto na troca; mama só no colo; dorme de barriga para cima, sem touca, em
 berço vazio; um adulto sempre por perto; nunca morre nem é abandonado; nada sai do aparelho.
