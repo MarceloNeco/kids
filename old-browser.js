@@ -152,6 +152,7 @@
 
   root.BolinhoOld = { translate: translate };
   if (!doc) return;
+  doc.documentElement.classList.add('old-browser');   // for a page that wants a rule of its own only here
 
   function link(l) {
     var x = new XMLHttpRequest(); x.open('GET', l.href, false);   // at once, before the page is painted; the file is already on the device

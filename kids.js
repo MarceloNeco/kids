@@ -10,7 +10,9 @@
   var tv = /AFT|SMART-?TV|SmartTV|Tizen|Web0S|webOS|NetCast|BRAVIA|Android TV|GoogleTV|CrKey|HbbTV|AppleTV|Roku|Viera|Philips|Hisense|VIDAA/i.test(navigator.userAgent || '');
   // A real TV has a TV name in its browser, or has no touch and is not a computer (docs/specs/tv-de-verdade.md). Only there the games open as a TV.
   var computer = /Windows NT|Macintosh|X11|CrOS/i.test(navigator.userAgent || '');
-  if (tv || (!toque && !computer)) cards.forEach(function (c) {
+  var real = tv || (!toque && !computer);
+  if (real) document.documentElement.classList.add('real-tv');   // radio.js puts the lyrics button out of the way of the games
+  if (real) cards.forEach(function (c) {
     var p = c.closest('.card').getAttribute('data-tv');
     if (p && c.href) c.href = c.href + (c.href.indexOf('?') < 0 ? p : p.replace('?', '&'));
   });
@@ -25,14 +27,16 @@
     if (b) v = v.concat([b]);
     return v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
   }
-  function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); }
+  function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
+  // on a TV the chosen game goes to the middle: never under the radio (docs/specs/estante-tv-antiga.md, RN-4)
+  function middle(el) { var c = el.closest('.card'); if (c) c.scrollIntoView({ block: 'center' }); }
 
   // Só assume o controle (foco inicial, navegação por setas) numa TV de verdade. No celular/tablet,
   // deixa o toque normal — senão um cartão fica "sedado" com borda de foco sem ninguém ter mexido.
   if (!(tv || !toque)) return;
   document.body.tabIndex = -1;
   // a window open over the shelf (Bolinho FM, the clip, a notice) keeps the focus it has: the shelf never takes it back (30/Dec/2026: it took the search of Bolinho FM in the middle of a word)
-  function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta'); }
+  function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta') || !!document.querySelector('.nov:not([hidden])'); }   // .nov: the news of the week (novidades.js)
   foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== cards[i]) foco(i, true); }, 300);
   window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)

@@ -107,7 +107,7 @@
   var ctrl = null;          // { sala, id, modo, ultimoEnvio, x, y, d }
   $('btSouTV').addEventListener('click', function () { virarTV(); });
   $('btSouControle').addEventListener('click', function () { A.ir('controle'); var nome = A.pref.nome || ''; $('ctrlNome').value = nome; setTimeout(function () { $('ctrlCodigo').focus(); }, 50); });
-  $('ctrlCodigo').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); });
+  $('ctrlCodigo').addEventListener('input', function () { this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6); });
   $('ctrlEntrar').addEventListener('submit', function (e) {
     e.preventDefault();
     var codigo = $('ctrlCodigo').value.trim(), nome = $('ctrlNome').value.trim().slice(0, 16);
