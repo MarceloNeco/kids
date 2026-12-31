@@ -13,16 +13,17 @@ let open = null, kitchen = null;   // the kitchen and the cook are built once an
 // ---------- the kitchen around the counter ----------
 function room() {
   const g = new THREE.Group();
-  g.add(soft(26, 0.34, 4.6, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(26, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
-  for (let i = -5; i <= 5; i++) g.add(soft(2, 1.6, 0.08, '#6cbab0', i * 2.2, -2.2, 1.84, 0.04), soft(0.5, 0.08, 0.1, '#f7e3b2', i * 2.2, -0.85, 1.92, 0.03));
-  g.add(box(30, 10, 0.2, '#fbe8cf', 0, -3, -4.1));
-  for (let y = 0; y < 3; y++) for (let x = -14; x < 14; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -3.98));
-  g.add(box(30, 0.12, 0.14, '#5aa9a0', 0, 1.56, -3.95));
+  g.add(soft(COUNTER_W, 0.34, (-0.2 - COUNTER_BACK) * 2, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(COUNTER_W, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
+  for (let i = -Math.floor(COUNTER_W / 4.4); i <= COUNTER_W / 4.4; i++) g.add(soft(2, 1.6, 0.08, '#6cbab0', i * 2.2, -2.2, 1.84, 0.04), soft(0.5, 0.08, 0.1, '#f7e3b2', i * 2.2, -0.85, 1.92, 0.03));
+  // the wall stands 0.7 further back than it did until 0.21.0: a modelled cook stands between it and the counter
+  g.add(box(WALL_W, 10, 0.2, '#fbe8cf', 0, -3, -4.8));
+  for (let y = 0; y < 3; y++) for (let x = -WALL_W / 2 + 1; x < WALL_W / 2 - 1; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -4.68));
+  g.add(box(WALL_W, 0.12, 0.14, '#5aa9a0', 0, 1.56, -4.65));
   // window with the sky, and shelves with jars
-  g.add(soft(2.5, 2.1, 0.16, '#ffffff', 2.4, 2.1, -3.95, 0.06), glow(box(2.16, 1.76, 0.04, '#aee3ff', 2.4, 2.27, -3.86)), glow(ball(0.3, '#fff3b0', 3.05, 3.5, -3.95)), box(0.09, 1.76, 0.08, '#ffffff', 2.4, 2.27, -3.82), box(2.16, 0.09, 0.08, '#ffffff', 2.4, 3.1, -3.82));
-  g.add(soft(3.2, 0.12, 0.7, '#c98a4b', -2.4, 2.35, -3.6, 0.04));
-  ['#ff8fb8', '#ffd166', '#7bc950', '#8fd8ff'].forEach((c, i) => g.add(cyl(0.24, 0.24, 0.55, c, -3.6 + i * 0.75, 2.47, -3.6, 16), cyl(0.26, 0.26, 0.12, '#8a5a34', -3.6 + i * 0.75, 3.02, -3.6, 16)));
-  g.add(cyl(0.2, 0.15, 0.3, '#d9764a', 0.62, 1.68, -3.75, 14)); for (let i = 0; i < 5; i++) g.add(ball(0.16, i % 2 ? '#4caf50' : '#66bb4a', 0.62 + Math.cos(i * 1.26) * 0.16, 2.08 + (i % 2) * 0.12, -3.75 + Math.sin(i * 1.26) * 0.12));
+  g.add(soft(2.5, 2.1, 0.16, '#ffffff', 2.4, 2.1, -4.65, 0.06), glow(box(2.16, 1.76, 0.04, '#aee3ff', 2.4, 2.27, -4.56)), glow(ball(0.3, '#fff3b0', 3.05, 3.5, -4.65)), box(0.09, 1.76, 0.08, '#ffffff', 2.4, 2.27, -4.52), box(2.16, 0.09, 0.08, '#ffffff', 2.4, 3.1, -4.52));
+  g.add(soft(3.2, 0.12, 0.7, '#c98a4b', -2.4, 2.35, -4.3, 0.04));
+  ['#ff8fb8', '#ffd166', '#7bc950', '#8fd8ff'].forEach((c, i) => g.add(cyl(0.24, 0.24, 0.55, c, -3.6 + i * 0.75, 2.47, -4.3, 16), cyl(0.26, 0.26, 0.12, '#8a5a34', -3.6 + i * 0.75, 3.02, -4.3, 16)));
+  g.add(cyl(0.2, 0.15, 0.3, '#d9764a', 0.62, 1.68, -4.45, 14)); for (let i = 0; i < 5; i++) g.add(ball(0.16, i % 2 ? '#4caf50' : '#66bb4a', 0.62 + Math.cos(i * 1.26) * 0.16, 2.08 + (i % 2) * 0.12, -4.45 + Math.sin(i * 1.26) * 0.12));
   return bake(g, { cast: false });
 }
 function stove() {
@@ -53,13 +54,20 @@ function pourPose(from, target, f, start) {
   from.root.rotation.z = -a; from.root.position.copy(L).sub(from.lip.clone().applyAxisAngle(new V3(0, 0, 1), -a)); return a;
 }
 const POUR = [0.4, 0.8];
+// the modelled cook has the head of a real child, smaller than the head of the toy built in code: at the counter he
+// stands closer (bigger) and lower, so that his face is as easy to see as before (spec nada-tapa-nada, R4)
+const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5, HEAD_SHARE = 0.215;
+// the top of the counter goes from this z to the front
+const COUNTER_BACK = -0.2 - 4.6 / 2, BEHIND = 0.42;
+// how wide the wall behind the counter is
+const WALL_W = 50, COUNTER_W = 44;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
   const sun = light(scene, 5, { floor: '#e8c9a0' }); sun.shadow.mapSize.set(1024, 1024);
   if (!kitchen) kitchen = { room: room(), chef: cook({ basket: false }) };
-  scene.add(kitchen.room); const chef = kitchen.chef; chef.rotation.y = 0; chef.scale.setScalar(1.5); chef.position.set(0, -1.05, -2.35); chef.userData.legs.forEach(l => { l.visible = false; }); chef.userData.shadow.visible = false; scene.add(chef);
-  let view, closed = false, clock = 0, arms = 0.25, armsNow = 0, cheer = 0, busyUntil = 0, box3 = { w: 2, h: 1.5, z0: -0.9, z1: 1.3 };
+  scene.add(kitchen.room); const chef = kitchen.chef; chef.rotation.y = 0; const FLOOR0 = chef.userData.model ? MODEL_FLOOR : -1.05, SIZE0 = chef.userData.model ? MODEL_SIZE : 1.5; let FLOOR = FLOOR0; chef.scale.setScalar(SIZE0); chef.position.set(0, FLOOR, -2.35); chef.userData.legs.forEach(l => { l.visible = false; }); chef.userData.shadow.visible = false; scene.add(chef);
+  let back = -2.35, view, closed = false, clock = 0, arms = 0.25, armsNow = 0, cheer = 0, busyUntil = 0, box3 = { w: 2, h: 1.5, z0: -0.9, z1: 1.3 };
   const jobs = [], each = [], timers = [];
   const touch = s => { busyUntil = clock + (s || 1); };
   function tween(ms, step, done, always) { const dur = calm && !always ? 0 : ms * R / 1000; if (!dur) { step(1); if (done) done(); return; } jobs.push({ t: 0, dur, step, done }); }
@@ -191,6 +199,10 @@ function abrir(host, info) {
     estado: st,
     // for the tests: how much of the cook's head (face, hair and hat) is in sight, and where on the screen
     rosto: () => seen(chef.userData.head, chef),
+    // for the tests: where the two ends of the wall are on the picture (-1 = left edge, 1 = right edge), at the counter and at the top
+    parede: () => { const v = new V3(), out = []; for (const x of [-WALL_W / 2, WALL_W / 2]) for (const y of [0, 2, 4]) out.push(v.set(x, y, -4.7).project(cam).x); for (const x of [-COUNTER_W / 2, COUNTER_W / 2]) for (const z of [COUNTER_BACK, 0, 2.1]) out.push(v.set(x, 0, z).project(cam).x); return out; },
+    // for the tests: where the middle of the body of a modelled cook is, and the back edge of the top of the counter
+    corpo: () => { chef.updateMatrixWorld(true); const v = new V3(); return { modelo: !!chef.userData.model, bancada: COUNTER_BACK, ossos: (chef.userData.bones || []).filter(b => ['Hips', 'Spine01', 'Head'].includes(b.name)).map(b => [b.name, b.getWorldPosition(v).z]) }; },
     // where the head is on the scene, in points of the page ([left, top, right, bottom]); cheap, for the hint hand of the page
     cabeca() { const w = host.clientWidth || 300, h = host.clientHeight || 300; chef.updateMatrixWorld(true); cam.updateMatrixWorld(); head.setFromObject(chef.userData.head); const f = flat(head); return [(f[0] + 1) / 2 * w, (1 - f[3]) / 2 * h, (f[2] + 1) / 2 * w, (1 - f[1]) / 2 * h]; }
   };
@@ -339,7 +351,7 @@ function abrir(host, info) {
     if (!blocks) blocks = blockers();
     // the cook at x, the camera at this height: true when no box is in front of the head
     const stand = (x, up) => {
-      chef.position.x = x; chef.position.y = -1.05; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
+      chef.position.x = x; chef.position.y = FLOOR; chef.position.z = back; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
       frame(cam, base.concat(corners(head)), 0, up, room); cam.updateMatrixWorld(); const f = flat(head);
       const hit = q => Math.min(f[2], q[2]) - Math.max(f[0], q[0]) > -0.02 && Math.min(f[3], q[3]) - Math.max(f[1], q[1]) > -0.02;
       // things of the page that float over the scene (points of the scene, y down) must not be over the head either
@@ -347,8 +359,25 @@ function abrir(host, info) {
       return !blocks.some(k => hit(flat(k)));
     };
     // first behind the counter, with the camera a little higher if that is enough; then beside the things, on the nearer side
-    for (const up of [el, el + 0.1, el + 0.2]) if (stand(0, up)) return;
-    for (let d = 0.8; d <= 6; d += 0.2) for (const side of [-1, 1]) if (stand(side * d, el)) return;
+    const place = () => { for (const up of [el, el + 0.1, el + 0.2]) if (stand(0, up)) return; for (let d = 0.8; d <= 6; d += 0.2) for (const side of [-1, 1]) if (stand(side * d, el)) return; };
+    // the head of a modelled cook is smaller than the head of the toy one: where the picture leaves it under a fifth of the
+    // smaller side of the scene, he grows around the height of his head (never shrinks), and the place is found again
+    chef.scale.setScalar(SIZE0); chef.position.y = FLOOR = FLOOR0; chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); const eye = (head.min.y + head.max.y) / 2;
+    // a modelled cook stands behind the counter: the middle of his body (hips, chest, head) stays clear of the back edge of its
+    // top, or he looks like a bust resting on it. The cook built in code stays where he always was.
+    const mid = new V3(), behind = () => {
+      if (!chef.userData.model) return; chef.position.set(0, FLOOR, -2.35); chef.rotation.y = 0; chef.updateMatrixWorld(true); let z = -9;
+      chef.userData.bones.forEach(b => { if (b.name === 'Hips' || b.name === 'Spine01' || b.name === 'Head') z = Math.max(z, b.getWorldPosition(mid).z); });
+      back = COUNTER_BACK - BEHIND - (z + 2.35);
+    };
+    // the box of a head with a skeleton is looser than the head itself: how much is counted once, on the picture
+    let share = 1;
+    for (let g = 1; ; g += 0.06) {
+      chef.scale.setScalar(SIZE0 * g); FLOOR = eye - g * (eye - FLOOR0); behind(); place(); if (!chef.userData.model || open !== T) break;
+      head.setFromObject(chef.userData.head); const f = flat(head), boxed = (f[3] - f[1]) / 2 * h;
+      if (g === 1) { const real = seen(chef.userData.head, chef); if (!real || !real.box || real.cut) break; share = (real.box[3] - real.box[1]) / boxed; }
+      if (g >= 1.5 || boxed * share >= Math.min(w, h) * HEAD_SHARE) break;
+    }
   }
   function update(dt, t) {
     clock = t; st.quadros++;
@@ -358,7 +387,7 @@ function abrir(host, info) {
     steam.list.forEach((s, i) => { s.visible = steam.on > 0.1 && !calm; if (!s.visible) return; const f = (t * 0.45 + i / 6) % 1; s.position.set(steam.at.x + Math.sin(t + i * 2) * 0.12 + (i % 3 - 1) * 0.35, steam.at.y + f * 1.3, steam.at.z); s.scale.setScalar(Math.sin(f * Math.PI) * 0.75 + 0.01); });
     if (fire && fire.on > 0.02) { fire.flames.scale.y = fire.on * (calm ? 1 : 0.85 + Math.sin(t * 17) * 0.12); fire.flames.rotation.y = calm ? 0 : Math.sin(t * 9) * 0.05; }
     const u = chef.userData; cheer = Math.max(0, cheer - dt / 1.1); armsNow += (arms - armsNow) * Math.min(1, dt * 7); const j = calm ? 0 : Math.abs(Math.sin(cheer * Math.PI * 2)) * 0.22 * (cheer > 0 ? 1 : 0);
-    chef.position.y = -1.05 + j; u.arms.forEach((m, i) => { m.rotation.x = cheer > 0 ? -2.7 : -1.2 * armsNow + Math.sin(t * 2.2 + i) * 0.05; m.rotation.z = (i ? 1 : -1) * (cheer > 0 ? 0.4 : 0.22); }); u.head.rotation.z = Math.sin(t * 1.3) * 0.04; u.head.rotation.x = -0.34;
+    chef.position.y = FLOOR + j; u.arms.forEach((m, i) => { m.rotation.x = cheer > 0 ? -2.7 : -1.2 * armsNow + Math.sin(t * 2.2 + i) * 0.05; m.rotation.z = (i ? 1 : -1) * (cheer > 0 ? 0.4 : 0.22); }); u.head.rotation.z = Math.sin(t * 1.3) * 0.04; u.head.rotation.x = -0.34;
   }
   view = { host, scene, camera: cam, shadows: 'live', update, resize: reframe, busy: () => jobs.length > 0 || clock < busyUntil || !!(machine && machine.k > 0.02) };
   open = T; show(view); reframe(); window.addEventListener('resize', reframe); return T;
@@ -372,4 +401,4 @@ function medirDespejo(de, para) {
 }
 const pedacosDe = list => list.slice(list.mexido || 0).filter(id => C().jeito(id) === 'pedaco').length;
 window.addEventListener('cozinha-look', () => { kitchen = null; });   // new clothes
-window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), medirDespejo, pedacosDe };
+window.Steps3D = { suportado: supported, abrir, estado: () => open && Object.assign({}, open.estado), rosto: () => open && open.rosto(), cabeca: () => open && open.cabeca(), corpo: () => open && open.corpo(), parede: () => open && open.parede(), medirDespejo, pedacosDe };

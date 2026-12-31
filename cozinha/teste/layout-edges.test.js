@@ -35,7 +35,8 @@ for (const [w, h] of [[1366, 768], [962, 601]]) test('CA-12 ' + w + '×' + h + '
 
 // the photo of the family: nobody with the eyes shut (the blink is new in 0.20.0)
 test('foto da família: tirada no meio de uma piscada, sai com todos de olhos abertos', { timeout: 120000 }, async () => {
-  const { ctx, pg, erros } = await abrir({ width: 1024, height: 768 }, { reducedMotion: 'no-preference' }); await pg.goto(pg.url() + FLAGS);
+  // only the people built in code blink (the ones that come when a model does not arrive): the page opens without the models
+  const { ctx, pg, erros } = await abrir({ width: 1024, height: 768 }, { reducedMotion: 'no-preference' }); await pg.goto(pg.url() + FLAGS + '&semmodelos');
   await comecar(pg, 'facil', 'bolo-cenoura');
   await pg.evaluate(() => { const j = window.Cozinha.jogo(); j.precisa.forEach(x => { j.cesta[x.id] = x.q; }); document.querySelector('[data-lugar="casa"]').click(); });
   await pg.waitForSelector('#cozinha.ativa', { timeout: 30000 }); await pg.waitForFunction(() => window.Cozinha.jogo().cz.fase === 'utensilio');

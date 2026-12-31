@@ -191,7 +191,15 @@ function coins() {
 }
 
 // ---------- walking ----------
-function place(id) { const L = S && S.lots[id]; if (!L) return; S.walking = null; S.ride = 0; S.chef.position.copy(L.door); S.chef.rotation.y = 0; S.pos = id; S.free = false; }
+// where his car parks, from him: beside him and a little behind him as the camera sees it, on the side that is inside the town
+function parking(c) { const q = Math.round(S.azGoal / (Math.PI / 2)), sn = Math.round(Math.sin(q * Math.PI / 2)), cs = Math.round(Math.cos(q * Math.PI / 2)); let side = sn ? -sn * 2.6 : 2.6; if (Math.abs(c.x + side) > S.W / 2 + 1.4) side = -side; return { x: side, z: -PARKED * cs }; }
+// he appears at a door at once (the screen is changing): his car is already parked there, and a car of the street that
+// was on that stretch backs along its own lane until it is STOP away, so that none drives on through the parked car
+function place(id) {
+  const L = S && S.lots[id]; if (!L) return; S.walking = null; S.ride = 0; S.chef.position.copy(L.door); S.chef.rotation.y = 0; S.pos = id; S.free = false;
+  if (!S.own || !S.cars) return; const P = S.park = parking(L.door), x = L.door.x + P.x, z = L.door.z + P.z; S.own.position.set(x, 0.03, z);
+  S.cars.forEach(c => { const all = length(c.loop); for (let i = 0; i < 40; i++) { const p = along(c.loop, c.d); if (Math.hypot(p.x - x, p.z - z) >= STOP) break; c.d = (c.d - 0.5 + all) % all; } c.off = 0; });
+}
 function route(a, b) {   // along the streets: x = one of xs or z = one of zs
   const on = (v, list) => list.find(k => Math.abs(k - v) < 0.2), az = on(a.z, S.zs), bz = on(b.z, S.zs), ax = on(a.x, S.xs), bx = on(b.x, S.xs), P = (x, z) => new THREE.Vector3(x, a.y, z), out = [a.clone()];
   const best = (list, p, q) => list.slice().sort((m, n) => Math.abs(p - m) + Math.abs(q - m) - Math.abs(p - n) - Math.abs(q - n))[0];
@@ -279,6 +287,9 @@ function view(lift) {
 // Stopped, the cook shows: the lowest camera of LIFTS that sees all of him past roofs and trees (the most of him, if none does).
 // It is worked out once for each place he stops at, never under the finger nor in the middle of a walk.
 const STOP = 3.6;
+// how far from the middle of the street his car parks: past its own lane (0.78), towards the kerb, so that a car that drives by in
+// the other lane passes 2 away from it, middle to middle (a car is 1.7 wide)
+const PARKED = 1.25;
 const LIFTS = [0, 0.86, 0.92, 0.98, 1.04, 1.1, 1.16, 1.22, 1.28, 1.34];
 function settle() {
   const c = S.chef.position, L = goalLot(), key = [c.x.toFixed(1), c.z.toFixed(1), L ? L.x + ' ' + L.z : '', S.az.toFixed(2), S.close.toFixed(1), S.w, S.h].join(); if (S.settled === key) return; S.settled = key;
@@ -342,9 +353,8 @@ function update(dt, t) {
     if (A.d >= A.total) { S.walking = null; chef.rotation.y = A.done ? Math.PI : chef.rotation.y; if (A.done) setTimeout(A.done, 180); }
   } else if (aboard) drive(chef, t); else idle(chef, t);
   // parked beside him and a little behind him, as the camera sees it, so that his own car never stands in front of him
-  { const e = S.ride * S.ride * (3 - 2 * S.ride), q = Math.round(S.azGoal / (Math.PI / 2)), sn = Math.round(Math.sin(q * Math.PI / 2)), cs = Math.round(Math.cos(q * Math.PI / 2));
-    let side = sn ? -sn * 2.6 : 2.6; if (Math.abs(chef.position.x + side) > S.W / 2 + 1.4) side = -side;
-    const P = S.park || (S.park = { x: side, z: -0.7 * cs }), k = calm ? 1 : Math.min(1, dt * 5); P.x += (side - P.x) * k; P.z += (-0.7 * cs - P.z) * k;
+  { const e = S.ride * S.ride * (3 - 2 * S.ride), goal = parking(chef.position);
+    const P = S.park || (S.park = goal), k = calm ? 1 : Math.min(1, dt * 5); P.x += (goal.x - P.x) * k; P.z += (goal.z - P.z) * k;
     S.own.position.set(chef.position.x + P.x * (1 - e), 0.03, chef.position.z + P.z * (1 - e)); const go = chef.rotation.y - Math.PI / 2, d = Math.atan2(Math.sin(go), Math.cos(go)); S.own.rotation.y = S.walking ? d : S.own.rotation.y * Math.max(0, 1 - dt * 6); if (calm) S.own.rotation.y = 0; }
   S.coins.forEach(c => { c.m.rotation.y = t * 2.4; if (c.got) { c.got += dt * 2.6; c.m.position.y = 0.75 + c.got * 2.2; c.m.scale.setScalar(Math.max(0.01, 1 - c.got)); } else c.m.position.y = 0.75 + Math.sin(t * 3 + c.i) * 0.1; });
   S.coins = S.coins.filter(c => { if (c.got > 1) { c.m.removeFromParent(); return false; } return true; });
