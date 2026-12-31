@@ -557,7 +557,7 @@ test('CA-212: with a skin and a colour of hair chosen, the braids from behind ha
   assert.ok(light(top.c) < 75, 'the braids on the head are not black from behind: ' + top.c);
   assert.ok(light(low.c) < 75, 'the loose braids are not black from behind: ' + low.c);
   assert.ok(low.gold >= 40, 'the golden rings are gone: ' + low.gold);
-  assert.ok(ear.other > ear.all * 0.8 && ear.c[0] < 150 && ear.c[0] > ear.c[2] + 20, 'her ear has not the dark skin: ' + JSON.stringify(ear));
+  assert.ok(ear.other > 200 && ear.c[0] < 150 && ear.c[0] > ear.c[2] + 20, 'her ear has not the dark skin: ' + JSON.stringify(ear));
   assert.ok(arm.other > arm.all * 0.8 && arm.c[0] < 150 && arm.c[0] > arm.c[2] + 20, 'her arm has not the dark skin: ' + JSON.stringify(arm));
   clean(pg); await pg.context().close();
 });

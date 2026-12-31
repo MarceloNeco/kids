@@ -113,6 +113,9 @@ window.StudioData = {
       body: 'back-girl-short', front: 'back-girl-long', snap: [148, 60, 743, 1000],
       fits: { across: [271, 773], of: [745, 295], rise: [113, 329, 530, 1042], ofRise: [114, 320, 505, 674] },
       natural: 'brown', light: [113, 150], ear: 0, nape: 400,
+      // her braids from behind (spec docs/specs/estudio-fatia-22.md): born along the top of the head, from ear to ear, they hang from the nape
+      braid: 'back-girl-braids', spare: 'back-girl-braids-spare', hangs: 590, pays: 40,
+      roots: [[367, 257], [375, 228], [386, 204], [400, 181], [417, 160], [438, 143], [461, 130], [486, 122], [512, 120], [538, 120], [564, 123], [588, 133], [610, 147], [630, 164], [646, 185], [660, 207], [669, 232], [676, 258]],
       cap: [[[473, 124], [435, 141], [411, 161], [387, 187], [366, 225], [353, 271], [349, 312], [354, 370], [372, 392], [382, 410], [386, 440], [390, 470], [415, 482], [442, 513], [465, 520], [487, 516], [500, 518], [524, 526],
         [552, 518], [583, 521], [605, 509], [629, 480], [651, 470], [655, 440], [659, 410], [669, 392], [687, 370], [692, 342], [691, 287], [685, 250], [678, 229], [648, 177], [627, 156], [606, 141], [582, 129], [538, 118], [502, 118]]] },
     // her other side (spec docs/specs/estudio-fatia-19.md): the same paintings, mirrored, with the other half of her hair. Only the reveal shows it
