@@ -15,14 +15,15 @@ function room() {
   const g = new THREE.Group();
   g.add(soft(26, 0.34, (-0.2 - COUNTER_BACK) * 2, '#f3dfc0', 0, -0.34, -0.2, 0.1), box(26, 7, 4.2, '#5aa9a0', 0, -7.34, -0.3));
   for (let i = -5; i <= 5; i++) g.add(soft(2, 1.6, 0.08, '#6cbab0', i * 2.2, -2.2, 1.84, 0.04), soft(0.5, 0.08, 0.1, '#f7e3b2', i * 2.2, -0.85, 1.92, 0.03));
-  g.add(box(30, 10, 0.2, '#fbe8cf', 0, -3, -4.1));
-  for (let y = 0; y < 3; y++) for (let x = -14; x < 14; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -3.98));
-  g.add(box(30, 0.12, 0.14, '#5aa9a0', 0, 1.56, -3.95));
+  // the wall stands 0.7 further back than it did until 0.21.0: a modelled cook stands between it and the counter
+  g.add(box(30, 10, 0.2, '#fbe8cf', 0, -3, -4.8));
+  for (let y = 0; y < 3; y++) for (let x = -14; x < 14; x++) g.add(box(0.94, 0.56, 0.05, (x + y) % 2 ? '#ffffff' : '#d9f0ee', x + 0.5 + (y % 2) * 0.5, -0.25 + y * 0.6, -4.68));
+  g.add(box(30, 0.12, 0.14, '#5aa9a0', 0, 1.56, -4.65));
   // window with the sky, and shelves with jars
-  g.add(soft(2.5, 2.1, 0.16, '#ffffff', 2.4, 2.1, -3.95, 0.06), glow(box(2.16, 1.76, 0.04, '#aee3ff', 2.4, 2.27, -3.86)), glow(ball(0.3, '#fff3b0', 3.05, 3.5, -3.95)), box(0.09, 1.76, 0.08, '#ffffff', 2.4, 2.27, -3.82), box(2.16, 0.09, 0.08, '#ffffff', 2.4, 3.1, -3.82));
-  g.add(soft(3.2, 0.12, 0.7, '#c98a4b', -2.4, 2.35, -3.6, 0.04));
-  ['#ff8fb8', '#ffd166', '#7bc950', '#8fd8ff'].forEach((c, i) => g.add(cyl(0.24, 0.24, 0.55, c, -3.6 + i * 0.75, 2.47, -3.6, 16), cyl(0.26, 0.26, 0.12, '#8a5a34', -3.6 + i * 0.75, 3.02, -3.6, 16)));
-  g.add(cyl(0.2, 0.15, 0.3, '#d9764a', 0.62, 1.68, -3.75, 14)); for (let i = 0; i < 5; i++) g.add(ball(0.16, i % 2 ? '#4caf50' : '#66bb4a', 0.62 + Math.cos(i * 1.26) * 0.16, 2.08 + (i % 2) * 0.12, -3.75 + Math.sin(i * 1.26) * 0.12));
+  g.add(soft(2.5, 2.1, 0.16, '#ffffff', 2.4, 2.1, -4.65, 0.06), glow(box(2.16, 1.76, 0.04, '#aee3ff', 2.4, 2.27, -4.56)), glow(ball(0.3, '#fff3b0', 3.05, 3.5, -4.65)), box(0.09, 1.76, 0.08, '#ffffff', 2.4, 2.27, -4.52), box(2.16, 0.09, 0.08, '#ffffff', 2.4, 3.1, -4.52));
+  g.add(soft(3.2, 0.12, 0.7, '#c98a4b', -2.4, 2.35, -4.3, 0.04));
+  ['#ff8fb8', '#ffd166', '#7bc950', '#8fd8ff'].forEach((c, i) => g.add(cyl(0.24, 0.24, 0.55, c, -3.6 + i * 0.75, 2.47, -4.3, 16), cyl(0.26, 0.26, 0.12, '#8a5a34', -3.6 + i * 0.75, 3.02, -4.3, 16)));
+  g.add(cyl(0.2, 0.15, 0.3, '#d9764a', 0.62, 1.68, -4.45, 14)); for (let i = 0; i < 5; i++) g.add(ball(0.16, i % 2 ? '#4caf50' : '#66bb4a', 0.62 + Math.cos(i * 1.26) * 0.16, 2.08 + (i % 2) * 0.12, -4.45 + Math.sin(i * 1.26) * 0.12));
   return bake(g, { cast: false });
 }
 function stove() {
