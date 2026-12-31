@@ -77,7 +77,7 @@ modelados, as regras R2 a R7 de `mao-na-massa-bonecos.md` (o que muda está na s
 - **CA-11** · À mesa, o garfo chega à boca, os rostos ficam inteiros e os nomes fora dos rostos, de 1 a 6 pessoas.
   Teste: `mesa3d.test.js` e `sight-table.test.js` (os de antes).
 - **CA-12** · A bateria inteira de `cozinha/teste/` passa. Teste: a bateria.
-- **CA-14** · Dada a casa da Dona Cida em celular em pé e deitado, tablet deitado e tela larga, Então a cabeça dela
+- **CA-14** · Dada a casa da Dona Cida em celular em pé (390 × 844 e 360 × 640) e deitado, tablet deitado e tela larga, Então a cabeça dela
   aparece inteira, dentro da cena, e o balão da fala não fica em cima do rosto (no tablet deitado e na tela larga o
   balão fica ao lado da cabeça). Teste: `people-model.test.js`. Achado olhando as fotos da primeira montagem: como
   modelo ela é mais alta e a cabeça é menor, e ficava atrás do próprio balão; nessa cena ela tem a altura de antes.
@@ -90,6 +90,11 @@ modelados, as regras R2 a R7 de `mao-na-massa-bonecos.md` (o que muda está na s
 - **CA-17** · Dado um passo em que a cabeça do cozinheiro modelado ficaria com menos de um quinto do lado menor da cena,
   Então ele cresce em volta da altura da cabeça até cumprir a regra (nunca encolhe). Teste: `sight-tablet.test.js` (o de
   antes: panqueca, bolo de cenoura e pizza em 962 × 601).
+- **CA-18** · Dadas as três lojas em celular em pé (360 × 640, 390 × 844, 412 × 915), tablet em pé e telas deitadas,
+  Então o rosto do dono da loja aparece inteiro e nada da página (nome de produto, botão) fica em cima dele. Em pé, o dono
+  modelado tem a altura do boneco de antes. Não pode: o nome de um produto tapar o rosto. Teste: `people-model.test.js`.
+- **CA-19** · Dado um passo da receita em celular deitado (844 × 390), Então a parede e a bancada passam dos dois lados
+  da imagem. Não pode: a ponta da parede ou da bancada aparecer. Teste: `people-model.test.js`.
 - **CA-13** · Bonito de ver e parecido com o que o dono aprovou. Sem teste: conferido em fotos tiradas dentro do jogo
   (cidade, lugares, passos, lavar as mãos, mesa, prêmios).
 
@@ -135,3 +140,18 @@ pele e cabelo; modelo mais leve para quem está longe; bichos e carros; o desenh
   do tablet deitado), cada um com teste vermelho antes do conserto; o carro da rua dentro do carro do cozinheiro está na
   ficha `mao-na-massa-cidade-lugares.md` (CA-10). O vovô andando foi fotografado de lado: está reto (quadril, peito e
   cabeça na mesma linha); o que parece inclinação é a barriga do desenho dele. Sem mudança.
+- 31/Dez/2026 — bateria inteira (87 arquivos): achou que, recuado para trás da bancada, o cozinheiro encostava a
+  cabeça nos enfeites da parede em alguns passos (90 % a 93 % da cabeça à vista); a parede da cozinha dos passos foi 0,7
+  para trás. O teste de lavar as mãos tocava no menu antes de ele aparecer (o botão de entrar agora espera os modelos):
+  passou a esperar. Erros plantados, um por vez: 13, 11 acusados de primeira; um escapou e apertou o teste (o carro
+  estacionado perto demais da outra faixa só era pego por sorte: o CA-10 agora mede a distância ao meio da rua); um não
+  muda nada na tela dos testes (a regra de menos movimento do sinal de espera está escrita duas vezes).
+- 31/Dez/2026 — revisão independente, uma rodada (outro modelo, sem contexto): "não pode publicar", 5 achados
+  reproduzidos (1 alto, 2 médios, 2 baixos), no limite do método. Consertados, cada um com teste vermelho antes: (1)
+  **alto, regressão desta fatia:** em pé, o nome de um produto tapava o rosto do dono do mercadinho e da feira (CA-18);
+  (2) médio: na Dona Cida, em 360 × 640, o balão tapava as duas cabeças (CA-14 ganhou esse tamanho e mede o balão em cima
+  do cozinheiro; em pé, as cabeças ficam abaixo do balão); (3) médio: em celular deitado aparecia a ponta da parede, e
+  olhando a foto do conserto também a da bancada (CA-19; as duas ficaram mais largas). Ficaram em
+  `cozinha/PENDENCIAS.md` 53: (4) baixo, dirigindo, os joelhos do cozinheiro atravessam o capô do carro; (5) baixo, o
+  cozinheiro de chapéu tem dois bolsos cor de pele atrás, que de costas parecem pele; e, do conserto (2), na Dona Cida em
+  360 × 640 os dois ficam pequenos (cabeça de 15 pontos).
