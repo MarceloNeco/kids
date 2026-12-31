@@ -2,6 +2,23 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.28.0",
+      "data": "30/Dez/2026",
+      "hora": "21:30:00",
+      "pt": [
+        "🔄 No pronto, a menina agora dá a volta inteira: de frente, de um lado, de costas e do outro lado. As costas também viram fotinho.",
+        "✂️ O corte, a tinta e o cabelo molhado aparecem de costas, do lado certo."
+      ],
+      "en": [
+        "🔄 When the hair is done, the girl now turns all the way round: front, one side, back and the other side. The back becomes a small photo too.",
+        "✂️ The cut, the dye and wet hair show from behind, on the right side."
+      ],
+      "es": [
+        "🔄 Al terminar, la niña ahora da la vuelta entera: de frente, de un lado, de espaldas y del otro lado. La espalda también se convierte en fotito.",
+        "✂️ El corte, el tinte y el pelo mojado se ven de espaldas, en el lado correcto."
+      ]
+    },
+    {
       "versao": "0.27.0",
       "data": "30/Dez/2026",
       "hora": "17:35:00",

@@ -27,7 +27,8 @@
    A client may have more than one view (spec docs/specs/estudio-fatia-19.md): each keeps its own last turn (other). The
    wheel of the salon goes to the first one; the reveal asks for each by name (sides, toward), and from a view to another
    the hair passes through the client, unseen. A view may be mirrored (flip: its columns run the other way, the screen
-   draws it the other way round, and it is built when it is first wanted and given back when a client sits down), and its
+   draws it the other way round, and it is built when it is first wanted and given back when a client sits down), or
+   of the reveal alone (only: 'reveal': the wheel of the salon never goes to it; spec docs/specs/estudio-fatia-20.md), and its
    smile may be a whole body with another face (whole), which takes the place of the body while it shows.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
@@ -1203,7 +1204,7 @@
     var id, to = null;
     if (!cur) return null;
     if (cur.of) to = clients[cur.of] || null;
-    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept && !clients[id].flip) to = clients[id];   // built: its paintings have come (a mirrored view is of the reveal only)
+    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept && !clients[id].flip && clients[id].only !== 'reveal') to = clients[id];   // built: its paintings have come (a mirrored view, and one that says so, are of the reveal only)
     return to && cur.some && !to.weave ? null : to;        // with braids in the hair the head turns only to a side that has its braids
   }
   // a number of one list of knots, where it is in another list of as many knots (straight between two knots, and beyond the last ones)
@@ -1470,7 +1471,9 @@
       gather(list, done);
     },
     // the views (clients.js), asked for after the salon is ready: then() when their paintings have come or were given up
-    views: function (list, then) { gather(list, function () { if (cur) paintAll(cur); then(); }); },   // building one painted on the sheets of the screen
+    // Building one paints on the sheets of the screen: who is in the chair is painted again in that same turn, before the
+    // screen is drawn. The views of one call wait for the paintings of each other: the screen asks for each one by itself
+    views: function (list, then) { gather(list, function () { if (cur) paintAll(cur); then(); }); },
     side: function () { var to = ready && cur && mate(); return to ? to.id : ''; },   // who the head can turn to now ('': nobody)
     of: function () { return cur && cur.of || ''; },       // whose view is in the chair ('': the client itself is)
     turn: swap,
