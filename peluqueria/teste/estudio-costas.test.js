@@ -300,6 +300,10 @@ test('CA-193: without the painting of the back, or with braids, the walk is the 
   await done(pg); await over(pg);
   assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far'], 'the painting of the back never came');
   clean(pg); await pg.context().close();
+  pg = await chair('girl', { lists: QUICK, block: /side-girl-/ });
+  await done(pg); await over(pg);
+  assert.deepEqual((await tour(pg)).pinned, ['girl', BACK], 'the paintings of the side never came: the front and the back');
+  clean(pg); await pg.context().close();
   pg = await chair('girl', { lists: QUICK });
   await braidAll(pg, FRONT);
   await done(pg); await over(pg);

@@ -45,7 +45,8 @@ costas (hoje o menino) tem a revelação que tinha.
 - **RN-91. A pele e a cor de cabelo escolhidas valem de costas.** Orelhas, nuca e braços ficam com a pele escolhida; o
   cabelo curtinho e o comprido, com a cor escolhida; a camiseta continua branca.
 - **RN-92. Quando as costas ficam de fora.** Se a pintura das costas não chegar, ou se o cabelo estiver com tranças (a
-  pintura das tranças de costas não está no jogo), a volta é a de antes, sem as costas, sem erro.
+  pintura das tranças de costas não está no jogo), a volta é a de antes, sem as costas, sem erro. Se só a pintura de lado
+  não chegar, a volta é frente, costas e frente, com duas fotinhos.
 - **RN-93. Tocar na fotinho das costas mostra as costas**, como nas outras (RN-80 da ficha 19).
 
 ## 5. Critérios de aceite
@@ -73,7 +74,8 @@ Testes em `peluqueria/teste/estudio-costas.test.js`.
   braço são escuros como a pele escolhida; o cabelo comprido é preto; com o cabelo cortado curto, o curtinho da cabeça
   é preto; a camiseta é clara.
 - **CA-193 (RN-92).** Quando a pintura das costas não chega, a volta é frente, lado, outro lado, frente, com três
-  fotinhos e sem erro. Com tranças, a mesma coisa.
+  fotinhos e sem erro. Com tranças, a mesma coisa. Quando só a pintura de lado não chega, a volta é frente, costas, frente, com
+  duas fotinhos.
 - **CA-194 (RN-93).** Um toque na fotinho das costas mostra as costas, e a fotinho fica marcada.
 - **CA-195.** Preparar as costas não trava a página: nenhuma tarefa passa de 400 ms.
 - **CA-196 (RN-87).** O cabelo inteiro de costas fica inteiro: sem corte nenhum, a vista de costas mostra a pintura do
