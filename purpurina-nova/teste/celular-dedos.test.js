@@ -31,6 +31,9 @@ test('CA-67: the phone lies down and stands up little by little: lie is 1 with t
       if (n === 'standing') assert.ok(lying > 4 * FPS, name + ': standing, it lies for ' + (lying / FPS).toFixed(1) + ' s of 48'); if (n.startsWith('party')) assert.ok(lying > 0.5 * FPS, name + ' ' + n + ': it never lies'); assert.ok(most > 0.01, name + ' ' + n + ': it never moves'); }
     // a pose built by hand has what that moment asks for
     for (const [o, lie] of [[{ hold: 0 }, 1], [{ hold: 1 }, 0], [{ hold: 0, wave: 1 }, 0]]) assert.ok(Math.abs(R.pose(0, 0, 14.5, { body: b, ...o }).handL.lie - lie) < 0.02, name + ': built by hand ' + JSON.stringify(o)); });
+  // on the way to the hand of the selfie (and back) the phone stands up in the first half, so the picture of the hand changes with it already standing
+  people((b0, name) => { const b = { ...b0, phone: true }, A = S.idleAt(14.5, 4, 0, b), B = R.pose(0, 0, 14.5, { body: b, hold: 0 }); B.handL = R.hand('hold'); let was = 1;
+    assert.ok(A.handL.lie > 0.98, name + ': she was not holding it lying'); for (let i = 0; i <= 100; i++) { const t = i / 100, h = R.blend(A, B, t).handL, lie = h.lie || 0; assert.ok(lie <= was + 1e-9 && was - lie <= 0.03, name + ': to the selfie, at ' + t + ': from ' + was.toFixed(2) + ' to ' + lie.toFixed(2)); if (t >= 0.5) assert.ok(lie < 1e-9, name + ': to the selfie, at ' + t + ': still lying ' + lie); if (h.kind === 'hold') assert.ok(lie < 1e-9, name + ': the hand of the selfie with the phone lying'); was = lie; } });
   assert.ok(R.LIE && R.LIE.edge === EDGE && R.LIE.turn === 84, 'R.LIE');
 });
 
@@ -60,6 +63,17 @@ test('CA-65: the runway drawn for real with a phone in the look is, point by poi
   });
 });
 
+test('CA-65: on a runway that runs, the frames, the GIF and the photo taken there have no phone either', { timeout: 300000 }, async () => {
+  await open({ enter: false }, async pg => { const out = await pg.evaluate(async tools => { const { S, look } = (0, eval)(tools), res = [];
+    const stage = e => { const box = document.createElement('canvas'); box.style.cssText = 'position:fixed;left:0;top:0;width:360px;height:640px'; document.body.appendChild(box); return S.start(box, { look: e, mode: 'show' }); }, wait = ok => new Promise((done, fail) => { const t0 = Date.now(), go = () => ok() ? done() : Date.now() - t0 > 30000 ? fail(new Error('waited too long')) : setTimeout(go, 30); go(); });
+    const own = stage(look('girl', 'kid', 'maxi')), none = stage(look('girl', 'kid', 'none')); await wait(() => own.ready && none.ready); own.held = none.held = true;
+    const shot = (st, o) => { const c = document.createElement('canvas'); c.width = 360; c.height = 640; const ok = st.paint(c.getContext('2d'), 360, 640, { clean: true, ...o }); return ok ? c.getContext('2d').getImageData(0, 0, 360, 640).data : null; }, differ = (a, b) => { if (!a || !b) return -1; let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) n++; return n; };
+    for (const [n, o] of [['walking', { at: 2.1 }], ['arrived', { at: S.ARRIVE + 0.6 }], ['the GIF', { at: S.ARRIVE + 3, film: true }], ['after', { at: S.END + 14.5 }], ['the photo', { at: S.ARRIVE + 1, front: true, posed: true }]]) { res.push([n, differ(shot(own, o), shot(none, o)), own.people(o.at).every(q => !q.P.body.phone)]); }
+    own.stop(); none.stop(); return res; }, TOOLS);
+    for (const [n, d, bare] of out) { assert.ok(d >= 0, n + ': the stage did not paint'); assert.equal(d, 0, n + ': ' + d + ' points are not the ones of the look without a phone'); assert.ok(bare, n + ': somebody on the runway has a phone in the pose'); }
+  });
+});
+
 test('CA-66: with the arm down the phone lies in the fingers and fits at their limit, in the 10 models', { timeout: 600000 }, async () => {
   await open({ enter: false }, async pg => { const out = await pg.evaluate(async ([tools, models, measure]) => { const T = (0, eval)(tools), { S, R, L } = T, M = (0, eval)('(' + measure + ')'), res = [], c = document.createElement('canvas'), g2 = c.getContext('2d'); c.width = 720; c.height = 1280;
     const ages = L.AGES.map(a => a.id), list = models.map(m => ['girl', 'kid', m]); for (const m of ['maxi', 'mini', 'flip']) { for (const a of ages) if (a !== 'kid') list.push(['girl', a, m]); list.push(['boy', 'teen', m]); }
@@ -70,11 +84,11 @@ test('CA-66: with the arm down the phone lies in the fingers and fits at their l
       // only where the piece is solid: at its soft rim what is under it shows through, and that is not the same in the two drawings
       let top = 0, tips = 0, over = 0, rest = 0; for (const i of fingers) if (a2[i * 4 + 3] > 250) { tips++; if (!T.far(full, a2, i * 4)) top++; } for (const i of phone) if (!on.has(i) && a1[i * 4 + 3] > 250) { rest++; if (!T.far(full, a1, i * 4)) over++; }
       g2.clearRect(0, 0, 720, 1280); S.show(g2, { g }, P);
-      res.push({ name, lie: P.handL.lie, points: phone.length, edge: mid.length ? T.span(mid)[1] : null, long: across[1] - across[0], short: along[1] - along[0], fingers: fingers.length ? T.span(fa) : null, top: top / (tips || 1), over: over / (rest || 1), figures: M(c).figures }); }
+      res.push({ name, lie: P.handL.lie, points: phone.length, edge: mid.length ? T.span(mid)[1] : null, long: across[1] - across[0], mid: (across[0] + across[1]) / 2, short: along[1] - along[0], fingers: fingers.length ? T.span(fa) : null, top: top / (tips || 1), over: over / (rest || 1), figures: M(c).figures }); }
     return res; }, [TOOLS, MODELS, MEASURE.toString()]);
     assert.equal(out.length, MODELS.length + 12);
     for (const o of out) { const t = o.name + ' ' + JSON.stringify(o); assert.ok(!o.missing, o.name + ': the piece of the fingers in front (hookL), or the phone, is missing');
-      assert.ok(o.lie > 0.98, t + ': it does not lie'); assert.ok(o.points > 1500, t + ': the phone is not seen'); assert.ok(o.long > o.short * 1.02, t + ': it is not lying across the hand');
+      assert.ok(o.lie > 0.98, t + ': it does not lie'); assert.ok(o.points > 1500, t + ': the phone is not seen'); assert.ok(o.long > o.short * 1.02, t + ': it is not lying across the hand'); if (!/shell|brick/.test(o.name)) assert.ok(Math.abs(o.mid) <= 12, t + ': its middle is ' + o.mid.toFixed(1) + ' points to the side of the hand');   // the two with an antenna are longer to one side
       assert.ok(Math.abs(o.edge - EDGE) <= 4, t + ': its lower edge is ' + o.edge.toFixed(1) + ' points from the wrist, not ' + EDGE);
       assert.ok(o.fingers, t + ': no fingers in front of it'); const [f0, f1] = o.fingers; assert.ok(f1 >= o.edge + 2, t + ': the fingers do not go round the edge'); assert.ok(o.edge - f0 >= 6, t + ': the fingers do not pass in front of it'); assert.ok(o.edge - f0 <= 24, t + ': the fingers are in the middle of the phone');
       assert.ok(o.top > 0.97, t + ': something is over the fingers'); assert.ok(o.over > 0.97, t + ': the hand is over the phone'); assert.equal(o.figures, 1, t + ': the figure came apart'); }
@@ -110,12 +124,12 @@ test('CA-69: what folds or slides is closed while it lies in the fingers and ope
 test('CA-70: in the turn, with her arms down, the lying phone is seen from the front and from the back, and is hidden only with that arm behind her body', { timeout: 300000 }, async () => {
   await open({ enter: false }, async pg => { const out = await pg.evaluate(async tools => { const T = (0, eval)(tools), { S } = T, c = document.createElement('canvas'), g2 = c.getContext('2d', { willReadFrequently: true }), res = []; c.width = 720; c.height = 1280;
     const [one, two] = await Promise.all([T.look('girl', 'kid', 'maxi', { phoneColor: 'pink', caseColor: 'pink', wall: 'bolt' }), T.look('girl', 'kid', 'maxi', { phoneColor: 'mint', caseColor: 'mint', wall: PurpurinaPhone.WALLS.find(w => w.id !== 'bolt').id })].map(e => S.girl(e))); await Promise.all([one, two].map(g => S.backs(g)));
-    const draw = (g, P) => { g2.clearRect(0, 0, 720, 1280); S.show(g2, { g }, P); return g2.getImageData(0, 0, 720, 1280).data; }, seen = P => { const a = draw(one, P), b = draw(two, P); let n = 0; for (let i = 0; i < a.length; i += 4) if (T.far(a, b, i)) n++; return n; };
-    const still = seen(S.idleAt(14.5, one.arms, 0, one.body)); for (let t = 0; t <= S.TURN + 0.01; t += S.TURN / 40) { const P = S.idleAt(5 + t, one.arms, 0, one.body, t); res.push([+t.toFixed(2), seen(P), +(P.spin || 0).toFixed(2), +P.handL.lie.toFixed(2)]); }
+    const draw = (g, P) => { g2.clearRect(0, 0, 720, 1280); S.show(g2, { g }, P); return g2.getImageData(0, 0, 720, 1280).data; }, wide = []; let box = null; const seen = P => { const a = draw(one, P), b = draw(two, P); let n = 0, x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (let i = 0; i < a.length; i += 4) if (T.far(a, b, i)) { n++; const x = (i >> 2) % 720, y = Math.floor((i >> 2) / 720); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } box = n ? (x1 - x0) / (y1 - y0 + 1) : 0; return n; };
+    const still = seen(S.idleAt(14.5, one.arms, 0, one.body)); for (let t = 0; t <= S.TURN + 0.01; t += S.TURN / 40) { const P = S.idleAt(5 + t, one.arms, 0, one.body, t); res.push([+t.toFixed(2), seen(P), +(P.spin || 0).toFixed(2), +P.handL.lie.toFixed(2), +box.toFixed(2)]); }
     return { still, res, backs: !!one.pieces.behind }; }, TOOLS);
     assert.ok(out.backs, 'the pictures of the back did not come'); assert.ok(out.still > 2500, 'standing, the lying phone is not seen: ' + out.still);
     const at = v => out.res.reduce((a, b) => Math.abs(b[2] - v) < Math.abs(a[2] - v) ? b : a);
-    for (const [name, v] of [['from the front', 0], ['from the back', 1], ['from the front again', 2]]) { const [t, n, , lie] = at(v); assert.ok(lie > 0.85, name + ' (' + t + ' s): it does not lie, ' + lie); assert.ok(n >= 0.5 * out.still, name + ' (' + t + ' s): ' + n + ' points of the phone, standing ' + out.still); }
+    for (const [name, v] of [['from the front', 0], ['from the back', 1], ['from the front again', 2]]) { const [t, n, , lie, shape] = at(v); assert.ok(shape > 1.15, name + ' (' + t + ' s): the phone is not lying, it is ' + shape + ' times as wide as tall'); assert.ok(lie > 0.85, name + ' (' + t + ' s): it does not lie, ' + lie); assert.ok(n >= 0.5 * out.still, name + ' (' + t + ' s): ' + n + ' points of the phone, standing ' + out.still); }
     // from her side, with that arm behind her body, it is hidden: only there
     for (const [t, n, spin] of out.res) if (spin < 1.35 || spin > 1.65) assert.ok(n >= 40, 'in the turn, at ' + t + ' s (' + spin + ' half turns), the phone is gone: ' + n + ' points');
   });
