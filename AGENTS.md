@@ -217,7 +217,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 31/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's Brazino account; the work was begun on the marceloneco account
+- Last delivery: 31/Dec/2026 (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
+  (PENDENCIAS #160; specs `docs/specs/estante-tv-antiga.md`, `jogos-tv-antiga.md`; tests `shelf-old-tv`, `old-tv-games`, committed red before the code):
+  the shelf and the 10 games without rooms load `old-browser.js`; Rabiscolândia's phone takes the 6 letters of the code; the star of TIJOLAÇO and the arrow of
+  Enigmatic are drawings. `node ferramentas/tv79.js` opens every page in a Chromium 79 (the age of the TV) and lists what breaks: run it before
+  publishing anything for the TV. **A new version of a game changes the date in its `app.js` and in its own tests too.** Shelf 250. Not tried on the real
+  TV. Next: the owner opens it on the TV; the remote's arrows in the menus (PENDENCIAS #161, `docs/specs/setas-na-tv.md`) wait for his "pode".
+- Before: 31/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's Brazino account; the work was begun on the marceloneco account
   and handed over through `frentes/passagens/kids-mao-na-massa-tarefa-2026-12-31.md`) — **Mão na Massa 0.22.0, the people are modelled 3D characters**
   (owner, 30 and 31/Dec/2026, with two reference pictures: "Seus bonecos redondos irreais e ridículos nao tem nada a ver com as referências que passei";
   "Sim aprovado"; PENDENCIAS #159; game PENDENCIAS #51 to #53; spec `docs/specs/mao-na-massa-bonecos-modelados.md`, M1 to M9, CA-1 to CA-19; test

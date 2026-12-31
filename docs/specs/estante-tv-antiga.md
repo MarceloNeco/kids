@@ -1,6 +1,6 @@
 # Ficha: a estante na TV LG de 2021
 
-App: kids (Bolinho de Chuva) · Unidade: estante · Estado: **pronta num ramo separado, sem publicar** (30/Dez/2026)
+App: kids (Bolinho de Chuva) · Unidade: estante · Estado: **pronta e junta com a `main` de 31/Dez/2026; não testada na TV de verdade**
 Arquivos: `index.html`, `sw.js`, `idioma.js`, `kids.js`, `radio.js`, `ferramentas/tv79.js` (novo) · Teste: `teste/shelf-old-tv.test.js`
 Origem: teste do dono na TV da casa, 30/Dez/2026 · Irmãs: `salas-tv-antiga.md`, `tv-de-verdade.md`, `letra-cantadas.md`
 

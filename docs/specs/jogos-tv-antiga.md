@@ -1,6 +1,6 @@
 # Ficha: os jogos sem sala na TV LG de 2021
 
-App: kids (Bolinho de Chuva) · Unidade: `jogos-tv-antiga` · Estado: **pronta num ramo separado, sem publicar** (30/Dez/2026)
+App: kids (Bolinho de Chuva) · Unidade: `jogos-tv-antiga` · Estado: **pronta e junta com a `main` de 31/Dez/2026; não testada na TV de verdade**
 Arquivos: `index.html` e `sw.js` de AQUA, H-rraaa, Jogoteca, FRUTA PODRE, TIJOLAÇO, Meu Pequeno Amiguinho, Meu Pequeno Amiguinho 3D, Campo Minado,
 Enigmatic e Labirinto; `tijolaco/app.js`; `rabiscolandia/tv.js` · Teste: `teste/old-tv-games.test.js` · Irmãs: `salas-tv-antiga.md`, `estante-tv-antiga.md`
 
