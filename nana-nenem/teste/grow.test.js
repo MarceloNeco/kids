@@ -181,7 +181,7 @@ test('CA-132: the diaper at 7 months: lying on the changer, covered from the beg
     }
     requestAnimationFrame(f); })(); });
   // the rest between the end of the care and the way back is not the end: wait for the mat
-  await doCare(pg, 'diaper', 'finger'); await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy, null, 12000); await rest(pg); const s = await state(pg); assert.equal(s.place, 'mat'); assert.equal(s.drawn, 'baby'); assert.equal(s.baby.feeds, 0);
+  await doCare(pg, 'diaper', 'finger'); await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy, null, 12000).catch(async () => { const q = await state(pg); assert.fail('never back on the mat: ' + JSON.stringify([q.place, q.care, q.step, q.at, q.busy, q.alone, q.gesture, q.screen])); }); await rest(pg); const s = await state(pg); assert.equal(s.place, 'mat'); assert.equal(s.drawn, 'baby'); assert.equal(s.baby.feeds, 0);
   const r = await pg.evaluate(() => ({ bad: window.__bad, flat: window.__flat })); assert.ok(r.flat > 30, 'he was hardly ever on the changer (' + r.flat + ' drawings)'); assert.deepEqual(Array.from(new Set(r.bad)), []); assert.deepEqual(pg.errors, []);
 });
 

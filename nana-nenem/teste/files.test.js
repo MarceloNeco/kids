@@ -107,3 +107,15 @@ test('no function is declared twice in a file of the game', () => {
       assert.ok(!seen.has(key), f + ': function ' + m[2] + ' is declared at lines ' + seen.get(key) + ' and ' + (i + 1)); seen.set(key, i + 1); });
   }
 });
+
+// a `//` comment in the middle of a line comments out the statements after it: it hid the sun bar once, and broke the game three
+// times before. After a comment that follows code, nothing that looks like code may come on the same line
+test('no comment in the middle of a line swallows the code after it', () => {
+  for (const f of ['baby.js', 'alive.js', 'scene.js', 'app.js', 'lists.js', 'day.js', 'keep.js', 'sw.js']) read(path.join(dir, f)).split('\n').forEach((line, i) => {
+    // strings and regular expressions out of the way, roughly: what is between quotes
+    const bare = line.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''"), at = bare.search(/[;{})]\s*\/\/ /); if (at < 0) return;
+    const tail = bare.slice(bare.indexOf('//', at) + 2);
+    // what only code has: a call that ends in `;`, something put into a property, `$(`, `var x =`, `if (`
+    assert.ok(!/\$\(|\w\.\w+\s*=[^=]|\w\([^()]*\)\s*;|\bvar \w+\s*=|\bif \(/.test(tail), f + ':' + (i + 1) + ': code after a comment in the same line: ' + tail.trim().slice(0, 90));
+  });
+});

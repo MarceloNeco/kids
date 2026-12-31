@@ -184,7 +184,8 @@
 
   // --- screens ---
   function show(name) {
-    screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#help').hidden = false; $('#start').hidden = name !== 'start'; if (b && name !== 'party') wear(b.age);        // in the party he changes only once the screen is dark $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
+    // in the party he changes only once the screen is dark
+    screen = name; run = tips = grab = finger = null; letFall(); ending = waited = mistakes = 0; $('#help').hidden = false; $('#start').hidden = name !== 'start'; if (b && name !== 'party') wear(b.age); $('#sky').hidden = name !== 'room' && name !== 'night'; $('#who').hidden = !(name === 'night' && b.name); if (b) $('#who').textContent = b.name || '';
     if (b) { dress(); if (name !== 'arrive' && name !== 'colors') dyeAll(); } if (name === 'arrive') tips = { n: 0, at: 0, alone: false }; layout(); if (name !== 'room') { settled = where(); fade = null; } fill();
   }
   function goStart() {
