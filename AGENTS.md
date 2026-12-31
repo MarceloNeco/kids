@@ -230,7 +230,8 @@ put photos of people or children's names in the repository (it is public).
   his forehead in the darker tones). **A painting that does not come is asked for again by itself and the screen says it is waiting** (the nursery shows
   `#renew`; the candle gets `aria-busy`). Lying down and on big screens the whole painting of him fits the height (crib and changer). Two new guards in
   `files.test.js`: no comment in the middle of a line swallows the code after it (it had hidden the sun bar), no function declared twice; `stage.js` closes
-  the pages of every screen test. 17 planted errors bite (3 made tests tighter). One independent review: "cannot be published as it stands", 6 findings
+  the pages of every screen test. **Joining `main`, a script of mine ate the first letter of a line of the root `sw.js` and the quick tests stayed green:
+  `teste/shelf-syntax.test.js` (quick) now parses every script of the root; after a merge always run `teste/sw-estante.test.js` too.** 17 planted errors bite (3 made tests tighter). One independent review: "cannot be published as it stands", 6 findings
   reproduced, over the method's limit of 5: three were defects of the game, fixed here with red tests first (the light line, the painting that does not
   come, the cut on lying screens: RN-108 to RN-111, CA-158 to CA-161); three were of paper (the version not raised yet, a rule of the spec that said
   another party, British spelling in a test). Left as game PENDENCIAS #23: weak tests, rules without a test, and **upright he hardly opens his mouth for
@@ -293,7 +294,7 @@ put photos of people or children's names in the repository (it is public).
   the hair on heads whose hair covers the ear; arc headbands show one leg; the straw hat is lower sideways than from the front (the front drawing is seen from
   below); from the side she still does not blink or change her mouth. Shelf 246. Not tried on a real phone, tablet or TV (the checklist of
   `frentes/passagens/2026-12-30-guia-tv-lg.md` was read; this slice adds no screen, key, letter or 3D context). Next: hear the owner and his daughters.
- Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+- Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
   playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
   PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
   code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing

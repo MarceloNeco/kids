@@ -8,7 +8,7 @@
   A cada mudança na estante, suba a VERSAO.
 */
 var VERSAO = 248;
-ar PASTA = (self.registration.scope.replace(/\/$/, '').split('/').pop() || 'raiz');
+var PASTA = (self.registration.scope.replace(/\/$/, '').split('/').pop() || 'raiz');
 var PREFIXO = 'dgo-' + PASTA + '-';
 var CACHE = PREFIXO + 'v' + VERSAO;
 var BASICO = ['./', 'manifest.webmanifest', 'estante.css', 'catalogo.js', 'jogos.js', 'kids.js', 'instalar.js', 'recursos.js', 'idioma.js', 'navegacao.js', 'trilha.js', 'versao.js',
