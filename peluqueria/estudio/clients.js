@@ -37,7 +37,8 @@
    is, 0 to 255 (the full hair, the very short hair of the body); washed, the outlines of its skin on the sheet of the
    basin; neck, below this height all of the body that is not clothes is skin; ear, above this height the spare painting
    has a fold of the ear (0: the painting shows no forehead); gap, between these heights of the basin the hair shows beside the jaw, where the painting of
-   the hair alone has none; cap, where the very short hair is on the body (a body with cap needs no outline of the face); rim, the light along the edge of the face is
+   the hair alone has none; cap, where the very short hair is on the body (a body with cap needs no outline of the face; nape, with it, is the height
+   from which that hair ends in skin, by the ears and on the nape); rim, the light along the edge of the face is
    skin left of the first number and right of the second, above the third.
    The head seen from another side (spec docs/specs/estudio-fatia-16.md): views has one line for each other side of a
    client, built like a client (its own paintings, on the sheet of the stage, with the eyebrows at the height they have
@@ -111,7 +112,7 @@ window.StudioData = {
     { id: 'girl-back', of: 'girl', only: 'reveal', label: ['Menina de costas', 'Girl seen from behind', 'Niña de espaldas'], kind: 'straight',
       body: 'back-girl-short', front: 'back-girl-long', snap: [148, 60, 743, 1000],
       fits: { across: [271, 773], of: [745, 295], rise: [113, 329, 530, 1042], ofRise: [114, 320, 505, 674] },
-      natural: 'brown', light: [113, 150], ear: 0,
+      natural: 'brown', light: [113, 150], ear: 0, nape: 400,
       cap: [[[473, 124], [435, 141], [411, 161], [387, 187], [366, 225], [353, 271], [349, 312], [354, 370], [372, 392], [382, 410], [386, 440], [390, 470], [415, 482], [442, 513], [465, 520], [487, 516], [500, 518], [524, 526],
         [552, 518], [583, 521], [605, 509], [629, 480], [651, 470], [655, 440], [659, 410], [669, 392], [687, 370], [692, 342], [691, 287], [685, 250], [678, 229], [648, 177], [627, 156], [606, 141], [582, 129], [538, 118], [502, 118]]] },
     // her other side (spec docs/specs/estudio-fatia-19.md): the same paintings, mirrored, with the other half of her hair. Only the reveal shows it

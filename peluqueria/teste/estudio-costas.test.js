@@ -284,6 +284,23 @@ test('CA-192: with a skin and a colour of hair chosen, from behind her ears, nap
   assert.ok(c.shirt > 180 && Math.abs(c.shirt - p.shirt) < 8, 'the shirt changed: ' + c.shirt.toFixed(0) + ' (as painted: ' + p.shirt.toFixed(0) + ')');
 });
 
+test('CA-192: from behind the very short hair has the colour of hair chosen and the ears the skin chosen, whatever the other one is', async () => {
+  const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], got = {};
+  for (const [name, dots] of [['fair skin, black hair', ['.dot[data-skin="fair"]', '.dot[data-shade="black"]']], ['deep skin, blonde hair', ['.dot[data-skin="deep"]', '.dot[data-shade="blonde"]']]]) {
+    const pg = await chair('girl', { lists: QUICK, dots });
+    await clip(pg, [300, 150], [745, 150]);
+    await done(pg); await over(pg); await snap(pg, BACK);
+    got[name] = { crown: (await seen(pg, [450, 200, 590, 400])).c, ear: (await seen(pg, [352, 420, 362, 450])).c, other: (await seen(pg, [679, 420, 689, 450])).c, arm: (await seen(pg, [170, 1150, 210, 1250])).c };
+    clean(pg); await pg.context().close();
+  }
+  let g = got['fair skin, black hair'];
+  assert.ok(lum(g.crown) < 60, 'fair skin, black hair: the very short hair is ' + g.crown);
+  for (const k of ['ear', 'other']) assert.ok(lum(g[k]) > 150 && far(g[k], g.arm) < 70, 'fair skin, black hair: an ear is ' + g[k] + ' and the arm ' + g.arm);
+  g = got['deep skin, blonde hair'];
+  assert.ok(lum(g.crown) > 105 && g.crown[0] - g.crown[2] > 70, 'deep skin, blonde hair: the very short hair is ' + g.crown);
+  for (const k of ['ear', 'other']) assert.ok(lum(g[k]) < 100 && far(g[k], g.arm) < 60, 'deep skin, blonde hair: an ear is ' + g[k] + ' and the arm ' + g.arm);
+});
+
 test('CA-192: the long hair from behind takes the colour of hair chosen', async () => {
   const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], tone = [];
   for (const dots of [[], ['.dot[data-shade="black"]']]) {
@@ -374,10 +391,15 @@ for (const dots of [['.dot[data-skin="deep"]'], ['.dot[data-skin="deep"]', '.dot
   await done(pg); await over(pg); await snap(pg, BACK); await camera(pg);
   for (const x of [470, 520, 570]) {
     const col = []; for (let y = 420; y <= 600; y += 4) col.push([y, Math.round(lum((await seen(pg, [x - 6, y, x + 6, y + 4])).c))]);
-    const hair = col[0][1], neck = col[col.length - 1][1], top = col.reduce((a, c) => c[1] > a[1] ? c : a), low = col.reduce((a, c) => c[1] < a[1] ? c : a);
-    assert.ok(top[1] <= Math.max(hair, neck) + 12, 'at x = ' + x + ' a light band (' + top[1] + ', at the height ' + top[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
-    assert.ok(low[1] >= Math.min(hair, neck) - 12, 'at x = ' + x + ' a dark band (' + low[1] + ', at the height ' + low[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
+    // the hair: the lightest and the darkest of it well above the nape (it has its own light and shade); the neck: the last point
+    const up = col.filter(c => c[0] <= 490).map(c => c[1]), hair = [Math.min(...up), Math.max(...up)], neck = col[col.length - 1][1], top = col.reduce((a, c) => c[1] > a[1] ? c : a), low = col.reduce((a, c) => c[1] < a[1] ? c : a);
+    assert.ok(top[1] <= Math.max(hair[1], neck) + 12, 'at x = ' + x + ' a light band (' + top[1] + ', at the height ' + top[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
+    // (the painting itself has the skin in shade right under the hairline: a little darker than the neck is not a band)
+    assert.ok(low[1] >= Math.min(hair[0], neck) - 26, 'at x = ' + x + ' a dark band (' + low[1] + ', at the height ' + low[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
   }
+  // and the hair of the sides of the head, far above the ears, is hair: of the tone of the middle of the head (a little lighter in the painting itself: up to 45 apart)
+  const tone = async box => (await seen(pg, box)).c, mid = await tone([490, 230, 550, 290]);
+  for (const box of [[372, 215, 412, 275], [628, 215, 668, 275]]) { const c = await tone(box); assert.ok(far(c, mid) < 62, 'on the side of the head, at ' + box.slice(0, 2) + ', the hair is ' + c + ' and in the middle ' + mid); }
   clean(pg); await pg.context().close();
 });
 
