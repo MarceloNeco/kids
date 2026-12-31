@@ -265,7 +265,7 @@ test('M5: models that never arrive hold the entry for 5 seconds at most, and the
 });
 
 // found by looking at the pictures of the first build: the neighbour, taller as a model, had her head behind her own balloon
-for (const [w, h] of [[390, 844], [844, 390], [1024, 768], [1920, 1080]]) test('CA-14 ' + w + '×' + h + ': at the neighbour, her face is whole and her balloon is not over it', { timeout: 120000 }, async () => {
+for (const [w, h] of [[390, 844], [360, 640], [844, 390], [1024, 768], [1920, 1080]]) test('CA-14 ' + w + '×' + h + ': at the neighbour, her face is whole and her balloon is not over it', { timeout: 120000 }, async () => {
   const { ctx, pg, erros } = await abrir({ width: w, height: h }, { hasTouch: true }); await pg.goto(pg.url() + '&vila3d&lugar3d');
   await pg.waitForFunction(() => window.People3D); await pg.evaluate(() => People3D.pronto); await comecar(pg, 'medio', 'bolo-cenoura');
   await pg.evaluate(() => document.querySelector('[data-lugar="vizinha"]').click()); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });
@@ -274,6 +274,9 @@ for (const [w, h] of [[390, 844], [844, 390], [1024, 768], [1920, 1080]]) test('
     const s = Places3D.medir(), host = document.querySelector('#lugar canvas').getBoundingClientRect(), f = s.other.box, out = { part: s.other.part, face: f, w: s.w, h: s.h, over: [] };
     for (const el of document.querySelectorAll('#lugar .balao, #lugar .pedido, #lugar .favores, #lugar button')) { const r = el.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity < 0.1) continue;
       const ix = Math.min(f[2], r.right - host.left) - Math.max(f[0], r.left - host.left), iy = Math.min(f[3], r.bottom - host.top) - Math.max(f[1], r.top - host.top); if (ix > 0 && iy > 0) out.over.push((el.className || el.id) + ' ' + (ix * iy / ((f[2] - f[0]) * (f[3] - f[1]))).toFixed(2)); }
+    // the balloon over the cook (found by the independent review: on a small upright phone it hid both heads)
+    const bl = document.querySelector('#lugar .balao').getBoundingClientRect(), k = s.cook, kx = Math.min(k[2], bl.right - host.left) - Math.max(k[0], bl.left - host.left), ky = Math.min(k[3], bl.bottom - host.top) - Math.max(k[1], bl.top - host.top);
+    out.onCook = kx > 0 && ky > 0 ? kx * ky / ((k[2] - k[0]) * (k[3] - k[1])) : 0;
     out.balloon = !!document.querySelector('#lugar .balao') && document.querySelector('#lugar .balao').getBoundingClientRect().height > 0; return out;
   });
   assert.ok(m.balloon, 'the balloon is on the page');
@@ -281,6 +284,7 @@ for (const [w, h] of [[390, 844], [844, 390], [1024, 768], [1920, 1080]]) test('
   assert.ok(m.face[0] >= 0 && m.face[1] >= 0 && m.face[2] <= m.w && m.face[3] <= m.h, 'her head is inside the scene: ' + m.face + ' of ' + m.w + '×' + m.h);
   assert.ok(m.face[3] - m.face[1] >= Math.min(m.w, m.h) * 0.06, 'her head is not tiny: ' + (m.face[3] - m.face[1]));
   assert.deepEqual(m.over.filter(o => +o.split(' ').pop() > 0.1), [], 'over her face');
+  assert.ok(m.onCook <= 0.05, 'the balloon covers ' + Math.round(m.onCook * 100) + ' % of the cook');
   assert.deepEqual(clean(erros), []); await ctx.close();
 });
 
@@ -300,4 +304,32 @@ for (const [w, h] of [[1024, 768], [390, 844]]) test('CA-15 ' + w + '×' + h + '
     assert.equal(m.ossos.length, 3);
   }
   assert.ok(seen >= 3, 'steps measured: ' + seen); assert.deepEqual(clean(r.erros), []); await r.ctx.close();
+});
+
+// CA-18 (found by the independent review): in the shops the keeper, taller as a model, had the name of a product over the face
+// on upright screens. Whatever the page paints over the scene stays off the face of the keeper, and the face is whole.
+for (const [w, h] of [[390, 844], [360, 640], [412, 915], [768, 1024], [844, 390], [1024, 768]]) test('CA-18 ' + w + '×' + h + ': in the shops the face of the keeper is whole and nothing of the page is over it', { timeout: 180000 }, async () => {
+  const { ctx, pg, erros } = await abrir({ width: w, height: h }, { hasTouch: true }); await pg.goto(pg.url() + '&vila3d&lugar3d');
+  await pg.waitForFunction(() => window.People3D); await pg.evaluate(() => People3D.pronto); await comecar(pg, 'medio', 'bolo-cenoura');
+  const bad = [];
+  for (const id of ['mercado', 'feira', 'padaria']) {
+    await pg.evaluate(i => document.querySelector('[data-lugar="' + i + '"]').click(), id); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });
+    await pg.waitForFunction(i => { const m = window.Places3D && Places3D.estado() && Places3D.estado().lugar === i && Places3D.medir(); return m && m.rest && m.other; }, id, { timeout: 15000 }); await pg.waitForTimeout(1200);
+    const m = await pg.evaluate(() => {
+      const s = Places3D.medir(), host = document.querySelector('#lugar canvas').getBoundingClientRect(), f = s.other.box, out = { part: s.other.part, face: f, w: s.w, h: s.h, over: [] }, area = (f[2] - f[0]) * (f[3] - f[1]);
+      const hit = (r, what) => { const ix = Math.min(f[2], r.right - host.left) - Math.max(f[0], r.left - host.left), iy = Math.min(f[3], r.bottom - host.top) - Math.max(f[1], r.top - host.top); if (ix > 0 && iy > 0 && ix * iy / area > 0.1) out.over.push(what + ' ' + (ix * iy / area).toFixed(2)); };
+      document.querySelectorAll('#lugar *').forEach(e => {
+        if (e.tagName === 'CANVAS' || e.querySelector('canvas')) return; const st = getComputedStyle(e); if (st.visibility === 'hidden' || st.display === 'none' || +st.opacity < 0.1) return;
+        // a painted box counts whole; an element that only holds words counts where the words are
+        if (st.backgroundColor !== 'rgba(0, 0, 0, 0)' || st.backgroundImage !== 'none') return hit(e.getBoundingClientRect(), (e.className || e.tagName) + ' "' + e.textContent.trim().slice(0, 20) + '"');
+        if (st.color === 'rgba(0, 0, 0, 0)') return;
+        e.childNodes.forEach(n => { if (n.nodeType !== 3 || !n.textContent.trim()) return; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) if (r.width > 2 && r.height > 2) hit(r, 'words "' + n.textContent.trim().slice(0, 20) + '"'); });
+      }); return out;
+    });
+    if (!(m.part >= 0.9)) bad.push(id + ': ' + Math.round(m.part * 100) + ' % of the head of the keeper shows');
+    if (!(m.face[0] >= 0 && m.face[1] >= 0 && m.face[2] <= m.w && m.face[3] <= m.h)) bad.push(id + ': the head is cut by the scene: ' + m.face);
+    if (m.over.length) bad.push(id + ': over the face: ' + m.over.join(', '));
+    await pg.click('#lugar .voltar'); await pg.waitForSelector('#mapa.ativa');
+  }
+  assert.deepEqual(bad, []); assert.deepEqual(clean(erros), []); await ctx.close();
 });

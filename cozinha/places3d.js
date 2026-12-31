@@ -162,7 +162,7 @@ const BUILD = {
       let sx = null; c.area.addEventListener('pointerdown', c.down = e => { sx = e.clientX; }); c.area.addEventListener('pointerup', c.up = e => { if (sx != null && Math.abs(e.clientX - sx) > 60) { goto(now + (e.clientX < sx ? 1 : -1)); c.swiped = performance.now(); } sx = null; });
       c.area.addEventListener('click', c.noTap = e => { if (c.swiped && performance.now() - c.swiped < 350) { e.stopPropagation(); e.preventDefault(); } }, true); c.area.addEventListener('focusin', c.seen = e => { const h = hits.find(k => k.el === e.target); if (h && h.stop !== now && !c.pressing) goto(h.stop); });
     }
-    const P = { still, keep, hits, points: view(now), tilt: c.tall ? 0.3 : 0.14, chef: (c.home = [spotX(stops[now], -1), zc]), shop: true, move(t, dt) { hits.forEach(h => h.move(t, dt)); const goal = spotX(stops[now], 1), d = goal - boss.position.x; if (Math.abs(d) > 0.06) { boss.position.x += Math.sign(d) * Math.min(Math.abs(d), dt * 7); boss.rotation.y = Math.sign(d) * 1.2; walk(boss, t); } else { boss.rotation.y = -0.25; idle(boss, t + 1); } } };
+    const P = { still, keep, hits, points: view(now), tilt: c.tall ? 0.3 : 0.14, chef: (c.home = [spotX(stops[now], -1), zc]), shop: true, face: boss, move(t, dt) { hits.forEach(h => h.move(t, dt)); const goal = spotX(stops[now], 1), d = goal - boss.position.x; if (Math.abs(d) > 0.06) { boss.position.x += Math.sign(d) * Math.min(Math.abs(d), dt * 7); boss.rotation.y = Math.sign(d) * 1.2; walk(boss, t); } else { boss.rotation.y = -0.25; idle(boss, t + 1); } } };
     return P;
   },
   // the modelled neighbour is taller than the one built in code: here she stands as tall as before, below her balloon
