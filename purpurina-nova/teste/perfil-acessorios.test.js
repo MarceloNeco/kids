@@ -283,3 +283,31 @@ test('CL-16: the face painting is seen as from the front, not turned over', { ti
     for (const k in r) assert.ok(r[k].as > 1.04 * r[k].over, k + ': it looks turned over: ' + JSON.stringify(r[k]));
   });
 });
+
+test('CL-17: sideways a thing for the head is as tall as from the front, and it is never cut at the top of the stage', { timeout: 900000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async things => {
+      const L = PaintedLook, S = PaintedStage, out = { tops: {}, cut: {} }, all = [0, 0, 720, 1280], wait = ms => new Promise(f => setTimeout(f, ms));
+      // (a) the top of the thing, from the front and sideways, on the littlest girl or boy (all of it is inside the frame), against the same head with glasses only
+      for (const [who, id] of things) { const more = { age: 'little', glasses: who === 'boy' ? 'round' : 'sun' }, g0 = await T.made(who, who === 'boy' ? 'short' : 'bun', more), g = await T.made(who, who === 'boy' ? 'short' : 'bun', { ...more, head: id }); out.turned = T.turned(g); out.tops[id] = [0, 90].map(deg => T.differ(T.shot(g0, deg), T.shot(g, deg), all).top); }
+      // (b) the stage of the studio: a touch waves, the next one turns her. Sideways, nothing of her on the first row of the picture
+      const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const x = c.getContext('2d', { willReadFrequently: true });
+      for (const [who, id] of things) for (const age of ['teen', 'grown']) for (const headSize of [0, 4]) {
+        const cv = document.createElement('canvas'); cv.style.cssText = 'width:360px;height:640px;position:fixed;left:0;top:0'; document.body.appendChild(cv);
+        const st = S.start(cv, { look: L.clean({ ...L.fresh({ who, age }), hair: who === 'boy' ? 'short' : 'bun', head: id, headSize }), mode: 'idle' });
+        for (let i = 0; i < 300 && !(st.ready && st.people(st.time())[0].g.pieces.behind && st.people(st.time())[0].g.pieces.behind.side); i++) await wait(50);
+        const head = u => { const P = st.people(u)[0].P; return Math.abs((P.angle ? P.angle.head : 0) * 180 / Math.PI); }; let best = 0, d = 1e9;
+        // a touch waves and the next one turns her, when she is free: touch until the turn is on its way
+        for (let tries = 0; tries < 40 && d > 6; tries++) { st.touch(); const t0 = st.time(); for (let u = t0; u < t0 + 0.6 + S.TURN; u += 0.01) { const k = Math.abs(head(u) - 90); if (k < d) { d = k; best = u; } } if (d > 6) await wait(150); }
+        const row = empty => { for (let k = 0; k < 2; k++) st.paint(x, 720, 1280, { at: best, empty, clean: true }); return x.getImageData(0, 0, 720, 1, {}).data; }, a = row(false).slice(), b = row(true); let n = 0;
+        for (let i = 0; i < 720 * 4; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++;
+        out.cut[id + ' ' + age + ' ' + headSize] = { n, deg: Math.round(head(best)), side: !!st.people(best)[0].g.pieces.behind.side }; st.stop(); cv.remove();
+      }
+      return out;
+    }, L.GEAR.head.filter(a => a.id !== 'none').map(a => [L.suits(a, 'girl') ? 'girl' : 'boy', a.id]));
+    if (process.env.SHOW) console.log(JSON.stringify(r));
+    assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); assert.equal(Object.keys(r.tops).length, 11); assert.equal(Object.keys(r.cut).length, 44);
+    for (const k in r.tops) assert.ok(r.tops[k][1] >= r.tops[k][0] - 4, k + ': sideways its top is ' + (r.tops[k][0] - r.tops[k][1]) + ' points above its top from the front');
+    for (const k in r.cut) { const o = r.cut[k]; assert.ok(o.side && Math.abs(o.deg - 90) <= 6, k + ': she is not sideways: ' + JSON.stringify(o)); assert.equal(o.n, 0, k + ': ' + o.n + ' points on the first row of the picture: it is cut'); }
+  });
+});

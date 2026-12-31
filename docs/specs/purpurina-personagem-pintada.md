@@ -81,7 +81,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 | Data | O que mudou | Quem pediu |
 |---|---|---|
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
-| 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-81, CL-1 a CL-16): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
+| 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-82, CL-1 a CL-17): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
 | 24/Dez/2026 | Fatia 3 (seção 11): acessórios e maquiagem | Dono ("Pode começar pela maquiagem e pelos acessórios") |
 | 26/Dez/2026 | 0.22.0 (seção 20): pés vivos; menino de braços cruzados | Dono, com 10 fotos de pose |
@@ -596,6 +596,7 @@ Sem nada disso vestido, o desenho é o da 0.31.0, ponto por ponto.
 | RN-79 | Brinco, colar, asas, capa e bolsa continuam como na 0.31.0 |
 | RN-80 | Os desenhos de lado chegam junto com as costas, e só os do que está vestido. Se um deles não chegar, a volta fica como era antes da 0.31.0 (cabeça redonda, com tudo vestido): nada some e ninguém espera |
 | RN-81 | Enfeite de cabeça ou óculos novo no jogo precisa do seu desenho de lado e do seu lugar (`SIDE_GEAR` em `painted-stage.js`) |
+| RN-82 | De lado o enfeite de cabeça tem o tamanho que tem de frente: no tamanho normal, o topo dele de lado não passa do topo dele de frente (até 4 pontos), para ele não crescer nem pular na volta. E o palco reserva espaço para o mais alto dos dois, frente ou lado, em qualquer tamanho da barra: nada é cortado no topo da tela |
 
 Isto troca a RN-70 e o CK-6 da seção 21 (com algo na cabeça ou no rosto a volta ficava como era): o CK-6 passa a dizer que a peça de lado
 existe com cada um deles.
@@ -618,6 +619,7 @@ existe com cada um deles.
 | CL-14 | chapéu de palha, gorro, coroa de flores, orelhas de gatinho e laço, a 90 e a 270 graus | desenha com e sem a peça da cabeça redonda (o chapéu redondo; o laço e o rosto) | igual (no máximo 10 pontos): de lado nada da cabeça redonda sobra em volta do desenho de lado; perto da frente (20 graus) a peça aparece (pelo menos 300 pontos) |
 | CL-15 | menina menor de gorro, de chapéu de palha e de boina, com e sem óculos de sol, a 90 graus | olha os pontos do próprio chapéu (o que ele mudou na cabeça sem chapéu) | com os óculos eles continuam como eram (no máximo 40 pontos mudam; com a haste por cima do gorro seriam 270): a haste passa por baixo; na frente do olho há óculos |
 | CL-16 | pintura de estrelas e de pedrinhas (as que não são iguais dos dois lados), a 270 graus | compara o que mudou na bochecha com o desenho como é e com ele espelhado | parece mais com o desenho como é (pelo menos 4 % a mais) |
+| CL-17 | cada enfeite de cabeça em quem pode usar; (a) menina menor, tamanho normal, de frente e a 90 graus; (b) no palco do estúdio, adolescente e adulta, tamanho normal e +4, virada de lado com o toque | (a) mede o topo do enfeite nos dois quadros; (b) conta os pontos dela na primeira linha da tela | (a) o topo de lado não fica mais de 4 pontos acima do topo de frente; (b) nenhum ponto na primeira linha: o enfeite não é cortado (achado da revisão: o laço de lado tinha quase o dobro da altura e era cortado) |
 
 **Por que os testes comparam com uma cabeça que já tem alguma coisa:** a pintura de lado com enfeite é feita no dobro do tamanho, e as bordas dela diferem por um fio da pintura simples; comparar duas pinturas feitas do mesmo jeito mostra só o que o enfeite mudou.
 
