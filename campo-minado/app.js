@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var APP_VERSION = '0.2.8';
-  var APP_DATA = '09/Dez/2026';
+  var APP_DATA = '31/Dez/2026';
   var CM = window.CampoMinado;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,7 +29,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = parte(el.getAttribute('data-t')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rotulo]'), function (el) { var r = parte(el.getAttribute('data-rotulo')); el.setAttribute('aria-label', r); el.title = r; });
     pintarEfeitos();
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Dec/09/2026', '09/dic/2026') +
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Dec/31/2026', '31/dic/2026') +
       t(' · Músicas: Kevin MacLeod (incompetech.com), CC BY', ' · Music: Kevin MacLeod (incompetech.com), CC BY', ' · Música: Kevin MacLeod (incompetech.com), CC BY');
     $('tabuleiro').setAttribute('aria-label', t('Jardim', 'Garden', 'Jardín'));
     mostrarRecordes(); pintarModo();
