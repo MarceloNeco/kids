@@ -21,10 +21,9 @@ costas não se faz nem se desfaz trança.
 
 | O quê | Valor | Onde mora |
 |---|---|---|
-| Pinturas novas | 2: as tranças de costas (até 130 KB) e os anéis dourados delas (até 10 KB), cada uma em WebP e PNG | `peluqueria/estudio/back-girl-braids*` |
-| Onde nascem as tranças de costas | 18 pontos ao longo do alto da cabeça, de uma orelha à outra, 8 pontos para dentro | `clients.js` (`roots` da vista `girl-back`) |
-| Altura de onde a trança de costas cai | 590 (a nuca) | `clients.js` (`hangs`) |
-| Quanto custa a mais passar de uma trança pintada para outra | 40 vezes, como de lado | `clients.js` (`pays`) |
+| Pinturas novas | 3: o cabelo curtinho sozinho (linha de baixo), as tranças de costas (até 130 KB) e os anéis dourados delas (até 10 KB), cada uma em WebP e PNG | `peluqueria/estudio/back-girl-braids*` |
+| Uma parte de trança, de costas | trança do alto da cabeça até uma linha reta e macia (72 pontos de esfumado), cabelo solto inteiro por baixo | `hair.js` (`even`, vista `only: 'reveal'`) |
+| Cabelo curtinho de costas, sozinho | 1 pintura (até 40 KB), para a trança de cabelo pintado levar junto | `back-girl-scalp`, `scalp` na linha |
 | Onde acabam as pontas | 1034, a 15 pontos ou menos das tranças de lado (1030) e do cabelo solto de costas (1042) | a pintura |
 | Quanto de trança as costas têm | a mesma parte da frente, com folga de 2 pontos percentuais | regra da ficha 17 |
 | Preparar as costas com tranças e revelar | nenhuma tarefa da página passa de 400 ms aqui | medido no teste |
@@ -36,8 +35,9 @@ costas não se faz nem se desfaz trança.
 - **RN-101. De costas a trança inteira é trança.** Tranças rentes na cabeça toda, tranças soltas pelas costas com a
   camiseta aparecendo entre elas, anéis dourados, nenhum cabelo solto.
 - **RN-102. A trança é da cabeça inteira.** Uma parte de trança feita de frente (ou de lado) aparece de costas na mesma
-  proporção, do alto da cabeça para baixo, por cima do cabelo solto (regra RN-60 da ficha 17). Qual mecha foi feita não
-  passa: passa quanto.
+  proporção: trança do alto da cabeça até uma linha reta e macia, e o cabelo solto inteiro por baixo. Ninguém trança de
+  costas, então ali não há mecha nem raiz: sem remendo de cabelo liso no meio da trança, sem pedaço de trança solto
+  abaixo da linha. Qual mecha foi feita não passa: passa quanto.
 - **RN-103. Uma cor só.** De costas a trança tem a cor que tem de frente: a da tinta, ou a cor de cabelo escolhida. Os
   anéis dourados continuam dourados. Orelhas, nuca e braços têm a pele escolhida.
 - **RN-104. Trança molhada escurece de costas** como de frente.
@@ -46,6 +46,9 @@ costas não se faz nem se desfaz trança.
 - **RN-106. Sem a pintura, a volta de antes.** Se a pintura das tranças de costas não chegar, com trança a volta é
   frente, lado, outro lado, sem erro; sem trança, a volta inteira.
 - **RN-107. As pontas acabam na mesma altura** das tranças de lado e do cabelo solto de costas.
+- **RN-109. O cabelo curtinho acompanha a cor da trança.** Com cabelo pintado, o cabelo curtinho da cabeça que aparece
+  ao lado e entre as tranças, de costas, tem a cor da trança (a vista tem a pintura `scalp`, como a frente).
+- **RN-110. A pintura não tem furinho** dentro de uma trança solta (a camiseta aparecia por eles).
 - **RN-108. Uma vista sem contorno de rosto** (de costas) não tem pele na pintura dos anéis: `looks.js` não pede o
   contorno `face` a quem não tem. (Antes dava erro ao escolher pele ou cor de cabelo com trança de costas.)
 
@@ -72,8 +75,13 @@ Limite: nenhuma tarefa da página acima de 400 ms ao montar as vistas e ao revel
   ponto por ponto, e os mesmos passos de desfazer.
 - **CA-215 (RN-107).** As pontas da pintura das tranças de costas acabam a 15 pontos ou menos das de lado e do cabelo
   solto de costas.
-- **CA-216.** As duas pinturas estão na lista que o aparelho guarda, em WebP com cópia PNG, dentro do peso; a linha da
-  vista diz `braid`, `spare`, `roots`, `hangs`, `pays` e continua `only: 'reveal'`.
+- **CA-216.** As pinturas estão na lista que o aparelho guarda, em WebP com cópia PNG, dentro do peso; a linha da
+  vista diz `braid`, `spare`, `scalp` e continua `only: 'reveal'`.
+- **CA-219 (RN-102).** Dada cerca de metade da trança (quatro passadas de frente), de costas a parte é a mesma e, em
+  cada coluna da cabeça, a trança que acaba não volta mais abaixo.
+- **CA-220 (RN-109).** Dado o cabelo todo azul e a trança inteira, de costas a cabeça tem menos de 150 pontos castanhos
+  (antes do conserto: 1.168).
+- **CA-221 (RN-110).** A pintura das tranças de costas não tem furo fechado por trança de todos os lados.
 - **CA-217.** Montar as costas com tranças e revelar com trança: nenhuma tarefa acima de 400 ms.
 - **CA-165 e CA-182 da ficha 19 mudam:** com trança as costas também são pregadas e mostram a trança (CA-165); a
   revelação só de frente, sem fotinhos, acontece quando falta a pintura das tranças de lado **e** de costas; faltando só
@@ -87,6 +95,9 @@ Limite: nenhuma tarefa da página acima de 400 ms ao montar as vistas e ao revel
 - O menino de costas e de trança (pinturas novas).
 - De costas a parte de trança começa no alto da cabeça dos dois lados, mesmo quando de frente a mecha foi feita de um
   lado só (é a regra da ficha 17: passa quanto, não qual).
+- Se só a pintura dos anéis (`back-girl-braids-spare`) não chegar, as costas entram na volta e os anéis tomam a cor do
+  cabelo escolhido (revisão, achado 5, baixo): saída aceitável, sem erro.
+- Com o cabelo loiro escolhido os anéis dourados quase somem na trança (mesma família de cor), como de frente.
 
 ## 8. Como a pintura foi feita
 
@@ -99,3 +110,12 @@ acabar em 1034; o brilho no meio de cada anel, que saía vazado, toma o dourado 
 ## 9. Histórico
 
 - 31/Dez/2026: primeira versão.
+- 31/Dez/2026 (segunda): bateria do jogo, 3 acertos (cópias PNG na lista do `sw.js`; CA-165 e CA-182 da ficha 19, que
+  esta fatia muda). Revisão independente, uma rodada: "pode publicar", 5 achados reproduzidos (2 médios, 3 baixos), cada
+  conserto com teste vermelho antes. (1) Metade da trança, de costas, tinha remendos quadrados de cabelo liso e pontas
+  em degraus: de costas a parte de trança passou a ser "do alto até uma linha reta" (RN-102, CA-219), e a linha da vista
+  deixou de dizer `roots`, `hangs` e `pays`, que os erros plantados da revisão mostraram que nenhum teste media (achado
+  3). (2) Com tinta, sobrava uma faixa castanha do cabelo curtinho ao lado das tranças: pintura `scalp` (RN-109, CA-220).
+  (4) 26 furinhos na pintura: preenchidos no recorte (RN-110, CA-221; a primeira versão do teste parava a busca no meio
+  e contava área aberta como furo: corrigida e conferida contra a pintura antiga). (5) Sem a pintura dos anéis: anotado
+  em "Fora desta versão".

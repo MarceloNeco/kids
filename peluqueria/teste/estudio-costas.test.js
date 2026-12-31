@@ -597,7 +597,7 @@ test('CA-215: the tips of the braids end, from behind, where they end from the s
   assert.ok(back > 0 && Math.abs(back - side) <= 15 && Math.abs(back - long) <= 15, 'the braids of the back end at ' + back + ', those of the side at ' + side + ', the loose hair of the back at ' + long);
 });
 
-test('CA-216: the two paintings of the braids of the back are kept on the device, each in WebP with its PNG copy, 130 KB at most the big one and 10 KB the rings', async () => {
+test('CA-216: the paintings of the braids of the back are kept on the device, each in WebP with its PNG copy, 130 KB at most the big one and 10 KB the rings', async () => {
   const kept = read(path.join(root, 'peluqueria', 'sw.js'));
   for (const [name, most] of [['back-girl-braids', 130000], ['back-girl-braids-spare', 10000]]) {
     for (const ext of ['.webp', '.png']) assert.ok(fs.existsSync(path.join(dir, name + ext)), name + ext + ' is missing');
@@ -606,7 +606,7 @@ test('CA-216: the two paintings of the braids of the back are kept on the device
   }
   const line = lists().views.filter(v => v.id === BACK)[0];
   assert.equal(line.braid, 'back-girl-braids'); assert.equal(line.spare, 'back-girl-braids-spare'); assert.equal(line.only, 'reveal');
-  assert.ok(line.roots.length >= 10 && line.hangs > 500 && line.pays > 0, 'the line of the back does not say where its braids are born, where they hang from and what a way pays');
+  assert.equal(line.scalp, 'back-girl-scalp'); assert.ok(fs.existsSync(path.join(dir, 'back-girl-scalp.webp')) && fs.existsSync(path.join(dir, 'back-girl-scalp.png')) && kept.includes("'estudio/back-girl-scalp.webp'"), 'the very short hair of the back alone is not kept');
 });
 
 test('CA-217: getting the back ready with its braids, and a reveal with braids, never stop the page for long', async () => {
@@ -668,7 +668,7 @@ test('CA-221: the painting of the braids of the back has no pinhole inside a loo
       const s = y0 * W + x0; if (seen[s] || p[s * 4 + 3] >= 100) continue;
       const q = [s]; seen[s] = 1; let n = 0, open = false;
       while (q.length) { const i = q.pop(), px = i % W, py = (i - px) / W; n++; if (n > 60) open = true;
-        for (const j of [i - 1, i + 1, i - W, i + W]) { const jx = j % W, jy = (j - jx) / W; if (jx < 340 || jx > 710 || jy < 590 || jy > 1040) { open = true; continue; } if (!seen[j] && p[j * 4 + 3] < 100) { seen[j] = 1; if (n <= 60) q.push(j); } } }
+        for (const j of [i - 1, i + 1, i - W, i + W]) { const jx = j % W, jy = (j - jx) / W; if (jx < 340 || jx > 710 || jy < 590 || jy > 1040) { open = true; continue; } if (!seen[j] && p[j * 4 + 3] < 100) { seen[j] = 1; q.push(j); } } }   // the whole see-through piece is walked: one that is big, or reaches the edge of the box, is no hole
       if (!open) out.push([x0, y0, n]);
     }
     return out;

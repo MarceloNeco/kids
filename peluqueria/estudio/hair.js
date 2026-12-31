@@ -1337,6 +1337,19 @@
     F.told = from.done; want = Math.round(from.done / from.strips * to.strips);
     if (from.done === from.strips || want >= to.strips) whole(to, 255);
     else if (want <= 0) whole(to, 0);
+    else if (to.only === 'reveal') {                       // a view nobody braids in: the braid from the top down to one straight soft line, the loose hair whole under it
+      whole(to, 0); data = to.plaits.data; soft = MELT / CELL;
+      for (lo = 0, hi = GH + soft, k = 0; k < 24; k++) {
+        mid = (lo + hi) / 2;
+        for (n = 0, q = 0; q < N; q++) if (to.strip[q] && Math.round(255 * (mid - Math.floor(q / GW)) / soft) >= 128) n++;
+        if (n < want) lo = mid; else hi = mid;
+      }
+      for (q = 0; q < N; q++) {
+        if (!to.twine[q]) continue;
+        v = Math.max(0, Math.min(255, Math.round(255 * (hi - Math.floor(q / GW)) / soft)));
+        if (v) knotted(to, q, v, 0);
+      }
+    }
     else if (want > to.done) {                             // more: from the roots along the ways, over the braid this view had
       data = to.plaits.data; rank = to.rank; span = to.span;
       for (lo = 0, hi = to.tip + EDGE + 1, k = 0; k < 24; k++) {   // how far from the roots the braid goes: the nearest that gives as much
