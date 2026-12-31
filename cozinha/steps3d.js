@@ -60,7 +60,7 @@ const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5, HEAD_SHARE = 0.215;
 // the top of the counter goes from this z to the front
 const COUNTER_BACK = -0.2 - 4.6 / 2, BEHIND = 0.42;
 // how wide the wall behind the counter is
-const WALL_W = 30;
+const WALL_W = 46;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
