@@ -938,27 +938,46 @@
   // are as light as her skin), so the place does: inside the outline of the skin of the face and ears that the line of
   // the client gives (`face`), the paint of the hair that is light and close to the colour the body has at the same point,
   // with a soft edge. Found once, when the client is built; a client without `face` has none.
+  // The paint inside the outline of what takes no dye (`plain`) is skin too, whatever its colour: it stays as it is with
+  // wet hair, as it stays with dyed hair, or the rim of the face and the ears of dyed hair would go dark with the water
+  var RIM = 1;                                             // the outline of what takes no dye fades in over 2 points of the painting for each step, inwards: no hard line on the wet forehead
   function bare(c) {
-    var s, x, a, p, b, i, n = 0, q, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    var s, x, a, p, b, m, i, n = 0, q, x0 = W, y0 = H, x1 = 0, y1 = 0, w, h;
     c.skin = null;
     if (!c.face) return;
+    function around(at) { x0 = Math.min(x0, at[0]); y0 = Math.min(y0, at[1]); x1 = Math.max(x1, at[0]); y1 = Math.max(y1, at[1]); }
+    c.face.forEach(around); if (c.plain) c.plain.forEach(around);
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); w = Math.min(W, Math.ceil(x1)) - x0; h = Math.min(H, Math.ceil(y1)) - y0;
     s = sheet(null); x = s.getContext('2d');
-    x.save(); x.beginPath();
-    c.face.forEach(function (at, k) {
-      if (k) x.lineTo(at[0], at[1]); else x.moveTo(at[0], at[1]);
-      x0 = Math.min(x0, at[0]); y0 = Math.min(y0, at[1]); x1 = Math.max(x1, at[0]); y1 = Math.max(y1, at[1]);
-    });
-    x.closePath(); x.clip(); x.drawImage(c.keep[1], 0, 0); x.restore();
-    a = x.getImageData(x0, y0, x1 - x0, y1 - y0); p = a.data;
-    b = sheet(c.pics.body).getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    x.beginPath(); outline(x, c.face); x.fill();
+    m = x.getImageData(x0, y0, w, h).data;                 // red: inside the outline of the face
+    if (c.plain) { x.clearRect(0, 0, W, H); x.beginPath(); outline(x, c.plain); x.fill(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1 / RIM; for (i = 1; i <= RIM; i++) { x.lineWidth = 4 * i; x.stroke(); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; q = x.getImageData(x0, y0, w, h).data; for (i = 0; i < m.length; i += 4) m[i + 1] = q[i + 3]; }   // green: inside the outline of what takes no dye
+    x.clearRect(0, 0, W, H);
+    p = c.keep[1].getContext('2d').getImageData(x0, y0, w, h).data;
+    b = sheet(c.pics.body).getContext('2d').getImageData(x0, y0, w, h).data;
+    a = new Uint8Array(p.length / 4);
     for (i = 0; i < p.length; i += 4) {
       if (!p[i + 3]) continue;
-      q = b[i + 3] > 200 ? Math.min((p[i] - 130) / 30, (90 - Math.abs(p[i] - b[i]) - Math.abs(p[i + 1] - b[i + 1]) - Math.abs(p[i + 2] - b[i + 2])) / 40) : 0;
-      p[i + 3] = q <= 0 ? 0 : q >= 1 ? p[i + 3] : Math.round(p[i + 3] * q);
-      if (p[i + 3]) n++;
+      q = m[i + 3] > 127 && b[i + 3] > 200 ? Math.min((p[i] - 130) / 30, (90 - Math.abs(p[i] - b[i]) - Math.abs(p[i + 1] - b[i + 1]) - Math.abs(p[i + 2] - b[i + 2])) / 40) : 0;
+      q = Math.max(q, c.plain ? m[i + 1] / 255 : 0);
+      a[i / 4] = q <= 0 ? 0 : q >= 1 ? 255 : Math.round(255 * q);
+      if (a[i / 4]) n++;
     }
-    x.putImageData(a, x0, y0);
-    if (n) { c.skin = s; c.thin = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, a: new Uint8Array(p.length / 4) }; for (i = 0; i < p.length; i += 4) c.thin.a[i / 4] = p[i + 3]; }
+    if (n) { c.skin = s; c.thin = { x: x0, y: y0, w: w, h: h, a: a }; flesh(c, c.pics.body); }
+  }
+  // the sheet of the paint of skin, made from the hair in front as it is now and the body under it: where the body is
+  // solid, each point is what the dry client shows there (the paint over the body), as solid as the point is skin (c.thin.a);
+  // elsewhere, the paint alone. Paint laid over its own darkened self would let the dark show at its soft edges
+  function flesh(c, body) {
+    var t = c.thin, x = c.skin.getContext('2d'), a = c.keep[1].getContext('2d').getImageData(t.x, t.y, t.w, t.h), p = a.data, under = sheet(body), b = under.getContext('2d').getImageData(t.x, t.y, t.w, t.h).data, i, o, k;
+    bin(under);
+    for (i = 0; i < t.a.length; i++) {
+      o = i * 4;
+      if (!t.a[i] || !p[o + 3]) { p[o + 3] = 0; continue; }
+      if (b[o + 3] > 200) { k = p[o + 3] / 255; p[o] = p[o] * k + b[o] * (1 - k); p[o + 1] = p[o + 1] * k + b[o + 1] * (1 - k); p[o + 2] = p[o + 2] * k + b[o + 2] * (1 - k); p[o + 3] = t.a[i]; }
+      else p[o + 3] = Math.round(p[o + 3] * t.a[i] / 255);
+    }
+    x.clearRect(0, 0, W, H); x.putImageData(a, t.x, t.y);
   }
   // the client in other colours (spec docs/specs/estudio-fatia-14.md): a skin and a colour of hair, or null for as
   // painted. What is made from the paintings is made again on the same sheets, in the colours: the places, the strands
@@ -980,11 +999,7 @@
     again(c.keep[1], c.worn.under, c.worn.front);
     loosen(c, c.worn.front);
     if (c.mess) again(c.mess, c.worn.messy);
-    if (c.skin) {
-      a = c.keep[1].getContext('2d').getImageData(t.x, t.y, t.w, t.h);
-      for (i = 0; i < t.a.length; i++) a.data[i * 4 + 3] = t.a[i];
-      c.skin.getContext('2d').putImageData(a, t.x, t.y);
-    }
+    if (c.skin) flesh(c, c.worn.body);
     ['front', 'back', 'under', 'messy'].forEach(function (key) { bin(c.worn[key]); delete c.worn[key]; });   // they are on the sheets now
     if (owner === c) owner = null;                         // the sheets with dye on them were of the other colours
     clearTimeout(due); if (look) due = setTimeout(function () { later(c); }, 60);

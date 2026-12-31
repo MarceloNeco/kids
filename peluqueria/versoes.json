@@ -2,6 +2,20 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.28.1",
+      "data": "31/Dez/2026",
+      "hora": "14:40:00",
+      "pt": [
+        "💧 Com o cabelo molhado, as orelhas e a testa da menina continuam da cor da pele, também com o cabelo pintado."
+      ],
+      "en": [
+        "💧 With wet hair, the girl's ears and forehead keep the colour of her skin, with dyed hair too."
+      ],
+      "es": [
+        "💧 Con el pelo mojado, las orejas y la frente de la niña siguen del color de su piel, también con el pelo teñido."
+      ]
+    },
+    {
       "versao": "0.28.0",
       "data": "30/Dez/2026",
       "hora": "21:30:00",
