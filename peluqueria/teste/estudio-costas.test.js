@@ -347,3 +347,76 @@ test('CA-196: hair that was not cut is whole from behind: every cell of the pain
   assert.ok(now >= painted * 0.995 && now <= painted, 'from behind ' + now + ' cells of hair are seen, of the ' + painted + ' of the painting');
   clean(pg); await pg.context().close();
 });
+
+// ---------- after the independent review (spec, history): each one failed before its fix ----------
+for (const who of ['girl', 'boy']) test('CA-197: the paintings of the views come with a client in the chair: the hair on the screen is never the hair of a view, with the ' + who, async () => {
+  const hold = [];
+  const pg = await open({ wait: 'domcontentloaded', before: p => p.route(/(side|back)-girl/, async r => { await new Promise(f => hold.push(f)); try { await r.continue(); } catch (e) {} }) });
+  await sit(pg, who); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await camera(pg);
+  // every frame of the screen: the hair in front, in a few numbers
+  await pg.evaluate(() => { window.__frames = []; const look = () => { const c = document.querySelector('#client canvas.hair.front'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 128) n++; const l = window.__frames[window.__frames.length - 1]; if (l !== n) window.__frames.push(n); requestAnimationFrame(look); }; look(); });
+  await pg.waitForTimeout(200);
+  const cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  assert.ok(hold.length >= 4, 'this test needs the paintings of the views held back: ' + hold.length);
+  hold.forEach(f => f()); hold.push = f => f();
+  await viewsIn(pg); await pg.waitForTimeout(400);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  assert.deepEqual((await S(pg, 'views')).ids, ['girl-side', 'girl-back'], 'this test needs the two views built');
+  const frames = await pg.evaluate(() => window.__frames);
+  assert.equal(frames.length, 1, 'the hair on the screen changed while the views were built (points of hair, frame by frame): ' + frames.join());
+  clean(pg); await pg.context().close();
+});
+
+for (const dots of [['.dot[data-skin="deep"]'], ['.dot[data-skin="deep"]', '.dot[data-shade="blonde"]'], ['.dot[data-skin="fair"]', '.dot[data-shade="red"]'], ['.dot[data-skin="tan"]', '.dot[data-shade="black"]']]) test('CA-198: from behind, with the hair cut short, no light band is left between the very short hair and the neck: ' + dots.join(' '), async () => {
+  const lum = c => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const pg = await chair('girl', { lists: QUICK, dots });
+  await clip(pg, [300, 150], [745, 150]);
+  await done(pg); await over(pg); await snap(pg, BACK); await camera(pg);
+  for (const x of [470, 520, 570]) {
+    const col = []; for (let y = 420; y <= 600; y += 4) col.push([y, Math.round(lum((await seen(pg, [x - 6, y, x + 6, y + 4])).c))]);
+    const hair = col[0][1], neck = col[col.length - 1][1], top = col.reduce((a, c) => c[1] > a[1] ? c : a), low = col.reduce((a, c) => c[1] < a[1] ? c : a);
+    assert.ok(top[1] <= Math.max(hair, neck) + 12, 'at x = ' + x + ' a light band (' + top[1] + ', at the height ' + top[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
+    assert.ok(low[1] >= Math.min(hair, neck) - 12, 'at x = ' + x + ' a dark band (' + low[1] + ', at the height ' + low[0] + ') between the hair (' + hair + ') and the neck (' + neck + ')');
+  }
+  clean(pg); await pg.context().close();
+});
+
+test('CA-199: the painting of the back is on its way and never comes: the wheel is there with the side, and the walk is the one of before', async () => {
+  const pg = await open({ wait: 'domcontentloaded', lists: QUICK, before: p => p.route(/back-girl-/, () => {}) });   // asked for, never answered
+  await sit(pg, 'girl'); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy());
+  await pg.waitForFunction(() => window.__studio.views().ids.includes('girl-side'), null, { timeout: 8000 }).catch(() => {});
+  assert.deepEqual((await S(pg, 'views')).ids, ['girl-side'], 'the side waits for the painting of the back');
+  await camera(pg);
+  assert.equal(await shown(pg, '#turn'), true, 'no wheel: it waits for the painting of the back');
+  assert.equal(await turn(pg), 'girl-side'); assert.equal(await turn(pg), 'girl');
+  await done(pg); await over(pg);
+  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far']);
+  clean(pg); await pg.context().close();
+});
+
+test('CA-200: three photos have the size of three, from the first one, also after a tap in the middle of the walk', async () => {
+  const wide = pg => P(pg, () => [].map.call(document.querySelectorAll('.snap'), e => e.getBoundingClientRect().width));
+  for (const how of ['braids', 'no back']) {
+    const pg = await chair('girl', how === 'braids' ? {} : { block: /back-girl-/ });
+    if (how === 'braids') await braidAll(pg, FRONT);
+    await done(pg); await pg.waitForSelector('.snap');
+    await pg.waitForTimeout(450);                          // the photo has been pinned (its little animation is over)
+    const first = await wide(pg);
+    assert.ok(first.length === 1 && first[0] >= 55.5, how + ': the first photo of three is ' + first.map(w => w.toFixed(1)) + ' wide');
+    await pg.click('.snap[data-side="girl"]'); await pg.waitForTimeout(800);
+    const all = await wide(pg);
+    assert.equal(all.length, 3, how); assert.ok(all.every(w => w >= 55.5), how + ': three photos, ' + all.map(w => w.toFixed(1)) + ' wide');
+    clean(pg); await pg.context().close();
+  }
+});
+
+test('CA-201: the photo of the back shows her from the top of the head to below the shoulders, hair and shirt', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await done(pg); await over(pg);
+  const p = await photo(pg, BACK);
+  const row = fy => { let hair = 0, light = 0; const y = Math.round(p.h * fy); for (let x = 0; x < p.w; x++) { const i = (y * p.w + x) * 4, r = p.p[i], g = p.p[i + 1], b = p.p[i + 2]; if (p.p[i + 3] > 200 && r - b > 30 && r < 200) hair++; if (p.p[i + 3] > 200 && r > 215 && g > 205 && b > 205) light++; } return { hair: hair / p.w, light: light / p.w }; };
+  assert.ok(row(0.03).hair < 0.05, 'the hair touches the top of the photo of the back: the head is cut');
+  assert.ok(row(0.2).hair > 0.3 && row(0.2).hair < 0.75, 'at a fifth of the photo of the back the head takes ' + row(0.2).hair.toFixed(2) + ' of the width');
+  assert.ok(row(0.93).light > 0.15, 'near the bottom of the photo of the back there is no shirt beside the hair (' + row(0.93).light.toFixed(2) + ' of the width): her shoulders are out of the photo');
+  clean(pg); await pg.context().close();
+});
