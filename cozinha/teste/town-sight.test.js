@@ -82,6 +82,29 @@ for (const [w, h, id] of [[1024, 768, 'mercado'], [390, 844, 'galinheiro'], [102
   });
 }
 
+// CA-10 (seen in the pictures of 0.22.0): he comes out of a place and appears at its door at once; a car of the street that was
+// already there drove on through his parked car. Many doors, many moments of the traffic.
+test('CA-10 1024×768: ao aparecer de uma vez na porta, nenhum carro da rua fica dentro do carro do cozinheiro', { timeout: 300000 }, async () => {
+  const r = await abrir({ width: 1024, height: 768 }, { isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }), pg = r.pg;
+  await pg.goto(pg.url() + '&vila3d&devagar');
+  await comecar(pg, 'medio', 'bolo-cenoura');
+  await pg.waitForFunction(() => window.Cidade3D && Cidade3D.estado(), null, { timeout: 20000 }); await pg.waitForTimeout(1000);
+  const bad = []; let n = 0;
+  for (let turn = 0; turn < 4; turn++) for (const id of PLACES) {
+    await pg.evaluate(i => Cidade3D.porNaPorta(i, true), id);
+    // parked past its own lane, towards the kerb: a car that drives by in the other lane (0.78 from the middle of the street) passes 2 away
+    const e0 = await pg.evaluate(() => Cidade3D.estado()), across = Math.abs(e0.carro.z - e0.chef.z);
+    if (across + 0.78 < 2) bad.push(id + ': his car is parked ' + across.toFixed(2) + ' from the middle of the street, the other lane passes at ' + (across + 0.78).toFixed(2));
+    for (let k = 0; k < 8; k++) {
+      await pg.waitForTimeout(300); const e = await pg.evaluate(() => Cidade3D.estado()); n++;
+      const d = Math.min(...e.carros.map(c => Math.hypot(c[0] - e.carro.x, c[1] - e.carro.z)));
+      if (d < 2) { bad.push(id + ' (turn ' + turn + ', reading ' + k + '): a car of the street at ' + d.toFixed(2) + ' of the car of the cook'); break; }
+    }
+  }
+  assert.ok(n > 200, 'the street was watched (' + n + ' readings)');
+  assert.deepEqual(bad, []); assert.deepEqual(real(r.erros), []); await r.ctx.close();
+});
+
 // CA-9 (found by the independent review): the meter never says more than all of the cook. Far things in the mist of the town
 // were counted as his: with the town turned, on a tall phone, it said thousands of per cent, and "at least 90 %" passed for nothing.
 test('CA-9 412×915: o medidor nunca diz mais que o cozinheiro inteiro (cidade girada e cidade inteira)', { timeout: 200000 }, async () => {

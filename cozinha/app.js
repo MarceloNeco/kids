@@ -5,8 +5,8 @@
    ?teste no endereço: tempos de espera bem curtos e frutas já maduras (usado pelos testes automáticos). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.21.0';
-  var APP_UPDATED = '30/Dez/2026';
+  var APP_VERSION = '0.22.0';
+  var APP_UPDATED = '31/Dez/2026';
   var D = window.CozinhaDados, L = window.CozinhaLogica, ART = window.CozinhaDesenhos, C = window.CozinhaCenas;
   var RAPIDO = /[?&]teste\b/.test(location.search);
   var V = RAPIDO ? 0.12 : 1;   // multiplica os tempos de espera
@@ -278,7 +278,17 @@
   $('btEntrar').addEventListener('click', function () {
     Som.acordar();
     try { if (window.matchMedia && matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); } catch (e) { /* ok */ }
-    mostrar('menu');   // a capa não fica no histórico: o Voltar do celular na escolha da receita sai do jogo
+    withPeople(enter);
+  });
+  // the modelled people (people3d.js) may still be on their way: the game goes on when they are ready, or after 5 s with whoever arrived
+  function withPeople(go) {
+    var P = window.People3D; if (!P || P.estado() === 'ready') return go();
+    var bt = $('btEntrar'), done = false, end = function () { if (done) return; done = true; bt.classList.remove('esperando'); bt.removeAttribute('aria-busy'); go(); };
+    bt.classList.add('esperando'); bt.setAttribute('aria-busy', 'true'); P.pronto.then(end, end); setTimeout(end, 5000);
+  }
+  function enter() {
+    // a capa não fica no histórico: o Voltar do celular na escolha da receita sai do jogo
+    mostrar('menu');
     // o aparelho pede menos movimento e a família ainda não escolheu: pergunta uma vez (nos testes, não)
     if (!RAPIDO && pref.movimento == null && aparelhoPedeCalma()) setTimeout(function () {
       abrirDialogo('<div class="ing-foto emoji" aria-hidden="true">🎬</div><h3 id="dialogoTitulo">' + t('Ligar as animações do jogo?', 'Turn on the game animations?', '¿Encender las animaciones del juego?') + '</h3>' +
@@ -286,7 +296,7 @@
         '<div class="linha-botoes"><button type="button" class="grande verde" data-acao="ligar">' + t('🎬 Ligar as animações', '🎬 Turn them on', '🎬 Encenderlas') + '</button><button type="button" class="medio" data-acao="parado">' + t('Deixar parado', 'Keep it still', 'Dejarlo quieto') + '</button></div>',
         function (a) { if (a === 'fora') return; pref.movimento = a === 'ligar'; salvarPref(); aplicarMovimento(); });
     }, 400);
-  });
+  }
   $('btVoz').addEventListener('click', function () { pref.voz = !pref.voz; salvarPref(); traduzir(); aviso(pref.voz ? t('🗣️ Voz ligada', '🗣️ Voice on', '🗣️ Voz activada') : t('🗣️ Voz desligada', '🗣️ Voice off', '🗣️ Voz desactivada'), 1500, true); if (!pref.voz && window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* ok */ } });
   $('btEfeitos').addEventListener('click', function () { pref.efeitos = !pref.efeitos; salvarPref(); traduzir(); Som.toca('toque'); });
   $('btVozVovo').addEventListener('click', trocarVozVovo);

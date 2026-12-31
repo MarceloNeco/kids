@@ -8,6 +8,7 @@
    Built from parts: teste/personagens3d.test.js checks that nothing floats, is cut or leans off the axis, and
    teste/characters-look.test.js the face, the blink, the sizes and the number of drawings. */
 import { THREE, box, soft, cyl, ball, cone, capsule, torus, glow, group, bake, footShadow, paint } from './stage3d.js';
+import * as People from './people3d.js';
 
 const SKIN = '#f3c19a', INK = '#3b2412', WOOD = '#c98a4b';
 
@@ -156,12 +157,19 @@ const topHair = h => { curls(h); locks(h, HAIR, [[-0.2, 0.34, 0.1, 0.18], [0.03,
 const toque = h => {
   h.add(turned([[0.325, 0.235], [0.344, 0.3], [0.346, 0.47]], '#ffffff'), turned([[0.358, 0.44], [0.43, 0.54], [0.475, 0.68], [0.45, 0.83], [0.33, 0.93], [0.15, 0.965], [0, 0.968]], '#ffffff', 0, 0, 0, 0, 24));
 };
+// what is worn on the head, alone: it also goes on the head of a modelled cook
+const WEAR = {
+  'hat-bow'(h) { h.add(bow('#ff5e9c', 0, 0.56, 0.1, 1.9)); },
+  'hat-cap'(h) { h.add(dome(0.42, '#3aa0e8', 0, 0.2, -0.04, 1.13, 0.86, 1.13), soft(0.56, 0.06, 0.36, '#2678b8', 0, 0.26, 0.43, 0.025), orb(0.055, '#ffffff', 0, 0.565, -0.04), turned([[0.455, 0.185], [0.482, 0.2], [0.486, 0.24], [0.476, 0.28]], '#2678b8', 0, 0, -0.04, 0, 24)); },
+  'hat-ears'(h) { for (const s of [-1, 1]) { const e = cone(0.17, 0.36, HAIR, s * 0.25, 0.42, 0.0, 16), i = cone(0.095, 0.24, '#ff9fc4', s * 0.25, 0.45, 0.075, 12); e.rotation.z = i.rotation.z = -s * 0.28; h.add(e, i); } h.add(torus(0.452, 0.035, Math.PI, '#ff9fc4', 0, 0.07, 0.04)); },
+  'hat-crown'(h) { h.add(turned([[0.275, 0.4], [0.3, 0.41], [0.31, 0.5], [0.325, 0.6]], '#ffd23f'), cyl(0.3, 0.28, 0.2, '#ffd23f', 0, 0.38, 0, 24)); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * 0.27, z = Math.sin(a) * 0.27; h.add(cone(0.085, 0.22, '#ffd23f', x, 0.55, z, 10), orb(0.047, i % 2 ? '#e84a3c' : '#3aa0e8', x, 0.78, z)); } h.add(orb(0.055, '#e84a3c', 0, 0.48, 0.31)); }
+};
 const HAT = {
   none: topHair,
-  'hat-bow'(h) { topHair(h); h.add(bow('#ff5e9c', 0, 0.56, 0.1, 1.9)); },
-  'hat-cap'(h) { curls(h, true); h.add(dome(0.42, '#3aa0e8', 0, 0.2, -0.04, 1.13, 0.86, 1.13), soft(0.56, 0.06, 0.36, '#2678b8', 0, 0.26, 0.43, 0.025), orb(0.055, '#ffffff', 0, 0.565, -0.04), turned([[0.455, 0.185], [0.482, 0.2], [0.486, 0.24], [0.476, 0.28]], '#2678b8', 0, 0, -0.04, 0, 24)); },
-  'hat-ears'(h) { topHair(h); for (const s of [-1, 1]) { const e = cone(0.17, 0.36, HAIR, s * 0.25, 0.42, 0.0, 16), i = cone(0.095, 0.24, '#ff9fc4', s * 0.25, 0.45, 0.075, 12); e.rotation.z = i.rotation.z = -s * 0.28; h.add(e, i); } h.add(torus(0.452, 0.035, Math.PI, '#ff9fc4', 0, 0.07, 0.04)); },
-  'hat-crown'(h) { topHair(h); h.add(turned([[0.275, 0.4], [0.3, 0.41], [0.31, 0.5], [0.325, 0.6]], '#ffd23f'), cyl(0.3, 0.28, 0.2, '#ffd23f', 0, 0.38, 0, 24)); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * 0.27, z = Math.sin(a) * 0.27; h.add(cone(0.085, 0.22, '#ffd23f', x, 0.55, z, 10), orb(0.047, i % 2 ? '#e84a3c' : '#3aa0e8', x, 0.78, z)); } h.add(orb(0.055, '#e84a3c', 0, 0.48, 0.31)); }
+  'hat-bow'(h) { topHair(h); WEAR['hat-bow'](h); },
+  'hat-cap'(h) { curls(h, true); WEAR['hat-cap'](h); },
+  'hat-ears'(h) { topHair(h); WEAR['hat-ears'](h); },
+  'hat-crown'(h) { topHair(h); WEAR['hat-crown'](h); }
 };
 // the little open car of the cook: looks at +x, the seat is at its middle
 const CAR = { 'car-red': '#e84a3c', 'car-blue': '#3aa0e8', 'car-pink': '#ff7fb4', 'car-purple': '#8e6bff' };
@@ -174,10 +182,39 @@ export function buggy(id) {
   bake(g); const s = footShadow(1.5); s.scale.set(1.45, 0.85, 1); g.add(s); return g;
 }
 // sitting at the wheel
-export function drive(c, t) { const u = c.userData; u.legs.forEach(l => { l.rotation.x = -1.45; }); u.arms.forEach((a, i) => { a.rotation.x = -1.05 + Math.sin(t * 5 + i * 3) * 0.08; }); c.position.y = u.baseY + Math.abs(Math.sin(t * 9)) * 0.03; u.head.rotation.z = Math.sin(t * 3) * 0.05; u.head.rotation.x = 0; u.shadow.position.y = 0.03 - (c.position.y - u.baseY); }
+// sitting: a modelled body has longer legs and sits lower, so that its hips are where the seat is
+export function drive(c, t) { const u = c.userData; u.legs.forEach(l => { l.rotation.x = -1.45; }); u.arms.forEach((a, i) => { a.rotation.x = -1.05 + Math.sin(t * 5 + i * 3) * 0.08; }); const hop = Math.abs(Math.sin(t * 9)) * 0.03; c.position.y = u.baseY - (u.drop || 0) * c.scale.y + hop; u.head.rotation.z = Math.sin(t * 3) * 0.05; u.head.rotation.x = 0; u.shadow.position.y = 0.03 - hop + (u.drop || 0); }
 
+// the basket of the cook, hung from the hand
+const basket = a => {
+      a.add(turned([[0, -0.74], [0.15, -0.74], [0.18, -0.7], [0.215, -0.56], [0.225, -0.52]], WOOD, 0, 0, 0.06, 0, 14), cyl(0.236, 0.228, 0.04, '#e0a868', 0, -0.54, 0.06, 14), piece('h0.17', () => new THREE.TorusGeometry(0.17, 0.025, 6, 12, Math.PI), '#a8692f', 0, -0.52, 0.06));
+      for (const y of [-0.68, -0.62]) { const w = wide([[0.18, -0.7], [0.215, -0.56]], y) + 0.006; a.add(cyl(w + 0.004, w, 0.018, '#a8692f', 0, y, 0.06, 14)); }
+      a.add(orb(0.085, '#e8432f', -0.07, -0.5, 0.1), orb(0.085, '#7bc950', 0.07, -0.5, 0.03), orb(0.07, '#ffb21a', 0.0, -0.49, -0.04), cone(0.03, 0.05, '#3f8f2e', -0.07, -0.43, 0.1, 6));
+};
+// a hat of the wardrobe on a modelled head: [its size beside the head built in code, how far up, how far to the front]
+const HAT_FIT = { 'hat-bow': [0.85, -0.15, 0], 'hat-cap': [0.9, -0.1, 0], 'hat-ears': [0.86, -0.07, 0], 'hat-crown': [0.85, -0.09, 0] };
+// the modelled cook, when the model has arrived: with the tall hat, or bare-headed under a hat of the wardrobe
+// the apron of a modelled cook in the colour of the wardrobe: the cloth keeps its folds (how light each point of it was)
+function dyed(id) {
+  if (!APRON[id] || id === 'apron-white') return null;
+  const n = parseInt(APRON[id].slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return { key: id, paint(d, m) {
+    for (let i = 0; i < d.length; i += 4) {
+      const a = m[i] / 255, dot = id === 'apron-dots' ? m[i + 1] / 255 : 0, pocket = id === 'apron-gold' ? m[i + 2] / 255 : 0;
+      if (a > 0) { const light = Math.min(1.06, Math.max(d[i], d[i + 1], d[i + 2]) / 238), R = (r + (255 - r) * dot) * light, G = (g + (255 - g) * dot) * light, B = (b + (255 - b) * dot) * light; d[i] += (R - d[i]) * a; d[i + 1] += (G - d[i + 1]) * a; d[i + 2] += (B - d[i + 2]) * a; }
+      // on the golden apron the pocket is white, as on the cook built in code
+      if (pocket > 0) { const light = d[i]; d[i + 1] += (light - d[i + 1]) * pocket; d[i + 2] += (light - d[i + 2]) * pocket; }
+    }
+  } };
+}
+function modelled(L, bare, hold) {
+  const g = People.make(bare ? 'cook-bare' : 'cook', { hold, tint: dyed(L.apron) }); if (!g) return null;
+  if (bare && WEAR[L.hat]) { const hat = new THREE.Group(), fit = HAT_FIT[L.hat], k = g.userData.r / 0.356; WEAR[L.hat](hat); hat.scale.setScalar(fit[0] * k); hat.position.set(0, fit[1] * k, fit[2] * k); g.userData.head.add(bake(hat)); }
+  return g;
+}
 export function cook(opts) {
   opts = opts || {}; const L = opts.look || look(), color = APRON[L.apron] || APRON['apron-white'], bare = L.hat && L.hat !== 'hat-chef', T = shirtOf(0.335);
+  const hold = opts.hold || (opts.basket === false ? null : basket), made = modelled(L, bare, hold); if (made) return made;
   const g = person({
     pants: '#3f6fb0', shirt: '#ff7a3d', shoes: '#e8432f', sole: '#ffffff', socks: '#ffffff', cuff: '#ffb07a',
     body: b => {
@@ -190,16 +227,13 @@ export function cook(opts) {
       const knot = '#e84a3c'; b.add(orb(0.045, knot, 0, 0.57, wide(T, 0.57) + 0.035, 1.1, 0.9, 0.7)); for (const s of [-1, 1]) { const tail = cone(0.05, 0.13, knot, s * 0.05, 0.435, wide(T, 0.5) + 0.028, 8); tail.rotation.z = s * 0.5 + Math.PI; tail.scale.z = 0.35; b.add(tail); }
     },
     head: h => { skull(h, { hair: '#5c3118' }); if (bare) return HAT[L.hat] ? HAT[L.hat](h) : HAT.none(h); curls(h); toque(h); },
-    hold: opts.hold || (opts.basket === false ? null : a => {
-      a.add(turned([[0, -0.74], [0.15, -0.74], [0.18, -0.7], [0.215, -0.56], [0.225, -0.52]], WOOD, 0, 0, 0.06, 0, 14), cyl(0.236, 0.228, 0.04, '#e0a868', 0, -0.54, 0.06, 14), piece('h0.17', () => new THREE.TorusGeometry(0.17, 0.025, 6, 12, Math.PI), '#a8692f', 0, -0.52, 0.06));
-      for (const y of [-0.68, -0.62]) { const w = wide([[0.18, -0.7], [0.215, -0.56]], y) + 0.006; a.add(cyl(w + 0.004, w, 0.018, '#a8692f', 0, y, 0.06, 14)); }
-      a.add(orb(0.085, '#e8432f', -0.07, -0.5, 0.1), orb(0.085, '#7bc950', 0.07, -0.5, 0.03), orb(0.07, '#ffb21a', 0.0, -0.49, -0.04), cone(0.03, 0.05, '#3f8f2e', -0.07, -0.43, 0.1, 6));
-    })
+    hold
   });
   return g;
 }
 export function grandma(opts) {
-  opts = opts || {}; const dress = opts.dress || '#b985e0', D = dressOf(0.455, -0.21), grey = '#eceaf2';
+  opts = opts || {}; const made = People.make(opts.dress ? 'vovo-a' : 'cida', { hold: opts.hold }); if (made) return made;
+  const dress = opts.dress || '#b985e0', D = dressOf(0.455, -0.21), grey = '#eceaf2';
   return person({
     hold: opts.hold, pants: '#f6eefc', shirt: opts.dress || '#c79be8', shoes: '#6b4a8a', hip: 0.34, skin: '#f1c3a2', cuff: '#ffffff',
     body: b => {
@@ -220,6 +254,7 @@ export const spectacles = (h, color) => { for (const s of [-1, 1]) h.add(stick(p
 export const moustache = (h, color) => { for (const s of [-1, 1]) { const m = orb(0.07, color, s * 0.075, -0.125, 0.405, 1.25, 0.52, 0.5); m.rotation.z = -s * 0.32; h.add(m); } };
 // kind: 'mercado' (Seu Zé), 'padaria' (Seu Joaquim), 'feira' (Dona Rosa)
 export function shopkeeper(kind) {
+  const made = People.make(kind); if (made) return made;
   const look = { mercado: ['#2b8a7e', '#2bb6a8'], padaria: ['#d8d2c8', '#fbf7ef'], feira: ['#d6457c', '#ff6f9f'] }[kind] || ['#2b8a7e', '#2bb6a8'], T = shirtOf(0.36);
   const skin = kind === 'mercado' ? '#c98d62' : '#efbd96', hair = kind === 'mercado' ? '#3b2412' : kind === 'padaria' ? '#a9a9b2' : '#4a2a1a';
   return person({
