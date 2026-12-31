@@ -53,12 +53,15 @@ function pourPose(from, target, f, start) {
   from.root.rotation.z = -a; from.root.position.copy(L).sub(from.lip.clone().applyAxisAngle(new V3(0, 0, 1), -a)); return a;
 }
 const POUR = [0.4, 0.8];
+// the modelled cook has the head of a real child, smaller than the head of the toy built in code: at the counter he
+// stands closer (bigger) and lower, so that his face is as easy to see as before (spec nada-tapa-nada, R4)
+const MODEL_SIZE = 2.15, MODEL_FLOOR = -2.5;
 
 function abrir(host, info) {
   const p = info.passo, a = p.a, calm = info.calmo, R = info.ritmo, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, 1, 0.1, 80), st = { acao: a, quadros: 0, soltas: 0, nivel: info.nivel || 0, pedacos: 0 };
   const sun = light(scene, 5, { floor: '#e8c9a0' }); sun.shadow.mapSize.set(1024, 1024);
   if (!kitchen) kitchen = { room: room(), chef: cook({ basket: false }) };
-  scene.add(kitchen.room); const chef = kitchen.chef; chef.rotation.y = 0; chef.scale.setScalar(1.5); chef.position.set(0, -1.05, -2.35); chef.userData.legs.forEach(l => { l.visible = false; }); chef.userData.shadow.visible = false; scene.add(chef);
+  scene.add(kitchen.room); const chef = kitchen.chef; chef.rotation.y = 0; const FLOOR = chef.userData.model ? MODEL_FLOOR : -1.05; chef.scale.setScalar(chef.userData.model ? MODEL_SIZE : 1.5); chef.position.set(0, FLOOR, -2.35); chef.userData.legs.forEach(l => { l.visible = false; }); chef.userData.shadow.visible = false; scene.add(chef);
   let view, closed = false, clock = 0, arms = 0.25, armsNow = 0, cheer = 0, busyUntil = 0, box3 = { w: 2, h: 1.5, z0: -0.9, z1: 1.3 };
   const jobs = [], each = [], timers = [];
   const touch = s => { busyUntil = clock + (s || 1); };
@@ -339,7 +342,7 @@ function abrir(host, info) {
     if (!blocks) blocks = blockers();
     // the cook at x, the camera at this height: true when no box is in front of the head
     const stand = (x, up) => {
-      chef.position.x = x; chef.position.y = -1.05; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
+      chef.position.x = x; chef.position.y = FLOOR; chef.rotation.y = Math.max(-0.45, Math.min(0.45, -x * 0.16)); chef.updateMatrixWorld(true); head.setFromObject(chef.userData.head); head.max.y += calm ? 0.06 : 0.3;
       frame(cam, base.concat(corners(head)), 0, up, room); cam.updateMatrixWorld(); const f = flat(head);
       const hit = q => Math.min(f[2], q[2]) - Math.max(f[0], q[0]) > -0.02 && Math.min(f[3], q[3]) - Math.max(f[1], q[1]) > -0.02;
       // things of the page that float over the scene (points of the scene, y down) must not be over the head either
@@ -358,7 +361,7 @@ function abrir(host, info) {
     steam.list.forEach((s, i) => { s.visible = steam.on > 0.1 && !calm; if (!s.visible) return; const f = (t * 0.45 + i / 6) % 1; s.position.set(steam.at.x + Math.sin(t + i * 2) * 0.12 + (i % 3 - 1) * 0.35, steam.at.y + f * 1.3, steam.at.z); s.scale.setScalar(Math.sin(f * Math.PI) * 0.75 + 0.01); });
     if (fire && fire.on > 0.02) { fire.flames.scale.y = fire.on * (calm ? 1 : 0.85 + Math.sin(t * 17) * 0.12); fire.flames.rotation.y = calm ? 0 : Math.sin(t * 9) * 0.05; }
     const u = chef.userData; cheer = Math.max(0, cheer - dt / 1.1); armsNow += (arms - armsNow) * Math.min(1, dt * 7); const j = calm ? 0 : Math.abs(Math.sin(cheer * Math.PI * 2)) * 0.22 * (cheer > 0 ? 1 : 0);
-    chef.position.y = -1.05 + j; u.arms.forEach((m, i) => { m.rotation.x = cheer > 0 ? -2.7 : -1.2 * armsNow + Math.sin(t * 2.2 + i) * 0.05; m.rotation.z = (i ? 1 : -1) * (cheer > 0 ? 0.4 : 0.22); }); u.head.rotation.z = Math.sin(t * 1.3) * 0.04; u.head.rotation.x = -0.34;
+    chef.position.y = FLOOR + j; u.arms.forEach((m, i) => { m.rotation.x = cheer > 0 ? -2.7 : -1.2 * armsNow + Math.sin(t * 2.2 + i) * 0.05; m.rotation.z = (i ? 1 : -1) * (cheer > 0 ? 0.4 : 0.22); }); u.head.rotation.z = Math.sin(t * 1.3) * 0.04; u.head.rotation.x = -0.34;
   }
   view = { host, scene, camera: cam, shadows: 'live', update, resize: reframe, busy: () => jobs.length > 0 || clock < busyUntil || !!(machine && machine.k > 0.02) };
   open = T; show(view); reframe(); window.addEventListener('resize', reframe); return T;

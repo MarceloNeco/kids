@@ -77,12 +77,16 @@ modelados, as regras R2 a R7 de `mao-na-massa-bonecos.md` (o que muda está na s
 - **CA-11** · À mesa, o garfo chega à boca, os rostos ficam inteiros e os nomes fora dos rostos, de 1 a 6 pessoas.
   Teste: `mesa3d.test.js` e `sight-table.test.js` (os de antes).
 - **CA-12** · A bateria inteira de `cozinha/teste/` passa. Teste: a bateria.
+- **CA-14** · Dada a casa da Dona Cida em celular em pé e deitado, tablet deitado e tela larga, Então a cabeça dela
+  aparece inteira, dentro da cena, e o balão da fala não fica em cima do rosto (no tablet deitado e na tela larga o
+  balão fica ao lado da cabeça). Teste: `people-model.test.js`. Achado olhando as fotos da primeira montagem: como
+  modelo ela é mais alta e a cabeça é menor, e ficava atrás do próprio balão; nessa cena ela tem a altura de antes.
 - **CA-13** · Bonito de ver e parecido com o que o dono aprovou. Sem teste: conferido em fotos tiradas dentro do jogo
   (cidade, lugares, passos, lavar as mãos, mesa, prêmios).
 
 ## Desempenho desde o desenho
 
-Sem servidor e sem dado. O jogo passa de 2,9 MB para cerca de 9,5 MB (13 modelos, 6,5 MB); os modelos são lidos uma vez,
+Sem servidor e sem dado. O jogo passa de 2,9 MB para 9,2 MB (13 modelos e dois mapas de avental, 6,5 MB); os modelos são lidos uma vez,
 ao abrir a página, todos juntos, e cada cena monta os seus bonecos na hora, sem esperar (por isso a reserva de M5). Cada
 modelo tem uma pintura de 1024 × 1024 pontos; a pintura de um avental de outra cor é feita uma vez, na primeira vez que
 aparece. Seguir as alças custa umas 30 contas de matriz por pessoa e por quadro. Medir antes e depois, com as mesmas

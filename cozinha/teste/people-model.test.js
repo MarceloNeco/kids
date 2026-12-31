@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { iniciar, fechar, abrir } = require('./navegador.js');
+const { iniciar, fechar, abrir, comecar } = require('./navegador.js');
 
 test.before(iniciar);
 test.after(fechar);
@@ -255,4 +255,24 @@ test('M5: models that never arrive hold the entry for 5 seconds at most, and the
   assert.ok(took > 4000 && took < 7500, 'the wait ends at 5 seconds: ' + took);
   assert.equal(await pg.evaluate(() => Characters3D.build('cook').userData.model || null), null, 'the cook is built in code');
   assert.deepEqual(thrown, []); await r.ctx.close();
+});
+
+// found by looking at the pictures of the first build: the neighbour, taller as a model, had her head behind her own balloon
+for (const [w, h] of [[390, 844], [844, 390], [1024, 768], [1920, 1080]]) test('CA-14 ' + w + '×' + h + ': at the neighbour, her face is whole and her balloon is not over it', { timeout: 120000 }, async () => {
+  const { ctx, pg, erros } = await abrir({ width: w, height: h }, { hasTouch: true }); await pg.goto(pg.url() + '&vila3d&lugar3d');
+  await pg.waitForFunction(() => window.People3D); await pg.evaluate(() => People3D.pronto); await comecar(pg, 'medio', 'bolo-cenoura');
+  await pg.evaluate(() => document.querySelector('[data-lugar="vizinha"]').click()); await pg.waitForSelector('#lugar.ativa', { timeout: 30000 });
+  await pg.waitForFunction(() => { const m = window.Places3D && Places3D.medir(); return m && m.rest && m.other; }, null, { timeout: 15000 }); await pg.waitForTimeout(900);
+  const m = await pg.evaluate(() => {
+    const s = Places3D.medir(), host = document.querySelector('#lugar canvas').getBoundingClientRect(), f = s.other.box, out = { part: s.other.part, face: f, w: s.w, h: s.h, over: [] };
+    for (const el of document.querySelectorAll('#lugar .balao, #lugar .pedido, #lugar .favores, #lugar button')) { const r = el.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden' || +getComputedStyle(el).opacity < 0.1) continue;
+      const ix = Math.min(f[2], r.right - host.left) - Math.max(f[0], r.left - host.left), iy = Math.min(f[3], r.bottom - host.top) - Math.max(f[1], r.top - host.top); if (ix > 0 && iy > 0) out.over.push((el.className || el.id) + ' ' + (ix * iy / ((f[2] - f[0]) * (f[3] - f[1]))).toFixed(2)); }
+    out.balloon = !!document.querySelector('#lugar .balao') && document.querySelector('#lugar .balao').getBoundingClientRect().height > 0; return out;
+  });
+  assert.ok(m.balloon, 'the balloon is on the page');
+  assert.ok(m.part >= 0.9, 'her head shows: ' + m.part.toFixed(2));
+  assert.ok(m.face[0] >= 0 && m.face[1] >= 0 && m.face[2] <= m.w && m.face[3] <= m.h, 'her head is inside the scene: ' + m.face + ' of ' + m.w + '×' + m.h);
+  assert.ok(m.face[3] - m.face[1] >= Math.min(m.w, m.h) * 0.06, 'her head is not tiny: ' + (m.face[3] - m.face[1]));
+  assert.deepEqual(m.over.filter(o => +o.split(' ').pop() > 0.1), [], 'over her face');
+  assert.deepEqual(clean(erros), []); await ctx.close();
 });
