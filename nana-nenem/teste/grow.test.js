@@ -24,8 +24,8 @@ const raw = (pg, id, put) => pg.evaluate(([id, put]) => new Promise((ok, bad) =>
   const r = indexedDB.open(window.BabyKeep.NAME, 1); r.onerror = () => bad(r.error);
   r.onsuccess = () => { const tx = r.result.transaction(['babies'], put ? 'readwrite' : 'readonly'), s = tx.objectStore('babies'); let out = null; if (put) s.put(put); else { const q = s.get(id); q.onsuccess = () => { out = q.result; }; } tx.oncomplete = () => { r.result.close(); ok(out); }; tx.onerror = () => bad(tx.error); };
 }), [id, put || null]);
-// the mean colour of a small square of his living drawing, around a point of his body
-const colour = (pg, name, dy = 0) => pg.evaluate(([n, dy]) => { const p = window.__baby.at(n), v = window.__baby.pixels(p.x - 5, p.y + dy - 5, 10, 10), c = [0, 0, 0]; v.forEach((q, i) => { c[i % 3] += q / (v.length / 3); }); return c; }, [name, dy]);
+// the mean color of a small square of his living drawing, around a point of his body
+const color = (pg, name, dy = 0) => pg.evaluate(([n, dy]) => { const p = window.__baby.at(n), v = window.__baby.pixels(p.x - 5, p.y + dy - 5, 10, 10), c = [0, 0, 0]; v.forEach((q, i) => { c[i % 3] += q / (v.length / 3); }); return c; }, [name, dy]);
 const hair = c => c[0] < 185 && c[0] - c[2] > 30;          // brown; the cap of the newborn is cream
 // one note a frame: what the game says, what the painter got, and his living drawing as the page shows it
 const record = pg => pg.evaluate(() => {
@@ -84,19 +84,20 @@ test('CA-122 and CA-127: the candle is on the night screen only when his nights 
 test('CA-123: the choice: he as he is and he bigger, side by side, whole, with names in the three languages', { timeout: 180000 }, async () => {
   const names = {};
   for (const [i, size] of SIZES.entries()) {
-    const locale = ['pt-BR', 'en-US', 'es-ES', 'pt-BR'][i], pg = await withBaby(RIPE, { viewport: view(size), locale }); await until(pg, () => window.__game.state().screen === 'night'); await pg.click('#candle'); await until(pg, () => window.__game.state().screen === 'grow'); await rest(pg);
+    const locale = ['pt-BR', 'en-US', 'es-ES', 'pt-BR'][i], pg = await withBaby(RIPE, { viewport: view(size), locale }); await until(pg, () => window.__game.state().screen === 'night'); const candle = await pg.getAttribute('#candle', 'aria-label'); await pg.click('#candle'); await until(pg, () => window.__game.state().screen === 'grow'); await rest(pg);
     const what = size.join('x'), b = await boxes(pg, ['#stay', '#bigger', '#help', '.bolinho-nav', '#nokeep', '#who', '#tray button']), a = b['#stay'][0], z = b['#bigger'][0]; assert.ok(a && z, what + ': the two pictures are not there');
     for (const c of [a, z]) { assert.ok(c[0] >= 0 && c[1] >= 0 && c[2] <= size[0] && c[3] <= size[1], what + ': a picture is out of the screen'); assert.ok(c[2] - c[0] >= 96 && c[3] - c[1] >= 96, what + ': a picture is smaller than 96 points'); }
     assert.ok(!over(a, z), what + ': the two pictures touch'); assert.ok(a[2] <= z[0], what + ': he as he is must be on the left');
     for (const s of ['#help', '.bolinho-nav', '#nokeep', '#who']) b[s].forEach(o => { assert.ok(!over(a, o) && !over(z, o), what + ': ' + s + ' is over a picture'); });
     assert.equal(b['#tray button'].length, 2, what + ': something else to tap on the choice screen');
-    // each is a picture of him, not a blank disc: many colours in it
+    // each is a picture of him, not a blank disc: many colors in it
     for (const id of ['#stay', '#bigger']) assert.ok(await pg.evaluate(q => { const c = document.querySelector(q + ' canvas'); if (!c) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 4 * 97) seen.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return seen.size; }, id) > 12, what + ': ' + id + ' is not a picture of him');
     // he as he is wears the cap of the newborn; the bigger one is bareheaded, with his hair
     const top = id => pg.evaluate(q => { const c = document.querySelector(q + ' canvas'), w = c.width, h = c.height, d = c.getContext('2d').getImageData(Math.round(w * .4), Math.round(h * .14), Math.round(w * .2), Math.round(h * .1)).data, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) m[k] += d[i + k] / (d.length / 4); return m; }, id);
     const cap = await top('#stay'), head = await top('#bigger'); assert.ok(!hair(cap), what + ': he as he is has no cap (' + cap.map(Math.round) + ')'); assert.ok(hair(head), what + ': the bigger one is not the baby of 7 months, bareheaded (' + head.map(Math.round) + ')');
-    names[locale] = [await pg.getAttribute('#stay', 'aria-label'), await pg.getAttribute('#bigger', 'aria-label'), await pg.getAttribute('#candle', 'aria-label').catch(() => null)]; await pg.context().close();
+    names[locale] = [await pg.getAttribute('#stay', 'aria-label'), await pg.getAttribute('#bigger', 'aria-label'), candle]; await pg.context().close();
   }
+  for (const l of ['pt-BR', 'en-US', 'es-ES']) assert.ok(names[l][2] && names[l][2].length > 8, 'the candle has no name in ' + l); assert.notEqual(names['pt-BR'][2], names['en-US'][2]); assert.notEqual(names['en-US'][2], names['es-ES'][2]); assert.notEqual(names['pt-BR'][2], names['es-ES'][2]);
   assert.notEqual(names['pt-BR'][0], names['pt-BR'][1]); assert.notEqual(names['pt-BR'][0], names['en-US'][0]); assert.notEqual(names['en-US'][1], names['es-ES'][1]); assert.notEqual(names['pt-BR'][1], names['es-ES'][1]);
 });
 
@@ -139,7 +140,7 @@ test('CA-128: by the keyboard alone: the candle, back, the candle again, and gro
 test('CA-129 and CA-130: at 7 months he sits bareheaded and is alive: blinks, looks, laughs, opens his mouth for milk, turns away', { timeout: 90000 }, async () => {
   const pg = await withBaby(Object.assign({}, BIG, { want: 'feed' })); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg);
   let s = await state(pg); assert.equal(s.baby.age, 'seven'); assert.equal(s.drawn, 'baby'); assert.equal(s.shown, 'seven', 'the paintings in use are not the ones of 7 months'); assert.equal(s.place, 'mat');
-  assert.ok(hair(await colour(pg, 'cap', 26)), 'the top of his head is not hair: ' + JSON.stringify(await colour(pg, 'cap', 26)));
+  assert.ok(hair(await color(pg, 'cap', 26)), 'the top of his head is not hair: ' + JSON.stringify(await color(pg, 'cap', 26)));
   const n = (await pg.evaluate(() => window.__baby.state())).blinks; await until(pg, n => window.__baby.state().blinks > n, n, 9000);
   // he looks at the finger
   const box = await pg.evaluate(() => window.__baby.box()), head = await pg.evaluate(() => window.__baby.at('head'));
@@ -201,7 +202,7 @@ test('CA-133: the night at 7 months: rocked, in the crib on his back without a c
 test('CA-134: his tone of skin, sitting and in every whole painting', { timeout: 120000 }, async () => {
   const reds = { sit: [], lap: [], shoulder: [], arms: [], lying: [], bare: [] };
   for (const skin of [0, 1, 2]) {
-    const pg = await withBaby(Object.assign({}, BIG, { skin, want: 'feed' })); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg); reds.sit.push((await colour(pg, 'cheek'))[0]);
+    const pg = await withBaby(Object.assign({}, BIG, { skin, want: 'feed' })); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg); reds.sit.push((await color(pg, 'cheek'))[0]);
     const r = await pg.evaluate(() => { const G = window.__game.geo(), out = {}; [['lap', G.low], ['shoulder', G.high], ['arms', G.low], ['lying', G.flat], ['bare', G.bare]].forEach(x => { out[x[0]] = window.__game.dyed(x[0], [x[1][0] + x[1][2] * .5 - 6, x[1][1] + x[1][3] * .78 - 6, 12, 12]); }); return out; });
     for (const n of Object.keys(r)) { assert.ok(r[n] && r[n][3] > 200, n + ' has no paint where his face is'); reds[n].push(r[n][0]); } await pg.context().close();
   }
@@ -278,4 +279,42 @@ test('CA-138 and CA-139: in the nursery each one as he is; the paintings of an a
   const tops = await pg.evaluate(() => Array.from(document.querySelectorAll('.baby-card')).map(e => { const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(Math.round(c.width / 2) - 4, Math.round(c.height * .2), 8, 8).data, v = [0, 0, 0]; for (let k = 0; k < d.length; k += 4) for (let j = 0; j < 3; j++) v[j] += d[k + j] / 64; return { id: e.dataset.id, v }; }));
   const big = tops.find(t => t.id === 'b1'), small = tops.find(t => t.id === 'b0'); assert.ok(hair(big.v), 'the bigger one has no hair in his picture: ' + JSON.stringify(big.v)); assert.ok(!hair(small.v) && small.v[0] > 200, 'the newborn has no cap in his picture: ' + JSON.stringify(small.v));
   await pg.click('.baby-card[data-id="b1"]'); await until(pg, () => window.__game.state().screen === 'room'); assert.equal((await state(pg)).baby.age, 'seven'); assert.deepEqual(pg.errors, []);
+});
+
+// from the independent review (spec bebe-fatia-5.md, RN-108 to RN-111)
+test('CA-158: in the darker tones his painted faces have no light line: over his forehead, laughing, each tone is the first one made darker by the same amount', { timeout: 120000 }, async () => {
+  const rows = [];
+  for (const skin of [0, 1, 2]) {
+    const pg = await withBaby(Object.assign({}, BIG, { want: 'feed', skin })); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg);
+    const belly = await pg.evaluate(() => window.__baby.at('belly')); await pg.mouse.move(belly.x, belly.y); await pg.mouse.down(); for (let i = 0; i < 30; i++) await pg.mouse.move(belly.x + Math.sin(i) * 40, belly.y + Math.cos(i) * 12);
+    await until(pg, () => window.__baby.state().face === 'laugh', null, 3000); await wait(350);
+    // the brightness of each row of a strip that goes up from his nose through his forehead
+    rows.push(await pg.evaluate(() => { const n = window.__baby.at('nose'), out = []; for (let y = -120; y <= -30; y += 3) { const v = window.__baby.pixels(n.x - 12, n.y + y, 24, 3); let l = 0; for (let i = 0; i < v.length; i += 3) l += (.3 * v[i] + .59 * v[i + 1] + .11 * v[i + 2]) / (v.length / 3); out.push(l); } return out; }));
+    await pg.mouse.up(); await pg.context().close();
+  }
+  // skin only: the first rows below his hair are left out (hair takes the tone in another measure)
+  const skinRows = rows[0].map((l, i) => i).filter(i => rows[0][i] > 195).slice(3); assert.ok(skinRows.length >= 12, 'the strip is not on his forehead (' + rows[0].map(Math.round) + ')');
+  for (const k of [1, 2]) { const r = skinRows.map(i => rows[k][i] / rows[0][i]), wide = Math.max(...r) / Math.min(...r); assert.ok(wide < 1.02, 'tone ' + k + ': a line across his forehead, ' + ((wide - 1) * 100).toFixed(1) + ' % lighter than the skin beside it (' + r.map(v => v.toFixed(3)) + ')'); }
+});
+const lap7 = /lap7\.(webp|png)/, cut = r => r.abort();
+test('CA-159: a painting of his age that does not come: the nursery says so with the button to load again, and his card comes by itself when the painting does', { timeout: 60000 }, async () => {
+  const pg = await withBaby([BIG], { stay: true, before: p => p.route(lap7, cut) }); await pg.waitForSelector('#renew', { timeout: 6000 }); assert.equal(await pg.locator('.baby-card').count(), 0);
+  const b = await boxes(pg, ['#renew', '#new', '#help', '.bolinho-nav', '#gear']); assert.equal(b['#renew'].length, 1); for (const s of ['#new', '#help', '.bolinho-nav', '#gear']) b[s].forEach(o => assert.ok(!over(b['#renew'][0], o), s + ' is over the button to load again'));
+  assert.ok((await pg.getAttribute('#renew', 'aria-label')).length > 4); assert.equal((await saved(pg)).length, 1, 'he is no longer kept');
+  await pg.unroute(lap7); await pg.waitForSelector('.baby-card', { timeout: 9000 }); assert.equal(await pg.locator('#renew').count(), 0, 'the button to load again stays when nothing is missing'); assert.deepEqual(pg.errors, []);
+});
+test('CA-160: the candle tapped while the paintings of the next age do not come: it says it is waiting, and the choice opens when they come', { timeout: 60000 }, async () => {
+  const pg = await withBaby(RIPE, { before: p => p.route(lap7, cut) }); await until(pg, () => window.__game.state().screen === 'night'); await rest(pg); await pg.click('#candle'); await wait(900);
+  assert.equal((await state(pg)).screen, 'night'); assert.equal(await pg.getAttribute('#candle', 'aria-busy'), 'true', 'the candle does not say it is waiting'); assert.ok(Number(await pg.evaluate(() => getComputedStyle(document.querySelector('#candle')).opacity)) < .8, 'the candle looks as before');
+  await pg.unroute(lap7); await until(pg, () => window.__game.state().screen === 'grow', null, 8000); assert.deepEqual(pg.errors, []);
+});
+for (const size of [[844, 390], [1024, 600], [1920, 1080]]) test('CA-161: lying down and on a big screen, at 7 months he is whole in the crib, and on the changer his hips and the cloth are in sight (' + size.join('x') + ')', { timeout: 90000 }, async () => {
+  const o = { viewport: view(size) }, H = size[1];
+  let pg = await withBaby(Object.assign({}, BIG, { asleep: true, want: null }), o); await until(pg, () => window.__game.state().screen === 'night'); await rest(pg);
+  const r = await pg.evaluate(() => { const g = window.__game.painted().find(g => g.name === 'bare'), F = window.__game.geo().bare, s = g.w / F[2], top = g.y - (F[1] + F[3] / 2) * s; return { top, bottom: top + 1400 * s }; });
+  assert.ok(r.top >= -2 && r.bottom <= H + 2, 'in the crib he goes from ' + Math.round(r.top) + ' to ' + Math.round(r.bottom) + ' on a screen ' + H + ' tall'); await pg.context().close();
+  pg = await withBaby(Object.assign({}, BIG, { want: 'diaper', feeds: 2 }), o); await until(pg, () => window.__game.state().screen === 'room'); await rest(pg); await tap(pg, await at(pg, 'care-diaper'));
+  await until(pg, () => { const s = window.__game.state(); return s.care === 'diaper' && s.place === 'changer' && !s.busy && !s.alone; }, null, 12000); await rest(pg);
+  const hips = await pg.evaluate(() => window.__game.at('hips')), c = await pg.evaluate(() => { const b = document.querySelector('#cover').getBoundingClientRect(); return [b.top, b.bottom]; }), seen = (Math.min(H, c[1]) - c[0]) / (c[1] - c[0]);
+  assert.ok(hips.y < H * .9, 'his hips are at ' + Math.round(hips.y) + ' of ' + H); assert.ok(seen > .8, 'only ' + Math.round(seen * 100) + ' % of the cloth is in sight');
 });

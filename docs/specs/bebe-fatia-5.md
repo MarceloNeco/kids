@@ -34,7 +34,8 @@ seguintes** (ver "Fora desta versão").
 - **RN-81.** Tocou no maior: ele cresce. Nesse instante, e antes de qualquer festa na tela, o neném guardado passa a ter a idade
   seguinte, `aged` zero e mais uma foto no álbum (`grew`, com o dia). Nome, tom de pele, cor da manta, dias, noites, plantinha e as
   fotos que já tinha ficam como estavam. Fechar o jogo no meio da festa não desfaz: ao voltar, ele está crescido.
-- **RN-82.** A festa de crescer: a tela escurece, luzinhas sobem, e ele aparece crescido, sentado e rindo. Dura cerca de 3 segundos e
+- **RN-82.** A festa de crescer: a tela escurece, luzinhas piscam, e no escuro ele já aparece crescido, dormindo no berço; então
+  acorda sentado no tapete, bocejando (corrigido em 31/Dez/2026: a ficha dizia "luzinhas sobem" e "sentado e rindo"). Dura cerca de 3 segundos e
   termina sozinha no quarto, de manhã, no dia seguinte (como "Mais um dia"). Com menos movimento pedido no aparelho não há luzinhas:
   só uma imagem dando lugar à outra. Sem som (os sons são do SonarONE).
 - **RN-83.** Crescer nunca acontece sozinho, nunca volta atrás e nunca pula idade: só o toque no retrato maior faz crescer, uma idade
@@ -66,6 +67,16 @@ seguintes** (ver "Fora desta versão").
   a velinha aparece. Quem só tem recém-nascido abre o jogo com o mesmo número de pinturas de antes.
 - **RN-94.** Toda pintura nova tem a cópia em PNG para aparelho sem WebP e pesa menos de 400 kB; a pintura em WebP está na lista de
   arquivos de `sw.js` (a cópia em PNG não, como nas outras pinturas do jogo: só o aparelho sem WebP a baixa).
+
+Da revisão independente (31/Dez/2026):
+
+- **RN-108.** Nos tons de pele mais escuros, as carinhas pintadas (riso, bocejo, boca aberta, piscar) não deixam linha clara na beirada:
+  a pele da peça tem o mesmo tom da pele ao lado.
+- **RN-109.** Se as pinturas da idade de um neném guardado não chegam, o berçário mostra o botão de carregar de novo (o neném continua
+  guardado), pede as pinturas outra vez sozinho, e o cartão dele aparece quando elas chegam.
+- **RN-110.** A velinha tocada enquanto as pinturas da idade seguinte não chegam fica marcada como esperando (mais apagada), pede de
+  novo sozinha, e a escolha abre quando elas chegam.
+- **RN-111.** Deitado e em tela grande, o neném de 7 meses cabe inteiro no berço, e no trocador o quadril dele e o paninho ficam à vista.
 
 ## Critérios de aceite
 
@@ -129,6 +140,15 @@ Viver com 7 meses:
 - **CA-139.** Dado o berçário só com recém-nascidos, então nenhuma pintura dos 7 meses foi pedida à rede; dado um de 7 meses, foram.
 - **CA-140.** Dado o jogo inteiro de um recém-nascido (as baterias `game`, `moves`, `help`, `baby`, `day`, `keep`, `files`), então tudo
   continua como era: os testes de antes passam sem mudança, fora os que conferiam a lista de arquivos e o formato.
+- **CA-158.** Dado o neném de 7 meses rindo em cada tom de pele, quando se mede o brilho de uma faixa que sobe do nariz pela testa,
+  então nos tons 1 e 2 cada linha da pele é a do tom 0 escurecida na mesma medida (diferença menor que 2 %).
+- **CA-159.** Dado um neném de 7 meses guardado e uma pintura dos 7 meses que não chega, quando o berçário abre, então aparece o botão
+  de carregar de novo, sem tapar nada, e ele continua guardado; quando a pintura passa a chegar, o cartão dele aparece sozinho e o
+  botão some.
+- **CA-160.** Dado um recém-nascido com a velinha e uma pintura dos 7 meses que não chega, quando a velinha é tocada, então a tela
+  continua a da noite e a velinha fica marcada como esperando; quando a pintura passa a chegar, a escolha abre.
+- **CA-161.** Dado o neném de 7 meses em 844 × 390, 1024 × 600 e 1920 × 1080, então no berço a pintura dele cabe inteira na tela, e no
+  trocador o quadril fica acima de 90 % da altura e mais de 80 % do paninho está à vista.
 
 ## Fora desta versão
 
@@ -148,3 +168,14 @@ costas sem touca, deitado acordado. Como foram pedidas e recortadas: repositóri
 ## Histórico
 
 - 30/Dez/2026: ficha escrita antes dos testes e do código.
+- 31/Dez/2026: construída. Mudanças na ficha pelo caminho: RN-94 e CA-119 (a cópia PNG existe e pesa menos de 400 kB; só o WebP entra
+  na lista do `sw.js`, como as outras pinturas do jogo). Três testes de `grow.test.js` estavam errados e foram acertados antes de valer:
+  a recusa (CA-130) oferecia a fralda, que ele só recusa depois de solta (quem ele recusa ainda na mão é o leite); o fim da fralda
+  (CA-132) olhava no descanso entre o fim do cuidado e a volta ao tapete; o caminho de volta do colo (CA-136) usava a regra antiga de
+  soltar. Um defeito de verdade achado pelos testes: nos braços, o lugar do rosto que o jogo dizia não balançava com a pintura da mamãe
+  no embalo (`faceAt`). Outro, achado pela bateria antiga: um comentário no meio de uma linha tinha engolido o resto dela e a barra do
+  sol sumiu (guarda nova em `files.test.js`: nenhum comentário engole código; outra: nenhuma função declarada duas vezes).
+  17 erros plantados, um de cada vez: 14 pegos de primeira; os 3 que escaparam apertaram testes (CA-120 já pegava, eu é que tinha rodado
+  o arquivo errado; CA-125 agora confere que ele muda de desenho com a tela ainda escura; CA-123 agora olha os dois retratos: touca num,
+  cabelo no outro). Bateria inteira do jogo verde: 186 testes em 10 arquivos.
+
