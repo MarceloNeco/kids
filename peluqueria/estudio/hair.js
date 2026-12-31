@@ -27,7 +27,8 @@
    A client may have more than one view (spec docs/specs/estudio-fatia-19.md): each keeps its own last turn (other). The
    wheel of the salon goes to the first one; the reveal asks for each by name (sides, toward), and from a view to another
    the hair passes through the client, unseen. A view may be mirrored (flip: its columns run the other way, the screen
-   draws it the other way round, and it is built when it is first wanted and given back when a client sits down), and its
+   draws it the other way round, and it is built when it is first wanted and given back when a client sits down), or
+   of the reveal alone (only: 'reveal': the wheel of the salon never goes to it; spec docs/specs/estudio-fatia-20.md), and its
    smile may be a whole body with another face (whole), which takes the place of the body while it shows.
    This file knows no client and no button: the clients come as a list (clients.js) and the screen
    (studio.js) says which tool is in the hand. */
@@ -1203,7 +1204,7 @@
     var id, to = null;
     if (!cur) return null;
     if (cur.of) to = clients[cur.of] || null;
-    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept && !clients[id].flip) to = clients[id];   // built: its paintings have come (a mirrored view is of the reveal only)
+    else for (id in clients) if (!to && clients[id].of === cur.id && clients[id].kept && !clients[id].flip && clients[id].only !== 'reveal') to = clients[id];   // built: its paintings have come (a mirrored view, and one that says so, are of the reveal only)
     return to && cur.some && !to.weave ? null : to;        // with braids in the hair the head turns only to a side that has its braids
   }
   // a number of one list of knots, where it is in another list of as many knots (straight between two knots, and beyond the last ones)
@@ -1440,7 +1441,17 @@
       waiting++;
       load(c[key], into, function (img) { if (img) c.pics[key] = img; else if (['messy', 'braid', 'spare', 'scalp'].indexOf(key) < 0 && FACE.indexOf(key) < 1) c.gone = true; arrived(); });
     }
-    function arrived() { if (--waiting) return; list.forEach(function (c) { if (c.gone) delete clients[c.id]; else build(c); }); then(); }
+    // all the paintings have come: each one of the list is built in a turn of its own, so that the page never stops for
+    // the time of two (the first one at once: a list of one is ready when this returns)
+    function arrived() {
+      var k = 0;
+      if (--waiting) return;
+      (function next() {
+        var c = list[k++];
+        if (c) { if (c.gone) delete clients[c.id]; else build(c); }
+        if (k < list.length) setTimeout(next, 0); else then();
+      })();
+    }
     list.forEach(function (c) {
       clients[c.id] = c; c.pics = {}; c.gone = false;
       FACE.forEach(function (key) { var img; if (!c[key]) return; img = new Image(); img.className = key; img.alt = ''; img.draggable = false; want(c, key, img); });

@@ -61,7 +61,7 @@
       a = x.getImageData(0, 0, w, h); p = a.data;
       tS = skin && skinTable(rgb(skin)); tH = hair && hairTable(rgb(hair), line.light[short ? 1 : 0], dark);
       if (wash) m = inside(line.id + 'wash', line.washed, w, h, q, dark ? 8 : 0);
-      else if (body && dark) m = inside(line.id + 'cap', line.cap, w, h, q, 0, 8);
+      else if (body && line.cap) m = inside(line.id + 'cap', line.cap, w, h, q, 0, 8);   // the very short hair by its outline: black hair, and a body seen from behind (no face to go by)
       else if (body || bare) m = inside(line.id + (bare ? 'spare' : 'body'), [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q, bare ? 0 : 26, bare ? 0 : 16);
       else if (line.plain && (key === 'front' || key === 'under' || key === 'messy')) m = inside(line.id + 'plain', [line.plain], w, h, q);
       if (whole && line.teeth && tS) white = inside(line.id + 'teeth', [line.teeth], w, h, q, 6);   // a body that smiles: her teeth are not skin
@@ -71,7 +71,7 @@
         r = p[i]; g = p[i + 1]; b = p[i + 2]; l = 0.3 * r + 0.59 * g + 0.11 * b;
         mx = Math.max(r, g, b); s = (mx - Math.min(r, g, b)) / Math.max(mx, 1); gx = n % w / q; gy = n / w / q;
         // ha: how much of the point is hair. At the basin the black hair has a rim, three points wide, out of its painting
-        if (body) ha = dark ? m[n] / 255 * clamp((150 - l) / 105) : clamp((ha = 1 - m[n] / 255) + Math.max(-0.5, (line.light[1] - l) / 25) * 4 * ha * (1 - ha) * clamp((line.ear - 190 - gy) / 80));   // on the forehead it ends by strands: the dark points first
+        if (body) ha = dark ? m[n] / 255 * clamp((150 - l) / 105) : line.cap ? m[n] / 255 : clamp((ha = 1 - m[n] / 255) + Math.max(-0.5, (line.light[1] - l) / 25) * 4 * ha * (1 - ha) * clamp((line.ear - 190 - gy) / 80));   // on the forehead it ends by strands: the dark points first
         else if (face || bare) ha = 0;
         else if (key === 'basin' && dark) ha = !only[i + 3] && !only[i - 9] && !only[i + 15] && !only[i + 3 - w * 12] && !only[i + 3 + w * 12] ? 0 : s < 0.2 ? clamp((190 - l) / 115) : clamp((125 - l) / 50);
         else if (key === 'basin') ha = (1 - m[n] / 255) * Math.max(only[i + 3] / 255, line.gap && gy > line.gap[0] && gy < line.gap[1] && r > g && g > b ? clamp((s - 0.2) / 0.1) : 0);

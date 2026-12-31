@@ -211,7 +211,8 @@
     pic = d.createElement('canvas'); pic.width = 156; pic.height = 210; hair.shot(pic);
     b.appendChild(pic); snaps.appendChild(b);
   }
-  function unpin() { while (snaps.firstChild) snaps.removeChild(snaps.firstChild); tour.list = []; tour.at = 0; }
+  function sized() { snaps.classList.toggle('many', tour.list.length > 4); }   // four sides or more: smaller photos
+  function unpin() { while (snaps.firstChild) snaps.removeChild(snaps.firstChild); tour.list = []; tour.at = 0; sized(); }
   function halt() { clearTimeout(tour.timer); tour.timer = 0; tour.waits = 0; }
   function turned(id) { hair.toward(id === last ? '' : id); hair.smile(true); }
   function able(id) { return id === last || hair.sides().indexOf(id) >= 0; }
@@ -221,7 +222,7 @@
     if (screen !== 'reveal') return;
     if (!able(next)) {                                     // not built yet: a little patience; never built, or no braids on that side: left out
       if (tour.waits-- > 0 && client(next).flip) { tour.timer = setTimeout(advance, 150); return; }
-      tour.list.splice(tour.at + 1, 1);
+      tour.list.splice(tour.at + 1, 1); sized();
       if (tour.list.length < 3) { unpin(); return; }       // no side to show: the reveal is from the front only
       advance(); return;
     }
@@ -234,6 +235,7 @@
     halt(); unpin();
     if (!sides.length || !HOLD) return;
     tour.list = [last].concat(sides.map(function (v) { return v.id; }), [last]);
+    sized();
     tour.waits = far.length ? 12 : 0;
     if (far.length) setTimeout(function () { if (screen === 'reveal') hair.views(far, function () { tour.waits = Math.min(tour.waits, 1); if (screen === 'reveal' && !tour.timer && tour.list.length) fill(facing()); }); else tour.waits = 0; }, 120);   // built after the walk was stopped by a tap: its photo comes now   // after the first picture of the reveal is on the screen
     tour.timer = setTimeout(advance, HOLD);
