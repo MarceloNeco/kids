@@ -46,7 +46,7 @@ function together(notes, H, what) {
 const honest = (notes, what) => notes.forEach(n => {
   if (n.m.kind !== 'morph' && n.m.kind !== 'fade') {
     const her = n.painted.find(g => !LYING.includes(g.name)), him = n.painted.find(g => LYING.includes(g.name));
-    if (n.m.held) { assert.ok(her, what + ': the game tells of mother and the painter got no painting of her'); assert.ok(gap(n.m.held, her) < 3 && Math.abs(n.m.held.w - her.w) < 3, what + ': mother is not painted where the game says'); } else assert.ok(!her, what + ': a painting of mother nobody told of');
+    if (n.m.held) { assert.ok(her, what + ': the game tells of mother and the painter got no painting of her'); assert.ok(gap(n.m.held, her) < 3 && Math.abs(n.m.held.w - her.w) < 3, what + ': mother is not painted where the game says (' + JSON.stringify([n.m, her, n.place, n.drawn]) + ')'); } else assert.ok(!her, what + ': a painting of mother nobody told of');
     if (n.m.bare && n.m.bare.alpha > .05) { assert.ok(him, what + ': the game tells of him lying and the painter did not get him'); assert.ok(gap(n.m.bare, him) < 3 && Math.abs(n.m.bare.w - him.w) < 3 && Math.abs(n.m.bare.alpha - him.alpha) < .05, what + ': lying, he is not painted where the game says (' + JSON.stringify([n.m.bare, him]) + ')'); } else assert.ok(!him || him.alpha <= .06, what + ': him lying, painted, and nobody told of it');
   }
   if (n.m.baby && n.m.baby.alpha > .05) { assert.ok(gap(n.m.baby, n.dom) < 3, what + ': the drawing is not where the game says (' + JSON.stringify([n.m.baby, n.dom]) + ')'); assert.ok(Math.abs(n.m.baby.w - n.dom.w) < 3 && Math.abs(n.m.baby.a - n.dom.a) < 1.5, what + ': size or tilt differ'); }
@@ -150,8 +150,9 @@ test('CA-129 and CA-130: at 7 months he sits bareheaded and is alive: blinks, lo
   if (s.care === null) { await until(pg, () => window.__baby.state().face === 'open', null, 3000); await pg.mouse.move(far.x, box.top - 40 > 70 ? box.top - 40 : 70, { steps: 4 }); }
   await pg.mouse.up(); await until(pg, () => !window.__game.state().busy); await pg.context().close();
   // what he does not want: he turns his face away
-  const q = await withBaby(Object.assign({}, BIG, { want: 'feed', today: 2 })); await until(q, () => window.__game.state().screen === 'room'); await rest(q); assert.ok((await state(q)).tray.includes('diaper'), 'no diaper in the drawer to refuse');
-  const m = await q.evaluate(() => window.__baby.at('mouth')); await drag(q, await at(q, 'care-diaper'), { x: m.x + 20, y: m.y }, false); await until(q, () => Math.abs(window.__baby.state().turn) > .5, null, 3000); await q.mouse.up(); assert.equal((await state(q)).care, null);
+  // the milk offered when he wants the diaper: he sees it near his mouth and turns away while it is still in the hand
+  const q = await withBaby(Object.assign({}, BIG, { want: 'diaper', feeds: 2 })); await until(q, () => window.__game.state().screen === 'room'); await rest(q); assert.ok((await state(q)).tray.includes('feed'), 'no milk in the drawer to refuse');
+  const m = await q.evaluate(() => window.__baby.at('mouth')); await drag(q, await at(q, 'care-feed'), { x: m.x + 20, y: m.y }, false); await until(q, () => Math.abs(window.__baby.state().turn) > .5, null, 3000); await q.mouse.up(); assert.equal((await state(q)).care, null);
 });
 
 test('CA-131: the whole feed and the burp at 7 months, with the cloth and with the bottle', { timeout: 120000 }, async () => {
@@ -179,7 +180,8 @@ test('CA-132: the diaper at 7 months: lying on the changer, covered from the beg
       if (him && !(r.top > him.y + him.w * .45)) window.__bad.push('the cloth is over his face');
     }
     requestAnimationFrame(f); })(); });
-  await doCare(pg, 'diaper', 'finger'); await rest(pg); const s = await state(pg); assert.equal(s.place, 'mat'); assert.equal(s.drawn, 'baby'); assert.equal(s.baby.feeds, 0);
+  // the rest between the end of the care and the way back is not the end: wait for the mat
+  await doCare(pg, 'diaper', 'finger'); await until(pg, () => window.__game.state().place === 'mat' && !window.__game.state().busy, null, 12000); await rest(pg); const s = await state(pg); assert.equal(s.place, 'mat'); assert.equal(s.drawn, 'baby'); assert.equal(s.baby.feeds, 0);
   const r = await pg.evaluate(() => ({ bad: window.__bad, flat: window.__flat })); assert.ok(r.flat > 30, 'he was hardly ever on the changer (' + r.flat + ' drawings)'); assert.deepEqual(Array.from(new Set(r.bad)), []); assert.deepEqual(pg.errors, []);
 });
 

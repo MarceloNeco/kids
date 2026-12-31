@@ -433,7 +433,11 @@
   function kindOf(a, b) { if (a === b) return null; if (calm) return 'fade'; var p = PLACE[a], q = PLACE[b]; if (p.who !== q.who) return 'carry'; if (p.who === 'mother') return p.face === q.face ? 'nestle' : 'morph'; return p.back === q.back ? 'fade' : 'pan'; }
   var mid = function (f) { return [f[0] + f[2] / 2, f[1] + f[3] / 2]; }, lerp = function (a, b, k) { return a + (b - a) * k; };
   // his face in a place, at rest: the centre, the width, the tilt in degrees
-  function faceAt(place) { var P = PLACE[place], f = G.face[P.who === 'mother' ? P.face : P.who], o = frameOf(P.who), c = mid(f); return { x: o.x + c[0] * o.s, y: o.y + c[1] * o.s, w: f[2] * o.s, a: G.tilt[place] || 0, alpha: 1 }; }
+  // where his face is in a place; in her arms it sways with her painting, about the same point (`sway` of `mother`)
+  function faceAt(place) {
+    var P = PLACE[place], mom = P.who === 'mother', f = G.face[mom ? P.face : P.who], o = frameOf(P.who), c = mid(f), dx = c[0] - 450, dy = c[1] - 1330, cs = Math.cos(swing), sn = Math.sin(swing);
+    if (mom) c = [450 + dx * cs - dy * sn, 1330 + dx * sn + dy * cs]; return { x: o.x + c[0] * o.s, y: o.y + c[1] * o.s, w: f[2] * o.s, a: G.tilt[place] || 0, alpha: 1 };
+  }
   // mother with him, t of the way into her arms: she comes from below the screen, stops with him at its lower edge, then lifts him
   function inArms(place, t) {
     var f = faceAt(place), far = H - view.y + 20, meet = H + .4 * f.w - f.y; f.drop = t <= MEET ? far - (far - meet) * smooth(t / MEET) : meet * (1 - smooth((t - MEET) / (.95 - MEET))); f.meet = f.y + meet; f.y += f.drop; return f;
