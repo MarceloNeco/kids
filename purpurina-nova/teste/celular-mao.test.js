@@ -8,8 +8,8 @@ const { open } = require('./apoio/pagina.js');
 const FPS = 60, FLIP = 0.28, THIN = 0.18, KEPT = 0.6;
 const people = fn => { for (const who of ['girl', 'boy']) for (const { id } of L.AGES) fn({ ...R.body(who, id), phone: true }, who + ' ' + id); };
 const waves = s => { const u = ((s % 9) + 9) % 9; return Math.max(0, Math.min(1, u - 4, 7.5 - u)); };   // somebody touches her now and then: she shows the screen for a while
-// every scene with the phone in the hand, as it goes on the screen: [name, the pose at second s, how long it lasts]
-const scenes = b => [['standing', s => S.idleAt(s, 4, 0, b), 48], ['waving', s => S.idleAt(s, 4, d => waves(s - d), b), 27], ['runway', s => S.poseAt(s, 4, 0, b), S.END + 24],
+// every scene with the phone in the hand, as it goes on the screen: [name, the pose at second s, how long it lasts] (not the runway: since 0.33.0 she carries no phone there, RN-26)
+const scenes = b => [['standing', s => S.idleAt(s, 4, 0, b), 48], ['waving', s => S.idleAt(s, 4, d => waves(s - d), b), 27],
   ['party', s => S.danceAt(s, s / S.HOLD, 4, b), S.HOLD * S.MOVES], ['party, fast song', (plan => s => S.danceAt(s, s / S.HOLD, 4, b, plan))(S.planOf(S.order(true))), S.HOLD * 30]];
 const span = P => Math.hypot(P.tipL[0] - P.wrL[0], P.tipL[1] - P.wrL[1], P.tipL[2] - P.wrL[2]);
 const up = P => (P.wrL[1] - P.tipL[1]) / span(P);   // +1 = the hand points up, -1 = down
@@ -92,15 +92,15 @@ test('CA-48 and CA-49: in the turn around the picture of the phone changes side 
       const shot = (g, P) => { S.show(x, { g }, { ...P, clock: P.clock + 0.3 }); S.show(x, { g }, P); return x.getImageData(0, 0, 720, 1280).data; };
       const differ = (p, q) => { let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 60) n++; return n; };
       // the turn: how big the phone is on the screen, and which side of it is seen (the wallpaper is on the screen, the stickers on the back)
-      const turn = []; for (const [name, at] of [['standing', u => S.idleAt(5 + u, red.arms, 0, red.body, u)], ['runway', u => S.poseAt(S.ARRIVE + S.SPIN_AT + u, red.arms, 0, red.body)]]) for (const [from, to] of [[-0.02, 0.02], [0.55, 1.15], [1.6, 1.64], [3.05, 3.75]]) for (let u = from; u < to; u += 1 / 60) { const P = at(u), p = shot(red, P), w = differ(p, shot(wall, P)), k = differ(p, shot(bare, P)); turn.push([name, +u.toFixed(3), differ(p, shot(mint, P)), w > 12 || k > 12 ? w > k ? 'screen' : 'back' : '']); }
+      const turn = []; for (const [name, at] of [['standing', u => S.idleAt(5 + u, red.arms, 0, red.body, u)]]) for (const [from, to] of [[-0.02, 0.02], [0.55, 1.15], [1.6, 1.64], [3.05, 3.75]]) for (let u = from; u < to; u += 1 / 60) { const P = at(u), p = shot(red, P), w = differ(p, shot(wall, P)), k = differ(p, shot(bare, P)); turn.push([name, +u.toFixed(3), differ(p, shot(mint, P)), w > 12 || k > 12 ? w > k ? 'screen' : 'back' : '']); }
       // the wave, on a stage that runs
       const box = document.createElement('canvas'); box.style.cssText = 'position:fixed;left:0;top:0;width:360px;height:640px'; document.body.appendChild(box); const st = S.start(box, { look: look({}), mode: 'idle' }), wait = ok => new Promise((done, fail) => { const t0 = Date.now(), go = () => ok() ? done() : Date.now() - t0 > 20000 ? fail(new Error('waited too long')) : setTimeout(go, 30); go(); });
       await wait(() => st.ready); const hand = t => { const P = st.people(t)[0].P; return [P.handL.all.palm, ...P.wrL]; }; st.wave(); await wait(() => hand(st.time())[0] > 0.98 && st.people(st.time())[0].P.showing > 0.9);
       const t = st.time(), before = hand(t); st.wave(); const after = []; for (let i = 1; i <= 150; i++) after.push(hand(t + i / 60)); st.stop(); box.remove(); return { turn, before, after }; });
     // each side against its own size when it is whole: the back is all case, on the screen only the rim has the colour of the case
     const usual = {}; for (const side of ['screen', 'back']) { usual[side] = Math.max(...out.turn.filter(q => q[3] === side).map(q => q[2])); assert.ok(usual[side] > 1500, 'the ' + side + ' whole: ' + usual[side] + ' points'); } let swaps = 0;
-    for (const name of ['standing', 'runway']) { const l = out.turn.filter(q => q[0] === name && q[3]); for (let i = 1; i < l.length; i++) if (l[i][3] !== l[i - 1][3] && l[i][1] - l[i - 1][1] < 0.2) { swaps++; for (const q of [l[i - 1], l[i]]) assert.ok(q[2] <= 0.3 * usual[q[3]], 'CA-48: ' + name + ' at ' + q[1] + ': the side changed with the ' + q[3] + ' ' + q[2] + ' points, whole ' + usual[q[3]]); } }
-    assert.ok(swaps >= 4, 'CA-48: the two sides are seen in the turn, ' + swaps + ' changes');
+    for (const name of ['standing']) { const l = out.turn.filter(q => q[0] === name && q[3]); for (let i = 1; i < l.length; i++) if (l[i][3] !== l[i - 1][3] && l[i][1] - l[i - 1][1] < 0.2) { swaps++; for (const q of [l[i - 1], l[i]]) assert.ok(q[2] <= 0.3 * usual[q[3]], 'CA-48: ' + name + ' at ' + q[1] + ': the side changed with the ' + q[3] + ' ' + q[2] + ' points, whole ' + usual[q[3]]); } }
+    assert.ok(swaps >= 2, 'CA-48: the two sides are seen in the turn, ' + swaps + ' changes');
     assert.ok(out.before[0] > 0.98, 'she was showing the screen'); let was = out.before; for (const [i, h] of out.after.entries()) { const t = 'CA-49: ' + (i + 1) + ' frames after the second wave';
       assert.ok(Math.abs(h[0] - was[0]) <= 1.2 / (FPS * FLIP) + 0.004, t + ': the side from ' + was[0].toFixed(2) + ' to ' + h[0].toFixed(2)); assert.ok(Math.hypot(h[1] - was[1], h[2] - was[2], h[3] - was[3]) < 9, t + ': the hand jumped ' + Math.hypot(h[1] - was[1], h[2] - was[2], h[3] - was[3]).toFixed(1)); if (i < 60) assert.ok(h[0] > 0.98, t + ': the screen went away ' + h[0].toFixed(2)); was = h; }
   });
