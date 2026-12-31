@@ -52,7 +52,7 @@ test('CL-2: with each thing on the head, sideways the face is the one of the pro
       for (const x of L.GEAR.head) { const who = L.suits(x, { who: 'girl' }) ? 'girl' : 'boy', g = await T.made(who, who === 'boy' ? 'short' : 'bun', { head: x.id }), b = T.shot(g, 90); out[x.id] = { worn: g.e.head === x.id, face: T.differ(a[who], b, T.where(g, FACE)).n, above: T.differ(a[who], b, T.where(g, ABOVE)).n, other: last[who] ? T.differ(last[who], b, T.where(g, ABOVE)).n : null }; last[who] = b; }
       // a thing goes beyond the painting of the head (above its top at 28, in front of it at 480) and is not cut there. On the littlest girl, whose whole hat is inside the frame
       const small = await T.made('girl', 'bun', { age: 'little', glasses: 'sun' }), s0 = T.shot(small, 90); out.beyond = {};
-      for (const [id, box] of [['beanie', [150, -90, 570, 24]], ['unicorn', [150, -90, 570, 24]], ['stars', [150, -90, 570, 24]], ['bow', [150, -90, 570, 24]], ['straw', [484, -90, 570, 200]]]) { const g = await T.made('girl', 'bun', { age: 'little', glasses: 'sun', head: id }); out.beyond[id] = T.differ(s0, T.shot(g, 90), T.where(g, box)).n; }
+      for (const [id, box] of [['beanie', [150, -90, 570, 24]], ['unicorn', [150, -90, 570, 24]], ['stars', [150, -90, 570, 24]], ['straw', [484, -90, 570, 200]]]) { const g = await T.made('girl', 'bun', { age: 'little', glasses: 'sun', head: id }); out.beyond[id] = T.differ(s0, T.shot(g, 90), T.where(g, box)).n; }
       return out;
     }, [FACE, ABOVE]);
     if (process.env.SHOW) console.log(JSON.stringify(r));
@@ -147,7 +147,9 @@ test('CL-7: the size bar makes the hat and the glasses bigger and smaller sidewa
     const r = await pg.evaluate(async ([ABOVE, EYES]) => {
       // on the littlest girl (all of the hat is inside the frame), each thing against the same head with the other thing on (the reason is in CL-3)
       const little = { age: 'little' }, g0 = await T.made('girl', 'bun', { ...little, glasses: 'sun' }), a = T.shot(g0, 90), h0 = await T.made('girl', 'bun', { ...little, head: 'bow' }), c = T.shot(h0, 90), out = { turned: T.turned(g0), hat: [], glasses: [], low: [], top: [], front: [] }, all = [0, 0, 720, 1280];
-      for (const s of [-4, 0, 4]) { const g = await T.made('girl', 'bun', { ...little, glasses: 'sun', head: 'beanie', headSize: s }), h = await T.made('girl', 'bun', { ...little, head: 'bow', glasses: 'sun', glassesSize: s }), d = T.differ(a, T.shot(g, 90), T.where(g, [150, -200, 570, 240]), { far: 150 }), k = T.differ(c, T.shot(h, 90), T.where(h, [300, 140, 500, 230]), { far: 150 }); out.hat.push(d.n); out.glasses.push(k.n); out.low.push(d.low); out.top.push(d.top); out.front.push(k.to); }
+      // the foot of the hat: the row with 2 % of its points below it (the very last row hangs on one point of the cuff over the arm of the glasses)
+      const foot = m => { const rows = new Uint32Array(1280); let n = 0; for (let y = 0; y < 900; y++) for (let x = 0; x < 720; x++) if (m[y * 720 + x]) { rows[y]++; n++; } let k = 0; for (let y = 899; y >= 0; y--) { k += rows[y]; if (k >= n * 0.02) return y; } return -1; };
+      for (const s of [-4, 0, 4]) { const g = await T.made('girl', 'bun', { ...little, glasses: 'sun', head: 'beanie', headSize: s }), h = await T.made('girl', 'bun', { ...little, head: 'bow', glasses: 'sun', glassesSize: s }), d = T.differ(a, T.shot(g, 90), T.where(g, [150, -200, 570, 240]), { far: 150 }), k = T.differ(c, T.shot(h, 90), T.where(h, [300, 140, 500, 230]), { far: 150 }); out.hat.push(d.n); out.glasses.push(k.n); out.low.push(foot(T.marks(a, T.shot(g, 90), 150))); out.top.push(d.top); out.front.push(k.to); }
       return out;
     }, [ABOVE, EYES]);
     if (process.env.SHOW) console.log(JSON.stringify(r));

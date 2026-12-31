@@ -217,7 +217,33 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
+- Last delivery: 30/Dec/2026, fourteenth (cloud coding session, Purpurina conversation) — **Purpurina Nova Era 0.32.0, hats, glasses, make-up and face painting
+  seen from the side in the turn** (PENDENCIAS #154, continuation of request (d); the owner: "Pode fazer direto, vai em frente."; spec
+  `docs/specs/purpurina-personagem-pintada.md`, section 22, RN-74 to RN-82, CL-1 to CL-17; test `purpurina-nova/teste/perfil-acessorios.test.js`, committed red
+  before the code). Until 0.31.0 anything worn on the head or on the face switched the side painting of the head off. Now each of the 11 things for the head and
+  of the 6 glasses has a drawing of its side (`painted/acc-head-<id>-side.webp`, `acc-glasses-<id>-side.webp`, at most 24 KB each; 263 KB in all with
+  `side-makeup.webp`), and everything worn is painted in 2D into the side painting itself by `profile` in `painted-stage.js`: the dyed head, then the make-up
+  cut to her skin (blush at `CHEEK`; eye shadow and lips from `side-makeup.webp`, one row a girl head, made by program from the side paintings; never on the
+  boy), the face painting, the glasses and the hat over them (a beanie first clears the hair in front of it: `SNUG`). Places and sizes are `SIDE_GEAR` (written
+  from `lugares.json` of the script that cuts, never by eye in the code); the size bar works through `lies` (the hat grows up from its foot, the glasses from
+  the lens: `STILL`). **A face painting is on one cheek only**: it goes into a second texture, `sideL`, that the engine uses when she looks to the left of the
+  picture (`flat` in `drawTurn` of `painted-rig.js`), drawn turned over so that the mirror of the head shows it as from the front. The round hat and the bow of
+  the round head leave whole while the round head is gone (`HEADY` gained `hat|rise`). Only the drawings of what she wears are asked for; if one does not arrive
+  there is no side piece and the turn is the one from before 0.31.0, with everything on. **A new thing for the head or new glasses needs its `-side` drawing and
+  its line in `SIDE_GEAR`** (CB-1 and CL-1 fail without it), **and sideways its top must not pass its top from the front (CL-17)**. **A side painting composed
+  at 2x differs by a hair at its edges from the plain one at 1x: tests compare against a head that already wears something.** **`HOLD` was already a name of
+  `painted-stage.js`: the new table is `STILL`.** Older criteria changed, spec first: RN-70 and CK-6 of section 21 (the side painting is there with a hat on),
+  CB-1 of `look.test.js` (18 more files; an accessory up to 25 KB). Thirty planted errors, one at a time: twenty-three bit at once; five escaped and made tests
+  tighter or new (a thing cut at the edge of the painting of the head, the arm of the glasses over the hat, the hat that walks with the bar: now in CL-2, CL-15,
+  CL-7), and bite now; two change almost nothing on the screen and were left (the cut of the round hat is the same either way; the make-up not cut to the skin
+  colours about 20 points of lashes). One independent review: "cannot be published", 1 finding reproduced (medium), fixed after its red test (CL-17, RN-82):
+  **sideways the bow was almost twice as tall as from the front and was cut at the top of the stage; unicorn, stars, cat ears and the blue beanie were also
+  above their front top** (six places of `SIDE_GEAR` redone). 12.75 image credits (17 drawings at 0.75; with the 21 of the heads, 33.75 of the ceiling of 150);
+  how they were made and cut: `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`. Left out, written in the spec: the arm of the glasses
+  passes over the hair on heads whose hair covers the ear; arc headbands show one leg; the straw hat is lower sideways than from the front (the front drawing is
+  seen from below); from the side she still does not blink or change her mouth. Shelf 246. Not tried on a real phone, tablet or TV (the checklist of
+  `frentes/passagens/2026-12-30-guia-tv-lg.md` was read; this slice adds no screen, key, letter or 3D context). Next: hear the owner and his daughters.
+- Before: 30/Dec/2026, thirteenth (cloud coding session, baby care game conversation) — **Nana Neném 0.3.1, a thing let go on him counts** (owner,
   playing 0.3.0 on his phone, 30/Dec/2026: "parece que ele não aceita quando você arrasta para cima. Tem que ser exatamente ali, deixar um tempo"; game
   PENDENCIAS #18; spec `docs/specs/bebe-soltar-vale.md`, RN-95 to RN-107, CA-141 to CA-157; tests `nana-nenem/teste/drop.test.js`, committed red before the
   code). Before, a thing dragged from the drawer had to be held near one small point for the whole step, and let go it went back. Now, in `app.js`: a thing
