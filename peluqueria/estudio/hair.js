@@ -963,18 +963,29 @@
       a[i / 4] = q <= 0 ? 0 : q >= 1 ? 255 : Math.round(255 * q);
       if (a[i / 4]) n++;
     }
-    if (n) { c.skin = s; c.thin = { x: x0, y: y0, w: w, h: h, a: a }; flesh(c, c.pics.body); }
+    if (!n) return;
+    // where a piece of the face has paint (the startled face, the smile, the shut eyes), or the whole body changes with the
+    // smile, the body under the hair is not always the calm one: there the sheet has the paint alone
+    q = new Uint8Array(a.length);
+    if (c.whole) q.fill(1);
+    else FACE.forEach(function (key) {
+      var o;
+      if (key === 'body' || !c.pics[key]) return;
+      o = sheet(c.pics[key]); b = o.getContext('2d').getImageData(x0, y0, w, h).data; bin(o);
+      for (i = 0; i < q.length; i++) if (b[i * 4 + 3] > 8) q[i] = 1;
+    });
+    c.skin = s; c.thin = { x: x0, y: y0, w: w, h: h, a: a, over: q }; flesh(c, c.pics.body);
   }
   // the sheet of the paint of skin, made from the hair in front as it is now and the body under it: where the body is
   // solid, each point is what the dry client shows there (the paint over the body), as solid as the point is skin (c.thin.a);
-  // elsewhere, the paint alone. Paint laid over its own darkened self would let the dark show at its soft edges
+  // elsewhere, and where a piece of the face may be under the hair (c.thin.over), the paint alone. Paint laid over its own darkened self would let the dark show at its soft edges
   function flesh(c, body) {
     var t = c.thin, x = c.skin.getContext('2d'), a = c.keep[1].getContext('2d').getImageData(t.x, t.y, t.w, t.h), p = a.data, under = sheet(body), b = under.getContext('2d').getImageData(t.x, t.y, t.w, t.h).data, i, o, k;
     bin(under);
     for (i = 0; i < t.a.length; i++) {
       o = i * 4;
       if (!t.a[i] || !p[o + 3]) { p[o + 3] = 0; continue; }
-      if (b[o + 3] > 200) { k = p[o + 3] / 255; p[o] = p[o] * k + b[o] * (1 - k); p[o + 1] = p[o + 1] * k + b[o + 1] * (1 - k); p[o + 2] = p[o + 2] * k + b[o + 2] * (1 - k); p[o + 3] = Math.round(t.a[i] * Math.min(1, k * 4)); }   // the faintest paint is hardly there: neither is its skin
+      if (b[o + 3] > 200 && !t.over[i]) { k = p[o + 3] / 255; p[o] = p[o] * k + b[o] * (1 - k); p[o + 1] = p[o + 1] * k + b[o + 1] * (1 - k); p[o + 2] = p[o + 2] * k + b[o + 2] * (1 - k); p[o + 3] = Math.round(t.a[i] * Math.min(1, k * 4)); }   // the faintest paint is hardly there: neither is its skin
       else p[o + 3] = Math.round(p[o + 3] * t.a[i] / 255);
     }
     x.clearRect(0, 0, W, H); x.putImageData(a, t.x, t.y);
