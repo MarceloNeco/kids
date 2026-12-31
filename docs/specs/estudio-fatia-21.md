@@ -20,7 +20,7 @@ Quem brinca de cortar cabelo, no salão e na revelação. Nenhuma tela nova, nen
 
 ## 3. Números
 
-- `RIM` = 1 passo de 2 pontos da pintura: a faixa, para dentro do contorno `plain`, em que a pele vai ficando "como
+- `INSET` = 1 passo de 2 pontos da pintura: a faixa, para dentro do contorno `plain`, em que a pele vai ficando "como
   é" aos poucos. Com 6 passos sobrava um fio escuro em volta do rosto com o cabelo pintado; com 1, olhado na tela, não.
 - Limite dos testes: menos de 2 % dos pontos de pele do rosto inteiro e menos de 10 % dos de cada orelha mudam de cor
   com a água (medido: 0,3 % a 1,3 % e até 6 %; antes, 5 % a 12 % e 40 % a 78 %). O que sobra é o fio fino onde o

@@ -940,7 +940,7 @@
   // with a soft edge. Found once, when the client is built; a client without `face` has none.
   // The paint inside the outline of what takes no dye (`plain`) is skin too, whatever its colour: it stays as it is with
   // wet hair, as it stays with dyed hair, or the rim of the face and the ears of dyed hair would go dark with the water
-  var RIM = 1;                                             // the outline of what takes no dye fades in over 2 points of the painting for each step, inwards: no hard line on the wet forehead
+  var INSET = 1;                                           // the outline of what takes no dye fades in over 2 points of the painting for each step, inwards: no hard line on the wet forehead
   function bare(c) {
     var s, x, a, p, b, m, i, n = 0, q, x0 = W, y0 = H, x1 = 0, y1 = 0, w, h;
     c.skin = null;
@@ -951,7 +951,7 @@
     s = sheet(null); x = s.getContext('2d');
     x.beginPath(); outline(x, c.face); x.fill();
     m = x.getImageData(x0, y0, w, h).data;                 // red: inside the outline of the face
-    if (c.plain) { x.clearRect(0, 0, W, H); x.beginPath(); outline(x, c.plain); x.fill(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1 / RIM; for (i = 1; i <= RIM; i++) { x.lineWidth = 4 * i; x.stroke(); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; q = x.getImageData(x0, y0, w, h).data; for (i = 0; i < m.length; i += 4) m[i + 1] = q[i + 3]; }   // green: inside the outline of what takes no dye
+    if (c.plain) { x.clearRect(0, 0, W, H); x.beginPath(); outline(x, c.plain); x.fill(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1 / INSET; for (i = 1; i <= INSET; i++) { x.lineWidth = 4 * i; x.stroke(); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; q = x.getImageData(x0, y0, w, h).data; for (i = 0; i < m.length; i += 4) m[i + 1] = q[i + 3]; }   // green: inside the outline of what takes no dye
     x.clearRect(0, 0, W, H);
     p = c.keep[1].getContext('2d').getImageData(x0, y0, w, h).data;
     b = sheet(c.pics.body).getContext('2d').getImageData(x0, y0, w, h).data;
@@ -974,7 +974,7 @@
     for (i = 0; i < t.a.length; i++) {
       o = i * 4;
       if (!t.a[i] || !p[o + 3]) { p[o + 3] = 0; continue; }
-      if (b[o + 3] > 200) { k = p[o + 3] / 255; p[o] = p[o] * k + b[o] * (1 - k); p[o + 1] = p[o + 1] * k + b[o + 1] * (1 - k); p[o + 2] = p[o + 2] * k + b[o + 2] * (1 - k); p[o + 3] = t.a[i]; }
+      if (b[o + 3] > 200) { k = p[o + 3] / 255; p[o] = p[o] * k + b[o] * (1 - k); p[o + 1] = p[o + 1] * k + b[o + 1] * (1 - k); p[o + 2] = p[o + 2] * k + b[o + 2] * (1 - k); p[o + 3] = Math.round(t.a[i] * Math.min(1, k * 4)); }   // the faintest paint is hardly there: neither is its skin
       else p[o + 3] = Math.round(p[o + 3] * t.a[i] / 255);
     }
     x.clearRect(0, 0, W, H); x.putImageData(a, t.x, t.y);
