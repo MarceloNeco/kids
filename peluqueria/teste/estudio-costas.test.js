@@ -625,3 +625,54 @@ test('CA-217: getting the back ready with its braids, and a reveal with braids, 
   assert.ok(Math.max(0, ...long) <= 400, 'the page stopped for ' + Math.max(0, ...long) + ' ms: ' + long.join());
   clean(pg); await pg.context().close();
 });
+
+// ---------- the review of slice 22 ----------
+test('CA-219: about half the braid, seen from behind, is braid from the top of the head down to one line: no patch of loose hair inside it and no piece of braid below it', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'braid');
+  for (const x of [420, 520, 600, 680]) { await stroke(pg, [x, 250], [x, 700]); await pg.waitForTimeout(700); await still(pg); }
+  await away(pg);
+  const front = (await plait(pg)).done;
+  assert.ok(front > 0.3 && front < 0.7, 'this test needs about half the braid: ' + front);
+  await toBack(pg);
+  assert.ok(Math.abs((await plait(pg)).done - front) <= 0.02, 'the part of the braid from behind');
+  const holes = await P(pg, () => { const r = []; for (let x = 440; x <= 600; x += 10) { let gone = -1; for (let y = 140; y <= 600; y += 10) { const a = window.__studio.plait(x, y); if (a < 30 && gone < 0) gone = y; if (a > 128 && gone >= 0 && y - gone >= 30) { r.push([x, gone, y]); break; } } } return r; });
+  assert.deepEqual(holes, [], 'columns of the head where the braid ends and comes back further down [column, where it ends, where it is back]');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-220: with dyed hair and the whole braid, the very short hair of the head has the colour of the braid from behind: no brown band beside the braids', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'dye'); await pg.click('.swatch[data-dye="blue"]');
+  for (let y = 80; y <= 920; y += 60) await stroke(pg, [300, y], [740, y]);
+  await away(pg); await braidAll(pg, FRONT); await toBack(pg);
+  const n = await P(pg, () => {
+    const W = 1040, H = 1400, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
+    for (const e of document.querySelectorAll('#client canvas, #figure > *')) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || !(+s.opacity)) continue; x.globalAlpha = +s.opacity; x.filter = s.filter; x.drawImage(e, 0, 0, W, H); }
+    const p = x.getImageData(340, 115, 360, 270).data; let brown = 0, blue = 0;
+    for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 250) continue; if (p[i + 2] - p[i] > 40) blue++; else if (p[i] > 90 && p[i] < 190 && p[i] - p[i + 2] > 30 && p[i] - p[i + 1] > 15 && p[i] - p[i + 1] < 75) brown++; }
+    return { brown, blue };
+  });
+  assert.ok(n.blue > 50000, 'the head is not blue from behind: ' + JSON.stringify(n));
+  assert.ok(n.brown < 150, n.brown + ' brown points of very short hair beside the blue braids (' + n.blue + ' blue)');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-221: the painting of the braids of the back has no pinhole inside a loose braid', async () => {
+  const pg = await browser.newPage(); await pg.goto(game + 'estudio/index.html?teste');
+  const small = await pg.evaluate(async () => {
+    const img = new Image(); img.src = 'back-girl-braids.webp'; await img.decode();
+    const W = 1040, H = 1400, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+    const p = x.getImageData(0, 0, W, H).data, seen = new Uint8Array(W * H), out = [];
+    for (let y0 = 600; y0 < 1030; y0++) for (let x0 = 350; x0 < 700; x0++) {
+      const s = y0 * W + x0; if (seen[s] || p[s * 4 + 3] >= 100) continue;
+      const q = [s]; seen[s] = 1; let n = 0, open = false;
+      while (q.length) { const i = q.pop(), px = i % W, py = (i - px) / W; n++; if (n > 60) open = true;
+        for (const j of [i - 1, i + 1, i - W, i + W]) { const jx = j % W, jy = (j - jx) / W; if (jx < 340 || jx > 710 || jy < 590 || jy > 1040) { open = true; continue; } if (!seen[j] && p[j * 4 + 3] < 100) { seen[j] = 1; if (n <= 60) q.push(j); } } }
+      if (!open) out.push([x0, y0, n]);
+    }
+    return out;
+  });
+  await pg.close();
+  assert.deepEqual(small, [], 'see-through holes closed in by braid [across, down, points]');
+});
