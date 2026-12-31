@@ -40,7 +40,7 @@ test('personagens 3D: uma peça só, no chão, nada cortado, cabeça e corpo no 
     assert.ok(r.edges.every(e => e > 4), who + ' cortado: ' + r.edges);
     if (r.name !== 'fish') assert.ok(Math.abs(r.floor) < 0.06, who + ' fora do chão: ' + r.floor);
     if (PEOPLE.includes(r.name)) {
-      assert.ok(r.height > (r.name === 'bebe' ? 1.1 : 1.5) && r.height < 2.6, who + ' com altura estranha: ' + r.height);
+      assert.ok(r.height > (r.name === 'bebe' ? 1.1 : 1.5) && r.height < 3, who + ' com altura estranha: ' + r.height);
       if (r.side === 'frente') assert.ok(Math.abs(r.head - r.body) < 0.02, who + ': cabeça fora do eixo');
     }
   }

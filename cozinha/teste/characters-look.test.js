@@ -14,8 +14,11 @@ const PEOPLE = ['cook', 'grandma', 'mercado', 'padaria', 'feira', 'mamae', 'papa
 // height and width of each one in version 0.19.0 (measured there with the same boxes)
 const BEFORE = { cook: [2.4, 1.299], grandma: [2.12, 1.118], mercado: [2.065, 1.118], padaria: [2.34, 1.118], feira: [2.11, 1.227], mamae: [2, 1.118], papai: [2.1, 1.118], 'vovo-a': [2.12, 1.118], 'vovo-o': [1.88, 1.118], irmao: [2.01, 1.118], irma: [1.96, 1.44], bebe: [1.92, 1.118] };
 
+// since the modelled people (spec mao-na-massa-bonecos-modelados.md) this look is the one of the body built in code,
+// the one that comes when a model does not arrive: the page opens without the models
 async function open() {
   const r = await abrir({ width: 500, height: 500 });
+  await r.pg.goto(r.pg.url() + '&semmodelos');
   await r.pg.waitForFunction(() => window.Characters3D && window.Stage3D && window.Dinner3D);
   // helpers inside the page: a picture of the head from the front under flat light, and where a point of the head falls on it
   await r.pg.evaluate(() => {
