@@ -692,13 +692,13 @@ Nenhuma pintura nova, nenhum crédito.
 **O que se via e a causa de cada coisa:**
 - Na volta para a frente (cabeça de 305 a 326 graus), atrás do ombro de longe o cabelo comprido era um bloco marrom escuro, de borda reta e canto pontudo; na ida (33 a 54 graus) era uma mecha curva. Causa: a cabeça vai na frente do corpo nos dois sentidos, então na volta o corpo ainda está a 65 graus da frente quando a cabeça deixa de estar de lado; os 46 pontos da RN-85 valiam em qualquer ângulo, e a casca do cabelo empurrada era vista quase de quina.
 - Na troca da frente para o lado (54 a 58 graus e 302 a 307), por dois ou três quadros o rosto era metade de uma pintura e metade da outra. Causa: a cortina da pintura de lado começava pelo rosto e a da cabeça redonda passava por ele.
-- De costas, logo depois da troca (126 a 133 graus, e 227 a 234 na volta), um recorte escuro em degraus na borda da cabeça, do lado em que o rosto estava. Causa: a metade da frente da cabeça redonda, vista de quina por trás, mostrava uma tira da pintura do rosto puxada para o lado, com olhos e sobrancelhas por cima.
+- De costas, logo depois da troca (126 a 133 graus, e 227 a 234 na volta), um recorte escuro em degraus na borda da cabeça, do lado em que o rosto estava. Causa: a metade da frente da cabeça redonda, vista de quina por trás, mostrava uma tira da pintura do rosto puxada para o lado.
 
 | Regra | O que vale |
 |---|---|
 | RN-91 | Muda a RN-85: o cabelo comprido fica 46 pontos para trás quando o quadril está de costas e quando o corpo está perto da frente (seno do ângulo do quadril até 0,55); com o corpo de lado e ainda virado para quem olha (seno de 0,72 para cima) ele não é empurrado; entre 0,55 e 0,72 passa de um para o outro aos poucos. A mudança perto das costas acontece com o cabelo escondido atrás da pintura de lado |
 | RN-92 | Muda a RN-86: na troca da cabeça o rosto é de uma pintura ou da outra, nunca metade de cada. Entre os senos 0,8 e 0,85 só o cabelo da pintura de lado entra (ou sai), como uma cortina que vai de 30 pontos atrás da orelha até a nuca, com borda macia de 12 pontos; quando o seno chega a 0,85 o rosto da pintura de lado aparece inteiro e, no mesmo instante, o rosto da cabeça redonda some (a cortina dela começa 30 pontos para dentro do lado de perto). O cabelo comprido abaixo dos ombros acompanha a mesma cortina. Continua valendo: nada fica meio transparente (CM-4, CK-7) |
-| RN-93 | Com a cabeça de costas, a metade da frente da cabeça redonda não mostra o rosto: do queixo para cima ela leva a pintura de trás da cabeça (o cabelo dá a volta), e olhos, boca e maquiagem não são desenhados |
+| RN-93 | Com a cabeça de costas, a metade da frente da cabeça redonda não mostra o rosto: do queixo para cima ela leva a pintura de trás da cabeça (o cabelo dá a volta) |
 
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
