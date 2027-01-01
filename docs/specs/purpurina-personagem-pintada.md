@@ -80,6 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
 | 30/Dez/2026 | 0.32.0 (seção 22, RN-74 a RN-82, CL-1 a CL-17): chapéu, óculos, maquiagem e pintura de rosto vistos de lado na volta (PENDENCIAS #154, continuação do pedido 4) | Dono ("Pode fazer direto, vai em frente.") |
 | 24/Dez/2026 | Fatia 5 (seção 13): a volta de costas (0.14.0). CE-3 separa o limite do tronco (40%) do da cabeça (55%), como o teste já media | Dono ("Pode fazer a volta de costas também") |
@@ -635,3 +636,50 @@ Limite: a volta continua dentro do limite da seção 13.
 **De onde vêm os desenhos:** os 17 de chapéu e óculos foram gerados na ferramenta de imagem do dono a partir dos nossos próprios desenhos
 de frente (0,75 crédito cada, 12,75 no total) e recortados por programa; boca e pálpebra saem por programa das pinturas de lado; a pintura
 de rosto é o mesmo adesivo da frente. Material e roteiros: repositório `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`.
+
+## 23. A volta olhada quadro a quadro (sem versão ainda: só o código e os testes)
+Pedido do dono, 01/Jan/2027: a filha dele disse que a personagem fica muito estranha quando gira. O giro que ela vê primeiro é o da tela de
+abertura (vestido de brilho, saia de tule, cabelo solto comprido, a volta da passarela). Os quadros dessa volta foram olhados um a um, de 2
+em 2 graus, e o que se conserta só com código está aqui. Nenhuma pintura nova, nenhum crédito.
+
+**O que se via e a causa de cada coisa:**
+- Degraus e faixas no cabelo comprido visto de trás, blocos no jeans, nos sapatos e nas mangas vistos de lado. Causa: fora a saia e o quadril, cada peça redonda usava a pintura "de chapa"; os poucos pontos da borda da pintura eram esticados por todo o lado da peça.
+- Uma placa de cabelo meio transparente na frente do peito e do rosto quando a cabeça passa do lado para as costas (perto de 124 graus, e igual na volta). Causa: o cabelo comprido fechava em volta do corpo, na linha dos ombros, e as trocas eram feitas apagando aos poucos (transparente).
+- Pontinhos claros ao longo do braço visto de lado. Causa: as tiras do braço se sobrepõem meio ponto, e a fundura da borda era lida uma linha ao lado; as duas metades da casca não fechavam e o lado de dentro aparecia.
+- De lado, o quadril com menos da metade da largura da frente e as duas pernas virando uma só. Causa: o quadril virava duas pernas finas cedo demais (da linha 552 em diante) e as duas pernas têm a mesma luz.
+
+| Regra | O que vale |
+|---|---|
+| RN-83 | De lado e de costas, a pintura de cada peça é espalhada ao longo da curva da peça (como já era a saia): cabelo, mangas, braços, calça, pernas e sapatos não têm faixas nem blocos de uma cor só puxada para o lado. Ficam como são pintados só o rosto (um rosto espalhado não é um rosto), o pescoço e a gola |
+| RN-84 | O cabelo ao lado do rosto, do contorno da cabeça para fora, é espalhado; do contorno para dentro a cabeça fica como é pintada |
+| RN-85 | O cabelo comprido cai atrás das costas, não em volta dela: dos ombros para baixo ele fica 46 pontos para trás. Enquanto a cabeça vai do lado para as costas, o cabelo não cobre o peito |
+| RN-86 | Completa a RN-67: nada fica meio transparente nas trocas da cabeça. A pintura de lado entra e sai como uma cortina, do rosto para a nuca, com borda macia de 28 pontos; a cabeça redonda sai e volta do mesmo jeito, do lado de longe para o de perto, com borda de 10 pontos. Os instantes são os mesmos da RN-67 (0,8; 0,85; 0,9) |
+| RN-87 | Debaixo da pintura de lado, o rosto da cabeça redonda fica mais raso (até 30 %), para não sobrar ao lado do perfil |
+| RN-88 | As duas metades de cada peça redonda fecham na borda, linha por linha: de lado não há ponto claro nem furo ao longo do braço |
+| RN-89 | De lado, o quadril tem pelo menos metade da largura que tem de frente; ele vira duas pernas mais embaixo (da linha 620 à 700) |
+| RN-90 | De lado, a perna de longe é até 10 % mais escura: as duas pernas não viram uma só |
+
+A RN-71 continua valendo: de frente, parada, andando, na selfie e nas danças em que o quadril não vira, o desenho é o de antes. O que muda é
+o que se vê com o quadril virado (a volta e as danças que viram).
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| CM-1 | a menina da tela de abertura na volta da abertura; e a mesma pose com blusa de babado e jeans | desenha o cabelo de trás (cabeça a 131, 141 e 150 graus), as mangas (38, 45 e 52) e as pernas de jeans (quadril a 80, 90 e 100) | dos pontos cheios, os que estão num trecho de 12 pontos ou mais da mesma cor ao longo da linha são no máximo 2 % no cabelo, 0,2 % nas mangas e 8 % na calça (antes: 5 a 9 %, 0,5 a 0,7 % e 27 a 32 %) |
+| CM-2 | as mesmas duas, quadril a 55 e 65 graus | conta os pontos de pele mais claros que a pele 5 pontos à esquerda e à direita | no máximo 45 com o vestido e 200 com a blusa de braço de fora (antes: 71 a 122 e 527 a 619; o que sobra é a luz da própria pintura) |
+| CM-3 | a menina da abertura, cabeça de 112 a 124 graus, indo e voltando | conta os pontos do vestido no meio do peito, do lado da frente dela | pelo menos 40 % do que se vê a 110 graus (antes: 7 a 32 % de 120 graus em diante; o que falta é o braço dela, que passa na frente) |
+| CM-4 | a menina da abertura, as quatro trocas da cabeça (50 a 68, 110 a 130, 230 a 250 e 292 a 310 graus), de 120 em 120 avos de segundo | conta os pontos meio transparentes do quadro inteiro | no máximo 1.500 a mais do que antes da troca (antes: 3.600 a 11.800 a mais) |
+| CM-5 | as mesmas duas, de frente e com o quadril a 90 graus | mede a largura nas linhas 540, 580, 620 e 660 | de lado, pelo menos metade da largura da frente (antes, de jeans: 45 % e 47 % nas linhas 620 e 660) |
+| CM-6 | as mesmas duas, quadril a 90 graus | compara a luz do terço de cada lado das pernas, do joelho para baixo | pelo menos 5 % de diferença (antes: 1 % e 3 %) |
+
+Todo teste confere antes que a volta foi mesmo desenhada (quando o motor desiste, o palco mostra a pintura parada de frente). Testes:
+`purpurina-nova/teste/giro.test.js`.
+
+**Fora desta fatia, e por quê:**
+- **A mancha espelhada no meio da saia rodada vista de lado** (tule, vestido longo): a pintura de trás de uma saia é a da frente espelhada por programa, então na costura do lado o desenho se espelha. Só some com uma pintura da saia vista de lado (pintura nova) ou com outro jeito de juntar as duas; não se resolve bem só movendo pontos.
+- **O rosto apertado a 3/4** (de 30 a 55 graus) e a orelha esticada: é a pintura de frente vista numa casca redonda; a pintura de lado só entra a 53 graus. Precisaria de uma pintura a 3/4.
+- **O corte reto na altura do queixo** entre o cabelo da cabeça e o cabelo comprido de trás, de 30 a 53 graus: são duas peças de pinturas diferentes.
+- **O corpo de lado** continua com cerca de 60 % da largura da frente no tronco (isso já era assim e está na faixa de uma criança); só o quadril mudou.
+- De lado ela continua sem piscar e sem mudar a boca (seção 21).
+
+**Desempenho desde o desenho:** nenhuma peça, textura ou desenho a mais por quadro; as contas novas são feitas uma vez, quando a malha de
+cada peça é montada. O limite da volta continua o da seção 13.
