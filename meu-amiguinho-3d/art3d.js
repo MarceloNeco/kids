@@ -187,11 +187,19 @@
     return { base: base, corpo: 'pe', chao: FLOOR, cab: { x: 150, y: 148, rx: 72, ry: 64 }, t: { y0: 206, y1: 322, wt: 42, wb: 58 }, b: { x: 150, y: 268, rx: 60, ry: 56 }, olhoY: 148, pescoco: [150, 214], peito: [150, 250],
       mao: [[74, 274], [226, 274]], omb: [[110, SHOULDER], [190, SHOULDER]], pe: [[112, 338], [188, 338]], pes: [[112, 338], [188, 338]], pulso: [78, 262], pernas: [] };
   };
-  // stuffing: only the body gets chubby or thin; the head just follows it, keeping its shape (0 to 120, 70 = as made)
-  function stuffing(f) {
-    var u = Math.max(0, Math.min(120, f === undefined || f === null ? 70 : f)), k = u < 70 ? (70 - u) / 70 : (u - 70) / 50, sx = u < 70 ? 1 - 0.17 * k : 1 + 0.17 * k, sy = u < 70 ? 1 - 0.075 * k : 1 + 0.022 * k;
-    return { corpo: 'translate(150 ' + FLOOR + ') scale(' + n2(sx * 100) / 100 + ' ' + Math.round(sy * 1e4) / 1e4 + ') translate(-150 -' + FLOOR + ')', cabeca: 'translate(0 ' + n2((FLOOR - NECK) * (1 - sy)) + ')', rabo: 'translate(' + n2((sx - 1) * 41) + ' 0)', costas: 'translate(' + n2(150 - 150 * Math.min(1, sx)) + ' ' + n2(FLOOR * (1 - sy)) + ') scale(' + n2(Math.min(1, sx) * 100) / 100 + ' ' + Math.round(sy * 1e4) / 1e4 + ')' };   // rabo: the tail keeps its size and goes along with the back; costas: wings and backpacks do not get wider
+  // stuffing (0 to 120, 70 = as made): the whole buddy grows from small to its size (whole: the same on both sides, so the face
+  // keeps its shape), and the body gets thin or chubby on top of that; the head follows the body (owner, 24/Dez/2026 and 01/Jan/2027)
+  var SMALL = 0.34, GROWN = 45, THIN = 0.17, CHUBBY = 0.17;   // how much smaller when empty; the filling at which it has its size; how much thinner and fatter the body gets
+  function plump(f) {
+    var u = Math.max(0, Math.min(120, f === undefined || f === null ? 70 : f)), k = u < 70 ? (70 - u) / 70 : (u - 70) / 50, v = Math.min(1, u / GROWN);
+    return { g: Math.round((1 - SMALL * (1 - v * v * (3 - 2 * v))) * 1e4) / 1e4, sx: n2((u < 70 ? 1 - THIN * k : 1 + CHUBBY * k) * 100) / 100, sy: Math.round((u < 70 ? 1 - 0.075 * k : 1 + 0.022 * k) * 1e4) / 1e4 };
   }
+  function stuffing(f) {
+    var e = plump(f), sx = e.sx, sy = e.sy;
+    return { whole: 'translate(150 ' + FLOOR + ') scale(' + e.g + ') translate(-150 -' + FLOOR + ')', corpo: 'translate(150 ' + FLOOR + ') scale(' + sx + ' ' + sy + ') translate(-150 -' + FLOOR + ')', cabeca: 'translate(0 ' + n2((FLOOR - NECK) * (1 - sy)) + ')', rabo: 'translate(' + n2((sx - 1) * 41) + ' 0)', costas: 'translate(' + n2(150 - 150 * Math.min(1, sx)) + ' ' + n2(FLOOR * (1 - sy)) + ') scale(' + n2(Math.min(1, sx) * 100) / 100 + ' ' + sy + ')' };   // rabo: the tail keeps its size and goes along with the back; costas: wings and backpacks do not get wider
+  }
+  // where a point of the body (as made, on the floor) is in the picture once the buddy is filled and lifted
+  A.stuffed = function (a, x, y) { var e = plump(a.fofura); return [150 + (x - 150) * e.sx * e.g, FLOOR + ((y - FLOOR) * e.sy - A.levantar(a)) * e.g]; };
   A.encher = function (box, a, f) { box.maFill = [a, f]; var s = stuffing(f); [].forEach.call(box.querySelectorAll('.ma-enche'), function (g) { g.setAttribute('transform', s[g.getAttribute('data-enche')]); }); };
   // on a skateboard or skates the buddy goes up, so the wheels are on the floor
   A.levantar = function (a) { var l = 0, X = a.acess || {}, k; for (k in X) l = Math.max(l, root.BuddyExtras.lift[X[k]] || 0); if (!l) wearing(a).forEach(function (w) { ['feet', 'bottom'].forEach(function (p) { var q = L[w.n + '/' + p], b = q && (q.b || q.d); if (b) l = Math.max(l, Math.ceil(b[1] + b[3] - 367)); }); }); return l; };   // soles are thicker than bare feet
@@ -228,7 +236,8 @@
     if (!bare && !op.small) defs += '<radialGradient id="' + id + '-sh"><stop offset="0" stop-color="#3a1830" stop-opacity=".34"/><stop offset=".6" stop-color="#3a1830" stop-opacity=".16"/><stop offset="1" stop-color="#3a1830" stop-opacity="0"/></radialGradient>';
     function wrap(s, part) { return s ? '<g class="ma-enche" data-enche="' + part + '" transform="' + st[part] + '">' + s + '</g>' : ''; }
     var sh = (bare || op.small ? '' : '<ellipse cx="150" cy="' + (FLOOR + 8) + '" rx="104" ry="15" fill="url(#' + id + '-sh)"/>'), s = group(group(wrap(ground, 'corpo') + wrap(behind, 'costas') + wrap(tail, 'rabo') + wrap(body, 'corpo'), anim ? 'ma-corpo' : '', 150, FLOOR) + wrap(group(head, anim ? 'ma-cabeca' : '', 150, NECK), 'cabeca'), anim ? 'ma-respira' : '', 150, FLOOR), up = bare ? 0 : A.levantar(a); if (up) s = '<g transform="translate(0 -' + up + ')">' + s + '</g>';
-    return { defs: defs, body: group(sh + s, 'ma-all' + (anim ? ' ma-viva' : '')) };
+    // the size follows the filling only where the buddy is alive on a stage (vivo.js, or a caller that says `sized`): a portrait shows it at its size
+    return { defs: defs, body: group(anim || op.sized ? '<g class="ma-enche" data-enche="whole" transform="' + st.whole + '">' + sh + s + '</g>' : sh + s, 'ma-all' + (anim ? ' ma-viva' : '')) };
   }
   function svg(d, vb, op) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (op.largura ? ' width="' + op.largura + '" height="' + op.altura + '"' : '') + ' class="ma-svg"' + (op.rotulo ? ' role="img" aria-label="' + A.util.esc(op.rotulo) + '"' : ' aria-hidden="true"') + '><defs>' + d.defs + '</defs>' + d.body + '</svg>'; }
   A.caixaVista = function (a, view) { return view === 'cabeca' ? [36, 18, 228, 228] : [0, -24, 300, 396]; };

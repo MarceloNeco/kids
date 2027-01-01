@@ -8,6 +8,10 @@ Ficha: `docs/specs/amiguinho-3d.md`. Pendências: `PENDENCIAS.md` desta pasta.
 - Cada peça (cabeça, corpo, roupa, acessório) foi modelada em 3D no estúdio `ferramentas/amiguinho-3d/` e guardada como imagem.
   No aparelho não há 3D: o jogo pinta as imagens com as cores escolhidas. Por isso roda em tablet fraco.
 - O corpo é um só para os 26 bichinhos, então cada roupa é modelada uma vez e serve em todos. Todos ficam em pé.
+- Encher (`plump` e `stuffing` no `art3d.js`): o bichinho inteiro cresce de 66% (vazio) até o tamanho dele (45 de fofura), igual para os dois
+  lados, para o rosto não mudar de forma; de 70 em diante só o corpo engorda. Segurando o botão nada é desenhado de novo: só mudam os
+  grupos `.ma-enche`. Ficha `docs/specs/amiguinho-balao-e-tamanho.md`.
+- O balão da frase tem um lugar só dele no palco (`room` no `../meu-amiguinho/app.js`): nunca em cima do bichinho.
 
 ## Arquivos
 | Arquivo | O que é |

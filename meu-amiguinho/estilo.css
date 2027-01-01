@@ -65,8 +65,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--rosa); outl
 .medidor i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(0deg, #a9d2f5, #8fdcc0 45%, #ffd447 75%, #ff8fb3); transition: height .1s linear; }
 .medidor .z1, .medidor .z2 { position: absolute; left: 0; right: 0; height: 2px; background: var(--tinta); opacity: .5; }
 .medidor .z1 { bottom: 37.5%; } .medidor .z2 { bottom: 70.8%; }
-/* balão embaixo, nos pés: nunca tampa a cabeça; some sozinho e fecha num toque (dono, 22/Nov/2026) */
-.fala { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; max-width: 88%; padding: 6px 12px; border-radius: 16px; background: rgba(255, 255, 255, .94); box-shadow: 0 4px 12px rgba(90, 58, 106, .18); font-size: 13px; line-height: 1.25; text-align: center; color: var(--tinta); cursor: pointer; }
+/* balão: num lugar só dele, onde o bichinho não está (dono, 01/Jan/2027: "aquele texto tampa os bichinhos"); some sozinho e
+   fecha num toque (dono, 22/Nov/2026). Palco alto: faixa embaixo, de altura --fala. Palco largo (classe fala-lado, posta por
+   room() no app.js): o bichinho fica no meio e a coluna, de largura --fala, começa em --fala-p, à direita dele. Na máquina de fofura: em cima da máquina. */
+.palco { --fala: 0px; --fala-p: 0px; }
+.palco > .pelucia { bottom: calc(4px + var(--fala)); }
+.palco.fala-lado > .pelucia { bottom: 4px; }
+.palco.fala-lado > .fala { left: var(--fala-p); right: auto; bottom: auto; top: 45%; transform: translateY(-50%); margin: 0; max-width: calc(var(--fala) - 12px); }
+#oficina[data-etapa="fofura"] .fala { left: 56%; right: 2%; }
+.fala { position: absolute; left: 4%; right: 4%; bottom: 6px; box-sizing: border-box; width: -moz-fit-content; width: fit-content; margin: 0 auto; z-index: 3; max-width: 92%; padding: 6px 12px; border-radius: 16px; background: rgba(255, 255, 255, .94); box-shadow: 0 4px 12px rgba(90, 58, 106, .18); font-size: 13px; line-height: 1.25; text-align: center; color: var(--tinta); cursor: pointer; }
 .painel { flex: none; display: flex; flex-direction: column; gap: 5px; max-height: 64%; overflow: hidden; }   /* do tamanho das escolhas (o bichinho fica com o resto, no mínimo 150 px) */
 .linha { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rot { font-size: 13px; font-weight: 600; color: var(--tinta2); padding-left: 4px; }
@@ -282,6 +289,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--rosa); outl
   /* coração e fofura: a máquina divide o palco com o bichinho, então o palco fica mais largo nesta etapa */
   #oficina[data-etapa="fofura"].ativa { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
   #oficina[data-etapa="fofura"] .pelucia { left: 6%; right: 40%; }
+  #oficina[data-etapa="fofura"] .fala { left: 62%; }
   .maquina { width: 40%; }
   #oficina[data-etapa="fofura"] .painel, #oficina[data-etapa="nome"] .painel { justify-content: center; }
   .desejo p, .dica { font-size: 15px; }

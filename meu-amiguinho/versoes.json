@@ -2,6 +2,14 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.7",
+      "data": "01/Jan/2027",
+      "hora": "16:40:00",
+      "pt": ["💬 O balão da frase não fica mais em cima do bichinho: ele tem um lugar só dele, embaixo dos pés ou ao lado, e cabe em menos linhas"],
+      "en": ["💬 The speech balloon no longer covers your buddy: it has its own place, under the feet or beside it, in fewer lines"],
+      "es": ["💬 El globo de la frase ya no tapa al amiguito: tiene su propio sitio, bajo los pies o al lado, y cabe en menos líneas"]
+    },
+    {
       "versao": "0.3.6",
       "data": "31/Dez/2026",
       "hora": "16:32:56",
