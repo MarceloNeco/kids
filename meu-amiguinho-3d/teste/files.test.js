@@ -25,3 +25,21 @@ test('the animals of the owner\'s guide are ready, each with its colours; simple
 test('CA-6 of docs/specs/amiguinho-vozes.md: the recorded voices of ../meu-amiguinho stay on the device', () => {
   const kept = arquivosDe('meu-amiguinho-3d'); for (const f of ['lista.json'].concat(require('../../ferramentas/amiguinho-vozes.js').PACKS.map(p => p + '.bin'))) assert.ok(kept.includes('../meu-amiguinho/vozes/' + f), f);
 });
+// A second function or var with a name the file already has takes the place of the first without a word: a helper called
+// `fill` once took the place of the one that paints the pictures (01/Jan/2027). Both games, the files written by hand.
+test('no function or variable is declared twice at the top of a file of the two games', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..'), bad = []; let files = 0;
+  for (const d of ['meu-amiguinho', 'meu-amiguinho-3d']) for (const f of fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f) && fs.statSync(path.join(root, d, f)).size < 400000)) {
+    const seen = {}; files++;
+    for (const l of fs.readFileSync(path.join(root, d, f), 'utf8').split('\n')) { const m = l.match(/^ {0,2}(?:function ([A-Za-z_$][\w$]*)\(|var ([A-Za-z_$][\w$]*) =)/); if (!m) continue; const n = m[1] ? 'function ' + m[1] : 'var ' + m[2]; if (seen[n]) bad.push(d + '/' + f + ': ' + n); seen[n] = 1; }
+  }
+  assert.ok(files >= 10, 'files read: ' + files); assert.deepEqual(bad, []);
+});
+// A comment in the middle of a line of code swallows the code after it: the check of the written phrase of balloon.test.js
+// never ran (01/Jan/2027). In the tests of the two games, what comes after `//` on a line of code is words, not code.
+test('no comment in the middle of a line of a test swallows code', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..'), bad = []; let files = 0;
+  for (const d of ['meu-amiguinho/teste', 'meu-amiguinho-3d/teste']) for (const f of fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f))) { files++;
+    fs.readFileSync(path.join(root, d, f), 'utf8').split('\n').forEach((l, i) => { const at = l.search(/[;{)]\s*\/\/ /); if (at < 0 || /^\s*\/\//.test(l)) return; const rest = l.slice(at); if (/\b(await |assert\.|const |return |if \()/.test(rest) && /;\s*$/.test(rest)) bad.push(d + '/' + f + ':' + (i + 1)); }); }
+  assert.ok(files >= 12, 'files read: ' + files); assert.deepEqual(bad, []);
+});

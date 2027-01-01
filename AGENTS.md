@@ -217,7 +217,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027 (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
+- Last delivery: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+  0.3.7 and 3D 0.1.4: the balloon is never over the buddy, and in the 3D machine filling changes its size** (owner, 01/Jan/2027, on his phone: "aquele texto ele
+  tampa os bichinhos, tá péssimo. E quando você enche ou diminui, ele não fica grande ou pequeno, ele não faz nada."; PENDENCIAS #163; spec
+  `docs/specs/amiguinho-balao-e-tamanho.md`, RN-1 to RN-9, CA-1 to CA-15; tests `meu-amiguinho-3d/teste/balloon.test.js` (it runs both games) and
+  `stuffing.test.js`, committed red before the code; CA-2 of `buddies.test.js` rewritten, spec first). **Balloon** (`room`, `roomOf` in `meu-amiguinho/app.js`;
+  `--fala`, `--fala-p`, class `fala-lado` in `estilo.css`): the stage keeps a place for it where the buddy never goes: a band under the feet on a tall stage (50
+  points, more only for a taller text, kept while the screen is the same), the free side on the right of the buddy on a wide stage (the buddy stays in the
+  middle), over the machine in the stuffing step. It is wide (up to 92 % of the stage), so the phrase takes 2 lines where it took 5. **The tests photograph the
+  place of the balloon with the buddy and without it: any point that differs is the buddy under the balloon** (7 screen sizes, 3 languages, animations on,
+  turning the phone). **3D stuffing** (`plump`, `stuffing` in `art3d.js`): one more `.ma-enche` group, `whole`, scales the whole buddy about the floor, the same
+  on both sides (the face keeps its shape): 66 % when empty, its size from 45 on; from 70 to 120 the body fattens as before (17 %: more than that cuts tails and
+  held things at the edge of the picture). Only a living drawing gets it (`anim`, or `sized: 1` from the caller): **a portrait (collection card, head thumbnail,
+  certificate, pictures for other games) always shows the buddy at its size** (an empty buddy came out cut in the collection card: CA-13). `A.stuffed(a, x, y)`
+  gives where a point of the body is once filled and lifted (the heart button). The squeeze before any filling changes nothing now, in both games (it showed
+  empty and jumped to 55). The 2D stuffing is unchanged. **A helper named `fill` took the place of the function that paints the pictures: two new guards in
+  `meu-amiguinho-3d/teste/files.test.js`, no function or var declared twice at the top of a file of the two games, and no comment in the middle of a line of a
+  test swallowing code** (the check of the written phrase never ran). One independent review: "can be published", 5 findings reproduced (2 medium, 3 low); fixed
+  here, each after its red test: the squeeze (CA-14), the buddy 150 points left of the middle on wide stages (CA-15), the swallowed check; left as
+  `meu-amiguinho-3d/PENDENCIAS.md` #9 to #12 and `meu-amiguinho/PENDENCIAS.md` #13 (the buddy is a little smaller on screens with a balloon: 457 to 407 points
+  high on a 384 × 730 phone; a nearly empty 3D buddy is tiny under the heart button on a lying phone; in the 2D game a four-legged buddy that rolls passes over
+  the balloon). Battery of both games and the shelf: 68 of 68 files. No sound, no image, no credit. Shelf 254. Not tried on a real phone or tablet. Next: hear
+  the owner.
+- Before: 01/Jan/2027 (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
   (PENDENCIAS #161; specs `docs/specs/estante-tv-antiga.md`, `jogos-tv-antiga.md`; tests `shelf-old-tv`, `old-tv-games`, committed red before the code):
   the shelf and the 10 games without rooms load `old-browser.js`; Rabiscolândia's phone takes the 6 letters of the code; the star of TIJOLAÇO and the arrow of
   Enigmatic are drawings. `node ferramentas/tv79.js` opens every page in a Chromium 79 (the age of the TV) and lists what breaks: run it before

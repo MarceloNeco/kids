@@ -2,6 +2,14 @@
   "app": "Meu Pequeno Amiguinho 3D",
   "versoes": [
     {
+      "versao": "0.1.4",
+      "data": "01/Jan/2027",
+      "hora": "16:40:00",
+      "pt": ["🎈 Na máquina de fofura o bichinho cresce de verdade: começa pequenininho, fica do tamanho dele quando está no ponto e gordinho se encher demais", "💬 O balão da frase não fica mais em cima do bichinho: ele tem um lugar só dele, embaixo dos pés ou ao lado"],
+      "en": ["🎈 In the fluff machine your buddy really grows: it starts tiny, reaches its size when it is just right and gets chubby if you overfill it", "💬 The speech balloon no longer covers your buddy: it has its own place, under the feet or beside it"],
+      "es": ["🎈 En la máquina de relleno el amiguito crece de verdad: empieza pequeñito, llega a su tamaño cuando está en su punto y se pone gordito si lo llenas de más", "💬 El globo de la frase ya no tapa al amiguito: tiene su propio sitio, bajo los pies o al lado"]
+    },
+    {
       "versao": "0.1.3",
       "data": "31/Dez/2026",
       "hora": "16:32:56",

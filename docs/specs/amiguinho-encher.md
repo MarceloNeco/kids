@@ -30,3 +30,4 @@ O desenho novo: virou o jogo em 3D ao lado deste (pendência #116).
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 24/Dez/2026 | 0.3.3 | Encher só no corpo; bichinhos do começo apoiados na prateleira | Dono |
+| 01/Jan/2027 | 0.3.7 | Nada muda no encher deste jogo. No jogo 3D a RN-1 deixou de valer: lá o bichinho inteiro cresce (`amiguinho-balao-e-tamanho.md`, RN-5). Aqui o balão ganhou um lugar só dele (mesma ficha, RN-1 a RN-4) | Dono |
