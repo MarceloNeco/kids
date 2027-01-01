@@ -232,7 +232,7 @@ put photos of people or children's names in the repository (it is public).
   painting goes into `ARQUIVOS` of `peluqueria/sw.js` too.** One independent review: "can be published", 5 findings reproduced (2 medium, 3 low), each fix
   after its red test (CA-219 to CA-221): the half braid above; a brown band of very short hair beside the braids of dyed hair; pinholes in the painting;
   three numbers of the line that no test measured (gone with the first fix). **A flood fill in a test that stops pushing in the middle takes open air for
-  a closed hole: walk the whole piece.** Left, written in the spec: without the painting of the rings the rings take the colour of hair chosen. Shelf 251.
+  a closed hole: walk the whole piece.** Left, written in the spec: without the painting of the rings the rings take the colour of hair chosen. Shelf 252.
   Not tried on a real phone. Next: blink and startle from the side (ask before any new painting), then the proposal of flat iron and curls; the whole
   state is in `frentes/passagens/kids-peluqueria.md`.
 - Before: 31/Dec/2026 (cloud coding session, Peluqueria conversation, back on the owner's Brazino account) — **Peluqueria 0.28.1, with wet hair the
@@ -249,7 +249,19 @@ put photos of people or children's names in the repository (it is public).
   "can be published", 4 findings reproduced (the eyebrow of the startled face under a patch of skin with wet hair: fixed, red test first, CA-218; two tests
   that looked beside the place: CA-206 and CA-207 moved, the reviewer's planted errors bite now; the top of her left ear stays dry-coloured: left, game
   PENDENCIAS #64). **A test that measures "skin" by comparing with the client without hair counts her very short hair as skin: with all the hair blue, what
-  is not blue is skin.** No painting, no credit, no sound. Shelf 250. Not tried on a real phone.
+  is not blue is skin.** No painting, no credit, no sound. Shelf 251. Not tried on a real phone.
+- Before: 31/Dec/2026, second of the day (cloud coding session, on the owner's Brazino account; the work was begun on the marceloneco account and
+  handed over through `frentes/passagens/kids-purpurina.md`) — **Purpurina Nova Era 0.33.0, no phone on the runway and the phone lying in her fingers**
+  (owner, 30/Dec/2026; PENDENCIAS #160, before #159; spec `docs/specs/purpurina-celular.md`, RN-26 to RN-30, CA-64 to CA-72; tests
+  `purpurina-nova/teste/celular-dedos.test.js` and `celular-desfile-calmo.test.js`, committed red before the code). On the runway she carries no phone
+  (`plain`, `walk` in `painted-stage.js`), also without movement, without WebGL (`bare`: the still painting uses the phone drawings) and in the still picture
+  that replaces the photo when the stage cannot paint it (`foto` in `app.js`). With the arm down the phone lies in the fingers, held by its lower edge 44
+  points from the wrist in the 10 models (`LIE`, `laid`, `turned`, `holding` in `painted-rig.js`; `hook` and `FINGERS` in the stage); `lie` goes from 0 to 1
+  and never jumps; what folds or slides is closed while lying. **In `painted-rig.js` the order of arm and body (`early`) asks whether she carries the phone
+  (`P.body.phone`), not whether its drawing exists.** Two independent reviews; what they found and was left is in PENDENCIAS #160 (the fallback photo shows the
+  bedroom; a photo with the phone if WebGL fails in the middle of it; the selfie hand with the phone up to 6 degrees lying for a few frames). No image credit
+  spent. Shelf 250. Not tried on a real phone, tablet or TV. Next: the owner's answer about up to 6 image credits for parts 2 and 3 (hand drawn to hold the
+  phone, opening with the thumb, clothes that crease), `frentes/passagens/kids-purpurina.md`.
 - Before: 31/Dec/2026 (cloud coding session, Mão na Massa conversation, on the owner's Brazino account; the work was begun on the marceloneco account
   and handed over through `frentes/passagens/kids-mao-na-massa-tarefa-2026-12-31.md`) — **Mão na Massa 0.22.0, the people are modelled 3D characters**
   (owner, 30 and 31/Dec/2026, with two reference pictures: "Seus bonecos redondos irreais e ridículos nao tem nada a ver com as referências que passei";
