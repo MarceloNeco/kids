@@ -370,18 +370,18 @@
   const VS = 'attribute vec2 p;attribute vec2 q;attribute vec2 r;attribute vec3 m;uniform float k;varying vec3 tint;uniform vec4 view;varying vec2 uv;void main(){uv=mix(q,r,k)/vec2(720.,1280.);tint=mix(vec3(1.),m,k);vec2 s=p*view.z+view.xy;gl_Position=vec4(2.*s.x/view.w-1.,1.-s.y/640.,0.,1.);}';
   // look = where the iris goes (to the right, down) and its size, eyes = where the two are in the painting.
   // the iris moves inside the white of the eye; the lids, the lashes and the skin are never touched
-  const FS = `precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;uniform vec3 look;uniform vec3 eyes;uniform float fade;uniform vec3 wipe;varying vec2 uv;varying vec3 tint;
+  const FS = `precision highp float;uniform sampler2D t;uniform vec4 box;uniform float lum;uniform float al;uniform vec3 look;uniform vec3 eyes;uniform float fade;uniform vec3 wipe;uniform float crop;uniform float shut;varying vec2 uv;varying vec3 tint;
 vec4 px(vec2 w){return texture2D(t,(w-box.xy)/box.zw);}
 vec4 gaze(vec2 w,vec2 o,vec4 c,float s){float d=distance(w,o);if(d>25.)return c;float r=look.z,hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),old=1.-smoothstep(r-.2,r+1.3,d),white=smoothstep(.3,.16,(hi-lo)/max(hi,.01))*smoothstep(.42,.6,hi);
 vec2 v=w-look.xy;vec3 e=mix(mix(c.rgb,px(o+vec2(s*(r+3.5),1.)).rgb,old),px(v).rgb,1.-smoothstep(r-.6,r+.6,distance(v,o)));return vec4(mix(c.rgb,e,max(white,old)),c.a);}
 void main(){vec2 w=uv*vec2(720.,1280.);vec4 c=px(w);if(look.z>0.)c=w.x<360.?gaze(w,eyes.xz,c,-1.):gaze(w,eyes.yz,c,1.);
-float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,vec3(c.a)),c.a)*(1.-smoothstep(al-.004,al+.004,uv.y))*fade*mix(clamp((uv.x-wipe.x)*wipe.y+1.,0.,1.),1.,smoothstep(wipe.z-.0012,wipe.z+.0012,uv.y));}`;
+float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,vec3(c.a)),c.a)*(1.-smoothstep(al-.004,al+.004,uv.y))*fade*mix(clamp((uv.x-wipe.x)*wipe.y+1.,0.,1.),1.,smoothstep(wipe.z-.0012,wipe.z+.0012,uv.y))*smoothstep(crop-.0012,crop+.0012,uv.y)*(1.-smoothstep(shut-.014,shut,uv.x));}`;
   function create(canvas) {
     const gl = ['webgl2', 'webgl'].reduce((g, k) => g || canvas.getContext(k, { alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true }), null);
     const mips = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), aR = gl.getAttribLocation(pr, 'r'), aT = gl.getAttribLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box'), uW = gl.getUniformLocation(pr, 'look'), uE = gl.getUniformLocation(pr, 'eyes'), uF = gl.getUniformLocation(pr, 'fade'), uX = gl.getUniformLocation(pr, 'wipe');
+    const aP = gl.getAttribLocation(pr, 'p'), aQ = gl.getAttribLocation(pr, 'q'), aR = gl.getAttribLocation(pr, 'r'), aT = gl.getAttribLocation(pr, 'm'), uK = gl.getUniformLocation(pr, 'k'), uV = gl.getUniformLocation(pr, 'view'), uL = gl.getUniformLocation(pr, 'lum'), uA = gl.getUniformLocation(pr, 'al'), uB = gl.getUniformLocation(pr, 'box'), uW = gl.getUniformLocation(pr, 'look'), uE = gl.getUniformLocation(pr, 'eyes'), uF = gl.getUniformLocation(pr, 'fade'), uX = gl.getUniformLocation(pr, 'wipe'), uY = gl.getUniformLocation(pr, 'crop'), uZ = gl.getUniformLocation(pr, 'shut'); gl.uniform1f(uZ, 2);
     gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aQ); gl.enableVertexAttribArray(aR); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const KEEP = 200, store = new Map();   // pieces already in the video memory, the oldest leaves first (one girl = up to 18, 24 hands and 14 more for her back; three of them dance together)
     // L = { hair, legs, skirt, top (with the head on it), eyes: { key, draw() -> image }; cloth: { waist, hem, follow, swing } }
@@ -514,11 +514,11 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     // the bones of every point in three plain lists: the turn moves thousands of points in each frame
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
-    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 12, EDGE = 10, AWAY = 46, FACING = 0.22, ASIDE = [0.72, 0.55], SHADE = 0.1, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
+    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 12, EDGE = 10, AHEAD = 30, INSIDE = 30, AWAY = 46, FACING = 0.22, ASIDE = [0.72, 0.55], SHADE = 0.1, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
     function drawTurn(parts, P, view) {
       let upTo = 2, only = 0, hang = null;   // upTo: down to where the painting of the side of the head is drawn (2 = all of it); only: the blouse is drawn again down to this row, without the head; hang: the ear of the painting of the side, where the earring hangs
       const sin = Math.sin(P.angle.head), sideways = parts.side && !P.dance ? sst(SIDEWAYS[0], SIDEWAYS[1], Math.abs(sin)) : 0, gone = sideways < 1 ? 0 : sst(SIDEWAYS[1], SIDEWAYS[2], Math.abs(sin)); if (sideways) P = { ...P, sideways };   // first the painting of the side of the head comes over the round head, then the round head goes away under it: she is never seen through
-      const gaze = gazeOf(P);
+      const gaze = gazeOf(P); let lying = false;
       // a piece that leaves from one edge to the other, with a soft border (t: 0 = all of it, 1 = nothing; low: the left of the painting leaves first)
       const sweep = (a, b, t, low, soft, row) => gl.uniform3f(uX, (low ? a + (b + soft - a) * t : b - (b + soft - a) * t) / W, (low ? W : -W) / soft, row || 2);
       const M0 = matrices(P), A = angles(P), fill = P.body.waist, c = Math.cos(P.angle.hips), s = Math.sin(P.angle.hips), side = Math.abs(s) > 0.35, open = sst(0.02, 0.5, Math.abs(s)); gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
@@ -544,11 +544,14 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
           for (let q = from[i]; q < from[i + 1]; q++) { const k = ix[q] * 7, m = T[k] * wx + T[k + 1] * y + T[k + 2] + T[k + 3] * d, b = ix[q] * 6; X += v[q] * (M[b] * x + M[b + 1] * y + M[b + 4] + m * T[k + 4]); Y += v[q] * (M[b + 2] * x + M[b + 3] * y + M[b + 5] + m * T[k + 5]); }
           o.now[2 * i] = o.drag ? X + o.drag[i] * P.drag : X; o.now[2 * i + 1] = o.tilt ? Y + open * o.tilt[i] * (Math.max(-1, (d * c - (x - CX) * s) / o.wide) - 1) : Y;
         }
-        const p = !z && id === 'back' ? o.p2 : o.p, heady = gone && !only && HEADY.test(name), show = (way, part) => { gaze(name); if (veil < 1) gl.uniform1f(uF, veil);
+        const p = !z && id === 'back' ? o.p2 : o.p, heady = sideways >= 1 && !only && HEADY.test(name), whole = name.startsWith('braid') || heady && parts.side.whole && name.startsWith('hair') || name === 'hat' || name === 'rise', show = (way, part) => { gaze(name); if (veil < 1) gl.uniform1f(uF, veil);
           // nothing is ever see-through: the painting of the side comes and goes from the face to the back of the head, and the round head under it leaves from the far side to the near one (down to the chin, or all of it: a tail, a braid, long hair, a hat)
-          if (name.startsWith('side')) { gl.uniform1f(uF, faint); sweep(o.box[0], o.box[0] + o.box[2], 1 - P.sideways, true, BAND); }
-          else if (heady) sweep(CX - REACH, CX + REACH, gone, (Math.cos(P.angle.head) < 0) === sin > 0, EDGE, part === 0 || part === 2 || name.startsWith('braid') || parts.side.whole && name.startsWith('hair') || name === 'hat' || name === 'rise' ? 2 : (parts.side.low || CHIN) / H);
-          if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(tx ? { ...o, tx } : o, p, name === 'eyes' ? (158 + 68 * see) / H : name.startsWith('side') ? upTo : only || 2, name === legs[0] ? 1 - SHADE * sst(0.35, 0.8, Math.abs(s)) : 1, open, P.posing && o.e3 ? 'down' : s > 0, part); gl.uniform3f(uX, 0, 0, 0); gaze(''); };
+          if (name.startsWith('side')) { gl.uniform1f(uF, faint); const left = o.edge || (o.edge = o.rest.reduce((m, v, i) => i % 2 ? m : Math.min(m, v), W)); if (lying) gl.uniform1f(uY, (SHOULDER - 8) / H);
+            if (P.sideways < 1) { const end = (parts.side.ear ? parts.side.ear[0] : o.box[0] + o.box[2] / 2) - AHEAD; sweep(left, end, 1 - P.sideways, true, BAND); gl.uniform1f(uZ, end / W); } }
+          else if (heady) { const low = (Math.cos(P.angle.head) < 0) === sin > 0, row = part === 0 || part === 2 || whole ? 2 : (parts.side.low || CHIN) / H, keep = whole ? REACH : -INSIDE; if (low) sweep(CX - keep, CX + REACH, gone, true, EDGE, row); else sweep(CX - REACH, CX + keep, gone, false, EDGE, row); }
+          if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); const to = (q, eye) => send(q, p, eye, name === legs[0] ? 1 - SHADE * sst(0.35, 0.8, Math.abs(s)) : 1, open, P.posing && o.e3 ? 'down' : s > 0, part);
+          to(tx ? { ...o, tx } : o, name === 'eyes' ? (158 + 68 * see) / H : name.startsWith('side') ? upTo : only || 2);
+          gl.uniform3f(uX, 0, 0, 0); gl.uniform1f(uY, -1); gl.uniform1f(uZ, 2); gaze(''); };
         place(o, p); if (cull == null) return show; show(cull);
       };
       // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
@@ -556,7 +559,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
         for (const p of f.round && f.round.tail ? [0, 1, 2] : [undefined]) { if (!P.dance || /^(leg|body)/.test(n)) back(1, p); if (!P.dance) front(-1, p); if (c > 0) { back(-1, p); front(1, p); } else { front(1, p); back(-1, p); } } if (bare) holding(parts, P, h.k, h, (n, roll, f) => { faint = f == null ? 1 : f; one(n, 'side', () => 0, 0, null, { ...roll, k: h.k }); faint = 1; }); };
       const far = P.shL[2] < P.shR[2] ? 'armL' : 'armR', close = far === 'armL' ? 'armR' : 'armL', wrist = P.wrL[2] < P.wrR[2] ? ['armL', 'armR'] : ['armR', 'armL'], legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'];
       const behindHer = () => one('backS', 'back', (x, y) => parts.backS.flap ? -60 - 0.25 * Math.abs(x - CX) : -70 + 56 * Math.min(1, ((x - CX) / 170) ** 2), 0), bag = () => one('bag', 'side', () => 0, 0), bagLast = side && !P.dance ? s < 0 : c > 0;   // in a dance the bag stays in front: it never goes away and comes back
-      const flat = () => one(sin < 0 && parts.sideL ? 'sideL' : 'side', 'side', () => 0, 0), long = sideways && parts.side.whole; if (long) flat();   // long hair seen from the side falls behind her: all of it is drawn first, and the head again at the end
+      const flat = () => one(sin < 0 && parts.sideL ? 'sideL' : 'side', 'side', () => 0, 0), long = sideways && parts.side.whole; if (long) { lying = true; flat(); lying = false; }   // long hair seen from the side falls behind her: all of it is drawn first, and the head again at the end
       if (c >= 0) { behindHer(); one('hair', 'back', null, 0); } else one('rise', 'back', () => 0, 0);
       if (side) { shell(far); for (const k of ['braid', 'ear']) one(k + far[3], 'side', () => 0, 0); } if (!bagLast) bag();
       shell('hips'); legs.forEach(shell); const first = wrist[0][3], early = !side && c > 0 && !parts.skirt && !((P.posing || parts.phoneF && P.body && P.body.phone && first === (P.phoneIn || 'L')) && P['wr' + first][2] > 12);   // a phone in front of her is not drawn behind her, nor any hand while she poses; only the phone she carries counts, not the one painted for the look (the runway, CA-65)
