@@ -217,7 +217,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+- Last delivery: 01/Jan/2027, third (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.34.0, the turn looked at
+  frame by frame** (owner and his daughter, 01/Jan/2027: "quando gira tá muito esquisito"; "na entrada que a bonequinha gira (...) vai quadro a quadro";
+  PENDENCIAS #164; spec `docs/specs/purpurina-personagem-pintada.md`, sections 23 and 24, RN-83 to RN-93, CM-1 to CM-9; test
+  `purpurina-nova/teste/giro.test.js`, committed red before the code, every test with the look and the pose of the opening screen). Only
+  `painted-rig.js` changed, no picture, no credit. In the turn: the painting of every piece goes around its curve (no terraces in hair and sleeves, no tiles
+  on jeans); the two halves of an arm close row by row (no dotted line); long loose hair hangs behind her back, as far as the body angle lets it (`AWAY`, RN-85,
+  RN-91), so no slab of hair stands in front of the face or the shoulder; **the head changes (front, side, back) are opaque curtains that pass only through the
+  hair, and the face changes in one frame** (RN-86, RN-92; nothing see-through, never half a face of each painting); with the head turned away the front half
+  of the round head takes the back painting (RN-93); from the side the hips keep 58 % of their width and the far leg is darker. **Seen from the front the
+  drawing is the one of 0.33.0, but every frame with the hips turned is different, dances included.** Left, written in the spec and in #164: the squeezed face
+  between 30 and 55 degrees (front painting on a round head: needs a three-quarter painting of each head, image credits and the owner's "pode"); the ribbed
+  wide skirt from the side (one attempt, undone: needs a side or back painting of the skirt); the boy's wide ears near 336 degrees (older); for one or two
+  frames in a change the hair of the profile lies over the round head (pigtails show a third tail, hoops two on one side). Frame sheets are made by
+  `frentes/passagens/materiais/purpurina-pintada/giro/sheet.js` and `entrada.js`: **look at the turn frame by frame before and after any change to
+  `drawTurn`; the tests alone did not see these defects.** Shelf 255. Not tried on a real phone, tablet or TV. Next: the owner's word on three-quarter
+  paintings; parts 2 and 3 of the phone (#160).
+- Before: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.7 and 3D 0.1.4: the balloon is never over the buddy, and in the 3D machine filling changes its size** (owner, 01/Jan/2027, on his phone: "aquele texto ele
   tampa os bichinhos, tá péssimo. E quando você enche ou diminui, ele não fica grande ou pequeno, ele não faz nada."; PENDENCIAS #163; spec
   `docs/specs/amiguinho-balao-e-tamanho.md`, RN-1 to RN-9, CA-1 to CA-15; tests `meu-amiguinho-3d/teste/balloon.test.js` (it runs both games) and
