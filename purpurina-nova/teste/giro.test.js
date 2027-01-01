@@ -1,4 +1,4 @@
-// The turn looked at frame by frame. Spec: docs/specs/purpurina-personagem-pintada.md, section 23 (RN-83 to RN-90, CM-1 to CM-6).
+// The turn looked at frame by frame. Spec: docs/specs/purpurina-personagem-pintada.md, sections 23 (RN-83 to RN-90, CM-1 to CM-6) and 24 (RN-91 to RN-93, CM-7 to CM-9).
 // Every test draws the look and the pose of the opening screen (glitter dress, tulle skirt, long loose hair, the turn of the runway), besides whatever else it needs.
 // Run from the repository root: node --test purpurina-nova/teste/giro.test.js
 const test = require('node:test');
@@ -27,7 +27,15 @@ const TOOLS = () => {
   const runs = (d, y) => { const out = []; let l = -1; for (let px = 0; px <= W; px++) { const on = px < W && d[(y * W + px) * 4 + 3] > 128; if (on && l < 0) l = px; if (!on && l >= 0) { out.push([l, px]); l = -1; } } return out; };
   // the most see-through moment between two angles of the head, 120 moments in a second, and how it is just before
   const clearest = (g, from, to) => { const a = at(g, from), b = at(g, to); let most = 0, when = 0, n = 0; for (let u = a; u <= b; u += 1 / 120) { const P = pose(g, u), k = faint(frame(g, P)); n++; if (k > most) { most = k; when = Math.round(deg(P)); } } return { most, when, n, rest: faint(frame(g, pose(g, a))) }; };
-  window.T = { made, pose, deg, at, frame, turned, hair, lilac, skin, smear, count, faint, spots, runs, clearest };
+  // the points of a box that are not the same in two frames: there in one and not in the other, or of another colour
+  const changed = (a, b, [x0, y0, x1, y1]) => { let n = 0; for (let y = y0; y < y1; y++) for (let px = x0; px < x1; px++) { const k = (y * W + px) * 4; if ((a[k + 3] > 128) !== (b[k + 3] > 128) || a[k + 3] > 128 && Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 60) n++; } return n; };
+  // how the face changes between two angles of the head, 960 moments in a second: the biggest change from a moment to the next, and in how many moments the face changes more than a tenth of that
+  const steps = (g, from, to) => { const box = from < 180 ? [360, 110, 560, 300] : [160, 110, 360, 300], list = []; let last = null; for (let u = at(g, from); u <= at(g, to); u += 1 / 960) { const d = frame(g, pose(g, u)).slice(); if (last) list.push(changed(last, d, box)); last = d; } const most = Math.max(...list); return { n: list.length, most, big: list.filter(v => v > 0.1 * most).length }; };
+  // a strip of the face left at the edge of the head seen from behind. Where the face was going (her right edge): the dark points in the 40 points just inside the outline, rows 120 to 262
+  const rim = d => { let n = 0; for (let y = 120; y < 262; y++) { const q = runs(d, y).filter(q => q[0] < 420 && q[1] > 300).pop(); if (!q) continue; for (let i = 0; i < 40; i++) { const k = (y * W + q[1] - 1 - i) * 4; if (d[k] < 105 && d[k] > d[k + 2]) n++; } } return n; };
+  // and where the face is coming back (the other edge): the points of a box that are in a stretch of 6 points or more of almost one colour along the row (the strip is the painting of the front pulled wide)
+  const pulled = (d, [x0, y0, x1, y1]) => { let bad = 0; for (let y = y0; y < y1; y++) { let run = 0; for (let px = x0; px <= x1; px++) { const k = (y * W + px) * 4, ok = px < x1 && d[k + 3] > 250, same = ok && run && Math.abs(d[k] - d[k - 4]) + Math.abs(d[k + 1] - d[k - 3]) + Math.abs(d[k + 2] - d[k - 2]) <= 6; if (same) run++; else { if (run >= 6) bad += run; run = ok ? 1 : 0; } } } return bad; };
+  window.T = { made, pose, deg, at, frame, turned, hair, lilac, skin, smear, count, faint, spots, runs, clearest, changed, steps, rim, pulled };
 };
 const bench = fn => open({ enter: false, ctx: { viewport: { width: 900, height: 900 } } }, async pg => { await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()'); await fn(pg); });
 const drawn = r => { assert.ok(r.turned > 30000, 'the turn was not drawn: ' + r.turned); delete r.turned; if (process.env.SHOW) console.log(JSON.stringify(r)); };
@@ -115,5 +123,46 @@ test('CM-6: from the side the two legs are told apart: the far one is darker', {
     drawn(r);
     // measured before: 1 % and 3 % apart; after: 8 % and 9 %
     for (const k of ['opening side', 'trousers side']) { const [a, b] = r[k], apart = Math.abs(a - b) / Math.max(a, b); assert.ok(apart >= 0.05, [k, 'the light of the two legs', a.toFixed(1), b.toFixed(1), 'apart', apart.toFixed(3)].join(' ')); }
+  });
+});
+
+test('CM-7: on the way back the long hair is no dark block behind her far shoulder, and on the way in the lock is still there', { timeout: 600000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made(), out = { turned: T.turned(g) }, dark = (r, gg, b) => T.hair(r, gg, b) && r < 170;
+      for (const d of [305, 311, 316, 321]) out['back ' + d] = T.count(T.frame(g, T.pose(g, T.at(g, d))), [360, 330, 720, 480], dark);
+      for (const d of [33, 38]) out['in ' + d] = T.count(T.frame(g, T.pose(g, T.at(g, d))), [0, 330, 360, 480], dark);
+      return out;
+    });
+    drawn(r);
+    // measured before: 8617, 7848, 6450 and 5014 dark points of hair beside her back on the way back; after: 3526, 2783, 1847 and 1106. On the way in, 2544 and 2700 before and after
+    for (const k in r) { if (k.startsWith('back')) assert.ok(r[k] <= 4500, [k, 'dark points of hair behind her far shoulder', r[k], 'at most 4500'].join(' ')); else assert.ok(r[k] >= 2000, [k, 'the lock behind her shoulder on the way in', r[k], 'at least 2000'].join(' ')); }
+  });
+});
+
+test('CM-8: in the changes of the head the face is of one painting or of the other: it changes from one moment to the next, never half and half', { timeout: 900000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const out = { turned: 1e9 };
+      for (const [name, more] of [['opening', {}], ['boy', { who: 'boy', hair: 'afro' }], ['bob with glasses', { hair: 'bob', head: 'bow', glasses: 'heart' }]]) { const g = await T.made(more); out.turned = Math.min(out.turned, T.turned(g));
+        for (const [a, b] of name === 'opening' ? [[52, 60], [119, 127], [233, 241], [300, 308]] : [[52, 60], [300, 308]]) out[name + ' ' + a] = T.steps(g, a, b); }
+      return out;
+    });
+    drawn(r);
+    // measured before: the face changed over 6 to 19 moments in a row (the curtain crossed eyes, nose and mouth); after: in 1
+    for (const k in r) { const m = r[k]; assert.ok(m.n > 25, k + ': only ' + m.n + ' moments looked at'); assert.ok(m.big <= 2, [k, 'the face changed along', m.big, 'moments, at most 2 (the biggest change:', m.most, 'points)'].join(' ')); assert.ok(m.most >= 3000, k + ': the face did not change: ' + m.most); }
+  });
+});
+
+test('CM-9: seen from behind, no strip of the face is left at the edge of the head', { timeout: 600000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made(), out = { turned: T.turned(g) };
+      for (const d of [126, 129, 133]) { out['going ' + d] = T.rim(T.frame(g, T.pose(g, T.at(g, d)))); out['coming ' + (360 - d)] = T.pulled(T.frame(g, T.pose(g, T.at(g, 360 - d))), [240, 120, 330, 262]); }
+      return out;
+    });
+    drawn(r);
+    // measured before: 1043 to 1204 dark points going and 233 to 507 pulled points coming back; after: 748 to 786 (the shade of the painting of the back itself) and 0 to 6
+    for (const k in r) { const most = k.startsWith('going') ? 900 : 100; assert.ok(r[k] <= most, [k, k.startsWith('going') ? 'dark points at the edge where the face was' : 'points pulled sideways at the edge where the face comes back', r[k], 'at most', most].join(' ')); }
   });
 });
