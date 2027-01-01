@@ -145,7 +145,7 @@
     $('maquina').hidden = etapa !== 2; $('medidor').hidden = etapa !== 2;
     if (etapa === 2) { if (!$('maquina').firstChild) $('maquina').innerHTML = A.maquina({ id: 'mq' }); pintarMedidor(); }
     $('fala').hidden = true;
-    if (pintarOficina.etapa !== etapa) { tomAberto = null; grupoRoupa = null; pintarOficina.etapa = etapa; }
+    if (pintarOficina.etapa !== etapa) { tomAberto = null; grupoRoupa = null; pintarOficina.etapa = etapa; $('palco')._band = $('palco')._under = 0; }
     atualizarPelucia();
     $('painel').scrollTop = 0;
     PAINEL[E.id](); depoisDoPainel();
@@ -159,7 +159,27 @@
   $('pelucia').addEventListener('click', function () { if (vOf) { vOf.tocar(); V.pop(); } });
 
   // o balão aparece embaixo do bichinho, some sozinho (5 s) e fecha num toque (dono, 22/Nov/2026: "o escrito tampa toda a cabeça")
-  function mostrarFala(txt, ms) { var f = $('fala'); f.textContent = txt; f.hidden = !txt; clearTimeout(mostrarFala.t); if (txt) mostrarFala.t = setTimeout(function () { f.hidden = true; }, ms || 5000); }
+  function mostrarFala(txt, ms) { var f = $('fala'); f.textContent = txt; f.hidden = !txt; roomOf(f); clearTimeout(mostrarFala.t); if (txt) mostrarFala.t = setTimeout(function () { f.hidden = true; }, ms || 5000); }
+  /* The balloon has a place of its own, where the buddy is not (owner, 01/Jan/2027: "aquele texto tampa os bichinhos").
+     A wide stage keeps a column beside the buddy (class fala-lado: --fala wide, --fala-p from each edge); a tall one keeps a
+     band under it (--fala high). The stylesheet keeps the buddy out of that place, and the place stays while the screen is
+     the same, so the buddy does not change size when the balloon comes or goes. A stage that keeps no place (on false) has
+     the balloon where the stylesheet puts it. */
+  var SIDE = 170, WIDE = 300, BAND = 50;   // the narrowest and the widest column, and the lowest band (two lines), in px
+  function room(st, b, on) {
+    var sv = st.querySelector('.pelucia svg'), vb = sv && sv.viewBox.baseVal, w = st.clientWidth, h = st.clientHeight;
+    st.classList.remove('fala-lado'); st.style.removeProperty('--fala-p');
+    if (on === false || !w) { st.style.removeProperty('--fala'); st._band = 0; st._under = 0; return; }
+    var free = w - 8 - (h - 8) * (vb && vb.height ? vb.width / vb.height : 300 / 396), side = Math.min(free, WIDE);
+    if (free >= SIDE && !st._under) {
+      st.style.setProperty('--fala', Math.round(side) + 'px'); st.style.setProperty('--fala-p', Math.floor((free - side) / 2) + 'px'); st.classList.add('fala-lado');
+      if (b.hidden || b.offsetHeight <= h - 8) return;
+      st.classList.remove('fala-lado'); st.style.removeProperty('--fala-p'); st._under = 1;   // a text too tall for the column goes under the buddy, and stays there while the screen is the same
+    }
+    st._band = Math.max(BAND, st._band || 0, b.hidden ? 0 : b.offsetHeight + 4);
+    st.style.setProperty('--fala', st._band + 'px');
+  }
+  function roomOf(b) { var st = b.parentNode, am = st.id === 'palcoAmigo'; room(st, b, am || D.ETAPAS[etapa].id === 'bicho' || D.ETAPAS[etapa].id === 'voz'); if (am) posicionarCoracao(); }
   function falaBase() { var b = D.base[amigo.base]; return tr(b.apelido) + ': ' + tr(b.frase); }
 
   // pedaços de painel
@@ -265,7 +285,7 @@
       e.style.overflowWrap = '';
     });
   }
-  function depoisDoPainel() { if (A.reuse) A.reuse($('painel')); encaixarTextos($('painel')); marcarRolagem($('painel')); }
+  function depoisDoPainel() { if (A.reuse) A.reuse($('painel')); encaixarTextos($('painel')); marcarRolagem($('painel')); roomOf($('fala')); }
   function limparPainel() { var p = $('painel'); if (A.keep) A.keep(p); p.innerHTML = ''; p.classList.remove('com-tom'); return p; }
   // fileira que corre para o lado: marca se tem mais para ver (a ponta fica esfumada até chegar no fim)
   function marcarRolagem(raiz) {
@@ -597,7 +617,7 @@
     V.calar();
     var acabou = function () { if (viva) viva.falando(false); if (balao) setTimeout(function () { balao.hidden = true; }, 600); };
     if (viva) viva.falando(true);
-    if (balao) { balao.textContent = fr.gravada ? '🎙️ ♪' : '“' + txt + '”'; balao.hidden = false; }
+    if (balao) { balao.textContent = fr.gravada ? '🎙️ ♪' : '“' + txt + '”'; balao.hidden = false; roomOf(balao); }
     if (fr.gravada) { V.ler(a.id + ':' + i).then(function (blob) { if (!V.tocarBlob(blob, fr.efeito !== false, acabou)) acabou(); }, acabou); return; }
     var gen = R.genero(a), gravada = fr.pronta && V.pronta(fr.pronta, lingua, gen, a.voz);
     var doAparelho = function () { if (!V.falar(txt, a.voz, acabou, gen)) setTimeout(acabou, 1400); };
@@ -665,7 +685,7 @@
     else vAm.trocar(a, { pose: pose });
     $('palcoAmigo').classList.toggle('q', onFours(a));
     $('palcoAmigo').classList.toggle('pendurada', pose === 'pendurada');
-    $('btApagar').hidden = !!a.exemplo;
+    $('btApagar').hidden = !!a.exemplo; $('falaAmigo').hidden = true; $('palcoAmigo')._band = $('palcoAmigo')._under = 0; roomOf($('falaAmigo'));
     $('btBrincar').textContent = pose === 'pendurada' ? t('🌿 Balançar', '🌿 Swing', '🌿 Columpiarse') : a.base === 'robo' && !CFG.standing ? t('💡 Carinha', '💡 Face', '💡 Carita') : onFours(a) ? t('🐾 Passear', '🐾 Walk', '🐾 Pasear') : t('👋 Acenar', '👋 Wave', '👋 Saludar');
     posicionarCoracao();
   }
@@ -673,11 +693,11 @@
   function posicionarCoracao() {
     var a = mostrado, svg = $('peluciaAmigo').querySelector('svg'); if (!a || !svg) return;
     var caixa = $('palcoAmigo').getBoundingClientRect(), r = svg.getBoundingClientRect(), g = A.geo(a.base, a.corpo, poseDe(a), a);
-    var x = g.corpo === 'q' ? g.b.x - 4 : 150, y = (g.corpo === 'q' ? g.b.y - 8 : g.t.y0 + 46) - A.levantar(a);
+    var x = g.corpo === 'q' ? g.b.x - 4 : 150, y = g.corpo === 'q' ? g.b.y - 8 : g.t.y0 + 46, q = A.stuffed ? A.stuffed(a, x, y) : [x, y - A.levantar(a)]; x = q[0]; y = q[1];   // stuffed: where that point of the body is once the buddy is filled
     var s = Math.min(r.width / 300, r.height / 396), ox = r.left + (r.width - 300 * s) / 2, oy = r.top + (r.height - 396 * s) / 2;
     var b = $('btCoracao'); b.style.left = Math.round(ox + x * s - caixa.left) + 'px'; b.style.top = Math.round(oy + (y + 24) * s - caixa.top) + 'px';
   }
-  window.addEventListener('resize', function () { if (tela === 'amigo') posicionarCoracao(); if (tela === 'oficina') depoisDoPainel(); });   // virou o tablet: os nomes e a ponta esfumada se ajeitam
+  window.addEventListener('resize', function () { if (tela === 'amigo') roomOf($('falaAmigo')); if (tela === 'oficina') depoisDoPainel(); });   // virou o tablet: os nomes e a ponta esfumada se ajeitam
   $('peluciaAmigo').addEventListener('click', function () {
     if (!vAm) return;
     vAm.tocar();

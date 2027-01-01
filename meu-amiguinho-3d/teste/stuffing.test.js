@@ -18,17 +18,19 @@ async function painted(p, stage = '#palco') {
   const a = await p.screenshot({ clip }); await p.evaluate(() => document.body.classList.add('m-bare')); const b = await p.screenshot({ clip }); await p.evaluate(() => document.body.classList.remove('m-bare'));
   return lab.evaluate(async ([a, b]) => { const px = async d => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return [x.getImageData(0, 0, c.width, c.height).data, c.width]; };
     const [A, W] = await px(a), [B] = await px(b); let n = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 40) { const x = (i / 4) % W, y = (i / 4) / W | 0; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    return { w: x1 - x0 + 1, h: y1 - y0 + 1, area: n }; }, [a.toString('base64'), b.toString('base64')]);
+    // belly: the widest row of the lower half (an animal with wide ears is as wide as its ears at any filling)
+    const on = i => Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 40; let belly = 0; for (let y = Math.round(y0 + (y1 - y0) * 0.62); y <= y0 + (y1 - y0) * 0.86; y++) { let a = 1e9, b = -1; for (let x = 0; x < W; x++) if (on((y * W + x) * 4)) { if (x < a) a = x; b = x; } if (b - a + 1 > belly) belly = b - a + 1; }
+    return { w: x1 - x0 + 1, h: y1 - y0 + 1, area: n, belly }; }, [a.toString('base64'), b.toString('base64')]);
 }
 const machine = async (p, base) => { await p.click('#btCriar'); await p.click('[data-base="' + base + '"]'); await p.click('#btProximo'); await wait(150); await p.click('#btProximo'); await wait(300); };
 
-test('CA-7 on a phone, in the machine, the buddy is clearly smaller when empty and clearly fatter when too full', { timeout: 180000 }, async () => {
+test('CA-7 on a phone, in the machine, the buddy is clearly smaller when empty and fatter when too full', { timeout: 180000 }, async () => {
   for (const base of ['preguica', 'urso', 'elefante']) {
     const p = await open(); await machine(p, base); const at = {};
     for (const f of [6, 70, 120]) { await p.evaluate(f => AmiguinhoDebug.encher(f), f); at[f] = await painted(p); }
     const say = base + ' ' + JSON.stringify(at);
     assert.ok(at[70].w >= at[6].w * 4 / 3, 'from empty to just right it gets a third wider: ' + say); assert.ok(at[70].h >= at[6].h * 4 / 3, 'and a third taller: ' + say); assert.ok(at[70].area >= at[6].area * 2, 'and twice the area: ' + say);
-    assert.ok(at[120].w >= at[70].w * 1.2, 'too full is a fifth wider: ' + say); assert.ok(at[120].h <= at[70].h * 1.06, 'and not taller: ' + say);
+    assert.ok(at[120].belly >= at[70].belly * 1.12, 'too full, the belly is an eighth wider: ' + say); assert.ok(at[120].h <= at[70].h * 1.06, 'and not taller: ' + say);
     assert.deepEqual(p.errors, []); await p.context().close();
   }
 });

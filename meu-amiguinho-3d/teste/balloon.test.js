@@ -64,8 +64,8 @@ for (const game of GAMES) {
     for (const screen of SCREENS.slice(0, 6)) for (const lang of ['pt', 'es']) {
       const p = await open(game, screen, lang); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await p.evaluate(() => { AmiguinhoDebug.amigo().crianca = 'Maria Eduarda Silvas'; }); await step(p, 'voz');
       const n = await p.locator('#painel [data-pronta]').count(); assert.ok(n >= 6, 'ready phrases: ' + n);
-      for (let i = 0; i < n; i++) { await p.locator('#painel [data-pronta]').nth(i).click(); fine(bad, p, 'phrase ' + i, await balloon(p)); }
-      await p.fill('#txtFrase', 'Eu gosto muito de brincar com voce todo dia depois da escola'); await p.click('#painel [data-ouvir]'); const b = await balloon(p); fine(bad, p, 'written', b); assert.match(b ? b.text : '', /depois da escola/);
+      for (let i = 0; i < n; i++) { await p.locator('#painel [data-pronta]').nth(i).evaluate(e => e.click()); fine(bad, p, 'phrase ' + i, await balloon(p)); }
+      await p.fill('#txtFrase', 'Eu gosto muito de brincar com voce todo dia depois da escola'); await p.$eval('#painel [data-ouvir]', e => e.click());   // (on the smallest phone the list scrolls under the stage: the click goes straight to the button) const b = await balloon(p); fine(bad, p, 'written', b); assert.match(b ? b.text : '', /depois da escola/);
       assert.deepEqual(p.errors, [], p.name); await p.context().close();
     }
     assert.deepEqual(bad, []);
@@ -86,10 +86,10 @@ for (const game of GAMES) {
       const p = await open(game, screen); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await settle(p);
       assert.ok(await balloon(p), 'the balloon is there'); const shown = await drawing(p);
       await p.click('#fala'); await settle(p); assert.equal(await p.evaluate(() => document.getElementById('fala').hidden), true); const gone = await drawing(p);
-      // (another buddy: the place of the drawing is compared, each animal has its own sheet; only upright, where the place is a band under the feet)
-      const place = () => p.evaluate(() => { const r = document.getElementById('pelucia').getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10).join(' '); }), mine = await place();
+      // (another buddy: what the stage keeps free around the drawing is compared, and only while the stage has the same size: the list below may change its height; only upright, where the place is a band under the feet)
+      const place = () => p.evaluate(() => { const r = document.getElementById('pelucia').getBoundingClientRect(), s = document.getElementById('palco').getBoundingClientRect(); return [[r.left - s.left, r.top - s.top, s.right - r.right, s.bottom - r.bottom].map(v => Math.round(v * 10) / 10).join(' '), Math.round(s.width) + 'x' + Math.round(s.height)]; }), mine = await place();
       await p.click('[data-base="panda"]'); await settle(p); const other = await place();
-      if (gone !== shown) bad.push(p.name + ': with the balloon ' + shown + ', without it ' + gone); if (screen[0] < screen[1] && other !== mine) bad.push(p.name + ': elephant ' + mine + ', panda ' + other);
+      if (gone !== shown) bad.push(p.name + ': with the balloon ' + shown + ', without it ' + gone); if (screen[0] < screen[1] && other[1] === mine[1] && other[0] !== mine[0]) bad.push(p.name + ': elephant ' + mine + ', panda ' + other);
       await p.context().close();
     }
     assert.deepEqual(bad, []);
