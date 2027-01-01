@@ -281,7 +281,7 @@
   // the shape of a piece in the turn, from its own outline: every stretch of a row is half an ellipse, deep in the middle and closed at both ends
   const HEAD = [45, 62, 73, 81, 86, 89, 91, 92, 91, 90, 91, 91, 88, 80, 61, 54, 40, 30, 29];   // half of the width of the head without the hair tails, every 12 lines from 64 on
   const wideAt = y => { const i = Math.min(17.99, Math.max(0, (y - 64) / 12)), n = Math.floor(i); return Math.round(mix(HEAD[n], HEAD[n + 1], i - n)); };
-  const JAW = 246, HEM = 50, AWAY = 46;   // the tips of the long hair
+  const JAW = 246, HEM = 50;   // the tips of the long hair
   // the head seen from the side, in the painting of the front: the head itself stays where it is painted (a face spread along the curve is not a face), and the hair beside it, up to the outline, is spread along the curve
   function beside(x, s, y, inset) {
     const sd = x < CX ? -1 : 1, e = sd < 0 ? s[0] : s[1], b = CX + sd * wideAt(y), mid = (s[0] + s[1]) / 2, half = (s[1] - s[0]) / 2;
@@ -308,7 +308,6 @@
       if (shut && front && s[1] - s[0] > 130 && y < 300) {   // under the chin the face closes to meet the neck, and long locks go back to meet the hair behind her
         const t = sst(JAW, 281, y), u = (2 * x - s[0] - s[1]) / (s[1] - s[0]); z *= 1 - 0.68 * t; if (loose) z -= 70 * t * sst(34, 84, Math.abs(x - CX)) * Math.sqrt(Math.max(0, 1 - u * u));
       }
-      if (name === 'hairB' || name === 'hair') z += AWAY * sst(276, 336, y);   // long hair hangs behind her back, not around her: from the side it does not cover her chest
       return front && name === 'body' ? z + 15 * Math.exp(-(((x - CX) / 13) ** 2) - ((y - 214) / 15) ** 2) : z;
     }
     // the net follows the outline, so front and back meet on the same line. at = where each point is in the painting; to = where it goes
@@ -515,7 +514,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     // the bones of every point in three plain lists: the turn moves thousands of points in each frame
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
-    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 28, EDGE = 10, SHADE = 0.1, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
+    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 12, EDGE = 10, AWAY = 46, FACING = 0.22, ASIDE = [0.72, 0.55], SHADE = 0.1, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
     function drawTurn(parts, P, view) {
       let upTo = 2, only = 0, hang = null;   // upTo: down to where the painting of the side of the head is drawn (2 = all of it); only: the blouse is drawn again down to this row, without the head; hang: the ear of the painting of the side, where the earring hangs
       const sin = Math.sin(P.angle.head), sideways = parts.side && !P.dance ? sst(SIDEWAYS[0], SIDEWAYS[1], Math.abs(sin)) : 0, gone = sideways < 1 ? 0 : sst(SIDEWAYS[1], SIDEWAYS[2], Math.abs(sin)); if (sideways) P = { ...P, sideways };   // first the painting of the side of the head comes over the round head, then the round head goes away under it: she is never seen through
@@ -532,11 +531,11 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       // veil: the earring that hangs on the painted ear comes with the painting of the side (the one that turns with the round head ends under that painting)
       const one = (name, id, z, cull, tx, roll) => {   // tx = another picture of the same piece, roll = the hand of that side
         const flat = parts[name], o = flat && z ? flat : flat && flat.round; if (!o || !o.n) return; const see = seen(name, P), hung = hang && name.startsWith('ear'), veil = hung ? P.sideways : 1; if (!see || !veil) return; const deep = z ? depth(o, id, z) : o[id], trunk = fill && TRUNK.includes(name.replace(/B$/, '')), skirt = name.startsWith('skirt'), M = skirt ? MS : M0, T = skirt ? TS : T0;
-        const shy = sideways && id === 'front' && HEADY.test(name) ? SHY * sideways : 0, list = o.list || (o.list = bones(o.bone)), { from, ix, v } = list, flap = o.flap ? 1 - o.flap * P.flap : 1;
+        const shy = sideways && id === 'front' && HEADY.test(name) ? SHY * sideways : 0, away = name === 'hair' || name === 'hairB' ? AWAY * Math.max(sst(FACING, 0, c), sst(ASIDE[0], ASIDE[1], Math.abs(s))) : 0, list = o.list || (o.list = bones(o.bone)), { from, ix, v } = list, flap = o.flap ? 1 - o.flap * P.flap : 1;
         for (let i = 0; i < o.bone.length; i++) {
           let x = o.rest[2 * i], y = o.rest[2 * i + 1], d = deep[i], grow = flap; if (o.to) { x += (o.to[2 * i] - x) * open; y += (o.to[2 * i + 1] - y) * open; }
           if (trunk) grow = 1 + fill * Math.exp(-(((y - 470) / 75) ** 2)); if (skirt) { grow *= 1 + 0.0012 * o.drag[i] * P.flare; d *= grow; }
-          if (shy) d *= 1 - shy * sst(CHIN + 24, CHIN - 24, y);
+          if (shy) d *= 1 - shy * sst(CHIN + 24, CHIN - 24, y); if (away) d -= away * sst(276, 336, y);
           if (roll) [x, y] = turned(roll, x, y);
           if (hung) { x += hang[0] - o.pin; y += hang[1] - o.box[1]; }
           if (name.startsWith('side') || hung) grow = sin;   // the painting faces the right of the picture: it is turned over when she looks to the left
