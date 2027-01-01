@@ -403,7 +403,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     }
     // the round net of a piece, front and back; the two halves overlap a little, so no line shows between them
     function curl(name, o, mate, end, nape) {
-      const { rest, to, from, ends, tail, tail2, idx, other, down, tilt, wide } = o.relief.net(end, o.opt.waist, nape), n = rest.length / 2, get = f => Float32Array.from({ length: n }, (_, i) => f(to[2 * i], rest[2 * i + 1])), r = gl.createBuffer(), e2 = gl.createBuffer(), e3 = down && gl.createBuffer();
+      const { rest, to, from, ends, tail, tail2, idx, other, down, tilt, wide } = o.relief.net(end, o.opt.waist, nape), n = rest.length / 2, get = f => Float32Array.from({ length: n }, (_, i) => f(to[2 * i], ends[i][1])), r = gl.createBuffer(), e2 = gl.createBuffer(), e3 = down && gl.createBuffer();
       if (down) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(down), gl.STATIC_DRAW); }   // an arm from the shoulder to the hand: a forearm folded up is over the sleeve
       gl.bindBuffer(gl.ARRAY_BUFFER, r); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(from), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(other), gl.STATIC_DRAW);
       const swing = o.opt.swing || 0, c = o.opt, tint = new Float32Array(n * 3).fill(1), seen = new Map(), m = mate && mate.relief && gl.createBuffer();
