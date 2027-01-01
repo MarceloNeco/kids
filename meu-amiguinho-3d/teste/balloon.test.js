@@ -7,8 +7,8 @@ const { test, before, after } = require('node:test'), assert = require('node:ass
 let srv, browser, lab; before(async () => { srv = await start(); browser = await chromium.launch(); lab = await browser.newPage(); }); after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 const GAMES = ['meu-amiguinho-3d', 'meu-amiguinho'], wait = ms => new Promise(r => setTimeout(r, ms));
 const SCREENS = [[320, 480], [360, 640], [384, 730], [412, 915], [740, 360], [1024, 600], [800, 1280]];
-async function open(game, [width, height], lang = 'pt') {
-  const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', locale: 'pt-BR' }); await c.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) {} }, lang);
+async function open(game, [width, height], lang = 'pt', motion = 'reduce') {
+  const c = await browser.newContext({ viewport: { width, height }, reducedMotion: motion, locale: 'pt-BR' }); await c.addInitScript(l => { try { localStorage.setItem('bolinho:idioma', l); } catch (e) {} }, lang);
   const p = await c.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); p.name = game + ' ' + width + 'x' + height + ' ' + lang;
   await p.goto(srv.url.replace('meu-amiguinho-3d', game) + '?teste'); await p.waitForFunction(() => window.AmiguinhoDebug);
   await p.addStyleTag({ content: 'body.m-clear .fala { opacity: 0 !important; } body.m-bare .pelucia { visibility: hidden !important; } .tela-inteira-bt, .floco, .pap { display: none !important; } body.m-clear .maquina, body.m-clear .medidor, body.m-clear .bt-coracao { visibility: hidden !important; }' });
@@ -76,6 +76,30 @@ for (const game of GAMES) {
       const p = await open(game, screen); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await p.evaluate(() => { const a = AmiguinhoDebug.amigo(); a.crianca = 'Maria Eduarda Silvas'; a.frases = [{ pronta: 'amigo' }]; });
       await p.click('#btPronto'); await p.waitForFunction(() => AmiguinhoDebug.estado().tela === 'amigo', null, { timeout: 20000 }); await wait(600);
       await p.click('#btCoracao'); fine(bad, p, 'heart', await balloon(p, '#falaAmigo'));
+      assert.deepEqual(p.errors, [], p.name); await p.context().close();
+    }
+    assert.deepEqual(bad, []);
+  });
+  test(game + ' · CA-1 turning the phone with the balloon on the screen, in step 1 and in the voice step', { timeout: 300000 }, async () => {
+    const bad = [];
+    for (const id of ['bicho', 'voz']) {
+      const p = await open(game, [384, 730]); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); if (id === 'voz') await step(p, 'voz');
+      const say = async () => { if (id === 'voz') await p.locator('#painel [data-pronta]').first().evaluate(e => e.click()); else await p.locator('[data-base="elefante"]').evaluate(e => e.click()); };
+      for (const [width, height] of [[730, 384], [384, 730], [1024, 600], [360, 640]]) {
+        await say(); await p.setViewportSize({ width, height }); await wait(300); p.name = game + ' ' + id + ' turned to ' + width + 'x' + height;
+        const b = await balloon(p); if (b) fine(bad, p, 'still up', b); await say(); fine(bad, p, 'said again', await balloon(p));
+      }
+      assert.deepEqual(p.errors, [], p.name); await p.context().close();
+    }
+    assert.deepEqual(bad, []);
+  });
+  test(game + ' · CA-1 with the animations on: the buddy that breathes, answers a tap and hops does not go under the balloon', { timeout: 300000 }, async () => {
+    const bad = [];
+    for (const screen of [[384, 730], [1024, 600]]) {
+      const p = await open(game, screen, 'pt', 'no-preference'); await p.click('#btCriar'); await p.click('[data-base="elefante"]');
+      for (let i = 0; i < 4; i++) { fine(bad, p, 'at rest ' + i, await balloon(p)); await wait(250); }
+      for (let i = 0; i < 3; i++) { await p.locator('[data-base="elefante"]').evaluate(e => e.click()); await p.evaluate(() => AmiguinhoDebug.vivo().tocar()); await wait(200); fine(bad, p, 'tapped ' + i, await balloon(p)); await wait(500); }
+      await step(p, 'fofura'); await hold(p, '#btEncher', 2100); for (let i = 0; i < 3; i++) { fine(bad, p, 'hop ' + i, await balloon(p)); await wait(120); }
       assert.deepEqual(p.errors, [], p.name); await p.context().close();
     }
     assert.deepEqual(bad, []);

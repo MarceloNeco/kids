@@ -38,10 +38,17 @@ test('CA-8 holding the button for a second and a half makes the buddy on the scr
   const p = await open(); await machine(p, 'preguica'); const was = await painted(p);
   const r = await p.locator('#btEncher').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await wait(1500); await p.mouse.up(); await wait(200);
   const now = await painted(p), f = await p.evaluate(() => AmiguinhoDebug.amigo().fofura); assert.ok(f > 30 && f < 70, 'filling after 1.5 s: ' + f);
-  assert.ok(now.area >= was.area * 1.8, 'area before ' + was.area + ', after ' + now.area); assert.ok(now.h >= was.h * 1.25, 'height before ' + was.h + ', after ' + now.h); assert.deepEqual(p.errors, []); await p.context().close();
+  assert.ok(now.area >= was.area * 1.8, 'area before ' + was.area + ', after ' + now.area); assert.ok(now.h >= was.h * 1.25, 'height before ' + was.h + ', after ' + now.h);
+  // the squeeze takes fluff out: the buddy on the screen gets smaller again
+  await p.click('#btApertao'); await p.click('#btApertao'); await wait(900); const less = await painted(p), g = await p.evaluate(() => AmiguinhoDebug.amigo().fofura); assert.equal(g, f - 30);
+  assert.ok(less.area <= now.area * 0.8 && less.h <= now.h * 0.9, 'after two squeezes: area ' + now.area + ' -> ' + less.area + ', height ' + now.h + ' -> ' + less.h); assert.deepEqual(p.errors, []); await p.context().close();
+});
+test('CA-8 leaving the machine without filling: the buddy is as made (70) and has its size again', { timeout: 60000 }, async () => {
+  const p = await open(); await machine(p, 'preguica'); const small = await painted(p); await p.click('#btProximo'); await wait(400); const back = await painted(p);
+  assert.equal(await p.evaluate(() => AmiguinhoDebug.amigo().fofura), 70); assert.ok(back.h >= small.h * 1.3, 'in the machine ' + small.h + ' high, after it ' + back.h); assert.deepEqual(p.errors, []); await p.context().close();
 });
 test('CA-10 from 45 to 70, and with no filling written, the buddy has the size it always had; at 70 no piece changes', async () => {
-  const p = await open(), r = await p.evaluate(() => { const box = document.createElement('div'), of = f => { const a = AmiguinhoRegras.novo('urso'); a.fofura = f; box.innerHTML = AmiguinhoArte.svg(a, { id: 'q' }); const o = {}; box.querySelectorAll('.ma-enche').forEach(g => { const m = g.transform.baseVal.consolidate().matrix; o[g.getAttribute('data-enche')] = [m.a, m.b, m.c, m.d, m.e, m.f].map(v => Math.round(v * 1e4) / 1e4).join(' '); }); return o; }; return { f0: of(0), f30: of(30), f45: of(45), f60: of(60), f70: of(70), none: of(undefined), f120: of(120) }; });
+  const p = await open(), r = await p.evaluate(() => { const box = document.createElement('div'), of = f => { const a = AmiguinhoRegras.novo('urso'); a.fofura = f; box.innerHTML = AmiguinhoArte.svg(a, { id: 'q', sized: 1 }); const o = {}; box.querySelectorAll('.ma-enche').forEach(g => { const m = g.transform.baseVal.consolidate().matrix; o[g.getAttribute('data-enche')] = [m.a, m.b, m.c, m.d, m.e, m.f].map(v => Math.round(v * 1e4) / 1e4).join(' '); }); return o; }; return { f0: of(0), f30: of(30), f45: of(45), f60: of(60), f70: of(70), none: of(undefined), f120: of(120) }; });
   const same = '1 0 0 1 0 0';
   for (const k of ['f45', 'f60', 'f70', 'none', 'f120']) assert.equal(r[k].whole, same, k + ': the whole buddy');
   for (const k of ['f70', 'none']) assert.deepEqual([...new Set(Object.values(r[k]))], [same], k + ': every piece as made');
