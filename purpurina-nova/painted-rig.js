@@ -275,7 +275,7 @@
   const soft = (z, most) => most * Math.tanh(z / most);
   function thick(name, half, y, front) {
     if (name === 'body' || name === 'hairB') { const t = sst(312, 276, y), tall = name === 'body' ? [0.76, 70] : [0.62, 84]; return mix(soft(half * tall[0], tall[1]), soft(half * 0.92, 112), t); }
-    if (name === 'hips') return soft(half * 0.7, 66); if (name === 'skirt') return soft(half * 0.9, 240); if (name === 'hair') return soft(half * 0.62, 84); if (name === 'hat') return soft(half * 0.96, 150); if (name.startsWith('arm')) return soft(half * 0.95, 78);
+    if (name === 'hips') return soft(half * 0.78, 82); if (name === 'skirt') return soft(half * 0.9, 240); if (name === 'hair') return soft(half * 0.62, 84); if (name === 'hat') return soft(half * 0.96, 150); if (name.startsWith('arm')) return soft(half * 0.95, 78);
     return mix(soft(half, 62), front ? 104 : 42, sst(1096, front ? 1204 : 1180, y));
   }
   // the shape of a piece in the turn, from its own outline: every stretch of a row is half an ellipse, deep in the middle and closed at both ends
@@ -304,7 +304,7 @@
     function depth(x, y, front) {
       let s = ring[Math.round(y)]; if (!s || s[1] < 0) { let far = 1e9; s = null; for (const q of near(y)) { const d = Math.max(q[0] - x, x - q[1], 0); if (d < far) { far = d; s = q; } } } if (!s) return 0;
       const oval = (l, r, part) => { const half = (r - l) / 2, u = Math.min(1, Math.abs(x - (l + r) / 2) / half); return thick(part, half, y, front) * Math.pow(1 - u * u, 0.5 + 0.22 * head(y)); };
-      let z = oval(s[0], s[1], name); if (name === 'hips' && y > 552) z = mix(z, x < CX ? oval(s[0], CX, 'leg') : oval(CX, s[1], 'leg'), sst(552, 602, y));   // the hips end as two legs
+      let z = oval(s[0], s[1], name); if (name === 'hips' && y > 552) z = mix(z, x < CX ? oval(s[0], CX, 'leg') : oval(CX, s[1], 'leg'), sst(620, 700, y));   // the hips end as two legs
       if (shut && front && s[1] - s[0] > 130 && y < 300) {   // under the chin the face closes to meet the neck, and long locks go back to meet the hair behind her
         const t = sst(JAW, 281, y), u = (2 * x - s[0] - s[1]) / (s[1] - s[0]); z *= 1 - 0.68 * t; if (loose) z -= 70 * t * sst(34, 84, Math.abs(x - CX)) * Math.sqrt(Math.max(0, 1 - u * u));
       }
@@ -515,7 +515,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     // the bones of every point in three plain lists: the turn moves thousands of points in each frame
     function bones(all) { const n = all.reduce((s, l) => s + l.length, 0), from = new Uint32Array(all.length + 1), ix = new Uint8Array(n), v = new Float32Array(n); let q = 0; all.forEach((l, i) => { from[i] = q; for (const [b, w] of l) { ix[q] = b; v[q++] = w; } }); from[all.length] = q; return { from, ix, v }; }
     // the turn: every point goes around its bone with its own depth, and only the side that looks at you is drawn
-    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 28, EDGE = 10, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
+    const SIDEWAYS = [0.8, 0.85, 0.9], CHIN = 271, SHOULDER = 300, BAND = 28, EDGE = 10, SHADE = 0.1, REACH = 190, SHY = 0.3, HEADY = /^(body|bodyB|hair|hairB|eyes|shade|wink|kiss|faceS|smile|grin|pout|braid[LR]|hat|rise)$/;
     function drawTurn(parts, P, view) {
       let upTo = 2, only = 0, hang = null;   // upTo: down to where the painting of the side of the head is drawn (2 = all of it); only: the blouse is drawn again down to this row, without the head; hang: the ear of the painting of the side, where the earring hangs
       const sin = Math.sin(P.angle.head), sideways = parts.side && !P.dance ? sst(SIDEWAYS[0], SIDEWAYS[1], Math.abs(sin)) : 0, gone = sideways < 1 ? 0 : sst(SIDEWAYS[1], SIDEWAYS[2], Math.abs(sin)); if (sideways) P = { ...P, sideways };   // first the painting of the side of the head comes over the round head, then the round head goes away under it: she is never seen through
@@ -549,7 +549,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
           // nothing is ever see-through: the painting of the side comes and goes from the face to the back of the head, and the round head under it leaves from the far side to the near one (down to the chin, or all of it: a tail, a braid, long hair, a hat)
           if (name.startsWith('side')) { gl.uniform1f(uF, faint); sweep(o.box[0], o.box[0] + o.box[2], 1 - P.sideways, true, BAND); }
           else if (heady) sweep(CX - REACH, CX + REACH, gone, (Math.cos(P.angle.head) < 0) === sin > 0, EDGE, part === 0 || part === 2 || name.startsWith('braid') || parts.side.whole && name.startsWith('hair') || name === 'hat' || name === 'rise' ? 2 : (parts.side.low || CHIN) / H);
-          if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(tx ? { ...o, tx } : o, p, name === 'eyes' ? (158 + 68 * see) / H : name.startsWith('side') ? upTo : only || 2, 1, open, P.posing && o.e3 ? 'down' : s > 0, part); gl.uniform3f(uX, 0, 0, 0); gaze(''); };
+          if (way) { gl.enable(gl.CULL_FACE); gl.frontFace(way > 0 ? gl.CW : gl.CCW); } else gl.disable(gl.CULL_FACE); send(tx ? { ...o, tx } : o, p, name === 'eyes' ? (158 + 68 * see) / H : name.startsWith('side') ? upTo : only || 2, name === legs[0] ? 1 - SHADE * sst(0.35, 0.8, Math.abs(s)) : 1, open, P.posing && o.e3 ? 'down' : s > 0, part); gl.uniform3f(uX, 0, 0, 0); gaze(''); };
         place(o, p); if (cull == null) return show; show(cull);
       };
       // first the inside of the far half (it closes what the outlines of front and back do not share), then the half that looks at you
