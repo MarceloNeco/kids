@@ -711,6 +711,7 @@ Todo teste confere antes que a volta foi mesmo desenhada. Testes: `purpurina-nov
 **Fora desta rodada, e por quê:**
 - **O cabelo de trás do pescoço, a 3/4, é mais escuro e tem a borda de cima reta** (305 a 326 graus e 33 a 54): é a peça do cabelo de trás (uma pintura escura, o lado de dentro do cabelo), que começa na altura do queixo. Ficou menor, não sumiu.
 - **A mecha da ida some um pouco antes** (de 49 a 54 graus): é o mesmo empurrão da RN-91 saindo, igual nos dois sentidos.
+- **A saia rodada vista de lado continua espelhada na costura** (seção 23): foi feita uma tentativa só com código (a metade de trás usar a pintura da frente virada). De lado o espelho some, mas a pintura escorrega na metade de trás enquanto ela vai do lado para as costas, porque de costas a saia continua sendo a da frente espelhada; e nenhuma medida separou o antes do depois. Foi desfeita. Continua pedindo uma pintura da saia de lado ou de trás.
 - **O rosto troca num quadro só**: é o que foi pedido (nenhum quadro com meio rosto de cada pintura); o cabelo em volta continua entrando aos poucos.
 
 **Desempenho desde o desenho:** com a cabeça de costas, uma peça a mais é desenhada (a pintura de trás da cabeça na metade da frente); fora isso, nenhuma peça, textura ou desenho a mais por quadro. O limite da volta continua o da seção 13.
