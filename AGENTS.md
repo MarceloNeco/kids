@@ -217,7 +217,16 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+- Last delivery: 01/Jan/2027, third (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **the song "Music to
+  Delight" left the repertoire** (owner, 01/Jan/2027, hearing it in Meu Pequeno Amiguinho: "Essa música tem que sair do repertório", "Tira agora."; PENDENCIAS
+  #164; spec `docs/specs/catalogo-musicas.md`, RN-5b, CA-7b). In `musicas/catalogo.json` it is `retired`: **`retired` now also means a song the owner sent away,
+  not only video-game sound**, and the watchers that already existed (`teste/regra-musica.test.js`, `teste/catalogo-musicas.test.js`) keep it out of every list
+  (they went red with the catalog changed and the lists not yet, in a commit of its own). Out of the lists of Campo Minado 0.2.9, GLUB GLUB 0.4.2, Quem é? 0.6.11,
+  Rabiscolândia 0.1.32, Meu Pequeno Amiguinho 0.3.8 and 3D 0.1.5, and of Bolinho FM (`biblioteca-musicas.js`, generated). The file and its licence line stay in
+  `rabiscolandia/musicas/`. Each game keeps 10 songs or more. **To take a song away: mark it `retired` in the catalog, take its line out of each game that the
+  red watcher names, run `node ferramentas/biblioteca-musicas.js`, bump each game.** Shelf 255. Nobody listened to the other songs. Next: the thumbnails of bags
+  and backpacks that cut the buddy's head (owner, same day).
+- Before: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.7 and 3D 0.1.4: the balloon is never over the buddy, and in the 3D machine filling changes its size** (owner, 01/Jan/2027, on his phone: "aquele texto ele
   tampa os bichinhos, tá péssimo. E quando você enche ou diminui, ele não fica grande ou pequeno, ele não faz nada."; PENDENCIAS #163; spec
   `docs/specs/amiguinho-balao-e-tamanho.md`, RN-1 to RN-9, CA-1 to CA-15; tests `meu-amiguinho-3d/teste/balloon.test.js` (it runs both games) and
