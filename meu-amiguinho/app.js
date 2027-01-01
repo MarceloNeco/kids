@@ -655,7 +655,7 @@
     var cx = $('caixaAnim'), feito = false;
     var pd = A.pedacos(a, { id: 'cxp' }), miolo = '<g transform="translate(150 268) scale(0.42) translate(-150 -150)">' + pd.corpo + '</g>';
     $('caixaDesenho').innerHTML = A.caixinha({ id: 'cx', miolo: miolo }).replace('<defs>', '<defs>' + pd.defs);
-    $('pulo').innerHTML = A.svg(a, { id: 'pl' });
+    $('pulo').innerHTML = A.svg(a, { id: 'pl', sized: 1 });   // sized: in the 3D game the buddy that jumps out has the size of its filling, as on the stage
     $('confete').innerHTML = '';
     cx.hidden = false; cx.className = 'caixa-anim';
     V.festa();

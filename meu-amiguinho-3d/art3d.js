@@ -236,7 +236,8 @@
     if (!bare && !op.small) defs += '<radialGradient id="' + id + '-sh"><stop offset="0" stop-color="#3a1830" stop-opacity=".34"/><stop offset=".6" stop-color="#3a1830" stop-opacity=".16"/><stop offset="1" stop-color="#3a1830" stop-opacity="0"/></radialGradient>';
     function wrap(s, part) { return s ? '<g class="ma-enche" data-enche="' + part + '" transform="' + st[part] + '">' + s + '</g>' : ''; }
     var sh = (bare || op.small ? '' : '<ellipse cx="150" cy="' + (FLOOR + 8) + '" rx="104" ry="15" fill="url(#' + id + '-sh)"/>'), s = group(group(wrap(ground, 'corpo') + wrap(behind, 'costas') + wrap(tail, 'rabo') + wrap(body, 'corpo'), anim ? 'ma-corpo' : '', 150, FLOOR) + wrap(group(head, anim ? 'ma-cabeca' : '', 150, NECK), 'cabeca'), anim ? 'ma-respira' : '', 150, FLOOR), up = bare ? 0 : A.levantar(a); if (up) s = '<g transform="translate(0 -' + up + ')">' + s + '</g>';
-    return { defs: defs, body: group('<g class="ma-enche" data-enche="whole" transform="' + st.whole + '">' + sh + s + '</g>', 'ma-all' + (anim ? ' ma-viva' : '')) };
+    // the size follows the filling only where the buddy is alive on a stage (vivo.js, or a caller that says `sized`): a portrait shows it at its size
+    return { defs: defs, body: group(anim || op.sized ? '<g class="ma-enche" data-enche="whole" transform="' + st.whole + '">' + sh + s + '</g>' : sh + s, 'ma-all' + (anim ? ' ma-viva' : '')) };
   }
   function svg(d, vb, op) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (op.largura ? ' width="' + op.largura + '" height="' + op.altura + '"' : '') + ' class="ma-svg"' + (op.rotulo ? ' role="img" aria-label="' + A.util.esc(op.rotulo) + '"' : ' aria-hidden="true"') + '><defs>' + d.defs + '</defs>' + d.body + '</svg>'; }
   A.caixaVista = function (a, view) { return view === 'cabeca' ? [36, 18, 228, 228] : [0, -24, 300, 396]; };

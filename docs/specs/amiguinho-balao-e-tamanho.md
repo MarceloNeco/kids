@@ -25,6 +25,7 @@ Agora o balão tem um lugar só dele e o bichinho inteiro cresce enquanto enche.
 | RN-3 | O bichinho não muda de tamanho nem de lugar quando o balão aparece ou some: o lugar fica guardado enquanto a tela é a mesma. Só um texto mais alto que o lugar guardado faz o lugar crescer, uma vez | 🟡 | decisão técnica |
 | RN-4 | O balão usa a largura que tem (até 92% do palco), em vez de quebrar em linhas curtas | 🟢 | retrato do dono: 5 linhas |
 | RN-5 | Jogo 3D: encher muda o tamanho do bichinho inteiro. Vazio ele é pequeno (66% do tamanho); chega ao tamanho dele com 45 de fofura, quando a máquina diz "no ponto"; daí em diante só o corpo engorda, como antes (até 17% mais largo: mais que isso o rabo e o que ele segura saem da imagem). **Troca a RN-5 de `amiguinho-3d.md` e a RN-1 de `amiguinho-encher.md` para o jogo 3D**: lá só o corpo mudava | 🟢 | dono, 01/Jan/2027 |
+| RN-5b | O tamanho só muda onde o bichinho está vivo no palco: na oficina, no pulo para fora da caixa e na tela do amiguinho pronto. Nos retratos (cartão da coleção, miniaturas, certidão, figurinhas que vão para os outros jogos) ele aparece sempre do tamanho dele, com o corpo mais magro ou mais gordo como antes | 🟡 | decisão técnica, depois de ver um bichinho vazio cortado no cartão da coleção e pequenininho na certidão |
 | RN-6 | O rosto nunca muda de forma: o bichinho cresce igual para os dois lados (a cabeça fica menor ou maior junto, sem achatar nem esticar) | 🟢 | dono, 24/Dez/2026 ("fica achatado, feio pra caramba") |
 | RN-7 | Bichinho guardado com 45 ou mais de fofura fica igual ao de antes. Com menos de 45 ele aparece menor | 🟡 | decisão técnica: não mexer em quem já está "no ponto" |
 | RN-8 | Segurando o botão nada é desenhado de novo: só muda o tamanho das peças (tablet fraco), e a tela mostra o mesmo que um desenho novo | 🟢 | regra do jogo desde a 0.1.0 |
@@ -49,6 +50,7 @@ balão com o bichinho e outro sem; os dois têm de ser iguais.
 | CA-10 | Dado fofura de 45 a 120, ou sem fofura, então o tamanho do bichinho inteiro é o de sempre; com 70 nenhuma peça muda | bichinho guardado "no ponto" diferente de antes | `stuffing` |
 | CA-11 | Dado o botão segurado, então as peças ficam como num desenho feito de novo, em 6 níveis, com e sem skate | — | `buddies` (CA-2 de lá) |
 | CA-12 | Dado o amiguinho pronto com fofura 0, 30, 70 e 120, sem nada e em cima do skate, então o coração está em cima do peito | coração no rosto | `stuffing` |
+| CA-13 | Dado um bichinho com fofura 0 ou 30, quando é desenhado como retrato (cartão da coleção, miniatura da cabeça, certidão, desenho simples), então o bichinho inteiro não é diminuído e a cabeça está onde estaria com 70; desenhado vivo, é diminuído | cabeça cortada no cartão; bichinho pequeno na certidão | `buddies` (CA-13) |
 
 ## 5. Fora desta versão
 - Encher no jogo de antes (`meu-amiguinho/`): lá o bichinho já muda de altura (de 133 para 153 pontos no mesmo celular). Não mexi.
