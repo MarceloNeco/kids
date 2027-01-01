@@ -67,11 +67,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--rosa); outl
 .medidor .z1 { bottom: 37.5%; } .medidor .z2 { bottom: 70.8%; }
 /* balão: num lugar só dele, onde o bichinho não está (dono, 01/Jan/2027: "aquele texto tampa os bichinhos"); some sozinho e
    fecha num toque (dono, 22/Nov/2026). Palco alto: faixa embaixo, de altura --fala. Palco largo (classe fala-lado, posta por
-   room() no app.js): coluna ao lado, de largura --fala, a --fala-p de cada borda. Na máquina de fofura: em cima da máquina. */
+   room() no app.js): o bichinho fica no meio e a coluna, de largura --fala, começa em --fala-p, à direita dele. Na máquina de fofura: em cima da máquina. */
 .palco { --fala: 0px; --fala-p: 0px; }
 .palco > .pelucia { bottom: calc(4px + var(--fala)); }
-.palco.fala-lado > .pelucia { bottom: 4px; left: calc(4px + var(--fala-p)); right: calc(4px + var(--fala-p) + var(--fala)); }
-.palco.fala-lado > .fala { left: auto; right: calc(6px + var(--fala-p)); bottom: auto; top: 45%; transform: translateY(-50%); margin: 0; max-width: calc(var(--fala) - 10px); }
+.palco.fala-lado > .pelucia { bottom: 4px; }
+.palco.fala-lado > .fala { left: var(--fala-p); right: auto; bottom: auto; top: 45%; transform: translateY(-50%); margin: 0; max-width: calc(var(--fala) - 12px); }
 #oficina[data-etapa="fofura"] .fala { left: 56%; right: 2%; }
 .fala { position: absolute; left: 4%; right: 4%; bottom: 6px; box-sizing: border-box; width: -moz-fit-content; width: fit-content; margin: 0 auto; z-index: 3; max-width: 92%; padding: 6px 12px; border-radius: 16px; background: rgba(255, 255, 255, .94); box-shadow: 0 4px 12px rgba(90, 58, 106, .18); font-size: 13px; line-height: 1.25; text-align: center; color: var(--tinta); cursor: pointer; }
 .painel { flex: none; display: flex; flex-direction: column; gap: 5px; max-height: 64%; overflow: hidden; }   /* do tamanho das escolhas (o bichinho fica com o resto, no mínimo 150 px) */

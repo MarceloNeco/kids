@@ -21,11 +21,12 @@ Agora o balão tem um lugar só dele e o bichinho inteiro cresce enquanto enche.
 | # | Regra | Confiança | Fonte |
 |---|---|---|---|
 | RN-1 | O balão nunca fica em cima do bichinho: em nenhuma tela, tamanho de tela ou idioma. Vale nos dois jogos. Continua sumindo sozinho e fechando num toque | 🟢 | dono, 01/Jan/2027; o resto, dono, 22/Nov/2026 |
-| RN-2 | O balão tem um lugar guardado, onde o bichinho não entra. Palco alto: uma faixa embaixo dos pés. Palco largo: uma coluna ao lado dele. Na máquina de fofura: em cima da máquina | 🟡 | decisão técnica, medida em 7 tamanhos de tela |
+| RN-2 | O balão tem um lugar guardado, onde o bichinho não entra. Palco alto: uma faixa embaixo dos pés. Palco largo: o bichinho fica no meio do palco e o balão na sobra à direita dele. Na máquina de fofura: em cima da máquina | 🟡 | decisão técnica, medida em 7 tamanhos de tela |
 | RN-3 | O bichinho não muda de tamanho nem de lugar quando o balão aparece ou some: o lugar fica guardado enquanto a tela é a mesma. Só um texto mais alto que o lugar guardado faz o lugar crescer, uma vez | 🟡 | decisão técnica |
 | RN-4 | O balão usa a largura que tem (até 92% do palco), em vez de quebrar em linhas curtas | 🟢 | retrato do dono: 5 linhas |
 | RN-5 | Jogo 3D: encher muda o tamanho do bichinho inteiro. Vazio ele é pequeno (66% do tamanho); chega ao tamanho dele com 45 de fofura, quando a máquina diz "no ponto"; daí em diante só o corpo engorda, como antes (até 17% mais largo: mais que isso o rabo e o que ele segura saem da imagem). **Troca a RN-5 de `amiguinho-3d.md` e a RN-1 de `amiguinho-encher.md` para o jogo 3D**: lá só o corpo mudava | 🟢 | dono, 01/Jan/2027 |
 | RN-5b | O tamanho só muda onde o bichinho está vivo no palco: na oficina, no pulo para fora da caixa e na tela do amiguinho pronto. Nos retratos (cartão da coleção, miniaturas, certidão, figurinhas que vão para os outros jogos) ele aparece sempre do tamanho dele, com o corpo mais magro ou mais gordo como antes | 🟡 | decisão técnica, depois de ver um bichinho vazio cortado no cartão da coleção e pequenininho na certidão |
+| RN-5c | Apertão num bichinho que ainda não foi enchido não muda nada: ele ganha o abraço e continua como está (vale nos dois jogos; antes ele pulava de vazio para quase cheio sem ninguém encher) | 🟢 | revisão independente, 01/Jan/2027 |
 | RN-6 | O rosto nunca muda de forma: o bichinho cresce igual para os dois lados (a cabeça fica menor ou maior junto, sem achatar nem esticar) | 🟢 | dono, 24/Dez/2026 ("fica achatado, feio pra caramba") |
 | RN-7 | Bichinho guardado com 45 ou mais de fofura fica igual ao de antes. Com menos de 45 ele aparece menor | 🟡 | decisão técnica: não mexer em quem já está "no ponto" |
 | RN-8 | Segurando o botão nada é desenhado de novo: só muda o tamanho das peças (tablet fraco), e a tela mostra o mesmo que um desenho novo | 🟢 | regra do jogo desde a 0.1.0 |
@@ -51,8 +52,11 @@ balão com o bichinho e outro sem; os dois têm de ser iguais.
 | CA-11 | Dado o botão segurado, então as peças ficam como num desenho feito de novo, em 6 níveis, com e sem skate | — | `buddies` (CA-2 de lá) |
 | CA-12 | Dado o amiguinho pronto com fofura 0, 30, 70 e 120, sem nada e em cima do skate, então o coração está em cima do peito | coração no rosto | `stuffing` |
 | CA-13 | Dado um bichinho com fofura 0 ou 30, quando é desenhado como retrato (cartão da coleção, miniatura da cabeça, certidão, desenho simples), então o bichinho inteiro não é diminuído e a cabeça está onde estaria com 70; desenhado vivo, é diminuído | cabeça cortada no cartão; bichinho pequeno na certidão | `buddies` (CA-13) |
+| CA-14 | Dado a máquina com o bichinho ainda não enchido, quando o Apertão é tocado, então o tamanho na tela, a dica e a fofura guardada (70) não mudam, e o primeiro enchimento ainda começa do vazio | bichinho crescendo sem encher | `stuffing` |
+| CA-15 | Dado um palco largo (celular deitado, tablet deitado, computador), na etapa 1 e no amiguinho pronto, com balão e sem balão, então o meio do bichinho está no meio do palco (até 2 pontos) | bichinho encostado num lado com um vazio do outro | `balloon` |
 
 ## 5. Fora desta versão
+- Ficou da revisão independente (anotado em `meu-amiguinho-3d/PENDENCIAS.md` #9 a #12 e `meu-amiguinho/PENDENCIAS.md` #13): o bichinho ficou um pouco menor para o balão ter lugar; bichinho 3D muito vazio fica pequeno embaixo do botão do coração no celular deitado; no jogo de antes, o bichinho de 4 patas que rola passa por cima do balão; frase escrita sem espaços sai do balão (já saía).
 - Encher no jogo de antes (`meu-amiguinho/`): lá o bichinho já muda de altura (de 133 para 153 pontos no mesmo celular). Não mexi.
 - Balão com rabicho apontando para a boca.
 - Nada de som novo.
@@ -61,3 +65,4 @@ balão com o bichinho e outro sem; os dois têm de ser iguais.
 | Data | Versão | O que mudou | Quem pediu |
 |---|---|---|---|
 | 01/Jan/2027 | 0.3.7 e 3D 0.1.4 | Balão num lugar só dele; no 3D, encher muda o tamanho do bichinho inteiro | Dono |
+| 01/Jan/2027 | 0.3.7 e 3D 0.1.4 | Antes de publicar: RN-5b e CA-13 (retrato sempre do tamanho dele), depois de ver um bichinho vazio cortado na coleção. Revisão independente, uma rodada: "pode publicar", 5 achados reproduzidos (2 médios, 3 baixos); consertados com teste vermelho antes: RN-5c e CA-14 (Apertão antes de encher), CA-15 (bichinho no meio em palco largo) e o teste da frase escrita, que não media nada | Revisão |

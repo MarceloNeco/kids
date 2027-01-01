@@ -65,17 +65,19 @@ for (const game of GAMES) {
       const p = await open(game, screen, lang); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await p.evaluate(() => { AmiguinhoDebug.amigo().crianca = 'Maria Eduarda Silvas'; }); await step(p, 'voz');
       const n = await p.locator('#painel [data-pronta]').count(); assert.ok(n >= 6, 'ready phrases: ' + n);
       for (let i = 0; i < n; i++) { await p.locator('#painel [data-pronta]').nth(i).evaluate(e => e.click()); fine(bad, p, 'phrase ' + i, await balloon(p)); }
-      await p.fill('#txtFrase', 'Eu gosto muito de brincar com voce todo dia depois da escola'); await p.$eval('#painel [data-ouvir]', e => e.click());   // (on the smallest phone the list scrolls under the stage: the click goes straight to the button) const b = await balloon(p); fine(bad, p, 'written', b); assert.match(b ? b.text : '', /depois da escola/);
+      // (on the smallest phone the list scrolls under the stage: the click goes straight to the button)
+      await p.fill('#txtFrase', 'Eu gosto muito de brincar com voce todo dia depois da escola'); await p.$eval('#painel [data-ouvir]', e => e.click()); const b = await balloon(p); fine(bad, p, 'written', b); assert.match(b ? b.text : '', /depois da escola/);
       assert.deepEqual(p.errors, [], p.name); await p.context().close();
     }
     assert.deepEqual(bad, []);
   });
-  test(game + ' · CA-4 the finished buddy: the heart says the phrase', { timeout: 300000 }, async () => {
+  test(game + ' · CA-4 the finished buddy: the heart says the phrase, and the buddy does not change size with its first balloon', { timeout: 300000 }, async () => {
     const bad = [];
     for (const screen of SCREENS.slice(0, 6)) {
       const p = await open(game, screen); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await p.evaluate(() => { const a = AmiguinhoDebug.amigo(); a.crianca = 'Maria Eduarda Silvas'; a.frases = [{ pronta: 'amigo' }]; });
       await p.click('#btPronto'); await p.waitForFunction(() => AmiguinhoDebug.estado().tela === 'amigo', null, { timeout: 20000 }); await wait(600);
-      await p.click('#btCoracao'); fine(bad, p, 'heart', await balloon(p, '#falaAmigo'));
+      const was = await drawing(p, '#peluciaAmigo'); await p.click('#btCoracao'); fine(bad, p, 'heart', await balloon(p, '#falaAmigo'));
+      const now = await drawing(p, '#peluciaAmigo'); if (now !== was) bad.push(p.name + ': the buddy was ' + was + ' and with its first balloon is ' + now);   // (the place for its phrase is kept from the start)
       assert.deepEqual(p.errors, [], p.name); await p.context().close();
     }
     assert.deepEqual(bad, []);

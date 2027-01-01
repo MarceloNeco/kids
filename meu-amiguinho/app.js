@@ -161,7 +161,7 @@
   // o balão aparece embaixo do bichinho, some sozinho (5 s) e fecha num toque (dono, 22/Nov/2026: "o escrito tampa toda a cabeça")
   function mostrarFala(txt, ms) { var f = $('fala'); f.textContent = txt; f.hidden = !txt; roomOf(f); clearTimeout(mostrarFala.t); if (txt) mostrarFala.t = setTimeout(function () { f.hidden = true; }, ms || 5000); }
   /* The balloon has a place of its own, where the buddy is not (owner, 01/Jan/2027: "aquele texto tampa os bichinhos").
-     A wide stage keeps a column beside the buddy (class fala-lado: --fala wide, --fala-p from each edge); a tall one keeps a
+     A wide stage has a column on the right of the buddy (class fala-lado: --fala wide, starting at --fala-p); a tall one keeps a
      band under it (--fala high). The stylesheet keeps the buddy out of that place, and the place stays while the screen is
      the same, so the buddy does not change size when the balloon comes or goes. A stage that keeps no place (on false) has
      the balloon where the stylesheet puts it. */
@@ -170,9 +170,10 @@
     var sv = st.querySelector('.pelucia svg'), vb = sv && sv.viewBox.baseVal, w = st.clientWidth, h = st.clientHeight;
     st.classList.remove('fala-lado'); st.style.removeProperty('--fala-p');
     if (on === false || !w) { st.style.removeProperty('--fala'); st._band = 0; st._under = 0; return; }
-    var free = w - 8 - (h - 8) * (vb && vb.height ? vb.width / vb.height : 300 / 396), side = Math.min(free, WIDE);
+    // (the buddy stays in the middle of the stage: the column is what is left on its right side)
+    var free = (w - 8 - (h - 8) * (vb && vb.height ? vb.width / vb.height : 300 / 396)) / 2, side = Math.min(free, WIDE);
     if (free >= SIDE && !st._under) {
-      st.style.setProperty('--fala', Math.round(side) + 'px'); st.style.setProperty('--fala-p', Math.floor((free - side) / 2) + 'px'); st.classList.add('fala-lado');
+      st.style.setProperty('--fala', Math.round(side) + 'px'); st.style.setProperty('--fala-p', Math.round(w - 4 - free + 6) + 'px'); st.classList.add('fala-lado');
       if (b.hidden || b.offsetHeight <= h - 8) return;
       st.classList.remove('fala-lado'); st.style.removeProperty('--fala-p'); st._under = 1;   // a text too tall for the column goes under the buddy, and stays there while the screen is the same
     }
@@ -605,8 +606,9 @@
       guardarRascunho(); atualizarPelucia(); pintarMedidor();
     }, function () { $('maquina').classList.add('enchendo'); });
     $('btApertao').addEventListener('click', function () {
-      if (!encheuAgora) { encheuAgora = true; }
-      R.apertao(amigo); V.apertao(); atualizarPelucia(); pintarMedidor(); if (vOf) vOf.acao('abraco');
+      // a buddy that was not filled yet has nothing to squeeze out: it gets the hug and stays as it is (it showed empty and jumped to 55)
+      if (encheuAgora) { R.apertao(amigo); atualizarPelucia(); pintarMedidor(); }
+      V.apertao(); if (vOf) vOf.acao('abraco');
     });
   }
 

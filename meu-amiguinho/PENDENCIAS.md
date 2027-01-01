@@ -14,3 +14,5 @@
 | 10 | Mochila de costas no bichinho em pé: a miniatura mostra a peça sozinha (o desenho não tem vista de costas); uma vista de costas/perfil no `arte.js` deixaria mais bonito | a fazer |
 | 11 | Peças das fotos que já existiam e ficaram sem um detalhe: polo com gola listrada e ursinho bordado, uniforme de futebol com listras brancas, colete de moletom sem o capuz aparecendo de frente (a cabeça tampa). A gola de marinheiro fica quase toda atrás da cabeça (aparece o V com as listras) | a fazer |
 | 12 | O balão da frase tampava o bichinho (dono, 01/Jan/2027; pendência #163 do Bolinho) | feito (01/Jan/2027, v0.3.7; `docs/specs/amiguinho-balao-e-tamanho.md`). O encher deste jogo não mudou: aqui o bichinho já muda de altura |
+| 13 | No amiguinho pronto de 4 patas: coração tocado e, em seguida, cinco toques no bichinho; no quinto ele rola e passa por cima do balão. Jeito de resolver: com balão na tela, não rolar nem andar | a fazer (revisão independente, 01/Jan/2027) |
+| 14 | Apertão antes de encher não muda mais nada (antes o bichinho pulava de murcho para quase cheio) | feito (01/Jan/2027, v0.3.7) |
