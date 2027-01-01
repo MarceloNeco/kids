@@ -217,7 +217,13 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 31/Dec/2026, second (cloud coding session, Peluqueria conversation, on the owner's Brazino account) — **Peluqueria 0.29.0, her braids
+- Last delivery: 01/Jan/2027 (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
+  (PENDENCIAS #161; specs `docs/specs/estante-tv-antiga.md`, `jogos-tv-antiga.md`; tests `shelf-old-tv`, `old-tv-games`, committed red before the code):
+  the shelf and the 10 games without rooms load `old-browser.js`; Rabiscolândia's phone takes the 6 letters of the code; the star of TIJOLAÇO and the arrow of
+  Enigmatic are drawings. `node ferramentas/tv79.js` opens every page in a Chromium 79 (the age of the TV) and lists what breaks: run it before
+  publishing anything for the TV. **A new version of a game changes the date in its `app.js` and in its own tests too.** Shelf 253. Not tried on the real
+  TV. Next: the owner opens it on the TV; the remote's arrows in the menus (PENDENCIAS #162, `docs/specs/setas-na-tv.md`) wait for his "pode".
+- Before: 31/Dec/2026, second (cloud coding session, Peluqueria conversation, on the owner's Brazino account) — **Peluqueria 0.29.0, her braids
   seen from behind in the reveal** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #62, the rest; spec `docs/specs/estudio-fatia-22.md`,
   RN-100 to RN-110, CA-208 to CA-221; tests in `peluqueria/teste/estudio-costas.test.js`, block "slice 22", committed red before the data). With braids
   the girl now turns all the way round at Done (front, side, back, other side, front; four photos). It is data: the line `girl-back` of `views` in

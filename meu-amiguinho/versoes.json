@@ -2,6 +2,20 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.6",
+      "data": "31/Dez/2026",
+      "hora": "16:32:56",
+      "pt": [
+        "📺 Nas TVs de 2021, a tela do jogo abre arrumada, com os botões no lugar (ainda não testado na TV de verdade)"
+      ],
+      "en": [
+        "📺 On 2021 TVs, the game screen opens tidy, with the buttons in place (not tried on a real TV yet)"
+      ],
+      "es": [
+        "📺 En las teles de 2021, la pantalla del juego se abre ordenada, con los botones en su sitio (todavía sin probar en una tele de verdad)"
+      ]
+    },
+    {
       "versao": "0.3.5",
       "data": "25/Dez/2026",
       "hora": "10:30:00",

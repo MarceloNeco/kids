@@ -92,10 +92,12 @@
   // UM botão com o idioma atual (bandeira + sigla). Tocando, abre a pergunta: continuar no idioma atual ou trocar
   // (dono, 14/Nov/2026). Onde a página pedir: <div data-idiomas></div>
   function T(pt, en, es) { return atual === 'en' ? en : atual === 'es' ? es : pt; }
+  // a drawing and not the letter U+25BE: the 2021 LG TV has no font with it and shows an empty square (docs/specs/estante-tv-antiga.md, RN-2)
+  var DOWN = '<svg viewBox="0 0 10 6" width="10" height="6"><path d="M0 0h10L5 6z" fill="currentColor"/></svg>';
   function pintar(g) {
     var l = info(atual), bt = g.querySelector('.bi-atual');
     if (!bt) return;
-    bt.innerHTML = '<span class="bd">' + l.bandeira + '</span>' + l.sigla + '<span class="seta" aria-hidden="true">▾</span>';
+    bt.innerHTML = '<span class="bd">' + l.bandeira + '</span>' + l.sigla + '<span class="seta" aria-hidden="true">' + DOWN + '</span>';
     bt.setAttribute('aria-label', T('Idioma: ', 'Language: ', 'Idioma: ') + l.nome + T(' (trocar)', ' (change)', ' (cambiar)'));
     bt.title = bt.getAttribute('aria-label');
     g.querySelector('.bi-menu p').textContent = T('Idioma: continuar em português ou trocar?', 'Language: keep English or change?', 'Idioma: ¿seguir en español o cambiar?');
