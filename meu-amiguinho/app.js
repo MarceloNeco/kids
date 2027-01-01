@@ -5,10 +5,10 @@
    Histórico: cada tela de dentro (cada etapa também) é uma entrada; o Voltar do celular volta uma etapa. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.3.6', APP_DATA = '31/Dez/2026';
+  var APP_VERSION = '0.3.7', APP_DATA = '01/Jan/2027';
   // the 3D game (../meu-amiguinho-3d/) uses these same screens with its own pictures: its config.js says { id, version, title }
   var CFG = window.BuddyConfig || {}, GAME = CFG.id || 'meu-amiguinho', SHOWN = CFG.version || APP_VERSION;
-  var SHOWN_DATE = CFG.date || '2026-12-31';   // shown on the start screen (APP_DATA in numbers)
+  var SHOWN_DATE = CFG.date || '2027-01-01';   // shown on the start screen (APP_DATA in numbers)
   var D = window.AmiguinhoDados, A = window.AmiguinhoArte, R = window.AmiguinhoRegras, V = window.AmiguinhoVoz, VIVO = window.AmiguinhoVivo;
   var $ = function (id) { return document.getElementById(id); };
   var TESTE = /[?&]teste\b/.test(location.search);
