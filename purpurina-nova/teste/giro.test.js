@@ -57,8 +57,8 @@ test('CM-2: from the side the arm is closed: no light points along it', { timeou
       return out;
     }, JEANS);
     drawn(r);
-    // measured before: 71 to 122 with the dress, 527 to 619 with the blouse; after: 13 to 15 and 51 to 63 (the light of the painting itself)
-    for (const k in r) { const most = k.startsWith('opening') ? 45 : 200; assert.ok(r[k] <= most, [k, 'light points on the arm', r[k], 'at most', most].join(' ')); }
+    // measured before: 71 to 122 with the dress, 527 to 619 with the blouse; after: 13 to 15 and 51 to 63 (the light of the painting itself); with the depth read one row aside again, 222 with the blouse
+    for (const k in r) { const most = k.startsWith('opening') ? 45 : 120; assert.ok(r[k] <= most, [k, 'light points on the arm', r[k], 'at most', most].join(' ')); }
   });
 });
 
