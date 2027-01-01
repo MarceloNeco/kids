@@ -63,7 +63,7 @@
       if (body && line.cap && !dark) deep = inside(line.id + 'deep', line.cap, w, h, q, 0, 64);   // a body seen from behind: how far inside the outline of its very short hair. From the height nape down the hair ends in skin: near the rim, there, only the dark points are hair
       if (wash) m = inside(line.id + 'wash', line.washed, w, h, q, dark ? 8 : 0);
       else if (body && line.cap) m = inside(line.id + 'cap', line.cap, w, h, q, 0, 8);   // the very short hair by its outline: black hair, and a body seen from behind (no face to go by: there the hair ends in the skin of the nape little by little, the light points first)
-      else if (body || bare) m = inside(line.id + (bare ? 'spare' : 'body'), [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q, bare ? 0 : 26, bare ? 0 : 16);
+      else if ((body || bare) && line.face) m = inside(line.id + (bare ? 'spare' : 'body'), [line.face, [[0, line.neck], [W, line.neck], [W, 1400], [0, 1400]]], w, h, q, bare ? 0 : 26, bare ? 0 : 16);
       else if (line.plain && (key === 'front' || key === 'under' || key === 'messy')) m = inside(line.id + 'plain', [line.plain], w, h, q);
       if (whole && line.teeth && tS) white = inside(line.id + 'teeth', [line.teeth], w, h, q, 6);   // a body that smiles: her teeth are not skin
       if (key === 'basin') { only = sheet(w, h).getContext('2d'); only.drawImage(hairPic, 0, 0, w, h); only = only.getImageData(0, 0, w, h).data; }
@@ -91,7 +91,7 @@
           sk = clamp((s - 0.14) / 0.14) * clamp((r - b) / 30);
           if (wash) sk *= m[n] / 255 * clamp((r - g - 28) / 12) * clamp((g - b - 2) / 8);
           if (rim && l > 100 && gy < rim[2] && (gx < rim[0] || gx > rim[1])) sk = 1;
-          if (bare) sk *= gy < line.ear ? m[n] / 255 : 0;
+          if (bare) sk *= m && gy < line.ear ? m[n] / 255 : 0;   // a line without the outline of a face (a view from behind): its spare painting has no skin
           if (white && white[n]) sk *= 1 - white[n] / 255 * clamp((0.34 - s) / 0.08);   // inside the outline of the teeth, what has little colour is tooth
         }
         if (!ha && !sk) continue;

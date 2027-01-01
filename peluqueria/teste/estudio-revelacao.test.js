@@ -182,8 +182,8 @@ test('CA-165: dye on one half shows on its side only, and braids show on both si
   pg = await chair('girl', { lists: QUICK });
   await braidAll(pg, FRONT);
   await done(pg); await over(pg);
-  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far']);   // with braids the back stays out: it has no painting of the braids
-  for (const id of ['girl-side', 'girl-far']) { await snap(pg, id); const p = await S(pg, 'plait'); assert.ok(p.on && p.done > 0.9, id + ': ' + JSON.stringify(p)); }
+  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-back', 'girl-far']);   // slice 22: with braids the back is in the walk too
+  for (const id of ['girl-side', 'girl-back', 'girl-far']) { await snap(pg, id); const p = await S(pg, 'plait'); assert.ok(p.on && p.done > 0.9, id + ': ' + JSON.stringify(p)); }
   clean(pg); await pg.context().close();
 });
 
@@ -467,8 +467,8 @@ test('CA-181: the other side takes a second to be ready: the walk waits for it a
   clean(pg); await pg.context().close();
 });
 
-test('CA-182: with braids and without the painting of the braids from the side, the reveal is from the front, without photos', async () => {
-  const block = /side-girl-braids/;
+test('CA-182: with braids and without the painting of the braids of any side, the reveal is from the front, without photos', async () => {
+  const block = /(side|back)-girl-braids/;   // slice 22: the back has its braids too
   const pg = await chair('girl', { lists: QUICK, block });
   await braidAll(pg, FRONT);
   await done(pg);
@@ -476,6 +476,16 @@ test('CA-182: with braids and without the painting of the braids from the side, 
   const t = await tour(pg);
   assert.equal(t.at, 'girl'); assert.equal(await S(pg, 'who'), 'girl'); assert.deepEqual(t.pinned, [], 'a side that cannot show the braids is in the walk');
   assert.equal(await pg.locator('.snap').count(), 0);
+  assert.deepEqual(pg.errors.filter(e => !block.test(e)), [], 'errors on the page');
+  await pg.context().close();
+});
+
+test('CA-182: with braids and without the painting of the braids from the side only, the walk is the front, the back and the front, with two photos', async () => {
+  const block = /side-girl-braids/;
+  const pg = await chair('girl', { lists: QUICK, block });
+  await braidAll(pg, FRONT);
+  await done(pg); await over(pg);
+  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-back'], 'the sides that can show the braids');
   assert.deepEqual(pg.errors.filter(e => !block.test(e)), [], 'errors on the page');
   await pg.context().close();
 });
