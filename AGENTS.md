@@ -231,7 +231,12 @@ put photos of people or children's names in the repository (it is public).
   wide skirt from the side (one attempt, undone: needs a side or back painting of the skirt); the boy's wide ears near 336 degrees (older); for one or two
   frames in a change the hair of the profile lies over the round head (pigtails show a third tail, hoops two on one side). Frame sheets are made by
   `frentes/passagens/materiais/purpurina-pintada/giro/sheet.js` and `entrada.js`: **look at the turn frame by frame before and after any change to
-  `drawTurn`; the tests alone did not see these defects.** Shelf 255. Not tried on a real phone, tablet or TV. Next: the owner's word on three-quarter
+  `drawTurn`; the tests alone did not see these defects.** One independent review: "não pode publicar", 1 high finding reproduced, fixed after its red test (RN-94, CM-10): **a cut of the turn
+  left at its default hid the top of a tall hat seen from the front until the first turn was drawn, and again after every lost context: a new uniform of the
+  shader is set when the engine is created, not only inside `drawTurn`.** The 26 dance moves were drawn with the old and the new engine and looked at side by
+  side: nothing to see but the long hair further behind the shoulder. Left open from the review (#164): five parts of rules without a test that bites; the
+  time of a turn frame was not measured on a real device. Battery of the game and the shelf watchers: 85 of 85 files.
+  Shelf 255. Not tried on a real phone, tablet or TV. Next: the owner's word on three-quarter
   paintings; parts 2 and 3 of the phone (#160).
 - Before: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.7 and 3D 0.1.4: the balloon is never over the buddy, and in the 3D machine filling changes its size** (owner, 01/Jan/2027, on his phone: "aquele texto ele
