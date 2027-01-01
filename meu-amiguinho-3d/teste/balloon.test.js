@@ -104,6 +104,18 @@ for (const game of GAMES) {
     }
     assert.deepEqual(bad, []);
   });
+  test(game + ' · CA-15 on a wide stage the buddy stays in the middle, with the balloon and without it', { timeout: 300000 }, async () => {
+    const bad = [], off = (p, st, pe) => p.evaluate(([st, pe]) => { const s = document.getElementById(st).getBoundingClientRect(), r = document.querySelector('#' + pe + ' svg').getBoundingClientRect(); return Math.round((r.left + r.width / 2 - s.left - s.width / 2) * 10) / 10; }, [st, pe]);
+    for (const screen of [[740, 360], [1280, 800], [1366, 768], [1024, 600]]) {
+      const p = await open(game, screen); await p.click('#btCriar'); await p.click('[data-base="elefante"]'); await settle(p);
+      let d = await off(p, 'palco', 'pelucia'); if (Math.abs(d) > 2) bad.push(p.name + ' step 1: ' + d + ' from the middle');
+      await p.evaluate(() => { AmiguinhoDebug.amigo().frases = [{ pronta: 'amigo' }]; }); await p.click('#btPronto'); await p.waitForFunction(() => AmiguinhoDebug.estado().tela === 'amigo', null, { timeout: 20000 }); await wait(600);
+      d = await off(p, 'palcoAmigo', 'peluciaAmigo'); if (Math.abs(d) > 2) bad.push(p.name + ' finished: ' + d + ' from the middle');
+      await p.click('#btCoracao'); await settle(p); d = await off(p, 'palcoAmigo', 'peluciaAmigo'); if (Math.abs(d) > 2) bad.push(p.name + ' finished, balloon up: ' + d + ' from the middle'); fine(bad, p, 'heart', await balloon(p, '#falaAmigo'));
+      await p.context().close();
+    }
+    assert.deepEqual(bad, []);
+  });
   test(game + ' · CA-5 the buddy does not move or change size when the balloon goes, or when another buddy is picked', { timeout: 300000 }, async () => {
     const bad = [];
     for (const screen of [[320, 480], [360, 640], [384, 730], [412, 915], [1024, 600]]) {

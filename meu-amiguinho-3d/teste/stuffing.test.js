@@ -47,6 +47,15 @@ test('CA-8 leaving the machine without filling: the buddy is as made (70) and ha
   const p = await open(); await machine(p, 'preguica'); const small = await painted(p); await p.click('#btProximo'); await wait(400); const back = await painted(p);
   assert.equal(await p.evaluate(() => AmiguinhoDebug.amigo().fofura), 70); assert.ok(back.h >= small.h * 1.3, 'in the machine ' + small.h + ' high, after it ' + back.h); assert.deepEqual(p.errors, []); await p.context().close();
 });
+test('CA-14 the squeeze before any filling changes nothing: the buddy stays small, the tip stays, 70 stays written', { timeout: 60000 }, async () => {
+  const p = await open(); await machine(p, 'urso'); const small = await painted(p), tip = await p.textContent('#dicaFofura');
+  await p.click('#btApertao'); await wait(900); const after = await painted(p);
+  assert.equal(await p.evaluate(() => AmiguinhoDebug.amigo().fofura), 70, 'what is written'); assert.equal(await p.textContent('#dicaFofura'), tip, 'the tip');
+  assert.ok(after.h <= small.h * 1.08 && after.w <= small.w * 1.08, 'before the squeeze ' + small.w + 'x' + small.h + ', after it ' + after.w + 'x' + after.h);
+  // and the first hold still starts from empty
+  const r = await p.locator('#btEncher').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await wait(500); await p.mouse.up(); const f = await p.evaluate(() => AmiguinhoDebug.amigo().fofura); assert.ok(f > 5 && f < 30, 'after half a second of filling: ' + f);
+  assert.deepEqual(p.errors, []); await p.context().close();
+});
 test('CA-10 from 45 to 70, and with no filling written, the buddy has the size it always had; at 70 no piece changes', async () => {
   const p = await open(), r = await p.evaluate(() => { const box = document.createElement('div'), of = f => { const a = AmiguinhoRegras.novo('urso'); a.fofura = f; box.innerHTML = AmiguinhoArte.svg(a, { id: 'q', sized: 1 }); const o = {}; box.querySelectorAll('.ma-enche').forEach(g => { const m = g.transform.baseVal.consolidate().matrix; o[g.getAttribute('data-enche')] = [m.a, m.b, m.c, m.d, m.e, m.f].map(v => Math.round(v * 1e4) / 1e4).join(' '); }); return o; }; return { f0: of(0), f30: of(30), f45: of(45), f60: of(60), f70: of(70), none: of(undefined), f120: of(120) }; });
   const same = '1 0 0 1 0 0';

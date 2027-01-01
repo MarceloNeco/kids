@@ -35,3 +35,11 @@ test('no function or variable is declared twice at the top of a file of the two 
   }
   assert.ok(files >= 10, 'files read: ' + files); assert.deepEqual(bad, []);
 });
+// A comment in the middle of a line of code swallows the code after it: the check of the written phrase of balloon.test.js
+// never ran (01/Jan/2027). In the tests of the two games, what comes after `//` on a line of code is words, not code.
+test('no comment in the middle of a line of a test swallows code', () => {
+  const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..', '..'), bad = []; let files = 0;
+  for (const d of ['meu-amiguinho/teste', 'meu-amiguinho-3d/teste']) for (const f of fs.readdirSync(path.join(root, d)).filter(f => /\.js$/.test(f))) { files++;
+    fs.readFileSync(path.join(root, d, f), 'utf8').split('\n').forEach((l, i) => { const at = l.search(/[;{)]\s*\/\/ /); if (at < 0 || /^\s*\/\//.test(l)) return; const rest = l.slice(at); if (/\b(await |assert\.|const |return |if \()/.test(rest) && /;\s*$/.test(rest)) bad.push(d + '/' + f + ':' + (i + 1)); }); }
+  assert.ok(files >= 12, 'files read: ' + files); assert.deepEqual(bad, []);
+});
