@@ -80,6 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 01/Jan/2027 | Revisão independente da 0.34.0 ("não pode publicar", 1 achado alto reproduzido): RN-94 e CM-10, o chapéu cortado de frente antes da primeira volta (teste vermelho antes do conserto). As danças mudam em todo quadro com o quadril virado (RN-91): os 26 passos foram desenhados com o motor antigo e com o novo, lado a lado, e olhados um por um; nenhuma diferença que se veja além do cabelo comprido mais para trás do ombro. Ficou sem teste que morde, anotado na PENDENCIAS #164: RN-83 (gola), RN-84, RN-87 e duas partes da RN-92. |
 | 01/Jan/2027 | Seção 24 (RN-91 a RN-93, CM-7 a CM-9), segunda rodada da volta olhada quadro a quadro: na volta para a frente o cabelo comprido não vira um bloco escuro atrás do ombro, o rosto troca de pintura de um instante para o outro (a cortina não passa mais por olhos, nariz e boca) e, de costas, não sobra tira do rosto na borda da cabeça. Mudam de texto a RN-85 e a RN-86 da seção 23 (o empurrão de 46 pontos depende do ângulo do corpo; a cortina passa só pelo cabelo, com borda de 12 pontos); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
@@ -638,7 +639,7 @@ Limite: a volta continua dentro do limite da seção 13.
 de frente (0,75 crédito cada, 12,75 no total) e recortados por programa; boca e pálpebra saem por programa das pinturas de lado; a pintura
 de rosto é o mesmo adesivo da frente. Material e roteiros: repositório `frentes`, `passagens/materiais/purpurina-pintada/perfil/acessorios/`.
 
-## 23. A volta olhada quadro a quadro (sem versão ainda: só o código e os testes)
+## 23. A volta olhada quadro a quadro (0.34.0)
 Pedido do dono, 01/Jan/2027: a filha dele disse que a personagem fica muito estranha quando gira. O giro que ela vê primeiro é o da tela de
 abertura (vestido de brilho, saia de tule, cabelo solto comprido, a volta da passarela). Os quadros dessa volta foram olhados um a um, de 2
 em 2 graus, e o que se conserta só com código está aqui. Nenhuma pintura nova, nenhum crédito.
@@ -685,7 +686,7 @@ Todo teste confere antes que a volta foi mesmo desenhada (quando o motor desiste
 **Desempenho desde o desenho:** nenhuma peça, textura ou desenho a mais por quadro; as contas novas são feitas uma vez, quando a malha de
 cada peça é montada. O limite da volta continua o da seção 13.
 
-## 24. A volta olhada quadro a quadro, segunda rodada (sem versão ainda: só o código e os testes)
+## 24. A volta olhada quadro a quadro, segunda rodada (0.34.0)
 Depois da seção 23, os quadros da tela de abertura foram olhados de novo, de perto. Sobraram três coisas que se consertam só com código.
 Nenhuma pintura nova, nenhum crédito.
 
@@ -699,12 +700,14 @@ Nenhuma pintura nova, nenhum crédito.
 | RN-91 | Muda a RN-85: o cabelo comprido fica 46 pontos para trás quando o quadril está de costas e quando o corpo está perto da frente (seno do ângulo do quadril até 0,55); com o corpo de lado e ainda virado para quem olha (seno de 0,72 para cima) ele não é empurrado; entre 0,55 e 0,72 passa de um para o outro aos poucos. A mudança perto das costas acontece com o cabelo escondido atrás da pintura de lado |
 | RN-92 | Muda a RN-86: na troca da cabeça o rosto é de uma pintura ou da outra, nunca metade de cada. Entre os senos 0,8 e 0,85 só o cabelo da pintura de lado entra (ou sai), como uma cortina que vai de 30 pontos atrás da orelha até a nuca, com borda macia de 12 pontos; quando o seno chega a 0,85 o rosto da pintura de lado aparece inteiro e, no mesmo instante, o rosto da cabeça redonda some (a cortina dela começa 30 pontos para dentro do lado de perto). O cabelo comprido abaixo dos ombros acompanha a mesma cortina. Continua valendo: nada fica meio transparente (CM-4, CK-7) |
 | RN-93 | Com a cabeça de costas, a metade da frente da cabeça redonda não mostra o rosto: do queixo para cima ela leva a pintura de trás da cabeça (o cabelo dá a volta) |
+| RN-94 | **Nada do que a volta usa fica ligado para o desenho de frente.** O corte por linha que a volta usa (esconder o que está acima de uma linha da pintura) nasce desligado quando o motor é criado, e também quando ele é criado de novo depois de o aparelho tomar o 3D. Sem isso, de frente e antes da primeira volta, tudo que passa do topo da pintura (chapéu grande, laço, chifre de unicórnio) aparecia cortado: achado da revisão independente, defeito desta fatia. |
 
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
 | CM-7 | a menina da abertura na volta da abertura | conta os pontos de cabelo escuro atrás do ombro de longe (linhas 330 a 480) com a cabeça a 305, 311, 316 e 321 graus, e da mecha da ida a 33 e 38 graus | na volta, no máximo 4.500 (antes: 8.617, 7.848, 6.450 e 5.014); na ida, pelo menos 2.000 (2.544 e 2.700, como antes: a mecha continua lá) |
 | CM-8 | a menina da abertura nas quatro trocas da cabeça (52 a 60, 119 a 127, 233 a 241 e 300 a 308 graus); o menino de cabelo crespo e a menina de chanel com laço e óculos de coração nas duas trocas da frente | olha o rosto de 960 em 960 avos de segundo e conta em quantos instantes ele muda mais de um décimo da maior mudança | em no máximo 2 instantes (antes: de 6 a 19 instantes seguidos, a cortina atravessando o rosto), e a maior mudança é de pelo menos 3.000 pontos (o rosto trocou mesmo) |
 | CM-9 | a menina da abertura, cabeça a 126, 129 e 133 graus e, na volta, a 234, 231 e 227 | na ida, conta os pontos escuros nos 40 pontos de dentro da borda onde o rosto estava; na volta, os pontos que estão num trecho de 6 ou mais de quase a mesma cor ao longo da linha, na borda onde o rosto vai voltar | na ida, no máximo 900 (antes: 1.043 a 1.204; o que sobra é a sombra da própria pintura de trás); na volta, no máximo 100 (antes: 233 a 507) |
+| CM-10 | a menina da abertura com o chapéu de palha no tamanho 4 e com o chifre de unicórnio no tamanho 4, numa página em que nada girou ainda | desenha ela de frente, parada; desenha a volta; desenha de novo o mesmo quadro de frente | os dois quadros de frente são iguais, ponto por ponto (antes: 3.706 pontos de diferença com o chapéu de palha e 596 com o unicórnio, nas linhas 0 a 30) |
 
 Todo teste confere antes que a volta foi mesmo desenhada. Testes: `purpurina-nova/teste/giro.test.js`.
 

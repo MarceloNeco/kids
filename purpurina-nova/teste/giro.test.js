@@ -1,4 +1,4 @@
-// The turn looked at frame by frame. Spec: docs/specs/purpurina-personagem-pintada.md, sections 23 (RN-83 to RN-90, CM-1 to CM-6) and 24 (RN-91 to RN-93, CM-7 to CM-9).
+// The turn looked at frame by frame. Spec: docs/specs/purpurina-personagem-pintada.md, sections 23 (RN-83 to RN-90, CM-1 to CM-6) and 24 (RN-91 to RN-94, CM-7 to CM-10).
 // Every test draws the look and the pose of the opening screen (glitter dress, tulle skirt, long loose hair, the turn of the runway), besides whatever else it needs.
 // Run from the repository root: node --test purpurina-nova/teste/giro.test.js
 const test = require('node:test');
@@ -164,5 +164,21 @@ test('CM-9: seen from behind, no strip of the face is left at the edge of the he
     drawn(r);
     // measured before: 1043 to 1204 dark points going and 233 to 507 pulled points coming back; after: 748 to 786 (the shade of the painting of the back itself) and 0 to 6
     for (const k in r) { const most = k.startsWith('going') ? 900 : 100; assert.ok(r[k] <= most, [k, k.startsWith('going') ? 'dark points at the edge where the face was' : 'points pulled sideways at the edge where the face comes back', r[k], 'at most', most].join(' ')); }
+  });
+});
+test('CM-10: seen from the front, a tall hat is whole before the first turn: the frame is the same before and after a turn was drawn', { timeout: 600000 }, async () => {
+  // nothing of the page draws by itself here, so the first thing the engine draws is the frame of the test
+  await open({ enter: false, ctx: { viewport: { width: 900, height: 900 } }, init: () => { window.requestAnimationFrame = () => 0; } }, async pg => {
+    await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()');
+    const r = await pg.evaluate(async () => {
+      const S = PaintedStage, girls = {}, before = {}, out = { turned: 1e9 }, front = g => T.frame(g, S.idleAt(3, g.arms, 0, g.body, null));
+      for (const head of ['straw', 'unicorn']) { girls[head] = await T.made({ head, headSize: 4 }); before[head] = front(girls[head]).slice(); }
+      for (const head in girls) out.turned = Math.min(out.turned, T.turned(girls[head]));
+      for (const head in girls) { const a = before[head], b = front(girls[head]); let n = 0, paint = 0; for (let k = 0; k < a.length; k += 4) { if (a[k] !== b[k] || a[k + 1] !== b[k + 1] || a[k + 2] !== b[k + 2] || a[k + 3] !== b[k + 3]) n++; if (k < 720 * 30 * 4 && b[k + 3] > 128) paint++; } out[head] = n; out[head + ' top'] = paint; }
+      return out;
+    });
+    drawn(r);
+    // measured before: straw 3706 points, unicorn 596, all in the first 30 rows
+    for (const head of ['straw', 'unicorn']) { assert.ok(r[head + ' top'] > 200, head + ': the hat does not reach the top of the picture, nothing to measure: ' + r[head + ' top']); assert.equal(r[head], 0, head + ': the front frame changed after the first turn, points: ' + r[head]); }
   });
 });
