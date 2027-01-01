@@ -63,6 +63,14 @@ const away = (pg, yes) => pg.evaluate(y => {
   document.dispatchEvent(new Event('visibilitychange'));
 }, yes);
 
+// waits for an answer the page gives later: waitForFunction with an async question never waits (a promise counts as yes)
+async function until(pg, ask, arg, ms, what) {
+  for (const end = Date.now() + ms; ; ) {
+    if (await pg.evaluate(ask, arg)) return;
+    assert.ok(Date.now() < end, what);
+    await pg.waitForTimeout(200);
+  }
+}
 test('CA-84: the songs of the module are the songs of the game, played by the shared player', () => {
   const songs = lists().songs, all = JSON.parse(read('peluqueria/musicas/musicas.json')), html = read('peluqueria/estudio/index.html');
   assert.ok(Array.isArray(songs), 'clients.js has no list of songs');
@@ -175,7 +183,7 @@ test('CA-91: the credit is whole on the choosing screen, touches nothing and tak
 test('CA-92: without internet the favourite kept on the device plays', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', hasTouch: true, serviceWorkers: 'block' });
   const first = await open({ context: ctx }); await sit(first); await playing(first);
-  await first.waitForFunction(async () => !!(await (await caches.open('bolinho-musicas')).match(window.Trilha.offline.FAVORITAS.peluqueria)), null, { timeout: 8000 });
+  await until(first, async () => !!(await (await caches.open('bolinho-musicas')).match(window.Trilha.offline.FAVORITAS.peluqueria)), null, 8000, 'the favourite was not kept on the device');
   const pg = await open({ context: ctx, init: () => Object.defineProperty(navigator, 'onLine', { get: () => false }) });
   await sit(pg); await playing(pg);
   assert.match((await music(pg)).src, /^blob:/); assert.deepEqual(pg.songs, []);
