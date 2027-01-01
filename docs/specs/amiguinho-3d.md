@@ -14,7 +14,7 @@ A mesma oficina de pelúcia, com os bichinhos feitos em 3D e pelo de verdade, ig
 | RN-2 | A coleção é a mesma dos dois jogos: nada se perde e nada é copiado | 🟢 | combinado com o dono, 24/Dez/2026 |
 | RN-3 | Ordem: urso, cachorro, unicórnio, panda, ovelha e leão com o guarda-roupa do guia; depois os outros 20 e todas as peças | 🟢 | dono, 24/Dez/2026 |
 | RN-4 | Só aparece para escolher o que já está pronto em 3D (na 0.1.0: os 26 bichinhos, as 68 roupas, as 21 partes de baixo e os 144 acessórios) | 🟡 | decisão técnica |
-| RN-5 | Encher engorda só o corpo; o rosto não muda de forma | 🟢 | dono, 24/Dez/2026 |
+| RN-5 | Encher muda o tamanho do bichinho inteiro (pequeno quando vazio, do tamanho dele com 45 de fofura, depois só o corpo engorda); o rosto muda de tamanho junto, nunca de forma. Detalhe e números em `amiguinho-balao-e-tamanho.md`, RN-5 a RN-9 (até a 0.1.3 só o corpo engordava, e quase não se via) | 🟢 | dono, 24/Dez/2026 e 01/Jan/2027 |
 | RN-6 | As fotos de referência são guia de estilo: nenhum personagem, logo ou marca copiado, nenhuma foto no repositório | 🟢 | regra da casa |
 | RN-7 | Nada de 3D na hora de brincar: peças prontas em imagem, pintadas com a cor escolhida (tablet fraco) | 🟢 | peso medido da amostra |
 | RN-8 | Sem crédito nem serviço pago: o estúdio roda aqui (`ferramentas/amiguinho-3d/`) | 🟢 | dono |
@@ -63,3 +63,4 @@ Corpo de 4 patas: neste jogo todos ficam em pé, como no guia do dono. Quem foi 
 |---|---|---|---|
 | 24/Dez/2026 | 0.1.0 | Primeira ficha e jogo inteiro: 26 bichinhos, todas as roupas, partes de baixo e acessórios | Dono |
 | 24/Dez/2026 | 0.1.1 | RN-9, CA-9 e CA-10: nada pisca ao trocar cor, tom, roupa ou acessório (teste antes do conserto: na 0.1.0 só 1% do bichinho ficava na tela em 101 de 179 quadros) | Dono, com 2 vídeos |
+| 01/Jan/2027 | 0.1.4 | RN-5 trocada: encher muda o tamanho do bichinho inteiro; o balão ganhou um lugar só dele. Ficha `amiguinho-balao-e-tamanho.md`; o CA-2 do teste `buddies` mede agora a proporção do rosto, não o tamanho | Dono ("quando você enche ou diminui, ele não fica grande ou pequeno, ele não faz nada") |
