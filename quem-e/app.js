@@ -5,8 +5,8 @@
    voz e a meleca escolhida. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.6.10';
-  var APP_DATA = '23/Dez/2026', APP_DATA_EN = 'Dec/23/2026', APP_DATA_ES = '23/dic/2026';
+  var APP_VERSION = '0.6.11';
+  var APP_DATA = '01/Jan/2027', APP_DATA_EN = 'Jan/01/2027', APP_DATA_ES = '01/ene/2027';
   var L = window.QELogica, QP = window.QEPartida, CARAS = window.QECaras, MEL = window.QEMelecas, REDE = window.QERede;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -878,7 +878,6 @@
   var MUSICAS = [
     { a: '../rabiscolandia/musicas/fluffing-a-duck.mp3', t: 'Fluffing a Duck', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
     { a: '../rabiscolandia/musicas/investigations.mp3', t: 'Investigations', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
-    { a: '../rabiscolandia/musicas/music-to-delight.mp3', t: 'Music to Delight', au: 'Kevin MacLeod', lic: 'CC BY' },
     { a: '../rabiscolandia/musicas/life-of-riley.mp3', t: 'Life of Riley', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },
     { a: '../rabiscolandia/musicas/sneaky-snitch.mp3', t: 'Sneaky Snitch', au: 'Kevin MacLeod', lic: 'CC BY' },
     { a: '../rabiscolandia/musicas/carefree.mp3', t: 'Carefree', au: 'Kevin MacLeod', lic: 'CC BY 4.0' },

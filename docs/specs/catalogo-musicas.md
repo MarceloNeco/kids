@@ -18,10 +18,11 @@ Este é o passo 1. O passo 2 (outra ficha, depois) junta os arquivos numa pasta 
 | # | Regra | Confiança | Fonte |
 |---|---|---|---|
 | RN-1 | Cada MP3 de uma pasta `musicas/` tem exatamente uma linha no catálogo, com nome, autor e licença | 🟢 | dono, 09/Dez/2026 |
-| RN-2 | O uso de cada música é um de quatro: `one-game` (um jogo só), `shared` (mais de um jogo, ou um jogo e a rádio), `shelf-only` (só a rádio da estante, Bolinho FM) e `retired` (som de videogame, fora de todas as listas; o arquivo fica guardado) | 🟢 | dono, 09/Dez/2026; regra da música de 06/Nov/2026 |
+| RN-2 | O uso de cada música é um de quatro: `one-game` (um jogo só), `shared` (mais de um jogo, ou um jogo e a rádio), `shelf-only` (só a rádio da estante, Bolinho FM) e `retired` (fora de todas as listas; o arquivo fica guardado): som de videogame, ou música que o dono mandou tirar | 🟢 | dono, 09/Dez/2026; regra da música de 06/Nov/2026; dono, 01/Jan/2027 |
 | RN-3 | `games` e `favoriteOf` não são opinião: são o que o código dos jogos e o `trilha.js` tocam; o vigia reprova se divergirem | 🟢 | organização (um lugar só, conferido) |
 | RN-4 | Nome, autor e licença da 🎵 Biblioteca da estante vêm do catálogo (antes eram adivinhados dos CREDITOS.md) | 🟢 | organização |
 | RN-5 | A lista de músicas "de videogame" que nunca tocam vem do catálogo (`retired`) | 🟢 | regra da música, 06/Nov/2026 |
+| RN-5b | Música que o dono manda tirar do repertório vira `retired` no catálogo e sai das listas de todos os jogos e da Bolinho FM; o arquivo e a linha da licença ficam. A primeira: "Music to Delight" (dono, 01/Jan/2027: "Essa música tem que sair do repertório"; tocava em Campo Minado, GLUB GLUB, Meu Pequeno Amiguinho, Quem é? e Rabiscolândia). Cada jogo continua com pelo menos 10 músicas | 🟢 | dono, 01/Jan/2027 |
 | RN-6 | Música nova composta pelo SonarONE entra por pull request no kids: MP3 + linha no catálogo + crédito, com licença de uso público e comercial | 🟢 | SonarONE na Ponte, 09/Dez/2026 |
 | RN-8 | Cada música tem um código fixo (`id`, ASCII minúsculo) que nunca muda nem é reutilizado e não depende da pasta; duas linhas com o mesmo `id` são a mesma música guardada duas vezes | 🟢 | pedido do SonarONE na Ponte, 09/Dez/2026 |
 | RN-9 | Duração (`durationS`) e volume (`loudnessLufs`) são medidos pela ferramenta `ferramentas/medir-musicas.js` (ffmpeg), nunca digitados | 🟢 | SonarONE na Ponte, 09/Dez/2026 |
@@ -37,6 +38,7 @@ Este é o passo 1. O passo 2 (outra ficha, depois) junta os arquivos numa pasta 
 | CA-5 | as favoritas do `trilha.js` | o vigia roda | `favoriteOf` bate, e a favorita é tocada pelo próprio jogo | `teste/catalogo-musicas.test.js` |
 | CA-6 | a 🎵 Biblioteca da estante | é gerada | usa nome, autor e licença do catálogo ("Carefree" e "Fluffing a Duck" deixam de aparecer como "Scheming Weasel") | `teste/biblioteca-musicas.test.js` (a biblioteca gerada é igual à publicada) |
 | CA-7 | as músicas aposentadas | a regra da música roda | nenhuma está em lista de jogo nem é favorita | `teste/regra-musica.test.js` |
+| CA-7b | "Music to Delight", aposentada a pedido do dono | a regra da música, o vigia do catálogo e a biblioteca rodam | ela não está em nenhuma lista de jogo, não é favorita, não aparece na 🎵 Biblioteca (Bolinho FM), e os cinco jogos seguem com 10 músicas ou mais | `teste/regra-musica.test.js`, `teste/catalogo-musicas.test.js`, `teste/biblioteca-musicas.test.js` |
 | CA-8 | o catálogo | o vigia roda | toda música tem `id` no padrão, e o mesmo `id` tem sempre o mesmo nome e autor | `teste/catalogo-musicas.test.js` |
 | CA-9 | o catálogo | o vigia roda | toda música tem `durationS` e `loudnessLufs` medidos (números plausíveis) | `teste/catalogo-musicas.test.js` (a medição em si é da ferramenta; o vigia não roda o ffmpeg) |
 
@@ -76,3 +78,4 @@ dado nem acesso).
 |---|---|---|---|
 | 09/Dez/2026 | estante 120 | Ficha criada; catálogo único, vigia, biblioteca e regra da música lendo do catálogo | Dono (09/Dez/2026) |
 | 09/Dez/2026 | catálogo 1 (mesmo contrato) | `id`, `durationS` e `loudnessLufs` em toda música, medidos por `ferramentas/medir-musicas.js`; passo 2 adiado até o tocador do SonarONE | SonarONE (Ponte) e dono |
+| 01/Jan/2027 | estante 255 | "Music to Delight" aposentada a pedido do dono (RN-5b, CA-7b): fora dos cinco jogos e da Bolinho FM; `retired` passa a valer também para música que o dono manda tirar. Retrato: 9 aposentadas | Dono (01/Jan/2027) |

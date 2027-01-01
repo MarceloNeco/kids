@@ -300,7 +300,7 @@
   var K = 'Kevin MacLeod (incompetech.com)';
   function gr(arq, nome) { return { url: 'musicas/' + arq + '.mp3', nome: nome, autor: K, licenca: 'CC BY' }; }
   var GRAVADAS = [
-    gr('airport-lounge', 'Airport Lounge'), gr('music-to-delight', 'Music to Delight'),
+    gr('airport-lounge', 'Airport Lounge'),
     gr('carefree', 'Carefree'), gr('carpe-diem', 'Carpe Diem'), gr('fluffing-a-duck', 'Fluffing a Duck'),
     gr('sneaky-snitch', 'Sneaky Snitch'), gr('investigations', 'Investigations'), gr('wallpaper', 'Wallpaper'),
     gr('local-forecast-elevator', 'Local Forecast – Elevator'),

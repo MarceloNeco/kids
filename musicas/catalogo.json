@@ -5,7 +5,7 @@
     "one-game": "toca em um jogo só",
     "shared": "toca em mais de um jogo (ou num jogo e na rádio da estante)",
     "shelf-only": "toca só na rádio da estante (Bolinho FM)",
-    "retired": "gravação com som de videogame (8 bits): fora de todas as listas desde 06/Nov/2026; o arquivo fica guardado"
+    "retired": "fora de todas as listas; o arquivo fica guardado. Gravações com som de videogame (8 bits), desde 06/Nov/2026, e as que o dono mandou tirar (Music to Delight, 01/Jan/2027)"
   },
   "songs": [
     {
@@ -1570,14 +1570,8 @@
       "title": "Music to Delight",
       "author": "Kevin MacLeod",
       "license": "CC BY 4.0",
-      "use": "shared",
-      "games": [
-        "campo-minado",
-        "glub-glub",
-        "meu-amiguinho",
-        "quem-e",
-        "rabiscolandia"
-      ],
+      "use": "retired",
+      "games": [],
       "favoriteOf": [],
       "durationS": 55.5,
       "loudnessLufs": -16.4

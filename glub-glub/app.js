@@ -6,7 +6,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.1', APP_DATA = '24/Dez/2026';
+  var APP_VERSION = '0.4.2', APP_DATA = '01/Jan/2027';
   var R = window.GlubRegras, A = window.GlubArte, Som = window.GlubSom, G = window.GlubRede;
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search, TESTE = /[?&]teste\b/.test(BUSCA), VITRINE = /[?&]vitrine\b/.test(BUSCA), RODADA_PEDIDA = (BUSCA.match(/[?&]rodada=(\w+)/) || [])[1];
@@ -24,7 +24,6 @@
     { a: RB + 'life-of-riley.mp3', t: 'Life of Riley', au: KM, lic: CC },
     { a: RB + 'carpe-diem.mp3', t: 'Carpe Diem', au: KM, lic: CC },
     { a: RB + 'sunflower-dance-party.mp3', t: 'Sunflower Dance Party', au: KM, lic: CC },
-    { a: RB + 'music-to-delight.mp3', t: 'Music to Delight', au: KM, lic: CC },
     { a: '../purpurina/musicas/moonlight-beach.mp3', t: 'Moonlight Beach', au: KM, lic: CC }
   ];
 

@@ -86,6 +86,7 @@ test('cada música gravada existe e tem crédito em musicas/LICENCAS.md', () => 
   }
   // e nenhum mp3 sobrando sem estar na rádio
   // (fora desde a 0.1.13: Pixel Peeker Polka, som de videogame, e Spazzmatica Polka, synth retrô; continuam na pasta)
-  const FORA = ['pixel-peeker-polka.mp3', 'spazzmatica-polka.mp3'];
+  // (out since 0.1.32: Music to Delight, sent away by the owner on 01/Jan/2027, docs/specs/catalogo-musicas.md RN-5b; the file stays)
+  const FORA = ['pixel-peeker-polka.mp3', 'spazzmatica-polka.mp3', 'music-to-delight.mp3'];
   for (const f of fs.readdirSync(path.join(pasta, 'musicas')).filter(f => f.endsWith('.mp3') && !FORA.includes(f))) assert.ok(som.GRAVADAS.some(g => g.url === 'musicas/' + f), 'mp3 fora da rádio: ' + f);
 });
