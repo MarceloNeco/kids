@@ -282,6 +282,12 @@
   const HEAD = [45, 62, 73, 81, 86, 89, 91, 92, 91, 90, 91, 91, 88, 80, 61, 54, 40, 30, 29];   // half of the width of the head without the hair tails, every 12 lines from 64 on
   const wideAt = y => { const i = Math.min(17.99, Math.max(0, (y - 64) / 12)), n = Math.floor(i); return Math.round(mix(HEAD[n], HEAD[n + 1], i - n)); };
   const JAW = 246, HEM = 50;   // the tips of the long hair
+  // the head seen from the side, in the painting of the front: the head itself stays where it is painted (a face spread along the curve is not a face), and the hair beside it, up to the outline, is spread along the curve
+  function beside(x, s, y, inset) {
+    const sd = x < CX ? -1 : 1, e = sd < 0 ? s[0] : s[1], b = CX + sd * wideAt(y), mid = (s[0] + s[1]) / 2, half = (s[1] - s[0]) / 2;
+    if (s[0] > CX || s[1] < CX || (e - b) * sd < inset + 2 || (x - b) * sd <= 0) return Math.min(s[1] - inset, Math.max(s[0] + inset, x));
+    const turn = q => Math.acos(Math.min(1, Math.max(-1, sd * (q - mid) / half))); return e - sd * (inset + ((e - b) * sd - inset) * turn(x) / turn(b));
+  }
   function relief(name, cut, x0, y0, w, h, tails) {   // tails: hair tied at both sides, or 'loose': long hair that goes on behind her shoulders
     const loose = tails === 'loose';
     const apart = (s, y) => { const wide = wideAt(y), cuts = [CX - wide, CX + wide].filter(x => x > s[0] + 4 && x < s[1] - 4 && (y < 276 || Math.abs((x < CX ? s[0] : s[1]) - CX) > 75)), e = [s[0], ...cuts, s[1]]; return e.slice(1).map((x, i) => [e[i], x]); };   // hair tied at both sides: the head keeps its round outline and each tail is round by itself
@@ -306,7 +312,7 @@
     }
     // the net follows the outline, so front and back meet on the same line. at = where each point is in the painting; to = where it goes
     // when she is seen from the side (a hem is closed all around); from = the painting it shows then, without the thin edge of the outline
-    function net(end, tucked) {
+    function net(end, tucked, rear) {
       const STEP_Y = 7, list = [], last = y0 + h - 1; for (let y = y0; y <= last; y++) if (at(y).length && (!list.length || y - list[list.length - 1] >= STEP_Y || y === last || !at(y + 1).length)) list.push(y);
       let flat = last; if (name === 'skirt') while (flat > widest && !(at(flat).length && at(flat)[0][1] - at(flat)[0][0] > 0.6 * (ring[flat][1] - ring[flat][0]))) flat--;   // the last tips of the cloth go in when she turns
       const rest = [], to = [], from2 = [], ends = [], strips = [], low = end ? end - last : 0, laps = name.startsWith('arm') ? 0.6 : 0;
@@ -315,8 +321,8 @@
           const x = q[0] + (q[1] - q[0]) * (1 - Math.cos(Math.PI * i / n)) / 2, mid = (whole[0] + whole[1]) / 2, half = (whole[1] - whole[0]) / 2, u = (x - mid) / half, g = ring[y], open = g && g[1] > 0 && name !== 'hairB' && (name === 'skirt' || y > widest), inset = Math.min(6, half * 0.3);
           ends.push([whole, y, u]); rest.push(x, y + lap);   // each strip of an arm goes a little over the next one: with it bent, thin lines opened between them
           to.push(open ? (g[0] + g[1]) / 2 + u * (g[1] - g[0]) / 2 : x, Math.min(flat, y) + low * sst(1150, last, y));
-          const wrap = mid + (half - inset) * 0.96 * Math.asin(Math.min(1, Math.max(-1, u))) * 2 / Math.PI, cloth = name === 'skirt' || name === 'hips' ? 1 : name === 'body' ? sst(306, 336, y) : 0;   // from the side, the cloth goes around her: the painting is spread along the curve, so its sides do not stretch into lines
-          from2.push(mix(Math.min(whole[1] - inset, Math.max(whole[0] + inset, x)), wrap, cloth), y);
+          const wrap = mid + (half - inset) * 0.96 * Math.asin(Math.min(1, Math.max(-1, u))) * 2 / Math.PI, plain = Math.min(whole[1] - inset, Math.max(whole[0] + inset, x)), upper = name === 'body' ? sst(336, 306, y) : 0, collar = upper && sst(281, 296, y);   // from the side, every piece goes around her: the painting is spread along the curve, so its sides do not stretch into lines. Only the face, the neck and the collar stay as they are painted
+          from2.push(upper ? mix(wrap, mix(rear ? wrap : beside(x, whole, y, inset), plain, collar), upper) : wrap, y);
         }
         const idx = []; strips.push([(q0(a) + q0(b)) / 2, idx, ya]); for (let i = 0; i < n; i++) idx.push(o + i, o + i + 1, o + n + 1 + i, o + i + 1, o + n + 2 + i, o + n + 1 + i); };
       const part = (s, i, all) => [i ? Math.max(s[0], (all[i - 1][1] + all[i][0]) / 2) : s[0], i < all.length - 1 ? Math.min(s[1], (all[i][1] + all[i + 1][0]) / 2) : s[1]];   // a stretch that opens in two gives a part to each one
@@ -397,7 +403,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     }
     // the round net of a piece, front and back; the two halves overlap a little, so no line shows between them
     function curl(name, o, mate, end, nape) {
-      const { rest, to, from, ends, tail, tail2, idx, other, down, tilt, wide } = o.relief.net(end, o.opt.waist), n = rest.length / 2, get = f => Float32Array.from({ length: n }, (_, i) => f(to[2 * i], rest[2 * i + 1])), r = gl.createBuffer(), e2 = gl.createBuffer(), e3 = down && gl.createBuffer();
+      const { rest, to, from, ends, tail, tail2, idx, other, down, tilt, wide } = o.relief.net(end, o.opt.waist, nape), n = rest.length / 2, get = f => Float32Array.from({ length: n }, (_, i) => f(to[2 * i], rest[2 * i + 1])), r = gl.createBuffer(), e2 = gl.createBuffer(), e3 = down && gl.createBuffer();
       if (down) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e3); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(down), gl.STATIC_DRAW); }   // an arm from the shoulder to the hand: a forearm folded up is over the sleeve
       gl.bindBuffer(gl.ARRAY_BUFFER, r); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(from), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e2); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(other), gl.STATIC_DRAW);
       const swing = o.opt.swing || 0, c = o.opt, tint = new Float32Array(n * 3).fill(1), seen = new Map(), m = mate && mate.relief && gl.createBuffer();
