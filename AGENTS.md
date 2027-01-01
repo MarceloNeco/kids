@@ -217,12 +217,45 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 31/Dec/2026, third of the day (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
+- Last delivery: 01/Jan/2027 (cloud coding session, shelf conversation, owner's Brazino account) — **the shelf and 11 games open tidy on the 2021 LG TV**
   (PENDENCIAS #161; specs `docs/specs/estante-tv-antiga.md`, `jogos-tv-antiga.md`; tests `shelf-old-tv`, `old-tv-games`, committed red before the code):
   the shelf and the 10 games without rooms load `old-browser.js`; Rabiscolândia's phone takes the 6 letters of the code; the star of TIJOLAÇO and the arrow of
   Enigmatic are drawings. `node ferramentas/tv79.js` opens every page in a Chromium 79 (the age of the TV) and lists what breaks: run it before
-  publishing anything for the TV. **A new version of a game changes the date in its `app.js` and in its own tests too.** Shelf 251. Not tried on the real
+  publishing anything for the TV. **A new version of a game changes the date in its `app.js` and in its own tests too.** Shelf 253. Not tried on the real
   TV. Next: the owner opens it on the TV; the remote's arrows in the menus (PENDENCIAS #162, `docs/specs/setas-na-tv.md`) wait for his "pode".
+- Before: 31/Dec/2026, second (cloud coding session, Peluqueria conversation, on the owner's Brazino account) — **Peluqueria 0.29.0, her braids
+  seen from behind in the reveal** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #62, the rest; spec `docs/specs/estudio-fatia-22.md`,
+  RN-100 to RN-110, CA-208 to CA-221; tests in `peluqueria/teste/estudio-costas.test.js`, block "slice 22", committed red before the data). With braids
+  the girl now turns all the way round at Done (front, side, back, other side, front; four photos). It is data: the line `girl-back` of `views` in
+  `clients.js` gained `braid`, `spare` (the golden rings) and `scalp` (the very short hair of the body alone, so that the braid of dyed hair takes it
+  along); the engine builds the braid of a view from its line. Three paintings cut by program from the one paid before (no credit;
+  `frentes/passagens/materiais/estudio-costas/braids.py`: the gaps between the loose braids are left clear, the shirt of the body shows through them).
+  **The back is of the reveal alone, so nobody braids there: in `even` (`hair.js`) a part of the braid in a view that says `only: 'reveal'` is the braid
+  from the top of the head down to one straight soft line, the loose hair whole under it; its line says no `roots`, `hangs` nor `pays`.** (Made along the
+  ways from the roots, as the side is, half a braid had square patches of smooth hair and stepped ends from behind.) `looks.js`: the `spare` painting of
+  a line without `face` has no skin (it threw when a skin or a colour of hair was chosen). Older criteria changed, spec first: CA-165 and CA-182 of slice
+  19, CA-193 and CA-200 of slice 20 (with braids the back is left out only when the painting of its braids never came). **The PNG copy of every new
+  painting goes into `ARQUIVOS` of `peluqueria/sw.js` too.** One independent review: "can be published", 5 findings reproduced (2 medium, 3 low), each fix
+  after its red test (CA-219 to CA-221): the half braid above; a brown band of very short hair beside the braids of dyed hair; pinholes in the painting;
+  three numbers of the line that no test measured (gone with the first fix). **A flood fill in a test that stops pushing in the middle takes open air for
+  a closed hole: walk the whole piece.** Left, written in the spec: without the painting of the rings the rings take the colour of hair chosen. Shelf 252.
+  Not tried on a real phone. Next: blink and startle from the side (ask before any new painting), then the proposal of flat iron and curls; the whole
+  state is in `frentes/passagens/kids-peluqueria.md`.
+- Before: 31/Dec/2026 (cloud coding session, Peluqueria conversation, back on the owner's Brazino account) — **Peluqueria 0.28.1, with wet hair the
+  skin of the girl stays skin, with dyed hair too** (owner, 30/Dec/2026: "Pode consertar tudo."; game PENDENCIAS #45, items 4 and 5; spec
+  `docs/specs/estudio-fatia-21.md`, RN-94 to RN-99b, CA-203 to CA-207 and CA-218; tests `peluqueria/teste/estudio-molhado-tinta.test.js`, committed red before
+  the code). Item 5 was more than a faint ring: with dyed and wet hair her ears and a band of the forehead went brown (the paint of skin the hair painting
+  holds was darkened by the water; with brown hair it passed for hair). In `hair.js`: `bare` counts as skin all the paint of the hair painting inside the
+  outline `plain` (the same that takes no dye), and `flesh` writes the sheet of skin (`canvas.skin`) as what the dry client shows there, the paint over the
+  body in the skin chosen (`dress` calls it again). **Paint laid over its own darkened self lets the dark through at its soft edges: the sheet holds the
+  dry picture, not the paint.** Where a piece of the face may be under the hair (`c.thin.over`: startled face, smile, shut eyes; all of a view whose smile is
+  a whole body) the sheet has the paint alone, or the calm face would cover the piece. The faintest paint has as little skin (`k * 4`). The two tests that
+  did not wait for the answer now wait (`until` in `estudio-musica.test.js` and `estudio-pagina.test.js`). The game battery found two things, fixed: the
+  name `RIM` was already taken in `hair.js` (the guard of repeated names bit; it is `INSET`) and skin left where faint hair was cut. One independent review:
+  "can be published", 4 findings reproduced (the eyebrow of the startled face under a patch of skin with wet hair: fixed, red test first, CA-218; two tests
+  that looked beside the place: CA-206 and CA-207 moved, the reviewer's planted errors bite now; the top of her left ear stays dry-coloured: left, game
+  PENDENCIAS #64). **A test that measures "skin" by comparing with the client without hair counts her very short hair as skin: with all the hair blue, what
+  is not blue is skin.** No painting, no credit, no sound. Shelf 251. Not tried on a real phone.
 - Before: 31/Dec/2026, second of the day (cloud coding session, on the owner's Brazino account; the work was begun on the marceloneco account and
   handed over through `frentes/passagens/kids-purpurina.md`) — **Purpurina Nova Era 0.33.0, no phone on the runway and the phone lying in her fingers**
   (owner, 30/Dec/2026; PENDENCIAS #160, before #159; spec `docs/specs/purpurina-celular.md`, RN-26 to RN-30, CA-64 to CA-72; tests

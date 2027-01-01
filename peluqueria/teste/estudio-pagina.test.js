@@ -88,6 +88,14 @@ const clean = pg => { assert.deepEqual(pg.errors, [], 'errors on the page'); ass
 
 /* ---------- the entry of the game ---------- */
 
+// waits for an answer the page gives later: waitForFunction with an async question never waits (a promise counts as yes)
+async function until(pg, ask, arg, ms, what) {
+  for (const end = Date.now() + ms; ; ) {
+    if (await pg.evaluate(ask, arg)) return;
+    assert.ok(Date.now() < end, what);
+    await pg.waitForTimeout(500);
+  }
+}
 test('CA-1: the entry of the game has "Cortar cabelo" in the three languages and a tap opens the screen of choosing the client', async () => {
   const want = { pt: '✂️ Cortar cabelo', en: '✂️ Cut hair', es: '✂️ Cortar el pelo' };
   for (const lang of ['pt', 'en', 'es']) {
@@ -519,7 +527,7 @@ test('CA-24: with the game kept on the device, the folder address of the module 
   await pg.waitForFunction(() => navigator.serviceWorker.getRegistration('../').then(r => !!(r && r.active && r.active.state === 'activated')), null, { timeout: 90000 });
   // the whole game is kept: the first page of the game, the page of the module and the last file of the list are in its drawer
   const last = fs.readFileSync(path.join(root, 'peluqueria', 'sw.js'), 'utf8').match(/var ARQUIVOS = \[([^\]]*)\]/)[1].match(/'([^']+)'\s*$/)[1];
-  await pg.waitForFunction(async files => {
+  await until(pg, async files => {
     for (const k of await caches.keys()) {
       if (k.indexOf('peluqueria-') !== 0) continue;
       const c = await caches.open(k); let all = true;
@@ -527,7 +535,7 @@ test('CA-24: with the game kept on the device, the folder address of the module 
       if (all) return true;
     }
     return false;
-  }, ['../', 'index.html', '../' + last], { timeout: 90000, polling: 500 });
+  }, ['../', 'index.html', '../' + last], 90000, 'the game was not kept whole on the device');
   for (const offline of [false, true]) {
     await ctx.setOffline(offline);
     for (const address of ['estudio/', 'estudio/index.html']) {

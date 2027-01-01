@@ -2,6 +2,34 @@
   "app": "peluqueria",
   "versoes": [
     {
+      "versao": "0.29.0",
+      "data": "31/Dez/2026",
+      "hora": "17:40:00",
+      "pt": [
+        "🔄 Com tranças, a menina agora também dá a volta inteira no pronto: as tranças aparecem de costas, com os anéis dourados, e viram fotinho."
+      ],
+      "en": [
+        "🔄 With braids, the girl now turns all the way round too when the hair is done: the braids show from behind, with their golden rings, and become a small photo."
+      ],
+      "es": [
+        "🔄 Con trenzas, la niña ahora también da la vuelta entera al terminar: las trenzas se ven de espaldas, con sus anillos dorados, y se convierten en fotito."
+      ]
+    },
+    {
+      "versao": "0.28.1",
+      "data": "31/Dez/2026",
+      "hora": "14:40:00",
+      "pt": [
+        "💧 Com o cabelo molhado, as orelhas e a testa da menina continuam da cor da pele, também com o cabelo pintado."
+      ],
+      "en": [
+        "💧 With wet hair, the girl's ears and forehead keep the colour of her skin, with dyed hair too."
+      ],
+      "es": [
+        "💧 Con el pelo mojado, las orejas y la frente de la niña siguen del color de su piel, también con el pelo teñido."
+      ]
+    },
+    {
       "versao": "0.28.0",
       "data": "30/Dez/2026",
       "hora": "21:30:00",

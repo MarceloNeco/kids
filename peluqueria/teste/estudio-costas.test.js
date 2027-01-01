@@ -1,5 +1,5 @@
 // Haircut module of the Peluqueria, twentieth slice: the back in the reveal (spec docs/specs/estudio-fatia-20.md, CA-184
-// to CA-196). Run: node --test peluqueria/teste/estudio-costas.test.js (from the root of the kids repository). Places
+// to CA-202), and twenty-second slice: her braids from behind (spec docs/specs/estudio-fatia-22.md, CA-208 to CA-217). Run: node --test peluqueria/teste/estudio-costas.test.js (from the root of the kids repository). Places
 // are in points of the painting (1040 x 1400). Seen from behind her left is on the left of the screen: the half of the
 // front that is on the right of the screen (520 to 745) is, from behind, the half on the left (271 to 522).
 const test = require('node:test');
@@ -312,7 +312,7 @@ test('CA-192: the long hair from behind takes the colour of hair chosen', async 
   assert.ok(tone[1] < 60 && tone[1] < tone[0] * 0.6, 'the long hair is not black from behind: ' + tone[1].toFixed(0) + ' (as painted: ' + tone[0].toFixed(0) + ')');
 });
 
-test('CA-193: without the painting of the back, or with braids, the walk is the one of before, with three photos', async () => {
+test('CA-193: without the painting of the back, or with braids whose painting of the back never came, the walk is the one of before, with three photos', async () => {
   let pg = await chair('girl', { lists: QUICK, block: /back-girl-/ });
   await done(pg); await over(pg);
   assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far'], 'the painting of the back never came');
@@ -321,10 +321,10 @@ test('CA-193: without the painting of the back, or with braids, the walk is the 
   await done(pg); await over(pg);
   assert.deepEqual((await tour(pg)).pinned, ['girl', BACK], 'the paintings of the side never came: the front and the back');
   clean(pg); await pg.context().close();
-  pg = await chair('girl', { lists: QUICK });
+  pg = await chair('girl', { lists: QUICK, block: /back-girl-braids/ });   // slice 22: with braids the back is left out only when the painting of its braids never came
   await braidAll(pg, FRONT);
   await done(pg); await over(pg);
-  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far'], 'with braids');
+  assert.deepEqual((await tour(pg)).pinned, ['girl', 'girl-side', 'girl-far'], 'with braids, and no painting of the braids of the back');
   clean(pg); await pg.context().close();
 });
 
@@ -448,7 +448,7 @@ test('CA-202: the other side takes a second to be ready: the photos have the siz
 test('CA-200: three photos have the size of three, from the first one, also after a tap in the middle of the walk', async () => {
   const wide = pg => P(pg, () => [].map.call(document.querySelectorAll('.snap'), e => e.getBoundingClientRect().width));
   for (const how of ['braids', 'no back']) {
-    const pg = await chair('girl', how === 'braids' ? {} : { block: /back-girl-/ });
+    const pg = await chair('girl', how === 'braids' ? { block: /back-girl-braids/ } : { block: /back-girl-/ });
     if (how === 'braids') await braidAll(pg, FRONT);
     await done(pg); await pg.waitForSelector('.snap');
     await pg.waitForTimeout(450);                          // the photo has been pinned (its little animation is over)
@@ -471,4 +471,208 @@ test('CA-201: the photo of the back shows her from the top of the head to below 
   assert.ok(row(0.985).hair < 0.1, 'the hair goes on below the photo of the back (' + row(0.985).hair.toFixed(2) + ' of the last rows): its end is out of the photo');
   assert.ok(row(0.93).light > 0.15, 'near the bottom of the photo of the back there is no shirt beside the hair (' + row(0.93).light.toFixed(2) + ' of the width): her shoulders are out of the photo');
   clean(pg); await pg.context().close();
+});
+
+// ---------- slice 22: her braids from behind (spec docs/specs/estudio-fatia-22.md) ----------
+// what the person sees of the client on the screen in a box of the painting: how many points are golden (a ring), white
+// cloth, and braid or hair (brown as painted; any colour that is not skin, cloth or gold counts as `other`)
+const sorts = (pg, box) => P(pg, box => {
+  const W = 1040, H = 1400, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
+  for (const e of document.querySelectorAll('#client canvas, #figure > *')) {
+    const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || e.classList.contains('blink') || !(+s.opacity)) continue;
+    x.globalAlpha = +s.opacity; x.filter = s.filter; x.drawImage(e, 0, 0, W, H);
+  }
+  const p = x.getImageData(box[0], box[1], box[2] - box[0], box[3] - box[1]).data, r = { all: p.length / 4, gold: 0, cloth: 0, other: 0, c: [0, 0, 0] };
+  for (let i = 0; i < p.length; i += 4) {
+    if (p[i + 3] < 250) continue;
+    const a = p[i], b = p[i + 1], d = p[i + 2], mx = Math.max(a, b, d), mn = Math.min(a, b, d);
+    if (a > 190 && b > 140 && d < 120 && a - d > 100 && b - d > 50) r.gold++;
+    else if (mn > 150 && mx - mn < 45) r.cloth++;
+    else { r.other++; for (let k = 0; k < 3; k++) r.c[k] += p[i + k]; }
+  }
+  r.c = r.c.map(v => Math.round(v / Math.max(1, r.other)));
+  return r;
+}, box);
+// the loose braids over her shirt, the braids on the head, an ear and her arm, from behind
+const LOOSE = [370, 720, 680, 1000], CROWN = [420, 180, 620, 330], LOBE = [336, 388, 352, 440], ARM = [200, 1150, 250, 1300];
+const plait = pg => S(pg, 'plait');
+const toBack = async pg => { await done(pg); await over(pg); assert.ok((await tour(pg)).pinned.includes(BACK), 'the back is not in the walk'); await snap(pg, BACK); };
+
+test('CA-208: with braids in the hair Done shows the front, the side, the back, the other side and the front again, and pins four photos', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await braidAll(pg, FRONT);
+  await done(pg); await over(pg);
+  const t = await tour(pg);
+  assert.deepEqual(t.list, ['girl', 'girl-side', BACK, 'girl-far', 'girl']); assert.deepEqual(t.pinned, ALL, 'the photos, with braids');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-209: from behind the whole braid is braids: golden rings, the shirt seen between the loose braids, braids all over the head, and no loose hair', async () => {
+  const pg = await chair('girl', { lists: QUICK, motion: true });
+  await done(pg); await over(pg); await snap(pg, BACK);
+  const loose = await sorts(pg, LOOSE);
+  assert.ok(loose.cloth < loose.all * 0.02 && loose.gold === 0, 'this test needs the loose hair to cover her back without braids: ' + JSON.stringify(loose));
+  await moreCut(pg); await braidAll(pg, FRONT); await toBack(pg);
+  assert.equal((await plait(pg)).done, 1, 'the braid of the back is not whole');
+  const low = await sorts(pg, LOOSE), top = await sorts(pg, CROWN);
+  assert.ok(low.gold >= 40, 'no golden ring is seen on the braids of the back: ' + low.gold + ' points');
+  assert.ok(low.cloth > low.all * 0.08 && low.cloth < low.all * 0.5, 'between the loose braids the shirt takes ' + (100 * low.cloth / low.all).toFixed(0) + ' % (8 to 50 % expected)');
+  assert.ok(low.other > low.all * 0.45, 'the braids take only ' + (100 * low.other / low.all).toFixed(0) + ' % of her back');
+  assert.ok(top.other > top.all * 0.97, 'the head is not all braids from behind: ' + JSON.stringify(top));
+  const photoOf = await photo(pg, BACK);
+  assert.ok(photoOf.hair > photoOf.paint * 0.12, 'the photo of the back has no braids');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-210: a part of the braid made from the front is the same part from behind, within two points in a hundred, over the loose hair', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'braid'); await stroke(pg, [420, 250], [420, 520]); await pg.waitForTimeout(900); await still(pg); await away(pg);
+  const front = (await plait(pg)).done;
+  assert.ok(front > 0.03 && front < 0.6, 'this test needs a part of the braid: ' + front);
+  await toBack(pg);
+  const back = (await plait(pg)).done;
+  assert.ok(Math.abs(back - front) <= 0.02, 'from behind ' + (100 * back).toFixed(1) + ' % of the braid, from the front ' + (100 * front).toFixed(1) + ' %');
+  const low = await sorts(pg, LOOSE);
+  assert.ok(low.cloth < low.all * 0.02, 'the loose hair does not cover her back below a part of the braid: ' + JSON.stringify(low));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-211: the braid of dyed hair is of that colour from behind too, and its golden rings stay golden', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'dye'); await pg.click('.swatch[data-dye="blue"]');
+  for (let y = 80; y <= 920; y += 60) await stroke(pg, [300, y], [740, y]);
+  await away(pg); await braidAll(pg, FRONT); await toBack(pg);
+  const low = await sorts(pg, LOOSE), top = await sorts(pg, CROWN);
+  assert.ok(top.c[2] - top.c[0] > 60, 'the braids on the head are not blue from behind: ' + top.c);
+  assert.ok(low.c[2] - low.c[0] > 60, 'the loose braids are not blue from behind: ' + low.c);
+  assert.ok(low.gold >= 40, 'the golden rings took the dye: ' + low.gold + ' golden points');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-212: with a skin and a colour of hair chosen, the braids from behind have that colour of hair and her ears and arms that skin, with no error', async () => {
+  const pg = await chair('girl', { lists: QUICK, dots: ['.dot[data-skin="deep"]', '.dot[data-shade="black"]'] });
+  await braidAll(pg, FRONT); await toBack(pg);
+  const low = await sorts(pg, LOOSE), top = await sorts(pg, CROWN), ear = await sorts(pg, LOBE), arm = await sorts(pg, ARM);
+  const light = c => (c[0] + c[1] + c[2]) / 3;
+  assert.ok(light(top.c) < 75, 'the braids on the head are not black from behind: ' + top.c);
+  assert.ok(light(low.c) < 75, 'the loose braids are not black from behind: ' + low.c);
+  assert.ok(low.gold >= 40, 'the golden rings are gone: ' + low.gold);
+  assert.ok(ear.other > 200 && ear.c[0] < 150 && ear.c[0] > ear.c[2] + 20, 'her ear has not the dark skin: ' + JSON.stringify(ear));
+  assert.ok(arm.other > arm.all * 0.8 && arm.c[0] < 150 && arm.c[0] > arm.c[2] + 20, 'her arm has not the dark skin: ' + JSON.stringify(arm));
+  clean(pg); await pg.context().close();
+});
+
+test('CA-213: wet braids are darker from behind', async () => {
+  const pg = await chair('girl', { lists: QUICK, motion: true });
+  await braidAll(pg, FRONT); await toBack(pg);
+  const dry = await sorts(pg, CROWN);
+  await moreCut(pg);
+  await take(pg, 'spray'); for (let i = 0; i < 6 && await S(pg, 'wet') < 1; i++) await stroke(pg, [320, 400], [345, 600]); await away(pg);
+  assert.equal(await S(pg, 'wet'), 1, 'this test needs wet hair');
+  await toBack(pg);
+  const wet = await sorts(pg, CROWN), light = c => (c[0] + c[1] + c[2]) / 3;
+  assert.ok(light(wet.c) < light(dry.c) * 0.8, 'the wet braids are not darker from behind: ' + dry.c + ' dry, ' + wet.c + ' wet');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-214: after a whole reveal with braids, Cut more gives the braid of the front back as it was, with its undo', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'braid'); await stroke(pg, [420, 250], [420, 520]); await pg.waitForTimeout(900); await still(pg); await away(pg);
+  const net = () => P(pg, () => { const r = []; for (let y = 100; y <= 900; y += 20) for (let x = 300; x <= 750; x += 20) r.push(window.__studio.plait(x, y)); return r; });
+  const was = await net(), part = (await plait(pg)).done, steps = await S(pg, 'undoable');
+  await toBack(pg); await moreCut(pg);
+  assert.equal(await S(pg, 'who'), 'girl'); assert.equal((await plait(pg)).done, part, 'how much braid the front has');
+  assert.deepEqual(await net(), was, 'the braid of the front is not as it was left'); assert.equal(await S(pg, 'undoable'), steps, 'the steps to undo');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-215: the tips of the braids end, from behind, where they end from the side and where the loose hair of the back ends, within 15 points', async () => {
+  const end = async name => {
+    const pg = await browser.newPage(); await pg.goto(game + 'estudio/index.html?teste');
+    const y = await pg.evaluate(async n => { const img = new Image(); img.src = n + '.webp'; await img.decode(); const c = document.createElement('canvas'); c.width = 1040; c.height = 1400; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1040, 1400);
+      const p = x.getImageData(0, 0, 1040, 1400).data; for (let y = 1399; y >= 0; y--) { let n = 0; for (let x = 0; x < 1040; x++) if (p[(y * 1040 + x) * 4 + 3] > 128) n++; if (n > 8) return y; } return -1; }, name);
+    await pg.close(); return y;
+  };
+  const back = await end('back-girl-braids'), side = await end('side-girl-braids'), long = await end('back-girl-long');
+  assert.ok(back > 0 && Math.abs(back - side) <= 15 && Math.abs(back - long) <= 15, 'the braids of the back end at ' + back + ', those of the side at ' + side + ', the loose hair of the back at ' + long);
+});
+
+test('CA-216: the paintings of the braids of the back are kept on the device, each in WebP with its PNG copy, 130 KB at most the big one and 10 KB the rings', async () => {
+  const kept = read(path.join(root, 'peluqueria', 'sw.js'));
+  for (const [name, most] of [['back-girl-braids', 130000], ['back-girl-braids-spare', 10000]]) {
+    for (const ext of ['.webp', '.png']) assert.ok(fs.existsSync(path.join(dir, name + ext)), name + ext + ' is missing');
+    assert.ok(fs.statSync(path.join(dir, name + '.webp')).size <= most, name + '.webp weighs ' + fs.statSync(path.join(dir, name + '.webp')).size);
+    assert.ok(kept.includes("'estudio/" + name + ".webp'"), name + '.webp is not in the list the device keeps');
+  }
+  const line = lists().views.filter(v => v.id === BACK)[0];
+  assert.equal(line.braid, 'back-girl-braids'); assert.equal(line.spare, 'back-girl-braids-spare'); assert.equal(line.only, 'reveal');
+  assert.equal(line.scalp, 'back-girl-scalp'); assert.ok(fs.existsSync(path.join(dir, 'back-girl-scalp.webp')) && fs.existsSync(path.join(dir, 'back-girl-scalp.png')) && kept.includes("'estudio/back-girl-scalp.webp'"), 'the very short hair of the back alone is not kept');
+});
+
+test('CA-217: getting the back ready with its braids, and a reveal with braids, never stop the page for long', async () => {
+  const hold = [];
+  const pg = await open({ wait: 'domcontentloaded', lists: QUICK, before: p => p.route(/(side|back)-girl/, async r => { await new Promise(f => hold.push(f)); try { await r.continue(); } catch (e) {} }) });
+  await sit(pg, 'girl'); await pg.evaluate(() => window.__studio.tidy()); await pg.waitForFunction(() => !window.__studio.messy()); await camera(pg);
+  await pg.waitForTimeout(300);
+  await pg.evaluate(() => { window.__long.length = 0; });
+  hold.forEach(f => f()); hold.push = f => f();
+  await viewsIn(pg);
+  await braidAll(pg, FRONT);
+  await pg.evaluate(() => { window.__mid = window.__long.slice(); });
+  await done(pg); await over(pg);
+  assert.ok((await tour(pg)).pinned.includes(BACK), 'the back is not in the walk');
+  const long = await pg.evaluate(() => window.__long);
+  assert.ok(Math.max(0, ...long) <= 400, 'the page stopped for ' + Math.max(0, ...long) + ' ms: ' + long.join());
+  clean(pg); await pg.context().close();
+});
+
+// ---------- the review of slice 22 ----------
+test('CA-219: about half the braid, seen from behind, is braid from the top of the head down to one line: no patch of loose hair inside it and no piece of braid below it', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'braid');
+  for (const x of [420, 520, 600, 680]) { await stroke(pg, [x, 250], [x, 700]); await pg.waitForTimeout(700); await still(pg); }
+  await away(pg);
+  const front = (await plait(pg)).done;
+  assert.ok(front > 0.3 && front < 0.7, 'this test needs about half the braid: ' + front);
+  await toBack(pg);
+  assert.ok(Math.abs((await plait(pg)).done - front) <= 0.02, 'the part of the braid from behind');
+  const holes = await P(pg, () => { const r = []; for (let x = 440; x <= 600; x += 10) { let gone = -1; for (let y = 140; y <= 600; y += 10) { const a = window.__studio.plait(x, y); if (a < 30 && gone < 0) gone = y; if (a > 128 && gone >= 0 && y - gone >= 30) { r.push([x, gone, y]); break; } } } return r; });
+  assert.deepEqual(holes, [], 'columns of the head where the braid ends and comes back further down [column, where it ends, where it is back]');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-220: with dyed hair and the whole braid, the very short hair of the head has the colour of the braid from behind: no brown band beside the braids', async () => {
+  const pg = await chair('girl', { lists: QUICK });
+  await take(pg, 'dye'); await pg.click('.swatch[data-dye="blue"]');
+  for (let y = 80; y <= 920; y += 60) await stroke(pg, [300, y], [740, y]);
+  await away(pg); await braidAll(pg, FRONT); await toBack(pg);
+  const n = await P(pg, () => {
+    const W = 1040, H = 1400, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
+    for (const e of document.querySelectorAll('#client canvas, #figure > *')) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || !(+s.opacity)) continue; x.globalAlpha = +s.opacity; x.filter = s.filter; x.drawImage(e, 0, 0, W, H); }
+    const p = x.getImageData(340, 115, 360, 270).data; let brown = 0, blue = 0;
+    for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 250) continue; if (p[i + 2] - p[i] > 40) blue++; else if (p[i] > 90 && p[i] < 190 && p[i] - p[i + 2] > 30 && p[i] - p[i + 1] > 15 && p[i] - p[i + 1] < 75) brown++; }
+    return { brown, blue };
+  });
+  assert.ok(n.blue > 50000, 'the head is not blue from behind: ' + JSON.stringify(n));
+  assert.ok(n.brown < 150, n.brown + ' brown points of very short hair beside the blue braids (' + n.blue + ' blue)');
+  clean(pg); await pg.context().close();
+});
+
+test('CA-221: the painting of the braids of the back has no pinhole inside a loose braid', async () => {
+  const pg = await browser.newPage(); await pg.goto(game + 'estudio/index.html?teste');
+  const small = await pg.evaluate(async () => {
+    const img = new Image(); img.src = 'back-girl-braids.webp'; await img.decode();
+    const W = 1040, H = 1400, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+    const p = x.getImageData(0, 0, W, H).data, seen = new Uint8Array(W * H), out = [];
+    for (let y0 = 600; y0 < 1030; y0++) for (let x0 = 350; x0 < 700; x0++) {
+      const s = y0 * W + x0; if (seen[s] || p[s * 4 + 3] >= 100) continue;
+      const q = [s]; seen[s] = 1; let n = 0, open = false;
+      while (q.length) { const i = q.pop(), px = i % W, py = (i - px) / W; n++; if (n > 60) open = true;
+        for (const j of [i - 1, i + 1, i - W, i + W]) { const jx = j % W, jy = (j - jx) / W; if (jx < 340 || jx > 710 || jy < 590 || jy > 1040) { open = true; continue; } if (!seen[j] && p[j * 4 + 3] < 100) { seen[j] = 1; q.push(j); } } }   // the whole see-through piece is walked: one that is big, or reaches the edge of the box, is no hole
+      if (!open) out.push([x0, y0, n]);
+    }
+    return out;
+  });
+  await pg.close();
+  assert.deepEqual(small, [], 'see-through holes closed in by braid [across, down, points]');
 });
