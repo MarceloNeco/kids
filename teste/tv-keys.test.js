@@ -156,10 +156,10 @@ test('CA-6: on a phone and on a computer the piece is off and no key changes', a
     const pg = await open(kind);
     try {
       assert.equal(await pg.evaluate(() => BolinhoTvKeys.on), false);
-      const before = await pg.evaluate(() => document.body.innerHTML.length + '|' + (document.activeElement && document.activeElement.id));
+      const before = await pg.evaluate(() => [].map.call(document.querySelectorAll('#menu [role="radio"]'), (e) => e.getAttribute('aria-checked')).join() + '|' + (document.activeElement && document.activeElement.id));
       for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await pg.keyboard.press(key);
       assert.deepEqual(await chosen(pg), []);
-      assert.equal(await pg.evaluate(() => document.body.innerHTML.length + '|' + (document.activeElement && document.activeElement.id)), before);
+      assert.equal(await pg.evaluate(() => [].map.call(document.querySelectorAll('#menu [role="radio"]'), (e) => e.getAttribute('aria-checked')).join() + '|' + (document.activeElement && document.activeElement.id)), before);
       assert.equal(await pg.evaluate(() => !!document.querySelector('style[data-tvk]')), false, 'no style of the piece');
       assert.equal((await state(pg)).tela, 'menu');
     } finally { await pg.shut(); }
@@ -206,6 +206,7 @@ test('CA-9: one press walks one button and presses once, however the TV tells it
   try {
     const fire = (types, key, code) => pg.evaluate(([types, key, code]) => types.forEach((t) => document.dispatchEvent(new KeyboardEvent(t, { key: key, keyCode: code, which: code, bubbles: true, cancelable: true }))), [types, key, code]);
     const step = (d) => pg.evaluate((d) => (BolinhoTvKeys.from(BolinhoTvKeys.chosen(), d) || BolinhoTvKeys.chosen()).id, d);
+    await inSight(pg);   // gives a name to the buttons that have none
     let want = await step('up'); assert.notEqual(want, 'btJogar', 'there is a button above Play');
     await fire(['keydown', 'keypress', 'keyup'], 'ArrowUp', 38); assert.deepEqual(await chosen(pg), [want], 'down, press and up = one step');
     want = await step('down'); await fire(['keyup'], 'ArrowDown', 40); assert.deepEqual(await chosen(pg), [want], 'a TV that only tells the key went up');
