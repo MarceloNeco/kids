@@ -245,7 +245,7 @@
       const P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
     let P; if (at(n) >= MAIN || t && at(n + 1) >= MAIN) { P = whole(n); if (t && !goes) { const Q = whole(n + 1), jump = mix(P.jump, Q.jump, t); P = R.blend(P, Q, t); P.jump = jump; } } else {
       const a = set(n), o = t ? blend(a, set(n + 1), t) : a; if (t) { const both = Math.min(o.upL, o.upR) * (1 - Math.min(1, o.jump / 10)); o.upL -= both; o.upR -= both; } P = pose(o); }   // between two moves one foot stays on the floor
-    const aside = i => at(i) >= PLAIN ? stroll(at(i), body)(beat(i)) : 0;
+    const aside = i => at(i) >= PLAIN ? stroll(at(i), P.body)(beat(i)) : 0;
     P.shift = t && !goes ? mix(aside(n), aside(n + 1), t) : aside(n); if (P.angle && P.angle.head) P.angle = { ...P.angle, head: headed(P.angle.head) };
     P.neon = mix(on(n), next, t); return P;
   }
