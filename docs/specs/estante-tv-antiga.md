@@ -36,3 +36,5 @@ computador. A ficha `salas-tv-antiga.md` tinha deixado a estante de fora.
 - As setas não chegam ao botão "Letra" (a tela da letra ainda não obedece ao controle: `letra-cantadas.md`); com o ponteiro do controle funciona.
 - Os jogos que também não carregam a peça: lista e conserto em `frentes/passagens/2026-12-30-guia-tv-lg.md`.
 - Não testado na TV de verdade.
+
+**02/Jan/2027 (ficha `tv-tela-grande.md`):** na TV a estante passou a ir de lado a lado, então o botão "Músicas com letra" não tem mais um lugar fora da coluna dos jogos: fica na altura da rádio, contado pela borda direita, e o jogo escolhido vem sempre para o meio da tela, livre dele (CA-3 reescrito; CA-5 e CA-6 andam com a seta para a direita, em ordem de leitura).

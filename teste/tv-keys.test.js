@@ -34,7 +34,7 @@ async function open(kind, query) {
   return pg;
 }
 // what is chosen: the ids (or a short name) of every element with the mark, so "two chosen" is seen too
-const chosen = (pg) => pg.evaluate(() => [].map.call(document.querySelectorAll('.tvk-on'), (e) => e.id || e.className.replace(/\s*tvk-on\s*/, ' ').trim() || e.tagName));
+const chosen = (pg) => pg.evaluate(() => [].map.call(document.querySelectorAll('[data-tvk]'), (e) => e.id || e.className.trim() || e.tagName));
 const state = (pg) => pg.evaluate(() => LabirintoDebug.estado());
 // every button in sight that a finger could press: shown, enabled, and on top at its middle
 const inSight = (pg, inside) => pg.evaluate((inside) => {
@@ -160,7 +160,7 @@ test('CA-6: on a phone and on a computer the piece is off and no key changes', a
       for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) await pg.keyboard.press(key);
       assert.deepEqual(await chosen(pg), []);
       assert.equal(await pg.evaluate(() => [].map.call(document.querySelectorAll('#menu [role="radio"]'), (e) => e.getAttribute('aria-checked')).join() + '|' + (document.activeElement && document.activeElement.id)), before);
-      assert.equal(await pg.evaluate(() => !!document.querySelector('style[data-tvk]')), false, 'no style of the piece');
+      assert.equal(await pg.evaluate(() => !!document.querySelector('style[data-tvk-style]')), false, 'no style of the piece');
       assert.equal((await state(pg)).tela, 'menu');
     } finally { await pg.shut(); }
   }
@@ -283,7 +283,7 @@ test('CA-12: on a small TV with the help open, the arrows still reach every choi
           await pg.evaluate((k) => BolinhoTvKeys.choose(document.querySelector('[data-k="' + k + '"]')), here);
           await pg.keyboard.press(key);
           const at = await pg.evaluate(() => { const e = BolinhoTvKeys.chosen(), r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            return { name: mark(e), in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!top && (top === e || e.contains(top)), n: document.querySelectorAll('.tvk-on').length }; });
+            return { name: mark(e), in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!top && (top === e || e.contains(top)), n: document.querySelectorAll('[data-tvk]').length }; });
           assert.deepEqual({ in: at.in, top: at.top, n: at.n }, { in: true, top: true, n: 1 }, size.width + ': ' + at.name + ' is chosen out of sight (' + key + ' from ' + here + ')');
           if (!names.has(at.name)) { names.add(at.name); todo.push(at.name); }
         }
@@ -304,7 +304,7 @@ test('CA-13: the "leave the game?" window opened during the game keeps the arrow
     assert.equal((await chosen(pg)).length, 1, 'one answer is chosen');
     for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
       await pg.keyboard.press(key);
-      const inside = await pg.evaluate(() => { const e = document.querySelector('.tvk-on'); return e && e.closest('.bolinho-sair') ? e.className.replace(/\s*tvk-on\s*/, '') : null; });
+      const inside = await pg.evaluate(() => { const e = document.querySelector('[data-tvk]'); return e && e.closest('.bolinho-sair') ? e.className : null; });
       assert.ok(inside, key + ' took the choice out of the window'); got.add(inside);
     }
     assert.deepEqual([...got].sort(), ['nao', 'sim']);

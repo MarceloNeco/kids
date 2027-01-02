@@ -1,6 +1,6 @@
 # Estante: selo "pronto para jogar sem internet"
 
-App: kids (Bolinho de Chuva) · Unidade: a estante (`jogos.js`, `estante.css`, `index.html`) · Item: PENDENCIAS #171 · Estado: pronto na estante 262 (02/Jan/2027)
+App: kids (Bolinho de Chuva) · Unidade: a estante (`jogos.js`, `estante.css`, `index.html`) · Item: PENDENCIAS #171 · Estado: pronto na estante 263 (02/Jan/2027)
 
 Pedido do dono (02/Jan/2027): "o status, né, para saber por exemplo, eu já estou pronto para fazer isso agora, se eu tenho tudo local no meu
 celular, ele tem que ter um status. Eu sei que já tem um botãozinho assim (...) mas eu acho que isso não está perfeito ainda. Porque sempre
@@ -60,7 +60,7 @@ Uma consulta aos registros do navegador por conferência; nenhum laço; nada bai
 ## 4. Fora desta versão
 
 - Conferir arquivo por arquivo de cada jogo: o `sw-comum.js` só ativa com tudo; o Gera Sonhos tem guardador próprio, e dele se confere a página (os arquivos dele são guardados juntos: ou todos, ou nenhum).
-- Os achados menores da revisão (PENDENCIAS #174).
+- Os achados menores da revisão (PENDENCIAS #177).
 - Dizer quanto espaço os jogos ocupam.
 - O "modo servidor" para outros celulares (PENDENCIAS #170).
 
@@ -69,5 +69,5 @@ Uma consulta aos registros do navegador por conferência; nenhum laço; nada bai
 | Data | Versão | O que mudou | Quem |
 |---|---|---|---|
 | 02/Jan/2027 | — | Ficha criada a partir do pedido do dono e da medição no laboratório | conversa "(KIDS) Opus - Bolinho de Chuva" |
-| 02/Jan/2027 | 262 | Antes de publicar: prova com os guardadores de verdade (internet lenta, queda no meio e cada jogo aberto sem internet) e leitura do guardador de cada jogo. RN-2 passou a exigir a página guardada (CA-11), RN-8 o mesmo total em tudo (CA-12); RN-3 e CA-6 corrigidas para o que está na tela | a mesma conversa |
-| 02/Jan/2027 | 262 | Revisão independente ("não pode publicar", 13 achados, acima do teto de 5: a fatia foi quebrada). Consertados aqui, cada um com o teste antes: a estante entra na conta (RN-9), andamento verdadeiro e resultado sem esperar as músicas (RN-10), `?fila=fim` (RN-11), selo que encolhe (RN-7). Os outros ficaram em PENDENCIAS #174 | a mesma conversa |
+| 02/Jan/2027 | 263 | Antes de publicar: prova com os guardadores de verdade (internet lenta, queda no meio e cada jogo aberto sem internet) e leitura do guardador de cada jogo. RN-2 passou a exigir a página guardada (CA-11), RN-8 o mesmo total em tudo (CA-12); RN-3 e CA-6 corrigidas para o que está na tela | a mesma conversa |
+| 02/Jan/2027 | 263 | Revisão independente ("não pode publicar", 13 achados, acima do teto de 5: a fatia foi quebrada). Consertados aqui, cada um com o teste antes: a estante entra na conta (RN-9), andamento verdadeiro e resultado sem esperar as músicas (RN-10), `?fila=fim` (RN-11), selo que encolhe (RN-7). Os outros ficaram em PENDENCIAS #177 | a mesma conversa |

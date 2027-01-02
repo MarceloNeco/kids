@@ -59,6 +59,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ffd166; outline-offs
 .grande:active { transform: scale(.96); }
 .medio { min-height: 48px; padding: .45rem 1.2rem; border: 0; border-radius: 999px; font-size: 1.1rem; font-weight: 600; background: rgba(255,255,255,.14); }
 .versao { font-size: .8rem; color: #8d86c0; margin: .6rem 0 0; }
+/* on a real TV (../tv-keys.js) the outline of the chosen button needs room: the version line stands clear of Play */
+html.real-tv .versao { margin-top: 1.5rem; font-size: .7rem; }
+html.real-tv .escolha { gap: .8rem; }
+html.real-tv .cartao-forma { min-width: 7.2rem; }
+html.real-tv .cartao-nivel { min-width: 8.5rem; }
+html.real-tv .chip-modo { padding-left: 1.2rem; padding-right: 1.2rem; }
 
 /* ---------- menu em etapas (celular): 1 Formato · 2 Nível e jeito de brincar ---------- */
 #menu.compacto .mascote { display: none; }
