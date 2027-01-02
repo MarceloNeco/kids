@@ -2,7 +2,7 @@
 
 ## Músicas / Music
 
-As 11 músicas gravadas tocam pelo tocador comum dos jogos (`../trilha.js`) e moram na pasta da Rabiscolândia
+As 10 músicas gravadas tocam pelo tocador comum dos jogos (`../trilha.js`) e moram na pasta da Rabiscolândia
 (`../rabiscolandia/musicas/`): nenhum arquivo foi copiado. Origem, conferência e SHA-256 de cada uma em
 `../rabiscolandia/musicas/LICENCAS.md`. Única alteração feita lá: volume igualado e MP3 de 96 kbps.
 
@@ -13,7 +13,6 @@ The 11 recorded songs play through the games' shared player (`../trilha.js`) and
 | Arquivo / File | Crédito / Credit | Licença / License |
 |---|---|---|
 | `scheming-weasel.mp3` | "Scheming Weasel (slower)" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution | CC BY |
-| `music-to-delight.mp3` | "Music to Delight" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution | CC BY |
 | `batty-mcfaddin.mp3` | "Batty McFaddin (slower)" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution | CC BY |
 | `life-of-riley.mp3` | "Life of Riley" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 | CC BY 4.0 |
 | `carpe-diem.mp3` | "Carpe Diem" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution | CC BY |

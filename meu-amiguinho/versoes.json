@@ -2,6 +2,14 @@
   "app": "meu-amiguinho",
   "versoes": [
     {
+      "versao": "0.3.8",
+      "data": "01/Jan/2027",
+      "hora": "18:40:00",
+      "pt": ["🎵 Uma música saiu do repertório"],
+      "en": ["🎵 One song left the playlist"],
+      "es": ["🎵 Una canción salió del repertorio"]
+    },
+    {
       "versao": "0.3.7",
       "data": "01/Jan/2027",
       "hora": "16:40:00",

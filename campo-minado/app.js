@@ -4,8 +4,8 @@
    na estante (../idioma.js: português, inglês ou espanhol). */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.8';
-  var APP_DATA = '31/Dez/2026';
+  var APP_VERSION = '0.2.9';
+  var APP_DATA = '01/Jan/2027';
   var CM = window.CampoMinado;
   var $ = function (id) { return document.getElementById(id); };
   var CALMO = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,7 +29,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = parte(el.getAttribute('data-t')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rotulo]'), function (el) { var r = parte(el.getAttribute('data-rotulo')); el.setAttribute('aria-label', r); el.title = r; });
     pintarEfeitos();
-    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Dec/31/2026', '31/dic/2026') +
+    $('versao').textContent = t('Versão ', 'Version ', 'Versión ') + APP_VERSION + ' · ' + t(APP_DATA, 'Jan/01/2027', '01/ene/2027') +
       t(' · Músicas: Kevin MacLeod (incompetech.com), CC BY', ' · Music: Kevin MacLeod (incompetech.com), CC BY', ' · Música: Kevin MacLeod (incompetech.com), CC BY');
     $('tabuleiro').setAttribute('aria-label', t('Jardim', 'Garden', 'Jardín'));
     mostrarRecordes(); pintarModo();
@@ -366,7 +366,6 @@
   // 0.2.1: saíram Pixel Peeker Polka (som de videogame) e Spazzmatica Polka (synth retrô); a lista é de instrumentos de verdade
   var MUSICAS = [
     { a: M + 'scheming-weasel.mp3', t: 'Scheming Weasel', au: AU, lic: LIC },
-    { a: M + 'music-to-delight.mp3', t: 'Music to Delight', au: AU, lic: LIC },
     { a: M + 'batty-mcfaddin.mp3', t: 'Batty McFaddin', au: AU, lic: LIC },
     { a: M + 'life-of-riley.mp3', t: 'Life of Riley', au: AU, lic: 'CC BY 4.0' },
     { a: M + 'carpe-diem.mp3', t: 'Carpe Diem', au: AU, lic: LIC },

@@ -30,5 +30,4 @@ da Rabiscolândia e da Purpurina. O nome, o autor e a licença aparecem no tocad
 | “Life of Riley” | `../rabiscolandia/musicas/life-of-riley.mp3` | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | “Carpe Diem” | `../rabiscolandia/musicas/carpe-diem.mp3` | Kevin MacLeod (incompetech.com), CC BY 4.0 |
 | “Sunflower Dance Party” | `../rabiscolandia/musicas/sunflower-dance-party.mp3` | Kevin MacLeod (incompetech.com), CC BY 4.0 |
-| “Music to Delight” | `../rabiscolandia/musicas/music-to-delight.mp3` | Kevin MacLeod (incompetech.com), CC BY 4.0 |
 | “Moonlight Beach” | `../purpurina/musicas/moonlight-beach.mp3` | Kevin MacLeod (incompetech.com), CC BY 4.0; origem em `../purpurina/musicas/LICENCAS.md` |

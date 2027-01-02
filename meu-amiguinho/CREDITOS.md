@@ -34,6 +34,5 @@ Tocadas pelo tocador comum `../trilha.js`, direto das pastas da Bagunçolândia 
 | Funshine | Kevin MacLeod | `../baguncolandia/musicas/funshine.mp3` | CC0 1.0 (FreePD) |
 | City Sunshine | Kevin MacLeod | `../baguncolandia/musicas/city-sunshine.mp3` | CC0 1.0 (FreePD) |
 | Hippety Hop | Alexander Nakarada | `../baguncolandia/musicas/hippety-hop.mp3` | CC0 1.0 (FreePD) |
-| Music to Delight | Kevin MacLeod (incompetech.com) | `../rabiscolandia/musicas/music-to-delight.mp3` | CC BY 4.0; origem em `../rabiscolandia/musicas/LICENCAS.md` |
 | Life of Riley | Kevin MacLeod (incompetech.com) | `../rabiscolandia/musicas/life-of-riley.mp3` | CC BY 4.0 |
 | Carpe Diem | Kevin MacLeod (incompetech.com) | `../rabiscolandia/musicas/carpe-diem.mp3` | CC BY 4.0 |
