@@ -219,7 +219,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027 (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 259: the kinds of game at the top and
+- Last delivery: 02/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 260: the kinds of game at the top and
   the archive of old versions at the end** (owner, 02/Jan/2027: "algum seletor no começo do tipo de jogo (...) alguma coisa de categorização dos jogos para facilitar, porque tem
   muito jogo"; "criar lá no final um arquivo para colocar aquelas versões antigas (...) deixar mais limpo"; PENDENCIAS #167; spec `docs/specs/estante-tipos-e-arquivo.md`, RN-1 to
   RN-12, CA-1 to CA-11; test `teste/shelf-kinds.test.js`, committed red before the code). `catalogo.js`: every game has `kind` (one of `KINDS`: fashion, care, create, action,
@@ -236,8 +236,11 @@ put photos of people or children's names in the repository (it is public).
   a short phone the "Tela inteira" tab covers part of the first kind; the mouse wheel does not slide the row in a narrow computer window). Old-TV tool (`tv79.js`): the shelf
   opens; 8 buttons "covered", all cards under the radio bar (5 before: one more row of cards is on the screen). Also written in the backlog, not built: #168 (games inside games
   not ready), #169 (on the TV choosing is hard and Bolinho FM does not work), #170 (one phone serves the others without internet: the owner said "Pode começar o aplicativo com a
-  Batalha Naval"; study in `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`), #171 (an honest "ready without internet" badge at the top). Shelf 259 (258 went to
-  Labirinto at the same hour). Not tried on a real phone or TV. Next: #171, then #170.
+  Batalha Naval"; study in `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`), #171 (an honest "ready without internet" badge at the top). Shelf 260 (258 went to
+  Labirinto and 259 to the Slide card at the same hours). Not tried on a real phone or TV. Next: #171, then #170.
+- Before: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
+  `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of
+  going down and the four things to throw, in the three languages; only the card's lines in `catalogo.js` changed. The game itself lives in `FeatureTesting/descida-3d/`. Next: hear the owner.
 - Before: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
   on a real TV the arrows of the remote walk through the buttons of the menu** (owner, on the TV of the house, 01/Jan/2027: "O Labirinto aparece inteiro, mas as
   setas não mexem no menu"; "Faz o que tem que ser feito aí, de labirinto"; PENDENCIAS #162, in part; spec `docs/specs/setas-na-tv.md`, RN-1 to RN-9, CA-1 to
