@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.34.0",
+      "data": "01/Jan/2027",
+      "hora": "19:45:00",
+      "pt": [
+        "A voltinha foi conferida quadro a quadro: o cabelo comprido não passa mais na frente do rosto nem do ombro quando ela fica de lado.",
+        "Sumiram os degraus do cabelo e das mangas, a linha de pontinhos no braço e os quadradinhos na calça e no tênis.",
+        "Quando a cabeça vira de frente para de lado, e de lado para de costas, o rosto muda de uma vez, sem ficar metade de cada.",
+        "De lado, o quadril ficou mais cheio e dá para ver as duas pernas."
+      ],
+      "en": [
+        "The twirl was checked frame by frame: her long hair no longer passes in front of her face or her shoulder when she is seen from the side.",
+        "Gone are the steps in the hair and the sleeves, the line of dots on the arm and the little squares on trousers and trainers.",
+        "When her head goes from the front to the side, and from the side to the back, the face changes at once, never half of each.",
+        "From the side, her hips are fuller and you can see both legs."
+      ],
+      "es": [
+        "La vueltecita se revisó fotograma a fotograma: el pelo largo ya no pasa por delante de la cara ni del hombro cuando se la ve de lado.",
+        "Desaparecieron los escalones del pelo y de las mangas, la línea de puntitos del brazo y los cuadraditos del pantalón y las zapatillas.",
+        "Cuando la cabeza pasa de frente a de lado, y de lado a de espaldas, la cara cambia de una vez, sin quedar mitad y mitad.",
+        "De lado, la cadera quedó más llena y se ven las dos piernas."
+      ]
+    },
+    {
       "versao": "0.33.0",
       "data": "31/Dez/2026",
       "hora": "17:23:00",
