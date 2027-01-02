@@ -688,6 +688,7 @@
       "teste/personagens.test.js",
       "teste/regra-musica.test.js",
       "teste/slide-home.test.js",
+      "teste/slide-sw.test.js",
       "teste/sw-estante.test.js",
       "teste/sw-jogos.test.js",
       "teste/versao-nova.test.js"

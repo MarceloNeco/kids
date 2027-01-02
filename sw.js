@@ -70,6 +70,8 @@ self.addEventListener('fetch', function (e) {
   // com os três idiomas misturados (dono, 14/Nov/2026).
   // Música não passa por aqui: arquivo grande, tocado em pedaços pelo navegador; vem sempre da internet.
   if (/\.mp3$/i.test(url.pathname)) return;
+  // Slide (slide/) has no worker of its own yet and is online only: its requests go straight to the network, nothing is kept (docs/specs/slide-no-kids.md, RN-9).
+  if (url.pathname.indexOf(escopo.pathname + 'slide/') === 0) return;
   if (SCENES.some(function (s) { return url.href === new URL(s, escopo).href; })) {
     var piece = clipPiece(req); e.respondWith(piece);
     // with one on the device, the others come too, one at a time
