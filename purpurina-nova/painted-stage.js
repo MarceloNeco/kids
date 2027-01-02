@@ -203,6 +203,18 @@
   }
   // on the way to the other hand: the two hands meet in front of the belly, and the phone goes from one to the other
   function passing(s, body, arms) { const P = selfieAt(s, -1, body, arms, 0); for (const [k, sd] of [['L', -1], ['R', 1]]) { R.reach(P, k, [P.waist[0] + sd * R.GRAB[0] * body.hand * 1.05, P.waist[1] + 8, 130 * body.arms], 0); P['hand' + k] = R.hand('hold'); } return P; }
+  // ---------- the phone of the pocket (RN-31 to RN-35): who has no phone takes one out of her back pocket, and puts it back ----------
+  // t = seconds since the friends began to come (the scene begins LEAD before). She stops dancing, the arm goes out by her side (aside), then behind her (deep), and there the phone comes to the hand; then out again and to the selfie. In the end the same, the other way round.
+  // The arm goes by her side on the way in and on the way out, so it never crosses her
+  const LEAD = 1.05, TAIL = 1, GOT = -0.12, ramp = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1));
+  const pocketAt = t => ({ calm: ramp(t, -LEAD, -LEAD + 0.5) * (1 - ramp(t, SELFIE + 0.45, SELFIE + TAIL)), deep: Math.max(ramp(t, -LEAD + 0.42, -0.2) * (1 - ramp(t, 0, 0.55)), ramp(t, SELFIE - 0.5, SELFIE) * (1 - ramp(t, SELFIE + 0.22, SELFIE + 0.72))), up: ramp(t, 0.3, COME) * (1 - ramp(t, SELFIE - LEAVE, SELFIE - 0.25)), has: t > GOT && t < SELFIE - GOT });
+  // standing with the arm k by her side, a little open (deep = 0), or with the hand in the back pocket (1)
+  function pocketPose(s, body, arms, k, deep, has) {
+    const sd = k === 'L' ? -1 : 1, P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, side: 0, lean: 0, dip: 3, ...stance({ body }) }), Q = { ...P }, [hx, hy] = P.hips, a = body.arms, sh = P['sh' + k];
+    R.reach(P, k, [sh[0] + sd * 128 * a, sh[1] + 244 * a, -20], 0, { elbow: [sd * 0.5, 0, -1], tip: [sd * 0.3, 1, 0] }); R.reach(Q, k, [hx + sd * 58 * body.hip, hy - 52 * body.hand - 8, -78], 0, { elbow: [sd, 0.1, body.boy ? -2 : -0.5], tip: [-sd, 0.1, 0] }); Q.headRoll += sd * 0.05;
+    // (the boy's elbow goes more to the back than aside: he never stands with one hand on his waist)
+    const B = R.blend(P, Q, deep); for (const q of ['L', 'R']) B['hand' + q] = R.hand(has && q === k ? 'hold' : ''); B.look = [sd * 5 * deep, 2.5 * deep]; B.phoneIn = k; B.tuck = deep > 0.03 ? k : null; return B;   // it leaves her side: from there on it is drawn behind her
+  }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head
   // ---------- the foot that holds her stays on the floor (section 26) ----------
   // In the moves that turn and in the captured ones she goes aside as much as the foot on the floor would have slid: the body passes over the foot.
@@ -537,13 +549,14 @@
   function start(canvas, o) {
     const was = api.of(canvas); if (was) was.stop();
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
-    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, which = 4, danced = 0, lonely = false;
+    let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, which = 4, danced = 0, lonely = false, pocket = null;   // pocket: the drawings of the phone of this selfie when her look has none (RN-32)
+    let spare = null;
     // the audience of the runway (section 27): it comes when its paintings come, the runway never waits for it. far(t): how large she is at a moment of the walk, 1 in front
     let crowd = null; if (mode === 'show' && Crowd) Crowd.load(picture).then(l => { if (alive) { crowd = l; frame(); } }); const far = t => FAR / (FAR + (LAPS - phase(t)) * STRIDE * now.body.legs);
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && warm(0) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
-    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waves = waves.filter(w => s - w < 4).concat(s); waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt).map(g => (g.P.blink = blinks(at, g), g)), close };
+    const me = { canvas, look: null, crew: () => friends.map(g => g.e), ready: false, wear, wave: () => { waves = waves.filter(w => s - w < 4).concat(s); waveAt = s; }, touch, spin: () => spinAt(since(s) == null ? -1 : since(s)), tap, zoom: on => { goal = on ? 1 : 0; if (calm) { near = goal; frame(); } }, restart, paint, stop, frame, time: () => s, turn: () => turn, changing: () => !!change, calm, selfie, posing: () => posingNow(), people: (at, tt) => girls(H * canvas.width / canvas.height, at, tt == null ? turn : tt).map(g => (g.P.blink = blinks(at, g), g)), close };
     let waves = [];   // a wave that comes in the middle of another one goes on from it: nothing starts again from zero, and what the hand was doing a moment ago is not forgotten (CA-49)
     const waving = t => waves.reduce((v, w) => Math.max(v, pulse(t - w, 0, 1.9)), pulse(t - waveAt, 0, 1.9));
     // seconds since she started to turn: after a touch, or on the runway. No back yet: she stays facing you and turns when it arrives
@@ -561,6 +574,13 @@
       P.angle.head = 0; P.headRoll += x / d * 0.09; P.look = [clamp(x / d * 11, -7, 7), clamp(y / d * 7, -3, 3)]; return P;
     }
     // v: how much of the way to the selfie; the three glide to their places and one pose becomes the other
+    // her in the scene of the pocket: dance, pocket, selfie, pocket, dance. With the phone in her hand she is drawn as who carries one
+    function fetching(g, t, U) {
+      const q = pocketAt(t - shotAt), e = ease(posing(t - shotAt)), to = spot(U, -1), k = SELFIES[which].k, who = q.has ? { ...now, body: { ...now.body, phone: true }, pieces: { ...now.pieces, ...pocket } } : now, arm = pocketPose(t, who.body, now.arms, k, q.deep, q.has);
+      const S = q.up && gaze(selfieAt(t, -1, who.body, now.arms, which), now, to, phoneSpot(t, U)), P = S ? R.blend(arm, S, q.up) : q.calm < 1 ? R.blend(g.P, arm, q.calm) : arm, off = 1 - q.calm;
+      P.body = who.body; P.posing = true; P.phoneIn = k; P.tuck = arm.tuck; P.smile = e; P.look = arm.look.map((c, i) => S ? mix(c, S.look[i], q.up) : c * q.calm); P.wink = winks(-1, winkAt(t)); P.kiss = kisses(-1, winkAt(t)); P.jump = (g.P.jump || 0) * off; P.neon = (g.P.neon || 0) * off; P.shift = g.P.shift;
+      return { g: who, P, share: g.share, x: mix(mix(g.x, U / 2, q.calm), to.x, e), y: mix(g.y, to.y, e), s: mix(g.s, to.s, q.calm) };
+    }
     function together3(g, i, t, U, v) {
       const a = i === 2 ? -1 : i, q = spot(U, a), S = gaze(selfieAt(t, a, g.g.body, g.g.arms, which), g.g, q, phoneSpot(t, U)), e = ease(v), pass = a < 0 && SELFIES[which].k === 'R', mid = pass && v < 1 && passing(t, g.g.body, g.g.arms), P = v === 1 ? S : !pass ? R.blend(g.P, S, e) : v < 0.5 ? R.blend(g.P, mid, ease(2 * v)) : R.blend(mid, S, ease(2 * v - 1));
       P.posing = true; P.smile = e; P.look = S.look.map(c => c * e); P.wink = winks(a, winkAt(t)); P.kiss = kisses(a, winkAt(t)); if (pass) P.phoneIn = v < 0.5 ? 'L' : 'R'; P.jump = (g.P.jump || 0) * (1 - e); P.neon = (g.P.neon || 0) * (1 - e); P.shift = g.P.shift; return { g: g.g, P, share: g.share, x: mix(g.x, q.x, e), y: mix(g.y, q.y, e), s: mix(g.s, q.s, e) };
@@ -590,7 +610,7 @@
       // without movement or without WebGL the runway carries no phone either: neither in the pose nor in the still painting (RN-26, CA-72)
       if (calm || broken) { const P = g => stands(g), her = mode === 'show' ? bare(now) : now, front = { g: her, P: P(her), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
       if (mode === 'show') { const k = far(t); return [{ g: now, P: posed && t > ARRIVE ? photo(plain(now.body), now.arms) : poseAt(t, now.arms, d => waving(t - d), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
-      if (mode === 'dance') { const v = posing(t - shotAt), soon = v > 0 || now.body.phone && t > shotAt && t - shotAt < SELFIE + 1, P = danceAt(t, tt, 0, now.body, plan, soon), k = mix(1, room(U), P.neon), way = FRIEND * k * Math.max(1, ...friends.map(g => g.body.legs)), far = Math.min(APART, U * 0.345), apart = mix(far, Math.min(far, Math.max(CLOSE, U / 2 - EDGE - MOST * way)), P.neon), share = clamp((U / 2 - apart - EDGE) / way, 0, 1), all = crew(U, g => danceAt(t, tt, 0, g.body, plan, v > 0), apart).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map((g, i) => { const walk = (g.P.shift || 0) * g.s * k * (i < 2 ? share : 1); return { ...g, s: g.s * k, x: g.x + walk, walk, share: i < 2 ? share : 1 }; }); if (!soon) return all; const three = v ? all.map((g, i) => together3(g, i, t, U, v)) : all;
+      if (mode === 'dance') { const v = posing(t - shotAt), goes = pocket && t >= shotAt - LEAD && t < shotAt + SELFIE + TAIL, soon = v > 0 || goes || now.body.phone && t > shotAt && t - shotAt < SELFIE + 1, P = danceAt(t, tt, 0, now.body, plan, soon), k = mix(1, room(U), P.neon), way = FRIEND * k * Math.max(1, ...friends.map(g => g.body.legs)), far = Math.min(APART, U * 0.345), apart = mix(far, Math.min(far, Math.max(CLOSE, U / 2 - EDGE - MOST * way)), P.neon), share = clamp((U / 2 - apart - EDGE) / way, 0, 1), all = crew(U, g => danceAt(t, tt, 0, g.body, plan, v > 0), apart).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map((g, i) => { const walk = (g.P.shift || 0) * g.s * k * (i < 2 ? share : 1); return { ...g, s: g.s * k, x: g.x + walk, walk, share: i < 2 ? share : 1 }; }); if (!soon) return all; if (goes) { const at = d => fetching({ ...all[2], P: danceAt(t - d, Math.max(0, tt - d / HOLD), 0, now.body, plan, true) }, t - d, U), three = all.map((g, i) => i === 2 ? fetching(g, t, U) : v ? together3(g, i, t, U, v) : g); R.facing(three[2].P, d => at(d).P, t); return three; } const three = v ? all.map((g, i) => together3(g, i, t, U, v)) : all;
         // the phone in her hand looks at the moments before. The dance waits during a selfie, so those moments have the dance as it was then (also in the second after the selfie, or the phone gives a little jump)
         const waited = d => Math.max(0, Math.min(t, shotAt + SELFIE) - Math.max(t - d, shotAt)); R.facing(three[2].P, d => { const u = posing(t - d - shotAt), Q = dance(t - d, Math.max(0, tt - (d - waited(d)) / HOLD), 0, now.body, plan, true); return u ? together3({ ...all[2], P: Q }, 2, t - d, U, u).P : Q; }, t); return three; }
       return [{ g: now, P: idleAt(t, now.arms, d => waving(t - d), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
@@ -598,7 +618,7 @@
     // where the stage is narrow, the friends come a little closer while a move walks, and walk as far as their room goes (at least MOST of the way): nobody comes nearer than EDGE to the border of the stage (section 26)
     const APART = 300, CLOSE = 150, EDGE = 70, MOST = 0.65, FRIEND = ROOM * 0.68, crew = (U, P, apart) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * (apart == null ? Math.min(APART, U * 0.345) : apart), y: 1110, s: 0.68 }));
     // nobody blinks for the photo (an eye that was closing opens at once)
-    const blinks = (t, g) => calm ? 0 : blink(t + (g.g === now ? 0 : g.x)) * clamp(Math.max(1 - (t - shotAt) / 0.1, (t - shotAt - SELFIE + 0.1) / 0.1), 0, 1);
+    const blinks = (t, g) => calm ? 0 : blink(t + (g.g.e === now.e ? 0 : g.x)) * clamp(Math.max(1 - (t - shotAt) / 0.1, (t - shotAt - SELFIE + 0.1) / 0.1), 0, 1);
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF
     function paint(c, w, h, q) {
       q = q || {}; if (!now) return false; if (q.close) return closeUp(c, w, h); const t = q.at == null ? s : q.at, tt = q.turn != null ? q.turn : q.at == null ? turn : turn + (q.at - s) / HOLD, U = H * w / h, list = q.empty ? [] : girls(U, t, tt, q.front, q.film, q.posed);
@@ -635,11 +655,11 @@
     function tap() { if (posingNow()) return; taps++; if (mode === 'dance') turn = tapTo(turn, plan); else me.wave(); if (calm) frame(); }
     // takes the selfie. again: without waiting for the end of the last one. Without movement the photo is ready at once
     function selfie(again, alone, n) {
-      if (mode !== 'dance' || !me.ready || !now.body.phone || !again && posingNow() && !(lonely && !alone)) return false; if (!again && posingNow()) { lonely = false; return true; }   // she was already taking one alone: now it is the child's
+      if (mode !== 'dance' || !me.ready || alone && !now.body.phone || !again && posingNow() && !(lonely && !alone)) return false; if (!again && posingNow()) { lonely = false; return true; }   // she was already taking one alone: now it is the child's
       danced = 0; which = n == null ? (which + 1) % SELFIES.length : n; if (calm || broken) { if (o.onFlash) o.onFlash(!!alone); return true; }
-      shotAt = s; lonely = !!alone; return true;
+      pocket = now.body.phone ? null : spare; shotAt = s + (pocket ? LEAD : 0); lonely = !!alone; return true;
     }
-    const posingNow = () => s - shotAt < SELFIE;
+    const posingNow = () => s - shotAt < SELFIE + (pocket ? TAIL : 0), still3 = () => s >= shotAt && s - shotAt < SELFIE;   // still3: the three stand still and the dance waits. While she goes to the pocket the friends dance
     // the numbers and the light, when the clock goes by them; and now and then she takes one alone
     function shooting(was, dt) {
       const a = was - shotAt, b = s - shotAt; for (let n = 0; n < 3; n++) if (a < COME + n * COUNT && b >= COME + n * COUNT && a >= 0 && o.onCount) o.onCount(3 - n); if (a >= 0 && a < FLASH && b >= FLASH && o.onFlash) o.onFlash(lonely);
@@ -651,9 +671,10 @@
     function run(at) {
       if (!alive) return; root.requestAnimationFrame(run); if (!me.ready || me.held || document.hidden) { last = 0; return; }   // held: stands still while a GIF is being made
      
-      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000), beat = dt * clamp((song() || 60 / BEAT) * BEAT / 60, 0.85, 1.25); last = at; s += beat; if (mode === 'dance') shooting(s - beat, dt); if (!posingNow()) turn += beat / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
+      const gap = last ? at - last : 0, dt = Math.min(0.05, gap / 1000), beat = dt * clamp((song() || 60 / BEAT) * BEAT / 60, 0.85, 1.25); last = at; s += beat; if (mode === 'dance') shooting(s - beat, dt); if (!still3()) turn += beat / HOLD; near += clamp(goal - near, -dt / 0.6, dt / 0.6);
       if (change) { change.q += dt / 0.55; if (change.q >= 0.5 && change.put) { const f = change.put; change.put = null; f(); } if (change.q >= 1) change = null; }
       if (hold && (!busy() || heat(hold.g))) { const f = hold.go; hold = null; f(); }
+      if (mode === 'dance' && !now.body.phone && !spare && !change) { spare = phone(Phone.POCKET); if (rig && !rig.lost()) try { rig.model({ ...now.pieces, ...spare }); } catch (e) { /* made when it is drawn */ } }   // the phone of the pocket is painted before anybody asks for it
       const need = mode !== 'dance' ? [now] : [now, ...friends];   // who needs the picture of the back
       if (!change) { const g = need.find(g => !g.warm && !g.cold && g.pieces.behind); if (g) heat(g); } if (!calm && !broken) for (const g of need) { if (!g.waiting && Date.now() > (g.again || 0)) backs(g); }
       if (mode === 'dance' && !posingNow() && from == null && sided()) turn = skip(turn);   // the first one that turns to the side does not wait for the end of the move
@@ -683,7 +704,7 @@
     });
   }
 
-  const api = { every: 40, SELFIE, FLASH, POSES: SELFIES.length, KISS, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, show: (c, g, P) => compose(c, 720, H, { girls: [{ g: g.g, P, x: 360, y: g.g.sole, s: 1 }], alone: true }), spinAt, HOLD, MOVES, CROP, warm, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
+  const api = { every: 40, SELFIE, FLASH, LEAD, TAIL, POSES: SELFIES.length, KISS, order, BEAT, FAST, ARRIVE, END, TURN, SPIN_AT, show: (c, g, P) => compose(c, 720, H, { girls: [{ g: g.g, P, x: 360, y: g.g.sole, s: 1 }], alone: true }), spinAt, HOLD, MOVES, CROP, warm, poseAt, idleAt, danceAt, photo, room, skip, planOf, tapTo, blink, start, still, girl, backs, picture, stages: [], of: c => api.stages.find(s => s.canvas === c), gl: () => glass, moving: () => !!rig && !rig.lost() && api.stages.some(s => s.ready && !s.calm) };
   root.PaintedStage = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

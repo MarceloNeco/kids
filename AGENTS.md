@@ -220,7 +220,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, tenth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 267: the host app is installed from
+- Last delivery: 02/Jan/2027, eleventh (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.37.0: the selfie button is always there,
+  and who has no phone takes a light green one out of the back pocket** (owner, 02/Jan/2027: "pode deixar sempre visível, só que daí quando não tem o celular, ela tira o celular
+  do bolso e faz a selfie"; "um verde clarinho, bem bonitinho"; PENDENCIAS #184; spec `docs/specs/purpurina-celular.md`, RN-31 to RN-35, CA-27 and CA-73 to CA-80; test
+  `purpurina-nova/teste/selfie-bolso.test.js`, committed red before the code). In `painted-stage.js` the scene of the pocket is a function of the time (`pocketAt`, `pocketPose`, `fetching`):
+  she stops dancing, the arm goes out by her side, then behind her, and there, with the hand and the phone whole behind the body, she becomes who carries a phone (`who` in `fetching`);
+  then the selfie of always, and the same the other way round. `LEAD` and `TAIL` are the seconds before and after; `still3` = the three stand still (the friends dance during `LEAD` and
+  `TAIL`). The arm behind her is `P.tuck` (L or R): `painted-rig.js` draws it before the legs, in the two ways of drawing. The phone is `POCKET` in `phone.js`, painted ahead when the party
+  opens; its colour is not in the list of Extras, and the look never changes. Alone (every 40 s) she only takes one with a phone of her own. **The moments before a pose are asked for with the
+  turn never under 0: touched as soon as the party opened, it threw.** **The first height of the pocket let the phone show between the legs: look at the picture with the phone and without it
+  (CA-74).** Ten planted errors bite. One independent review: "can be published", 3 low findings fixed after their red tests (the phone showed by 20 points behind the little superhero; the
+  test without WebGL waited too long to fail; the boy looked like he had one hand on his waist: his elbow now goes to the back, CA-80). No image, no credit, no sound. Shelf 268. **The older test
+  CA-21 (`selfie.test.js`) fails now and then, in 0.36.0 too: when a selfie ends on a fast move the dance starts again at full speed (up to 46 points a frame, limit 42): PENDENCIAS #185; never raise the limit.** Not tried
+  on a real phone, tablet or TV. Next: hear the owner; then three quarters with hats, glasses and make-up, an audience at the party, clapping sound (SonarONE).
+- Before: 02/Jan/2027, tenth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 267: the host app is installed from
   inside the shelf** (owner, 02/Jan/2027: "Não tem como a instalação ser direto do bolinho de chuva local? (...) Eu prefiro do que fazer por fora"; "Pode criar o botão e publicar";
   PENDENCIAS #183; spec `docs/specs/modo-servidor.md`, RN-17 to RN-19, CA-13 to CA-17; test `teste/host-app.test.js`, committed red before the code). `host-app.js` makes the box
   "Modo servidor, em teste" after "Guardar todos", only on common Android phones and tablets (not TV, iPhone, computer, Fire, nor the guests' package: `.host-app` in `hostStyle`);

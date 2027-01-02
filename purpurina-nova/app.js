@@ -4,7 +4,7 @@
    stars of each challenge. Nothing goes to the internet. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.36.0';
+  var APP_VERSION = '0.37.0';
   var $ = function (id) { return document.getElementById(id); };
   var L = window.PaintedLook, Stage = window.PaintedStage, Som = window.PurpurinaSom;
   var TOQUE = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
@@ -427,7 +427,7 @@
       taken.push(s.top); return Object.assign(L.wear(L.clean({ who: who, age: look.age }), s), { skin: skin, hairColor: skin === 's5' || skin === 's6' ? 'black' : 'own' });
     };
     Som.balada();
-    $('btSelfie').hidden = look.phone === 'none'; $('balada').classList.toggle('selfie', look.phone !== 'none'); hideShot();
+    hideShot();
     openStage('partyStage', 'dance', look, { onTrouble: trouble, song: Som.bpm, friends: [friend('girl', 0), friend('boy', 1)], onCount: function () { Som.tocar('clique'); }, onFlash: flash, free: function () { return !janelaAberta && !document.querySelector('.bolinho-sair:not([hidden])'); } });
   }
   // ---------- selfie: she and the friends (spec purpurina-celular.md, RN-11 to RN-16) ----------

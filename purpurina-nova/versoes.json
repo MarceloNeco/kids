@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.37.0",
+      "data": "02/Jan/2027",
+      "hora": "12:30:00",
+      "pt": [
+        "O botão 🤳 Selfie agora está sempre à vista na Baladinha, mesmo sem celular escolhido.",
+        "Quem está sem celular tira do bolso de trás um verde clarinho, faz a selfie com os amigos e guarda de volta.",
+        "Enquanto isso os amigos continuam dançando. O look não muda: o celular do bolso é só da selfie."
+      ],
+      "en": [
+        "The 🤳 Selfie button is now always there at the party, even with no phone chosen.",
+        "Whoever has no phone takes a light green one out of the back pocket, takes the selfie with the friends and puts it back.",
+        "Meanwhile the friends keep dancing. The look does not change: the pocket phone is only for the selfie."
+      ],
+      "es": [
+        "El botón 🤳 Selfi ahora está siempre a la vista en la fiesta, aunque no haya un móvil elegido.",
+        "Quien no lleva móvil saca del bolsillo de atrás uno verde clarito, se hace el selfi con los amigos y lo guarda otra vez.",
+        "Mientras tanto, los amigos siguen bailando. El look no cambia: el móvil del bolsillo es solo para el selfi."
+      ]
+    },
+    {
       "versao": "0.36.0",
       "data": "02/Jan/2027",
       "hora": "07:00:00",
