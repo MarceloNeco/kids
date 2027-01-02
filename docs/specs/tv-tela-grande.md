@@ -37,6 +37,9 @@ Testes em `teste/tv-big.test.js`. "Na TV" = navegador com nome de TV, sem toque.
 | CA-8 | Dada a estante na TV, quando subo com as setas a partir dos jogos, então chego aos filtros e ao botão Bolinho FM; OK no Bolinho FM abre a janela | botão de cima que só o ponteiro alcança | sim |
 | CA-9 | Dado o Bolinho FM aberto na TV, então um botão dele está escolhido, as setas alcançam as abas, as músicas e o fechar, sem sair da janela; OK no fechar fecha e a estante volta a ter a escolha | seta mexer na estante atrás | sim |
 | CA-10 | Dada a tela da letra aberta na TV, então as setas alcançam pausar, próxima, anterior, misturar, repetir e fechar, sem sair dela; OK aperta; fechada, a escolha volta para o Bolinho FM | só o ponteiro alcançar os botões da música | sim |
+| CA-11 | Dado o Bolinho FM na TV: OK numa música toca a música; a busca filtra; o OK que abriu a janela não aperta nada lá dentro; a marca da escolha não muda o nome de nenhum botão | música virar "Fora"; um OK valer por dois | sim |
+| CA-12 | Depois de ligar um filtro (com OK na TV, com o mouse no computador), as setas continuam andando só pelos jogos que sobraram e o OK abre o jogo escolhido | setas presas; jogo escondido escolhido; erro da página | sim |
+| CA-13 | Na TV de 1920 × 1080 e de 1280 × 720 o botão "Músicas com letra" da rádio fica dentro da tela, fora da barra da rádio; a letra-base acompanha a tela se ela mudar de tamanho; com o clipe aberto a peça solta as teclas | botão fora da tela | sim |
 
 ## 4. Desempenho
 A RN-1 é uma conta por página e a cada mudança de tamanho. A RN-3 mede os botões da estante uma vez por tecla.
@@ -48,3 +51,4 @@ Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em t
 | Data | O que mudou |
 |---|---|
 | 01/Jan/2027 | Ficha escrita a partir das quatro fotos do dono na TV e do "pode" dele |
+| 02/Jan/2027 | Pedidos do dono durante o teste na TV: setas até o Bolinho FM e dentro dele, e na tela da letra (RN-8, RN-9, CA-8 a CA-10). Revisão independente, uma rodada: "não pode publicar", 4 achados reproduzidos, todos altos (a marca da escolha mudava o nome do botão e a música não tocava; um OK valia por dois; setas presas depois de um filtro; botão da letra fora da tela), cada um com teste vermelho antes do conserto: CA-11 a CA-13. A marca da escolha passou a ser um atributo (`data-tvk`), não uma classe |
