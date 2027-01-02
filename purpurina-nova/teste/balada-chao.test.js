@@ -45,8 +45,8 @@ test('CP-2: she never walks further than her room, and the walk never jumps, not
 
 test('CP-4: the three go aside together; where the stage is narrow the friends come closer and nobody leaves it', { timeout: 120000 }, async () => {
   await open({ init: noFull, store: { 'purpurinaNova.atual': L.clean(L.fresh({})) } }, async pg => { await party(pg);
-    // the moves that walk need the pictures of the back. Only the move of this moment is asked for: a move asked for ahead of its time is chosen for good, without them
-    await pg.waitForFunction(() => { const st = PaintedStage.of(document.querySelector('#partyStage')), l = st.people(st.time()); return l.length === 3 && l.every(p => p.g.warm); }, null, { polling: 100, timeout: 60000 });
+    // the moves that walk need the pictures of the back and the walks made (RN-110). Only the move of this moment is asked for: a move asked for ahead of its time is chosen for good, without them
+    await pg.waitForFunction(() => { const st = PaintedStage.of(document.querySelector('#partyStage')), l = st.people(st.time()); return l.length === 3 && l.every(p => p.g.warm) && PaintedStage.warm(0); }, null, { polling: 100, timeout: 60000 });
     const r = await pg.evaluate(() => { const S = PaintedStage, c = document.querySelector('#partyStage'), st = S.of(c); st.held = true;
       const look = (w, h) => { c.width = w; c.height = h; const U = 1280 * w / h, plain = Math.min(300, U * 0.345); let most = 0, apart = 0, moments = 0, edge = 1e9, far = 0, near = 1e9, least = 1, whole = 1;
         for (let tt = 0.3; tt < 40; tt += 0.21) { const l = st.people(tt * S.HOLD, tt), d = l.map(g => g.walk || 0); if (!(l[2].P.neon >= 1)) continue; moments++; most = Math.max(most, ...d.map(Math.abs)); if (Math.abs(d[2]) > 25 && !(Math.sign(d[0]) === Math.sign(d[2]) && Math.sign(d[1]) === Math.sign(d[2]))) apart++;
@@ -93,4 +93,20 @@ test('CP-7: with the chest turned more than the head, no light line crosses the 
         out.push({ k, u, longest }); }
       return out; });
     assert.deepEqual(r.filter(m => m.longest > 20).map(m => 'move ' + m.k + ' at ' + m.u + ': a light line of ' + m.longest), []); });
+});
+
+test('CP-8: the walks are made a few poses a frame, ahead of the moves; once made, the first frame of a move costs as little as any other', () => {
+  // a fresh copy of the stage: nothing made yet
+  require('../painted-rig.js'); require('../dances.js'); const R = globalThis.PaintedRig, file = require.resolve('../painted-stage.js'); delete require.cache[file]; const T = require(file);
+  const pose = R.pose, follow = R.follow; let n = 0; R.pose = function () { n++; return pose.apply(this, arguments); }; R.follow = function () { n++; return follow.apply(this, arguments); };
+  try {
+    assert.equal(T.warm(0), false, 'nothing is made before the first frame');
+    let frames = 0, most = 0, done = false; while (!done && frames < 2000) { n = 0; done = T.warm(); most = Math.max(most, n); frames++; }
+    assert.ok(done, 'the walks are never all made');
+    assert.ok(most <= 16, most + ' poses of the walks in one frame');
+    assert.ok(frames <= 600, frames + ' frames to make the walks (10 s at 60 frames a second)');
+    n = 0; T.warm(); assert.equal(n, 0, 'once made, a frame makes no pose of a walk');
+    const b = R.body('girl', L.AGES[2].id), boy = R.body('boy', L.AGES[0].id);
+    for (let k = 11; k < T.MOVES; k++) for (const body of [b, boy]) { n = 0; T.danceAt(100, 40.5, 0, body, T.planOf(() => k)); assert.ok(n <= 4, 'move ' + k + ': ' + n + ' poses in its first frame'); }
+  } finally { R.pose = pose; R.follow = follow; }
 });
