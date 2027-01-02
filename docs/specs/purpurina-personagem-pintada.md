@@ -80,7 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
-| 02/Jan/2027 | Seção 26 (RN-103 a RN-110, CP-1 a CP-8): na Baladinha o pé que a segura fica no chão (o boneco anda de lado), a cabeça vira no máximo 18 graus numa dança e o cabelo comprido não abre degrau no ombro | Dono |
+| 02/Jan/2027 | Seção 26 (RN-103 a RN-110, CP-1 a CP-11): na Baladinha o pé que a segura fica no chão (o boneco anda de lado), a cabeça vira no máximo 18 graus numa dança e o cabelo comprido não abre degrau no ombro | Dono |
 | 01/Jan/2027 | Revisão independente da 0.34.0 ("não pode publicar", 1 achado alto reproduzido): RN-94 e CM-10, o chapéu cortado de frente antes da primeira volta (teste vermelho antes do conserto). As danças mudam em todo quadro com o quadril virado (RN-91): os 26 passos foram desenhados com o motor antigo e com o novo, lado a lado, e olhados um por um; nenhuma diferença que se veja além do cabelo comprido mais para trás do ombro. Ficou sem teste que morde, anotado na PENDENCIAS #165: RN-83 (gola), RN-84, RN-87 e duas partes da RN-92. |
 | 01/Jan/2027 | Seção 24 (RN-91 a RN-93, CM-7 a CM-9), segunda rodada da volta olhada quadro a quadro: na volta para a frente o cabelo comprido não vira um bloco escuro atrás do ombro, o rosto troca de pintura de um instante para o outro (a cortina não passa mais por olhos, nariz e boca) e, de costas, não sobra tira do rosto na borda da cabeça. Mudam de texto a RN-85 e a RN-86 da seção 23 (o empurrão de 46 pontos depende do ângulo do corpo; a cortina passa só pelo cabelo, com borda de 12 pontos); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
@@ -754,6 +754,12 @@ ao chão. Nenhuma pintura nova, nenhum crédito. (A seção 25 fica guardada par
 - **CP-6** Dado o cabelo comprido solto: Então o ponto do cabelo ao lado do pescoço (a 110 pontos do eixo, altura 276) segue só o osso da cabeça, e o do pescoço (no eixo, altura 290) segue cabeça e tronco como antes. Dado um cabelo sem parte que cai (chanel): Então o mesmo ponto ao lado do pescoço segue cabeça e tronco como antes.
 - **CP-7** Dado o cabelo comprido solto e os momentos em que o tronco está mais virado do que a cabeça (passos 11, 23 e 24): Então, na faixa da costura do cabelo (altura do ombro), não há linha clara atravessando o cabelo: nenhuma fileira de pontos bem mais claros que o cabelo acima e abaixo dela com mais de 20 pontos de comprimento.
 - **CP-8** Dado o palco recém-aberto: Então nenhum caminho está pronto; cada quadro faz no máximo 16 poses dos caminhos; todos ficam prontos em no máximo 600 quadros; depois disso um quadro não faz mais nenhuma, e o primeiro quadro de qualquer passo que anda, em qualquer corpo, faz no máximo 4 poses.
+- **CP-9** Dado adultos e adolescentes, de pernas mais compridas, em telas estreitas: Quando dançam os passos que
+  andam: Então ninguém chega a menos de 70 pontos da borda (RN-106 em todas as idades; achado da revisão).
+- **CP-10** Dado um passo que anda: Então o rastro de luz fica onde os tênis passaram; e, quando uma selfie começa no
+  meio dele, nada do rastro pula (achado da revisão).
+- **CP-11** Dado os desenhos das costas prontos e os caminhos ainda não: Então nenhum passo que anda aparece antes da
+  hora; depois eles vêm (RN-110; achado da revisão).
 
 **Fora desta versão:** o rosto de três quartos numa dança (depende das pinturas da seção 25); prender o pé nos passos que são escorregão por natureza; andar para a frente e para trás (só de lado); cenário que anda junto.
 
