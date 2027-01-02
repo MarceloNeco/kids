@@ -80,6 +80,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 02/Jan/2027 | Seção 26 (RN-103 a RN-109, CP-1 a CP-7): na Baladinha o pé que a segura fica no chão (o boneco anda de lado), a cabeça vira no máximo 18 graus numa dança e o cabelo comprido não abre degrau no ombro | Dono |
 | 01/Jan/2027 | Revisão independente da 0.34.0 ("não pode publicar", 1 achado alto reproduzido): RN-94 e CM-10, o chapéu cortado de frente antes da primeira volta (teste vermelho antes do conserto). As danças mudam em todo quadro com o quadril virado (RN-91): os 26 passos foram desenhados com o motor antigo e com o novo, lado a lado, e olhados um por um; nenhuma diferença que se veja além do cabelo comprido mais para trás do ombro. Ficou sem teste que morde, anotado na PENDENCIAS #165: RN-83 (gola), RN-84, RN-87 e duas partes da RN-92. |
 | 01/Jan/2027 | Seção 24 (RN-91 a RN-93, CM-7 a CM-9), segunda rodada da volta olhada quadro a quadro: na volta para a frente o cabelo comprido não vira um bloco escuro atrás do ombro, o rosto troca de pintura de um instante para o outro (a cortina não passa mais por olhos, nariz e boca) e, de costas, não sobra tira do rosto na borda da cabeça. Mudam de texto a RN-85 e a RN-86 da seção 23 (o empurrão de 46 pontos depende do ângulo do corpo; a cortina passa só pelo cabelo, com borda de 12 pontos); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
@@ -718,3 +719,40 @@ Todo teste confere antes que a volta foi mesmo desenhada. Testes: `purpurina-nov
 - **O rosto troca num quadro só**: é o que foi pedido (nenhum quadro com meio rosto de cada pintura); o cabelo em volta continua entrando aos poucos.
 
 **Desempenho desde o desenho:** com a cabeça de costas, uma peça a mais é desenhada (a pintura de trás da cabeça na metade da frente); fora isso, nenhuma peça, textura ou desenho a mais por quadro. O limite da volta continua o da seção 13.
+
+## 26. Na Baladinha, o pé que a segura fica no chão e a cabeça não se deforma (0.35.0)
+Pedido do dono de 02/Jan/2027, olhando a Baladinha: "dependendo da posição dos bonequinhos, a cabeça fica distorcida" e "os pés deslizam, eles vão
+para um lado e para o outro, mas o chão fica imóvel"; sugestão dele: "os bonecos se deslocarem de verdade", de modo que o pé de apoio fique preso
+ao chão. Nenhuma pintura nova, nenhum crédito. (A seção 25 fica guardada para a cabeça de três quartos na volta, que espera as pinturas.)
+
+**O que se via e a causa de cada coisa (medido e olhado quadro a quadro; já era assim na 0.33.0):**
+- Nos passos que viram e nos capturados de dançarinos (11 a 25, os de luz nos pés) o pé que está no chão escorregava de lado, de 190 a 1.000
+  pontos por segundo, com o corpo parado no meio. Nos passos 0 a 10 os pés já ficam parados. Causa: o boneco é desenhado sempre no mesmo lugar
+  do palco e só as pernas se mexem; o passo do dançarino de verdade levava o corpo junto.
+- Com o tronco virado (até 57 graus) e a cabeça menos (até 28), o cabelo comprido abria um degrau reto na altura do ombro, com uma linha clara.
+  Causa: o cabelo da pintura da cabeça acompanhava o tronco na sua parte de baixo, e o cabelo que cai atrás acompanhava a cabeça.
+- Com a cabeça virada de 20 a 28 graus numa dança o rosto ficava estreito. Causa: a pintura de frente só estreita quando a cabeça vira (é o
+  defeito que a seção 25 conserta na volta; numa dança não há pintura de lado nem de três quartos).
+
+| Regra | O que vale |
+|---|---|
+| RN-103 | Nos passos 11 a 25, o boneco anda de lado no palco tanto quanto o pé que a segura teria escorregado: o corpo passa por cima do pé. O pé que a segura é um que está no chão (a até 16 pontos do mais baixo, vezes o tamanho da perna); com os dois no chão, o que menos se mexe debaixo dela, e ele continua sendo até o outro ser claramente o que segura. No ar (pulo) ninguém segura. Mede-se o que a tela mostra (o tornozelo já com a perspectiva) |
+| RN-104 | A dança dá voltas e ela volta ao mesmo lugar: o que sobra ao fim de uma volta inteira do passo é tirado aos poucos, e ela dança em volta do meio. Ela anda no máximo 160 pontos para cada lado (vezes o tamanho da perna); um passo que pediria mais anda na mesma proporção, e o resto continua sendo escorregão. **Passo que é escorregão por natureza** (a corrida no lugar, em que o pé do chão vai para trás enquanto o outro sobe) continua escorregando: prender esse pé seria sair andando |
+| RN-105 | O andar é o mesmo para quem dança o mesmo passo no mesmo tempo (as três figuras vão juntas, cada uma com as suas pernas). Entre dois passos ele passa de um para o outro sem pulo, junto com a pose. O rastro de luz dos pés fica onde o pé esteve |
+| RN-106 | Só anda quem tem palco: com o palco estreito (largura até 804 pontos da folha, em que as figuras já são encolhidas para caber) ninguém anda, e o passo é o de antes; daí até 1.024 pontos o andar cresce; de 1.024 em diante é inteiro |
+| RN-107 | Nos passos 0 a 10 nada muda: mesma pose, mesmo lugar |
+| RN-108 | Numa dança a cabeça vira no máximo 18 graus para cada lado: até 12 graus como o passo pede, daí em diante cada vez menos. O tronco e o quadril viram como antes (ela olha para quem assiste) |
+| RN-109 | Numa cabeça com cabelo que cai atrás (cabelo comprido solto), o cabelo da pintura da cabeça ao lado do pescoço (a mais de 76 pontos do eixo, da altura 284 para cima) acompanha só a cabeça, como o cabelo que cai; o pescoço (até 56 pontos do eixo) dobra como antes; entre 56 e 76 passa de um ao outro. Vale em toda tela, não só na dança. Cabeça sem cabelo que cai: nada muda |
+
+### Critérios de aceite (teste `purpurina-nova/teste/balada-chao.test.js`)
+- **CP-1** Dado um palco largo, em cada passo de 11 a 25, fora das trocas de passo: Quando se mede, a 60 quadros por segundo, quanto anda de lado na tela o pé que a segura (o que menos anda entre os que estão no chão), Então nos passos 12, 16, 18, 19, 20, 21, 23, 24 e 25 a média é no máximo 110 pontos por segundo e no máximo metade do que era sem o andar; nos passos 11, 14, 15, 17 e 22 é no máximo 70 % do que era; no 13 (corrida no lugar) não é maior do que era.
+- **CP-2** Dado qualquer passo e qualquer momento, inclusive nas trocas: Então o andar não passa de 160 pontos vezes o tamanho da perna para cada lado, e entre dois quadros seguidos (1/60 s) não muda mais de 45 pontos.
+- **CP-3** Dado um passo de 0 a 10: Então o andar é zero.
+- **CP-4** Dado o palco da Baladinha largo (celular em pé) e um passo que anda: Então as três figuras são desenhadas deslocadas do seu lugar, as três para o mesmo lado. Dado um palco estreito (largura da folha até 804): Então ninguém sai do lugar.
+- **CP-5** Dado qualquer passo, a 30 quadros por segundo: Então a cabeça nunca está virada mais de 18 graus, e algum passo chega a mais de 14 (ela ainda vira).
+- **CP-6** Dado o cabelo comprido solto: Então o ponto do cabelo ao lado do pescoço (a 110 pontos do eixo, altura 276) segue só o osso da cabeça, e o do pescoço (no eixo, altura 290) segue cabeça e tronco como antes. Dado um cabelo sem parte que cai (chanel): Então o mesmo ponto ao lado do pescoço segue cabeça e tronco como antes.
+- **CP-7** Dado o cabelo comprido solto e os momentos em que o tronco está mais virado do que a cabeça (passos 11, 23 e 24): Então, na faixa da costura do cabelo (altura do ombro), não há linha clara atravessando o cabelo: nenhuma fileira de pontos bem mais claros que o cabelo acima e abaixo dela com mais de 20 pontos de comprimento.
+
+**Fora desta versão:** o rosto de três quartos numa dança (depende das pinturas da seção 25); prender o pé nos passos que são escorregão por natureza; andar para a frente e para trás (só de lado); cenário que anda junto.
+
+**Desempenho desde o desenho:** o andar de cada passo é calculado uma vez por passo e por corpo (uma volta inteira do passo, 16 poses por tempo: até 512 poses, cerca de 5 ms) e guardado; por quadro é só uma conta. Nenhuma peça, textura ou desenho a mais.
