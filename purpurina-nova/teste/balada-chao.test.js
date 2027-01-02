@@ -110,3 +110,34 @@ test('CP-8: the walks are made a few poses a frame, ahead of the moves; once mad
     for (let k = 11; k < T.MOVES; k++) for (const body of [b, boy]) { n = 0; T.danceAt(100, 40.5, 0, body, T.planOf(() => k)); assert.ok(n <= 4, 'move ' + k + ': ' + n + ' poses in its first frame'); }
   } finally { R.pose = pose; R.follow = follow; }
 });
+
+const WARM = () => { const st = PaintedStage.of(document.querySelector('#partyStage')), l = st.people(st.time()); return l.length === 3 && l.every(p => p.g.warm) && PaintedStage.warm(0); };
+test('CP-9: grown-ups and teenagers, with longer legs, do not leave a narrow stage either', { timeout: 120000 }, async () => {
+  for (const o of [{ age: 'grown' }, { who: 'boy', age: 'teen' }]) await open({ init: noFull, store: { 'purpurinaNova.atual': L.clean({ ...L.fresh(o), ...o }) } }, async pg => { await party(pg); await pg.waitForFunction(WARM, null, { polling: 100, timeout: 60000 });
+    const r = await pg.evaluate(() => { const S = PaintedStage, c = document.querySelector('#partyStage'), st = S.of(c), out = []; st.held = true;
+      for (const [w, h] of [[360, 780], [390, 844], [320, 568], [400, 760], [780, 760]]) { c.width = w; c.height = h; const U = 1280 * w / h; let edge = 1e9, moments = 0; for (let tt = 0.3; tt < 60; tt += 0.17) { const l = st.people(tt * S.HOLD, tt); if (!(l[2].P.neon >= 1)) continue; moments++; for (const g of l) edge = Math.min(edge, g.x, U - g.x); } out.push({ w, h, edge, moments, legs: now(st) }); }
+      function now(st) { return Math.max(...st.people(st.time()).map(g => g.g.body.legs)); } return out; });
+    for (const q of r) { assert.ok(q.moments > 20 && q.legs > 1.05, JSON.stringify(q)); assert.ok(q.edge >= 70 - 0.5, JSON.stringify(o) + ' nobody comes near the border: ' + JSON.stringify(q)); } });
+});
+
+test('CP-10: the light of the shoes stays where the shoes went by, and nothing of it jumps when a selfie begins in the middle of a walk', { timeout: 120000 }, async () => {
+  await open({ init: noFull, store: { 'purpurinaNova.atual': L.clean({ ...L.fresh({}), phone: 'flip' }) } }, async pg => { await party(pg); await pg.waitForFunction(WARM, null, { polling: 100, timeout: 60000 });
+    const r = await pg.evaluate(() => { const S = PaintedStage, c = document.querySelector('#partyStage'), st = S.of(c); st.held = true; const out = { off: [], jumps: [], walked: 0, selfies: 0 }, W = 390, H = 640, can = document.createElement('canvas'); can.width = W; can.height = H;
+      // the trail of each shoe of the one in the middle, as it is drawn: the longest line of each shoe; the first point is the shoe now, the others where it was, 0.035 s apart
+      const x = can.getContext('2d'); let line = null, lines = []; const mv = x.moveTo.bind(x), ln = x.lineTo.bind(x), sk = x.stroke.bind(x); x.moveTo = (a, b) => { line = [[a, b]]; mv(a, b); }; x.lineTo = (a, b) => { if (line) line.push([a, b]); ln(a, b); }; x.stroke = () => { if (line && line.length === 9 && x.globalCompositeOperation === 'lighter') lines.push(line); line = null; sk(); };
+      const trails = (at, tt) => { lines = []; st.paint(x, W, H, { at, turn: tt }); return lines.slice(); };
+      for (let tt = 5.2; tt < 40 && out.walked < 12; tt += 0.37) { const at = tt * S.HOLD, me = st.people(at, tt), ago = d => st.people(at - d, tt - d / S.HOLD); const d = 8 * 0.035, was = ago(d); if (!(me[2].P.neon >= 1 && was[2].P.neon >= 1) || tt % 1 < 0.2 || tt % 1 > 0.8 || Math.abs((me[2].P.shift || 0) - (was[2].P.shift || 0)) < 40) continue; const a = trails(at, tt), b = trails(at - d, tt - d / S.HOLD); if (a.length !== b.length || a.length < 2) continue; out.walked++;
+        for (let i = 0; i < a.length; i++) { const e = Math.hypot(a[i][8][0] - b[i][0][0], a[i][8][1] - b[i][0][1]); if (e > 14) out.off.push(tt.toFixed(2) + ' line ' + i + ': ' + e.toFixed(0)); } }
+      for (const n of [2]) for (let tt = 5.3; tt < 40; tt += 0.61) { const before = st.people(st.time(), tt)[2].P; if (!(Math.abs(before.shift) > 60)) continue; st.selfie(true, true, n); const t0 = st.time(); let was = null; out.selfies++; for (let u = 0; u < 1.6; u += 1 / 60) { const l = st.people(t0 + u, tt); for (const i of [0, 1, 2]) { const P = l[i].P; if (!(P.neon > 0.02)) continue; const sh = P.shift; if (sh == null) { out.jumps.push(n + ' ' + tt.toFixed(1) + ' who ' + i + ': the walk is lost at ' + u.toFixed(2)); break; } if (was && was[i] != null && Math.abs(sh - was[i]) > 45) out.jumps.push(n + ' ' + tt.toFixed(1) + ' who ' + i + ': ' + (sh - was[i]).toFixed(0)); } was = l.map(g => g.P.shift); } break; }
+      return out; });
+    if (process.env.SHOW) console.log(JSON.stringify(r)); assert.ok(r.walked >= 5 && r.selfies >= 1, JSON.stringify(r)); assert.deepEqual(r.off.slice(0, 6), []); assert.deepEqual(r.jumps.slice(0, 6), []); });
+});
+
+test('CP-11: no move that walks comes before all the walks are made; the plain moves go on meanwhile', { timeout: 120000 }, async () => {
+  await open({ enter: false }, async pg => { await loaded(pg);
+    const r = await pg.evaluate(async () => { const S = PaintedStage, L = PaintedLook, wait = t => new Promise(f => setTimeout(f, t)), cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:100px'; document.body.append(cv); const s = S.start(cv, { mode: 'dance', look: L.fresh({}), friends: [L.fresh({ who: 'boy' }), L.fresh({})], song: () => 130 });
+      // the pictures of the back come long before the walks (16 poses a frame): in that moment the plan is asked for turns far ahead, which nobody asked for yet
+      const ready = () => s.ready && s.people(s.time()).every(p => p.g.warm); for (let i = 0; i < 4000 && !ready(); i++) await wait(10); const warm = ready(), made = S.warm(0), turned = (a, b) => { let n = 0; for (let tt = a; tt < b; tt += 0.25) if (s.people(tt * S.HOLD, tt)[2].P.neon > 0.5) n++; return n; };
+      const before = turned(1003, 1020); while (!S.warm(1e6)); return { warm, made, before, after: turned(2003, 2033) }; });
+    assert.ok(r.warm && !r.made, 'the pictures are there and the walks are not: ' + JSON.stringify(r)); assert.equal(r.before, 0, 'a move that walks came too early'); assert.ok(r.after > 20, 'and then they come: ' + r.after); });
+});
