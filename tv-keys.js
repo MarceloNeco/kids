@@ -24,8 +24,8 @@
   var computer = /Windows NT|Macintosh|X11|CrOS/i.test(ua);
   // the same rule as the shelf (kids.js, docs/specs/tv-de-verdade.md)
   var on = named || (!touch && !computer);
-  var MARK = 'tvk-on', WHAT = 'button, a[href], [role="button"], input, select, textarea';
-  var opts = null, now = null, spot = null, timer = 0, held = {}, owned = {}, watching = false;
+  var MARK = 'data-tvk', WHAT = 'button, a[href], [role="button"], input, select, textarea';
+  var opts = null, now = null, spot = null, timer = 0, held = {}, owned = {}, theirs = {}, watching = false;
 
   // the game owns the arrows while it plays, unless a window is open over it
   function quiet() { if (windowOpen()) return false; try { return !!(opts && opts.playing && opts.playing()); } catch (e) { return false; } }
@@ -122,11 +122,11 @@
     return false;
   }
   function choose(el) {
-    var old = doc.querySelectorAll('.' + MARK), i;
-    for (i = 0; i < old.length; i++) if (old[i] !== el) old[i].classList.remove(MARK);
+    var old = doc.querySelectorAll('[' + MARK + ']'), i;
+    for (i = 0; i < old.length; i++) if (old[i] !== el) old[i].removeAttribute(MARK);
     now = el || null;
     if (!el) return;
-    el.classList.add(MARK);
+    el.setAttribute(MARK, '');
     try { el.focus({ preventScroll: true }); } catch (e) { /* the mark is enough */ }
     spot = box(el);
     if (spot.t < 0 || spot.b > root.innerHeight || away(el, spot) || !fit(el, spot) || hidden(el, spot)) { try { el.scrollIntoView({ block: 'center' }); } catch (e2) { el.scrollIntoView(); } spot = box(el); }
@@ -136,10 +136,10 @@
     var items, i, ok = false, want = null, home;
     timer = 0;
     if (!opts) return;
-    if (quiet()) { if (now || doc.querySelector('.' + MARK)) choose(null); return; }
+    if (quiet()) { if (now || doc.querySelector('[' + MARK + ']')) choose(null); return; }
     items = list();
     for (i = 0; i < items.length; i++) if (items[i].el === now) { ok = true; break; }
-    if (ok) { if (!now.classList.contains(MARK)) now.classList.add(MARK); spot = box(now); return; }
+    if (ok) { if (!now.hasAttribute(MARK)) now.setAttribute(MARK, ''); spot = box(now); return; }
     home = windowOpen();
     if (home !== settle.home || !spot) {   // a screen or a window opened (or closed): its first button
       try { want = opts.first && opts.first(home); } catch (e) { want = null; }
@@ -167,8 +167,11 @@
     if (quiet()) {
       // the rest of a press the piece took (its "pressed" and "went up", after OK closed the window) is not for the page behind
       if (owned[way] && e.type !== 'keydown') { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); if (e.type === 'keyup') delete owned[way]; return; }
+      if (e.type === 'keydown') theirs[way] = 1; else if (e.type === 'keyup') delete theirs[way];
       owned = {}; held = {}; if (now) choose(null); return;
     }
+    // the rest of a press the page took while the piece was quiet (its OK opened a window): not a new press for the piece
+    if (theirs[way]) { if (e.type === 'keydown') delete theirs[way]; else { if (e.type === 'keyup') delete theirs[way]; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); return; } }
     el = doc.activeElement; t = el && el.tagName;
     text = t === 'TEXTAREA' || t === 'SELECT' || (t === 'INPUT' && !/^(button|submit|checkbox|radio|range)$/i.test(el.type || ''));
     if (text && (way === 'left' || way === 'right' || way === 'ok')) return;   // the keys of what is being written
@@ -203,9 +206,10 @@
     if (on && opts.big) big();
     if (!on || watching) return;
     watching = true;
-    style = doc.createElement('style'); style.setAttribute('data-tvk', '');
-    style.textContent = '.' + MARK + '{outline:5px solid #ffd166 !important;outline-offset:3px !important;box-shadow:0 0 0 9px rgba(20,12,60,.8),0 0 0 12px #fff !important;position:relative;z-index:2}' +
-      '.' + MARK + ':focus{outline:5px solid #ffd166 !important}';
+    style = doc.createElement('style'); style.setAttribute('data-tvk-style', '');
+    // the mark of the choice is an attribute, never a class: pages compare the class names of their buttons
+    style.textContent = '[' + MARK + ']{outline:5px solid #ffd166 !important;outline-offset:3px !important;box-shadow:0 0 0 9px rgba(20,12,60,.8),0 0 0 12px #fff !important}' +
+      '[' + MARK + ']:focus{outline:5px solid #ffd166 !important}';
     doc.head.appendChild(style);
     ['keydown', 'keypress', 'keyup'].forEach(function (t) { root.addEventListener(t, key, true); });
     if (root.MutationObserver) new MutationObserver(soon).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'style', 'aria-hidden'] });

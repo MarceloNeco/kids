@@ -36,8 +36,10 @@
     return v;
   }
   // where an arrow leads: the nearest Play that way (without the piece, the next or the one before, as it was)
+  function here(l) { var n = l.indexOf(document.activeElement); return n >= 0 ? n : Math.max(0, Math.min(i, l.length - 1)); }
   function walk(way) {
-    var l = todos(), n = K ? l.indexOf(K.from(l[i], way, l)) : (i + (way === 'right' || way === 'down' ? 1 : -1) + l.length) % l.length;
+    var l = todos(); i = here(l);   // the list changes with the filters: the place is where the choice is, never past its end
+    var n = K ? l.indexOf(K.from(l[i], way, l)) : (i + (way === 'right' || way === 'down' ? 1 : -1) + l.length) % l.length;
     if (n >= 0) foco(n);
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
@@ -69,7 +71,7 @@
     if (agora - ultimo < 350 && ultimaTecla === assinatura) { e.preventDefault(); return; }
     ultimo = agora; ultimaTecla = assinatura;
     e.preventDefault();
-    if (dir) walk(dir); else { var alvo = todos()[i]; if (alvo.href && alvo.href.indexOf('#') < 0) location.href = alvo.href; else alvo.click(); }
+    if (dir) walk(dir); else { var lista = todos(), alvo = lista[i = here(lista)]; if (!alvo) return; if (alvo.href && alvo.href.indexOf('#') < 0) location.href = alvo.href; else alvo.click(); }
   }
   ['keydown', 'keypress', 'keyup'].forEach(function (t) { window.addEventListener(t, tecla, true); });
   cards.forEach(function (c) { c.addEventListener('focus', function () { i = Math.max(0, todos().indexOf(c)); }); c.addEventListener('mouseenter', function () { i = Math.max(0, todos().indexOf(c)); }); });
