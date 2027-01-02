@@ -24,6 +24,8 @@ antiga vai para o arquivo no fim da lista. Continua valendo: versão nova grande
 | RN-8 | Na TV e no teclado, as setas passam, nesta ordem, pelos jogos à vista, pelo botão do arquivo (e, com ele aberto, pelos jogos dele), pelos tipos, pelo Clipe e pelo aviso de versão nova, e dão a volta; nunca param num botão escondido. Ao abrir a estante a escolha começa no primeiro jogo, como hoje, e subir a partir dele continua levando ao Clipe e ao aviso, que não ficam mais longe do que estavam; os tipos vêm logo depois. OK num tipo ou no arquivo faz o mesmo que o toque, e a escolha continua no botão apertado | dono ("na televisão é difícil você escolher") |
 | RN-9 | No celular a fileira dos tipos cabe numa linha que rola de lado, não alarga a página e não fica presa ao rolar (só os filtros ficam). O primeiro cartão desce no máximo 64 pontos | medir |
 | RN-10 | Os desenhos dos tipos são emojis de 2010 (aparecem na TV de 2021) | `docs/specs/estante-tv-antiga.md` |
+| RN-11 | Na TV, um aperto do OK vale uma vez, por mais que a tecla fique apertada: o tipo não acende e apaga no mesmo aperto, nem a caixa abre e fecha. Controle que só avisa quando a tecla sobe continua valendo |
+| RN-12 | Na TV, todo botão escolhido com as setas fica à vista de verdade (nada por cima dele: nem o botão "Deixar o Bolinho na TV", nem a rádio), em TV de 1280 × 720 para cima, com lista curta ou comprida. A marca do tipo escolhido aparece inteira, nos quatro lados |
 
 Os tipos e os jogos (lista principal; entre parênteses, os do arquivo):
 
@@ -48,6 +50,9 @@ Os tipos e os jogos (lista principal; entre parênteses, os do arquivo):
 | CA-6 (RN-8) | Dada a TV, então a escolha começa no primeiro jogo; seta para cima leva ao Clipe, como antes, e a seguinte ao último tipo; OK acende o tipo e a seta para baixo volta ao Clipe e depois ao primeiro jogo daquele tipo; andando para baixo até dar a volta, a escolha nunca para num botão escondido e passa pelo botão do arquivo; OK nele abre, e a seta seguinte entra no primeiro jogo do arquivo, que abre na TV com o endereço de TV | foco em cartão escondido; arquivo inalcançável pelo controle |
 | CA-7 (RN-9) | Dado o celular de 320 e de 384 pontos, então a página não rola de lado, os seis tipos existem, o primeiro cartão começa no máximo 64 pontos abaixo de onde começava (312 em 384 × 730) e, rolando, os filtros ficam presos e os tipos não | página mais larga que a tela |
 | CA-8 (RN-10) | Dado o catálogo, então o desenho de cada tipo é um emoji de até 2010. Sem navegador | emoji que vira quadradinho na TV de 2021 |
+| CA-9 (RN-11) | Dada a TV e a escolha num tipo, quando o OK fica apertado 120, 500 ou 900 ms, então o tipo fica aceso; o aperto seguinte apaga. Igual na caixa do arquivo. E uma tecla que só sobe (sem descer) vale um aperto | `teste/shelf-kinds.test.js` |
+| CA-10 (RN-12) | Dada a TV de 1366 × 768, 1280 × 720 e 1920 × 1080, quando se anda com as setas com um tipo de lista curta aceso, com o arquivo aberto e com a lista inteira, então em cada parada o que está por cima, no meio, no alto e embaixo do botão escolhido, é o próprio botão | `teste/shelf-kinds.test.js` |
+| CA-11 (RN-12) | Dado cada tipo escolhido com as setas, então a marca dele cabe dentro da fileira nos quatro lados | `teste/shelf-kinds.test.js` |
 
 Os vigias que já existiam (`estante-filtros`, `estante-cartoes`, `real-tv`, `shelf-old-tv`, `shelf-keys`, `instalar`, `jogar-a-vista`, `novidades`) continuam valendo. Dois deles olham todos os cartões e passaram a abrir a caixa antes de medir, sem mudar o que cobram: `estante-cartoes` (tamanho e botões de cada cartão) e `idioma` (descrição de cada jogo no idioma escolhido). O `shelf-old-tv` (CA-5) conta os jogos à vista em vez de todos os cartões.
 
