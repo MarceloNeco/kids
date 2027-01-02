@@ -1,6 +1,6 @@
 # Ficha: tipos de jogo no começo da estante e arquivo das versões antigas no fim
 
-App: kids (Bolinho de Chuva) · Unidade: a estante (`catalogo.js`, `kids.js`, `estante.css`) · Item: PENDENCIAS #167 · Estado: em obra (02/Jan/2027)
+App: kids (Bolinho de Chuva) · Unidade: a estante (`catalogo.js`, `kids.js`, `estante.css`) · Item: PENDENCIAS #167 · Estado: no ar na estante 258 (02/Jan/2027)
 
 **Pedido do dono (02/Jan/2027):** "algum seletor no começo do tipo de jogo, sabe? Tipo de plataforma, de maquiagem. Não sei se maquiagem é um estilo.
 Pense em alguma coisa que faça sentido, mas alguma coisa de categorização dos jogos para facilitar, porque tem muito jogo." E: "criar lá no final um
@@ -64,3 +64,4 @@ Os cartões são montados uma vez, como hoje; tipo e filtro só ligam e desligam
 | Data | Versão | O quê | Quem |
 |---|---|---|---|
 | 02/Jan/2027 | — | Ficha escrita a partir do pedido do dono | conversa "(KIDS) Opus - Bolinho de Chuva" |
+| 02/Jan/2027 | estante 258 | Construído. A bateria da estante mostrou que, com os tipos antes dos jogos na ordem das setas, o Clipe e o aviso de versão ficavam 6 setas mais longe: a ordem virou jogos, arquivo, tipos, Clipe, aviso (RN-8 e CA-6 reescritos antes do código). Três vigias antigos ajustados sem afrouxar (`estante-cartoes`, `idioma`, `shelf-old-tv`). Conferido num Chromium 79, da idade da TV de 2021 | conversa "(KIDS) Opus - Bolinho de Chuva" |
