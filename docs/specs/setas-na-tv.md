@@ -57,3 +57,4 @@ Velha e Xadrez pelas setas (Jogoteca), teclado de nomes, desenhar com o controle
 | 31/Dez/2026 | Proposta escrita, nada construído |
 | 01/Jan/2027 | O dono testou na TV (setas não mexem no menu) e mandou fazer no Labirinto. Fatia 1 reduzida ao Labirinto; critérios com a linha "Não pode" e o teste; RN-4 deixa o Voltar com cada jogo; RN-8 e RN-9 novas |
 | 01/Jan/2027 | Revisão independente, uma rodada: "não pode publicar", 4 achados reproduzidos (2 médios, 2 baixos), cada um com teste vermelho antes do conserto: CA-11 a CA-13. Botão fora da tela dentro de uma caixa que rola passa a contar, e vem para a tela quando é escolhido |
+| 02/Jan/2027 | O dono testou o Labirinto 0.4.3 na TV: "as setinhas funcionaram". A marca da escolha virou o atributo `data-tvk` (era a classe `tvk-on`); `start` ganhou `big` e `window`, e `from` um terceiro parâmetro (ficha `tv-tela-grande.md`) |

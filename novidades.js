@@ -62,7 +62,15 @@
     '.nov .jg{flex:none;padding:.45rem .8rem;border-radius:999px;background:#c6ff3d;color:#1a1446;font-weight:800;font-size:.9rem}' +
     '.nov .ok{display:block;width:100%;margin-top:1rem;min-height:48px;border:0;border-radius:999px;background:linear-gradient(90deg,#c6ff3d,#3ee8ff);color:#1a1446;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}' +
     '.nov .nunca{display:block;width:100%;margin-top:.5rem;min-height:44px;border:0;background:none;color:#b3acd6;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}' +
-    '.nov .ok:focus-visible,.nov-x:focus-visible,.nov .nunca:focus-visible{outline:3px solid #ffd166;outline-offset:2px}';
+    '.nov .ok:focus-visible,.nov-x:focus-visible,.nov .nunca:focus-visible{outline:3px solid #ffd166;outline-offset:2px}' +
+    // wide screens (notebook, widescreen, TV): a wide window with the list in columns (docs/specs/tv-tela-grande.md)
+    '.nov li{min-width:0}' +
+    '@media (min-width:60rem){.nov-c{width:min(62rem,100%)}.nov ul{grid-template-columns:1fr 1fr}.nov .ok,.nov .nunca{width:auto;min-width:18rem;margin-left:auto;margin-right:auto}}' +
+    '@media (min-width:60rem){.nov .nov-pe{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.8rem}.nov .nov-pe .ok,.nov .nov-pe .nunca{margin:0;min-width:16rem}}' +
+    // on a TV: three columns, the whole card is the button (no Play pill), two lines of text, so ten pieces of news fit the screen
+    'html.real-tv .nov-c{width:min(68rem,100%);padding-top:1rem}html.real-tv .nov ul{grid-template-columns:1fr 1fr 1fr;gap:.5rem}' +
+    'html.real-tv .nov .jg{display:none}html.real-tv .nov li a{padding:.5rem .7rem}html.real-tv .nov .tx span{-webkit-line-clamp:2}' +
+    'html.real-tv .nov .sub{margin-bottom:.5rem}html.real-tv .nov ul+.sub{margin-top:.7rem}';
   d.head.appendChild(css);
 
   var caixa = d.createElement('div');
@@ -93,8 +101,8 @@
       atus.forEach(function (j) { h += item(j, j.atualizado[l] || j.atualizado.pt); });
       h += '</ul>';
     }
-    caixa.innerHTML = h + '<button type="button" class="ok">' + T('👍 Legal!', '👍 Cool!', '👍 ¡Genial!') + '</button>' +
-      '<button type="button" class="nunca">' + T('Não mostrar mais esta mensagem', "Don't show this message again", 'No volver a mostrar este mensaje') + '</button></div>';
+    caixa.innerHTML = h + '<div class="nov-pe"><button type="button" class="ok">' + T('👍 Legal!', '👍 Cool!', '👍 ¡Genial!') + '</button>' +
+      '<button type="button" class="nunca">' + T('Não mostrar mais esta mensagem', "Don't show this message again", 'No volver a mostrar este mensaje') + '</button></div></div>';
   }
   function naoMostrarMais() { marcar(novos.map(function (j) { return j.id + '@' + j.novo; }).concat(recent.map(chaveAtu))); }
   // trava a página de trás enquanto a janela está aberta (dono, 14/Nov/2026: rolar até o fim da janela não pode mexer o fundo)

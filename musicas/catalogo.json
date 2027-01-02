@@ -263,9 +263,10 @@
       "title": "Americana",
       "author": "HoliznaCC0",
       "license": "CC0",
-      "use": "shelf-only",
+      "use": "shared",
       "games": [
-        "estante"
+        "estante",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 95.1,
@@ -291,9 +292,10 @@
       "title": "Classic",
       "author": "HoliznaCC0",
       "license": "CC0",
-      "use": "shelf-only",
+      "use": "shared",
       "games": [
-        "estante"
+        "estante",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 149.7,
@@ -305,9 +307,10 @@
       "title": "Cool Rock",
       "author": "Kevin MacLeod",
       "license": "CC BY 4.0",
-      "use": "shelf-only",
+      "use": "shared",
       "games": [
-        "estante"
+        "estante",
+        "slide"
       ],
       "favoriteOf": [
         "estante"
@@ -335,9 +338,10 @@
       "title": "Feelin Good",
       "author": "Kevin MacLeod",
       "license": "CC BY 4.0",
-      "use": "shelf-only",
+      "use": "shared",
       "games": [
-        "estante"
+        "estante",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 150,
@@ -363,9 +367,10 @@
       "title": "Hotrock",
       "author": "Kevin MacLeod",
       "license": "CC BY 4.0",
-      "use": "shelf-only",
+      "use": "shared",
       "games": [
-        "estante"
+        "estante",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 204.7,
@@ -589,7 +594,8 @@
       "use": "shared",
       "games": [
         "labirinto",
-        "peluqueria"
+        "peluqueria",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 150,
@@ -1322,7 +1328,8 @@
       "use": "shared",
       "games": [
         "estante",
-        "purpurina-nova"
+        "purpurina-nova",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 135,
@@ -1337,7 +1344,8 @@
       "use": "shared",
       "games": [
         "estante",
-        "purpurina-nova"
+        "purpurina-nova",
+        "slide"
       ],
       "favoriteOf": [],
       "durationS": 135,
@@ -1725,8 +1733,9 @@
       "title": "Leave the Country (Instrumental)",
       "author": "Anthem of Rain",
       "license": "CC BY 4.0",
-      "use": "one-game",
+      "use": "shared",
       "games": [
+        "slide",
         "vruuum"
       ],
       "favoriteOf": [],
@@ -1741,6 +1750,7 @@
       "license": "CC BY 4.0",
       "use": "shared",
       "games": [
+        "slide",
         "tijolaco",
         "vruuum"
       ],
@@ -2169,6 +2179,7 @@
       "use": "shared",
       "games": [
         "batalha-naval",
+        "slide",
         "vruuum"
       ],
       "favoriteOf": [],
@@ -2418,6 +2429,34 @@
       "favoriteOf": [],
       "durationS": 192.1,
       "loudnessLufs": -23.7
+    },
+    {
+      "id": "ladeira-abaixo",
+      "file": "slide/musicas/ladeira-abaixo.mp3",
+      "title": "Ladeira Abaixo",
+      "author": "SolverONE",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "slide"
+      ],
+      "favoriteOf": [],
+      "durationS": 65,
+      "loudnessLufs": -12.3
+    },
+    {
+      "id": "avalanche",
+      "file": "slide/musicas/avalanche.mp3",
+      "title": "Avalanche",
+      "author": "SolverONE",
+      "license": "own work",
+      "use": "one-game",
+      "games": [
+        "slide"
+      ],
+      "favoriteOf": [],
+      "durationS": 65,
+      "loudnessLufs": -10.8
     }
   ]
 }

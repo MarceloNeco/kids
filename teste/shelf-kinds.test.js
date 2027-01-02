@@ -141,36 +141,47 @@ test('CA-5 the box of the archive counts only what passes and leaves when nothin
   await pg.context().close(); await q.context().close();
 });
 
+// walks with the arrows, as a person does: each arrow goes its own way (docs/specs/tv-tela-grande.md, RN-3)
+const seek = async (key, on, ok, way, most, what) => { let a = await on(); for (let i = 0; i < most && !ok(a); i++) a = await key(way); assert.ok(ok(a), 'the arrows reach ' + what + ': ' + JSON.stringify(a)); return a; };
+const toKind = async (key, on, kind) => {
+  let a = await seek(key, on, (x) => !!x.kind, 'ArrowUp', 30, 'the row of kinds');
+  const way = KINDS.indexOf(a.kind) < KINDS.indexOf(kind) ? 'ArrowRight' : 'ArrowLeft';
+  return seek(key, on, (x) => x.kind === kind, way, KINDS.length, kind);
+};
 test('CA-6 on the TV the arrows reach the kinds and the archive, and never stop on a hidden button', async () => {
   const pg = await shelf({ tv: true });
   const on = () => pg.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), c = a.closest && a.closest('.card');
     return { kind: a.getAttribute('data-kind'), game: c ? c.getAttribute('data-jogo') : null, archive: a.classList.contains('arq-bt'), old: !!(c && c.closest('.arquivo')), seen: a.getClientRects().length > 0 && r.width > 0,
       href: a.getAttribute('href'), tag: a.tagName + '.' + a.className }; });
-  const key = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(380); return on(); };
+  const all = [], key = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(380); const a = await on(); assert.ok(a.seen, 'a stop out of sight: ' + a.tag + ' ' + a.game); all.push(a); return a; };
   let a = await on(); assert.strictEqual(a.game, main[0].id, 'the choice begins on the first game');
-  a = await key('ArrowUp'); assert.ok(/r-clipe/.test(a.tag), 'up from the first game: the clip, as it always was (' + a.tag + ')');
-  a = await key('ArrowUp'); assert.strictEqual(a.kind, 'body', 'one more: the last kind');
+  a = await key('ArrowUp'); assert.ok(/f-bt/.test(a.tag), 'up from the first game: the filters (' + a.tag + ')');
+  a = await key('ArrowUp'); assert.ok(a.kind, 'one more: the kinds (' + a.tag + ')');
+  const kinds = new Set(); await toKind(key, on, KINDS[0]); kinds.add((await on()).kind); for (let i = 1; i < KINDS.length; i++) kinds.add((await key('ArrowRight')).kind);
+  assert.deepStrictEqual([...kinds], KINDS, 'right walks the six kinds in their order');
   await key('Enter'); let s = await look(pg); assert.deepStrictEqual(s.lit, ['body'], 'OK lights the kind'); assert.deepStrictEqual(s.list, want('body'));
   assert.strictEqual((await on()).kind, 'body', 'the choice stays on the kind');
-  a = await key('ArrowUp'); assert.strictEqual(a.kind, 'think', 'the walk goes on from the kind, though the games in sight changed');
-  a = await key('ArrowDown'); a = await key('ArrowDown'); assert.ok(/r-clipe/.test(a.tag)); a = await key('ArrowDown');
-  assert.strictEqual(a.game, main.filter((j) => j.kind === 'body')[0].id, 'round again: the first game of that kind');
-  await key('ArrowUp'); a = await key('ArrowUp'); assert.strictEqual(a.kind, 'body'); await key('Enter'); s = await look(pg); assert.deepStrictEqual(s.lit, [], 'OK again puts it out');
-  for (let i = 0; i < 12 && (await on()).game !== main[0].id; i++) await key('ArrowDown');
-  assert.strictEqual((await on()).game, main[0].id, 'back on the first game');
-  // all the way down and round: every stop is in sight; the archive button is one of them; with the box closed no old game is a stop
-  const stops = [];
-  for (let i = 0; i < main.length + KINDS.length + 6; i++) { a = await key('ArrowDown'); stops.push(a); assert.ok(a.seen, 'a stop out of sight: ' + a.tag + ' ' + a.game); }
-  assert.ok(stops.some((x) => x.archive), 'the button of the archive is a stop'); assert.ok(!stops.some((x) => x.old), 'a closed archive has no stops inside');
-  for (const j of main) assert.ok(stops.some((x) => x.game === j.id), j.id + ' is a stop');
-  for (let i = 0; i < 60 && !(a = await on()).archive; i++) await key('ArrowDown');
+  a = await key('ArrowLeft'); assert.strictEqual(a.kind, 'think', 'the walk goes on from the kind, though the games in sight changed');
+  a = await seek(key, on, (x) => !!x.game, 'ArrowDown', 3, 'a game below the kinds'); assert.ok(want('body').includes(a.game), 'down: a game of that kind');
+  await toKind(key, on, 'body'); await key('Enter'); s = await look(pg); assert.deepStrictEqual(s.lit, [], 'OK again puts it out');
+  // from the first game, right walks every game in reading order; with the box closed no old game is a stop
+  await pg.evaluate(() => document.querySelector('.grid > .card:not(.filtrado) .c-jogar').focus());
+  const games = [(await on()).game]; for (let i = 1; i < main.length; i++) games.push((await key('ArrowRight')).game);
+  const shown = await pg.evaluate(() => [...document.querySelectorAll('.grid > .card')].filter((c) => c.getClientRects().length).map((c) => c.getAttribute('data-jogo')));
+  assert.deepStrictEqual(shown.slice().sort(), ids(main).slice().sort()); assert.deepStrictEqual(games, shown, 'every game is a stop, in the order of the screen');
+  a = await seek(key, on, (x) => x.archive, 'ArrowDown', 12, 'the button of the archive'); assert.ok(!all.some((x) => x.old), 'a closed archive has no stops inside');
   await key('Enter'); s = await look(pg); assert.strictEqual(s.open, 'true', 'OK opens the archive');
-  a = await key('ArrowDown'); assert.ok(a.old && a.seen, 'the next stop is the first old game');
-  const olds = [a]; for (let i = 0; i < 2; i++) olds.push(await key('ArrowDown'));
-  assert.deepStrictEqual(olds.map((x) => x.game).sort(), OLD, 'the three old games are stops');
+  a = await key('ArrowDown'); assert.ok(a.old, 'the next stop is an old game');
+  a = await seek(key, on, (x) => x.archive, 'ArrowUp', 2, 'the archive again');
+  const olds = new Map(); for (let i = 0; i < OLD.length; i++) { a = await key('ArrowRight'); assert.ok(a.old, 'right goes on inside the archive: ' + a.tag); olds.set(a.game, a); }
+  assert.deepStrictEqual([...olds.keys()].sort(), OLD, 'the three old games are stops');
   let asTv = 0;
-  for (const x of olds) { const j = GAMES.find((g) => g.id === x.game); assert.ok(j.archived); if (j.tv) { asTv++; assert.ok(x.href.indexOf((j.tv.param || '?tv=auto').slice(1)) >= 0, j.id + ' opens as a TV: ' + x.href); } }
+  for (const x of olds.values()) { const j = GAMES.find((g) => g.id === x.game); assert.ok(j.archived); if (j.tv) { asTv++; assert.ok(x.href.indexOf((j.tv.param || '?tv=auto').slice(1)) >= 0, j.id + ' opens as a TV: ' + x.href); } }
   assert.ok(asTv >= 2, 'at least two old games have a TV address, or this proves nothing');
+  // and the clip of the radio is still a stop
+  await pg.evaluate(() => document.querySelector('.arq-bt').focus()); let clip = false;
+  for (let i = 0; i < 24 && !clip; i++) clip = /r-clipe/.test((await key(i % 2 ? 'ArrowRight' : 'ArrowDown')).tag);
+  assert.ok(clip, 'the clip is a stop');
   assert.deepStrictEqual(pg.errors, []); await pg.context().close();
 });
 
@@ -185,13 +196,12 @@ const tvKey = async (pg, k) => { await pg.keyboard.press(k); await pg.waitForTim
 for (const ms of [120, 500, 900])
   test('CA-9 on the TV an OK held for ' + ms + ' ms presses once: the kind stays lit and the archive stays open', async () => {
     const pg = await shelf({ tv: true });
-    await tvKey(pg, 'ArrowUp'); let a = await tvKey(pg, 'ArrowUp'); assert.strictEqual(a.kind, 'body');
+    const key = (k) => tvKey(pg, k), on = () => tvOn(pg); let a = await toKind(key, on, 'body');
     await pg.keyboard.press('Enter', { delay: ms }); await pg.waitForTimeout(500);
     assert.deepStrictEqual((await look(pg)).lit, ['body'], 'one press, one change');
     await pg.keyboard.press('Enter', { delay: ms }); await pg.waitForTimeout(500);
     assert.deepStrictEqual((await look(pg)).lit, [], 'the next press puts it out');
-    for (let i = 0; i < 40 && !(a = await tvOn(pg)).archive; i++) await tvKey(pg, 'ArrowUp');
-    assert.ok(a.archive); await pg.keyboard.press('Enter', { delay: ms }); await pg.waitForTimeout(500);
+    a = await seek(key, on, (x) => x.archive, 'ArrowDown', 20, 'the archive'); await pg.keyboard.press('Enter', { delay: ms }); await pg.waitForTimeout(500);
     assert.strictEqual((await look(pg)).open, 'true', 'one press opens the archive and leaves it open');
     // a remote that sends only the key going up still presses (some TVs do)
     await pg.evaluate(() => window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }))); await pg.waitForTimeout(500);
@@ -202,28 +212,26 @@ for (const ms of [120, 500, 900])
 for (const [w, h] of [[1366, 768], [1280, 720], [1920, 1080]])
   test('CA-10 on a ' + w + ' x ' + h + ' TV every stop of the walk is really in sight, with a kind lit and with the archive open', async () => {
     const pg = await shelf({ tv: true, w, h }), hidden = [];
-    const round = async (n, what) => { for (let i = 0; i < n; i++) { const a = await tvKey(pg, 'ArrowDown'); if (!a.clear && !a.clip) hidden.push(what + ': ' + (a.kind || a.game || a.tag) + ' at ' + a.at); } };
+    const on = () => tvOn(pg), check = (a, what) => { if (!a.clear && !a.clip) hidden.push(what + ': ' + (a.kind || a.game || a.tag) + ' at ' + a.at); return a; };
+    let what = 'start'; const key = async (k) => check(await tvKey(pg, k), what);
+    // down each column and back along the rows
+    const round = async (n, name) => { what = name; for (const way of ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft']) for (let i = 0; i < n; i++) await key(way); };
     // a short list: the kind "Pensar"
-    await tvKey(pg, 'ArrowUp'); await tvKey(pg, 'ArrowUp'); let a = await tvKey(pg, 'ArrowUp'); assert.strictEqual(a.kind, 'think'); await tvKey(pg, 'Enter');
-    await round(want('think').length + KINDS.length + 4, 'think');
+    await toKind(key, on, 'think'); await key('Enter'); await round(5, 'think');
     // a kind with an old version, the archive open
-    for (let i = 0; i < 20 && (a = await tvOn(pg)).kind !== 'action'; i++) a = await tvKey(pg, 'ArrowDown');
-    assert.strictEqual(a.kind, 'action'); await tvKey(pg, 'Enter');
-    for (let i = 0; i < 30 && !(a = await tvOn(pg)).archive; i++) await tvKey(pg, 'ArrowDown');
-    assert.ok(a.archive); await tvKey(pg, 'Enter'); assert.strictEqual((await look(pg)).open, 'true');
-    await round(want('action').length + KINDS.length + 6, 'action, archive open');
-    // no kind, the whole list, upwards
-    for (let i = 0; i < 20 && (a = await tvOn(pg)).kind !== 'action'; i++) a = await tvKey(pg, 'ArrowDown');
-    await tvKey(pg, 'Enter'); assert.deepStrictEqual((await look(pg)).lit, []);
-    for (let i = 0; i < 12; i++) { a = await tvKey(pg, 'ArrowUp'); if (!a.clear && !a.clip) hidden.push('all, upwards: ' + (a.kind || a.game || a.tag) + ' at ' + a.at); }
+    await toKind(key, on, 'action'); await key('Enter');
+    await seek(key, on, (x) => x.archive, 'ArrowDown', 12, 'the archive'); await key('Enter'); assert.strictEqual((await look(pg)).open, 'true');
+    await round(5, 'action, archive open');
+    // no kind, the whole list, down and up again
+    await toKind(key, on, 'action'); await key('Enter'); assert.deepStrictEqual((await look(pg)).lit, []);
+    what = 'all'; for (let i = 0; i < 12; i++) await key('ArrowDown'); for (let i = 0; i < 12; i++) await key('ArrowUp');
     assert.deepStrictEqual(hidden, []); await pg.context().close();
   });
 
 test('CA-11 the mark of the chosen kind is whole: the row of kinds cuts none of its four sides', async () => {
   const pg = await shelf({ tv: true });
-  await tvKey(pg, 'ArrowUp');
-  for (let i = 0; i < KINDS.length; i++) {
-    const a = await tvKey(pg, 'ArrowUp'); assert.ok(a.kind);
+  for (const kind of KINDS) {
+    const a = await toKind((k) => tvKey(pg, k), () => tvOn(pg), kind); assert.strictEqual(a.kind, kind);
     const m = await pg.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e), r = e.getBoundingClientRect(), row = e.closest('.tipos'), b = row.getBoundingClientRect();
       const out = parseFloat(c.outlineWidth) + parseFloat(c.outlineOffset);   // how far the mark goes beyond the button (negative: it is inside)
       return { style: c.outlineStyle, width: parseFloat(c.outlineWidth), out, top: r.top - b.top, bottom: b.bottom - r.bottom, left: r.left - Math.max(b.left, 0), right: Math.min(b.right, innerWidth) - r.right }; });

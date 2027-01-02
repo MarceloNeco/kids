@@ -4,7 +4,7 @@
    Versão: APP_VERSION aqui = VERSAO no sw.js = primeira entrada do versoes.json. */
 (function () {
   'use strict';
-  var APP_VERSION = '0.4.3', APP_DATA = '01/Jan/2027';
+  var APP_VERSION = '0.4.4', APP_DATA = '01/Jan/2027';
   var $ = function (id) { return document.getElementById(id); };
   var BUSCA = location.search;
   var TESTE = /[?&]teste\b/.test(BUSCA);
@@ -170,7 +170,7 @@
   if (window.BolinhoNav) BolinhoNav.iniciar({ jogo: 'labirinto', noInicio: function () { return telaAtual !== 'jogo'; }, irParaInicio: voltarMenu,
     emAndamento: function () { return telaAtual === 'jogo' && !!jogo && !jogo.venceu; } });
   // on a real TV the arrows of the remote walk the buttons of the menu and of the end window; in the maze they are the puppy's (../tv-keys.js, docs/specs/setas-na-tv.md)
-  if (window.BolinhoTvKeys) BolinhoTvKeys.start({ playing: function () { return telaAtual === 'jogo' && $('fim').hidden; }, first: function () { return $('btJogar'); } });
+  if (window.BolinhoTvKeys) BolinhoTvKeys.start({ playing: function () { return telaAtual === 'jogo' && $('fim').hidden; }, first: function () { return $('btJogar'); }, big: true });
   $('btFimMenu').addEventListener('click', voltarMenu);
   $('btNovo').addEventListener('click', function () { Som.toque(); novoJogo(); });
   $('btDeNovo').addEventListener('click', function () { fecharFim(); novoJogo(); });

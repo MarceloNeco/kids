@@ -39,10 +39,10 @@
 */
 (function () {
   var JOGOS = [
-    { id: 'descida-3d', kind: 'body', rec: ['tv', 'cam', 'dois'], novo: '2026-12-28', nome: 'Slide', ico: '🛷', cor: '#8fd8ff', url: '/FeatureTesting/descida-3d/',
-      texto: 'Desça a ladeira de papelão, de esqui, de skate ou de bicicleta com o corpo: incline, pule, agache e jogue tomate, bola de neve, balão d\'água ou bola de lama. Dá para jogar com o dedo também. Ainda é uma versão de teste.',
-      en: 'Slide down the hill on cardboard, skis, a skateboard or a bike with your whole body: lean, jump, duck and throw tomatoes, snowballs, water balloons or mud balls. You can also play with your finger. Still a test version, in Portuguese only.',
-      es: 'Baja la cuesta en cartón, con esquís, en monopatín o en bici usando el cuerpo: inclínate, salta, agáchate y lanza tomates, bolas de nieve, globos de agua o bolas de barro. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
+    { id: 'slide', kind: 'body', rec: ['tv', 'cam', 'dois'], novo: '2026-12-28', nome: 'Slide', ico: '🛷', cor: '#8fd8ff', url: '/kids/slide/',
+      texto: 'Desça a ladeira de papelão, de esqui, de skate ou de bicicleta com o corpo: incline, pule, agache e jogue tomate, bola de neve, balão d\'água ou bola de lama. Dá para jogar com o dedo também.',
+      en: 'Slide down the hill on cardboard, skis, a skateboard or a bike with your whole body: lean, jump, duck and throw tomatoes, snowballs, water balloons or mud balls. You can also play with your finger. In Portuguese only, for now.',
+      es: 'Baja la cuesta en cartón, con esquís, en monopatín o en bici usando el cuerpo: inclínate, salta, agáchate y lanza tomates, bolas de nieve, globos de agua o bolas de barro. También se juega con el dedo. Por ahora, solo en portugués.',
       tag: '▶ Jogar / Play / Jugar', soOnline: true,
       atualizado: { data: '2027-01-02', pt: 'Cenário novo: bicicleta na trilha! Da chapada até a praia, passando pela mata e pela roça, com poças de lama no caminho e bola de lama para jogar.', en: 'New scene: a bike on the trail! From the red highlands to the beach, through the forest and the farm, with mud puddles on the way and mud balls to throw.', es: '¡Escenario nuevo: en bici por el sendero! De la meseta roja a la playa, pasando por el bosque y el campo, con charcos de barro en el camino y bolas de barro para lanzar.' },
       tv: { texto: 'Desça a ladeira com o corpo. A TV mostra 4 letras; o celular filma.', tag: '▶ Abrir na TV', param: '?tv' } },
@@ -130,7 +130,7 @@
       en: "Riddles on the chalkboard: draw a chalk line between the things that go together, the dog and the bone, the ball and the goal. From easy (age 3) to really tricky, with riddles, patterns and rhymes.",
       es: "Acertijos en la pizarra: une con tiza lo que va junto, el perro con el hueso, la pelota con la portería. De fácil (3 años) a difícil, con adivinanzas, secuencias y rimas.",
       tag: '▶ Ligar / Match / Unir', instalar: true },
-    { id: 'labirinto', kind: 'think', atualizado: { data: '2027-01-01', pt: 'Na TV, as setas do controle andam pelos botões do menu e o OK aperta o escolhido.', en: 'On the TV, the remote\'s arrows walk through the menu buttons and OK presses the chosen one.', es: 'En la tele, las flechas del mando recorren los botones del menú y OK pulsa el elegido.' }, novo: '2026-11-06', nomes: { en: "Maze", es: "Laberinto" }, nome: 'Labirinto', ico: '🐶', img: '/kids/labirinto/icone.svg', cor: '#ffd166', url: '/kids/labirinto/',
+    { id: 'labirinto', kind: 'think', atualizado: { data: '2027-01-01', pt: 'Na TV, o menu fica grande e as setas do controle andam pelos botões; o OK aperta o escolhido.', en: 'On the TV, the menu is big and the remote\'s arrows walk through the buttons; OK presses the chosen one.', es: 'En la tele, el menú es grande y las flechas del mando recorren los botones; OK pulsa el elegido.' }, novo: '2026-11-06', nomes: { en: "Maze", es: "Laberinto" }, nome: 'Labirinto', ico: '🐶', img: '/kids/labirinto/icone.svg', cor: '#ffd166', url: '/kids/labirinto/',
       texto: 'Um labirinto novo a cada vez, quadrado, redondo ou de colmeia, que nasce em 3D. Leve o cachorrinho ou risque o caminho com o dedo, pegue o osso do meio e ache a saída.',
       en: "A brand-new maze every time, square, round or honeycomb-shaped, that pops up in 3D. Walk the puppy or draw the path with your finger, grab the bone in the middle and find the way out.",
       es: "Un laberinto nuevo cada vez, cuadrado, redondo o de panal, que aparece en 3D. Lleva al perrito o traza el camino con el dedo, coge el hueso del centro y encuentra la salida.",
