@@ -51,11 +51,11 @@ test('CK-2, CK-3, CK-4 and CK-5: sideways each head shows its side, to the right
     for (const [who, hair] of HEADS) {
       const r = await pg.evaluate(async ([who, hair]) => {
         const g = await T.made(who, hair), out = { has: !!g.pieces.behind.side };
-        for (const deg of [0, 45, 90, 180, 270]) { const P = T.pose(g, T.at(g, deg)), a = T.draw(g, P), b = T.bare(g, P); out[deg] = { ...T.read(a), was: T.read(b), differ: T.same(a, b), head: Math.round(T.head(P)) }; }
+        for (const deg of [0, 15, 90, 180, 270]) { const P = T.pose(g, T.at(g, deg)), a = T.draw(g, P), b = T.bare(g, P); out[deg] = { ...T.read(a), was: T.read(b), differ: T.same(a, b), head: Math.round(T.head(P)) }; }
         return out;
       }, [who, hair]);
       assert.ok(r.has, hair + ': no piece of the side');
-      for (const deg of [0, 45, 90, 180, 270]) assert.ok(Math.abs(r[deg].head - deg) <= 3, hair + ': the head was to be at ' + deg + ' and is at ' + r[deg].head);
+      for (const deg of [0, 15, 90, 180, 270]) assert.ok(Math.abs(r[deg].head - deg) <= 3, hair + ': the head was to be at ' + deg + ' and is at ' + r[deg].head);
       for (const deg of [90, 270]) {
         const m = r[deg];
         assert.ok(m.skin >= 1.15 * m.was.skin, [hair, deg, 'skin', m.skin, 'was', m.was.skin].join(' '));   // CK-2
@@ -64,7 +64,7 @@ test('CK-2, CK-3, CK-4 and CK-5: sideways each head shows its side, to the right
       }
       assert.ok(r[90].lead >= 25, hair + ': at 90 the face is to be at the right of the hair: ' + r[90].lead);   // CK-3
       assert.ok(r[270].lead <= -25, hair + ': at 270 the face is to be at the left of the hair: ' + r[270].lead);
-      for (const deg of [0, 45, 180]) assert.equal(r[deg].differ, 0, hair + ' ' + deg + ': the drawing is not the one of before');   // CK-5
+      for (const deg of [0, 15, 180]) assert.equal(r[deg].differ, 0, hair + ' ' + deg + ': the drawing is not the one of before');   // CK-5
       assert.ok(asked.has(hair), hair + ': the painting of the side of this head was not asked for: ' + [...asked]);
     }
   }, { route: pg => pg.on('request', q => { const m = /painted\/side-(\w+)\.webp/.exec(q.url()); if (m) asked.add(m[1]); }) });

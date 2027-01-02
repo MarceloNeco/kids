@@ -80,8 +80,10 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 ## 9. Histórico
 | Data | O que mudou | Quem pediu |
 |---|---|---|
+| 02/Jan/2027 | Seção 27 (RN-111 a RN-117, PL-1 a PL-8): a plateia do desfile, com movimento, e a sombra embaixo de cada tênis; seção 25 ganha RN-118, RN-119 e CN-11 a CN-13 (laços inteiros, um pescoço só) | Dono |
 | 02/Jan/2027 | Seção 26 (RN-103 a RN-110, CP-1 a CP-11): na Baladinha o pé que a segura fica no chão (o boneco anda de lado), a cabeça vira no máximo 18 graus numa dança e o cabelo comprido não abre degrau no ombro | Dono |
 | 01/Jan/2027 | Revisão independente da 0.34.0 ("não pode publicar", 1 achado alto reproduzido): RN-94 e CM-10, o chapéu cortado de frente antes da primeira volta (teste vermelho antes do conserto). As danças mudam em todo quadro com o quadril virado (RN-91): os 26 passos foram desenhados com o motor antigo e com o novo, lado a lado, e olhados um por um; nenhuma diferença que se veja além do cabelo comprido mais para trás do ombro. Ficou sem teste que morde, anotado na PENDENCIAS #165: RN-83 (gola), RN-84, RN-87 e duas partes da RN-92. |
+| 01/Jan/2027 | Pedido do dono depois da 0.34.0 ("faça o giro do rosto bom"): seção 25, a cabeça de três quartos na volta (RN-95 a RN-102, RN-118 e RN-119, CN-1 a CN-13); muda o CK-5 da seção 21 (45 graus sai da lista do "nada muda"). Pinturas novas, com o "vamos em frente" dele para o crédito de imagem | Dono |
 | 01/Jan/2027 | Seção 24 (RN-91 a RN-93, CM-7 a CM-9), segunda rodada da volta olhada quadro a quadro: na volta para a frente o cabelo comprido não vira um bloco escuro atrás do ombro, o rosto troca de pintura de um instante para o outro (a cortina não passa mais por olhos, nariz e boca) e, de costas, não sobra tira do rosto na borda da cabeça. Mudam de texto a RN-85 e a RN-86 da seção 23 (o empurrão de 46 pontos depende do ângulo do corpo; a cortina passa só pelo cabelo, com borda de 12 pontos); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
@@ -720,6 +722,46 @@ Todo teste confere antes que a volta foi mesmo desenhada. Testes: `purpurina-nov
 
 **Desempenho desde o desenho:** com a cabeça de costas, uma peça a mais é desenhada (a pintura de trás da cabeça na metade da frente); fora isso, nenhuma peça, textura ou desenho a mais por quadro. O limite da volta continua o da seção 13.
 
+## 25. A cabeça de três quartos na volta (0.36.0)
+Pedido do dono (01/Jan/2027, depois da 0.34.0): "eu quero que você faça o giro do rosto bom. Faz o quadro a quadro e tenha digamos uma análise humanizada para resolver. (...) eu tô com um crédito no Higgsfield, vamos em frente, eu quero um negócio decente".
+
+**O que se vê hoje, olhando a volta da abertura quadro a quadro:** da frente até a cabeça estar a uns 20 graus, o rosto gira bem. De 25 a 55 graus o rosto é a pintura de frente numa cabeça redonda: ele só fica mais estreito, os dois olhos continuam olhando para quem vê e o nariz continua no meio, então parece que o rosto encolhe em vez de virar. Aos 58 graus ele pula, num quadro, para o perfil. Um desenhista resolve isso com uma pose no meio: a cabeça de três quartos (frente, três quartos, perfil, costas). É uma pintura a mais de cada cabeça; nenhum código faz um rosto de três quartos a partir do rosto de frente.
+
+| Regra | O que vale |
+|---|---|
+| RN-95 | Cada uma das 12 cabeças tem a pintura de três quartos, `painted/quarter-<cabelo>.webp`: ela virada 40 graus, olhando para a direita da imagem, no mesmo formato da pintura de lado (a pintura à esquerda, a máscara de pele em cima à direita e a de cabelo embaixo), para receber a cor de pele e de cabelo escolhidas. No máximo 36 KB cada, 260 KB as doze. Guardadas no aparelho com o jogo. A linha de cores de cada uma (`REF`) é escrita pelo programa que recorta, nunca à mão |
+| RN-96 | Na volta (nunca numa dança, nunca de costas), com a cabeça virada para quem olha e o seno do ângulo dela de 0,40 (uns 24 graus) até a pintura de lado ter entrado inteira (0,85, uns 58 graus), a cabeça é a pintura de três quartos, espelhada quando ela olha para a esquerda. A cabeça redonda (do queixo para cima; até mais embaixo nas cabeças de cabelo que desce em volta do pescoço; o cabelo comprido inteiro) sai no mesmo quadro em que a pintura entra |
+| RN-97 | **O rosto é de uma pintura ou da outra, nunca metade de cada** (vale a RN-92): a troca da frente para os três quartos acontece num quadro; na troca dos três quartos para o lado, o cabelo da pintura de lado entra como cortina por cima dos três quartos e o rosto troca num quadro. Nada fica meio transparente |
+| RN-98 | **Enquanto os três quartos estão lá, a cabeça continua virando:** o que está no redondo da cabeça (rosto, franja) anda para o lado conforme o ângulo passa dos 40 graus da pintura, para menos e para mais, como numa bola; o cabelo de fora só estreita um pouco. Nenhum quadro parado |
+| RN-99 | Cabelo que desce em volta do pescoço (cachinhos, maria-chiquinha): o pescoço e o alto da blusa são desenhados de novo, como na pintura de lado (RN-72). Brinco: um só, pendurado na orelha da pintura, quando a cabeça tem orelha à mostra nos três quartos |
+| RN-100 | Uma pintura de três quartos que não chega deixa a volta como era na 0.34.0. Só o que a pessoa usa é pedido |
+| RN-101 | Muda o CK-5 da seção 21: a 45 graus o desenho agora é outro (os três quartos); "nada muda" passa a ser conferido a 0, 15 e 180 graus |
+| RN-102 | **Nesta versão, só a cabeça como ela é pintada:** com chapéu, óculos, batom, sombra, blush ou pintura de rosto, a volta fica como na 0.34.0 (rosto de frente até o perfil). Os três quartos com essas coisas são a fatia seguinte |
+| RN-118 | O que não é pele nem cabelo na pintura (os laços) fica inteiro, também quando está por cima do pescoço |
+| RN-119 | **O pescoço é um só:** as duas beiras do pescoço da pintura vão até as do pescoço desenhado com o corpo, em todo ângulo e idade, e a cor de um passa aos poucos para o outro. A gola desenhada de novo cobre a emenda |
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| CN-1 | as 12 cabeças | olha os arquivos | cada uma tem a pintura de três quartos, com até 36 KB, na lista do `sw.js` e com a linha de cores; as doze somam até 260 KB |
+| CN-2 | cada cabeça, pele e cabelo de outra cor, sem nada na cabeça nem no rosto | desenha a volta com a cabeça a 30, 40 e 50 graus e a 310, 320 e 330 | o desenho é outro (mais de 2.000 pontos diferentes do que era), com a pele e o cabelo nas cores escolhidas; a pintura daquela cabeça foi pedida |
+| CN-3 | a mesma, com um ponto colorido posto no nariz da pintura | desenha a 30, 40 e 50 graus e a 330, 320 e 310 | o nariz está a pelo menos 30 pontos do eixo do pescoço, para o lado em que ela olha, e a 50 graus está mais para o lado do que a 30 (medido assim desde 02/Jan/2027: comparar o meio da pele com o meio do cabelo enganava nos cabelos volumosos) |
+| CN-4 | a mesma | desenha a 0, 15, 100, 180, 260 e 345 graus | igual, ponto por ponto, ao que era |
+| CN-5 | cada cabeça | da frente até o lado, de sessenta em sessenta avos de segundo, nos dois sentidos | acima dos ombros os pontos cheios são pelo menos 80 % do que havia (nada transparente) |
+| CN-6 | a menina de cabelo solto, a de chanel e o menino de cachos | olha as quatro trocas (18 a 30, 50 a 62, 298 a 310 e 330 a 342 graus) de 960 em 960 avos de segundo; e, entre as trocas, de trinta em trinta avos | em cada troca o rosto muda de verdade e em no máximo 2 instantes; entre as trocas, todo quadro é diferente do anterior (mais de 400 pontos) |
+| CN-7 | a pintura de três quartos não chega | desenha a 40 graus | não há a peça; a de lado continua; a menina é desenhada |
+| CN-8 | a menina de coque | a 40 graus numa dança; a 140 graus na volta | igual ao que era; na volta a 40 graus, diferente |
+| CN-9 | a menina de coque com óculos, com laço, com batom, com sombra, com blush, com pintura de rosto | monta o visual | não há a peça de três quartos; a de lado continua |
+| CN-10 | a menina de coque com brinco | desenha a 40 e a 320 graus | o brinco aparece num lugar só |
+| CN-11 | a menina de tranças e a de marias-chiquinhas | desenha a 40 e a 320 graus | os dois lacinhos estão inteiros (RN-118) |
+| CN-12 | os penteados que deixam o pescoço à vista | desenha a 28, 40, 50, 310 e 332 graus | o contorno do pescoço não tem degrau de mais de 4 pontos de uma linha para a outra (RN-119) |
+| CN-13 | cabelo que passa do queixo sobre a mesma blusa | compara a gola com a de quem tem o cabelo preso | nenhuma linha atravessa a gola (RN-119) |
+
+Testes: `purpurina-nova/teste/quarto.test.js` (vermelho antes das pinturas e do código) e `perfil.test.js` (CK-5 mudado).
+
+**Desempenho desde o desenho:** uma pintura a mais por cabeça usada (até 36 KB), pedida junto com a de lado, depois que a frente já está no palco. Enquanto os três quartos estão lá, a cabeça redonda não é desenhada: menos peças por quadro do que antes naquele trecho. Nenhuma textura nova fora a da pintura.
+
+**Fora desta versão:** os três quartos com chapéu, óculos, maquiagem e pintura de rosto (RN-102); ela piscar ou sorrir de três quartos (a pintura é uma só, como a de lado); três quartos de costas (entre o perfil e as costas a troca continua num quadro só).
+
 ## 26. Na Baladinha, o pé que a segura fica no chão e a cabeça não se deforma (0.35.0)
 Pedido do dono de 02/Jan/2027, olhando a Baladinha: "dependendo da posição dos bonequinhos, a cabeça fica distorcida" e "os pés deslizam, eles vão
 para um lado e para o outro, mas o chão fica imóvel"; sugestão dele: "os bonecos se deslocarem de verdade", de modo que o pé de apoio fique preso
@@ -764,3 +806,33 @@ ao chão. Nenhuma pintura nova, nenhum crédito. (A seção 25 fica guardada par
 **Fora desta versão:** o rosto de três quartos numa dança (depende das pinturas da seção 25); prender o pé nos passos que são escorregão por natureza; andar para a frente e para trás (só de lado); cenário que anda junto.
 
 **Desempenho desde o desenho:** o andar de cada passo é calculado uma vez por passo e por corpo (uma volta inteira do passo, 16 poses por tempo: até 512 poses, cerca de 5 ms) e guardado; por quadro é só uma conta. Nenhuma peça, textura ou desenho a mais.
+
+## 27. A plateia do desfile e a sombra embaixo de cada tênis (0.36.0)
+Pedido do dono (02/Jan/2027, vendo o desfile com as cadeiras vazias): "que porra de desfile é esse que não tem ninguém assistindo? (...) Tá muito ruim isso"; quer a plateia cheia, com movimento (piscando, batendo palma, seguindo ela com o rosto, tirando foto), "inclusive os outros personagens do próprio Purpurina", "com um design decente (...) com a mesma qualidade dos bonequinhos". E um "mero detalhe": quando ela põe o pé para o lado, a sombra não fica embaixo do tênis.
+
+| Regra | O que vale |
+|---|---|
+| RN-111 | No desfile, doze crianças assistem sentadas dos dois lados da passarela: são as doze cabeças do jogo, pintadas de corpo inteiro. Cada uma é um arquivo, `painted/crowd-<cabelo>.webp`: ela sentada e, ao lado, os pedaços que mudam (mãos, olhos fechados, cabeça virada). No máximo 46 KB cada, 480 KB as doze, guardadas no aparelho com o jogo. A tabela `CROWD` é escrita pelo programa que recorta |
+| RN-112 | O fundo do desfile é o mesmo cenário, sem as cadeiras vazias e com a passarela mais estreita (`fundos/passarela-vazia.webp`), para caber gente ao lado dela num celular em pé. O cenário "Passarela" do estúdio não muda |
+| RN-113 | **Ninguém senta na passarela nem na frente dela:** a ponta do pé encosta na beira. Quem está atrás aparece por cima de quem está na frente. Nenhuma criança repetida. Num celular em pé cabem pelo menos 6; na tela larga, as 12. Quem ficaria mais da metade fora da tela não entra |
+| RN-114 | **Cada um no seu tempo:** uns batem palma (umas 3 a 4 vezes por segundo, com pausas), três levantam o celular e tiram foto com um flash pequeno, uma acena, um comemora de braços para cima. Todos piscam. Quando ela para na frente, todos aplaudem sem pausa |
+| RN-115 | **O rosto segue ela:** quem ela já passou vira a cabeça para a frente, cada um com um pequeno atraso; a troca acontece atrás de uma piscada. De vez em quando alguém olha de volta para os amigos |
+| RN-116 | O desfile nunca espera a plateia: as pinturas chegam depois, e a que não chega fica de fora. Com "menos movimento" a plateia fica parada. A foto e o GIF do desfile levam a plateia |
+| RN-117 | A sombra de cada tênis fica embaixo da sola, para onde o pé está virado, em toda tela (parada, desfile e Baladinha) |
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| PL-1 | as 12 crianças e o fundo | olha os arquivos | estão lá, no peso da RN-111, na lista do `sw.js`; cada pedaço cabe dentro do arquivo e dentro da criança |
+| PL-2 | telas de 560 a 2.600 de largura (para 1.280 de altura) | calcula os lugares | pelo menos 6 (3 abaixo de 640, 12 de 1.200 em diante), sem repetir, dos dois lados, nenhum pé mais de 10 pontos dentro da passarela, nenhum mais da metade fora da tela, e do rosto de cada um pelo menos 30 % não está atrás de outra criança |
+| PL-3 | cada criança, 40 segundos do desfile, de sessenta em sessenta avos | pergunta o que ela está fazendo | todas piscam pelo menos 5 vezes, nunca por mais de 0,3 s; quem bate palma junta as mãos pelo menos 40 vezes; as três dos celulares tiram pelo menos 4 fotos; a que acena e o que comemora mexem os braços; não fazem tudo ao mesmo tempo |
+| PL-4 | cada criança | ela está longe; ela já passou | antes de passar, ninguém está virado para a frente; depois, quem bate palma fica virado na maior parte do tempo e os outros pelo menos 30 %; toda troca vem com os olhos fechados |
+| PL-5 | o desfile num celular em pé | desenha com e sem a plateia | há gente dos dois lados, nada dela por cima da menina, e dois momentos seguidos são diferentes do lado de fora da passarela |
+| PL-6 | as pinturas da plateia não chegam; menos movimento pedido | abre o desfile | o desfile acontece; parada, a plateia não muda de um momento para outro |
+| PL-7 | o pé aberto para o lado, parada e no desfile, menina e menino | mede a sombra e a sola | o meio da sombra fica a no máximo 12 pontos do meio da sola desenhada (antes, mais de 25) |
+| PL-8 | o desfile com a plateia | desenha 60 quadros | o tempo por quadro cresce no máximo 35 % sobre o mesmo desfile sem ela |
+
+Testes: `purpurina-nova/teste/plateia.test.js` (vermelho antes do código).
+
+**Desempenho desde o desenho:** doze arquivos pequenos, pedidos só quando o desfile abre. Cada criança em cada estado é montada uma vez e guardada; num quadro são no máximo doze desenhos de imagem e doze sombras.
+
+**Fora desta versão:** a plateia na Baladinha; gente em pé atrás; som de palmas (áudio é do SonarONE); a pessoa escolher quem assiste.

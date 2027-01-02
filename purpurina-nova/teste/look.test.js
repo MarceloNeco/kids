@@ -18,7 +18,7 @@ test('CB-1: nothing of the old doll is left', () => {
   for (const f of fs.readdirSync(game).filter(f => /\.(js|html|css)$/.test(f))) assert.doesNotMatch(read(f), /PurpurinaBoneca|PurpurinaPecas|PurpurinaVisual|PurpurinaAnim|PurpurinaFundos|boneca\.js|animador\.js|ia-foto|cofre\.js|\.pp-|\bpp-|\.rig-/, f);
 });
 
-test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and (the stickers, 105) 3.9 MB in total', () => {
+test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB each (an accessory, 25) and (the stickers, 105) 4.6 MB in total', () => {
   const need = new Set(['thumbs.webp', ...['smile', 'wink', 'grin'].flatMap(n => [n + '-girl.webp', n + '-boy.webp']), 'kiss-girl.webp', 'pout-girl.webp']), add = n => { need.add(n + '.webp'); if (!n.startsWith('eyes-')) need.add('mask-' + n + '.webp'); };
   for (const t of L.TOPS) add('top-' + t.id);
   for (const b of L.BOTTOMS) { add('legs-' + b.id); if (b.cloth) add('skirt-' + b.id); }
@@ -27,11 +27,12 @@ test('CB-1: pictures: all there, all used, all kept for no internet, up to 60 KB
   for (const t of L.TOPS) need.add(`behind-top-${t.id}.webp`); for (const b of L.BOTTOMS) need.add(`behind-legs-${b.id}.webp`); for (const h of L.HAIRS) need.add(`behind-head-${h.id}.webp`); for (const b of ['denim', 'gown']) need.add(`behind-skirt-${b}.webp`); need.add('behind-hair-loose.webp');
   for (const h of L.HAIRS) need.add(`side-${h.id}.webp`);   // each head seen from its side (spec section 21)
   for (const k of ['head', 'glasses']) for (const x of L.GEAR[k]) need.add(`acc-${k}-${x.id}-side.webp`); need.add('side-makeup.webp');   // what she wears on the head and on the face, seen from the side (spec section 22)
+  for (const h of L.HAIRS) { need.add(`quarter-${h.id}.webp`); need.add(`crowd-${h.id}.webp`); }   // each head half turned (section 25) and each child of the audience (section 27)
   const have = fs.readdirSync(path.join(game, 'painted')); assert.deepEqual(have.slice().sort(), [...need].sort());
   const list = kept(); let total = 0;
   for (const f of have) { assert.ok(list.includes('painted/' + f), 'sw.js: ' + f); const n = fs.statSync(path.join(game, 'painted', f)).size; total += n; assert.ok(n <= (f === 'thumbs.webp' ? 340 : f === 'phone-stickers.webp' ? 105 : f.startsWith('acc-') ? 25 : 60) * 1024, f + ' ' + n); }
-  assert.ok(total <= 3.9 * 1024 * 1024, Math.round(total / 1024) + ' KB');
-  for (const f of ['painted-look.js', 'painted-rig.js', 'painted-stage.js']) assert.ok(list.includes(f), f);
+  assert.ok(total <= 4.6 * 1024 * 1024, Math.round(total / 1024) + ' KB');
+  for (const f of ['painted-look.js', 'painted-rig.js', 'painted-crowd.js', 'painted-stage.js']) assert.ok(list.includes(f), f);
 });
 
 test('17 tops, 17 bottoms, 12 hairs, 13 scenes, 18 sets, 33 accessories, 6 make-up colours, 6 face paintings; every name in three languages', () => {
