@@ -1,6 +1,6 @@
 # Estante: selo "pronto para jogar sem internet"
 
-App: kids (Bolinho de Chuva) · Unidade: a estante (`jogos.js`, `estante.css`, `index.html`) · Item: PENDENCIAS #171 · Estado: em obra (02/Jan/2027)
+App: kids (Bolinho de Chuva) · Unidade: a estante (`jogos.js`, `estante.css`, `index.html`) · Item: PENDENCIAS #171 · Estado: pronto na estante 262 (02/Jan/2027)
 
 Pedido do dono (02/Jan/2027): "o status, né, para saber por exemplo, eu já estou pronto para fazer isso agora, se eu tenho tudo local no meu
 celular, ele tem que ter um status. Eu sei que já tem um botãozinho assim (...) mas eu acho que isso não está perfeito ainda. Porque sempre
