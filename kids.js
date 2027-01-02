@@ -14,7 +14,7 @@
   if (real) document.documentElement.classList.add('real-tv');   // radio.js puts the lyrics button out of the way of the games
   // on a real TV the page is big (the base letter follows the screen) and the arrows walk the news window (tv-keys.js, docs/specs/tv-tela-grande.md)
   var K = window.BolinhoTvKeys;
-  if (real && K) { K.big(); K.start({ playing: function () { return true; }, first: function (w) { return w && w.querySelector('li a, .let-play, .bib-lista button'); },
+  if (real && K) { K.big(); K.start({ playing: function () { return true; }, first: function (w) { return w && w.querySelector('.nov .ok, .let-play, .bib-lista button'); },
     // the windows whose buttons the arrows walk: the news, the lyrics screen (pause, next, shuffle, repeat) and Bolinho FM; the clip has its own keys
     window: function () { var b = document.body.classList; return document.querySelector('.nov:not([hidden])') || (b.contains('clipe-aberto') ? null : document.querySelector('.let:not([hidden])') || (b.contains('bib-aberta') ? document.querySelector('.bib') : null)); } }); }
   if (real) cards.forEach(function (c) {
@@ -31,15 +31,17 @@
     var v = cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); }), b = document.querySelector('.radio .r-clipe');
     if (b) v = v.concat([b]);
     v = v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
-    // on a real TV the arrows also reach Bolinho FM and the filters, above the games (docs/specs/tv-tela-grande.md, RN-8)
-    if (real) v = v.concat([].slice.call(document.querySelectorAll('#btBiblioteca, .filtros .f-bt')).filter(function (e) { return e.offsetParent; }));
+    // on a real TV the arrows also reach Bolinho FM and the filters, above the games (docs/specs/tv-tela-grande.md, RN-8): first in the order, as on the screen
+    if (real) v = [].slice.call(document.querySelectorAll('#btBiblioteca, .filtros .f-bt')).filter(function (e) { return e.offsetParent; }).concat(v);
     return v;
   }
   // where an arrow leads: the nearest Play that way (without the piece, the next or the one before, as it was)
   function here(l) { var n = l.indexOf(document.activeElement); return n >= 0 ? n : Math.max(0, Math.min(i, l.length - 1)); }
   function walk(way) {
     var l = todos(); i = here(l);   // the list changes with the filters: the place is where the choice is, never past its end
-    var n = K ? l.indexOf(K.from(l[i], way, l)) : (i + (way === 'right' || way === 'down' ? 1 : -1) + l.length) % l.length;
+    var n = K ? l.indexOf(K.from(l[i], way, l)) : -1;
+    // nothing that way: right goes on to the next in reading order (the row below), left to the one before, as the shelf always did; up and down stay
+    if (n < 0 && (!K || way === 'right' || way === 'left')) n = (i + (way === 'right' || way === 'down' ? 1 : -1) + l.length) % l.length;
     if (n >= 0) foco(n);
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
@@ -52,7 +54,9 @@
   document.body.tabIndex = -1;
   // a window open over the shelf (Bolinho FM, the clip, a notice) keeps the focus it has: the shelf never takes it back (30/Dec/2026: it took the search of Bolinho FM in the middle of a word)
   function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta') || !!document.querySelector('.nov:not([hidden])'); }   // .nov: the news of the week (novidades.js)
-  foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== cards[i]) foco(i, true); }, 300);
+  // the first game is where the choice begins (on a TV the buttons above the games come before it in the order)
+  i = Math.max(0, todos().indexOf(cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); })[0]));
+  foco(i, true); setTimeout(function () { if (!aberta() && document.activeElement !== todos()[i]) foco(i, true); }, 300);
   window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)
   function tecla(e) {

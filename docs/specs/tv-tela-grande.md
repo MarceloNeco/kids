@@ -14,7 +14,7 @@ tablet, notebook, tela larga, TV).
 |---|---|
 | RN-1 | **Tamanho na TV.** Numa TV de verdade (a regra da `tv-de-verdade.md`), a letra-base da página cresce com a tela: a largura da tela dividida por 72, sem passar da altura dividida por 40,5 e nunca menor que 16 (1920 × 1080 dá 26,7; 1280 × 720 dá 17,8). Tudo o que é medido pela letra cresce junto. Fora da TV, nada muda |
 | RN-2 | **Estante na TV:** os cartões ocupam a largura da tela (pelo menos 85 %), em 3 colunas |
-| RN-3 | **Setas na estante (TV e computador):** cada seta leva ao botão Jogar mais perto naquele lado: baixo desce na mesma coluna, direita anda na mesma fileira. Sem cartão para aquele lado, a escolha fica onde está. A rádio e o aviso de versão continuam alcançáveis |
+| RN-3 | **Setas na estante (TV e computador):** cada seta leva ao botão Jogar mais perto naquele lado: baixo desce na mesma coluna, direita anda na mesma fileira. Sem cartão para cima ou para baixo, a escolha fica onde está; no fim de uma fileira, a direita segue para a fileira de baixo (ordem de leitura), e a esquerda volta, como a estante sempre fez. A rádio e o aviso de versão continuam alcançáveis |
 | RN-4 | **Novidades em tela larga:** a partir de 960 pontos de largura a janela é larga e a lista vem em 2 colunas; na TV, em 3. No celular e no tablet em pé, 1 coluna, como era |
 | RN-5 | **Novidades na TV:** ao abrir, um botão da janela está escolhido; as setas andam por todos os botões dela (jogos, "Legal!", "Não mostrar mais", fechar) e não saem dela; OK aperta. Fechada, a escolha volta para a estante |
 | RN-6 | **Labirinto na TV:** o menu usa a RN-1 (a letra cresce), e a linha da versão fica afastada do ▶ Jogar: o contorno da escolha não encosta nela |

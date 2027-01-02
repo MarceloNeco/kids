@@ -41,11 +41,12 @@ test('CA-2: the little arrow of the language button is a drawing, not a letter',
   assert.equal(b.text, 'PT'); assert.ok(b.w >= 6 && b.h >= 4, 'the arrow has a size: ' + JSON.stringify(b)); await pg.context().close();
 });
 
-test('CA-3: on a TV the lyrics button touches no game and not the radio, and is whole on the screen', async () => {
+test('CA-3: on a TV the lyrics button is at the height of the radio, not over it, and whole on the screen', async () => {
   for (const [w, h] of [[1920, 1080], [1280, 720]]) {
     const pg = await shelf(TV, w, h), v = await lyrics(pg);
-    assert.equal(v.onRadio, false, w + ': over the radio'); if (w === 1920) assert.deepEqual(v.on, [], w + ': over a game');
-    else assert.ok(v.me.t >= v.radio.t - 1, w + ': stays at the height of the radio');
+    assert.equal(v.onRadio, false, w + ': over the radio'); // since 02/Jan/2027 the games go from side to side on a TV (docs/specs/tv-tela-grande.md): the button stays at the height of the radio, and the
+    // chosen game is always brought to the middle of the screen, clear of it (CA-5)
+    assert.ok(v.me.t >= v.radio.t - 1, w + ': stays at the height of the radio');
     assert.ok(v.me.l >= 0 && v.me.r <= w && v.me.b <= h, w + ': whole on the screen ' + JSON.stringify(v.me)); await pg.context().close();
   }
 });
@@ -68,7 +69,8 @@ async function walk(pg) {
   const n = await pg.locator('.card .c-jogar').count(), out = [];
   for (let i = 0; i < n; i++) {
     out.push(await pg.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { id: (a.closest('.card') || { dataset: {} }).dataset.jogo, seen: !!top && a.contains(top), mid: (r.top + r.height / 2) / innerHeight, y: scrollY }; }));
-    await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(380);
+    // right walks the games in reading order, row after row (down now stays in its column: docs/specs/tv-tela-grande.md, RN-3)
+    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(380);
   }
   return out;
 }
@@ -88,7 +90,11 @@ test('CA-9: with the news window open the arrows never go to the games behind it
   const body = await today(); await ctx.route('**/kids/catalogo.js', (r) => r.fulfill({ contentType: 'text/javascript', body }));
   const pg = await ctx.newPage(); await pg.goto(base); await pg.waitForSelector('.nov:not([hidden])'); await pg.waitForTimeout(300);
   const at = () => pg.evaluate(() => document.activeElement.className);
-  assert.equal(await at(), 'ok'); for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight']) { await pg.keyboard.press(k); await pg.waitForTimeout(380); assert.equal(await at(), 'ok', k); }
+  assert.equal(await at(), 'ok');
+  // the arrows walk the buttons of the window and never leave it (docs/specs/tv-tela-grande.md, RN-5)
+  const inside = () => pg.evaluate(() => !!document.activeElement.closest('.nov'));
+  for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowDown']) { await pg.keyboard.press(k); await pg.waitForTimeout(380); assert.ok(await inside(), k); }
+  await pg.evaluate(() => BolinhoTvKeys.choose(document.querySelector('.nov .ok')));
   await pg.keyboard.press('Enter'); await pg.waitForTimeout(400); assert.equal(await pg.locator('.nov:not([hidden])').count(), 0); assert.ok(pg.url().endsWith('/kids/'), 'no game opened');
   const sel = () => pg.evaluate(() => (document.querySelector('.card.sel') || { dataset: {} }).dataset.jogo); await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(380); const one = await sel();
   await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(380); assert.ok(one && one !== await sel()); await ctx.close();
@@ -99,7 +105,9 @@ test('CA-7: with the styles translated for an old browser the cards keep their p
   const places = (pg) => pg.evaluate(() => [...document.querySelectorAll('.card .c-jogar,.card .c-nome,.card .c-q,.f-bt,#btBiblioteca,.radio button,.topo-marca h1')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => { const r = e.getBoundingClientRect(); return [(e.id || e.className) + ' ' + ((e.closest('.card') || { dataset: {} }).dataset.jogo || ''), r.left, r.top]; }));
   const a = await shelf(TV, 1920, 1080), b = await shelf(TV, 1920, 1080, {}, OLD), x = await places(a), y = await places(b);
   assert.ok(await b.evaluate(() => !!window.BolinhoOld), 'the piece ran'); assert.ok(x.length > 60); assert.equal(x.length, y.length);
-  const far = x.map((p, i) => [p[0], Math.round(y[i][1] - p[1]), Math.round(y[i][2] - p[2])]).filter((d) => Math.abs(d[1]) > 16 || Math.abs(d[2]) > 16);
+  // as near as one letter of the page: on a TV the letter is bigger than 16 since 02/Jan/2027 (docs/specs/tv-tela-grande.md, RN-1)
+  const near = await a.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const far = x.map((p, i) => [p[0], Math.round(y[i][1] - p[1]), Math.round(y[i][2] - p[2])]).filter((d) => Math.abs(d[1]) > near || Math.abs(d[2]) > near);
   assert.deepEqual(far, []); await a.context().close(); await b.context().close();
 });
 
@@ -108,7 +116,8 @@ test('CA-8: in a real Chromium 79 the shelf opens whole', async (t) => {
   if (!tv.findBrowser()) return t.skip('the old browser is not on this computer: node ferramentas/tv79.js says how to get it');
   const r = (await tv.run(['estante'], { extra: 'getComputedStyle(document.querySelectorAll(".card")[4]).borderTopColor' })).estante;
   assert.deepEqual(r.errors, []); assert.deepEqual(r.squares, []); assert.deepEqual(r.glued, []); assert.deepEqual(r.outside, []);
-  assert.deepEqual(r.covered.filter((x) => /r-letra/.test(x)), [], 'nothing under the lyrics button');
+  // (since 02/Jan/2027 the games go from side to side on a TV, so the lyrics button, like the radio, lies over the row at the bottom; the chosen
+  // game always comes to the middle of the screen: CA-5)
   assert.equal(r.extra, 'rgb(58, 47, 115)', 'the border of the cards has its colour, not white');
   const n = (await tv.run(['estante'], { news: true, extra: '(function(){var n=document.querySelector(".nov:not([hidden]) .nov-c");if(!n)return "closed";var r=n.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()' })).estante;
   if (n.extra === 'closed') t.diagnostic('no news this week: the news window was not checked in the old browser'); else assert.equal(n.extra, true, 'the news window opens on the screen, not under the page'); assert.deepEqual(n.squares, []);
