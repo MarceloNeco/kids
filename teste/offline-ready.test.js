@@ -1,4 +1,4 @@
-// The "ready without internet" badge at the top of the shelf (spec docs/specs/estante-pronto-sem-internet.md, CA-1 to CA-10).
+// The "ready without internet" badge at the top of the shelf (spec docs/specs/estante-pronto-sem-internet.md, CA-1 to CA-12).
 // From the repository root: node --test teste/offline-ready.test.js
 // The keeper (sw.js) of every game is a stand-in that is ready at once: this file is about what the shelf counts and says,
 // not about the download of a game (teste/guardar-atualiza.test.js and teste/sw-jogos.test.js are about that).
@@ -7,19 +7,23 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const TV = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0 Safari/537.36';
-const READY = 'self.addEventListener("install", function () { self.skipWaiting(); }); self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });';
+// it keeps the first page of the game, as the real ones do
+const READY = 'self.addEventListener("install", function (e) { self.skipWaiting(); e.waitUntil(caches.open("stand-in").then(function (c) { return c.add("./"); })); }); self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });';
 // a keeper whose game never finishes arriving: it is registered and never active
 const STUCK = 'self.addEventListener("install", function (e) { e.waitUntil(new Promise(function () {})); });';
+
+// a keeper that says it is active with nothing kept (the one of Gera Sonhos does, when its download fails)
+const HOLLOW = 'self.addEventListener("install", function () { self.skipWaiting(); });';
 
 // the catalog as the page builds it, without a browser
 const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] });
 const GAMES = w.BolinhoCatalogo.jogos, KEPT = GAMES.filter((j) => j.instalar), ONLINE = GAMES.filter((j) => j.soOnline), N = KEPT.length;
 
-let srv, base, browser; const stuck = new Set();
+let srv, base, browser; const stuck = new Set(), hollow = new Set();
 test.before(async () => {
   srv = http.createServer((q, r) => {
     const url = decodeURIComponent(q.url.split('?')[0]);
-    if (/\/sw\.js$/.test(url)) { const game = url.split('/').slice(-2)[0]; r.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return r.end(stuck.has(game) ? STUCK : READY); }
+    if (/\/sw\.js$/.test(url)) { const game = url.split('/').slice(-2)[0]; r.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return r.end(stuck.has(game) ? STUCK : hollow.has(game) ? HOLLOW : READY); }
     if (!url.startsWith('/kids/')) { r.writeHead(url.endsWith('/') ? 200 : 404, { 'Content-Type': 'text/html' }); return r.end(url.endsWith('/') ? '<!doctype html><title>game</title>' : ''); }
     let p = url.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
@@ -164,5 +168,38 @@ test('CA-10 a game switched off in the RootifyONE is not counted as missing', as
   let s = await until(pg, 'missing'); assert.match(s.text, new RegExp('Faltam ' + (N - 1) + '$'), s.text);
   await pg.click('#pronto'); s = await look(pg); assert.ok(s.names.indexOf('TIJOLAÇO') < 0 && s.names.length === N - 1, 'the switched-off game is not in the list');
   await keep(pg, KEPT.filter((j) => j.id !== 'tijolaco').map((j) => j.id)); await pg.open(); s = await until(pg, 'ready');
+  await pg.context().close();
+});
+
+test('CA-11 a game with an active keeper and no page kept counts as missing, and "Guardar agora" keeps it again', async () => {
+  stuck.clear(); hollow.add('contador-de-historias');
+  const pg = await device();
+  await keep(pg, KEPT.map((j) => j.id)); await pg.open(); let s = await until(pg, 'missing');
+  assert.match(s.text, /Falta 1$/, s.text); await pg.click('#pronto'); assert.deepStrictEqual((await look(pg)).names, ['Gera Sonhos']);
+  // the download works now: the same keeper, this time with the page
+  hollow.clear(); await pg.click('#prontoInfo .pi-guardar'); s = await until(pg, 'ready', 30000);
+  assert.ok(await pg.evaluate(() => caches.match(new URL('/contador-de-historias/', location.href).href).then((r) => !!r)), 'the page of the game is on the device');
+  await pg.context().close();
+});
+
+test('CA-11 when the download fails again, neither the badge nor the panel says it is ready', async () => {
+  stuck.clear(); hollow.add('contador-de-historias');
+  const pg = await device();
+  await until(pg, 'missing'); await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar');
+  const s = await until(pg, 'missing', 30000); hollow.clear();
+  assert.match(s.text, /Falta 1$/); assert.match(s.panel, new RegExp('\\b' + (N - 1) + ' de ' + N + '\\b'), s.panel); assert.ok(!/Pronto/.test(s.panel), s.panel);
+  await pg.context().close();
+});
+
+test('CA-12 with a game switched off, the progress, the badge and the panel speak of the same total, and it is not downloaded', async () => {
+  stuck.clear();
+  const pg = await device({ off: { 'tijolaco': { ligado: false } } }); await until(pg, 'missing');
+  await pg.evaluate(() => { window.said = []; new MutationObserver(() => window.said.push(document.getElementById('pronto').getAttribute('aria-label'))).observe(document.getElementById('pronto'), { attributes: true }); });
+  await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar'); const s = await until(pg, 'ready', 30000);
+  const steps = (await pg.evaluate(() => window.said)).filter((t) => /\d+ de \d+/.test(t)); assert.ok(steps.length > 3, 'the progress was seen');
+  for (const t of steps) assert.match(t, new RegExp(' de ' + (N - 1) + '$'), t);
+  assert.match(s.label, new RegExp('os ' + (N - 1) + ' jogos')); assert.ok(s.panel.indexOf(String(N) + ' ') < 0, s.panel);
+  assert.match(s.panel, new RegExp('\\b' + (N - 1) + ' '));
+  assert.ok(!(await pg.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).some((r) => /\/tijolaco\/$/.test(r.scope)))), 'the switched-off game was downloaded');
   await pg.context().close();
 });
