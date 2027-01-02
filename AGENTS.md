@@ -224,7 +224,7 @@ put photos of people or children's names in the repository (it is public).
   semana" can be read on a phone** (owner, 02/Jan/2027, picture of a phone 321 points wide: "Aquela parte de novidades, não dá para ler quase nada"; PENDENCIAS #182; spec
   `docs/specs/novidades.md`, RN-7, CA-7, CA-8; test in `teste/news-window.test.js`, committed red before the code). Only `novidades.js`: no text is cut outside the TV; up to 40 rem wide the
   icon, the name and ▶ are one row and the text takes the whole card below; up to 24 rem the button is only ▶. On a TV nothing changed (two lines, so that ten pieces fit). The
-  test opens every game of the catalog with its real phrases, in 3 languages and 6 screen sizes: **a longer name of a game must pass it at 320 points.** Not tried on a real phone. Next: the
+  test opens every game of the catalog with its real phrases, in 3 languages and 8 screen sizes: **a longer name of a game must pass it at 320 points.** Not tried on a real phone. Next: the
   owner installs the host app (#170); what the phone says decides the rest.
 - Before: 02/Jan/2027, eighth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.36.0: the face half turned in the
   turn, an audience at the runway, the shadow of each shoe under it** (owner, 01 and 02/Jan/2027: "faça o giro do rosto bom"; "que porra de desfile é esse que não tem

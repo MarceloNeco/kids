@@ -93,7 +93,7 @@ async function cards(lang, width, height) {
   }));
   await s.ctx.close(); return list;
 }
-for (const [name, width, height] of [['phone of 320', 320, 640], ['phone of 360', 360, 740], ['phone of 412', 412, 915], ['phone lying down', 740, 360], ['tablet', 800, 1280], ['computer', 1366, 768]])
+for (const [name, width, height] of [['phone of 320', 320, 640], ['phone of 360', 360, 740], ['phone of 385', 385, 800], ['phone of 390', 390, 844], ['phone of 412', 412, 915], ['phone lying down', 740, 360], ['tablet', 800, 1280], ['computer', 1366, 768]])
   test('CA-7 and CA-8: every word of the news can be read, ' + name, async () => {
     for (const lang of ['pt', 'en', 'es']) {
       const list = await cards(lang, width, height); assert.equal(list.length, REAL.length);

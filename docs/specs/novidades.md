@@ -22,7 +22,7 @@ Critérios de aceite (`teste/news-window.test.js`):
 - **CA-4** (RN-4): Dado um jogo novo com atualização, então aparecem a descrição e a frase, nos 3 idiomas.
 - **CA-5** (RN-5): Dado o catálogo, então o Slide tem o campo `atualizado`.
 - **CA-6** (RN-6): Dada uma lista maior que a tela do celular, quando a janela abre, então o título está à vista.
-- **CA-7** (RN-7): Dados todos os jogos do catálogo na janela, com as frases de verdade, nos 3 idiomas, em telas de 320, 360 e 412 de largura, no celular deitado, no tablet e no computador, então nenhum texto é cortado nem sai do cartão, e o nome não encosta no botão. Não pode: reticências no lugar da frase.
+- **CA-7** (RN-7): Dados todos os jogos do catálogo na janela, com as frases de verdade, nos 3 idiomas, em telas de 320, 360, 385, 390 e 412 de largura, no celular deitado, no tablet e no computador, então nenhum texto é cortado nem sai do cartão, e o nome não encosta no botão. Não pode: reticências no lugar da frase.
 - **CA-8** (RN-7): Dado o celular em pé, então a frase ocupa pelo menos 80 % da largura do cartão.
 
 Histórico: 29/Dez/2026, ficha; 02/Jan/2027, RN-7, CA-7 e CA-8 (pendência #182).
