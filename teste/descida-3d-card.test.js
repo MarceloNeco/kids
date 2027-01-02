@@ -15,3 +15,11 @@ test('CA-1 and CA-2: the card is on the shelf, leads to the game and follows the
     assert.equal(await card.getAttribute('data-tv'), '?tv'); assert.equal(await card.locator('a.c-tv').evaluate((a) => new URL(a.href).search), '?tv');
   } finally { await b.close(); s.close(); }
 });
+test('CA-3: the card and the news of the week tell about the bicycle, in the three languages', () => {
+  const all = fs.readFileSync(path.join(ROOT, 'catalogo.js'), 'utf8'), from = all.indexOf("id: 'descida-3d'"), card = all.slice(from, all.indexOf('{ id:', from + 10)); assert.ok(from > 0 && card.length > 200);
+  const field = (name, text = card) => { const m = text.match(new RegExp('\\b' + name + ": '((?:[^'\\\\]|\\\\.)*)'")); assert.ok(m, 'no field ' + name); return m[1]; }, news = card.slice(card.indexOf('atualizado:'));
+  for (const [lang, word] of [['texto', /bicicleta/i], ['en', /bike|bicycle/i], ['es', /bici/i]]) assert.match(field(lang), word, lang);
+  for (const [lang, word] of [['pt', /bicicleta/i], ['en', /bike|bicycle/i], ['es', /bici/i]]) { const t = field(lang, news); assert.match(t, word, 'news ' + lang); assert.ok(t.length <= 180, lang + ': ' + t.length + ' letters'); }
+  assert.ok(field('data', news) >= '2027-01-01', 'the date of the news is the one of the bicycle');
+});
+
