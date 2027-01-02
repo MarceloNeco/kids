@@ -58,8 +58,8 @@ test('CA-1 the switches put out the games that need the internet, the camera or 
 });
 
 test('CA-9 the package has the favourite song of every game, and the music page lists only songs that are in it', () => {
-  const all = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'), 'utf8')), list = Array.isArray(all) ? all : all.musicas || all.songs;
-  for (const m of list) if ((m.favoriteOf || []).length) assert.ok(fs.existsSync(path.join(out, 'kids', m.file || m.arquivo)), m.id);
+  const all = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'), 'utf8')), list = all.songs;
+  for (const m of list) if ((m.favoriteOf || []).length) assert.ok(fs.existsSync(path.join(out, 'kids', m.file)), m.id);
   const w = {}; new Function('window', fs.readFileSync(path.join(out, 'kids/biblioteca-musicas.js'), 'utf8'))(w);
   const songs = w.BolinhoBiblioteca.jogos.flatMap((j) => j.musicas); assert.ok(songs.length >= 20, 'songs: ' + songs.length); assert.ok(w.BolinhoBiblioteca.jogos.every((j) => j.musicas.length));
   for (const m of songs) assert.ok(fs.existsSync(path.join(out, m.a)), m.a);

@@ -1,7 +1,7 @@
 // Every game with songs really sounds for a guest of the host (spec docs/specs/modo-servidor.md, RN-3, CA-9).
 // The guest's browser says there is a network, so the games try their recorded songs: at least one of each must be in the package.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { open, cards } = require('./guest-util.js');
-const all = JSON.parse(fs.readFileSync(path.join(__dirname, '../../musicas/catalogo.json'), 'utf8')), list = Array.isArray(all) ? all : all.musicas || all.songs;
+const all = JSON.parse(fs.readFileSync(path.join(__dirname, '../../musicas/catalogo.json'), 'utf8')), list = all.songs;
 // the 3D versions play the songs of the game they come from
 const WITH = new Set(list.filter((m) => m.use !== 'retired').flatMap((m) => m.games || []).concat('vruuum-3d', 'meu-amiguinho-3d'));
 let H; test.before(async () => { H = await open(['--autoplay-policy=no-user-gesture-required']); }); test.after(async () => { if (H) await H.close(); });

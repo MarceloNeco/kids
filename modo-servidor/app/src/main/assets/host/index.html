@@ -21,6 +21,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
 .qr{display:block;width:190px;height:190px;margin:0 auto 6px;image-rendering:pixelated}
 .card p{font-size:16px;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#detail{font-size:12px;color:#b9b0e0;overflow-wrap:anywhere}
 #battery{color:#ffd166;font-weight:700}
 [hidden]{display:none !important}
 </style>
@@ -36,6 +37,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
   <div class="row"><button id="play" data-t="Jogar aqui também|Play here too|Jugar aquí también"></button><button id="stop" class="quiet" data-t="Desligar|Turn off|Apagar"></button></div>
 </section>
 <section class="step error"><p id="why"></p><button id="retry" data-t="Ligar de novo|Turn on again|Encender de nuevo"></button></section>
+<p id="detail" hidden></p>
 <script src="qrcode.js"></script>
 <script src="wifi.js"></script>
 <script src="host.js"></script>

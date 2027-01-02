@@ -16,7 +16,7 @@ async function codes(pg) {
     const px = await blank.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...g.getImageData(0, 0, i.width, i.height).data] }; }, b64);
     const got = jsQR(new Uint8ClampedArray(px.d), px.w, px.h); out.push(got ? Buffer.from(got.binaryData).toString('utf8') : null); } return out;
 }
-const STATES = { off: { step: 'off' }, starting: { step: 'starting' }, on: NET, outside: { step: 'on', name: '', password: '', address: 'http://192.168.0.7:8080/', battery: 80 }, error: { step: 'error', error: 'no-network' }, denied: { step: 'error', error: 'permission' } };
+const STATES = { off: { step: 'off' }, starting: { step: 'starting' }, on: NET, outside: { step: 'on', name: '', password: '', address: 'http://192.168.0.7:8080/', battery: 80 }, error: { step: 'error', error: 'no-network' }, denied: { step: 'error', error: 'permission', detail: 'java.lang.SecurityException: Location mode is not enabled. | Android 11 | samsung SM-A125M | wlan0=192.168.0.7 rmnet_data0=10.20.30.40' } };
 const WORDS = { 'pt-BR': /Ligar|Ligando|Wi-Fi/, 'en-US': /Turn on|Turning on|Wi-Fi/, 'es-ES': /Encender|Encendiendo|wifi/i };
 
 for (const lang of Object.keys(WORDS)) test('CA-6 ' + lang + ': every state fits a small phone, has at most two buttons, and the codes on the screen are read', async () => {
@@ -30,6 +30,7 @@ for (const lang of Object.keys(WORDS)) test('CA-6 ' + lang + ': every state fits
     if (name === 'on') { assert.deepStrictEqual(got, ['WIFI:T:WPA;S:AndroidShare_4821;P:sítio\\;1234;;', NET.address]); assert.ok(m.text.includes(NET.name) && m.text.includes(NET.password), 'the name and the password can be typed too'); }
     else if (name === 'outside') assert.deepStrictEqual(got, ['http://192.168.0.7:8080/']); else assert.deepStrictEqual(got, []);
     if (name === 'on') assert.match(m.text, /sem internet|no internet|sin internet/i, 'what to do when the phone of a guest complains that there is no internet');
+    if (state.detail) assert.ok(m.text.includes(state.detail), 'the cause is on the screen');
     if (state.address) assert.ok(m.text.includes(state.address.replace(/^http:\/\/|\/$/g, '')), 'the address can be typed too');
     assert.deepStrictEqual(pg.errors, []); await pg.context().close();
   }

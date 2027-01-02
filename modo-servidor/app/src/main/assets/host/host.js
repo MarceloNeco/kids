@@ -36,6 +36,7 @@
       $('battery').hidden = !low; $('battery').textContent = t('Bateria em ' + s.battery + '%: ponha para carregar.', 'Battery at ' + s.battery + '%: plug it in.', 'Batería al ' + s.battery + '%: ponlo a cargar.');
     }
     if (s.step === 'error') $('why').textContent = WHY[s.error] || WHY.server;
+    $('detail').hidden = !s.detail; $('detail').textContent = s.detail || '';
     document.body.setAttribute('data-step', s.step);
   }
   $('start').onclick = $('retry').onclick = function () { window.Host.start(); };

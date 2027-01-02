@@ -18,18 +18,25 @@ public final class Address {
     return second >= 16 && second <= 31;
   }
 
+  /** The address that was not there before the network of the app opened, or null while it has not appeared. */
+  public static String fresh(String[] before, String[] after) { String[] f = find(before, after); return f[0]; }
+  /** One in a network this phone offers, or null: never the network of the house, which is another one. */
+  public static String own(String[] before, String[] after) { String[] f = find(before, after); return f[0] != null ? f[0] : f[1]; }
   /** before, after: "interface=address" before and after the network of the app was opened. Null when there is none. */
-  public static String pick(String[] before, String[] after) {
-    String offered = null, any = null;
+  public static String pick(String[] before, String[] after) { String[] f = find(before, after); return f[0] != null ? f[0] : f[1] != null ? f[1] : f[2]; }
+
+  // new, offered, any other local one
+  private static String[] find(String[] before, String[] after) {
+    String fresh = null, offered = null, any = null;
     for (String entry : after) {
       int i = entry.indexOf('=');
       String name = entry.substring(0, i), ip = entry.substring(i + 1);
       if (starts(name, NEVER) || !local(ip)) continue;
       boolean old = false;
       for (String b : before) if (b.equals(entry)) old = true;
-      if (!old) return ip;
+      if (!old && fresh == null) fresh = ip;
       if (starts(name, OFFERED)) { if (offered == null) offered = ip; } else if (any == null) any = ip;
     }
-    return offered != null ? offered : any;
+    return new String[] { fresh, offered, any };
   }
 }

@@ -14,6 +14,10 @@ test('CA-7 the address of the network that has just appeared; else one of a loca
       ['wlan0=192.168.0.7,ap0=192.168.43.1', 'wlan0=192.168.0.7,ap0=192.168.43.1', '192.168.43.1'],           // both: the network the phone gives
       ['rmnet0=10.20.30.40', 'rmnet0=10.20.30.40', 'null'], ['rmnet0=10.1.1.1', 'rmnet0=10.1.1.1,ccmni1=10.9.9.9,tun0=10.8.0.2,lo=127.0.0.1', 'null'], ['-', '-', 'null']];
     const out = execFileSync('java', ['-cp', cls, 'PickAddress', ...cases.flatMap((c) => c.slice(0, 2))]).toString().trim().split(/\r?\n/);
-    cases.forEach((c, i) => assert.strictEqual(out[i], c[2], c[0] + ' → ' + c[1]));
+    cases.forEach((c, i) => assert.strictEqual(out[i].split(' ')[0], c[2], c[0] + ' → ' + c[1]));
+    // the network of the house left and the one of the app came: as many as before, and still the new one is seen; the one of the house is never taken for it
+    const line = (b, a) => execFileSync('java', ['-cp', cls, 'PickAddress', b, a]).toString().trim();
+    assert.strictEqual(line('wlan0=192.168.0.7', 'swlan0=192.168.43.1'), '192.168.43.1 192.168.43.1 192.168.43.1');
+    assert.strictEqual(line('wlan0=192.168.0.7', 'wlan0=192.168.0.7'), '192.168.0.7 null null');
   } finally { fs.rmSync(cls, { recursive: true, force: true }); }
 });

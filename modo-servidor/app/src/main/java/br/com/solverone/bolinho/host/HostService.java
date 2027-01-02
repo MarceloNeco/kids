@@ -37,7 +37,7 @@ import java.util.Map;
 public class HostService extends Service {
   static final String STOP = "stop";
   // off | starting | on | error
-  static volatile String step = "off", error = "", name = "", password = "", address = "";
+  static volatile String step = "off", error = "", detail = "", name = "", password = "", address = "";
   static volatile int port = 0;
 
   private final Handler main = new Handler(Looper.getMainLooper());
@@ -53,9 +53,9 @@ public class HostService extends Service {
     if (i != null && STOP.equals(i.getAction())) { end("off", ""); return START_NOT_STICKY; }
     if (step.equals("starting") || step.equals("on")) return START_NOT_STICKY;
     ended = false;
-    step = "starting"; error = ""; name = ""; password = ""; address = "";
+    step = "starting"; error = ""; detail = ""; name = ""; password = ""; address = "";
     notice();
-    try { openServer(); } catch (IOException e) { end("error", "server"); return START_NOT_STICKY; }
+    try { openServer(); } catch (IOException e) { why(e.toString()); end("error", "server"); return START_NOT_STICKY; }
     openNetwork();
     return START_NOT_STICKY;
   }
@@ -87,20 +87,22 @@ public class HostService extends Service {
 
   private void openNetwork() {
     final String[] before = addresses();
+    // some phones never answer
+    main.postDelayed(new Runnable() { public void run() { if (!ended && network == null && step.equals("starting")) { why("no answer"); outside(addresses()); } } }, 15000);
     try {
       wifi().startLocalOnlyHotspot(new WifiManager.LocalOnlyHotspotCallback() {
         @Override public void onStarted(WifiManager.LocalOnlyHotspotReservation r) {
-          if (ended) { r.close(); return; }
+          if (ended || !step.equals("starting")) { r.close(); return; }
           network = r;
           credentials(r);
           waitAddress(before, 20);
         }
         @Override public void onStopped() { end("off", ""); }
         // the hotspot of the phone is on, or this phone does not offer one to apps: the network it is in serves
-        @Override public void onFailed(int reason) { outside(before); }
+        @Override public void onFailed(int reason) { why("hotspot " + reason); outside(before); }
       }, main);
-    } catch (SecurityException e) { end("error", "permission");
-    } catch (RuntimeException e) { outside(before); }
+    } catch (SecurityException e) { why(e.toString()); end("error", "permission");
+    } catch (RuntimeException e) { why(e.toString()); outside(before); }
   }
 
   @SuppressWarnings("deprecation")
@@ -114,11 +116,17 @@ public class HostService extends Service {
   private void waitAddress(final String[] before, final int left) {
     if (ended) return;
     String[] now = addresses();
-    boolean fresh = now.length > before.length || left == 0;
-    String ip = fresh ? Address.pick(before, now) : null;
+    String ip = left > 0 ? Address.fresh(before, now) : Address.own(before, now);
     if (ip != null) ready(ip);
     else if (left > 0) main.postDelayed(new Runnable() { public void run() { waitAddress(before, left - 1); } }, 300);
-    else end("error", "no-network");
+    else { why("no address of its own"); outside(now); }
+  }
+
+  /** What went wrong, for a picture of the screen (RN-14). */
+  private static void why(String what) {
+    StringBuilder b = new StringBuilder(what).append(" | Android ").append(Build.VERSION.RELEASE).append(" | ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" |");
+    for (String a : addresses()) b.append(' ').append(a);
+    detail = b.toString();
   }
 
   private void outside(String[] now) {

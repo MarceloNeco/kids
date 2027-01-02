@@ -5,6 +5,9 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 // Bagunçolândia is played with the camera, which a browser only gives to a secure address (RN-6)
 const NEEDS_CAMERA = ['baguncolandia'];
+// the songs of the package are the favourites of the catalog (RN-3) and these: the one Purpurina always opens with, and one for the
+// day of Nana Neném (its favourite is a lullaby, and it plays a lullaby only at night)
+const MORE_SONGS = ['brilha-mais-alto', 'pure-morning'];
 
 // runs a service worker file without a browser and returns what it declares
 function run(root, folder) {
@@ -32,22 +35,34 @@ function shelfFiles(root) { const r = run(root, ''); return [...new Set(addresse
 function catalog(root) { const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] }); return w.BolinhoCatalogo.jogos; }
 
 const hostStyle = (ids) => '<style id="host">' + ids.map((id) => '.card[data-jogo="' + id + '"]').join(',') + '{display:none !important}</style>';
+function songFiles(root) {
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'), 'utf8')).songs;
+  return list.filter((m) => (m.favoriteOf || []).length || MORE_SONGS.includes(m.id)).map((m) => '/kids/' + m.file);
+}
 function bundle(o) {
-  const shelf = shelfFiles(o.root), files = [], seen = new Set();
+  const shelf = shelfFiles(o.root), songs = songFiles(o.root), files = [], seen = new Set();
+  const change = (url, data) => { const f = files.find((x) => x.url === url); fs.writeFileSync(path.join(o.out, url), data); f.size = Buffer.byteLength(data); };
+  const text = (name) => fs.readFileSync(path.join(o.root, name), 'utf8');
   const put = (url, data) => { const f = path.join(o.out, url); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); files.push({ url, size: data.length }); };
-  for (const list of [shelf, ...Object.values(gameFiles(o.root))]) for (const a of list) {
+  for (const list of [shelf, songs, ...Object.values(gameFiles(o.root))]) for (const a of list) {
     const url = a.endsWith('/') ? a + 'index.html' : a; if (seen.has(url)) continue; seen.add(url);
     put(url, fs.readFileSync(url.startsWith('/motor-pixel/') ? path.join(o.pixel, url.slice(13)) : path.join(o.root, url.slice(6))));
   }
   // what cannot be played from the host leaves the shelf: by the switches it already obeys (recursos.js), or, for a card of another
-  // address (no switch reaches it), by a style in the page of the shelf, the only file that is not equal to the one of the site
+  // address (no switch reaches it), by a style in the page of the shelf
   const off = {}, away = [];
   for (const j of catalog(o.root)) { if (!j.url.startsWith('/kids/')) away.push(j.id); else if (j.soOnline || NEEDS_CAMERA.includes(j.id)) off[j.id] = { ligado: false }; }
-  const page = files.find((f) => f.url === '/kids/index.html'), html = fs.readFileSync(path.join(o.root, 'index.html'), 'utf8').replace('</head>', () => hostStyle(away) + '</head>');
-  fs.writeFileSync(path.join(o.out, page.url), html); page.size = Buffer.byteLength(html);
+  change('/kids/index.html', text('index.html').replace('</head>', () => hostStyle(away) + '</head>'));
+  // the rooms go through the host (RN-13)
+  change('/kids/sala-rede.js', text('sala-rede.js') + '\n' + fs.readFileSync(path.join(__dirname, 'room.js'), 'utf8'));
+  // the music page lists only the songs that are here
+  const w = {}; new Function('window', text('biblioteca-musicas.js'))(w);
+  for (const g of w.BolinhoBiblioteca.jogos) g.musicas = g.musicas.filter((m) => seen.has(m.a));
+  w.BolinhoBiblioteca.jogos = w.BolinhoBiblioteca.jogos.filter((g) => g.musicas.length);
+  change('/kids/biblioteca-musicas.js', 'window.BolinhoBiblioteca = ' + JSON.stringify(w.BolinhoBiblioteca) + ';\n');
   put('/solverone-dados/recursos/kids.json', Buffer.from(JSON.stringify({ recursos: off })));
   put('/solverone-dados/recursos/global.json', Buffer.from('{"recursos":{}}'));
-  return { files, shelf };
+  return { files, shelf, songs };
 }
 module.exports = { bundle, gameFiles };
 

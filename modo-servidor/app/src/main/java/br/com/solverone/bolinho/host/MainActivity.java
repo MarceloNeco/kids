@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -19,12 +20,28 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    remember();
     WebView w = new WebView(this);
     w.setBackgroundColor(Color.rgb(13, 11, 30));
     w.getSettings().setJavaScriptEnabled(true);
     w.addJavascriptInterface(new Host(), "Host");
     setContentView(w);
     w.loadUrl("file:///android_asset/host/index.html");
+  }
+
+  /** Keeps the last error that closed the app, and shows it when the app opens again (RN-14). */
+  private void remember() {
+    final SharedPreferences kept = getSharedPreferences("host", MODE_PRIVATE);
+    if (kept.contains("crash")) { HostService.detail = kept.getString("crash", ""); HostService.error = "server"; HostService.step = "error"; kept.edit().remove("crash").apply(); }
+    final Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+    Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+      @Override public void uncaughtException(Thread t, Throwable e) {
+        StringBuilder s = new StringBuilder("Android ").append(Build.VERSION.RELEASE).append(' ').append(Build.MODEL).append(" | ").append(e);
+        for (int i = 0; i < Math.min(5, e.getStackTrace().length); i++) s.append(" | ").append(e.getStackTrace()[i]);
+        kept.edit().putString("crash", s.toString()).commit();
+        before.uncaughtException(t, e);
+      }
+    });
   }
 
   private String needed() { return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.NEARBY_WIFI_DEVICES : Manifest.permission.ACCESS_FINE_LOCATION; }
@@ -44,7 +61,7 @@ public class MainActivity extends Activity {
   private final class Host {
     @JavascriptInterface public String state() {
       try {
-        return new JSONObject().put("step", HostService.step).put("error", HostService.error).put("name", HostService.name).put("password", HostService.password).put("address", HostService.address)
+        return new JSONObject().put("step", HostService.step).put("error", HostService.error).put("detail", HostService.detail).put("name", HostService.name).put("password", HostService.password).put("address", HostService.address)
           .put("battery", ((BatteryManager) getSystemService(Context.BATTERY_SERVICE)).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)).toString();
       } catch (JSONException e) { return "{}"; }
     }
