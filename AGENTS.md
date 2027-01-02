@@ -217,7 +217,22 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+- Last delivery: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
+  on a real TV the arrows of the remote walk through the buttons of the menu** (owner, on the TV of the house, 01/Jan/2027: "O Labirinto aparece inteiro, mas as
+  setas não mexem no menu"; "Faz o que tem que ser feito aí, de labirinto"; PENDENCIAS #162, in part; spec `docs/specs/setas-na-tv.md`, RN-1 to RN-9, CA-1 to
+  CA-13; test `teste/tv-keys.test.js`, committed red before the code). New shared piece `tv-keys.js` (root; old JavaScript): it switches on only on a real TV
+  (the rule of `kids.js`), keeps one button chosen (class `tvk-on`, a thick outline), the arrow goes to the nearest button that way (same row or column first),
+  OK presses it, a window (`role="dialog" aria-modal="true"`) keeps the choice inside, and **an open window wins over the game** (the "leave the game?" window
+  during a match). A game calls `BolinhoTvKeys.start({ playing, first })`: while `playing()` is true the piece is quiet and the keys are the game's. **Only
+  Labirinto loads it; a game that adds it must say when it is playing, or its own arrows stop.** A button scrolled out of sight inside a box that scrolls counts
+  and comes into sight when chosen (help open on a 1280 × 720 TV). One press walks one button however the TV tells the key (down, press, up, or only one of
+  them); OK held down presses once. The Back key was left with each game. Checked in the lab on a Chromium 79 too (`ferramentas/tv79.js`, `extra`). One
+  independent review: "não pode publicar", 4 findings reproduced (2 medium, 2 low), each fixed after its red test (CA-11 to CA-13). **A test that asks the
+  piece where the arrows lead without walking is wrong when the page scrolls: walk with real keys (`BolinhoTvKeys.choose`).** Battery: Labirinto, the shelf
+  watchers and the quick tests of every folder; the full battery of the other games was not run (no file of theirs changed; `sw-comum.js` got a new fingerprint,
+  so every game downloads again once). Shelf 258. **Not tried on the real TV.** Next: the owner tries the Labirinto on the TV; then FRUTA PODRE, TIJOLAÇO and
+  Enigmatic (spec, slice 1b).
+- Before: 01/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.9 and 3D 0.1.6: the little picture of an accessory never cuts the buddy's head** (owner and his daughter, 01/Jan/2027, 3D game on the phone: "a bolsas e
   mochilas tá cortando a cabeça. Tá muito ruim isso, né? Tem que melhorar"; PENDENCIAS #166; spec `docs/specs/amiguinho-figurinhas.md`, RN-1 to RN-6, CA-1 to
   CA-7; test `meu-amiguinho-3d/teste/thumbs.test.js`, which runs both games, committed red before the code: 477 pictures cut the head in the 3D game). All in
