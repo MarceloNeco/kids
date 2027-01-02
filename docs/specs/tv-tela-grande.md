@@ -19,6 +19,8 @@ tablet, notebook, tela larga, TV).
 | RN-5 | **Novidades na TV:** ao abrir, um botão da janela está escolhido; as setas andam por todos os botões dela (jogos, "Legal!", "Não mostrar mais", fechar) e não saem dela; OK aperta. Fechada, a escolha volta para a estante |
 | RN-6 | **Labirinto na TV:** o menu usa a RN-1 (a letra cresce), e a linha da versão fica afastada do ▶ Jogar: o contorno da escolha não encosta nela |
 | RN-7 | A peça `tv-keys.js` ganha: `big: true` no `start` (liga a RN-1 na página), `window: função` (a página diz qual janela prende as setas; sem isso, vale a regra de antes) e um terceiro parâmetro em `from(el, lado, lista)` (anda só entre os elementos dados, mesmo fora da tela) |
+| RN-8 | **Na TV, as setas chegam aos botões de cima da estante:** Bolinho FM e os filtros (dono, na TV, 01/Jan/2027: "você não consegue ir lá no bolinho FM sem ser com o mouse"). OK aperta |
+| RN-9 | **Bolinho FM na TV:** com a janela aberta, as setas andam pelos botões dela (abas, músicas, fechar, a barra do que toca) e não saem dela; OK aperta. A tela da letra (pausar, próxima, anterior, misturar, repetir) também (dono: "no módulo de música só o mouse funciona"). Com o clipe por cima, as teclas são dele, como antes |
 
 ## 3. Critérios de aceite
 Testes em `teste/tv-big.test.js`. "Na TV" = navegador com nome de TV, sem toque.
@@ -32,12 +34,15 @@ Testes em `teste/tv-big.test.js`. "Na TV" = navegador com nome de TV, sem toque.
 | CA-5 | Dada a janela de novidades na TV, então um botão dela está escolhido, as setas alcançam todos os botões dela e nenhum de fora; OK no fechar fecha e um Jogar da estante fica escolhido | seta mexer na estante atrás da janela | sim |
 | CA-6 | Dado o Labirinto na TV de 1920 × 1080, então a letra-base é 26,7, as escolhas do menu ocupam 40 % da largura ou mais, tudo cabe sem etapas e sem rolar, e entre o ▶ Jogar e a linha da versão há 20 pontos ou mais | versão encostada no botão; menu cortado | sim |
 | CA-7 | A estante guarda e carrega a peça `tv-keys.js` antes do `kids.js` | sem teste de arquivo | sim |
+| CA-8 | Dada a estante na TV, quando subo com as setas a partir dos jogos, então chego aos filtros e ao botão Bolinho FM; OK no Bolinho FM abre a janela | botão de cima que só o ponteiro alcança | sim |
+| CA-9 | Dado o Bolinho FM aberto na TV, então um botão dele está escolhido, as setas alcançam as abas, as músicas e o fechar, sem sair da janela; OK no fechar fecha e a estante volta a ter a escolha | seta mexer na estante atrás | sim |
+| CA-10 | Dada a tela da letra aberta na TV, então as setas alcançam pausar, próxima, anterior, misturar, repetir e fechar, sem sair dela; OK aperta; fechada, a escolha volta para o Bolinho FM | só o ponteiro alcançar os botões da música | sim |
 
 ## 4. Desempenho
 A RN-1 é uma conta por página e a cada mudança de tamanho. A RN-3 mede os botões da estante uma vez por tecla.
 
 ## 5. Fora desta versão
-Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em telas muito largas; o Bolinho FM e o clipe pelas setas; a TV real (só o dono testa).
+Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em telas muito largas; o clipe pelas setas; o botão do idioma e os outros botões pequenos da estante pelas setas; o clipe que engasga ao carregar (pendência #168); a TV real (só o dono testa).
 
 ## 6. Histórico
 | Data | O que mudou |

@@ -12,6 +12,11 @@
   var computer = /Windows NT|Macintosh|X11|CrOS/i.test(navigator.userAgent || '');
   var real = tv || (!toque && !computer);
   if (real) document.documentElement.classList.add('real-tv');   // radio.js puts the lyrics button out of the way of the games
+  // on a real TV the page is big (the base letter follows the screen) and the arrows walk the news window (tv-keys.js, docs/specs/tv-tela-grande.md)
+  var K = window.BolinhoTvKeys;
+  if (real && K) { K.big(); K.start({ playing: function () { return true; }, first: function (w) { return w && w.querySelector('li a, .let-play, .bib-lista button'); },
+    // the windows whose buttons the arrows walk: the news, the lyrics screen (pause, next, shuffle, repeat) and Bolinho FM; the clip has its own keys
+    window: function () { var b = document.body.classList; return document.querySelector('.nov:not([hidden])') || (b.contains('clipe-aberto') ? null : document.querySelector('.let:not([hidden])') || (b.contains('bib-aberta') ? document.querySelector('.bib') : null)); } }); }
   if (real) cards.forEach(function (c) {
     var p = c.closest('.card').getAttribute('data-tv');
     if (p && c.href) c.href = c.href + (c.href.indexOf('?') < 0 ? p : p.replace('?', '&'));
@@ -25,7 +30,15 @@
   function todos() {   // só os jogos que o filtro da estante deixou à vista (catalogo.js), e o 📺 da rádio no fim
     var v = cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); }), b = document.querySelector('.radio .r-clipe');
     if (b) v = v.concat([b]);
-    return v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
+    v = v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
+    // on a real TV the arrows also reach Bolinho FM and the filters, above the games (docs/specs/tv-tela-grande.md, RN-8)
+    if (real) v = v.concat([].slice.call(document.querySelectorAll('#btBiblioteca, .filtros .f-bt')).filter(function (e) { return e.offsetParent; }));
+    return v;
+  }
+  // where an arrow leads: the nearest Play that way (without the piece, the next or the one before, as it was)
+  function walk(way) {
+    var l = todos(), n = K ? l.indexOf(K.from(l[i], way, l)) : (i + (way === 'right' || way === 'down' ? 1 : -1) + l.length) % l.length;
+    if (n >= 0) foco(n);
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
   // on a TV the chosen game goes to the middle: never under the radio (docs/specs/estante-tv-antiga.md, RN-4)
@@ -45,7 +58,8 @@
     if (e.type === 'keydown' && !e.repeat) alheia = false;
     if (aberta()) { if (e.type === 'keydown') alheia = true; return; }   // o telão do clipe cuida das teclas dele; no Bolinho FM, o teclado é da página (busca e botões)
     var k = e.key || '', c = e.keyCode || e.which || 0, agora = Date.now();
-    var dir = (k === 'ArrowRight' || k === 'Right' || c === 39) ? 1 : (k === 'ArrowDown' || k === 'Down' || c === 40) ? 1 : (k === 'ArrowLeft' || k === 'Left' || c === 37) ? -1 : (k === 'ArrowUp' || k === 'Up' || c === 38) ? -1 : 0;
+    // each arrow goes its own way: down in the column, right in the row (docs/specs/tv-tela-grande.md, RN-3)
+    var dir = (k === 'ArrowRight' || k === 'Right' || c === 39) ? 'right' : (k === 'ArrowDown' || k === 'Down' || c === 40) ? 'down' : (k === 'ArrowLeft' || k === 'Left' || c === 37) ? 'left' : (k === 'ArrowUp' || k === 'Up' || c === 38) ? 'up' : '';
     var ok = k === 'Enter' || k === 'OK' || k === ' ' || c === 13 || c === 32;
     if (!dir && !ok) return;
     var ae = document.activeElement;
@@ -55,7 +69,7 @@
     if (agora - ultimo < 350 && ultimaTecla === assinatura) { e.preventDefault(); return; }
     ultimo = agora; ultimaTecla = assinatura;
     e.preventDefault();
-    if (dir) foco(i + dir); else { var alvo = todos()[i]; if (alvo.href && alvo.href.indexOf('#') < 0) location.href = alvo.href; else alvo.click(); }
+    if (dir) walk(dir); else { var alvo = todos()[i]; if (alvo.href && alvo.href.indexOf('#') < 0) location.href = alvo.href; else alvo.click(); }
   }
   ['keydown', 'keypress', 'keyup'].forEach(function (t) { window.addEventListener(t, tecla, true); });
   cards.forEach(function (c) { c.addEventListener('focus', function () { i = Math.max(0, todos().indexOf(c)); }); c.addEventListener('mouseenter', function () { i = Math.max(0, todos().indexOf(c)); }); });

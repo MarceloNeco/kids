@@ -3,7 +3,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
 const TV_NAME = 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager';
 const TV = { viewport: { width: 1920, height: 1080 }, userAgent: TV_NAME }, TV720 = { viewport: { width: 1280, height: 720 }, userAgent: TV_NAME };
 const PC = { viewport: { width: 1280, height: 800 } }, PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, TABLET = { viewport: { width: 800, height: 1280 }, hasTouch: true, isMobile: true };
@@ -17,17 +17,22 @@ test.before(async () => {
   server = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/solverone-dados/recursos/kids.json') { r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end('{"recursos":{}}'); }
     p = p.replace(/^\/kids/, ''); if (p.endsWith('/')) p += 'index.html';
-    fs.readFile(path.join(ROOT, p), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(b); });
+    // with byte ranges, like the site: without them a song does not play
+    const f = path.join(ROOT, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+    const size = fs.statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ''), from = m ? +m[1] : 0, to = m && m[2] ? +m[2] : size - 1, h = { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1 };
+    if (m) h['Content-Range'] = 'bytes ' + from + '-' + to + '/' + size;
+    r.writeHead(m ? 206 : 200, h); fs.createReadStream(f, { start: from, end: to }).pipe(r);
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + server.address().port + '/kids/';
-  browser = await chromium.launch();
+  browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 });
 test.after(async () => { await browser.close(); server.close(); });
 
 // the shelf; news = true shows the window with the ten pieces of news, false keeps it away
 async function shelf(kind, news) {
   const ctx = await browser.newContext(Object.assign({ locale: 'pt-BR', serviceWorkers: 'block' }, kind));
-  await ctx.addInitScript(([now, hide]) => { Date.now = () => now; try { localStorage.setItem('bolinho:idioma', 'pt'); if (hide) localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); } catch (e) {} }, [TODAY, !news]);
+  await ctx.addInitScript(([now, hide]) => { Date.now = () => now + performance.now();   /* the day is fixed, the clock still runs (the shelf times its keys) */ window.__sounds = []; const A = window.Audio; window.Audio = function () { const x = new A(...arguments); x.muted = true; window.__sounds.push(x); return x; };
+    try { localStorage.setItem('bolinho:idioma', 'pt'); localStorage.setItem('bolinho:radio:pausado', '1'); if (hide) localStorage.setItem('bolinho:novidades-ocultas', '["*"]'); } catch (e) {} }, [TODAY, !news]);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   await ctx.route('**/kids/catalogo.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: CATALOG +
     `\n(function (news) { BolinhoCatalogo.jogos.forEach(function (j) { delete j.novo; delete j.atualizado; Object.assign(j, news[j.id] || {}); }); })(${JSON.stringify(NEWS)});` }));
@@ -86,9 +91,9 @@ test('CA-3: on the shelf each arrow goes its own way, on the TV and on a compute
       await press(pg, 'ArrowLeft'); const e = await at(pg);
       assert.equal(e.game, a.game, 'left comes back to where it began');
       // only down: every step is lower in the same column, until the last one, where it stays on a card
-      let last = e, steps = 0;
-      for (let i = 0; i < 14; i++) { await press(pg, 'ArrowDown'); const n = await at(pg); if (!n || n.game === last.game) break; assert.equal(n.x, a.x, 'still the first column at step ' + i); assert.ok(n.y > last.y); last = n; steps++; }
-      assert.ok(steps >= 4, 'walked down the column: ' + steps);
+      let last = e, steps = 0; const trail = [];
+      for (let i = 0; i < 14; i++) { await press(pg, 'ArrowDown'); const n = await at(pg); trail.push(n ? n.game + '@' + n.x + ',' + n.y : 'none'); if (!n || n.game === last.game) break; assert.equal(n.x, a.x, 'still the first column at step ' + i); assert.ok(n.y > last.y); last = n; steps++; }
+      assert.ok(steps >= 4, 'walked down the column: ' + steps + ' (' + trail.join(' > ') + ')');
       const end = await pg.evaluate(() => { const el = document.activeElement; return el && (el.classList.contains('c-jogar') || !!el.closest('.radio, .bc-nova')); });
       assert.ok(end, 'the choice is still on a button of the shelf');
       // the radio can still be reached
@@ -129,10 +134,11 @@ test('CA-5: on the TV the arrows walk the news window and never leave it; closin
     assert.equal(await pg.evaluate(() => !document.querySelector('.card.sel') || !document.querySelector('.card.sel').contains(document.activeElement)), true, 'the shelf behind did not move');
     await pg.evaluate(() => BolinhoTvKeys.choose(document.querySelector('.nov-x')));
     await pg.keyboard.press('Enter'); await pg.waitForTimeout(500);
-    assert.equal(await pg.evaluate(() => document.querySelector('.nov').hidden), true, 'closed');
+    assert.equal(await pg.evaluate(() => !document.querySelector('.nov:not([hidden])')), true, 'closed');
     assert.equal(await pg.evaluate(() => document.querySelectorAll('.tvk-on').length), 0, 'the mark of the window is gone');
     await press(pg, 'ArrowDown');
-    assert.ok((await at(pg)).focus, 'the shelf has the choice again');
+    const back = await pg.evaluate(() => { const a = document.activeElement; return { card: !!(a && a.classList.contains('c-jogar')), what: a ? a.tagName + '.' + a.className : 'none', sel: !!document.querySelector('.card.sel') }; });
+    assert.ok(back.card && back.sel, 'the shelf has the choice again: ' + JSON.stringify(back));
   } finally { await pg.shut(); }
 });
 
@@ -149,6 +155,76 @@ test('CA-6: on the TV the menu of the Labirinto is big, whole, and the version l
     assert.ok(m.share >= 0.4, 'the choices take ' + Math.round(m.share * 100) + ' % of the width');
     assert.ok(m.gap >= 20, 'between Play and the version: ' + m.gap);
     assert.equal(m.steps, false, 'no steps'); assert.ok(m.fits, 'everything on the screen'); assert.equal(m.scrolls, false); assert.deepEqual(m.chosen, ['btJogar']);
+  } finally { await pg.shut(); }
+});
+
+test('CA-8 and CA-9: on the TV the arrows reach the filters and Bolinho FM, and walk inside Bolinho FM', async () => {
+  const pg = await shelf(TV);
+  try {
+    const focus = () => pg.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.className.split(' ')[0]) : ''; });
+    const seen = new Set();
+    for (let i = 0; i < 4; i++) { await press(pg, 'ArrowUp'); seen.add(await focus()); }
+    for (let i = 0; i < 8; i++) { await press(pg, 'ArrowRight'); seen.add(await focus()); }
+    for (let i = 0; i < 9; i++) { await press(pg, 'ArrowLeft'); seen.add(await focus()); }
+    for (let i = 0; i < 3 && await focus() !== 'btBiblioteca'; i++) { await press(pg, 'ArrowUp'); seen.add(await focus()); }
+    assert.ok(seen.has('f-bt'), 'the filters are reached: ' + [...seen].join(' '));
+    assert.equal(await focus(), 'btBiblioteca', 'Bolinho FM is reached: ' + [...seen].join(' '));
+    await press(pg, 'Enter'); await pg.waitForSelector('body.bib-aberta'); await pg.waitForTimeout(600);
+    const here = () => pg.evaluate(() => { const e = document.querySelectorAll('.tvk-on'); return e.length === 1 ? { in: !!e[0].closest('.bib') } : { count: e.length }; });
+    assert.ok((await here()).in, 'a button of Bolinho FM is chosen');
+    await pg.evaluate(() => { document.querySelectorAll('.bib button, .bib a[href]').forEach((e, i) => { e.dataset.k = 'k' + i; }); });
+    const names = new Set([await pg.evaluate(() => BolinhoTvKeys.chosen().dataset.k)]), todo = [...names];
+    while (todo.length) {
+      const from = todo.shift();
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+        await pg.evaluate((k) => BolinhoTvKeys.choose(document.querySelector('[data-k="' + k + '"]')), from);
+        await pg.keyboard.press(key);
+        const now = await here(); assert.ok(now.in, key + ' from ' + from + ' left Bolinho FM: ' + JSON.stringify(now));
+        const k = await pg.evaluate(() => BolinhoTvKeys.chosen().dataset.k); if (k && !names.has(k)) { names.add(k); todo.push(k); }
+      }
+    }
+    const kinds = await pg.evaluate((ks) => ks.map((k) => { const e = document.querySelector('[data-k="' + k + '"]'); return e.classList.contains('bib-x') ? 'close' : e.closest('.bib-abas') ? 'tab' : e.closest('.bib-lista') ? 'song' : 'other'; }), [...names]);
+    for (const want of ['close', 'tab', 'song']) assert.ok(kinds.includes(want), 'reached a ' + want + ': ' + kinds.join(' '));
+    assert.ok(kinds.filter((k) => k === 'song').length >= 8, 'the songs are reached');
+    await pg.evaluate(() => BolinhoTvKeys.choose(document.querySelector('.bib-x')));
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(600);
+    assert.equal(await pg.evaluate(() => document.body.classList.contains('bib-aberta')), false, 'closed');
+    assert.equal(await pg.evaluate(() => document.querySelectorAll('.tvk-on').length), 0);
+    await press(pg, 'ArrowDown'); await press(pg, 'ArrowDown');
+    assert.ok(await pg.evaluate(() => document.activeElement.classList.contains('c-jogar') || document.activeElement.classList.contains('f-bt')), 'the shelf has the choice again');
+  } finally { await pg.shut(); }
+});
+
+test('CA-10: on the TV the arrows walk the lyrics screen: pause, next, before, shuffle, repeat and close', async () => {
+  const pg = await shelf(TV);
+  try {
+    await pg.click('#btBiblioteca'); await pg.waitForSelector('.bib:not([hidden]) .bib-abas');
+    await pg.click('.bib li[data-id] .tocar'); await pg.waitForFunction(() => window.__sounds.some((x) => !x.paused && x.currentTime > 0), null, { timeout: 10000 });
+    await pg.click('.bib-agora [data-faz="letra"]', { timeout: 3000 }); await pg.waitForSelector('.let:not([hidden])', { timeout: 4000 }); await pg.waitForTimeout(600);
+    const here = () => pg.evaluate(() => { const e = document.querySelectorAll('.tvk-on'); return e.length === 1 ? { in: !!e[0].closest('.let'), what: e[0].getAttribute('data-let') } : { count: e.length }; });
+    assert.ok((await here()).in, 'a button of the lyrics screen is chosen: ' + JSON.stringify(await here()));
+    // every button and bar of the screen gets a name, so the walk goes through the ones without one (the time bar, the lines of the lyrics)
+    await pg.evaluate(() => { document.querySelectorAll('.let:not([hidden]) button, .let:not([hidden]) input, .let:not([hidden]) a[href]').forEach((e, i) => { e.dataset.k = e.getAttribute('data-let') || 'k' + i; }); });
+    const names = new Set([await pg.evaluate(() => BolinhoTvKeys.chosen().dataset.k)]), todo = [...names];
+    while (todo.length && names.size < 30) {
+      const from = todo.shift();
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+        await pg.evaluate((k) => BolinhoTvKeys.choose(document.querySelector('.let:not([hidden]) [data-k="' + k + '"]')), from);
+        await pg.keyboard.press(key);
+        const now = await here(); assert.ok(now.in, key + ' from ' + from + ' left the lyrics: ' + JSON.stringify(now));
+        const k = await pg.evaluate(() => BolinhoTvKeys.chosen().dataset.k); if (k && !names.has(k)) { names.add(k); todo.push(k); }
+      }
+    }
+    for (const want of ['toca', 'prox', 'ant', 'misturar', 'repetir', 'fechar']) assert.ok(names.has(want), 'the arrows reach ' + want + ': ' + [...names].join(' '));
+    // OK presses: shuffle turns on
+    const was = await pg.getAttribute('.let:not([hidden]) [data-let="misturar"]', 'aria-pressed');
+    await pg.evaluate(() => BolinhoTvKeys.choose(document.querySelector('.let:not([hidden]) [data-let="misturar"]')));
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+    assert.notEqual(await pg.getAttribute('.let:not([hidden]) [data-let="misturar"]', 'aria-pressed'), was, 'OK pressed shuffle');
+    await pg.evaluate(() => BolinhoTvKeys.choose(document.querySelector('.let:not([hidden]) [data-let="fechar"]')));
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(600);
+    assert.equal(await pg.evaluate(() => !!document.querySelector('.let:not([hidden])')), false, 'closed');
+    assert.ok((await pg.evaluate(() => { const e = document.querySelector('.tvk-on'); return !!(e && e.closest('.bib')); })), 'back in Bolinho FM, with a button chosen');
   } finally { await pg.shut(); }
 });
 
