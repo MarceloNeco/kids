@@ -57,19 +57,23 @@
     '.nov .ic img{width:64px;height:64px;border-radius:16px;display:block}' +
     '.nov .tx{flex:1;min-width:0}' +
     '.nov .tx b{display:block;font-size:1.1rem}' +
-    '.nov .tx span{display:block;color:#cfc9ee;font-size:.88rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
-    '.nov .nov-atu .tx span,.nov .tx .nov-change{-webkit-line-clamp:3}.nov .tx .nov-change{margin-top:.3rem;color:#c6ff3d}' +
+    '.nov .tx span{display:block;color:#cfc9ee;font-size:.88rem;line-height:1.35}' +
+    '.nov .tx .nov-change{margin-top:.3rem;color:#c6ff3d}' +
     '.nov .jg{flex:none;padding:.45rem .8rem;border-radius:999px;background:#c6ff3d;color:#1a1446;font-weight:800;font-size:.9rem}' +
     '.nov .ok{display:block;width:100%;margin-top:1rem;min-height:48px;border:0;border-radius:999px;background:linear-gradient(90deg,#c6ff3d,#3ee8ff);color:#1a1446;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}' +
     '.nov .nunca{display:block;width:100%;margin-top:.5rem;min-height:44px;border:0;background:none;color:#b3acd6;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer}' +
     '.nov .ok:focus-visible,.nov-x:focus-visible,.nov .nunca:focus-visible{outline:3px solid #ffd166;outline-offset:2px}' +
+    // upright phone: icon, name and Play on the first row, the whole text below, as wide as the card (docs/specs/novidades.md, RN-7)
+    '@media (max-width:40rem){.nov li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem .7rem}.nov .tx{display:contents}.nov .tx b{grid-row:1;grid-column:2;line-height:1.2}' +
+    '.nov .tx span{grid-column:1/-1;font-size:.95rem}.nov .tx .nov-change{margin-top:0}.nov .jg{grid-row:1;grid-column:3}.nov .ic,.nov .ic img{width:48px;height:48px;border-radius:13px}.nov .ic{grid-row:1;font-size:1.8rem}}' +
+    '@media (max-width:24rem){.nov .tx b{font-size:1rem}.nov .jg{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}.nov .jg-w{display:none}}' +
     // wide screens (notebook, widescreen, TV): a wide window with the list in columns (docs/specs/tv-tela-grande.md)
     '.nov li{min-width:0}' +
     '@media (min-width:60rem){.nov-c{width:min(62rem,100%)}.nov ul{grid-template-columns:1fr 1fr}.nov .ok,.nov .nunca{width:auto;min-width:18rem;margin-left:auto;margin-right:auto}}' +
     '@media (min-width:60rem){.nov .nov-pe{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.8rem}.nov .nov-pe .ok,.nov .nov-pe .nunca{margin:0;min-width:16rem}}' +
     // on a TV: three columns, the whole card is the button (no Play pill), two lines of text, so ten pieces of news fit the screen
     'html.real-tv .nov-c{width:min(68rem,100%);padding-top:1rem}html.real-tv .nov ul{grid-template-columns:1fr 1fr 1fr;gap:.5rem}' +
-    'html.real-tv .nov .jg{display:none}html.real-tv .nov li a{padding:.5rem .7rem}html.real-tv .nov .tx span{-webkit-line-clamp:2}' +
+    'html.real-tv .nov .jg{display:none}html.real-tv .nov li a{padding:.5rem .7rem}html.real-tv .nov .tx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
     'html.real-tv .nov .sub{margin-bottom:.5rem}html.real-tv .nov ul+.sub{margin-top:.7rem}';
   d.head.appendChild(css);
 
@@ -87,7 +91,7 @@
       return '<li><a href="' + esc(j.url) + '" style="--c:' + esc(j.cor) + '" data-jogo="' + esc(j.id) + '">' +
         '<span class="ic">' + (j.img ? '<img src="' + esc(j.img) + '" alt="">' : esc(j.ico)) + '</span>' +
         '<span class="tx"><b>' + esc(nome) + '</b><span>' + esc(txt) + '</span>' + (change ? '<span class="nov-change">✨ ' + esc(change) + '</span>' : '') + '</span>' +
-        '<span class="jg">' + T('▶ Jogar', '▶ Play', '▶ Jugar') + '</span></a></li>';
+        '<span class="jg">▶<span class="jg-w"> ' + T('Jogar', 'Play', 'Jugar') + '</span></span></a></li>';
     }
     if (novos.length) {
       h += '<p class="sub">' + (novos.length === 1 ? T('Chegou um jogo novo no Bolinho:', 'A new game just arrived at Rainy Day Donuts:', 'Ha llegado un juego nuevo a Buñuelos de Lluvia:')
