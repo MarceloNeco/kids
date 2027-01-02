@@ -219,7 +219,29 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 263: the badge "ready without
+- Last delivery: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+  that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
+  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #178; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
+  RN-103 to RN-110, CP-1 to CP-11; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or
+  was captured (11 to 25) has a walk, how far aside she goes so that the foot that holds her stays put (`stride`, `stroll`: the foot on the floor within `GRIP`;
+  with both down, the one that moves less, and it goes on being the one until the other clearly is, `SURER`; what is left after a round is taken away little by
+  little; at most `ROOM` = 200 points times the legs); `P.shift` carries it and `girls()` moves the figure (`walk`). The girl in the middle walks the whole way;
+  each friend as far as the stage lets (`share`, `EDGE`), and on a narrow stage the friends come a little closer (`CLOSE`, `MOST`). **The walk of a move is made
+  once, for a body of reference, ahead, 16 poses a frame (`warm`, called in every frame of the stage); no move that walks comes before all are made (`sided`):
+  made whole in the first frame of a move it was 250 to 500 poses at once, and the older pose-count test of the phone (CA-50) caught it in the battery.** In a
+  dance the head turns at most 18 degrees (`HEAD`, `headed`: the face is a painting of the front), and with hair that hangs behind, the hair of the head painting
+  beside the neck follows the head alone (`BESIDE` in `painted-rig.js`, `opt.long`): no straight step nor light line at the shoulder. **A new move must pass
+  `balada-chao.test.js`.** **`walk` was already a name of `painted-stage.js` (the runway): the new one is `stroll`; and a comment at the end of a statement in the
+  middle of a one-line function swallowed the rest of the line again (`node --check` first).** **A test that asks the plan for future turns before the pictures of
+  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#178): the moves
+  that are slides by nature (11, 13, 14, 15, 17, 22) still slide in part; at the extremes the girl in the middle covers a friend for a moment; the selfie button
+  shows only with a phone in the look. One independent review: "cannot be published yet", 3 findings reproduced (2 medium, 1 low), each fixed after its red test:
+  grown-ups' longer legs took a friend to 57 points from the border of a narrow phone (CP-9), the older test CI-8 kept the last look instead of the best one, the
+  light of the shoes jumped when a selfie began in the middle of a walk (CP-10); and no walking move before the walks are made has a test now (CP-11). Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 264. Not tried on a
+  real phone, tablet or TV. Next: 0.36.0, the three-quarter head in the turn (the 12 paintings are cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/tres-quartos/recorte/`); then the audience at the runway and the shadow under each shoe (48 paintings in
+  `passagens/materiais/purpurina-pintada/plateia/`).
+- Before: 02/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 263: the badge "ready without
   internet" at the top** (owner, 02/Jan/2027: "se eu tenho tudo local no meu celular, ele tem que ter um status (...) eu acho que isso não está perfeito ainda"; PENDENCIAS
   #171; spec `docs/specs/estante-pronto-sem-internet.md`, RN-1 to RN-11, CA-1 to CA-16; test `teste/offline-ready.test.js`, committed red before the code). All in `jogos.js`
   and `estante.css`: `#pronto` beside Bolinho FM, `#prontoInfo` under it, one count (`estado()`) for the badge and for the panel at the end of the page. **A game counts as kept
