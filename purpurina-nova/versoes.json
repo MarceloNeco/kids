@@ -2,6 +2,26 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.36.0",
+      "data": "02/Jan/2027",
+      "hora": "07:00:00",
+      "pt": [
+        "O desfile agora tem plateia: doze crianças sentadas dos dois lados batem palma, acenam, piscam, tiram foto e viram o rosto para acompanhar quem desfila.",
+        "Na voltinha, o rosto passa por uma pintura de meio lado antes do perfil, em todos os doze penteados: ele não aparece mais espremido.",
+        "A sombra de cada tênis fica embaixo dele, mesmo com o pé aberto para o lado."
+      ],
+      "en": [
+        "The runway now has an audience: twelve children sitting on both sides clap, wave, blink, take photos and turn their faces to follow whoever is walking.",
+        "In the turn, the face goes through a half-turned painting before the profile, in all twelve hairstyles: it no longer looks squeezed.",
+        "Each shoe has its shadow right under it, even with the foot turned out."
+      ],
+      "es": [
+        "La pasarela ya tiene público: doce niños sentados a los dos lados aplauden, saludan, parpadean, hacen fotos y giran la cara para seguir a quien desfila.",
+        "En la vuelta, la cara pasa por una pintura de medio lado antes del perfil, en los doce peinados: ya no se ve apretada.",
+        "La sombra de cada zapatilla queda justo debajo, también con el pie abierto hacia un lado."
+      ]
+    },
+    {
       "versao": "0.35.0",
       "data": "02/Jan/2027",
       "hora": "01:30:00",

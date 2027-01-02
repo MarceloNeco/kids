@@ -129,12 +129,13 @@ test('CM-6: from the side the two legs are told apart: the far one is darker', {
 test('CM-7: on the way back the long hair is no dark block behind her far shoulder, and on the way in the lock is still there', { timeout: 600000 }, async () => {
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
-      const g = await T.made(), out = { turned: T.turned(g) }, dark = (r, gg, b) => T.hair(r, gg, b) && r < 170;
+      const g = await T.made({ head: 'bow' }), out = { turned: T.turned(g) }, dark = (r, gg, b) => T.hair(r, gg, b) && r < 170;
       for (const d of [305, 311, 316, 321]) out['back ' + d] = T.count(T.frame(g, T.pose(g, T.at(g, d))), [360, 330, 720, 480], dark);
       for (const d of [33, 38]) out['in ' + d] = T.count(T.frame(g, T.pose(g, T.at(g, d))), [0, 330, 360, 480], dark);
       return out;
     });
     drawn(r);
+    // with a bow on: without anything on the head, half turned she has the painting of three quarters, and its long hair is no block (section 25)
     // measured before: 8617, 7848, 6450 and 5014 dark points of hair beside her back on the way back; after: 3526, 2783, 1847 and 1106. On the way in, 2544 and 2700 before and after
     for (const k in r) { if (k.startsWith('back')) assert.ok(r[k] <= 4500, [k, 'dark points of hair behind her far shoulder', r[k], 'at most 4500'].join(' ')); else assert.ok(r[k] >= 2000, [k, 'the lock behind her shoulder on the way in', r[k], 'at least 2000'].join(' ')); }
   });

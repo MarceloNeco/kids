@@ -220,7 +220,26 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, seventh (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **host app 0.1.0: one Android phone
+- Last delivery: 02/Jan/2027, eighth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.36.0: the face half turned in the
+  turn, an audience at the runway, the shadow of each shoe under it** (owner, 01 and 02/Jan/2027: "faça o giro do rosto bom"; "que porra de desfile é esse que não tem
+  ninguém assistindo?"; PENDENCIAS #181; spec `docs/specs/purpurina-personagem-pintada.md`, section 25, RN-95 to RN-102 and RN-118 to RN-120, CN-1 to CN-14, and section
+  27, RN-111 to RN-117, PL-1 to PL-8; tests `quarto.test.js` and `plateia.test.js`, committed red before the code). **Face:** each of the 12 heads has a painting of three
+  quarters, `painted/quarter-<hair>.webp` (225 KB in all; masks as in the side paintings; `REF` and `QUARTERS` in `painted-stage.js`); from sin 0.4 to the side painting it
+  takes the place of the round head in one frame, turned over for the other side, and goes on turning a little by the skull (`SKULL`). Its neck goes to the edges of the neck of
+  the body (`tug`, `neck` of each head); with long hair the round head is cut further down (`THROAT[1]`) and the neck of the painting is longer. Not with something on the
+  head or on the face (the turn is then the one of before), nor in a dance. **A new head needs its `quarter-` painting** (script `quartos.py` in `frentes`,
+  `passagens/materiais/purpurina-pintada/tres-quartos/`; a bow stays whole: `tie`). **Audience:** `painted-crowd.js` has no clock and no draw of its own: `seats(U)` (wide
+  and narrow stage), `doing(seat, t, her)` (claps, waves, blinks, takes a photo, the face follows her behind a blink), `draw`, `load`; 12 children, one a head
+  of the game, 4 poses each (`painted/crowd-<hair>.webp`), the hall without its empty chairs is `fundos/passarela-vazia.webp`; the show never waits for them; with less motion
+  they stand still; nobody on the runway nor in front of her. They are in the photo and in the GIF (6.0 MB, it was 4.9). **Shadow:** `R.toe`. **Older criteria changed, spec first,
+  because they compared with the squeezed face that is no longer there: CM-7 (with a bow on), CK-13 (without the new painting), CK-5 (15 degrees instead of 45).** **A test that
+  looks for a colour in a girl with pink hair counts the hair: measure what the dot changes in the drawing (`nose` in `quarto.test.js`).** **The drawing of a child of the game is about 50 points higher than her
+  painting: read the rows on the drawing, never on the painting.** 62 credits of the owner's image account (14 heads, 48 audience). One independent review: 7 findings reproduced. Three red tests of
+  that moment (already fixed here when it ended: they measured the face of before, or pink hair) and a dash of long hair in the air beside the neck (CN-14); then, each after its red test
+  (PL-9 to PL-11): with less motion or without WebGL nobody looked at her though she stood in front; the drawings of the children were kept for ever (36 MB on a wide screen: now 36
+  at most, `KEEP`, and none after the runway closes, `free`); the audience in the photo and GIF had no test. Left: the cost ratio of PL-8 is noisy; on the phone cover the "Tela inteira" tab covers a seated child. Shelf 265. Not tried on a real phone, tablet or TV. Next: hear the
+  owner; then three quarters with hats, glasses and make-up, an audience at the party, clapping sound (SonarONE).
+- Before: 02/Jan/2027, seventh (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **host app 0.1.0: one Android phone
   serves the games to the others without internet** (owner, 02/Jan/2027: "o próprio celular vira um hotspot (...) ativar modo servidor"; "não pode ser um padrão para todos os
   jogos?"; PENDENCIAS #170; spec `docs/specs/modo-servidor.md`, RN-1 to RN-16, CA-1 to CA-12; tests `modo-servidor/teste/`, committed red before the code). Nothing of the site
   changed: no shelf version, no game version. **The package is made from the lists the games already have** (`bundle.js` runs each `sw.js`), plus the favourite song of each game

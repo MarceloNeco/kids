@@ -13,7 +13,7 @@ const files = fs.readdirSync(folder);
 
 test('CA-1: one painted WebP per scene, none left over', () => {
   assert.equal(ids.length, 13);
-  assert.deepEqual(files.slice().sort(), ids.map(i => i + '.webp').sort());
+  assert.deepEqual(files.slice().sort(), [...ids, 'passarela-vazia'].map(i => i + '.webp').sort());   // the hall of the runway without its empty chairs: the audience sits there (section 27)
   for (const f of files) assert.equal(fs.readFileSync(path.join(folder, f)).toString('latin1', 8, 12), 'WEBP', f);
 });
 
