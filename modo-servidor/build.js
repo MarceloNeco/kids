@@ -6,6 +6,8 @@
 'use strict';
 const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
 const [jar, pixel, work, key] = process.argv.slice(2).map((p) => path.resolve(p));
+// The public fingerprint of the signature of the app: a version signed by another key does not install over the earlier one.
+const SIGNED_BY = '08940bde1e7ab9fc07a0e5f7b85a57785646f448c433f2b5c7ffdd887f5d3655';
 const app = path.join(__dirname, 'app/src/main'), root = path.join(__dirname, '..'), at = (...p) => path.join(work, ...p);
 const run = (c, a, o) => execFileSync(c, a, Object.assign({ stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 64e6 }, o)).toString();
 
@@ -33,7 +35,7 @@ const asked = [...run('aapt', ['dump', 'permissions', at('host.apk')]).matchAll(
 const allowed = ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'ACCESS_WIFI_STATE', 'CHANGE_WIFI_STATE', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_CONNECTED_DEVICE', 'INTERNET', 'NEARBY_WIFI_DEVICES', 'POST_NOTIFICATIONS', 'WAKE_LOCK'];
 if (String(asked) !== String(allowed)) fail.push('permissions: ' + asked);
 run('zipalign', ['-c', '-p', '4', at('host.apk')]);
-run('apksigner', ['verify', '--min-sdk-version', '26', at('host.apk')]);
+if (!run('apksigner', ['verify', '--min-sdk-version', '26', '--print-certs', at('host.apk')]).includes(SIGNED_BY)) fail.push('signed by another key');
 if (fail.length) { console.error(fail.slice(0, 20).join('\n')); process.exit(1); }
 console.log(run('aapt', ['dump', 'badging', at('host.apk')]).split('\n').filter((l) => /^(package|sdkVersion|targetSdk|launchable|application-label:)/.test(l)).join('\n'));
 console.log('ok: ' + (fs.statSync(at('host.apk')).size / 1e6).toFixed(1) + ' MB');
