@@ -707,7 +707,7 @@ Nenhuma pintura nova, nenhum crédito.
 
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
-| CM-7 | a menina da abertura na volta da abertura | conta os pontos de cabelo escuro atrás do ombro de longe (linhas 330 a 480) com a cabeça a 305, 311, 316 e 321 graus, e da mecha da ida a 33 e 38 graus | na volta, no máximo 4.500 (antes: 8.617, 7.848, 6.450 e 5.014); na ida, pelo menos 2.000 (2.544 e 2.700, como antes: a mecha continua lá) |
+| CM-7 | a menina da abertura, com um laço (desde a 0.36.0: sem nada na cabeça, meio de lado ela tem a pintura de três quartos da seção 25), na volta da abertura | conta os pontos de cabelo escuro atrás do ombro de longe (linhas 330 a 480) com a cabeça a 305, 311, 316 e 321 graus, e da mecha da ida a 33 e 38 graus | na volta, no máximo 4.500 (antes: 8.617, 7.848, 6.450 e 5.014); na ida, pelo menos 2.000 (2.544 e 2.700, como antes: a mecha continua lá) |
 | CM-8 | a menina da abertura nas quatro trocas da cabeça (52 a 60, 119 a 127, 233 a 241 e 300 a 308 graus); o menino de cabelo crespo e a menina de chanel com laço e óculos de coração nas duas trocas da frente | olha o rosto de 960 em 960 avos de segundo e conta em quantos instantes ele muda mais de um décimo da maior mudança | em no máximo 2 instantes (antes: de 6 a 19 instantes seguidos, a cortina atravessando o rosto), e a maior mudança é de pelo menos 3.000 pontos (o rosto trocou mesmo) |
 | CM-9 | a menina da abertura, cabeça a 126, 129 e 133 graus e, na volta, a 234, 231 e 227 | na ida, conta os pontos escuros nos 40 pontos de dentro da borda onde o rosto estava; na volta, os pontos que estão num trecho de 6 ou mais de quase a mesma cor ao longo da linha, na borda onde o rosto vai voltar | na ida, no máximo 900 (antes: 1.043 a 1.204; o que sobra é a sombra da própria pintura de trás); na volta, no máximo 100 (antes: 233 a 507) |
 | CM-10 | a menina da abertura com o chapéu de palha no tamanho 4 e com o chifre de unicórnio no tamanho 4, numa página em que nada girou ainda | desenha ela de frente, parada; desenha a volta; desenha de novo o mesmo quadro de frente | os dois quadros de frente são iguais, ponto por ponto (antes: 3.706 pontos de diferença com o chapéu de palha e 596 com o unicórnio, nas linhas 0 a 30) |
@@ -739,6 +739,7 @@ Pedido do dono (01/Jan/2027, depois da 0.34.0): "eu quero que você faça o giro
 | RN-102 | **Nesta versão, só a cabeça como ela é pintada:** com chapéu, óculos, batom, sombra, blush ou pintura de rosto, a volta fica como na 0.34.0 (rosto de frente até o perfil). Os três quartos com essas coisas são a fatia seguinte |
 | RN-118 | O que não é pele nem cabelo na pintura (os laços) fica inteiro, também quando está por cima do pescoço |
 | RN-119 | **O pescoço é um só:** as duas beiras do pescoço da pintura vão até as do pescoço desenhado com o corpo, em todo ângulo e idade, e a cor de um passa aos poucos para o outro. A gola desenhada de novo cobre a emenda |
+| RN-120 | Com o cabelo comprido solto, nada do cabelo de frente sobra debaixo do queixo nem em cima do pescoço, meio de lado e de lado (até a 0.35.0 ficava uma lasca de cabelo solta no ar) |
 
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
@@ -755,6 +756,7 @@ Pedido do dono (01/Jan/2027, depois da 0.34.0): "eu quero que você faça o giro
 | CN-11 | a menina de tranças e a de marias-chiquinhas | desenha a 40 e a 320 graus | os dois lacinhos estão inteiros (RN-118) |
 | CN-12 | os penteados que deixam o pescoço à vista | desenha a 28, 40, 50, 310 e 332 graus | o contorno do pescoço não tem degrau de mais de 4 pontos de uma linha para a outra (RN-119) |
 | CN-13 | cabelo que passa do queixo sobre a mesma blusa | compara a gola com a de quem tem o cabelo preso | nenhuma linha atravessa a gola (RN-119) |
+| CN-14 | a menina de cabelo solto | desenha a 64 e a 296 graus | à frente do pescoço, logo abaixo do queixo (linhas 224 a 231 do desenho), o desenho não passa mais de 12 pontos da beira do pescoço (antes: lasca de cabelo solta) |
 
 Testes: `purpurina-nova/teste/quarto.test.js` (vermelho antes das pinturas e do código) e `perfil.test.js` (CK-5 mudado).
 

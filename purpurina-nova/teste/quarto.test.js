@@ -26,8 +26,8 @@ const TOOLS = () => {
   // the turn is really drawn: when the engine gives up, the stage shows the still painting of the front, and a test that compares two frames would pass for nothing
   const turned = g => { const a = draw(g, pose(g, 0)).slice(), b = draw(g, pose(g, at(g, 90))); let n = 0; for (let k = 3; k < a.length; k += 4) if ((a[k] > 128) !== (b[k] > 128)) n++; return n; };
   // where the nose of the painting of three quarters is drawn: a magenta spot is put on it (NOSE, on the sheet) and looked for in the frame; points to the right of the axis of the head
-  const NOSE = [428, 214], nose = (g, degs) => { const b = g.pieces.behind, q = b.quarter; if (!q) return []; b.quarter = { ...q, key: q.key + '|nose', draw: () => { const c = q.draw(), x = c.getContext('2d'); x.fillStyle = '#ff00ff'; x.beginPath(); x.arc(NOSE[0] - q.box[0], NOSE[1] - q.box[1], 7, 0, 7); x.fill(); return c; } };
-    try { return degs.map(deg => { const P = pose(g, at(g, deg)), d = draw(g, P), axis = PaintedRig.project(P.neck)[0]; let n = 0, sx = 0; for (let y = 120; y < 260; y++) for (let x = 0; x < 720; x++) { const k = (y * 720 + x) * 4; if (d[k] > 190 && d[k + 2] > 190 && d[k + 1] < 90) { n++; sx += x; } } return n > 20 ? Math.round(sx / n - axis) : null; }); } finally { b.quarter = q; } };
+  const NOSE = [428, 214], nose = (g, degs) => { const b = g.pieces.behind, q = b.quarter; if (!q) return []; const plain = degs.map(deg => draw(g, pose(g, at(g, deg))).slice()); b.quarter = { ...q, key: q.key + '|nose', draw: () => { const c = q.draw(), x = c.getContext('2d'); x.fillStyle = '#ff00ff'; x.beginPath(); x.arc(NOSE[0] - q.box[0], NOSE[1] - q.box[1], 7, 0, 7); x.fill(); return c; } };
+    try { return degs.map((deg, i) => { const P = pose(g, at(g, deg)), d = draw(g, P), axis = PaintedRig.project(P.neck)[0]; let n = 0, sx = 0; for (let y = 120; y < 260; y++) for (let x = 0; x < 720; x++) { const k = (y * 720 + x) * 4; if (d[k] > 200 && d[k + 2] > 200 && Math.abs(d[k] - plain[i][k]) + Math.abs(d[k + 1] - plain[i][k + 1]) + Math.abs(d[k + 2] - plain[i][k + 2]) > 90) { n++; sx += x; } } return n > 20 ? Math.round(sx / n - axis) : null; }); } finally { b.quarter = q; } };
   window.T = { made, nose, pose, head, at, draw, bare, read, same, moved, turned };
 };
 const bench = (fn, o) => open({ enter: false, ctx: { viewport: { width: 900, height: 900 } }, ...o }, async pg => { await pg.waitForFunction(() => window.PaintedStage && window.PaintedLook); await pg.evaluate('(' + TOOLS.toString() + ')()'); await fn(pg); });
@@ -160,5 +160,18 @@ test('CN-13: no line crosses the collar when the hair goes below the chin', { ti
   await bench(async pg => {
     const r = await pg.evaluate(async () => { const a = await T.made('girl', 'bun'), out = []; for (const hair of ['pigtails', 'curly']) { const g = await T.made('girl', hair); for (const deg of [28, 40, 50, 64]) { const p = T.draw(a, T.pose(a, T.at(a, deg)), 400).slice(), q = T.draw(g, T.pose(g, T.at(g, deg)), 400); let worst = 0, row = 0; for (let y = 268; y < 310; y++) { let n = 0; for (let x = 330; x < 395; x++) { const i = (y * 720 + x) * 4; if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 16) n++; } if (n > worst) { worst = n; row = y; } } out.push({ hair, deg, worst, row }); } } return out; });
     if (process.env.SHOW) console.log(JSON.stringify(r)); assert.deepEqual(r.filter(m => m.worst > 18), []);
+  });
+});
+
+test('CN-14: with long loose hair no scrap of hair is left in the air under the chin', { timeout: 120000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => {
+      const g = await T.made('girl', 'loose'), out = {};
+      for (const [deg, way] of [[64, 1], [296, -1]]) { const d = T.draw(g, T.pose(g, T.at(g, deg)), 400), edge = y => { for (let i = 0; i < 720; i++) { const x = way > 0 ? 719 - i : i; if (d[(y * 720 + x) * 4 + 3] > 128) return x; } return null; }; let far = 0; const neck = edge(236); for (let y = 224; y <= 231; y++) far = Math.max(far, way * (edge(y) - neck)); out[deg] = far; }
+      return { turned: T.turned(g), out };
+    });
+    if (process.env.SHOW) console.log(JSON.stringify(r));
+    assert.ok(r.turned > 5000, 'the turn was not drawn');
+    for (const deg in r.out) assert.ok(r.out[deg] <= 12, deg + ': hair in the air in front of the neck, ' + r.out[deg] + ' points from it');
   });
 });
