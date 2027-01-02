@@ -34,7 +34,7 @@ function gameFiles(root) {
 function shelfFiles(root) { const r = run(root, ''); return [...new Set(addresses(r.base, [...r.box.BASICO]))]; }
 function catalog(root) { const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] }); return w.BolinhoCatalogo.jogos; }
 
-const hostStyle = (ids) => '<style id="host">' + ids.map((id) => '.card[data-jogo="' + id + '"]').concat('.f-off', '.f-cam', '.f-incl', '.c-inst', '.bc-inst').join(',') + '{display:none !important}</style>';
+const hostStyle = (ids) => '<style id="host">' + ids.map((id) => '.card[data-jogo="' + id + '"]').concat('.f-off', '.f-cam', '.f-incl', '.c-inst', '.bc-inst', '.host-app').join(',') + '{display:none !important}</style>';
 // the text must be there: if the site changes it, the packer stops instead of leaving the thing in
 const swap = (t, a, b) => { const r = t.replace(a, b); if (r === t) throw new Error('not found: ' + a); return r; };
 function songFiles(root) {
