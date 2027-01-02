@@ -31,12 +31,14 @@ Chuva, como os outros jogos. Esta etapa muda só a casa: **o jogo joga igual a h
 | CA-2 | as cópias (`slide/libs/`) | são comparadas | têm a impressão digital dos originais, e a licença ao lado | cópia editada | `teste/slide-home.test.js` |
 | CA-3 | o `catalogo.js` | é lido | o card `slide` abre `/kids/slide/`, não diz "versão de teste" em nenhum idioma, continua "só com internet" e com `?tv` na TV | o card apontar para o laboratório | `teste/slide-home.test.js`, `teste/descida-3d-card.test.js` |
 | CA-4 | o catálogo de músicas | é conferido | as duas músicas do Slide têm linha, e as 11 do acervo dizem que o Slide toca | música sem linha | `teste/catalogo-musicas.test.js`, `teste/slide-home.test.js` |
-| CA-5 | a página `slide/index.html` | é lida | não tem nome de empresa nem de modelo de IA | — | `teste/slide-home.test.js` |
+| CA-5 | a página, o código e os testes de `slide/` | são lidos | não têm nome de empresa nem de modelo de IA | — | `teste/slide-home.test.js` |
 | CA-6 | `ferramentas/testar.js` | classifica os testes de `slide/teste/` | todo teste que abre navegador (direto ou por um ajudante importado) fica fora do `--rapido` | teste com navegador rodar no robô do GitHub | `teste/slide-home.test.js` |
 | CA-7 | `/kids/slide/` aberto | joga-se com o dedo, na TV de mentira e de dois | tudo como antes: a bateria inteira do Slide passa | um pedido de arquivo ao `FeatureTesting` | `node ferramentas/testar.js slide/teste` |
 | CA-8 | o endereço antigo com `?tv&x=1#y` | abre | chega em `/kids/slide/?tv&x=1#y`; `tv.html` chega em `/kids/slide/?tv` | perder o `?tv` | `FeatureTesting/descida-3d/teste/mudou.test.js` |
 | CA-10 | a estante aberta, com o service worker dela no comando | a página pede um arquivo de `slide/` e um da estante | o da estante fica guardado na gaveta; o de `slide/` não | guardar o jogo na gaveta da estante | `teste/slide-sw.test.js` |
 | CA-11 | os vigias da casa (`teste/estante.test.js`, `teste/sala-rede.test.js`) | rodam | passam: o Slide tem interruptor e está na lista de exceções das salas | — | os dois arquivos |
+| CA-12 (da revisão) | a tela inicial do Slide | abre | o título é "Slide" e o rodapé diz só a versão | dizer "protótipo": já é produção | `teste/slide-home.test.js` |
+| CA-13 (da revisão) | um endereço antigo de dentro da pasta (`/FeatureTesting/descida-3d/jogo.js`) | abre | a página 404 do laboratório leva a `/kids/slide/jogo.js`, como já faz com os outros jogos que mudaram | ficar num beco sem saída | `FeatureTesting/descida-3d/teste/mudou.test.js` |
 | CA-9 | a TV e o celular de verdade | abrem o card | jogam como antes | — | **sem teste** automático (aparelho do dono) |
 
 ## 4. Telas e fluxo

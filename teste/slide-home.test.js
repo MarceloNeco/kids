@@ -13,7 +13,7 @@ const walk = (dir, out = []) => { for (const e of fs.readdirSync(path.join(root,
 test('CA-1: slide/ holds the game, version 0.13.0 or later, and nothing in it points to the lab', () => {
   for (const f of ['index.html', 'tv.html', 'jogo.js', 'cena.js', 'regras.js', 'leitura.js', 'som.js', 'canal.js', 'temas.js', 'trilha.js', 'sons/sons.json', 'bicicleta/modelos.bin', 'README.md']) assert.ok(fs.existsSync(path.join(root, 'slide', f)), 'missing slide/' + f);
   const v = /const VERSAO = '(\d+)\.(\d+)\.(\d+)'/.exec(read('slide/leitura.js')); assert.ok(v && (+v[1] > 0 || +v[2] >= 13), 'version ' + (v && v[0]));
-  const lab = /FeatureTesting|\.\.\/camtv-|\.\.\/motor-audio\/|\.\.\/\.\.\/kids\//, bad = walk('slide').filter((f) => /\.(js|mjs|html|json|css|py|sh)$/.test(f) && f !== 'slide/teste/leitura.test.js' && lab.test(read(f)));   // that test quotes the lab paths to compare the body reading with the lab's
+  const lab = /FeatureTesting|\/camtv-|\/motor-audio\/|\.\.\/\.\.\/kids\//, bad = walk('slide').filter((f) => /\.(js|mjs|html|json|css|py|sh)$/.test(f) && f !== 'slide/teste/leitura.test.js' && lab.test(read(f)));   // that test quotes the lab paths to compare the body reading with the lab's
   assert.deepEqual(bad, [], 'lab paths still used in: ' + bad.join(', '));
   assert.match(read('slide/index.html'), /solverone\.com\.br\/kids\/slide/, 'the TV screen tells the new address');
   assert.match(read('slide/tv.html'), /url=\.\/\?tv/);
@@ -30,8 +30,10 @@ test('CA-2: the copies brought along are identical to their masters, with the li
   for (const [f, h] of Object.entries(COPIES)) { assert.ok(fs.existsSync(path.join(root, f)), 'missing ' + f); assert.equal(sha(f), h, f + ' is not the master copy'); }
   for (const f of ['slide/libs/mediapipe-1.5.0/LICENSE', 'slide/libs/mediapipe-1.5.0/NOTICE']) assert.ok(fs.existsSync(path.join(root, f)), 'missing ' + f);
   assert.equal(sha('slide/libs/motor-audio-efeitos.js'), sha('peluqueria/estudio/motor-audio-efeitos.js'), 'the two copies of the effects piece are the same master version');
-  const body = read('slide/leitura.js') + read('slide/modos.js');
-  assert.match(body, /'libs\/mediapipe-1\.5\.0\/'/); assert.match(body, /\.\.\/libs\/mediapipe\/pose_landmarker_lite\.task/); assert.match(body, /libs\/pose_landmarker_full\.task/);
+  // every path of the camera library and of the two models, file by file, leads to a file that exists
+  let seen = 0;
+  for (const f of ['leitura.js', 'modos.js']) for (const m of read('slide/' + f).matchAll(/'([^']*(?:mediapipe|\.task)[^']*)'/g)) { seen++; assert.ok(fs.existsSync(path.join(root, 'slide', m[1])), 'slide/' + f + ' asks for ' + m[1] + ', which is not there'); }
+  assert.ok(seen >= 5, 'the measure saw the paths: ' + seen);
   assert.match(read('slide/index.html'), /<script src="libs\/motor-audio-efeitos\.js"><\/script>/);
   assert.match(read('slide/index.html'), /<body data-recurso="slide">/);   // RN-10: the whole page obeys the switch, on the TV too
 });
@@ -50,8 +52,13 @@ test('CA-4: the music catalog knows the two songs of the game and that the game 
   for (const f of played) assert.ok(cat.find((s) => s.file === f).games.includes('slide'), f + ' does not say the game plays it');
 });
 
-test('CA-5: no AI company or model name in what the person reads', () => {
-  assert.doesNotMatch(read('slide/index.html'), /claude|anthropic|openai|chatgpt|gemini|elevenlabs|higgsfield/i);
+test('CA-5: no AI company or model name in the page, the code or the tests of the game', () => {
+  const files = walk('slide').filter((f) => /\.(js|html)$/.test(f) && !f.startsWith('slide/libs/')); assert.ok(files.length > 60, files.length + ' files');
+  const bad = files.filter((f) => /\b(claude|anthropic|openai|chatgpt|gemini|elevenlabs|higgsfield)\b/i.test(read(f))); assert.deepEqual(bad, []);
+});
+
+test('CA-12: the page does not call itself a prototype any more', () => {
+  assert.doesNotMatch(read('slide/index.html'), /prot[oó]tipo|vers[aã]o de teste/i); assert.match(read('slide/index.html'), /<title>Slide<\/title>/); assert.match(read('slide/index.html'), /Versão <span id="versao">/);
 });
 
 test('CA-6: every test of the game that opens a browser stays out of the quick run', () => {
