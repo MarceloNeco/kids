@@ -8,7 +8,7 @@ Endereço: `https://solverone.com.br/kids/slide/`
 
 **Mora no Kids desde 02/Jan/2027** (`docs/specs/slide-no-kids.md`; antes, `FeatureTesting/descida-3d/`, que hoje só leva para cá). As fichas contam a
 história com o endereço antigo: leia `FeatureTesting/descida-3d` nelas como `slide`. O que falta para o padrão do Bolinho (inglês e espanhol, sem
-internet, barra 🏠 🚪, interruptor) é a etapa 2, `PENDENCIAS.md` #173 da raiz.
+internet, barra 🏠 🚪) é a etapa 2, `PENDENCIAS.md` #173 da raiz.
 Veio junto, em `libs/`, o que o jogo usava do laboratório: a biblioteca de leitura do corpo (MediaPipe 1.5.0, com a licença), o modelo completo e a
 peça de efeitos do SonarONE. São cópias idênticas: nunca edite (`teste/slide-home.test.js`, na raiz, guarda a impressão digital).
 Testes: da raiz do repositório, `node ferramentas/testar.js slide/teste` (uns 25 minutos). Precisam do `motor-pixel` ao lado deste repositório ou dentro dele.
