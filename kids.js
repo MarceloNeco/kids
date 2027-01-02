@@ -27,12 +27,14 @@
   if (debug) { painel = document.createElement('pre'); painel.id = 'debug'; painel.textContent = 'DIAGNÓSTICO: aperte as setas e OK no controle…\n'; document.body.appendChild(painel); }
   function log(e) { if (!painel) return; var ae = document.activeElement; painel.textContent += e.type + '  key=' + JSON.stringify(e.key) + '  code=' + JSON.stringify(e.code) + '  keyCode=' + e.keyCode + '  foco=' + (ae && (ae.id || ae.tagName)) + '\n'; var linhas = painel.textContent.split('\n'); if (linhas.length > 10) painel.textContent = linhas.slice(-10).join('\n'); }
   // depois do último cartão, o 📺 Clipe da rádio (radio.js monta o botão depois deste arquivo)
-  function todos() {   // só os jogos que o filtro da estante deixou à vista (catalogo.js), e o 📺 da rádio no fim
-    var v = cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); }), b = document.querySelector('.radio .r-clipe');
+  function todos() {   // só os jogos à vista (filtro, tipo e arquivo fechado: catalogo.js) com o botão do arquivo no lugar dele, depois os tipos de jogo, e o 📺 da rádio no fim
+    // the order is the one of the screen, from top to bottom: kinds, games, archive, clip, notice (docs/specs/estante-tipos-e-arquivo.md, RN-8; docs/specs/tv-tela-grande.md, RN-3)
+    var seen = function (c) { return c.getClientRects().length > 0; }, b = document.querySelector('.radio .r-clipe');
+    // on a real TV the arrows also reach Bolinho FM and the filters (docs/specs/tv-tela-grande.md, RN-8)
+    var v = [].filter.call(document.querySelectorAll(real ? '#btBiblioteca, .tipos .t-bt, .filtros .f-bt' : '.tipos .t-bt'), seen);
+    v = v.concat([].filter.call(document.querySelectorAll('.card .c-jogar, .arq-bt'), seen));
     if (b) v = v.concat([b]);
     v = v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
-    // on a real TV the arrows also reach Bolinho FM and the filters, above the games (docs/specs/tv-tela-grande.md, RN-8): first in the order, as on the screen
-    if (real) v = [].slice.call(document.querySelectorAll('#btBiblioteca, .filtros .f-bt')).filter(function (e) { return e.offsetParent; }).concat(v);
     return v;
   }
   // where an arrow leads: the nearest Play that way (without the piece, the next or the one before, as it was)
@@ -46,7 +48,8 @@
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
   // on a TV the chosen game goes to the middle: never under the radio (docs/specs/estante-tv-antiga.md, RN-4)
-  function middle(el) { var c = el.closest('.card'); if (c) c.scrollIntoView({ block: 'center' }); }
+  // a kind and the button of the archive too: the browser alone leaves them under the fixed button of the top or under the radio (docs/specs/estante-tipos-e-arquivo.md, RN-12)
+  function middle(el) { if (el.closest('.radio') || el.closest('.bc-nova')) return; (el.closest('.card') || el).scrollIntoView({ block: 'center' }); }
 
   // Só assume o controle (foco inicial, navegação por setas) numa TV de verdade. No celular/tablet,
   // deixa o toque normal — senão um cartão fica "sedado" com borda de foco sem ninguém ter mexido.
@@ -55,9 +58,10 @@
   // a window open over the shelf (Bolinho FM, the clip, a notice) keeps the focus it has: the shelf never takes it back (30/Dec/2026: it took the search of Bolinho FM in the middle of a word)
   function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta') || !!document.querySelector('.nov:not([hidden])'); }   // .nov: the news of the week (novidades.js)
   // the first game is where the choice begins (on a TV the buttons above the games come before it in the order)
-  i = Math.max(0, todos().indexOf(cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); })[0]));
+  i = Math.max(0, todos().indexOf(document.querySelector('.grid > .card:not(.filtrado) .c-jogar')));
   foco(i, true); setTimeout(function () { if (!aberta() && document.activeElement !== todos()[i]) foco(i, true); }, 300);
   window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
+  var okAt = 0;   // when the OK that is down pressed: its repeats and its way up press nothing more (docs/specs/estante-tipos-e-arquivo.md, RN-11)
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)
   function tecla(e) {
     log(e);
@@ -71,6 +75,16 @@
     var ae = document.activeElement;
     if (ok && ae && ae.className && String(ae.className).indexOf('bc-') === 0) { if (e.type === 'keydown') alheia = true; return; } // OK no botão de instalar: é dele
     if (alheia) { e.preventDefault(); return; }
+    if (ok) {
+      // one press of OK, one action, however long it is held. A key that only goes up (some TVs) still presses; a key down that never
+      // goes up (others) does not lock the next press: a new key down after 350 ms, or any event after 700 ms of silence, is a new press.
+      var age = agora - okAt, same;
+      if (e.type === 'keyup') { same = okAt > 0; okAt = 0; }
+      else if (e.type === 'keydown' && !e.repeat) same = okAt > 0 && age <= 350;
+      else same = okAt > 0 && age < 700;
+      if (e.type !== 'keyup') okAt = agora;
+      if (same) { e.preventDefault(); return; }
+    }
     var assinatura = (dir || 'ok');
     if (agora - ultimo < 350 && ultimaTecla === assinatura) { e.preventDefault(); return; }
     ultimo = agora; ultimaTecla = assinatura;

@@ -62,7 +62,7 @@ test('CA-1: on the TV the shelf is big and goes from side to side, in three colu
   let pg = await shelf(TV);
   try {
     const size = await rootSize(pg); assert.ok(Math.abs(size - 26.67) < 0.5, 'base letter of ' + size);
-    const m = await pg.evaluate(() => { const cards = [...document.querySelectorAll('.card:not(.filtrado)')].map((c) => c.getBoundingClientRect()); return { left: Math.min(...cards.map((r) => r.left)), right: Math.max(...cards.map((r) => r.right)), cols: new Set(cards.map((r) => Math.round(r.left))).size, w: innerWidth, side: document.documentElement.scrollWidth > innerWidth + 2 }; });
+    const m = await pg.evaluate(() => { const cards = [...document.querySelectorAll('.card')].filter((c) => c.getClientRects().length).map((c) => c.getBoundingClientRect()); return { left: Math.min(...cards.map((r) => r.left)), right: Math.max(...cards.map((r) => r.right)), cols: new Set(cards.map((r) => Math.round(r.left))).size, w: innerWidth, side: document.documentElement.scrollWidth > innerWidth + 2 }; });
     assert.ok((m.right - m.left) / m.w >= 0.85, 'the cards take ' + Math.round(100 * (m.right - m.left) / m.w) + ' % of the width');
     assert.equal(m.cols, 3); assert.equal(m.side, false, 'no scrolling sideways'); assert.deepEqual(pg.errors, []);
   } finally { await pg.shut(); }
@@ -94,7 +94,7 @@ test('CA-3: on the shelf each arrow goes its own way, on the TV and on a compute
       let last = e, steps = 0; const trail = [];
       for (let i = 0; i < 14; i++) { await press(pg, 'ArrowDown'); const n = await at(pg); trail.push(n ? n.game + '@' + n.x + ',' + n.y : 'none'); if (!n || n.game === last.game) break; assert.equal(n.x, a.x, 'still the first column at step ' + i); assert.ok(n.y > last.y); last = n; steps++; }
       assert.ok(steps >= 4, 'walked down the column: ' + steps + ' (' + trail.join(' > ') + ')');
-      const end = await pg.evaluate(() => { const el = document.activeElement; return el && (el.classList.contains('c-jogar') || !!el.closest('.radio, .bc-nova')); });
+      const end = await pg.evaluate(() => { const el = document.activeElement; return el && ((el.classList.contains('c-jogar') || el.classList.contains('arq-bt')) || !!el.closest('.radio, .bc-nova')); });
       assert.ok(end, 'the choice is still on a button of the shelf');
       // the radio can still be reached
       let radio = false; for (let i = 0; i < 40 && !radio; i++) { await press(pg, i % 2 ? 'ArrowRight' : 'ArrowDown'); radio = await pg.evaluate(() => !!(document.activeElement && document.activeElement.closest('.radio'))); }

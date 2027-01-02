@@ -66,7 +66,7 @@ test('CA-4: on a phone and on a computer the lyrics button stays over the radio,
 });
 
 async function walk(pg) {
-  const n = await pg.locator('.card .c-jogar').count(), out = [];
+  const n = await pg.locator('.card .c-jogar:visible').count(), out = [];   // the games in sight: the old versions are in a closed box (docs/specs/estante-tipos-e-arquivo.md)
   for (let i = 0; i < n; i++) {
     out.push(await pg.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { id: (a.closest('.card') || { dataset: {} }).dataset.jogo, seen: !!top && a.contains(top), mid: (r.top + r.height / 2) / innerHeight, y: scrollY }; }));
     // right walks the games in reading order, row after row (down now stays in its column: docs/specs/tv-tela-grande.md, RN-3)
