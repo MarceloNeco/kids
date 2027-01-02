@@ -232,6 +232,8 @@
   const toSkin = (x, skin, k) => { const t = skin[k] / BASE[k]; return t <= 1 || x < BASE[k] ? x * t : 255 - (255 - x) * clamp((255 - skin[k]) / (255 - BASE[k]), 0, 9); };
   // the head seen from the side (section 21): painted/side-<hair>.webp, in SIDE_BOX of the sheet, facing the right of the picture
   Object.assign(REF, {'side-loose':[92.8,[190.0,120.9,90.1]],'side-bun':[96.6,[204.4,136.6,104.1]],'side-curly':[35.8,[202.6,133.6,101.1]],'side-pigtails':[94.6,[206.6,138.6,106.9]],'side-bob':[41.9,[199.7,132.0,102.1]],'side-braids':[102.3,[205.0,137.0,105.3]],'side-short':[61.9,[200.5,135.7,101.8]],'side-curls':[39.7,[199.8,135.6,102.2]],'side-buzz':[33.2,[202.4,141.2,108.7]],'side-spiky':[132.0,[202.1,135.2,100.1]],'side-quiff':[51.3,[204.3,141.6,107.6]],'side-afro':[24.3,[197.8,133.7,102.0]]});
+  // the head half turned (section 25): painted/quarter-<hair>.webp, written by the script that cuts them
+  Object.assign(REF, {});
   // paints the skin and the cloth (or hair) of one piece; mask = where each one is
   // box = a picture of the back: the painting is only this part of the sheet, with its two masks at the right of it (skin above, cloth below)
   function dye(name, img, mask, skin, cloth, box) {
@@ -348,6 +350,8 @@
   // low = down to where the painting of the side takes the place of the head (the chin, when it is not said); whole = it has all the long hair
   // each head seen from its side: ear = where an earring hangs on the painting; low = the round head leaves down to this row (hair that goes below the chin all around the neck); whole = long hair, all of it in the painting
   const SIDES = { loose: { whole: true, box: [164, 28, 316, 500], ear: [335, 223] }, bun: { ear: [328, 231] }, curly: { low: 326, box: [164, 28, 316, 344], ear: [346, 224] }, pigtails: { low: 326, ear: [322, 227] }, bob: { ear: [330, 228] }, braids: { ear: [329, 231] }, short: { ear: [327, 229] }, curls: { ear: [333, 236] }, buzz: { ear: [334, 232] }, spiky: { ear: [334, 226] }, quiff: { ear: [337, 231] }, afro: { ear: [333, 223] } }, SIDE_BOX = [164, 28, 316, 320];
+  // each head half turned to you (section 25): painted/quarter-<hair>.webp, as the painting of the side (she looks to the right of the picture, turned 40 degrees). ear, low, whole: as in SIDES
+  const QUARTERS = { loose: { whole: true, box: [164, 28, 316, 500] }, bun: {}, curly: { low: 326, box: [164, 28, 316, 344] }, pigtails: { low: 326 }, bob: {}, braids: {}, short: {}, curls: {}, buzz: {}, spiky: {}, quiff: {}, afro: {} };
   // what she wears on the head and on the face, seen from the side (section 22). Each drawing lies on the painting of the side, she looking to the right: left, top, width, height / width (written by the script that cuts them)
   const SIDE_GEAR = { head: { beanie: [258, -24, 212, 1.156], beanieBlue: [262, -24, 203, 1.153], beret: [262, 18, 215, 0.635], bow: [331, 22, 44, 2.371], cat: [297, 21, 71, 2.52], flowers: [268, 50, 200, 0.527], stars: [325, -6, 46, 3.567], straw: [213, 38, 300, 0.363], strawBlue: [213, 38, 300, 0.43], tiara: [285, 28, 165, 0.639], unicorn: [324, -12, 72, 2.644] }, glasses: { heart: [322, 158, 140, 0.4], cateye: [322, 160, 140, 0.368], red: [322, 160, 140, 0.371], round: [322, 158, 140, 0.411], star: [322, 154, 140, 0.475], sun: [322, 156, 140, 0.429] } };
   // SNUG: hats that hold the hair (what would come out in front of them, from their middle up, is not drawn); STILL: the part of the width that stays where it is when the size bar changes a thing (a hat by its middle, glasses by the lens); SIDE_FACE: painted/side-makeup.webp, one row for each head of a girl, lips and eyelid, squares of 64 that lie here; CHEEK: the middle of the cheek, for the blush and the face painting
@@ -377,8 +381,10 @@
     const names = Object.keys(need), worn = ['bag', 'head', 'ears'].filter(on);
     // the head seen from its side, and the drawing of the side of each thing she wears on it: if one of them does not arrive, the turn stays as it was
     const side = { head0: picture('painted/side-' + e.hair) }; for (const k of ['head', 'glasses']) if (on(k)) side[k] = SIDE_GEAR[k][e[k]] ? picture('painted/acc-' + k + '-' + e[k] + '-side') : Promise.reject(new Error(e[k])); if (e.who !== 'boy' && (e.lips !== 'none' || e.shadow !== 'none')) side.makeup = picture('painted/side-makeup'); if (e.paint !== 'none') side.paint = picture('painted/acc-paint-' + e.paint);
+    // half turned, only the head as it is painted: with something on the head or on the face the turn stays as it was (section 25)
+    const plain = !['head', 'glasses', 'lips', 'shadow', 'cheeks', 'paint'].some(k => e[k] && e[k] !== 'none'), three = plain && QUARTERS[e.hair] ? picture('painted/quarter-' + e.hair).catch(() => null) : null;
     const flat = Promise.all(Object.values(side)).then(l => { const o = {}; Object.keys(side).forEach((k, i) => { o[k] = l[i]; }); return o; }).catch(() => null);
-    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k]))), flat]).then(([got, acc, seen]) => {
+    return Promise.all([Promise.all(names.map(n => picture('painted/behind-' + need[n][0] + '-' + need[n][1]))), Promise.all(worn.map(k => picture('painted/acc-' + k + '-' + e[k]))), flat, three]).then(([got, acc, seen, half]) => {
       const item = n => { const i = names.indexOf(n), [k, id, s, c] = need[n]; return { key: 'behind/' + need[n].map(String).join('/'), draw: () => dye((k === 'hair' ? 'back' : k) + '-' + id, got[i], null, s, c, BOX[k]) }; }, pic = k => acc[worn.indexOf(k)], out = { legs: item('legs') }, t = item('top'), head = item('head');
       out.top = { key: t.key + head.key + (b.cut || ''), draw: () => { const c = t.draw(); if (b.cut) tuck(c, b.cut); c.getContext('2d').drawImage(h.loops ? braid(head.draw()) : head.draw(), 0, 0); return c; }, tails: h.tails || (h.back ? 'loose' : 0) };
       if (need.skirt) out.skirt = item('skirt'); if (h.back) out.hair = item('hair'); if (h.loops) for (const k of ['L', 'R']) out['braid' + k] = braids({ key: front.braids.key, draw: front.braids.from }, k);
@@ -389,6 +395,7 @@
       // hair that goes below the chin all around the neck: sideways the engine draws the neck and the top of the blouse again, from the blouse without the head, front and back
       if (seen && SIDES[e.hair] && SIDES[e.hair].low) { out.hood = front.collar; out.hoodB = t; }
       if (seen) { const q = { box: SIDE_BOX, ...SIDES[e.hair] }; out.side = { pin: W / 2, ...q, ...profile(e, q, seen, skin, hair) }; if (seen.paint) out.sideL = { pin: W / 2, ...q, ...profile(e, q, seen, skin, hair, true) }; }
+      if (seen && half && REF['quarter-' + e.hair]) { const q = { box: SIDE_BOX, ...QUARTERS[e.hair] }; out.quarter = { pin: W / 2, ...q, key: ['quarter', e.hair, e.skin, e.hairColor].join('/'), draw: () => { const c = sheet(q.box[2], q.box[3]); c.getContext('2d').drawImage(dye('quarter-' + e.hair, half, null, skin, hair, q.box), -q.box[0], -q.box[1]); return c; } }; }
       return out;
     });
   }
