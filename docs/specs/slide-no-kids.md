@@ -62,3 +62,4 @@ Nada muda no jogo. O repositório cresce uns 36 MB (jogo 13 MB, biblioteca da c�
 
 ## 9. Histórico
 - 02/Jan/2027: ficha criada; testes escritos antes da mudança.
+- 02/Jan/2027: revisão independente (uma rodada, outro modelo, sem contexto): "pode publicar". 3 achados baixos, todos consertados: endereço antigo de dentro da pasta dava em nada (CA-13), a página ainda dizia "protótipo" (CA-12), README desatualizado. 3 testes fracos reforçados (caminho errado num arquivo só, caminho absoluto do laboratório, nome de IA fora da página); os três erros, plantados de novo, são pegos. Antes dela, dois vigias da casa pediram o interruptor e a exceção das salas (RN-10, RN-11).

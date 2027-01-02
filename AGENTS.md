@@ -229,7 +229,9 @@ put photos of people or children's names in the repository (it is public).
   imported helper stays out of `--rapido`, and it can be required (`usesBrowser`). The old address only redirects (FeatureTesting). **Not done, step 2 (#173):** three
   languages, offline, navigation bar, rooms through `sala-rede.js` (today an exception in `teste/sala-rede.test.js`), `slide/tv2021/` replaced by `motor-pixel/1.1/`. The
   RootifyONE switch `slide` came now (`recursos-do-app.json`, `../recursos.js`, `data-recurso` on the body). **The shelf service worker leaves `slide/` alone (one line in the root `sw.js`, test `teste/slide-sw.test.js`): the game is online only and
-  nothing of it is kept.** Shelf 261. Not tried on a real phone or TV. Next: hear the owner; step 2 in slices.
+  nothing of it is kept.** One independent review: "can be published", 3 low findings fixed after their red tests
+  (CA-12, CA-13), 3 weak checks made tighter. **A `git add` that names an ignored path fails and the commit after `&&` never happens: look at `git log` before removing a
+  worktree.** Shelf 261. Not tried on a real phone or TV. Next: hear the owner; step 2 in slices.
 - Before: 02/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 260: the kinds of game at the top and
   the archive of old versions at the end** (owner, 02/Jan/2027: "algum seletor no começo do tipo de jogo (...) alguma coisa de categorização dos jogos para facilitar, porque tem
   muito jogo"; "criar lá no final um arquivo para colocar aquelas versões antigas (...) deixar mais limpo"; PENDENCIAS #167; spec `docs/specs/estante-tipos-e-arquivo.md`, RN-1 to
