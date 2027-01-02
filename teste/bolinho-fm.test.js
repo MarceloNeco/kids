@@ -169,8 +169,9 @@ test('CA-16 "Guardar todos" keeps the sung songs too, in the drawer the game alr
   assert.deepStrictEqual((await kept(pg, DRAWER)).sort(), sungFiles); assert.strictEqual(sungFiles.length, 10);
   assert.strictEqual((await kept(pg, 'bolinho-musicas')).length, 20, 'no second copy of the sung ones');
   // opening again: the panel says how many songs play without internet (the games are made to look saved)
-  await pg.addInitScript(() => { navigator.serviceWorker.getRegistrations = () => Promise.resolve([...document.querySelectorAll('.card[data-sw]')].map((c) => ({ scope: new URL(c.getAttribute('data-sw').replace(/[^\/]*$/, ''), location.href).href, active: {} }))); });   // active: a game counts as kept only when its keeper is active (docs/specs/estante-pronto-sem-internet.md, RN-2)
+  await pg.addInitScript(() => { navigator.serviceWorker.getRegistrations = () => Promise.resolve([...document.querySelectorAll('.card[data-sw]')].map((c) => ({ scope: new URL(c.getAttribute('data-sw').replace(/[^\/]*$/, ''), location.href).href, active: {} })).concat({ scope: new URL('./', location.href).href, active: {} })); });   // active: a game counts as kept only when its keeper is active (docs/specs/estante-pronto-sem-internet.md, RN-2)
   await pg.evaluate(() => caches.open('made-to-look-saved').then((c) => Promise.all([...document.querySelectorAll('.card[data-sw]')].map((k) => c.put(new URL(k.getAttribute('data-sw').replace(/[^\/]*$/, ''), location.href).href, new Response('page'))))));   // and its page is on the device
+  await pg.evaluate(() => caches.open('dgo-kids-v0').then((c) => Promise.all([new URL('./', location.href).href, ...[...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((x) => (x.src || x.href).split('?')[0])].map((u) => c.put(u, new Response('x'))))));   // and so is the shelf
   await pg.reload(); await pg.waitForFunction(() => /30 músicas/.test(document.querySelector('#todos .st').textContent), null, { timeout: 10000 });
   await pg.done();
 });

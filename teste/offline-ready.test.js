@@ -58,6 +58,8 @@ const look = (pg) => pg.evaluate(() => {
     box: seen(box), said: txt(box), names: box ? [...box.querySelectorAll('.pi-lista li')].map(txt) : [], save: seen(box && box.querySelector('.pi-guardar')), panel: txt(panel) };
 });
 const until = async (pg, state, ms) => { await pg.waitForFunction((s) => { const b = document.getElementById('pronto'); return b && b.getClientRects().length && b.getAttribute('data-state') === s; }, state, { timeout: ms || 60000 }); return look(pg); };
+// the badge is ready as soon as the games are; the panel goes on with the songs until the button is free again
+const ended = async (pg) => { await pg.waitForFunction(() => !document.querySelector('#todos button.forte').disabled, null, { timeout: 40000 }); return look(pg); };
 const names = (list, lang) => list.map((j) => (lang === 'en' && j.nomeEn) || (lang === 'es' && j.nomeEs) || j.nome).sort();
 const keep = (pg, ids) => pg.evaluate(async (l) => {
   for (const id of l) { const c = document.querySelector('.card[data-jogo="' + id + '"]'), sw = c.getAttribute('data-sw'); const r = await navigator.serviceWorker.register(sw, { scope: sw.replace(/[^/]*$/, '') });
@@ -85,7 +87,7 @@ test('CA-1, CA-4, CA-2, CA-5, CA-7 a new device: the badge says how many are mis
   await pg.waitForFunction(() => /^(saving|ready)$/.test(document.getElementById('pronto').getAttribute('data-state')));
   s = await until(pg, 'ready', 120000);
   assert.match(s.text, /Pronto/); assert.match(s.label, new RegExp('Pronto para jogar sem internet: os ' + N + ' jogos'));
-  assert.match(s.panel, new RegExp('\\b' + N + ' jogos'), 'the panel: ' + s.panel); assert.ok(!/Faltam/.test(s.panel));
+  s = await ended(pg); assert.match(s.panel, new RegExp('\\b' + N + ' jogos'), 'the panel: ' + s.panel); assert.ok(!/Faltam/.test(s.panel));
   // the next visit: ready without a tap
   await pg.open(); s = await until(pg, 'ready');
   assert.ok(!s.box); assert.match(s.panel, new RegExp('\\b' + N + ' jogos')); assert.ok(!/Faltam/.test(s.panel), 'the panel does not ask again: ' + s.panel);
@@ -192,7 +194,7 @@ test('CA-11 when the download fails again, neither the badge nor the panel says 
   stuck.clear(); hollow.add('contador-de-historias');
   const pg = await device();
   await until(pg, 'missing'); await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar');
-  const s = await until(pg, 'missing', 30000); hollow.clear();
+  await pg.waitForFunction(() => document.getElementById('pronto').getAttribute('data-state') === 'saving'); await until(pg, 'missing', 30000); const s = await ended(pg); hollow.clear();
   assert.match(s.text, /Falta 1$/); assert.match(s.panel, new RegExp('\\b' + (N - 1) + ' de ' + N + '\\b'), s.panel); assert.ok(!/Pronto/.test(s.panel), s.panel);
   await pg.context().close();
 });
@@ -201,7 +203,7 @@ test('CA-12 with a game switched off, the progress, the badge and the panel spea
   stuck.clear();
   const pg = await device({ off: { 'tijolaco': { ligado: false } } }); await until(pg, 'missing');
   await pg.evaluate(() => { window.said = []; new MutationObserver(() => window.said.push(document.getElementById('pronto').getAttribute('aria-label'))).observe(document.getElementById('pronto'), { attributes: true }); });
-  await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar'); const s = await until(pg, 'ready', 30000);
+  await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar'); await until(pg, 'ready', 30000); const s = await ended(pg);
   const steps = (await pg.evaluate(() => window.said)).filter((t) => /\d+ de \d+/.test(t)); assert.ok(steps.length > 3, 'the progress was seen');
   for (const t of steps) assert.match(t, new RegExp(' de ' + (N - 1) + '$'), t);
   assert.match(s.label, new RegExp('os ' + (N - 1) + ' jogos')); assert.ok(s.panel.indexOf(String(N) + ' ') < 0, s.panel);

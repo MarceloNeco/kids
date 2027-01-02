@@ -161,8 +161,13 @@ html.old-browser .bolinho-idiomas .bi-atual .bd{margin-right:.45rem}
 .pronto{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:.3rem .7rem;border-radius:999px;border:1.5px solid var(--border);background:rgba(34,27,77,.8);color:#f3f0ff;font:inherit;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer}
 .pronto[hidden],.pronto-info[hidden]{display:none}
 .pronto .p-ic{width:17px;height:17px;flex:none;margin-right:.3rem}
-.pronto .p-l{display:none}
+.pronto .p-l,.pronto .p-m{display:none}
 @media (min-width:480px){.pronto .p-c{display:none}.pronto .p-l{display:inline}}
+.pronto.mini{min-width:44px;justify-content:center}
+.pronto.mini .p-c,.pronto.mini .p-l{display:none}
+.pronto.mini .p-m{display:inline}
+.pronto.mini .p-m:empty{display:none}
+.pronto.mini[data-state="ready"] .p-ic{margin-right:0}
 .pronto[data-state="ready"]{border-color:#c6ff3d;color:#c6ff3d}
 .pronto[data-state="missing"],.pronto[data-state="saving"]{border-color:#ffd166;color:#ffd166}
 .pronto[data-state="offline"]{color:#b3acd6}
