@@ -80,24 +80,39 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
     return (navigator.onLine === false ? Promise.resolve() : reg.update().catch(function () {})).then(function () { return reg; });
   }
   // 3 jogos ao mesmo tempo (dono, 20/Nov/2026: "travou no 15", era um por um esperando o H-rraaa inteiro chegar);
-  // aoAndar(prontos, total, nomes dos que estão baixando agora)
+  // aoAndar(guardados, total, nomes dos que estão baixando agora): só os que ficaram no aparelho, nunca os que só foram tentados
   var JUNTOS = 3;
+  // a game switched off in the RootifyONE is neither kept nor missing
+  function ligada(card) { var id = card.getAttribute('data-recurso'); return !(id && window.SolverRecursos && SolverRecursos.ligado(id, true) === false); }
+  // the first page of the game is on the device
+  function paginaGuardada(card) {
+    if (!window.caches) return Promise.resolve(true);
+    return caches.match(new URL(escopo(card), location.href).href).then(function (r) { return !!r; }, function () { return false; });
+  }
+  // an active keeper with no page kept would never download again by itself: it starts over
+  function doZero(card) {
+    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+      var reg = regs.filter(function (r) { return new URL(r.scope).pathname === escopo(card); })[0];
+      if (!reg || !reg.active || navigator.onLine === false) return;
+      return paginaGuardada(card).then(function (tem) { if (!tem) return reg.unregister(); });
+    }).catch(function () {});
+  }
   function guardarTodos(aoAndar) {
     if (!temSW) return Promise.resolve(0);
-    var feitos = 0, prontos = 0, prox = 0, agora = [];
-    function avisar() { if (aoAndar) aoAndar(prontos, instalaveis.length, agora.slice()); }
+    var feitos = 0, guardados = 0, prox = 0, agora = [], lista = instalaveis.filter(ligada);
+    function avisar() { if (aoAndar) aoAndar(guardados, lista.length, agora.slice()); }
     function um(card) {
       var nome = nomeDe(card);
       agora.push(nome); avisar();
-      return navigator.serviceWorker.register(card.getAttribute('data-sw'), { scope: escopo(card) })
+      return doZero(card).then(function () { return navigator.serviceWorker.register(card.getAttribute('data-sw'), { scope: escopo(card) }); })
         .then(atualizarJa).then(function (reg) {
           // guardado (abre sem internet) mesmo que a versão nova não tenha chegado; só conta se está na última
-          return esperarAtivo(reg).then(function (ok) { if (ok) feitos++; if (ok || reg.active) marcar(card); });
+          return esperarAtivo(reg).then(function (ok) { return paginaGuardada(card).then(function (tem) { if (!tem) return; if (ok) feitos++; if (ok || reg.active) { guardados++; marcar(card); } }); });
         }).catch(function () {})
-        .then(function () { agora.splice(agora.indexOf(nome), 1); prontos++; avisar(); });
+        .then(function () { agora.splice(agora.indexOf(nome), 1); avisar(); });
     }
-    function fila() { if (prox >= instalaveis.length) return Promise.resolve(); return um(instalaveis[prox++]).then(fila); }
-    var trilhas = []; for (var k = 0; k < Math.min(JUNTOS, instalaveis.length); k++) trilhas.push(fila());
+    function fila() { if (prox >= lista.length) return Promise.resolve(); return um(lista[prox++]).then(fila); }
+    var trilhas = []; for (var k = 0; k < Math.min(JUNTOS, lista.length); k++) trilhas.push(fila());
     return Promise.all(trilhas).then(function () { return feitos; });
   }
   // uma música favorita por jogo (e a da rádio), inteira no cache "bolinho-musicas": toca sem internet. Depois, as cantadas
@@ -146,6 +161,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
     if (window.BolinhoCatalogo && BolinhoCatalogo.rede) BolinhoCatalogo.rede();
   }
 
+  var sozinho = function () { return guardarTodos().then(function () { return guardarMusicas(null, true); }); };   // the shelf saving by itself; with the panel (below) it also tells the badge
   // ---------- painel "Todos os jogos" ----------
   var painel = document.getElementById('todos');
   if (painel && temSW) {
@@ -165,27 +181,202 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
       'Guardar todos: cada juego se abre sin internet. Instalar uno por uno: cada juego tiene su propio icono en la pantalla de inicio (el navegador solo deja instalar uno a la vez).');
     painel.appendChild(bGuardar); painel.appendChild(bFila); painel.appendChild(st);
 
+    // ---------- the badge "ready without internet" at the top (docs/specs/estante-pronto-sem-internet.md) ----------
+    var fimFila = /[?&]fila=fim\b/.test(location.search);
+    function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
+    function nomeAqui(card) { var h = card.querySelector('h2'), n = h && (h.querySelector('.' + lingua()) || h.querySelector('.pt')); return ((n || h || {}).textContent || '').trim(); }
+    // the shelf is the way to the games: its page, programs and styles have to be on the device too, all in its own drawer (sw.js lets a
+    // file that failed go by). Promise<{ active, drawer, missing }>
+    var RAIZ = new URL('./', location.href).href;
+    function estante(regs) {
+      var files = [RAIZ].concat([].map.call(document.querySelectorAll('script[src], link[rel="stylesheet"]'), function (x) { return (x.src || x.href).split('?')[0]; }).filter(function (u) { return u.indexOf(RAIZ) === 0; }));
+      var out = { active: regs.some(function (r) { return r.active && r.scope === RAIZ; }), drawer: '', missing: files }, prefix = 'dgo-' + (RAIZ.replace(/\/$/, '').split('/').pop() || 'raiz') + '-v';
+      if (!window.caches) { out.missing = []; return Promise.resolve(out); }
+      return caches.keys().then(function (names) {
+        return Promise.all(names.filter(function (n) { return n.indexOf(prefix) === 0; }).map(function (n) {
+          return caches.open(n).then(function (c) { return Promise.all(files.map(function (f) { return c.match(f, { ignoreSearch: true }).then(function (r) { return r ? '' : f; }); })); })
+            .then(function (l) { l = l.filter(Boolean); if (!out.drawer || l.length < out.missing.length) { out.drawer = n; out.missing = l; } });
+        }));
+      }).then(function () { return out; });
+    }
+    // downloads what the shelf does not have yet
+    function completarEstante() {
+      var see = function () { return navigator.serviceWorker.getRegistrations().then(estante); };
+      if (navigator.onLine === false) return Promise.resolve();
+      return see().then(function (e) { return e.active ? e : navigator.serviceWorker.register('sw.js').then(esperarAtivo).then(see); }).then(function (e) {
+        if (!e.active || !e.drawer || !e.missing.length) return;
+        return caches.open(e.drawer).then(function (c) { return Promise.all(e.missing.map(function (f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (r.status === 200) return c.put(f, r); }).catch(function () {}); })); });
+      }).catch(function () {});
+    }
+    // a game counts only when its keeper is active (sw-comum.js lets it be active only after the whole game arrived) and its page
+    // is on the device (the keeper of Gera Sonhos is active even when its download failed)
+    function estado() {
+      return navigator.serviceWorker.getRegistrations().then(function (regs) {
+        var ativos = {}, valem = instalaveis.filter(ligada), kept = [], missing = [];
+        regs.forEach(function (r) { if (r.active) ativos[new URL(r.scope).pathname] = 1; });
+        return Promise.all(valem.map(function (c) { return ativos[escopo(c)] ? paginaGuardada(c) : false; })).then(function (ok) {
+          valem.forEach(function (c, i) { (ok[i] ? kept : missing).push(c); });
+          return estante(regs);
+        }).then(function (x) { return { total: valem.length, kept: kept, missing: missing, shelf: x.active && !x.missing.length }; });
+      });
+    }
+    function completo(e) { return !e.missing.length && e.shelf; }
+    function chave(e) { return e.missing.length + (e.shelf ? '' : '+'); }
+    var barra = document.querySelector('.barra-topo'), selo = null, caixa = null, ultimo = null, ocupado = 0, curou = false, dito = '';
+    var DESENHO = { ready: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', missing: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>' };
+    if (barra) {
+      selo = document.createElement('button'); selo.type = 'button'; selo.id = 'pronto'; selo.className = 'pronto'; selo.hidden = true;
+      selo.setAttribute('aria-expanded', 'false'); selo.setAttribute('aria-controls', 'prontoInfo');
+      selo.innerHTML = '<svg class="p-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span class="p-c"></span><span class="p-l"></span><span class="p-m"></span>';
+      var radio = document.getElementById('btBiblioteca'); barra.insertBefore(selo, radio ? radio.nextSibling : barra.firstChild);
+      caixa = document.createElement('div'); caixa.id = 'prontoInfo'; caixa.className = 'pronto-info'; caixa.hidden = true;
+      barra.parentNode.insertBefore(caixa, barra.nextSibling);
+      selo.addEventListener('click', function (e) { e.stopPropagation(); abrir(caixa.hidden); });
+      document.addEventListener('click', function (e) { if (!caixa.hidden && !caixa.contains(e.target)) abrir(false); });
+    }
+    function abrir(sim) { if (!selo || !ultimo) return; caixa.hidden = !sim; selo.setAttribute('aria-expanded', sim ? 'true' : 'false'); if (sim) explicar(); }
+    // s: ready | missing | saving | offline; a of b while saving
+    function pintar(s, e, a, b) {
+      if (!selo) return;
+      var n = e.missing.length, t = e.total, curto, longo, nome;
+      if (s === 'ready') {
+        curto = ['Pronto', 'Ready', 'Listo']; longo = ['Pronto sem internet', 'Ready offline', 'Listo sin internet'];
+        nome = ['Pronto para jogar sem internet: os ' + t + ' jogos estão guardados neste aparelho', 'Ready to play offline: all ' + t + ' games are saved on this device', 'Listo para jugar sin internet: los ' + t + ' juegos están guardados en este dispositivo'];
+      } else if (s === 'saving') {
+        curto = longo = [a + ' de ' + b, a + ' of ' + b, a + ' de ' + b];
+        nome = ['Guardando os jogos para jogar sem internet: ' + a + ' de ' + b, 'Saving the games to play offline: ' + a + ' of ' + b, 'Guardando los juegos para jugar sin internet: ' + a + ' de ' + b];
+      } else if (!n) {
+        curto = longo = ['Quase', 'Almost', 'Casi'];
+        nome = ['Falta guardar a estante para jogar sem internet', 'The shelf is still missing to play offline', 'Falta guardar la estantería para jugar sin internet'];
+      } else {
+        curto = longo = [(n === 1 ? 'Falta ' : 'Faltam ') + n, n + ' missing', (n === 1 ? 'Falta ' : 'Faltan ') + n];
+        nome = [(n === 1 ? 'Falta 1 jogo' : 'Faltam ' + n + ' jogos') + ' para jogar sem internet', n + (n === 1 ? ' game is' : ' games are') + ' missing to play offline', (n === 1 ? 'Falta 1 juego' : 'Faltan ' + n + ' juegos') + ' para jugar sin internet'];
+      }
+      ultimo = { s: s, e: e, a: a, b: b };
+      selo.setAttribute('data-state', s); selo.querySelector('.p-ic').innerHTML = DESENHO[s === 'ready' ? 'ready' : 'missing'];
+      tri(selo.querySelector('.p-c'), curto[0], curto[1], curto[2]); tri(selo.querySelector('.p-l'), longo[0], longo[1], longo[2]);
+      selo.setAttribute('aria-label', T(nome[0], nome[1], nome[2])); selo.hidden = false;
+      selo.querySelector('.p-m').textContent = s === 'ready' || (s !== 'saving' && !n) ? '' : s === 'saving' ? a + '/' + b : n;
+      caber();
+      if (!caixa.hidden) explicar();
+    }
+    // the words of the badge leave (the drawing and the number stay) when they would squeeze the name of another button of the strip
+    function caber() {
+      if (!selo || selo.hidden) return;
+      selo.classList.remove('mini');
+      var fora = [].some.call(barra.querySelectorAll('button'), function (b) {
+        if (!b.getClientRects().length) return false;
+        var g = document.createRange(); g.selectNodeContents(b); return g.getBoundingClientRect().right > b.getBoundingClientRect().right;
+      });
+      selo.classList.toggle('mini', fora);
+    }
+    window.addEventListener('resize', caber);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(caber);
+    function linha(classe) { var p = caixa.appendChild(document.createElement('p')); p.className = classe; return p; }
+    function explicar() {
+      var e = ultimo.e, s = ultimo.s, n = e.missing.length;
+      caixa.textContent = '';
+      if (s === 'ready') {
+        tri(linha('pi-txt'), '✓ Os ' + e.total + ' jogos abrem sem internet neste aparelho.', '✓ All ' + e.total + ' games open without the internet on this device.', '✓ Los ' + e.total + ' juegos se abren sin internet en este dispositivo.');
+        var net = cards.filter(function (c) { return c.hasAttribute('data-so-online') && ligada(c); }).map(nomeAqui).join(', ');
+        if (net) tri(linha('pi-net'), 'Só funcionam com internet: ' + net + '.', 'These only work with the internet: ' + net + '.', 'Solo funcionan con internet: ' + net + '.');
+        var som = linha('pi-mus');
+        songsOnDevice().then(function (k) { if (k && som.parentNode) tri(som, '🎵 No Bolinho FM, ' + k + ' músicas tocam sem internet.', '🎵 On Rainy Day FM, ' + k + ' songs play offline.', '🎵 En Buñuelos FM, ' + k + ' canciones suenan sin internet.'); });
+        return;
+      }
+      if (s === 'saving') { tri(linha('pi-txt'), '⬇ Guardando os jogos neste aparelho: ' + ultimo.a + ' de ' + ultimo.b + '…', '⬇ Saving the games on this device: ' + ultimo.a + ' of ' + ultimo.b + '…', '⬇ Guardando los juegos en este dispositivo: ' + ultimo.a + ' de ' + ultimo.b + '…'); return; }
+      if (!n) tri(linha('pi-txt'), 'Os ' + e.total + ' jogos estão guardados, mas falta guardar esta página, a estante.', 'All ' + e.total + ' games are saved, but this page, the shelf, is not saved yet.', 'Los ' + e.total + ' juegos están guardados, pero falta guardar esta página, la estantería.');
+      else tri(linha('pi-txt'), (n === 1 ? 'Falta 1 jogo' : 'Faltam ' + n + ' jogos') + ' para jogar sem internet:', n + (n === 1 ? ' game is' : ' games are') + ' missing to play offline:', (n === 1 ? 'Falta 1 juego' : 'Faltan ' + n + ' juegos') + ' para jugar sin internet:');
+      // the button comes before the names: with many names the end of the box is under the radio on a small phone
+      if (s === 'offline') tri(linha('pi-net'), 'Agora não há internet. Com internet, toque aqui de novo para guardar.', 'There is no internet right now. With the internet, tap here again to save them.', 'Ahora no hay internet. Con internet, toca aquí otra vez para guardarlos.');
+      else if (!bGuardar.disabled) {
+        var b = caixa.appendChild(document.createElement('button')); b.type = 'button'; b.className = 'pi-guardar';
+        tri(b, '⬇ Guardar agora', '⬇ Save now', '⬇ Guardar ahora');
+        b.addEventListener('click', function (ev) { ev.stopPropagation(); abrir(false); bGuardar.click(); });
+      }
+      if (!n) return;
+      var ul = caixa.appendChild(document.createElement('ul')); ul.className = 'pi-lista';
+      e.missing.forEach(function (c) { ul.appendChild(document.createElement('li')).textContent = nomeAqui(c); });
+    }
+    // the panel at the end of the page says the same as the badge
+    function painelDiz(e) {
+      var n = e.missing.length, antes = fimFila ? ['✓ Os ícones que você instalou estão na tela inicial do aparelho. ', '✓ The icons you installed are on your home screen. ', '✓ Los iconos que has instalado están en la pantalla de inicio. '] : ['', '', '']; dito = chave(e);
+      if (bGuardar.disabled) return;
+      if (completo(e)) {
+        tri(bGuardar, '✓ Todos guardados', '✓ All saved', '✓ Todos guardados'); st.className = 'st ok';
+        var show = function (k) {
+          tri(st, antes[0] + '✓ Os ' + e.total + ' jogos já funcionam sem internet neste aparelho.' + (k ? ' 🎵 No Bolinho FM, ' + k + ' músicas também tocam sem internet.' : ''),
+            antes[1] + '✓ All ' + e.total + ' games already work without the internet on this device.' + (k ? ' 🎵 On Rainy Day FM, ' + k + ' songs play offline too.' : ''),
+            antes[2] + '✓ Los ' + e.total + ' juegos ya funcionan sin internet en este dispositivo.' + (k ? ' 🎵 En Buñuelos FM, ' + k + ' canciones también suenan sin internet.' : ''));
+        }, count = function () { songsOnDevice().then(function (k) { if (k && !bGuardar.disabled && st.className === 'st ok' && dito === '0') show(k); }); };
+        show(0);
+        if (document.readyState === 'complete') count(); else window.addEventListener('load', count);
+        return;
+      }
+      var quais = n <= 5 ? ': ' + e.missing.map(nomeAqui).join(', ') : '';
+      tri(bGuardar, '⬇ Guardar todos (jogar sem internet)', '⬇ Save them all (play offline)', '⬇ Guardar todos (jugar sin internet)'); st.className = 'st';
+      if (!n) {
+        tri(st, antes[0] + 'Os jogos estão guardados, mas falta guardar a estante. Toque em "Guardar todos".', antes[1] + 'The games are saved, but the shelf is not saved yet. Tap "Save them all".', antes[2] + 'Los juegos están guardados, pero falta guardar la estantería. Toca "Guardar todos".');
+        return;
+      }
+      tri(st, antes[0] + '⬇ ' + (n === 1 ? 'Falta ' : 'Faltam ') + n + ' de ' + e.total + ' jogos para jogar sem internet' + quais + '. Toque em "Guardar todos": cada jogo passa a abrir sem internet.',
+        antes[1] + '⬇ ' + n + ' of ' + e.total + ' games ' + (n === 1 ? 'is' : 'are') + ' missing to play offline' + quais + '. Tap "Save them all": every game will open without the internet.',
+        antes[2] + '⬇ ' + (n === 1 ? 'Falta ' : 'Faltan ') + n + ' de ' + e.total + ' juegos para jugar sin internet' + quais + '. Toca "Guardar todos": cada juego se abrirá sin internet.');
+    }
+    // looks again: what is kept, the badge and (when the number changed) the panel
+    function conferir(sempre, calado) {
+      return estado().then(function (e) {
+        cards.forEach(function (c) { if (e.kept.indexOf(c) >= 0) c.setAttribute('data-guardado', ''); else if (instalaveis.indexOf(c) >= 0 && ligada(c)) c.removeAttribute('data-guardado'); });
+        if (window.BolinhoCatalogo && BolinhoCatalogo.rede) BolinhoCatalogo.rede();
+        if (!ocupado) { pintar(completo(e) ? 'ready' : navigator.onLine === false ? 'offline' : 'missing', e); if (!calado && (sempre === true || chave(e) !== dito)) painelDiz(e); }
+        // only the shelf is missing: it completes itself, once per visit
+        if (!ocupado && !e.missing.length && !e.shelf && !curou && navigator.onLine !== false) { curou = true; completarEstante().then(function () { conferir(); }); }
+        return e;
+      }).catch(function () { return null; });
+    }
+    function andar(guardados, total, agora) {
+      if (ultimo) pintar('saving', ultimo.e, guardados, total);
+      var lista = agora.join(', ');
+      tri(st, '⬇ Guardando e atualizando: ' + guardados + ' de ' + total + ' prontos' + (lista ? ' · agora: ' + lista : '') + '…',
+        '⬇ Saving and updating: ' + guardados + ' of ' + total + ' done' + (lista ? ' · now: ' + lista : '') + '…',
+        '⬇ Guardando y actualizando: ' + guardados + ' de ' + total + ' listos' + (lista ? ' · ahora: ' + lista : '') + '…');
+    }
+    // the games first; the badge tells the result as soon as they end, and the songs come after. Promise<{ n, e }>
+    function soJogos(mostrar, calado) {
+      ocupado++;
+      return guardarTodos(mostrar ? andar : null).then(function (n) {
+        return completarEstante().then(function () { ocupado--; return conferir(mostrar && !calado, calado); }).then(function (e) { return { n: n, e: e }; });
+      });
+    }
+    // the shelf saving by itself: the progress is seen only when something is missing (on a ready device it is only an update)
+    sozinho = function () {
+      if (navigator.onLine === false) return Promise.resolve();   // the internet may go between the opening and this moment
+      return conferir().then(function (e) { return soJogos(!!e && !!e.missing.length); }).then(function () { return guardarMusicas(null, true); }).then(function () { return conferir(); });
+    };
+    ['online', 'offline', 'focus', 'pageshow'].forEach(function (t) { window.addEventListener(t, function () { conferir(); }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) conferir(); });
+    if (window.BolinhoIdioma && BolinhoIdioma.aoMudar) BolinhoIdioma.aoMudar(function () { if (ultimo && selo && !selo.hidden) pintar(ultimo.s, ultimo.e, ultimo.a, ultimo.b); });
+    if (window.SolverRecursos && SolverRecursos.aoMudar) SolverRecursos.aoMudar(function () { conferir(); });
+
     bGuardar.addEventListener('click', function () {
       try { localStorage.setItem(CH_SEMPRE, '1'); } catch (e) {}   // a partir daqui, o Bolinho mantém todos atualizados
       bGuardar.disabled = true;
       st.className = 'st';
       tri(bGuardar, '⏳ Atualizando…', '⏳ Updating…', '⏳ Actualizando…');
-      guardarTodos(function (prontos, total, agora) {
-        var lista = agora.join(', ');
-        tri(st, '⬇ Guardando e atualizando: ' + prontos + ' de ' + total + ' prontos' + (lista ? ' · agora: ' + lista : '') + '…',
-          '⬇ Saving and updating: ' + prontos + ' of ' + total + ' done' + (lista ? ' · now: ' + lista : '') + '…',
-          '⬇ Guardando y actualizando: ' + prontos + ' de ' + total + ' listos' + (lista ? ' · ahora: ' + lista : '') + '…');
-      }).then(function (n) {
+      fimFila = false; if (ultimo) pintar('saving', ultimo.e, 0, ultimo.e.total);
+      var acabou = function () { bGuardar.disabled = false; conferir(false, true).then(function (e) { if (e) dito = chave(e); }); };   // the panel keeps what the saving just said
+      soJogos(true, true).then(function (j) {
         return guardarMusicas(function (i, total) {
           tri(st, '🎵 Guardando as músicas: ' + (i + 1) + ' de ' + total + '…', '🎵 Saving the songs: ' + (i + 1) + ' of ' + total + '…', '🎵 Guardando las canciones: ' + (i + 1) + ' de ' + total + '…');
-        }).then(function (m) { return { n: n, m: m }; });
+        }).then(function (m) { return { n: j.n, e: j.e, m: m }; });
       }).then(function (r) {
-        var n = r.n, m = r.m;
+        var n = r.n, m = r.m, total = instalaveis.filter(ligada).length;
         var musicas = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' músicas favoritas guardadas e ' + m.sung + ' de ' + m.sungTotal + ' cantadas: tocam até sem internet.' : '';
         var musicasEn = m.total ? ' 🎵 ' + m.feitas + ' of ' + m.total + ' favorite songs saved, and ' + m.sung + ' of ' + m.sungTotal + ' sung songs: they play even without the internet.' : '';
         var musicasEs = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' canciones favoritas guardadas y ' + m.sung + ' de ' + m.sungTotal + ' cantadas: suenan incluso sin internet.' : '';
         bGuardar.disabled = false;
-        if (n === instalaveis.length && m.feitas === m.total && m.sung === m.sungTotal) {
+        if (n === total && r.e && !completo(r.e)) painelDiz(r.e);
+        else if (n === total && m.feitas === m.total && m.sung === m.sungTotal) {
           st.className = 'st ok';
           tri(st, '✓ Pronto: os ' + n + ' jogos estão na última versão e funcionam sem internet neste aparelho. As músicas e as partes pesadas terminam de baixar sozinhas no Wi-Fi.' + musicas,
             '✓ All done: the ' + n + ' games are on the latest version and work without the internet on this device. The music and the bigger files finish downloading on their own over Wi-Fi.' + musicasEn,
@@ -193,11 +384,11 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
           tri(bGuardar, '✓ Todos guardados', '✓ All saved', '✓ Todos guardados');
         } else {
           tri(bGuardar, '⬇ Guardar todos (jogar sem internet)', '⬇ Save them all (play offline)', '⬇ Guardar todos (jugar sin internet)');
-          tri(st, n + ' de ' + instalaveis.length + ' guardados e atualizados.' + musicas + ' Confira a internet e toque de novo para terminar.',
-            n + ' of ' + instalaveis.length + ' saved and up to date.' + musicasEn + ' Check the internet and tap again to finish.',
-            n + ' de ' + instalaveis.length + ' guardados y actualizados.' + musicasEs + ' Comprueba la conexión a internet y toca otra vez para terminar.');
+          tri(st, n + ' de ' + total + ' guardados e atualizados.' + musicas + ' Confira a internet e toque de novo para terminar.',
+            n + ' of ' + total + ' saved and up to date.' + musicasEn + ' Check the internet and tap again to finish.',
+            n + ' de ' + total + ' guardados y actualizados.' + musicasEs + ' Comprueba la conexión a internet y toca otra vez para terminar.');
         }
-      });
+      }).then(acabou, acabou);
     });
 
     bFila.addEventListener('click', function () {
@@ -215,38 +406,19 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
       location.href = fila[0].url + '?instalar=1&fila=1';
     });
 
-    var fimFila = /[?&]fila=fim\b/.test(location.search);
-    // já guardados antes? mostra sem precisar tocar
-    navigator.serviceWorker.getRegistrations().then(function (regs) {
-      var escopos = regs.map(function (r) { return new URL(r.scope).pathname; });
-      var n = 0;
-      instalaveis.forEach(function (c) { if (escopos.indexOf(escopo(c)) >= 0) { n++; marcar(c); } });
-      // aparelho que já tinha guardado (quase) todos antes desta versão: passa a manter todos atualizados também
-      var jaSempre = false; try { jaSempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (e) {}
-      if (!jaSempre && n >= instalaveis.length - 3 && n > 0) {
-        try { localStorage.setItem(CH_SEMPRE, '1'); } catch (e) {}
-        if (navigator.onLine !== false && !comoApp) setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); }, 1500);
+    // already kept before? the badge and the panel say so without a tap
+    conferir(true).then(function (e) {
+      if (!e) return;
+      // a device that had kept (almost) all of them before this rule existed: from now on the shelf keeps them up to date too
+      var n = e.kept.length, jaSempre = false; try { jaSempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (err) {}
+      if (!jaSempre && n >= e.total - 3 && n > 0) {
+        try { localStorage.setItem(CH_SEMPRE, '1'); } catch (err2) {}
+        if (navigator.onLine !== false && !comoApp) setTimeout(function () { sozinho(); }, 1500);
       }
-      if (n === instalaveis.length) {
-        tri(bGuardar, '✓ Todos guardados', '✓ All saved', '✓ Todos guardados');
-        if (fimFila) return;   // a mensagem do fim do "Instalar um por um" fica
-        st.className = 'st ok';
-        var show = function (k) {
-          tri(st, '✓ Os ' + n + ' jogos já funcionam sem internet neste aparelho.' + (k ? ' 🎵 No Bolinho FM, ' + k + ' músicas também tocam sem internet.' : ''),
-            '✓ All ' + n + ' games already work without the internet on this device.' + (k ? ' 🎵 On Rainy Day FM, ' + k + ' songs play offline too.' : ''),
-            '✓ Los ' + n + ' juegos ya funcionan sin internet en este dispositivo.' + (k ? ' 🎵 En Buñuelos FM, ' + k + ' canciones también suenan sin internet.' : ''));
-        }, count = function () { songsOnDevice().then(function (k) { if (k && !bGuardar.disabled && st.className === 'st ok') show(k); }); };
-        show(0);
-        if (document.readyState === 'complete') count(); else window.addEventListener('load', count);
-      }
-    }).catch(function () {});
+    });
 
-    // voltou do "Instalar um por um"
-    if (fimFila) {
-      st.className = 'st ok';
-      tri(st, '✓ Pronto! Os ícones que você instalou estão na tela inicial do aparelho.', '✓ Done! The icons you installed are on your home screen.', '✓ ¡Listo! Los iconos que has instalado están en la pantalla de inicio.');
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    }
+    // voltou do "Instalar um por um": o aviso dos ícones vem junto com a contagem (painelDiz)
+    if (fimFila) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   }
 
   // com o Bolinho instalado, guarda todos sozinho. E quem já usou "Guardar todos" (dono, 19/Nov/2026: "se tiver internet,
@@ -255,7 +427,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
   var comoApp = (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)) || navigator.standalone === true;
   var sempre = false; try { sempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (e) {}
   if ((comoApp || sempre) && navigator.onLine !== false) window.addEventListener('load', function () {
-    setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); }, 1500);   // depois de a estante aparecer
+    setTimeout(function () { sozinho(); }, 1500);   // depois de a estante aparecer
   });
-  window.addEventListener('appinstalled', function () { guardarTodos().then(function () { return guardarMusicas(null, true); }); });
+  window.addEventListener('appinstalled', function () { sozinho(); });
 })();

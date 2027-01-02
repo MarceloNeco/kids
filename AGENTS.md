@@ -219,7 +219,20 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, fourth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 262 and
+- Last delivery: 02/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 263: the badge "ready without
+  internet" at the top** (owner, 02/Jan/2027: "se eu tenho tudo local no meu celular, ele tem que ter um status (...) eu acho que isso não está perfeito ainda"; PENDENCIAS
+  #171; spec `docs/specs/estante-pronto-sem-internet.md`, RN-1 to RN-11, CA-1 to CA-16; test `teste/offline-ready.test.js`, committed red before the code). All in `jogos.js`
+  and `estante.css`: `#pronto` beside Bolinho FM, `#prontoInfo` under it, one count (`estado()`) for the badge and for the panel at the end of the page. **A game counts as kept
+  only when its keeper is active AND its page is on the device** (the keeper of Gera Sonhos, in another repository, is active even when its download failed), **and "ready" also
+  asks for the shelf itself** (`estante()`: page, programs and styles in one `dgo-kids-v…` drawer, because the root `sw.js` lets a failed file go by; it completes itself). **A new
+  script or stylesheet of `index.html` is counted by itself.** The progress counts games kept, never games tried; the badge tells the result when the games end, before the
+  songs; a switched-off game is out of every total and is not downloaded; `caber()` takes the words off the badge when they would squeeze another button. **A test that only
+  pretends games are kept must give each one an active keeper, its page in a cache, and the shelf's drawer** (see CA-16 of `teste/bolinho-fm.test.js`). One independent review
+  of the first version: "cannot be published yet", 13 findings, above the limit of 5, so the slice was split: the worst fixed here after their red tests (CA-11 to CA-16, CA-8 in
+  every language and width), the others in PENDENCIAS #177. Checked in the lab with the real keepers of the kids games: slow server, connection cut in the middle, every kept
+  game opened offline, shelf reopened offline. Not tried on a real phone; Gera Sonhos could only be read, the lab does not serve it. Next: #170, the Android host app
+  ("modo servidor"), approved by the owner on 02/Jan/2027.
+- Before: 02/Jan/2027, fourth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 262 and
   Labirinto 0.4.4: on a real TV everything is big, uses the screen, and is walked by the arrows** (owner, on the TV of the house, with photos, 01/Jan/2027:
   "O aproveitamento da tela, a navegação está muito ruim (...) clico com setinha para baixo e o negócio vai indo para a direita"; "parece que foi feito para
   celular"; "você não consegue ir lá no bolinho FM sem ser com o mouse"; "no módulo de música só o mouse funciona"; "Pode consertar na televisão sim";
