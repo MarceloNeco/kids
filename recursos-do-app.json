@@ -19,6 +19,14 @@
       "pagina": "danca-na-sala/"
     },
     {
+      "id": "slide",
+      "nome": {
+        "pt": "Slide",
+        "en": "Slide"
+      },
+      "pagina": "slide/"
+    },
+    {
       "id": "baguncolandia",
       "nome": {
         "pt": "Bagunçolândia",

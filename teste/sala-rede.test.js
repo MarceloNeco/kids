@@ -11,7 +11,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 // game → its room file (loaded right after ../sala-rede.js)
 const GAMES = { baguncolandia: 'sala.js', peluqueria: 'sala.js', 'purpurina-80s': 'sala.js', 'purpurina-nova': 'sala.js', rabiscolandia: 'sala.js', vruuum: 'duelo.js', 'batalha-naval': 'rede.js', 'quem-e': 'rede.js', 'glub-glub': 'rede.js' };
 // still with its own copy: old Purpurina (library + redirect)
-const OWN_COPY = ['purpurina/sala.js'];
+const OWN_COPY = ['purpurina/sala.js', 'slide/canal.js', 'slide/index.html'];   // Slide came from the lab with its own channel (no library) and names the rooms host in its page protection: until it moves to sala-rede.js (docs/specs/slide-no-kids.md, RN-11)
 
 // loads sala-rede.js in a sandbox with a fake Supabase that records what the piece asks for
 function load(search) {
