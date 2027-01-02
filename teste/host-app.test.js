@@ -45,19 +45,30 @@ const OTHERS = {
   computer: ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', false],
   'LG TV': ['Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager', false],
   'Android TV': ['Mozilla/5.0 (Linux; Android 12; BRAVIA 4K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', false],
-  'Fire tablet': ['Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/130.1.1 like Chrome/130.0.0.0 Safari/537.36', true],
+  'Fire tablet, its browser': ['Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) Silk/130.1.1 like Chrome/130.0.0.0 Safari/537.36', true],
+  'Fire tablet, another browser': ['Mozilla/5.0 (Linux; Android 11; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36', true],
+  'Android 7': ['Mozilla/5.0 (Linux; Android 7.0; SM-G930F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36', true],
+  'Android 5.1': ['Mozilla/5.0 (Linux; Android 5.1.1; SM-J320M) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.0.0 Mobile Safari/537.36', true],
 };
-test('CA-14 no box on an iPhone, a computer, a TV or a Fire tablet', async () => {
+test('CA-14 no box on an iPhone, a computer, a TV, a Fire tablet or an Android the app does not run on', async () => {
   const seen = []; for (const k of Object.keys(OTHERS)) { const pg = await shelf({ ua: OTHERS[k][0], touch: OTHERS[k][1], width: 900 }); if (await pg.locator('#hostApp').count()) seen.push(k); await pg.context().close(); }
   const pg = await shelf({ width: 900 }); assert.strictEqual(await pg.locator('#hostApp').count(), 1, 'the measure works: it is there on an Android'); await pg.context().close();
   assert.deepStrictEqual(seen, []);
 });
 test('CA-14 inside another app it says to open in Chrome, with no link; without the internet nothing is downloaded and it says why', async () => {
-  let pg = await shelf({ ua: PHONE.replace('SM-S911B', 'SM-S911B; wv') + ' WhatsApp/2.24' });
-  assert.match(await pg.innerText('#hostApp'), /Chrome/); assert.strictEqual(await pg.locator('#hostApp a').count(), 0); await pg.context().close();
-  pg = await shelf({}); let came = 0; pg.on('download', () => came++); await pg.context().setOffline(true); await pg.tap('#hostApp a'); await pg.waitForTimeout(500);
+  for (const ua of [PHONE.replace('SM-S911B', 'SM-S911B; wv'), PHONE + ' WhatsApp/2.24', PHONE + ' Instagram 300.0', PHONE + ' [FBAN/EMA]', PHONE + ' [FB_IAB/FB4A;FBAV/440.0]', PHONE + ' Line/13.0', PHONE + ' GSA/15.0']) {
+    const p = await shelf({ ua }); assert.match(await p.innerText('#hostApp'), /Chrome/, ua); assert.strictEqual(await p.locator('#hostApp a').count(), 0, ua); await p.context().close();
+  }
+  const pg = await shelf({}); let came = 0; pg.on('download', () => came++); await pg.context().setOffline(true); await pg.tap('#hostApp a'); await pg.waitForTimeout(500);
   assert.match(await pg.innerText('#hostApp'), /precisa de internet/); assert.strictEqual(came, 0); assert.ok(await pg.locator('#hostApp ol').isHidden());
   await pg.context().setOffline(false); const [d] = await Promise.all([pg.waitForEvent('download'), pg.tap('#hostApp a')]); await d.cancel(); assert.ok(!/precisa de internet/.test(await pg.innerText('#hostApp'))); await pg.context().close();
+});
+
+test('CA-17 what it needs is written before the tap, and the first tap of a visit on the button does not make the shelf full screen', async () => {
+  const pg = await shelf({}), said = await pg.innerText('#hostApp'); assert.match(said, /Android 8/); assert.match(said, /com internet/);
+  const [d] = await Promise.all([pg.waitForEvent('download'), pg.tap('#hostApp a')]); await d.cancel(); await pg.waitForTimeout(600);
+  assert.strictEqual(await pg.evaluate(() => !!document.fullscreenElement), false); await pg.tap('h1'); await pg.waitForTimeout(600);
+  assert.strictEqual(await pg.evaluate(() => !!document.fullscreenElement), true, 'the measure works: a tap elsewhere does it'); await pg.context().close();
 });
 
 test('CA-15 one file of the app, of the version of its manifest, under the limit of GitHub, with the size the button says; a switch puts the box out', async () => {
