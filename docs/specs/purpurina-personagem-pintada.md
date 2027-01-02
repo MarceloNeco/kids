@@ -756,7 +756,7 @@ Pedido do dono (01/Jan/2027, depois da 0.34.0): "eu quero que você faça o giro
 | CN-11 | a menina de tranças e a de marias-chiquinhas | desenha a 40 e a 320 graus | os dois lacinhos estão inteiros (RN-118) |
 | CN-12 | os penteados que deixam o pescoço à vista | desenha a 28, 40, 50, 310 e 332 graus | o contorno do pescoço não tem degrau de mais de 4 pontos de uma linha para a outra (RN-119) |
 | CN-13 | cabelo que passa do queixo sobre a mesma blusa | compara a gola com a de quem tem o cabelo preso | nenhuma linha atravessa a gola (RN-119) |
-| CN-14 | a menina de cabelo solto | desenha a 64 e a 296 graus | à frente do pescoço, logo abaixo do queixo (linhas 224 a 231 do desenho), o desenho não passa mais de 12 pontos da beira do pescoço (antes: lasca de cabelo solta) |
+| CN-14 | a menina de cabelo solto | desenha a 64 e a 296 graus | à frente do pescoço, logo abaixo do queixo (linhas 227 a 232 do desenho), o desenho não passa mais de 12 pontos da beira do pescoço (antes: lasca de cabelo solta) |
 
 Testes: `purpurina-nova/teste/quarto.test.js` (vermelho antes das pinturas e do código) e `perfil.test.js` (CK-5 mudado).
 

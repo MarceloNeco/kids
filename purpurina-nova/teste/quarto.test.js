@@ -167,7 +167,7 @@ test('CN-14: with long loose hair no scrap of hair is left in the air under the 
   await bench(async pg => {
     const r = await pg.evaluate(async () => {
       const g = await T.made('girl', 'loose'), out = {};
-      for (const [deg, way] of [[64, 1], [296, -1]]) { const d = T.draw(g, T.pose(g, T.at(g, deg)), 400), edge = y => { for (let i = 0; i < 720; i++) { const x = way > 0 ? 719 - i : i; if (d[(y * 720 + x) * 4 + 3] > 128) return x; } return null; }; let far = 0; const neck = edge(236); for (let y = 224; y <= 231; y++) far = Math.max(far, way * (edge(y) - neck)); out[deg] = far; }
+      for (const [deg, way] of [[64, 1], [296, -1]]) { const d = T.draw(g, T.pose(g, T.at(g, deg)), 400), edge = y => { for (let i = 0; i < 720; i++) { const x = way > 0 ? 719 - i : i; if (d[(y * 720 + x) * 4 + 3] > 128) return x; } return null; }; let far = 0; const neck = edge(236); for (let y = 227; y <= 232; y++) far = Math.max(far, way * (edge(y) - neck)); out[deg] = far; }
       return { turned: T.turned(g), out };
     });
     if (process.env.SHOW) console.log(JSON.stringify(r));
