@@ -5,7 +5,7 @@ public final class Address {
   private Address() { }
 
   // never the line of the phone company, a VPN or the phone talking to itself
-  private static final String[] NEVER = { "lo", "rmnet", "ccmni", "pdp", "ppp", "wwan", "tun", "v4-", "clat", "dummy", "ipsec", "r_rmnet", "rev_rmnet" };
+  private static final String[] NEVER = { "lo", "rmnet", "ccmni", "pdp", "ppp", "wwan", "tun", "v4-", "clat", "dummy", "ipsec", "r_rmnet", "rev_rmnet", "usb_rmnet", "seth", "sipa" };
   // the names phones give to the network they offer
   private static final String[] OFFERED = { "ap", "swlan", "softap", "wlan1", "wlan2" };
 
@@ -28,13 +28,15 @@ public final class Address {
   // new, offered, any other local one
   private static String[] find(String[] before, String[] after) {
     String fresh = null, offered = null, any = null;
+    boolean freshOffered = false;
     for (String entry : after) {
       int i = entry.indexOf('=');
       String name = entry.substring(0, i), ip = entry.substring(i + 1);
       if (starts(name, NEVER) || !local(ip)) continue;
       boolean old = false;
       for (String b : before) if (b.equals(entry)) old = true;
-      if (!old && fresh == null) fresh = ip;
+      // several new ones at once: the one of a network that phones offer goes first
+      if (!old && (fresh == null || (starts(name, OFFERED) && !freshOffered))) { fresh = ip; freshOffered = starts(name, OFFERED); }
       if (starts(name, OFFERED)) { if (offered == null) offered = ip; } else if (any == null) any = ip;
     }
     return new String[] { fresh, offered, any };

@@ -220,7 +220,18 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+- Last delivery: 02/Jan/2027, seventh (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **host app 0.1.0: one Android phone
+  serves the games to the others without internet** (owner, 02/Jan/2027: "o próprio celular vira um hotspot (...) ativar modo servidor"; "não pode ser um padrão para todos os
+  jogos?"; PENDENCIAS #170; spec `docs/specs/modo-servidor.md`, RN-1 to RN-16, CA-1 to CA-12; tests `modo-servidor/teste/`, committed red before the code). Nothing of the site
+  changed: no shelf version, no game version. **The package is made from the lists the games already have** (`bundle.js` runs each `sw.js`), plus the favourite song of each game
+  (**a guest's browser says there is a network, so without recorded songs in the package 19 of 21 games were mute**), and changes only copies: `sala-rede.js` gets `room.js` at its
+  end (**the rooms of every game go through the host phone; no game knows**), the shelf page, `catalogo.js` and the music page lose what cannot work there. **Test a guest at a
+  network address, never at 127.0.0.1** (browsers treat it as secure and hide what a guest meets); **two guests are two browser contexts** (one browser keeps at most 6 lines
+  open to a site). Built here without Android Studio nor `dl.google.com`: tools from the Ubuntu repositories and `android-all` of Robolectric from Maven Central (head of `build.js`).
+  The signing key is a throwaway one outside the repository: a new build needs the old one uninstalled. One independent review: "cannot be published yet", 9 findings, none
+  high; the 5 medium ones fixed after their red tests, the others in PENDENCIAS #180. **Not tried on any real phone: the Android classes were only compiled and read.** Next: the
+  owner installs it (CA-5); what the phone says decides the rest.
+- Before: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
   that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
   imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #178; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
   RN-103 to RN-110, CP-1 to CP-11; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or

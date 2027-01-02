@@ -27,7 +27,7 @@ test('CA-12 a short cut comes back by itself; a long one is told to the game onc
 test('CA-12 a line that went silent without closing is opened again, and told when it does not open', async (t) => {
   const w = world(t), p = w.enter(); w.lines[0].open(); await p; for (let i = 0; i < 6; i++) { t.mock.timers.tick(10000); w.lines[0].beat(); } assert.strictEqual(w.lines.length, 1, 'the beat of the server keeps it');
   t.mock.timers.tick(31000); assert.strictEqual(w.lines.length, 2); assert.ok(w.lines[0].closed); w.lines[1].open(); w.lines[1].say({ n: 5 }); assert.strictEqual(w.heard.length, 1); assert.strictEqual(w.fell, 0);
-  t.mock.timers.tick(45000); assert.strictEqual(w.fell, 1); assert.strictEqual(w.live().length, 0);
+  t.mock.timers.tick(31000); assert.strictEqual(w.lines.length, 3); assert.strictEqual(w.fell, 0); t.mock.timers.tick(9000); assert.strictEqual(w.fell, 1); assert.strictEqual(w.live().length, 0);
 });
 test('CA-12 one request at a time, in order; one that hangs is let go and the next ones leave', async (t) => {
   const w = world(t), p = w.enter(); w.lines[0].open(); const r = await p; r.mandar({ n: 1 }); r.mandar({ n: 2 }); r.mandar({ n: 3 }); assert.strictEqual(w.posts.length, 1); w.posts[0].ok(); await turn(); assert.strictEqual(w.posts[1].body, '{"n":2}\n{"n":3}');

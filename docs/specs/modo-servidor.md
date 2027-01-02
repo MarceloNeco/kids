@@ -1,6 +1,6 @@
 # Modo servidor: um celular serve os jogos aos outros, sem internet
 
-App: kids (Bolinho de Chuva) · Unidade: `modo-servidor/` (aplicativo Android do celular que serve) e `sala-rede.js` · Item: PENDENCIAS #170 · Estado: ficha, nada construído
+App: kids (Bolinho de Chuva) · Unidade: `modo-servidor/` (aplicativo Android do celular que serve); a peça `sala-rede.js` só muda na cópia que vai no pacote · Item: PENDENCIAS #170 · Estado: 0.1.0 montado, falta o teste no celular (CA-5)
 
 Pedido do dono (02/Jan/2027): "o próprio celular vira um hotspot (...) ativar modo servidor (...) todo mundo consegue jogar ali (...) gente caipira que tem
 celulares simples num sítio que não tem internet". Aprovado: "Pode começar o aplicativo com a Batalha Naval... Mas (...) isso não pode ser um padrão para todos
@@ -81,3 +81,6 @@ iPhone servindo; Bluetooth; TV; jogos que precisam de câmera, microfone ou inte
 | Data | O que mudou | Quem |
 |---|---|---|
 | 02/Jan/2027 | Ficha criada | conversa "(KIDS) Opus - Bolinho de Chuva" |
+| 02/Jan/2027 | 0.1.0 montado. Entraram: as músicas favoritas no pacote (RN-3, os jogos ficavam mudos), jogar junto pelo celular servidor já nesta versão (RN-13), a causa de um erro na tela (RN-14), servir na rede de fora quando a própria não abre (RN-11) | a mesma |
+| 02/Jan/2027 | Revisão independente (uma rodada): "não pode publicar", 9 achados, nenhum grave. Os 5 médios consertados depois do teste vermelho (sala que fica muda, tchau de quem sai, endereço dos dados móveis em outros chips, o que a estante do convidado oferece, teste que falhava à toa); os 4 pequenos e as promessas sem teste foram para PENDENCIAS #180 | a mesma |
+| 02/Jan/2027 | **Sem teste na máquina:** as classes do Android (serviço, permissões, rede própria), só compiladas e lidas; nada é servido depois de desligar; o último erro aparece ao reabrir; uma partida jogada até o fim | a mesma |

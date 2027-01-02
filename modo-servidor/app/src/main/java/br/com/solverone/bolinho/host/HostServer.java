@@ -152,8 +152,8 @@ public final class HostServer {
       while (true) {
         byte[] event = me.waiting.poll(10, TimeUnit.SECONDS);
         if (event == LEAVE) return;
-        // a beat in the silence finds out who went away
-        out.write(event == null ? ":\n\n".getBytes("UTF-8") : event);
+        // a beat in the silence: the server finds out who went away, and the page knows that the line is alive
+        out.write(event == null ? "event: beat\ndata: 1\n\n".getBytes("UTF-8") : event);
         if (me.waiting.isEmpty()) out.flush();
       }
     } catch (InterruptedException e) { /* the server is closing */

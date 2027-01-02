@@ -34,7 +34,9 @@ function gameFiles(root) {
 function shelfFiles(root) { const r = run(root, ''); return [...new Set(addresses(r.base, [...r.box.BASICO]))]; }
 function catalog(root) { const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] }); return w.BolinhoCatalogo.jogos; }
 
-const hostStyle = (ids) => '<style id="host">' + ids.map((id) => '.card[data-jogo="' + id + '"]').join(',') + '{display:none !important}</style>';
+const hostStyle = (ids) => '<style id="host">' + ids.map((id) => '.card[data-jogo="' + id + '"]').concat('.f-off', '.f-cam', '.f-incl', '.c-inst', '.bc-inst').join(',') + '{display:none !important}</style>';
+// the text must be there: if the site changes it, the packer stops instead of leaving the thing in
+const swap = (t, a, b) => { const r = t.replace(a, b); if (r === t) throw new Error('not found: ' + a); return r; };
 function songFiles(root) {
   const list = JSON.parse(fs.readFileSync(path.join(root, 'musicas/catalogo.json'), 'utf8')).songs;
   return list.filter((m) => (m.favoriteOf || []).length || MORE_SONGS.includes(m.id)).map((m) => '/kids/' + m.file);
@@ -53,6 +55,9 @@ function bundle(o) {
   const off = {}, away = [];
   for (const j of catalog(o.root)) { if (!j.url.startsWith('/kids/')) away.push(j.id); else if (j.soOnline || NEEDS_CAMERA.includes(j.id)) off[j.id] = { ligado: false }; }
   change('/kids/index.html', text('index.html').replace('</head>', () => hostStyle(away) + '</head>'));
+  // a browser gives the camera, tilting and installing only to a secure address, and away from the host no game opens: the cards do not say they do
+  let cat = swap(text('catalogo.js'), "[j.soOnline ? 'net' : 'off'].concat(", '[].concat('); cat = swap(cat, /rec: \[[^\]]*\]/g, (r) => r.replace(/'(cam|incl)'(, )?/g, '').replace(/, \]/, ']'));
+  change('/kids/catalogo.js', cat);
   // the rooms go through the host (RN-13)
   change('/kids/sala-rede.js', text('sala-rede.js') + '\n' + fs.readFileSync(path.join(__dirname, 'room.js'), 'utf8'));
   // the music page lists only the songs that are here
