@@ -38,6 +38,9 @@ Testes em `teste/tv-keys.test.js`, no Labirinto (o único jogo que carrega a pe�
 | CA-8 | Quando o botão escolhido some, então a escolha vai para o botão à vista mais perto (RN-7) | tela sem escolha | sim |
 | CA-9 | Quando a TV manda desce, aperta e sobe da mesma tecla, então a escolha anda uma casa só e o OK aperta uma vez só (RN-8) | andar duas casas num aperto | sim |
 | CA-10 | Com 150 botões à vista, uma tecla é atendida em menos de 50 ms; a peça não usa sintaxe que a TV de 2021 não entende; o Labirinto guarda a peça no aparelho | laço de fundo | sim |
+| CA-11 | Quando seguro o OK, então ele aperta uma vez só; seta segurada continua andando. Numa TV que só avisa "desceu" ou só "apertou", cada aperto anda uma casa (RN-8) | OK repetido trocar de tela sozinho; seta que trava | sim |
+| CA-12 | Dada uma TV pequena (1280 × 720, 960 × 540) com a ajuda aberta, então as setas alcançam todas as escolhas, e o botão escolhido vem para a tela, inteiro | escolha fora da tela | sim |
+| CA-13 | Dada a janela "Sair do jogo?" aberta na partida, então a escolha fica nela, as duas respostas são alcançadas e o cachorrinho não anda (RN-5 vale mais que a RN-6) | seta mexer no jogo atrás da janela | sim |
 
 ## 4. Desempenho desde o desenho
 Só trabalha quando uma tecla é apertada: mede os botões à vista (até 150 na maior tela) uma vez por tecla, em menos de 50 ms no Chromium 79. Sem laço de fundo.
@@ -53,3 +56,4 @@ Velha e Xadrez pelas setas (Jogoteca), teclado de nomes, desenhar com o controle
 |---|---|
 | 31/Dez/2026 | Proposta escrita, nada construído |
 | 01/Jan/2027 | O dono testou na TV (setas não mexem no menu) e mandou fazer no Labirinto. Fatia 1 reduzida ao Labirinto; critérios com a linha "Não pode" e o teste; RN-4 deixa o Voltar com cada jogo; RN-8 e RN-9 novas |
+| 01/Jan/2027 | Revisão independente, uma rodada: "não pode publicar", 4 achados reproduzidos (2 médios, 2 baixos), cada um com teste vermelho antes do conserto: CA-11 a CA-13. Botão fora da tela dentro de uma caixa que rola passa a contar, e vem para a tela quando é escolhido |

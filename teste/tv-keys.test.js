@@ -243,3 +243,72 @@ test('CA-10: fast with 150 buttons, in the language of the old TV, kept on the d
     assert.equal((await chosen(pg)).length, 1);
   } finally { await pg.shut(); }
 });
+
+// ---- found by the independent review (01/Jan/2027), each one red before its fix ----
+const fireKeys = (pg, types, key, code, more) => pg.evaluate(([types, key, code, more]) => types.forEach((t) => document.dispatchEvent(new KeyboardEvent(t, Object.assign({ key: key, keyCode: code, which: code, bubbles: true, cancelable: true }, more || {})))), [types, key, code, more]);
+
+test('CA-11: OK held down presses once; a TV that never tells the key went up still walks at every press', async () => {
+  const pg = await open(TV, '&semente=7');
+  try {
+    await inSight(pg);
+    await pg.evaluate(() => { window.clicks = 0; document.getElementById('btEfeitos').addEventListener('click', () => { window.clicks++; }); });
+    await pg.evaluate(() => { for (let i = 0; i < 8 && BolinhoTvKeys.chosen().id !== 'btEfeitos'; i++) ['keydown', 'keyup'].forEach((t) => document.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowUp', keyCode: 38, bubbles: true, cancelable: true }))); });
+    assert.deepEqual(await chosen(pg), ['btEfeitos']);
+    await fireKeys(pg, ['keydown', 'keypress'], 'Enter', 13);
+    for (let i = 0; i < 5; i++) await fireKeys(pg, ['keydown', 'keypress'], 'Enter', 13, { repeat: true });
+    await fireKeys(pg, ['keyup'], 'Enter', 13);
+    assert.equal(await pg.evaluate(() => window.clicks), 1, 'one long OK = one press');
+    // arrows held down do walk on (the repeat of the key)
+    const walkDown = async (types) => { const seen = []; for (let i = 0; i < 3; i++) { await fireKeys(pg, types, 'ArrowDown', 40); seen.push((await chosen(pg))[0]); } return seen; };
+    for (const types of [['keydown'], ['keypress']]) {
+      await pg.evaluate(() => { for (let i = 0; i < 8 && BolinhoTvKeys.chosen().id !== 'btEfeitos'; i++) ['keydown', 'keyup'].forEach((t) => document.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowUp', keyCode: 38, bubbles: true, cancelable: true }))); });
+      const seen = await walkDown(types);
+      assert.equal(new Set(seen).size, 3, 'a TV that only sends ' + types[0] + ' walked ' + seen.join(' > '));
+    }
+  } finally { await pg.shut(); }
+});
+
+test('CA-12: on a small TV with the help open, the arrows still reach every choice, and the chosen one comes into sight', async () => {
+  for (const size of [{ width: 1280, height: 720 }, { width: 960, height: 540 }]) {
+    const pg = await open(Object.assign({}, TV, { viewport: size }));
+    try {
+      await pg.click('#btAjuda'); await pg.waitForTimeout(300);
+      const names = await pg.evaluate(() => {
+        const seen = [BolinhoTvKeys.chosen()];
+        for (let i = 0; i < seen.length; i++) ['left', 'right', 'up', 'down'].forEach((d) => { const n = BolinhoTvKeys.from(seen[i], d); if (n && seen.indexOf(n) < 0) seen.push(n); });
+        return seen.map((e) => e.getAttribute('data-forma') || e.getAttribute('data-nivel') || e.getAttribute('data-modo') || e.id);
+      });
+      for (const n of ['quadrado', 'redondo', 'colmeia', 'surpresa', 'facil', 'medio', 'dificil', 'andar', 'desenhar', 'btJogar', 'btAjuda']) assert.ok(names.includes(n), size.width + ': no arrow reaches ' + n);
+      // walking there with the keys shows it: whole on the screen and on top
+      for (let i = 0; i < 12; i++) {
+        await pg.keyboard.press('ArrowUp');
+        const at = await pg.evaluate(() => { const e = BolinhoTvKeys.chosen(), r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!top && (top === e || e.contains(top)), n: document.querySelectorAll('.tvk-on').length }; });
+        assert.deepEqual(at, { in: true, top: true, n: 1 }, size.width + ': the chosen button is in sight at step ' + i);
+      }
+    } finally { await pg.shut(); }
+  }
+});
+
+test('CA-13: the "leave the game?" window opened during the game keeps the arrows: the puppy stands still and both answers are reached', async () => {
+  const pg = await open(TV, '&semente=7');
+  try {
+    await pg.keyboard.press('Enter'); await play(pg);
+    await pg.evaluate(() => { const b = [].filter.call(document.querySelectorAll('.bolinho-nav button, .bolinho-nav a'), (e) => /sa[ií]da|exit|salida|sair/i.test(e.textContent + e.className + (e.getAttribute('aria-label') || '')))[0]; b.click(); });
+    await pg.waitForSelector('.bolinho-sair:not([hidden])'); await pg.waitForTimeout(300);
+    const before = (await state(pg)).casaCao, got = new Set();
+    assert.equal((await chosen(pg)).length, 1, 'one answer is chosen');
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+      await pg.keyboard.press(key);
+      const inside = await pg.evaluate(() => { const e = document.querySelector('.tvk-on'); return e && e.closest('.bolinho-sair') ? e.className.replace(/\s*tvk-on\s*/, '') : null; });
+      assert.ok(inside, key + ' took the choice out of the window'); got.add(inside);
+    }
+    assert.deepEqual([...got].sort(), ['nao', 'sim']);
+    await pg.waitForTimeout(400);
+    const s = await state(pg); assert.equal(s.casaCao, before, 'the puppy did not walk'); assert.equal(s.andando, false);
+    await pg.evaluate(() => { for (let i = 0; i < 4 && !BolinhoTvKeys.chosen().classList.contains('nao'); i++) ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].forEach((k, j) => { if (!BolinhoTvKeys.chosen().classList.contains('nao')) ['keydown', 'keyup'].forEach((t) => document.dispatchEvent(new KeyboardEvent(t, { key: k, keyCode: [37, 39, 38, 40][j], bubbles: true, cancelable: true }))); }); });
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('.bolinho-sair', { state: 'hidden' }); await pg.waitForTimeout(300);
+    assert.deepEqual(await chosen(pg), [], 'back in the game, nothing chosen');
+    assert.equal((await state(pg)).tela, 'jogo');
+  } finally { await pg.shut(); }
+});
