@@ -1,0 +1,45 @@
+# Ficha: na TV, tudo grande, usando a tela, e cada seta para o seu lado
+
+App: kids (Bolinho de Chuva) · Unidades: estante (`kids.js`, `novidades.js`, `estante.css`), peça comum `tv-keys.js`, Labirinto · Pendência: #167
+Estado: aprovada pelo dono em 01/Jan/2027 ("Pode consertar na televisão sim") · Irmãs: `setas-na-tv.md`, `estante-tv-antiga.md`, `tv-de-verdade.md`, `novidades.md`
+
+## 1. Para que serve
+O dono abriu a estante 258 e o Labirinto 0.4.3 na TV da casa (quatro fotos): a estante fica numa coluna estreita no meio, com letras pequenas para
+quem está no sofá; a seta para baixo anda para o cartão do lado; a janela "Novidades da semana" abre estreita e alta, "parece que foi feito para
+celular"; o menu do Labirinto fica pequeno no meio da tela e a linha da versão encosta no ▶ Jogar. Pedido dele: cada aparelho do seu jeito (celular,
+tablet, notebook, tela larga, TV).
+
+## 2. Regras
+| # | Regra |
+|---|---|
+| RN-1 | **Tamanho na TV.** Numa TV de verdade (a regra da `tv-de-verdade.md`), a letra-base da página cresce com a tela: a largura da tela dividida por 72, sem passar da altura dividida por 40,5 e nunca menor que 16 (1920 × 1080 dá 26,7; 1280 × 720 dá 17,8). Tudo o que é medido pela letra cresce junto. Fora da TV, nada muda |
+| RN-2 | **Estante na TV:** os cartões ocupam a largura da tela (pelo menos 85 %), em 3 colunas |
+| RN-3 | **Setas na estante (TV e computador):** cada seta leva ao botão Jogar mais perto naquele lado: baixo desce na mesma coluna, direita anda na mesma fileira. Sem cartão para aquele lado, a escolha fica onde está. A rádio e o aviso de versão continuam alcançáveis |
+| RN-4 | **Novidades em tela larga:** a partir de 960 pontos de largura a janela é larga e a lista vem em 2 colunas; na TV, em 3. No celular e no tablet em pé, 1 coluna, como era |
+| RN-5 | **Novidades na TV:** ao abrir, um botão da janela está escolhido; as setas andam por todos os botões dela (jogos, "Legal!", "Não mostrar mais", fechar) e não saem dela; OK aperta. Fechada, a escolha volta para a estante |
+| RN-6 | **Labirinto na TV:** o menu usa a RN-1 (a letra cresce), e a linha da versão fica afastada do ▶ Jogar: o contorno da escolha não encosta nela |
+| RN-7 | A peça `tv-keys.js` ganha: `big: true` no `start` (liga a RN-1 na página), `window: função` (a página diz qual janela prende as setas; sem isso, vale a regra de antes) e um terceiro parâmetro em `from(el, lado, lista)` (anda só entre os elementos dados, mesmo fora da tela) |
+
+## 3. Critérios de aceite
+Testes em `teste/tv-big.test.js`. "Na TV" = navegador com nome de TV, sem toque.
+
+| # | Dado / Quando / Então | Não pode | Teste |
+|---|---|---|---|
+| CA-1 | Dada a estante na TV de 1920 × 1080, então a letra-base é 26,7 (meio ponto para mais ou para menos), os cartões vão de um lado ao outro (85 % da largura ou mais) em 3 colunas, e a página não rola para o lado. Em 1280 × 720, a letra-base é 17,8 | estante estreita no meio; rolar para o lado | sim |
+| CA-2 | Dado um celular, um tablet e um computador, então a letra-base continua 16 na estante e no Labirinto | página maior fora da TV | sim |
+| CA-3 | Dada a estante na TV e no computador, quando aperto baixo, então o Jogar escolhido é o de baixo, na mesma coluna; direita, o do lado, na mesma fileira; cima e esquerda voltam. Indo só para baixo chego ao último da coluna e paro | baixo andar para o lado; escolha sumir | sim |
+| CA-4 | Dadas 10 novidades: na TV a janela ocupa 60 % da largura ou mais, com 3 colunas, e cabe inteira sem rolar; no computador de 1280, 2 colunas; no celular, 1 | janela estreita e alta na TV | sim |
+| CA-5 | Dada a janela de novidades na TV, então um botão dela está escolhido, as setas alcançam todos os botões dela e nenhum de fora; OK no fechar fecha e um Jogar da estante fica escolhido | seta mexer na estante atrás da janela | sim |
+| CA-6 | Dado o Labirinto na TV de 1920 × 1080, então a letra-base é 26,7, as escolhas do menu ocupam 40 % da largura ou mais, tudo cabe sem etapas e sem rolar, e entre o ▶ Jogar e a linha da versão há 20 pontos ou mais | versão encostada no botão; menu cortado | sim |
+| CA-7 | A estante guarda e carrega a peça `tv-keys.js` antes do `kids.js` | sem teste de arquivo | sim |
+
+## 4. Desempenho
+A RN-1 é uma conta por página e a cada mudança de tamanho. A RN-3 mede os botões da estante uma vez por tecla.
+
+## 5. Fora desta versão
+Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em telas muito largas; o Bolinho FM e o clipe pelas setas; a TV real (só o dono testa).
+
+## 6. Histórico
+| Data | O que mudou |
+|---|---|
+| 01/Jan/2027 | Ficha escrita a partir das quatro fotos do dono na TV e do "pode" dele |
