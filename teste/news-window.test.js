@@ -22,8 +22,8 @@ test.before(async () => {
 });
 test.after(async () => { await browser.close(); server.close(); });
 
-async function shelf(lang) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+async function shelf(lang, size) {
+  const ctx = await browser.newContext({ viewport: size || { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.addInitScript(([now, l]) => { Date.now = () => now; localStorage.setItem('bolinho:idioma', l); }, [TODAY, lang || 'pt']);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const s = { ctx, news: structuredClone(NEWS) };
@@ -76,3 +76,31 @@ test('CA-6: a list longer than the phone opens at its beginning', async () => {
   assert.deepEqual(at, { long: true, top: 0, focus: 'ok' });
   await s.ctx.close();
 });
+
+// every game of the catalog in the window, with the real names and phrases; what each card shows of its texts
+const REAL = (() => { const w = {}; new Function('window', 'document', CATALOG)(w, { querySelectorAll: () => [] }); return w.BolinhoCatalogo.jogos; })();
+async function cards(lang, width, height) {
+  const s = await shelf(lang, { width, height });
+  s.news = Object.fromEntries(REAL.map((j, i) => [j.id, { ...(i % 2 ? { novo: '2026-12-28' } : {}), atualizado: { ...(j.atualizado || phrase('Novidade')), data: '2026-12-28' } }]));
+  await s.open(); await s.page.evaluate(() => document.fonts.ready);
+  const list = await s.page.evaluate(() => [...document.querySelectorAll('.nov li a')].map((a) => {
+    const card = a.getBoundingClientRect(), play = a.querySelector('.jg').getBoundingClientRect(), ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; };
+    const inside = (r) => r.left >= card.left && r.right <= card.right && r.top >= card.top && r.bottom <= card.bottom;
+    const touches = (r) => r.left < play.right && r.right > play.left && r.top < play.bottom && r.bottom > play.top;
+    const texts = [...a.querySelectorAll('.tx span')];
+    return { id: a.dataset.jogo, n: texts.length, cut: texts.some((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1), out: [a.querySelector('b'), ...texts].some((e) => !ink(e).every(inside)),
+      over: [a.querySelector('b'), ...texts].some((e) => ink(e).some(touches)), share: Math.min(...texts.map((e) => e.getBoundingClientRect().width)) / card.width, play: inside(play) && play.width >= 36 && play.height >= 28 };
+  }));
+  await s.ctx.close(); return list;
+}
+for (const [name, width, height] of [['phone of 320', 320, 640], ['phone of 360', 360, 740], ['phone of 412', 412, 915], ['phone lying down', 740, 360], ['tablet', 800, 1280], ['computer', 1366, 768]])
+  test('CA-7 and CA-8: every word of the news can be read, ' + name, async () => {
+    for (const lang of ['pt', 'en', 'es']) {
+      const list = await cards(lang, width, height); assert.equal(list.length, REAL.length);
+      for (const c of list) {
+        const at = lang + ' ' + c.id; assert.ok(c.n >= 1, at);
+        assert.ok(!c.cut, at + ': a text is cut'); assert.ok(!c.out, at + ': a text leaves the card'); assert.ok(!c.over, at + ': a text is under the Play button'); assert.ok(c.play, at + ': the Play button is whole');
+        if (width < 500) assert.ok(c.share >= 0.8, at + ': the phrase takes ' + Math.round(c.share * 100) + ' % of the card');
+      }
+    }
+  });
