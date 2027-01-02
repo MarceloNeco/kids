@@ -81,6 +81,7 @@ Vídeo gerado, boca que fala, vento, roupa que o usuário desenha, mudança na 8
 | Data | O que mudou | Quem pediu |
 |---|---|---|
 | 01/Jan/2027 | Revisão independente da 0.34.0 ("não pode publicar", 1 achado alto reproduzido): RN-94 e CM-10, o chapéu cortado de frente antes da primeira volta (teste vermelho antes do conserto). As danças mudam em todo quadro com o quadril virado (RN-91): os 26 passos foram desenhados com o motor antigo e com o novo, lado a lado, e olhados um por um; nenhuma diferença que se veja além do cabelo comprido mais para trás do ombro. Ficou sem teste que morde, anotado na PENDENCIAS #165: RN-83 (gola), RN-84, RN-87 e duas partes da RN-92. |
+| 01/Jan/2027 | Pedido do dono depois da 0.34.0 ("faça o giro do rosto bom"): seção 25, a cabeça de três quartos na volta (RN-95 a RN-102, CN-1 a CN-10); muda o CK-5 da seção 21 (45 graus sai da lista do "nada muda"). Pinturas novas, com o "vamos em frente" dele para o crédito de imagem | Dono |
 | 01/Jan/2027 | Seção 24 (RN-91 a RN-93, CM-7 a CM-9), segunda rodada da volta olhada quadro a quadro: na volta para a frente o cabelo comprido não vira um bloco escuro atrás do ombro, o rosto troca de pintura de um instante para o outro (a cortina não passa mais por olhos, nariz e boca) e, de costas, não sobra tira do rosto na borda da cabeça. Mudam de texto a RN-85 e a RN-86 da seção 23 (o empurrão de 46 pontos depende do ângulo do corpo; a cortina passa só pelo cabelo, com borda de 12 pontos); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 01/Jan/2027 | Seção 23 (RN-83 a RN-90, CM-1 a CM-6): a volta olhada quadro a quadro, a começar pela tela de abertura: nada esticado em linhas, braço fechado, cabelo comprido atrás das costas, troca da cabeça sem transparência, quadril e pernas de lado. Completa a RN-67 (como a pintura de lado entra e a cabeça redonda sai); nenhum critério antigo mudou | Dono (a filha: fica muito estranha quando gira) |
 | 30/Dez/2026 | 0.31.0 (seção 21, RN-66 a RN-73, CK-1 a CK-18): a cabeça vista de lado na volta, com uma pintura de lado para cada uma das 12 cabeças (PENDENCIAS #154, pedido 4) | Dono ("Pode fazer a amostra", depois "Pode fazer as 11") |
@@ -718,3 +719,38 @@ Todo teste confere antes que a volta foi mesmo desenhada. Testes: `purpurina-nov
 - **O rosto troca num quadro só**: é o que foi pedido (nenhum quadro com meio rosto de cada pintura); o cabelo em volta continua entrando aos poucos.
 
 **Desempenho desde o desenho:** com a cabeça de costas, uma peça a mais é desenhada (a pintura de trás da cabeça na metade da frente); fora isso, nenhuma peça, textura ou desenho a mais por quadro. O limite da volta continua o da seção 13.
+
+## 25. A cabeça de três quartos na volta (0.35.0)
+Pedido do dono (01/Jan/2027, depois da 0.34.0): "eu quero que você faça o giro do rosto bom. Faz o quadro a quadro e tenha digamos uma análise humanizada para resolver. (...) eu tô com um crédito no Higgsfield, vamos em frente, eu quero um negócio decente".
+
+**O que se vê hoje, olhando a volta da abertura quadro a quadro:** da frente até a cabeça estar a uns 20 graus, o rosto gira bem. De 25 a 55 graus o rosto é a pintura de frente numa cabeça redonda: ele só fica mais estreito, os dois olhos continuam olhando para quem vê e o nariz continua no meio, então parece que o rosto encolhe em vez de virar. Aos 58 graus ele pula, num quadro, para o perfil. Um desenhista resolve isso com uma pose no meio: a cabeça de três quartos (frente, três quartos, perfil, costas). É uma pintura a mais de cada cabeça; nenhum código faz um rosto de três quartos a partir do rosto de frente.
+
+| Regra | O que vale |
+|---|---|
+| RN-95 | Cada uma das 12 cabeças tem a pintura de três quartos, `painted/quarter-<cabelo>.webp`: ela virada 40 graus, olhando para a direita da imagem, no mesmo formato da pintura de lado (a pintura à esquerda, a máscara de pele em cima à direita e a de cabelo embaixo), para receber a cor de pele e de cabelo escolhidas. No máximo 36 KB cada, 260 KB as doze. Guardadas no aparelho com o jogo. A linha de cores de cada uma (`REF`) é escrita pelo programa que recorta, nunca à mão |
+| RN-96 | Na volta (nunca numa dança, nunca de costas), com a cabeça virada para quem olha e o seno do ângulo dela de 0,40 (uns 24 graus) até a pintura de lado ter entrado inteira (0,85, uns 58 graus), a cabeça é a pintura de três quartos, espelhada quando ela olha para a esquerda. A cabeça redonda (do queixo para cima; até mais embaixo nas cabeças de cabelo que desce em volta do pescoço; o cabelo comprido inteiro) sai no mesmo quadro em que a pintura entra |
+| RN-97 | **O rosto é de uma pintura ou da outra, nunca metade de cada** (vale a RN-92): a troca da frente para os três quartos acontece num quadro; na troca dos três quartos para o lado, o cabelo da pintura de lado entra como cortina por cima dos três quartos e o rosto troca num quadro. Nada fica meio transparente |
+| RN-98 | **Enquanto os três quartos estão lá, a cabeça continua virando:** o que está no redondo da cabeça (rosto, franja) anda para o lado conforme o ângulo passa dos 40 graus da pintura, para menos e para mais, como numa bola; o cabelo de fora só estreita um pouco. Nenhum quadro parado |
+| RN-99 | Cabelo que desce em volta do pescoço (cachinhos, maria-chiquinha): o pescoço e o alto da blusa são desenhados de novo, como na pintura de lado (RN-72). Brinco: um só, pendurado na orelha da pintura, quando a cabeça tem orelha à mostra nos três quartos |
+| RN-100 | Uma pintura de três quartos que não chega deixa a volta como era na 0.34.0. Só o que a pessoa usa é pedido |
+| RN-101 | Muda o CK-5 da seção 21: a 45 graus o desenho agora é outro (os três quartos); "nada muda" passa a ser conferido a 0, 15 e 180 graus |
+| RN-102 | **Nesta versão, só a cabeça como ela é pintada:** com chapéu, óculos, batom, sombra, blush ou pintura de rosto, a volta fica como na 0.34.0 (rosto de frente até o perfil). Os três quartos com essas coisas são a fatia seguinte |
+
+| Critério | Dado | Quando | Então |
+|---|---|---|---|
+| CN-1 | as 12 cabeças | olha os arquivos | cada uma tem a pintura de três quartos, com até 36 KB, na lista do `sw.js` e com a linha de cores; as doze somam até 260 KB |
+| CN-2 | cada cabeça, pele e cabelo de outra cor, sem nada na cabeça nem no rosto | desenha a volta com a cabeça a 30, 40 e 50 graus e a 310, 320 e 330 | o desenho é outro (mais de 2.000 pontos diferentes do que era), com a pele e o cabelo nas cores escolhidas; a pintura daquela cabeça foi pedida |
+| CN-3 | a mesma | mede o meio da pele contra o meio do cabelo | o rosto está mais para o lado em que ela olha do que o rosto de frente espremido estava, nos dois sentidos |
+| CN-4 | a mesma | desenha a 0, 15, 100, 180, 260 e 345 graus | igual, ponto por ponto, ao que era |
+| CN-5 | cada cabeça | da frente até o lado, de sessenta em sessenta avos de segundo, nos dois sentidos | acima dos ombros os pontos cheios são pelo menos 80 % do que havia (nada transparente) |
+| CN-6 | a menina de cabelo solto, a de chanel e o menino de cachos | olha as quatro trocas (18 a 30, 50 a 62, 298 a 310 e 330 a 342 graus) de 960 em 960 avos de segundo; e, entre as trocas, de trinta em trinta avos | em cada troca o rosto muda de verdade e em no máximo 2 instantes; entre as trocas, todo quadro é diferente do anterior (mais de 400 pontos) |
+| CN-7 | a pintura de três quartos não chega | desenha a 40 graus | não há a peça; a de lado continua; a menina é desenhada |
+| CN-8 | a menina de coque | a 40 graus numa dança; a 140 graus na volta | igual ao que era; na volta a 40 graus, diferente |
+| CN-9 | a menina de coque com óculos, com laço, com batom, com sombra, com blush, com pintura de rosto | monta o visual | não há a peça de três quartos; a de lado continua |
+| CN-10 | a menina de coque com brinco | desenha a 40 e a 320 graus | o brinco aparece num lugar só |
+
+Testes: `purpurina-nova/teste/quarto.test.js` (vermelho antes das pinturas e do código) e `perfil.test.js` (CK-5 mudado).
+
+**Desempenho desde o desenho:** uma pintura a mais por cabeça usada (até 36 KB), pedida junto com a de lado, depois que a frente já está no palco. Enquanto os três quartos estão lá, a cabeça redonda não é desenhada: menos peças por quadro do que antes naquele trecho. Nenhuma textura nova fora a da pintura.
+
+**Fora desta versão:** os três quartos com chapéu, óculos, maquiagem e pintura de rosto (RN-102); ela piscar ou sorrir de três quartos (a pintura é uma só, como a de lado); três quartos de costas (entre o perfil e as costas a troca continua num quadro só).
