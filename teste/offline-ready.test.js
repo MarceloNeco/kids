@@ -66,11 +66,13 @@ test('CA-1, CA-4, CA-2, CA-5, CA-7 a new device: the badge says how many are mis
   assert.match(s.text, new RegExp('^\\S* ?Faltam ' + N + '$'), 'the badge: ' + s.text); assert.match(s.label, /sem internet/i, 'the whole phrase for a screen reader');
   assert.ok(!s.box, 'the little box is closed'); assert.strictEqual(s.open, 'false');
   assert.match(s.panel, new RegExp('Faltam ' + N + ' de ' + N + '\\b'), 'the panel says the same number: ' + s.panel);
-  // a tap explains and does not start anything
+  // a tap explains and does not start anything (the shelf has a keeper of its own: the count is of the ones of the games)
+  const keepers = () => pg.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).filter((r) => !/\/kids\/$/.test(r.scope)).length);
+  assert.strictEqual(await keepers(), 0);
   await pg.click('#pronto'); s = await look(pg);
   assert.ok(s.box); assert.strictEqual(s.open, 'true'); assert.strictEqual(s.state, 'missing', 'a tap on the badge starts no download');
   assert.deepStrictEqual(s.names.slice().sort(), names(KEPT), 'the names of what is missing'); assert.ok(s.save, 'the button "Guardar agora"');
-  assert.strictEqual(await pg.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 0, 'nothing was registered by the tap');
+  await pg.waitForTimeout(400); assert.strictEqual(await keepers(), 0, 'nothing was registered by the tap');
   // "Guardar agora"
   await pg.click('#prontoInfo .pi-guardar');
   await pg.waitForFunction(() => /^(saving|ready)$/.test(document.getElementById('pronto').getAttribute('data-state')));
@@ -96,7 +98,7 @@ test('CA-3 a game whose keeper is registered but never finished arriving counts 
   await pg.evaluate(() => { const c = document.querySelector('.card[data-jogo="aqua"]'), sw = c.getAttribute('data-sw'); return navigator.serviceWorker.register(sw, { scope: sw.replace(/[^/]*$/, '') }).then(() => 1); });
   await pg.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).some((r) => /\/aqua\/$/.test(r.scope) && !r.active));
   await pg.open(); const s = await until(pg, 'missing');
-  assert.match(s.text, /Faltam 1$/, s.text); assert.match(s.panel, new RegExp('Faltam 1 de ' + N + '\\b'), s.panel);
+  assert.match(s.text, /Falta 1$/, s.text); assert.match(s.panel, new RegExp('Falta 1 de ' + N + '\\b'), s.panel);
   await pg.click('#pronto'); assert.deepStrictEqual((await look(pg)).names, ['AQUA']);
   stuck.clear(); await pg.context().close();
 });
@@ -105,9 +107,9 @@ test('CA-6 without the internet the badge is grey, offers no saving, and comes b
   stuck.clear();
   const pg = await device();
   await keep(pg, KEPT.filter((j) => j.id !== 'labirinto').map((j) => j.id));
-  await pg.open(); let s = await until(pg, 'missing'); assert.match(s.text, /Faltam 1$/);
+  await pg.open(); let s = await until(pg, 'missing'); assert.match(s.text, /Falta 1$/);
   await pg.context().setOffline(true); s = await until(pg, 'offline');
-  assert.match(s.text, /Faltam 1$/); await pg.click('#pronto'); s = await look(pg);
+  assert.match(s.text, /Falta 1$/); await pg.click('#pronto'); s = await look(pg);
   assert.ok(s.box && !s.save, 'no "Guardar agora" without the internet'); assert.deepStrictEqual(s.names, ['Labirinto']); assert.match(s.said, /internet/i);
   await pg.context().setOffline(false); s = await until(pg, 'missing'); assert.ok(s.save, 'with the internet back the open box offers to save');
   // everything kept: ready also without the internet
@@ -115,7 +117,7 @@ test('CA-6 without the internet the badge is grey, offers no saving, and comes b
   await pg.context().setOffline(true); await pg.waitForTimeout(500); s = await look(pg); assert.strictEqual(s.state, 'ready', 'ready stays ready without the internet');
   // one game gone (the browser cleared it): the badge says so when the person comes back to the shelf
   await pg.context().setOffline(false); await drop(pg, 'campo-minado');
-  await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); s = await until(pg, 'missing'); assert.match(s.text, /Faltam 1$/);
+  await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); s = await until(pg, 'missing'); assert.match(s.text, /Falta 1$/);
   await pg.context().close();
 });
 
@@ -138,6 +140,15 @@ for (const [lang, width, missing, ready] of [['pt', 320, 'Faltam', 'Pronto'], ['
     await keep(pg, KEPT.map((j) => j.id)); await pg.open(); await fit('ready', ready);
     await pg.context().close();
   });
+
+test('CA-4 on a small phone with every game missing, "Guardar agora" is in sight when the box opens: nothing is over it', async () => {
+  stuck.clear();
+  const pg = await device({ w: 320, h: 568 }); await until(pg, 'missing'); await pg.click('#pronto');
+  const top = await pg.evaluate(() => { const b = document.querySelector('#prontoInfo .pi-guardar'), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { on: !!e && (e === b || b.contains(e)), y: Math.round(r.bottom), h: innerHeight }; });
+  assert.ok(top.on && top.y < top.h, 'the button is covered or off the screen: ' + JSON.stringify(top));
+  await pg.context().close();
+});
 
 test('CA-9 no badge on a real TV nor in a browser that keeps no games', async () => {
   stuck.clear();

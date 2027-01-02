@@ -157,3 +157,23 @@ html.old-browser .bolinho-idiomas .bi-atual .bd{margin-right:.45rem}
 .arq-grade{margin:0;padding:0 .6rem .6rem}
 .arq-grade[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.arq-seta{transition:none}}
+/* selo "pronto para jogar sem internet" (dono, 02/Jan/2027; jogos.js): na faixa do alto, ao lado do Bolinho FM; a caixinha abre logo abaixo */
+.pronto{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:.3rem .7rem;border-radius:999px;border:1.5px solid var(--border);background:rgba(34,27,77,.8);color:#f3f0ff;font:inherit;font-weight:800;font-size:.85rem;white-space:nowrap;cursor:pointer}
+.pronto[hidden],.pronto-info[hidden]{display:none}
+.pronto .p-ic{width:17px;height:17px;flex:none;margin-right:.3rem}
+.pronto .p-l{display:none}
+@media (min-width:480px){.pronto .p-c{display:none}.pronto .p-l{display:inline}}
+.pronto[data-state="ready"]{border-color:#c6ff3d;color:#c6ff3d}
+.pronto[data-state="missing"],.pronto[data-state="saving"]{border-color:#ffd166;color:#ffd166}
+.pronto[data-state="offline"]{color:#b3acd6}
+.pronto:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+@media (max-width:440px){.pronto{padding:.3rem .5rem;font-size:min(.85rem,3.4vw)}.pronto .p-ic{width:15px;height:15px;margin-right:.2rem}}
+.pronto-info{margin-top:.5rem;padding:.8rem 1rem;border-radius:16px;border:1px solid #3a2f73;background:rgba(34,27,77,.92);font-size:.92rem;line-height:1.45}
+.pronto-info p{margin:0 0 .4rem}
+.pronto-info p:last-child{margin-bottom:0}
+.pronto-info .pi-net,.pronto-info .pi-mus{color:#b3acd6}
+.pronto-info .pi-mus:empty{display:none}
+.pi-lista{margin:.6rem 0 0;padding-left:1.2rem;columns:2;column-gap:1.4rem}
+.pi-guardar{min-height:44px;padding:.5rem 1rem;border-radius:999px;border:1px solid #c6ff3d;background:#c6ff3d;color:#1a1446;font:inherit;font-weight:800;cursor:pointer}
+.pi-guardar:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+html.real-tv .pronto,html.real-tv .pronto-info{display:none !important}
