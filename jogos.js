@@ -82,22 +82,37 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
   // 3 jogos ao mesmo tempo (dono, 20/Nov/2026: "travou no 15", era um por um esperando o H-rraaa inteiro chegar);
   // aoAndar(prontos, total, nomes dos que estão baixando agora)
   var JUNTOS = 3;
+  // a game switched off in the RootifyONE is neither kept nor missing
+  function ligada(card) { var id = card.getAttribute('data-recurso'); return !(id && window.SolverRecursos && SolverRecursos.ligado(id, true) === false); }
+  // the first page of the game is on the device
+  function paginaGuardada(card) {
+    if (!window.caches) return Promise.resolve(true);
+    return caches.match(new URL(escopo(card), location.href).href).then(function (r) { return !!r; }, function () { return false; });
+  }
+  // an active keeper with no page kept would never download again by itself: it starts over
+  function doZero(card) {
+    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+      var reg = regs.filter(function (r) { return new URL(r.scope).pathname === escopo(card); })[0];
+      if (!reg || !reg.active || navigator.onLine === false) return;
+      return paginaGuardada(card).then(function (tem) { if (!tem) return reg.unregister(); });
+    }).catch(function () {});
+  }
   function guardarTodos(aoAndar) {
     if (!temSW) return Promise.resolve(0);
-    var feitos = 0, prontos = 0, prox = 0, agora = [];
-    function avisar() { if (aoAndar) aoAndar(prontos, instalaveis.length, agora.slice()); }
+    var feitos = 0, prontos = 0, prox = 0, agora = [], lista = instalaveis.filter(ligada);
+    function avisar() { if (aoAndar) aoAndar(prontos, lista.length, agora.slice()); }
     function um(card) {
       var nome = nomeDe(card);
       agora.push(nome); avisar();
-      return navigator.serviceWorker.register(card.getAttribute('data-sw'), { scope: escopo(card) })
+      return doZero(card).then(function () { return navigator.serviceWorker.register(card.getAttribute('data-sw'), { scope: escopo(card) }); })
         .then(atualizarJa).then(function (reg) {
           // guardado (abre sem internet) mesmo que a versão nova não tenha chegado; só conta se está na última
-          return esperarAtivo(reg).then(function (ok) { if (ok) feitos++; if (ok || reg.active) marcar(card); });
+          return esperarAtivo(reg).then(function (ok) { return paginaGuardada(card).then(function (tem) { if (!tem) return; if (ok) feitos++; if (ok || reg.active) marcar(card); }); });
         }).catch(function () {})
         .then(function () { agora.splice(agora.indexOf(nome), 1); prontos++; avisar(); });
     }
-    function fila() { if (prox >= instalaveis.length) return Promise.resolve(); return um(instalaveis[prox++]).then(fila); }
-    var trilhas = []; for (var k = 0; k < Math.min(JUNTOS, instalaveis.length); k++) trilhas.push(fila());
+    function fila() { if (prox >= lista.length) return Promise.resolve(); return um(lista[prox++]).then(fila); }
+    var trilhas = []; for (var k = 0; k < Math.min(JUNTOS, lista.length); k++) trilhas.push(fila());
     return Promise.all(trilhas).then(function () { return feitos; });
   }
   // uma música favorita por jogo (e a da rádio), inteira no cache "bolinho-musicas": toca sem internet. Depois, as cantadas
@@ -170,15 +185,16 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
     var fimFila = /[?&]fila=fim\b/.test(location.search);
     function lingua() { return window.BolinhoIdioma ? BolinhoIdioma.atual() : 'pt'; }
     function nomeAqui(card) { var h = card.querySelector('h2'), n = h && (h.querySelector('.' + lingua()) || h.querySelector('.pt')); return ((n || h || {}).textContent || '').trim(); }
-    // a game switched off in the RootifyONE is neither kept nor missing
-    function ligada(card) { var id = card.getAttribute('data-recurso'); return !(id && window.SolverRecursos && SolverRecursos.ligado(id, true) === false); }
-    // a game counts only when its keeper is active: sw-comum.js lets it be active only after the whole game arrived
+    // a game counts only when its keeper is active (sw-comum.js lets it be active only after the whole game arrived) and its page
+    // is on the device (the keeper of Gera Sonhos is active even when its download failed)
     function estado() {
       return navigator.serviceWorker.getRegistrations().then(function (regs) {
         var ativos = {}, valem = instalaveis.filter(ligada), kept = [], missing = [];
         regs.forEach(function (r) { if (r.active) ativos[new URL(r.scope).pathname] = 1; });
-        valem.forEach(function (c) { (ativos[escopo(c)] ? kept : missing).push(c); });
-        return { total: valem.length, kept: kept, missing: missing };
+        return Promise.all(valem.map(function (c) { return ativos[escopo(c)] ? paginaGuardada(c) : false; })).then(function (ok) {
+          valem.forEach(function (c, i) { (ok[i] ? kept : missing).push(c); });
+          return { total: valem.length, kept: kept, missing: missing };
+        });
       });
     }
     var barra = document.querySelector('.barra-topo'), selo = null, caixa = null, ultimo = null, guardando = false, dito = -1;
@@ -279,7 +295,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
       bGuardar.disabled = true;
       st.className = 'st';
       tri(bGuardar, '⏳ Atualizando…', '⏳ Updating…', '⏳ Actualizando…');
-      guardando = true; if (ultimo) pintar('saving', ultimo.e, 0, instalaveis.length);
+      guardando = true; if (ultimo) pintar('saving', ultimo.e, 0, ultimo.e.total);
       var acabou = function () { guardando = false; bGuardar.disabled = false; conferir(false, true).then(function (e) { if (e) dito = e.missing.length; }); };   // the panel keeps what the saving just said
       guardarTodos(function (prontos, total, agora) {
         if (ultimo) pintar('saving', ultimo.e, prontos, total);
@@ -292,12 +308,12 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
           tri(st, '🎵 Guardando as músicas: ' + (i + 1) + ' de ' + total + '…', '🎵 Saving the songs: ' + (i + 1) + ' of ' + total + '…', '🎵 Guardando las canciones: ' + (i + 1) + ' de ' + total + '…');
         }).then(function (m) { return { n: n, m: m }; });
       }).then(function (r) {
-        var n = r.n, m = r.m;
+        var n = r.n, m = r.m, total = instalaveis.filter(ligada).length;
         var musicas = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' músicas favoritas guardadas e ' + m.sung + ' de ' + m.sungTotal + ' cantadas: tocam até sem internet.' : '';
         var musicasEn = m.total ? ' 🎵 ' + m.feitas + ' of ' + m.total + ' favorite songs saved, and ' + m.sung + ' of ' + m.sungTotal + ' sung songs: they play even without the internet.' : '';
         var musicasEs = m.total ? ' 🎵 ' + m.feitas + ' de ' + m.total + ' canciones favoritas guardadas y ' + m.sung + ' de ' + m.sungTotal + ' cantadas: suenan incluso sin internet.' : '';
         bGuardar.disabled = false;
-        if (n === instalaveis.length && m.feitas === m.total && m.sung === m.sungTotal) {
+        if (n === total && m.feitas === m.total && m.sung === m.sungTotal) {
           st.className = 'st ok';
           tri(st, '✓ Pronto: os ' + n + ' jogos estão na última versão e funcionam sem internet neste aparelho. As músicas e as partes pesadas terminam de baixar sozinhas no Wi-Fi.' + musicas,
             '✓ All done: the ' + n + ' games are on the latest version and work without the internet on this device. The music and the bigger files finish downloading on their own over Wi-Fi.' + musicasEn,
@@ -305,9 +321,9 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
           tri(bGuardar, '✓ Todos guardados', '✓ All saved', '✓ Todos guardados');
         } else {
           tri(bGuardar, '⬇ Guardar todos (jogar sem internet)', '⬇ Save them all (play offline)', '⬇ Guardar todos (jugar sin internet)');
-          tri(st, n + ' de ' + instalaveis.length + ' guardados e atualizados.' + musicas + ' Confira a internet e toque de novo para terminar.',
-            n + ' of ' + instalaveis.length + ' saved and up to date.' + musicasEn + ' Check the internet and tap again to finish.',
-            n + ' de ' + instalaveis.length + ' guardados y actualizados.' + musicasEs + ' Comprueba la conexión a internet y toca otra vez para terminar.');
+          tri(st, n + ' de ' + total + ' guardados e atualizados.' + musicas + ' Confira a internet e toque de novo para terminar.',
+            n + ' of ' + total + ' saved and up to date.' + musicasEn + ' Check the internet and tap again to finish.',
+            n + ' de ' + total + ' guardados y actualizados.' + musicasEs + ' Comprueba la conexión a internet y toca otra vez para terminar.');
         }
       }).then(acabou, acabou);
     });
@@ -332,7 +348,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
       if (!e) return;
       // a device that had kept (almost) all of them before this rule existed: from now on the shelf keeps them up to date too
       var n = e.kept.length, jaSempre = false; try { jaSempre = localStorage.getItem(CH_SEMPRE) === '1'; } catch (err) {}
-      if (!jaSempre && n >= instalaveis.length - 3 && n > 0) {
+      if (!jaSempre && n >= e.total - 3 && n > 0) {
         try { localStorage.setItem(CH_SEMPRE, '1'); } catch (err2) {}
         if (navigator.onLine !== false && !comoApp) setTimeout(function () { guardarTodos().then(function () { return guardarMusicas(null, true); }).then(deNovo, deNovo); }, 1500);
       }
