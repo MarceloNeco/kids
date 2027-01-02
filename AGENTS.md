@@ -217,7 +217,27 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
+- Last delivery: 02/Jan/2027, second (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+  that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
+  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #167; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
+  RN-103 to RN-110, CP-1 to CP-8; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or
+  was captured (11 to 25) has a walk, how far aside she goes so that the foot that holds her stays put (`stride`, `stroll`: the foot on the floor within `GRIP`;
+  with both down, the one that moves less, and it goes on being the one until the other clearly is, `SURER`; what is left after a round is taken away little by
+  little; at most `ROOM` = 200 points times the legs); `P.shift` carries it and `girls()` moves the figure (`walk`). The girl in the middle walks the whole way;
+  each friend as far as the stage lets (`share`, `EDGE`), and on a narrow stage the friends come a little closer (`CLOSE`, `MOST`). **The walk of a move is made
+  once, for a body of reference, ahead, 16 poses a frame (`warm`, called in every frame of the stage); no move that walks comes before all are made (`sided`):
+  made whole in the first frame of a move it was 250 to 500 poses at once, and the older pose-count test of the phone (CA-50) caught it in the battery.** In a
+  dance the head turns at most 18 degrees (`HEAD`, `headed`: the face is a painting of the front), and with hair that hangs behind, the hair of the head painting
+  beside the neck follows the head alone (`BESIDE` in `painted-rig.js`, `opt.long`): no straight step nor light line at the shoulder. **A new move must pass
+  `balada-chao.test.js`.** **`walk` was already a name of `painted-stage.js` (the runway): the new one is `stroll`; and a comment at the end of a statement in the
+  middle of a one-line function swallowed the rest of the line again (`node --check` first).** **A test that asks the plan for future turns before the pictures of
+  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#167): the moves
+  that are slides by nature (11, 13, 14, 15, 17, 22) still slide in part; at the extremes the girl in the middle covers a friend for a moment; the selfie button
+  shows only with a phone in the look. Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 260. Not tried on a
+  real phone, tablet or TV. Next: 0.36.0, the three-quarter head in the turn (the 12 paintings are cut: `frentes`,
+  `passagens/materiais/purpurina-pintada/tres-quartos/recorte/`); then the audience at the runway and the shadow under each shoe (48 paintings in
+  `passagens/materiais/purpurina-pintada/plateia/`).
+- Before: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
   `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of
   going down and the four things to throw, in the three languages; only the card's lines in `catalogo.js` changed. The game itself lives in `FeatureTesting/descida-3d/`. Next: hear the owner.
 - Before: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
