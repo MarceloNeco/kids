@@ -261,6 +261,7 @@ test('CA-11: OK held down presses once; a TV that never tells the key went up st
     // arrows held down do walk on (the repeat of the key)
     const walkDown = async (types) => { const seen = []; for (let i = 0; i < 3; i++) { await fireKeys(pg, types, 'ArrowDown', 40); seen.push((await chosen(pg))[0]); } return seen; };
     for (const types of [['keydown'], ['keypress']]) {
+      await pg.waitForTimeout(150);   // another TV: nothing of the press before is left
       await pg.evaluate(() => { for (let i = 0; i < 8 && BolinhoTvKeys.chosen().id !== 'btEfeitos'; i++) ['keydown', 'keyup'].forEach((t) => document.dispatchEvent(new KeyboardEvent(t, { key: 'ArrowUp', keyCode: 38, bubbles: true, cancelable: true }))); });
       const seen = await walkDown(types);
       assert.equal(new Set(seen).size, 3, 'a TV that only sends ' + types[0] + ' walked ' + seen.join(' > '));
@@ -273,18 +274,22 @@ test('CA-12: on a small TV with the help open, the arrows still reach every choi
     const pg = await open(Object.assign({}, TV, { viewport: size }));
     try {
       await pg.click('#btAjuda'); await pg.waitForTimeout(300);
-      const names = await pg.evaluate(() => {
-        const seen = [BolinhoTvKeys.chosen()];
-        for (let i = 0; i < seen.length; i++) ['left', 'right', 'up', 'down'].forEach((d) => { const n = BolinhoTvKeys.from(seen[i], d); if (n && seen.indexOf(n) < 0) seen.push(n); });
-        return seen.map((e) => e.getAttribute('data-forma') || e.getAttribute('data-nivel') || e.getAttribute('data-modo') || e.id);
-      });
-      for (const n of ['quadrado', 'redondo', 'colmeia', 'surpresa', 'facil', 'medio', 'dificil', 'andar', 'desenhar', 'btJogar', 'btAjuda']) assert.ok(names.includes(n), size.width + ': no arrow reaches ' + n);
-      // walking there with the keys shows it: whole on the screen and on top
-      for (let i = 0; i < 12; i++) {
-        await pg.keyboard.press('ArrowUp');
-        const at = await pg.evaluate(() => { const e = BolinhoTvKeys.chosen(), r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!top && (top === e || e.contains(top)), n: document.querySelectorAll('.tvk-on').length }; });
-        assert.deepEqual(at, { in: true, top: true, n: 1 }, size.width + ': the chosen button is in sight at step ' + i);
+      // from every button reached, each of the four arrows, with real keys (a chosen button scrolls into sight, so where the arrows lead changes as one walks)
+      await pg.evaluate(() => { window.mark = (e) => { if (!e.dataset.k) e.dataset.k = e.getAttribute('data-forma') || e.getAttribute('data-nivel') || e.getAttribute('data-modo') || e.id || 'k' + document.querySelectorAll('[data-k]').length; return e.dataset.k; }; });
+      const names = new Set([await pg.evaluate(() => mark(BolinhoTvKeys.chosen()))]), todo = [...names];
+      while (todo.length) {
+        const here = todo.shift();
+        for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+          await pg.evaluate((k) => BolinhoTvKeys.choose(document.querySelector('[data-k="' + k + '"]')), here);
+          await pg.keyboard.press(key);
+          const at = await pg.evaluate(() => { const e = BolinhoTvKeys.chosen(), r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return { name: mark(e), in: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, top: !!top && (top === e || e.contains(top)), n: document.querySelectorAll('.tvk-on').length }; });
+          assert.deepEqual({ in: at.in, top: at.top, n: at.n }, { in: true, top: true, n: 1 }, size.width + ': ' + at.name + ' is chosen out of sight (' + key + ' from ' + here + ')');
+          if (!names.has(at.name)) { names.add(at.name); todo.push(at.name); }
+        }
       }
+      // at 960 wide the menu comes in steps: the levels are on the second one, behind the Next button
+      for (const n of (size.width > 1000 ? ['quadrado', 'redondo', 'colmeia', 'surpresa', 'facil', 'medio', 'dificil', 'andar', 'desenhar', 'btJogar', 'btAjuda'] : ['quadrado', 'redondo', 'colmeia', 'surpresa', 'btProximo', 'btJogar', 'btAjuda'])) assert.ok(names.has(n), size.width + ': no arrow reaches ' + n + ' (reached: ' + [...names].join(' ') + ')');
     } finally { await pg.shut(); }
   }
 });

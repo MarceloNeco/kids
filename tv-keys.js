@@ -6,6 +6,7 @@
                            first:   function () { return the button to choose when a screen opens (optional) } })
      BolinhoTvKeys.on            true only on a real TV
      BolinhoTvKeys.chosen()      the chosen element, or null
+     BolinhoTvKeys.choose(el)    puts the choice on el (it comes into sight)
      BolinhoTvKeys.from(el, way) where the arrow 'left' | 'right' | 'up' | 'down' leads from el, or null
 
    The Back key stays with each game. A window (role="dialog" aria-modal="true", not hidden) keeps the choice inside it.
@@ -21,7 +22,8 @@
   var MARK = 'tvk-on', WHAT = 'button, a[href], [role="button"], input, select, textarea';
   var opts = null, now = null, spot = null, timer = 0, held = {}, watching = false;
 
-  function quiet() { try { return !!(opts && opts.playing && opts.playing()); } catch (e) { return false; } }
+  // the game owns the arrows while it plays, unless a window is open over it
+  function quiet() { if (windowOpen()) return false; try { return !!(opts && opts.playing && opts.playing()); } catch (e) { return false; } }
   // the window that is open, if any: the last one in the page wins
   function windowOpen() {
     var all = doc.querySelectorAll('[role="dialog"][aria-modal="true"]'), i, r;
@@ -38,15 +40,36 @@
     var s, top;
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || el.getAttribute('tabindex') === '-1' && el.tagName !== 'BUTTON') return false;
     b = b || box(el);
-    if (b.w < 2 || b.h < 2 || b.b <= 0 || b.r <= 0 || b.t >= root.innerHeight || b.l >= root.innerWidth) return false;
+    if (b.w < 2 || b.h < 2) return false;
     s = root.getComputedStyle(el);
     if (s.visibility === 'hidden' || s.display === 'none' || s.pointerEvents === 'none' || +s.opacity < 0.05) return false;
+    if (away(el, b)) return true;   // out of sight only because its box scrolls: it comes into sight when chosen
+    if (b.b <= 0 || b.r <= 0 || b.t >= root.innerHeight || b.l >= root.innerWidth) return false;
     top = doc.elementFromPoint(Math.min(root.innerWidth - 1, Math.max(0, b.x)), Math.min(root.innerHeight - 1, Math.max(0, b.y)));
     return !!top && (top === el || el.contains(top));
   }
+  // is its middle outside the box that scrolls it (a list, a panel, the page itself)? gives the part of that box in sight, or null
+  function away(el, b) {
+    var u, s, r, top, bottom;
+    for (u = el.parentElement; u && u !== doc.body && u !== doc.documentElement; u = u.parentElement) {
+      s = root.getComputedStyle(u).overflowY;
+      if ((s === 'auto' || s === 'scroll') && u.scrollHeight > u.clientHeight + 1) {
+        r = u.getBoundingClientRect(); top = Math.max(0, r.top); bottom = Math.min(root.innerHeight, r.bottom);
+        if (r.width < 2 || bottom - top < 2) return null;
+        return b.y < top || b.y > bottom ? { t: top, b: bottom } : null;
+      }
+    }
+    u = doc.scrollingElement || doc.documentElement;
+    return u.scrollHeight > root.innerHeight + 1 && (b.y < 0 || b.y > root.innerHeight) ? { t: 0, b: root.innerHeight } : null;
+  }
+  // a button scrolled out of sight is told as lying at the edge of its box, in the order it has there
+  function edge(b, c) {
+    var d = b.y > c.b ? b.y - c.b : c.t - b.y, y = b.y > c.b ? c.b - 20 + 20 * d / (d + 200) : c.t + 20 - 20 * d / (d + 200);
+    return { l: b.l, r: b.r, w: b.w, h: 1, x: b.x, y: y, t: y, b: y + 1 };
+  }
   function list() {
-    var home = windowOpen() || doc, all = home.querySelectorAll(WHAT), out = [], i, b;
-    for (i = 0; i < all.length; i++) { b = box(all[i]); if (fit(all[i], b)) out.push({ el: all[i], b: b }); }
+    var home = windowOpen() || doc, all = home.querySelectorAll(WHAT), out = [], i, b, c;
+    for (i = 0; i < all.length; i++) { b = box(all[i]); if (fit(all[i], b)) { c = away(all[i], b); out.push({ el: all[i], b: c ? edge(b, c) : b }); } }
     return out;
   }
   // where an arrow leads: the nearest button that way
@@ -82,14 +105,24 @@
     for (i = 0; i < items.length; i++) { q = Math.pow(items[i].b.x - p.x, 2) + Math.pow(items[i].b.y - p.y, 2); if (q < d) { d = q; best = items[i].el; } }
     return best;
   }
+  // partly cut by the box that scrolls it
+  function hidden(el, b) {
+    var u, s, r;
+    for (u = el.parentElement; u && u !== doc.body; u = u.parentElement) {
+      s = root.getComputedStyle(u).overflowY;
+      if (s === 'auto' || s === 'scroll') { r = u.getBoundingClientRect(); return b.t < r.top - 1 || b.b > r.bottom + 1; }
+    }
+    return false;
+  }
   function choose(el) {
     var old = doc.querySelectorAll('.' + MARK), i;
     for (i = 0; i < old.length; i++) if (old[i] !== el) old[i].classList.remove(MARK);
     now = el || null;
     if (!el) return;
     el.classList.add(MARK);
-    spot = box(el);
     try { el.focus({ preventScroll: true }); } catch (e) { /* the mark is enough */ }
+    spot = box(el);
+    if (spot.t < 0 || spot.b > root.innerHeight || away(el, spot) || !fit(el, spot) || hidden(el, spot)) { try { el.scrollIntoView({ block: 'center' }); } catch (e2) { el.scrollIntoView(); } spot = box(el); }
   }
   // keeps one button chosen whenever the game is not playing; a choice that went away goes to the nearest one
   function settle() {
@@ -128,16 +161,19 @@
     el = doc.activeElement; t = el && el.tagName;
     text = t === 'TEXTAREA' || t === 'SELECT' || (t === 'INPUT' && !/^(button|submit|checkbox|radio|range)$/i.test(el.type || ''));
     if (text && (way === 'left' || way === 'right' || way === 'ok')) return;   // the keys of what is being written
-    first = !held[way] || (e.type === 'keydown' && e.repeat);
-    if (e.type === 'keyup') delete held[way]; else held[way] = 1;
+    // key down always counts (held down, it repeats: the arrows walk on, OK does not press again);
+    // "pressed" and "went up" count only when nothing of the same press was seen before
+    if (e.type === 'keydown') { first = !e.repeat || way !== 'ok'; held[way] = Date.now(); }
+    else if (e.type === 'keypress') { first = !held[way] || Date.now() - held[way] > 80; if (first) held[way] = -1; }
+    else { first = !held[way]; delete held[way]; }
     e.preventDefault();
-    if (way === 'ok') e.stopPropagation();
+    if (way === 'ok' || windowOpen()) e.stopPropagation();   // with a window open the game behind gets no key
     if (!first) return;
     if (timer) { root.clearTimeout(timer); settle(); } else settle();
     if (!now) return;
     if (way === 'ok') { now.click(); soon(); return; }
     el = from(now, way);
-    if (el) { choose(el); if (el.scrollIntoView && (spot.t < 0 || spot.b > root.innerHeight)) el.scrollIntoView(); }
+    if (el) choose(el);
   }
 
   function start(o) {
@@ -155,5 +191,5 @@
     settle();
   }
 
-  root.BolinhoTvKeys = { on: on, start: start, chosen: function () { return now; }, from: function (el, way) { return from(el, way); } };
+  root.BolinhoTvKeys = { on: on, start: start, chosen: function () { return now; }, choose: function (el) { if (on && opts && el) choose(el); }, from: function (el, way) { return from(el, way); } };
 })(window);
