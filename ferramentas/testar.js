@@ -2,7 +2,7 @@
 // Usage: node ferramentas/testar.js            -> every folder
 //        node ferramentas/testar.js vruuum teste -> only these folders
 //        node ferramentas/testar.js --rapido     -> only the quick files (no browser), every folder
-// A file is "quick" when neither it nor a local helper it requires (./x.js) starts a browser.
+// A file is "quick" when neither it nor a local helper it requires or imports (./x.js) starts a browser.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -18,10 +18,13 @@ function usesBrowser(file, seen = new Set()) {
   seen.add(file);
   const text = fs.readFileSync(file, 'utf8');
   if (BROWSER.test(text)) return true;
-  const helpers = [...text.matchAll(/require\(\s*['"](\.\/[^'"]+)['"]\s*\)/g)]
+  const helpers = [...text.matchAll(/(?:require\(\s*|\bfrom\s+)['"](\.\/[^'"]+)['"]/g)]
     .map(m => path.join(path.dirname(file), m[1].endsWith('.js') ? m[1] : m[1] + '.js'));
   return helpers.some(h => usesBrowser(h, seen));
 }
+
+module.exports = { usesBrowser };
+if (require.main !== module) return;   // required by a test (teste/slide-home.test.js): only the rule above, nothing runs
 
 function testFiles(dir) {
   const full = path.join(root, dir);

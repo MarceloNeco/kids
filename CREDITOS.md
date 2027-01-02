@@ -37,6 +37,10 @@ De onde vieram os arquivos: as do HoliznaCC0 e as do Kevin MacLeod (menos Feelin
 github.com/jeffrey-stellar/stellar-grooves (`demo/audio/`, créditos em `demo/audio/CREDITS.md`, o mesmo acervo do
 Vruuum); Feelin Good da Peluqueria (FeatureTesting). Autor e título conferidos nas etiquetas dos arquivos do Kevin MacLeod.
 
+## Músicas do Slide (`slide/musicas/`)
+
+"Ladeira Abaixo" e "Avalanche": instrumentais próprias da SolverONE, feitas para o jogo (28/Dez/2026). As outras músicas que o Slide toca são do acervo acima, e os créditos do jogo inteiro (sons, desenho, bibliotecas) estão em `slide/CREDITOS.md`.
+
 ## Ícone
 
 `icone.svg` (e os PNG) desenhado para a SolverONE neste repositório.
