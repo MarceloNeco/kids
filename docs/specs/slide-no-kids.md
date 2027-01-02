@@ -20,6 +20,7 @@ Chuva, como os outros jogos. Esta etapa muda só a casa: **o jogo joga igual a h
 | RN-6 | As duas músicas próprias do Slide entram no catálogo único (`musicas/catalogo.json`), e o catálogo passa a dizer que o Slide toca as 11 do acervo. O Slide ainda não entra na janela de músicas da estante nem na regra da música favorita (a que toca sem internet): isso vem com o uso sem internet, na etapa 2. |
 | RN-7 | Nenhum nome de empresa ou de modelo de IA em texto que a pessoa lê. |
 | RN-8 | Os testes do Slide vêm junto (`slide/teste/`) e passam na casa nova. O robô do GitHub continua rodando só os testes sem navegador: `ferramentas/testar.js` reconhece como "com navegador" também o teste que importa um ajudante com `import`. |
+| RN-9 | O service worker da estante não mexe nos pedidos de `slide/`: eles vão direto à internet, como iam no laboratório. Sem isso, a estante guardaria no aparelho uma cópia de tudo o que o jogo pede (mais de 30 MB, com a biblioteca da câmera) e, com a internet lenta, poderia entregar um arquivo antigo no meio dos novos. |
 
 ## 3. Critérios de aceite
 | # | Dado | Quando | Então | Não pode | Teste |
@@ -32,6 +33,7 @@ Chuva, como os outros jogos. Esta etapa muda só a casa: **o jogo joga igual a h
 | CA-6 | `ferramentas/testar.js` | classifica os testes de `slide/teste/` | todo teste que abre navegador (direto ou por um ajudante importado) fica fora do `--rapido` | teste com navegador rodar no robô do GitHub | `teste/slide-home.test.js` |
 | CA-7 | `/kids/slide/` aberto | joga-se com o dedo, na TV de mentira e de dois | tudo como antes: a bateria inteira do Slide passa | um pedido de arquivo ao `FeatureTesting` | `node ferramentas/testar.js slide/teste` |
 | CA-8 | o endereço antigo com `?tv&x=1#y` | abre | chega em `/kids/slide/?tv&x=1#y`; `tv.html` chega em `/kids/slide/?tv` | perder o `?tv` | `FeatureTesting/descida-3d/teste/mudou.test.js` |
+| CA-10 | a estante aberta, com o service worker dela no comando | a página pede um arquivo de `slide/` e um da estante | o da estante fica guardado na gaveta; o de `slide/` não | guardar o jogo na gaveta da estante | `teste/slide-sw.test.js` |
 | CA-9 | a TV e o celular de verdade | abrem o card | jogam como antes | — | **sem teste** automático (aparelho do dono) |
 
 ## 4. Telas e fluxo
@@ -45,7 +47,7 @@ A proteção da página continua a mesma (só conversa com o próprio site e com
 
 ## 7. Fora desta etapa (com destino: etapa 2, pendência #171)
 - Inglês e espanhol, e o idioma escolhido na estante (`idioma.js`).
-- Funcionar sem internet, com o jogo inteiro guardado no aparelho (`sw.js` pelo `sw-comum.js`, `carregando.js`, `versoes.json`). Hoje a página é servida pelo service worker da estante, como a Dança na Sala.
+- Funcionar sem internet, com o jogo inteiro guardado no aparelho (`sw.js` pelo `sw-comum.js`, `carregando.js`, `versoes.json`). Hoje nada do jogo é guardado: o service worker da estante deixa os pedidos de `slide/` passarem (RN-9).
 - Barra 🏠 Início e 🚪 Saída (`navegacao.js`), interruptor no RootifyONE (`recursos.js`), ícone e instalação.
 - Trocar a cópia do motor para TVs de 2021 (`slide/tv2021/`) pelo `motor-pixel/1.1/`, publicado em 02/Jan/2027 (precisa de teste na TV). A cópia para aparelho sem WebGL 2 (`slide/semwebgl2/`, Three.js r158) fica até o motor ter a sua.
 - Código em português: é legado; só se traduz o que for reescrito por outro motivo.
