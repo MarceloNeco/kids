@@ -115,14 +115,15 @@ test('CA-3 a game whose keeper is registered but never finished arriving counts 
 test('CA-6 without the internet the badge is grey, offers no saving, and comes back yellow with the internet', async () => {
   stuck.clear();
   const pg = await device();
-  await keep(pg, KEPT.filter((j) => j.id !== 'labirinto').map((j) => j.id));
-  await pg.open(); let s = await until(pg, 'missing'); assert.match(s.text, /Falta 1$/);
+  // almost everything kept: the shelf saves the rest by itself after a moment. Here that game cannot come, so it stays missing
+  gone.add('labirinto'); await keep(pg, KEPT.filter((j) => j.id !== 'labirinto').map((j) => j.id));
+  await pg.open(); await until(pg, 'saving', 15000); let s = await until(pg, 'missing'); assert.match(s.text, /Falta 1$/);
   await pg.context().setOffline(true); s = await until(pg, 'offline');
   assert.match(s.text, /Falta 1$/); await pg.click('#pronto'); s = await look(pg);
   assert.ok(s.box && !s.save, 'no "Guardar agora" without the internet'); assert.deepStrictEqual(s.names, ['Labirinto']); assert.match(s.said, /internet/i);
   await pg.context().setOffline(false); s = await until(pg, 'missing'); assert.ok(s.save, 'with the internet back the open box offers to save');
   // everything kept: ready also without the internet
-  await keep(pg, ['labirinto']); await pg.evaluate(() => window.dispatchEvent(new Event('focus'))); s = await until(pg, 'ready');
+  gone.clear(); await keep(pg, ['labirinto']); await pg.evaluate(() => window.dispatchEvent(new Event('focus'))); s = await until(pg, 'ready');
   await pg.context().setOffline(true); await pg.waitForTimeout(500); s = await look(pg); assert.strictEqual(s.state, 'ready', 'ready stays ready without the internet');
   // one game gone (the browser cleared it): the badge says so when the person comes back to the shelf
   await pg.context().setOffline(false); await drop(pg, 'campo-minado');
@@ -262,5 +263,13 @@ test('CA-16 coming back from "Instalar um por um": the notice of the icons and t
   assert.match(s.panel, /ícones/); assert.match(s.panel, new RegExp('Faltam ' + N + ' de ' + N)); assert.ok(!/Pronto/.test(s.panel), s.panel);
   await keep(pg, KEPT.map((j) => j.id)); await pg.open('?fila=fim'); s = await until(pg, 'ready');
   assert.match(s.panel, /ícones/); assert.match(s.panel, new RegExp('\\b' + N + ' jogos')); assert.match(await pg.innerText('#todos button.forte'), /Todos guardados/);
+  await pg.context().close();
+});
+
+test('CA-6 the internet goes before the shelf starts saving by itself: it does not try, and the badge is grey', async () => {
+  stuck.clear();
+  const pg = await device({ always: true }); await pg.context().setOffline(true); await until(pg, 'offline', 5000);
+  await pg.evaluate(() => { window.seen = []; new MutationObserver(() => window.seen.push(document.getElementById('pronto').getAttribute('data-state'))).observe(document.getElementById('pronto'), { attributes: true }); });
+  await pg.waitForTimeout(3000); assert.ok((await pg.evaluate(() => window.seen)).indexOf('saving') < 0, 'it said it was saving with no internet'); assert.strictEqual((await look(pg)).state, 'offline');
   await pg.context().close();
 });

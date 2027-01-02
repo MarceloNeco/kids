@@ -350,6 +350,7 @@ try { sessionStorage.setItem('bolinho:estante', '1'); } catch (e) { /* sem sessi
     }
     // the shelf saving by itself: the progress is seen only when something is missing (on a ready device it is only an update)
     sozinho = function () {
+      if (navigator.onLine === false) return Promise.resolve();   // the internet may go between the opening and this moment
       return conferir().then(function (e) { return soJogos(!!e && !!e.missing.length); }).then(function () { return guardarMusicas(null, true); }).then(function () { return conferir(); });
     };
     ['online', 'offline', 'focus', 'pageshow'].forEach(function (t) { window.addEventListener(t, function () { conferir(); }); });
