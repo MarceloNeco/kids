@@ -68,6 +68,9 @@ Tablet e computador deitados (dono, 23/Nov/2026): bichinho grande à esquerda (~
 **Miniatura de acessório** (`miniDoAcess` no `app.js`): desenha com e sem a peça, dá zoom nas partes novas (pés,
 cabeça, mão…) e, se a peça fica atrás do corpo (mochila), mostra a peça sozinha. **📤 Compartilhar** a certidão (quando o
 aparelho deixa compartilhar arquivo; senão, só 💾 Salvar).
+Quando o quadro pega o rosto (o miolo do oval da cabeça, `FACE`), ele cresce até caber a cabeça inteira do desenho (o grupo
+`data-enche="cabeca"`, com orelhas e chapéu): a cabeça nunca sai cortada (dono, 01/Jan/2027; ficha `docs/specs/amiguinho-figurinhas.md`;
+teste `meu-amiguinho-3d/teste/thumbs.test.js`, que roda os dois jogos).
 
 **Personagens entre os jogos:** cada amiguinho salvo vai para `../personagens.js` (`'amiguinho:' + id`, retrato 256×256 e
 corpo 384×512) e aparece no Vruuum! e na Purpurina; apagar tira de lá.

@@ -2,6 +2,14 @@
   "app": "Meu Pequeno Amiguinho 3D",
   "versoes": [
     {
+      "versao": "0.1.6",
+      "data": "01/Jan/2027",
+      "hora": "19:55:00",
+      "pt": ["🎀 As figurinhas dos acessórios não cortam mais a cabeça do bichinho: quando o rosto aparece, a cabeça vem inteira"],
+      "en": ["🎀 The little pictures of the accessories no longer cut your buddy's head: when the face shows, the whole head does"],
+      "es": ["🎀 Las figuritas de los accesorios ya no cortan la cabeza del amiguito: cuando se ve la cara, la cabeza sale entera"]
+    },
+    {
       "versao": "0.1.5",
       "data": "01/Jan/2027",
       "hora": "18:40:00",

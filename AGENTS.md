@@ -217,7 +217,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, fourth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.34.0, the turn looked at
+- Last delivery: 01/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+  0.3.9 and 3D 0.1.6: the little picture of an accessory never cuts the buddy's head** (owner and his daughter, 01/Jan/2027, 3D game on the phone: "a bolsas e
+  mochilas tá cortando a cabeça. Tá muito ruim isso, né? Tem que melhorar"; PENDENCIAS #166; spec `docs/specs/amiguinho-figurinhas.md`, RN-1 to RN-6, CA-1 to
+  CA-7; test `meu-amiguinho-3d/teste/thumbs.test.js`, which runs both games, committed red before the code: 477 pictures cut the head in the 3D game). All in
+  `miniDoAcess` of `meu-amiguinho/app.js` (both games use it): the frame still zooms on the piece, but when it takes any of the face (the oval of the head of
+  `A.geo`, `FACE` of it to each side and above its middle, `CHIN` below: eyes to mouth; lifted by `A.levantar`) it grows to hold the whole head of the drawing
+  (the biggest `[data-enche="cabeca"]` group: ears and hat included; **a cub in the lap has a head group too**), with some air around. Feet, paws and pieces
+  shown alone are as before (their frames are written down in the test, `WAS`). **The little picture is drawn with filling 70 whatever the filling of the
+  moment**: it is kept (`mini`, no filling in its key) and an almost empty buddy has its head elsewhere. The test finds the face in two ways that do not depend
+  on each other (the eyes as drawn, `.ma-olho` and `.ma-tela`, and the oval), looks at every buddy of the game, at the other body of those that have two, at
+  fillings 10 and 120, and photographs the top row of a picture (CA-2: the head box is the painted head). One independent review: "can be published", 5 findings
+  reproduced (4 medium, 1 low); fixed here, each after its red test: bags of four-legged buddies of the 2D game showed the mouth and no eyes, with a cub in the
+  lap the head taken was the cub's (**the first fix, "the group with a leaf that is not new", took the cub again: leaves are matched by shape and the cub comes
+  first; the biggest group is the buddy's**), the almost empty buddy; and the test that looked at 7 buddies in one state. Left for the owner
+  (`meu-amiguinho-3d/PENDENCIAS.md` #14): with the whole head in the picture the piece is small for wide-headed buddies (the elephant's bows are 5 to 8 points
+  on the screen). Battery of both games and the shelf. No sound, no image, no credit. Shelf 257 (256 went to the Purpurina on the same hour; the backlog number 165 too: this one is 166). Not tried on a real phone. Next: hear the owner.
+- Before: 01/Jan/2027, fourth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.34.0, the turn looked at
   frame by frame** (owner and his daughter, 01/Jan/2027: "quando gira tá muito esquisito"; "na entrada que a bonequinha gira (...) vai quadro a quadro";
   PENDENCIAS #165; spec `docs/specs/purpurina-personagem-pintada.md`, sections 23 and 24, RN-83 to RN-93, CM-1 to CM-9; test
   `purpurina-nova/teste/giro.test.js`, committed red before the code, every test with the look and the pose of the opening screen). Only
@@ -245,8 +261,8 @@ put photos of people or children's names in the repository (it is public).
   (they went red with the catalog changed and the lists not yet, in a commit of its own). Out of the lists of Campo Minado 0.2.9, GLUB GLUB 0.4.2, Quem é? 0.6.11,
   Rabiscolândia 0.1.32, Meu Pequeno Amiguinho 0.3.8 and 3D 0.1.5, and of Bolinho FM (`biblioteca-musicas.js`, generated). The file and its licence line stay in
   `rabiscolandia/musicas/`. Each game keeps 10 songs or more. **To take a song away: mark it `retired` in the catalog, take its line out of each game that the
-  red watcher names, run `node ferramentas/biblioteca-musicas.js`, bump each game.** Shelf 255. Nobody listened to the other songs. Next: the thumbnails of bags
-  and backpacks that cut the buddy's head (owner, same day).
+  red watcher names, run `node ferramentas/biblioteca-musicas.js`, bump each game and the dates and versions pinned in its tests; a file kept in
+  `rabiscolandia/musicas/` out of the radio goes into `FORA` of `rabiscolandia/teste/arquivos.test.js`.** Shelf 255. Nobody listened to the other songs.
 - Before: 01/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.7 and 3D 0.1.4: the balloon is never over the buddy, and in the 3D machine filling changes its size** (owner, 01/Jan/2027, on his phone: "aquele texto ele
   tampa os bichinhos, tá péssimo. E quando você enche ou diminui, ele não fica grande ou pequeno, ele não faz nada."; PENDENCIAS #163; spec

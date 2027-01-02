@@ -16,3 +16,4 @@
 | 12 | O balão da frase tampava o bichinho (dono, 01/Jan/2027; pendência #163 do Bolinho) | feito (01/Jan/2027, v0.3.7; `docs/specs/amiguinho-balao-e-tamanho.md`). O encher deste jogo não mudou: aqui o bichinho já muda de altura |
 | 13 | No amiguinho pronto de 4 patas: coração tocado e, em seguida, cinco toques no bichinho; no quinto ele rola e passa por cima do balão. Jeito de resolver: com balão na tela, não rolar nem andar | a fazer (revisão independente, 01/Jan/2027) |
 | 14 | Apertão antes de encher não muda mais nada (antes o bichinho pulava de murcho para quase cheio) | feito (01/Jan/2027, v0.3.7) |
+| 15 | Figurinhas dos acessórios cortavam a cabeça do bichinho (bolsas, laços, colares): quando o rosto aparece, a cabeça vem inteira (ficha `docs/specs/amiguinho-figurinhas.md`) | feito (01/Jan/2027, v0.3.9) |
