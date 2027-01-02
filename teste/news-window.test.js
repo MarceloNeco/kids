@@ -67,7 +67,7 @@ test('CA-4: a new game that got an update shows what it is and what changed', as
 });
 test('CA-5: Slide, which lives in another repository, tells its news too', () => {
   const w = {}; new Function('window', 'document', CATALOG)(w, { querySelectorAll: () => [] });
-  assert.ok(w.BolinhoCatalogo.jogos.find((j) => j.id === 'descida-3d').atualizado);
+  assert.ok(w.BolinhoCatalogo.jogos.find((j) => j.id === 'slide').atualizado);
 });
 test('CA-6: a list longer than the phone opens at its beginning', async () => {
   const s = await shelf(); for (const id of ['cozinha', 'vruuum', 'peluqueria', 'glub-glub', 'rabiscolandia', 'baguncolandia']) s.news[id] = { atualizado: { data: '2026-12-26', ...phrase(id) } };

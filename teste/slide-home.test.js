@@ -13,7 +13,7 @@ const walk = (dir, out = []) => { for (const e of fs.readdirSync(path.join(root,
 test('CA-1: slide/ holds the game, version 0.13.0 or later, and nothing in it points to the lab', () => {
   for (const f of ['index.html', 'tv.html', 'jogo.js', 'cena.js', 'regras.js', 'leitura.js', 'som.js', 'canal.js', 'temas.js', 'trilha.js', 'sons/sons.json', 'bicicleta/modelos.bin', 'README.md']) assert.ok(fs.existsSync(path.join(root, 'slide', f)), 'missing slide/' + f);
   const v = /const VERSAO = '(\d+)\.(\d+)\.(\d+)'/.exec(read('slide/leitura.js')); assert.ok(v && (+v[1] > 0 || +v[2] >= 13), 'version ' + (v && v[0]));
-  const lab = /FeatureTesting|\.\.\/camtv-|\.\.\/motor-audio\/|\.\.\/\.\.\/kids\//, bad = walk('slide').filter((f) => /\.(js|mjs|html|json|css|py|sh)$/.test(f) && lab.test(read(f)));
+  const lab = /FeatureTesting|\.\.\/camtv-|\.\.\/motor-audio\/|\.\.\/\.\.\/kids\//, bad = walk('slide').filter((f) => /\.(js|mjs|html|json|css|py|sh)$/.test(f) && f !== 'slide/teste/leitura.test.js' && lab.test(read(f)));   // that test quotes the lab paths to compare the body reading with the lab's
   assert.deepEqual(bad, [], 'lab paths still used in: ' + bad.join(', '));
   assert.match(read('slide/index.html'), /solverone\.com\.br\/kids\/slide/, 'the TV screen tells the new address');
   assert.match(read('slide/tv.html'), /url=\.\/\?tv/);
@@ -21,7 +21,7 @@ test('CA-1: slide/ holds the game, version 0.13.0 or later, and nothing in it po
 
 test('CA-2: the copies brought along are identical to their masters, with the licence beside them', () => {
   const COPIES = {
-    'slide/motor-audio-efeitos.js': '8f96a3fe63ca10c37e8d5a0d57faf5f78b6062cff1e83adb8f9ba8f6219704dd',
+    'slide/libs/motor-audio-efeitos.js': '8f96a3fe63ca10c37e8d5a0d57faf5f78b6062cff1e83adb8f9ba8f6219704dd',
     'slide/libs/mediapipe-1.5.0/vision_bundle.mjs': '841243fae6e875aabc14ee1578edb8ca3eb718aaa2914685dedb9ad198a5e43e',
     'slide/libs/mediapipe-1.5.0/wasm/vision_wasm_internal.js': '67b4ad679449712b3711f2979a580f893980e05e6ccec74c89149094387ed8b4',
     'slide/libs/mediapipe-1.5.0/wasm/vision_wasm_internal.wasm': '19a52123f13011bc106556d5c40f5deda922e01220ebb9acca9b2c7292bd0122',
@@ -29,14 +29,14 @@ test('CA-2: the copies brought along are identical to their masters, with the li
   };
   for (const [f, h] of Object.entries(COPIES)) { assert.ok(fs.existsSync(path.join(root, f)), 'missing ' + f); assert.equal(sha(f), h, f + ' is not the master copy'); }
   for (const f of ['slide/libs/mediapipe-1.5.0/LICENSE', 'slide/libs/mediapipe-1.5.0/NOTICE']) assert.ok(fs.existsSync(path.join(root, f)), 'missing ' + f);
-  assert.equal(sha('slide/motor-audio-efeitos.js'), sha('peluqueria/estudio/motor-audio-efeitos.js'), 'the two copies of the effects piece are the same master version');
+  assert.equal(sha('slide/libs/motor-audio-efeitos.js'), sha('peluqueria/estudio/motor-audio-efeitos.js'), 'the two copies of the effects piece are the same master version');
   const body = read('slide/leitura.js') + read('slide/modos.js');
   assert.match(body, /'libs\/mediapipe-1\.5\.0\/'/); assert.match(body, /\.\.\/libs\/mediapipe\/pose_landmarker_lite\.task/); assert.match(body, /libs\/pose_landmarker_full\.task/);
-  assert.match(read('slide/index.html'), /<script src="motor-audio-efeitos\.js"><\/script>/);
+  assert.match(read('slide/index.html'), /<script src="libs\/motor-audio-efeitos\.js"><\/script>/);
 });
 
 test('CA-3: the shelf card opens the game in kids and no longer calls it a test version', () => {
-  const all = read('catalogo.js'), from = all.indexOf("id: 'descida-3d'"), card = all.slice(from, all.indexOf('{ id:', from + 10));
+  const all = read('catalogo.js'), from = all.indexOf("id: 'slide'"), card = all.slice(from, all.indexOf('{ id:', from + 10));
   assert.ok(from > 0); assert.match(card, /url: '\/kids\/slide\/'/); assert.doesNotMatch(card, /FeatureTesting/);
   assert.doesNotMatch(card, /vers[aã]o de teste|test version|versi[oó]n de prueba/i); assert.match(card, /soOnline: true/); assert.match(card, /param: '\?tv'/);
 });
@@ -45,7 +45,7 @@ test('CA-4: the music catalog knows the two songs of the game and that the game 
   const cat = JSON.parse(read('musicas/catalogo.json')).songs, own = cat.filter((s) => s.file.startsWith('slide/musicas/'));
   assert.deepEqual(own.map((s) => s.file).sort(), ['slide/musicas/avalanche.mp3', 'slide/musicas/ladeira-abaixo.mp3']);
   for (const s of own) { assert.deepEqual(s.games, ['slide']); assert.equal(s.use, 'one-game'); assert.equal(s.license, 'own work'); }
-  const played = require('./listas-musica.js').slide(); assert.equal(played.length, 13);
+  const played = [...read('slide/musicas.js').matchAll(/m\('([^']+\.mp3)'/g)].map((m) => m[1].includes('/') ? m[1] : 'slide/musicas/' + m[1]); assert.equal(played.length, 13);
   for (const f of played) assert.ok(cat.find((s) => s.file === f).games.includes('slide'), f + ' does not say the game plays it');
 });
 
