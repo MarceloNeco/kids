@@ -11,7 +11,7 @@ const pixel = path.join(tmp, 'motor-pixel'), out = path.join(tmp, 'www');
 const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] });
 const GAMES = w.BolinhoCatalogo.jogos;
 // the only files that are not equal to the ones of the site
-const CHANGED = ['/kids/', '/kids/index.html', '/kids/sala-rede.js', '/kids/biblioteca-musicas.js'];
+const CHANGED = ['/kids/', '/kids/index.html', '/kids/sala-rede.js', '/kids/biblioteca-musicas.js', '/kids/catalogo.js'];
 let made;
 test.before(() => {
   for (const g of Object.values(gameFiles(root))) for (const u of g) if (u.startsWith('/motor-pixel/')) { const f = path.join(pixel, u.slice(13)); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '// engine'); }

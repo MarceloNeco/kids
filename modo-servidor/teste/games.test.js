@@ -10,6 +10,9 @@ test('CA-3 the shelf of a guest: no game that cannot be played, no offer to keep
   for (const no of ['slide', 'danca-na-sala', 'baguncolandia', 'contador-de-historias']) assert.ok(!ids.includes(no), no + ' cannot be played here');
   assert.ok(ids.includes('batalha-naval') && ids.length >= 20, 'games in sight: ' + ids);
   assert.ok(!(await pg.isVisible('#todos')), 'the panel "Guardar todos"'); assert.ok(!(await pg.locator('#pronto').count()) || !(await pg.isVisible('#pronto')), 'the badge "ready without internet"');
+  // what a phone only gives to a secure address is not offered: installing, the camera, tilting; and nothing says the games work away from the host
+  const seen = await pg.evaluate(() => [...document.querySelectorAll('.card .ic-cam, .card .ic-incl, .card .ic-off, .f-cam, .f-incl, .f-off, .c-inst, .bc-inst')].filter((e) => e.getClientRects().length).map((e) => e.className));
+  assert.deepStrictEqual([...new Set(seen)], []); assert.ok(await pg.isVisible('.f-dois')); await pg.click('.card .c-q'); assert.ok(!/Funciona sem internet|Inclinar|com o corpo/.test(await pg.innerText('.card')), 'the explanation of a card');
   assert.deepStrictEqual(errors, []); await ctx.close();
 });
 

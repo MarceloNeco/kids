@@ -39,6 +39,6 @@ for (const lang of Object.keys(WORDS)) test('CA-6 ' + lang + ': every state fits
 test('CA-6 the buttons call the app, the screen follows it, and a low battery is said', async () => {
   const pg = await open('pt-BR', { step: 'off' }); await pg.click('#start'); assert.deepStrictEqual(await pg.evaluate(() => window.calls), ['start']);
   await pg.evaluate((s) => { window.state = s; }, NET); await pg.waitForFunction(() => document.body.getAttribute('data-step') === 'on');
-  assert.ok(!(await pg.isVisible('#battery'))); await pg.evaluate(() => { window.state = Object.assign({}, window.state, { battery: 15 }); }); await pg.waitForSelector('#battery:visible', { timeout: 3000 }); assert.match(await pg.innerText('#battery'), /15/);
+  assert.ok(!(await pg.isVisible('#battery'))); await pg.evaluate(() => { window.state = Object.assign({}, window.state, { battery: 20 }); }); await pg.waitForTimeout(1200); assert.ok(!(await pg.isVisible('#battery')), 'from 20 on nothing is said'); await pg.evaluate(() => { window.state = Object.assign({}, window.state, { battery: 19 }); }); await pg.waitForSelector('#battery:visible', { timeout: 3000 }); assert.match(await pg.innerText('#battery'), /19/);
   await pg.click('#play'); await pg.click('#stop'); assert.deepStrictEqual(await pg.evaluate(() => window.calls), ['start', 'play', 'stop']); await pg.context().close();
 });
