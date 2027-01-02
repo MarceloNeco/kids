@@ -12,6 +12,7 @@ Vale o que já valia (jogo novo e jogo atualizado por 7 dias, a cada abertura da
 - **RN-4:** jogo novo que já ganhou atualização mostra a descrição e, embaixo, a frase do que mudou.
 - **RN-5:** quem publica versão que a pessoa nota troca a data **e a frase** no `catalogo.js`. Vale também para o Slide, que mora no FeatureTesting.
 - **RN-6:** a janela abre no começo da lista.
+- **RN-7** (dono, 02/Jan/2027, com print do celular: "Aquela parte de novidades, não dá para ler quase nada, pelo menos não no celular"): fora da TV, nenhum texto da janela é cortado. No celular em pé o texto usa a largura do cartão, embaixo do ícone e do nome, e o nome nunca fica embaixo do ▶; em tela estreita (até 384 pontos) o botão mostra só o ▶. Na TV continua a regra da `tv-tela-grande.md` (duas linhas, para 10 novidades caberem sem rolar).
 
 Critérios de aceite (`teste/news-window.test.js`):
 
@@ -21,3 +22,7 @@ Critérios de aceite (`teste/news-window.test.js`):
 - **CA-4** (RN-4): Dado um jogo novo com atualização, então aparecem a descrição e a frase, nos 3 idiomas.
 - **CA-5** (RN-5): Dado o catálogo, então o Slide tem o campo `atualizado`.
 - **CA-6** (RN-6): Dada uma lista maior que a tela do celular, quando a janela abre, então o título está à vista.
+- **CA-7** (RN-7): Dados todos os jogos do catálogo na janela, com as frases de verdade, nos 3 idiomas, em telas de 320, 360, 385, 390 e 412 de largura, no celular deitado, no tablet e no computador, então nenhum texto é cortado nem sai do cartão, e o nome não encosta no botão. Não pode: reticências no lugar da frase.
+- **CA-8** (RN-7): Dado o celular em pé, então a frase ocupa pelo menos 80 % da largura do cartão.
+
+Histórico: 29/Dez/2026, ficha; 02/Jan/2027, RN-7, CA-7 e CA-8 (pendência #182).
