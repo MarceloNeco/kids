@@ -131,3 +131,29 @@ html.old-browser .c-n{margin:-.175rem -.225rem}html.old-browser .c-r{margin:.2re
 html.old-browser .card{border-color:var(--border)}
 /* the letters of the language are loose text, which the piece cannot push away from the flag */
 html.old-browser .bolinho-idiomas .bi-atual .bd{margin-right:.45rem}
+/* tipos de jogo (dono, 02/Jan/2027): uma fileira acima dos filtros, desenho + nome; no celular rola de lado e não fica presa */
+.tipos{display:flex;align-items:center;margin:calc(1rem - 4px) -4px -4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px}   /* 6px of room: the mark of the chosen kind (3px, 2px away) is never cut by the row */
+.tipos::-webkit-scrollbar{display:none}
+.tipos.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.t-bt{flex:none;display:inline-flex;align-items:center;height:44px;margin-right:.4rem;padding:0 .85rem 0 .6rem;border-radius:999px;border:1.5px solid var(--border);background:rgba(34,27,77,.6);color:#eee9ff;font:inherit;font-size:.92rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.t-bt:last-child{margin-right:0}
+.t-ic{font-size:1.25rem;line-height:1;margin-right:.4rem}
+.t-bt[aria-pressed="true"]{background:#c6ff3d;color:#1a1446;border-color:#c6ff3d;box-shadow:0 0 14px rgba(198,255,61,.45)}
+.t-bt:focus-visible,.arq-bt:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tipos + .filtros{margin-top:.5rem}
+.tipos ~ .grid{margin-top:.8rem}
+@media (max-width:440px){.t-bt{height:42px;padding:0 .7rem 0 .5rem;font-size:.88rem}}
+/* arquivo das versões antigas: a última coisa da lista, fechado de começo */
+.arquivo{grid-column:1/-1;margin-top:.4rem;border-radius:1.1rem;border:1.5px dashed var(--border);background:rgba(20,16,58,.45)}
+.arquivo[hidden]{display:none}
+.arq-bt{display:flex;align-items:center;width:100%;min-height:56px;padding:.55rem .9rem;border:0;background:transparent;color:#d9d3ff;font:inherit;text-align:left;cursor:pointer;border-radius:1.1rem}
+.arq-ic{width:26px;height:26px;flex:none;margin-right:.7rem;opacity:.9}
+.arq-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.arq-tx b{font-size:1rem;color:#fff}
+.arq-tx small{font-size:.8rem;opacity:.75}
+.arq-n{flex:none;min-width:1.7rem;height:1.7rem;margin:0 .5rem;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
+.arq-seta{width:22px;height:22px;flex:none;transition:transform .2s}
+.arq-bt[aria-expanded="true"] .arq-seta{transform:rotate(180deg)}
+.arq-grade{margin:0;padding:0 .6rem .6rem}
+.arq-grade[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.arq-seta{transition:none}}

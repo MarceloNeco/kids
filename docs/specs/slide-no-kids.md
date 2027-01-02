@@ -3,7 +3,7 @@
 App: kids (Bolinho de Chuva) · Unidade: `slide-no-kids` · Versão base: estante 259, Slide 0.13.0 (02/Jan/2027) · Estado: aprovada pelo dono
 (02/Jan/2027: "pode colocar o slide dentro do Kids, tira do Feature Testing, não é mais Feature Testing não. Isso daí é produção")
 Arquivos: `slide/` (pasta nova), `catalogo.js` (só as linhas do card), `musicas/catalogo.json`, `teste/catalogo-musicas.test.js` (uma linha: quem toca), `ferramentas/testar.js`,
-`teste/slide-home.test.js`, `teste/descida-3d-card.test.js` · No `FeatureTesting`: `descida-3d/` passa a ter só as páginas que levam ao endereço novo · Pendência: #171
+`teste/slide-home.test.js`, `teste/descida-3d-card.test.js` · No `FeatureTesting`: `descida-3d/` passa a ter só as páginas que levam ao endereço novo · Pendência: #173
 
 ## 1. Para que serve
 O Slide nasceu no laboratório (`FeatureTesting/descida-3d/`) e já é jogado pela família como jogo pronto. O dono decidiu que ele mora no Bolinho de
@@ -48,7 +48,7 @@ Nada guardado muda de nome. Nenhum dado de pessoa sai do aparelho (como antes: a
 ## 6. Segurança e LGPD
 A proteção da página continua a mesma (só conversa com o próprio site e com o serviço de salas). A chave das salas é a pública.
 
-## 7. Fora desta etapa (com destino: etapa 2, pendência #171)
+## 7. Fora desta etapa (com destino: etapa 2, pendência #173)
 - Inglês e espanhol, e o idioma escolhido na estante (`idioma.js`).
 - Funcionar sem internet, com o jogo inteiro guardado no aparelho (`sw.js` pelo `sw-comum.js`, `carregando.js`, `versoes.json`). Hoje nada do jogo é guardado: o service worker da estante deixa os pedidos de `slide/` passarem (RN-9).
 - Barra 🏠 Início e 🚪 Saída (`navegacao.js`), ícone e instalação. As salas pelo `sala-rede.js`.
