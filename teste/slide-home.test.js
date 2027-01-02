@@ -33,6 +33,7 @@ test('CA-2: the copies brought along are identical to their masters, with the li
   const body = read('slide/leitura.js') + read('slide/modos.js');
   assert.match(body, /'libs\/mediapipe-1\.5\.0\/'/); assert.match(body, /\.\.\/libs\/mediapipe\/pose_landmarker_lite\.task/); assert.match(body, /libs\/pose_landmarker_full\.task/);
   assert.match(read('slide/index.html'), /<script src="libs\/motor-audio-efeitos\.js"><\/script>/);
+  assert.match(read('slide/index.html'), /<body data-recurso="slide">/);   // RN-10: the whole page obeys the switch, on the TV too
 });
 
 test('CA-3: the shelf card opens the game in kids and no longer calls it a test version', () => {

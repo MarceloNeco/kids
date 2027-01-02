@@ -225,7 +225,8 @@ put photos of people or children's names in the repository (it is public).
   keys kept on the device and the effects' mute key keep the old name `descida-3d` on purpose (same site, nothing is lost). The card id is now `slide`, like the folder. The two songs of the game are in `musicas/catalogo.json`, and the eleven shared ones say the game plays them
   (one line in `plays()` of `teste/catalogo-musicas.test.js`; **not in `teste/listas-musica.js`: that list is for games with an offline favorite and feeds Bolinho FM**). `ferramentas/testar.js` follows `import` too, so a test that opens a browser through an
   imported helper stays out of `--rapido`, and it can be required (`usesBrowser`). The old address only redirects (FeatureTesting). **Not done, step 2 (#171):** three
-  languages, offline, navigation bar, switch, `slide/tv2021/` replaced by `motor-pixel/1.1/`. **The shelf service worker leaves `slide/` alone (one line in the root `sw.js`, test `teste/slide-sw.test.js`): the game is online only and
+  languages, offline, navigation bar, rooms through `sala-rede.js` (today an exception in `teste/sala-rede.test.js`), `slide/tv2021/` replaced by `motor-pixel/1.1/`. The
+  RootifyONE switch `slide` came now (`recursos-do-app.json`, `../recursos.js`, `data-recurso` on the body). **The shelf service worker leaves `slide/` alone (one line in the root `sw.js`, test `teste/slide-sw.test.js`): the game is online only and
   nothing of it is kept.** Shelf 260. Not tried on a real phone or TV. Next: hear the owner; step 2 in slices.
 - Before: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
   `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of

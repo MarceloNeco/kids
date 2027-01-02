@@ -89,7 +89,7 @@ body[data-cenario=skate] #hud,body[data-cenario=skate] #contagem{text-shadow:0 2
 #placarOutro{position:fixed;left:100px;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;display:none;text-align:right;pointer-events:none;color:#fff;font-weight:800;font-size:17px;text-shadow:0 0 4px #14361d,0 0 3px #14361d} #placarOutro.on{display:block} body[data-cenario=neve] #placarOutro{text-shadow:0 0 4px #143a78,0 0 3px #143a78}
 </style>
 </head>
-<body>
+<body data-recurso="slide">
 <video id="video" playsinline muted autoplay></video>
 <canvas id="guia"></canvas>
 <canvas id="mundo"></canvas>
@@ -215,6 +215,7 @@ body[data-cenario=skate] #hud,body[data-cenario=skate] #contagem{text-shadow:0 2
   <button id="btCopiar" type="button">📋 Copiar os números</button>
   <button id="btRelInicio" type="button" class="sec">Início</button>
 </div>
+<script src="../recursos.js" data-app="kids"></script>
 <script src="libs/motor-audio-efeitos.js"></script>
 <script type="module" src="jogo.js"></script>
 </body>
