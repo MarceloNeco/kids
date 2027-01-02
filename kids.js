@@ -31,7 +31,8 @@
   }
   function foco(n, parado) { var l = todos(); i = (n + l.length) % l.length; try { l[i].focus({ preventScroll: !!parado }); } catch (e) { l[i].focus(); } cards.forEach(function (c) { c.closest('.card').classList.toggle('sel', c === l[i]); }); if (real && !parado) middle(l[i]); }
   // on a TV the chosen game goes to the middle: never under the radio (docs/specs/estante-tv-antiga.md, RN-4)
-  function middle(el) { var c = el.closest('.card'); if (c) c.scrollIntoView({ block: 'center' }); }
+  // a kind and the button of the archive too: the browser alone leaves them under the fixed button of the top or under the radio (docs/specs/estante-tipos-e-arquivo.md, RN-12)
+  function middle(el) { if (el.closest('.radio') || el.closest('.bc-nova')) return; (el.closest('.card') || el).scrollIntoView({ block: 'center' }); }
 
   // Só assume o controle (foco inicial, navegação por setas) numa TV de verdade. No celular/tablet,
   // deixa o toque normal — senão um cartão fica "sedado" com borda de foco sem ninguém ter mexido.
@@ -41,6 +42,7 @@
   function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta') || !!document.querySelector('.nov:not([hidden])'); }   // .nov: the news of the week (novidades.js)
   foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== todos()[i]) foco(i, true); }, 300);
   window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
+  var okAt = 0;   // when the OK that is down pressed: its repeats and its way up press nothing more (docs/specs/estante-tipos-e-arquivo.md, RN-11)
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)
   function tecla(e) {
     log(e);
@@ -53,6 +55,16 @@
     var ae = document.activeElement;
     if (ok && ae && ae.className && String(ae.className).indexOf('bc-') === 0) { if (e.type === 'keydown') alheia = true; return; } // OK no botão de instalar: é dele
     if (alheia) { e.preventDefault(); return; }
+    if (ok) {
+      // one press of OK, one action, however long it is held. A key that only goes up (some TVs) still presses; a key down that never
+      // goes up (others) does not lock the next press: a new key down after 350 ms, or any event after 700 ms of silence, is a new press.
+      var age = agora - okAt, same;
+      if (e.type === 'keyup') { same = okAt > 0; okAt = 0; }
+      else if (e.type === 'keydown' && !e.repeat) same = okAt > 0 && age <= 350;
+      else same = okAt > 0 && age < 700;
+      if (e.type !== 'keyup') okAt = agora;
+      if (same) { e.preventDefault(); return; }
+    }
     var assinatura = (dir || 'ok');
     if (agora - ultimo < 350 && ultimaTecla === assinatura) { e.preventDefault(); return; }
     ultimo = agora; ultimaTecla = assinatura;

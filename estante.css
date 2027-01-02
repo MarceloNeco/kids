@@ -132,7 +132,7 @@ html.old-browser .card{border-color:var(--border)}
 /* the letters of the language are loose text, which the piece cannot push away from the flag */
 html.old-browser .bolinho-idiomas .bi-atual .bd{margin-right:.45rem}
 /* tipos de jogo (dono, 02/Jan/2027): uma fileira acima dos filtros, desenho + nome; no celular rola de lado e não fica presa */
-.tipos{display:flex;align-items:center;margin-top:1rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.tipos{display:flex;align-items:center;margin:calc(1rem - 4px) -4px -4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px}   /* 6px of room: the mark of the chosen kind (3px, 2px away) is never cut by the row */
 .tipos::-webkit-scrollbar{display:none}
 .tipos.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
 .t-bt{flex:none;display:inline-flex;align-items:center;height:44px;margin-right:.4rem;padding:0 .85rem 0 .6rem;border-radius:999px;border:1.5px solid var(--border);background:rgba(34,27,77,.6);color:#eee9ff;font:inherit;font-size:.92rem;font-weight:700;white-space:nowrap;cursor:pointer}
