@@ -217,7 +217,7 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027 (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 259 and
+- Last delivery: 02/Jan/2027 (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 260 and
   Labirinto 0.4.4: on a real TV everything is big, uses the screen, and is walked by the arrows** (owner, on the TV of the house, with photos, 01/Jan/2027:
   "O aproveitamento da tela, a navegação está muito ruim (...) clico com setinha para baixo e o negócio vai indo para a direita"; "parece que foi feito para
   celular"; "você não consegue ir lá no bolinho FM sem ser com o mouse"; "no módulo de música só o mouse funciona"; "Pode consertar na televisão sim";
@@ -237,6 +237,9 @@ put photos of people or children's names in the repository (it is public).
   its keys.** Checked on a Chromium 79. Battery: Labirinto, the shelf watchers and the quick tests. Open, written down: #168 (the clip stalls while it loads),
   #169 (the full-screen button of the clip does nothing on a TV), #170 (an archive for old games). Not tried on the real TV. Next: the owner opens the shelf
   on the TV; then #168 and #169 together (they change `clipe.js`, so every game downloads again), and the other games big on the TV.
+- Before: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
+  `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of
+  going down and the four things to throw, in the three languages; only the card's lines in `catalogo.js` changed. The game itself lives in `FeatureTesting/descida-3d/`. Next: hear the owner.
 - Before: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
   on a real TV the arrows of the remote walk through the buttons of the menu** (owner, on the TV of the house, 01/Jan/2027: "O Labirinto aparece inteiro, mas as
   setas não mexem no menu"; "Faz o que tem que ser feito aí, de labirinto"; PENDENCIAS #162, in part; spec `docs/specs/setas-na-tv.md`, RN-1 to RN-9, CA-1 to

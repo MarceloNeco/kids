@@ -33,11 +33,11 @@
 (function () {
   var JOGOS = [
     { id: 'descida-3d', rec: ['tv', 'cam', 'dois'], novo: '2026-12-28', nome: 'Slide', ico: '🛷', cor: '#8fd8ff', url: '/FeatureTesting/descida-3d/',
-      texto: 'Desça a ladeira de papelão ou de esqui com o corpo: incline, pule, agache e jogue tomate ou bola de neve. Dá para jogar com o dedo também. Ainda é uma versão de teste.',
-      en: 'Slide down the hill on cardboard or skis with your whole body: lean, jump, duck and throw tomatoes or snowballs. You can also play with your finger. Still a test version, in Portuguese only.',
-      es: 'Baja la cuesta en cartón o con esquís usando el cuerpo: inclínate, salta, agáchate y lanza tomates o bolas de nieve. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
+      texto: 'Desça a ladeira de papelão, de esqui, de skate ou de bicicleta com o corpo: incline, pule, agache e jogue tomate, bola de neve, balão d\'água ou bola de lama. Dá para jogar com o dedo também. Ainda é uma versão de teste.',
+      en: 'Slide down the hill on cardboard, skis, a skateboard or a bike with your whole body: lean, jump, duck and throw tomatoes, snowballs, water balloons or mud balls. You can also play with your finger. Still a test version, in Portuguese only.',
+      es: 'Baja la cuesta en cartón, con esquís, en monopatín o en bici usando el cuerpo: inclínate, salta, agáchate y lanza tomates, bolas de nieve, globos de agua o bolas de barro. También se juega con el dedo. Todavía es una versión de prueba, solo en portugués.',
       tag: '▶ Jogar / Play / Jugar', soOnline: true,
-      atualizado: { data: '2026-12-30', pt: 'Agora a pista faz curvas, para um lado e para o outro, nos três cenários! E um passo para o lado também move a menina.', en: 'Now the track bends, to one side and the other, in all three scenes! And a step to the side also moves the girl.', es: '¡Ahora la pista tiene curvas, a un lado y al otro, en los tres escenarios! Y un paso al lado también mueve a la niña.' },
+      atualizado: { data: '2027-01-02', pt: 'Cenário novo: bicicleta na trilha! Da chapada até a praia, passando pela mata e pela roça, com poças de lama no caminho e bola de lama para jogar.', en: 'New scene: a bike on the trail! From the red highlands to the beach, through the forest and the farm, with mud puddles on the way and mud balls to throw.', es: '¡Escenario nuevo: en bici por el sendero! De la meseta roja a la playa, pasando por el bosque y el campo, con charcos de barro en el camino y bolas de barro para lanzar.' },
       tv: { texto: 'Desça a ladeira com o corpo. A TV mostra 4 letras; o celular filma.', tag: '▶ Abrir na TV', param: '?tv' } },
     { id: 'baguncolandia', rec: ['tv', 'cam', 'dois'], nomes: { en: "Mayhemland", es: "Alborotolandia" }, nome: 'Bagunçolândia', ico: '🐶', img: '/kids/baguncolandia/icone.svg', cor: '#c6ff3d', url: '/kids/baguncolandia/',
       texto: 'Frutas, doces e personagens voam na TV e você corta, pega, chuta, pula e abaixa com o corpo. 1 ou 2 pessoas, boneco personalizável, ou no dedo no celular.',
