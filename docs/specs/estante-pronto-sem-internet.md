@@ -61,4 +61,4 @@ Uma consulta aos registros do navegador por conferência; nenhum laço; nada bai
 | Data | Versão | O que mudou | Quem |
 |---|---|---|---|
 | 02/Jan/2027 | — | Ficha criada a partir do pedido do dono e da medição no laboratório | conversa "(KIDS) Opus - Bolinho de Chuva" |
-| 02/Jan/2027 | 261 | Antes de publicar: prova com os guardadores de verdade (internet lenta, queda no meio e cada jogo aberto sem internet) e leitura do guardador de cada jogo. RN-2 passou a exigir a página guardada (CA-11), RN-8 o mesmo total em tudo (CA-12); RN-3 e CA-6 corrigidas para o que está na tela | a mesma conversa |
+| 02/Jan/2027 | 262 | Antes de publicar: prova com os guardadores de verdade (internet lenta, queda no meio e cada jogo aberto sem internet) e leitura do guardador de cada jogo. RN-2 passou a exigir a página guardada (CA-11), RN-8 o mesmo total em tudo (CA-12); RN-3 e CA-6 corrigidas para o que está na tela | a mesma conversa |
