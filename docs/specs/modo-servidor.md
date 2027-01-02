@@ -1,0 +1,70 @@
+# Modo servidor: um celular serve os jogos aos outros, sem internet
+
+App: kids (Bolinho de Chuva) · Unidade: `modo-servidor/` (aplicativo Android do celular que serve) e `sala-rede.js` · Item: PENDENCIAS #170 · Estado: ficha, nada construído
+
+Pedido do dono (02/Jan/2027): "o próprio celular vira um hotspot (...) ativar modo servidor (...) todo mundo consegue jogar ali (...) gente caipira que tem
+celulares simples num sítio que não tem internet". Aprovado: "Pode começar o aplicativo com a Batalha Naval... Mas (...) isso não pode ser um padrão para todos
+os jogos? Tem que ser jogo a jogo, é isso?". Resposta que esta ficha cumpre: **é um padrão só**. Servir vale para todos os jogos de uma vez; jogar junto entra
+uma vez, na peça comum das salas, e vale para todo jogo que já tem sala pela internet. A Batalha Naval é só o primeiro teste.
+
+Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
+
+## 1. O que a pessoa faz
+
+1. Em casa, com internet, instala o aplicativo "Bolinho: modo servidor" em **um** celular Android (o arquivo vem do dono, sem loja).
+2. No sítio, abre o aplicativo e toca em **Ligar**. O celular abre uma rede Wi-Fi própria, sem gastar dados.
+3. A tela mostra dois quadrados para a câmera dos outros: **1. Entrar no Wi-Fi** e **2. Abrir os jogos**.
+4. Os outros (Android ou iPhone, sem instalar nada) apontam a câmera e veem a estante dos jogos no navegador.
+5. Para jogar junto: um cria a sala e os outros entram com o código, como já é pela internet.
+
+## 2. Fatias (cada uma com os testes vermelhos antes)
+
+| Fatia | Entrega | Só segue se |
+|---|---|---|
+| S1 | O aplicativo abre a rede, mostra os dois QR e serve a estante e os jogos | funcionar no Galaxy do dono com um segundo celular |
+| S2 | Jogar junto: o aplicativo repassa as mensagens das salas; `sala-rede.js` usa esse caminho quando a página veio do aplicativo | Batalha Naval com 2 aparelhos até o fim |
+| S3 | Conferir os outros jogos com sala, um por um, e acertar só o que não servir | o dono gostar |
+
+## 3. Regras
+
+| # | Regra |
+|---|---|
+| RN-1 | Só Android serve. O iPhone entra como convidado (a Apple não deixa aplicativo ligar a rede) |
+| RN-2 | O aplicativo leva dentro dele a estante e a lista de arquivos que cada jogo já guarda para jogar sem internet (`ARQUIVOS` do `sw.js` de cada um), lida do código na hora de montar: jogo novo entra sozinho, nenhuma lista é escrita à mão |
+| RN-3 | Medido em 02/Jan/2027, rodando o guardador de cada jogo: 23 jogos, 1.247 arquivos, **58 MB** com o motor 3D. As músicas gravadas quase não entram (3 MB, da Peluqueria), porque os jogos não as listam como parte do jogo: sem internet tocam a música feita por código, como hoje |
+| RN-4 | A rede é a do próprio Android para aplicativos (`startLocalOnlyHotspot`): tem senha, não dá internet a ninguém e some quando o aplicativo fecha |
+| RN-5 | O servidor entrega só os arquivos embutidos, só para leitura, e só enquanto está ligado. Não grava nada do que os convidados fazem; nomes e mensagens somem ao desligar |
+| RN-6 | Na página do convidado não existe "guardar no aparelho", câmera, microfone nem tela sempre acesa: o navegador só permite isso em endereço seguro. O que não funciona ali não aparece, e nenhum jogo dá erro por causa disso. Somem da estante os jogos só de internet, os que moram em outro endereço e a Bagunçolândia, que se joga com a câmera (nos outros a câmera é opcional e eles ficam): o pacote leva o arquivo de interruptores que a estante já obedece (`recursos/kids.json`), sem mudar uma linha dela |
+| RN-7 | Com a tela do celular que serve apagada, os jogos continuam (serviço em primeiro plano, com o aviso fixo do Android). O aplicativo diz quando a bateria está abaixo de 20 % |
+| RN-8 | Textos em PT, EN e ES. Dois botões no máximo por tela. Nenhuma conta, nenhuma internet, nenhuma loja, nenhum custo |
+| RN-9 | Nenhuma biblioteca de fora no aplicativo: Android puro. Os QR usam a peça que o Kids já tem (`libs/qrcode.js`) |
+| RN-10 | A mudança em `sala-rede.js` é só acréscimo: os três caminhos de hoje (internet, teste, pertinho) ficam iguais. Entra de uma vez só, porque peça comum mudada faz todo jogo baixar de novo |
+
+## 4. Critérios de aceite da S1
+
+| # | Critério | Como se prova |
+|---|---|---|
+| CA-1 (RN-2) | Dado o repositório, quando se monta o pacote, então todo arquivo de `ARQUIVOS` de todo jogo está nele, e nenhum arquivo de fora das listas; os interruptores desligam os jogos só de internet, os de fora do Kids e a Bagunçolândia, e mais nenhum | teste do montador, sem navegador |
+| CA-2 (RN-5) | Dado o servidor ligado, quando se pede um arquivo que existe, um que não existe e um com `../`, então vem o arquivo, 404 e 404; só se aceita GET e HEAD; um pedaço (`Range`) vem certo; 8 pedidos ao mesmo tempo chegam inteiros | teste em Java na máquina, servidor de verdade |
+| CA-3 (RN-6) | Dado um navegador num endereço que **não** é seguro (nunca `127.0.0.1`), quando se abre a estante e cada jogo pelo servidor, então a primeira tela de cada um aparece sem erro | Chromium contra o servidor Java |
+| CA-4 | Dado o nome e a senha da rede, então o QR lido devolve exatamente os dois, com acento e símbolo | leitura do QR com `libs/jsQR.js` |
+| CA-5 (RN-4, RN-7) | Dado o Galaxy do dono e outro celular, sem internet: ligar, entrar na rede, abrir um jogo, apagar a tela do primeiro por um minuto e continuar | **sem teste aqui: só no aparelho**, roteiro de 5 passos para o dono |
+
+## 5. Instalar sem loja
+
+- Lido na fonte oficial em 02/Jan/2027 (developer.android.com/developer-verification, perguntas): a verificação de desenvolvedor vale no Brasil desde
+  30/Set/2026 para lojas participantes; para quem instala o arquivo direto, "these new verification requirements won't apply to your app yet". Duas respostas
+  da mesma página não combinam entre si: conferir no aparelho do dono. Se passar a valer: conta gratuita, sem documento, até 50 aparelhos.
+- A assinatura do aplicativo é um segredo e não entra no repositório. Na fase de teste usa-se uma assinatura descartável: para trocar de versão é preciso
+  desinstalar a anterior. Uma assinatura fixa fica para quando o dono aprovar a S1, guardada no cofre dele.
+- O arquivo vai para o dono pela conversa, não para o repositório nem para o site.
+
+## 6. Fora desta versão
+
+iPhone servindo; Bluetooth; TV; jogos que precisam de câmera, microfone ou internet (Slide, Dança na Sala, Gera Sonhos); guardar os jogos no celular do convidado.
+
+## 7. Histórico
+
+| Data | O que mudou | Quem |
+|---|---|---|
+| 02/Jan/2027 | Ficha criada | conversa "(KIDS) Opus - Bolinho de Chuva" |
