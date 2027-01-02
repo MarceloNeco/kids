@@ -2,6 +2,20 @@
   "app": "labirinto",
   "versoes": [
     {
+      "versao": "0.4.3",
+      "data": "01/Jan/2027",
+      "hora": "22:40:00",
+      "pt": [
+        "📺 Na TV, as setas do controle andam pelos botões do menu e o OK aperta o escolhido; no labirinto, as setas continuam levando o cachorrinho"
+      ],
+      "en": [
+        "📺 On the TV, the remote's arrows walk through the menu buttons and OK presses the chosen one; in the maze, the arrows still walk the puppy"
+      ],
+      "es": [
+        "📺 En la tele, las flechas del mando recorren los botones del menú y OK pulsa el elegido; en el laberinto, las flechas siguen llevando al perrito"
+      ]
+    },
+    {
       "versao": "0.4.2",
       "data": "31/Dez/2026",
       "hora": "16:32:56",
