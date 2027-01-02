@@ -539,7 +539,7 @@
     const ctx = canvas.getContext('2d'), mode = o.mode || 'idle', calm = !!o.calm;
     let alive = true, now = null, scene = null, friends = [], wanted = null, change = null, last = 0, s = 0, turn = 0, taps = 0, arrived = false, waveAt = -9, turnAt = null, missed = false, next = 0, near = 0, goal = 0, small = 1, slow = 0, seen = 0, retry = 0, hold = null, shotAt = -99, which = 4, danced = 0, lonely = false;
     // the audience of the runway (section 27): it comes when its paintings come, the runway never waits for it. far(t): how large she is at a moment of the walk, 1 in front
-    let crowd = null; if (mode === 'show' && Crowd) Crowd.load(picture).then(l => { crowd = l; if (alive) frame(); }); const far = t => FAR / (FAR + (LAPS - phase(t)) * STRIDE * now.body.legs);
+    let crowd = null; if (mode === 'show' && Crowd) Crowd.load(picture).then(l => { if (alive) { crowd = l; frame(); } }); const far = t => FAR / (FAR + (LAPS - phase(t)) * STRIDE * now.body.legs);
     const song = () => (mode === 'dance' && o.song && o.song()) || 0;   // beats per minute of what is playing, 0 = nothing
     // the next move is chosen once, when the change begins, so a new song never makes her jump. What turns to the side waits for the pictures of the three backs
     const moves = []; let from = null; const sided = () => !!now && [now, ...friends].every(g => g.warm) && warm(0) && (!song() || song() >= FAST || 'slow'), plan = planOf(n => { if (moves[n] == null) { const go = sided(); if (go && from == null) from = n; moves[n] = order(go)(go ? n - from : n); } return moves[n]; });
@@ -607,7 +607,7 @@
       // close to her: the head in the middle. With the phone up, she goes a little to the side, and a little away if it still does not fit
       const arm = now.body.phone ? (360 - reach(now.body)) * size1 : 0, z = mix(1, Math.min(2.15, U / 400, 590 / ((now.chin - now.high) * size1), arm ? (U - 14) / (arm + 118 * now.body.head * size1) : 9), n), aside = Math.max(0, arm * z + 7 - U / 2);
       return compose(c, w, h, { scene, girls: list, lines: mode === 'show', cam: { z, x: clamp(mix(0, U / 2 + aside - head[0] * z, n), U - U * z, 0), y: clamp(mix(0, 610 - head[1] * z, n), H - H * z, 0) },
-        behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => dance(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : crowd ? (x, u) => Crowd.draw(x, u, calm ? 0 : t, { y: q => HORIZON + (FLOOR - HORIZON) * far(q), still: q => q > ARRIVE - 0.3 }, crowd, calm) : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); counting(x, u, t - shotAt); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
+        behind: mode === 'dance' ? (x, u) => { const dark = list[0] && list[0].P.neon; if (dark) { x.fillStyle = `rgba(22,6,58,${0.62 * dark})`; x.fillRect(0, 0, u, H); } lights(x, u, calm ? 0 : t, taps, 1 - 0.5 * (dark || 0)); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t), d => dance(t - d, Math.max(0, tt - d / HOLD), 0, g.g.body, plan)); }); } : crowd ? (x, u) => Crowd.draw(x, u, calm ? 0 : t, { y: q => calm || broken ? FLOOR : HORIZON + (FLOOR - HORIZON) * far(q), still: q => q > ARRIVE - 0.3 }, crowd, calm || broken) : null, over: (x, u) => { if (mode === 'dance') { lights(x, u, calm ? 0 : t, taps, 0.12); list.forEach((g, i) => { if (g.P.neon) neon(x, g, g.g.sole, NEON[i % 3], g.P.neon * turnOf(i, t)); }); counting(x, u, t - shotAt); } if (change && !q.clean) glow(x, u / 2, near > 0.5 ? 640 : 700, near > 0.5 ? 620 : 560, change.q); } });
     }
     function frame() { warm(); if (alive && now) paint(ctx, canvas.width, canvas.height); }
     const watch = root.ResizeObserver ? new ResizeObserver(() => size()) : null;   // the row of colours comes and goes and changes the box: without this she looks squashed
@@ -663,7 +663,7 @@
       if (broken) { if (!me.flat) { me.flat = true; frame(); } else if (change || mode === 'dance' || near !== goal) frame(); } else frame();
       if (mode === 'show' && (s >= ARRIVE || broken)) arrive();
     }
-    function stop() { alive = false; clearTimeout(retry); root.removeEventListener('resize', size); if (watch) watch.disconnect(); api.stages = api.stages.filter(x => x !== me); if (change && change.put) change.put(); }
+    function stop() { alive = false; if (crowd) { crowd = null; Crowd.free(); } clearTimeout(retry); root.removeEventListener('resize', size); if (watch) watch.disconnect(); api.stages = api.stages.filter(x => x !== me); if (change && change.put) change.put(); }
     api.stages.push(me); root.addEventListener('resize', size); if (watch) watch.observe(canvas); size(); wear(o.look); if (!calm) root.requestAnimationFrame(run);
     return me;
   }

@@ -2,7 +2,7 @@
    Each child is one file, painted/crowd-<head>.webp: the child as it sits and, beside it, the patches of the other states (written by the script that cuts them, never by hand).
    PaintedCrowd.seats(U) -> [{ id, x, y, s, flip }], from the back to the front, in the 1280-high stage U wide
    PaintedCrowd.doing(seat, t, her) -> { shut, turned, hands, flash }; t = seconds of the show, her = { y: the row of her feet, still: she has stopped in front }
-   PaintedCrowd.load(picture) -> a promise of the pictures; PaintedCrowd.draw(ctx, U, t, her, pictures, calm) */
+   PaintedCrowd.load(picture) -> a promise of the pictures; PaintedCrowd.draw(ctx, U, t, her, pictures, calm), calm = nothing moves; PaintedCrowd.free() when the runway closes */
 (function (root) {
   'use strict';
   // w, h: the child; sole: the row of the soles; each state: where its patch is in the file (x, y, w, h) and where it goes on the child (x, y)
@@ -72,14 +72,17 @@
       ctx.restore();
     }
   }
-  // a child in a state: made once (the patch takes the place of what is under it, so nothing of the other state shows around it) and kept
-  const made = new Map();
+  // a child in a state: made once (the patch takes the place of what is under it, so nothing of the other state shows around it) and kept; only the KEEP last ones used, and none once the runway is closed
+  const made = new Map(), KEEP = 36;
   function child(img, c, id, d) {
-    const key = id + (d.turned ? 't' : '') + (d.shut ? 's' : '') + (d.hands ? 'h' : ''); let o = made.get(key); if (o) return o;
+    const key = id + (d.turned ? 't' : '') + (d.shut ? 's' : '') + (d.hands ? 'h' : ''); let o = made.get(key); if (o) { made.delete(key); made.set(key, o); return o; }
+    while (made.size >= KEEP) drop(made.keys().next().value);
     o = document.createElement('canvas'); o.width = c.w; o.height = c.h; const x = o.getContext('2d'); x.drawImage(img, 0, 0, c.w, c.h, 0, 0, c.w, c.h);
     for (const s of ['turned', 'shut', 'hands']) if (d[s] && !(s === 'shut' && d.turned)) { const [X, Y, w, h, a, b] = c[s]; x.clearRect(a, b, w, h); x.drawImage(img, X, Y, w, h, a, b, w, h); }
     made.set(key, o); return o;
   }
-  const api = { CROWD, KIND, seats, doing, load, draw, edge, child };
+  function drop(key) { made.get(key).width = 0; made.delete(key); }   // width 0: the memory goes at once
+  const free = () => { for (const key of [...made.keys()]) drop(key); };
+  const api = { CROWD, KIND, seats, doing, load, draw, edge, child, free, kept: () => made.size };
   root.PaintedCrowd = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
