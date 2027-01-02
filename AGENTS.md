@@ -219,7 +219,26 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
+- Last delivery: 02/Jan/2027 (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 259: the kinds of game at the top and
+  the archive of old versions at the end** (owner, 02/Jan/2027: "algum seletor no começo do tipo de jogo (...) alguma coisa de categorização dos jogos para facilitar, porque tem
+  muito jogo"; "criar lá no final um arquivo para colocar aquelas versões antigas (...) deixar mais limpo"; PENDENCIAS #167; spec `docs/specs/estante-tipos-e-arquivo.md`, RN-1 to
+  RN-12, CA-1 to CA-11; test `teste/shelf-kinds.test.js`, committed red before the code). `catalogo.js`: every game has `kind` (one of `KINDS`: fashion, care, create, action,
+  think, body) and the old version of a game has `archived: true`. A row of six buttons above the filters (`.tipos`, `.t-bt`; one kind at a time, joined with the filters; "Todos"
+  puts out both; on a phone the row slides sideways with a fade at its right end, `.more`, and does not stick). The archived games are cards inside `section.arquivo` at the end of
+  the shelf grid (`archive()`; a closed box with its count, a tap opens it; filters and kinds reach them; the box leaves when none passes or all are switched off; "Guardar todos",
+  the switches and the TV address are as before). **A new game needs its `kind`; a big new version sends the old one to the archive (`archived: true`), it is never deleted**
+  (it replaces "a card beside the old one" of 19/Nov/2026). `kids.js` (TV remote of the shelf): the walk is games, button of the archive (and its games when open), kinds, clip,
+  notice of a new version; **the kinds come after the games so that the clip and the notice are as near as they were** (the first version put them first: the battery caught it).
+  It goes on from the button that has the focus (a kind changes which games are in sight), every stop goes to the middle of the screen (`middle`: a kind was left under the fixed
+  button of the top on 1366 x 768), and **an OK held down presses once** (`okAt`: key down, its repeats and key up are one press; a key that only goes up still presses). Three
+  older watchers open the archive or count the games in sight (`estante-cartoes`, `idioma`, `shelf-old-tv`), without asking less. One independent review: "can be published", 5
+  findings reproduced (2 medium, 3 low), 16 planted errors; fixed here, each after its red test (CA-9 to CA-11 and three checks that could not fail); left as PENDENCIAS #172 (on
+  a short phone the "Tela inteira" tab covers part of the first kind; the mouse wheel does not slide the row in a narrow computer window). Old-TV tool (`tv79.js`): the shelf
+  opens; 8 buttons "covered", all cards under the radio bar (5 before: one more row of cards is on the screen). Also written in the backlog, not built: #168 (games inside games
+  not ready), #169 (on the TV choosing is hard and Bolinho FM does not work), #170 (one phone serves the others without internet: the owner said "Pode começar o aplicativo com a
+  Batalha Naval"; study in `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`), #171 (an honest "ready without internet" badge at the top). Shelf 259 (258 went to
+  Labirinto at the same hour). Not tried on a real phone or TV. Next: #171, then #170.
+- Before: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
   on a real TV the arrows of the remote walk through the buttons of the menu** (owner, on the TV of the house, 01/Jan/2027: "O Labirinto aparece inteiro, mas as
   setas não mexem no menu"; "Faz o que tem que ser feito aí, de labirinto"; PENDENCIAS #162, in part; spec `docs/specs/setas-na-tv.md`, RN-1 to RN-9, CA-1 to
   CA-13; test `teste/tv-keys.test.js`, committed red before the code). New shared piece `tv-keys.js` (root; old JavaScript): it switches on only on a real TV
