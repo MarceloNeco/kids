@@ -22,7 +22,7 @@ test('CA-73 and CA-27: without a phone the button is there, gives the photo, kee
 });
 
 for (const who of ['girl', 'boy']) test('CA-74: the phone comes to the hand and leaves it with the hand and the phone whole behind her (' + who + ')', { timeout: 200000 }, async () => {
-  const looks = L.AGES.flatMap(a => (who === 'girl' ? ['jeans', 'pleats', 'tutu'] : ['jeans', 'shorts']).map(bottom => ({ who, age: a.id, bottom }))).map(o => L.clean({ ...L.fresh(o), ...o }));
+  const looks = L.AGES.flatMap(a => (who === 'girl' ? ['jeans', 'pleats', 'tutu'] : ['jeans', 'shorts', 'hero']).map(bottom => ({ who, age: a.id, bottom }))).map(o => L.clean({ ...L.fresh(o), ...o }));
   await open({ init: noFull, store: bare({ who }) }, async pg => { await party(pg); await pg.evaluate(TOOLS);
     const bad = await pg.evaluate(async looks => { const S = PaintedStage, R = PaintedRig, st = S.of(document.querySelector('#partyStage')), bad = [], pic = (g, P) => { const c = document.createElement('canvas'); c.width = 720; c.height = 1280; S.show(c.getContext('2d', { willReadFrequently: true }), { g }, P); return c.getContext('2d').getImageData(0, 0, 720, 1280).data; };
       // S.show draws in 720 x 1280 whatever the canvas
@@ -73,7 +73,7 @@ test('CA-76 and CA-78: at the light it is the same scene as with a phone of her 
 });
 
 test('CA-77: with less motion, or without WebGL, the photo opens at once', { timeout: 90000 }, async () => {
-  for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open({ init: noFull, store: bare({}), ...o }, async pg => { await party(pg); await pg.waitForTimeout(1500); await pg.click('#btSelfie'); await pg.waitForSelector('#janela img', { timeout: 6000 }); });
+  for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open({ init: noFull, store: bare({}), ...o }, async pg => { await party(pg); await pg.waitForTimeout(1500); await pg.click('#btSelfie'); await pg.waitForSelector('#janela img', { timeout: 2500 }); });
 });
 
 for (const lang of ['pt', 'en', 'es']) test('CA-79: the buttons of the party fit without a phone, with the right name, and the arrows reach the selfie (' + lang + ')', { timeout: 90000 }, async () => {
