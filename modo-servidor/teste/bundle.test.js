@@ -22,8 +22,10 @@ test('CA-1 every file each game keeps to play offline is in the package, equal t
   assert.ok(names.length >= 23, 'games found: ' + names.length); assert.ok(names.includes('batalha-naval'));
   for (const g of names) for (const u of games[g]) {
     const f = path.join(out, u.endsWith('/') ? u + 'index.html' : u); assert.ok(fs.existsSync(f), g + ' needs ' + u);
-    if (u.startsWith('/kids/')) assert.ok(fs.readFileSync(f).equals(fs.readFileSync(path.join(root, u.slice(6), u.endsWith('/') ? 'index.html' : ''))), u + ' is not the file of the site');
+    if (u.startsWith('/kids/') && u !== '/kids/') assert.ok(fs.readFileSync(f).equals(fs.readFileSync(path.join(root, u.slice(6), u.endsWith('/') ? 'index.html' : ''))), u + ' is not the file of the site');
   }
+  // the page of the shelf gets one style more, and nothing else
+  assert.strictEqual(fs.readFileSync(path.join(out, 'kids/index.html'), 'utf8').replace(/<style id="host">[^<]*<\/style>/, ''), fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
   assert.ok(fs.existsSync(path.join(out, 'kids/index.html')) && fs.existsSync(path.join(out, 'kids/estante.css')), 'the shelf is there');
 });
 
@@ -45,7 +47,10 @@ test('CA-1 the list of the package names every file with its size', () => {
 test('CA-1 the switches put out the games that need the internet, the camera or another address, and only them', () => {
   const sw = JSON.parse(fs.readFileSync(path.join(out, 'solverone-dados/recursos/kids.json'), 'utf8')).recursos;
   const off = Object.keys(sw).filter((k) => sw[k].ligado === false).sort();
-  const want = GAMES.filter((j) => j.soOnline || !j.url.startsWith('/kids/') && /^(https?:)?\//.test(j.url) || j.id === 'baguncolandia').map((j) => j.recurso || j.id).sort();
+  const want = GAMES.filter((j) => j.url.startsWith('/kids/') && (j.soOnline || j.id === 'baguncolandia')).map((j) => j.id).sort();
   assert.ok(want.includes('slide') && !want.includes('batalha-naval'), 'the rule of the test: ' + want);
   assert.deepStrictEqual(off, want);
+  // no switch reaches a card of another address (catalogo.js): the page hides it
+  const style = /<style id="host">([^<]*)</.exec(fs.readFileSync(path.join(out, 'kids/index.html'), 'utf8'))[1], away = GAMES.filter((j) => !j.url.startsWith('/kids/')).map((j) => j.id);
+  assert.ok(away.includes('contador-de-historias')); assert.deepStrictEqual([...style.matchAll(/data-jogo="([^"]+)"/g)].map((m) => m[1]).sort(), away.sort());
 });
