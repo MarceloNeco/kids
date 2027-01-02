@@ -4,8 +4,8 @@
   'use strict';
   var VERSION = '0.1.1', SIZE = 85;   // millions of bytes, checked by teste/host-app.test.js
   var ua = navigator.userAgent, after = document.getElementById('todos');
-  // kids.js, loaded before, says whether this is a real TV
-  if (!after || !/Android/.test(ua) || /Silk|KF[A-Z]{2,4}/.test(ua) || document.documentElement.classList.contains('real-tv')) return;
+  // kids.js, loaded before, says whether this is a real TV; the app runs on Android 8 or newer (minSdkVersion 26)
+  if (!after || !/Android/.test(ua) || /Android [1-7]\b/.test(ua) || /Silk|KF[A-Z]{2,4}/.test(ua) || document.documentElement.classList.contains('real-tv')) return;
   var inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)|GSA\//.test(ua);
   function el(tag, pt, en, es, to) {
     var e = document.createElement(tag);
@@ -23,6 +23,7 @@
   else {
     var mb = ' (' + SIZE + ' MB)', go = el('a', '⬇ Baixar o aplicativo' + mb, '⬇ Download the app' + mb, '⬇ Descargar la aplicación' + mb, box);
     go.href = '/kids/modo-servidor/bolinho-modo-servidor-' + VERSION + '.apk'; go.setAttribute('download', '');
+    el('p', 'Só baixa com internet; melhor no Wi-Fi de casa. Precisa de Android 8 ou mais novo.', 'Downloads only with internet, better on your home Wi-Fi. Needs Android 8 or newer.', 'Solo se descarga con internet; mejor en el Wi-Fi de casa. Necesita Android 8 o más nuevo.', box);
     var no = el('p', 'Para baixar precisa de internet. Tente de novo quando tiver.', 'Downloading needs the internet. Try again when you have it.', 'Para descargar hace falta internet. Inténtalo cuando tengas.', box); no.hidden = true; no.setAttribute('role', 'status');
     var steps = el('ol', '', '', '', box); steps.hidden = true;
     [['Espere baixar. Se o Chrome avisar que o arquivo pode ser perigoso, toque em Baixar mesmo assim: é o aplicativo do Bolinho.', 'Wait for the download. If Chrome warns that the file may be harmful, tap Download anyway: it is our own app.', 'Espera a que se descargue. Si Chrome avisa de que el archivo puede ser dañino, toca Descargar de todos modos: es nuestra aplicación.'],
