@@ -36,7 +36,9 @@ Nenhuma tela nova. Etapa 5 ("Me enfeita!"), nas 13 abas: onde a figurinha mostra
 com a peça. Bichinho de cabeça larga (elefante) aparece quase inteiro, e a peça fica menor na figurinha.
 
 ## 5. Fora desta versão
-- Figurinha que não mostra o rosto pode cortar um fio do queixo na borda de cima (pulseiras, pochete).
+- Figurinha que não mostra o rosto pode cortar um fio do queixo na borda de cima (pulseiras, crachá).
+- A peça fica pequena na figurinha dos bichinhos de cabeça larga (os laços do elefante quase não se distinguem): `meu-amiguinho-3d/PENDENCIAS.md` #14, para o dono decidir.
+- O teste olha o bichinho sem roupa escolhida e com o pelo de fábrica; a revisão olhou pelo arco-íris e preto e um vestido, sem defeito.
 - Colar do elefante no jogo 3D aparece sozinho (já era assim: a tromba e as orelhas cobrem).
 
 ## 6. Segurança e LGPD
