@@ -178,11 +178,12 @@ put photos of people or children's names in the repository (it is public).
 - **Choices in steps and Play always visible** (owner, 20/Nov/2026): on a phone held upright the start screen does not
   scroll; many choices become short steps ("1 de 3", Voltar/Próximo); the Play button is visible on every step with a
   default choice. Watcher `teste/jogar-a-vista.test.js` (new game = one line there).
-- **New game**: own folder + entry in `catalogo.js` (with `novo: 'YYYY-MM-DD'` and `rec` features, which also feed the
+- **New game**: own folder + entry in `catalogo.js` (with `novo: 'YYYY-MM-DD'`, its `kind` and `rec` features, which also feed the
   shelf filters) + switch in `recursos-do-app.json` + `data-app="kids"` on `../recursos.js` + `../idioma.js` +
   `../navegacao.js` + `sw.js` through `../sw-comum.js` + `../carregando.js` right after the manifest + 3 levels + at least 10
   songs (`trilha.js`), unless the owner decides otherwise for that game (Meu Pequeno Amiguinho has no levels, owner
-  22/Nov/2026). **A big new version of a game is a new game next to the old one** (owner, 19/Nov/2026).
+  22/Nov/2026). **A big new version of a game is a new game, and the old one goes to the archive** (owner, 19/Nov/2026 and 02/Jan/2027: the old
+  version is never deleted; it gets `archived: true` in `catalogo.js` and shows in the box "Versões antigas" at the end of the shelf).
 - **Whole game on the device** (owner, 15/Nov/2026): a new version only enters when it arrives complete; the loading
   screen waits for it, resumes interrupted downloads and warns if it could not arrive (`sw-comum.js`, `carregando.js`;
   watchers `teste/sw-jogos.test.js`, `teste/versao-nova.test.js`).
@@ -202,7 +203,8 @@ put photos of people or children's names in the repository (it is public).
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
   feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
-  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. The card
+  Inclinar, sticky on scroll; above them the row of the six kinds of game (owner, 02/Jan/2027: `kind` of each game and `KINDS` in `catalogo.js`; every
+  game has one; spec `docs/specs/estante-tipos-e-arquivo.md`, watcher `teste/shelf-kinds.test.js`); already installed shows "✓ Na tela inicial" instead of creating another icon. The card
   icon `som` ("Precisa de som", owner, 28/Dec/2026) is only for a game that does not work without sound (today Gera
   Sonhos, the former Contador de Histórias) and is not a filter. Watchers
   `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.

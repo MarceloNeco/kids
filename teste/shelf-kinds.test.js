@@ -137,10 +137,16 @@ test('CA-6 on the TV the arrows reach the kinds and the archive, and never stop 
       href: a.getAttribute('href'), tag: a.tagName + '.' + a.className }; });
   const key = async (k) => { await pg.keyboard.press(k); await pg.waitForTimeout(380); return on(); };
   let a = await on(); assert.strictEqual(a.game, main[0].id, 'the choice begins on the first game');
-  a = await key('ArrowUp'); assert.strictEqual(a.kind, 'body', 'up from the first game: the last kind');
+  a = await key('ArrowUp'); assert.ok(/r-clipe/.test(a.tag), 'up from the first game: the clip, as it always was (' + a.tag + ')');
+  a = await key('ArrowUp'); assert.strictEqual(a.kind, 'body', 'one more: the last kind');
   await key('Enter'); let s = await look(pg); assert.deepStrictEqual(s.lit, ['body'], 'OK lights the kind'); assert.deepStrictEqual(s.list, want('body'));
-  a = await key('ArrowDown'); assert.strictEqual(a.game, want('body').length ? main.filter((j) => j.kind === 'body')[0].id : null, 'down: the first game of that kind');
-  a = await key('ArrowUp'); await key('Enter'); s = await look(pg); assert.deepStrictEqual(s.lit, [], 'OK again puts it out');
+  assert.strictEqual((await on()).kind, 'body', 'the choice stays on the kind');
+  a = await key('ArrowUp'); assert.strictEqual(a.kind, 'think', 'the walk goes on from the kind, though the games in sight changed');
+  a = await key('ArrowDown'); a = await key('ArrowDown'); assert.ok(/r-clipe/.test(a.tag)); a = await key('ArrowDown');
+  assert.strictEqual(a.game, main.filter((j) => j.kind === 'body')[0].id, 'round again: the first game of that kind');
+  await key('ArrowUp'); a = await key('ArrowUp'); assert.strictEqual(a.kind, 'body'); await key('Enter'); s = await look(pg); assert.deepStrictEqual(s.lit, [], 'OK again puts it out');
+  for (let i = 0; i < 12 && (await on()).game !== main[0].id; i++) await key('ArrowDown');
+  assert.strictEqual((await on()).game, main[0].id, 'back on the first game');
   // all the way down and round: every stop is in sight; the archive button is one of them; with the box closed no old game is a stop
   const stops = [];
   for (let i = 0; i < main.length + KINDS.length + 6; i++) { a = await key('ArrowDown'); stops.push(a); assert.ok(a.seen, 'a stop out of sight: ' + a.tag + ' ' + a.game); }

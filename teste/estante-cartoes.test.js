@@ -35,6 +35,7 @@ test('estante: cartões compactos, nome inteiro, Jogar na ponta direita, abrir, 
       const pg = await ctx.newPage(), erros = [];
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(base); await pg.waitForTimeout(500);
+      await pg.click('.arq-bt');   // the old versions live in a closed box since 02/Jan/2027 (docs/specs/estante-tipos-e-arquivo.md): open it, every card is measured
       const m = await pg.$$eval('.card[data-jogo]', (cs) => cs.map((c) => {
         const h2 = c.querySelector('h2'), j = c.querySelector('.c-jogar').getBoundingClientRect(), i = c.querySelector('.c-inst'), r = c.getBoundingClientRect();
         const vis = [...h2.children].find((s) => getComputedStyle(s).display !== 'none');

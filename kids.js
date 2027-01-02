@@ -22,8 +22,10 @@
   if (debug) { painel = document.createElement('pre'); painel.id = 'debug'; painel.textContent = 'DIAGNÓSTICO: aperte as setas e OK no controle…\n'; document.body.appendChild(painel); }
   function log(e) { if (!painel) return; var ae = document.activeElement; painel.textContent += e.type + '  key=' + JSON.stringify(e.key) + '  code=' + JSON.stringify(e.code) + '  keyCode=' + e.keyCode + '  foco=' + (ae && (ae.id || ae.tagName)) + '\n'; var linhas = painel.textContent.split('\n'); if (linhas.length > 10) painel.textContent = linhas.slice(-10).join('\n'); }
   // depois do último cartão, o 📺 Clipe da rádio (radio.js monta o botão depois deste arquivo)
-  function todos() {   // só os jogos que o filtro da estante deixou à vista (catalogo.js), e o 📺 da rádio no fim
-    var v = cards.filter(function (c) { return !c.closest('.card').classList.contains('filtrado'); }), b = document.querySelector('.radio .r-clipe');
+  function todos() {   // só os jogos à vista (filtro, tipo e arquivo fechado: catalogo.js) com o botão do arquivo no lugar dele, depois os tipos de jogo, e o 📺 da rádio no fim
+    // the kinds come after the games and before the clip: up from the first game is the clip, as it always was, and then the kinds (docs/specs/estante-tipos-e-arquivo.md, RN-8)
+    var seen = function (c) { return c.getClientRects().length > 0; }, b = document.querySelector('.radio .r-clipe');
+    var v = [].filter.call(document.querySelectorAll('.card .c-jogar, .arq-bt'), seen).concat([].filter.call(document.querySelectorAll('.tipos .t-bt'), seen));
     if (b) v = v.concat([b]);
     return v.concat([].slice.call(document.querySelectorAll('.bc-nova button')));   // the notice of a new version (shelf-update.js)
   }
@@ -37,7 +39,7 @@
   document.body.tabIndex = -1;
   // a window open over the shelf (Bolinho FM, the clip, a notice) keeps the focus it has: the shelf never takes it back (30/Dec/2026: it took the search of Bolinho FM in the middle of a word)
   function aberta() { var c = document.body.classList; return c.contains('bc-modal') || c.contains('clipe-aberto') || c.contains('bib-aberta') || !!document.querySelector('.nov:not([hidden])'); }   // .nov: the news of the week (novidades.js)
-  foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== cards[i]) foco(i, true); }, 300);
+  foco(0, true); setTimeout(function () { if (!aberta() && document.activeElement !== todos()[i]) foco(i, true); }, 300);
   window.addEventListener('load', function () { if (!aberta()) foco(i, true); });
   var alheia = false;   // the key went down with a window open: it belongs to that window until it goes up (docs/specs/tecla-da-estante.md)
   function tecla(e) {
@@ -55,6 +57,8 @@
     if (agora - ultimo < 350 && ultimaTecla === assinatura) { e.preventDefault(); return; }
     ultimo = agora; ultimaTecla = assinatura;
     e.preventDefault();
+    // a kind or the archive changes which games are in sight: the walk goes on from the button that has the focus
+    var at = todos().indexOf(document.activeElement); if (at >= 0) i = at;
     if (dir) foco(i + dir); else { var alvo = todos()[i]; if (alvo.href && alvo.href.indexOf('#') < 0) location.href = alvo.href; else alvo.click(); }
   }
   ['keydown', 'keypress', 'keyup'].forEach(function (t) { window.addEventListener(t, tecla, true); });
