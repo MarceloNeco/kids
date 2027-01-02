@@ -32,6 +32,7 @@ function plays() {
   const add = (a, j) => { (u[a] = u[a] || new Set()).add(j); };
   for (const [j, f] of Object.entries(LISTAS)) for (const a of f()) add(a, j);
   for (const g of ['purpurina-80s', 'purpurina-nova']) for (const m of read(g + '/som.js').matchAll(/url: '((?:\.\.\/[a-z-]+\/)?musicas\/[^']+\.mp3)'/g)) add(path.posix.normalize(g + '/' + m[1]), g);
+  for (const m of read('slide/musicas.js').matchAll(/m\('([^']+\.mp3)'/g)) add(m[1].includes('/') ? m[1] : 'slide/musicas/' + m[1], 'slide');   // its own player, online only: no offline favorite yet (docs/specs/slide-no-kids.md)
   for (const f of fs.readdirSync(path.join(raiz, 'jogoteca/jogos'))) for (const m of read('jogoteca/jogos/' + f).matchAll(/'(musicas\/[a-z0-9-]+\.mp3)'/g)) add('jogoteca/' + m[1], 'jogoteca');
   return u;
 }
