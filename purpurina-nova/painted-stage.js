@@ -204,6 +204,26 @@
   // on the way to the other hand: the two hands meet in front of the belly, and the phone goes from one to the other
   function passing(s, body, arms) { const P = selfieAt(s, -1, body, arms, 0); for (const [k, sd] of [['L', -1], ['R', 1]]) { R.reach(P, k, [P.waist[0] + sd * R.GRAB[0] * body.hand * 1.05, P.waist[1] + 8, 130 * body.arms], 0); P['hand' + k] = R.hand('hold'); } return P; }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head
+  // ---------- the foot that holds her stays on the floor (section 26) ----------
+  // In the moves that turn and in the captured ones she goes aside as much as the foot on the floor would have slid: the body passes over the foot.
+  // one move alone at beat b (no change to another move, no phone): only its legs matter here
+  const alone = (k, b, body) => { if (k >= MAIN) { const [name, from] = TABLES[k - MAIN], m = root.PurpurinaDances.sample(name, b + from), P = R.follow(m, 0, body); P.jump = m.jump * P.body.legs; return P; } const o = DANCE[k](b), P = R.pose(0, 0, 0, { ...o, body, arms: 0, free: 1 }); P.jump = o.jump; return P; };
+  const GRIP = 16, SURER = 12, FINE = 16, AIR = 2, ROOM = 200, ROUND = 16, HEAD = [12, 6], strolls = {};
+  function stroll(k, body) {
+    const B = alone(k, 0, body).body, id = k + '|' + [B.legs, B.hip, B.foot, B.trunk].join(), old = strolls[id]; if (old) return old;
+    const T = k >= MAIN ? root.PurpurinaDances.beats(TABLES[k - MAIN][0]) : ROUND, n = Math.round(T * FINE), f = [], x = new Float32Array(n + 1), hold = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const P = alone(k, i / FINE, body); f.push({ x: [R.project(P.anL)[0], R.project(P.anR)[0]], y: [P.anL[1], P.anR[1]], air: (P.jump || 0) > AIR }); }
+    // which foot holds her: one that is on the floor; with both on it, the one that moves less under her, and it goes on being the one until the other clearly is
+    const floor = i => { const q = f[i], low = Math.max(q.y[0], q.y[1]); return [0, 1].map(j => low - q.y[j] <= GRIP * B.legs); }, speed = (i, j) => Math.abs(f[(i + 1) % n].x[j] - f[i].x[j]);
+    let on = f[0].y[0] >= f[0].y[1] ? 0 : 1; for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { const o = 1 - on, fl = floor(i); if (!fl[on] || fl[o] && speed(i, on) > speed(i, o) + SURER * B.legs / FINE) on = o; hold[i] = on; }
+    for (let i = 0; i < n; i++) { const a = f[i], b = f[(i + 1) % n], h = hold[i]; x[i + 1] = x[i] - (a.air || b.air ? 0 : b.x[h] - a.x[h]); }
+    // the dance goes round: what is left after a whole round is taken away little by little, she dances around the middle and never leaves her room
+    const left = x[n]; let lo = 1e9, hi = -1e9; for (let i = 0; i <= n; i++) { x[i] -= left * i / n; lo = Math.min(lo, x[i]); hi = Math.max(hi, x[i]); }
+    const mid = (lo + hi) / 2, fits = Math.min(1, ROOM * B.legs / Math.max(1, (hi - lo) / 2)); for (let i = 0; i <= n; i++) x[i] = (x[i] - mid) * fits;
+    return strolls[id] = b => { const u = (((b % T) + T) % T) * FINE, i = Math.min(n - 1, Math.floor(u)); return mix(x[i], x[i + 1], u - i); };
+  }
+  // in a dance the head turns as the move asks up to HEAD[0] degrees, then less and less, never more than HEAD[0] + HEAD[1] (the face is a painting of the front)
+  const DEG = Math.PI / 180, headed = a => { const d = Math.abs(a) / DEG; return d <= HEAD[0] ? a : Math.sign(a) * (HEAD[0] + HEAD[1] * Math.tanh((d - HEAD[0]) / HEAD[1])) * DEG; };
   const danceAt = (s, turn, arms, body, plan, round) => { const at = d => dance(s - d, Math.max(0, turn - d / HOLD), arms, body, plan, round); return R.facing(dance(s, turn, arms, body, plan, round), at, s); };
   function dance(s, turn, arms, body, plan, round) {   // round: as in the moves that turn, so it can become another pose
     const at = plan || (n => n % MOVES);
@@ -216,6 +236,8 @@
       const P = R.follow(m, s, body); P.jump = m.jump * P.body.legs; return P; };
     let P; if (at(n) >= MAIN || t && at(n + 1) >= MAIN) { P = whole(n); if (t && !goes) { const Q = whole(n + 1), jump = mix(P.jump, Q.jump, t); P = R.blend(P, Q, t); P.jump = jump; } } else {
       const a = set(n), o = t ? blend(a, set(n + 1), t) : a; if (t) { const both = Math.min(o.upL, o.upR) * (1 - Math.min(1, o.jump / 10)); o.upL -= both; o.upR -= both; } P = pose(o); }   // between two moves one foot stays on the floor
+    const aside = i => at(i) >= PLAIN ? stroll(at(i), body)(beat(i)) : 0;
+    P.shift = t && !goes ? mix(aside(n), aside(n + 1), t) : aside(n); if (P.angle && P.angle.head) P.angle = { ...P.angle, head: headed(P.angle.head) };
     P.neon = mix(on(n), next, t); return P;
   }
 
@@ -475,7 +497,7 @@
   }
   // light of the shuffle: the trail each shoe leaves (behind her) and the shoe itself (over her). g = who dances, back(t) = her pose t seconds ago, k = how strong
   const NEON = ['0,200,255', '110,255,60', '255,40,190'];
-  const shoe = (g, sole, P, k) => { const p = R.project([P['an' + k][0], P['an' + k][1] + 38, P['an' + k][2] + 14]); return [g.x + (p[0] - 360) * g.s, g.y + (p[1] - sole - (P.jump || 0)) * g.s]; };
+  const shoe = (g, sole, P, k) => { const p = R.project([P['an' + k][0], P['an' + k][1] + 38, P['an' + k][2] + 14]); return [g.x + (p[0] - 360 + ((P.shift || 0) - (g.P.shift || 0)) * (g.share == null ? 1 : g.share)) * g.s, g.y + (p[1] - sole - (P.jump || 0)) * g.s]; };
   function halo(ctx, [x, y], w, h, colour, a) { ctx.save(); ctx.translate(x, y); ctx.scale(w, h); const l = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); l.addColorStop(0, `rgba(${colour},${a})`); l.addColorStop(0.5, `rgba(${colour},${0.45 * a})`); l.addColorStop(1, `rgba(${colour},0)`); ctx.fillStyle = l; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
   function neon(ctx, g, sole, colour, k, back) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = ctx.lineJoin = 'round'; const past = back ? Array.from({ length: 9 }, (_, i) => back(i * 0.035)) : [g.P];
@@ -550,10 +572,11 @@
       // without movement or without WebGL the runway carries no phone either: neither in the pose nor in the still painting (RN-26, CA-72)
       if (calm || broken) { const P = g => stands(g), her = mode === 'show' ? bare(now) : now, front = { g: her, P: P(her), x: mid, y: mode === 'show' ? FLOOR : 1218, s: mode === 'idle' ? fit(now, 0.98) : SIZE }; return mode === 'dance' ? crew(U, P).concat(front) : [front]; }
       if (mode === 'show') { const away = (LAPS - phase(t)) * STRIDE * now.body.legs, k = FAR / (FAR + away); return [{ g: now, P: posed && t > ARRIVE ? photo(plain(now.body), now.arms) : poseAt(t, now.arms, d => waving(t - d), now.body, turned == null ? -9 : turned), x: mid, y: HORIZON + (FLOOR - HORIZON) * k, s: k * SIZE }]; }
-      if (mode === 'dance') { const v = posing(t - shotAt), P = danceAt(t, tt, 0, now.body, plan, v > 0), k = mix(1, room(U), P.neon), all = crew(U, g => danceAt(t, tt, 0, g.body, plan, v > 0)).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map(g => ({ ...g, s: g.s * k })); if (!v) return all; const three = all.map((g, i) => together3(g, i, t, U, v)), lag = Math.max(0, t - shotAt); R.facing(three[2].P, d => together3({ ...all[2], P: dance(t - d, Math.max(0, tt - Math.max(0, d - lag) / HOLD), 0, now.body, plan, true) }, 2, t - d, U, posing(t - d - shotAt)).P, t); return three; }
+      if (mode === 'dance') { const v = posing(t - shotAt), P = danceAt(t, tt, 0, now.body, plan, v > 0), k = mix(1, room(U), P.neon), far = Math.min(APART, U * 0.345), apart = mix(far, Math.min(far, Math.max(CLOSE, U / 2 - EDGE - MOST * FRIEND * k)), P.neon), share = clamp((U / 2 - apart - EDGE) / (FRIEND * k), 0, 1), all = crew(U, g => danceAt(t, tt, 0, g.body, plan, v > 0), apart).concat({ g: now, P, x: mid, y: 1215, s: 0.84 }).map((g, i) => { const walk = (g.P.shift || 0) * g.s * k * (i < 2 ? share : 1); return { ...g, s: g.s * k, x: g.x + walk, walk, share: i < 2 ? share : 1 }; }); if (!v) return all; const three = all.map((g, i) => together3(g, i, t, U, v)), lag = Math.max(0, t - shotAt); R.facing(three[2].P, d => together3({ ...all[2], P: dance(t - d, Math.max(0, tt - Math.max(0, d - lag) / HOLD), 0, now.body, plan, true) }, 2, t - d, U, posing(t - d - shotAt)).P, t); return three; }
       return [{ g: now, P: idleAt(t, now.arms, d => waving(t - d), now.body, turned), x: mid, y: 1218, s: fit(now, 0.98) }];
     }
-    const crew = (U, P) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * Math.min(300, U * 0.345), y: 1110, s: 0.68 }));
+    // where the stage is narrow, the friends come a little closer while a move walks, and walk as far as their room goes (at least MOST of the way): nobody comes nearer than EDGE to the border of the stage (section 26)
+    const APART = 300, CLOSE = 150, EDGE = 70, MOST = 0.65, FRIEND = ROOM * 0.68, crew = (U, P, apart) => friends.map((g, i) => ({ g, P: P(g, i), x: U / 2 + (i ? 1 : -1) * (apart == null ? Math.min(APART, U * 0.345) : apart), y: 1110, s: 0.68 }));
     // nobody blinks for the photo (an eye that was closing opens at once)
     const blinks = (t, g) => calm ? 0 : blink(t + (g.g === now ? 0 : g.x)) * clamp(Math.max(1 - (t - shotAt) / 0.1, (t - shotAt - SELFIE + 0.1) / 0.1), 0, 1);
     // draws the stage in any canvas: the screen, a photo, a frame of the GIF

@@ -336,6 +336,9 @@
     return { depth, net, rim, neck, last: y0 + h - 1 };
   }
   // how much each point of the painting obeys each bone
+  // with hair that hangs behind, the hair of the head painting beside the neck goes with the head alone, as the hanging hair does (section 26):
+  // the neck ends 56 to 76 points from the axis; above row 284 to 294 what is beside it is hair
+  const BESIDE = [56, 76, 284, 294];
   function weights(part, x, y, opt) {
     const w = {}, L = x < CX, sd = L ? 'L' : 'R', mx = L ? x : 2 * CX - x;     // the base is mirrored, so one side is described
     const add = (n, v) => { if (v > 1e-4) w[n] = (w[n] || 0) + v; };
@@ -352,7 +355,7 @@
     const v = y > 300 && y <= opt.armpit[sd] ? sst(24, -24, mx - edge(y)) : 0; if (v) arm(v, sd);
     const g = sst(556, 690, y) * (1 - v), half = 46, r = sst(CX - half, CX + half, x); if (g) { leg(g * (1 - r), 'L'); leg(g * r, 'R'); }
     trunk(1 - v - g); return w;
-    function trunk(k) { if (k <= 1e-4) return; const c = sst(560, 400, y), h = sst(312, 262, y); add('pelvis', k * (1 - c)); add('chest', k * c * (1 - h)); add('head', k * c * h); }
+    function trunk(k) { if (k <= 1e-4) return; const c = sst(560, 400, y), h = part === 'body' && opt && opt.long ? Math.max(sst(312, 262, y), sst(BESIDE[0], BESIDE[1], Math.abs(x - CX)) * sst(BESIDE[3], BESIDE[2], y)) : sst(312, 262, y); add('pelvis', k * (1 - c)); add('chest', k * c * (1 - h)); add('head', k * c * h); }
   }
   const edge = y => y < 432 ? mix(246, 284, sst(318, 432, y)) : mix(284, 206, (y - 432) / 330);   // line between arm and trunk
   const SPIN = Object.fromEntries(['L', 'R'].map(k => { const [a, b] = [J['el' + k], J['wr' + k]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, off = k === 'L' ? 2 : -2; return [k, [b[0] - uy * off, b[1] + ux * off, ux, uy]]; }));   // the middle of the wrist and the way the forearm points, in the painting
@@ -477,7 +480,7 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       const armpit = { L: 0, R: 0 }; const cutL = new Float32Array(H), cutR = new Float32Array(H), al = data.top && data.top.data;
       for (let y = 0; y < H; y++) for (const [arr, sd] of [[cutL, 1], [cutR, -1]]) { const e = edge(y); arr[y] = e; if (y < 396 || !al || armpits) continue;
         let best = 0; for (let k = 0; k < 46 && !best; k++) for (const q of [k, -k]) { const m = Math.round(e + q), x = sd > 0 ? m : 2 * CX - m; if (al[(y * W + x) * 4 + 3] < 12) { let arm = 0; for (let j = 4; j < 90 && arm < 12; j++) if (al[(y * W + x - sd * j) * 4 + 3] > 128) arm++; if (arm < 12) continue; best = m; break; } } if (best) { arr[y] = best; const s = sd > 0 ? 'L' : 'R'; if (!armpit[s]) armpit[s] = y + 4; } }
-      const opt = { ...L.cloth, armpit: armpits || { L: armpit.L || 432, R: armpit.R || 432 } };
+      const opt = { ...L.cloth, long: !!L.hair, armpit: armpits || { L: armpit.L || 432, R: armpit.R || 432 } };
       for (const name of missing) {
         const src = data[from(name)], id0 = name + '|' + L[from(name)].key, flat = name.replace(/B$/, ''), none = { n: 0 };
         // only the box that holds the piece is read and sent to the video memory (a slow phone changes clothes more than twice as fast)
@@ -609,5 +612,5 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, FOLD, HOLD, LIE, HOOK, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, facing, flat: thin, handTip, pose, follow, blend, high, above, project, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HOLD, LIE, HOOK, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, facing, flat: thin, handTip, pose, follow, blend, high, above, project, weights, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);

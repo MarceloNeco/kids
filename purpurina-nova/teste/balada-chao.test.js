@@ -38,23 +38,30 @@ test('CP-2: she never walks further than her room, and the walk never jumps, not
   await open({ enter: false, init: still }, async pg => { await loaded(pg);
     const bad = await pg.evaluate(async () => { const L = PaintedLook, S = PaintedStage, bad = [], walked = new Set();
       for (const o of [{}, { age: 'little' }, { who: 'boy', age: 'grown' }]) { const g = await S.girl(L.clean({ ...L.fresh(o), ...o })), B = g.body, plan = S.planOf(n => (n * 7 + 11) % S.MOVES); let was = null;
-        for (let tt = 3; tt < 30; tt += 1 / (60 * S.HOLD)) { const P = S.danceAt(tt * S.HOLD, tt, 0, B, plan), sh = P.shift || 0; if (Math.abs(sh) > 160 * B.legs + 0.5) bad.push('far ' + sh.toFixed(0) + ' at ' + tt.toFixed(2)); if (was != null && Math.abs(sh - was) > 45) bad.push('jump ' + (sh - was).toFixed(0) + ' at ' + tt.toFixed(3)); if (Math.abs(sh) > 30) walked.add(o.age || 'kid'); was = sh; } }
+        for (let tt = 3; tt < 30; tt += 1 / (60 * S.HOLD)) { const P = S.danceAt(tt * S.HOLD, tt, 0, B, plan), sh = P.shift || 0; if (Math.abs(sh) > 200 * B.legs + 0.5) bad.push('far ' + sh.toFixed(0) + ' at ' + tt.toFixed(2)); if (was != null && Math.abs(sh - was) > 45) bad.push('jump ' + (sh - was).toFixed(0) + ' at ' + tt.toFixed(3)); if (Math.abs(sh) > 30) walked.add(o.age || 'kid'); was = sh; } }
       if (walked.size < 3) bad.push('walked only ' + [...walked].join()); return bad.slice(0, 12); });
     assert.deepEqual(bad, []); });
 });
 
-test('CP-4: on a wide stage the three go aside together; on a narrow one nobody leaves the place', { timeout: 120000 }, async () => {
+test('CP-4: the three go aside together; where the stage is narrow the friends come closer and nobody leaves it', { timeout: 120000 }, async () => {
   await open({ init: noFull, store: { 'purpurinaNova.atual': L.clean(L.fresh({})) } }, async pg => { await party(pg);
+    // the moves that walk need the pictures of the back. Only the move of this moment is asked for: a move asked for ahead of its time is chosen for good, without them
+    await pg.waitForFunction(() => { const st = PaintedStage.of(document.querySelector('#partyStage')), l = st.people(st.time()); return l.length === 3 && l.every(p => p.g.warm); }, null, { polling: 100, timeout: 60000 });
     const r = await pg.evaluate(() => { const S = PaintedStage, c = document.querySelector('#partyStage'), st = S.of(c); st.held = true;
-      const look = (w, h) => { c.width = w; c.height = h; const U = 1280 * w / h, base = [U / 2 - Math.min(300, U * 0.345), U / 2 + Math.min(300, U * 0.345), U / 2]; let most = 0, apart = 0, moments = 0;
-        for (let tt = 0.3; tt < 40; tt += 0.21) { const l = st.people(tt * S.HOLD, tt), d = l.map((g, i) => g.x - base[i]); if (!l[2].P.neon || l[2].P.neon < 1) continue; moments++; most = Math.max(most, ...d.map(Math.abs)); if (Math.abs(d[2]) > 25 && !(Math.sign(d[0]) === Math.sign(d[2]) && Math.sign(d[1]) === Math.sign(d[2]))) apart++; }
-        return { U, most, apart, moments }; };
-      return { wide: look(780, 760), narrow: look(450, 760) }; });
-    assert.ok(r.wide.U >= 1024 && r.narrow.U <= 804, 'the two stages of the test: ' + JSON.stringify(r));
-    assert.ok(r.wide.moments > 20 && r.narrow.moments > 20, 'moves that walk were seen: ' + JSON.stringify(r));
-    assert.ok(r.wide.most > 40, 'on the wide stage they leave their places: ' + r.wide.most.toFixed(1));
-    assert.equal(r.wide.apart, 0, 'the three go to the same side');
-    assert.ok(r.narrow.most < 0.5, 'on the narrow stage nobody leaves the place: ' + r.narrow.most.toFixed(1)); });
+      const look = (w, h) => { c.width = w; c.height = h; const U = 1280 * w / h, plain = Math.min(300, U * 0.345); let most = 0, apart = 0, moments = 0, edge = 1e9, far = 0, near = 1e9, least = 1, whole = 1;
+        for (let tt = 0.3; tt < 40; tt += 0.21) { const l = st.people(tt * S.HOLD, tt), d = l.map(g => g.walk || 0); if (!(l[2].P.neon >= 1)) continue; moments++; most = Math.max(most, ...d.map(Math.abs)); if (Math.abs(d[2]) > 25 && !(Math.sign(d[0]) === Math.sign(d[2]) && Math.sign(d[1]) === Math.sign(d[2]))) apart++;
+          for (const g of l) edge = Math.min(edge, g.x, U - g.x); for (const i of [0, 1, 2]) { const full = l[i].P.shift * l[i].s; if (Math.abs(full) > 10) { if (i < 2) least = Math.min(least, d[i] / full); else whole = Math.min(whole, d[i] / full); } if (i < 2) { const from = Math.abs(l[i].x - d[i] - U / 2); far = Math.max(far, from); near = Math.min(near, from); } } }
+        return { U, plain, most, apart, moments, edge, far, near, least, whole }; };
+      return { wide: look(780, 760), narrow: look(400, 760) }; });
+    assert.ok(r.wide.U >= 1024 && r.narrow.U <= 700, 'the two stages of the test: ' + JSON.stringify(r));
+    for (const k of ['wide', 'narrow']) { const q = r[k], is = k + ' ' + JSON.stringify(q);
+      assert.ok(q.moments > 20, 'moves that walk were seen: ' + is);
+      assert.ok(q.most > 40, 'they leave their places: ' + is);
+      assert.equal(q.apart, 0, 'the three go to the same side: ' + is);
+      assert.ok(q.whole > 0.999, 'the one in the middle walks the whole way: ' + is);
+      assert.ok(q.edge >= 70 - 0.5, 'nobody comes near the border of the stage: ' + is); }
+    assert.ok(Math.abs(r.wide.far - 300) < 0.5 && Math.abs(r.wide.near - 300) < 0.5 && r.wide.least > 0.999, 'on the wide stage the friends stay where they were and walk the whole way: ' + JSON.stringify(r.wide));
+    assert.ok(r.narrow.far < r.narrow.plain - 20 && r.narrow.near >= 150 - 0.5 && r.narrow.least >= 0.65 - 0.01, 'on the narrow stage the friends come closer and walk most of the way: ' + JSON.stringify(r.narrow)); });
 });
 
 test('CP-5: in a dance the head never turns more than 18 degrees, and it still turns', { timeout: 240000 }, async () => {
