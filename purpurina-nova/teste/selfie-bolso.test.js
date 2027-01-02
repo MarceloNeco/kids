@@ -14,8 +14,8 @@ const TOOLS = () => { window.scene = (st, n) => { const S = PaintedStage, all = 
 test('CA-73 and CA-27: without a phone the button is there, gives the photo, keeps nothing, and she never takes one alone', { timeout: 90000 }, async () => {
   for (const who of ['girl', 'boy']) await open({ init: noFull, store: bare({ who }) }, async pg => {
     await pg.evaluate(() => { PaintedStage.every = 0.5; }); await party(pg); await pg.waitForTimeout(2500); const st = 'PaintedStage.of(document.querySelector("#partyStage"))';
-    assert.equal(await pg.isVisible('#btSelfie'), true, who + ' button'); assert.equal(await pg.evaluate(st + '.posing()'), false, who + ' never alone');
-    const before = await look(pg); await pg.click('#btSelfie'); assert.equal(await pg.evaluate(st + '.posing()'), true, who + ' the scene began'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(st + '.selfie()'), false, who + ' not another one in the middle');
+    assert.equal(await pg.isVisible('#btSelfie'), true, who + ' button'); assert.equal(await pg.evaluate(st + '.posing()'), false, who + ' never alone'); assert.equal(await pg.evaluate(st + '.selfie(false, true)'), false, who + ' not even when the clock asks');
+    const before = await look(pg); await pg.click('#btSelfie'); assert.equal(await pg.evaluate(st + '.posing()'), true, who + ' the scene began'); const turn = await pg.evaluate(st + '.turn()'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(st + '.turn()') > turn, who + ' the dance of the friends goes on while she gets the phone'); assert.equal(await pg.evaluate(st + '.selfie()'), false, who + ' not another one in the middle');
     await pg.waitForSelector('#janela img', { timeout: 20000 }); assert.match(await pg.textContent('#janelaTitulo'), /selfie/i); assert.deepEqual(await look(pg), before); assert.equal(before.phone, 'none');
     await pg.waitForFunction(() => !PaintedStage.of(document.querySelector('#partyStage')).posing(), null, { timeout: 20000 }); const P = await pg.evaluate(() => { const q = PaintedStage.of(document.querySelector('#partyStage')), me = q.people(q.time())[2]; return [!!me.P.body.phone, !!me.g.body.phone, me.g.e.phone]; }); assert.deepEqual(P, [false, false, 'none'], who + ' nothing in her hand');
   });
@@ -69,7 +69,7 @@ test('CA-76 and CA-78: at the light it is the same scene as with a phone of her 
       for (let n = 0; n < S.POSES; n++) { st.selfie(true, false, n); const t = st.time(), l = st.people(t + S.FLASH); l.forEach((g, i) => J.map(j => at(g, j)).concat([[g.P.smile, g.P.wink, g.P.kiss]]).forEach((q, j) => { const w = mine[n][i][j], m = Math.hypot(...q.map((v, a) => v - w[a])); if (m > (j === J.length ? 0.01 : 9)) bad.push(['pose', n, 'who', i, J[j] || 'face', m.toFixed(1)].join(' ')); }));
         for (let u = 0; u < S.SELFIE; u += 0.05) if (R.tucked(st.people(t + u)[2].P)) { bad.push('with her own phone she went to the pocket ' + n); break; } if (!st.people(t + 0.02)[2].P.body.phone) bad.push('her own phone went away ' + n); }
       return { bad, hue }; }, L.clean({ ...L.fresh(), phone: 'smooth' })); assert.deepEqual(r.bad, []);
-    for (const [R, G, B] of r.hue) assert.ok(G > 175 && G > R + 12 && G > B + 4, 'light green ' + [R, G, B]); });
+    for (const [R, G, B] of r.hue) assert.ok(R > 150 && G > 200 && G > R + 12 && G > B + 4, 'light green ' + [R, G, B]); });
 });
 
 test('CA-77: with less motion, or without WebGL, the photo opens at once', { timeout: 90000 }, async () => {
