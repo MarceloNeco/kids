@@ -124,12 +124,15 @@
   // how wide the phone is seen: whole from the front and from the back, its edge in the middle of the turn. In the hand of the selfie it does what the hand does
   const thin = h => { const f = h.all.palm || 0, b = h.all.hip || 0; return mix(Math.max(THIN, Math.abs(Math.cos(Math.PI * f / (f + b || 1)))), h.wide, Math.min(1, Math.max(0, (1 - f - b) / 0.15))); };
   // takes a hand to a place of the picture, [x, y] with the arm as straight as it goes, to the front, or [x, y, z] with the elbow down. The hand stands up; lean = how much to the outside
-  function reach(P, k, to, lean) {
+  // way = { elbow, tip }: where the elbow and the finger tips point instead (the arm that goes to the back pocket)
+  function reach(P, k, to, lean, way) {
     const B = P.body, sd = k === 'L' ? -1 : 1, up = UPPER * B.arms, fore = FORE * B.arms, full = (up + fore) * 0.985, S = P['sh' + k]; let z = to[2] == null ? S[2] : to[2], v;
     for (let i = 0; i < 12; i++) { const s = CAM_D / (CAM_D - z); v = [CX + (to[0] - CX) / s - S[0], CAM_Y + (to[1] - CAM_Y) / s - S[1], z - S[2]]; if (to[2] == null) { v[2] = Math.sqrt(Math.max(0, full * full - v[0] * v[0] - v[1] * v[1])); z = S[2] + v[2]; } }
-    const l = Math.hypot(...v), d = Math.min(l, full), u = v.map(c => c / l), a = (up * up - fore * fore + d * d) / (2 * d), h = Math.sqrt(Math.max(0, up * up - a * a)); let f = [sd * 0.3, 1, 0]; const q = f[0] * u[0] + f[1] * u[1]; f = f.map((c, i) => c - q * u[i]); const n = Math.hypot(...f), t = [sd * (lean || 0), -1, 0], m = Math.hypot(...t);
+    const l = Math.hypot(...v), d = Math.min(l, full), u = v.map(c => c / l), a = (up * up - fore * fore + d * d) / (2 * d), h = Math.sqrt(Math.max(0, up * up - a * a)); let f = way ? way.elbow : [sd * 0.3, 1, 0]; const q = f[0] * u[0] + f[1] * u[1] + f[2] * u[2]; f = f.map((c, i) => c - q * u[i]); const n = Math.hypot(...f), t = way ? way.tip : [sd * (lean || 0), -1, 0], m = Math.hypot(...t);
     P['el' + k] = S.map((c, i) => c + u[i] * a + f[i] / n * h); P['wr' + k] = S.map((c, i) => c + u[i] * d); P['tip' + k] = P['wr' + k].map((c, i) => c + t[i] / m * HAND * B.hand);
   }
+  // the arm that goes to the back pocket (spec purpurina-celular.md, RN-32, RN-33): while it is behind her (P.tuck = L or R) it is drawn before the legs, and the body covers it
+  const tucked = P => P.tuck || null;
   // as a phone held up in front of her sees the same pose: from above by a, so what is lower is farther and smaller, and what comes to the lens grows. near = how close the lens is
   function fromAbove(P, a, near) {
     const c = Math.cos(a), s = Math.sin(a), [, y0, z0] = P.neck, turn = p => [p[0], y0 + (p[1] - y0) * c + (p[2] - z0) * s, z0 + ((p[2] - z0) * c - (p[1] - y0) * s) * near];
@@ -584,16 +587,17 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       const behindHer = () => one('backS', 'back', (x, y) => parts.backS.flap ? -60 - 0.25 * Math.abs(x - CX) : -70 + 56 * Math.min(1, ((x - CX) / 170) ** 2), 0), bag = () => one('bag', 'side', () => 0, 0), bagLast = side && !P.dance ? s < 0 : c > 0;   // in a dance the bag stays in front: it never goes away and comes back
       const flats = [quartered && (sin < 0 && parts.quarterL ? 'quarterL' : 'quarter'), sideways && (sin < 0 && parts.sideL ? 'sideL' : 'side')].filter(Boolean), flat = far => { for (const n of flats) if (!far || parts[n].whole) { lying = !!far; upTo = !far && parts[n].whole ? SHOULDER / H : 2; one(n, 'side', () => 0, 0); } lying = false; upTo = 2; }; flat(true);   // long hair seen from the side falls behind her: all of it is drawn first, and the head again at the end
       if (c >= 0) { behindHer(); one('hair', 'back', null, 0); } else one('rise', 'back', () => 0, 0);
-      if (side) { shell(far); for (const k of ['braid', 'ear']) one(k + far[3], 'side', () => 0, 0); } if (!bagLast) bag();
-      shell('hips'); legs.forEach(shell); const first = wrist[0][3], early = !side && c > 0 && !parts.skirt && !((P.posing || parts.phoneF && P.body && P.body.phone && first === (P.phoneIn || 'L')) && P['wr' + first][2] > 12);   // a phone in front of her is not drawn behind her, nor any hand while she poses; only the phone she carries counts, not the one painted for the look (the runway, CA-65)
+      const tuck = tucked(P) ? 'arm' + P.tuck : null, other = tuck === 'armL' ? 'armR' : 'armL'; if (tuck) shell(tuck);
+      if (side) { if (!tuck) shell(far); for (const k of ['braid', 'ear']) one(k + far[3], 'side', () => 0, 0); } if (!bagLast) bag();
+      shell('hips'); legs.forEach(shell); const first = wrist[0][3], early = !tuck && !side && c > 0 && !parts.skirt && !((P.posing || parts.phoneF && P.body && P.body.phone && first === (P.phoneIn || 'L')) && P['wr' + first][2] > 12);   // a phone in front of her is not drawn behind her, nor any hand while she poses; only the phone she carries counts, not the one painted for the look (the runway, CA-65)
        shell('skirt'); if (early) shell(wrist[0]); shell('body');
       // hair that goes below the chin took the neck and the top of the blouse away with the round head: they are drawn again from the blouse without the head (a neck, a hood, a collar), a little over what stayed (OVER), or a line of the inside of the back shows between them
       if (gone && F.low && parts.hood && parts.hoodB) { only = (F.low + OVER) / H; const back = one('hoodB', 'back'), front = one('hood', 'front'); if (back && front) { back(1); front(-1); if (c > 0) { back(-1); front(1); } else { front(1); back(-1); } } only = 0; }
       one('neckS', 'front', over(1, 3), 1); one('strap', 'front', over(1, 3), 1); one('strap', 'back', (x, y) => -parts.bodyB.relief.depth(x, y, false) - 3, -1); one('eyes', 'front', over(1, 0), 1); one('shade', 'front', over(1, 1), 1); one('wink', 'front', over(1, 2), 1); one('kiss', 'front', over(1, 2), 1); one('faceS', 'front', over(1, 4), 1); one('smile', 'front', over(1, 5), 1); one('grin', 'front', over(1, 6), 1); one('pout', 'front', over(1, 6), 1); for (const k of ['L', 'R']) for (const n of ['braid', 'ear']) if (!side || k === close[3] || n === 'ear' && P.dance) one(n + k, 'side', () => 0, 0); shell('hat');
-      if (!side && c < 0) wrist.forEach(shell); const covered = side && c < 0.3 && parts.hairB; if (covered) shell(close);   // long hair falls over the shoulder
+      if (!side && c < 0) wrist.forEach(shell); const covered = side && c < 0.3 && parts.hairB && !tuck; if (covered) shell(close);   // long hair falls over the shoulder
       one('hairB', 'back', null, -1); if (c < 0) behindHer();
       if (flats.length) { flat(); hang = F.ear; one('ear' + (sin > 0 ? 'L' : 'R'), 'side', () => 0, 0); hang = null; }   // the head seen from its side, and the earring of that ear
-      if (bagLast) bag(); if (side) { if (!covered) shell(close); } else if (c > 0) { if (!early) shell(wrist[0]); shell(wrist[1]); }
+      if (bagLast) bag(); if (tuck) shell(other); else if (side) { if (!covered) shell(close); } else if (c > 0) { if (!early) shell(wrist[0]); shell(wrist[1]); }
       gl.disable(gl.CULL_FACE);
     }
     // view: the point (0, 0) of the painting goes to x, y; s = size; w = width of the picture when its height is 1280
@@ -601,7 +605,8 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
       if (P.spin && parts.bodyB) return drawTurn(parts, P, view);
       const M = matrices(P), fill = P.body.waist; gl.uniform4f(uV, view.x, view.y, view.s, view.w || W);
       const legs = P.anL[2] < P.anR[2] ? ['legL', 'legR'] : ['legR', 'legL'], arms = P.wrL[2] < P.wrR[2] || P.handR.kind === 'hip' ? ['armL', 'armR'] : ['armR', 'armL'];   // the hand on the hip is over the clothes
-      const order = parts.skirt || P['wr' + arms[0][3]][2] > 12 ? ['back', 'hair', ...legs, 'hips', 'skirt', 'body', 'braids', 'neck', 'eyes', 'front', 'shade', 'wink', 'kiss', 'face', 'smile', 'grin', 'pout', ...arms] : ['back', 'hair', ...legs, 'hips', arms[0], 'body', 'braids', 'neck', 'eyes', 'front', 'shade', 'wink', 'kiss', 'face', 'smile', 'grin', 'pout', arms[1]];   // over a skirt, or with both hands in front of her, the two arms are drawn last
+      if (tucked(P)) { const t = 'arm' + P.tuck; arms.sort((a, b) => (b === t) - (a === t)); }
+      const order = tucked(P) ? ['back', 'hair', arms[0], ...legs, 'hips', 'skirt', 'body', 'braids', 'neck', 'eyes', 'front', 'shade', 'wink', 'kiss', 'face', 'smile', 'grin', 'pout', arms[1]] : parts.skirt || P['wr' + arms[0][3]][2] > 12 ? ['back', 'hair', ...legs, 'hips', 'skirt', 'body', 'braids', 'neck', 'eyes', 'front', 'shade', 'wink', 'kiss', 'face', 'smile', 'grin', 'pout', ...arms] : ['back', 'hair', ...legs, 'hips', arms[0], 'body', 'braids', 'neck', 'eyes', 'front', 'shade', 'wink', 'kiss', 'face', 'smile', 'grin', 'pout', arms[1]];   // over a skirt, or with both hands in front of her, the two arms are drawn last
       const joint = { L: elbow(M, 'L'), R: elbow(M, 'R') }, gaze = gazeOf(P);
       const one = (name, tx, joints, roll) => {
         const o = parts[name], see = seen(name, P); if (!o || !o.n || !see) return;
@@ -629,5 +634,5 @@ float k=1.+(lum-1.)*smoothstep(.5,.68,uv.y);gl_FragColor=vec4(min(c.rgb*k*tint,v
     }
     return { model, warm, clear, draw, lost: () => gl.isContextLost(), stale: m => Object.values(m).some(o => o.gone) };
   }
-  root.PaintedRig = { create, HIP, FOLD, HOLD, LIE, HOOK, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, fromAbove, phoneAt, facing, flat: thin, handTip, toe, pose, follow, blend, high, above, project, weights, body, wideAt, headY, soleY, J, STEP, STANCE };
+  root.PaintedRig = { create, HIP, FOLD, HOLD, LIE, HOOK, HANDS, GRIPS, WRIST: SPIN, GRAB, hand, reach, tucked, fromAbove, phoneAt, facing, flat: thin, handTip, toe, pose, follow, blend, high, above, project, weights, body, wideAt, headY, soleY, J, STEP, STANCE };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -26,6 +26,8 @@
     { id: 'yellow', color: '#fbd45f', name: ['Amarelo', 'Yellow', 'Amarillo'] }, { id: 'red', color: '#e8485f', name: ['Vermelho', 'Red', 'Rojo'] }, { id: 'white', color: '#f4f1f4', name: ['Branco', 'White', 'Blanco'] }, { id: 'black', color: '#3b3a47', name: ['Preto', 'Black', 'Negro'] },
     { id: 'gold', color: '#e3c08a', name: ['Dourado', 'Gold', 'Dorado'] }, { id: 'silver', color: '#c3c8d4', name: ['Prateado', 'Silver', 'Plateado'] }
   ];
+  // the phone she takes out of her pocket for a selfie when her look has none (spec RN-34): light green, no case. Its colour is not in the list of Extras
+  const POCKET = { phone: 'smooth', phoneColor: 'pocket', tint: '#b9ead0', phoneCase: 'none', caseColor: 'mint', wall: 'hearts', ring: 'purpurina', stickers: '', caseName: '', nameAt: '', nameColor: 'white' }, tint = s => s.tint || by(COLORS, s.phoneColor).color;
   const CASES = [
     { id: 'clear', name: ['Transparente com brilho', 'Clear with sparkles', 'Transparente con brillo'] }, { id: 'plain', name: ['Lisa', 'Plain', 'Lisa'] }, { id: 'glitter', name: ['Purpurina', 'Glitter', 'Purpurina'] }, { id: 'hearts', name: ['Corações', 'Hearts', 'Corazones'] },
     { id: 'bunny', name: ['Orelhas de coelho', 'Bunny ears', 'Orejas de conejo'] }, { id: 'cat', name: ['Orelhas de gatinho', 'Cat ears', 'Orejas de gatito'] }, { id: 'stripes', name: ['Listras', 'Stripes', 'Rayas'] }, { id: 'stars', name: ['Estrelas', 'Stars', 'Estrellas'] },
@@ -219,7 +221,7 @@
   function glass(g, x, y, w, h) { g.fillStyle = grad(g, x, y, x + w, y + h, [[0, 'rgba(255,255,255,.26)'], [0.24, 'rgba(255,255,255,.07)'], [0.25, 'rgba(255,255,255,0)']]); g.fillRect(x, y, w, h); }
   // from the front, open
   function front(g, s, m, o) {
-    const c = by(COLORS, s.phoneColor).color, [x, y, w, h, r] = m.screen, old = !!m.keys, slide = m.fold === 'slide', up = slide ? m.rise * (1 - o.q) : 0; if (m.id !== 'shell') antenna(g, m, c, slide ? m.rise : 0); outline(g, s, m);
+    const c = tint(s), [x, y, w, h, r] = m.screen, old = !!m.keys, slide = m.fold === 'slide', up = slide ? m.rise * (1 - o.q) : 0; if (m.id !== 'shell') antenna(g, m, c, slide ? m.rise : 0); outline(g, s, m);
     if (slide) { body(g, m, c, m.rise, m.h - m.rise); box(g, 2.4, m.rise + 2, m.w - 4.8, m.h - m.rise - 4.4, m.r - 2); fill(g, tone(c, -0.3)); pad(...m.keys, 'top').forEach(k => key(g, k, 'key', c, o.down === k.id)); g.save(); g.translate(0, up); box(g, 0, 1.6, m.w, m.h - m.rise, m.r); fill(g, 'rgba(20,5,35,.35)'); }
     body(g, m, c, 0, slide ? m.h - m.rise : m.h); const H = slide ? m.h - m.rise : m.h;
     if (old) {
@@ -258,7 +260,7 @@
   function sheet(m) { const y0 = m.fold === 'slide' ? m.rise : 0, w = m.fold === 'side' ? m.w / 2 : m.w; return [9, y0 + 9, w - 18, m.h - y0 - 18]; }
   const SIZE = 27;   // a sticker, in millimetres
   function back(g, s, m, o) {
-    const c = by(COLORS, s.phoneColor).color, y0 = m.fold === 'slide' ? m.rise : 0, H = m.h - y0; g.save();   // seen from behind the antenna is on the other side
+    const c = tint(s), y0 = m.fold === 'slide' ? m.rise : 0, H = m.h - y0; g.save();   // seen from behind the antenna is on the other side
     if (m.antenna && m.id !== 'shell') { g.save(); g.translate(m.w, 0); g.scale(-1, 1); antenna(g, m, c, y0); g.restore(); }
     if (y0) { const up = m.rise * (1 - o.q); box(g, 0, up, m.w, H, m.r); g.fillStyle = grad(g, 0, 0, m.w, 0, [[0, tone(c, 0.2)], [0.5, tone(c, -0.12)], [1, tone(c, -0.4)]]); g.fill(); }
     outline(g, s, m); body(g, m, c, y0, H); box(g, 1.3, y0 + 1.3, m.w - 2.6, H - 2.6, m.r - 1.3); g.fillStyle = grad(g, 0, y0, m.w, m.h, [[0, tone(c, 0.42)], [0.4, tone(c, 0.12)], [1, tone(c, -0.1)]]); g.fill();
@@ -289,7 +291,7 @@
     const m = by(MODELS, s.phone); if (!m) return; const turn = o.turn || 0, q = o.open == null ? 1 : clamp(o.open, 0, 1), e = { ...o, q }, behind = turn > 0.5, k = Math.max(0.02, Math.abs(Math.cos(Math.PI * turn))), [x, , w] = bounds(s, q, turn), cx = x + w / 2, face = behind ? back : front;
     g.save(); g.translate(cx, 0); g.scale(k, 1); g.translate(-cx, 0);
     const part = (rect, f) => { g.save(); g.beginPath(); g.rect(...rect); g.clip(); f(); g.restore(); }, whole = f => f(g, s, m, e), a = Math.cos(Math.PI * q);
-    if (m.id === 'shell') { const c = by(COLORS, s.phoneColor).color; g.save(); if (behind) { g.translate(m.w, 0); g.scale(-1, 1); } antenna(g, m, c, m.h / 2 * (1 + Math.min(0, a))); g.restore(); }
+    if (m.id === 'shell') { const c = tint(s); g.save(); if (behind) { g.translate(m.w, 0); g.scale(-1, 1); } antenna(g, m, c, m.h / 2 * (1 + Math.min(0, a))); g.restore(); }
     // folded, the two halves have the four corners round (what goes over the top, ears and antenna, stays)
     const round = (x, y, w, h, top) => { if (q >= 0.5) return; box(g, x, y, w, h, m.r + RIM); if (top) g.rect(-FAR, -FAR, m.w + 2 * FAR, y + FAR + 0.01); g.clip(); }, e2 = s.phoneCase === 'none' ? 0 : RIM;
     if (m.fold === 'up' && q < 1) {
@@ -302,7 +304,7 @@
     if (k < 1) { g.globalAlpha = 0.35 * (1 - k); g.fillStyle = '#1c0f2c'; g.globalCompositeOperation = 'source-atop'; g.fillRect(-FAR, -FAR, m.w + 2 * FAR, m.h + 2 * FAR); }
     g.restore();
   }
-  const api = { MODELS, COLORS, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, NAME, nameOf, spot, code, label, font, ceiling, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
+  const api = { MODELS, COLORS, POCKET, CASES, STICKERS, WALLS, RINGS, MOST, SIZE, NAME, nameOf, spot, code, label, font, ceiling, read, write, draw, spots, sheet, bounds, above, sticker, open: m => m.fold === 'side' ? 0 : 1, wall: (id, g, w, h, t, art) => PAINT[id](g, w, h, t, art), design };
   root.PurpurinaPhone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);
