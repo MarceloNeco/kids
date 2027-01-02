@@ -219,9 +219,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, fifth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+- Last delivery: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
   that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
-  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #177; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
+  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #178; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
   RN-103 to RN-110, CP-1 to CP-11; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or
   was captured (11 to 25) has a walk, how far aside she goes so that the foot that holds her stays put (`stride`, `stroll`: the foot on the floor within `GRIP`;
   with both down, the one that moves less, and it goes on being the one until the other clearly is, `SURER`; what is left after a round is taken away little by
@@ -233,14 +233,27 @@ put photos of people or children's names in the repository (it is public).
   beside the neck follows the head alone (`BESIDE` in `painted-rig.js`, `opt.long`): no straight step nor light line at the shoulder. **A new move must pass
   `balada-chao.test.js`.** **`walk` was already a name of `painted-stage.js` (the runway): the new one is `stroll`; and a comment at the end of a statement in the
   middle of a one-line function swallowed the rest of the line again (`node --check` first).** **A test that asks the plan for future turns before the pictures of
-  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#177): the moves
+  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#178): the moves
   that are slides by nature (11, 13, 14, 15, 17, 22) still slide in part; at the extremes the girl in the middle covers a friend for a moment; the selfie button
   shows only with a phone in the look. One independent review: "cannot be published yet", 3 findings reproduced (2 medium, 1 low), each fixed after its red test:
   grown-ups' longer legs took a friend to 57 points from the border of a narrow phone (CP-9), the older test CI-8 kept the last look instead of the best one, the
-  light of the shoes jumped when a selfie began in the middle of a walk (CP-10); and no walking move before the walks are made has a test now (CP-11). Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 263. Not tried on a
+  light of the shoes jumped when a selfie began in the middle of a walk (CP-10); and no walking move before the walks are made has a test now (CP-11). Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 264. Not tried on a
   real phone, tablet or TV. Next: 0.36.0, the three-quarter head in the turn (the 12 paintings are cut: `frentes`,
   `passagens/materiais/purpurina-pintada/tres-quartos/recorte/`); then the audience at the runway and the shadow under each shoe (48 paintings in
   `passagens/materiais/purpurina-pintada/plateia/`).
+- Before: 02/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 263: the badge "ready without
+  internet" at the top** (owner, 02/Jan/2027: "se eu tenho tudo local no meu celular, ele tem que ter um status (...) eu acho que isso não está perfeito ainda"; PENDENCIAS
+  #171; spec `docs/specs/estante-pronto-sem-internet.md`, RN-1 to RN-11, CA-1 to CA-16; test `teste/offline-ready.test.js`, committed red before the code). All in `jogos.js`
+  and `estante.css`: `#pronto` beside Bolinho FM, `#prontoInfo` under it, one count (`estado()`) for the badge and for the panel at the end of the page. **A game counts as kept
+  only when its keeper is active AND its page is on the device** (the keeper of Gera Sonhos, in another repository, is active even when its download failed), **and "ready" also
+  asks for the shelf itself** (`estante()`: page, programs and styles in one `dgo-kids-v…` drawer, because the root `sw.js` lets a failed file go by; it completes itself). **A new
+  script or stylesheet of `index.html` is counted by itself.** The progress counts games kept, never games tried; the badge tells the result when the games end, before the
+  songs; a switched-off game is out of every total and is not downloaded; `caber()` takes the words off the badge when they would squeeze another button. **A test that only
+  pretends games are kept must give each one an active keeper, its page in a cache, and the shelf's drawer** (see CA-16 of `teste/bolinho-fm.test.js`). One independent review
+  of the first version: "cannot be published yet", 13 findings, above the limit of 5, so the slice was split: the worst fixed here after their red tests (CA-11 to CA-16, CA-8 in
+  every language and width), the others in PENDENCIAS #177. Checked in the lab with the real keepers of the kids games: slow server, connection cut in the middle, every kept
+  game opened offline, shelf reopened offline. Not tried on a real phone; Gera Sonhos could only be read, the lab does not serve it. Next: #170, the Android host app
+  ("modo servidor"), approved by the owner on 02/Jan/2027.
 - Before: 02/Jan/2027, fourth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 262 and
   Labirinto 0.4.4: on a real TV everything is big, uses the screen, and is walked by the arrows** (owner, on the TV of the house, with photos, 01/Jan/2027:
   "O aproveitamento da tela, a navegação está muito ruim (...) clico com setinha para baixo e o negócio vai indo para a direita"; "parece que foi feito para
