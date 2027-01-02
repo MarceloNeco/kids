@@ -2,6 +2,20 @@
   "app": "labirinto",
   "versoes": [
     {
+      "versao": "0.4.4",
+      "data": "01/Jan/2027",
+      "hora": "23:59:00",
+      "pt": [
+        "📺 Na TV, o menu fica grande, para ver do sofá, e a linha da versão não encosta mais no botão Jogar"
+      ],
+      "en": [
+        "📺 On the TV, the menu is big, to be seen from the sofa, and the version line no longer touches the Play button"
+      ],
+      "es": [
+        "📺 En la tele, el menú es grande, para verlo desde el sofá, y la línea de la versión ya no toca el botón Jugar"
+      ]
+    },
+    {
       "versao": "0.4.3",
       "data": "01/Jan/2027",
       "hora": "22:40:00",
