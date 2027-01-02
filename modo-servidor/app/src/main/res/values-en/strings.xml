@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Rainy Day Donuts: host</string>
+  <string name="running">On: the other phones can play.</string>
+  <string name="stop">Turn off</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Buñuelos: modo servidor</string>
+  <string name="running">Encendido: los otros móviles pueden jugar.</string>
+  <string name="stop">Apagar</string>
+</resources>
