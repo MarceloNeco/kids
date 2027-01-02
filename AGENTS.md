@@ -217,9 +217,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, fourth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
+- Last delivery: 01/Jan/2027, fifth (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **Meu Pequeno Amiguinho
   0.3.9 and 3D 0.1.6: the little picture of an accessory never cuts the buddy's head** (owner and his daughter, 01/Jan/2027, 3D game on the phone: "a bolsas e
-  mochilas tá cortando a cabeça. Tá muito ruim isso, né? Tem que melhorar"; PENDENCIAS #165; spec `docs/specs/amiguinho-figurinhas.md`, RN-1 to RN-6, CA-1 to
+  mochilas tá cortando a cabeça. Tá muito ruim isso, né? Tem que melhorar"; PENDENCIAS #166; spec `docs/specs/amiguinho-figurinhas.md`, RN-1 to RN-6, CA-1 to
   CA-7; test `meu-amiguinho-3d/teste/thumbs.test.js`, which runs both games, committed red before the code: 477 pictures cut the head in the 3D game). All in
   `miniDoAcess` of `meu-amiguinho/app.js` (both games use it): the frame still zooms on the piece, but when it takes any of the face (the oval of the head of
   `A.geo`, `FACE` of it to each side and above its middle, `CHIN` below: eyes to mouth; lifted by `A.levantar`) it grows to hold the whole head of the drawing
@@ -232,7 +232,28 @@ put photos of people or children's names in the repository (it is public).
   lap the head taken was the cub's (**the first fix, "the group with a leaf that is not new", took the cub again: leaves are matched by shape and the cub comes
   first; the biggest group is the buddy's**), the almost empty buddy; and the test that looked at 7 buddies in one state. Left for the owner
   (`meu-amiguinho-3d/PENDENCIAS.md` #14): with the whole head in the picture the piece is small for wide-headed buddies (the elephant's bows are 5 to 8 points
-  on the screen). Battery of both games and the shelf. No sound, no image, no credit. Shelf 256. Not tried on a real phone. Next: hear the owner.
+  on the screen). Battery of both games and the shelf. No sound, no image, no credit. Shelf 257 (256 went to the Purpurina on the same hour; the backlog number 165 too: this one is 166). Not tried on a real phone. Next: hear the owner.
+- Before: 01/Jan/2027, fourth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.34.0, the turn looked at
+  frame by frame** (owner and his daughter, 01/Jan/2027: "quando gira tá muito esquisito"; "na entrada que a bonequinha gira (...) vai quadro a quadro";
+  PENDENCIAS #165; spec `docs/specs/purpurina-personagem-pintada.md`, sections 23 and 24, RN-83 to RN-93, CM-1 to CM-9; test
+  `purpurina-nova/teste/giro.test.js`, committed red before the code, every test with the look and the pose of the opening screen). Only
+  `painted-rig.js` changed, no picture, no credit. In the turn: the painting of every piece goes around its curve (no terraces in hair and sleeves, no tiles
+  on jeans); the two halves of an arm close row by row (no dotted line); long loose hair hangs behind her back, as far as the body angle lets it (`AWAY`, RN-85,
+  RN-91), so no slab of hair stands in front of the face or the shoulder; **the head changes (front, side, back) are opaque curtains that pass only through the
+  hair, and the face changes in one frame** (RN-86, RN-92; nothing see-through, never half a face of each painting); with the head turned away the front half
+  of the round head takes the back painting (RN-93); from the side the hips keep 58 % of their width and the far leg is darker. **Seen from the front the
+  drawing is the one of 0.33.0, but every frame with the hips turned is different, dances included.** Left, written in the spec and in #165: the squeezed face
+  between 30 and 55 degrees (front painting on a round head: needs a three-quarter painting of each head, image credits and the owner's "pode"); the ribbed
+  wide skirt from the side (one attempt, undone: needs a side or back painting of the skirt); the boy's wide ears near 336 degrees (older); for one or two
+  frames in a change the hair of the profile lies over the round head (pigtails show a third tail, hoops two on one side). Frame sheets are made by
+  `frentes/passagens/materiais/purpurina-pintada/giro/sheet.js` and `entrada.js`: **look at the turn frame by frame before and after any change to
+  `drawTurn`; the tests alone did not see these defects.** One independent review: "não pode publicar", 1 high finding reproduced, fixed after its red test (RN-94, CM-10): **a cut of the turn
+  left at its default hid the top of a tall hat seen from the front until the first turn was drawn, and again after every lost context: a new uniform of the
+  shader is set when the engine is created, not only inside `drawTurn`.** The 26 dance moves were drawn with the old and the new engine and looked at side by
+  side: nothing to see but the long hair further behind the shoulder. Left open from the review (#165): five parts of rules without a test that bites; the
+  time of a turn frame was not measured on a real device. Battery of the game and the shelf watchers: 85 of 85 files.
+  Shelf 256. Not tried on a real phone, tablet or TV. Next: the owner's word on three-quarter
+  paintings; parts 2 and 3 of the phone (#160).
 - Before: 01/Jan/2027, third (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **the song "Music to
   Delight" left the repertoire** (owner, 01/Jan/2027, hearing it in Meu Pequeno Amiguinho: "Essa música tem que sair do repertório", "Tira agora."; PENDENCIAS
   #164; spec `docs/specs/catalogo-musicas.md`, RN-5b, CA-7b). In `musicas/catalogo.json` it is `retired`: **`retired` now also means a song the owner sent away,

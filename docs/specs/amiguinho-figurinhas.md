@@ -1,6 +1,6 @@
 # Meu Pequeno Amiguinho: a figurinha do acessório não corta a cabeça
 
-Item: PENDENCIAS #165 · Jogos: `meu-amiguinho/` e `meu-amiguinho-3d/` (a figurinha é feita no `meu-amiguinho/app.js`, que os dois usam)
+Item: PENDENCIAS #166 · Jogos: `meu-amiguinho/` e `meu-amiguinho-3d/` (a figurinha é feita no `meu-amiguinho/app.js`, que os dois usam)
 
 ## 1. Para que serve
 Na etapa "Me enfeita!", cada acessório aparece numa figurinha: o bichinho com a peça, de perto, para a criança ver o que
