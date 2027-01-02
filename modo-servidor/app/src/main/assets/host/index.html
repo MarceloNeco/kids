@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'">
+<title>Bolinho de Chuva</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;padding:20px 18px 28px;background:#0d0b1e;color:#f3f0ff;font:17px/1.4 system-ui,sans-serif;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font-size:24px;line-height:1.2}
+p{max-width:34em}
+.step{display:none;flex-direction:column;align-items:center;gap:14px;width:100%}
+body[data-step="off"] .off,body[data-step="starting"] .starting,body[data-step="on"] .on,body[data-step="error"] .error{display:flex}
+button{min-height:52px;padding:10px 26px;border-radius:999px;border:2px solid #c6ff3d;background:#c6ff3d;color:#1a1446;font:inherit;font-weight:800}
+button.quiet{background:none;color:#f3f0ff;border-color:#6b5fb0}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+#start,#retry{font-size:24px;min-height:84px;padding:14px 48px}
+.card{width:100%;max-width:340px;padding:14px;border-radius:20px;background:#fff;color:#1a1446}
+.card h2{font-size:19px;margin-bottom:8px}
+.qr{display:block;width:190px;height:190px;margin:0 auto 6px;image-rendering:pixelated}
+.card p{font-size:16px;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#battery{color:#ffd166;font-weight:700}
+[hidden]{display:none !important}
+</style>
+</head>
+<body data-step="off">
+<h1 id="title"></h1>
+<section class="step off"><p data-t="Este celular vira o servidor dos jogos. Os outros entram no Wi-Fi dele e jogam pelo navegador, sem internet e sem instalar nada.|This phone becomes the game server. The others join its Wi-Fi and play in the browser, with no internet and nothing to install.|Este móvil se convierte en el servidor de los juegos. Los demás entran en su wifi y juegan en el navegador, sin internet y sin instalar nada."></p><button id="start" data-t="Ligar|Turn on|Encender"></button></section>
+<section class="step starting"><p data-t="Ligando…|Turning on…|Encendiendo…"></p></section>
+<section class="step on">
+  <p id="battery" hidden></p>
+  <div class="card" id="join"><h2 data-t="1. Entrar no Wi-Fi|1. Join the Wi-Fi|1. Entrar en el wifi"></h2><canvas class="qr" id="qrWifi"></canvas><p><span data-t="Rede|Network|Red"></span>: <b id="name"></b></p><p><span data-t="Senha|Password|Contraseña"></span>: <b id="password"></b></p><p data-t="Se o celular avisar que está sem internet, toque em continuar conectado.|If the phone says there is no internet, tap stay connected.|Si el móvil avisa de que está sin internet, toca en seguir conectado."></p></div>
+  <div class="card"><h2 id="openTitle"></h2><canvas class="qr" id="qrOpen"></canvas><p id="same" data-t="Entre no mesmo Wi-Fi deste celular e abra:|Join the same Wi-Fi as this phone and open:|Entra en el mismo wifi que este móvil y abre:"></p><p><b id="address"></b></p></div>
+  <div class="row"><button id="play" data-t="Jogar aqui também|Play here too|Jugar aquí también"></button><button id="stop" class="quiet" data-t="Desligar|Turn off|Apagar"></button></div>
+</section>
+<section class="step error"><p id="why"></p><button id="retry" data-t="Ligar de novo|Turn on again|Encender de nuevo"></button></section>
+<script src="qrcode.js"></script>
+<script src="wifi.js"></script>
+<script src="host.js"></script>
+</body>
+</html>

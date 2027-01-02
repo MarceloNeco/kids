@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const root = path.join(__dirname, '../..'), host = path.join(__dirname, '../app/src/main/assets/host'), jsQR = require(path.join(root, 'libs/jsQR.js'));
 const NET = { on: 1, step: 'on', name: 'AndroidShare_4821', password: 'sítio;1234', address: 'http://192.168.43.1:8080/', battery: 80 };
-let browser; test.before(async () => { browser = await chromium.launch(); }); test.after(async () => { if (browser) await browser.close(); });
+let browser, blank; test.before(async () => { browser = await chromium.launch(); blank = await browser.newPage(); }); test.after(async () => { if (browser) await browser.close(); });
 async function open(lang, state) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, locale: lang }), pg = await ctx.newPage(); pg.errors = []; pg.on('pageerror', (e) => pg.errors.push(e.message));
   await pg.addInitScript((s) => { window.state = s; window.calls = []; window.Host = { state: () => JSON.stringify(window.state), start: () => window.calls.push('start'), stop: () => window.calls.push('stop'), play: () => window.calls.push('play') }; }, state);
@@ -12,7 +12,8 @@ async function open(lang, state) {
 // what is on the screen, read as a camera would
 async function codes(pg) {
   const out = []; for (const q of await pg.locator('canvas.qr:visible').all()) { const b64 = (await q.screenshot()).toString('base64');
-    const px = await pg.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...g.getImageData(0, 0, i.width, i.height).data] }; }, b64);
+    // the picture is opened in an empty page: the page of the app takes nothing from outside (its CSP)
+    const px = await blank.evaluate(async (b) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return { w: i.width, h: i.height, d: [...g.getImageData(0, 0, i.width, i.height).data] }; }, b64);
     const got = jsQR(new Uint8ClampedArray(px.d), px.w, px.h); out.push(got ? Buffer.from(got.binaryData).toString('utf8') : null); } return out;
 }
 const STATES = { off: { step: 'off' }, starting: { step: 'starting' }, on: NET, outside: { step: 'on', name: '', password: '', address: 'http://192.168.0.7:8080/', battery: 80 }, error: { step: 'error', error: 'no-network' }, denied: { step: 'error', error: 'permission' } };
@@ -28,6 +29,7 @@ for (const lang of Object.keys(WORDS)) test('CA-6 ' + lang + ': every state fits
     const got = await codes(pg);
     if (name === 'on') { assert.deepStrictEqual(got, ['WIFI:T:WPA;S:AndroidShare_4821;P:sítio\\;1234;;', NET.address]); assert.ok(m.text.includes(NET.name) && m.text.includes(NET.password), 'the name and the password can be typed too'); }
     else if (name === 'outside') assert.deepStrictEqual(got, ['http://192.168.0.7:8080/']); else assert.deepStrictEqual(got, []);
+    if (name === 'on') assert.match(m.text, /sem internet|no internet|sin internet/i, 'what to do when the phone of a guest complains that there is no internet');
     if (state.address) assert.ok(m.text.includes(state.address.replace(/^http:\/\/|\/$/g, '')), 'the address can be typed too');
     assert.deepStrictEqual(pg.errors, []); await pg.context().close();
   }

@@ -1,6 +1,6 @@
 // Gathers what the host app carries: the shelf and, for each game, the files it already keeps to play offline (ARQUIVOS of its sw.js).
 // The lists come from running each sw.js, never from a list written here: a new game enters by itself. Spec: docs/specs/modo-servidor.md (RN-2, RN-6).
-// Usage: node modo-servidor/bundle.js <copy of motor-pixel> <output folder>
+// Usage: node modo-servidor/bundle.js <copy of motor-pixel> <output folder without a www inside>
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 // Bagunçolândia is played with the camera, which a browser only gives to a secure address (RN-6)
@@ -53,7 +53,7 @@ module.exports = { bundle, gameFiles };
 
 if (require.main === module) {
   const [pixel, out] = process.argv.slice(2);
-  fs.rmSync(path.join(out, 'www'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, 'www')); // stops here when it exists: this program deletes nothing
   const made = bundle({ root: path.join(__dirname, '..'), pixel, out: path.join(out, 'www') });
   fs.writeFileSync(path.join(out, 'files.txt'), made.files.map((f) => f.size + ' ' + f.url).join('\n'));
   console.log(made.files.length + ' files, ' + (made.files.reduce((t, f) => t + f.size, 0) / 1e6).toFixed(1) + ' MB');

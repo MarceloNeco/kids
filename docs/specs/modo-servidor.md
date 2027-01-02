@@ -38,6 +38,7 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 | RN-7 | Com a tela do celular que serve apagada, os jogos continuam (serviço em primeiro plano, com o aviso fixo do Android). O aplicativo diz quando a bateria está abaixo de 20 % |
 | RN-8 | Textos em PT, EN e ES. Dois botões no máximo por tela. Nenhuma conta, nenhuma internet, nenhuma loja, nenhum custo |
 | RN-9 | Nenhuma biblioteca de fora no aplicativo: Android puro. Os QR usam a peça que o Kids já tem (`libs/qrcode.js`) |
+| RN-12 | O dono do celular joga no mesmo endereço dos convidados, para a estante dele ser igual à deles. O endereço pode mudar a cada vez que se liga (o Android escolhe), e aí o que o jogo guardou no navegador fica no endereço antigo: limite conhecido desta versão |
 | RN-11 | Se o Android não deixar abrir a rede própria (Roteador já ligado, aparelho que não aceita), o aplicativo não para: serve na rede em que o celular já está (o Roteador dele ou o Wi-Fi da casa) e mostra só o segundo QR, com "entre no mesmo Wi-Fi deste celular". Sem rede nenhuma, diz o que fazer |
 | RN-10 | A mudança em `sala-rede.js` é só acréscimo: os três caminhos de hoje (internet, teste, pertinho) ficam iguais. Entra de uma vez só, porque peça comum mudada faz todo jogo baixar de novo |
 
