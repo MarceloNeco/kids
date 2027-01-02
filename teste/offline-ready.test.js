@@ -1,4 +1,4 @@
-// The "ready without internet" badge at the top of the shelf (spec docs/specs/estante-pronto-sem-internet.md, CA-1 to CA-12).
+// The "ready without internet" badge at the top of the shelf (spec docs/specs/estante-pronto-sem-internet.md, CA-1 to CA-16).
 // From the repository root: node --test teste/offline-ready.test.js
 // The keeper (sw.js) of every game is a stand-in that is ready at once: this file is about what the shelf counts and says,
 // not about the download of a game (teste/guardar-atualiza.test.js and teste/sw-jogos.test.js are about that).
@@ -19,15 +19,17 @@ const HOLLOW = 'self.addEventListener("install", function () { self.skipWaiting(
 const w = {}; new Function('window', 'document', fs.readFileSync(path.join(root, 'catalogo.js'), 'utf8'))(w, { querySelectorAll: () => [] });
 const GAMES = w.BolinhoCatalogo.jogos, KEPT = GAMES.filter((j) => j.instalar), ONLINE = GAMES.filter((j) => j.soOnline), N = KEPT.length;
 
-let srv, base, browser; const stuck = new Set(), hollow = new Set();
+let srv, base, browser; const stuck = new Set(), hollow = new Set(), gone = new Set(); let noShelf = false, slowSongs = 0;   // gone: the keeper answers 404; noShelf: the download of a program of the shelf fails
 test.before(async () => {
   srv = http.createServer((q, r) => {
     const url = decodeURIComponent(q.url.split('?')[0]);
-    if (/\/sw\.js$/.test(url)) { const game = url.split('/').slice(-2)[0]; r.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return r.end(stuck.has(game) ? STUCK : hollow.has(game) ? HOLLOW : READY); }
+    if (noShelf && url === '/kids/catalogo.js' && q.headers['sec-fetch-dest'] === 'empty') { r.writeHead(503); return r.end(); }
+    // the keeper of the shelf itself is the real one
+    if (/\/sw\.js$/.test(url) && url !== '/kids/sw.js') { const game = url.split('/').slice(-2)[0]; if (gone.has(game)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); return r.end(stuck.has(game) ? STUCK : hollow.has(game) ? HOLLOW : READY); }
     if (!url.startsWith('/kids/')) { r.writeHead(url.endsWith('/') ? 200 : 404, { 'Content-Type': 'text/html' }); return r.end(url.endsWith('/') ? '<!doctype html><title>game</title>' : ''); }
     let p = url.slice(6); if (!p || p.endsWith('/')) p += 'index.html';
     const f = path.join(root, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(r);
+    setTimeout(() => { r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(r); }, /\.mp3$/.test(f) ? slowSongs : 0);
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); base = 'http://127.0.0.1:' + srv.address().port + '/kids/';
   browser = await chromium.launch();
@@ -37,15 +39,16 @@ test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(
 async function device(o) {
   o = o || {};
   const ctx = await browser.newContext(Object.assign({ viewport: { width: o.w || 384, height: o.h || 730 } }, o.tv ? { userAgent: TV } : { isMobile: true, hasTouch: true }));
-  await ctx.addInitScript(([l, off, none]) => {
+  await ctx.addInitScript(([l, off, none, always]) => {
+    if (always) localStorage.setItem('bolinho:guardar-todos', '1');
     localStorage.setItem('bolinho:idioma', l); localStorage.setItem('bolinho:novidades-ocultas', '["*"]');
     if (off) localStorage.setItem('dgo:kids:central:recursos/kids.json', JSON.stringify({ recursos: off }));
     if (none) delete Navigator.prototype.serviceWorker;
-  }, [o.lang || 'pt', o.off || null, !!o.none]);
+  }, [o.lang || 'pt', o.off || null, !!o.none, !!o.always]);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
   const pg = await ctx.newPage(); pg.errors = []; pg.on('pageerror', (e) => pg.errors.push(e.message));
-  pg.open = async () => { await pg.goto(base); await pg.waitForSelector('.filtros .f-todos'); await pg.waitForTimeout(600); };
-  await pg.open(); return pg;
+  pg.open = async (q) => { await pg.goto(base + (q || '')); await pg.waitForSelector('.filtros .f-todos'); await pg.waitForTimeout(600); };
+  await pg.open(o.q); return pg;
 }
 // what the person sees: the badge, its little box, and the panel at the end of the page
 const look = (pg) => pg.evaluate(() => {
@@ -81,7 +84,7 @@ test('CA-1, CA-4, CA-2, CA-5, CA-7 a new device: the badge says how many are mis
   await pg.click('#prontoInfo .pi-guardar');
   await pg.waitForFunction(() => /^(saving|ready)$/.test(document.getElementById('pronto').getAttribute('data-state')));
   s = await until(pg, 'ready', 120000);
-  assert.match(s.text, /Pronto/); assert.match(s.label, /Pronto para jogar sem internet/);
+  assert.match(s.text, /Pronto/); assert.match(s.label, new RegExp('Pronto para jogar sem internet: os ' + N + ' jogos'));
   assert.match(s.panel, new RegExp('\\b' + N + ' jogos'), 'the panel: ' + s.panel); assert.ok(!/Faltam/.test(s.panel));
   // the next visit: ready without a tap
   await pg.open(); s = await until(pg, 'ready');
@@ -125,12 +128,15 @@ test('CA-6 without the internet the badge is grey, offers no saving, and comes b
   await pg.context().close();
 });
 
-for (const [lang, width, missing, ready] of [['pt', 320, 'Faltam', 'Pronto'], ['en', 384, 'missing', 'Ready'], ['es', 800, 'Faltan', 'Listo']])
+for (const [lang, missing, ready] of [['pt', 'Faltam', 'Pronto'], ['en', 'missing', 'Ready'], ['es', 'Faltan', 'Listo']]) for (const width of [320, 344, 384, 800])
   test('CA-8 ' + lang + ' ' + width + ': the badge fits the top strip on one line, the page is not wider and the first card does not go down', async () => {
     stuck.clear();
     const pg = await device({ lang, w: width, h: 800 });
     const fit = async (state, word) => {
-      const s = await until(pg, state); assert.ok(s.text.indexOf(word) >= 0, lang + ' ' + state + ': ' + s.text);
+      const s = await until(pg, state); if (width >= 384) assert.ok(s.text.indexOf(word) >= 0, lang + ' ' + state + ': ' + s.text); else if (state === 'missing') assert.match(s.text, new RegExp('\\b' + N + '\\b'));
+      // the words of a button never pass its own edge (they went under the badge: "Rainy Day FM" at 320)
+      const out = await pg.evaluate(() => [...document.querySelectorAll('.barra-topo button')].filter((e) => e.getClientRects().length).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return { t: e.innerText.trim(), over: Math.round(g.getBoundingClientRect().right - e.getBoundingClientRect().right) }; }).filter((x) => x.over > 0));
+      assert.deepStrictEqual(out, [], 'words out of their button');
       const m = await pg.evaluate(() => { const r = (e) => e.getBoundingClientRect(), b = document.getElementById('pronto'), bar = document.querySelector('.barra-topo'), k = [...bar.children].filter((e) => e.getClientRects().length).map(r);
         const card = () => r(document.querySelector('[data-catalogo="estante"] > .card')).top + scrollY, with_ = card(); b.style.display = 'none'; const without = card(); b.style.display = '';
         return { wide: document.documentElement.scrollWidth - innerWidth, tops: k.map((x) => Math.round(x.top + x.height / 2)), overlap: k.some((a, i) => k.some((c, j) => j > i && a.right > c.left + 1 && c.right > a.left + 1)),
@@ -201,5 +207,58 @@ test('CA-12 with a game switched off, the progress, the badge and the panel spea
   assert.match(s.label, new RegExp('os ' + (N - 1) + ' jogos')); assert.ok(s.panel.indexOf(String(N) + ' ') < 0, s.panel);
   assert.match(s.panel, new RegExp('\\b' + (N - 1) + ' '));
   assert.ok(!(await pg.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).some((r) => /\/tijolaco\/$/.test(r.scope)))), 'the switched-off game was downloaded');
+  await pg.context().close();
+});
+
+test('CA-6 coming back to the shelf: games kept meanwhile are counted', async () => {
+  stuck.clear();
+  const pg = await device(); await until(pg, 'missing'); await keep(pg, KEPT.slice(0, 10).map((j) => j.id));
+  await pg.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await pg.waitForFunction((n) => new RegExp('Faltam ' + n + '$').test(document.getElementById('pronto').innerText.trim()), N - 10, { timeout: 5000 });
+  assert.match((await look(pg)).panel, new RegExp('Faltam ' + (N - 10) + ' de ' + N)); await pg.context().close();
+});
+
+test('CA-13 every game kept but a program of the shelf is not: not ready, and "Guardar agora" completes the shelf', async () => {
+  stuck.clear(); noShelf = true;
+  try {
+    const pg = await device(); await until(pg, 'missing'); await keep(pg, KEPT.map((j) => j.id)); await pg.waitForTimeout(800);
+    await pg.evaluate(() => window.dispatchEvent(new Event('focus'))); await pg.waitForTimeout(1500);
+    let s = await look(pg); assert.notStrictEqual(s.state, 'ready', 'the shelf would not open: ' + s.label); assert.ok(!/\d/.test(s.text), 'no game is missing: ' + s.text); assert.ok(!/✓/.test(s.panel), s.panel);
+    await pg.click('#pronto'); s = await look(pg); assert.match(s.said, /estante/); assert.ok(s.save);
+    noShelf = false; await pg.click('#prontoInfo .pi-guardar'); await until(pg, 'ready', 30000);
+    assert.ok(await pg.evaluate(() => caches.match(new URL('catalogo.js', location.href).href).then((r) => !!r)), 'the program of the shelf is on the device');
+    await pg.context().close();
+  } finally { noShelf = false; }
+});
+
+test('CA-14 when most games cannot be saved, the progress counts only the saved ones and the end is not "ready"', async () => {
+  stuck.clear(); KEPT.slice(3).forEach((j) => gone.add(j.url.replace(/\/$/, '').split('/').pop()));
+  try {
+    const pg = await device(); await until(pg, 'missing');
+    await pg.evaluate(() => { window.said = []; new MutationObserver(() => window.said.push(document.getElementById('pronto').getAttribute('aria-label'))).observe(document.getElementById('pronto'), { attributes: true }); });
+    await pg.click('#pronto'); await pg.click('#prontoInfo .pi-guardar');
+    await pg.waitForFunction(() => window.said.some((t) => / de \d+$/.test(t)) && document.getElementById('pronto').getAttribute('data-state') === 'missing', null, { timeout: 30000 });
+    const s = await look(pg), steps = (await pg.evaluate(() => window.said)).map((t) => +(/(\d+) de \d+$/.exec(t) || [])[1]).filter((n) => n >= 0);
+    assert.strictEqual(Math.max(...steps), 3, 'the progress said ' + steps); assert.match(s.text, /Faltam 20$/);
+    await pg.waitForFunction(() => !document.querySelector('#todos button.forte').disabled, null, { timeout: 40000 });
+    assert.match((await look(pg)).panel, new RegExp('\\b3 de ' + N + '\\b')); await pg.context().close();
+  } finally { gone.clear(); }
+});
+
+test('CA-15 the shelf saving by itself shows the progress, and the badge is ready before the songs end', async () => {
+  stuck.clear(); slowSongs = 1500;
+  try {
+    const pg = await device({ always: true }); await until(pg, 'saving', 15000); await until(pg, 'ready', 20000);
+    const songs = await pg.evaluate(() => caches.open('bolinho-musicas').then((c) => c.keys()).then((k) => k.length)); assert.ok(songs < 20, 'the songs had already ended: ' + songs);
+    assert.ok(!/Faltam/.test((await look(pg)).panel)); await pg.context().close();
+  } finally { slowSongs = 0; }
+});
+
+test('CA-16 coming back from "Instalar um por um": the notice of the icons and the same count as the badge', async () => {
+  stuck.clear();
+  const pg = await device({ q: '?fila=fim' }); let s = await until(pg, 'missing');
+  assert.match(s.panel, /ícones/); assert.match(s.panel, new RegExp('Faltam ' + N + ' de ' + N)); assert.ok(!/Pronto/.test(s.panel), s.panel);
+  await keep(pg, KEPT.map((j) => j.id)); await pg.open('?fila=fim'); s = await until(pg, 'ready');
+  assert.match(s.panel, /ícones/); assert.match(s.panel, new RegExp('\\b' + N + ' jogos')); assert.match(await pg.innerText('#todos button.forte'), /Todos guardados/);
   await pg.context().close();
 });
