@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Bolinho: modo servidor</string>
+  <string name="running">Ligado: os outros celulares podem jogar.</string>
+  <string name="stop">Desligar</string>
+</resources>

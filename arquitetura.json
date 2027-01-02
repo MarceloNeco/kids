@@ -25,7 +25,8 @@
   "linguagens": [
     "html",
     "css",
-    "js"
+    "js",
+    "java"
   ],
   "interruptores": "recursos-do-app.json",
   "modulos": [
@@ -407,6 +408,25 @@
         "slide/temas.js",
         "slide/trilha.js",
         "slide/motor.js"
+      ],
+      "recurso": "app"
+    },
+    {
+      "id": "modo-servidor",
+      "nome": {
+        "pt": "Modo servidor (aplicativo Android em teste: um celular serve os jogos aos outros, sem internet)",
+        "en": "Host mode (Android app on trial: one phone serves the games to the others, no internet)"
+      },
+      "arquivos": [
+        "modo-servidor/bundle.js",
+        "modo-servidor/build.js",
+        "modo-servidor/room.js",
+        "modo-servidor/app/src/main/AndroidManifest.xml",
+        "modo-servidor/app/src/main/java/br/com/solverone/bolinho/host/HostServer.java",
+        "modo-servidor/app/src/main/java/br/com/solverone/bolinho/host/HostService.java",
+        "modo-servidor/app/src/main/java/br/com/solverone/bolinho/host/MainActivity.java",
+        "modo-servidor/app/src/main/java/br/com/solverone/bolinho/host/Address.java",
+        "modo-servidor/app/src/main/assets/host/index.html"
       ],
       "recurso": "app"
     }
