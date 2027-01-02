@@ -548,7 +548,7 @@ pintura tem um sorriso leve e o olho aberto); cabeça de três quartos pintada; 
 | CK-9 | uma pose de dança com a cabeça a 90 graus | desenha com e sem a peça de lado | idêntico |
 | CK-10 | coque com brinco | a 90 e a 270 graus | o brinco aparece (o desenho muda em relação ao sem brinco) |
 | CK-12 | cachinhos, maria-chiquinha, coque, topete e black power, a 90 e a 270 graus | compara com a cabeça redonda sozinha | a cabeça redonda saiu: pelo menos 2.500, 800, 300, 230 e 150 pontos que ela ocupava ficaram vazios (na maria-chiquinha, os dois rabos de antes) |
-| CK-13 | coque e cabelo curto, logo depois de o seno passar de 0,8 | compara com o instante em que a pintura já está inteira | a pintura de lado ainda é fraca: no máximo 60% da diferença que faz quando inteira |
+| CK-13 | coque e cabelo curto (desde a 0.36.0, sem a pintura de três quartos da seção 25), logo depois de o seno passar de 0,8 | compara com o instante em que a pintura já está inteira | a pintura de lado ainda é fraca: no máximo 60% da diferença que faz quando inteira |
 | CK-11 | os testes da volta que já existiam (CE-2 a CE-5, cabelo inteiro na volta) | roda | continuam verdes: uma figura só, largura mínima, nenhum estalo |
 | CK-14 | cachinhos (cabelo escuro) com moletom e com jaqueta, a 90 e a 270 graus | conta o pano da blusa do peito para cima | o capuz e a gola estão lá: pelo menos 900 pontos no moletom e 120 na jaqueta (medido: cerca de 1.240 e 200; com o corte reto, 620 e nenhum) |
 | CK-15 | coque com brinco, cabeça de 66 a 114 graus e de 246 a 294 | mede onde está o brinco | fica na orelha da pintura: anda no máximo 25 pontos (antes escorregava 85, de trás da orelha até a bochecha) |

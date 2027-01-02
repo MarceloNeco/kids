@@ -139,7 +139,8 @@ test('CK-13: the painting of the side comes in little by little, it does not pop
   await bench(async pg => {
     for (const [who, hair] of [['girl', 'bun'], ['boy', 'short']]) {
       const r = await pg.evaluate(async ([who, hair]) => {
-        const g = await T.made(who, hair), far = deg => { const P = T.pose(g, T.at(g, deg)); return { sin: Math.sin(T.head(P) * Math.PI / 180), apart: T.apart(T.draw(g, P), T.bare(g, P)) }; };
+        const g = await T.made(who, hair); g.pieces.behind.quarter = g.pieces.behind.quarterL = null;   // over the round head, as with a hat on: how the side comes over the painting of three quarters is CN-5 and CN-6
+        const far = deg => { const P = T.pose(g, T.at(g, deg)); return { sin: Math.sin(T.head(P) * Math.PI / 180), apart: T.apart(T.draw(g, P), T.bare(g, P)) }; };
         return { start: far(54.2), whole: far(58.6) };
       }, [who, hair]);
       assert.ok(r.start.sin > 0.8 && r.start.sin < 0.825, hair + ': the first moment was to be just past 0.8: ' + r.start.sin); assert.ok(r.whole.sin >= 0.85 && r.whole.sin < 0.87, hair + ': ' + r.whole.sin);
