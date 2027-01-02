@@ -219,7 +219,23 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+- Last delivery: 02/Jan/2027, seventh (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.36.0: the face half turned in the
+  turn, an audience at the runway, the shadow of each shoe under it** (owner, 01 and 02/Jan/2027: "faça o giro do rosto bom"; "que porra de desfile é esse que não tem
+  ninguém assistindo?"; PENDENCIAS #179; spec `docs/specs/purpurina-personagem-pintada.md`, section 25, RN-95 to RN-102 and RN-118 to RN-120, CN-1 to CN-14, and section
+  27, RN-111 to RN-117, PL-1 to PL-8; tests `quarto.test.js` and `plateia.test.js`, committed red before the code). **Face:** each of the 12 heads has a painting of three
+  quarters, `painted/quarter-<hair>.webp` (225 KB in all; masks as in the side paintings; `REF` and `QUARTERS` in `painted-stage.js`); from sin 0.4 to the side painting it
+  takes the place of the round head in one frame, turned over for the other side, and goes on turning a little by the skull (`SKULL`). Its neck goes to the edges of the neck of
+  the body (`tug`, `neck` of each head); with long hair the round head is cut further down (`THROAT[1]`) and the neck of the painting is longer. Not with something on the
+  head or on the face (the turn is then the one of before), nor in a dance. **A new head needs its `quarter-` painting** (script `quartos.py` in `frentes`,
+  `passagens/materiais/purpurina-pintada/tres-quartos/`; a bow stays whole: `tie`). **Audience:** `painted-crowd.js` has no clock and no draw of its own: `seats(U)` (wide
+  and narrow stage), `doing(seat, t, her)` (claps, waves, blinks, takes a photo, the face follows her behind a blink), `draw`, `load`; 12 children, one a head
+  of the game, 4 poses each (`painted/crowd-<hair>.webp`), the hall without its empty chairs is `fundos/passarela-vazia.webp`; the show never waits for them; with less motion
+  they stand still; nobody on the runway nor in front of her. They are in the photo and in the GIF (6.0 MB, it was 4.9). **Shadow:** `R.toe`. **Older criteria changed, spec first,
+  because they compared with the squeezed face that is no longer there: CM-7 (with a bow on), CK-13 (without the new painting), CK-5 (15 degrees instead of 45).** **A test that
+  looks for a colour in a girl with pink hair counts the hair: measure what the dot changes in the drawing (`nose` in `quarto.test.js`).** **The drawing of a child of the game is about 50 points higher than her
+  painting: read the rows on the drawing, never on the painting.** 62 credits of the owner's image account (14 heads, 48 audience). @@REVIEW@@ Shelf 265. Not tried on a real phone, tablet or TV. Next: hear the
+  owner; then three quarters with hats, glasses and make-up, an audience at the party, clapping sound (SonarONE).
+- Before: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
   that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
   imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #178; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
   RN-103 to RN-110, CP-1 to CP-11; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or

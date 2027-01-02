@@ -821,6 +821,8 @@ Pedido do dono (02/Jan/2027, vendo o desfile com as cadeiras vazias): "que porra
 | RN-115 | **O rosto segue ela:** quem ela já passou vira a cabeça para a frente, cada um com um pequeno atraso; a troca acontece atrás de uma piscada. De vez em quando alguém olha de volta para os amigos |
 | RN-116 | O desfile nunca espera a plateia: as pinturas chegam depois, e a que não chega fica de fora. Com "menos movimento" a plateia fica parada. A foto e o GIF do desfile levam a plateia |
 | RN-117 | A sombra de cada tênis fica embaixo da sola, para onde o pé está virado, em toda tela (parada, desfile e Baladinha) |
+| RN-121 | Quando nada se mexe (menos movimento, ou aparelho sem WebGL) ela está parada na frente: quem já ficou para trás olha para ela (achado da revisão) |
+| RN-122 | A plateia pesa pouco na memória: no máximo 36 desenhos prontos guardados ao mesmo tempo, e nenhum depois de sair do desfile (achado da revisão) |
 
 | Critério | Dado | Quando | Então |
 |---|---|---|---|
@@ -832,6 +834,9 @@ Pedido do dono (02/Jan/2027, vendo o desfile com as cadeiras vazias): "que porra
 | PL-6 | as pinturas da plateia não chegam; menos movimento pedido | abre o desfile | o desfile acontece; parada, a plateia não muda de um momento para outro |
 | PL-7 | o pé aberto para o lado, parada e no desfile, menina e menino | mede a sombra e a sola | o meio da sombra fica a no máximo 12 pontos do meio da sola desenhada (antes, mais de 25) |
 | PL-8 | o desfile com a plateia | desenha 60 quadros | o tempo por quadro cresce no máximo 35 % sobre o mesmo desfile sem ela |
+| PL-9 | o desfile com menos movimento e o desfile sem WebGL | compara com ninguém olhando para ela | os rostos mudam (RN-121) |
+| PL-10 | a foto e o GIF do desfile | compara com a passarela vazia | a plateia está lá (RN-116) |
+| PL-11 | o desfile numa tela larga, 40 segundos | conta os desenhos prontos | o mesmo meio segundo de novo não faz mais de 2 desenhos; no máximo 36 guardados; depois de fechar, nenhum (RN-122) |
 
 Testes: `purpurina-nova/teste/plateia.test.js` (vermelho antes do código).
 

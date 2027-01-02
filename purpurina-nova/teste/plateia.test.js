@@ -78,6 +78,35 @@ test('PL-6: without their paintings the show goes on; with less motion they stan
   await bench(async pg => { const r = await pg.evaluate(async () => { const s = await T.stage('girl', { calm: true }); let a = null; for (let i = 0; i < 100; i++) { a = T.shot(s, 9); const C = PaintedCrowd, was = C.draw; C.draw = () => {}; const e = T.shot(s, 9); C.draw = was; if (T.differ(a, e, 360, () => true) > 1500) break; a = null; await T.wait(50); } return a ? [1, 2, 5, 9.7].map(t => T.differ(a, T.shot(s, 9 + t), 360, (x, y) => y > 290 && (x < 90 || x > 270))) : null; }); assert.ok(r, 'no audience with less motion'); assert.ok(r.every(n => n === 0), 'they move: ' + r); });
 });
 
+// PL-9 to PL-11: what the independent review found, each one red before its fix
+test('PL-9: when nothing moves (less motion, or no WebGL) she stands in front and the faces look at her', { timeout: 120000 }, async () => {
+  const noGL = () => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : get.call(this, n, o); }; };
+  for (const [name, o, init] of [['less motion', { calm: true }, null], ['no WebGL', {}, noGL]]) await bench(async pg => {
+    const r = await pg.evaluate(async o => {
+      const C = PaintedCrowd, was = C.draw, s = await T.stage('girl', o); let calls = 0; C.draw = (...a) => { calls++; was(...a); }; for (let i = 0; i < 200 && !calls; i++) { T.shot(s, 0.5, 36, 64); await T.wait(50); }
+      const now = T.shot(s, 0.5); C.draw = (x, U, t, her, l, calm) => was(x, U, t, { y: () => 0, still: her.still }, l, calm); const away = T.shot(s, 0.5); return { calls, looks: T.differ(now, away, 360, () => true) };
+    }, o);
+    if (process.env.SHOW) console.log(name, JSON.stringify(r)); assert.ok(r.calls, name + ': no audience'); assert.ok(r.looks > 800, name + ': nobody looks at her ' + r.looks);
+  }, init ? { init } : {});
+});
+
+test('PL-10: the audience is in the photo and in the GIF too', { timeout: 120000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => { const C = PaintedCrowd, was = C.draw, s = await T.stage('girl'); let calls = 0; C.draw = (...a) => { calls++; was(...a); }; for (let i = 0; i < 200 && !calls; i++) { T.shot(s, 9, 36, 64); await T.wait(50); }
+      const shot = () => { const c = document.createElement('canvas'); c.width = 360; c.height = 640; const x = c.getContext('2d'); s.paint(x, 360, 640, { at: 9, clean: true }); return x.getImageData(0, 0, 360, 640).data; }; const full = shot(); C.draw = () => {}; return T.differ(full, shot(), 360, () => true); });
+    assert.ok(r > 1500, 'nobody in the photo: ' + r);
+  });
+});
+
+test('PL-11: a child is drawn once for each thing it does, only the last ones are kept, and none after the runway is closed', { timeout: 120000 }, async () => {
+  await bench(async pg => {
+    const r = await pg.evaluate(async () => { const C = PaintedCrowd, was = C.draw, s = await T.stage('girl'); let calls = 0; C.draw = (...a) => { calls++; was(...a); }; for (let i = 0; i < 200 && !calls; i++) { T.shot(s, 9, 36, 64); await T.wait(50); } C.draw = was;
+      const x = document.createElement('canvas').getContext('2d'), make = document.createElement.bind(document), run = () => { let n = 0; document.createElement = (k, ...a) => { const c = make(k, ...a); if (k === 'canvas') n++; return c; }; for (let i = 0; i < 30; i++) s.paint(x, 720, 1280, { at: 9 + i / 60 }); document.createElement = make; return n; }; run(); const again = run();
+      const c = document.createElement('canvas'); c.width = 1600; c.height = 900; const y = c.getContext('2d'); let most = 0; for (let t = 0; t < 40; t += 0.1) { s.paint(y, 1600, 900, { at: t }); most = Math.max(most, C.kept ? C.kept() : 999); } s.stop(); return { again, most, after: C.kept ? C.kept() : 999 }; });
+    if (process.env.SHOW) console.log(JSON.stringify(r)); assert.ok(r.again <= 2, 'the same half second again makes ' + r.again + ' pictures'); assert.ok(r.most <= 36, 'kept at once: ' + r.most); assert.equal(r.after, 0, 'kept after the runway is closed');
+  });
+});
+
 test('PL-7: the shadow of each shoe is under its sole, also with the foot turned out', { timeout: 120000 }, async () => {
   await bench(async pg => {
     for (const who of ['girl', 'boy']) {
