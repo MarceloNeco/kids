@@ -219,11 +219,11 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, third (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 261 and
+- Last delivery: 02/Jan/2027, third (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **shelf 262 and
   Labirinto 0.4.4: on a real TV everything is big, uses the screen, and is walked by the arrows** (owner, on the TV of the house, with photos, 01/Jan/2027:
   "O aproveitamento da tela, a navegação está muito ruim (...) clico com setinha para baixo e o negócio vai indo para a direita"; "parece que foi feito para
   celular"; "você não consegue ir lá no bolinho FM sem ser com o mouse"; "no módulo de música só o mouse funciona"; "Pode consertar na televisão sim";
-  PENDENCIAS #173; spec `docs/specs/tv-tela-grande.md`, RN-1 to RN-9, CA-1 to CA-13; test `teste/tv-big.test.js`, committed red before the code). **He tried
+  PENDENCIAS #174; spec `docs/specs/tv-tela-grande.md`, RN-1 to RN-9, CA-1 to CA-13; test `teste/tv-big.test.js`, committed red before the code). **He tried
   Labirinto 0.4.3 on the real TV: the arrows work.** `tv-keys.js`: `big()` (or `start({ big: true })`) makes the base letter of the page follow the TV screen
   (width / 72, never past height / 40.5, never under 16) and puts `real-tv` on `<html>`; `start({ window })` lets the page say which open window keeps the arrows;
   `from(el, way, list)` walks only among the elements given. **The mark of the choice is the attribute `data-tvk`, never a class: pages compare the class names
@@ -236,9 +236,9 @@ put photos of people or children's names in the repository (it is public).
   from the right edge. **Media queries in `rem` do not grow with the letter: a place written as `50% + N rem` leaves the screen on a TV.** Labirinto: bigger
   choices and the version line clear of Play (`html.real-tv` in `estilo.css`). One independent review: "não pode publicar", 4 high findings reproduced, each
   fixed after its red test (CA-11 to CA-13). **A test that sets `Date.now` to a fixed day must let the clock run (`now + performance.now()`): the shelf times
-  its keys.** Checked on a Chromium 79. Battery: Labirinto, the shelf watchers and the quick tests. Open, written down: #174 (the clip stalls while it loads),
-  #175 (the full-screen button of the clip does nothing on a TV). Not tried on the real TV. Next: the owner opens the shelf
-  on the TV; then #174 and #175 together (they change `clipe.js`, so every game downloads again), and the other games big on the TV.
+  its keys.** Checked on a Chromium 79. Battery: Labirinto, the shelf watchers and the quick tests. Open, written down: #175 (the clip stalls while it loads),
+  #176 (the full-screen button of the clip does nothing on a TV). Not tried on the real TV. Next: the owner opens the shelf
+  on the TV; then #175 and #176 together (they change `clipe.js`, so every game downloads again), and the other games big on the TV.
 - Before: 02/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 260: the kinds of game at the top and
   the archive of old versions at the end** (owner, 02/Jan/2027: "algum seletor no começo do tipo de jogo (...) alguma coisa de categorização dos jogos para facilitar, porque tem
   muito jogo"; "criar lá no final um arquivo para colocar aquelas versões antigas (...) deixar mais limpo"; PENDENCIAS #167; spec `docs/specs/estante-tipos-e-arquivo.md`, RN-1 to

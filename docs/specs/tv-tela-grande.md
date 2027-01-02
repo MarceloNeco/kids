@@ -1,6 +1,6 @@
 # Ficha: na TV, tudo grande, usando a tela, e cada seta para o seu lado
 
-App: kids (Bolinho de Chuva) · Unidades: estante (`kids.js`, `novidades.js`, `estante.css`), peça comum `tv-keys.js`, Labirinto · Pendência: #173
+App: kids (Bolinho de Chuva) · Unidades: estante (`kids.js`, `novidades.js`, `estante.css`), peça comum `tv-keys.js`, Labirinto · Pendência: #174
 Estado: aprovada pelo dono em 01/Jan/2027 ("Pode consertar na televisão sim") · Irmãs: `setas-na-tv.md`, `estante-tv-antiga.md`, `tv-de-verdade.md`, `novidades.md`
 
 ## 1. Para que serve
@@ -45,7 +45,7 @@ Testes em `teste/tv-big.test.js`. "Na TV" = navegador com nome de TV, sem toque.
 A RN-1 é uma conta por página e a cada mudança de tamanho. A RN-3 mede os botões da estante uma vez por tecla.
 
 ## 5. Fora desta versão
-Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em telas muito largas; o clipe pelas setas; o botão do idioma e os outros botões pequenos da estante pelas setas; o clipe que engasga ao carregar (pendência #174); a TV real (só o dono testa).
+Os outros jogos grandes na TV (cada um, quando carregar a peça); 4 colunas em telas muito largas; o clipe pelas setas; o botão do idioma e os outros botões pequenos da estante pelas setas; o clipe que engasga ao carregar (pendência #175); a TV real (só o dono testa).
 
 ## 6. Histórico
 | Data | O que mudou |
