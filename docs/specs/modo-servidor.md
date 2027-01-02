@@ -38,6 +38,7 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 | RN-7 | Com a tela do celular que serve apagada, os jogos continuam (serviço em primeiro plano, com o aviso fixo do Android). O aplicativo diz quando a bateria está abaixo de 20 % |
 | RN-8 | Textos em PT, EN e ES. Dois botões no máximo por tela. Nenhuma conta, nenhuma internet, nenhuma loja, nenhum custo |
 | RN-9 | Nenhuma biblioteca de fora no aplicativo: Android puro. Os QR usam a peça que o Kids já tem (`libs/qrcode.js`) |
+| RN-11 | Se o Android não deixar abrir a rede própria (Roteador já ligado, aparelho que não aceita), o aplicativo não para: serve na rede em que o celular já está (o Roteador dele ou o Wi-Fi da casa) e mostra só o segundo QR, com "entre no mesmo Wi-Fi deste celular". Sem rede nenhuma, diz o que fazer |
 | RN-10 | A mudança em `sala-rede.js` é só acréscimo: os três caminhos de hoje (internet, teste, pertinho) ficam iguais. Entra de uma vez só, porque peça comum mudada faz todo jogo baixar de novo |
 
 ## 4. Critérios de aceite da S1
@@ -48,6 +49,9 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 | CA-2 (RN-5) | Dado o servidor ligado, quando se pede um arquivo que existe, um que não existe e um com `../`, então vem o arquivo, 404 e 404; só se aceita GET e HEAD; um pedaço (`Range`) vem certo; 8 pedidos ao mesmo tempo chegam inteiros | teste em Java na máquina, servidor de verdade |
 | CA-3 (RN-6) | Dado um navegador num endereço que **não** é seguro (nunca `127.0.0.1`), quando se abre a estante e cada jogo pelo servidor, então a primeira tela de cada um aparece sem erro | Chromium contra o servidor Java |
 | CA-4 | Dado o nome e a senha da rede, então o QR lido devolve exatamente os dois, com acento e símbolo | leitura do QR com `libs/jsQR.js` |
+| CA-6 (RN-8, RN-11) | Dada a tela do aplicativo em cada estado (desligado, ligando, ligado com rede própria, ligado na rede de fora, erro), em PT, EN e ES e em 360 × 640: tudo cabe sem rolar de lado, os QR na tela são lidos e devolvem a rede e o endereço, e cada estado tem no máximo dois botões | Chromium com um aplicativo de mentira por trás |
+| CA-7 (RN-4, RN-11) | Dados os endereços do celular antes e depois de abrir a rede, então o escolhido é o que apareceu; sem novidade, um endereço de rede local; nunca o dos dados móveis nem o de dentro do aparelho | teste em Java na máquina |
+| CA-8 (RN-2) | Dado o aplicativo montado, então todo arquivo do pacote está dentro dele, a assinatura confere e ele pede só as permissões de rede, aviso e serviço | `modo-servidor/build.js`, conferido na hora de montar |
 | CA-5 (RN-4, RN-7) | Dado o Galaxy do dono e outro celular, sem internet: ligar, entrar na rede, abrir um jogo, apagar a tela do primeiro por um minuto e continuar | **sem teste aqui: só no aparelho**, roteiro de 5 passos para o dono |
 
 ## 5. Instalar sem loja
