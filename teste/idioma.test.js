@@ -81,6 +81,8 @@ test('estante: um botão com o idioma atual; tocando, continua ou troca; a escol
       assert.match(await pg.textContent('[data-idiomas] .bi-atual'), new RegExp(cod.toUpperCase()), 'o botão mostra o idioma escolhido');
       assert.equal(await pg.evaluate(() => BolinhoIdioma.atual()), cod);
       assert.match(await pg.evaluate(() => document.body.innerText), re, 'estante em ' + cod);
+      // the box of old versions is closed at first (docs/specs/estante-tipos-e-arquivo.md): open it, every description is read
+      await pg.evaluate(() => { const b = document.querySelector('.arq-bt'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
       const r = await pg.evaluate(() => ({ texto: document.body.innerText, j: BolinhoCatalogo.jogos.map(j => ({ pt: j.texto, en: j.en, es: j.es })) }));
       for (const j of r.j) {
         assert.ok(j.es, 'catálogo sem espanhol');

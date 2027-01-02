@@ -178,11 +178,12 @@ put photos of people or children's names in the repository (it is public).
 - **Choices in steps and Play always visible** (owner, 20/Nov/2026): on a phone held upright the start screen does not
   scroll; many choices become short steps ("1 de 3", Voltar/Próximo); the Play button is visible on every step with a
   default choice. Watcher `teste/jogar-a-vista.test.js` (new game = one line there).
-- **New game**: own folder + entry in `catalogo.js` (with `novo: 'YYYY-MM-DD'` and `rec` features, which also feed the
+- **New game**: own folder + entry in `catalogo.js` (with `novo: 'YYYY-MM-DD'`, its `kind` and `rec` features, which also feed the
   shelf filters) + switch in `recursos-do-app.json` + `data-app="kids"` on `../recursos.js` + `../idioma.js` +
   `../navegacao.js` + `sw.js` through `../sw-comum.js` + `../carregando.js` right after the manifest + 3 levels + at least 10
   songs (`trilha.js`), unless the owner decides otherwise for that game (Meu Pequeno Amiguinho has no levels, owner
-  22/Nov/2026). **A big new version of a game is a new game next to the old one** (owner, 19/Nov/2026).
+  22/Nov/2026). **A big new version of a game is a new game, and the old one goes to the archive** (owner, 19/Nov/2026 and 02/Jan/2027: the old
+  version is never deleted; it gets `archived: true` in `catalogo.js` and shows in the box "Versões antigas" at the end of the shelf).
 - **Whole game on the device** (owner, 15/Nov/2026): a new version only enters when it arrives complete; the loading
   screen waits for it, resumes interrupted downloads and warns if it could not arrive (`sw-comum.js`, `carregando.js`;
   watchers `teste/sw-jogos.test.js`, `teste/versao-nova.test.js`).
@@ -202,7 +203,8 @@ put photos of people or children's names in the repository (it is public).
   `teste/biblioteca-musicas.test.js`.
 - **Shelf cards and filters** (owner, 15 and 20/Nov/2026): compact cards built by `catalogo.js` (icon, full name, "? ⌄",
   feature icons, ⬇ Install, Play always at the right edge); filters Todos · Sem internet · Em dois · Com o corpo · Na TV ·
-  Inclinar, sticky on scroll; already installed shows "✓ Na tela inicial" instead of creating another icon. The card
+  Inclinar, sticky on scroll; above them the row of the six kinds of game (owner, 02/Jan/2027: `kind` of each game and `KINDS` in `catalogo.js`; every
+  game has one; spec `docs/specs/estante-tipos-e-arquivo.md`, watcher `teste/shelf-kinds.test.js`); already installed shows "✓ Na tela inicial" instead of creating another icon. The card
   icon `som` ("Precisa de som", owner, 28/Dec/2026) is only for a game that does not work without sound (today Gera
   Sonhos, the former Contador de Histórias) and is not a filter. Watchers
   `teste/estante-cartoes.test.js`, `teste/estante-filtros.test.js`, `teste/instalar.test.js`.
@@ -217,9 +219,9 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 02/Jan/2027, second (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
+- Last delivery: 02/Jan/2027, third (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
   that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
-  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #167; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
+  imóvel"; "dependendo da posição dos bonequinhos, a cabeça fica distorcida"; PENDENCIAS #173; spec `docs/specs/purpurina-personagem-pintada.md`, section 26,
   RN-103 to RN-110, CP-1 to CP-8; test `purpurina-nova/teste/balada-chao.test.js`, committed red before the code). In `painted-stage.js`: each move that turns or
   was captured (11 to 25) has a walk, how far aside she goes so that the foot that holds her stays put (`stride`, `stroll`: the foot on the floor within `GRIP`;
   with both down, the one that moves less, and it goes on being the one until the other clearly is, `SURER`; what is left after a round is taken away little by
@@ -231,12 +233,31 @@ put photos of people or children's names in the repository (it is public).
   beside the neck follows the head alone (`BESIDE` in `painted-rig.js`, `opt.long`): no straight step nor light line at the shoulder. **A new move must pass
   `balada-chao.test.js`.** **`walk` was already a name of `painted-stage.js` (the runway): the new one is `stroll`; and a comment at the end of a statement in the
   middle of a one-line function swallowed the rest of the line again (`node --check` first).** **A test that asks the plan for future turns before the pictures of
-  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#167): the moves
+  the back and the walks are ready gets plain moves for good: wait for `p.g.warm` and `PaintedStage.warm(0)` on the moment of now.** Left open (#173): the moves
   that are slides by nature (11, 13, 14, 15, 17, 22) still slide in part; at the extremes the girl in the middle covers a friend for a moment; the selfie button
-  shows only with a phone in the look. Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 260. Not tried on a
+  shows only with a phone in the look. Frame sheets of before and after were looked at (`frentes`, `passagens/kids-purpurina.md`). Shelf 261. Not tried on a
   real phone, tablet or TV. Next: 0.36.0, the three-quarter head in the turn (the 12 paintings are cut: `frentes`,
   `passagens/materiais/purpurina-pintada/tres-quartos/recorte/`); then the audience at the runway and the shadow under each shoe (48 paintings in
   `passagens/materiais/purpurina-pintada/plateia/`).
+- Before: 02/Jan/2027, second (cloud coding session, conversation "(KIDS) Opus - Bolinho de Chuva", owner's Brazino account) — **shelf 260: the kinds of game at the top and
+  the archive of old versions at the end** (owner, 02/Jan/2027: "algum seletor no começo do tipo de jogo (...) alguma coisa de categorização dos jogos para facilitar, porque tem
+  muito jogo"; "criar lá no final um arquivo para colocar aquelas versões antigas (...) deixar mais limpo"; PENDENCIAS #167; spec `docs/specs/estante-tipos-e-arquivo.md`, RN-1 to
+  RN-12, CA-1 to CA-11; test `teste/shelf-kinds.test.js`, committed red before the code). `catalogo.js`: every game has `kind` (one of `KINDS`: fashion, care, create, action,
+  think, body) and the old version of a game has `archived: true`. A row of six buttons above the filters (`.tipos`, `.t-bt`; one kind at a time, joined with the filters; "Todos"
+  puts out both; on a phone the row slides sideways with a fade at its right end, `.more`, and does not stick). The archived games are cards inside `section.arquivo` at the end of
+  the shelf grid (`archive()`; a closed box with its count, a tap opens it; filters and kinds reach them; the box leaves when none passes or all are switched off; "Guardar todos",
+  the switches and the TV address are as before). **A new game needs its `kind`; a big new version sends the old one to the archive (`archived: true`), it is never deleted**
+  (it replaces "a card beside the old one" of 19/Nov/2026). `kids.js` (TV remote of the shelf): the walk is games, button of the archive (and its games when open), kinds, clip,
+  notice of a new version; **the kinds come after the games so that the clip and the notice are as near as they were** (the first version put them first: the battery caught it).
+  It goes on from the button that has the focus (a kind changes which games are in sight), every stop goes to the middle of the screen (`middle`: a kind was left under the fixed
+  button of the top on 1366 x 768), and **an OK held down presses once** (`okAt`: key down, its repeats and key up are one press; a key that only goes up still presses). Three
+  older watchers open the archive or count the games in sight (`estante-cartoes`, `idioma`, `shelf-old-tv`), without asking less. One independent review: "can be published", 5
+  findings reproduced (2 medium, 3 low), 16 planted errors; fixed here, each after its red test (CA-9 to CA-11 and three checks that could not fail); left as PENDENCIAS #172 (on
+  a short phone the "Tela inteira" tab covers part of the first kind; the mouse wheel does not slide the row in a narrow computer window). Old-TV tool (`tv79.js`): the shelf
+  opens; 8 buttons "covered", all cards under the radio bar (5 before: one more row of cards is on the screen). Also written in the backlog, not built: #168 (games inside games
+  not ready), #169 (on the TV choosing is hard and Bolinho FM does not work), #170 (one phone serves the others without internet: the owner said "Pode começar o aplicativo com a
+  Batalha Naval"; study in `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`), #171 (an honest "ready without internet" badge at the top). Shelf 260 (258 went to
+  Labirinto and 259 to the Slide card at the same hours). Not tried on a real phone or TV. Next: #171, then #170.
 - Before: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
   `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of
   going down and the four things to throw, in the three languages; only the card's lines in `catalogo.js` changed. The game itself lives in `FeatureTesting/descida-3d/`. Next: hear the owner.
