@@ -211,7 +211,8 @@
   // standing with the arm k by her side, a little open (deep = 0), or with the hand in the back pocket (1)
   function pocketPose(s, body, arms, k, deep, has) {
     const sd = k === 'L' ? -1 : 1, P = R.pose(0, 0, s, { face: 0, body, arms: arms || 0, wave: 0, hip: 0, hold: 0, side: 0, lean: 0, dip: 3, ...stance({ body }) }), Q = { ...P }, [hx, hy] = P.hips, a = body.arms, sh = P['sh' + k];
-    R.reach(P, k, [sh[0] + sd * 128 * a, sh[1] + 244 * a, -20], 0, { elbow: [sd * 0.5, 0, -1], tip: [sd * 0.3, 1, 0] }); R.reach(Q, k, [hx + sd * 58 * body.hip, hy - 52 * body.hand, -78], 0, { elbow: [sd, 0.1, -0.5], tip: [-sd, 0.1, 0] }); Q.headRoll += sd * 0.05;
+    R.reach(P, k, [sh[0] + sd * 128 * a, sh[1] + 244 * a, -20], 0, { elbow: [sd * 0.5, 0, -1], tip: [sd * 0.3, 1, 0] }); R.reach(Q, k, [hx + sd * 58 * body.hip, hy - 52 * body.hand - 8, -78], 0, { elbow: [sd, 0.1, body.boy ? -2 : -0.5], tip: [-sd, 0.1, 0] }); Q.headRoll += sd * 0.05;
+    // (the boy's elbow goes more to the back than aside: he never stands with one hand on his waist)
     const B = R.blend(P, Q, deep); for (const q of ['L', 'R']) B['hand' + q] = R.hand(has && q === k ? 'hold' : ''); B.look = [sd * 5 * deep, 2.5 * deep]; B.phoneIn = k; B.tuck = deep > 0.03 ? k : null; return B;   // it leaves her side: from there on it is drawn behind her
   }
   const UP = [[18, 24], [-14, 166], [-6, 172]];   // the arm of the phone, up, in the moves where that hand would be on the head

@@ -39,6 +39,12 @@ test('CA-74: only between those two moments she has the phone, in the six poses,
       return bad; }); assert.deepEqual(bad, []); });
 });
 
+test('CA-80: going to the pocket, the boy never looks like he has one hand on his waist: his elbow stays by his side', { timeout: 90000 }, async () => {
+  for (const a of ['little', 'grown']) await open({ init: noFull, store: bare({ who: 'boy', age: a }) }, async pg => { await party(pg);
+    const far = await pg.evaluate(() => { const S = PaintedStage, R = PaintedRig, st = S.of(document.querySelector('#partyStage')); st.held = true; let far = -1e9; for (const n of [0, 2]) { st.selfie(true, false, n); const t = st.time(); for (const u of [S.LEAD - 0.15, S.LEAD - 0.05, S.LEAD + S.SELFIE, S.LEAD + S.SELFIE + 0.15]) { const P = st.people(t + u)[2].P, k = P.phoneIn, sd = k === 'L' ? -1 : 1; far = Math.max(far, (R.project(P['el' + k])[0] - R.project(P['sh' + k])[0]) * sd / P.body.arms); } } return far; });
+    assert.ok(far < 45, a + ' elbow ' + far.toFixed(0) + ' points aside of the shoulder'); });
+});
+
 for (const who of ['girl', 'boy']) test('CA-75: from any move to the pocket, to the selfie and back, no bone changes its size and nothing jumps (' + who + ')', { timeout: 180000 }, async () => {
   await open({ init: noFull, store: bare({ who }) }, async pg => { await party(pg); await warm(pg);
     const r = await pg.evaluate(() => { const S = PaintedStage, R = PaintedRig, st = S.of(document.querySelector('#partyStage')), d = (a, b) => Math.hypot(...a.map((v, i) => v - b[i])); st.held = true; const seen = new Set(); let tucked = 0;
@@ -73,7 +79,7 @@ test('CA-76 and CA-78: at the light it is the same scene as with a phone of her 
 });
 
 test('CA-77: with less motion, or without WebGL, the photo opens at once', { timeout: 90000 }, async () => {
-  for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open({ init: noFull, store: bare({}), ...o }, async pg => { await party(pg); await pg.waitForTimeout(1500); await pg.click('#btSelfie'); await pg.waitForSelector('#janela img', { timeout: 2500 }); });
+  for (const o of [{ ctx: { reducedMotion: 'reduce' } }, { noGL: true }]) await open({ init: noFull, store: bare({}), ...o }, async pg => { await party(pg); await pg.waitForTimeout(1500); await pg.click('#btSelfie'); assert.equal(await pg.evaluate(() => PaintedStage.of(document.querySelector('#partyStage')).posing()), false, 'no scene, only the photo'); await pg.waitForSelector('#janela img', { timeout: 15000 }); });
 });
 
 for (const lang of ['pt', 'en', 'es']) test('CA-79: the buttons of the party fit without a phone, with the right name, and the arrows reach the selfie (' + lang + ')', { timeout: 90000 }, async () => {
