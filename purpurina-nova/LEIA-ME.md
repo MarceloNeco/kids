@@ -35,6 +35,7 @@ algo foi desfeito: conserte o jogo, não o teste.
 17. **Na Baladinha o pé de apoio fica no chão** (02/Jan/2027: "os pés deslizam (...) o chão fica imóvel"): nos passos de luz nos pés (11 a 25) quem se desloca é o corpo; a do meio anda o caminho inteiro, as amigas até onde o palco deixa. Numa dança a cabeça vira no máximo 18 graus (o rosto é pintura de frente e apertava). Passo novo precisa passar em `teste/balada-chao.test.js`. Ficha: seção 26.
 18. **Meio de lado na volta** (01/Jan/2027: "faça o giro do rosto bom"): cada cabeça tem a pintura de três quartos (`painted/quarter-<cabelo>.webp`); cabeça nova precisa da dela, com os laços inteiros, e o pescoço dela se ajusta ao do corpo (`neck` em `QUARTERS`).
 19. **O desfile tem plateia** (02/Jan/2027: "que desfile é esse que não tem ninguém assistindo?"): doze crianças com as cabeças do jogo, vivas, cada uma no seu tempo, nunca na frente de quem desfila (`painted-crowd.js`, `painted/crowd-<cabelo>.webp`). Não deixar cadeira vazia.
+20. **Selfie sempre à vista na Baladinha** (02/Jan/2027: "pode deixar sempre visível, só que daí quando não tem o celular, ela tira o celular do bolso e faz a selfie"): o botão nunca some. Sem celular no look ela (ou ele) tira do bolso de trás um verde clarinho, e guarda no fim; o aparelho só aparece na mão escondido atrás do corpo, nunca do nada. O look continua sem celular.
 
 O porquê e os testes de cada uma: `docs/specs/purpurina-personagem-pintada.md`, `purpurina-celular.md` e `purpurina-musicas-pop.md`.
 
