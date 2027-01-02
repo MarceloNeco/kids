@@ -8,7 +8,7 @@ exports.open = async function (args) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'host-games-')); bundle({ root, pixel, out: path.join(tmp, 'www') });
   const s = await start(path.join(tmp, 'www')), base = 'http://' + ip + ':' + s.port, browser = await chromium.launch({ args: args || [] });
   return { base, www: path.join(tmp, 'www'), close: async () => { await browser.close(); s.stop(); fs.rmSync(tmp, { recursive: true, force: true }); },
-    guest: async () => { const ctx = await browser.newContext({ viewport: { width: 384, height: 730 }, isMobile: true, hasTouch: true, locale: 'pt-BR' });
+    guest: async (userAgent) => { const ctx = await browser.newContext({ userAgent, viewport: { width: 384, height: 730 }, isMobile: true, hasTouch: true, locale: 'pt-BR' });
       await ctx.addInitScript(() => localStorage.setItem('bolinho:novidades-ocultas', '["*"]')); await ctx.route((u) => u.origin !== base, (r) => r.abort()); return ctx; } };
 };
 // the games in sight on the shelf, as a guest sees them

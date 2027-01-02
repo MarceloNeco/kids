@@ -7,12 +7,12 @@
   Este endereço (/kids/sw.js) é o mesmo da antiga página /kids do Portal: quem já tinha, atualiza sozinho.
   A cada mudança na estante, suba a VERSAO.
 */
-var VERSAO = 266;
+var VERSAO = 267;
 var PASTA = (self.registration.scope.replace(/\/$/, '').split('/').pop() || 'raiz');
 var PREFIXO = 'dgo-' + PASTA + '-';
 var CACHE = PREFIXO + 'v' + VERSAO;
 var BASICO = ['./', 'manifest.webmanifest', 'estante.css', 'catalogo.js', 'jogos.js', 'kids.js', 'instalar.js', 'recursos.js', 'old-browser.js', 'tv-keys.js', 'idioma.js', 'navegacao.js', 'trilha.js', 'versao.js',
-  'lock-screen.js', 'radio.js', 'clipe.js', 'dj-videos.js', 'clipes/dj-piscina.webp', 'clipes/dj-discoteca.webp', 'clipes/dj-luau.webp', 'tela-cheia.js', 'telacheia.js', 'biblioteca.js', 'biblioteca-musicas.js', 'letra.js', 'letras.js', 'fontes/fredoka.woff2', 'novidades.js', 'shelf-update.js', 'icone-192.png', 'icone-512.png', 'icone-180.png',
+  'lock-screen.js', 'radio.js', 'clipe.js', 'dj-videos.js', 'clipes/dj-piscina.webp', 'clipes/dj-discoteca.webp', 'clipes/dj-luau.webp', 'tela-cheia.js', 'telacheia.js', 'biblioteca.js', 'biblioteca-musicas.js', 'letra.js', 'letras.js', 'fontes/fredoka.woff2', 'novidades.js', 'shelf-update.js', 'host-app.js', 'icone-192.png', 'icone-512.png', 'icone-180.png',
   'campo-minado/icone.svg', 'batalha-naval/icone.svg', 'enigmas/icone.svg', 'labirinto/icone.svg', 'cozinha/icone.svg', 'a-garra/icone.svg', 'aqua/icone.svg', 'quem-e/icone.svg', 'vruuum-3d/icone-192.png', 'meu-amiguinho-3d/icone-192.png', 'glub-glub/icone-192.png', 'nana-nenem/icone-192.png', 'jogoteca/icone.svg', 'fruta-podre/icone.svg', 'tijolaco/icone.svg', 'meu-amiguinho/icone.svg',
   'peluqueria/icone-192.png', 'vruuum/icone-192.png', 'purpurina-80s/icone-192.png', 'purpurina-nova/icone-192.png', 'rabiscolandia/icone-192.png',   // os jogos no Bolinho FM
   'cartoes-fundos.css', 'cartoes/baguncolandia.svg', 'cartoes/peluqueria.svg', 'cartoes/danca-na-sala.svg', 'cartoes/vruuum.svg',
@@ -70,6 +70,8 @@ self.addEventListener('fetch', function (e) {
   // com os três idiomas misturados (dono, 14/Nov/2026).
   // Música não passa por aqui: arquivo grande, tocado em pedaços pelo navegador; vem sempre da internet.
   if (/\.mp3$/i.test(url.pathname)) return;
+  // The host app (modo-servidor/) is one big file that is installed, never kept here (docs/specs/modo-servidor.md, RN-19).
+  if (/\.apk$/i.test(url.pathname)) return;
   // Slide (slide/) has no worker of its own yet and is online only: its requests go straight to the network, nothing is kept (docs/specs/slide-no-kids.md, RN-9).
   if (url.pathname.indexOf(escopo.pathname + 'slide/') === 0) return;
   if (SCENES.some(function (s) { return url.href === new URL(s, escopo).href; })) {

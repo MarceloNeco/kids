@@ -1,6 +1,6 @@
 # Modo servidor: um celular serve os jogos aos outros, sem internet
 
-App: kids (Bolinho de Chuva) · Unidade: `modo-servidor/` (aplicativo Android do celular que serve); a peça `sala-rede.js` só muda na cópia que vai no pacote · Item: PENDENCIAS #170 · Estado: 0.1.0 montado, falta o teste no celular (CA-5)
+App: kids (Bolinho de Chuva) · Unidade: `modo-servidor/` (aplicativo Android do celular que serve); a peça `sala-rede.js` só muda na cópia que vai no pacote · Itens: PENDENCIAS #170 e #183 · Estado: 0.1.1 na estante, em teste; falta o teste no celular (CA-5)
 
 Pedido do dono (02/Jan/2027): "o próprio celular vira um hotspot (...) ativar modo servidor (...) todo mundo consegue jogar ali (...) gente caipira que tem
 celulares simples num sítio que não tem internet". Aprovado: "Pode começar o aplicativo com a Batalha Naval... Mas (...) isso não pode ser um padrão para todos
@@ -11,7 +11,7 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 
 ## 1. O que a pessoa faz
 
-1. Em casa, com internet, instala o aplicativo "Bolinho: modo servidor" em **um** celular Android (o arquivo vem do dono, sem loja).
+1. Em casa, com internet, instala o aplicativo "Bolinho: modo servidor" em **um** celular Android (pelo botão no fim da estante, seção 5; sem loja).
 2. No sítio, abre o aplicativo e toca em **Ligar**. O celular abre uma rede Wi-Fi própria, sem gastar dados.
 3. A tela mostra dois quadrados para a câmera dos outros: **1. Entrar no Wi-Fi** e **2. Abrir os jogos**.
 4. Os outros (Android ou iPhone, sem instalar nada) apontam a câmera e veem a estante dos jogos no navegador.
@@ -45,6 +45,9 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 | RN-12 | O dono do celular joga no mesmo endereço dos convidados, para a estante dele ser igual à deles. O endereço pode mudar a cada vez que se liga (o Android escolhe), e aí o que o jogo guardou no navegador fica no endereço antigo: limite conhecido desta versão |
 | RN-11 | Se o Android não deixar abrir a rede própria (Roteador já ligado, aparelho que não aceita), o aplicativo não para: serve na rede em que o celular já está (o Roteador dele ou o Wi-Fi da casa) e mostra só o segundo QR, com "entre no mesmo Wi-Fi deste celular". Sem rede nenhuma, diz o que fazer |
 | RN-10 | A mudança em `sala-rede.js` é só acréscimo: os três caminhos de hoje (internet, teste, pertinho) ficam iguais. Entra de uma vez só, porque peça comum mudada faz todo jogo baixar de novo |
+| RN-17 | **Instalar por dentro do Bolinho** (dono, 02/Jan/2027: "Não tem como a instalação ser direto do bolinho de chuva local? (...) Eu prefiro do que fazer por fora"; "Pode criar o botão e publicar"): depois da caixa "Guardar todos", a estante mostra a caixa "Modo servidor", com a marca "em teste", o que é em uma frase, e um botão que baixa o aplicativo. Ao tocar, aparecem os passos até o fim da instalação. Uma página não pode instalar sozinha: quem confirma é a pessoa, no Android |
+| RN-18 | A caixa só aparece em celular e tablet Android comuns. Não aparece em iPhone, computador, TV, tablet Fire (a loja dele é outra e nada foi testado ali), Android 7 ou mais antigo (o aplicativo pede o 8), nem na estante que os convidados veem (ela vai no pacote). Dentro de outro aplicativo (WhatsApp, Instagram), que não baixa esse tipo de arquivo, diz para abrir no Chrome. Sem internet, diz que precisa dela. O que ele pede (internet, Android 8) está escrito antes do toque, porque o navegador nem sempre sabe que o Wi-Fi está sem internet nem conta a versão certa do Android. O toque não põe a estante em tela cheia, para o aviso do Android ficar à vista. Limite conhecido: tablet que pede a página "de computador" não vê a caixa |
+| RN-19 | O arquivo mora no próprio Kids (`modo-servidor/bolinho-modo-servidor-<versão>.apk`), um só por vez, com menos de 100 MB (o teto do GitHub). A estante não o guarda no aparelho: `sw.js` deixa o pedido passar. O interruptor `modo-servidor` do RootifyONE tira a caixa da estante sem publicar nada |
 
 ## 4. Critérios de aceite da S1
 
@@ -61,6 +64,11 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 | CA-10 (RN-13) | Dadas mensagens mandadas a uma sala, então chegam inteiras e na ordem a todos os outros da sala, nunca a quem mandou nem a outra sala; nome de sala estranho ou mensagem grande demais é recusado; quem some não trava os outros | `modo-servidor/teste/room.test.js`, com o servidor Java |
 | CA-11 (RN-13) | Dados dois convidados sem nada além do servidor, quando um cria uma partida de Batalha Naval e o outro entra com o código, então os dois chegam à mesma partida; e em cada jogo com sala, dois convidados trocam mensagens pelo servidor | `modo-servidor/teste/together.test.js` |
 | CA-12 (RN-16) | Dadas as situações da RN-16 (corte curto, corte longo, linha muda, pedido que não volta, fechar logo depois de falar, mudar de página), então acontece o que ela diz, e toda mensagem passa antes pela regra do jogo | `modo-servidor/teste/room-client.test.js`, `together.test.js`, `room.test.js` |
+| CA-13 (RN-17) | Dado um celular Android de 321 pontos de largura, em PT, EN e ES, quando se abre a estante, então a caixa "Modo servidor" está depois de "Guardar todos", diz "em teste", cabe na largura, o botão tem pelo menos 44 de altura e baixa de verdade o arquivo da versão do aplicativo; antes do toque não há passos, depois do toque os quatro aparecem | `teste/host-app.test.js` |
+| CA-14 (RN-18) | Dados iPhone, computador, TV e tablet Fire, então não há caixa (nem com Android 7 ou 5). Dado o navegador de dentro de outro aplicativo, então há a frase do Chrome e nenhum link. Dado o celular sem internet, quando se toca, então nada baixa e a caixa diz que precisa de internet. Na estante do pacote a caixa não aparece | `teste/host-app.test.js`, `modo-servidor/teste/games.test.js` |
+| CA-17 (RN-18) | Dada a caixa, antes do toque ela diz que precisa de internet e do Android 8; quando o primeiro toque da visita é no botão, a estante não vai para tela cheia | `teste/host-app.test.js` |
+| CA-15 (RN-19) | Dado o repositório, então há um arquivo só de aplicativo, com a versão do `AndroidManifest.xml` no nome, menor que 100 MB, com o tamanho que o botão diz; e o interruptor existe e esconde a caixa | `teste/host-app.test.js` |
+| CA-16 (RN-19) | Dada a estante já guardada no aparelho, quando se baixa o aplicativo, então ele não fica em gaveta nenhuma | `teste/host-app.test.js` |
 | CA-5 (RN-4, RN-7) | Dado o Galaxy do dono e outro celular, sem internet: ligar, entrar na rede, abrir um jogo, apagar a tela do primeiro por um minuto e continuar | **sem teste aqui: só no aparelho**, roteiro de 5 passos para o dono |
 
 ## 5. Instalar sem loja
@@ -68,9 +76,10 @@ Estudo que embasa: `frentes/ideias/2026-12-30-kids-jogar-junto-sem-internet.md`.
 - Lido na fonte oficial em 02/Jan/2027 (developer.android.com/developer-verification, perguntas): a verificação de desenvolvedor vale no Brasil desde
   30/Set/2026 para lojas participantes; para quem instala o arquivo direto, "these new verification requirements won't apply to your app yet". Duas respostas
   da mesma página não combinam entre si: conferir no aparelho do dono. Se passar a valer: conta gratuita, sem documento, até 50 aparelhos.
-- A assinatura do aplicativo é um segredo e não entra no repositório. Na fase de teste usa-se uma assinatura descartável: para trocar de versão é preciso
-  desinstalar a anterior. Uma assinatura fixa fica para quando o dono aprovar a S1, guardada no cofre dele.
-- O arquivo vai para o dono pela conversa, não para o repositório nem para o site.
+- A assinatura do aplicativo é um segredo e não entra no repositório. `modo-servidor/build.js` confere a impressão digital pública dela (`SIGNED_BY`) e para se for outra. Desde a 0.1.1 é
+  uma assinatura própria, não mais a descartável. **Ainda falta o lugar onde ela fica guardada para sempre** (decisão do dono): enquanto isso, se ela se perder, a versão seguinte sai com
+  outra e pede para desinstalar a anterior. Nada se perde: o aplicativo não guarda nada de ninguém.
+- O arquivo vem do botão da estante (RN-17). A área de versões do GitHub, que seria o lugar mais leve, não aceita envio desta ferramenta: por isso ele fica no repositório.
 
 ## 6. Fora desta versão
 
@@ -84,3 +93,5 @@ iPhone servindo; Bluetooth; TV; jogos que precisam de câmera, microfone ou inte
 | 02/Jan/2027 | 0.1.0 montado. Entraram: as músicas favoritas no pacote (RN-3, os jogos ficavam mudos), jogar junto pelo celular servidor já nesta versão (RN-13), a causa de um erro na tela (RN-14), servir na rede de fora quando a própria não abre (RN-11) | a mesma |
 | 02/Jan/2027 | Revisão independente (uma rodada): "não pode publicar", 9 achados, nenhum grave. Os 5 médios consertados depois do teste vermelho (sala que fica muda, tchau de quem sai, endereço dos dados móveis em outros chips, o que a estante do convidado oferece, teste que falhava à toa); os 4 pequenos e as promessas sem teste foram para PENDENCIAS #180 | a mesma |
 | 02/Jan/2027 | **Sem teste na máquina:** as classes do Android (serviço, permissões, rede própria), só compiladas e lidas; nada é servido depois de desligar; o último erro aparece ao reabrir; uma partida jogada até o fim | a mesma |
+| 02/Jan/2027 | Botão na estante (#183): RN-17 a RN-19, CA-13 a CA-16; seção 5 reescrita (o arquivo sai do site, não mais pela conversa) | a mesma |
+| 02/Jan/2027 | Revisão independente do botão (uma rodada): "pode publicar", 5 achados reproduzidos (2 médios, 3 pequenos), consertados depois do teste vermelho (CA-14 maior, CA-17) ou escritos como limite (RN-18). Não reproduzido: em Samsung novo, o "Bloqueador automático" (ligado de fábrica) pode barrar a instalação | a mesma |

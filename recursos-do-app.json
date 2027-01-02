@@ -225,6 +225,13 @@
         "en": "Nana Neném (baby care)"
       },
       "pagina": "nana-nenem/"
+    },
+    {
+      "id": "modo-servidor",
+      "nome": {
+        "pt": "Estante: botão do Modo servidor (aplicativo Android em teste)",
+        "en": "Shelf: Host mode button (Android app on trial)"
+      }
     }
   ]
 }

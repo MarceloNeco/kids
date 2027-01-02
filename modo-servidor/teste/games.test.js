@@ -17,6 +17,11 @@ test('CA-3 the shelf of a guest: no game that cannot be played, no offer to keep
   assert.deepStrictEqual(errors, []); await ctx.close();
 });
 
+test('CA-14 a guest on an Android is not offered the app: the box of the shelf does not show in the package', async () => {
+  const ctx = await H.guest('Mozilla/5.0 (Linux; Android 14; SM-A155M) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'), pg = await ctx.newPage(); await cards(pg, H.base);
+  assert.strictEqual(await pg.locator('#hostApp').count(), 1, 'the piece is in the page: the measure works'); assert.ok(!(await pg.isVisible('#hostApp'))); await ctx.close();
+});
+
 test('CA-3 every game in sight opens from the host: its first screen has a button, no error, and no file is missing', async () => {
   const first = await H.guest(), list = await cards(await first.newPage(), H.base); await first.close(); const bad = [];
   const one = async (g) => {
