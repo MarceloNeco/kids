@@ -233,7 +233,10 @@ put photos of people or children's names in the repository (it is public).
   they stand still; nobody on the runway nor in front of her. They are in the photo and in the GIF (6.0 MB, it was 4.9). **Shadow:** `R.toe`. **Older criteria changed, spec first,
   because they compared with the squeezed face that is no longer there: CM-7 (with a bow on), CK-13 (without the new painting), CK-5 (15 degrees instead of 45).** **A test that
   looks for a colour in a girl with pink hair counts the hair: measure what the dot changes in the drawing (`nose` in `quarto.test.js`).** **The drawing of a child of the game is about 50 points higher than her
-  painting: read the rows on the drawing, never on the painting.** 62 credits of the owner's image account (14 heads, 48 audience). @@REVIEW@@ Shelf 265. Not tried on a real phone, tablet or TV. Next: hear the
+  painting: read the rows on the drawing, never on the painting.** 62 credits of the owner's image account (14 heads, 48 audience). One independent review: 7 findings reproduced. Three red tests of
+  that moment (already fixed here when it ended: they measured the face of before, or pink hair) and a dash of long hair in the air beside the neck (CN-14); then, each after its red test
+  (PL-9 to PL-11): with less motion or without WebGL nobody looked at her though she stood in front; the drawings of the children were kept for ever (36 MB on a wide screen: now 36
+  at most, `KEEP`, and none after the runway closes, `free`); the audience in the photo and GIF had no test. Left: the cost ratio of PL-8 is noisy; on the phone cover the "Tela inteira" tab covers a seated child. Shelf 265. Not tried on a real phone, tablet or TV. Next: hear the
   owner; then three quarters with hats, glasses and make-up, an audience at the party, clapping sound (SonarONE).
 - Before: 02/Jan/2027, sixth (cloud coding session, Purpurina conversation, owner's Brazino account) — **Purpurina Nova Era 0.35.0, at the party the foot
   that holds her stays on the floor and the head is not deformed** (owner, 02/Jan/2027: "os pés deslizam, eles vão para um lado e para o outro, mas o chão fica
