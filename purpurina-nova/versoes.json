@@ -2,6 +2,29 @@
   "app": "purpurina-nova",
   "versoes": [
     {
+      "versao": "0.35.0",
+      "data": "02/Jan/2027",
+      "hora": "01:30:00",
+      "pt": [
+        "Na Baladinha, o pé que está no chão fica no lugar: nos passos de luz nos pés, quem se desloca é o corpo, de um lado para o outro, e não o pé escorregando.",
+        "No celular em pé, as duas amigas chegam um pouco mais perto enquanto esses passos duram, para as três caberem andando.",
+        "Dançando, a cabeça vira menos: o rosto não fica mais apertado.",
+        "O cabelo comprido não abre mais um degrau nem uma linha clara na altura do ombro quando o corpo vira."
+      ],
+      "en": [
+        "At the party, the foot on the floor stays put: in the light-up moves it is the body that travels from side to side, not the foot sliding.",
+        "On an upright phone, the two friends come a little closer while those moves last, so the three fit while stepping.",
+        "While dancing, the head turns less: the face no longer looks squeezed.",
+        "Long hair no longer shows a step or a light line at the shoulder when the body turns."
+      ],
+      "es": [
+        "En la fiesta, el pie que está en el suelo se queda en su sitio: en los pasos con luz en los pies es el cuerpo el que se desplaza de un lado a otro, no el pie resbalando.",
+        "Con el móvil en vertical, las dos amigas se acercan un poco mientras duran esos pasos, para que quepan las tres al moverse.",
+        "Al bailar, la cabeza gira menos: la cara ya no se ve apretada.",
+        "El pelo largo ya no muestra un escalón ni una línea clara a la altura del hombro cuando el cuerpo gira."
+      ]
+    },
+    {
       "versao": "0.34.0",
       "data": "01/Jan/2027",
       "hora": "19:45:00",
