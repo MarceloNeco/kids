@@ -224,7 +224,7 @@
      sem a peça, acha as partes novas do desenho, dá zoom nelas (pés para sapatos, cabeça para laços e óculos, mão para
      bolsas…) e, se a peça fica escondida atrás do corpo (mochila nas costas), mostra a peça sozinha, inteira, como na
      vitrine da loja. Vale para qualquer acessório novo do dados.js/arte.js, sem lista fixa aqui. */
-  var medidor = null, FACE = 0.55;   // FACE: how much of the oval of the head, to each side of its middle, is the face
+  var medidor = null, FACE = 0.55, CHIN = 0.75;   // the face in the oval of the head: FACE of it to each side and above its middle, CHIN of it below (the mouth)
   function folhas(svg) {   // as formas desenhadas (sem os <defs>), na ordem
     return [].filter.call(svg.querySelectorAll('*'), function (e) { return !e.firstElementChild && !e.closest('defs, clipPath, mask, pattern, linearGradient, radialGradient, title'); });
   }
@@ -235,7 +235,8 @@
   }
   function miniDoAcess(a, id, cor, idSvg) {
     var it = D.acess[id]; if (!it) return '';
-    var b = Object.assign({}, a, { acess: {}, roupa: 'nenhuma', baixo: null, corAcess: {}, tom: a.tom && a.tom.pelo ? { pelo: a.tom.pelo } : undefined });
+    // (fofura 70: the little picture shows the buddy as made, whatever its filling of the moment; it is kept and shown again later)
+    var b = Object.assign({}, a, { acess: {}, roupa: 'nenhuma', baixo: null, corAcess: {}, fofura: 70, tom: a.tom && a.tom.pelo ? { pelo: a.tom.pelo } : undefined });
     b.acess[it.caixa] = id; if (cor) b.corAcess[id] = cor;
     if (b.corpo === 'q' && it.so === 'pe') b.corpo = 'pe';
     var com = A.svg(b, { id: idSvg }), sem = A.svg(Object.assign({}, b, { acess: {} }), { id: idSvg + 's' });
@@ -265,10 +266,12 @@
         return w > 0 && h > 0 && w * h >= area * 0.5;
       });
     });
-    // The head is never cut (owner, 01/Jan/2027: "tá cortando a cabeça"): a frame that takes any of the face grows to hold
-    // the whole head of the drawing, ears and hat included. Feet, paws and pieces shown alone stay as they were.
-    var cabeca = !atras && vCom.querySelector('[data-enche="cabeca"]'), oval = A.geo(b.base, b.corpo, null, b).cab, sobe = A.levantar(b);
-    if (cabeca && oval && Math.min(vb[0] + lado, oval.x + oval.rx * FACE) - Math.max(vb[0], oval.x - oval.rx * FACE) > 2 && Math.min(vb[1] + lado, oval.y - sobe + oval.ry * FACE) - Math.max(vb[1], oval.y - sobe - oval.ry * FACE) > 2) {
+    // The head is never cut (owner, 01/Jan/2027: "tá cortando a cabeça"): a frame that takes any of the face (eyes to mouth)
+    // grows to hold the whole head of the drawing, ears and hat included. Feet, paws and pieces shown alone stay as they were.
+    // The head is the buddy's, the biggest one: a cub in the lap has a head group too.
+    var cabeca = !atras && [].slice.call(vCom.querySelectorAll('[data-enche="cabeca"]')).sort(function (p, q) { var c = caixa(p), d = caixa(q); return d.w * d.h - c.w * c.h; })[0];
+    var oval = A.geo(b.base, b.corpo, null, b).cab, sobe = A.levantar(b);
+    if (cabeca && oval && Math.min(vb[0] + lado, oval.x + oval.rx * FACE) - Math.max(vb[0], oval.x - oval.rx * FACE) > 2 && Math.min(vb[1] + lado, oval.y - sobe + oval.ry * CHIN) - Math.max(vb[1], oval.y - sobe - oval.ry * FACE) > 2) {
       var h = caixa(cabeca); x0 = Math.min(x0, h.x); y0 = Math.min(y0, h.y); x1 = Math.max(x1, h.x + h.w); y1 = Math.max(y1, h.y + h.h);
       lado = Math.max(lado, Math.max(x1 - x0, y1 - y0) * 1.12 + 6); cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
       vb = [cx - lado / 2, cy - lado / 2, lado, lado].map(function (v) { return Math.round(v * 10) / 10; });
