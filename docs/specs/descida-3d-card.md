@@ -12,3 +12,7 @@ Fora do padrão, de propósito, enquanto for teste: o jogo só fala português e
 
 - **CA-1:** Dado a estante, quando ela abre, então há um card "Slide" cujo Jogar leva a `/FeatureTesting/descida-3d/`. Teste: `teste/descida-3d-card.test.js`.
 - **CA-2:** Dado o filtro "Com o corpo", então o card continua à vista; no "Na TV" e no "Em dois" também; no "Sem internet", some. Mesmo teste.
+
+- **RN-5** (01/Jan/2027, Slide 0.13.0: o quarto cenário, a bicicleta na trilha, estreou para todos): o texto do card conta os quatro jeitos de descer (papelão, esqui, skate e bicicleta) nos três idiomas, e a frase da semana conta a bicicleta.
+- **CA-3:** Dado o `catalogo.js`, então o texto do card e a frase da semana falam da bicicleta em português, inglês e espanhol, e cada frase da semana tem até 180 letras. **Não pode:** um idioma ficar sem a novidade. Teste sem navegador, no mesmo arquivo.
+

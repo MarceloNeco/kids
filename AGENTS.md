@@ -217,7 +217,10 @@ put photos of people or children's names in the repository (it is public).
 
 ## 10. Handoff (state of the repository)
 
-- Last delivery: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
+- Last delivery: 02/Jan/2027 (cloud coding session, Slide conversation, on the owner's Brazino account) — shelf 259, the Slide card tells the news of its version 0.13.0 (spec
+  `docs/specs/descida-3d-card.md`, RN-5, CA-3; test committed red before the change): the fourth scene, the bicycle on the trail, is open to everybody. The text of the card names the four ways of
+  going down and the four things to throw, in the three languages; only the card's lines in `catalogo.js` changed. The game itself lives in `FeatureTesting/descida-3d/`. Next: hear the owner.
+- Before: 01/Jan/2027, sixth (cloud coding session, conversation only for the shelf and the games on the TV, owner's Brazino account) — **Labirinto 0.4.3:
   on a real TV the arrows of the remote walk through the buttons of the menu** (owner, on the TV of the house, 01/Jan/2027: "O Labirinto aparece inteiro, mas as
   setas não mexem no menu"; "Faz o que tem que ser feito aí, de labirinto"; PENDENCIAS #162, in part; spec `docs/specs/setas-na-tv.md`, RN-1 to RN-9, CA-1 to
   CA-13; test `teste/tv-keys.test.js`, committed red before the code). New shared piece `tv-keys.js` (root; old JavaScript): it switches on only on a real TV
